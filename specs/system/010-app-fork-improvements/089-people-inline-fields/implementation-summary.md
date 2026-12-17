@@ -124,9 +124,16 @@ The session wrote and reviewed everything itself, with no worker. Focused test r
 ---
 
 <!-- ANCHOR:limitations -->
+## Refinement on r089
+
+The original verification above covers q089. On r089, `c18c2df7` keeps the Voice column and sample count visible at the minimum width and 200 percent zoom. The compact bar keeps the primary action and Actions, with playback on the row and Ask in Actions. The compact count covers visible voices. These compact choices are the default, pending operator.
+
+The wide bar now plays and stops the selected sample. Its Space hint hides during search and editing. The list leaves marked text to the input method. VoiceOver gets sort announcements and column context. The pinned group explains where to name a voice.
+
+The 197-picture run at the code commit passed `check_set.py`. The updated references landed in `95447691`. The staged build passed and both gates passed 2958 tests in 253 suites with zero failures. All 12 automated done-check legs passed.
+
 ## Known Limitations
 
-1. The page's key monitor takes Return before the name field sees it. While an input method is composing, Return may save a half-composed name. This needs a manual check, as on the Dictionary.
-2. At 200 percent zoom the Voice cell's count truncates to "1 sa…" beside the play button and bars. The button and the count's VoiceOver label stay whole.
-3. Only the newest sample plays from a row. The others are listed under Delete a sample in Command K but do not play from there.
+1. Input method candidate selection, dictation and the other manual checks still need the operator in the installed app. VoiceOver also needs a live check.
+2. Only the newest sample plays from a row. The others are listed under Delete a sample in Command K but do not play from there.
 <!-- /ANCHOR:limitations -->
