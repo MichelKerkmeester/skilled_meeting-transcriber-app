@@ -2396,6 +2396,16 @@ struct AppConfig: Codable, Equatable {
     var claudeCodeModel: String = ""
     var claudeCodeExecutablePath: String = ""
     var meetingSummaryReasoningEffort: ReasoningEffort?
+    /// The settings a new chat starts from. Nil means chats follow the meeting summary model,
+    /// so a config written before chats had their own default keeps today's behavior.
+    var chatDefault: MeetingChatSettings? = nil
+    /// One chat request's standing instructions. Built for each request from the chat's
+    /// settings and never stored, so a summary request can never carry them.
+    var chatInstructions: String = ""
+    /// One chat request's creativity, never stored, for the same reason.
+    var chatCreativity: ChatCreativity? = nil
+    /// Whether one chat request may search the saved library, never stored.
+    var chatSearchesLibrary: Bool = true
     var meetingSummaryMaxOutputTokens: Int? = nil
     var meetingSummaryRetryCount: Int = MeetingSummaryRetryPolicy.defaultRetryCount
     var ollamaURL: String = "http://localhost:11434"
@@ -2620,6 +2630,7 @@ struct AppConfig: Codable, Equatable {
         case claudeCodeModel = "claude_code_model"
         case claudeCodeExecutablePath = "claude_code_executable_path"
         case meetingSummaryReasoningEffort = "meeting_summary_reasoning_effort"
+        case chatDefault = "chat_default"
         case meetingSummaryMaxOutputTokens = "meeting_summary_max_output_tokens"
         case meetingSummaryRetryCount = "meeting_summary_retry_count"
         case ollamaURL = "ollama_url"
@@ -2917,6 +2928,7 @@ struct AppConfig: Codable, Equatable {
         gemmaChatModel = (try? c.decode(String.self, forKey: .gemmaChatModel)) ?? defaults.gemmaChatModel
         claudeCodeModel = (try? c.decode(String.self, forKey: .claudeCodeModel)) ?? defaults.claudeCodeModel
         claudeCodeExecutablePath = (try? c.decode(String.self, forKey: .claudeCodeExecutablePath)) ?? defaults.claudeCodeExecutablePath
+        chatDefault = try? c.decodeIfPresent(MeetingChatSettings.self, forKey: .chatDefault)
         meetingSummaryReasoningEffort = try? c.decode(
             ReasoningEffort.self,
             forKey: .meetingSummaryReasoningEffort

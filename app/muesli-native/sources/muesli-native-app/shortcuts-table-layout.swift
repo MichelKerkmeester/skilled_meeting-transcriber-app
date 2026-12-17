@@ -325,6 +325,8 @@ enum ShortcutsTableLogic {
             row(.recording, "Switch Live meeting or In person", MeetingDetailShortcuts.captureMode, ShortcutsScope.meetingPage),
             row(.chat, "Ask about meetings", MeetingsBottomEdge.askShortcut),
             row(.chat, "Find in chat", ChatPopoverKeys.find),
+            row(.chat, "Choose the chat model", ChatPopoverKeys.modelPicker),
+            row(.chat, "Show chat settings", ChatPopoverKeys.chatSettings),
             row(.meetings, "New meeting", MeetingsBottomEdge.newMeetingShortcut),
             row(.meetings, "Next meeting", MeetingsBottomEdge.todayShortcut),
             row(.meetings, "Switch Live meeting or In person", MeetingsBottomEdge.captureModeShortcut),

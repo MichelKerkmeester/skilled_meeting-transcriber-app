@@ -63,8 +63,48 @@ struct ChatPopoverMetrics: Equatable {
     var composerSpacing: CGFloat { rem(8) }
     var composerMaximumHeight: CGFloat { rem(Self.composerMaximumHeightPoints) }
     var sendButtonSize: CGFloat { rem(24) }
-    var placeholderLeading: CGFloat { rem(5) }
-    var placeholderTop: CGFloat { rem(6) }
+    /// The plus is the same 24 point square as Send, so the two ends of the row match.
+    var plusButtonSize: CGFloat { sendButtonSize }
+    /// The native editor's top and bottom text inset. The editor and its placeholder both read
+    /// it, so the placeholder's first line sits exactly where the caret's does.
+    var composerTextInset: CGFloat { rem(8) }
+    /// AppKit's line fragment padding. The editor keeps it unzoomed, so the placeholder does too.
+    static let editorLineFragmentPadding: CGFloat = 5
+    var placeholderLeading: CGFloat { Self.editorLineFragmentPadding }
+    var placeholderTop: CGFloat { composerTextInset }
+    /// How far the plus and Send sit above the row's bottom: half the room a one-line editor
+    /// leaves around a 24 point button. A one-line row is centred on one line this way, and a
+    /// grown draft keeps both buttons level with its last line instead of drifting to its middle.
+    var composerButtonBottomInset: CGFloat { (composerEditorHeight - sendButtonSize) / 2 }
+
+    /// The vertical centre of each part of a one-line composer row, from the row's bottom, for
+    /// the alignment check: the plus, the placeholder's line, the caret's line and Send.
+    func oneLineCentres(lineHeight: CGFloat) -> (plus: CGFloat, placeholder: CGFloat, caret: CGFloat, send: CGFloat) {
+        let editorBottom: CGFloat = 0
+        let caret = editorBottom + composerEditorHeight - composerTextInset - lineHeight / 2
+        let placeholder = editorBottom + composerEditorHeight - placeholderTop - lineHeight / 2
+        let button = composerButtonBottomInset + sendButtonSize / 2
+        return (button, placeholder, caret, button)
+    }
+
+    // Chat settings inspector
+    /// The inspector's width beside the conversation.
+    var inspectorWidth: CGFloat { rem(Self.inspectorWidthPoints) }
+    static let inspectorWidthPoints: CGFloat = 300
+    /// Below this window width the inspector overlays the conversation instead of docking, so
+    /// the conversation keeps a readable column at the 520 point minimum.
+    static let inspectorDockMinimumWidth: CGFloat = 720
+
+    /// Whether the inspector docks beside the conversation or overlays it.
+    func inspectorDocks(surface: ChatPresentationSurface, width: CGFloat) -> Bool {
+        surface == .window && width >= rem(Self.inspectorDockMinimumWidth)
+    }
+
+    /// The docked composer's own fill: the page's, so list rows never scroll under it and show
+    /// in the gap below it. Floating, the panel card is the fill. Folded, there is nothing to fill.
+    static func dockedComposerFillOpacity(floats: Bool, collapsed: Bool) -> Double {
+        floats || collapsed ? 0 : 1
+    }
 
     // Window
     var sidebarWidth: CGFloat { rem(268) }
@@ -101,6 +141,11 @@ struct ChatPopoverMetrics: Equatable {
     }
 
     /// The model subtitle: the model name, followed by the thinking level when the provider has one.
+    /// The model chip's VoiceOver label: what it is, then the value it shows.
+    static func modelChipLabel(model: String, thinking: String?) -> String {
+        "Model for this chat, " + modelLine(model: model, thinking: thinking)
+    }
+
     static func modelLine(model: String, thinking: String?) -> String {
         guard let thinking, !thinking.isEmpty else { return model }
         return model + " · " + thinking
@@ -149,7 +194,15 @@ enum ChatPopoverCopy {
     static let searchLabel = "Find in chat"
     static let closeFindLabel = "Close find"
     static let skillsLabel = "Skills"
-    static let settingsLabel = "AI Settings"
+    static let settingsLabel = "Chat settings"
+    static let settingsHelp = "Chat settings (⌥⌘I)"
+    static let modelHelp = "Choose the model for this chat (⌥⌘M)"
+    static let inspectorTitle = "Chat settings"
+    static let inspectorCloseLabel = "Close chat settings"
+    static let inspectorSummaryNote = "Meeting summaries keep their own model in Settings."
+    static let inspectorNoWebSearch = "No web search. Meeting content goes only to the model above."
+    static let resetLabel = "Reset"
+    static let saveDefaultLabel = "Save as chat default"
     static let openWindowLabel = "Open Chat in a window"
     static let hideLabel = "Hide conversation"
     static let showLabel = "Show conversation"
@@ -167,6 +220,12 @@ enum ChatPopoverCopy {
 enum ChatPopoverKeys {
     static let find = MuesliShortcut("f", [.command, .shift])
     static let toggleWindow = MeetingsBottomEdge.askShortcut
+    /// Opens the model picker from the header chip.
+    static let modelPicker = MuesliShortcut("m", [.command, .option])
+    /// Shows or hides the chat settings inspector.
+    static let chatSettings = MuesliShortcut("i", [.command, .option])
+    /// The keys a chat surface takes even while the composer holds the caret.
+    static let surfaceKeys: Set<MuesliShortcut> = [find, modelPicker, chatSettings]
 }
 
 /// The accessibility identifiers the chat surfaces keep, unchanged from the retired page.
@@ -179,6 +238,9 @@ enum ChatPopoverIdentifiers {
     static let attachFiles = "meeting-chat-attach-files"
     static let mentionSuggestions = "meeting-chat-mention-suggestions"
     static let send = "meeting-chat-send"
+    static let modelChip = "chat.modelChip"
+    static let plus = "chat.plus"
+    static let inspector = "chat.settingsInspector"
 
     static let kept = [historyTasks, skillSuggestions, search, scope, attachFiles, mentionSuggestions, send]
 }
@@ -221,9 +283,19 @@ private struct ChatPanelRenderExpandedKey: EnvironmentKey {
     static let defaultValue = false
 }
 
+/// Whether the screenshot reference draws the chat with its settings panel open. The app never sets it.
+private struct ChatSettingsRenderOpenKey: EnvironmentKey {
+    static let defaultValue = false
+}
+
 extension EnvironmentValues {
     var chatPanelRenderExpanded: Bool {
         get { self[ChatPanelRenderExpandedKey.self] }
         set { self[ChatPanelRenderExpandedKey.self] = newValue }
+    }
+
+    var chatSettingsRenderOpen: Bool {
+        get { self[ChatSettingsRenderOpenKey.self] }
+        set { self[ChatSettingsRenderOpenKey.self] = newValue }
     }
 }

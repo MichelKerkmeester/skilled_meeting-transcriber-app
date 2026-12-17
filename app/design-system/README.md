@@ -506,6 +506,18 @@ Active dictation, processing, and computer-use sessions own the indicator until 
 
 Custom button focus uses a non-hit-testing 2pt readable-accent outline; sidebar navigation uses subtle selected/hover fills without outlines; appearance choices retain their neutral selection outline. Sidebar rings are reserved for keyboard focus. Composer focus has its own host-supplied color through AIElementsTheme. Native text-editing and recording behavior remain unchanged.
 
+### Pickers, steps and side panels
+
+A setting with many values, such as a chat's model, is chosen in the Menu panel with its field, never in a native pop-up. A setting with a few named steps is a stepped slider, and the settings of one item that should stay beside its content sit in a side panel. The chat was the first. The parts live in `muesli-list-components.swift` and `muesli-item-context-menu.swift` (the panel rows and the trigger), `muesli-stepped-slider.swift` and `chat-settings-inspector.swift`, and the visual reference is the **Model Picker and Side Panel** entry in `muesli-design-system.html`. The anatomy follows Untitled UI's select with a combobox and its dropdown search, its slider and its slideout menu, with React Aria's ComboBox, MenuTrigger with SubmenuTrigger and Slider for the keys and Base UI's part names, translated into theme roles and `rem` steps.
+
+- **Menu trigger.** `MuesliMenuTrigger`: any label, such as a value chip, a 24pt icon square or a field-like row, that opens the Menu panel anchored under itself on a click, Return or Space. `onOpen` and `onClose` let the surface keep itself drawn while the panel is open. `MuesliMenuButton` stays the text-label variant.
+- **Grouped list with a field.** `muesliItemContextMenu(keepsSectionTitles:placeholder:footer:width:)` keeps each group's own header, such as a provider, sets the field's prompt, such as "Search models…", adds one footer line in the metadata ink that names the keys, and may widen the panel to `pickerPanelWidth`, 420pt, for rows that carry badges.
+- **Row badges.** `MuesliAction.badges`: up to two neutral `MuesliBadge` tags after the title, each with a glyph, so a capability never rests on colour. VoiceOver reads them as the row's hint.
+- **Second command and detail page.** `MuesliAction.alternate` runs on Command-Return, such as "Use for new chats". `MuesliAction.detail` opens a page on Right without running the row, and Left or Escape comes back. Right and Left reach the panel only while its field is empty, so a query keeps its caret keys. These are the submenu keys of the WAI-ARIA menu pattern, drawn as drill-in pages.
+- **Stepped slider.** `MuesliSteppedSlider`: a label and its value on one line, a 4pt `surfacePrimary` track with a mark per step, a neutral `textSecondary` fill and a 14pt `textPrimary` thumb, with the first and last step named under it. It may hold no value, which reads as its unset title such as "Provider default". Left and Right step, Home and End jump, and VoiceOver adjusts it. A disabled slider says why under the track.
+- **Side panel.** `ChatSettingsInspector`: 300pt wide, a 44pt header with the title and a close button, a scrolling body of form blocks and a 44pt footer of actions. It docks on `backgroundBase` behind a `surfaceBorder` hairline when the chat column is 720pt wide or more, and overlays on `backgroundRaised` with the panel shadow below that, where Escape closes it first.
+- **Composer plus.** `ChatComposerPlusLabel`: a 24pt square like Send, unfilled at rest with the hover fill, so the whole square is the target.
+
 ### Persistent chat composer
 
 Timeline, Dictations and Meetings share a real bottom-aligned input with the
@@ -518,7 +530,7 @@ input without replacing it.
 
 The composer spans the available content width with 24pt side margins in the floating
 panel and the chat window. At rest it is a single 44 point row around the native editor.
-Focus, a nonempty draft, a running response or an open context/model picker expands it to
+Focus, a nonempty draft, a running response, an open menu or the chat settings panel expands it to
 six lines, then it scrolls inside the 144 point ceiling. The same editor stays mounted;
 never replace it with a button.
 
@@ -545,13 +557,20 @@ drawn by `ChatHeaderBar`, `ChatMessageView` and `ChatComposerBar` with every len
   answer is plain 16 point reading text with no fill and no border. While it streams, the
   foot of the growing answer, about its newest line, fades out; the status and research rows
   never fade. The fade ends with the turn and Reduce Motion removes it.
-- The composer is one 44 point row with a plus button, the placeholder "Ask about your
-  meetings, @ a meeting, / for skills…" and one 24 point square send or stop. A Send with
-  nothing to send keeps its arrow on the soft chip fill. Menu labels are SF Symbols, which
-  the borderless menu style draws. It grows to six lines and then scrolls inside the 144
-  point ceiling. It has no focus ring; the caret marks focus.
-- The plus menu holds Attach files, Choose meetings, @ Attach a meeting, Prepare a question and
-  Skills. The hint line is gone and the send tooltip names `⌘↵` and `↵`.
+- The composer is one 44 point row with a 24 point plus, the placeholder "Ask about your
+  meetings, @ a meeting, / for skills…" and one 24 point square send or stop. The plus and
+  Send sit `composerButtonBottomInset` above the editor's foot, which centres them on a
+  one-line draft and keeps them level with the last line of a grown one. The placeholder
+  takes the editor's own `composerTextInset` and line fragment padding, so it sits on the
+  caret's line. A Send with nothing to send keeps its arrow on the soft chip fill. It grows
+  to six lines and then scrolls inside the 144 point ceiling. It has no focus ring, and the
+  caret marks focus. Docked, the composer has the page fill, so list rows never show under it.
+- The plus opens the Menu panel with Attach files, Choose meetings, @ Attach a meeting, and
+  Prepare a question and Skills as pages. The hint line is gone and the send tooltip names
+  `⌘↵` and `↵`.
+- The model sits on the title line as a chip: the provider glyph, the display name and the
+  thinking level, with a chevron. It opens the model picker (Option-Command-M). The sliders
+  button opens the chat settings panel (Option-Command-I) and reads as pressed while it is open.
 - The Chat page retires as a destination. Sidebar Chat and Command-J open the separate chat
   window, whose sidebar carries search, Recent, day groups and the same item actions and keys.
   Its narrow action bar names the count and Actions only, and with no saved chat it shows one

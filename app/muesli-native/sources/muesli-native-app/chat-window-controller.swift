@@ -96,15 +96,20 @@ final class ChatWindowModel {
     /// True while the chat's find bar is open, so Escape closes it before the window.
     var findIsOpen = false
     var closeFindRequest = 0
+    /// Whether the chat settings inspector is open, so Escape closes it before the window.
+    var inspectorIsOpen = false
+    var closeInspectorRequest = 0
 
     /// The history sidebar belongs to the meeting chat; the terminal face takes the whole frame.
     var drawsSidebar: Bool { showsSidebar && mode == .chat }
 
-    /// What Escape does in the window, in order: close find, stop an answer, close the window.
-    enum EscapeAction: Equatable { case closeFind, stopAnswer, closeWindow }
+    /// What Escape does in the window, in order: close find, close the chat settings, stop an
+    /// answer, close the window.
+    enum EscapeAction: Equatable { case closeFind, closeInspector, stopAnswer, closeWindow }
 
     func escapeAction(isAnswering: Bool) -> EscapeAction {
         if findIsOpen && mode == .chat { return .closeFind }
+        if inspectorIsOpen && mode == .chat { return .closeInspector }
         return isAnswering ? .stopAnswer : .closeWindow
     }
 
@@ -160,7 +165,9 @@ struct ChatWindowContent: View {
                         windowSidebarVisible: model.showsSidebar,
                         onWindowSidebarToggle: { model.showsSidebar.toggle() },
                         closeFindRequest: model.closeFindRequest,
-                        onFindOpenChange: { model.findIsOpen = $0 }
+                        onFindOpenChange: { model.findIsOpen = $0 },
+                        closeInspectorRequest: model.closeInspectorRequest,
+                        onInspectorOpenChange: { model.inspectorIsOpen = $0 }
                     )
                 }
             }
@@ -181,6 +188,7 @@ struct ChatWindowContent: View {
             if command == .escape {
                 switch model.escapeAction(isAnswering: coordinator.isBusy) {
                 case .closeFind: model.closeFindRequest &+= 1
+                case .closeInspector: model.closeInspectorRequest &+= 1
                 case .stopAnswer: coordinator.stop()
                 case .closeWindow: onClose()
                 }

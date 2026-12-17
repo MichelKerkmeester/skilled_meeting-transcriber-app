@@ -15,7 +15,7 @@ version: 1.0.0.0
 
 The Chat composer offers prepared questions for next steps, decisions, a follow-up email and a weekly recap.
 
-A user meets the actions in the "Prepare a question" submenu of the composer's plus menu. Each action writes a question into the composer so the user can review and edit it before sending.
+A user meets the actions on the "Prepare a question" page of the composer's plus menu. Each action writes a question into the composer so the user can review and edit it before sending.
 
 ---
 
@@ -36,8 +36,8 @@ The menu lists the actions by label: "My next steps", "Decisions", "Draft follow
 | File | Layer | Role |
 |---|---|---|
 | `muesli-native/sources/muesli-native-app/meeting-chat-quick-action.swift` | Shared | line 14: MeetingChatQuickAction declares the prepared prompts and their labels |
-| `muesli-native/sources/muesli-native-app/meeting-chat-view.swift` | Handler | line 1021: prepare fills the composer from the selected action |
-| `muesli-native/sources/muesli-native-app/meeting-chat-coordinator.swift` | Handler | line 683: applyPreparedPrompt applies the prompt scope and text to the composer |
+| `muesli-native/sources/muesli-native-app/meeting-chat-view.swift` | Handler | line 1159: prepare fills the composer from the selected action |
+| `muesli-native/sources/muesli-native-app/meeting-chat-coordinator.swift` | Handler | line 704: applyPreparedPrompt applies the prompt scope and text to the composer |
 
 ### Validation And Tests
 

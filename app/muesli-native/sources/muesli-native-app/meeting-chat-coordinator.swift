@@ -19,6 +19,7 @@ actor MeetingChatWorker {
     func interruptPendingTurns() throws { try store.interruptPendingTurns() }
     func createChat(scope: MeetingChatScope, expectedSourceVersion: Int64? = nil, implicit: Bool = false) throws -> MeetingChatSession { try store.createSession(scope: scope, title: "New chat", expectedSourceVersion: expectedSourceVersion, allowsRequestedMeetingDiscovery: implicit) }
     func updateSession(id: UUID, title: String? = nil, scope: MeetingChatScope? = nil) throws { try store.updateSession(id: id, title: title, scope: scope) }
+    func setSettings(sessionID: UUID, settings: MeetingChatSettings?) throws { try store.setSettings(sessionID: sessionID, settings: settings) }
     func beginTurn(sessionID: UUID, question: String, scope: MeetingChatScope, config: AppConfig, attemptID: UUID, files: [ChatFileReference] = [], skillTitle: String? = nil, recentScope: MeetingChatScope? = nil) throws -> MeetingChatTurn {
         try validateFileSources(sessionID: sessionID)
         return try store.beginTurn(sessionID: sessionID, question: question, scope: scope,
@@ -353,6 +354,16 @@ final class MeetingChatCoordinator {
     private(set) var pendingChatMutations: [UUID: MeetingChatPendingMutation] = [:]
     var isLoadingConversation: Bool { selectedSessionID != nil && turnsSessionID != selectedSessionID }
     private(set) var selectedSessionID: UUID?
+    /// The settings a new chat keeps until its first send creates it. Then they move onto it.
+    private(set) var draftSettings: MeetingChatSettings?
+    /// The open chat's own settings, or the new chat's before it is saved.
+    var currentSettings: MeetingChatSettings? {
+        guard let id = selectedSessionID else { return draftSettings }
+        if let written = writtenSettings[id] { return written }
+        return sessions.first { $0.id == id }?.settings
+    }
+    /// Settings written in this run, read ahead of the history list until it reloads.
+    private var writtenSettings: [UUID: MeetingChatSettings?] = [:]
     @ObservationIgnored private var privacyGeneration = 0
     private(set) var activeRequestID: UUID?
     private(set) var activeTurnID: UUID?
@@ -457,8 +468,18 @@ final class MeetingChatCoordinator {
     }
 
     /// Opening a composer is not a persisted conversation. The first send registers it.
+    /// Stores the open chat's own settings. A chat not yet saved keeps them until its first send.
+    func setSettings(_ settings: MeetingChatSettings?) async {
+        let stored = settings?.isEmpty == true ? nil : settings
+        guard let id = selectedSessionID else { draftSettings = stored; return }
+        writtenSettings.updateValue(stored, forKey: id)
+        do { try await worker.setSettings(sessionID: id, settings: stored); await refreshHistory() }
+        catch { errorMessage = error.localizedDescription }
+    }
+
     func startDraft(scope: MeetingChatScope? = nil) {
         guard !isBusy, !isUpdatingChat else { return }
+        draftSettings = nil
         selectionVersion = UUID()
         selectedSessionID = nil
         turns = []; turnsSessionID = nil
@@ -786,6 +807,11 @@ final class MeetingChatCoordinator {
             requestSessionID = await createChat(scope: composerScope, implicit: !draftHadExplicitScope && composerScope == MeetingChatScopePolicy.empty)
             if let id = requestSessionID {
                 submittedDraftKey = id
+                if let settings = draftSettings {
+                    writtenSettings.updateValue(settings, forKey: id)
+                    try? await worker.setSettings(sessionID: id, settings: settings)
+                    draftSettings = nil
+                }
                 // An implicit first send turns the untitled composer into this chat.
                 // Move its latest text, including edits or a Stop during registration.
                 adoptUntitledComposerDraft(sessionID: id)
@@ -937,7 +963,7 @@ final class MeetingChatCoordinator {
                 phase = "Writing answer"
                 var nextSourceKey = (evidence.passages.compactMap { Int($0.sourceKey.dropFirst()) }.max() ?? 0) + 1
                 let candidate = turn.scope == MeetingChatScopePolicy.empty && turn.skillRecentMeetingScope?.selection == .all
-                let generalChat = candidate ? try await worker.permitsLibrary(sessionID: turn.sessionID) : false
+                let generalChat = candidate && config.chatSearchesLibrary ? try await worker.permitsLibrary(sessionID: turn.sessionID) : false
                 let library = generalChat ? ChatLibraryTools(turn: turn, databaseURL: worker.store.databaseURL) : nil
                 var lastHistoryCursor: String?
                 var historyPages = 0

@@ -46,7 +46,7 @@ You set it in the recap settings under "Automatic recap" and "Generate at".
 | `muesli-native/sources/muesli-native-app/time-turner-todos-view.swift` | Handler | line 168: RecapScheduleSettings presents the schedule controls |
 | `muesli-native/sources/muesli-native-app/time-turner-recap-view.swift` | Handler | TimeTurnerRecapView hosts the "Daily recap settings" popover |
 | `muesli-native/sources/muesli-native-app/muesli-settings-definitions.swift` | Shared | declares the "Automatic recap" choices and the "Generate at" menu |
-| `muesli-native/sources/muesli-native-app/models.swift` | Shared | line 2471: recapSchedule stores the schedule mode |
+| `muesli-native/sources/muesli-native-app/models.swift` | Shared | line 2481: recapSchedule stores the schedule mode |
 
 ### Validation And Tests
 

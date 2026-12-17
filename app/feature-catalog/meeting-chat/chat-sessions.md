@@ -36,7 +36,7 @@ The chat window's sidebar lists saved sessions under a "Recent" heading and a "S
 | File | Layer | Role |
 |---|---|---|
 | `muesli-native/sources/muesli-core/meeting-chat-store.swift` | Shared | line 12: MeetingChatStore creates, lists, updates and deletes chat sessions |
-| `muesli-native/sources/muesli-native-app/meeting-chat-coordinator.swift` | Handler | line 592: selectChat switches to a session and reloads its turns |
+| `muesli-native/sources/muesli-native-app/meeting-chat-coordinator.swift` | Handler | line 613: selectChat switches to a session and reloads its turns |
 | `muesli-native/sources/muesli-native-app/chat-popover-chrome.swift` | Handler | Draws the "Recent" window sidebar list and its "Rename…" and "Delete chat…" actions |
 
 ### Validation And Tests

@@ -179,6 +179,7 @@ enum SettingsSearchIndex {
         .init(heading: "Meeting summaries", destination: .pane(.meetings), rows: [
             .init("Summary backend", setting: "summary_source"),
             .init("Custom executable path", detail: "Override the detected Claude Code CLI"),
+            .init("Chat default model", detail: "New chats start with this model. Meeting summaries keep the backend above."),
             .init("Output token limit", detail: "No added limit lets the model finish naturally. Provider and model limits still apply.", setting: "summary_output_limit"),
             .init("API Format", setting: "custom_llm_format"),
             .init("Endpoint"),

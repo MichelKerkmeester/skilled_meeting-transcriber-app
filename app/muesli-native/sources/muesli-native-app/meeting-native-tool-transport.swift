@@ -80,6 +80,7 @@ enum MeetingNativeToolTransport {
                 ], "required": ["status", "markdown"], "additionalProperties": false]]]
         ]
         if !request.requiresMeetingAnswerFormat { body.removeValue(forKey: "text") }
+        if let temperature = ChatCreativityPolicy.temperature(request.base.config) { body["temperature"] = temperature }
         if let effort {
             var reasoning = ["effort": effort]
             if request.base.onReasoningSummary != nil, effort != "none" { reasoning["summary"] = "auto" }

@@ -203,6 +203,14 @@ public struct MeetingChatStore: Sendable {
             try saveSession(session, db: db)
         } }
     }
+    /// Stores one chat's own settings. Empty settings are stored as none.
+    public func setSettings(sessionID: UUID, settings: MeetingChatSettings?) throws {
+        try connection { db in try MeetingChatSQL.transaction(db: db) {
+            var session = try session(sessionID, db: db)
+            session.settings = settings?.isEmpty == true ? nil : settings
+            try saveSession(session, db: db)
+        } }
+    }
     public func setFileAttachments(sessionID: UUID, files: [ChatFileReference]) throws {
         guard files.count <= 5 else { throw MeetingChatError.promptTooLarge }
         try connection { db in try MeetingChatSQL.transaction(db: db) {

@@ -16,6 +16,21 @@ struct MeetingTextGenerationRequest {
     var onReasoningSummary: (@Sendable (String) async -> Void)? = nil
     var outputTokenLimit: Int? = nil
     var images: [ChatImageInput] = []
+
+    /// Every chat request passes through here, so a chat's standing instructions reach the
+    /// compatibility path and the native tool path alike. A summary config never carries any.
+    init(system: String, user: String, config: AppConfig, maxOutputTokens: Int = 1_500, sessionID: UUID = UUID(),
+         onReasoningSummary: (@Sendable (String) async -> Void)? = nil, outputTokenLimit: Int? = nil,
+         images: [ChatImageInput] = []) {
+        self.system = ChatRequestOverlay.system(system, instructions: config.chatInstructions)
+        self.user = user
+        self.config = config
+        self.maxOutputTokens = maxOutputTokens
+        self.sessionID = sessionID
+        self.onReasoningSummary = onReasoningSummary
+        self.outputTokenLimit = outputTokenLimit
+        self.images = images
+    }
 }
 
 // MARK: - 3. MEETING TEXT GENERATING
@@ -266,6 +281,15 @@ struct MeetingTextGenerationClient: MeetingTextGenerating {
                 body["max_completion_tokens"] = body.removeValue(forKey: "max_tokens")
             }
         default: throw MeetingTextGenerationError.invalidEndpoint
+        }
+        if let temperature = ChatCreativityPolicy.temperature(config) {
+            if provider == .ollama {
+                var options = body["options"] as? [String: Any] ?? [:]
+                options["temperature"] = temperature
+                body["options"] = options
+            } else {
+                body["temperature"] = temperature
+            }
         }
         if !input.images.isEmpty {
             guard [.openAI, .openRouter, .anthropic].contains(provider) else { throw ChatFileError.unsupportedProvider }

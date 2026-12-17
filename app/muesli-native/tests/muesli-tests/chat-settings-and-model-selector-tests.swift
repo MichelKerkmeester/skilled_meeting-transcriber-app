@@ -1,0 +1,365 @@
+// ───────────────────────────────────────────────────────────────
+// MODULE: Chat Settings And Model Selector Tests
+// ───────────────────────────────────────────────────────────────
+// SPDX-License-Identifier: MIT
+import AppKit
+import Foundation
+import Testing
+@testable import MuesliCore
+@testable import MuesliNativeApp
+
+private enum ChatSettingsTestSources {
+    static func source(_ name: String) throws -> String {
+        let url = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("sources/muesli-native-app/" + name)
+        return try String(contentsOf: url, encoding: .utf8)
+    }
+}
+
+// MARK: - SETTINGS AND OVERLAY
+@Suite("Chat model settings")
+struct ChatModelSettingsTests {
+    @Test("a session saved before chats had settings decodes with none, and settings round-trip")
+    func oldSessionsDecode() throws {
+        let session = MeetingChatSession(id: UUID(), title: "Plan", scope: MeetingChatScope(), createdAt: Date(timeIntervalSince1970: 1),
+                                         updatedAt: Date(timeIntervalSince1970: 2), contextStartOrdinal: 0)
+        var object = try #require(JSONSerialization.jsonObject(with: JSONEncoder().encode(session)) as? [String: Any])
+        object.removeValue(forKey: "settings")
+        let old = try JSONDecoder().decode(MeetingChatSession.self, from: JSONSerialization.data(withJSONObject: object))
+        #expect(old.settings == nil)
+        var updated = session
+        updated.settings = MeetingChatSettings(backend: "anthropic", model: "claude-opus-5-5", creativity: "low", instructions: "Short.")
+        let decoded = try JSONDecoder().decode(MeetingChatSession.self, from: JSONEncoder().encode(updated))
+        #expect(decoded.settings == updated.settings)
+        #expect(MeetingChatSettings().isEmpty)
+        #expect(!MeetingChatSettings(searchesLibrary: false).isEmpty)
+    }
+
+    @Test("a chat's settings win over the chat default, which wins over the summary settings")
+    func overlayPrecedence() {
+        var base = AppConfig()
+        base.meetingSummaryBackend = MeetingSummaryBackendOption.chatGPT.backend
+        base.chatGPTModel = "gpt-6-luna"
+        // No chat default: chats follow the summary model.
+        let plain = ChatRequestOverlay.config(base: base, session: nil)
+        #expect(plain.meetingSummaryBackend == "chatgpt")
+        #expect(MeetingTextGenerationClient.model(plain) == "gpt-6-luna")
+        #expect(plain.chatInstructions.isEmpty)
+        #expect(plain.chatCreativity == nil)
+        #expect(plain.chatSearchesLibrary)
+        // A chat default moves chats only.
+        base.chatDefault = MeetingChatSettings(backend: "anthropic", model: "claude-opus-5-5", instructions: "Be brief.")
+        let fromDefault = ChatRequestOverlay.config(base: base, session: nil)
+        #expect(fromDefault.meetingSummaryBackend == "anthropic")
+        #expect(fromDefault.anthropicModel == "claude-opus-5-5")
+        #expect(fromDefault.chatInstructions == "Be brief.")
+        #expect(base.meetingSummaryBackend == "chatgpt")
+        // A chat's own model wins, and a field it leaves unset falls through to the default.
+        let session = MeetingChatSettings(backend: "anthropic", model: "claude-haiku-4-5-20251001", creativity: "high", searchesLibrary: false)
+        let chat = ChatRequestOverlay.config(base: base, session: session)
+        #expect(chat.anthropicModel == "claude-haiku-4-5-20251001")
+        #expect(chat.chatInstructions == "Be brief.")
+        #expect(chat.chatCreativity == .high)
+        #expect(!chat.chatSearchesLibrary)
+        // A chat that names only a provider uses that provider's default model, not the default's.
+        let providerOnly = ChatRequestOverlay.config(base: base, session: MeetingChatSettings(backend: "chatgpt"))
+        #expect(providerOnly.meetingSummaryBackend == "chatgpt")
+        #expect(MeetingTextGenerationClient.model(providerOnly) == "gpt-6-luna")
+    }
+
+    @Test("choosing a model keeps the chat's other settings and drops a thinking level it cannot use")
+    func choosingKeepsSettings() {
+        let current = MeetingChatSettings(backend: "chatgpt", model: "gpt-6.1-sol", reasoningEffort: "xhigh", creativity: "low", instructions: "Bullets.")
+        let choice = ChatModelChoice(provider: .anthropic, modelID: "claude-opus-5-5", name: "Claude Opus 5.5", badges: [])
+        let next = ChatRequestOverlay.choosing(choice, in: current)
+        #expect(next.backend == "anthropic")
+        #expect(next.model == "claude-opus-5-5")
+        #expect(next.instructions == "Bullets.")
+        #expect(next.creativity == "low")
+        #expect(next.reasoningEffort == nil)
+    }
+
+    @Test("the chat default is stored and the request-only fields never are")
+    func configCoding() throws {
+        var config = AppConfig()
+        config.chatDefault = MeetingChatSettings(backend: "anthropic", model: "claude-opus-5-5")
+        config.chatInstructions = "Never stored."
+        config.chatCreativity = .maximum
+        config.chatSearchesLibrary = false
+        let data = try JSONEncoder().encode(config)
+        let json = String(decoding: data, as: UTF8.self)
+        #expect(json.contains("\"chat_default\""))
+        #expect(!json.contains("Never stored."))
+        let decoded = try JSONDecoder().decode(AppConfig.self, from: data)
+        #expect(decoded.chatDefault == config.chatDefault)
+        #expect(decoded.chatInstructions.isEmpty)
+        #expect(decoded.chatCreativity == nil)
+        #expect(decoded.chatSearchesLibrary)
+        // A config written before the chat default existed keeps chats on the summary model.
+        let legacy = try JSONDecoder().decode(AppConfig.self, from: Data("{}".utf8))
+        #expect(legacy.chatDefault == nil)
+    }
+
+    @Test("model names read as people say them, never as raw ids")
+    func displayNames() {
+        #expect(ChatModelCatalog.displayName(provider: .claudeCode, model: "sonnet") == "Claude Sonnet")
+        #expect(ChatModelCatalog.displayName(provider: .anthropic, model: "claude-sonnet-5-5") == "Claude Sonnet 5.5")
+        #expect(ChatModelCatalog.displayName(provider: .anthropic, model: "") == "Claude Sonnet 5.5")
+        #expect(ChatModelCatalog.displayName(provider: .openRouter, model: "stepfun/step-3.5-flash:free",
+                                             openRouterModels: SummaryModelPreset.openRouterModels) == "Step 3.5 Flash")
+        #expect(ChatModelCatalog.displayName(provider: .claudeCode, model: "") == "Claude Code default")
+        #expect(ChatModelCatalog.displayName(provider: .customLLM, model: "my-model") == "my-model")
+        #expect(ChatModelCatalog.cleaned("GPT-6.1 Sol (default)") == "GPT-6.1 Sol")
+        #expect(ChatModelCatalog.contextLabel(1_050_000) == "1M")
+        #expect(ChatModelCatalog.contextLabel(200_000) == "200K")
+    }
+
+    @Test("creativity reaches only the providers that accept a temperature")
+    func creativitySupport() {
+        #expect(ChatCreativityPolicy.unsupportedReason(provider: .claudeCode, model: "sonnet") != nil)
+        #expect(ChatCreativityPolicy.unsupportedReason(provider: .chatGPT, model: "gpt-6.1-sol") != nil)
+        #expect(ChatCreativityPolicy.unsupportedReason(provider: .gemmaMLX, model: "") != nil)
+        #expect(ChatCreativityPolicy.unsupportedReason(provider: .anthropic, model: "claude-opus-5-5") == nil)
+        #expect(ChatCreativityPolicy.unsupportedReason(provider: .ollama, model: "qwen3.5") == nil)
+        #expect(ChatCreativityPolicy.unsupportedReason(provider: .openRouter, model: "openai/o3") != nil)
+        for preset in SummaryModelPreset.openAIModels {
+            let reasoning = !ReasoningEffortPolicy.selectableEfforts(for: preset.id).isEmpty
+            #expect((ChatCreativityPolicy.unsupportedReason(provider: .openAI, model: preset.id) != nil) == reasoning)
+        }
+        #expect(ChatCreativity.none.temperature(unitScale: true) == 0)
+        #expect(ChatCreativity.maximum.temperature(unitScale: true) == 1)
+        #expect(ChatCreativity.maximum.temperature(unitScale: false) < 2)
+        var config = AppConfig()
+        config.meetingSummaryBackend = MeetingSummaryBackendOption.claudeCode.backend
+        config.chatCreativity = .high
+        #expect(ChatCreativityPolicy.temperature(config) == nil)
+        config.meetingSummaryBackend = MeetingSummaryBackendOption.anthropic.backend
+        #expect(ChatCreativityPolicy.temperature(config) == 0.75)
+        config.chatCreativity = nil
+        #expect(ChatCreativityPolicy.temperature(config) == nil)
+    }
+
+    @Test("a chat request carries the chat's instructions and temperature, and a title request neither")
+    func requestCarriesChatSettings() throws {
+        var config = AppConfig()
+        config.meetingSummaryBackend = MeetingSummaryBackendOption.ollama.backend
+        config.chatInstructions = "Answer in three bullets."
+        config.chatCreativity = .low
+        let request = MeetingTextGenerationRequest(system: "Fixed rules.", user: "Q", config: config)
+        #expect(request.system.hasPrefix("Fixed rules."))
+        #expect(request.system.contains(ChatRequestOverlay.instructionsMarker))
+        #expect(request.system.contains("Answer in three bullets."))
+        // Rebuilding a request from one that already carries the block adds it once.
+        let again = MeetingTextGenerationRequest(system: request.system, user: "Q", config: config)
+        #expect(again.system.components(separatedBy: ChatRequestOverlay.instructionsMarker).count == 2)
+        let urlRequest = try MeetingTextGenerationClient.makeRequest(request, credential: "")
+        let body = try #require(JSONSerialization.jsonObject(with: urlRequest.httpBody ?? Data()) as? [String: Any])
+        let options = try #require(body["options"] as? [String: Any])
+        #expect(options["temperature"] as? Double == 0.3)
+        let title = try MeetingChatClient.conversationTitleRequest(question: "Q", answer: "A", config: config, sessionID: UUID())
+        #expect(!title.system.contains(ChatRequestOverlay.instructionsMarker))
+        #expect(title.config.chatCreativity == nil)
+        // A summary config carries no chat settings, so its request is unchanged.
+        let summary = MeetingTextGenerationRequest(system: "Summary rules.", user: "T", config: AppConfig())
+        #expect(summary.system == "Summary rules.")
+    }
+}
+
+// MARK: - PICKER
+@MainActor
+@Suite("Chat model picker")
+struct ChatModelPickerTests {
+    private func context(_ groups: [ChatModelGroup], current: String, defaultKey: String) -> ChatModelPickerContext {
+        ChatModelPickerContext(groups: groups, currentKey: current, defaultKey: defaultKey, effort: nil, creativity: .medium)
+    }
+
+    private final class Log { var chosen: [String] = []; var defaults: [String] = []; var creativity: [ChatCreativity?] = [] }
+
+    private func actions(_ log: Log) -> ChatModelPickerActions {
+        ChatModelPickerActions(choose: { log.chosen.append($0.id) }, makeDefault: { log.defaults.append($0.id) },
+                               setEffort: { _, _ in }, setCreativity: { log.creativity.append($0) },
+                               openChatSettings: {}, connectProvider: {})
+    }
+
+    @Test("connected providers list in a fixed order with their models and capability badges")
+    func groupsAndBadges() throws {
+        let groups = ChatModelCatalog.groups(config: AppConfig(), openRouterModels: [],
+                                             isConnected: { [.claudeCode, .anthropic].contains($0) })
+        #expect(groups.map(\.provider) == [.anthropic, .claudeCode])
+        let opus = try #require(groups[0].choices.first { $0.modelID == "claude-opus-5-5" })
+        #expect(opus.name == "Claude Opus 5.5")
+        #expect(opus.badges.contains(.vision))
+        #expect(opus.badges.contains(.context(1_000_000)))
+        #expect(groups[1].choices.map(\.name).contains("Claude Sonnet"))
+        let local = ChatModelCatalog.badges(provider: .ollama, model: "qwen3.5", contextTokens: nil)
+        #expect(local == [.onThisMac])
+        let filtered = ChatModelCatalog.filtered(groups, query: "opus")
+        #expect(filtered.flatMap(\.choices).allSatisfy { $0.name.localizedCaseInsensitiveContains("opus") })
+        #expect(ChatModelCatalog.filtered(groups, query: "claude code").map(\.provider) == [.claudeCode])
+    }
+
+    @Test("rows mark this chat's model and the default, Command-Return makes a default and Right opens settings")
+    func sectionsAndRows() throws {
+        let log = Log()
+        let groups = ChatModelCatalog.groups(config: AppConfig(), openRouterModels: [], isConnected: { $0 == .anthropic })
+        let opus = ChatModelCatalog.key(provider: .anthropic, model: "claude-opus-5-5")
+        let sonnet = ChatModelCatalog.key(provider: .anthropic, model: "claude-sonnet-5-5")
+        let sections = ChatModelPickerSections.make(context(groups, current: opus, defaultKey: sonnet), actions: actions(log))
+        #expect(sections.first?.title == "Anthropic")
+        #expect(sections.last?.actions.map(\.title) == [ChatModelPickerSections.chatSettingsTitle, ChatModelPickerSections.connectTitle])
+        let rows = sections[0].actions
+        let opusRow = try #require(rows.first { $0.id == "model:" + opus })
+        let sonnetRow = try #require(rows.first { $0.id == "model:" + sonnet })
+        #expect(opusRow.isChosen && opusRow.symbol == "checkmark")
+        #expect(!sonnetRow.isChosen)
+        #expect(sonnetRow.badges.first?.text == "Default")
+        #expect(rows.allSatisfy { $0.badges.count <= 2 })
+        sonnetRow.perform()
+        sonnetRow.alternate?.perform()
+        #expect(log.chosen == [sonnet])
+        #expect(log.defaults == [sonnet])
+        let page = try #require(opusRow.detail?.sections)
+        let creativity = try #require(page.first { $0.id == "creativity" })
+        #expect(creativity.actions.map(\.title) == ["Provider default", "None", "Low", "Medium", "High", "Maximum"])
+        #expect(creativity.actions.first { $0.isChosen }?.title == "Medium")
+        creativity.actions[1].perform()
+        #expect(log.creativity == [ChatCreativity.none])
+        #expect(page.last?.actions.first?.title == ChatModelPickerSections.makeDefaultTitle)
+        #expect(ChatModelPickerSections.footer.contains("⌘↵"))
+    }
+
+    @Test("a model whose provider sets its own sampling shows why creativity is off")
+    func creativityOffRow() throws {
+        let groups = ChatModelCatalog.groups(config: AppConfig(), openRouterModels: [], isConnected: { $0 == .claudeCode })
+        let sonnet = try #require(groups.first?.choices.first)
+        let page = ChatModelPickerSections.settingsPage(sonnet, context: context(groups, current: sonnet.id, defaultKey: ""),
+                                                        actions: actions(Log()))
+        let creativity = try #require(page.first { $0.id == "creativity" })
+        #expect(creativity.actions.count == 1)
+        #expect(creativity.actions[0].isEnabled == false)
+        #expect(creativity.actions[0].title == "Claude Code sets its own sampling.")
+    }
+
+    @Test("the Menu panel runs Command-Return, opens a row's page on Right and comes back on Left")
+    func panelKeys() throws {
+        var alternateRuns = 0
+        var performed = 0
+        let detail = MuesliActionDetail(title: "Opus", sections: [MuesliActionSection(id: "d", actions: [
+            MuesliAction(id: "inner", title: "Inner", symbol: "star"),
+        ])])
+        let row = MuesliAction(id: "row", title: "Opus", symbol: "sparkle",
+                               alternate: MuesliActionAlternate(title: "Default") { alternateRuns += 1 },
+                               detail: detail, perform: { performed += 1 })
+        let coordinator = MuesliContextMenuCoordinator()
+        let request = MuesliContextMenuRequest(itemID: "picker", title: "Model", sections: [MuesliActionSection(id: "s", actions: [row])],
+                                               anchor: .zero, pointX: 0)
+        coordinator.open(request)
+        #expect(coordinator.handleKey(.shortcut(MuesliShortcut(key: .rightArrow))))
+        #expect(coordinator.panel.pages.count == 1)
+        #expect(coordinator.selectedID == "inner")
+        #expect(coordinator.handleKey(.shortcut(MuesliShortcut(key: .leftArrow))))
+        #expect(coordinator.panel.pages.isEmpty)
+        #expect(coordinator.isOpen)
+        #expect(coordinator.handleKey(.shortcut(MuesliShortcut(key: .returnKey, [.command]))))
+        #expect(alternateRuns == 1)
+        #expect(performed == 0)
+        #expect(!coordinator.isOpen)
+        coordinator.open(request)
+        #expect(coordinator.handleKey(.activate))
+        #expect(performed == 1)
+    }
+
+    @Test("a stepped slider steps, clamps, starts unset from its middle and snaps a drag to the nearest step")
+    func steppedSliderLogic() {
+        #expect(MuesliSteppedSliderLogic.stepped(nil, by: 1, count: 5) == 2)
+        #expect(MuesliSteppedSliderLogic.stepped(4, by: 1, count: 5) == 4)
+        #expect(MuesliSteppedSliderLogic.stepped(0, by: -1, count: 5) == 0)
+        #expect(MuesliSteppedSliderLogic.stepped(2, by: -1, count: 5) == 1)
+        #expect(MuesliSteppedSliderLogic.index(at: 0, width: 200, count: 5) == 0)
+        #expect(MuesliSteppedSliderLogic.index(at: 120, width: 200, count: 5) == 2)
+        #expect(MuesliSteppedSliderLogic.index(at: 999, width: 200, count: 5) == 4)
+        #expect(MuesliSteppedSliderLogic.offset(of: 2, width: 200, count: 5) == 100)
+    }
+}
+
+// MARK: - COMPOSER, INSPECTOR AND KEYS
+@MainActor
+@Suite("Chat composer row and keys")
+struct ChatComposerRowTests {
+    @Test("the plus, the placeholder, the caret and Send share one centre line at every zoom")
+    func oneCentreLine() {
+        for scale in [CGFloat(1), 1.25, 1.5] {
+            let metrics = ChatPopoverMetrics(scale: scale)
+            let lineHeight = 17 * scale
+            let centres = metrics.oneLineCentres(lineHeight: lineHeight)
+            #expect(abs(centres.plus - centres.send) < 0.01)
+            #expect(abs(centres.placeholder - centres.caret) < 0.01)
+            #expect(abs(centres.plus - centres.caret) < 0.6 * scale)
+            #expect(metrics.plusButtonSize == metrics.sendButtonSize)
+            #expect(metrics.plusButtonSize == 24 * scale)
+            #expect(metrics.placeholderTop == metrics.composerTextInset)
+        }
+        #expect(ChatPopoverMetrics.fixed.placeholderLeading == ChatPopoverMetrics.editorLineFragmentPadding)
+    }
+
+    @Test("the docked composer is filled so rows never scroll under it, and floating or folded it is not")
+    func dockedComposerFill() throws {
+        #expect(ChatPopoverMetrics.dockedComposerFillOpacity(floats: false, collapsed: false) == 1)
+        #expect(ChatPopoverMetrics.dockedComposerFillOpacity(floats: true, collapsed: false) == 0)
+        #expect(ChatPopoverMetrics.dockedComposerFillOpacity(floats: false, collapsed: true) == 0)
+        let dashboard = try ChatSettingsTestSources.source("dashboard-root-view.swift")
+        #expect(dashboard.contains("ChatPopoverMetrics.dockedComposerFillOpacity(floats: floats, collapsed: collapsed)"))
+    }
+
+    @Test("the model and chat settings keys are free of the main menu and join the shortcuts table")
+    func keyCollisions() throws {
+        let menu = AppDelegate().standardMenus().mainMenu
+        #expect(!ChatPopoverKeys.modelPicker.isOwned(by: menu))
+        #expect(!ChatPopoverKeys.chatSettings.isOwned(by: menu))
+        let keys: [MuesliShortcut] = [ChatPopoverKeys.find, ChatPopoverKeys.toggleWindow, ChatPopoverKeys.modelPicker, ChatPopoverKeys.chatSettings]
+        #expect(Set(keys).count == keys.count)
+        let entries = ShortcutsTableLogic.entries(config: AppConfig(), menu: menu)
+        let model = try #require(entries.first { $0.title == "Choose the chat model" })
+        let inspector = try #require(entries.first { $0.title == "Show chat settings" })
+        #expect(model.binding == .fixed(ChatPopoverKeys.modelPicker))
+        #expect(inspector.binding == .fixed(ChatPopoverKeys.chatSettings))
+        #expect(ChatPopoverKeys.surfaceKeys.isSuperset(of: [ChatPopoverKeys.modelPicker, ChatPopoverKeys.chatSettings]))
+    }
+
+    @Test("the inspector docks only in a wide chat window, and Escape closes it after find and before the window")
+    func inspectorPlacementAndEscape() {
+        let metrics = ChatPopoverMetrics.fixed
+        #expect(metrics.inspectorDocks(surface: .window, width: 720))
+        #expect(!metrics.inspectorDocks(surface: .window, width: 719))
+        #expect(!metrics.inspectorDocks(surface: .panel, width: 1_200))
+        let model = ChatWindowModel()
+        model.inspectorIsOpen = true
+        #expect(model.escapeAction(isAnswering: true) == .closeInspector)
+        model.findIsOpen = true
+        #expect(model.escapeAction(isAnswering: false) == .closeFind)
+        model.findIsOpen = false
+        model.inspectorIsOpen = false
+        #expect(model.escapeAction(isAnswering: false) == .closeWindow)
+    }
+
+    @Test("the header chip, the plus and the inspector menus are the app's Menu panel, with no native menu")
+    func customMenusOnly() throws {
+        let view = try ChatSettingsTestSources.source("meeting-chat-view.swift")
+        let plus = try #require(view.range(of: "private func composerPlusMenu"))
+        let plusMenu = String(view[plus.lowerBound...].prefix(2_400))
+        #expect(plusMenu.contains("MuesliMenuTrigger("))
+        #expect(!plusMenu.contains("Menu {"))
+        #expect(!plusMenu.contains(".menuStyle("))
+        #expect(view.contains("private var modelChip: some View {\n        MuesliMenuTrigger("))
+        #expect(!view.contains("showModelPicker"))
+        let inspector = try ChatSettingsTestSources.source("chat-settings-inspector.swift")
+        #expect(!inspector.contains("Menu {"))
+        #expect(!inspector.contains("Picker("))
+        #expect(inspector.contains("MuesliSteppedSlider("))
+        for file in ["chat-settings-inspector.swift", "chat-model-picker.swift", "chat-model-catalog.swift", "muesli-stepped-slider.swift"] {
+            let text = try ChatSettingsTestSources.source(file)
+            #expect(!text.contains("Color(red:") && !text.contains("NSColor(") && !text.contains("Color(hex:"), "raw colour in \(file)")
+        }
+    }
+}

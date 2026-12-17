@@ -2254,11 +2254,11 @@ See [`meeting-chat/chat-attachments.md`](meeting-chat/chat-attachments.md) for f
 
 #### Description
 
-The model menu chooses the provider, the model and the thinking level that answer meeting chats and summaries.
+The model chip opens a searchable picker grouped by provider, and the chat settings panel sets this chat's model, thinking, creativity, instructions and tools.
 
 #### Current Reality
 
-Upstream feature. It starts at `MeetingChatModelPicker` in `meeting-chat-model-picker.swift`.
+Fork-changed feature (chat-settings-and-model-selector). It starts at `ChatModelPickerSections` in `chat-model-picker.swift` and `ChatSettingsInspector` in `chat-settings-inspector.swift`. Each chat keeps its own model over a chat default, and meeting summaries keep theirs.
 
 #### Source Files
 

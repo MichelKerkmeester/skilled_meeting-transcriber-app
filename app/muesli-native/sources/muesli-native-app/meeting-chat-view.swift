@@ -33,7 +33,12 @@ struct MeetingChatView: View {
     var closeFindRequest = 0
     /// Tells the chat window whether find is open, so Escape closes find first.
     var onFindOpenChange: ((Bool) -> Void)? = nil
+    /// Changes when the chat window asks an open chat settings inspector to close.
+    var closeInspectorRequest = 0
+    /// Tells the chat window whether the inspector is open, so Escape closes it before the window.
+    var onInspectorOpenChange: ((Bool) -> Void)? = nil
     @Environment(\.chatPanelRenderExpanded) private var renderExpanded
+    @Environment(\.chatSettingsRenderOpen) private var renderSettingsOpen
     @State private var expanded = false
     @State private var showHistory = false
     @State private var skillIndex = 0
@@ -47,7 +52,11 @@ struct MeetingChatView: View {
         return query
     }
     @State private var showScope = false
-    @State private var showModelPicker = false
+    /// True while the model picker, the plus menu or an inspector menu is open, so the folded
+    /// panel stays drawn under its anchored Menu panel.
+    @State private var menuOpen = false
+    @State private var showInspector = false
+    @State private var surfaceWidth: CGFloat = 0
     @State private var showFilePicker = false
     @State private var citation: MeetingChatCitation?
     @State private var deletingChat: UUID?
@@ -85,7 +94,13 @@ struct MeetingChatView: View {
         if case .meetings(let ids) = coordinator.scope.selection { return ids }
         return nil
     }
-    private var requestConfig: AppConfig { appState.config }
+    /// The chat's own settings over the chat default over the summary settings, for this chat only.
+    private var requestConfig: AppConfig {
+        ChatRequestOverlay.config(base: appState.config, session: coordinator.currentSettings)
+    }
+    private var requestProvider: MeetingSummaryBackendOption {
+        MeetingSummaryBackendOption.resolved(requestConfig.meetingSummaryBackend)
+    }
     private var thinkingLabel: String? {
         guard [MeetingSummaryBackendOption.chatGPT.backend, MeetingSummaryBackendOption.openAI.backend].contains(requestConfig.meetingSummaryBackend) else { return nil }
         return ReasoningEffortPolicy.resolvedEffort(for: MeetingTextGenerationClient.model(requestConfig), preferred: requestConfig.meetingSummaryReasoningEffort)?.label
@@ -107,9 +122,8 @@ struct MeetingChatView: View {
             searchActive: appState.isSearchActive, folderID: appState.selectedFolderID)
     }
     private var modelName: String {
-        MeetingSummaryBackendOption.resolved(requestConfig.meetingSummaryBackend) == .gemmaMLX
-            ? (Gemma4LiteRTModel.generalPurpose.first { $0.nativeChatModelID == requestConfig.gemmaChatModel }?.label ?? "Gemma 4")
-            : MeetingTextGenerationClient.model(requestConfig)
+        ChatModelCatalog.displayName(provider: requestProvider, model: MeetingTextGenerationClient.model(requestConfig),
+                                     config: requestConfig, openRouterModels: appState.openRouterSummaryModels)
     }
     private var headerTitle: String {
         selectedSessionTitle ?? "New chat"
@@ -130,13 +144,140 @@ struct MeetingChatView: View {
     var body: some View {
         // Share one canonical catalog across every setting control on this surface.
         let _ = appState.config
-        return chatContent.environment(\.muesliSettingDefinitions, controller.settingsDefinitions())
+        return chatWithInspector.environment(\.muesliSettingDefinitions, controller.settingsDefinitions())
             .aiElementsTheme(MuesliTheme.metrics.chatElements)
             .font(MuesliTheme.body())
     }
 
     private var showsHeader: Bool {
         surface == .window || expanded || (!composerIsCompact && coordinator.selectedSessionID != nil)
+    }
+
+    /// A key that names this surface, so the panel and the window anchor their own menus.
+    private var surfaceID: String { surface == .window ? "window" : "panel" }
+    private var modelChipID: String { "chat.modelChip." + surfaceID }
+    private var inspectorDocks: Bool { ChatPopoverMetrics.live.inspectorDocks(surface: surface, width: surfaceWidth) }
+
+    // MARK: - MODEL PICKER
+    private var pickerContext: ChatModelPickerContext {
+        let base = appState.config
+        let defaultConfig = ChatRequestOverlay.config(base: base, session: nil)
+        let defaultProvider = MeetingSummaryBackendOption.resolved(defaultConfig.meetingSummaryBackend)
+        return ChatModelPickerContext(
+            groups: ChatModelCatalog.groups(config: base, openRouterModels: appState.openRouterSummaryModels,
+                                            isConnected: { provider in
+                                                provider == requestProvider || controller.canUseSummaryProvider(provider)
+                                            }),
+            currentKey: ChatModelCatalog.key(provider: requestProvider, model: MeetingTextGenerationClient.model(requestConfig)),
+            defaultKey: ChatModelCatalog.key(provider: defaultProvider, model: MeetingTextGenerationClient.model(defaultConfig)),
+            effort: requestConfig.meetingSummaryReasoningEffort,
+            creativity: requestConfig.chatCreativity)
+    }
+
+    private var pickerActions: ChatModelPickerActions {
+        ChatModelPickerActions(
+            choose: { choice in setChatSettings(ChatRequestOverlay.choosing(choice, in: coordinator.currentSettings)) },
+            makeDefault: { choice in setChatDefault(model: choice) },
+            setEffort: { choice, effort in
+                var next = ChatRequestOverlay.choosing(choice, in: coordinator.currentSettings)
+                next.reasoningEffort = effort.rawValue
+                setChatSettings(next)
+            },
+            setCreativity: { value in
+                var next = coordinator.currentSettings ?? MeetingChatSettings()
+                next.creativity = value?.rawValue
+                setChatSettings(next)
+            },
+            openChatSettings: { setInspector(true) },
+            connectProvider: { openSettings() })
+    }
+
+    private var pickerSections: [MuesliActionSection] {
+        ChatModelPickerSections.make(pickerContext, actions: pickerActions)
+    }
+
+    private func setChatSettings(_ settings: MeetingChatSettings?) {
+        Task { await coordinator.setSettings(settings) }
+    }
+
+    /// Makes a model the one new chats start from. Meeting summaries keep their own model.
+    private func setChatDefault(model choice: ChatModelChoice) {
+        var next = appState.config.chatDefault ?? MeetingChatSettings()
+        next.backend = choice.provider.backend
+        next.model = choice.modelID
+        controller.updateConfig { $0.chatDefault = next }
+    }
+
+    /// Saves this chat's settings in force as the default for new chats.
+    private func saveChatDefault() {
+        let effective = ChatRequestOverlay.effective(session: coordinator.currentSettings, chatDefault: appState.config.chatDefault)
+        var next = effective
+        next.backend = requestProvider.backend
+        next.model = MeetingTextGenerationClient.model(requestConfig)
+        controller.updateConfig { $0.chatDefault = next }
+    }
+
+    private func setInspector(_ open: Bool) {
+        guard showInspector != open else { return }
+        showInspector = open
+        if open, surface == .panel, docked { expanded = true }
+        onInspectorOpenChange?(open)
+    }
+
+    private var modelChip: some View {
+        MuesliMenuTrigger(itemID: modelChipID,
+                          title: ChatPopoverMetrics.modelChipLabel(model: modelName, thinking: thinkingLabel),
+                          sections: pickerSections, keepsSectionTitles: true,
+                          placeholder: ChatModelPickerSections.placeholder, footer: ChatModelPickerSections.footer,
+                          width: MuesliListMetrics.pickerPanelWidth, help: ChatPopoverCopy.modelHelp,
+                          onOpen: { menuOpen = true }, onClose: { menuOpen = false }) {
+            ChatModelChipLabel(glyph: ChatModelCatalog.glyph(for: requestProvider), text: headerModelText)
+        }
+        .accessibilityIdentifier(ChatPopoverIdentifiers.modelChip)
+    }
+
+    private var inspector: some View {
+        ChatSettingsInspector(
+            settings: coordinator.currentSettings,
+            requestConfig: requestConfig,
+            modelText: headerModelText,
+            modelGlyph: ChatModelCatalog.glyph(for: requestProvider),
+            pickerSections: pickerSections,
+            surfaceID: surfaceID,
+            scopeLabel: scopeLabel,
+            docks: inspectorDocks,
+            onChange: { setChatSettings($0) },
+            onSaveDefault: { saveChatDefault() },
+            onChooseScope: { showScope = true },
+            onPickerOpenChange: { menuOpen = $0 },
+            onClose: { setInspector(false) })
+    }
+
+    /// The conversation with the chat settings inspector: docked beside it in a wide chat window,
+    /// over it in the floating panel and a narrow window, where Escape closes it first.
+    private var chatWithInspector: some View {
+        HStack(spacing: 0) {
+            chatContent
+            if showInspector && inspectorDocks { inspector }
+        }
+        .overlay(alignment: .trailing) {
+            if showInspector && !inspectorDocks { inspector }
+        }
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { surfaceWidth = $0 }
+        .muesliKeyMonitor(isActive: showsHeader || showInspector, editorShortcuts: ChatPopoverKeys.surfaceKeys) { command, _ in
+            if MuesliContextMenuCoordinator.isAnyOpen { return false }
+            // The chat window orders Escape itself. The panel closes an open inspector first.
+            if command == .escape, showInspector, surface == .panel { setInspector(false); return true }
+            if command == .shortcut(ChatPopoverKeys.modelPicker), showsHeader, !coordinator.isBusy {
+                menuOpen = true
+                if !MuesliSecondaryClickRegistry.shared.trigger(itemID: modelChipID) { menuOpen = false }
+                return true
+            }
+            if command == .shortcut(ChatPopoverKeys.chatSettings) { setInspector(!showInspector); return true }
+            return false
+        }
+        .onChange(of: closeInspectorRequest) { _, _ in setInspector(false) }
+        .onAppear { if renderSettingsOpen { setInspector(true) } }
     }
 
     private var chatContent: some View {
@@ -277,21 +418,18 @@ struct MeetingChatView: View {
         let metrics = ChatPopoverMetrics.live
         return ChatHeaderBar(
             title: headerTitle,
-            modelText: headerModelText,
             scopeText: headerScopeText,
             isBusy: coordinator.isBusy || coordinator.isUpdatingChat,
+            settingsOpen: showInspector,
             onNewChat: { startNewChat() },
-            onModel: { showModelPicker = true },
             onScope: { showScope = true },
             onSearch: { openFind() },
-            onSettings: { openSettings() },
+            onSettings: { setInspector(!showInspector) },
             leading: { headerLeading },
+            modelChip: { modelChip },
             skills: { skillsMenuButton(metrics: metrics) },
             trailing: { headerTrailing(metrics: metrics) }
         )
-        .popover(isPresented: $showModelPicker, arrowEdge: .bottom) {
-            MeetingChatModelPicker(appState: appState, controller: controller)
-        }
     }
 
     @ViewBuilder
@@ -477,7 +615,7 @@ struct MeetingChatView: View {
     /// drawn, as the panel does once expanded.
     private var composerIsCompact: Bool {
         surface == .panel && docked && !composerFocused && coordinator.composerDraft.isEmpty && coordinator.composerFiles.isEmpty && !coordinator.isPreparingFiles
-            && !coordinator.isBusy && !expanded && !showScope && !showModelPicker
+            && !coordinator.isBusy && !expanded && !showScope && !menuOpen && !showInspector
             && coordinator.errorMessage == nil
     }
 
@@ -517,7 +655,7 @@ struct MeetingChatView: View {
                 }
             )
             if !coordinator.composerFiles.isEmpty {
-                Text(MeetingSummaryBackendOption.resolved(appState.config.meetingSummaryBackend) == .gemmaMLX
+                Text(requestProvider == .gemmaMLX
                     ? "Originals stay in place. Gemma reads requested document text entirely on this Mac."
                     : "Originals stay in place. Your selected AI provider receives images and the document pages it requests. PDF page images need a vision-capable model.")
                     .font(MuesliTheme.caption()).foregroundStyle(MuesliTheme.textSecondary)
@@ -531,42 +669,42 @@ struct MeetingChatView: View {
     }
 
     private func composerPlusMenu(metrics: ChatPopoverMetrics) -> some View {
-        Menu {
-            Button { showFilePicker = true } label: {
-                Label { Text("Attach files…") } icon: { AIIcon(.paperclip, size: MuesliTheme.iconLarge) }
-            }
-            .accessibilityIdentifier(ChatPopoverIdentifiers.attachFiles)
-            Button { showScope = true } label: {
-                Label { Text("Choose meetings…") } icon: { AIIcon(.slidersHorizontal, size: MuesliTheme.iconLarge) }
-            }
-            Button { insertMentionTrigger() } label: {
-                Label { Text("@ Attach a meeting…") } icon: { AIIcon(.atSign, size: MuesliTheme.iconLarge) }
-            }
-            Menu {
-                ForEach(MeetingChatQuickAction.allCases) { action in
-                    Button(action.label) { Task { await prepare(action, name: appState.config.userName) } }
-                }
-            } label: {
-                Label { Text("Prepare a question…") } icon: { AIIcon(.wrench, size: MuesliTheme.iconLarge) }
-            }
-            Menu { skillMenuItems } label: {
-                Label { Text("Skills…") } icon: { Image(systemName: "sparkles") }
-            }
-        } label: {
-            // A borderless menu bridges to an AppKit button that draws only an Image or Text
-            // label, so the plus is an SF Symbol; a stroked AIIcon would leave the slot empty.
-            Image(systemName: "plus")
-                .font(.system(size: MuesliTheme.iconLarge))
-                .foregroundStyle(MuesliTheme.textSecondary)
-                .frame(width: metrics.sendButtonSize, height: metrics.sendButtonSize)
-                .contentShape(Rectangle())
+        // A real 24 point button, as Send is, that opens the app's Menu panel: a borderless
+        // SwiftUI Menu drew only its small glyph, bottom aligned and lower than Send.
+        MuesliMenuTrigger(itemID: "chat.plus." + surfaceID, title: ChatPopoverCopy.plusMenuLabel,
+                          sections: plusMenuSections, help: ChatPopoverCopy.plusMenuLabel,
+                          onOpen: { menuOpen = true }, onClose: { menuOpen = false }) {
+            ChatComposerPlusLabel(size: metrics.plusButtonSize)
         }
-        .menuStyle(.borderlessButton)
-        .menuIndicator(.hidden)
-        .fixedSize()
-        .help(ChatPopoverCopy.plusMenuLabel)
-        .accessibilityLabel(ChatPopoverCopy.plusMenuLabel)
         .disabled(footerControlsDisabled)
+        .accessibilityIdentifier(ChatPopoverIdentifiers.plus)
+    }
+
+    /// The plus menu's rows: attach, choose meetings, @ a meeting, and the prepared questions
+    /// and skills as pages of their own.
+    private var plusMenuSections: [MuesliActionSection] {
+        let prepare = MeetingChatQuickAction.allCases.map { action in
+            MuesliAction(id: "prepare:" + action.id, title: action.label, symbol: "text.bubble") {
+                Task { await prepare(action, name: appState.config.userName) }
+            }
+        }
+        var skills = catalog.map { skill in
+            MuesliAction(id: "skill:" + skill.id, title: skill.title, symbol: "sparkles") {
+                tagSkill(skill, draft: coordinator.composerDraft)
+            }
+        }
+        skills.append(MuesliAction(id: "skill:new", title: "New skill…", symbol: "plus") { skillEditor = SkillEditorDraft() })
+        skills.append(MuesliAction(id: "skill:import", title: "Import SKILL.md…", symbol: "square.and.arrow.down") { importSkill() })
+        return [MuesliActionSection(id: "plus", actions: [
+            MuesliAction(id: "attach-files", title: "Attach files…", symbol: "paperclip",
+                         identifier: ChatPopoverIdentifiers.attachFiles) { showFilePicker = true },
+            MuesliAction(id: "choose-meetings", title: "Choose meetings…", symbol: "checklist") { showScope = true },
+            MuesliAction(id: "mention", title: "@ Attach a meeting…", symbol: "at") { insertMentionTrigger() },
+            MuesliAction(id: "prepare", title: "Prepare a question…", symbol: "wrench.adjustable",
+                         children: [MuesliActionSection(id: "prepare", actions: prepare)]),
+            MuesliAction(id: "skills", title: "Skills…", symbol: "sparkles",
+                         children: [MuesliActionSection(id: "skills", actions: skills)]),
+        ])]
     }
 
     private var fileChips: some View {
@@ -833,8 +971,8 @@ struct MeetingChatView: View {
     }
 
     private var modelContextWindow: Int? {
-        guard MeetingSummaryBackendOption.resolved(appState.config.meetingSummaryBackend) == .openRouter else { return nil }
-        return appState.openRouterSummaryModels.first { $0.id == appState.config.openRouterModel }?.contextWindowTokens
+        guard requestProvider == .openRouter else { return nil }
+        return appState.openRouterSummaryModels.first { $0.id == requestConfig.openRouterModel }?.contextWindowTokens
     }
 
     private func send() {
@@ -856,7 +994,7 @@ struct MeetingChatView: View {
             coordinator.errorMessage = "This template is no longer available. Choose another skill or remove its tag."
             return
         }
-        let question = coordinator.composerDraft; let config = appState.config; let draft = preparedIsDraft; let sessionID = coordinator.selectedSessionID
+        let question = coordinator.composerDraft; let config = requestConfig; let draft = preparedIsDraft; let sessionID = coordinator.selectedSessionID
         Task {
             guard coordinator.selectedSessionID == sessionID else { return }
             await coordinator.send(question: question, config: config, isDraft: draft, contextWindowTokens: modelContextWindow)
@@ -956,7 +1094,7 @@ struct MeetingChatView: View {
                             Label { Text(turn.error ?? (turn.state == .stopped ? "Request stopped" : "Request interrupted")) } icon: { AIIcon(.circleAlert, size: rem(16)) }
                                 .font(MuesliTheme.font(.callout)).foregroundStyle(MuesliTheme.textSecondary)
                             Button {
-                                let config = appState.config; Task { await coordinator.retry(turnID: turn.id, config: config, contextWindowTokens: modelContextWindow) }
+                                let config = requestConfig; Task { await coordinator.retry(turnID: turn.id, config: config, contextWindowTokens: modelContextWindow) }
                             } label: { Label { Text("Try again") } icon: { AIIcon(.rotateCcw, size: rem(16)) } }.disabled(coordinator.isBusy || coordinator.isUpdatingChat)
                         }
                     }
@@ -1088,7 +1226,8 @@ private struct MeetingChatComposerEditor: NSViewRepresentable {
         editor.font = AppFonts.font(size: 14 * zoom)
         editor.textColor = .labelColor
         editor.drawsBackground = false
-        editor.textContainerInset = NSSize(width: 0, height: 8 * zoom)
+        editor.textContainerInset = NSSize(width: 0, height: ChatPopoverMetrics(scale: zoom).composerTextInset)
+        editor.textContainer?.lineFragmentPadding = ChatPopoverMetrics.editorLineFragmentPadding
         editor.isVerticallyResizable = true
         editor.isHorizontallyResizable = false
         editor.autoresizingMask = [.width]
@@ -1194,7 +1333,7 @@ private struct MeetingChatComposerEditor: NSViewRepresentable {
         func applyZoom(_ zoom: CGFloat) {
             self.zoom = zoom
             minSize = NSSize(width: 0, height: 34 * zoom)
-            textContainerInset = NSSize(width: 0, height: 8 * zoom)
+            textContainerInset = NSSize(width: 0, height: ChatPopoverMetrics(scale: zoom).composerTextInset)
             let font = AppFonts.font(size: 14 * zoom)
             if let storage = textStorage, storage.length > 0 {
                 storage.beginEditing()

@@ -153,7 +153,11 @@ struct MeetingChatContextBudget {
                 guard Self.estimateTokens(instructions) + Self.estimateTokens(user) <= maximumInputTokens else { throw SummaryError.inputTooLarge }
                 try await validateContext()
                 try Task.checkCancellation()
-                let output = try await generator.generate(.init(system: instructions, user: user, config: config,
+                // Compression keeps its own fixed format, so the chat's instructions stay out of it.
+                var compressionConfig = config
+                compressionConfig.chatInstructions = ""
+                compressionConfig.chatCreativity = nil
+                let output = try await generator.generate(.init(system: instructions, user: user, config: compressionConfig,
                     maxOutputTokens: summaryOutputTokens, sessionID: sessionID, outputTokenLimit: maximumOutputTokens))
                 try Task.checkCancellation()
                 try await validateContext()

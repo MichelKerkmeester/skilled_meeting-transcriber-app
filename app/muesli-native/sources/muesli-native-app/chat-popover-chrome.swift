@@ -72,44 +72,45 @@ extension View {
 /// The 44 point header of both chat surfaces: history or the sidebar toggle, New chat, the
 /// two line title (chat title over the model and scope buttons), find, and one grouped
 /// Skills and Settings control.
-struct ChatHeaderBar<Leading: View, Skills: View, Trailing: View>: View {
+struct ChatHeaderBar<Leading: View, ModelChip: View, Skills: View, Trailing: View>: View {
     let title: String
-    let modelText: String
     let scopeText: String?
     let isBusy: Bool
+    /// True while the chat settings inspector is open, so its button reads as pressed.
+    var settingsOpen = false
     let onNewChat: () -> Void
-    let onModel: () -> Void
     let onScope: () -> Void
     let onSearch: () -> Void
     let onSettings: () -> Void
     let leading: Leading
+    let modelChip: ModelChip
     let skills: Skills
     let trailing: Trailing
 
     init(
         title: String,
-        modelText: String,
         scopeText: String?,
         isBusy: Bool,
+        settingsOpen: Bool = false,
         onNewChat: @escaping () -> Void,
-        onModel: @escaping () -> Void,
         onScope: @escaping () -> Void,
         onSearch: @escaping () -> Void,
         onSettings: @escaping () -> Void,
         @ViewBuilder leading: () -> Leading,
+        @ViewBuilder modelChip: () -> ModelChip,
         @ViewBuilder skills: () -> Skills,
         @ViewBuilder trailing: () -> Trailing
     ) {
         self.title = title
-        self.modelText = modelText
         self.scopeText = scopeText
         self.isBusy = isBusy
+        self.settingsOpen = settingsOpen
         self.onNewChat = onNewChat
-        self.onModel = onModel
         self.onScope = onScope
         self.onSearch = onSearch
         self.onSettings = onSettings
         self.leading = leading()
+        self.modelChip = modelChip()
         self.skills = skills()
         self.trailing = trailing()
     }
@@ -131,17 +132,9 @@ struct ChatHeaderBar<Leading: View, Skills: View, Trailing: View>: View {
                 // The model keeps its width first and the scope truncates, with a dot between
                 // the two buttons so they never read as one phrase.
                 HStack(spacing: metrics.rem(4)) {
-                    Button(action: onModel) {
-                        Text(modelText)
-                            .font(MuesliTheme.font(size: metrics.subtitleLineSize))
-                            .foregroundStyle(MuesliTheme.textTertiary)
-                            .lineLimit(1)
-                    }
-                    .buttonStyle(.plain)
-                    .disabled(isBusy)
-                    .help("Choose the model and thinking level shared by meeting chats and summaries")
-                    .accessibilityLabel("Meeting AI model and thinking level")
-                    .layoutPriority(1)
+                    modelChip
+                        .disabled(isBusy)
+                        .layoutPriority(1)
                     if let scopeText {
                         Text("·")
                             .font(MuesliTheme.font(size: metrics.subtitleLineSize))
@@ -174,10 +167,11 @@ struct ChatHeaderBar<Leading: View, Skills: View, Trailing: View>: View {
                     .fill(MuesliTheme.listHairline)
                     .frame(width: MuesliTheme.hairline, height: metrics.rem(16))
                     .accessibilityHidden(true)
-                ChatHeaderIconButton(help: "Meeting AI settings", accessibilityLabel: ChatPopoverCopy.settingsLabel,
-                                     action: onSettings) {
+                ChatHeaderIconButton(help: ChatPopoverCopy.settingsHelp, accessibilityLabel: ChatPopoverCopy.settingsLabel,
+                                     filled: settingsOpen, action: onSettings) {
                     AIIcon(.slidersHorizontal, size: MuesliTheme.iconLarge)
                 }
+                .accessibilityValue(settingsOpen ? "Open" : "Closed")
             }
             .background(MuesliTheme.surfacePrimary, in: RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium))
             .clipShape(RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium))
@@ -185,6 +179,41 @@ struct ChatHeaderBar<Leading: View, Skills: View, Trailing: View>: View {
         }
         .padding(.horizontal, metrics.headerHorizontalPadding)
         .frame(height: metrics.headerHeight)
+    }
+}
+
+// MARK: - 2B. MODEL CHIP
+/// The model chip on the title line: the provider's glyph, the model's display name, the
+/// thinking level when it has one and a chevron that says it opens a list. It sits in the
+/// subtitle's 11 point line, takes the hover fill under the pointer and opens the model picker.
+struct ChatModelChipLabel: View {
+    let glyph: String
+    let text: String
+    @State private var hovering = false
+    @Environment(\.isEnabled) private var isEnabled
+
+    var body: some View {
+        let metrics = ChatPopoverMetrics.live
+        HStack(spacing: metrics.rem(3)) {
+            Image(systemName: glyph)
+                .font(.system(size: metrics.rem(9), weight: .semibold))
+                .accessibilityHidden(true)
+            Text(text)
+                .font(MuesliTheme.font(size: metrics.subtitleLineSize, weight: .medium))
+                .lineLimit(1)
+                .truncationMode(.tail)
+            Image(systemName: "chevron.down")
+                .font(.system(size: metrics.rem(8), weight: .semibold))
+                .foregroundStyle(MuesliTheme.textTertiary)
+                .accessibilityHidden(true)
+        }
+        .foregroundStyle(isEnabled ? MuesliTheme.textSecondary : MuesliTheme.textTertiary)
+        .padding(.horizontal, metrics.rem(4))
+        .frame(height: metrics.rem(16))
+        .background(hovering && isEnabled ? MuesliTheme.backgroundHover : Color.clear,
+                    in: RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall))
+        .contentShape(RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall))
+        .onHover { hovering = $0 }
     }
 }
 
@@ -316,13 +345,21 @@ struct ChatComposerBar<Leading: View, Editor: View>: View {
             showsFocusRing: false,
             header: { EmptyView() },
             editor: {
+                // The editor sets the row's height. The plus and Send sit the same inset above its
+                // bottom, which centres them on a one-line draft and keeps them level with the last
+                // line of a grown one. The placeholder takes the editor's own text inset and line
+                // padding, so its line and the caret's are one line.
                 HStack(alignment: .bottom, spacing: metrics.composerSpacing) {
                     leading
+                        .frame(width: metrics.plusButtonSize, height: metrics.plusButtonSize)
+                        .padding(.bottom, metrics.composerButtonBottomInset)
                     ZStack(alignment: .topLeading) {
                         if showsPlaceholder {
                             Text(placeholder)
                                 .font(MuesliTheme.body())
                                 .foregroundStyle(MuesliTheme.textPlaceholder)
+                                .lineLimit(1)
+                                .truncationMode(.tail)
                                 .padding(.leading, metrics.placeholderLeading)
                                 .padding(.top, metrics.placeholderTop)
                                 .allowsHitTesting(false)
@@ -332,6 +369,7 @@ struct ChatComposerBar<Leading: View, Editor: View>: View {
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
                     sendOrStop(metrics)
+                        .padding(.bottom, metrics.composerButtonBottomInset)
                 }
                 .frame(minHeight: metrics.composerEditorRowHeight)
             },
@@ -376,6 +414,25 @@ struct ChatComposerBar<Leading: View, Editor: View>: View {
             .accessibilityLabel(ChatPopoverCopy.sendLabel)
             .accessibilityIdentifier(ChatPopoverIdentifiers.send)
         }
+    }
+}
+
+/// The composer's plus: a 24 point square like Send, unfilled at rest with the hover fill under
+/// the pointer, so its whole square is the target and it sits on Send's centre line.
+struct ChatComposerPlusLabel: View {
+    let size: CGFloat
+    @State private var hovering = false
+    @Environment(\.isEnabled) private var isEnabled
+
+    var body: some View {
+        Image(systemName: "plus")
+            .font(.system(size: MuesliTheme.iconSmall, weight: .semibold))
+            .foregroundStyle(isEnabled ? MuesliTheme.textSecondary : MuesliTheme.textTertiary)
+            .frame(width: size, height: size)
+            .background(hovering && isEnabled ? MuesliTheme.backgroundHover : Color.clear,
+                        in: RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium))
+            .contentShape(RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium))
+            .onHover { hovering = $0 }
     }
 }
 

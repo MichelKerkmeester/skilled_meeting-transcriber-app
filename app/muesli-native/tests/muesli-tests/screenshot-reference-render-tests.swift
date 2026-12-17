@@ -881,6 +881,16 @@ final class Fixture {
     }
 
     /// Opens a saved one-question conversation about the first meeting on the Chat page.
+    /// Invented keys for two hosted providers, so the model picker lists more than one group.
+    /// The fixture's config is temporary and no request is ever sent.
+    func connectChatProviders() {
+        _ = controller.updateConfig {
+            $0.meetingSummaryBackend = MeetingSummaryBackendOption.anthropic.backend
+            $0.anthropicAPIKey = "fixture-anthropic-key"
+            $0.openAIAPIKey = "fixture-openai-key"
+        }
+    }
+
     func openChatConversation() {
         do {
             let id = try saveChat(question: "What is still open after the planning meeting?", answer: """
@@ -1681,6 +1691,25 @@ enum ScreenCatalog {
             sheet("19d-chat-window-answering", "The separate chat window while an answer streams: the square Stop in place of Send", width: 720,
                   prepare: { fixture in fixture.startAnswering() }) { fixture in
                 AnyView(ChatWindowContent(controller: fixture.controller, model: ChatWindowModel(), onClose: {}, onToggle: {}))
+            },
+            sheet("19e-chat-model-picker", "The chat window with the model picker open under the header's model chip: models grouped by provider with capability badges, the check on this chat's model and the key line",
+                  width: 720, size: NSSize(width: 720, height: 620),
+                  prepare: { fixture in fixture.connectChatProviders(); fixture.openChatConversation() }) { fixture in
+                AnyView(ChatWindowContent(controller: fixture.controller, model: ChatWindowModel(), onClose: {}, onToggle: {}))
+            }.opening { fixture, window in
+                fixture.openItemContextMenu(in: window, where: { $0.hasPrefix("chat.modelChip.") })
+            },
+            sheet("19f-chat-settings-docked", "A wide chat window with the chat settings panel docked at its trailing edge: model, thinking, creativity, instructions, meeting context and tools",
+                  width: 1040, size: NSSize(width: 1040, height: 760),
+                  prepare: { fixture in fixture.connectChatProviders(); fixture.openChatConversation() }) { fixture in
+                AnyView(ChatWindowContent(controller: fixture.controller, model: ChatWindowModel(), onClose: {}, onToggle: {})
+                    .environment(\.chatSettingsRenderOpen, true))
+            },
+            sheet("19g-chat-settings-overlay", "The chat window at its default width with the chat settings panel over the conversation",
+                  width: 720, size: NSSize(width: 720, height: 760),
+                  prepare: { fixture in fixture.connectChatProviders(); fixture.openChatConversation() }) { fixture in
+                AnyView(ChatWindowContent(controller: fixture.controller, model: ChatWindowModel(), onClose: {}, onToggle: {})
+                    .environment(\.chatSettingsRenderOpen, true))
             },
             // Drawn at its fitting height, so a fixture that grows can never be cut off.
             sheet("19h-chat-answer-markdown", "A chat answer that uses every markdown block, drawn by the shared block parser", width: 640) { _ in

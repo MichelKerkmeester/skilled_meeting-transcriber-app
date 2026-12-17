@@ -131,9 +131,11 @@ struct ChatPopoverLayoutTests {
         let view = try ChatPopoverTestSources.source("meeting-chat-view.swift")
         let plus = try #require(view.range(of: "private func composerPlusMenu"))
         let plusMenu = String(view[plus.lowerBound...].prefix(2_400))
-        #expect(plusMenu.contains("Image(systemName: \"plus\")"))
+        // The plus is a 24 point button that opens the Menu panel, and its label is an SF Symbol.
+        #expect(plusMenu.contains("ChatComposerPlusLabel(size: metrics.plusButtonSize)"))
         #expect(!plusMenu.contains("AIIcon(.plus"))
         let chrome = try ChatPopoverTestSources.source("chat-popover-chrome.swift")
+        #expect(chrome.contains("Image(systemName: \"plus\")"))
         #expect(chrome.contains("Image(systemName: \"arrow.up\")"))
         #expect(!chrome.contains(".opacity(canSend ? 1 : MuesliTheme.opacityMedium)"))
     }

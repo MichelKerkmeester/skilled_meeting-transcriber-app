@@ -40,7 +40,7 @@ The "Thinking" row appears only when the backend is ChatGPT or OpenAI and the mo
 | `muesli-native/sources/muesli-native-app/settings-view.swift` | Handler | Renders the "Thinking" row for the ChatGPT and OpenAI backends |
 | `muesli-native/sources/muesli-native-app/meeting-summary-client.swift` | Shared | Puts the resolved effort into the OpenAI request body |
 | `muesli-native/sources/muesli-native-app/chatgpt-responses-client.swift` | Shared | Puts the resolved effort into the ChatGPT request body |
-| `muesli-native/sources/muesli-native-app/meeting-chat-model-picker.swift` | Handler | Shows the same setting as a slider in the chat model menu |
+| `muesli-native/sources/muesli-native-app/chat-model-picker.swift` | Handler | Offers the thinking levels again on a chat model's settings page, for that chat only |
 
 ### Validation And Tests
 

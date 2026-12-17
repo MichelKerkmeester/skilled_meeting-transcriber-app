@@ -1,31 +1,36 @@
 ---
 title: "Chat model choice"
-description: "The model menu chooses the provider, the model and the thinking level that answer meeting chats and summaries."
+description: "The model chip opens a searchable picker grouped by provider, and the chat settings panel sets this chat's model, thinking, creativity, instructions and tools."
 trigger_phrases:
   - "chat model choice"
   - "meeting chat model"
   - "choose the chat provider"
-  - "meeting summary thinking level"
-version: 1.0.0.0
+  - "chat settings panel"
+  - "chat default model"
+version: 1.1.0.0
 ---
 
 # Chat model choice
 
 ## 1. OVERVIEW
 
-The model menu chooses the provider, the model and the thinking level that answer meeting chats and summaries.
+The model chip opens a searchable picker grouped by provider, and the chat settings panel sets this chat's model, thinking, creativity, instructions and tools.
 
-A user opens it from the model name on the second line of the chat header, next to the chat title.
+A user opens the picker from the model chip on the second line of the chat header, next to the chat title, or with Option-Command-M. The sliders button in the header, or Option-Command-I, opens the chat settings panel. A chat keeps its own model, so a change in one chat never moves the next meeting summary.
 
 ---
 
 ## 2. HOW IT WORKS
 
-The model name button in the header opens `MeetingChatModelPicker` in a popover. The subtitle button shows the current model, and for ChatGPT or OpenAI it adds the thinking level from `ReasoningEffortPolicy` after a middle dot.
+The chip shows the provider glyph, the model's display name from `ChatModelCatalog.displayName` and the thinking level after a middle dot. "sonnet" reads "Claude Sonnet". The chip is a `MuesliMenuTrigger` that opens the app's Menu panel with a search field, built by `ChatModelPickerSections.make`. Each connected provider is a group, and each model row carries up to two neutral badges: Default, Thinking, Tools, Vision, On this Mac or the context window. The row for this chat's model carries a check.
 
-The picker header is "Model". Its provider menu carries the accessibility label "Meeting AI provider" and reads `summary_source`. The menu keeps the current provider and the providers that `canUseSummaryProvider` accepts, disables a provider that `summary_source` marks as unavailable, and offers "Connect a provider…" to reach Settings. The list below selects the model of the active provider from `summary_gemma_model`, `summary_chatgpt_model`, `summary_openai_model`, `summary_anthropic_model`, `summary_claude_code_model` or `summary_openrouter_model`. A slider below the list sets `summary_thinking` when the chosen model offers thinking levels.
+Return chooses the highlighted model for this chat. Command-Return makes it the default for new chats. Right opens the model's settings page with its thinking levels, its creativity steps or the reason creativity is off, and "Use for new chats". Left or Escape comes back. The footer line names those keys. "Chat settings…" opens the panel and "Connect a provider…" opens the Meetings pane of Settings.
 
-A change calls `MuesliController.setSettingFromUI`, which runs `applySetting` and reports a refused value with "Setting could not be changed". The picker marks its settings as "Shared with meeting summaries", and "AI Settings…" opens the Meetings pane of Settings.
+A chat's settings are a `MeetingChatSettings` record in the session's JSON body, so older chats decode with none and no table changed. `ChatRequestOverlay.config` builds each request from the chat's settings over the chat default over the meeting summary settings. The chat default is `chat_default` in the config. While it is unset, chats follow the summary model. The Meetings pane shows it as "Chat default model", with "Use summary model" to clear it.
+
+The chat settings panel docks at the trailing edge of the chat window when its chat column is at least 720 points wide, and overlays the conversation in the floating panel or a narrower window. It holds the model, the thinking level, a creativity slider, standing instructions, the meeting context, the "Search saved meetings" switch, Reset and "Save as chat default". It shows "No web search. Meeting content goes only to the model above." Escape closes the panel after find and before the window.
+
+Creativity sets the request temperature only where `ChatCreativityPolicy` allows it: Anthropic, OpenRouter, Ollama, LM Studio, a custom endpoint and OpenAI models without reasoning. Claude Code, ChatGPT and Gemma on this Mac show the slider off with the reason. Instructions follow the fixed source rules in the system prompt and never reach a title or a summary request.
 
 ---
 
@@ -35,14 +40,18 @@ A change calls `MuesliController.setSettingFromUI`, which runs `applySetting` an
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/meeting-chat-model-picker.swift` | Handler | line 9: MeetingChatModelPicker holds the provider, model and thinking controls |
-| `muesli-native/sources/muesli-native-app/meeting-chat-view.swift` | Handler | Shows the model name on the header subtitle line and opens the popover |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | `setSettingFromUI` passes a change to `applySetting` and reports a failure |
-| `muesli-native/sources/muesli-native-app/muesli-settings-definitions.swift` | Shared | Defines `summary_source`, the model settings and `summary_thinking` |
+| `muesli-native/sources/muesli-native-app/chat-model-catalog.swift` | Shared | line 120: ChatModelCatalog lists the models, names and badges, and ChatRequestOverlay builds a chat request |
+| `muesli-native/sources/muesli-native-app/chat-model-picker.swift` | Handler | line 38: ChatModelPickerSections builds the picker rows, keys and the model settings page |
+| `muesli-native/sources/muesli-native-app/chat-settings-inspector.swift` | Handler | line 16: ChatSettingsInspector holds the chat settings panel |
+| `muesli-native/sources/muesli-native-app/meeting-chat-view.swift` | Handler | Shows the model chip, opens the picker and the panel and sends with the chat's settings |
+| `muesli-native/sources/muesli-native-app/meeting-chat-coordinator.swift` | Handler | Stores a chat's settings, and a new chat's on its first send |
+| `muesli-native/sources/muesli-core/meeting-chat-models.swift` | Shared | `MeetingChatSettings` holds one chat's settings |
 
 ### Validation And Tests
 
-No test file names the symbols of this feature.
+| File | Role |
+|---|---|
+| `muesli-native/tests/muesli-tests/chat-settings-and-model-selector-tests.swift` | Precedence, old chats, display names, creativity support, picker rows and keys, composer alignment and key collisions |
 
 ---
 
@@ -51,7 +60,7 @@ No test file names the symbols of this feature.
 - Group: Meeting chat
 - Canonical catalog source: `feature-catalog.md`
 - Feature file path: `meeting-chat/chat-model-picker.md`
-- Origin: upstream
+- Origin: fork-changed (chat-settings-and-model-selector)
 
 Related references:
 - [meeting-chat.md](meeting-chat.md) - Asks and answers questions about saved meetings

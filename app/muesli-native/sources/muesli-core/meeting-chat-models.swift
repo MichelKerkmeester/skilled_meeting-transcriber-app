@@ -62,6 +62,41 @@ public struct MeetingChatCitation: Codable, Equatable, Identifiable, Sendable {
     }
 }
 
+/// The settings one chat keeps over the chat default: which model answers, how hard it thinks,
+/// how freely it writes, standing instructions and whether it may search the library. Every
+/// field is optional, and a missing field falls through to the chat default and then to the
+/// meeting summary settings, so a chat stores only what was changed in it. Sessions keep it in
+/// their JSON body, so older rows decode with no settings and need no table change.
+public struct MeetingChatSettings: Codable, Equatable, Sendable {
+    public var backend: String?
+    public var model: String?
+    public var reasoningEffort: String?
+    public var creativity: String?
+    public var instructions: String?
+    public var searchesLibrary: Bool?
+
+    public init(backend: String? = nil, model: String? = nil, reasoningEffort: String? = nil,
+                creativity: String? = nil, instructions: String? = nil, searchesLibrary: Bool? = nil) {
+        self.backend = backend; self.model = model; self.reasoningEffort = reasoningEffort
+        self.creativity = creativity; self.instructions = instructions; self.searchesLibrary = searchesLibrary
+    }
+
+    /// True when nothing is set, so a reset can store no settings at all.
+    public var isEmpty: Bool { self == MeetingChatSettings() }
+
+    /// This record's fields over `base`: each set field wins, each missing one falls through.
+    public func over(_ base: MeetingChatSettings?) -> MeetingChatSettings {
+        guard let base else { return self }
+        return MeetingChatSettings(
+            backend: backend ?? base.backend,
+            model: backend == nil ? (model ?? base.model) : model,
+            reasoningEffort: reasoningEffort ?? base.reasoningEffort,
+            creativity: creativity ?? base.creativity,
+            instructions: instructions ?? base.instructions,
+            searchesLibrary: searchesLibrary ?? base.searchesLibrary)
+    }
+}
+
 public struct MeetingChatSession: Codable, Identifiable, Sendable {
     public var id: UUID
     public var title: String
@@ -78,6 +113,8 @@ public struct MeetingChatSession: Codable, Identifiable, Sendable {
     public var generatedTitleTurnID: UUID? = nil
     public var rollingSummary: MeetingChatRollingSummary? = nil
     public var fileAttachments: [ChatFileReference]? = nil
+    /// Nil for a chat that follows the chat default in every field.
+    public var settings: MeetingChatSettings? = nil
 }
 
 public struct MeetingChatTurn: Codable, Identifiable, Sendable {

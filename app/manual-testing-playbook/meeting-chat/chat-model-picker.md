@@ -1,7 +1,7 @@
 ---
 title: "MUE-116 -- Chat model choice"
-description: "This scenario checks Chat model choice for MUE-116: the model menu changes the model that answers meeting chats and Settings shows the same model."
-version: 1.0.0.0
+description: "This scenario checks Chat model choice for MUE-116: the model chip picks a model for this chat only, Command-Return sets the chat default, and the chat settings panel opens and closes."
+version: 1.1.0.0
 ---
 
 # MUE-116 -- Chat model choice
@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks that the model name on the second line of the chat header opens the model menu, that a different model can be chosen there and that the same choice then shows in **Settings** under the meeting summaries. The choice is shared with meeting summaries, so the scenario writes down the current model first and puts it back in Undo. No answer is sent, so no network call is needed.
+This scenario checks that the model chip on the second line of the chat header opens the searchable model picker, that a model chosen there answers this chat only and leaves the meeting summary model in **Settings** unchanged, that Command-Return makes a model the default for new chats, and that the chat settings panel opens and closes from the keyboard. The scenario writes down the current models first and puts them back in Undo. No answer is sent, so no network call is needed.
 
 ---
 
@@ -19,32 +19,33 @@ This scenario checks that the model name on the second line of the chat header o
 Needs: none
 
 Preconditions:
-- Muesli is installed and open.
-- The provider shown on the chat header's second line lists at least two models in the model menu that are not greyed out. An on-device model must be downloaded for that.
+- Skilled Transcriber is installed and open.
+- At least one connected provider lists two or more models in the picker.
 
 - Feature ID: MUE-116
 - Feature Name: Chat model choice
-- Scenario Objective: A model chosen on the chat header's second line is ticked in the menu, shows on the header and shows in the same setting in **Settings**.
-- Exact Prompt: `I want to choose which model answers my meeting chats and summaries.`
+- Scenario Objective: A model chosen from the chat's model chip shows on the header and carries the check in the picker, the summary model in **Settings** stays as it was, and Command-Return sets **Chat default model**.
+- Exact Prompt: `I want to choose which model answers this chat without changing my meeting summaries.`
 
 ### Exact Command Sequence
 
-1. Click **Chat** in the sidebar and click **New chat** in the window header.
-2. Write down the model name on the second line of the chat header, then click it.
-3. Click the provider menu at the top right of the popover. It carries the accessibility label **Meeting AI provider**.
-4. Press Escape to close the menu.
-5. Click a model row that has no tick.
-6. Press Escape to close the popover.
-7. Click the composer field and read the model name on the second line of the chat header.
-8. Click the model name again and click **AI Settings…**.
+1. Open **Settings**, choose **Meetings** and write down the meeting summary model and the **Chat default model** line.
+2. Click **Chat** in the sidebar and click **New chat** in the window header.
+3. Write down the model on the chip on the second line of the chat header, then press Option-Command-M.
+4. Type part of the name of another model, press Down until it is highlighted and press Right.
+5. Press Left, then press Return.
+6. Press Option-Command-M again, highlight a third model and press Command-Return.
+7. Press Option-Command-I, then press Escape.
+8. Open **Settings**, choose **Meetings** and read the meeting summary model and the **Chat default model** line.
 
 ### Expected Signals
 
-- Step 2: a popover opens with **Model** at the top, a provider menu, a list of models with one ticked, the note **Shared with meeting summaries** and a button **AI Settings…**.
-- Step 3: the menu marks the current provider and ends with **Connect a provider…**.
-- Step 5: the tick moves to the row you clicked, and a **Thinking level** slider shows when that model offers levels.
-- Step 7: the header's second line shows a different model name from the one you wrote down in step 2.
-- Step 8: **Settings** opens with **Meetings** chosen and the **Model** popup under **Meeting summaries** shows the same label as the row you clicked.
+- Step 3: the app's Menu panel opens under the chip with a **Search models…** field, a group per connected provider, small badges on the rows, a check on the current model and a footer naming Return, Command-Return and Right.
+- Step 4: the list narrows as you type, and Right opens the model's settings page with **Creativity** and **Use for new chats**, plus **Thinking** when the model has levels.
+- Step 5: Left returns to the list, Return closes the panel and the chip shows the model you chose.
+- Step 6: the panel closes and the chip keeps the model from step 5.
+- Step 7: the **Chat settings** panel opens beside or over the conversation, and Escape closes it without closing the chat window.
+- Step 8: the meeting summary model is the one you wrote down in step 1, and **Chat default model** names the model from step 6.
 
 ### Evidence
 
@@ -52,14 +53,14 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Pass/Fail Criteria
 
-- PASS when the chosen row carries the tick, the header shows a new model name and the **Model** popup in **Settings** shows the same label as that row.
-- FAIL when the tick does not move, or the header keeps the earlier model name, or **Settings** shows a different label.
+- PASS when the chip shows the model from step 5, the meeting summary model in **Settings** is unchanged and **Chat default model** names the model from step 6.
+- FAIL when the summary model changed, or the chip keeps the earlier model, or **Chat default model** does not change, or Escape closes the window while the panel is open.
 
 ### Failure Triage
 
-1. Open the popover again and check which row carries the tick.
-2. Look for an alert titled **Setting could not be changed** and read the message under it.
-3. Check that the provider you use is not greyed out in the provider menu.
+1. Open the picker again and check which row carries the check and which carries **Default**.
+2. Check that the provider you chose shows in the picker at all; a provider that is not connected is not listed.
+3. Look for an error line above the composer and read it.
 
 ---
 
@@ -67,7 +68,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
 - Skip: record `SKIP` when a precondition is missing and name that blocker, for example the selected provider lists only one model.
-- Undo: click **Chat** in the sidebar, click **New chat** and choose the model you wrote down in step 2 from the model button on the header's second line.
+- Undo: in **Settings**, **Meetings**, click **Use summary model** beside **Chat default model** if it was "Same as meeting summaries" in step 1. In the chat, choose the model you wrote down in step 3 from the chip.
 
 ---
 

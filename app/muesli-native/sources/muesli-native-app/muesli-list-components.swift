@@ -178,6 +178,10 @@ enum MuesliListMetrics {
     /// the measured panel and its placement cannot drift apart.
     static let actionPanelWidth: CGFloat = 330
     static let actionPanelSearchHeight: CGFloat = 34
+    /// The key line under a panel's list, the height of a compact control.
+    static let actionPanelFooterHeight: CGFloat = 26
+    /// The wider panel of a picker whose rows carry badges, such as the chat's model picker.
+    static let pickerPanelWidth: CGFloat = 420
     static let actionPanelHairline: CGFloat = 1
     static let actionPanelScrollCap: CGFloat = 340
     static let actionPanelRowHeight: CGFloat = 32
@@ -701,7 +705,36 @@ struct MuesliAction: Identifiable {
     /// Whether this row is the current pick of a single-choice group, such as Group by or Sort
     /// order. VoiceOver hears it as the row's value; the checkmark symbol is only the picture.
     var isChosen = false
+    /// Neutral tags after the title that say what the row's item can do, such as a model's
+    /// capabilities. Each carries a glyph, so none rests on colour.
+    var badges: [MuesliActionBadge] = []
+    /// A second command the highlighted row runs on Command-Return, such as making a model the
+    /// default instead of choosing it once.
+    var alternate: MuesliActionAlternate? = nil
+    /// A page the Right arrow opens for this row without running it, such as a model's
+    /// settings. Left or Escape comes back.
+    var detail: MuesliActionDetail? = nil
+    /// The row's accessibility identifier, for a command that UI automation finds by name.
+    var identifier: String? = nil
     var perform: () -> Void = {}
+}
+
+/// One neutral tag on an action row.
+struct MuesliActionBadge: Equatable, Hashable {
+    let text: String
+    var symbol: String? = nil
+}
+
+/// The Command-Return command of an action row.
+struct MuesliActionAlternate {
+    let title: String
+    let perform: () -> Void
+}
+
+/// The Right-arrow page of an action row.
+struct MuesliActionDetail {
+    let title: String
+    let sections: [MuesliActionSection]
 }
 
 extension View {
@@ -824,6 +857,14 @@ struct MuesliActionPanelState {
         return action
     }
 
+    /// Opens a page without running anything, as the Right arrow does for a row's detail.
+    mutating func openPage(title: String, sections: [MuesliActionSection]) {
+        pages.append(Page(title: title, sections: sections))
+        query = ""
+        selection = nil
+        isOpen = true
+    }
+
     /// Escape: a page steps back to the one before it; the first page closes the panel.
     mutating func back() {
         if pages.isEmpty {
@@ -844,6 +885,12 @@ struct MuesliActionPanel: View {
     let sections: [MuesliActionSection]
     let selectedID: String?
     @Binding var query: String
+    /// The field's prompt on the first page, such as "Search models…".
+    var placeholder: String = "Search actions…"
+    /// One line under the list that names the panel's keys, as a command menu's footer does.
+    var footer: String? = nil
+    /// The panel's width in unzoomed points.
+    var width: CGFloat = MuesliListMetrics.actionPanelWidth
     let onRun: (MuesliAction) -> Void
     @FocusState private var queryFocused: Bool
 
@@ -852,7 +899,7 @@ struct MuesliActionPanel: View {
             TextField("", text: $query)
                 .textFieldStyle(.plain)
                 .focused($queryFocused)
-                .muesliField(pageTitle.map { "\($0)…" } ?? "Search actions…", value: query,
+                .muesliField(pageTitle.map { "\($0)…" } ?? placeholder, value: query,
                              isFocused: queryFocused, font: MuesliTheme.font(size: 13),
                              accessibilityLabel: "Search for actions", chrome: .bare)
                 .padding(.horizontal, rem(10))
@@ -900,8 +947,18 @@ struct MuesliActionPanel: View {
                     proxy.scrollTo(id)
                 }
             }
+            if let footer {
+                Rectangle().fill(MuesliTheme.listHairline).frame(height: MuesliListMetrics.actionPanelHairline)
+                Text(footer)
+                    .font(MuesliTheme.metadata())
+                    .foregroundStyle(MuesliTheme.textTertiary)
+                    .lineLimit(1)
+                    .truncationMode(.tail)
+                    .padding(.horizontal, rem(10))
+                    .frame(maxWidth: .infinity, minHeight: rem(MuesliListMetrics.actionPanelFooterHeight), alignment: .leading)
+            }
         }
-        .frame(width: rem(MuesliListMetrics.actionPanelWidth))
+        .frame(width: rem(width))
         .background(MuesliTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: rem(12)))
         .overlay {
             RoundedRectangle(cornerRadius: rem(12))
@@ -943,13 +1000,18 @@ struct MuesliActionPanel: View {
                     .font(MuesliTheme.font(size: 13, weight: .medium))
                     .foregroundStyle(ink)
                     .lineLimit(1)
+                    .layoutPriority(2)
+                ForEach(action.badges, id: \.self) { badge in
+                    MuesliBadge(text: badge.text, tone: .neutral, symbol: badge.symbol, neutralInk: MuesliTheme.textSecondary)
+                        .fixedSize()
+                }
                 Spacer(minLength: rem(8))
                 // Return runs the highlighted row, so it shows the return key, as Raycast does.
                 if selected {
                     MuesliShortcutHint(shortcut: .returnKey)
                 } else if let shortcut = action.shortcut {
                     MuesliShortcutHint(shortcut: shortcut)
-                } else if action.children != nil {
+                } else if action.children != nil || action.detail != nil {
                     Image(systemName: "chevron.right")
                         .font(.system(size: rem(10), weight: .semibold))
                         .foregroundStyle(MuesliTheme.textTertiary)
@@ -965,6 +1027,8 @@ struct MuesliActionPanel: View {
         .disabled(!action.isEnabled)
         .accessibilityAddTraits(selected ? .isSelected : [])
         .muesliChosenValue(action.isChosen)
+        .accessibilityHint(action.badges.map(\.text).joined(separator: ", "))
+        .chatAccessibilityIdentifier(action.identifier)
     }
 }
 

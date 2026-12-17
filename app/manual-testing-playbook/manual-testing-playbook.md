@@ -2364,14 +2364,14 @@ Desired user-visible outcome: One picked file shows one chip with its name, kind
 ### MUE-116 | Chat model choice
 
 #### Description
-A model chosen on the second line of the chat header is ticked in the menu, shows there and shows in the same setting in **Settings**.
+A model chosen from the chat's model chip shows on the header and carries the check in the picker, the summary model in **Settings** stays as it was, and Command-Return sets **Chat default model**.
 
 #### Scenario Contract
-Prompt: `I want to choose which model answers my meeting chats and summaries.`
+Prompt: `I want to choose which model answers this chat without changing my meeting summaries.`
 
 Needs: none
 
-Desired user-visible outcome: The chosen row carries the tick, the chat header shows a new model name and the **Model** popup in **Settings** shows the same label as that row.
+Desired user-visible outcome: The chip shows the chosen model, the meeting summary model in **Settings** is unchanged and **Chat default model** names the model set with Command-Return.
 
 #### Test Execution
 > **Feature File:** [MUE-116](meeting-chat/chat-model-picker.md)

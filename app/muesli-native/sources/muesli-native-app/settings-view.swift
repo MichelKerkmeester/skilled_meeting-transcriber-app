@@ -1662,6 +1662,24 @@ struct SettingsView: View {
                 }
             }
             SettingsDivider()
+            settingsRow(
+                "Chat default model",
+                description: ChatDefaultSettingsCopy.description,
+                controlWidth: meetingControlWidth
+            ) {
+                HStack(spacing: rem(8)) {
+                    Text(ChatDefaultSettingsCopy.label(config: appState.config, openRouterModels: appState.openRouterSummaryModels))
+                        .font(MuesliTheme.callout())
+                        .foregroundStyle(MuesliTheme.textSecondary)
+                        .lineLimit(1)
+                        .truncationMode(.tail)
+                    if appState.config.chatDefault != nil {
+                        Button(ChatDefaultSettingsCopy.resetLabel) { controller.updateConfig { $0.chatDefault = nil } }
+                            .buttonStyle(.muesli(.quiet))
+                    }
+                }
+            }
+            SettingsDivider()
 
             if appState.selectedMeetingSummaryBackend == .chatGPT {
                 settingsRow("Account", controlWidth: meetingControlWidth) {

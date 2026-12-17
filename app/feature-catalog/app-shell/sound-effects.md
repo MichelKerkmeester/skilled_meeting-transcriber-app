@@ -38,7 +38,7 @@ The model-ready cue plays through `playModelReady` when an onboarding model fini
 | `muesli-native/sources/muesli-native-app/sound-controller.swift` | Handler | line 11: SoundController plays lifecycle cues and prewarms their sounds |
 | `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 13995: shouldPlayDictationLifecycleSounds gates dictation cues on meeting state and output device |
 | `muesli-native/sources/muesli-native-app/muesli-settings-definitions.swift` | Shared | line 153: settingsDefinitions registers the sound toggles |
-| `muesli-native/sources/muesli-native-app/models.swift` | Shared | line 2430: soundEnabled declares the sound setting and its default |
+| `muesli-native/sources/muesli-native-app/models.swift` | Shared | line 2440: soundEnabled declares the sound setting and its default |
 | `muesli-native/sources/muesli-native-app/settings-view.swift` | Handler | Renders the sound toggles in the Appearance and Quill settings sections |
 
 ### Validation And Tests

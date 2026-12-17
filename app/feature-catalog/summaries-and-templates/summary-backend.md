@@ -35,7 +35,7 @@ When muesli writes notes, `summarizeOnce` sends the request to the function for 
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/meeting-text-generation-client.swift` | Shared | line 57: MeetingTextGenerationClient builds and sends text requests for the selected backend |
+| `muesli-native/sources/muesli-native-app/meeting-text-generation-client.swift` | Shared | line 72: MeetingTextGenerationClient builds and sends text requests for the selected backend |
 | `muesli-native/sources/muesli-native-app/models.swift` | Shared | Declares `MeetingSummaryBackendOption` and `meetingSummaryBackend` |
 | `muesli-native/sources/muesli-native-app/meeting-summary-client.swift` | Shared | Routes note generation to a function for each service |
 | `muesli-native/sources/muesli-native-app/settings-view.swift` | Handler | Shows the "Summary backend" row in the "Meeting summaries" section |

@@ -119,6 +119,9 @@ readonly TEST_FILTERS=(
   StreamingVadControllerTests
   MeetingChatRetrievalTests
   MeetingChatContextBudgetTests
+  ChatModelSettingsTests
+  ChatModelPickerTests
+  ChatComposerRowTests
   InsightsTests
   MeetingVocabularyTests
   TranscriptReconcilerTests
