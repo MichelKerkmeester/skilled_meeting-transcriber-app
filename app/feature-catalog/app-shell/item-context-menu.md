@@ -33,7 +33,7 @@ Shift-F10 and the context-menu key map to the item menu command, the panel owns 
 
 ### Surfaces
 
-Meetings rows and Today cards, the Activity, Dictations and Vidshot rows, People rows and voice samples, Dictionary, Models, Shortcuts, the Chat index, history and composer skill rows, sidebar folders and tabs, the meeting page, transcript bubbles, the speaker chip, search results and template rows adopt the modifier with their existing item-action builders. Insights and Time Turner have no item actions: Insights uses page buttons and Time Turner is off by design.
+Meetings rows and Today cards, the Activity, Dictations and Vidshot rows, People rows, Dictionary, Models, Shortcuts, the Chat index, history and composer skill rows, sidebar folders and tabs, the meeting page, transcript bubbles, the speaker chip, search results and template rows adopt the modifier with their existing item-action builders. Insights, Time Turner and voice samples have no item actions: Insights uses page buttons, Time Turner is off by design, and a voice sample plays from its person's row, whose menu deletes it.
 
 ---
 
