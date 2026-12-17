@@ -35,7 +35,7 @@ When the meeting holds manual notes, the alert adds "Will delete:" with "Recordi
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 10192: discardMeetingRecording stops the capture and resolves the row |
+| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 10263: discardMeetingRecording stops the capture and resolves the row |
 | `muesli-native/sources/muesli-native-app/meeting-detail-view.swift` | Handler | The "Discard recording" button opens the confirmation |
 | `muesli-native/sources/muesli-native-app/status-bar-controller.swift` | Handler | The status bar menu offers "Discard Meeting Recording..." |
 | `muesli-native/sources/muesli-native-app/meeting-session.swift` | Shared | discard removes the temporary microphone and system audio files |

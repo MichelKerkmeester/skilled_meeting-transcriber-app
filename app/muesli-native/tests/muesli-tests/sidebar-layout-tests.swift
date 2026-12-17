@@ -10,13 +10,13 @@ import Testing
 // MARK: - 1. SECTIONS
 @Suite("Sidebar sections")
 struct SidebarSectionTests {
-    @Test("Every destination sits under Library or Capture once, Chat and the footer under App")
+    @Test("Every destination sits under Library or Capture once, Chat and the Settings row under App")
     func grouping() {
         let sections = SidebarOrder.sections(from: "")
         #expect(sections.map(\.section) == [.library, .capture])
         #expect(sections[0].tabs == [.meetings, .templates, .people, .dictionary])
         #expect(sections[1].tabs == [.timeTurner, .dictations, .vidshots])
-        #expect(SidebarOrder.footer == [.meetingChat, .models, .shortcuts, .settings, .about])
+        #expect(SidebarOrder.footer == [.meetingChat, .settings])
         #expect(Set(SidebarOrder.displayOrder(from: "")) == Set(SidebarOrder.defaults).subtracting([.meetingChat]))
         #expect(SidebarOrder.footer.allSatisfy { SidebarSection.of($0) == .app })
         #expect(SidebarSection.allCases.map(\.title) == ["Library", "Capture", "App"])
@@ -60,14 +60,15 @@ struct SidebarShortcutTests {
     @Test("Command-1 to Command-9 count the rows from the top, as the View menu binds them")
     func viewMenuBindsEveryHint() throws {
         let destinations = SidebarShortcuts.destinations(in: "")
-        #expect(destinations.map(\.shortcut.label) == (1...9).map { "⌘\($0)" })
-        #expect(destinations.map(\.tab) == Array((SidebarOrder.displayOrder(from: "") + [.meetingChat, .models, .shortcuts]).prefix(9)))
+        // Seven pages and Chat: Models and Shortcuts moved into the Settings window.
+        #expect(destinations.map(\.shortcut.label) == (1...8).map { "⌘\($0)" })
+        #expect(destinations.map(\.tab) == Array((SidebarOrder.displayOrder(from: "") + [.meetingChat]).prefix(9)))
 
         let delegate = AppDelegate()
         delegate.sidebarOrderDefaults = try #require(UserDefaults(suiteName: "sidebar-keys-\(UUID())"))
         let mainMenu = delegate.standardMenus().mainMenu
         let viewMenu = try #require(mainMenu.item(withTitle: "View")?.submenu)
-        #expect(Array(viewMenu.items.prefix(9)).map(\.title) == destinations.map(\.tab.sidebarLabel))
+        #expect(Array(viewMenu.items.prefix(destinations.count)).map(\.title) == destinations.map(\.tab.sidebarLabel))
         for (tab, shortcut) in destinations {
             let item = try #require(viewMenu.item(withTitle: tab.sidebarLabel), "no View item for \(tab)")
             guard case .character(let key) = shortcut.key else { Issue.record("not a character key"); continue }
@@ -87,7 +88,7 @@ struct SidebarShortcutTests {
         let before = SidebarShortcuts.destinations(in: "")
         let moved = SidebarOrder.moving(.dictionary, to: .meetings, in: "")
         let after = SidebarShortcuts.destinations(in: moved)
-        #expect(after.map(\.tab) == Array((SidebarOrder.displayOrder(from: moved) + [.meetingChat, .models, .shortcuts]).prefix(9)))
+        #expect(after.map(\.tab) == Array((SidebarOrder.displayOrder(from: moved) + [.meetingChat]).prefix(9)))
         #expect(SidebarShortcuts.shortcut(for: .dictionary, in: moved)?.label == "⌘1")
         #expect(SidebarShortcuts.shortcut(for: .dictionary, in: "") != SidebarShortcuts.shortcut(for: .dictionary, in: moved))
         #expect(Set(after.map(\.shortcut.label)) == Set(before.map(\.shortcut.label)))
@@ -101,13 +102,16 @@ struct SidebarShortcutTests {
         let viewMenu = try #require(mainMenu.item(withTitle: "View")?.submenu)
         #expect(viewMenu.item(withTitle: "Dictionary")?.keyEquivalent == "1")
         #expect(viewMenu.items.first?.title == "Dictionary")
-        #expect(viewMenu.items.filter { $0.tag == AppDelegate.sidebarDestinationTag }.count == 9)
+        #expect(viewMenu.items.filter { $0.tag == AppDelegate.sidebarDestinationTag }.count == 8)
     }
 
     @Test("A destination without a key has none, and its tooltip is its name")
     func noKey() {
         #expect(SidebarShortcuts.shortcut(for: .settings, in: "") == nil)
         #expect(SidebarShortcuts.shortcut(for: .about, in: "") == nil)
+        #expect(SidebarShortcuts.shortcut(for: .models, in: "") == nil)
+        #expect(SidebarShortcuts.shortcut(for: .shortcuts, in: "") == nil)
+        #expect(SidebarShortcuts.settings.label == "⌘,")
         #expect(SidebarShortcuts.help(for: .settings, label: "Settings", in: "") == "Settings")
         let first = SidebarOrder.displayOrder(from: "")[0]
         #expect(SidebarShortcuts.help(for: first, label: "Row", in: "") == "Row (⌘1)")

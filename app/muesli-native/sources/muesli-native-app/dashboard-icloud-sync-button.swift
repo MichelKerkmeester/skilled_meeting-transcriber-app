@@ -39,8 +39,7 @@ enum DashboardICloudSyncAction {
             hasError: appState.iCloudBridgeState == .error,
             onSync: { controller.performICloudSync() },
             onSetUp: {
-                appState.selectedSettingsPane = .general
-                controller.openSettingsTab()
+                controller.openSettings(.pane(.general), anchor: SettingsSearchIndex.anchor("iCloud sync"))
             }
         )
     }

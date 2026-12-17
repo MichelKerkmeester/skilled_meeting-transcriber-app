@@ -15,7 +15,7 @@ version: 1.0.0.0
 
 The app checks for application updates through Sparkle and installs a chosen update.
 
-The user meets the updater in the application menu, in the menu bar icon menu and on the "About" screen. The sidebar also marks the "About" row when an update is available or ready.
+The user meets the updater in the application menu, in the menu bar icon menu and on the "About" screen. The sidebar's Settings row carries the "Update" or "Ready" badge when an update is available or ready and opens the Settings window on "About", whose tab shows a dot.
 
 ---
 
@@ -36,8 +36,8 @@ The application menu and the menu bar icon menu offer "Check for Updates…". Th
 | File | Layer | Role |
 |---|---|---|
 | `muesli-native/sources/muesli-native-app/app-delegate.swift` | Handler | line 457: SparkleUpdateDelegate reports update states and recovery guidance |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 7205: checkForUpdates starts the standard Sparkle check after menu tracking |
-| `muesli-native/sources/muesli-native-app/status-bar-controller.swift` | Handler | line 600: checkForUpdatesItem adds the menu bar update command |
+| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 7276: checkForUpdates starts the standard Sparkle check after menu tracking |
+| `muesli-native/sources/muesli-native-app/status-bar-controller.swift` | Handler | line 599: checkForUpdatesItem adds the menu bar update command |
 | `muesli-native/sources/muesli-native-app/about-view.swift` | Handler | line 241: updateBanner renders the update status banner |
 | `muesli-native/sources/muesli-native-app/sparkle-update-presentation.swift` | Shared | line 9: SparkleUpdatePresentation defers checks and finds updater windows |
 | `muesli-native/sources/muesli-native-app/app-state.swift` | Shared | line 141: SparkleUpdateStatus declares the update states |

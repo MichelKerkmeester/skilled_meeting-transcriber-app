@@ -35,8 +35,8 @@ The app syncs after a local change and when the user presses "Sync now". `Muesli
 |---|---|---|
 | `muesli-native/sources/muesli-native-app/muesli-icloud-sync-engine.swift` | Shared | line 435: MuesliICloudSyncEngine defines the sync zone, the record types and the entitlement check |
 | `muesli-native/sources/muesli-native-app/muesli-ck-sync-engine.swift` | Shared | Runs the CloudKit sync engine for the private zone |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 2690: performICloudSync starts a sync the user asked for |
-| `muesli-native/sources/muesli-native-app/settings-view.swift` | Handler | line 768: syncSettingsPane shows the sync state and its actions |
+| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 2693: performICloudSync starts a sync the user asked for |
+| `muesli-native/sources/muesli-native-app/settings-view.swift` | Handler | line 772: syncSettingsPane shows the sync state and its actions |
 
 ### Validation And Tests
 

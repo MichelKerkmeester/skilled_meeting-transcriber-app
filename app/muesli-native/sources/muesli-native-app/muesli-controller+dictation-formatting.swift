@@ -98,7 +98,6 @@ extension MuesliController {
     func openDictationFormattingSettings() {
         NewFeatureDiscovery.shared.markUsed(.appFormatting)
         dismissDictationFormattingSetup()
-        appState.selectedSettingsPane = .dictation
-        openSettingsTab()
+        openSettings(.pane(.dictation), anchor: SettingsSearchIndex.anchor("App formatting"))
     }
 }

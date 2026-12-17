@@ -318,6 +318,10 @@ readonly TEST_FILTERS=(
   PeopleFactsReadTests
   PeopleStoreTests
   SettingsSectionListTests
+  SettingsWindowTabsTests
+  SettingsWindowRoutingTests
+  SettingsWindowSearchTests
+  MuesliToolbarTabsKeysTests
   SettingsFormStyleTests
   ShortcutsTableTests
   CalendarReaderTests

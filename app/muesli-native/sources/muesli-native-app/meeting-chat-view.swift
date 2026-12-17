@@ -540,9 +540,9 @@ struct MeetingChatView: View {
         }
     }
 
+    /// Chat's AI settings live under Meeting summaries in the Settings window.
     private func openSettings() {
-        appState.selectedSettingsPane = .meetings
-        appState.selectedTab = .settings
+        controller.openSettings(.pane(.meetings), anchor: SettingsSearchIndex.anchor("Meeting summaries"), source: "Chat")
     }
 
     private var findBar: some View {

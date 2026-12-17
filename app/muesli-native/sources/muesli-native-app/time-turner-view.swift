@@ -183,8 +183,8 @@ struct TimeTurnerControls: View {
                     Spacer()
                     Button("Open in Settings") {
                         showsSettings = false
-                        appState.selectedSettingsPane = .experimental
-                        controller.openSettingsTab()
+                        controller.openSettings(.pane(.experimental), anchor: SettingsSearchIndex.anchor("Time Turner"),
+                                                source: "Time Turner")
                     }
                     Button("Done") { showsSettings = false }.keyboardShortcut(.cancelAction)
                 }.padding(rem(20))

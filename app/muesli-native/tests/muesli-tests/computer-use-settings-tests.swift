@@ -64,13 +64,17 @@ struct ComputerUseSettingsTests {
             runtime: RuntimePaths(repoRoot: directory, menuIcon: nil, appIcon: nil, bundlePath: nil),
             dictationStore: database, configStore: configStore)
         // No startup, permission grants or capture. Navigation must work independently.
-        for tab: DashboardTab in [.dictations, .meetingChat, .meetings, .settings] {
+        for tab: DashboardTab in [.dictations, .meetingChat, .meetings] {
             controller.openHistoryWindow(tab: tab)
             #expect(controller.appState.selectedTab == tab)
         }
+        // Settings moved into its own window: the main window keeps its page.
+        controller.openHistoryWindow(tab: .settings)
+        #expect(controller.appState.selectedTab == .meetings)
         controller.appState.selectedSettingsPane = .experimental
         controller.showPermissionsSettings()
-        #expect(controller.appState.selectedTab == .settings)
+        #expect(controller.appState.selectedTab == .meetings)
+        #expect(controller.appState.selectedSettingsTab == .general)
         #expect(controller.appState.selectedSettingsPane == .general)
         #expect(controller.appState.requestsPermissionsSettings)
         let settings = controller.settingsDefinitions()

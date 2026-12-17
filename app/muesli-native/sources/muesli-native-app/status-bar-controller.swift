@@ -579,8 +579,7 @@ final class StatusBarController: NSObject, NSMenuDelegate {
         openTimeTurnerSettings()
     }
     @objc private func openTimeTurnerSettings() {
-        controller.appState.selectedSettingsPane = .experimental
-        controller.openSettingsTab()
+        controller.openSettings(.pane(.experimental), anchor: SettingsSearchIndex.anchor("Time Turner"))
     }
     @objc private func excludeTimeTurnerApp(_ sender: NSMenuItem) {
         guard let bundle = sender.representedObject as? String else { return }

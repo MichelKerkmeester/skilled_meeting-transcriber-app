@@ -115,9 +115,66 @@ Avoid repeating headings in subtitles; retain short explanations of consequences
 privacy and prerequisites. Put optional setup instructions in disclosures.
 Never reduce body/helper sizes to conceal overflow.
 
-Order tabs General, Dictations, Meetings, Appearance, Experimental. iCloud Sync
-lives in General; Computer Use, Quill and Cotypist live in Experimental. The
-meeting-chat destination is labeled Chat and opens the separate chat window.
+Settings is a separate window, not a page of the main window. Its toolbar tabs
+are General, Dictation, Meetings, Appearance, Experimental, Models, Shortcuts and
+About, in that order. iCloud Sync lives in General, and Computer Use, Quill and
+Cotypist live in Experimental. The meeting-chat destination is labeled Chat and
+opens the separate chat window. See "Settings window and toolbar tabs" below.
+
+### Settings window and toolbar tabs
+
+Settings, Models, Shortcuts and About open in one separate window, as Raycast's
+settings do, so Settings is "easily closable and viewable" from any window. The
+main window keeps the pages that hold the operator's own content. The parts live
+in `settings-window.swift` (`SettingsWindowController`, `SettingsWindowContent`,
+`SettingsTab`, `SettingsWindowSearch`) and `muesli-toolbar-tabs.swift`
+(`MuesliToolbarTabs`, `MuesliToolbarTabButton`, `MuesliToolbarTab`), and the
+visual reference is the **Settings Window and Toolbar Tabs** entry in
+`muesli-design-system.html`. The tab list follows Untitled UI's Tabs in its
+"button-gray" type, a list of tabs that each hold an icon, a label and an
+optional badge, with the hover and the selected fill the same quiet gray. Its
+keys follow React Aria's Tabs, and Radix Tabs names the parts (Root, List,
+Trigger, Content). Nothing from their CSS crosses over: every value is a theme
+role or a `rem` step.
+
+- **Window.** 940 by 640 points at 100 percent on `backgroundBase`, the toolbar
+  on `backgroundDeep` behind a `listHairline`. It follows the main window's zoom,
+  grows with it up to 90 percent of the screen and never shrinks below the base.
+  Minimize and zoom are dimmed, and it centres on the screen of the window in front.
+- **Open and close.** Command-comma, the app menu, the menu bar menu, the
+  sidebar's Settings row and every deep link open it through one route,
+  `MuesliController.openSettings(_:anchor:source:)`. It reopens on the last tab,
+  kept under `settings.window.tab.v1`. Escape or Command-W closes it, through the
+  responder chain, so a page that takes Escape first keeps it: the shortcut
+  recorder cancels a recording and a list clears its own search.
+- **Tab list.** `MuesliToolbarTabs`: an icon over an 11 point label per tab, at
+  least 68 by 46 points, 2 points apart, on `surfaceSelected` when open and
+  `backgroundHover` under the pointer at `cornerMedium`. Every label is medium,
+  so selection never shifts the width. The open tab reads `textPrimary` and the
+  rest `textSecondary`. Selection is
+  automatic: a click, Left or Right, Home or End opens the tab at once, and the
+  list wraps at its ends. While the list holds the keyboard focus, the open tab
+  draws a 2 point `accent` ring. VoiceOver reads the name, "Tab 3 of 8" and any
+  badge, with the selected trait on the open tab.
+- **Badges.** `MuesliToolbarTab.Badge`: `.count` is an 11 point semibold number on a
+  `surfacePrimary` capsule at the glyph's corner, the hits a search found on that
+  tab. `.dot` is a 6 point `accent` dot for something waiting, the app update on
+  About and a cleanup model update on Models, read by VoiceOver as its label. A
+  tab with no hits during a search draws in `textTertiary` and stays selectable.
+- **Search.** The field at the toolbar's trailing edge, 190 points on
+  `surfacePrimary` at `cornerMedium`, searches the settings index and the
+  Shortcuts table at once. The results list matching settings with their live
+  controls, then matching shortcuts with their keys. Return opens the first hit.
+  Escape clears a query, and a second Escape closes the window. The title reads
+  Search while a query runs and the tab's name otherwise.
+- **Pages.** The panes are the views the main window drew before, so a setting
+  reads and applies as it did. `SettingsPageLayout` draws only the form, under the
+  page's own search when it has one, such as Models. The section list and its
+  native section menu are gone.
+- **Sidebar.** The App group holds Chat and Terminal, which open the chat window.
+  One Settings row sits at the foot of the column behind a hairline, never
+  selected, with Command-comma as its hover key. It carries the update badge of
+  the tab that holds one, the app update first, and opens the window on that tab.
 
 ### Progressive Settings detail
 
@@ -639,9 +696,9 @@ Corrected the missing Chat destination, Meetings symbols (`person.wave.2` expand
 
 The sidebar stays, in the Raycast list density: rows are 28pt, 1pt apart, with
 13pt labels, under 11pt gray headers in sentence case. Library holds Meetings
-(its folders indented under it), People and Dictionary; Capture holds Timeline,
-Time Turner, Dictations and Vidshots; App follows straight after with Chat,
-Models, Shortcuts, Settings and About. A Search row with its ⌘F key cap tops the
+(its folders indented under it), People and Dictionary. Capture holds Timeline,
+Time Turner, Dictations and Vidshots. App follows straight after with Chat and
+Terminal, and one Settings row sits at the foot of the column behind a hairline. A Search row with its ⌘F key cap tops the
 column under the logo; there is no greeting. Counts are gray metadata accessories
 on the right (Meetings, folders, Dictations, Dictionary). The row under
 the pointer swaps its count for the key cap of its View menu item, ⌘1 to ⌘9 counted
@@ -652,8 +709,8 @@ new place, and the View menu is rebuilt from the same list, so a hint always wor
 
 The eight navigation destinations can be reordered in expanded and icon-only
 layouts, each within its own section: a drag shows no insertion line over a row of
-the other section, and Move up / Move down step within the section. Models,
-Shortcuts, Settings and About stay fixed at the bottom. Drag a row
+the other section, and Move up / Move down step within the section. Chat,
+Terminal and the Settings row stay fixed at the bottom. Drag a row
 to the upper or lower half of another row; an accent-colored insertion line marks
 the exact boundary before or after it. Meetings moves with its entire folder tree,
 and the line stays outside that group. Folder drags remain a separate interaction.

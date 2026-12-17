@@ -5,36 +5,18 @@
 import SwiftUI
 
 // MARK: - 1. DESTINATIONS
-/// A row of the settings section list: a Settings pane, or the Models page under its own
-/// "Models" heading, opened on a category. Settings and Models share the list, so either page
-/// reaches the other.
+/// A place in the Settings window: a Settings pane, the Models tab opened on a category, the
+/// Shortcuts table or About. Every caller that opens settings names one of these, and the window
+/// opens on the tab that holds it.
 enum SettingsDestination: Hashable {
     case pane(SettingsPane)
     case models(ModelsCategory)
+    case shortcuts
+    case about
 
-    var title: String {
-        switch self {
-        case .pane(let pane): pane.title
-        case .models: "Models"
-        }
-    }
+    var title: String { SettingsTab(self).title }
 
-    var symbol: String {
-        switch self {
-        case .pane(.general): "gearshape"
-        case .pane(.dictation): "mic"
-        case .pane(.meetings): "person.2"
-        case .pane(.appearance): "paintbrush"
-        case .pane(.experimental): "flask"
-        case .models: "square.stack.3d.up"
-        }
-    }
-
-    /// The panes first, then the one Models row, as the list draws them. Models lists every
-    /// category in one list, so its row opens the page on the category it last showed.
-    @MainActor static func all(models category: ModelsCategory) -> [SettingsDestination] {
-        SettingsPane.allCases.map { .pane($0) } + [.models(category)]
-    }
+    var symbol: String { SettingsTab(self).symbol }
 }
 
 // MARK: - 2. SEARCH INDEX
@@ -344,18 +326,23 @@ enum SettingsSearchIndex {
         }
     }
 
-    /// Opens a destination: a pane in Settings, scrolled to the heading when one is given, or a
-    /// category on the Models page.
-    @MainActor static func open(_ destination: SettingsDestination, anchor: String? = nil, appState: AppState) {
+    /// Opens a destination in the Settings window: selects its tab, the pane or the Models
+    /// category it names, and the heading to scroll to when one is given. The main window's page
+    /// never changes, and the window comes forward through the presenter the controller installs.
+    @MainActor static func open(_ destination: SettingsDestination, anchor: String? = nil, source: String? = nil,
+                                appState: AppState) {
         switch destination {
         case .pane(let pane):
             appState.settingsSearchAnchor = anchor
             appState.selectedSettingsPane = pane
-            appState.selectedTab = .settings
         case .models(let category):
             appState.selectedModelsCategory = category
-            appState.selectedTab = .models
+        case .shortcuts, .about:
+            break
         }
+        appState.selectedSettingsTab = SettingsTab(destination)
+        appState.settingsOpenedFrom = source
+        appState.settingsWindowPresenter?()
     }
 }
 
@@ -366,7 +353,7 @@ struct SettingsSearchScrollRequest: Equatable {
 }
 
 // MARK: - 3. PAGE LAYOUT
-/// A page's own search in place of the settings search: the Models page searches its models.
+/// A page's own search over its own rows, such as the Models page's search of its models.
 struct SettingsPageSearch {
     let placeholder: String
     let accessibilityLabel: String
@@ -379,271 +366,42 @@ struct SettingsPageSearch {
     var compactScope: AnyView? = nil
 }
 
-/// The Settings and Models pages: a 48 point search bar over a 190 point section list and the
-/// form, as Raycast's settings draws them. Rows inside draw as the form style.
+/// A tab of the Settings window: the form, under the page's own search bar when the page has
+/// one. The window's toolbar holds the tabs and the search over every setting, so the page draws
+/// no section list and no settings search of its own. Rows inside draw as the form style.
 struct SettingsPageLayout<Content: View>: View {
     let appState: AppState
     let current: SettingsDestination
-    /// The page's own search; without one the bar searches every setting.
+    /// The page's own search, such as the Models page's. Without one the page is the form alone.
     var search: SettingsPageSearch? = nil
-    /// Draws a found setting's own control beside it; without one a found row only opens its page.
+    /// Kept for callers that draw a found setting's control. The window search reads it there.
     var controller: MuesliController?
     @ViewBuilder let content: Content
-    @Environment(\.muesliSettingDefinitions) private var definitions
-    @Environment(\.muesliPresetSearch) private var presetSearch
-    @State private var query = ""
-    @State private var isCompact = false
     @FocusState private var searchFocused: Bool
 
     var body: some View {
         VStack(spacing: 0) {
-            searchRow
-            if isCompact {
-                // Too narrow for the list beside a usable form: the sections move into a menu in
-                // the search bar, and a search shows its results in place of the form.
-                if isSearching {
-                    results
-                } else {
-                    form
-                }
-            } else {
-                HStack(spacing: 0) {
-                    sectionList
-                        .frame(width: rem(SettingsFormMetrics.sectionListWidth))
-                    Rectangle()
-                        .fill(MuesliTheme.listHairline)
-                        .frame(width: 1)
-                        .accessibilityHidden(true)
-                    if isSearching { results } else { form }
-                }
+            if let search {
+                pageSearchRow(search)
             }
-        }
-        .background {
-            GeometryReader { proxy in
-                Color.clear
-                    .onAppear { updateCompact(width: proxy.size.width) }
-                    .onChange(of: proxy.size.width) { _, width in updateCompact(width: width) }
-                    .onChange(of: MuesliTheme.zoom.factor) { _, _ in updateCompact(width: proxy.size.width) }
-            }
+            content.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         }
         .background(MuesliTheme.backgroundBase)
         .environment(\.settingsGroupStyle, .form)
-        .onAppear { if let presetSearch { query = presetSearch } }
     }
 
-    private var form: some View {
-        content.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-    }
-
-    /// While a search runs, the form gives way to only the rows that match, under their headings.
-    private var results: some View {
-        SettingsSearchResults(sections: sections, query: trimmedQuery, settingLabels: settingLabels,
-                              controller: controller, onOpen: open)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-    }
-
-    private var sectionList: some View {
-        SettingsSectionList(current: current, destinations: destinations, pages: SettingsSearchIndex.pages(sections),
-                            isSearching: isSearching, onOpen: open)
-    }
-
-    private func updateCompact(width: CGFloat) {
-        let compact = SettingsFormMetrics.usesSectionMenu(pageWidth: width)
-        if isCompact != compact { isCompact = compact }
-    }
-
-    private var isSearching: Bool { !trimmedQuery.isEmpty }
-
-    private var trimmedQuery: String { query.trimmingCharacters(in: .whitespacesAndNewlines) }
-
-    /// One availability source for Cotypist: the one the Settings model check keeps, never a
-    /// disk probe in a view body.
-    private var cotypistAvailable: Bool { appState.settingsModelAvailability.cotypistAvailable }
-
-    private var destinations: [SettingsDestination] {
-        if case .models(let category) = current { return SettingsDestination.all(models: category) }
-        return SettingsDestination.all(models: appState.selectedModelsCategory)
-    }
-
-    /// The labels of the setting definitions the pages draw, keyed by id, from the definitions
-    /// the page already holds, so a search reads them and never builds them.
-    private var settingLabels: [String: String] {
-        Dictionary(definitions.map { ($0.id, $0.label) }, uniquingKeysWith: { first, _ in first })
-    }
-
-    private var sections: [SettingsSearchSection] {
-        SettingsSearchIndex.sections(trimmedQuery, hiding: cotypistAvailable ? [] : ["Cotypist"],
-                                     settingLabels: settingLabels)
-    }
-
-    /// The shared `MuesliSearchBar` of every list screen: the settings search, or the page's own
-    /// search such as the Models page's, with the section menu as its scope chip when the page is
-    /// too narrow for the list.
-    @ViewBuilder
-    private var searchRow: some View {
-        if let search {
-            pageSearchRow(search)
-        } else {
-            settingsSearchRow
-        }
-    }
-
-    /// The page's own search on the shared bar, with its scope chip, and the section menu when
-    /// the page is narrow.
+    /// The page's own search on the shared bar, with its scope chip.
     private func pageSearchRow(_ search: SettingsPageSearch) -> some View {
-        MuesliSearchBar(isCompact ? (search.compactPlaceholder ?? search.placeholder) : search.placeholder,
-                        text: search.text, isFocused: $searchFocused,
+        MuesliSearchBar(search.placeholder, text: search.text, isFocused: $searchFocused,
                         accessibilityLabel: search.accessibilityLabel, accessibilityIdentifier: search.identifier) {
-            if let scope = isCompact ? (search.compactScope ?? search.scope) : search.scope {
+            if let scope = search.scope {
                 scope
             }
-            if isCompact {
-                sectionMenu
-            }
-        }
-    }
-
-    /// The settings search. Return opens the first match.
-    private var settingsSearchRow: some View {
-        MuesliSearchBar("Search settings…", text: $query, isFocused: $searchFocused,
-                        accessibilityIdentifier: "settings.search", onSubmit: {
-            guard let first = sections.first else { return }
-            open(first.entry.destination, first.entry.anchor)
-        }) {
-            if isCompact {
-                sectionMenu
-            }
-        }
-    }
-
-    /// The compact form of the section list: the same panes and Models group in a scope menu.
-    private var sectionMenu: some View {
-        Menu {
-            ForEach(destinations.filter { if case .pane = $0 { true } else { false } }, id: \.self) { destination in
-                Button(destination.title) { open(destination, nil) }
-            }
-            Section("Models") {
-                ForEach(destinations.filter { if case .models = $0 { true } else { false } }, id: \.self) { destination in
-                    Button(destination.title) { open(destination, nil) }
-                }
-            }
-        } label: {
-            MuesliScopeChipLabel(title: current.title)
-        }
-        .muesliScopeChip()
-        .accessibilityLabel("Settings section, \(current.title)")
-        .accessibilityIdentifier("settings.sectionMenu")
-    }
-
-    private func open(_ destination: SettingsDestination, _ anchor: String?) {
-        query = ""
-        SettingsSearchIndex.open(destination, anchor: anchor, appState: appState)
-    }
-}
-
-// MARK: - 4. SECTION LIST
-/// The left column: the five Settings panes, then the Models group. While a search runs it lists
-/// the pages that hold a match instead, each with its number of hits in gray.
-struct SettingsSectionList: View {
-    let current: SettingsDestination
-    let destinations: [SettingsDestination]
-    let pages: [SettingsSearchPage]
-    let isSearching: Bool
-    let onOpen: (SettingsDestination, String?) -> Void
-
-    var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 1) {
-                if isSearching {
-                    if pages.isEmpty {
-                        Text("No matching settings")
-                            .font(MuesliTheme.callout())
-                            .foregroundStyle(MuesliTheme.textTertiary)
-                            .padding(.horizontal, rem(8))
-                            .frame(minHeight: rem(SettingsFormMetrics.sectionRowHeight))
-                    }
-                    ForEach(Array(pages.enumerated()), id: \.element.id) { index, page in
-                        SettingsSectionRow(symbol: page.destination.symbol, title: page.destination.title,
-                                           detail: "\(page.hits)", isSelected: index == 0) {
-                            onOpen(page.destination, page.anchor)
-                        }
-                    }
-                } else {
-                    ForEach(destinations.filter { if case .pane = $0 { true } else { false } }, id: \.self) { row($0) }
-                    MuesliListSectionHeader(title: "Models")
-                        .padding(.leading, rem(-2))
-                        .featureTourTarget(isModelsPage ? .modelLibrary : nil)
-                    ForEach(destinations.filter { if case .models = $0 { true } else { false } }, id: \.self) { row($0) }
-                }
-            }
-            .padding(.horizontal, rem(8))
-            .padding(.vertical, rem(10))
-        }
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel("Settings sections")
-    }
-
-    private var isModelsPage: Bool {
-        if case .models = current { return true }
-        return false
-    }
-
-    private func row(_ destination: SettingsDestination) -> some View {
-        SettingsSectionRow(symbol: destination.symbol, title: destination.title, detail: nil,
-                           isSelected: destination == current) {
-            onOpen(destination, nil)
         }
     }
 }
 
-/// One 28 point row of the section list: a gray icon and the title, on the sidebar's selected
-/// fill when it is the open page.
-struct SettingsSectionRow: View {
-    let symbol: String
-    let title: String
-    let detail: String?
-    let isSelected: Bool
-    let action: () -> Void
-    @State private var isHovering = false
-
-    var body: some View {
-        Button(action: action) {
-            HStack(spacing: rem(8)) {
-                Image(systemName: symbol)
-                    .font(.system(size: rem(12), weight: .medium))
-                    .foregroundStyle(isSelected ? MuesliTheme.textPrimary : MuesliTheme.textTertiary)
-                    .frame(width: rem(12))
-                    .accessibilityHidden(true)
-                Text(title)
-                    .font(MuesliTheme.callout())
-                    .foregroundStyle(isSelected ? MuesliTheme.textPrimary : MuesliTheme.textSecondary)
-                    .lineLimit(1)
-                    .truncationMode(.tail)
-                Spacer(minLength: rem(4))
-                if let detail {
-                    Text(detail)
-                        .font(MuesliTheme.metadata())
-                        .foregroundStyle(MuesliTheme.textTertiary)
-                        .lineLimit(1)
-                        .fixedSize()
-                }
-            }
-            .padding(.horizontal, rem(8))
-            .frame(maxWidth: .infinity, minHeight: rem(SettingsFormMetrics.sectionRowHeight), alignment: .leading)
-            .background {
-                RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall)
-                    .fill(isSelected ? MuesliTheme.surfaceSelected : (isHovering ? MuesliTheme.backgroundHover : .clear))
-            }
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .onHover { isHovering = $0 }
-        .accessibilityLabel(detail.map { "\(title), \($0)" } ?? title)
-        .accessibilityAddTraits(isSelected ? [.isSelected] : [])
-    }
-}
-
-// MARK: - 5. SEARCH RESULTS
+// MARK: - 4. SEARCH RESULTS
 /// What a Settings search shows in place of the form: only the matching rows, each under its
 /// heading and page, with the typed words tinted the way search excerpts are. A row found through
 /// its setting definition's label shows that label as its gray line. A row whose setting
@@ -654,34 +412,42 @@ struct SettingsSearchResults: View {
     var settingLabels: [String: String] = [:]
     let controller: MuesliController?
     let onOpen: (SettingsDestination, String?) -> Void
+    /// False when a host scrolls the results together with more rows below them.
+    var scrolls = true
 
     private var terms: [String] { SearchExcerptHighlight.terms(in: query) }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
-                if sections.isEmpty {
-                    MuesliEmptyState(symbol: "magnifyingglass", title: "No matching settings",
-                                     detail: "Try another word")
-                        .frame(maxWidth: .infinity)
-                        .padding(.top, rem(48))
+        if scrolls {
+            ScrollView { rows }
+                .accessibilityElement(children: .contain)
+                .accessibilityLabel("Matching settings")
+        } else {
+            rows
+        }
+    }
+
+    private var rows: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if sections.isEmpty {
+                MuesliEmptyState(symbol: "magnifyingglass", title: "No matching settings",
+                                 detail: "Try another word")
+                    .frame(maxWidth: .infinity)
+                    .padding(.top, rem(48))
+            }
+            ForEach(sections) { section in
+                MuesliListSectionHeader(title: "\(section.entry.heading) · \(section.entry.destination.title)")
+                    .accessibilityIdentifier("settings.result.\(section.entry.heading)")
+                if section.rows.isEmpty {
+                    resultRow(SettingsSearchRow("Open \(section.entry.heading)"), in: section)
                 }
-                ForEach(sections) { section in
-                    MuesliListSectionHeader(title: "\(section.entry.heading) · \(section.entry.destination.title)")
-                        .accessibilityIdentifier("settings.result.\(section.entry.heading)")
-                    if section.rows.isEmpty {
-                        resultRow(SettingsSearchRow("Open \(section.entry.heading)"), in: section)
-                    }
-                    ForEach(section.rows, id: \.self) { row in
-                        resultRow(row, in: section)
-                    }
+                ForEach(section.rows, id: \.self) { row in
+                    resultRow(row, in: section)
                 }
             }
-            .padding(.horizontal, rem(SettingsFormMetrics.formHorizontalInset))
-            .padding(.vertical, rem(10))
         }
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel("Matching settings")
+        .padding(.horizontal, rem(SettingsFormMetrics.formHorizontalInset))
+        .padding(.vertical, rem(10))
     }
 
     private func resultRow(_ row: SettingsSearchRow, in section: SettingsSearchSection) -> some View {

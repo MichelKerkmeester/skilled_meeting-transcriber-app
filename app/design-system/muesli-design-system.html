@@ -573,7 +573,7 @@
     <div style="font-size:12px;font-weight:600;color:var(--text-secondary)">GENERAL</div>
     <div class="settings-specimen-row"><span style="font-size:14px">Open dashboard on launch</span><span class="switch-demo" role="img" aria-label="Enabled toggle with the accent color"></span></div>
   </div>
-  <p class="pattern-note">Dark is the only theme: near-black backgrounds, white primary text, stronger borders and the accent on switches and primary buttons. Status colors keep their meaning. Settings order: General, Dictations, Meetings, Appearance, Experimental. Computer Use, Quill and Cotypist belong in Experimental.</p>
+  <p class="pattern-note">Dark is the only theme: near-black backgrounds, white primary text, stronger borders and the accent on switches and primary buttons. Status colors keep their meaning. Settings window tabs: General, Dictation, Meetings, Appearance, Experimental, Models, Shortcuts, About. Computer Use, Quill and Cotypist belong in Experimental.</p>
   <h3>Special Variants</h3>
   <table>
     <tr><th>Variant</th><th>Usage</th><th>Example</th></tr>
@@ -635,7 +635,7 @@
     <div class="icon-item"><span class="symbol" style="font-family:-apple-system">&#x2699;</span><div class="icon-label">gearshape<br>Settings</div></div>
     <div class="icon-item"><span class="symbol" style="font-family:-apple-system">&#x2139;</span><div class="icon-label">info.circle<br>About</div></div>
   </div>
-  <p style="color:var(--text-secondary);font-size:13px;margin:8px 0">Rows are 32pt under 11pt gray capital headers: Library (Meetings, People, Chat, Dictionary), Capture (Timeline, Time Turner, Dictations, Vidshots) and App (the fixed footer). A Search row with its ⌘F key cap tops the column; counts are gray accessories, and the row under the pointer shows its View menu key, ⌘1 to ⌘9, in place of its count. Timeline (clock) is one chronological feed combining dictations and meetings. The Meetings row expands to reveal meeting folders, with children indented as a group (position carries nesting, not icon size). Chat follows Meetings. Open Insights through the gray figure line under the search field on Timeline or Dictations; it has no sidebar entry. Timeline’s activity filter shows only its selected value, with its label retained for accessibility. Models, Shortcuts, Settings, and About stay fixed in the bottom section. The eight destinations can be reordered, each within its own section. Drag toward a row’s upper or lower half: an accent insertion line marks the exact boundary before or after that row. Meetings moves with its folder tree. Right-click Move up / Move down and VoiceOver actions offer alternatives; Reset sidebar order restores defaults. The local order persists across launches without changing the selected page. The rail is fixed at 240pt expanded and collapses to a 68pt icon strip via the header toggle. Navigation labels are 14pt, medium normally and semibold when selected. Milestone-gated sharing links live in About.</p>
+  <p style="color:var(--text-secondary);font-size:13px;margin:8px 0">Rows are 32pt under 11pt gray capital headers: Library (Meetings, People, Chat, Dictionary), Capture (Timeline, Time Turner, Dictations, Vidshots) and App (the fixed footer). A Search row with its ⌘F key cap tops the column. Counts are gray accessories, and the row under the pointer shows its View menu key, ⌘1 to ⌘9, in place of its count. Timeline (clock) is one chronological feed combining dictations and meetings. The Meetings row expands to reveal meeting folders, with children indented as a group (position carries nesting, not icon size). Chat follows Meetings. Open Insights through the gray figure line under the search field on Timeline or Dictations. It has no sidebar entry. Timeline’s activity filter shows only its selected value, with its label retained for accessibility. Chat and Terminal stay fixed in the App section, and one Settings row sits at the foot of the column. It opens the Settings window, which holds Settings, Models, Shortcuts and About. The eight destinations can be reordered, each within its own section. Drag toward a row’s upper or lower half: an accent insertion line marks the exact boundary before or after that row. Meetings moves with its folder tree. Right-click Move up / Move down and VoiceOver actions offer alternatives. Reset sidebar order restores defaults. The local order persists across launches without changing the selected page. The rail is fixed at 240pt expanded and collapses to a 68pt icon strip via the header toggle. Navigation labels are 14pt, medium normally and semibold when selected. Milestone-gated sharing links live in About.</p>
   <p style="color:var(--text-secondary);font-size:13px;margin:8px 0">Expanded row icons use 14pt medium; collapsed rail icons use 16pt medium. Meetings uses person.wave.2 expanded and person.2 collapsed. Icons are outline-only; <code>.fill</code> is reserved for selection state, keeping ink weight even across the column. The icon column is center-aligned and starts at the search field's inner padding, so row glyphs sit directly under the magnifier.</p>
 
   <h3>Permission recovery</h3>
@@ -1187,6 +1187,33 @@
     <tr><td>Switch with its state</td><td><a href="https://www.untitledui.com/react/components/toggles">Untitled UI toggles</a></td><td>A toggle paired with a text label, here the state sentence beside the app's label-less switch.</td></tr>
   </table>
 
+  <h3 id="settings-window">Settings Window and Toolbar Tabs</h3>
+  <p style="font-size:13px;color:var(--text-secondary);margin-bottom:12px">Settings, Models, Shortcuts and About in one separate window, as Raycast's settings are: a toolbar of tabs, a search over every setting and shortcut, Command-comma to open, Escape or Command-W to close, and the last tab on the next open. Code: <code>MuesliToolbarTabs</code>, <code>MuesliToolbarTabButton</code> and <code>MuesliToolbarTab</code> in <code>muesli-toolbar-tabs.swift</code>, and <code>SettingsWindowController</code>, <code>SettingsWindowContent</code> and <code>SettingsWindowSearch</code> in <code>settings-window.swift</code>. Reference: Untitled UI's Tabs in the "button-gray" type for the anatomy, React Aria's Tabs for the keys and Radix Tabs for the part names.</p>
+  <div class="component-preview" style="padding:16px">
+    <div style="width:600px;background:var(--bg-base);border:1px solid #444140;border-radius:12px;overflow:hidden;font-size:13px">
+      <div style="display:flex;align-items:center;gap:2px;padding:6px 10px 6px 54px;background:var(--bg-deep);border-bottom:1px solid #24201E">
+        <div style="text-align:center;min-width:52px;padding:5px 4px;border-radius:8px;background:#26221F;color:var(--text-primary);font-size:10px;font-weight:500">&#x2699;<br>General</div>
+        <div style="text-align:center;min-width:52px;padding:5px 4px;color:var(--text-secondary);font-size:10px">&#x1F3A4;&#xFE0E;<br>Dictation</div>
+        <div style="text-align:center;min-width:52px;padding:5px 4px;color:var(--text-secondary);font-size:10px;position:relative">&#x25A4;<span style="position:absolute;top:2px;right:8px;font-size:10px;font-weight:600;background:#201C19;color:var(--text-primary);border-radius:6px;padding:0 3px">3</span><br>Meetings</div>
+        <div style="text-align:center;min-width:52px;padding:5px 4px;color:var(--text-tertiary);font-size:10px">&#x2318;<br>Shortcuts</div>
+        <div style="text-align:center;min-width:52px;padding:5px 4px;color:var(--text-secondary);font-size:10px;position:relative">&#x24D8;<span style="position:absolute;top:4px;right:16px;width:6px;height:6px;border-radius:3px;background:var(--accent)"></span><br>About</div>
+        <div style="margin-left:auto;width:150px;padding:6px 8px;border-radius:8px;background:#201C19;color:var(--text-tertiary);font-size:11px">&#x2315; Search settings&hellip;</div>
+      </div>
+      <div style="padding:12px 16px;color:var(--text-tertiary);font-size:11px">General</div>
+      <div style="display:flex;padding:0 16px 12px;color:var(--text-primary)">Launch at login<span style="margin-left:auto;color:var(--text-secondary)">Off</span></div>
+    </div>
+  </div>
+  <table>
+    <tr><th>Part</th><th>Tokens and values</th></tr>
+    <tr><td>Window</td><td>940 by 640pt on <code>backgroundBase</code>, grown with the main window's zoom up to 90% of the screen. Toolbar 64pt on <code>backgroundDeep</code> behind a <code>listHairline</code>, 78pt left for the traffic lights. Minimize and zoom dimmed.</td></tr>
+    <tr><td>Tab</td><td><code>MuesliToolbarTabButton</code>: a 15pt glyph over an 11pt label, at least 68 by 46pt, 2pt apart. Rest: <code>textSecondary</code>, medium. Hover: <code>backgroundHover</code> at <code>cornerMedium</code>. Selected: <code>surfaceSelected</code>, <code>textPrimary</code>, still medium, so the width never shifts. Focus: a 2pt <code>accent</code> ring on the open tab. Dimmed during a search with no hits: <code>textTertiary</code>.</td></tr>
+    <tr><td>Badges</td><td>Count: 11pt semibold on a <code>surfacePrimary</code> capsule, the search hits on that tab. Dot: 6pt <code>accent</code>, the app update on About and a cleanup model update on Models.</td></tr>
+    <tr><td>Keys</td><td>Left and Right open the previous and next tab and wrap, Home and End jump. Command-comma opens, Escape or Command-W closes. In the search, Escape clears a query and a second Escape closes. Return opens the first hit.</td></tr>
+    <tr><td>Search</td><td>190pt field on <code>surfacePrimary</code> at <code>cornerMedium</code>. Results: matching settings with their live controls, then matching shortcuts with their keys on a <code>surfacePrimary</code> key cap. The title reads Search while a query runs.</td></tr>
+    <tr><td>VoiceOver</td><td>The list reads "Settings tabs" and each tab its name, "Tab 3 of 8" and its badge, with the selected trait on the open one.</td></tr>
+    <tr><td>Sidebar row</td><td>One Settings row at the foot of the column behind a hairline, never selected, Command-comma as its hover key, carrying the Update badge of the tab that holds one.</td></tr>
+  </table>
+
 </section>
 
 <!-- 7. ANIMATION -->
@@ -1228,6 +1255,7 @@
     <tr><td>Minimum size</td><td>520 &times; 600pt</td></tr>
     <tr><td>Minimum size when zoomed</td><td>520 &times; 600pt times the zoom, at most 90% of the visible screen, never below 520 &times; 600pt</td></tr>
     <tr><td>Sidebar width</td><td>240pt expanded / 68pt collapsed</td></tr>
+    <tr><td>Settings window</td><td>940 &times; 640pt at 100%, grown with the zoom up to 90% of the visible screen, fixed size</td></tr>
     <tr><td>Meeting list pane</td><td>280&ndash;380pt</td></tr>
     <tr><td>Detail pane</td><td>Flexible (fills remaining)</td></tr>
   </table>
@@ -1288,7 +1316,7 @@
     <tr><td>STT Backend &rarr;</td><td>Model selection submenu (dictation)</td></tr>
     <tr><td>Meeting Backend &rarr;</td><td>Model selection submenu (meetings, independent)</td></tr>
     <tr><td>Meeting Summary &rarr;</td><td>OpenAI / OpenRouter / ChatGPT</td></tr>
-    <tr><td>Settings...</td><td>Open settings tab</td></tr>
+    <tr><td>Settings...</td><td>Open the Settings window on its last tab</td></tr>
     <tr><td>Check for Updates...</td><td>Sparkle update check</td></tr>
     <tr><td>Quit</td><td>Terminate app</td></tr>
   </table>

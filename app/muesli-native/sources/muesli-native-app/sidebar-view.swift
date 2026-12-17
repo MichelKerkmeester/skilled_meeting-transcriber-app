@@ -65,6 +65,7 @@ struct SidebarView: View {
     @State private var collapsedFolderIDs: Set<Int64> = []
     /// The row under the pointer, which shows its View menu key in place of its count.
     @State private var hoveredTab: DashboardTab?
+    @State private var hoveredSettingsRow = false
     /// Raycast list density: one row is 28 points, one point apart.
     private var sidebarRowHeight: CGFloat { rem(SidebarMetrics.rowHeight) }
     private var sidebarRowSpacing: CGFloat { rem(1) }
@@ -84,7 +85,7 @@ struct SidebarView: View {
             label: "Update",
             icon: "arrow.down",
             accessibilityLabel: count == 1 ? "Cleanup model update available" : "\(count) cleanup model updates available",
-            tooltip: "A newer cleanup model is ready to install"
+            tooltip: "A newer cleanup model is ready to install in Models"
         )
     }
 
@@ -107,6 +108,18 @@ struct SidebarView: View {
         case .idle, .checking, .busy, .installing, .upToDate, .disabled, .failed:
             return nil
         }
+    }
+
+    /// The Settings row carries the badges of the rows that moved into the Settings window:
+    /// the app update first, then a cleanup model update.
+    private var settingsUpdateCTA: UpdateCTA? { pendingUpdateCTA ?? modelsUpdateCTA }
+
+    /// The Settings row opens the window on the tab that holds a pending update, or on its last tab.
+    private func openSettingsFromSidebar() {
+        let destination = SettingsUpdateBadge.destination(
+            appUpdatePending: SettingsUpdateBadge.appUpdatePending(appState.sparkleUpdateStatus),
+            modelUpdates: appState.modelLibrary.cleanupModelUpdates.count)
+        controller.openSettings(destination)
     }
 
     var body: some View {
@@ -140,21 +153,7 @@ struct SidebarView: View {
             .scrollIndicators(.hidden)
             Spacer(minLength: 0)
             collapsedChatItems
-            collapsedItem(tab: .models, icon: "cpu", label: "Models", tooltip: modelsUpdateCTA?.tooltip)
-                .overlay(alignment: .topTrailing) {
-                    if let modelsUpdateCTA {
-                        Circle()
-                            .fill(MuesliTheme.accent)
-                            .frame(width: rem(7), height: rem(7))
-                            .offset(x: rem(-6), y: rem(6))
-                            .accessibilityLabel(modelsUpdateCTA.accessibilityLabel)
-                            // Decorative: clicks belong to the Models button underneath.
-                            .allowsHitTesting(false)
-                    }
-                }
-            collapsedItem(tab: .shortcuts, icon: "command", label: "Shortcuts")
-            collapsedItem(tab: .settings, icon: "gearshape", label: "Settings")
-            collapsedItem(tab: .about, icon: "info.circle", label: "About")
+            collapsedSettingsItem
                 .padding(.bottom, MuesliTheme.spacing16)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -189,8 +188,6 @@ struct SidebarView: View {
                     controller.showMeetingsHome()
                 } else if tab == .meetingChat {
                     controller.showMeetingChatIndex()
-                } else if tab == .models, modelsUpdateCTA != nil, appState.selectedTab != .models {
-                    controller.showModels(category: .postProcessing)
                 } else {
                     appState.selectedTab = tab
                 }
@@ -294,7 +291,7 @@ struct SidebarView: View {
                     // The App section follows Capture straight away, as one list.
                     VStack(alignment: .leading, spacing: sidebarRowSpacing) {
                         navigationRows
-                        sidebarFooter
+                        sidebarFooter(includesSettings: false)
                     }
                 }
                 .scrollIndicators(.automatic)
@@ -304,6 +301,8 @@ struct SidebarView: View {
                 }
             }
             .frame(maxHeight: .infinity)
+            // The Settings row stays at the foot of the column, below the scrolling rows.
+            settingsFoot
         }
         .frame(maxHeight: .infinity)
     }
@@ -317,7 +316,7 @@ struct SidebarView: View {
                     sidebarHeader
                     searchBar
                     navigationRows
-                    sidebarFooter
+                    sidebarFooter(includesSettings: true)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -342,8 +341,7 @@ struct SidebarView: View {
                     if tab == .meetings {
                         meetingsSection
                     } else {
-                        sidebarItem(tab: tab, icon: tab.sidebarIcon, label: tab.sidebarLabel,
-                                    updateCTA: tab == .about ? pendingUpdateCTA : nil)
+                        sidebarItem(tab: tab, icon: tab.sidebarIcon, label: tab.sidebarLabel)
                     }
                 }
             }
@@ -363,17 +361,31 @@ struct SidebarView: View {
             .accessibilityAddTraits(.isHeader)
     }
 
+    /// The App rows after Capture. A column too short to pin the Settings row scrolls it with
+    /// the rest.
     @ViewBuilder
-    private var sidebarFooter: some View {
+    private func sidebarFooter(includesSettings: Bool) -> some View {
         VStack(alignment: .leading, spacing: sidebarRowSpacing) {
             modelPreparationStatus
             sectionHeader(.app)
             chatWindowItems
-            sidebarItem(tab: .models, icon: "cpu", label: "Models", updateCTA: modelsUpdateCTA)
-            sidebarItem(tab: .shortcuts, icon: "command", label: "Shortcuts")
-            sidebarItem(tab: .settings, icon: "gearshape", label: "Settings")
-            sidebarItem(tab: .about, icon: "info.circle", label: "About", updateCTA: pendingUpdateCTA)
-                .padding(.bottom, MuesliTheme.spacing16)
+            if includesSettings {
+                settingsFoot
+            }
+        }
+    }
+
+    /// A hairline over the one Settings row at the foot of the column.
+    private var settingsFoot: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Rectangle()
+                .fill(MuesliTheme.listHairline)
+                .frame(height: MuesliTheme.hairline)
+                .padding(.horizontal, sidebarRowOuterPadding + sidebarRowHorizontalPadding)
+                .padding(.vertical, rem(6))
+                .accessibilityHidden(true)
+            settingsFootItem
+                .padding(.bottom, MuesliTheme.spacing12)
         }
     }
 
@@ -681,6 +693,27 @@ struct SidebarView: View {
     }
 
     @ViewBuilder
+    private func updateBadge(_ updateCTA: UpdateCTA) -> some View {
+        HStack(spacing: rem(4)) {
+            Image(systemName: updateCTA.icon)
+                .font(.system(size: rem(9), weight: .bold))
+            Text(updateCTA.label)
+                .font(MuesliTheme.font(size: 11, weight: .bold))
+                .lineLimit(1)
+        }
+        .foregroundStyle(MuesliTheme.onAccent)
+        .padding(.horizontal, rem(8))
+        .padding(.vertical, rem(4))
+        .background(MuesliTheme.accent)
+        .clipShape(Capsule())
+        // The badge keeps its whole word, so the row's label gives way first.
+        .fixedSize()
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(updateCTA.accessibilityLabel)
+        .help(updateCTA.tooltip)
+    }
+
+    @ViewBuilder
     private func sidebarItem(tab: DashboardTab, icon: String, label: String, updateCTA: UpdateCTA? = nil) -> some View {
         let isSelected = appState.selectedTab == tab
         Button {
@@ -697,8 +730,6 @@ struct SidebarView: View {
                     appState.selectedTab = .vidshots
                 } else if tab == .meetingChat {
                     controller.showMeetingChatIndex()
-                } else if tab == .models, updateCTA != nil, appState.selectedTab != .models {
-                    controller.showModels(category: .postProcessing)
                 } else {
                     appState.selectedTab = tab
                 }
@@ -722,23 +753,7 @@ struct SidebarView: View {
                 }
                 rowAccessory(tab)
                 if let updateCTA {
-                    HStack(spacing: rem(4)) {
-                        Image(systemName: updateCTA.icon)
-                            .font(.system(size: rem(9), weight: .bold))
-                        Text(updateCTA.label)
-                            .font(MuesliTheme.font(size: 11, weight: .bold))
-                            .lineLimit(1)
-                    }
-                    .foregroundStyle(MuesliTheme.onAccent)
-                    .padding(.horizontal, rem(8))
-                    .padding(.vertical, rem(4))
-                    .background(MuesliTheme.accent)
-                    .clipShape(Capsule())
-                    // The badge keeps its whole word; the row's label gives way first.
-                    .fixedSize()
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel(updateCTA.accessibilityLabel)
-                    .help(updateCTA.tooltip)
+                    updateBadge(updateCTA)
                 }
             }
             .padding(.horizontal, sidebarRowHorizontalPadding)
@@ -754,6 +769,69 @@ struct SidebarView: View {
         .padding(.horizontal, sidebarRowOuterPadding)
         .featureTourTarget(tab.sidebarFeatureTourTarget)
         .modifier(OptionalSidebarReorderModifier(tab: tab, label: label, savedOrder: $savedSidebarOrder))
+    }
+
+    /// The one Settings row at the foot of the column. It opens the Settings window, which holds
+    /// Settings, Models, Shortcuts and About, so it is never the selected page, and it carries the
+    /// update badge of whichever of them holds one. Command-comma is its key.
+    private var settingsFootItem: some View {
+        Button(action: openSettingsFromSidebar) {
+            HStack(spacing: rem(8)) {
+                Image(systemName: DashboardTab.settings.sidebarIcon)
+                    .font(.system(size: rem(13), weight: .medium))
+                    .foregroundStyle(MuesliTheme.textSecondary)
+                    .frame(width: sidebarIconColumnWidth, height: sidebarIconColumnWidth, alignment: .center)
+                Text(DashboardTab.settings.sidebarLabel)
+                    .font(MuesliTheme.font(size: 13))
+                    .foregroundStyle(MuesliTheme.textSecondary)
+                Spacer(minLength: 0)
+                if let settingsUpdateCTA {
+                    updateBadge(settingsUpdateCTA)
+                } else if hoveredSettingsRow {
+                    MuesliShortcutHint(shortcut: SidebarShortcuts.settings)
+                        .accessibilityHidden(true)
+                }
+            }
+            .padding(.horizontal, sidebarRowHorizontalPadding)
+            .frame(minHeight: sidebarRowHeight)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(SidebarRowButtonStyle(isSelected: false))
+        .onHover { hoveredSettingsRow = $0 }
+        .help(settingsUpdateCTA?.tooltip ?? "Settings (\(SidebarShortcuts.settings.label))")
+        .accessibilityLabel(DashboardTab.settings.sidebarLabel)
+        .accessibilityHint("Opens the Settings window")
+        .accessibilityIdentifier("sidebar.settings")
+        .padding(.horizontal, sidebarRowOuterPadding)
+        .featureTourTarget(DashboardTab.settings.sidebarFeatureTourTarget)
+    }
+
+    private var collapsedSettingsItem: some View {
+        Button(action: openSettingsFromSidebar) {
+            Image(systemName: DashboardTab.settings.sidebarIcon)
+                .font(.system(size: rem(16), weight: .medium))
+                .foregroundStyle(MuesliTheme.textSecondary)
+                .frame(width: rem(40), height: rem(36))
+                .clipShape(RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall))
+        }
+        .buttonStyle(SidebarRowButtonStyle(isSelected: false))
+        .help(settingsUpdateCTA?.tooltip ?? "Settings (\(SidebarShortcuts.settings.label))")
+        .accessibilityLabel(DashboardTab.settings.sidebarLabel)
+        .accessibilityValue(settingsUpdateCTA?.accessibilityLabel ?? "")
+        .accessibilityIdentifier("sidebar.settings")
+        .overlay(alignment: .topTrailing) {
+            if settingsUpdateCTA != nil {
+                Circle()
+                    .fill(MuesliTheme.accent)
+                    .frame(width: rem(7), height: rem(7))
+                    .offset(x: rem(-6), y: rem(6))
+                    .accessibilityHidden(true)
+                    // Decorative: clicks belong to the Settings button underneath.
+                    .allowsHitTesting(false)
+            }
+        }
+        .featureTourTarget(DashboardTab.settings.sidebarFeatureTourTarget)
     }
 
     /// Chat and its Terminal face open the separate chat window rather than a page, so the

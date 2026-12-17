@@ -90,6 +90,9 @@ struct MuesliSearchField: View {
     var accessibilityIdentifier: String?
     var onSubmit: (() -> Void)?
     var onTab: (() -> Void)?
+    /// Runs in place of letting go of the caret when Escape reaches an empty field, for a field
+    /// whose second Escape closes its window, as the Settings window's search does.
+    var onEmptyEscape: (() -> Void)?
 
     init(
         _ placeholder: String,
@@ -98,7 +101,8 @@ struct MuesliSearchField: View {
         accessibilityLabel: String? = nil,
         accessibilityIdentifier: String? = nil,
         onSubmit: (() -> Void)? = nil,
-        onTab: (() -> Void)? = nil
+        onTab: (() -> Void)? = nil,
+        onEmptyEscape: (() -> Void)? = nil
     ) {
         self.placeholder = placeholder
         _text = text
@@ -107,6 +111,7 @@ struct MuesliSearchField: View {
         self.accessibilityIdentifier = accessibilityIdentifier
         self.onSubmit = onSubmit
         self.onTab = onTab
+        self.onEmptyEscape = onEmptyEscape
     }
 
     var body: some View {
@@ -124,7 +129,8 @@ struct MuesliSearchField: View {
                 .onExitCommand {
                     switch MuesliSearchFieldLogic.escape(text: text) {
                     case .clear: text = ""
-                    case .release: isFocused.wrappedValue = false
+                    case .release:
+                        if let onEmptyEscape { onEmptyEscape() } else { isFocused.wrappedValue = false }
                     }
                 }
                 .onKeyPress(keys: [.tab, KeyEquivalent("\u{19}")]) { _ in

@@ -1,35 +1,40 @@
 ---
 title: "Settings window and panes"
-description: "The Settings screen groups the app settings into panes that a person chooses from a section list on the left, under a search field that finds a heading or a setting."
+description: "Settings, Models, Shortcuts and About open in one separate window with a toolbar of tabs and a search over every setting and shortcut, closed with Escape or Command-W."
 trigger_phrases:
   - "settings window and panes"
   - "settings panes"
   - "settings screen"
   - "open settings"
-version: 1.0.0.0
+  - "settings window"
+version: 1.1.0.0
 ---
 
 # Settings window and panes
 
 ## 1. OVERVIEW
 
-The Settings screen groups the app settings into panes that a person chooses from a section list on the left, under a search field that finds a heading or a setting.
+Settings, Models, Shortcuts and About open in one separate window with a toolbar of tabs and a search over every setting and shortcut, closed with Escape or Command-W.
 
-A person opens it with the "Settings…" menu item. It fills the dashboard window and does not open a separate window.
+A person opens it with Command-comma, the "Settings…" item of the app menu or the menu bar menu, the Settings row at the foot of the sidebar, or a link from another screen, such as "Connect a provider…" in Chat's model picker. The main window keeps its page behind it, and the window comes forward when it is already open.
 
 ---
 
 ## 2. HOW IT WORKS
 
-The screen opens on a 48 point "Search settings…" field. Below it a 190 point section list lists `SettingsPane.allCases` with the titles "General", "Dictations", "Meetings", "Appearance" and "Experimental", then a "Models" heading with one "Models" row. A pane row opens that pane, and the Models row opens the Models screen on the category it last showed; a search result for a Models category opens the screen with that category's first model selected. The form beside the list draws each group as an 11 point semibold gray heading over 46 point rows, a 14 point label left and the control right, with a hairline under each row. When the list would leave the form under 320 points, as in the 520 point minimum window, the list gives way to a section menu at the right of the search field with the same panes and the Models row. Settings stays in the dashboard window; it does not open a window of its own on Command-comma.
+The window is 940 by 640 points at 100 percent zoom. It follows the main window's zoom and grows with it, never below that size and never past 90 percent of the screen, and it centres on the screen of the window in front. Minimize and zoom are dimmed, since every setting applies at once. Its toolbar holds eight tabs, an icon over a short label: "General", "Dictation", "Meetings", "Appearance", "Experimental", "Models", "Shortcuts" and "About" (`SettingsTab`). The open tab sits on the selected fill. A click, Left or Right, or Home or End opens a tab at once, and the list wraps at its ends (`MuesliToolbarTabs`). VoiceOver reads each tab's name and place, such as "Tab 6 of 8". The window title follows the tab. The window reopens on the tab it last showed, kept in UserDefaults under `settings.window.tab.v1`, and a missing or unknown value opens "General".
 
-Typing in the search field finds individual settings, not only pages. `SettingsSearchIndex` holds every heading with every visible row under it, and each row carries its label, its gray description and the id of the `MuesliSetting` definition its control draws. A row matches when every typed word is in its label, its description, its definition's own label, its section heading or its page, so "floating" finds "Keep visible when idle" through the definition label "Always show floating indicator". The labels come from the definitions the page already holds, never from a scan of the views. While a search runs, the left column lists only the pages that hold a match, each with its number of hits in gray, and the form gives way to only the matching rows, each under its heading and page, with the typed words tinted the way search excerpts are (`SettingsSearchResults`). A row found only through its definition's label shows that label as its gray line, so "floating" lists "Keep visible when idle" over "Always show floating indicator" with "floating" tinted (`SettingsSearchIndex.detail`). A found row carries its live control when its setting has a definition, and a click on the row opens its page scrolled to its heading. A section whose heading or page holds every word shows all its rows. Rows that repeat under each summary provider, such as "Account" and "Model", are found through their heading. With nothing found the form shows "No matching settings". Return or a click on a page opens it at its first matching heading. Escape or the clear button empties the field. Bounded controls still stack under their labels when the form column is narrower than 540 points.
+Escape or Command-W closes the window. Escape travels the responder chain, so a page that takes it first keeps it: the shortcut recorder cancels a recording, a list clears its own search and an open action panel closes. The red button closes it too.
 
-The chosen pane lives in `selectedSettingsPane` of the app state. The view keeps its own copy of it, and `paneContent` switches on that copy. Changing the picker writes the pane back to app state, and a change from app state updates the picker. `showPermissionsSettings` selects the general pane and sets `requestsPermissionsSettings`, which scrolls to the permissions section.
+The search field at the toolbar's trailing edge searches the settings index and the Shortcuts table at once (`SettingsWindowSearch`). `SettingsSearchIndex` holds every heading with every visible row under it, and each row carries its label, its gray description and the id of the `MuesliSetting` definition its control draws. A row matches when every typed word is in its label, its description, its definition's own label, its section heading or its page, so "floating" finds "Keep visible when idle" through the definition label "Always show floating indicator". While a search runs, each tab shows how many hits it holds as a small count on its glyph, a tab with none dims, the title reads "Search", and the page gives way to the matching settings under their headings, each with its live control and the typed words tinted, then the matching shortcuts with their keys. Return opens the first hit. A setting opens its tab scrolled to its heading, and a shortcut opens the Shortcuts table filtered to the query with its row selected. Escape clears a query, and a second Escape closes the window. With nothing found the page shows "No matching settings".
+
+Every caller opens the window through one route, `openSettings(_:anchor:source:)` on the controller. It selects the tab, the pane or the Models category the caller names and the heading to scroll to, and it never changes the main window's page. Chat's "Connect a provider…" opens the "Meetings" tab at "Meeting summaries", with Chat named as the source. The meeting page's "Configure … in Settings…" does the same. Time Turner opens "Experimental" at "Time Turner", the iCloud button "General" at "iCloud sync", and App formatting "Dictation" at "App formatting". A permission request opens "General" at the permissions section, and "Choose Model…" opens "Models" on Cleanup or Quill. The View menu, a saved state and `muesli-cli ui navigate` still name `settings`, `models`, `shortcuts` and `about`, and each opens the window on its tab, Settings on the last one.
+
+The sidebar keeps the main pages only. Its App group holds "Chat" and "Terminal", which open the chat window, and one "Settings" row sits at the foot of the column behind a hairline. That row is never the selected page and shows Command-comma under the pointer. When the app update is waiting, or a cleanup model has an update, the row carries the "Update" badge and opens the window on "About" or on "Models" at Cleanup. The toolbar marks the same tab with a dot.
 
 ### Panes
 
-Each pane is a stack of `settingsSection` groups. "General" holds "Launch at login", "Open dashboard on launch", iCloud sync, permissions, "Local storage" and "Data". "Appearance" holds the recording indicator and the appearance settings, including "Menu bar icon". "Dictations" holds transcription, cleanup, "App formatting" and advanced rows. "Meetings" holds meeting context, notes, recording, export, notifications, calendars and advanced rows. "Experimental" holds Vidshot, Time Turner, Computer Use, Quill and Cotypist. The "Transcription" section of the "Meetings" pane also holds "Remember voices", "Name speakers automatically" and "Show live speaker names", after "Identify in-room speakers". "Remember voices" keeps one voice sample per speaker of a finished meeting. "Name speakers automatically" applies a name only when a voice clearly matches a known person, and "Show live speaker names" shows a provisional name on a system audio line while a meeting runs, and only when "Remember voices" is on at the start.
+Each Settings pane is a stack of `settingsSection` groups, drawn as the form style: an 11 point semibold gray heading over 46 point rows, a 14 point label left and the control right, with a hairline under each row. Bounded controls stack under their labels when the form column is narrower than 540 points. "General" holds "Launch at login", "Open dashboard on launch", iCloud sync, permissions, "Local storage" and "Data". "Appearance" holds the recording indicator and the appearance settings, including "Menu bar icon". "Dictation" holds transcription, cleanup, "App formatting" and advanced rows. "Meetings" holds meeting context, summaries, notes, recording, export, notifications, calendars and advanced rows. "Experimental" holds Vidshot, Time Turner, Computer Use, Quill and Cotypist. The "Transcription" section of the "Meetings" pane also holds "Remember voices", "Name speakers automatically" and "Show live speaker names", after "Identify in-room speakers". The "Models" tab draws the Models list with its own "Search models…" field and category chip, and the "Shortcuts" and "About" tabs draw their screens unchanged.
 
 ---
 
@@ -39,21 +44,26 @@ Each pane is a stack of `settingsSection` groups. "General" holds "Launch at log
 
 | File | Layer | Role |
 |---|---|---|
+| `muesli-native/sources/muesli-native-app/settings-window.swift` | Handler | line 497: SettingsWindowController builds the 940 by 640 point window, follows the zoom, keeps the last tab and closes on Escape |
+| `muesli-native/sources/muesli-native-app/settings-window.swift` | Shared | line 211: SettingsWindowContent draws the toolbar of tabs, the search field, the open tab and the search results |
+| `muesli-native/sources/muesli-native-app/settings-window.swift` | Shared | line 18: SettingsTab lists the eight tabs and maps a destination and a moved main window page to its tab |
+| `muesli-native/sources/muesli-native-app/settings-window.swift` | Shared | line 156: SettingsWindowSearch searches the settings index and the Shortcuts table and counts hits per tab |
+| `muesli-native/sources/muesli-native-app/muesli-toolbar-tabs.swift` | Shared | line 75: MuesliToolbarTabs draws the tab list with its keys, badges and VoiceOver reading |
+| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 7222: openSettings is the one route into the window for every caller |
+| `muesli-native/sources/muesli-native-app/settings-section-list.swift` | Shared | line 332: open selects the tab, pane, Models category and heading of a destination and asks the window to come forward |
 | `muesli-native/sources/muesli-native-app/settings-view.swift` | Handler | line 99: SettingsView draws the selected pane content in the form and the speaker rows of the "Transcription" section |
 | `muesli-native/sources/muesli-native-app/muesli-settings-definitions.swift` | Shared | line 643: add defines `speaker_voice_memory` with the label "Remember voices", plus `speaker_auto_naming` and `speaker_live_names` after it |
-| `muesli-native/sources/muesli-native-app/settings-section-list.swift` | Shared | Draws the search field and section list beside the form, holds `SettingsSearchIndex` and draws `SettingsSearchResults` |
 | `muesli-native/sources/muesli-native-app/settings-row-layout.swift` | Shared | Draws a settings row and group in the card or the form style |
-| `muesli-native/sources/muesli-native-app/dashboard-root-view.swift` | Handler | Places `SettingsView` in the dashboard window for the settings tab |
-| `muesli-native/sources/muesli-native-app/app-state.swift` | Shared | Declares `SettingsPane` and `selectedSettingsPane` |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | Opens the Settings screen and selects a pane for a permission request |
-| `muesli-native/sources/muesli-native-app/preferences-window-controller.swift` | Handler | Opens the Settings screen through `openHistoryWindow` |
+| `muesli-native/sources/muesli-native-app/sidebar-view.swift` | Handler | line 777: settingsFootItem draws the Settings row at the foot of the sidebar with its update badge |
+| `muesli-native/sources/muesli-native-app/app-state.swift` | Shared | Declares `SettingsPane`, `selectedSettingsPane`, `selectedSettingsTab` and the window presenter |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/computer-use-settings-tests.swift` | Automated test | Sets `selectedSettingsPane` and checks that a permissions request returns to the general pane |
-| `muesli-native/tests/muesli-tests/settings-section-list-tests.swift` | Automated test | Checks the section list order, the row-level search matches by label, description and definition label, the page hit counts, that every indexed setting id names a definition, opening a result, that the index names every heading and row label, and the form row height and section menu width |
+| `muesli-native/tests/muesli-tests/settings-window-tests.swift` | Automated test | Suites "Settings window tabs", "Settings window routing", "Settings window search" and "Toolbar tabs keyboard": tab order, destination and moved page mapping, the last tab store, deep links that leave the main page alone, the update badge route, Escape, the title, the zoomed size, the search hits per tab and the tab keys |
+| `muesli-native/tests/muesli-tests/computer-use-settings-tests.swift` | Automated test | Checks that Settings opens without changing the main page and that a permissions request returns to the general pane |
+| `muesli-native/tests/muesli-tests/settings-section-list-tests.swift` | Automated test | Checks the row-level search matches by label, description and definition label, the page hit counts, that every indexed setting id names a definition, opening a result in the window, that the index names every heading and row label, and the form row height |
 
 ---
 
@@ -62,9 +72,13 @@ Each pane is a stack of `settingsSection` groups. "General" holds "Launch at log
 - Group: App shell
 - Canonical catalog source: `feature-catalog.md`
 - Feature file path: `app-shell/settings-window.md`
-- Origin: fork-changed (speaker-identification)
+- Origin: fork-changed (settings-modal)
 
 Related references:
 - [launch-at-login.md](launch-at-login.md) - The login item switch in the General pane
 - [menu-bar-menu.md](menu-bar-menu.md) - The menu that opens Settings
+- [sidebar.md](sidebar.md) - The Settings row at the foot of the sidebar
+- [shortcuts-screen.md](shortcuts-screen.md) - The Shortcuts tab
+- [about-screen.md](about-screen.md) - The About tab
+- [models-page.md](../transcription-models/models-page.md) - The Models tab
 - [voice-memory.md](../meeting-recording/voice-memory.md) - The "Remember voices" setting that keeps the voice samples

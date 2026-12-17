@@ -466,7 +466,7 @@ struct MeetingDetailView: View {
             } else {
                 Button("Configure \(appState.selectedMeetingSummaryBackend.label) in Settings…") {
                     transcriptResummaryPromptMeetingID = nil
-                    controller.openHistoryWindow(tab: .settings)
+                    controller.openSettings(.pane(.meetings), anchor: SettingsSearchIndex.anchor("Meeting summaries"), source: "Meeting")
                 }
             }
             Button("Not Now", role: .cancel) {
@@ -1615,7 +1615,7 @@ struct MeetingDetailView: View {
                     }
                 } else {
                     Button("Configure \(appState.selectedMeetingSummaryBackend.label) in Settings…") {
-                        controller.openHistoryWindow(tab: .settings)
+                        controller.openSettings(.pane(.meetings), anchor: SettingsSearchIndex.anchor("Meeting summaries"), source: "Meeting")
                     }
                 }
                 Divider()
@@ -2027,7 +2027,7 @@ struct MeetingDetailView: View {
                     .foregroundStyle(MuesliTheme.textSecondary)
                 Spacer()
                 MuesliTextButton("Open Settings", font: MuesliTheme.font(size: 12, weight: .medium), color: MuesliTheme.accentText) {
-                    controller.openHistoryWindow(tab: .settings)
+                    controller.openSettings(.pane(.meetings), anchor: SettingsSearchIndex.anchor("Meeting summaries"), source: "Meeting")
                 }
             }
         }
@@ -2981,7 +2981,7 @@ extension MeetingDetailView {
             })
         } else {
             first.append(MuesliAction(id: "summary-configure", title: "Configure \(configured.label) in Settings…", symbol: "gearshape") {
-                controller.openHistoryWindow(tab: .settings)
+                controller.openSettings(.pane(.meetings), anchor: SettingsSearchIndex.anchor("Meeting summaries"), source: "Meeting")
             })
         }
         let providers = MeetingSummaryBackendOption.all.filter { controller.canUseSummaryProvider($0) }.map { provider in

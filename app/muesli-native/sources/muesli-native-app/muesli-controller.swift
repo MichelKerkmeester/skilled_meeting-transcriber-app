@@ -1175,6 +1175,7 @@ public final class MuesliController: NSObject {
                 self?.applyMeetingInputDevice(deviceID)
             }
         }
+        appState.settingsWindowPresenter = { [weak self] in self?.presentSettingsWindow() }
     }
 
     func start() {
@@ -1757,12 +1758,9 @@ public final class MuesliController: NSObject {
         appState.selectedTab = .insights
     }
 
+    /// Opens the Models tab of the Settings window on a category.
     func showModels(category: ModelsCategory) {
-        if appState.isSearchActive {
-            clearSearch()
-        }
-        appState.selectedModelsCategory = category
-        appState.selectedTab = .models
+        openSettings(.models(category))
     }
 
     @objc func showWhatsNew() {
@@ -1895,10 +1893,15 @@ public final class MuesliController: NSObject {
         guard let target = step.target else { return }
         switch target.navigationRoute {
         case let .settings(pane):
-            appState.selectedSettingsPane = pane
-            appState.selectedTab = .settings
+            openSettings(.pane(pane))
         case let .tab(tab):
-            if tab == .meetingChat { showMeetingChatWindow() } else { appState.selectedTab = tab }
+            if tab == .meetingChat {
+                showMeetingChatWindow()
+            } else if SettingsTab.opens(tab) {
+                openSettings(movedPage: tab)
+            } else {
+                appState.selectedTab = tab
+            }
         case let .models(category):
             showModels(category: category)
         case .meetingsBrowser:
@@ -2059,7 +2062,7 @@ public final class MuesliController: NSObject {
             self.refreshCleanupAvailability(downloadedIDs: snapshot.postProcessorIDs)
             self.appState.modelLibrary.reconcile(snapshot)
             self.appState.settingsModelAvailabilityRevision += 1
-            if self.appState.selectedTab == .settings, self.appState.modelFileMutationCount == 0,
+            if self.isSettingsPaneShowing, self.appState.modelFileMutationCount == 0,
                !self.isMeetingRecording(), !self.isStartingMeetingRecording {
                 self.normalizeMeetingTranscriptionSelectionForAvailability(
                     downloadedOptions: BackendOption.compatibleOptions().filter { snapshot.contains($0) }
@@ -3671,9 +3674,8 @@ public final class MuesliController: NSObject {
     }
 
     func showPermissionsSettings() {
-        appState.selectedSettingsPane = .general
         appState.requestsPermissionsSettings = true
-        openHistoryWindow(tab: .settings)
+        openSettings(.pane(.general))
     }
 
     func restorePermissionRestartDestination(_ destination: PermissionRestartDestination) {
@@ -4235,8 +4237,7 @@ public final class MuesliController: NSObject {
         alert.addButton(withTitle: "Cancel")
         presentAlert(alert, fallbackLogContext: "Quill account setup") { [weak self] response in
             guard response == .alertFirstButtonReturn, let self else { return }
-            self.appState.selectedSettingsPane = .experimental
-            self.openSettingsTab()
+            self.openSettings(.pane(.experimental))
             guard needsChatGPTSignIn || needsOpenRouterSignIn else { return }
             Task { @MainActor in
                 let error = needsChatGPTSignIn
@@ -6732,6 +6733,10 @@ public final class MuesliController: NSObject {
 
     func openHistoryWindow(tab: DashboardTab) {
         guard ensureOnboardingBeforeDashboard() else { return }
+        if SettingsTab.opens(tab) {
+            openSettings(movedPage: tab)
+            return
+        }
         presentHistoryWindow(tab: tab)
     }
 
@@ -6741,6 +6746,10 @@ public final class MuesliController: NSObject {
         guard ensureOnboardingBeforeDashboard() else { return }
         if let feature = NewFeature.sidebar(tab) {
             NewFeatureDiscovery.shared.markUsed(feature)
+        }
+        if SettingsTab.opens(tab) {
+            openSettings(movedPage: tab)
+            return
         }
         switch tab {
         case .meetingChat:
@@ -6763,6 +6772,10 @@ public final class MuesliController: NSObject {
         tab: DashboardTab,
         presentation: DashboardWindowPresentation = .restored
     ) {
+        if SettingsTab.opens(tab) {
+            openSettings(movedPage: tab)
+            return
+        }
         appState.selectedTab = tab
         syncAppState()
         DispatchQueue.main.async { [weak self] in
@@ -7187,11 +7200,69 @@ public final class MuesliController: NSObject {
     }
 
     @objc func openPreferences() {
-        openHistoryWindow(tab: .settings)
+        openSettings()
     }
 
+    /// Opens the Settings window on its last tab.
     @objc func openSettingsTab() {
-        openHistoryWindow(tab: .settings)
+        openSettings()
+    }
+
+    // MARK: - SETTINGS WINDOW
+    private var settingsWindowController: SettingsWindowController?
+
+    var isSettingsWindowShowing: Bool { settingsWindowController?.isShowing == true }
+
+    /// True while the Settings window shows one of the five Settings panes.
+    var isSettingsPaneShowing: Bool { isSettingsWindowShowing && appState.selectedSettingsTab.pane != nil }
+
+    /// The one route into the Settings window. With a destination it selects that tab, pane or
+    /// Models category and scrolls to `anchor`. Without one it reopens on the last tab. `source`
+    /// names the surface that asked, such as Chat, for the window's crumb.
+    func openSettings(_ destination: SettingsDestination? = nil, anchor: String? = nil, source: String? = nil) {
+        if appState.isSearchActive { clearSearch() }
+        guard let destination else {
+            let tab = settingsWindowController?.lastTab ?? SettingsWindowStore().lastTab
+            // A pane tab names its pane, so the page and the toolbar always agree.
+            if let pane = tab.pane { appState.selectedSettingsPane = pane }
+            appState.selectedSettingsTab = tab
+            appState.settingsOpenedFrom = source
+            presentSettingsWindow()
+            return
+        }
+        SettingsSearchIndex.open(destination, anchor: anchor, source: source, appState: appState)
+    }
+
+    /// Opens a destination that moved from the main window into the Settings window: Settings on
+    /// its last tab, Models, Shortcuts and About on their own.
+    func openSettings(movedPage tab: DashboardTab) {
+        if let settingsTab = SettingsTab(movedPage: tab) {
+            switch settingsTab {
+            case .models: openSettings(.models(appState.selectedModelsCategory))
+            case .shortcuts: openSettings(.shortcuts)
+            default: openSettings(.about)
+            }
+        } else {
+            openSettings()
+        }
+    }
+
+    /// Builds the window on first use and brings it forward. A controller that never started, as
+    /// in a test, keeps the selection and opens no window.
+    func presentSettingsWindow() {
+        guard hasStarted else { return }
+        guard config.hasCompletedOnboarding else {
+            showOnboarding(resumeFrom: OnboardingProgress.load())
+            return
+        }
+        if settingsWindowController == nil {
+            settingsWindowController = SettingsWindowController(controller: self)
+        }
+        settingsWindowController?.show()
+    }
+
+    func closeSettingsWindow() {
+        settingsWindowController?.close()
     }
 
     @objc func focusSearchField() {

@@ -4128,11 +4128,11 @@ See [`app-shell/sidebar-order.md`](app-shell/sidebar-order.md) for full implemen
 
 #### Description
 
-The Settings screen groups the app settings into panes that a person chooses from a section list on the left, under a search field that finds a heading or a setting.
+Settings, Models, Shortcuts and About open in one separate window with a toolbar of tabs and a search over every setting and shortcut, closed with Escape or Command-W.
 
 #### Current Reality
 
-Upstream feature that the fork feature `speaker-identification` changed. It starts at `SettingsView` in `settings-view.swift`.
+Upstream feature that the fork features `speaker-identification` and `settings-modal` changed. It starts at `SettingsWindowController` in `settings-window.swift` and `SettingsView` in `settings-view.swift`. Every caller opens the window through `openSettings` on the controller, and the sidebar keeps one Settings row at its foot.
 
 #### Source Files
 
@@ -4607,3 +4607,4 @@ The entries below are the fork's. Each line names the fork feature, the entry an
 | `cli-ui-inspection` | [Inspect and drive the running window](command-line/ui-inspection.md) | fork-added |
 | `item-context-menu` | [Item context menu](app-shell/item-context-menu.md) | fork-added |
 | `chat-skills-menu` | [Chat skills](meeting-chat/chat-skills.md) | fork-added |
+| `settings-modal` | [Settings window and panes](app-shell/settings-window.md) | fork-changed |

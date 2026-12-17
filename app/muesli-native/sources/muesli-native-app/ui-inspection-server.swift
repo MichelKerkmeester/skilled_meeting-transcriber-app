@@ -189,7 +189,9 @@ final class UIInspectionServer {
         }
         guard let window = UIInspector.window(selector, main: hooks.mainWindow()) else {
             throw UIInspector.Failure.notFound("No \(selector.name) window is open.",
-                fix: selector == .search ? "Press Command-K or click Search first." : "Run `muesli-cli ui navigate meetings` to open the main window, or `muesli-cli ui windows`.")
+                fix: selector == .search ? "Press Command-K or click Search first."
+                    : selector == .settings ? "Run `muesli-cli ui navigate settings` to open the Settings window."
+                    : "Run `muesli-cli ui navigate meetings` to open the main window, or `muesli-cli ui windows`.")
         }
         // An inactive app has no key window, so `key` falls back to the main window.
         if selector == .key, NSApp.keyWindow == nil { return (window, "main") }
@@ -248,6 +250,7 @@ enum UIInspector {
         switch selector {
         case .main: return main
         case .search: return main?.attachedSheet
+        case .settings: return NSApp.windows.first { $0.identifier == SettingsWindowController.windowIdentifier && $0.isVisible }
         case .key: return NSApp.keyWindow ?? main
         case .front: return NSApp.orderedWindows.first { $0.isVisible }
         case .number(let number): return NSApp.windows.first { $0.windowNumber == number }
@@ -259,6 +262,7 @@ enum UIInspector {
             let name: String
             if window === main { name = "main" }
             else if let main, window === main.attachedSheet { name = "search" }
+            else if window.identifier == SettingsWindowController.windowIdentifier { name = "settings" }
             else { name = "#\(window.windowNumber)" }
             return UIWindowInfo(name: name, number: window.windowNumber, title: window.title,
                                 className: String(describing: type(of: window)), frame: screenRect(window.frame),
@@ -496,7 +500,8 @@ enum UIInspector {
 
 // MARK: - 6. SCREEN DESTINATIONS
 extension DashboardTab {
-    /// The sidebar destination a `ui navigate` screen name opens.
+    /// The destination a `ui navigate` screen name opens. Models, Shortcuts, Settings and About
+    /// open the Settings window on their tab, through the same route as the sidebar.
     init(inspectionScreen screen: UIInspectionScreen) {
         switch screen {
         case .timeTurner: self = .timeTurner

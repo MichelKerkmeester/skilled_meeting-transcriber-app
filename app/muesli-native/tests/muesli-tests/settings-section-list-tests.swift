@@ -13,12 +13,12 @@ import Testing
 @Suite("Settings section list")
 @MainActor
 struct SettingsSectionListTests {
-    @Test("The list holds the five panes, then one Models row that opens on the last category")
-    func listOrder() {
-        let rows = SettingsDestination.all(models: .quill)
-        #expect(rows.map(\.title) == ["General", "Dictations", "Meetings", "Appearance", "Experimental", "Models"])
-        #expect(rows.last == .models(.quill))
-        #expect(SettingsDestination.all(models: .cotypist).filter { if case .models = $0 { true } else { false } }.count == 1)
+    @Test("Each destination names the Settings window tab that holds it")
+    func destinationTitles() {
+        #expect(SettingsDestination.pane(.dictation).title == "Dictation")
+        #expect(SettingsDestination.models(.quill).title == "Models")
+        #expect(SettingsDestination.shortcuts.title == "Shortcuts")
+        #expect(SettingsDestination.about.symbol == "info.circle")
     }
 
     @Test("A search finds rows by label in page order, and a heading or page match shows its whole section")
@@ -145,19 +145,25 @@ struct SettingsSectionListTests {
         }
     }
 
-    @Test("Opening a result selects its page, and its heading on the Settings page")
+    @Test("Opening a result selects its tab and heading in the Settings window, never the main window's page")
     func openDestinations() {
         let state = AppState()
-        state.selectedTab = .models
+        state.selectedTab = .people
+        var presented = 0
+        state.settingsWindowPresenter = { presented += 1 }
         let anchor = SettingsSearchIndex.anchor("Recording")
         SettingsSearchIndex.open(.pane(.meetings), anchor: anchor, appState: state)
-        #expect(state.selectedTab == .settings)
+        #expect(state.selectedTab == .people)
+        #expect(state.selectedSettingsTab == .meetings)
         #expect(state.selectedSettingsPane == .meetings)
         #expect(state.settingsSearchAnchor == anchor)
 
-        SettingsSearchIndex.open(.models(.quill), appState: state)
-        #expect(state.selectedTab == .models)
+        SettingsSearchIndex.open(.models(.quill), source: "Chat", appState: state)
+        #expect(state.selectedSettingsTab == .models)
         #expect(state.selectedModelsCategory == .quill)
+        #expect(state.settingsOpenedFrom == "Chat")
+        #expect(state.selectedTab == .people)
+        #expect(presented == 2)
     }
 
     /// The index is hand-written beside hand-written panes, so it is checked against the source:
@@ -260,20 +266,6 @@ struct SettingsFormStyleTests {
     func breakpoint() {
         #expect(SettingsLayout.stacksControls(contentWidth: 539))
         #expect(!SettingsLayout.stacksControls(contentWidth: 540))
-    }
-
-    /// The list, its hairline and the insets take 235 points at 100 percent zoom, so the menu
-    /// takes over below a 555 point page: the 520 point minimum window gets the menu, the
-    /// default 985 point page keeps the list.
-    @Test("The section list gives way to a menu only when it would leave the form under 320 points")
-    func sectionMenuWidth() {
-        let zoom = MuesliTheme.zoom.step
-        defer { MuesliTheme.zoom.set(zoom) }
-        MuesliTheme.zoom.set(MuesliZoomStep(rawValue: 100)!)
-        #expect(SettingsFormMetrics.usesSectionMenu(pageWidth: DashboardWindowLayout.minimumContentWidth))
-        #expect(SettingsFormMetrics.usesSectionMenu(pageWidth: 554))
-        #expect(!SettingsFormMetrics.usesSectionMenu(pageWidth: 555))
-        #expect(!SettingsFormMetrics.usesSectionMenu(pageWidth: 985))
     }
 }
 

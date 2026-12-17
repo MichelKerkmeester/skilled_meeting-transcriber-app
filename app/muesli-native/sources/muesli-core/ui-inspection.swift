@@ -337,19 +337,20 @@ public struct UIWindowInfo: Codable, Equatable, Sendable {
 }
 
 // MARK: - 7. WINDOW SELECTOR
-/// Which window a request means: the dashboard, the sheet on it (Search is one), the key window,
-/// the front window of the app or a window number from `ui windows`.
+/// Which window a request means: the dashboard, the sheet on it (Search is one), the Settings
+/// window, the key window, the front window of the app or a window number from `ui windows`.
 public enum UIWindowSelector: Equatable, Sendable {
-    case main, search, key, front
+    case main, search, settings, key, front
     case number(Int)
 
-    public static let names = ["main", "search", "sheet", "key", "front", "#<number>"]
+    public static let names = ["main", "search", "sheet", "settings", "key", "front", "#<number>"]
 
     public static func parse(_ text: String?) -> UIWindowSelector? {
         guard let text = text?.trimmingCharacters(in: .whitespaces).lowercased(), !text.isEmpty else { return .main }
         switch text {
         case "main", "dashboard": return .main
         case "search", "sheet": return .search
+        case "settings", "preferences": return .settings
         case "key": return .key
         case "front": return .front
         default:
@@ -363,6 +364,7 @@ public enum UIWindowSelector: Equatable, Sendable {
         switch self {
         case .main: return "main"
         case .search: return "search"
+        case .settings: return "settings"
         case .key: return "key"
         case .front: return "front"
         case .number(let number): return "#\(number)"

@@ -429,6 +429,15 @@ final class AppState {
     var selectedModelsCategory: ModelsCategory = .dictation
     /// A settings heading a search result opened; the Settings page scrolls to it, then clears it.
     var settingsSearchAnchor: String?
+    /// The tab the Settings window shows. The window controller reads it from and saves it to
+    /// `SettingsWindowStore`, so the window reopens on the last tab.
+    var selectedSettingsTab: SettingsTab = .general
+    /// The surface that opened the Settings window, such as Chat, read as a crumb, and nil for the
+    /// menu, the key and the sidebar row.
+    var settingsOpenedFrom: String?
+    /// Brings the Settings window forward. The controller installs it. Without one, as in a test,
+    /// opening a destination only selects it.
+    @ObservationIgnored var settingsWindowPresenter: (@MainActor () -> Void)?
     var credentialStorageError: String?
     var pendingFeatureTourInvitation: FeatureTour?
     var activeFeatureTour: FeatureTour?

@@ -22,7 +22,7 @@ Every user meets these menus in the menu bar. Their commands open Settings, move
 
 ## 2. HOW IT WORKS
 
-`applicationDidFinishLaunching` calls `installStandardEditMenu`. That method asks `standardMenus` for a main menu and a window menu, then assigns them to `NSApp.mainMenu` and `NSApp.windowsMenu`. The application menu holds "Settings…" with the comma key equivalent, "What's New in muesli", "Check for Updates…", the hide commands and the quit command.
+`applicationDidFinishLaunching` calls `installStandardEditMenu`. That method asks `standardMenus` for a main menu and a window menu, then assigns them to `NSApp.mainMenu` and `NSApp.windowsMenu`. The application menu holds "Settings…" with the comma key equivalent, which opens the separate Settings window on its last tab, "What's New in muesli", "Check for Updates…", the hide commands and the quit command.
 
 The Edit menu holds "Undo", "Redo", "Cut", "Copy", "Paste", "Delete", "Select All" and "Find". "Find" calls `focusSearchField`, which opens the dashboard and presents the search field.
 

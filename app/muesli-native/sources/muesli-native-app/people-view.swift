@@ -861,8 +861,7 @@ struct PeopleView: View {
                 ) {
                     Button {
                         sheets.close()
-                        appState.selectedSettingsPane = .meetings
-                        appState.selectedTab = .settings
+                        controller.openSettings(.pane(.meetings), source: "People")
                     } label: { PeopleActionLabel("Open Settings") }
                         .buttonStyle(.muesli(.secondary))
                 }

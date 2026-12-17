@@ -699,6 +699,7 @@ final class Fixture {
         state.selectedTab = .meetings
         state.chatPageMode = .chat
         state.selectedSettingsPane = .general
+        state.selectedSettingsTab = .general
         state.selectedModelsCategory = .dictation
         if showsFullMarkdown {
             try? store.updateMeetingNotes(id: openMeetingID, formattedNotes: Self.notes)
@@ -803,6 +804,7 @@ final class Fixture {
             controller.refreshSettingsModelAvailability(force: true)
         }
         shortcutsPreview = nil
+        state.sparkleUpdateStatus = .idle
         templatesRenderState = nil
         if seededTemplates {
             seededTemplates = false
@@ -870,9 +872,16 @@ final class Fixture {
         CleanupModelCatalog.bundledLatest.keys.sorted().first ?? ""
     }
 
-    /// Opens one tab of the main window.
+    /// Opens one tab of the main window. Settings, Models, Shortcuts and About live in the
+    /// Settings window, so those open its tab instead and leave the main window's page alone.
     func show(_ tab: DashboardTab) {
-        appState.selectedTab = tab
+        switch tab {
+        case .settings: appState.selectedSettingsTab = SettingsTab(appState.selectedSettingsPane)
+        case .models: appState.selectedSettingsTab = .models
+        case .shortcuts: appState.selectedSettingsTab = .shortcuts
+        case .about: appState.selectedSettingsTab = .about
+        default: appState.selectedTab = tab
+        }
         controller.syncAppState()
     }
 
@@ -988,6 +997,17 @@ final class Fixture {
         appState.selectedMeetingID = id
         appState.meetingsNavigationState = .document(id)
         controller.syncAppState()
+    }
+
+    /// The Settings window as it draws its content, with the same render states as the dashboard.
+    var settingsWindow: AnyView {
+        AnyView(
+            SettingsWindowContent(appState: appState, controller: controller)
+                .environment(\.modelsListInitialSelection, modelsSelection)
+                .environment(\.modelsListRenderPreview, modelsRenderPreview)
+                .environment(\.shortcutsRenderPreview, shortcutsPreview)
+                .environment(\.muesliPresetSearch, listSearch)
+        )
     }
 
     /// The dashboard as the main window draws it.
@@ -1348,6 +1368,14 @@ enum ScreenCatalog {
         .init(name: name, state: state, size: size, zoom: zoom, prepare: prepare, view: { $0.dashboard })
     }
 
+    /// The Settings window's content at its 940 by 640 point size, or a size grown by a zoom step.
+    /// The traffic lights are the window's own, so the picture keeps their room empty.
+    static let settingsWindow = NSSize(width: SettingsWindowMetrics.baseSize.width, height: SettingsWindowMetrics.baseSize.height)
+
+    private static func settings(_ name: String, _ state: String, size: NSSize = settingsWindow, zoom: MuesliZoomStep = .percent100, prepare: @escaping (Fixture) -> Void) -> ScreenshotReferenceRenderTests.Shot {
+        .init(name: name, state: state, size: size, zoom: zoom, prepare: prepare, view: { $0.settingsWindow })
+    }
+
     /// A Meetings list row's registry id, not the open meeting page's.
     private static func isMeetingRow(_ itemID: String) -> Bool {
         itemID.hasPrefix("meeting-") && !itemID.hasPrefix("meeting-page-")
@@ -1373,8 +1401,14 @@ enum ScreenCatalog {
     ]
 
     private static func full(_ key: String) -> NSSize? {
-        fullHeights[key].map { NSSize(width: window.width, height: $0) }
+        fullHeights[key].map { NSSize(width: settingsKeys.contains(key) ? settingsWindow.width : window.width, height: $0) }
     }
+
+    /// The long pages that live in the Settings window, drawn whole at its width.
+    static let settingsKeys: Set<String> = [
+        "settings-general", "settings-dictation", "settings-meetings", "settings-appearance", "settings-experimental",
+        "shortcuts", "about",
+    ]
 
     static func shots(empty: Fixture) -> [ScreenshotReferenceRenderTests.Shot] {
         var shots: [ScreenshotReferenceRenderTests.Shot] = [
@@ -1762,12 +1796,12 @@ enum ScreenCatalog {
                     .aiElementsTheme(MuesliTheme.metrics.chatElements))
             },
             page("21-insights", "Insights page") { $0.show(.insights) },
-            page("22-shortcuts", "Shortcuts: search on top, every shortcut in one table grouped by area, the global ones with key-cap recorders and switches, the rest fixed") { $0.show(.shortcuts) },
-            page("22b-shortcuts-recording", "Shortcuts with the dictation shortcut recording, Control and Option held") { fixture in
+            settings("22-shortcuts", "Shortcuts: search on top, every shortcut in one table grouped by area, the global ones with key-cap recorders and switches, the rest fixed") { $0.show(.shortcuts) },
+            settings("22b-shortcuts-recording", "Shortcuts with the dictation shortcut recording, Control and Option held") { fixture in
                 fixture.shortcutsPreview = ShortcutsRenderPreview(selection: "global-dictation", recording: .dictation, held: [.control, .option])
                 fixture.show(.shortcuts)
             },
-            page("22c-shortcuts-conflict", "Shortcuts with Vidshot on Command-J: the amber conflict note and the count in the search bar") { fixture in
+            settings("22c-shortcuts-conflict", "Shortcuts with Vidshot on Command-J: the amber conflict note and the count in the search bar") { fixture in
                 _ = fixture.controller.updateConfig {
                     $0.enableFeedbackCapture = true
                     $0.feedbackCaptureHotkey = .combination(modifiers: [.command], keyCode: 38)
@@ -1776,11 +1810,19 @@ enum ScreenCatalog {
                 fixture.shortcutsPreview = ShortcutsRenderPreview(selection: "global-feedbackCapture")
                 fixture.show(.shortcuts)
             },
-            page("22d-shortcuts-search", "Shortcuts filtered by a search for \"meeting\"") { fixture in
+            settings("22d-shortcuts-search", "Shortcuts filtered by a search for \"meeting\"") { fixture in
                 fixture.shortcutsPreview = ShortcutsRenderPreview(query: "meeting")
                 fixture.show(.shortcuts)
             },
-            page("23-about", "About page") { $0.show(.about) },
+            settings("23-about", "Settings window, About tab") { $0.show(.about) },
+            page("23e-sidebar-settings-update", "Sidebar with an app update waiting: Chat and Terminal under App, then the one Settings row at the foot carrying the Update badge") { fixture in
+                fixture.appState.sparkleUpdateStatus = .available(version: "9.9.9")
+                fixture.showToday()
+            },
+            settings("23f-settings-window-about-update", "Settings window opened from the Settings row's Update badge: the About tab open, its dot in the toolbar, the update notice on the page") { fixture in
+                fixture.appState.sparkleUpdateStatus = .available(version: "9.9.9")
+                fixture.show(.about)
+            },
             // The notices sheet opens at its minimum size, as the About buttons present it.
             sheet("23b-about-notices", "All notices sheet from View notices: the app license and the upstream MIT license at the top, then the third-party notices", width: 620,
                   size: NSSize(width: 620, height: 520)) { _ in
@@ -1803,29 +1845,20 @@ enum ScreenCatalog {
         ]
         for (index, entry) in panes.enumerated() {
             let number = String(format: "%02d", 26 + index)
-            shots.append(page("\(number)-settings-\(entry.0.rawValue)", "Settings, \(entry.1) section") { fixture in
+            shots.append(settings("\(number)-settings-\(entry.0.rawValue)", "Settings window, \(entry.1) tab") { fixture in
                 fixture.appState.selectedSettingsPane = entry.0
                 fixture.show(.settings)
             })
         }
-        // Narrow windows: the section list beside a narrower form at 860 points, and the section
-        // menu in the search bar at the 520 point minimum, where the list would leave no form.
-        shots.append(page("26b-settings-general-narrow", "Settings, General section in a narrow window", size: narrow) { fixture in
-            fixture.appState.selectedSettingsPane = .general
-            fixture.show(.settings)
-        })
-        shots.append(page("26c-settings-general-minimum", "Settings, General section at the minimum window size, the sections in a menu",
-                          size: NSSize(width: DashboardWindowLayout.minimumContentWidth, height: DashboardWindowLayout.minimumContentHeight)) { fixture in
-            fixture.appState.selectedSettingsPane = .general
-            fixture.show(.settings)
-        })
-        shots.append(page("26d-settings-search-floating", "Settings searched for \"floating\": the pages that hold a match with their hit counts, and only the matching rows under their heading, the word tinted") { fixture in
+        shots.append(settings("26d-settings-search-floating", "Settings window searched for \"floating\": the hit counts on the tabs, the matching rows under their heading with the word tinted, then the matching shortcuts") { fixture in
             fixture.appState.selectedSettingsPane = .general
             fixture.listSearch = "floating"
             fixture.show(.settings)
         })
-        shots.append(page("28b-settings-meetings-narrow", "Settings, Meetings section in a narrow window", size: narrow) { fixture in
-            fixture.appState.selectedSettingsPane = .meetings
+        shots.append(settings("26e-settings-window-zoom", "Settings window at 125 percent zoom, the window and its tabs grown with the main window's zoom",
+                              size: NSSize(width: settingsWindow.width * 1.25, height: settingsWindow.height * 1.25),
+                              zoom: .percent125) { fixture in
+            fixture.appState.selectedSettingsPane = .general
             fixture.show(.settings)
         })
         let categories: [(ModelsCategory, String)] = [
@@ -1834,46 +1867,36 @@ enum ScreenCatalog {
         ]
         for (index, entry) in categories.enumerated() {
             let number = String(format: "%02d", 31 + index)
-            shots.append(page("\(number)-models-\(entry.0.rawValue.lowercased())",
+            shots.append(settings("\(number)-models-\(entry.0.rawValue.lowercased())",
                               "Models: every model in one list by category, the first \(entry.1) model in the pane") { fixture in
                 fixture.showModels(entry.0, selecting: entry.0 == .dictation ? .family(.parakeet) : nil)
             })
         }
         shots += [
-            page("31b-models-downloading", "Models with the live caption model downloading: the percent in its row, the bar in the pane, \"Downloading 1 model\" and Pause on the action bar") { fixture in
+            settings("31b-models-downloading", "Models with the live caption model downloading: the percent in its row, the bar in the pane, \"Downloading 1 model\" and Pause on the action bar") { fixture in
                 fixture.showModels(.streaming, selecting: .liveCaption)
                 fixture.appState.modelLibrary.isLiveCaptionModelDownloaded = false
                 fixture.appState.modelLibrary.isDownloadingLiveCaptionModel = true
                 fixture.appState.modelLibrary.liveCaptionDownloadProgress = 0.42
             },
-            page("31c-models-update", "Models with a cleanup model one build behind: Update in blue, the notice in the pane, Update on Return") { fixture in
+            settings("31c-models-update", "Models with a cleanup model one build behind: Update in blue, the notice in the pane, Update on Return") { fixture in
                 fixture.showModels(.postProcessing, selecting: .postProcessor(Fixture.updatableCleanupID))
             },
-            page("31d-models-narrow", "Models in a narrow window: the pane under a shorter list", size: narrow) { fixture in
-                fixture.showModels(.dictation, selecting: .family(.parakeet))
-            },
-            page("31f-models-minimum", "Models at the minimum window size: the sections in a menu beside the category chip",
-                 size: NSSize(width: DashboardWindowLayout.minimumContentWidth, height: DashboardWindowLayout.minimumContentHeight)) { fixture in
-                fixture.showModels(.dictation, selecting: .family(.parakeet))
-            },
-            page("31e-models-action-panel", "Models with the action panel open for the selected model") { fixture in
+            settings("31e-models-action-panel", "Models with the action panel open for the selected model") { fixture in
                 fixture.showModels(.dictation, selecting: .family(.whisper))
                 fixture.openPanel = .actions
             },
-            page("31g-models-status-column", "Models list with the fixed status column before the glyph: status, logo and name on one line in every section, each name whole, setting values as borderless chips and the size at the right") { fixture in
+            settings("31g-models-status-column", "Models list with the fixed status column before the glyph: status, logo and name on one line in every section, each name whole, setting values as borderless chips and the size at the right") { fixture in
                 fixture.showModels(.dictation, selecting: .family(.bodhanCore))
             },
-            page("31h-models-language-chip-menu", "Models row with the Language chip's one-level menu drawn open under the chip, the current value checked; the live chip opens the same list as a native menu") { fixture in
+            settings("31h-models-language-chip-menu", "Models row with the Language chip's one-level menu drawn open under the chip, the current value checked; the live chip opens the same list as a native menu") { fixture in
                 fixture.showModels(.dictation, selecting: .family(.bodhanCore))
                 fixture.modelsRenderPreview = ModelsListRenderPreview(openChipID: "language")
             },
-            page("31i-models-precision-download-pane", "Models detail pane for Bodhan Flex: Language, Precision and Output each on their own line in one label column, the Language picker showing its value") { fixture in
+            settings("31i-models-precision-download-pane", "Models detail pane for Bodhan Flex: Language, Precision and Output each on their own line in one label column, the Language picker showing its value") { fixture in
                 fixture.showModels(.dictation, selecting: .family(.bodhanFlex))
             },
-            page("31j-models-row-chips-narrow", "Models list in a narrow window: names stay whole, the sizes step aside and the chips step down to the first or none", size: narrow) { fixture in
-                fixture.showModels(.dictation, selecting: .family(.bodhanCore))
-            },
-            page("31k-models-chip-disabled", "Models row for Bodhan Core while its variant downloads: the percent in the status column and the Precision chip disabled in tertiary ink") { fixture in
+            settings("31k-models-chip-disabled", "Models row for Bodhan Core while its variant downloads: the percent in the status column and the Precision chip disabled in tertiary ink") { fixture in
                 fixture.showModels(.dictation, selecting: .family(.bodhanCore))
                 // Every Core variant, so the row's variant reads as downloading whichever one the
                 // page selected.

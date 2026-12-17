@@ -48,8 +48,10 @@ enum SidebarOrder {
         return encode(order)
     }
 
-    /// The fixed rows of the App section, after Capture.
-    static let footer: [DashboardTab] = [.meetingChat, .models, .shortcuts, .settings, .about]
+    /// The fixed rows of the App section, after Capture: Chat, which opens the chat window, and the
+    /// Settings row at the foot, which opens the Settings window. Models, Shortcuts and About moved
+    /// into that window, so they have no row, but their tabs still resolve for a saved or scripted name.
+    static let footer: [DashboardTab] = [.meetingChat, .settings]
 
     /// The saved destinations under their section headers, each section in the saved order.
     static func sections(from saved: String) -> [(section: SidebarSection, tabs: [DashboardTab])] {
@@ -111,13 +113,15 @@ enum SidebarSection: String, CaseIterable {
 // MARK: - 2b. SIDEBAR SHORTCUTS
 /// The keys of the View menu that open each destination, which the sidebar shows as hints on
 /// hover. The keys count the rows from the top as the sidebar draws them, so moving a row moves
-/// its number with it: Command-1 is always the first row. Settings keeps Command-comma and About
-/// has no key, so neither takes a number.
+/// its number with it: Command-1 is always the first row. Settings keeps Command-comma, so it takes
+/// no number.
 enum SidebarShortcuts {
     static let search = MuesliShortcut("f", .command)
+    /// The Settings row's key, the app menu's Settings item.
+    static let settings = MuesliShortcut(",", .command)
 
     /// The App rows that take a number, in the order the footer draws them.
-    static let numberedFooter: [DashboardTab] = SidebarOrder.footer.filter { $0 != .settings && $0 != .about }
+    static let numberedFooter: [DashboardTab] = SidebarOrder.footer.filter { $0 != .settings }
 
     /// Every numbered row from the top of the sidebar, Command-1 to Command-9, for a saved order.
     static func destinations(in saved: String) -> [(tab: DashboardTab, shortcut: MuesliShortcut)] {

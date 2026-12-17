@@ -132,6 +132,10 @@ struct SettingsView: View {
     let appState: AppState
     let controller: MuesliController
     @ObservedObject private var cotypist = CotypistSetup.shared
+    @Environment(\.settingsWindowHosted) private var hostedInSettingsWindow
+    /// A pane counts as shown whenever the Settings window holds it, and in the main window only
+    /// while its page is the open one.
+    private var isShown: Bool { hostedInSettingsWindow || appState.selectedTab == .settings }
 
     private enum OpenAIConnectionTestState: Equatable {
         case idle
@@ -472,8 +476,8 @@ struct SettingsView: View {
                 stopPermissionMonitoring()
             }
             .onChange(of: appState.selectedTab) { _, tab in
-                if tab != .settings { appState.requestsPermissionsSettings = false }
-                if tab == .settings {
+                if !hostedInSettingsWindow, tab != .settings { appState.requestsPermissionsSettings = false }
+                if !hostedInSettingsWindow, tab == .settings {
                     selectedPane = appState.selectedSettingsPane
                     refreshDownloadedModelOptions(force: true)
                     refreshAudioInputDevices()
@@ -491,12 +495,12 @@ struct SettingsView: View {
                     loadCachedAudioInputDevices()
                 }
             }
-            .task(id: appState.requestsPermissionsSettings && selectedPane == .general && appState.selectedTab == .settings) {
+            .task(id: appState.requestsPermissionsSettings && selectedPane == .general && isShown) {
                 guard appState.requestsPermissionsSettings, selectedPane == .general,
-                      appState.selectedTab == .settings else { return }
+                      isShown else { return }
                 await Task.yield()
                 guard !Task.isCancelled, selectedPane == .general,
-                      appState.selectedTab == .settings else { return }
+                      isShown else { return }
                 var transaction = Transaction()
                 transaction.disablesAnimations = true
                 withTransaction(transaction) { scrollProxy.scrollTo("settings.permissions", anchor: .top) }
@@ -526,7 +530,7 @@ struct SettingsView: View {
                 }
             }
             .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
-                guard appState.selectedTab == .settings else { return }
+                guard isShown else { return }
                 refreshAudioInputDevices()
                 refreshPermissionStatuses(for: .appActivated)
                 if selectedPane == .meetings {

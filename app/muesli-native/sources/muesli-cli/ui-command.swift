@@ -21,12 +21,12 @@ struct UICommand: ParsableCommand {
 
     /// The `spec` entries of the group.
     static let specEntries: [CommandSpecPayload.SpecCommand] = [
-        .init(name: "ui snapshot", usage: "muesli-cli ui snapshot --out <path.png> [--window main|search|key|front|#<number>] [--force] [--json] [--timeout <seconds>] [--app <bundle-id>]", summary: "The running Muesli draws its own window, title bar included, into a PNG and prints the pixel size and the window frame. No screen capture, no window picker. Needs UI inspection on. The picture can show real meetings: keep it out of repositories and never upload it.", examples: ["muesli-cli ui snapshot --out \"$TMPDIR/muesli-main.png\"", "muesli-cli ui snapshot --out \"$TMPDIR/muesli-search.png\" --window search"]),
-        .init(name: "ui tree", usage: "muesli-cli ui tree [--window main|search|key|front|#<number>] [--json] [--timeout <seconds>] [--app <bundle-id>]", summary: "Print a window's accessibility tree: role, label, identifier, frame in points from the window's top-left corner, focused and selected. Needs UI inspection on.", examples: ["muesli-cli ui tree", "muesli-cli ui tree --json"]),
-        .init(name: "ui focus", usage: "muesli-cli ui focus [--window key|main|search|front|#<number>] [--json] [--timeout <seconds>] [--app <bundle-id>]", summary: "Print what holds keyboard focus, the AppKit responder and whether AppKit draws a focus ring. Needs UI inspection on.", examples: ["muesli-cli ui focus", "muesli-cli ui focus --json"]),
-        .init(name: "ui key", usage: "muesli-cli ui key <combo> [--window key|main|search|front|#<number>] [--json] [--timeout <seconds>] [--app <bundle-id>]", summary: "Press a key combo inside Muesli, such as cmd+k, return or esc. Brings Muesli to the front. Needs UI inspection on.", examples: ["muesli-cli ui key cmd+k", "muesli-cli ui key esc"]),
-        .init(name: "ui click", usage: "muesli-cli ui click (--id <identifier> | --label <text> | --point <x,y>) [--window key|main|search|front|#<number>] [--json] [--timeout <seconds>] [--app <bundle-id>]", summary: "Press an element by accessibility identifier or label, or click a point in points from the window's top-left corner. Brings Muesli to the front. Needs UI inspection on.", examples: ["muesli-cli ui click --label Ask", "muesli-cli ui click --point 120,48"]),
-        .init(name: "ui navigate", usage: "muesli-cli ui navigate <time-turner|dictations|vidshots|insights|meetings|chat|people|dictionary|models|shortcuts|settings|about> [--json] [--timeout <seconds>] [--app <bundle-id>]", summary: "Open a sidebar destination of the main window, as its sidebar row does. Needs UI inspection on.", examples: ["muesli-cli ui navigate chat"]),
+        .init(name: "ui snapshot", usage: "muesli-cli ui snapshot --out <path.png> [--window main|search|settings|key|front|#<number>] [--force] [--json] [--timeout <seconds>] [--app <bundle-id>]", summary: "The running Muesli draws its own window, title bar included, into a PNG and prints the pixel size and the window frame. No screen capture, no window picker. Needs UI inspection on. The picture can show real meetings: keep it out of repositories and never upload it.", examples: ["muesli-cli ui snapshot --out \"$TMPDIR/muesli-main.png\"", "muesli-cli ui snapshot --out \"$TMPDIR/muesli-search.png\" --window search"]),
+        .init(name: "ui tree", usage: "muesli-cli ui tree [--window main|search|settings|key|front|#<number>] [--json] [--timeout <seconds>] [--app <bundle-id>]", summary: "Print a window's accessibility tree: role, label, identifier, frame in points from the window's top-left corner, focused and selected. Needs UI inspection on.", examples: ["muesli-cli ui tree", "muesli-cli ui tree --json"]),
+        .init(name: "ui focus", usage: "muesli-cli ui focus [--window key|main|search|settings|front|#<number>] [--json] [--timeout <seconds>] [--app <bundle-id>]", summary: "Print what holds keyboard focus, the AppKit responder and whether AppKit draws a focus ring. Needs UI inspection on.", examples: ["muesli-cli ui focus", "muesli-cli ui focus --json"]),
+        .init(name: "ui key", usage: "muesli-cli ui key <combo> [--window key|main|search|settings|front|#<number>] [--json] [--timeout <seconds>] [--app <bundle-id>]", summary: "Press a key combo inside Muesli, such as cmd+k, return or esc. Brings Muesli to the front. Needs UI inspection on.", examples: ["muesli-cli ui key cmd+k", "muesli-cli ui key esc"]),
+        .init(name: "ui click", usage: "muesli-cli ui click (--id <identifier> | --label <text> | --point <x,y>) [--window key|main|search|settings|front|#<number>] [--json] [--timeout <seconds>] [--app <bundle-id>]", summary: "Press an element by accessibility identifier or label, or click a point in points from the window's top-left corner. Brings Muesli to the front. Needs UI inspection on.", examples: ["muesli-cli ui click --label Ask", "muesli-cli ui click --point 120,48"]),
+        .init(name: "ui navigate", usage: "muesli-cli ui navigate <time-turner|dictations|vidshots|insights|meetings|chat|people|dictionary|models|shortcuts|settings|about> [--json] [--timeout <seconds>] [--app <bundle-id>]", summary: "Open a sidebar destination of the main window, as its sidebar row does. models, shortcuts, settings and about open the Settings window on their tab. Needs UI inspection on.", examples: ["muesli-cli ui navigate chat"]),
         .init(name: "ui windows", usage: "muesli-cli ui windows [--json] [--timeout <seconds>] [--app <bundle-id>]", summary: "List Muesli's windows with their names, numbers and frames. Needs UI inspection on.", examples: ["muesli-cli ui windows"]),
     ]
 }
@@ -175,7 +175,7 @@ struct UIReplyPayload: Encodable {
 struct UISnapshotCommand: ParsableCommand {
     static let configuration = CommandConfiguration(commandName: "snapshot", abstract: "Have Muesli draw one of its windows into a PNG.")
     @Option(name: .long, help: "The PNG file to write, such as \"$TMPDIR/muesli-main.png\". It is readable by you alone.") var out: String
-    @Option(name: .long, help: "main, search, key, front or #<window number>.") var window: String?
+    @Option(name: .long, help: "main, search, settings, key, front or #<window number>.") var window: String?
     @Flag(name: .long, help: "Replace a file that already exists.") var force = false
     @OptionGroup var output: UIOutputOptions
 
@@ -219,7 +219,7 @@ struct UISnapshotCommand: ParsableCommand {
 // MARK: - 7. TREE
 struct UITreeCommand: ParsableCommand {
     static let configuration = CommandConfiguration(commandName: "tree", abstract: "Print a window's accessibility tree with frames, focus and selection.")
-    @Option(name: .long, help: "main, search, key, front or #<window number>.") var window: String?
+    @Option(name: .long, help: "main, search, settings, key, front or #<window number>.") var window: String?
     @OptionGroup var output: UIOutputOptions
 
     func makeRequest(replyPath: String) throws -> UIInspectionRequest {
@@ -234,7 +234,7 @@ struct UITreeCommand: ParsableCommand {
 // MARK: - 8. FOCUS
 struct UIFocusCommand: ParsableCommand {
     static let configuration = CommandConfiguration(commandName: "focus", abstract: "Print what holds keyboard focus and whether AppKit draws a focus ring.")
-    @Option(name: .long, help: "main, search, key, front or #<window number>.") var window: String?
+    @Option(name: .long, help: "main, search, settings, key, front or #<window number>.") var window: String?
     @OptionGroup var output: UIOutputOptions
 
     func makeRequest(replyPath: String) throws -> UIInspectionRequest {
@@ -250,7 +250,7 @@ struct UIFocusCommand: ParsableCommand {
 struct UIKeyCommand: ParsableCommand {
     static let configuration = CommandConfiguration(commandName: "key", abstract: "Press a key combo in a Muesli window, such as cmd+k or return.")
     @Argument(help: "Modifiers and a key joined by +: cmd, shift, opt, ctrl; a-z, 0-9, return, esc, tab, space, delete, arrows, f1-f12.") var combo: String
-    @Option(name: .long, help: "main, search, key, front or #<window number>.") var window: String?
+    @Option(name: .long, help: "main, search, settings, key, front or #<window number>.") var window: String?
     @OptionGroup var output: UIOutputOptions
 
     func makeRequest(replyPath: String) throws -> UIInspectionRequest {
@@ -271,7 +271,7 @@ struct UIClickCommand: ParsableCommand {
     @Option(name: .customLong("id"), help: "The accessibility identifier of the element.") var identifier: String?
     @Option(name: .long, help: "The accessibility label or title of the element.") var label: String?
     @Option(name: .long, help: "x,y in points from the window's top-left corner.") var point: String?
-    @Option(name: .long, help: "main, search, key, front or #<window number>.") var window: String?
+    @Option(name: .long, help: "main, search, settings, key, front or #<window number>.") var window: String?
     @OptionGroup var output: UIOutputOptions
 
     func makeRequest(replyPath: String) throws -> UIInspectionRequest {
@@ -297,7 +297,7 @@ struct UIClickCommand: ParsableCommand {
 
 // MARK: - 11. NAVIGATE
 struct UINavigateCommand: ParsableCommand {
-    static let configuration = CommandConfiguration(commandName: "navigate", abstract: "Open a sidebar destination of the main window.")
+    static let configuration = CommandConfiguration(commandName: "navigate", abstract: "Open a sidebar destination, or a tab of the Settings window.")
     @Argument(help: "One of \(UIInspectionScreen.allCases.map(\.rawValue).joined(separator: ", ")).") var screen: String
     @OptionGroup var output: UIOutputOptions
 

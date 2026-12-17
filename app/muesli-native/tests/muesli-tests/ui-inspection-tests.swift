@@ -295,6 +295,8 @@ struct UIInspectionTests {
         #expect(UIPoint.parse("1") == nil)
         #expect(UIWindowSelector.parse(nil) == .main)
         #expect(UIWindowSelector.parse("sheet") == .search)
+        #expect(UIWindowSelector.parse("settings") == .settings)
+        #expect(UIWindowSelector.parse("Preferences") == .settings)
         #expect(UIWindowSelector.parse("#42") == .number(42))
         #expect(UIWindowSelector.parse("nowhere") == nil)
         #expect(UIInspectionScreen.parse("Meeting Chat") == .chat)

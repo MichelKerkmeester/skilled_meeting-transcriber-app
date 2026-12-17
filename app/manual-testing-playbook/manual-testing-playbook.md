@@ -4272,14 +4272,14 @@ Desired user-visible outcome: **Dictations** moves above **Time Turner** and hol
 ### MUE-209 | Settings window and panes
 
 #### Description
-The Settings item opens the Settings screen in the dashboard window, the section list switches panes in place and the pane chosen last comes back.
+Command-comma opens a separate Settings window with a toolbar of eight tabs, Escape or Command-W closes it, it reopens on the tab chosen last and its search lists settings and shortcuts.
 
 #### Scenario Contract
-Prompt: `I want to open the muesli settings and move between the panes without opening new windows.`
+Prompt: `I want settings in a window I can open and close quickly, like Raycast, without losing my place in the main window.`
 
 Needs: none
 
-Desired user-visible outcome: Each pane name swaps the rows in place and the Settings screen comes back on the pane chosen last.
+Desired user-visible outcome: Settings opens as its own window while the main page stays, each tab swaps the page in place, Escape closes it and it comes back on the tab chosen last.
 
 #### Test Execution
 > **Feature File:** [MUE-209](app-shell/settings-window.md)
