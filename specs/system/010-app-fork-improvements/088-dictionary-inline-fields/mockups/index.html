@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dictionary inline fields</title>
+<style>
+@font-face{font-family:'Inter';src:url('../../../../../app/muesli-native/sources/muesli-native-app/resources/fonts/Inter-Regular.ttf') format('truetype');font-weight:400}
+@font-face{font-family:'Inter';src:url('../../../../../app/muesli-native/sources/muesli-native-app/resources/fonts/Inter-Medium.ttf') format('truetype');font-weight:500}
+@font-face{font-family:'Inter';src:url('../../../../../app/muesli-native/sources/muesli-native-app/resources/fonts/Inter-SemiBold.ttf') format('truetype');font-weight:600}
+:root{color-scheme:dark;--deep:#0B0908;--base:#0F0D0B;--raised:#181513;--chip:#201C19;--hair:#24201E;--slate:#2F3031;--t1:#FFFFFF;--t2:#B4B4B5;--t3:#8C8D8D;--green:#59D499;--amber:#FFC531;--mist:#E6E6E6;--onaccent:#454647}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--deep);color:var(--t1);font:15px/1.55 Inter,system-ui,-apple-system,sans-serif;overflow-x:clip}
+main{max-width:1280px;margin:0 auto;padding:0 20px 80px}
+h1{font-size:clamp(28px,4vw,42px);line-height:1.08;font-weight:600;margin:0 0 12px}
+h2{font-size:24px;font-weight:600;margin:0 0 6px}
+p{color:var(--t2);max-width:76ch;margin:0 0 10px}
+.top{padding:44px 0 24px}
+.ask{border-left:2px solid var(--slate);padding:4px 0 4px 14px;color:var(--t2);font-size:14px;margin:14px 0}
+section{padding:34px 0;border-top:1px solid var(--hair)}
+.shot{display:block;width:100%;border:1px solid var(--slate);border-radius:12px}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:900px){.pair{grid-template-columns:minmax(0,1fr)}}
+.pill{display:inline-block;font-size:12px;color:var(--t2);border:1px solid var(--slate);border-radius:6px;padding:1px 8px;margin:0 6px 6px 0}
+.pill.rec{color:var(--green);border-color:#1f3a2c}
+ul{color:var(--t2);font-size:14px;padding-left:18px;margin:8px 0}
+li{margin-bottom:3px}
+a{color:var(--mist)}
+.tw{overflow-x:auto;border:1px solid var(--slate);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:13.5px;min-width:720px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--hair);vertical-align:top;color:var(--t2)}
+th{color:var(--t3);font-weight:500;font-size:12px;background:var(--raised)}
+td:first-child{color:var(--t1);font-weight:500}
+tr:last-child td{border-bottom:0}
+.small{font-size:13px;color:var(--t3)}
+</style>
+</head>
+<body>
+<main>
+<div class="top">
+<h1>Dictionary: every field visible and editable</h1>
+<p>Three options for the Dictionary page of Skilled Transcriber. Each one shows the word, its replacement, the match threshold, the tags and the date added on every row without a click, and each one sorts. Mockups use the real Dark tokens from <code>design-system/styles/mapping.md</code> and 13 invented entries.</p>
+<div class="ask">Operator: "for dictionary ... It would be preferred to have the fields etc visible by default instead of having to click each item first", plus sorting and a list or view-type UI, Finder-like.</div>
+<span class="pill">A: editable table</span><span class="pill">B: always-open field rows</span><span class="pill">C: table plus cards switch</span><span class="pill rec">Recommended: A</span>
+<p class="small">Amber notes inside the mockups are review annotations, not UI. Some mockups show two states at once (an open popover and a focused cell) so one picture covers more.</p>
+</div>
+
+<section>
+<h2>Today</h2>
+<p>The shipped page already prints the word and its replacement, but the threshold is reduced to a band chip, tags stop at two plus a count, the date added is hidden, and editing needs a double-click or Return, one row at a time. Sort is four choices buried in the filter chip.</p>
+<div class="pair">
+<img class="shot" src="../../../../../app/assets/screenshots/screens/dark/17-dictionary.png" alt="Dictionary page as shipped, a one line list per word with band and tag chips">
+<img class="shot" src="../../../../../app/assets/screenshots/screens/dark/17b-dictionary-editing.png" alt="Dictionary page as shipped with one row open for editing">
+</div>
+</section>
+
+<section>
+<h2>Option A: editable table, Finder list view</h2>
+<p>Column headers Heard as, Write as, Match, Tags and Added. Click a header to sort, again to reverse, as Finder list view does. Every cell is a field at rest: plain text, a hairline on row hover, a field well on focus. Tab walks across a row, Return saves, Escape reverts the cell. Match shows a small meter, the percent and the band, and opens the shipped slider with the three presets in a popover. A new-word row sits pinned at the top.</p>
+<a href="option-a-table.html"><img class="shot" src="option-a-table.png" alt="Option A mockup, an editable table with sortable headers"></a>
+<ul><li>Densest: 13 rows above the fold at 36 points, same as today.</li><li>Closest to the Mac references: Finder list view, the Text Replacements table, TablePlus.</li><li>Reuses the app's own hand-built table pattern from the Shortcuts page (28 point header, 36 point rows).</li></ul>
+</section>
+
+<section>
+<h2>Option B: always-open field rows, Raycast list</h2>
+<p>The shipped edit row made permanent on every line: two field wells, a Loose, Default, Strict switch with the exact percent, tags and the date. There are no column headers, so sort, direction and grouping live in one menu, shown open here and grouped by tag.</p>
+<a href="option-b-field-rows.html"><img class="shot" src="option-b-field-rows.png" alt="Option B mockup, list rows with permanent field wells"></a>
+<ul><li>Smallest step from today's code and look.</li><li>Busy: 13 boxed fields and 13 segmented controls compete, and the switch cannot set 88 or 90 percent.</li><li>No header click to sort, which is the Finder gesture the operator named.</li></ul>
+</section>
+
+<section>
+<h2>Option C: Table and Cards switch</h2>
+<p>Option A plus a Finder-style view switch (Command-1 Table, Command-2 Cards). Cards label every field and give the threshold a direct slider with ticks at Loose, Default and Strict. Shown sorted by Match, high to low.</p>
+<a href="option-c-cards-switch.html"><img class="shot" src="option-c-cards-switch.png" alt="Option C mockup, a three column card grid with labelled fields"></a>
+<ul><li>Most self-explaining for a new user: labels and a visible slider.</li><li>Only about 8 words per screen, against 13 in the table.</li><li>Two views to build and keep in step, for a list most people keep under a few hundred entries.</li></ul>
+</section>
+
+<section>
+<h2>Trade-offs</h2>
+<div class="tw"><table>
+<tr><th>Criterion</th><th>A: table</th><th>B: field rows</th><th>C: table plus cards</th></tr>
+<tr><td>Every field visible</td><td>Yes, all five</td><td>Yes, threshold as band plus percent</td><td>Yes, labelled</td></tr>
+<tr><td>Edit without a click first</td><td>One click or Tab into any cell</td><td>One click into any well</td><td>One click, slider drag</td></tr>
+<tr><td>Sorting</td><td>Header click plus sort chip</td><td>Menu only</td><td>Header click in Table, menu in Cards</td></tr>
+<tr><td>View type, Finder-like</td><td>List view only</td><td>List only, with grouping</td><td>List and cards, Command-1 and 2</td></tr>
+<tr><td>Words per screen at 760 points</td><td>About 13</td><td>About 11 with group headers</td><td>About 8</td></tr>
+<tr><td>Visual noise</td><td>Low: fields show only on hover and focus</td><td>High: boxes on every line</td><td>Medium</td></tr>
+<tr><td>Build size</td><td>Medium</td><td>Small</td><td>Large</td></tr>
+</table></div>
+<p style="margin-top:14px"><b style="color:var(--t1)">Recommendation: A.</b> It answers both asks at once (fields visible and editable, Finder sorting by header) with the least noise and the same density as today, and it rides on a table pattern the app already ships on the Shortcuts page. Cards can follow later as a second view if the operator wants them. The full reasoning and build plan are in <code>../decision.md</code>, the research in <code>../research/research.md</code>.</p>
+</section>
+</main>
+</body>
+</html>

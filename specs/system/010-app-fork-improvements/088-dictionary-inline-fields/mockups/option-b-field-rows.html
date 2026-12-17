@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dictionary option B</title>
+<style>
+@font-face{font-family:'Inter';src:url('../../../../../app/muesli-native/sources/muesli-native-app/resources/fonts/Inter-Regular.ttf') format('truetype');font-weight:400}
+@font-face{font-family:'Inter';src:url('../../../../../app/muesli-native/sources/muesli-native-app/resources/fonts/Inter-Medium.ttf') format('truetype');font-weight:500}
+@font-face{font-family:'Inter';src:url('../../../../../app/muesli-native/sources/muesli-native-app/resources/fonts/Inter-SemiBold.ttf') format('truetype');font-weight:600}
+:root{color-scheme:dark;
+--deep:#0B0908;--base:#0F0D0B;--raised:#181513;--hover:#1C1916;--chip:#201C19;--sel:#26221F;
+--border:rgba(255,255,255,.19);--strong:rgba(255,255,255,.36);--hair:#24201E;--slate:#2F3031;--iron:#454647;
+--t1:#FFFFFF;--t2:#B4B4B5;--t3:#8C8D8D;--mist:#E6E6E6;--onaccent:#454647;--green:#59D499;--coral:#FF6363;--amber:#FFC531}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--deep);color:var(--t1);font-family:Inter,system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+body{padding:24px}
+.cap{max-width:1200px;margin:0 auto 14px;color:var(--t2);font-size:13px;line-height:1.5}
+.cap b{color:var(--t1);font-weight:600;font-size:15px;display:block;margin-bottom:2px}
+.win{width:1200px;height:760px;margin:0 auto;display:flex;background:var(--base);border:1px solid var(--slate);border-radius:12px;overflow:hidden;font-size:13px;position:relative}
+/* sidebar, copied from the shipped screen */
+.side{width:196px;flex:none;border-right:1px solid var(--hair);padding:10px 8px;display:flex;flex-direction:column;gap:1px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:600;font-size:15px;padding:2px 8px 12px}
+.brand i{width:10px;height:10px;background:var(--coral);transform:rotate(45deg);border-radius:2px}
+.sh{font-size:11px;color:var(--t3);padding:10px 8px 3px;font-weight:500}
+.si{display:flex;align-items:center;gap:9px;height:28px;padding:0 8px;border-radius:7px;color:var(--t2);font-size:13px}
+.si u{width:12px;height:12px;background:var(--iron);border-radius:3px;opacity:.8;flex:none}
+.si em{margin-left:auto;font-style:normal;font-size:11px;color:var(--t3)}
+.si.on{background:var(--sel);color:var(--t1)}
+.si .new{margin-left:auto;font-size:10px;font-weight:600;background:var(--chip);color:var(--t1);border-radius:5px;padding:1px 6px}
+.main{flex:1;display:flex;flex-direction:column;min-width:0}
+.search{height:48px;flex:none;display:flex;align-items:center;gap:10px;padding:0 14px 0 16px;border-bottom:1px solid var(--hair);color:var(--t3);font-size:14px}
+.lens{width:13px;height:13px;border:1.8px solid var(--t3);border-radius:50%;flex:none;position:relative}
+.lens:after{content:"";position:absolute;width:5px;height:1.8px;background:var(--t3);right:-5px;bottom:-2px;transform:rotate(45deg)}
+.search .ph{flex:1}
+.chipbtn{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 9px;border:1px solid var(--slate);border-radius:6px;background:var(--raised);color:var(--t2);font-size:12px;font-weight:500;white-space:nowrap}
+.chipbtn.on{color:var(--t1);border-color:var(--border)}
+.chev{font-size:9px;color:var(--t3)}
+.seg{display:inline-flex;border:1px solid var(--slate);border-radius:7px;background:var(--raised);padding:2px;gap:2px}
+.seg span{height:20px;padding:0 8px;display:inline-flex;align-items:center;gap:5px;border-radius:5px;font-size:12px;color:var(--t3)}
+.seg span.on{background:var(--sel);color:var(--t1)}
+.content{flex:1;overflow:hidden;position:relative}
+.bar{height:38px;flex:none;border-top:1px solid var(--hair);background:var(--raised);display:flex;align-items:center;gap:14px;padding:0 12px;font-size:12px;color:var(--t2)}
+.bar b{color:var(--t1);font-weight:600}
+.bar .sp{flex:1}
+.kbd{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:18px;padding:0 5px;border:1px solid var(--slate);border-radius:5px;background:var(--chip);color:var(--t1);font-size:10.5px;font-weight:600;margin-left:6px}
+.vr{width:1px;height:16px;background:var(--slate)}
+.badge{display:inline-flex;align-items:center;height:18px;padding:0 6px;border-radius:6px;background:var(--chip);color:var(--t2);font-size:11px;font-weight:500;white-space:nowrap}
+.badge.add{background:transparent;border:1px dashed var(--slate);color:var(--t3)}
+.sugg{display:flex;align-items:center;gap:10px;height:36px;padding:0 16px;color:var(--t3);font-size:12px}
+.sw{width:26px;height:15px;border-radius:8px;background:var(--iron);position:relative;margin-left:auto}
+.sw:after{content:"";position:absolute;width:11px;height:11px;border-radius:50%;background:#fff;left:2px;top:2px}
+.sw.on{background:var(--green)}.sw.on:after{left:13px}
+.caret{display:inline-block;width:1.5px;height:14px;background:var(--t1);vertical-align:-2px;margin-left:1px}
+.note{position:absolute;font-size:11px;color:var(--amber);background:rgba(255,197,49,.08);border:1px solid rgba(255,197,49,.35);border-radius:6px;padding:4px 8px;line-height:1.35;max-width:220px;z-index:5}
+
+.rows{padding:4px 6px}
+.gh{display:flex;align-items:center;justify-content:space-between;font-size:11px;font-weight:500;color:var(--t3);padding:12px 10px 4px}
+.r{display:flex;align-items:center;gap:10px;height:40px;padding:0 10px;border-radius:7px}
+.r.sel{background:var(--sel)}
+.tile{width:15px;height:15px;border-radius:4px;background:var(--chip);color:var(--t2);font-size:9px;font-weight:600;display:grid;place-items:center;flex:none}
+.well{height:28px;display:flex;align-items:center;padding:0 9px;border-radius:8px;background:var(--raised);border:1px solid var(--slate);width:190px;flex:none;white-space:nowrap;overflow:hidden}
+.well.w{color:var(--t1);font-weight:500}
+.well.rep{color:var(--t2)}
+.well.empty{color:var(--iron)}
+.well.focus{border-color:var(--strong);color:var(--t1)}
+.arrow{color:var(--t3);font-size:11px}
+.segm{display:inline-flex;border:1px solid var(--slate);border-radius:7px;background:var(--raised);padding:2px;gap:1px;flex:none}
+.segm span{height:20px;padding:0 7px;display:inline-flex;align-items:center;border-radius:5px;font-size:11px;color:var(--t3)}
+.segm span.on{background:var(--sel);color:var(--t1);font-weight:500}
+.pct{font-variant-numeric:tabular-nums;color:var(--t2);font-size:11px;width:28px;flex:none}
+.tags{display:flex;gap:5px;align-items:center;flex:1;min-width:0;overflow:hidden}
+.more{font-size:11px;color:var(--t3)}
+.date{color:var(--t3);font-size:11px;width:82px;text-align:right;flex:none}
+.menu{position:absolute;right:14px;top:4px;z-index:6;width:230px;background:var(--raised);border:1px solid var(--border);border-radius:10px;padding:6px;box-shadow:0 12px 30px rgba(0,0,0,.55);font-size:13px}
+.menu .mh{font-size:11px;color:var(--t3);padding:6px 8px 3px;font-weight:500}
+.menu .mi{display:flex;align-items:center;gap:8px;height:26px;padding:0 8px;border-radius:6px;color:var(--t2)}
+.menu .mi.on{color:var(--t1)}
+.menu .mi.hl{background:var(--sel);color:var(--t1)}
+.menu .ck{width:12px;font-size:11px;color:var(--t1)}
+.menu hr{border:0;border-top:1px solid var(--hair);margin:5px 4px}
+.menu .k{margin-left:auto;font-size:11px;color:var(--t3)}
+
+</style></head><body>
+<div class="cap"><b>Option B: always-open field rows, Raycast list</b>Today's edit row on every line, grouped by first tag. Sort, direction and grouping sit in one menu (shown open), as Finder's View Options and Notion's sort menu do.</div>
+<div class="win">
+<div class="side">
+<div class="brand"><i></i>Transcriber</div>
+<div class="si"><u></u>Search<em>&#8984;F</em></div>
+<div class="sh">Library</div>
+<div class="si"><u></u>Meetings<em>9</em></div>
+<div class="si" style="padding-left:28px"><u></u>Client projects<em>2</em></div>
+<div class="si"><u></u>Templates</div>
+<div class="si"><u></u>People</div>
+<div class="si on"><u></u>Dictionary<em>13</em></div>
+<div class="sh">Capture</div>
+<div class="si"><u></u>Time Turner<span class="new">New</span></div>
+<div class="si"><u></u>Dictations<em>8</em></div>
+<div class="si"><u></u>Vidshots<span class="new">New</span></div>
+<div class="sh">App</div>
+<div class="si"><u></u>Chat</div>
+<div class="si"><u></u>Terminal</div>
+<div class="si"><u></u>Models</div>
+<div class="si"><u></u>Shortcuts</div>
+<div class="si"><u></u>Settings</div>
+<div class="si"><u></u>About</div>
+</div>
+<div class="main">
+<div class="search"><span class="lens"></span><span class="ph">Search 13 words&#8230;</span>
+<span class="chipbtn">All words <span class="chev">&#9660;</span></span>
+<span class="chipbtn on">&#8645; Date added <span class="chev">&#9660;</span></span></div>
+<div class="content">
+<div class="sugg"><span>&#9998;</span>Dictionary suggestions<span class="sw"></span></div><div class="rows">
+<div class="gh"><span>Product</span><span>3</span></div>
+<div class="r sel"><span class="tile">W</span><div class="well w focus">fenkaru<span class='caret'></span></div><span class="arrow">&#8594;</span><div class="well rep">Fen-Karu</div><div class="segm"><span class="">Loose</span><span class="on">Default</span><span class="">Strict</span></div><span class="pct">85%</span><div class="tags"><span class="badge">Team</span><span class="badge">Clients</span><span class="badge add">+</span></div><span class="date">11 Dec 2026</span></div>
+<div class="r"><span class="tile">W</span><div class="well w">quillet</div><span class="arrow">&#8594;</span><div class="well rep">Quillet</div><div class="segm"><span class="">Loose</span><span class="">Default</span><span class="on">Strict</span></div><span class="pct">95%</span><div class="tags"><span class="badge">Clients</span><span class="badge add">+</span></div><span class="date">28 Nov 2026</span></div>
+<div class="r"><span class="tile">W</span><div class="well w">okr</div><span class="arrow">&#8594;</span><div class="well rep">OKR</div><div class="segm"><span class="">Loose</span><span class="">Default</span><span class="on">Strict</span></div><span class="pct">92%</span><div class="tags"><span class="badge add">+</span></div><span class="date">1 Oct 2026</span></div>
+<div class="gh"><span>Tools</span><span>3</span></div>
+<div class="r"><span class="tile">W</span><div class="well w">click up</div><span class="arrow">&#8594;</span><div class="well rep">ClickUp</div><div class="segm"><span class="">Loose</span><span class="on">Default</span><span class="">Strict</span></div><span class="pct">85%</span><div class="tags"><span class="badge add">+</span></div><span class="date">5 Nov 2026</span></div>
+<div class="r"><span class="tile">W</span><div class="well w">swift ui</div><span class="arrow">&#8594;</span><div class="well rep">SwiftUI</div><div class="segm"><span class="">Loose</span><span class="on">Default</span><span class="">Strict</span></div><span class="pct">85%</span><div class="tags"><span class="badge add">+</span></div><span class="date">30 Oct 2026</span></div>
+<div class="r"><span class="tile">W</span><div class="well w">ray cast</div><span class="arrow">&#8594;</span><div class="well rep">Raycast</div><div class="segm"><span class="on">Loose</span><span class="">Default</span><span class="">Strict</span></div><span class="pct">80%</span><div class="tags"><span class="badge add">+</span></div><span class="date">22 Oct 2026</span></div>
+<div class="gh"><span>Models</span><span>2</span></div>
+<div class="r"><span class="tile">W</span><div class="well w">parakeet</div><span class="arrow">&#8594;</span><div class="well rep">Parakeet</div><div class="segm"><span class="">Loose</span><span class="">Default</span><span class="on">Strict</span></div><span class="pct">90%</span><div class="tags"><span class="badge add">+</span></div><span class="date">18 Nov 2026</span></div>
+<div class="r"><span class="tile">W</span><div class="well w">whisper kit</div><span class="arrow">&#8594;</span><div class="well rep">WhisperKit</div><div class="segm"><span class="">Loose</span><span class="">Default</span><span class="on">Strict</span></div><span class="pct">88%</span><div class="tags"><span class="badge add">+</span></div><span class="date">12 Nov 2026</span></div>
+<div class="gh"><span>Team</span><span>1</span></div>
+<div class="r"><span class="tile">W</span><div class="well w">Telodo</div><span class="arrow">&#8594;</span><div class="well rep empty">Same as heard</div><div class="segm"><span class="on">Loose</span><span class="">Default</span><span class="">Strict</span></div><span class="pct">78%</span><div class="tags"><span class="badge add">+</span></div><span class="date">9 Dec 2026</span></div>
+<div class="gh"><span>Clients</span><span>1</span></div>
+<div class="r"><span class="tile">W</span><div class="well w">Zorvane</div><span class="arrow">&#8594;</span><div class="well rep empty">Same as heard</div><div class="segm"><span class="">Loose</span><span class="on">Default</span><span class="">Strict</span></div><span class="pct">85%</span><div class="tags"><span class="badge add">+</span></div><span class="date">20 Nov 2026</span></div>
+</div><div class="menu"><div class="mh">Sort by</div>
+<div class="mi"><span class="ck"></span>Heard as</div>
+<div class="mi"><span class="ck"></span>Write as</div>
+<div class="mi"><span class="ck"></span>Match threshold</div>
+<div class="mi on"><span class="ck">&#10003;</span>Date added</div>
+<hr><div class="mi"><span class="ck"></span>Ascending</div><div class="mi on"><span class="ck">&#10003;</span>Descending</div>
+<hr><div class="mh">Group by</div>
+<div class="mi"><span class="ck"></span>None</div>
+<div class="mi hl"><span class="ck">&#10003;</span>Tag</div>
+<div class="mi"><span class="ck"></span>Match band</div></div><div class="note" style="left:16px;top:604px;max-width:760px">The shipped edit row, made permanent: wells on every line, band as a three-way switch. No column headers, so sort and group live in the menu.</div>
+</div>
+<div class="bar"><b>13 words</b><span>Grouped by tag</span><span class="sp"></span>
+<span>Add word<span class="kbd">&#8984;N</span></span><span class="vr"></span><span>Actions<span class="kbd">&#8984;K</span></span></div>
+</div>
+</div>
+</body></html>

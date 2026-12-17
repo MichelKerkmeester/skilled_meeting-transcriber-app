@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dictionary option C</title>
+<style>
+@font-face{font-family:'Inter';src:url('../../../../../app/muesli-native/sources/muesli-native-app/resources/fonts/Inter-Regular.ttf') format('truetype');font-weight:400}
+@font-face{font-family:'Inter';src:url('../../../../../app/muesli-native/sources/muesli-native-app/resources/fonts/Inter-Medium.ttf') format('truetype');font-weight:500}
+@font-face{font-family:'Inter';src:url('../../../../../app/muesli-native/sources/muesli-native-app/resources/fonts/Inter-SemiBold.ttf') format('truetype');font-weight:600}
+:root{color-scheme:dark;
+--deep:#0B0908;--base:#0F0D0B;--raised:#181513;--hover:#1C1916;--chip:#201C19;--sel:#26221F;
+--border:rgba(255,255,255,.19);--strong:rgba(255,255,255,.36);--hair:#24201E;--slate:#2F3031;--iron:#454647;
+--t1:#FFFFFF;--t2:#B4B4B5;--t3:#8C8D8D;--mist:#E6E6E6;--onaccent:#454647;--green:#59D499;--coral:#FF6363;--amber:#FFC531}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--deep);color:var(--t1);font-family:Inter,system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+body{padding:24px}
+.cap{max-width:1200px;margin:0 auto 14px;color:var(--t2);font-size:13px;line-height:1.5}
+.cap b{color:var(--t1);font-weight:600;font-size:15px;display:block;margin-bottom:2px}
+.win{width:1200px;height:760px;margin:0 auto;display:flex;background:var(--base);border:1px solid var(--slate);border-radius:12px;overflow:hidden;font-size:13px;position:relative}
+/* sidebar, copied from the shipped screen */
+.side{width:196px;flex:none;border-right:1px solid var(--hair);padding:10px 8px;display:flex;flex-direction:column;gap:1px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:600;font-size:15px;padding:2px 8px 12px}
+.brand i{width:10px;height:10px;background:var(--coral);transform:rotate(45deg);border-radius:2px}
+.sh{font-size:11px;color:var(--t3);padding:10px 8px 3px;font-weight:500}
+.si{display:flex;align-items:center;gap:9px;height:28px;padding:0 8px;border-radius:7px;color:var(--t2);font-size:13px}
+.si u{width:12px;height:12px;background:var(--iron);border-radius:3px;opacity:.8;flex:none}
+.si em{margin-left:auto;font-style:normal;font-size:11px;color:var(--t3)}
+.si.on{background:var(--sel);color:var(--t1)}
+.si .new{margin-left:auto;font-size:10px;font-weight:600;background:var(--chip);color:var(--t1);border-radius:5px;padding:1px 6px}
+.main{flex:1;display:flex;flex-direction:column;min-width:0}
+.search{height:48px;flex:none;display:flex;align-items:center;gap:10px;padding:0 14px 0 16px;border-bottom:1px solid var(--hair);color:var(--t3);font-size:14px}
+.lens{width:13px;height:13px;border:1.8px solid var(--t3);border-radius:50%;flex:none;position:relative}
+.lens:after{content:"";position:absolute;width:5px;height:1.8px;background:var(--t3);right:-5px;bottom:-2px;transform:rotate(45deg)}
+.search .ph{flex:1}
+.chipbtn{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 9px;border:1px solid var(--slate);border-radius:6px;background:var(--raised);color:var(--t2);font-size:12px;font-weight:500;white-space:nowrap}
+.chipbtn.on{color:var(--t1);border-color:var(--border)}
+.chev{font-size:9px;color:var(--t3)}
+.seg{display:inline-flex;border:1px solid var(--slate);border-radius:7px;background:var(--raised);padding:2px;gap:2px}
+.seg span{height:20px;padding:0 8px;display:inline-flex;align-items:center;gap:5px;border-radius:5px;font-size:12px;color:var(--t3)}
+.seg span.on{background:var(--sel);color:var(--t1)}
+.content{flex:1;overflow:hidden;position:relative}
+.bar{height:38px;flex:none;border-top:1px solid var(--hair);background:var(--raised);display:flex;align-items:center;gap:14px;padding:0 12px;font-size:12px;color:var(--t2)}
+.bar b{color:var(--t1);font-weight:600}
+.bar .sp{flex:1}
+.kbd{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:18px;padding:0 5px;border:1px solid var(--slate);border-radius:5px;background:var(--chip);color:var(--t1);font-size:10.5px;font-weight:600;margin-left:6px}
+.vr{width:1px;height:16px;background:var(--slate)}
+.badge{display:inline-flex;align-items:center;height:18px;padding:0 6px;border-radius:6px;background:var(--chip);color:var(--t2);font-size:11px;font-weight:500;white-space:nowrap}
+.badge.add{background:transparent;border:1px dashed var(--slate);color:var(--t3)}
+.sugg{display:flex;align-items:center;gap:10px;height:36px;padding:0 16px;color:var(--t3);font-size:12px}
+.sw{width:26px;height:15px;border-radius:8px;background:var(--iron);position:relative;margin-left:auto}
+.sw:after{content:"";position:absolute;width:11px;height:11px;border-radius:50%;background:#fff;left:2px;top:2px}
+.sw.on{background:var(--green)}.sw.on:after{left:13px}
+.caret{display:inline-block;width:1.5px;height:14px;background:var(--t1);vertical-align:-2px;margin-left:1px}
+.note{position:absolute;font-size:11px;color:var(--amber);background:rgba(255,197,49,.08);border:1px solid rgba(255,197,49,.35);border-radius:6px;padding:4px 8px;line-height:1.35;max-width:220px;z-index:5}
+
+.toolbar{display:flex;align-items:center;gap:10px;height:40px;padding:0 16px;border-bottom:1px solid var(--hair);font-size:12px;color:var(--t3)}
+.toolbar .sp{flex:1}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:14px 16px}
+.card{background:var(--raised);border:1px solid var(--slate);border-radius:12px;padding:12px 14px 10px;display:flex;flex-direction:column;gap:8px}
+.card.sel{border-color:var(--strong);background:var(--hover)}
+.card.new{border-style:dashed;background:transparent;justify-content:center;align-items:center;color:var(--t3);min-height:170px;gap:6px}
+.lbl{font-size:11px;color:var(--t3);font-weight:500;display:flex;justify-content:space-between}
+.fld{height:28px;display:flex;align-items:center;padding:0 9px;border-radius:8px;background:var(--base);border:1px solid var(--slate);white-space:nowrap;overflow:hidden}
+.fld.w{font-size:14px;font-weight:500;color:var(--t1)}
+.fld.rep{color:var(--t2)}
+.fld.empty{color:var(--iron)}
+.fld.focus{border-color:var(--strong);color:var(--t1)}
+.slider{display:flex;align-items:center;gap:10px}
+.trk{flex:1;height:4px;border-radius:2px;background:var(--chip);position:relative}
+.trk i{position:absolute;left:0;top:0;bottom:0;background:var(--t2);border-radius:2px}
+.trk b{position:absolute;top:-5px;width:14px;height:14px;border-radius:50%;background:#fff}
+.trk u{position:absolute;top:-3px;width:1px;height:10px;background:var(--iron)}
+.pct{font-variant-numeric:tabular-nums;font-size:12px;font-weight:500;color:var(--t1);width:30px;text-align:right}
+.foot{display:flex;align-items:center;gap:5px;flex-wrap:nowrap;overflow:hidden}
+.foot .d{margin-left:auto;font-size:11px;color:var(--t3);white-space:nowrap}
+.more{font-size:11px;color:var(--t3)}
+
+</style></head><body>
+<div class="cap"><b>Option C: view switch, Table and Cards</b>Finder's view-type switch applied to the Dictionary. Cards show every field with a label and a direct slider, sorted by Match. The Table view is option A.</div>
+<div class="win">
+<div class="side">
+<div class="brand"><i></i>Transcriber</div>
+<div class="si"><u></u>Search<em>&#8984;F</em></div>
+<div class="sh">Library</div>
+<div class="si"><u></u>Meetings<em>9</em></div>
+<div class="si" style="padding-left:28px"><u></u>Client projects<em>2</em></div>
+<div class="si"><u></u>Templates</div>
+<div class="si"><u></u>People</div>
+<div class="si on"><u></u>Dictionary<em>13</em></div>
+<div class="sh">Capture</div>
+<div class="si"><u></u>Time Turner<span class="new">New</span></div>
+<div class="si"><u></u>Dictations<em>8</em></div>
+<div class="si"><u></u>Vidshots<span class="new">New</span></div>
+<div class="sh">App</div>
+<div class="si"><u></u>Chat</div>
+<div class="si"><u></u>Terminal</div>
+<div class="si"><u></u>Models</div>
+<div class="si"><u></u>Shortcuts</div>
+<div class="si"><u></u>Settings</div>
+<div class="si"><u></u>About</div>
+</div>
+<div class="main">
+<div class="search"><span class="lens"></span><span class="ph">Search 13 words&#8230;</span>
+<span class="seg"><span>&#9776; Table <span class="kbd" style="margin:0;height:15px;font-size:9.5px">&#8984;1</span></span><span class="on">&#9638; Cards <span class="kbd" style="margin:0;height:15px;font-size:9.5px">&#8984;2</span></span></span></div>
+<div class="content">
+<div class="toolbar"><span>13 words</span><span class="sp"></span>
+<span class="chipbtn">All tags <span class="chev">&#9660;</span></span>
+<span class="chipbtn on">Sort: Match, high to low <span class="chev">&#9660;</span></span></div><div class="grid"><div class="card new"><div style="font-size:20px;color:var(--t2)">+</div><div>New word</div><span class="kbd" style="margin:0">&#8984;N</span></div>
+<div class="card"><div class="lbl"><span>Heard as</span></div><div class="fld w">quillet</div>
+<div class="lbl"><span>Write as</span></div><div class="fld rep">Quillet</div>
+<div class="lbl"><span>Match</span><span>Strict</span></div>
+<div class="slider"><div class="trk"><i style="width:100%"></i><u style="left:20%"></u><u style="left:60%"></u><u style="left:100%"></u><b style="left:calc(100% - 7px)"></b></div><span class="pct">95%</span></div>
+<div class="foot"><span class="badge">Product</span><span class="badge">Clients</span><span class="badge add">+</span><span class="d">28 Nov 2026</span></div></div>
+<div class="card"><div class="lbl"><span>Heard as</span></div><div class="fld w">okr</div>
+<div class="lbl"><span>Write as</span></div><div class="fld rep">OKR</div>
+<div class="lbl"><span>Match</span><span>Strict</span></div>
+<div class="slider"><div class="trk"><i style="width:88%"></i><u style="left:20%"></u><u style="left:60%"></u><u style="left:100%"></u><b style="left:calc(88% - 7px)"></b></div><span class="pct">92%</span></div>
+<div class="foot"><span class="badge">Product</span><span class="badge add">+</span><span class="d">1 Oct 2026</span></div></div>
+<div class="card sel"><div class="lbl"><span>Heard as</span></div><div class="fld w">parakeet</div>
+<div class="lbl"><span>Write as</span></div><div class="fld rep focus">Parakeet<span class='caret'></span></div>
+<div class="lbl"><span>Match</span><span>Strict</span></div>
+<div class="slider"><div class="trk"><i style="width:80%"></i><u style="left:20%"></u><u style="left:60%"></u><u style="left:100%"></u><b style="left:calc(80% - 7px)"></b></div><span class="pct">90%</span></div>
+<div class="foot"><span class="badge">Models</span><span class="badge add">+</span><span class="d">18 Nov 2026</span></div></div>
+<div class="card"><div class="lbl"><span>Heard as</span></div><div class="fld w">whisper kit</div>
+<div class="lbl"><span>Write as</span></div><div class="fld rep">WhisperKit</div>
+<div class="lbl"><span>Match</span><span>Strict</span></div>
+<div class="slider"><div class="trk"><i style="width:72%"></i><u style="left:20%"></u><u style="left:60%"></u><u style="left:100%"></u><b style="left:calc(72% - 7px)"></b></div><span class="pct">88%</span></div>
+<div class="foot"><span class="badge">Models</span><span class="badge add">+</span><span class="d">12 Nov 2026</span></div></div>
+<div class="card"><div class="lbl"><span>Heard as</span></div><div class="fld w">Silparth</div>
+<div class="lbl"><span>Write as</span></div><div class="fld rep empty">Same as heard</div>
+<div class="lbl"><span>Match</span><span>Default</span></div>
+<div class="slider"><div class="trk"><i style="width:60%"></i><u style="left:20%"></u><u style="left:60%"></u><u style="left:100%"></u><b style="left:calc(60% - 7px)"></b></div><span class="pct">85%</span></div>
+<div class="foot"><span class="badge add">+</span><span class="d">14 Dec 2026</span></div></div>
+<div class="card"><div class="lbl"><span>Heard as</span></div><div class="fld w">fenkaru</div>
+<div class="lbl"><span>Write as</span></div><div class="fld rep">Fen-Karu</div>
+<div class="lbl"><span>Match</span><span>Default</span></div>
+<div class="slider"><div class="trk"><i style="width:60%"></i><u style="left:20%"></u><u style="left:60%"></u><u style="left:100%"></u><b style="left:calc(60% - 7px)"></b></div><span class="pct">85%</span></div>
+<div class="foot"><span class="badge">Product</span><span class="badge">Team</span><span class="more">+1</span><span class="badge add">+</span><span class="d">11 Dec 2026</span></div></div>
+<div class="card"><div class="lbl"><span>Heard as</span></div><div class="fld w">brenix labs</div>
+<div class="lbl"><span>Write as</span></div><div class="fld rep">Brennix Labs</div>
+<div class="lbl"><span>Match</span><span>Default</span></div>
+<div class="slider"><div class="trk"><i style="width:60%"></i><u style="left:20%"></u><u style="left:60%"></u><u style="left:100%"></u><b style="left:calc(60% - 7px)"></b></div><span class="pct">85%</span></div>
+<div class="foot"><span class="badge add">+</span><span class="d">2 Dec 2026</span></div></div>
+<div class="card"><div class="lbl"><span>Heard as</span></div><div class="fld w">Zorvane</div>
+<div class="lbl"><span>Write as</span></div><div class="fld rep empty">Same as heard</div>
+<div class="lbl"><span>Match</span><span>Default</span></div>
+<div class="slider"><div class="trk"><i style="width:60%"></i><u style="left:20%"></u><u style="left:60%"></u><u style="left:100%"></u><b style="left:calc(60% - 7px)"></b></div><span class="pct">85%</span></div>
+<div class="foot"><span class="badge">Clients</span><span class="badge add">+</span><span class="d">20 Nov 2026</span></div></div>
+</div><div class="note" style="left:110px;top:8px;max-width:520px">Cards are the second view. Table (Command-1) is option A, so this option is A plus a card view and a switch.</div>
+</div>
+<div class="bar"><b>13 words</b><span>Cards view</span><span class="sp"></span>
+<span>Add word<span class="kbd">&#8984;N</span></span><span class="vr"></span><span>Actions<span class="kbd">&#8984;K</span></span></div>
+</div>
+</div>
+</body></html>
