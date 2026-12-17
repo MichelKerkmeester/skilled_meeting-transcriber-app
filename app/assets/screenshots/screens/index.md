@@ -12,15 +12,15 @@ version: 1.0.0.0
 
 # Skilled Transcriber screen captures
 
-Head: 080fdf723f65afac045467048cc3d3ef93dd302d
+Head: 12b74ef6bcd1805adbbb5975f85029a0eba0fca2
 tree: that commit as committed, built in the test host, with nothing uncommitted beside these pictures
 app: Skilled Transcriber 0.1.1.0 (the fork), drawn in the test host at 100 percent zoom, 1x pixels
 installed: not this tree: Skilled Transcriber is not installed yet, and /Applications/Muesli.app is the old upstream-named build
-taken: 2026-12-18, one run from 01:06 to 01:18 UTC
+taken: 2026-12-17, one run from 15:36 to 15:46 UTC
 font: Inter, bundled with the app; SF Symbols for glyphs
 window: skipped
 
-This set shows the tree named above, with the one Dark appearance styled from the Raycast Style Reference in `app/design-system/styles/`. That tree is not installed yet. It holds 165 screen states, each drawn with the window in the dark appearance, the only one Skilled Transcriber has. The [contact sheet](./contact-sheet.html) shows every published picture on one page, the screens and the components.
+This set shows the tree named above, with the one Dark appearance styled from the Raycast Style Reference in `app/design-system/styles/`. That tree is not installed yet. It holds 168 screen states, each drawn with the window in the dark appearance, the only one Skilled Transcriber has. The [contact sheet](./contact-sheet.html) shows every published picture on one page, the screens and the components.
 
 Every picture is drawn from code by the render suite `ScreenshotReferenceRenderTests`, in `app/muesli-native/tests/muesli-tests/screenshot-reference-render-tests.swift`. It hosts each view in a borderless window with the theme's appearance, over a temporary store and config seeded with invented meetings, people, dictations and dictionary words, and keeps the first render that repeats pixel for pixel. No window of the running app was captured, so no real meeting, person or setting appears. The suite refuses to run while the home folder is the real one, so a view that scans the home folder reads an empty temporary home instead. It is off in the normal gate and runs only with `MUESLI_SCREENSHOT_RENDER=1`.
 
@@ -113,10 +113,13 @@ A picture marked moving in the table never drew the same pixels twice in a row, 
 | 17f-dictionary-200 | Dictionary at 200 percent zoom: Added gives way first, the sort chip shows only its column and arrow, and the editable cells stay | 1225x800 | - | [dark](./dark/17f-dictionary-200.png) |
 | 17g-dictionary-min | Dictionary at the 520 point minimum window: Added and Tags give way and Heard as, Write as and Match stay, while the shared action bar runs past the right edge as it does on every list page at this width | 520x760 | - | [dark](./dark/17g-dictionary-min.png) |
 | 18-dictionary-empty | Dictionary with no words | 1225x800 | - | [dark](./dark/18-dictionary-empty.png) |
-| 19-chat-window | The separate chat window: one frame, the 44 point header over the history sidebar and the composer | 720x210 | - | [dark](./dark/19-chat-window.png) |
-| 19b-chat-window-conversation | The separate chat window in a saved conversation: gray question pill, plain answer and the sidebar | 720x476 | - | [dark](./dark/19b-chat-window-conversation.png) |
+| 19-chat-window | The separate chat window: one frame, the 44 point header over the history sidebar and the composer | 720x206 | - | [dark](./dark/19-chat-window.png) |
+| 19b-chat-window-conversation | The separate chat window in a saved conversation: gray question pill, plain answer and the sidebar | 720x472 | - | [dark](./dark/19b-chat-window-conversation.png) |
 | 19c-chat-window-sidebar | The separate chat window with three saved chats in its sidebar | 720x313 | - | [dark](./dark/19c-chat-window-sidebar.png) |
-| 19d-chat-window-answering | The separate chat window while an answer streams: the square Stop in place of Send | 720x302 | moving | [dark](./dark/19d-chat-window-answering.png) |
+| 19d-chat-window-answering | The separate chat window while an answer streams: the square Stop in place of Send | 720x298 | moving | [dark](./dark/19d-chat-window-answering.png) |
+| 19e-chat-model-picker | The chat window with the model picker open under the header's model chip: models grouped by provider with capability badges, the check on this chat's model and the key line | 720x620 | - | [dark](./dark/19e-chat-model-picker.png) |
+| 19f-chat-settings-docked | A wide chat window with the chat settings panel docked at its trailing edge: model, thinking, creativity, instructions, meeting context and tools | 1040x760 | - | [dark](./dark/19f-chat-settings-docked.png) |
+| 19g-chat-settings-overlay | The chat window at its default width with the chat settings panel over the conversation | 720x760 | - | [dark](./dark/19g-chat-settings-overlay.png) |
 | 19h-chat-answer-markdown | A chat answer that uses every markdown block, drawn by the shared block parser | 640x1751 | - | [dark](./dark/19h-chat-answer-markdown.png) |
 | 21-insights | Insights page | 1225x800 | - | [dark](./dark/21-insights.png) |
 | 21-insights-full | Insights page, the whole page | 1225x1790 | - | [dark](./dark/21-insights-full.png) |
@@ -196,7 +199,7 @@ A picture marked moving in the table never drew the same pixels twice in a row, 
 | 57c-templates-preview | Templates page with the structured template selected and its preview open on Fixture Customer Call with What is sent to the model expanded | 1225x1800 | - | [dark](./dark/57c-templates-preview.png) |
 | 57d-templates-empty | Templates page with no custom templates: the empty Custom state above the starters, with Auto preselected and its fallback and read-only callouts in the detail pane | 1225x800 | - | [dark](./dark/57d-templates-empty.png) |
 | 57e-templates-narrow | Templates page in a narrow window: one column, the selected structured template detail with its Back control above the action bar | 860x760 | - | [dark](./dark/57e-templates-narrow.png) |
-| 57f-templates-starter | Templates page with the first built-in starter selected: the read-only detail with the starter callout, Duplicate to edit and Set as default, and its instructions and output layout under the editor's block headers, in the editor's text area and type | 1225x800 | - | [dark](./dark/57f-templates-starter.png) |
+| 57f-templates-starter | Templates page with the first built-in starter selected: the read-only detail with the starter callout, Duplicate to edit and Set as default, and its instructions and output layout in reading type | 1225x800 | - | [dark](./dark/57f-templates-starter.png) |
 | 57g-templates-instructions-only | Templates page editing the instruction-only template whose instructions hold level-two and level-three headings: the empty Output layout, the heading helper callout with its section count and the preview listing the sections | 1225x1300 | - | [dark](./dark/57g-templates-instructions-only.png) |
 | 58-notice-call-end-countdown | Call-end countdown notice while counting: 10 seconds left, Keep recording and Stop now, no close button | 460x140 | - | [dark](./dark/58-notice-call-end-countdown.png) |
 | 58b-notice-call-end-countdown-final | Call-end countdown notice in its final seconds: 1 second left, the title and progress bar in warning amber, no close button | 460x140 | - | [dark](./dark/58b-notice-call-end-countdown-final.png) |
