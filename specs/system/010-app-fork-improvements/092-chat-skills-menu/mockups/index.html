@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chat skills menu options</title>
+<style>
+:root{color-scheme:dark;--backgroundDeep:#0B0908;--backgroundBase:#0F0D0B;--backgroundRaised:#181513;--surfacePrimary:#201C19;--surfaceSelected:#26221F;--surfaceBorder:rgba(255,255,255,.19);--listHairline:#24201E;--listBorder:#2F3031;--textPrimary:#FFFFFF;--textSecondary:#B4B4B5;--textTertiary:#8C8D8D;--accent:#E6E6E6;--onAccent:#454647;--success:#59D499}
+*{box-sizing:border-box}
+body{margin:0;background:var(--backgroundDeep);color:var(--textPrimary);font:14px/1.5 Inter,-apple-system,BlinkMacSystemFont,system-ui,sans-serif}
+main{max-width:1280px;margin:0 auto;padding:32px 24px 64px}
+h1{font-size:26px;font-weight:600;margin:0 0 6px}
+h2{font-size:18px;font-weight:600;margin:0 0 4px}
+p{color:var(--textSecondary);max-width:900px}
+a{color:var(--textPrimary)}
+.now{display:flex;gap:18px;align-items:flex-start;background:var(--backgroundRaised);border:.5px solid var(--surfaceBorder);border-radius:16px;padding:16px;margin:18px 0 28px}
+.now img{width:240px;border-radius:8px;border:1px solid var(--listBorder);flex:none}
+.now ul{margin:6px 0 0;padding-left:18px;color:var(--textSecondary)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:20px}
+.card{background:var(--backgroundBase);border:.5px solid var(--surfaceBorder);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.card.rec{border-color:var(--success)}
+.card img{width:100%;display:block;border-bottom:1px solid var(--listHairline);aspect-ratio:16/10;object-fit:cover;object-position:top}
+.c{padding:14px 16px}
+.pill{display:inline-block;font-size:11px;font-weight:600;padding:1px 8px;border-radius:6px;background:var(--surfacePrimary);color:var(--textSecondary);margin-left:6px;vertical-align:middle}
+.card.rec .pill{color:var(--success)}
+table{width:100%;border-collapse:collapse;margin-top:28px;font-size:13px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--listHairline);vertical-align:top}
+th{color:var(--textTertiary);font-weight:600;font-size:12px}
+td{color:var(--textSecondary)}
+td:first-child{color:var(--textPrimary)}
+.btn{display:inline-block;margin-top:8px;padding:4px 10px;border-radius:8px;background:var(--accent);color:var(--onAccent);font-weight:600;font-size:12px;text-decoration:none}
+@media (max-width:640px){.now{flex-direction:column}.now img{width:100%}}
+</style>
+</head>
+<body>
+<main>
+<h1>Chat skills menu: two options</h1>
+<p>The operator sees thirteen entries behind the sparkle button with no word on what a skill is, where each came from or how to change the list. Both options group by source, add a one-line description per skill and add search. They differ in where management lives and how much the menu holds.</p>
+
+<div class="now">
+  <div><h2>Today</h2>
+  <ul>
+    <li>A flat NSMenu of titles only: 5 built-in history skills, then Meeting summary, 5 built-in meeting templates and the 2 custom templates.</li>
+    <li>Templates appear because the code builds one catalog from both (<code>MuesliHistoryTask.catalog(custom:)</code>).</li>
+    <li>No descriptions, no search in the header menu, no hide, reorder or delete. Edit exists only in the "/" list's context menu, for custom templates.</li>
+  </ul></div>
+</div>
+
+<div class="grid">
+  <div class="card rec">
+    <a href="option-a-grouped-menu.html"><img src="option-a-grouped-menu.png" alt="Option A mockup: grouped popover and Skills sheet"></a>
+    <div class="c"><h2>A. Grouped menu, Skills sheet in Chat <span class="pill">Recommended</span></h2>
+    <p>Searchable popover with three source groups, descriptions and a preview line. A Manage skills sheet inside Chat hides, reorders, previews, duplicates, edits and deletes.</p>
+    <a class="btn" href="option-a-grouped-menu.html">Open option A</a></div>
+  </div>
+  <div class="card">
+    <a href="option-b-pinned-menu-shared-page.html"><img src="option-b-pinned-menu-shared-page.png" alt="Option B mockup: pinned menu, palette and shared page"></a>
+    <div class="c"><h2>B. Pinned menu, shared Skills and templates page</h2>
+    <p>Short menu of pinned and recent skills, a full palette behind "Browse all", and management on a renamed Templates page in the main window.</p>
+    <a class="btn" href="option-b-pinned-menu-shared-page.html">Open option B</a></div>
+  </div>
+</div>
+
+<table>
+  <tr><th>Question</th><th>A. Grouped menu, sheet</th><th>B. Pinned menu, shared page</th></tr>
+  <tr><td>What is a skill?</td><td>One-time tip in the popover, subtitle in the sheet</td><td>Page subtitle, and "Used in" shows Chat and Summaries</td></tr>
+  <tr><td>Where it comes from</td><td>Group headers: From your history, Meeting templates, Yours</td><td>Source tabs in the palette, Source column on the page</td></tr>
+  <tr><td>What it will do</td><td>Description per row, preview of the highlighted one</td><td>Description per row, full preview pane in the palette</td></tr>
+  <tr><td>Search</td><td>In the popover and in "/"</td><td>Only in the palette and in "/"</td></tr>
+  <tr><td>Manage</td><td>Sheet in the Chat window</td><td>Main window page, replaces Templates</td></tr>
+  <tr><td>Clicks to a rarely used skill</td><td>2 (open, pick or type)</td><td>3 (open, Browse all, pick)</td></tr>
+  <tr><td>New surfaces to build</td><td>Popover list, one sheet</td><td>Menu sections, palette, page rework and pin state</td></tr>
+  <tr><td>Header impact</td><td>None: same sparkle slot, model selector slot untouched</td><td>None: same sparkle slot</td></tr>
+</table>
+<p style="font-size:12px;color:var(--textTertiary)">Reference screens from Mobbin sit in <a href="../research/references/">research/references/</a>. Reasoning and the build plan are in decision.md.</p>
+</main>
+</body>
+</html>

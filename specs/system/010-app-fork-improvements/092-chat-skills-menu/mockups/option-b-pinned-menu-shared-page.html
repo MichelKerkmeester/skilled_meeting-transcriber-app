@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Option B: pinned menu and shared page</title>
+<style>
+/* Real tokens from app/design-system/styles/mapping.md (MuesliTheme roles) */
+:root{
+  color-scheme:dark;
+  --backgroundDeep:#0B0908;--backgroundBase:#0F0D0B;--backgroundRaised:#181513;--backgroundHover:#1C1916;
+  --surfacePrimary:#201C19;--surfaceSelected:#26221F;--surfaceBorder:rgba(255,255,255,.19);--borderStrong:rgba(255,255,255,.36);
+  --listHairline:#24201E;--listBorder:#2F3031;--listIron:#454647;
+  --textPrimary:#FFFFFF;--textSecondary:#B4B4B5;--textTertiary:#8C8D8D;
+  --accent:#E6E6E6;--onAccent:#454647;--success:#59D499;--info:#56C2FF;--warning:#FFC531;--recording:#FF6363;
+  --cornerSmall:6px;--cornerMedium:8px;--cornerLarge:16px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--backgroundDeep);color:var(--textPrimary);font:14px/1.45 Inter,-apple-system,BlinkMacSystemFont,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:1560px;margin:0 auto;padding:32px 24px 64px}
+h1{font-size:26px;font-weight:600;margin:0 0 6px}
+h2{font-size:18px;font-weight:600;margin:40px 0 6px}
+p.lead{color:var(--textSecondary);max-width:900px;margin:0 0 6px}
+.note{color:var(--textTertiary);font-size:12px;max-width:900px}
+.frames{display:grid;grid-template-columns:repeat(auto-fill,minmax(720px,1fr));gap:24px;margin-top:14px}
+figure{margin:0}
+figcaption{font-size:13px;color:var(--textSecondary);margin:0 0 8px}
+figcaption b{color:var(--textPrimary);font-weight:600}
+
+/* Chat window */
+.win{position:relative;height:620px;border:1px solid var(--listBorder);border-radius:12px;overflow:hidden;background:var(--backgroundBase);display:flex;flex-direction:column;font-size:13px}
+.hdr{height:52px;display:flex;align-items:center;gap:6px;padding:0 10px;border-bottom:1px solid var(--listHairline);flex:none}
+.ib{width:28px;height:28px;display:grid;place-items:center;border-radius:var(--cornerSmall);color:var(--textSecondary)}
+.ib.on{background:var(--surfaceSelected);color:var(--textPrimary)}
+.ib svg{width:15px;height:15px}
+.ttl{display:flex;flex-direction:column;line-height:1.2;margin-left:4px;min-width:0}
+.ttl b{font-size:14px;font-weight:600}
+.ttl span{font-size:11px;color:var(--textTertiary)}
+.slot{border:1px dashed var(--listIron);border-radius:var(--cornerSmall);padding:2px 7px;font-size:11px;color:var(--textTertiary);margin-left:8px;white-space:nowrap}
+.sp{flex:1}
+.body{flex:1;padding:18px 28px;color:var(--textTertiary);overflow:hidden}
+.msg{max-width:560px;margin:0 0 14px}
+.msg.q{margin-left:auto;background:var(--surfacePrimary);color:var(--textPrimary);border-radius:12px;padding:8px 12px;max-width:340px}
+.msg.a{color:var(--textSecondary)}
+.comp{margin:0 14px 14px;border:.5px solid var(--surfaceBorder);border-radius:12px;background:var(--backgroundRaised);padding:10px 12px;flex:none}
+.comp .ph{color:var(--textTertiary)}
+.comp .tag{color:var(--accent);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.comp .row{display:flex;align-items:center;gap:8px;margin-top:8px;color:var(--textTertiary);font-size:12px}
+.send{margin-left:auto;width:24px;height:24px;border-radius:50%;background:var(--accent);color:var(--onAccent);display:grid;place-items:center;font-size:13px;font-weight:700}
+
+/* Popover menu */
+.pop{position:absolute;background:var(--backgroundRaised);border:.5px solid var(--surfaceBorder);border-radius:12px;box-shadow:0 18px 40px rgba(0,0,0,.55);overflow:hidden;display:flex;flex-direction:column}
+.search{display:flex;align-items:center;gap:8px;height:40px;padding:0 12px;border-bottom:1px solid var(--listHairline);color:var(--textTertiary)}
+.search .q{color:var(--textPrimary)}
+.search .caret{width:1px;height:15px;background:var(--textPrimary);margin-left:-6px}
+kbd{font:500 10px Inter,system-ui;background:var(--surfacePrimary);border:1px solid var(--listBorder);border-radius:4px;padding:0 5px;color:var(--textSecondary);line-height:16px;display:inline-block;min-width:16px;text-align:center}
+.list{padding:4px 6px;overflow:hidden;flex:1}
+.gh{display:flex;align-items:baseline;gap:8px;font-size:11px;font-weight:600;color:var(--textSecondary);margin:10px 8px 4px}
+.gh i{font-style:normal;font-weight:400;color:var(--textTertiary)}
+.it{display:flex;align-items:flex-start;gap:10px;padding:6px 8px;border-radius:var(--cornerMedium)}
+.it.sel{background:var(--surfaceSelected)}
+.ico{width:22px;height:22px;flex:none;border-radius:var(--cornerSmall);background:var(--surfacePrimary);display:grid;place-items:center;font-size:11px;color:var(--accent)}
+.tx{min-width:0;flex:1}
+.tx b{display:block;font-weight:500;font-size:13px;color:var(--textPrimary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tx span{display:block;font-size:12px;color:var(--textTertiary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.badge{font-size:10px;font-weight:500;padding:1px 6px;border-radius:var(--cornerSmall);background:var(--surfacePrimary);color:var(--textSecondary);white-space:nowrap;flex:none;margin-top:2px}
+.badge.info{color:var(--info)}
+.prev{border-top:1px solid var(--listHairline);padding:10px 14px;font-size:12px;color:var(--textSecondary);background:var(--backgroundHover)}
+.prev b{color:var(--textPrimary);font-weight:500}
+.prev .k{margin-top:4px;color:var(--textTertiary)}
+.foot{display:flex;align-items:center;gap:4px;border-top:1px solid var(--listHairline);padding:6px}
+.fb{padding:5px 8px;border-radius:var(--cornerSmall);font-size:12px;color:var(--textSecondary)}
+.fb.hl{color:var(--textPrimary)}
+.tip{margin:8px 8px 2px;padding:10px 12px;border-radius:var(--cornerMedium);background:var(--surfacePrimary);font-size:12px;color:var(--textSecondary);display:flex;gap:10px}
+.tip b{color:var(--textPrimary);font-weight:600}
+.tip .x{margin-left:auto;color:var(--textTertiary)}
+.ref{font-size:11px;color:var(--textTertiary);margin-top:8px}
+.ref a{color:var(--textSecondary)}
+
+/* Manage sheet */
+.dim{position:absolute;inset:0;background:rgba(0,0,0,.45)}
+.sheet{position:absolute;left:24px;right:24px;top:24px;bottom:24px;background:var(--backgroundBase);border:.5px solid var(--surfaceBorder);border-radius:var(--cornerLarge);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.6)}
+.sh{display:flex;align-items:center;gap:10px;height:48px;padding:0 16px;border-bottom:1px solid var(--listHairline)}
+.sh b{font-size:15px;font-weight:600}
+.btn{white-space:nowrap;padding:4px 10px;border-radius:var(--cornerMedium);font-size:12px;background:var(--surfacePrimary);color:var(--textPrimary);box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
+.btn.pri{background:var(--accent);color:var(--onAccent);font-weight:600;box-shadow:none}
+.btn.del{color:var(--recording);background:transparent;padding-left:0}
+.cols{display:flex;flex:1;min-height:0}
+.left{width:262px;border-right:1px solid var(--listHairline);display:flex;flex-direction:column}
+.lrow{display:flex;align-items:center;gap:8px;height:30px;padding:0 8px;border-radius:var(--cornerSmall);margin:0 6px;font-size:13px;color:var(--textPrimary)}
+.lrow.sel{background:var(--surfaceSelected)}
+.lrow.off{color:var(--textTertiary)}
+.grip{color:var(--listIron);font-size:10px;letter-spacing:-1px;width:8px}
+.chk{width:13px;height:13px;border-radius:3px;border:1px solid var(--listIron);flex:none}
+.chk.on{background:var(--accent);border-color:var(--accent);position:relative}
+.chk.on:after{content:"";position:absolute;left:3.5px;top:.5px;width:3px;height:7px;border:solid var(--onAccent);border-width:0 1.6px 1.6px 0;transform:rotate(45deg)}
+.right{flex:1;padding:18px 22px;overflow:hidden;min-width:0}
+.dh{display:flex;align-items:center;gap:10px}
+.dh .ico{width:30px;height:30px;font-size:14px}
+.dh b{font-size:18px;font-weight:600}
+.meta{display:grid;grid-template-columns:110px 1fr;gap:6px 12px;margin:16px 0;font-size:12px}
+.meta dt{color:var(--textTertiary)}
+.meta dd{margin:0;color:var(--textSecondary)}
+.sw{display:inline-block;width:28px;height:16px;border-radius:8px;background:var(--success);position:relative;vertical-align:middle;margin-right:6px}
+.sw:after{content:"";position:absolute;right:2px;top:2px;width:12px;height:12px;border-radius:50%;background:#fff}
+.sw.off{background:var(--listIron)}
+.sw.off:after{right:auto;left:2px}
+.code{background:var(--backgroundRaised);border:.5px solid var(--surfaceBorder);border-radius:var(--cornerMedium);padding:10px 12px;font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--textSecondary);height:126px;overflow:hidden;white-space:pre-wrap}
+.lbl{font-size:12px;font-weight:600;color:var(--textSecondary);margin:14px 0 6px}
+.acts{display:flex;gap:8px;margin-top:14px;align-items:center}
+.hint{font-size:11px;color:var(--textTertiary);margin-top:10px}
+svg.i{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+</style>
+<style>
+/* Option B additions */
+.win.main{flex-direction:row}
+.side{width:176px;background:var(--backgroundBase);border-right:1px solid var(--listHairline);padding:12px 8px;flex:none;font-size:12px}
+.side .s{display:flex;align-items:center;gap:8px;height:26px;padding:0 8px;border-radius:var(--cornerSmall);color:var(--textSecondary)}
+.side .s.on{background:var(--surfaceSelected);color:var(--textPrimary)}
+.side .sh2{font-size:11px;color:var(--textTertiary);margin:10px 8px 4px}
+.page{flex:1;display:flex;flex-direction:column;min-width:0}
+.ph1{padding:18px 22px 8px}
+.ph1 b{font-size:20px;font-weight:600;display:block}
+.ph1 span{color:var(--textSecondary);font-size:13px}
+.seg{display:inline-flex;gap:2px;background:var(--surfacePrimary);border-radius:var(--cornerMedium);padding:2px;margin:10px 22px 6px;font-size:12px}
+.seg span{white-space:nowrap;padding:3px 10px;border-radius:var(--cornerSmall);color:var(--textSecondary)}
+.seg span.on{background:var(--surfaceSelected);color:var(--textPrimary)}
+table{width:calc(100% - 44px);margin:4px 22px;border-collapse:collapse;font-size:12px}
+th{text-align:left;font-weight:600;color:var(--textTertiary);font-size:11px;padding:6px 8px;border-bottom:1px solid var(--listHairline)}
+td{padding:7px 8px;border-bottom:1px solid var(--listHairline);color:var(--textSecondary);vertical-align:top}
+td b{color:var(--textPrimary);font-weight:500;display:block}
+tr.sel td{background:var(--surfaceSelected)}
+.pin{color:var(--accent)}
+.pin.off{color:var(--listIron)}
+.uses span{display:inline-block;font-size:10px;padding:1px 6px;border-radius:var(--cornerSmall);background:var(--surfacePrimary);margin:0 4px 2px 0;color:var(--textSecondary)}
+.pal{display:flex;flex:1;min-height:0}
+.pal .l{width:250px;border-right:1px solid var(--listHairline);overflow:hidden}
+.pal .r{flex:1;padding:14px 16px;font-size:12px;color:var(--textSecondary);overflow:hidden}
+.pal .r b.t{font-size:15px;color:var(--textPrimary);font-weight:600}
+.tabs{display:flex;gap:4px;padding:6px 8px;border-bottom:1px solid var(--listHairline);font-size:11px}
+.tabs span{padding:2px 8px;border-radius:var(--cornerSmall);color:var(--textTertiary)}
+.tabs span.on{background:var(--surfacePrimary);color:var(--textPrimary)}
+.it.c{padding:5px 8px;align-items:center}
+.it.c .tx b{font-size:12px}
+</style>
+</head>
+<body>
+<main>
+<h1>Option B: short pinned menu, one shared Skills and templates page</h1>
+<p class="lead">The sparkle menu stays a small native menu but only holds what the user pinned and what they used last, with a one-line description under each name. Everything else lives behind "Browse all skills…", a Raycast-style palette with a preview pane. Management moves to the main window: the Templates page becomes "Skills and templates", because in code every meeting template already is a Chat skill.</p>
+<p class="note">Dark mode, Raycast-derived MuesliTheme tokens. The dashed chip marks the header slot kept free for the model selector of the parallel packet. Nothing here is built.</p>
+
+<div class="frames">
+
+<!-- Frame 1: short menu -->
+<figure>
+<figcaption><b>1. Sparkle menu: Pinned and Recent only.</b> Six or fewer rows, each with a description line. "Browse all skills…" (⌘K in the composer) opens the palette, "Manage…" opens the page in the main window.</figcaption>
+<div class="win">
+  <div class="hdr">
+    <div class="ib"><svg class="i" viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="10" rx="2"/><path d="M6 3v10"/></svg></div>
+    <div class="ib"><svg class="i" viewBox="0 0 16 16"><path d="M11 2.5l2.5 2.5L6 12.5H3.5V10z"/></svg></div>
+    <div class="ttl"><b>New chat</b><span>Last 7 days</span></div>
+    <span class="slot">Model selector slot</span>
+    <div class="sp"></div>
+    <div class="ib on"><svg class="i" viewBox="0 0 16 16"><path d="M8 2l1.3 3.7L13 7l-3.7 1.3L8 12l-1.3-3.7L3 7l3.7-1.3z"/></svg></div>
+    <div class="ib"><svg class="i" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4"/><path d="M10 10l3.5 3.5"/></svg></div>
+    <div class="ib"><svg class="i" viewBox="0 0 16 16"><path d="M3 4h10M3 8h10M3 12h10"/><circle cx="6" cy="4" r="1.3"/><circle cx="10" cy="8" r="1.3"/><circle cx="5" cy="12" r="1.3"/></svg></div>
+  </div>
+  <div class="body"><p class="msg a">Ask about your meetings and your day. Type @ to attach a meeting or / to choose a skill.</p></div>
+  <div class="comp"><span class="ph">Ask about your meetings…</span><div class="row">+ &nbsp; @ &nbsp; / <div class="send">↑</div></div></div>
+  <div class="pop" style="right:72px;top:46px;width:300px">
+    <div class="list">
+      <div class="gh">Pinned</div>
+      <div class="it sel"><div class="ico">✦</div><div class="tx"><b>Daily recap</b><span>Your day's work, decisions and next steps.</span></div></div>
+      <div class="it"><div class="ico">✦</div><div class="tx"><b>Possible follow-ups</b><span>Open questions and next steps.</span></div></div>
+      <div class="it"><div class="ico">✎</div><div class="tx"><b>Meeting</b><span>Your meeting summary layout.</span></div><span class="badge">Yours</span></div>
+      <div class="gh">Recent</div>
+      <div class="it"><div class="ico">👥</div><div class="tx"><b>1 to 1</b><span>Check-in, updates, feedback, next steps.</span></div><span class="badge">Template</span></div>
+    </div>
+    <div class="foot" style="flex-direction:column;align-items:stretch;gap:0">
+      <span class="fb hl" style="display:flex">Browse all skills… <span class="sp"></span><kbd>⌘K</kbd></span>
+      <span class="fb">New skill…</span>
+      <span class="fb">Import SKILL.md…</span>
+      <span class="fb">Manage skills and templates…</span>
+    </div>
+  </div>
+</div>
+<div class="ref">Inspired by: Slack shortcuts menu (opens on recently used), <a href="../research/references/manus-skill-picker-manage.jpg">Manus "Manage Skills" footer</a>, ChatGPT "Keep in sidebar" pinning.</div>
+</figure>
+
+<!-- Frame 2: palette -->
+<figure>
+<figcaption><b>2. Browse all skills palette.</b> Source tabs on top, list on the left, preview on the right with what the skill reads, what it is also used for and the first lines of its instructions. Return tags it, ⌘P pins it.</figcaption>
+<div class="win">
+  <div class="hdr">
+    <div class="ib"><svg class="i" viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="10" rx="2"/><path d="M6 3v10"/></svg></div>
+    <div class="ttl"><b>New chat</b><span>Last 7 days</span></div>
+    <span class="slot">Model selector slot</span><div class="sp"></div>
+  </div>
+  <div class="body"></div>
+  <div class="dim"></div>
+  <div class="pop" style="left:60px;right:60px;top:70px;bottom:70px">
+    <div class="search"><svg class="i" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4"/><path d="M10 10l3.5 3.5"/></svg><span>Search skills and templates</span><div class="sp"></div><kbd>↩</kbd> Tag <kbd>⌘P</kbd> Pin</div>
+    <div class="tabs"><span class="on">All 13</span><span>From your history 5</span><span>Meeting templates 6</span><span>Yours 2</span></div>
+    <div class="pal">
+      <div class="l">
+        <div class="gh">From your history</div>
+        <div class="it c"><div class="ico">✦</div><div class="tx"><b>Daily recap</b></div><span class="pin">●</span></div>
+        <div class="it c"><div class="ico">✦</div><div class="tx"><b>Resume my work</b></div></div>
+        <div class="it c sel"><div class="ico">✦</div><div class="tx"><b>Project brief</b></div></div>
+        <div class="it c"><div class="ico">✦</div><div class="tx"><b>Possible follow-ups</b></div><span class="pin">●</span></div>
+        <div class="it c"><div class="ico">⌕</div><div class="tx"><b>Find meetings</b></div></div>
+        <div class="gh">Meeting templates</div>
+        <div class="it c"><div class="ico">✦</div><div class="tx"><b>Meeting summary</b></div></div>
+        <div class="it c"><div class="ico">👥</div><div class="tx"><b>1 to 1</b></div></div>
+        <div class="it c"><div class="ico">◎</div><div class="tx"><b>Customer: Discovery</b></div></div>
+      </div>
+      <div class="r">
+        <b class="t">Project brief</b> <span class="badge">Built in</span> <span class="badge">Needs a topic</span>
+        <p>Brings together the day's context for one project or topic. Type the topic after the tag, for example "Project brief onboarding redesign".</p>
+        <dl class="meta">
+          <dt>Reads</dt><dd>Today's meetings and enabled history sources</dd>
+          <dt>Pinned</dt><dd>No</dd>
+          <dt>Tag</dt><dd><span style="color:var(--accent);font-weight:600">$project-brief</span></dd>
+        </dl>
+        <div class="code" style="height:96px"># Project brief
+
+Bring together what happened today for the named project…</div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="ref">Inspired by: Raycast Search AI Commands (list with detail, filter by tag), <a href="../research/references/magicpath-skill-detail.jpg">MagicPath instructions preview</a>, <a href="../research/references/productboard-skills-page.jpg">Productboard Personal / Workspace / Productboard filters</a>.</div>
+</figure>
+
+<!-- Frame 3: Skills and templates page -->
+<figure>
+<figcaption><b>3. Skills and templates page (main window, replaces Templates).</b> One table for both concepts, with a "Used in" column so the user sees that a template drives both Chat and meeting summaries. Pin and hide live here. Editing reuses the existing template editor.</figcaption>
+<div class="win main">
+  <div class="side">
+    <div class="sh2">Library</div>
+    <div class="s">Meetings</div>
+    <div class="s on">Skills and templates</div>
+    <div class="s">People</div>
+    <div class="s">Chat</div>
+    <div class="s">Dictionary</div>
+  </div>
+  <div class="page">
+    <div class="ph1"><b>Skills and templates</b><span>Saved instructions. Chat can run any of them, and templates also shape meeting summaries.</span></div>
+    <div style="display:flex;align-items:center"><div class="seg"><span class="on">All</span><span>From your history</span><span>Meeting templates</span><span>Yours</span></div><div class="sp"></div><span class="btn" style="margin-right:8px">Import SKILL.md…</span><span class="btn pri" style="margin-right:22px">New</span></div>
+    <table>
+      <tr><th>Name</th><th>Source</th><th>Used in</th><th>Pinned</th><th>In menu</th></tr>
+      <tr><td><b>Daily recap</b>Your day's work, decisions and next steps.</td><td>Built in</td><td class="uses"><span>Chat</span></td><td class="pin">●</td><td><span class="sw"></span></td></tr>
+      <tr><td><b>Find meetings</b>Find saved meetings by date or title.</td><td>Built in</td><td class="uses"><span>Chat</span></td><td class="pin off">○</td><td><span class="sw off"></span></td></tr>
+      <tr class="sel"><td><b>1 to 1</b>Check-in, updates, feedback, next steps.</td><td>Template</td><td class="uses"><span>Chat</span><span>Summaries</span></td><td class="pin off">○</td><td><span class="sw"></span></td></tr>
+      <tr><td><b>Hiring</b>Candidate strengths, concerns and a signal.</td><td>Template</td><td class="uses"><span>Chat</span><span>Summaries</span></td><td class="pin off">○</td><td><span class="sw off"></span></td></tr>
+      <tr><td><b>Meeting</b>Your meeting summary layout.</td><td>Yours</td><td class="uses"><span>Chat</span><span>Summaries</span></td><td class="pin">●</td><td><span class="sw"></span></td></tr>
+      <tr><td><b>Daily</b>Your daily stand-up layout.</td><td>Yours</td><td class="uses"><span>Chat</span><span>Summaries</span></td><td class="pin off">○</td><td><span class="sw"></span></td></tr>
+    </table>
+  </div>
+</div>
+<div class="ref">Inspired by: <a href="../research/references/langdock-skills-page.jpg">Langdock Skills (Installed, Skill packs, Created by you, Add: create, write, upload SKILL.md)</a>, <a href="../research/references/writer-capabilities-table.jpg">WRITER capabilities table with descriptions and toggles</a>, <a href="../research/references/notion-ai-skills-settings.jpg">Notion AI Skills in settings</a>.</div>
+</figure>
+
+</div>
+</main>
+</body>
+</html>

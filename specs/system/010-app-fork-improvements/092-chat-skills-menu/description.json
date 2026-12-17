@@ -1,0 +1,23 @@
+{
+  "specFolder": "system/010-app-fork-improvements/092-chat-skills-menu",
+  "description": "The Chat skills menu as Option A of the approved decision: the sparkle opens a searchable skills popover on the Menu panel grouped as From your history, Meeting templates and Yours with a line per skill, a preview footer and a one-time tip, the slash list uses the same groups and matches on the line, and a Manage skills sheet in the Chat window shows, hides, reorders, previews, duplicates, edits and deletes, on described-list parts added to the design system",
+  "keywords": [
+    "chat skills menu",
+    "manage skills sheet",
+    "skills popover",
+    "slash skills",
+    "described list",
+    "hide a skill"
+  ],
+  "lastUpdated": "2026-12-17T18:30:00.000Z",
+  "specId": "092",
+  "folderSlug": "chat-skills-menu",
+  "parentChain": [
+    "personal",
+    "muesli",
+    "010-app-fork-improvements"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}
