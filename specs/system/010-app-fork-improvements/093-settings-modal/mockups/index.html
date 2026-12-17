@@ -1,0 +1,120 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Settings modal options</title><style>
+:root{
+ --deep:#0B0908;--base:#0F0D0B;--raised:#181513;--hover:#1C1916;--chip:#201C19;--sel:#26221F;
+ --border:rgba(255,255,255,.19);--hair:#24201E;--slate:#2F3031;--iron:#454647;
+ --t1:#FFFFFF;--t2:#B4B4B5;--t3:#8C8D8D;--mist:#E6E6E6;--on:#454647;
+ --green:#59D499;--blue:#56C2FF;--coral:#FF6363;--amber:#FFC531;
+ color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:#050403;color:var(--t1);font:13px/1.45 Inter,-apple-system,"SF Pro Text",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:1320px;margin:0 auto;padding:28px 24px 72px}
+h1{font-size:22px;font-weight:600;margin:0 0 4px}
+h2{font-size:17px;font-weight:600;margin:40px 0 6px}
+p.lead,p.cap{color:var(--t2);max-width:900px;margin:4px 0 12px}
+.note{background:var(--raised);border:1px solid var(--slate);border-radius:10px;padding:10px 14px;color:var(--t2);max-width:900px}
+.note b{color:var(--t1)}
+kbd{font:500 10.5px Inter,system-ui;background:var(--chip);border:1px solid var(--slate);border-radius:4px;padding:0 5px;color:var(--t2);white-space:nowrap}
+svg.i{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+/* desktop stage */
+.stage{position:relative;width:1240px;height:780px;border-radius:14px;overflow:hidden;
+ background:radial-gradient(1200px 700px at 20% 10%,#1d1a2a,#0c0b10 60%,#060508);border:1px solid #1a1817}
+.frame-label{font-size:12px;color:var(--t3);margin:22px 0 6px;letter-spacing:.02em;text-transform:uppercase}
+/* main window */
+.mw{position:absolute;left:30px;top:24px;width:1000px;height:700px;background:var(--deep);border:1px solid var(--border);
+ border-radius:12px;overflow:hidden;display:flex;box-shadow:0 30px 80px rgba(0,0,0,.55)}
+.mw .side{width:200px;background:var(--base);border-right:1px solid var(--hair);padding:38px 8px 8px;flex:none;position:relative}
+.lights{position:absolute;left:14px;top:14px;display:flex;gap:8px}
+.lights i{width:12px;height:12px;border-radius:50%;background:#ff5f57;display:block}
+.lights i:nth-child(2){background:#febc2e}.lights i:nth-child(3){background:#28c840}
+.lights.dimmed i:nth-child(2),.lights.dimmed i:nth-child(3){background:#3a3634}
+.srch{display:flex;align-items:center;gap:8px;height:28px;padding:0 8px;color:var(--t2);border-radius:6px}
+.srch kbd{margin-left:auto}
+.sh{font-size:11px;font-weight:600;color:var(--t3);margin:12px 8px 3px}
+.si{display:flex;align-items:center;gap:8px;height:28px;padding:0 8px;border-radius:6px;color:var(--t2);font-size:13px;white-space:nowrap}
+.si.on{background:var(--sel);color:var(--t1)}
+.si em{margin-left:auto;font-style:normal;color:var(--t3);font-size:11px}
+.si .ext{margin-left:auto;color:var(--t3)}
+.si.sub{padding-left:28px}
+.mw .page{flex:1;display:flex;flex-direction:column;min-width:0;background:var(--base)}
+.bar{height:46px;display:flex;align-items:center;gap:10px;padding:0 16px;border-bottom:1px solid var(--hair);color:var(--t3);flex:none}
+.rows{padding:8px}
+.gh{font-size:11px;font-weight:600;color:var(--t3);margin:10px 8px 4px}
+.r{display:flex;align-items:center;gap:10px;height:34px;padding:0 10px;border-radius:7px;color:var(--t1)}
+.r.sel{background:var(--sel)}
+.sq{width:20px;height:20px;border-radius:5px;background:var(--iron);flex:none;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:600;color:var(--t2)}
+.r .m{margin-left:auto;color:var(--t3);font-size:12px;white-space:nowrap}
+.dimmer{position:absolute;inset:0;background:rgba(0,0,0,.52)}
+/* settings content primitives */
+.pane{padding:18px 28px 18px;overflow:hidden}
+.sgh{font-size:11px;font-weight:600;color:var(--t3);margin:16px 0 2px;letter-spacing:.01em}
+.sgh:first-child{margin-top:0}
+.row{display:flex;align-items:center;gap:20px;min-height:44px;border-bottom:1px solid var(--hair);padding:6px 0}
+.row .l{flex:1;min-width:0}.row .l b{display:block;font-weight:400;font-size:14px;color:var(--t1)}
+.row .l small{display:block;color:var(--t3);font-size:12px}
+.sw{width:30px;height:18px;border-radius:9px;background:var(--iron);position:relative;flex:none}
+.sw::after{content:"";position:absolute;left:2px;top:2px;width:14px;height:14px;border-radius:50%;background:#cfcfcf}
+.sw.on{background:var(--green)}.sw.on::after{left:14px;background:#fff}
+.pop{display:flex;align-items:center;justify-content:space-between;gap:8px;width:220px;height:26px;padding:0 10px;border-radius:7px;
+ background:var(--chip);border:1px solid var(--slate);color:var(--t1);font-size:12.5px;flex:none}
+.pop::after{content:"\2303";transform:rotate(180deg);color:var(--t3);font-size:10px}
+.btn{height:26px;padding:0 11px;border-radius:7px;background:var(--chip);border:1px solid var(--slate);color:var(--t1);font-size:12px;display:inline-flex;align-items:center;gap:6px;flex:none;white-space:nowrap}
+.btn.pri{background:var(--mist);color:var(--on);border-color:var(--mist);font-weight:600}
+.btn.danger{color:var(--coral)}
+.ok{color:var(--green);font-size:12px;display:flex;align-items:center;gap:6px}.ok::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--green)}
+.flash{background:rgba(230,230,230,.08);box-shadow:inset 3px 0 0 var(--mist);border-radius:6px;padding-left:10px;margin-left:-10px}
+/* models list */
+.ml{display:flex;flex:1;min-height:0}
+.mlist{flex:1;min-width:0;padding:6px 8px;overflow:hidden;border-right:1px solid var(--hair)}
+.mrow{display:flex;align-items:center;gap:8px;height:30px;padding:0 8px;border-radius:6px;font-size:13px;white-space:nowrap}
+.mrow.sel{background:var(--sel)}
+.mrow .g{width:18px;height:18px;border-radius:4px;background:var(--iron);font-size:8px;font-weight:700;color:var(--t2);display:flex;align-items:center;justify-content:center;flex:none}
+.mrow .n{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.mrow .c{display:flex;gap:4px;margin-left:auto}
+.cp{font-size:11px;height:20px;line-height:18px;padding:0 6px;border-radius:5px;border:1px solid var(--slate);background:var(--deep);color:var(--t2)}
+.cp i{font-style:normal;color:var(--t3)}
+.mrow .z{width:62px;text-align:right;color:var(--t3);font-size:11.5px}
+.st{width:84px;text-align:right;font-size:11.5px;color:var(--t2)}
+.st.act{color:var(--green)}.st.act::before{content:"\25CF ";font-size:8px;vertical-align:1px}
+.st.upd{color:var(--blue)}
+.mdet{width:300px;flex:none;padding:16px 18px;color:var(--t2);font-size:12.5px}
+.mdet h3{margin:0 0 2px;color:var(--t1);font-size:15px;font-weight:600}
+.kv{display:grid;grid-template-columns:70px 1fr;gap:6px 10px;margin:14px 0}
+.kv span:nth-child(odd){color:var(--t3)}.kv span:nth-child(even){color:var(--t1)}
+.foot{height:34px;border-top:1px solid var(--hair);display:flex;align-items:center;gap:12px;padding:0 14px;color:var(--t3);font-size:11.5px;flex:none}
+.foot .sp{flex:1}
+/* shortcuts */
+.stbl{padding:6px 12px}
+.srow{display:flex;align-items:center;height:30px;padding:0 8px;border-radius:6px;font-size:13px}
+.srow.sel{background:var(--sel)}
+.srow .a{flex:1}.srow .s{width:110px;color:var(--t3);font-size:12px}.srow .k{width:140px;display:flex;gap:3px;justify-content:flex-end}
+.srow .k kbd{font-size:11px;padding:1px 6px;color:var(--t1)}
+.srow .fx{color:var(--t3);font-size:11px;margin-right:6px}
+.rec{border:1px solid var(--mist);border-radius:5px;padding:1px 8px;font-size:11px;color:var(--t1);background:rgba(230,230,230,.08)}
+/* search results */
+.sres{padding:10px 14px}
+.hitpage{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:600;color:var(--t3);margin:12px 6px 4px}
+.hitpage .n{font-weight:500;color:var(--t3);margin-left:auto}
+.hit{display:flex;align-items:center;gap:10px;height:32px;padding:0 10px;border-radius:6px;font-size:13px}
+.hit.sel{background:var(--sel)}
+.hit small{color:var(--t3);font-size:11.5px}
+.hit .go{margin-left:auto;color:var(--t3);font-size:11px}
+mark{background:rgba(230,230,230,.22);color:var(--t1);border-radius:2px;padding:0 1px}
+/* callouts on the stage */
+.callout{position:absolute;background:#151312;border:1px solid var(--slate);border-radius:8px;padding:7px 10px;font-size:11.5px;color:var(--t2);max-width:250px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+.callout b{color:var(--t1)}
+.crumb{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:var(--t2);background:var(--chip);border:1px solid var(--slate);border-radius:999px;padding:2px 9px}
+table.cmp{border-collapse:collapse;width:100%;max-width:1240px;font-size:13px;margin-top:8px}
+table.cmp th,table.cmp td{border-bottom:1px solid var(--hair);padding:8px 10px;text-align:left;vertical-align:top}
+table.cmp th{color:var(--t3);font-weight:600;font-size:12px}
+table.cmp td:first-child{color:var(--t2);width:190px}
+.good{color:var(--green)}.bad{color:var(--coral)}.mid{color:var(--amber)}
+a{color:var(--mist)}
+.thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:10px}
+.thumbs figure{margin:0;background:var(--raised);border:1px solid var(--slate);border-radius:10px;padding:10px}
+.thumbs img{width:100%;border-radius:6px;display:block}
+.thumbs figcaption{font-size:12px;color:var(--t2);margin-top:8px}
+.rec-badge{display:inline-block;font-size:11px;font-weight:600;background:var(--mist);color:var(--on);border-radius:5px;padding:1px 7px;margin-left:6px;vertical-align:2px}
+.refs{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.refs figure{margin:0}.refs img{width:100%;border-radius:6px;border:1px solid var(--slate)}
+.refs figcaption{font-size:11px;color:var(--t3)}
+</style></head><body><main><h1>Settings as a modal: three options</h1><p class="lead">The operator asked for a Settings that is "a modal that easily closable and viewable like raycast does", with Models and Shortcuts in it too, and a rule that "only main items can be pages in main window". Each option below shows the open state, search, a Models deep link with the row chips, and Shortcuts. Dark only, built from the MuesliTheme roles in app/design-system/styles/mapping.md. The decision and its reasons are in decision.md.</p><div class="note"><b>Recommendation: A, a separate settings window with a top toolbar.</b> It is the Raycast pattern the operator named, it opens from the menu bar without the dashboard, it leaves the main window usable, and it is the only option where the Models list keeps its detail pane.</div><h2>The three options</h2><div class="thumbs"><figure><a href="option-a-window.html"><img src="png/option-a-window-1.png" alt=""></a><figcaption>A. Separate settings window, top toolbar, Command-comma</figcaption></figure><figure><a href="option-b-overlay.html"><img src="png/option-b-overlay-1.png" alt=""></a><figcaption>B. Overlay modal inside the main window</figcaption></figure><figure><a href="option-c-sheet.html"><img src="png/option-c-sheet-1.png" alt=""></a><figcaption>C. Sheet on the main window</figcaption></figure></div><h2>Deep link to Models, with row chips</h2><div class="thumbs"><figure><a href="option-a-window.html#f3"><img src="png/option-a-window-3.png" alt=""></a><figcaption>A. List, chips, size and detail pane all fit</figcaption></figure><figure><a href="option-b-overlay.html#f3"><img src="png/option-b-overlay-3.png" alt=""></a><figcaption>B. Detail pane drops</figcaption></figure><figure><a href="option-c-sheet.html#f3"><img src="png/option-c-sheet-3.png" alt=""></a><figcaption>C. Size and detail pane drop</figcaption></figure></div><h2>Side by side</h2><table class="cmp"><tr><th></th><th>A. Settings window <span class="rec-badge">Recommended</span></th><th>B. Overlay modal</th><th>C. Sheet</th></tr><tr><td>Matches the ask</td><td><span class="good">Yes, this is how Raycast does it</span></td><td><span class="mid">Modal, but not Raycast</span></td><td><span class="mid">Modal, but not Raycast</span></td></tr><tr><td>Close</td><td>Esc, Command-W, red button</td><td>Esc, Command-W, X, click outside</td><td>Esc, Done</td></tr><tr><td>Open without the main window</td><td><span class="good">Yes, from the menu bar menu</span></td><td><span class="bad">Must open and raise the main window</span></td><td><span class="bad">Must open the main window</span></td></tr><tr><td>Deep link from the chat window</td><td><span class="good">Opens beside chat</span></td><td><span class="mid">Raises the main window first</span></td><td><span class="mid">Raises the main window first</span></td></tr><tr><td>Main window while open</td><td><span class="good">Usable</span></td><td><span class="bad">Blocked</span></td><td><span class="bad">Blocked</span></td></tr><tr><td>Models list with chips</td><td><span class="good">List, chips, size and detail pane</span></td><td><span class="mid">Chips stay, the detail pane drops</span></td><td><span class="bad">Chips stay, size and pane drop</span></td></tr><tr><td>Multiple displays, Stage Manager</td><td>Own window, own frame, can sit on another display</td><td>Follows the main window</td><td>Follows the main window</td></tr><tr><td>Zoom (Command-plus)</td><td>Own choice: fixed, or follow the main window zoom</td><td>Inherits the main window zoom</td><td>Inherits the main window zoom</td></tr><tr><td>Apple guidance</td><td><span class="good">Settings window with toolbar panes</span></td><td>Not a platform pattern on macOS</td><td><span class="bad">Sheets are for short scoped tasks</span></td></tr><tr><td>Build cost</td><td>Medium: new window controller, route change</td><td>Medium: overlay host, focus trap</td><td>Low to medium: .sheet host, but layout cuts</td></tr></table><h2>Sidebar after the change</h2><p class="cap">Main pages stay in the main window. Chat and Terminal stay as window launchers. Models, Shortcuts and About move into the settings window, and one Settings row at the foot of the sidebar opens it. Judgment calls (Templates, Terminal, Chat, Insights) are listed in decision.md section 4.</p><div style="display:flex;gap:28px;flex-wrap:wrap;margin-top:10px"><figure style="margin:0"><figcaption style="font-size:12px;color:var(--t3);margin-bottom:6px">Today: App group holds six rows</figcaption><div style="position:relative;width:200px;height:560px;border:1px solid var(--border);border-radius:10px;overflow:hidden;background:var(--base)"><div class="side" style="width:200px;height:100%;position:relative;padding:38px 8px 8px"><div class="lights"><i></i><i></i><i></i></div><div class="srch"><svg class="i" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.4"/><path d="m10.4 10.4 3.4 3.4"/></svg>Search<kbd>&#8984;F</kbd></div><div class="sh">Library</div><div class="si on"><svg class="i" viewBox="0 0 16 16"><circle cx="6" cy="5.5" r="2.3"/><path d="M1.8 13.5c.5-2.4 2.2-3.6 4.2-3.6s3.7 1.2 4.2 3.6"/><circle cx="11.3" cy="5" r="1.8"/><path d="M11.5 9.2c1.5.2 2.4 1.3 2.8 3"/></svg>Meetings<em>9</em></div><div class="si sub"><svg class="i" viewBox="0 0 16 16"><path d="M1.8 4.2c0-.8.6-1.4 1.4-1.4h3l1.4 1.6h5.2c.8 0 1.4.6 1.4 1.4v6c0 .8-.6 1.4-1.4 1.4H3.2c-.8 0-1.4-.6-1.4-1.4z"/></svg>Client projects<em>2</em></div><div class="si"><svg class="i" viewBox="0 0 16 16"><rect x="2.5" y="1.8" width="11" height="12.4" rx="1.6"/><path d="M5 5h6M5 8h6M5 11h3.5"/></svg>Templates</div><div class="si"><svg class="i" viewBox="0 0 16 16"><circle cx="6" cy="5.5" r="2.3"/><path d="M1.8 13.5c.5-2.4 2.2-3.6 4.2-3.6s3.7 1.2 4.2 3.6"/><circle cx="11.3" cy="5" r="1.8"/><path d="M11.5 9.2c1.5.2 2.4 1.3 2.8 3"/></svg>People</div><div class="si"><svg class="i" viewBox="0 0 16 16"><path d="M2.5 2.5h4.2c.8 0 1.3.5 1.3 1.3v9.7c0-.7-.5-1.2-1.3-1.2H2.5zM13.5 2.5H9.3c-.8 0-1.3.5-1.3 1.3v9.7c0-.7.5-1.2 1.3-1.2h4.2z"/></svg>Dictionary<em>6</em></div><div class="sh">Capture</div><div class="si"><svg class="i" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><path d="M8 4.8V8l2.2 1.4"/></svg>Time Turner</div><div class="si"><svg class="i" viewBox="0 0 16 16"><path d="M2 8h1.5M4.5 5v6M7 3v10M9.5 5.5v5M12 7v2M14 8h-.5"/></svg>Dictations<em>8</em></div><div class="si"><svg class="i" viewBox="0 0 16 16"><rect x="1.8" y="4" width="9" height="8" rx="1.6"/><path d="m10.8 7 3.4-2v6l-3.4-2"/></svg>Vidshots</div><div class="sh">App</div><div class="si"><svg class="i" viewBox="0 0 16 16"><path d="M2.5 3.5h11v7.5H7l-3 2.5v-2.5H2.5z"/></svg>Chat<span class="ext"><svg class="i" viewBox="0 0 16 16"><path d="M5 3h8v8M13 3 3 13"/></svg></span></div><div class="si"><svg class="i" viewBox="0 0 16 16"><rect x="1.8" y="2.8" width="12.4" height="10.4" rx="2"/><path d="m4.5 6.5 2 1.6-2 1.6M8.2 10h3"/></svg>Terminal<span class="ext"><svg class="i" viewBox="0 0 16 16"><path d="M5 3h8v8M13 3 3 13"/></svg></span></div><div class="si"><svg class="i" viewBox="0 0 16 16"><path d="M8 1.8 13.5 4.6v6.8L8 14.2 2.5 11.4V4.6z"/><path d="M2.5 4.6 8 7.4l5.5-2.8M8 7.4v6.8"/></svg>Models</div><div class="si"><svg class="i" viewBox="0 0 16 16"><path d="M5.5 5.5h5v5h-5z"/><path d="M5.5 5.5H4a1.5 1.5 0 1 1 1.5-1.5zM10.5 5.5V4A1.5 1.5 0 1 1 12 5.5zM10.5 10.5H12a1.5 1.5 0 1 1-1.5 1.5zM5.5 10.5V12A1.5 1.5 0 1 1 4 10.5z"/></svg>Shortcuts</div><div class="si"><svg class="i" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.2"/><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M3.4 12.6l1.4-1.4M11.2 4.8l1.4-1.4"/></svg>Settings</div><div class="si"><svg class="i" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.2"/><path d="M8 7.2v4M8 4.9v.1"/></svg>About</div></div></div></figure><figure style="margin:0"><figcaption style="font-size:12px;color:var(--t3);margin-bottom:6px">Proposed: only main pages, Settings row opens the window</figcaption><div style="position:relative;width:200px;height:560px;border:1px solid var(--border);border-radius:10px;overflow:hidden;background:var(--base)"><div class="side" style="width:200px;height:100%;position:relative;padding:38px 8px 8px"><div class="lights"><i></i><i></i><i></i></div><div class="srch"><svg class="i" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.4"/><path d="m10.4 10.4 3.4 3.4"/></svg>Search<kbd>&#8984;F</kbd></div><div class="sh">Library</div><div class="si on"><svg class="i" viewBox="0 0 16 16"><circle cx="6" cy="5.5" r="2.3"/><path d="M1.8 13.5c.5-2.4 2.2-3.6 4.2-3.6s3.7 1.2 4.2 3.6"/><circle cx="11.3" cy="5" r="1.8"/><path d="M11.5 9.2c1.5.2 2.4 1.3 2.8 3"/></svg>Meetings<em>9</em></div><div class="si sub"><svg class="i" viewBox="0 0 16 16"><path d="M1.8 4.2c0-.8.6-1.4 1.4-1.4h3l1.4 1.6h5.2c.8 0 1.4.6 1.4 1.4v6c0 .8-.6 1.4-1.4 1.4H3.2c-.8 0-1.4-.6-1.4-1.4z"/></svg>Client projects<em>2</em></div><div class="si"><svg class="i" viewBox="0 0 16 16"><rect x="2.5" y="1.8" width="11" height="12.4" rx="1.6"/><path d="M5 5h6M5 8h6M5 11h3.5"/></svg>Templates</div><div class="si"><svg class="i" viewBox="0 0 16 16"><circle cx="6" cy="5.5" r="2.3"/><path d="M1.8 13.5c.5-2.4 2.2-3.6 4.2-3.6s3.7 1.2 4.2 3.6"/><circle cx="11.3" cy="5" r="1.8"/><path d="M11.5 9.2c1.5.2 2.4 1.3 2.8 3"/></svg>People</div><div class="si"><svg class="i" viewBox="0 0 16 16"><path d="M2.5 2.5h4.2c.8 0 1.3.5 1.3 1.3v9.7c0-.7-.5-1.2-1.3-1.2H2.5zM13.5 2.5H9.3c-.8 0-1.3.5-1.3 1.3v9.7c0-.7.5-1.2 1.3-1.2h4.2z"/></svg>Dictionary<em>6</em></div><div class="sh">Capture</div><div class="si"><svg class="i" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><path d="M8 4.8V8l2.2 1.4"/></svg>Time Turner</div><div class="si"><svg class="i" viewBox="0 0 16 16"><path d="M2 8h1.5M4.5 5v6M7 3v10M9.5 5.5v5M12 7v2M14 8h-.5"/></svg>Dictations<em>8</em></div><div class="si"><svg class="i" viewBox="0 0 16 16"><rect x="1.8" y="4" width="9" height="8" rx="1.6"/><path d="m10.8 7 3.4-2v6l-3.4-2"/></svg>Vidshots</div><div class="sh">App</div><div class="si"><svg class="i" viewBox="0 0 16 16"><path d="M2.5 3.5h11v7.5H7l-3 2.5v-2.5H2.5z"/></svg>Chat<span class="ext"><svg class="i" viewBox="0 0 16 16"><path d="M5 3h8v8M13 3 3 13"/></svg></span></div><div class="si"><svg class="i" viewBox="0 0 16 16"><rect x="1.8" y="2.8" width="12.4" height="10.4" rx="2"/><path d="m4.5 6.5 2 1.6-2 1.6M8.2 10h3"/></svg>Terminal<span class="ext"><svg class="i" viewBox="0 0 16 16"><path d="M5 3h8v8M13 3 3 13"/></svg></span></div><div style="position:absolute;left:8px;right:8px;bottom:8px;border-top:1px solid var(--hair);padding-top:6px"><div class="si"><svg class="i" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.2"/><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M3.4 12.6l1.4-1.4M11.2 4.8l1.4-1.4"/></svg>Settings<em>&#8984;,</em></div></div></div></div></figure></div><h2>Reference screens (Mobbin)</h2><p class="cap">Mobbin catalogs web and iOS apps, and it holds no Raycast macOS screens: searches for Raycast settings returned other apps. These web settings modals informed option B and the dark styling. Raycast itself is cited from its manual and changelog in research.md.</p><div class="refs"><figure><img src="../research/references/mobbin/flora-preferences-modal-dark.jpg" alt=""><figcaption>flora-preferences-modal-dark</figcaption></figure><figure><img src="../research/references/mobbin/dialpad-preferences-modal.jpg" alt=""><figcaption>dialpad-preferences-modal</figcaption></figure><figure><img src="../research/references/mobbin/plane-preferences-modal.jpg" alt=""><figcaption>plane-preferences-modal</figcaption></figure><figure><img src="../research/references/mobbin/clickup-search-settings-modal.jpg" alt=""><figcaption>clickup-search-settings-modal</figcaption></figure><figure><img src="../research/references/mobbin/chatgpt-settings-modal.jpg" alt=""><figcaption>chatgpt-settings-modal</figcaption></figure><figure><img src="../research/references/mobbin/zoom-settings-modal.jpg" alt=""><figcaption>zoom-settings-modal</figcaption></figure><figure><img src="../research/references/mobbin/linear-settings-page.jpg" alt=""><figcaption>linear-settings-page</figcaption></figure></div></main></body></html>
