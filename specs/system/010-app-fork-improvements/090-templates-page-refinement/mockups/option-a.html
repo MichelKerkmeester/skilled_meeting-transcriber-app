@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Templates option A: guided stack</title>
+<style>
+:root{
+  color-scheme:dark;
+  --deep:#0B0908;--base:#0F0D0B;--raised:#181513;--hover:#1C1916;--surface:#201C19;--selected:#26221F;
+  --border:rgba(255,255,255,.19);--strong:rgba(255,255,255,.36);--hair:#24201E;--lborder:#2F3031;--iron:#454647;
+  --t1:#FFFFFF;--t2:#B4B4B5;--t3:#8C8D8D;--ash:#9C9C9D;--accent:#E6E6E6;--onaccent:#454647;--toggle:#59D499;
+  --warn:#FFC531;--coral:#FF6363;
+  --mono:ui-monospace,"SF Mono",Menlo,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--deep);color:var(--t1);font:14px/1.45 Inter,-apple-system,system-ui,sans-serif}
+main{max-width:1340px;margin:0 auto;padding:32px 24px 64px}
+h1{font-size:24px;font-weight:500;margin:0 0 6px}
+h2{font-size:18px;font-weight:500;margin:40px 0 6px}
+.lede{color:var(--t2);max-width:880px;margin:0 0 8px}
+.cap{color:var(--t3);font-size:13px;max-width:880px;margin:0 0 12px}
+.win{display:flex;width:1280px;height:980px;border:1px solid var(--hair);border-radius:12px;overflow:hidden;background:var(--base)}
+.side{width:200px;flex:none;background:var(--base);border-right:1px solid var(--hair);padding:12px 8px;font-size:13px}
+.logo{display:flex;align-items:center;gap:8px;font-weight:600;font-size:15px;margin:2px 6px 12px}
+.logo i{width:10px;height:10px;background:var(--coral);transform:rotate(45deg);display:inline-block;border-radius:2px}
+.search{display:flex;align-items:center;gap:6px;height:28px;padding:0 8px;border-radius:8px;color:var(--t2);margin-bottom:8px}
+.search kbd{margin-left:auto}
+.sh{font-size:11px;color:var(--ash);margin:10px 8px 3px}
+.si{display:flex;align-items:center;gap:8px;height:28px;padding:0 8px;border-radius:8px;color:var(--t2)}
+.si u{width:12px;height:12px;border:1.5px solid var(--iron);border-radius:3px;flex:none}
+.si em{margin-left:auto;font-style:normal;color:var(--t3);font-size:11px}
+.si.on{background:var(--selected);color:var(--t1)}
+.mainc{flex:1;display:flex;flex-direction:column;min-width:0}
+.content{flex:1;display:flex;min-height:0;padding:8px 0 0 16px}
+.list{width:270px;flex:none;padding:4px 6px;overflow:hidden}
+.lh{font-size:11px;color:var(--ash);padding:10px 10px 3px}
+.lnote{font-size:11px;color:var(--t3);padding:0 10px 4px}
+.row{display:flex;align-items:center;gap:10px;height:36px;padding:0 10px;border-radius:8px;color:var(--t1);font-size:14px}
+.row.sel{background:var(--selected)}
+.row .ic{width:16px;text-align:center;color:var(--t2);font-size:13px}
+.row .nm{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tag{font-size:11px;color:var(--t2);background:var(--surface);border:1px solid var(--lborder);border-radius:6px;padding:0 6px;line-height:18px;white-space:nowrap}
+.tag.def{color:var(--t1)}
+.vr{width:1px;background:var(--hair);flex:none}
+.detail{flex:1;min-width:0;overflow:hidden;padding:12px 28px 24px 24px}
+.col{max-width:760px}
+.titlebar{display:flex;align-items:center;gap:12px}
+.iconbtn{width:40px;height:40px;border-radius:8px;background:var(--surface);border:1px solid var(--lborder);display:flex;align-items:center;justify-content:center;font-size:18px;color:var(--t1);position:relative;flex:none}
+.iconbtn::after{content:"▾";position:absolute;right:2px;bottom:0;font-size:8px;color:var(--t3)}
+.namefield{flex:1;height:40px;border-radius:8px;border:1px solid var(--strong);background:var(--raised);display:flex;align-items:center;padding:0 12px;font-size:18px;font-weight:500}
+.btn{height:28px;padding:0 10px;border-radius:8px;font-size:12px;font-weight:500;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn.pri{background:var(--accent);color:var(--onaccent)}
+.btn.sec{background:var(--surface);border:1px solid var(--lborder);color:var(--t1)}
+.btn.q{color:var(--t2)}
+.status{font-size:12px;color:var(--t3);margin:8px 0 0 52px;display:flex;gap:8px;align-items:center}
+.dot{width:4px;height:4px;border-radius:50%;background:var(--iron)}
+.unsaved{color:var(--warn)}
+.sec-h{display:flex;align-items:baseline;gap:8px;margin:22px 0 4px}
+.sec-h b{font-size:14px;font-weight:600}
+.sec-h .opt{font-size:11px;color:var(--t3)}
+.sec-h .sp{flex:1}
+.help{font-size:12px;color:var(--t2);margin:0 0 8px;max-width:680px}
+.help code,.mini code{font-family:var(--mono);font-size:11px;color:var(--t1)}
+.card{background:var(--raised);border:1px solid var(--border);border-radius:16px;padding:12px 14px}
+.setrow{display:flex;align-items:center;gap:12px;font-size:13px}
+.setrow .lbl{flex:1}
+.setrow .lbl small{display:block;color:var(--t2);font-size:12px}
+.sw{width:32px;height:18px;border-radius:9px;background:var(--toggle);position:relative;flex:none}
+.sw::after{content:"";position:absolute;right:2px;top:2px;width:14px;height:14px;border-radius:50%;background:#fff}
+.sw.off{background:var(--iron)}.sw.off::after{right:auto;left:2px}
+.hr{height:1px;background:var(--hair);margin:10px 0}
+.editor{background:var(--deep);border:1px solid var(--strong);border-radius:8px;padding:10px 12px;font-size:12px;line-height:1.55;color:var(--t1);white-space:pre-wrap;overflow:hidden}
+.editor.mono{font-family:var(--mono);font-size:11.5px}
+.editor.empty{color:var(--t3);font-style:normal;height:56px}
+.tok{font-family:var(--mono);font-size:11px;border-radius:5px;padding:0 4px;background:var(--surface);border:1px solid var(--lborder);color:var(--t1)}
+.tok.m{border-style:dashed}
+.chips{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 8px}
+.chips .gl{font-size:11px;color:var(--t3);margin-right:2px}
+.chip{font-family:var(--mono);font-size:11px;height:22px;display:inline-flex;align-items:center;gap:4px;padding:0 7px;border-radius:6px;background:var(--surface);border:1px solid var(--lborder);color:var(--t1)}
+.chip.m{border-style:dashed}
+.chip .g{font-family:Inter,system-ui;color:var(--t3);font-size:10px}
+.gap{width:10px}
+.callout{display:flex;gap:10px;align-items:flex-start;background:var(--raised);border:1px solid var(--border);border-radius:8px;padding:10px 12px;font-size:12px;color:var(--t2);margin-top:8px}
+.callout .i{color:var(--t1);font-weight:600;flex:none}
+.callout b{color:var(--t1);font-weight:500}
+.mini{font-size:11px;color:var(--t3);margin-top:6px}
+.seg{display:inline-flex;border:1px solid var(--lborder);border-radius:8px;overflow:hidden;font-size:11px}
+.seg span{padding:3px 10px;color:var(--t2)}.seg span.on{background:rgba(230,230,230,.21);color:var(--t1)}
+.preview{background:var(--deep);border:1px solid var(--border);border-radius:8px;padding:12px 14px;font-size:12px;line-height:1.55;margin-top:8px}
+.preview h4{margin:8px 0 2px;font-size:13px;font-weight:600}
+.preview h3{margin:0 0 4px;font-size:16px;font-weight:600}
+.app{border-bottom:1px solid var(--ash)}
+.mdl{border-left:2px dashed var(--iron);padding-left:8px;color:var(--t2);margin:2px 0}
+.legend{display:flex;gap:16px;font-size:11px;color:var(--t3);margin-top:6px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.lk1{width:14px;border-bottom:1px solid var(--ash)}
+.lk2{width:2px;height:12px;border-left:2px dashed var(--iron)}
+.disc{font-size:12px;color:var(--t2);margin-top:10px}
+.outline{font-size:12px;color:var(--t2);margin:0;padding-left:18px}
+.outline li{margin:1px 0}
+.outline li span{color:var(--t3);font-size:11px}
+.bar{height:38px;flex:none;display:flex;align-items:center;gap:10px;padding:0 12px;border-top:1px solid var(--hair);background:var(--raised);font-size:12px}
+.bar .t{font-weight:600}.bar .d{color:var(--t2)}.bar .spc{flex:1}
+kbd{font:10px Inter,system-ui;background:var(--surface);border:1px solid var(--lborder);border-radius:4px;padding:0 4px;color:var(--t2)}
+.starterhead{display:flex;gap:12px;align-items:center}
+.sq{width:40px;height:40px;border-radius:6px;background:rgba(230,230,230,.15);display:flex;align-items:center;justify-content:center;font-size:18px}
+.badges{display:flex;gap:6px;margin-top:4px}
+.read{font-size:12px;line-height:1.55;white-space:pre-wrap;color:var(--t1)}
+.anno{font-size:12px;color:var(--t2);border-left:2px solid var(--iron);padding:2px 10px;margin:14px 0 0}
+.anno b{color:var(--t1)}
+</style>
+</head>
+<body>
+<main>
+<h1>Option A: guided stack</h1>
+<p class="lede">The editor stays one column, in the order it has today, but every block gets a name that says what it does, one line of help, and a clear rule for how Instructions and Output layout work together. Custom templates move above Starters and the page sits against the sidebar.</p>
+<p class="cap">Medium fidelity, Raycast-mapped tokens from <code>styles/mapping.md</code>, fixture content only. Frame 1 is the operator's real case: a prompt-only Meeting template. Frame 2 is a template with an output layout. Frame 3 is the Auto starter.</p>
+
+<h2>A1 · Editing a custom template that has instructions only</h2>
+<p class="cap">The layout block is empty, so it says plainly that the instructions decide the layout, and offers to build one from the headings with the honest limit attached.</p>
+<div class="win" data-sel="meeting">
+  <div class="side"></div>
+  <div class="mainc">
+    <div class="content">
+      <div class="list"></div>
+      <div class="vr"></div>
+      <div class="detail"><div class="col">
+        <div class="titlebar">
+          <div class="iconbtn" title="Change icon">▦</div>
+          <div class="namefield">Meeting</div>
+          <span class="btn sec">Cancel</span><span class="btn pri">Save</span>
+        </div>
+        <div class="status">Custom template <span class="dot"></span> Default for new meetings <span class="dot"></span> <span class="unsaved">Edited, not saved</span></div>
+
+        <div class="card" style="margin-top:16px">
+          <div class="setrow"><div class="lbl">Use for new meetings<small>New meetings are summarised with this template. You can still switch one meeting's template from its Template menu. Off falls back to Auto.</small></div><div class="sw"></div></div>
+        </div>
+
+        <div class="sec-h"><b>Instructions</b><span class="opt">What the model should write and how</span></div>
+        <p class="help">Sent with every summary. Write the sections you want, what goes in each and the tone. Placeholders such as <code>{{title}}</code> are not filled here.</p>
+        <div class="editor" style="height:150px">Use this structure exactly:
+
+## Meeting Summary
+A 2-3 sentence overview of why the meeting happened and what it concluded.
+
+### In Short
+- 3-5 short bullets ready to paste into the team channel, covering decisions, owners and next steps.
+
+### Action Items
+- [ ] **Owner:** the task, with timing if mentioned
+
+### Discussion Points
+- **Topic:** what was discussed, and who drove it</div>
+
+        <div class="sec-h"><b>Output layout</b><span class="opt">Optional</span><span class="sp"></span><span class="btn q">Insert placeholder ▾</span></div>
+        <p class="help">The exact headings and order of the notes. When a layout is set the model must follow it, and your instructions guide the content. Leave it empty and your instructions decide the layout.</p>
+        <div class="editor empty mono">Empty. This template uses the layout written in its instructions.</div>
+        <div class="callout"><span class="i">i</span><div>Your instructions contain <b>7 headings</b>. <b>Create layout from headings</b> copies them here. Only Summary, Action Items and Decisions have a placeholder the model fills, so the other 4 sections would keep the text you write under them. Keep instructions only if you want the model to write every section.<div style="margin-top:8px;display:flex;gap:8px"><span class="btn sec">Create layout from headings</span><span class="btn q">Keep instructions only</span></div></div></div>
+
+        <div class="sec-h"><b>Preview</b><span class="opt">No model call, invented sample meeting</span></div>
+        <p class="help">With instructions only, the exact output depends on the meeting. These are the sections the model is asked for:</p>
+        <ol class="outline"><li>Meeting Summary</li><li>In Short</li><li>Action Items</li><li>Discussion Points</li><li>Decisions Made</li><li>Notable Quotes</li><li>Meeting Feedback</li></ol>
+        <div class="disc">› What is sent to the model</div>
+      </div></div>
+    </div>
+    <div class="bar"><span class="t">Templates</span><span class="d">2 custom, 6 starters</span><span class="spc"></span><span class="d">New template</span><kbd>⌘N</kbd><span>Save</span><kbd>↵</kbd><span class="d">Actions</span><kbd>⌘K</kbd></div>
+  </div>
+</div>
+
+<h2>A2 · Editing a custom template with an output layout</h2>
+<p class="cap">Placeholders become two labelled chip groups that insert at the caret. Inside the editor a placeholder reads as a token. The preview marks which text the app filled and which the model would write.</p>
+<div class="win" data-sel="daily">
+  <div class="side"></div>
+  <div class="mainc">
+    <div class="content">
+      <div class="list"></div>
+      <div class="vr"></div>
+      <div class="detail"><div class="col">
+        <div class="titlebar">
+          <div class="iconbtn" title="Change icon">♟</div>
+          <div class="namefield">Daily</div>
+        </div>
+        <div class="status">Custom template <span class="dot"></span> Not the default</div>
+
+        <div class="card" style="margin-top:16px">
+          <div class="setrow"><div class="lbl">Use for new meetings<small>Off. New meetings use Meeting. Turn on to use this template instead.</small></div><div class="sw off"></div></div>
+        </div>
+
+        <div class="sec-h"><b>Instructions</b><span class="opt">What the model should write and how</span></div>
+        <p class="help">Sent with every summary, before the layout. Describe focus and tone. The layout below decides the headings.</p>
+        <div class="editor" style="height:58px">Keep it short. Name the person for every update and blocker. Leave out small talk.</div>
+
+        <div class="sec-h"><b>Output layout</b><span class="opt">Optional</span></div>
+        <p class="help">The model keeps these headings in this order and replaces each placeholder. Any other line is kept as you wrote it.</p>
+        <div class="chips"><span class="gl">Filled by the app</span><span class="chip">{{title}}</span><span class="chip">{{date}}</span><span class="chip">{{attendees}}</span><span class="gap"></span><span class="gl">Written by the model</span><span class="chip m"><span class="g">✦</span>{{summary}}</span><span class="chip m"><span class="g">✦</span>{{action_items}}</span><span class="chip m"><span class="g">✦</span>{{decisions}}</span></div>
+        <div class="editor mono" style="height:250px"># <span class="tok">{{title}}</span>
+
+Date: <span class="tok">{{date}}</span>
+Attendees: <span class="tok">{{attendees}}</span>
+
+## Summary
+<span class="tok m">{{summary}}</span>
+
+## Action Items
+<span class="tok m">{{action_items}}</span>
+
+## Decisions
+<span class="tok m">{{decisions}}</span></div>
+        <div class="mini">Click a chip to insert it at the cursor. Placeholders only work in the layout.</div>
+
+        <div class="sec-h"><b>Preview</b><span class="opt">No model call, invented sample meeting</span><span class="sp"></span><span class="seg"><span class="on">Planning session</span><span>Customer call</span></span></div>
+        <div class="preview">
+          <h3><span class="app">Fixture Planning Session</span></h3>
+          Date: <span class="app">2026-10-14</span><br>Attendees: <span class="app">Fixture Owner, Fixture Reviewer</span>
+          <h4>Summary</h4><div class="mdl">The fixture team agreed on the launch checklist and split the remaining review work between the two owners.</div>
+          <h4>Action Items</h4><div class="mdl">☐ Fixture Owner: review the launch checklist<br>☐ Fixture Reviewer: confirm the fixture date</div>
+        </div>
+        <div class="legend"><span><i class="lk1"></i>Filled by the app</span><span><i class="lk2"></i>Sample of what the model writes</span></div>
+      </div></div>
+    </div>
+    <div class="bar"><span class="t">Templates</span><span class="d">2 custom, 6 starters</span><span class="spc"></span><span class="d">New template</span><kbd>⌘N</kbd><span>Edit template</span><kbd>↵</kbd><span class="d">Actions</span><kbd>⌘K</kbd></div>
+  </div>
+</div>
+
+<h2>A3 · The Auto starter</h2>
+<p class="cap">A starter says what it is for, why it is locked and what Duplicate gives you. Auto gets the sentence that its name needs.</p>
+<div class="win" data-sel="auto" style="height:700px">
+  <div class="side"></div>
+  <div class="mainc">
+    <div class="content">
+      <div class="list"></div>
+      <div class="vr"></div>
+      <div class="detail"><div class="col">
+        <div class="starterhead"><div class="sq">✦</div><div><div style="font-size:20px;font-weight:500">Auto</div><div class="badges"><span class="tag">Starter</span><span class="tag">Fallback</span></div></div><span style="flex:1"></span><span class="btn sec">Set as default</span><span class="btn pri">Duplicate to edit</span></div>
+        <div class="callout" style="margin-top:16px"><span class="i">i</span><div><b>Auto is the general fallback.</b> It is used when a meeting has no template and no default is set, and when the default template is deleted. It does not choose a template for you.</div></div>
+        <div class="callout"><span class="i">i</span><div><b>Starters are read-only.</b> Duplicate one to change it. Your copy appears under Custom and will not pick up later changes to the starter.</div></div>
+        <div class="sec-h"><b>Instructions</b></div>
+        <div class="card"><div class="read">Use this structure exactly:
+
+## Meeting Summary
+A 2-3 sentence overview of what was discussed.
+
+## Key Discussion Points
+- Bullet points of the main topics discussed
+
+## Decisions Made
+- Bullet points of any decisions reached</div></div>
+        <div class="sec-h"><b>Output layout</b></div>
+        <p class="help">None. Auto uses the layout written in its instructions.</p>
+      </div></div>
+    </div>
+    <div class="bar"><span class="t">Templates</span><span class="d">2 custom, 6 starters</span><span class="spc"></span><span class="d">New template</span><kbd>⌘N</kbd><span>Duplicate to edit</span><kbd>↵</kbd><span class="d">Actions</span><kbd>⌘K</kbd></div>
+  </div>
+</div>
+
+<p class="anno"><b>What changes against today:</b> Custom above Starters, a one-line note under Starters, the page aligned to the sidebar, the icon as a button beside the name, a status line, the default switch with its effect spelled out, Prompt renamed Instructions and placed first, Output skeleton renamed Output layout with the rule stated, the placeholder table replaced by chip groups, a heading helper that reads <code>##</code> and <code>###</code> and states its limit, and an honest preview for instruction-only templates.</p>
+</main>
+<script>
+const SIDE=`<div class="logo"><i></i>Transcriber</div><div class="search">⌕ Search <kbd>⌘F</kbd></div>
+<div class="sh">Library</div><div class="si"><u></u>Meetings<em>186</em></div><div class="si"><u></u>Client projects<em>12</em></div><div class="si"><u></u>People</div><div class="si"><u></u>Dictionary<em>35</em></div><div class="si on"><u></u>Templates</div>
+<div class="sh">Capture</div><div class="si"><u></u>Dictations</div><div class="si"><u></u>Time Turner</div><div class="si"><u></u>Vidshots</div>
+<div class="sh">App</div><div class="si"><u></u>Chat</div><div class="si"><u></u>Terminal</div><div class="si"><u></u>Models</div><div class="si"><u></u>Shortcuts</div><div class="si"><u></u>Settings</div><div class="si"><u></u>About</div>`;
+const ROWS=[["h","Custom"],["meeting","▦","Meeting","Default"],["daily","♟","Daily"],["h","Starters"],["n","Read-only. Duplicate one to change it."],["auto","✦","Auto","Fallback"],["one","⚇","1 to 1"],["disc","◎","Customer: Discovery"],["hire","▣","Hiring"],["stand","♟","Stand-Up"],["week","▤","Weekly Team Meeting"]];
+document.querySelectorAll(".win").forEach(w=>{
+  w.querySelector(".side").innerHTML=SIDE;
+  const sel=w.dataset.sel;
+  w.querySelector(".list").innerHTML=ROWS.map(r=>{
+    if(r[0]==="h")return `<div class="lh">${r[1]}</div>`;
+    if(r[0]==="n")return `<div class="lnote">${r[1]}</div>`;
+    const t=r[3]?`<span class="tag ${r[3]==="Default"?"def":""}">${r[3]}</span>`:"";
+    return `<div class="row ${r[0]===sel?"sel":""}"><span class="ic">${r[1]}</span><span class="nm">${r[2]}</span>${t}</div>`;
+  }).join("");
+});
+</script>
+</body>
+</html>

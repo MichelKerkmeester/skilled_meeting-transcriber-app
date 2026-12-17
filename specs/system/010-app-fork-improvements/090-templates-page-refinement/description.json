@@ -1,0 +1,23 @@
+{
+  "specFolder": "system/010-app-fork-improvements/090-templates-page-refinement",
+  "description": "The Templates page refined as Option A of the approved decision, the guided stack: custom templates above the starters, the page against the sidebar, Instructions and Output layout with one line of help each, placeholder chips that insert at the cursor, Auto and starter notes, the icon as a button and a heading helper that reads both heading levels, on new shared form parts in code and in the design system",
+  "keywords": [
+    "templates page refinement",
+    "templates guided stack",
+    "custom templates first",
+    "output layout instructions",
+    "placeholder chips",
+    "heading helper"
+  ],
+  "lastUpdated": "2026-12-17T14:55:00.000Z",
+  "specId": "090",
+  "folderSlug": "templates-page-refinement",
+  "parentChain": [
+    "personal",
+    "muesli",
+    "010-app-fork-improvements"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}
