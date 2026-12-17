@@ -93,6 +93,7 @@ struct MuesliInlineTextCell<Focus: Hashable>: View {
             .muesliInlineCell(MuesliInlineCellState(isFocused: isFocused || isEditing, isRowHovered: isRowHovered))
             .onSubmit(onSubmit)
             .onKeyPress(keys: [.tab, KeyEquivalent("\u{19}")]) { press in
+                guard !MuesliSearchFieldLogic.isComposing(in: NSApp.keyWindow) else { return .ignored }
                 let backwards = press.key == KeyEquivalent("\u{19}") || press.modifiers.contains(.shift)
                 return onTab(backwards) ? .handled : .ignored
             }
@@ -120,7 +121,6 @@ struct MuesliTableHeader<Key: Hashable>: View {
                 label(column)
                     .frame(width: layout.width(column.key), alignment: .leading)
             }
-            Spacer(minLength: 0)
         }
         .padding(.horizontal, rem(MuesliInlineTableMetrics.horizontalInset))
         .frame(height: rem(MuesliInlineTableMetrics.headerHeight))
@@ -146,7 +146,7 @@ struct MuesliTableHeader<Key: Hashable>: View {
         .font(MuesliTheme.font(size: MuesliInlineTableMetrics.headerLabelSize, weight: .medium))
         .foregroundStyle(isActive ? MuesliTheme.textSecondary : MuesliTheme.textTertiary)
         .padding(.horizontal, rem(MuesliInlineTableMetrics.cellInset))
-        .frame(minHeight: rem(MuesliInlineTableMetrics.headerHeight), alignment: .leading)
+        .frame(maxWidth: .infinity, minHeight: rem(MuesliInlineTableMetrics.headerHeight), alignment: .leading)
         .contentShape(Rectangle())
 
         if column.isSortable {
@@ -177,27 +177,34 @@ struct MuesliTableSortChip<Key: Hashable>: View {
     private var active: MuesliTableColumn<Key>? { columns.first { $0.key == activeKey } }
 
     var body: some View {
-        Menu {
-            Section("Sort by") {
-                ForEach(columns.filter(\.isSortable)) { column in
-                    choice(column.title, on: column.key == activeKey) {
-                        // A new column starts in its own first direction, as a header click does.
-                        onSelect(column.key, column.key == activeKey ? ascending : column.defaultAscending)
-                    }
-                }
-            }
-            if let active, let style = active.sortStyle {
-                Section("Order") {
-                    choice(style.title(ascending: true), on: ascending) { onSelect(activeKey, true) }
-                    choice(style.title(ascending: false), on: !ascending) { onSelect(activeKey, false) }
-                }
-            }
-        } label: {
+        MuesliPanelButton(title: label, sections: sections) {
             MuesliScopeChipLabel(title: compact ? compactLabel : label)
+                .muesliScopeChip()
         }
-        .muesliScopeChip()
         .help("Sort the table. \(label)")
-        .accessibilityLabel(label)
+    }
+
+    /// The chip and the keyboard panel share choices, including the current direction.
+    var sections: [MuesliActionSection] {
+        let options = columns.filter(\.isSortable).enumerated().map { index, column in
+            let current = column.key == activeKey
+            return MuesliAction(id: "sort-\(index)", title: column.title,
+                                symbol: current ? "checkmark" : "circle", isChosen: current) {
+                onSelect(column.key, current ? ascending : column.defaultAscending)
+            }
+        }
+        var result = [MuesliActionSection(id: "sort-options", title: "Sort by", actions: options)]
+        if let style = active?.sortStyle {
+            let orders = [true, false].map { direction in
+                let current = direction == ascending
+                return MuesliAction(id: "sort-order-\(direction)", title: style.title(ascending: direction),
+                                    symbol: current ? "checkmark" : "circle", isChosen: current) {
+                    onSelect(activeKey, direction)
+                }
+            }
+            result.append(MuesliActionSection(id: "sort-order", title: "Order", actions: orders))
+        }
+        return result
     }
 
     private var compactLabel: String {
@@ -210,15 +217,6 @@ struct MuesliTableSortChip<Key: Hashable>: View {
         return MuesliInlineTableLayout.sortChipLabel(columnTitle: active.title, style: style, ascending: ascending)
     }
 
-    private func choice(_ title: String, on: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            if on {
-                Label(title, systemImage: "checkmark")
-            } else {
-                Text(title)
-            }
-        }
-    }
 }
 
 // MARK: - 6. METER

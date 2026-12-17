@@ -36,6 +36,7 @@ Preconditions:
 4. Type `lantern` into the search field at the top of the page.
 5. Click the **Heard as** column header.
 6. Click the **Heard as** column header again.
+   Confirm that VoiceOver announces the column and order and the panel marks the active choices.
 7. Open the filter chip on the right of the search field and choose **Plain words** under **Show**.
 8. Click **Clear filters**.
 9. Without the mouse, press Command-K, choose **Sort** with the arrow keys and Return, then choose **Write as** and press Return.

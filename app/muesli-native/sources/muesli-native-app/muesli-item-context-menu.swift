@@ -704,3 +704,28 @@ private struct MuesliItemContextMenuModifier: ViewModifier {
             }
     }
 }
+
+/// A primary click and keyboard activation use the same live window anchor as a secondary click.
+/// Each instance owns its registration so identical controls in two windows stay independent.
+struct MuesliPanelButton<Label: View>: View {
+    let title: String
+    let sections: [MuesliActionSection]
+    @ViewBuilder let label: () -> Label
+    @State private var itemID = "panel-button-" + UUID().uuidString
+
+    var body: some View {
+        Button {
+            _ = MuesliSecondaryClickRegistry.shared.trigger(itemID: itemID)
+        } label: {
+            label().contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(title)
+        .background(MuesliSecondaryClickRegion(itemID: itemID) { anchor, point, window in
+            MuesliContextMenuCoordinator.coordinator(for: window).open(
+                MuesliContextMenuRequest(itemID: itemID, title: title, sections: sections,
+                                         anchor: anchor, pointX: point.x, onClose: nil)
+            )
+        })
+    }
+}

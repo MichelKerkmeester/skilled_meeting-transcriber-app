@@ -17,6 +17,25 @@ struct MuesliInlineTableTests {
         MuesliTableColumn(key: .date, title: "Date", fraction: 0, minWidth: 80, dropOrder: 1, sortStyle: .date),
     ]
 
+    @Test("Sort choices expose the current column and order and preserve an explicit direction")
+    @MainActor
+    func panelChoices() {
+        var selection: Column?
+        var ascending = false
+        let chip = MuesliTableSortChip(columns: Self.columns, activeKey: .score, ascending: true) {
+            selection = $0
+            ascending = $1
+        }
+        let sections = chip.sections
+        #expect(sections.flatMap(\.actions).filter(\.isChosen).map(\.title) == ["Score", "Low to high"])
+        sections.first?.actions.first { $0.title == "Score" }?.perform()
+        #expect(selection == .score && ascending)
+        sections.last?.actions.last?.perform()
+        #expect(selection == .score && !ascending)
+        sections.first?.actions.last?.perform()
+        #expect(selection == .date && !ascending)
+    }
+
     @Test("A wide table shows every column and shares the spare width by fraction")
     func wideTableSharesTheSpareWidth() {
         let layout = MuesliInlineTableLayout.layout(Self.columns, tableWidth: 600)

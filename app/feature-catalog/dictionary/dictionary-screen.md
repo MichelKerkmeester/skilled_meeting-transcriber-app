@@ -40,13 +40,13 @@ Command-K opens the action panel for the selected word: "Edit word", "Set thresh
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/dictionary-view.swift` | Handler | line 24: DictionaryView renders the search bar, the table, the new word row, the action panel and the action bar, and saves and reverts each cell |
-| `muesli-native/sources/muesli-native-app/dictionary-view.swift` | Handler | line 1194: DictionaryTableRow draws one word as a 36 point row of cells |
-| `muesli-native/sources/muesli-native-app/dictionary-view.swift` | Handler | line 1346: DictionaryMatchCell shows the meter, percent and band and steps the threshold with the arrow keys |
+| `muesli-native/sources/muesli-native-app/dictionary-view.swift` | Handler | line 27: DictionaryView renders the search bar, the table, the new word row, the action panel and the action bar, and saves and reverts each cell |
+| `muesli-native/sources/muesli-native-app/dictionary-view.swift` | Handler | line 1178: DictionaryTableRow draws one word as a 36 point row of cells |
+| `muesli-native/sources/muesli-native-app/dictionary-view.swift` | Handler | line 1330: DictionaryMatchCell shows the meter, percent and band and steps the threshold with the arrow keys |
 | `muesli-native/sources/muesli-native-app/dictionary-list-layout.swift` | Handler | line 12: DictionaryShortcuts names every key the table answers |
-| `muesli-native/sources/muesli-native-app/dictionary-list-layout.swift` | Handler | line 246: DictionaryTable names the columns, the cells Tab walks and what saving a cell stores |
+| `muesli-native/sources/muesli-native-app/dictionary-list-layout.swift` | Handler | line 247: DictionaryTable names the columns, the cells Tab walks and what saving a cell stores |
 | `muesli-native/sources/muesli-native-app/muesli-inline-table-layout.swift` | Shared | line 74: MuesliInlineTableLayout fits the columns to the width and sorts on a header click |
-| `muesli-native/sources/muesli-native-app/muesli-inline-table.swift` | Shared | line 106: MuesliTableHeader draws the sortable column header |
+| `muesli-native/sources/muesli-native-app/muesli-inline-table.swift` | Shared | line 107: MuesliTableHeader draws the sortable column header |
 | `muesli-native/sources/muesli-native-app/dictionary-browser-views.swift` | Handler | The bulk edit calls on the controller live here |
 | `muesli-native/sources/muesli-core/dictionary-browser.swift` | Shared | `DictionaryBrowser.visible` filters and sorts the rows |
 | `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | `addCustomWord`, `updateCustomWord` and `removeCustomWord` write the config |

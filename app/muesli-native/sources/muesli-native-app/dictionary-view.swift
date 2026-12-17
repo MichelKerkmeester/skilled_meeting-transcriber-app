@@ -10,6 +10,9 @@ import UniformTypeIdentifiers
 
 // MARK: - 2. DICTIONARY ROW METRICS
 private enum DictionaryRowMetrics {
+    /// Allow the count, key caps and all direct actions to fit before expanding each bar.
+    static let compactBarWidth: CGFloat = 420
+    static let fullBulkBarWidth: CGFloat = 620
     static var arrowWidth: CGFloat { rem(12) }
     static var tagPlusSize: CGFloat { rem(18) }
 }
@@ -90,21 +93,28 @@ struct DictionaryView: View {
     }
 
     private func content(_ state: ListState) -> some View {
-        VStack(spacing: 0) {
-            searchRow(state)
+        GeometryReader { proxy in
+            page(state, width: proxy.size.width)
+        }
+    }
+
+    private func page(_ state: ListState, width: CGFloat) -> some View {
+        let compact = width < rem(DictionaryRowMetrics.compactBarWidth)
+        return VStack(spacing: 0) {
+            searchRow(state, compact: compact)
             listArea(state)
                 .overlay(alignment: .bottomTrailing) {
                     if panel.isOpen { panelOverlay(state.root) }
                 }
             if !state.marked.isEmpty {
-                bulkBar(state)
+                bulkBar(state, compact: width < rem(DictionaryRowMetrics.fullBulkBarWidth))
             } else {
                 MuesliActionBar(
                     title: "Dictionary",
                     detail: barDetail(state),
                     toast: toast,
-                    secondaryLabel: activeCell == nil ? "Add word" : nil,
-                    secondaryShortcut: activeCell == nil ? DictionaryShortcuts.add : nil,
+                    secondaryLabel: !compact && activeCell == nil ? "Add word" : nil,
+                    secondaryShortcut: !compact && activeCell == nil ? DictionaryShortcuts.add : nil,
                     onSecondary: startAdding,
                     primaryLabel: activeCell != nil ? "Save" : (state.item == nil ? nil : "Edit word"),
                     onPrimary: {
@@ -145,6 +155,9 @@ struct DictionaryView: View {
             .onChange(of: state.order) { previous, current in
                 selection = MuesliListSelection.reconciled(state.selection, previousOrder: previous, newOrder: current)
             }
+            .onChange(of: browser.query.sort) { _, sort in
+                AccessibilityNotification.Announcement("Sorted by \(sort.title)").post()
+            }
             .onChange(of: browser.query.search) { _, _ in selection = nil }
             .onChange(of: cellFocus) { previous, current in focusMoved(from: previous, to: current) }
             .onChange(of: panel.isOpen) { _, open in
@@ -183,16 +196,25 @@ struct DictionaryView: View {
 
     // MARK: - 4. SEARCH BAR
 
-    private func searchRow(_ state: ListState) -> some View {
-        MuesliSearchBar(DictionaryListLogic.searchPlaceholder(total: state.words.count), text: $browser.query.search,
+    private func searchRow(_ state: ListState, compact: Bool) -> some View {
+        let scope = DictionaryListLogic.scopeLabel(browser.query, tagCounts: state.tagCounts)
+        let filters = filterActions(tagCounts: state.tagCounts).filter { $0.id != "sort" }
+        var sections = filters.flatMap { $0.children ?? [] }
+        if DictionaryListLogic.hasFilters(browser.query) {
+            sections.append(MuesliActionSection(id: "clear", actions: [clearFiltersAction]))
+        }
+        return MuesliSearchBar(DictionaryListLogic.searchPlaceholder(total: state.words.count), text: $browser.query.search,
                         isFocused: $searchFocused, accessibilityLabel: "Search words and replacements",
                         accessibilityIdentifier: "dictionary.search") {
-            Menu {
-                scopeMenu(state)
-            } label: {
-                MuesliScopeChipLabel(title: DictionaryListLogic.scopeLabel(browser.query, tagCounts: state.tagCounts))
+            MuesliPanelButton(title: "Filter words, \(scope)", sections: sections) {
+                ViewThatFits(in: .horizontal) {
+                    if !compact { MuesliScopeChipLabel(title: scope).muesliScopeChip() }
+                    Image(systemName: "line.3.horizontal.decrease")
+                        .font(MuesliTheme.font(size: 12))
+                        .foregroundStyle(MuesliTheme.textSecondary)
+                        .muesliScopeChip()
+                }
             }
-            .muesliScopeChip()
             .help("Filter by replacement, threshold or tag")
             if DictionaryListLogic.hasFilters(browser.query) {
                 // One click back to every word, as the chip's own menu needs two.
@@ -211,52 +233,16 @@ struct DictionaryView: View {
             }
             // The full chip where the bar has room for it, the column and an arrow where it has not.
             ViewThatFits(in: .horizontal) {
-                sortChip(compact: false)
+                if !compact { sortChip(compact: false) }
                 sortChip(compact: true)
             }
         }
     }
 
-    private func sortChip(compact: Bool) -> some View {
+    private func sortChip(compact: Bool) -> MuesliTableSortChip<DictionarySortKey> {
         MuesliTableSortChip(columns: DictionaryTable.columns, activeKey: browser.query.sort.key,
                             ascending: browser.query.sort.ascending, compact: compact) { key, ascending in
             browser.query.sort = DictionarySort(key: key, ascending: ascending)
-        }
-    }
-
-    @ViewBuilder
-    private func scopeMenu(_ state: ListState) -> some View {
-        Section("Show") {
-            ForEach(DictionaryReplacementFilter.allCases) { filter in
-                choice(filter.title, on: browser.query.replacement == filter) { browser.query.replacement = filter }
-            }
-        }
-        Section("Threshold") {
-            ForEach(DictionaryThresholdFilter.allCases) { filter in
-                choice(filter.title, on: browser.query.threshold == filter) { browser.query.threshold = filter }
-            }
-        }
-        Section("Tag") {
-            let shownTag = DictionaryBrowser.displayedTagFilter(browser.query.tag, tagCounts: state.tagCounts)
-            choice("All tags", on: shownTag == .all) { browser.query.tag = .all }
-            choice("Untagged", on: shownTag == .untagged) { browser.query.tag = .untagged }
-            ForEach(state.tagCounts, id: \.tag) { entry in
-                choice("\(entry.tag) (\(entry.count))", on: shownTag == .tag(entry.tag)) { browser.query.tag = .tag(entry.tag) }
-            }
-        }
-        if DictionaryListLogic.hasFilters(browser.query) {
-            Divider()
-            Button("Clear filters") { browser.query.clearFilters() }
-        }
-    }
-
-    private func choice(_ title: String, on: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            if on {
-                Label(title, systemImage: "checkmark")
-            } else {
-                Text(title)
-            }
         }
     }
 
@@ -270,28 +256,34 @@ struct DictionaryView: View {
                                                         scale: rem(1))
             ScrollViewReader { scroller in
                 ScrollView {
-                    LazyVStack(alignment: .leading, spacing: 0) {
+                    LazyVStack(alignment: .leading, spacing: 0, pinnedViews: [.sectionHeaders]) {
                         suggestionsSection
                         if state.words.isEmpty && !isAdding {
                             emptyState
                         } else {
-                            MuesliTableHeader(layout: layout, leadingInset: marksWidth, activeKey: browser.query.sort.key,
-                                              ascending: browser.query.sort.ascending) { key in
-                                guard let column = DictionaryTable.columns.first(where: { $0.key == key }) else { return }
-                                let next = MuesliInlineTableLayout.headerClick(column, activeKey: browser.query.sort.key,
-                                                                               ascending: browser.query.sort.ascending)
-                                browser.query.sort = DictionarySort(key: next.key, ascending: next.ascending)
-                            }
-                            if showsNewRow {
-                                newWordRow(layout: layout, marksWidth: marksWidth)
-                                    .id(DictionaryTable.newRowID)
-                            }
-                            if state.shown.isEmpty && !state.words.isEmpty {
-                                DictionaryFilterEmptyState { browser.query.clearFilters() }
-                            }
-                            ForEach(state.shown) { word in
-                                wordRow(word, state: state, layout: layout)
-                                    .id(word.id)
+                            Section {
+                                if state.shown.isEmpty && !state.words.isEmpty {
+                                    DictionaryFilterEmptyState { browser.query.clearFilters() }
+                                }
+                                ForEach(state.shown) { word in
+                                    wordRow(word, state: state, layout: layout)
+                                        .id(word.id)
+                                }
+                            } header: {
+                                VStack(spacing: 0) {
+                                    MuesliTableHeader(layout: layout, leadingInset: marksWidth, activeKey: browser.query.sort.key,
+                                                      ascending: browser.query.sort.ascending) { key in
+                                        guard let column = DictionaryTable.columns.first(where: { $0.key == key }) else { return }
+                                        let next = MuesliInlineTableLayout.headerClick(column, activeKey: browser.query.sort.key,
+                                                                                       ascending: browser.query.sort.ascending)
+                                        browser.query.sort = DictionarySort(key: next.key, ascending: next.ascending)
+                                    }
+                                    if showsNewRow {
+                                        newWordRow(layout: layout, marksWidth: marksWidth)
+                                            .id(DictionaryTable.newRowID)
+                                    }
+                                }
+                                .background(MuesliTheme.backgroundBase)
                             }
                         }
                     }
@@ -681,7 +673,9 @@ struct DictionaryView: View {
     // MARK: - 8. KEYS AND PANEL
 
     private func handle(_ command: MuesliListCommand, state: ListState) -> Bool {
-        if MuesliContextMenuCoordinator.isAnyOpen { return false }
+        if MuesliContextMenuCoordinator.isAnyOpen || MuesliSearchFieldLogic.isComposing(in: NSApp.keyWindow) {
+            return false
+        }
         if panel.isOpen { return handlePanel(command, root: state.root) }
         let outcome = DictionaryListLogic.outcome(for: command, cellFocused: cellFocus != nil,
                                                   hasMarked: !state.marked.isEmpty,
@@ -927,7 +921,7 @@ struct DictionaryView: View {
     /// The scope chip's choices again, as panel pages, so filters and sort stay one key away.
     private func filterActions(tagCounts: [DictionaryTagCount]) -> [MuesliAction] {
         func option(_ id: String, _ title: String, on: Bool, set: @escaping () -> Void) -> MuesliAction {
-            MuesliAction(id: id, title: title, symbol: on ? "checkmark" : "circle", perform: set)
+            MuesliAction(id: id, title: title, symbol: on ? "checkmark" : "circle", isChosen: on, perform: set)
         }
         let shownTag = DictionaryBrowser.displayedTagFilter(browser.query.tag, tagCounts: tagCounts)
         var tags = [
@@ -939,36 +933,29 @@ struct DictionaryView: View {
                 browser.query.tag = .tag(entry.tag)
             }
         }
+        func filterSection(_ title: String, choices: () -> [MuesliAction]) -> MuesliActionSection {
+            MuesliActionSection(id: title, title: title, actions: choices())
+        }
+        let show = filterSection("Show") {
+            DictionaryReplacementFilter.allCases.map { filter in
+                option("show-\(filter.id)", filter.title, on: browser.query.replacement == filter) {
+                    browser.query.replacement = filter
+                }
+            }
+        }
+        let threshold = filterSection("Threshold") {
+            DictionaryThresholdFilter.allCases.map { filter in
+                option("filter-threshold-\(filter.id)", filter.title, on: browser.query.threshold == filter) {
+                    browser.query.threshold = filter
+                }
+            }
+        }
         return [
-            MuesliAction(id: "show", title: "Show", symbol: "line.3.horizontal.decrease", children: [
-                MuesliActionSection(id: "show-options", actions: DictionaryReplacementFilter.allCases.map { filter in
-                    option("show-\(filter.id)", filter.title, on: browser.query.replacement == filter) { browser.query.replacement = filter }
-                }),
-            ]),
-            MuesliAction(id: "filter-threshold", title: "Threshold", symbol: "gauge.with.dots.needle.50percent", children: [
-                MuesliActionSection(id: "threshold-options", actions: DictionaryThresholdFilter.allCases.map { filter in
-                    option("filter-threshold-\(filter.id)", filter.title, on: browser.query.threshold == filter) {
-                        browser.query.threshold = filter
-                    }
-                }),
-            ]),
-            MuesliAction(id: "filter-tag", title: "Tag", symbol: "tag", children: [
-                MuesliActionSection(id: "tag-options", actions: tags),
-            ]),
-            MuesliAction(id: "sort", title: "Sort", symbol: "arrow.up.arrow.down", children: [
-                MuesliActionSection(id: "sort-options", actions: DictionarySortKey.allCases.map { key in
-                    option("sort-\(key.id)", key.title, on: browser.query.sort.key == key) {
-                        browser.query.sort = DictionarySort(key: key)
-                    }
-                }),
-                MuesliActionSection(id: "sort-order", actions: [true, false].map { ascending in
-                    option("sort-order-\(ascending ? "ascending" : "descending")",
-                           browser.query.sort.key.directionTitle(ascending: ascending),
-                           on: browser.query.sort.ascending == ascending) {
-                        browser.query.sort.ascending = ascending
-                    }
-                }),
-            ]),
+            MuesliAction(id: "show", title: "Show", symbol: "line.3.horizontal.decrease", children: [show]),
+            MuesliAction(id: "filter-threshold", title: "Threshold", symbol: "gauge.with.dots.needle.50percent",
+                         children: [threshold]),
+            MuesliAction(id: "filter-tag", title: "Tag", symbol: "tag", children: [filterSection("Tag") { tags }]),
+            MuesliAction(id: "sort", title: "Sort", symbol: "arrow.up.arrow.down", children: sortChip(compact: false).sections),
         ]
     }
 
@@ -999,11 +986,15 @@ struct DictionaryView: View {
             actions.insert(selectAllAction(shown), at: 1)
         }
         if DictionaryListLogic.hasFilters(browser.query) {
-            actions.append(MuesliAction(id: "clear-filters", title: "Clear filters", symbol: "line.3.horizontal.decrease") {
-                browser.query.clearFilters()
-            })
+            actions.append(clearFiltersAction)
         }
         return actions
+    }
+
+    private var clearFiltersAction: MuesliAction {
+        MuesliAction(id: "clear-filters", title: "Clear filters", symbol: "line.3.horizontal.decrease") {
+            browser.query.clearFilters()
+        }
     }
 
     // MARK: - 10. BARS
@@ -1023,7 +1014,7 @@ struct DictionaryView: View {
 
     /// The action bar while words are marked: what applies to all of them, as Raycast's bulk
     /// bar reads, with Escape to clear and Command-K for the rest.
-    private func bulkBar(_ state: ListState) -> some View {
+    private func bulkBar(_ state: ListState, compact: Bool) -> some View {
         HStack(spacing: rem(10)) {
             Text("\(state.marked.count) selected")
                 .font(MuesliTheme.font(size: 12, weight: .medium))
@@ -1031,41 +1022,34 @@ struct DictionaryView: View {
                 .lineLimit(1)
             bulkButton("Clear", shortcut: .escape, ink: MuesliTheme.textTertiary) { marked = [] }
             Spacer(minLength: rem(8))
-            Menu {
-                ForEach(DictionaryThresholdPreset.allCases) { preset in
-                    Button(preset.title) {
-                        controller.setThreshold(preset.value, forCustomWords: state.marked)
-                        showToast("Threshold set to \(preset.name), \(DictionaryListLogic.percentLabel(preset.value))")
-                    }
+            if !compact {
+                MuesliPanelButton(title: "Set threshold", sections: presetActions(current: nil) {
+                    controller.setThreshold($0, forCustomWords: state.marked)
+                }) {
+                    MuesliScopeChipLabel(title: "Set threshold").muesliScopeChip()
                 }
-            } label: {
-                Text("Set threshold")
-                    .font(MuesliTheme.font(size: 12))
-                    .foregroundStyle(MuesliTheme.textPrimary)
-            }
-            .menuStyle(.borderlessButton)
-            .menuIndicator(.hidden)
-            .fixedSize()
-            .padding(.horizontal, rem(4))
-            barDivider
-            bulkButton("Add tag", ink: MuesliTheme.textPrimary) { isAddingTagToMarked = true }
-                .popover(isPresented: $isAddingTagToMarked, arrowEdge: .top) {
-                    DictionaryTagEditor(
-                        tags: [],
-                        allTags: state.tagCounts.map(\.tag),
-                        onAdd: { tag in
-                            controller.addTag(tag, toCustomWords: state.marked)
-                            isAddingTagToMarked = false
-                        },
-                        onRemove: { _ in }
-                    )
+                .fixedSize()
+                .padding(.horizontal, rem(4))
+                barDivider
+                bulkButton("Add tag", ink: MuesliTheme.textPrimary) { isAddingTagToMarked = true }
+                barDivider
+                bulkButton(DictionaryListLogic.deleteLabel(count: state.marked.count), ink: MuesliTheme.destructiveText) {
+                    deleteTargets = state.marked
                 }
-            barDivider
-            bulkButton(DictionaryListLogic.deleteLabel(count: state.marked.count), ink: MuesliTheme.destructiveText) {
-                deleteTargets = state.marked
+                barDivider
             }
-            barDivider
             bulkButton("Actions", shortcut: DictionaryShortcuts.actions, ink: MuesliTheme.textTertiary, action: togglePanel)
+        }
+        .popover(isPresented: $isAddingTagToMarked, arrowEdge: .top) {
+            DictionaryTagEditor(
+                tags: [],
+                allTags: state.tagCounts.map(\.tag),
+                onAdd: { tag in
+                    controller.addTag(tag, toCustomWords: state.marked)
+                    isAddingTagToMarked = false
+                },
+                onRemove: { _ in }
+            )
         }
         .padding(.leading, rem(12))
         .padding(.trailing, rem(6))
@@ -1235,7 +1219,6 @@ struct DictionaryTableRow: View {
                 cellView(column.key)
                     .frame(width: layout.width(column.key), alignment: .leading)
             }
-            Spacer(minLength: 0)
         }
         .padding(.horizontal, rem(MuesliInlineTableMetrics.horizontalInset))
         .frame(maxWidth: .infinity, minHeight: rem(MuesliInlineTableMetrics.rowHeight), alignment: .leading)
@@ -1302,6 +1285,7 @@ struct DictionaryTableRow: View {
             }
         case .threshold:
             DictionaryMatchCell(
+                showsMeter: (layout.width(.threshold) ?? 0) >= rem(DictionaryTable.matchWidth),
                 threshold: word.matchingThreshold,
                 focus: focus,
                 focusValue: cell(.threshold),
@@ -1344,6 +1328,7 @@ struct DictionaryTableRow: View {
 /// slider with its presets. While the cell holds the keyboard the left and right arrows step the
 /// threshold by one point.
 struct DictionaryMatchCell: View {
+    let showsMeter: Bool
     let threshold: Double
     let focus: FocusState<DictionaryCell?>.Binding
     let focusValue: DictionaryCell
@@ -1358,7 +1343,9 @@ struct DictionaryMatchCell: View {
 
     var body: some View {
         HStack(spacing: rem(6)) {
-            MuesliInlineMeter(progress: DictionaryTable.meterProgress(threshold))
+            if showsMeter {
+                MuesliInlineMeter(progress: DictionaryTable.meterProgress(threshold))
+            }
             Text(DictionaryListLogic.percentLabel(threshold))
                 .font(MuesliTheme.font(size: 12, weight: .medium))
                 .foregroundStyle(MuesliTheme.textPrimary)
@@ -1469,7 +1456,6 @@ private struct DictionaryNewWordRow: View {
                 cellView(column.key)
                     .frame(width: layout.width(column.key), alignment: .leading)
             }
-            Spacer(minLength: 0)
         }
         .padding(.horizontal, rem(MuesliInlineTableMetrics.horizontalInset))
         .frame(maxWidth: .infinity, minHeight: rem(MuesliInlineTableMetrics.rowHeight), alignment: .leading)

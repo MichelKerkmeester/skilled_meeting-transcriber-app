@@ -393,6 +393,10 @@ When every field of an item should show and change where it sits, a page draws a
 - **Widths.** Columns are fractions of the width over a minimum in unzoomed points. A column with a drop order gives way first in a narrow window, at the same unzoomed width at every zoom, and the editable cells always show.
 - **Keys.** Tab and Shift-Tab walk the editable cells, then the next row. Return or leaving a cell saves it, Escape reverts typed text and a second Escape leaves the cell. With no cell focused the arrows move rows and Return focuses the selected row's first cell.
 
+Use the [Untitled UI Table](https://github.com/untitleduico/react/blob/main/components/application/table/table.tsx) header and cell structure with the [React Aria Table](https://react-aria.adobe.com/Table) sort model. The entire header cell is the sort target. Announce the resulting column and direction. Keep the header and entry row pinned above scrolling results. While an input method has marked text, leave its keys with the editor.
+
+Use `MuesliPanelButton` for the sort and filter chips. It opens the anchored `MuesliActionPanel` by click or keyboard. Share the sort chip's `sections` with Command-K and expose the current choices through `isChosen`. On narrow pages the filter can use its symbol and the sort chip keeps its column and arrow. Below the Match column minimum, omit the meter to protect the exact percent and band.
+
 A new table builds on `MuesliTableColumn`, `MuesliInlineTableLayout.layout(_:tableWidth:scale:)`, `MuesliTableHeader`, `MuesliInlineTextCell` and `muesliInlineCell(_:)`, and keeps each page's own save rules in its view.
 
 ### Limited Liquid Glass prototype

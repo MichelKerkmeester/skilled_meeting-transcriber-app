@@ -212,6 +212,7 @@ enum DictionaryListLogic {
         if cellFocused {
             switch command {
             case .activate: return .commitCell
+            case .shortcut(let shortcut) where shortcut == DictionaryShortcuts.add: return .action(shortcut)
             case .escape: return .escapeCell
             case .shortcut(let shortcut) where shortcut == DictionaryShortcuts.actions: return .toggleActions
             default: return .ignore
@@ -244,10 +245,11 @@ typealias DictionaryCell = MuesliTableCell<UUID, DictionarySortKey>
 /// The Dictionary as a table: Heard as, Write as, Match, Tags and Added, under headers that sort.
 /// Tags and then Added give way in a narrow window, so the three cells that edit always show.
 enum DictionaryTable {
+    static let matchWidth: CGFloat = 128
     static let columns: [MuesliTableColumn<DictionarySortKey>] = [
         MuesliTableColumn(key: .word, title: DictionarySortKey.word.title, fraction: 1.2, minWidth: 96),
         MuesliTableColumn(key: .replacement, title: DictionarySortKey.replacement.title, fraction: 1.2, minWidth: 96),
-        MuesliTableColumn(key: .threshold, title: DictionarySortKey.threshold.title, fraction: 0.2, minWidth: 128,
+        MuesliTableColumn(key: .threshold, title: DictionarySortKey.threshold.title, fraction: 0.2, minWidth: matchWidth,
                           sortStyle: .number),
         MuesliTableColumn(key: .tags, title: DictionarySortKey.tags.title, fraction: 0.9, minWidth: 96, dropOrder: 2),
         MuesliTableColumn(key: .addedAt, title: DictionarySortKey.addedAt.title, fraction: 0.2, minWidth: 84,

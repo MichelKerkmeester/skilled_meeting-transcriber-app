@@ -164,6 +164,7 @@ struct DictionaryTableTests {
         #expect(outcome(.moveUp, focused: true) == .ignore)
         #expect(outcome(.moveDown, focused: true) == .ignore)
         #expect(outcome(.shortcut(DictionaryShortcuts.actions), focused: true) == .toggleActions)
+        #expect(outcome(.shortcut(DictionaryShortcuts.add), focused: true) == .action(DictionaryShortcuts.add))
         #expect(outcome(.shortcut(DictionaryShortcuts.delete), focused: true) == .ignore)
         // With no cell focused, Return puts the caret in the selected word and the arrows move rows.
         #expect(outcome(.activate, focused: false) == .edit)
