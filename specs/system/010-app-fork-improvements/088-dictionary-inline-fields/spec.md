@@ -24,9 +24,9 @@ contextType: "implementation"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1, operator request, design approved as Option A |
-| **Status** | Built on branch `q088` in the clone `~/muesli-recovery/land/q088/src`, code commit `0c96770d`, not pushed and not installed |
+| **Status** | Built on `q088` and refined locally on `r088` at `dd0758ef`, not pushed and not installed |
 | **Created** | 2026-12-17 |
-| **Branch** | `q088`, started from `b57d455b` |
+| **Branch** | `r088`, started from `q088` at `f207cbc5` |
 | **Parent** | `specs/system/010-app-fork-improvements` |
 | **Design** | `decision.md`, `research/research.md`, `mockups/option-a-table.html` |
 <!-- /ANCHOR:metadata -->
@@ -42,7 +42,7 @@ The operator asked, for the Dictionary: "It would be preferred to have the field
 
 ### Problem Statement
 
-The shipped page was a Raycast list of 36 point lines. The exact threshold percent and the date added were not shown, and the band chip hid 88 and 90 behind "Strict". No field could change where it was shown: editing took a double-click or Return and opened one edit row at a time, and tags lived in a separate popover. Sorting offered four choices hidden inside the filter chip's menu, with no column headers and no sort by replacement, threshold or tags. The research in `research/research.md` section 1 measures this against `dictionary-view.swift` and the reference screenshots.
+The Dictionary needs an editable table that exposes each field and supports sorting without opening a separate editor. The shipped page was a Raycast list of 36 point lines. The exact threshold percent and the date added were not shown, and the band chip hid 88 and 90 behind "Strict". No field could change where it was shown: editing took a double-click or Return and opened one edit row at a time, and tags lived in a separate popover. Sorting offered four choices hidden inside the filter chip's menu, with no column headers and no sort by replacement, threshold or tags. The research in `research/research.md` section 1 measures this against `dictionary-view.swift` and the reference screenshots.
 
 ### Purpose
 
@@ -148,7 +148,7 @@ At the base the sort is a four-case enum and editing goes through one `Dictionar
 | Type | Item | Impact | Mitigation |
 |------|------|--------|------------|
 | Risk | Focus moves commit a cell | A click elsewhere saves typed text | Commit only changed text, and Escape reverts first |
-| Risk | Return under an input method | The key monitor may take Return mid-composition | Left for the operator's manual check |
+| Risk | Return under an input method | The key monitor may take Return mid-composition | The monitor yields while the field editor has marked text. Verify manually |
 | Risk | Narrow window | Columns could crowd the editable cells | Tags then Added drop first, tested at every zoom |
 | Dependency | People and Templates pages | They build on the shared component next | The component holds no Dictionary type |
 <!-- /ANCHOR:risks -->
@@ -185,5 +185,5 @@ Keyboard: the shared key monitor already sees Return and Escape in a one-line fi
 | Q1 | Do the replacement and band filters stay now that header sort covers them? | They stay in the filter chip. Default, pending operator |
 | Q2 | Is a per-row marker for words added from Suggestions wanted? | Not added, because it needs a new stored field. Default, pending operator |
 | Q3 | Should the 17b reference render show typed text? | It opens the cell on the stored text, because a changed fixture edit saves when the render window closes and would leak into later shots |
-| Q4 | What happens at the 520 point minimum window with the sidebar open? | The table holds its three editable cells. The shared action bar runs past the right edge there, as it does on the Meetings page at the same width, which predates this packet |
+| Q4 | What happens at the 520 point minimum window with the sidebar open? | The table holds its three editable cells. The compact bar keeps Actions visible, and the Match cell prioritizes the percent and band above the meter |
 <!-- /ANCHOR:questions -->

@@ -1,6 +1,6 @@
 {
   "specFolder": "system/010-app-fork-improvements/088-dictionary-inline-fields",
-  "description": "The Dictionary page rebuilt as an editable table, Option A of the approved decision, with every field shown and editable where it sits, header sorting and a sort chip, a Match cell with meter and arrow stepping, a pinned new word row, and the shared inline-table component in code and in the design system",
+  "description": "The Dictionary needs an editable table that exposes each field and supports sorting without opening a separate editor",
   "keywords": [
     "dictionary inline fields",
     "dictionary editable table",
@@ -9,7 +9,7 @@
     "sort chip",
     "match cell"
   ],
-  "lastUpdated": "2026-12-17T13:30:00.000Z",
+  "lastUpdated": "2026-12-17T21:25:24.245Z",
   "specId": "088",
   "folderSlug": "dictionary-inline-fields",
   "parentChain": [

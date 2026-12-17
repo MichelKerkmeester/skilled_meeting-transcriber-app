@@ -119,9 +119,16 @@ The session wrote and reviewed everything itself, with no worker. Builds, render
 ---
 
 <!-- ANCHOR:limitations -->
+## Refinement on r088
+
+The local follow-up in `dd0758ef` keeps Option A. The column headings and new word row stay pinned while words scroll. The filter, sort and bulk threshold controls open the shared anchored action panel. Sort changes announce the new order, Command-N works from a cell and the page leaves marked text to the input method.
+
+- Compact bars keep Actions and move secondary commands into that panel when space runs out. Below the Match minimum, preserve the percent and band and omit the meter. This is the default, pending operator.
+- The complete screenshot run passed after separating panel button identifiers from word identifiers. The eleven Dictionary and shared table images in `aaa6eb04` were stable. The original build and gate counts above describe q088.
+
 ## Known Limitations
 
-1. At the 520 point minimum window the shared action bar runs past the right edge. The Meetings page does the same at that width, so it belongs to the bar, not the table.
-2. The page's key monitor takes Return before the text field sees it. While an input method is composing, Return may save the half-composed word. This needs a manual check.
+1. At the 520 point minimum, long entries truncate at rest. The action bar fits in the new render.
+2. Confirm composition, dictation and undo with a real input method. A fixture render cannot exercise these paths.
 3. No Suggestions marker. It needs a new stored field and stays out until the operator decides.
 <!-- /ANCHOR:limitations -->

@@ -210,7 +210,7 @@
         "source": "derived"
       }
     ],
-    "causal_summary": "The shipped page was a Raycast list of 36 point lines",
+    "causal_summary": "The Dictionary needs an editable table that exposes each field and supports sorting without opening a separate editor",
     "created_at": "2026-12-17T10:00:00Z",
     "last_save_at": "2026-12-17T12:23:17.754Z",
     "save_lineage": "graph_only",
@@ -224,7 +224,7 @@
       "implementation-summary.md",
       "research/research.md"
     ],
-    "source_fingerprint": "sha256:ac4e173815e61ca38421f92e99f67447d18516ad2b4f9d6cb5f88b49dd65bc56",
+    "source_fingerprint": "sha256:f8c285a9ecf369bfa467c3c0f321690cb007b2a1b0172d7aaa01406f38495e87",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "0a8b4b1b4d106581bbf30873acfc4236b4dc5e2f76d6756838375adb9d657552",
