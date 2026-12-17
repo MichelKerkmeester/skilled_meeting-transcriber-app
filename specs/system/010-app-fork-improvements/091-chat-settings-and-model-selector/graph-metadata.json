@@ -1,0 +1,238 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/091-chat-settings-and-model-selector",
+  "spec_folder": "system/010-app-fork-improvements/091-chat-settings-and-model-selector",
+  "parent_id": "system/010-app-fork-improvements",
+  "children_ids": [],
+  "migrated": true,
+  "migration_source": "legacy",
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "chat settings and model selector",
+      "chat model picker",
+      "chat settings panel",
+      "chat default model",
+      "phase 91",
+      "chat settings and model selector plan",
+      "chat model picker plan",
+      "phase 91 plan",
+      "chat settings and model selector tasks",
+      "phase 91 tasks",
+      "chat settings and model selector acceptance criteria",
+      "chat model picker acceptance criteria"
+    ],
+    "key_topics": [
+      "chat",
+      "settings",
+      "model",
+      "selector",
+      "picker",
+      "panel",
+      "default",
+      "phase",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      "research/research.md",
+      "scratch/build.log",
+      "scripts/done-check.sh",
+      "scratch/manual.md",
+      "mockups/option-a-header-picker-inspector.html",
+      "app/muesli-native/sources/muesli-core/meeting-chat-models.swift",
+      "app/muesli-native/sources/muesli-core/meeting-chat-store.swift",
+      "app/muesli-native/sources/muesli-native-app/models.swift",
+      "app/muesli-native/sources/muesli-native-app/chat-model-catalog.swift",
+      "app/muesli-native/sources/muesli-native-app/chat-model-picker.swift",
+      "app/muesli-native/sources/muesli-native-app/chat-settings-inspector.swift",
+      "app/muesli-native/sources/muesli-native-app/muesli-stepped-slider.swift",
+      "app/muesli-native/sources/muesli-native-app/muesli-list-components.swift",
+      "app/muesli-native/sources/muesli-native-app/meeting-chat-view.swift"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "goal.md",
+        "kind": "doc",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "research.md",
+        "kind": "doc",
+        "path": "research/research.md",
+        "source": "derived"
+      },
+      {
+        "name": "build.log",
+        "kind": "file",
+        "path": "scratch/build.log",
+        "source": "derived"
+      },
+      {
+        "name": "done-check.sh",
+        "kind": "script",
+        "path": "scripts/done-check.sh",
+        "source": "derived"
+      },
+      {
+        "name": "manual.md",
+        "kind": "doc",
+        "path": "scratch/manual.md",
+        "source": "derived"
+      },
+      {
+        "name": "option-a-header-picker-inspector.html",
+        "kind": "file",
+        "path": "mockups/option-a-header-picker-inspector.html",
+        "source": "derived"
+      },
+      {
+        "name": "meeting-chat-models.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-core/meeting-chat-models.swift",
+        "source": "derived"
+      },
+      {
+        "name": "meeting-chat-store.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-core/meeting-chat-store.swift",
+        "source": "derived"
+      },
+      {
+        "name": "models.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/models.swift",
+        "source": "derived"
+      },
+      {
+        "name": "chat-model-catalog.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/chat-model-catalog.swift",
+        "source": "derived"
+      },
+      {
+        "name": "chat-model-picker.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/chat-model-picker.swift",
+        "source": "derived"
+      },
+      {
+        "name": "chat-settings-inspector.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/chat-settings-inspector.swift",
+        "source": "derived"
+      },
+      {
+        "name": "muesli-stepped-slider.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/muesli-stepped-slider.swift",
+        "source": "derived"
+      },
+      {
+        "name": "muesli-list-components.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/muesli-list-components.swift",
+        "source": "derived"
+      },
+      {
+        "name": "meeting-chat-view.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/meeting-chat-view.swift",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "User Request The",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement The",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Purpose Give",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "The chat showed its model as the raw id \"sonnet\" in 11 point gray",
+    "created_at": "2026-12-17T17:00:00Z",
+    "last_save_at": "2026-12-17T16:09:18.966Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      "research/research.md"
+    ],
+    "source_fingerprint": "sha256:85116a648c10f6f574e30efd65292024ee97ae21f44b0d7baeb19ea0bc04ec2b",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "cabf8fca7a2d648cc1231028ff43a8c0bd8be14e22e795379882ad9142d642bc",
+      "plan.md": "599b8b6b94b1f7c80f03d429779d956d01b2e207c088741a64b8d506299417da",
+      "tasks.md": "e52600fad2935062b78864faf99ed64179968e95fe2a4471cdaa6f90dc0e3a60",
+      "implementation-summary.md": "8b1312a5f5e48212cef4a88d21cf2ae29c744f5a7834c7b3abba3f4a3cc4f7b2",
+      "research/research.md": "a9ba4a583806d6ccc46c654c4bff1e67656d45a344a86f1e819f9a1649e9dab4"
+    },
+    "last_active_at": null
+  }
+}

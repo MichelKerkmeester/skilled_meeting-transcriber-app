@@ -1,0 +1,23 @@
+{
+  "specFolder": "system/010-app-fork-improvements/091-chat-settings-and-model-selector",
+  "description": "Chat settings and a clear model selector as Option A of the approved decision: each chat keeps its own model over a chat default that meeting summaries do not share, a header model chip opens a searchable picker grouped by provider with capability badges and a model settings page, a chat settings panel docks beside the conversation, and the composer is one centred row with a real 24 point plus, on shared Menu panel parts, a stepped slider and a side panel added to the design system",
+  "keywords": [
+    "chat settings and model selector",
+    "chat model picker",
+    "chat settings panel",
+    "chat default model",
+    "composer alignment",
+    "stepped slider"
+  ],
+  "lastUpdated": "2026-12-17T17:00:00.000Z",
+  "specId": "091",
+  "folderSlug": "chat-settings-and-model-selector",
+  "parentChain": [
+    "personal",
+    "muesli",
+    "010-app-fork-improvements"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}
