@@ -1,0 +1,788 @@
+{
+  "description": "Every shared Muesli component with its tier, Swift type, variant axes, slots and documentation anchors. Axis values are the Figma variant property values and property names are the Swift parameter names. DesignSystemManifestTests reads this file.",
+  "tiers": {
+    "1": "A single configurable component. Its enums are its variants.",
+    "2": "A collection or overlay: a tested behaviour model plus a data-driven Root with named slots."
+  },
+  "components": [
+    {
+      "name": "Button",
+      "tier": 1,
+      "swiftType": "MuesliButtonStyle",
+      "file": "muesli-control-styles.swift",
+      "axes": [
+        {
+          "property": "kind",
+          "swiftEnum": "MuesliButtonStyle.Kind",
+          "values": [
+            "primary",
+            "recording",
+            "secondary",
+            "raised",
+            "tinted",
+            "destructive",
+            "destructiveTinted",
+            "quiet"
+          ]
+        },
+        {
+          "property": "shape",
+          "swiftEnum": "MuesliControlShape.Form",
+          "values": [
+            "rounded",
+            "capsule",
+            "circle"
+          ]
+        },
+        {
+          "property": "state",
+          "swiftEnum": "MuesliControlState",
+          "values": [
+            "rest",
+            "highlighted",
+            "pressed",
+            "disabled"
+          ]
+        }
+      ],
+      "slots": [
+        "label",
+        "leading icon"
+      ],
+      "parts": [],
+      "model": [],
+      "readme": "README.md#control-feedback",
+      "html": "muesli-design-system.html#control-feedback"
+    },
+    {
+      "name": "Floating glass button",
+      "tier": 1,
+      "swiftType": "MuesliFloatingGlassButtonStyle",
+      "file": "muesli-control-styles.swift",
+      "axes": [
+        {
+          "property": "shape",
+          "swiftEnum": "MuesliControlShape.Form",
+          "values": [
+            "rounded",
+            "capsule",
+            "circle"
+          ]
+        }
+      ],
+      "slots": [
+        "label"
+      ],
+      "parts": [],
+      "model": [],
+      "readme": "README.md#limited-liquid-glass-prototype",
+      "html": "muesli-design-system.html#floating-glass"
+    },
+    {
+      "name": "Text button",
+      "tier": 1,
+      "swiftType": "MuesliTextButton",
+      "file": "muesli-control-styles.swift",
+      "axes": [],
+      "slots": [
+        "label"
+      ],
+      "parts": [],
+      "model": [],
+      "readme": "README.md#control-feedback",
+      "html": null
+    },
+    {
+      "name": "Badge",
+      "tier": 1,
+      "swiftType": "MuesliBadge",
+      "file": "muesli-control-styles.swift",
+      "axes": [
+        {
+          "property": "tone",
+          "swiftEnum": "MuesliBadgeTone",
+          "values": [
+            "accent",
+            "success",
+            "warning",
+            "destructive",
+            "neutral"
+          ]
+        }
+      ],
+      "slots": [
+        "leading icon",
+        "label"
+      ],
+      "parts": [],
+      "model": [],
+      "readme": "README.md#badge",
+      "html": "muesli-design-system.html#badge"
+    },
+    {
+      "name": "Key cap",
+      "tier": 1,
+      "swiftType": "MuesliKeyCap",
+      "file": "muesli-list-components.swift",
+      "axes": [],
+      "slots": [
+        "glyph"
+      ],
+      "parts": [],
+      "model": [],
+      "readme": null,
+      "html": null
+    },
+    {
+      "name": "Shortcut hint",
+      "tier": 1,
+      "swiftType": "MuesliShortcutHint",
+      "file": "muesli-list-components.swift",
+      "axes": [],
+      "slots": [
+        "key caps"
+      ],
+      "parts": [],
+      "model": [],
+      "readme": null,
+      "html": null
+    },
+    {
+      "name": "Selection plate",
+      "tier": 1,
+      "swiftType": "MuesliSelectionPlate",
+      "file": "muesli-list-components.swift",
+      "axes": [],
+      "slots": [],
+      "parts": [],
+      "model": [],
+      "readme": "README.md#editable-tables",
+      "html": "muesli-design-system.html#editable-table"
+    },
+    {
+      "name": "List row",
+      "tier": 1,
+      "swiftType": "MuesliListRow",
+      "file": "muesli-list-components.swift",
+      "axes": [
+        {
+          "property": "icon",
+          "swiftEnum": "MuesliListIcon",
+          "values": [
+            "symbol",
+            "avatar",
+            "swatch"
+          ]
+        },
+        {
+          "property": "accessory",
+          "swiftEnum": "MuesliListAccessory",
+          "values": [
+            "tag",
+            "folder",
+            "text",
+            "symbol",
+            "shortcut",
+            "dot",
+            "ring"
+          ]
+        }
+      ],
+      "slots": [
+        "leading text",
+        "icon",
+        "title",
+        "subtitle",
+        "accessories"
+      ],
+      "parts": [],
+      "model": [],
+      "readme": null,
+      "html": null
+    },
+    {
+      "name": "Avatar",
+      "tier": 1,
+      "swiftType": "MuesliListAvatar",
+      "file": "muesli-list-components.swift",
+      "axes": [],
+      "slots": [
+        "initials"
+      ],
+      "parts": [],
+      "model": [],
+      "readme": null,
+      "html": null
+    },
+    {
+      "name": "List section header",
+      "tier": 1,
+      "swiftType": "MuesliListSectionHeader",
+      "file": "muesli-list-components.swift",
+      "axes": [],
+      "slots": [
+        "title",
+        "count",
+        "disclosure"
+      ],
+      "parts": [],
+      "model": [],
+      "readme": null,
+      "html": null
+    },
+    {
+      "name": "Scope chip",
+      "tier": 1,
+      "swiftType": "MuesliScopeChipLabel",
+      "file": "muesli-list-components.swift",
+      "axes": [],
+      "slots": [
+        "label",
+        "chevron"
+      ],
+      "parts": [],
+      "model": [],
+      "readme": null,
+      "html": null
+    },
+    {
+      "name": "Action bar",
+      "tier": 1,
+      "swiftType": "MuesliActionBar",
+      "file": "muesli-list-components.swift",
+      "axes": [],
+      "slots": [
+        "title",
+        "detail",
+        "toast",
+        "notice",
+        "hint",
+        "secondary",
+        "primary",
+        "ask",
+        "actions",
+        "close"
+      ],
+      "parts": [],
+      "model": [],
+      "readme": null,
+      "html": null
+    },
+    {
+      "name": "Form section header",
+      "tier": 1,
+      "swiftType": "MuesliFormSectionHeader",
+      "file": "muesli-form-parts.swift",
+      "axes": [],
+      "slots": [
+        "title",
+        "tag",
+        "caption",
+        "help",
+        "trailing"
+      ],
+      "parts": [],
+      "model": [],
+      "readme": "README.md#guided-forms",
+      "html": "muesli-design-system.html#guided-form"
+    },
+    {
+      "name": "Callout",
+      "tier": 1,
+      "swiftType": "MuesliCallout",
+      "file": "muesli-form-parts.swift",
+      "axes": [
+        {
+          "property": "tone",
+          "swiftEnum": "MuesliCallout.Tone",
+          "values": [
+            "info",
+            "suggestion"
+          ]
+        }
+      ],
+      "slots": [
+        "message",
+        "actions"
+      ],
+      "parts": [],
+      "model": [],
+      "readme": "README.md#guided-forms",
+      "html": "muesli-design-system.html#guided-form"
+    },
+    {
+      "name": "Tag group",
+      "tier": 2,
+      "swiftType": "MuesliTagGroup",
+      "file": "muesli-form-parts.swift",
+      "axes": [],
+      "slots": [
+        "title",
+        "tags"
+      ],
+      "parts": [
+        {
+          "slot": "tag",
+          "swiftType": "MuesliInsertTag"
+        }
+      ],
+      "model": [],
+      "readme": "README.md#guided-forms",
+      "html": "muesli-design-system.html#guided-form"
+    },
+    {
+      "name": "Popover title",
+      "tier": 1,
+      "swiftType": "MuesliPopoverTitle",
+      "file": "muesli-form-parts.swift",
+      "axes": [],
+      "slots": [
+        "title",
+        "detail"
+      ],
+      "parts": [],
+      "model": [],
+      "readme": "README.md#guided-forms",
+      "html": "muesli-design-system.html#guided-form"
+    },
+    {
+      "name": "Segmented switch",
+      "tier": 1,
+      "swiftType": "MuesliSegmentedSwitch",
+      "file": "muesli-segmented-switch.swift",
+      "axes": [
+        {
+          "property": "size",
+          "swiftEnum": "MuesliSegmentedSwitch.Size",
+          "values": [
+            "regular",
+            "compact"
+          ]
+        },
+        {
+          "property": "selectedKind",
+          "swiftEnum": "MuesliButtonStyle.Kind",
+          "values": [
+            "primary",
+            "recording",
+            "secondary",
+            "raised",
+            "tinted",
+            "destructive",
+            "destructiveTinted",
+            "quiet"
+          ]
+        }
+      ],
+      "slots": [
+        "segments",
+        "segment icon",
+        "segment label"
+      ],
+      "parts": [],
+      "model": [],
+      "readme": null,
+      "html": null,
+      "note": "Merges with Keyed segments into one Segmented control with a switch and a keyed style, by the operator's decision."
+    },
+    {
+      "name": "Keyed segments",
+      "tier": 1,
+      "swiftType": "MuesliKeyedSegments",
+      "file": "muesli-keyed-segments.swift",
+      "axes": [],
+      "slots": [
+        "segments",
+        "segment label",
+        "key cap"
+      ],
+      "parts": [],
+      "model": [],
+      "readme": null,
+      "html": null,
+      "note": "Merges with Segmented switch into one Segmented control with a switch and a keyed style, by the operator's decision."
+    },
+    {
+      "name": "Underline tabs",
+      "tier": 2,
+      "swiftType": "MuesliUnderlineTabs",
+      "file": "muesli-underline-tabs.swift",
+      "axes": [],
+      "slots": [
+        "tabs",
+        "tab label",
+        "key cap",
+        "indicator"
+      ],
+      "parts": [],
+      "model": [],
+      "readme": null,
+      "html": null
+    },
+    {
+      "name": "Toolbar tabs",
+      "tier": 2,
+      "swiftType": "MuesliToolbarTabs",
+      "file": "muesli-toolbar-tabs.swift",
+      "axes": [
+        {
+          "property": "badge",
+          "swiftEnum": "MuesliToolbarTab.Badge",
+          "values": [
+            "count",
+            "dot"
+          ]
+        }
+      ],
+      "slots": [
+        "tabs",
+        "tab icon",
+        "tab label",
+        "badge"
+      ],
+      "parts": [
+        {
+          "slot": "tab",
+          "swiftType": "MuesliToolbarTabButton"
+        }
+      ],
+      "model": [
+        "MuesliToolbarTabsKeys"
+      ],
+      "readme": "README.md#settings-window-and-toolbar-tabs",
+      "html": "muesli-design-system.html#settings-window"
+    },
+    {
+      "name": "Stepped slider",
+      "tier": 1,
+      "swiftType": "MuesliSteppedSlider",
+      "file": "muesli-stepped-slider.swift",
+      "axes": [],
+      "slots": [
+        "label",
+        "value",
+        "track",
+        "marks",
+        "thumb"
+      ],
+      "parts": [],
+      "model": [
+        "MuesliSteppedSliderLogic"
+      ],
+      "readme": "README.md#pickers-steps-and-side-panels",
+      "html": "muesli-design-system.html#model-picker"
+    },
+    {
+      "name": "Search field",
+      "tier": 1,
+      "swiftType": "MuesliSearchField",
+      "file": "muesli-search-bar.swift",
+      "axes": [],
+      "slots": [
+        "placeholder",
+        "query",
+        "clear"
+      ],
+      "parts": [],
+      "model": [
+        "MuesliSearchFieldLogic"
+      ],
+      "readme": null,
+      "html": null
+    },
+    {
+      "name": "Search bar",
+      "tier": 1,
+      "swiftType": "MuesliSearchBar",
+      "file": "muesli-search-bar.swift",
+      "axes": [],
+      "slots": [
+        "field",
+        "count",
+        "accessory"
+      ],
+      "parts": [],
+      "model": [],
+      "readme": null,
+      "html": null
+    },
+    {
+      "name": "Empty state",
+      "tier": 1,
+      "swiftType": "MuesliEmptyState",
+      "file": "muesli-empty-state.swift",
+      "axes": [],
+      "slots": [
+        "icon",
+        "title",
+        "detail",
+        "action"
+      ],
+      "parts": [],
+      "model": [],
+      "readme": "README.md#permission-recovery",
+      "html": null
+    },
+    {
+      "name": "Switch",
+      "tier": 1,
+      "swiftType": "MuesliSwitchStyle",
+      "file": "muesli-switch-style.swift",
+      "axes": [
+        {
+          "property": "size",
+          "swiftEnum": "MuesliSwitchStyle.Size",
+          "values": [
+            "automatic",
+            "compact"
+          ]
+        }
+      ],
+      "slots": [
+        "label",
+        "track",
+        "knob"
+      ],
+      "parts": [],
+      "model": [],
+      "readme": "README.md#color-roles",
+      "html": "muesli-design-system.html#color-roles"
+    },
+    {
+      "name": "Setting control",
+      "tier": 1,
+      "swiftType": "MuesliSettingControl",
+      "file": "muesli-setting-control.swift",
+      "axes": [],
+      "slots": [
+        "control",
+        "unavailable reason",
+        "error"
+      ],
+      "parts": [],
+      "model": [],
+      "readme": null,
+      "html": null
+    },
+    {
+      "name": "Menu panel",
+      "tier": 2,
+      "swiftType": "MuesliActionPanel",
+      "file": "muesli-list-components.swift",
+      "axes": [
+        {
+          "property": "role",
+          "swiftEnum": "MuesliAction.Role",
+          "values": [
+            "normal",
+            "destructive"
+          ]
+        }
+      ],
+      "slots": [
+        "page title",
+        "filter",
+        "notice",
+        "section",
+        "label",
+        "item",
+        "icon",
+        "title",
+        "subtitle",
+        "badges",
+        "key cap",
+        "empty",
+        "footer",
+        "preview"
+      ],
+      "parts": [
+        {
+          "slot": "item",
+          "swiftType": "MuesliActionRow"
+        },
+        {
+          "slot": "label",
+          "swiftType": "MuesliActionSectionHeader"
+        },
+        {
+          "slot": "notice",
+          "swiftType": "MuesliActionPanelNoticeView"
+        },
+        {
+          "slot": "preview",
+          "swiftType": "MuesliActionPanelPreview"
+        }
+      ],
+      "model": [
+        "MuesliActionPanelState",
+        "MuesliActionPanelLogic"
+      ],
+      "readme": "README.md#described-lists-and-the-skills-menu",
+      "html": "muesli-design-system.html#skills-menu"
+    },
+    {
+      "name": "Menu button",
+      "tier": 2,
+      "swiftType": "MuesliMenuButton",
+      "file": "muesli-item-context-menu.swift",
+      "axes": [
+        {
+          "property": "kind",
+          "swiftEnum": "MuesliButtonStyle.Kind",
+          "values": [
+            "primary",
+            "recording",
+            "secondary",
+            "raised",
+            "tinted",
+            "destructive",
+            "destructiveTinted",
+            "quiet"
+          ]
+        }
+      ],
+      "slots": [
+        "label",
+        "chevron"
+      ],
+      "parts": [],
+      "model": [
+        "MuesliActionPanelState",
+        "MuesliActionPanelLogic"
+      ],
+      "readme": "README.md#guided-forms",
+      "html": "muesli-design-system.html#guided-form"
+    },
+    {
+      "name": "Menu trigger",
+      "tier": 2,
+      "swiftType": "MuesliMenuTrigger",
+      "file": "muesli-item-context-menu.swift",
+      "axes": [],
+      "slots": [
+        "label"
+      ],
+      "parts": [],
+      "model": [
+        "MuesliActionPanelState",
+        "MuesliActionPanelLogic"
+      ],
+      "readme": "README.md#pickers-steps-and-side-panels",
+      "html": "muesli-design-system.html#model-picker"
+    },
+    {
+      "name": "Context menu",
+      "tier": 2,
+      "swiftType": "MuesliItemContextMenuPresenter",
+      "file": "muesli-item-context-menu.swift",
+      "axes": [],
+      "slots": [
+        "region",
+        "panel"
+      ],
+      "parts": [
+        {
+          "slot": "region",
+          "swiftType": "MuesliSecondaryClickRegion"
+        },
+        {
+          "slot": "dismiss",
+          "swiftType": "MuesliContextMenuDismissObserver"
+        },
+        {
+          "slot": "window",
+          "swiftType": "MuesliHostWindowReader"
+        }
+      ],
+      "model": [
+        "MuesliContextMenuCoordinator",
+        "MuesliContextMenuLayout"
+      ],
+      "readme": null,
+      "html": null
+    },
+    {
+      "name": "Editable table",
+      "tier": 2,
+      "swiftType": null,
+      "file": "muesli-inline-table.swift",
+      "axes": [
+        {
+          "property": "cellState",
+          "swiftEnum": "MuesliInlineCellState",
+          "values": [
+            "rest",
+            "hover",
+            "focus"
+          ]
+        }
+      ],
+      "slots": [
+        "header",
+        "sort chip",
+        "row",
+        "cell",
+        "meter",
+        "group header",
+        "disclosure",
+        "child row"
+      ],
+      "parts": [
+        {
+          "slot": "header",
+          "swiftType": "MuesliTableHeader"
+        },
+        {
+          "slot": "sort chip",
+          "swiftType": "MuesliTableSortChip"
+        },
+        {
+          "slot": "cell",
+          "swiftType": "MuesliInlineTextCell"
+        },
+        {
+          "slot": "meter",
+          "swiftType": "MuesliInlineMeter"
+        },
+        {
+          "slot": "group header",
+          "swiftType": "MuesliTableGroupHeader"
+        },
+        {
+          "slot": "disclosure",
+          "swiftType": "MuesliTableDisclosure"
+        },
+        {
+          "slot": "child row",
+          "swiftType": "MuesliTableChildRow"
+        }
+      ],
+      "model": [
+        "MuesliInlineEdit",
+        "MuesliInlineTableFocus",
+        "MuesliInlineTableLayout",
+        "MuesliTableSortMemory"
+      ],
+      "readme": "README.md#editable-tables",
+      "html": "muesli-design-system.html#editable-table",
+      "note": "No Root view yet: each page composes the parts. A later packet adds the data-driven Root."
+    }
+  ],
+  "internals": [
+    {
+      "swiftType": "MuesliControlShape",
+      "file": "muesli-control-styles.swift",
+      "reason": "The shape value Button and Floating glass button take, documented as their shape axis."
+    },
+    {
+      "swiftType": "MuesliPressCompression",
+      "file": "muesli-control-styles.swift",
+      "reason": "The press scale every Button shares, not a component of its own."
+    },
+    {
+      "swiftType": "MuesliKeyMonitor",
+      "file": "muesli-list-keyboard.swift",
+      "reason": "Keyboard routing under keyboard lists, with nothing drawn."
+    }
+  ]
+}

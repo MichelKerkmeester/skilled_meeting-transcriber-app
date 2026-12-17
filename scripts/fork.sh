@@ -246,6 +246,8 @@ readonly TEST_FILTERS=(
   MuesliColorRolesTests
   MuesliModeStyleTests
   MuesliTokenTierTests
+  DesignTokenExportTests
+  DesignSystemManifestTests
   MuesliDarkOnlyAppearanceTests
   MuesliNeutralAccentTests
   MarkdownEditorZoomTests

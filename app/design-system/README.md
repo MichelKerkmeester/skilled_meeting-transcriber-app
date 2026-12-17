@@ -41,6 +41,8 @@ Skilled Transcriber is Dark only, and Dark follows one measured Style Reference,
 
 The theme has three tiers. `MuesliPalette` holds the raw values, `MuesliTheme` names what each one means, and a component's own `Tokens` or `Metrics` enum holds its local sizes. A screen reads the semantic roles only. A raw hex value lives once, in the palette, and [`styles/mapping.md`](./styles/mapping.md) section 8 records the arrangement, the two rules that keep the tiers apart, and the pane-title, control-height, hairline and icon roles the audit found missing.
 
+[`tokens/tokens.json`](./tokens/tokens.json) publishes the same tokens in the W3C design tokens format, laid out as three Figma variable collections: Primitives, Roles and Metrics. Roles alias their primitive, and a translucent or derived role carries its resolved value. Lengths are at actual size, because Figma has no zoom. Swift stays the source: `DesignTokenExportTests` builds the file from the theme the app resolves and fails when the committed file differs, printing the command that regenerates it. So a theme change and its token change land in one commit, as the role map does. No Figma file exists yet, so nothing imports it today.
+
 ---
 
 ## 4. CURRENT VISUAL LANGUAGE
@@ -568,6 +570,43 @@ Write the visible brand as **Skilled Transcriber**, with the short label
 **Transcriber**. Display-name changes do not change bundle
 IDs, executables, support folders, database paths, keychain identifiers or sync
 identity. Older configurations continue to use their existing local data.
+
+### Component manifest and entries
+
+[`components.json`](./components.json) is the one list of shared components. Each entry names the component as a designer would, its tier, its Swift type and file, its variant axes, its slots and parts, its behaviour model and its README and HTML entries. A component is one of two tiers. Tier 1 is a single configurable component whose enums are its variants, such as Button and Badge. Tier 2 is a collection or an overlay: a tested behaviour model plus a data-driven Root with named slots, such as the Menu panel and the editable table. An axis's values are the Figma variant property values, its property name is the Swift parameter name, and a slot name is the Figma layer name. Read the manifest before building a view: reuse a listed component, and add a new shared one to the manifest with its entry.
+
+`DesignSystemManifestTests` checks the manifest against the code and these docs. Parity checks that each Swift type, part and model exists, that each axis lists exactly its enum's cases, and that each README and HTML anchor resolves. The unlisted check finds a shared `Muesli` view that the manifest does not name. Both run in report mode for now: they print their findings and pass, because many components have no entry yet. A later change turns them into failures once the entries are written.
+
+Each entry follows [`component-entry-template.md`](./component-entry-template.md): Anatomy, Variants and sizes, States, Keyboard and accessibility, and Usage. The designer owns the first four. Badge below is the worked example.
+
+#### Badge
+
+A small label that names a status, a source or a tag beside the content it describes. Tier 1, a single component. Follows Untitled UI's Badge (`base/badges`) for its anatomy and its rule that status reads in words, and keeps the app's one size and rationed hues rather than Untitled UI's sizes and twelve colours.
+
+**Anatomy.** Three slots in drawing order. The container is a tag with the `cornerSmall` radius, 6pt of padding at the sides and 2pt above and below. The leading icon is optional: a glyph at 11pt semibold in the label's ink. The label is one line of Inter 11 medium, or the monospaced face for a short identifier read as a token, such as a device name. A long label truncates at its tail once its column runs out, and the badge never grows past the column.
+
+**Variants and sizes.** One axis, `tone`, with five values. Each tone draws its text role on a 12 percent tint of the same hue, so a badge keeps its contrast on its own fill:
+
+- `accent`: `accentText` on `accent`.
+- `success`: `successText` on `success`.
+- `warning`: `warningText` on `transcribing`, the amber.
+- `destructive`: `destructiveText` on `recording`, the coral.
+- `neutral`: `textPrimary` on `surfacePrimary`. A list row's tags take `textSecondary` instead, as Raycast's do.
+
+There is one size on purpose, so two badges side by side always weigh the same, and the text stays at the metadata size so a badge never competes with the content beside it.
+
+**States.** Rest only. A badge is not a control: it has no hover, pressed, focused, selected or disabled state. A clickable chip is a button instead (see Usage).
+
+**Keyboard and accessibility.** No WAI-ARIA widget pattern: a badge is static content. It takes no focus and no key. VoiceOver reads the label as text in the element around it, and never reads the leading icon, which is hidden. So the label must say the state in words, and a tone is never the only carrier of meaning. A row that collects badges, such as a Menu panel row's capability tags, reads them as its hint.
+
+**Usage.**
+
+- Use it for a status (take the state's tone), a source or a tag (take `neutral`, because a hue there would read as a state).
+- Use a filter chip, `.muesli(.tinted, shape: .capsule)` when on and `.quiet` when off, for anything the reader clicks.
+- Use the list row's dot accessory where a row has no room for a word, with its label for VoiceOver.
+- Use the toolbar tab's badge for a count on a tab.
+
+Swift: `MuesliBadge(text:tone:monospaced:symbol:neutralInk:)` in `muesli-control-styles.swift`.
 
 ---
 

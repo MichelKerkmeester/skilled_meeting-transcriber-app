@@ -1255,6 +1255,26 @@
     <tr><td>VoiceOver</td><td>The sheet reads its title as its name and the default button first. Panel rows read their title and key, destructive rows as buttons like the others.</td></tr>
   </table>
 
+  <h3 id="component-manifest">Component Manifest and Tokens</h3>
+  <p style="font-size:13px;color:var(--text-secondary);margin-bottom:12px"><code>components.json</code> lists every shared component with its tier, Swift type, variant axes, slots, behaviour model and its README and catalogue entries. Axis values are the Figma variant property values. <code>tokens/tokens.json</code> exports the Swift theme as three Figma variable collections in the W3C design tokens format. <code>DesignSystemManifestTests</code> reports drift between the manifest, the code and these docs, and <code>DesignTokenExportTests</code> fails when the token file and the theme differ. Each component entry in the README follows <code>component-entry-template.md</code>. Reference: Untitled UI's split between single components and compound parts over React Aria behaviour.</p>
+  <table>
+    <tr><th>Tier</th><th>What it is</th><th>Examples</th></tr>
+    <tr><td>1</td><td>A single configurable component. Its enums are its variants and its parameters are the Figma property names.</td><td>Button, Badge, Switch, Stepped slider, Search field, Empty state</td></tr>
+    <tr><td>2</td><td>A collection or overlay: a tested behaviour model plus a data-driven Root with named slots.</td><td>Menu panel, Menu button, Context menu, Toolbar tabs, Editable table</td></tr>
+  </table>
+
+  <h4 id="badge" style="margin-top:20px">Badge</h4>
+  <p style="font-size:13px;color:var(--text-secondary);margin-bottom:12px">The worked example of a component entry. One size, the <code>tone</code> axis with five values, each a text role on a 12 percent tint of its hue. Static content: no state, no focus, and the label says the state in words. Code: <code>MuesliBadge</code> in <code>muesli-control-styles.swift</code>. Reference: Untitled UI's Badge.</p>
+  <div class="component-preview" style="padding:16px;display:flex;gap:12px;align-items:center"><span style="display:inline-block;font-size:11px;font-weight:500;padding:2px 6px;border-radius:6px;color:var(--accent-text);background:color-mix(in srgb, var(--accent) 12%, transparent)">Accent</span> <span style="display:inline-block;font-size:11px;font-weight:500;padding:2px 6px;border-radius:6px;color:var(--success-text);background:color-mix(in srgb, var(--success) 12%, transparent)">Connected</span> <span style="display:inline-block;font-size:11px;font-weight:500;padding:2px 6px;border-radius:6px;color:var(--warning-text);background:color-mix(in srgb, var(--transcribing) 12%, transparent)">Processing</span> <span style="display:inline-block;font-size:11px;font-weight:500;padding:2px 6px;border-radius:6px;color:var(--destructive-text);background:color-mix(in srgb, var(--recording) 12%, transparent)">Failed</span> <span style="display:inline-block;font-size:11px;font-weight:500;padding:2px 6px;border-radius:6px;color:var(--text-primary);background:var(--surface-primary)">Built in</span></div>
+  <table>
+    <tr><th>Tone</th><th>Tokens</th></tr>
+    <tr><td>accent</td><td><code>accentText</code> on <code>accent</code> at 12%</td></tr>
+    <tr><td>success</td><td><code>successText</code> on <code>success</code> at 12%</td></tr>
+    <tr><td>warning</td><td><code>warningText</code> on <code>transcribing</code> at 12%</td></tr>
+    <tr><td>destructive</td><td><code>destructiveText</code> on <code>recording</code> at 12%</td></tr>
+    <tr><td>neutral</td><td><code>textPrimary</code>, or <code>textSecondary</code> in a list row, on <code>surfacePrimary</code></td></tr>
+  </table>
+
 </section>
 
 <!-- 7. ANIMATION -->
