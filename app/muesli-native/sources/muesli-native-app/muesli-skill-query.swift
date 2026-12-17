@@ -34,9 +34,8 @@ struct MuesliSkillQuery: Equatable {
     func matches(in catalog: [MuesliHistoryTask]) -> [MuesliHistoryTask] {
         let key = query.lowercased()
         if key.isEmpty || "skills".hasPrefix(key) { return catalog }
-        return catalog.filter {
-            $0.id.localizedCaseInsensitiveContains(query) || $0.title.localizedCaseInsensitiveContains(query)
-        }
+        // The description counts too, so "/recap" or "/decisions" finds a skill by what it does.
+        return catalog.filter { ChatSkillsMenu.matches($0, query: query) }
     }
 
     func removing(from text: String) -> String {

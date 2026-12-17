@@ -1,0 +1,92 @@
+---
+title: "MUE-277 -- Chat skills"
+description: "This scenario checks Chat skills for MUE-277: the sparkle opens a grouped, searchable skills menu, a skill hidden in Manage skills leaves the menu and still answers a search, and picking a skill sends nothing."
+version: 1.0.0.0
+---
+
+# MUE-277 -- Chat skills
+
+---
+
+## 1. OVERVIEW
+
+This scenario checks that the sparkle in the Chat header opens the skills menu grouped as **From your history**, **Meeting templates** and **Yours**, with one line under each skill and a preview of the highlighted one. It then hides one built-in template in **Manage skills**, moves a skill with the keyboard, and checks that the hidden template leaves the menu and the "/" list yet still answers a search. Picking a skill only tags the draft, so no answer is sent and no network call is needed. Undo shows the template again and puts the order back.
+
+---
+
+## 2. SCENARIO CONTRACT
+
+Needs: none
+
+Preconditions:
+- Skilled Transcriber is installed and open.
+- Chat opens and the composer is empty.
+
+- Feature ID: MUE-277
+- Feature Name: Chat skills
+- Scenario Objective: The sparkle opens a grouped skills menu with a line per skill, a skill hidden in **Manage skills** leaves the menu and the empty "/" list but a search still finds it marked **Hidden**, and picking a skill tags the draft without sending.
+- Exact Prompt: `I want to see what each chat skill does, hide one I never use and still find it when I search.`
+
+### Exact Command Sequence
+
+1. Click **Chat** in the sidebar and click **New chat** in the window header.
+2. Click the sparkle in the header.
+3. Type `candidate`, then press Escape.
+4. Click the sparkle again, press Down until **Manage skills…** is highlighted and press Return.
+5. In the sheet, click **Hiring** under **Meeting templates** and clear its **Show in menu** box.
+6. Click **Stand-Up**, press Option-Command-Up once, then press Escape.
+7. Click the sparkle, read the **Meeting templates** group, then type `candidate`.
+8. Press Escape, click in the composer and type `/` and then `hiring`.
+9. Press Return.
+
+### Expected Signals
+
+- Step 2: the app's Menu panel opens under the sparkle with a **Search skills…** field, the tip "Skills are saved instructions." on a first open, the three groups with a quiet note after each title, a line under every skill and a preview under the list that starts with "Reads".
+- Step 3: the list narrows to **Hiring**, found by its line, and Escape closes the menu.
+- Step 4: the **Skills** sheet opens over the Chat window with the groups, a box and a drag handle per skill, and the detail of the selected skill.
+- Step 5: the detail of **Hiring** says **Built in**, **Shown in menu** turns off, and the actions offer **Duplicate to edit…** and **Open in Templates** with no **Delete…**.
+- Step 6: **Stand-Up** moves one place up inside **Meeting templates**, and Escape closes the sheet without closing the window.
+- Step 7: **Hiring** is not in **Meeting templates** and **Stand-Up** sits in its new place. Typing `candidate` shows **Hiring** marked **Hidden**.
+- Step 8: the "/" list shows **Hiring** under **Meeting templates** marked **Hidden**.
+- Step 9: the composer shows **Hiring** as a bold tag in front of the draft and no answer starts.
+
+### Evidence
+
+The verdict and one line of reason. Copy no transcript, note text, name or key.
+
+### Pass/Fail Criteria
+
+- PASS when the menu shows the three groups with a line per skill, **Hiring** leaves the menu after step 5 and comes back for a search marked **Hidden**, **Stand-Up** moved inside its group and step 9 only tags the draft.
+- FAIL when the menu is a plain native list, a skill has no line, **Hiring** still shows in the menu after step 5 or a search cannot find it, the order did not change, or Return sends a question.
+
+### Failure Triage
+
+1. Open **Manage skills…** again and check the **Show in menu** box and the order of **Meeting templates**.
+2. Close and reopen the Chat window, then repeat steps 7 and 8.
+3. Look for an error line above the composer and read it.
+
+---
+
+## 3. TEST EXECUTION
+
+- Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
+- Skip: record `SKIP` when a precondition is missing and name that blocker, for example Chat does not open.
+- Undo: clear the draft, open **Manage skills…**, tick **Show in menu** for **Hiring**, click **Stand-Up** and press Option-Command-Down once.
+
+---
+
+## 4. SOURCE FILES
+
+| File | Role |
+|---|---|
+| [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
+| [`meeting-chat/chat-skills.md`](../../feature-catalog/meeting-chat/chat-skills.md) | Feature catalog entry with the behavior, the source files and the tests |
+
+---
+
+## 5. SOURCE METADATA
+
+- Group: Meeting chat
+- Playbook ID: MUE-277
+- Canonical root source: `manual-testing-playbook.md`
+- Feature file path: `meeting-chat/chat-skills.md`

@@ -2346,6 +2346,22 @@ See [`meeting-chat/chat-sessions.md`](meeting-chat/chat-sessions.md) for full im
 
 ---
 
+### Chat skills
+
+#### Description
+
+The sparkle in the Chat header opens a searchable skills menu grouped by source with a line per skill, and Manage skills shows, hides, reorders, previews, duplicates, edits and deletes them.
+
+#### Current Reality
+
+Added by the fork feature `chat-skills-menu`. It starts at `ChatSkillsMenu` in `chat-skills-menu.swift` and `ChatSkillsManagerView` in `chat-skills-manager-view.swift`. The menu is the app's Menu panel with its filter field, and hiding a skill tidies the menu without taking it from Chat.
+
+#### Source Files
+
+See [`meeting-chat/chat-skills.md`](meeting-chat/chat-skills.md) for full implementation and test file listings.
+
+---
+
 ## 9. DICTIONARY
 
 ### Dictionary in meeting transcripts
@@ -4590,3 +4606,4 @@ The entries below are the fork's. Each line names the fork feature, the entry an
 | `raycast-layout-search-sidebar` | [Application menus](app-shell/app-menus.md) | fork-changed |
 | `cli-ui-inspection` | [Inspect and drive the running window](command-line/ui-inspection.md) | fork-added |
 | `item-context-menu` | [Item context menu](app-shell/item-context-menu.md) | fork-added |
+| `chat-skills-menu` | [Chat skills](meeting-chat/chat-skills.md) | fork-added |

@@ -39,12 +39,24 @@ struct MeetingChatView: View {
     var onInspectorOpenChange: ((Bool) -> Void)? = nil
     @Environment(\.chatPanelRenderExpanded) private var renderExpanded
     @Environment(\.chatSettingsRenderOpen) private var renderSettingsOpen
+    @Environment(\.chatRenderComposerDraft) private var renderComposerDraft
     @State private var expanded = false
     @State private var showHistory = false
     @State private var skillIndex = 0
     @State private var dismissedSkill: MuesliSkillQuery?
     @State private var skillEditor: SkillEditorDraft?
     private var catalog: [MuesliHistoryTask] { MuesliHistoryTask.catalog(custom: appState.config.customMeetingTemplates) }
+    @State private var showSkillsManager = false
+    @State private var skillsMenuOpen = false
+    /// The "/" list in its groups: shown skills for an empty query, every match for a search.
+    private func slashGroups(_ query: MuesliSkillQuery) -> [ChatSkillGroup] {
+        ChatSkillsMenu.slashGroups(query.query, catalog: catalog, order: appState.config.chatSkillOrder,
+                                   hidden: appState.config.chatHiddenSkillIDs)
+    }
+    /// The "/" rows in the order the arrow keys walk them.
+    private func slashMatches(_ query: MuesliSkillQuery) -> [MuesliHistoryTask] {
+        slashGroups(query).flatMap(\.skills)
+    }
     private var skillQuery: MuesliSkillQuery? {
         guard !coordinator.isBusy, !coordinator.isUpdatingChat,
               let query = MuesliSkillQuery.find(in: coordinator.composerDraft, selection: composerSelection),
@@ -277,7 +289,13 @@ struct MeetingChatView: View {
             return false
         }
         .onChange(of: closeInspectorRequest) { _, _ in setInspector(false) }
-        .onAppear { if renderSettingsOpen { setInspector(true) } }
+        .onAppear {
+            if renderSettingsOpen { setInspector(true) }
+            if let draft = renderComposerDraft {
+                coordinator.composerDraft = draft
+                composerSelection = NSRange(location: (draft as NSString).length, length: 0)
+            }
+        }
     }
 
     private var chatContent: some View {
@@ -318,6 +336,9 @@ struct MeetingChatView: View {
                     }
                     skillEditor = nil
                 })
+        }
+        .sheet(isPresented: $showSkillsManager) {
+            ChatSkillsManagerView(appState: appState, controller: controller, onClose: { showSkillsManager = false })
         }
         .sheet(isPresented: $showScope) { MeetingChatScopePicker(scope: coordinator.scope, folders: appState.folders, meetings: coordinator.sourceChoices) { scope in Task { await coordinator.setScope(scope) } } }
         .popover(item: $citation) { source in
@@ -449,22 +470,52 @@ struct MeetingChatView: View {
     }
 
     private func skillsMenuButton(metrics: ChatPopoverMetrics) -> some View {
-        // A borderless menu bridges to an AppKit button that keeps only an Image or Text label,
-        // so the glyph is an SF Symbol at the header's icon size rather than a stroked AIIcon.
-        Menu { skillMenuItems } label: {
-            Image(systemName: "sparkles")
-                .font(.system(size: MuesliTheme.iconLarge))
-                .foregroundStyle(MuesliTheme.textSecondary)
-                .frame(width: metrics.controlSize, height: metrics.controlSize)
-                .contentShape(Rectangle())
+        // The app's Menu panel with its filter field, not a native menu: search, the arrow keys,
+        // Return, Escape and VoiceOver come from the shared panel.
+        MuesliMenuTrigger(itemID: "chat.skills." + surfaceID, title: ChatPopoverCopy.skillsLabel,
+                          sections: skillsMenuSections, keepsSectionTitles: true,
+                          placeholder: ChatSkillsMenu.placeholder, width: MuesliListMetrics.describedPanelWidth,
+                          notice: skillsTip, queryLabel: ChatSkillsMenu.queryLabel, help: ChatPopoverCopy.skillsLabel,
+                          onOpen: { menuOpen = true; skillsMenuOpen = true },
+                          onClose: { menuOpen = false; skillsMenuOpen = false }) {
+            ChatSkillsButtonLabel(isOpen: skillsMenuOpen)
         }
-        .menuStyle(.borderlessButton)
-        .menuIndicator(.hidden)
-        .fixedSize()
         .disabled(coordinator.isBusy)
-        .help(ChatPopoverCopy.skillsLabel)
-        .accessibilityLabel(ChatPopoverCopy.skillsLabel)
         .accessibilityIdentifier(ChatPopoverIdentifiers.historyTasks)
+    }
+
+    /// The first-run tip, until the person closes it once.
+    private var skillsTip: MuesliActionPanelNotice? {
+        guard !UserDefaults.standard.bool(forKey: ChatSkillsMenu.tipDefaultsKey) else { return nil }
+        return MuesliActionPanelNotice(title: ChatSkillsMenu.tipTitle, message: ChatSkillsMenu.tipMessage) {
+            UserDefaults.standard.set(true, forKey: ChatSkillsMenu.tipDefaultsKey)
+        }
+    }
+
+    /// The skills menu: one group per source with a description line and a preview per row, the
+    /// hidden skills kept for a search only, then New skill, Import and Manage skills.
+    private var skillsMenuSections: [MuesliActionSection] {
+        let hidden = Set(appState.config.chatHiddenSkillIDs)
+        var sections = ChatSkillsMenu.groups(catalog, order: appState.config.chatSkillOrder,
+                                             hidden: appState.config.chatHiddenSkillIDs, includeHidden: true).map { group in
+            MuesliActionSection(id: "skills." + group.id, title: group.title, actions: group.skills.map { skill in
+                MuesliAction(id: "skill:" + skill.id, title: skill.title, symbol: skill.icon,
+                             badges: ChatSkillsMenu.badges(skill, isHidden: hidden.contains(skill.id)),
+                             subtitle: skill.summary, preview: ChatSkillsMenu.preview(skill),
+                             isSearchOnly: hidden.contains(skill.id)) {
+                    tagSkill(skill, draft: coordinator.composerDraft)
+                }
+            }, note: group.note)
+        }
+        sections.append(MuesliActionSection(id: "skills.manage", actions: [
+            MuesliAction(id: "skill:new", title: "New skill…", symbol: "plus",
+                         preview: "Write a new skill. It is saved as one of your templates.") { skillEditor = SkillEditorDraft() },
+            MuesliAction(id: "skill:import", title: "Import SKILL.md…", symbol: "square.and.arrow.down",
+                         preview: "Import the instructions of a SKILL.md file as one of your templates.") { importSkill() },
+            MuesliAction(id: "skill:manage", title: ChatSkillsMenu.manageTitle, symbol: "slider.horizontal.3",
+                         preview: "Show, hide, reorder, preview, duplicate, edit and delete skills.") { showSkillsManager = true },
+        ]))
+        return sections
     }
 
     @ViewBuilder
@@ -541,15 +592,6 @@ struct MeetingChatView: View {
         coordinator.prepareContextualDraft(scope: suggestedScope)
         if surface == .panel { expanded = false }
         focusComposer()
-    }
-
-    @ViewBuilder private var skillMenuItems: some View {
-        ForEach(catalog) { skill in
-            Button(skill.title) { tagSkill(skill, draft: coordinator.composerDraft) }
-        }
-        Divider()
-        Button("New skill…") { skillEditor = SkillEditorDraft() }
-        Button("Import SKILL.md…") { importSkill() }
     }
 
     private var history: some View {
@@ -688,13 +730,20 @@ struct MeetingChatView: View {
                 Task { await prepare(action, name: appState.config.userName) }
             }
         }
-        var skills = catalog.map { skill in
-            MuesliAction(id: "skill:" + skill.id, title: skill.title, symbol: "sparkles") {
-                tagSkill(skill, draft: coordinator.composerDraft)
-            }
+        // The same groups and order as the skills menu, without the hidden ones.
+        var skills = ChatSkillsMenu.groups(catalog, order: appState.config.chatSkillOrder,
+                                           hidden: appState.config.chatHiddenSkillIDs).map { group in
+            MuesliActionSection(id: "skills." + group.id, title: group.title, actions: group.skills.map { skill in
+                MuesliAction(id: "skill:" + skill.id, title: skill.title, symbol: skill.icon) {
+                    tagSkill(skill, draft: coordinator.composerDraft)
+                }
+            })
         }
-        skills.append(MuesliAction(id: "skill:new", title: "New skill…", symbol: "plus") { skillEditor = SkillEditorDraft() })
-        skills.append(MuesliAction(id: "skill:import", title: "Import SKILL.md…", symbol: "square.and.arrow.down") { importSkill() })
+        skills.append(MuesliActionSection(id: "skills.manage", actions: [
+            MuesliAction(id: "skill:new", title: "New skill…", symbol: "plus") { skillEditor = SkillEditorDraft() },
+            MuesliAction(id: "skill:import", title: "Import SKILL.md…", symbol: "square.and.arrow.down") { importSkill() },
+            MuesliAction(id: "skill:manage", title: ChatSkillsMenu.manageTitle, symbol: "slider.horizontal.3") { showSkillsManager = true },
+        ]))
         return [MuesliActionSection(id: "plus", actions: [
             MuesliAction(id: "attach-files", title: "Attach files…", symbol: "paperclip",
                          identifier: ChatPopoverIdentifiers.attachFiles) { showFilePicker = true },
@@ -703,7 +752,7 @@ struct MeetingChatView: View {
             MuesliAction(id: "prepare", title: "Prepare a question…", symbol: "wrench.adjustable",
                          children: [MuesliActionSection(id: "prepare", actions: prepare)]),
             MuesliAction(id: "skills", title: "Skills…", symbol: "sparkles",
-                         children: [MuesliActionSection(id: "skills", actions: skills)]),
+                         children: skills),
         ])]
     }
 
@@ -760,34 +809,32 @@ struct MeetingChatView: View {
         return actions
     }
 
+    /// The "/" list: the skills menu's groups, rows and description lines under the composer,
+    /// walked by the composer's own arrow keys because the caret stays in the editor.
     private func skillSuggestions(_ query: MuesliSkillQuery) -> some View {
-        let matches = query.matches(in: catalog)
-        return VStack(alignment: .leading, spacing: 1) {
+        let groups = slashGroups(query)
+        let matches = groups.flatMap(\.skills)
+        let hidden = Set(appState.config.chatHiddenSkillIDs)
+        return VStack(alignment: .leading, spacing: 0) {
             ScrollViewReader { proxy in
                 ScrollView {
-                    VStack(alignment: .leading, spacing: 1) {
+                    VStack(alignment: .leading, spacing: 0) {
                         if matches.isEmpty {
-                            Text("No matching skills").font(MuesliTheme.callout()).padding(rem(8))
-                        } else {
-                            ForEach(Array(matches.enumerated()), id: \.element.id) { index, skill in
-                                Button { chooseSkill(skill, query: query) } label: {
-                                    HStack(spacing: rem(8)) {
-                                        Image(systemName: skill.icon).foregroundStyle(MuesliTheme.accentText)
-                                        Text(skill.title).font(MuesliTheme.callout()).lineLimit(1)
-                                        Spacer(minLength: rem(4))
-                                        if skill.personal { Text("Personal").font(MuesliTheme.caption()).foregroundStyle(MuesliTheme.textSecondary) }
-                                        if index == skillIndex {
-                                            Image(systemName: "return").foregroundStyle(MuesliTheme.textSecondary)
-                                                .accessibilityHidden(true)
-                                        }
-                                    }
-                                    .padding(.horizontal, rem(8))
-                                    .frame(maxWidth: .infinity, minHeight: rem(26), alignment: .leading)
-                                    .background(index == skillIndex ? MuesliTheme.surfaceSelected : Color.clear,
-                                                in: RoundedRectangle(cornerRadius: rem(5)))
-                                    .contentShape(Rectangle())
-                                }
-                                .buttonStyle(.plain)
+                            Text("No matching skills")
+                                .font(MuesliTheme.callout())
+                                .foregroundStyle(MuesliTheme.textTertiary)
+                                .padding(rem(10))
+                        }
+                        ForEach(groups) { group in
+                            MuesliActionSectionHeader(title: group.title, note: group.note)
+                            ForEach(group.skills) { skill in
+                                let index = matches.firstIndex(of: skill) ?? 0
+                                MuesliActionRow(
+                                    action: MuesliAction(id: skill.id, title: skill.title, symbol: skill.icon,
+                                                         badges: ChatSkillsMenu.badges(skill, isHidden: hidden.contains(skill.id)),
+                                                         subtitle: skill.summary),
+                                    isSelected: index == skillIndex
+                                ) { chooseSkill(skill, query: query) }
                                 .id(skill.id)
                                 .muesliItemContextMenu(
                                     itemID: "chat-skill-\(skill.id)",
@@ -800,30 +847,47 @@ struct MeetingChatView: View {
                             }
                         }
                     }
+                    .padding(rem(MuesliListMetrics.actionPanelPadding))
                 }
-                .frame(height: CGFloat(min(5, max(matches.count, 1))) * rem(27))
+                .frame(height: min(rem(ChatSkillsMenu.slashListMaxHeight), slashListHeight(groups)))
                 .onChange(of: skillIndex) { _, index in
                     if matches.indices.contains(index) { proxy.scrollTo(matches[index].id) }
                 }
             }
-            HStack {
-                Button("New skill…") { skillEditor = SkillEditorDraft(name: query.query) }
-                Spacer()
+            Rectangle().fill(MuesliTheme.listHairline).frame(height: MuesliListMetrics.actionPanelHairline)
+            HStack(spacing: rem(4)) {
+                Button(query.query.isEmpty ? "New skill…" : "New skill “\(query.query)”…") { skillEditor = SkillEditorDraft(name: query.query) }
                 Button("Import…") { importSkill() }
-            }.buttonStyle(.plain).font(MuesliTheme.caption()).padding(rem(6))
+                Spacer(minLength: rem(4))
+                Button("Manage…") { showSkillsManager = true }
+            }
+            .buttonStyle(.muesli(.quiet))
+            .font(MuesliTheme.font(size: 12))
+            .padding(rem(6))
         }
-        .padding(rem(4))
-        .frame(maxWidth: rem(248), alignment: .leading)
-        .background(MuesliTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: rem(8)))
-        .overlay(RoundedRectangle(cornerRadius: rem(8)).stroke(MuesliTheme.surfaceBorder).allowsHitTesting(false))
+        // The described width when the column has it, narrower in the default chat window, so
+        // the list never runs past the composer's edge.
+        .frame(maxWidth: rem(MuesliListMetrics.describedPanelWidth), alignment: .leading)
+        .background(MuesliTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: rem(12)))
+        .overlay(RoundedRectangle(cornerRadius: rem(12)).strokeBorder(MuesliTheme.listBorder, lineWidth: 1).allowsHitTesting(false))
+        .clipShape(RoundedRectangle(cornerRadius: rem(12)))
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(ChatPopoverCopy.skillsLabel)
         .accessibilityIdentifier(ChatPopoverIdentifiers.skillSuggestions)
+    }
+
+    /// The "/" list's natural height: its headers, its rows and the list padding.
+    private func slashListHeight(_ groups: [ChatSkillGroup]) -> CGFloat {
+        let rows = CGFloat(groups.reduce(0) { $0 + $1.skills.count })
+        let list = CGFloat(groups.count) * MuesliContextMenuLayout.headerHeight
+            + rows * MuesliListMetrics.actionPanelTwoLineRowHeight + 2 * MuesliListMetrics.actionPanelPadding
+        return rem(max(list, MuesliListMetrics.actionPanelRowHeight + 2 * MuesliListMetrics.actionPanelPadding))
     }
 
     private func editSkill(_ skill: MuesliHistoryTask, duplicate: Bool) {
         do {
-            skillEditor = SkillEditorDraft(editID: duplicate ? nil : String(skill.id.dropFirst("template-".count)),
-                name: duplicate ? skill.title + " copy" : skill.title,
-                prompt: try skill.loadInstructions(), icon: skill.icon)
+            skillEditor = try ChatSkillsMenu.editorDraft(for: skill, duplicate: duplicate,
+                                                         custom: appState.config.customMeetingTemplates)
         } catch { coordinator.errorMessage = error.localizedDescription }
     }
 
@@ -840,7 +904,7 @@ struct MeetingChatView: View {
     }
 
     private func chooseSkill(_ skill: MuesliHistoryTask, query: MuesliSkillQuery) {
-        guard skillQuery == query, query.matches(in: catalog).contains(skill) else { return }
+        guard skillQuery == query, slashMatches(query).contains(skill) else { return }
         // Like @ attachments, the edit goes through the native text sync/undo path.
         // Picking a skill never sends a chat turn or invokes a provider.
         tagSkill(skill, draft: query.removing(from: coordinator.composerDraft))
@@ -935,13 +999,13 @@ struct MeetingChatView: View {
     }
 
     private func handleComposerKey(_ key: MeetingChatComposerEditor.Key) -> Bool {
-        if let query = skillQuery, query.interceptsSubmission(in: catalog) {
+        if let query = skillQuery, !slashMatches(query).isEmpty {
             switch key {
             case .up: skillIndex = max(0, skillIndex - 1)
-            case .down: skillIndex = min(max(0, query.matches(in: catalog).count - 1), skillIndex + 1)
+            case .down: skillIndex = min(max(0, slashMatches(query).count - 1), skillIndex + 1)
             case .escape: dismissedSkill = query
             case .choose, .send, .tab:
-                if query.matches(in: catalog).indices.contains(skillIndex) { chooseSkill(query.matches(in: catalog)[skillIndex], query: query) }
+                if slashMatches(query).indices.contains(skillIndex) { chooseSkill(slashMatches(query)[skillIndex], query: query) }
             }
             return true
         }
@@ -976,8 +1040,8 @@ struct MeetingChatView: View {
     }
 
     private func send() {
-        if let query = skillQuery, query.interceptsSubmission(in: catalog) {
-            if query.matches(in: catalog).indices.contains(skillIndex) { chooseSkill(query.matches(in: catalog)[skillIndex], query: query) }
+        if let query = skillQuery, !slashMatches(query).isEmpty {
+            if slashMatches(query).indices.contains(skillIndex) { chooseSkill(slashMatches(query)[skillIndex], query: query) }
             return
         }
         guard !coordinator.isBusy, !coordinator.isUpdatingChat else { return }

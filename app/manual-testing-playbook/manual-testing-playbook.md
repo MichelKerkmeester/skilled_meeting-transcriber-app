@@ -2295,7 +2295,7 @@ Desired user-visible outcome: The notes become a generated summary with several 
 
 ---
 
-## 13. MEETING CHAT (`MUE-112..MUE-121`)
+## 13. MEETING CHAT (`MUE-112..MUE-121`, `MUE-277`)
 
 ### MUE-112 | Chat about meetings
 
@@ -2456,6 +2456,22 @@ Desired user-visible outcome: The chat is listed, renamed to `Lantern check-in`,
 #### Test Execution
 > **Feature File:** [MUE-121](meeting-chat/chat-sessions.md)
 > **Catalog:** [meeting-chat/chat-sessions.md](../feature-catalog/meeting-chat/chat-sessions.md)
+
+### MUE-277 | Chat skills
+
+#### Description
+The sparkle opens a grouped skills menu with a line per skill, a skill hidden in **Manage skills** leaves the menu and the empty "/" list but a search still finds it marked **Hidden**, and picking a skill tags the draft without sending.
+
+#### Scenario Contract
+Prompt: `I want to see what each chat skill does, hide one I never use and still find it when I search.`
+
+Needs: none
+
+Desired user-visible outcome: The menu shows **From your history**, **Meeting templates** and **Yours** with a line per skill, **Hiring** leaves the menu once hidden and a search still finds it marked **Hidden**, and picking it only tags the draft.
+
+#### Test Execution
+> **Feature File:** [MUE-277](meeting-chat/chat-skills.md)
+> **Catalog:** [meeting-chat/chat-skills.md](../feature-catalog/meeting-chat/chat-skills.md)
 
 ---
 
@@ -4894,3 +4910,4 @@ Each [feature catalog](../feature-catalog/feature-catalog.md) entry names the au
 | MUE-271 | Microphone bleed filter | Meeting recording | [MUE-271](meeting-recording/bleed-filter.md) |
 | MUE-272 | Repair a stored meeting transcript | Meeting recording | [MUE-272](meeting-recording/microphone-bleed-filter.md) |
 | MUE-276 | Item context menu | App shell | [MUE-276](app-shell/item-context-menu.md) |
+| MUE-277 | Chat skills | Meeting chat | [MUE-277](meeting-chat/chat-skills.md) |

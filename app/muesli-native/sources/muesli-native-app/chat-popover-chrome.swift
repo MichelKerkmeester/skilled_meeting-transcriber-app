@@ -182,6 +182,28 @@ struct ChatHeaderBar<Leading: View, ModelChip: View, Skills: View, Trailing: Vie
     }
 }
 
+// MARK: - 2A. SKILLS BUTTON
+/// The sparkle in the header's grouped control. It is the label of a Menu panel trigger, so it
+/// draws the header button's hover and pressed fills itself, and stays filled while the skills
+/// menu is open, as the settings button does while its panel is open.
+struct ChatSkillsButtonLabel: View {
+    var isOpen = false
+    @State private var hovering = false
+    @Environment(\.isEnabled) private var isEnabled
+
+    var body: some View {
+        let metrics = ChatPopoverMetrics.live
+        Image(systemName: "sparkles")
+            .font(.system(size: MuesliTheme.iconLarge))
+            .foregroundStyle(isEnabled ? MuesliTheme.textSecondary : MuesliTheme.textTertiary)
+            .frame(width: metrics.controlSize, height: metrics.controlSize)
+            .background(isOpen ? MuesliTheme.surfaceSelected : (hovering && isEnabled ? MuesliTheme.backgroundHover : Color.clear),
+                        in: RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium))
+            .contentShape(Rectangle())
+            .onHover { hovering = $0 }
+    }
+}
+
 // MARK: - 3. MESSAGE VIEW
 enum ChatMessageRole: Equatable {
     case user

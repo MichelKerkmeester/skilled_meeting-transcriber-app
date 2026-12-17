@@ -1,0 +1,67 @@
+---
+title: "Chat skills"
+description: "The sparkle in the Chat header opens a searchable skills menu grouped by source with a line per skill, and Manage skills shows, hides, reorders, previews, duplicates, edits and deletes them."
+trigger_phrases:
+  - "chat skills"
+  - "chat skills menu"
+  - "manage skills"
+  - "hide a skill"
+  - "slash skills"
+version: 1.0.0.0
+---
+
+# Chat skills
+
+## 1. OVERVIEW
+
+The sparkle in the Chat header opens a searchable skills menu grouped by source with a line per skill, and Manage skills shows, hides, reorders, previews, duplicates, edits and deletes them.
+
+A skill is a set of saved instructions. Picking one writes its tag in front of the draft and sends nothing. The menu answers what a skill is, where it comes from, what it does and how to manage it, in the Chat window where the person already is.
+
+---
+
+## 2. HOW IT WORKS
+
+`MuesliHistoryTask.catalog` gives every skill a source. **From your history** holds the five bundled skills with a `SKILL.md`. **Meeting templates** holds Meeting summary and the five built-in templates. **Yours** holds the person's own templates, made by hand or imported. Each skill carries one line that says what it does. Built-in templates now have a real line in place of their category word, and a custom template has an optional `description` and an `origin` of made or imported, decoded with defaults so an older config still loads.
+
+The sparkle is a `MuesliMenuTrigger` that opens the app's Menu panel with its filter field, not a native menu. The panel lists the groups with a quiet note after each title, a description line under each row, and a preview part under the list that says what the highlighted skill reads and that it inserts its tag without sending. The first time it opens, a tip says "Skills are saved instructions." until the person closes it. New skill…, Import SKILL.md… and Manage skills… close the list. The filter matches the title and the description, so a search finds a skill by what it does. The arrow keys, Return, Escape and VoiceOver come from the shared panel. The slot stays one icon button next to the chat settings button, so the model chip keeps its room.
+
+Typing "/" at the start of a composer line shows the same groups and rows under the composer, filtered on the title, the description and the tag. An empty query lists the shown skills, and typed letters also find a hidden one, marked **Hidden**. The plus menu's Skills… page uses the same groups and order.
+
+**Manage skills…** opens a sheet in the Chat window. The list groups every skill by source with a **Show in menu** box and a drag handle. Option-Command-Up and Option-Command-Down move the selected skill inside its group, Space shows or hides it and Escape closes the sheet. The detail pane shows the source, the line, **Shown in menu**, what it **Reads**, what it is **Also used for**, its tag and its instructions. A built-in skill offers **Duplicate to edit…** and, for a template, **Open in Templates**. One of yours also offers **Edit…** and **Delete…**, with a note that a template change also changes meeting summaries.
+
+Hiding a skill removes it from the menu, the "/" list and the plus menu only. Chat may still choose a hidden skill by itself, because its own skill list is unchanged. The hidden ids and the order are `chat_hidden_skill_ids` and `chat_skill_order` in the config. An id missing from the order keeps its catalog place after the ordered ones, so a new template appears at the end of its group. Importing a `SKILL.md` now keeps its `description:` line as the skill's line and marks it imported.
+
+---
+
+## 3. SOURCE FILES
+
+### Implementation
+
+| File | Layer | Role |
+|---|---|---|
+| `muesli-native/sources/muesli-native-app/chat-skills-menu.swift` | Shared | line 23: ChatSkillsMenu groups, orders, hides and matches skills and writes the preview |
+| `muesli-native/sources/muesli-native-app/chat-skills-manager-view.swift` | Handler | line 42: ChatSkillsManagerView holds the Manage skills sheet |
+| `muesli-native/sources/muesli-native-app/meeting-chat-view.swift` | Handler | Opens the skills menu from the sparkle, shows the "/" list and presents the sheet |
+| `muesli-native/sources/muesli-native-app/muesli-list-components.swift` | Shared | line 1012: MuesliActionRow draws a Menu panel row with its description line |
+| `muesli-native/sources/muesli-core/muesli-history-skill.swift` | Shared | line 51: catalog gives each skill its source, line and origin |
+| `muesli-native/sources/muesli-core/meeting-templates.swift` | Shared | Holds the built-in template lines and a custom template's description and origin |
+
+### Validation And Tests
+
+| File | Role |
+|---|---|
+| `muesli-native/tests/muesli-tests/chat-skills-menu-tests.swift` | Grouping, order, moves and drops, hiding, "/" matching on the description, config and template coding, the import, the panel filter and heights, the sheet keys and no native menu |
+
+---
+
+## 4. SOURCE METADATA
+
+- Group: Meeting chat
+- Canonical catalog source: `feature-catalog.md`
+- Feature file path: `meeting-chat/chat-skills.md`
+- Origin: fork-added (chat-skills-menu)
+
+Related references:
+- [meeting-chat.md](meeting-chat.md) - Asks and answers questions about saved meetings
+- [chat-model-picker.md](chat-model-picker.md) - Chooses the model and settings of a chat

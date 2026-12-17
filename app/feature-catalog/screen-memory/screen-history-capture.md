@@ -50,7 +50,7 @@ The "Check screen every" menu in Time Turner settings chooses the interval. "Pau
 | `muesli-native/sources/muesli-native-app/time-turner-page.swift` | Handler | line 9: TimeTurnerPage shows the History tab and the selected day |
 | `muesli-native/sources/muesli-native-app/time-turner-settings-view.swift` | Handler | line 14: TimeTurnerSettingsView holds the interval and inactivity controls |
 | `muesli-native/sources/muesli-native-app/muesli-settings-definitions.swift` | Shared | registers the "Check screen every" setting and the inactivity pause toggle |
-| `muesli-native/sources/muesli-native-app/models.swift` | Shared | line 2476: timeTurnerInterval stores the interval value |
+| `muesli-native/sources/muesli-native-app/models.swift` | Shared | line 2482: timeTurnerInterval stores the interval value |
 
 ### Validation And Tests
 

@@ -6,22 +6,39 @@ import Foundation
 
 /// One invocation descriptor for bundled history skills and existing meeting templates.
 public struct MuesliHistoryTask: Hashable, Sendable, Identifiable {
+    /// Where a skill comes from, which decides its group in Chat and what the person may change.
+    public enum Source: String, CaseIterable, Sendable {
+        /// Bundled with the app, with a SKILL.md that reads saved history. Read-only.
+        case history
+        /// The default summary structure and the built-in meeting templates. Read-only.
+        case template
+        /// The person's own templates, made by hand or imported. Editable and deletable.
+        case yours
+    }
+
     public let id: String
     public let title: String
+    /// One line that says what the skill does. Chat shows it under the title, matches a search
+    /// on it, and the model reads it when it chooses a skill by itself.
     public let summary: String
     public let icon: String
     public let personal: Bool
     public let templatePrompt: String?
+    public let source: Source
+    /// True for a custom template that came from a SKILL.md file.
+    public let imported: Bool
     public var version: Int { 1 }
 
     private init(_ id: String, _ title: String, _ summary: String, icon: String = "sparkles",
-                 personal: Bool = false, templatePrompt: String? = nil) {
+                 personal: Bool = false, templatePrompt: String? = nil, source: Source = .history, imported: Bool = false) {
         self.id = id
         self.title = title
         self.summary = summary
         self.icon = icon
         self.personal = personal
         self.templatePrompt = templatePrompt
+        self.source = source
+        self.imported = imported
     }
 
     public static let dailyRecap = Self("daily-recap", "Daily recap", "A summary of your day’s work, decisions and possible next steps.")
@@ -32,10 +49,23 @@ public struct MuesliHistoryTask: Hashable, Sendable, Identifiable {
     public static let allCases = [dailyRecap, resumeWork, projectBrief, followUps, findMeetings]
 
     package static func catalog(custom: [CustomMeetingTemplate]) -> [Self] {
-        allCases + MeetingTemplates.allDefinitions(customTemplates: custom).map { template in
-            Self("template-" + template.id, template.kind == .auto ? "Meeting summary" : template.title,
-                 template.category ?? "Meeting template", icon: template.icon, personal: template.kind == .custom, templatePrompt: template.promptBody)
+        let origins = Dictionary(custom.map { ($0.id, $0.origin) }, uniquingKeysWith: { first, _ in first })
+        return allCases + MeetingTemplates.allDefinitions(customTemplates: custom).map { template in
+            let personal = template.kind == .custom
+            let imported = personal && origins[template.id] == .imported
+            return Self("template-" + template.id, template.kind == .auto ? "Meeting summary" : template.title,
+                        template.summary ?? fallbackSummary(personal: personal, imported: imported, category: template.category),
+                        icon: template.icon, personal: personal, templatePrompt: template.promptBody,
+                        source: personal ? .yours : .template, imported: imported)
         }
+    }
+
+    /// The line a template without a description of its own shows: a category word says nothing
+    /// about what a template does, so the person's own templates say where they came from.
+    static func fallbackSummary(personal: Bool, imported: Bool, category: String?) -> String {
+        if imported { return "Imported from a SKILL.md file." }
+        if personal { return "A template you made." }
+        return category.map { "A \($0.lowercased()) meeting template." } ?? "A meeting template."
     }
 
     public func loadInstructions() throws -> String {

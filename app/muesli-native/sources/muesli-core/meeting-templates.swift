@@ -12,19 +12,40 @@ package struct CustomMeetingTemplate: Codable, Equatable, Identifiable, Sendable
     package var prompt: String
     package var icon: String
     package var skeleton: String?
+    /// One line that says what the template is for, shown under its name in Chat's skills menu.
+    /// Nil on templates saved before the line existed, which fall back to a generic line.
+    package var summary: String?
+    /// Whether the person wrote the template or imported it from a SKILL.md file.
+    package var origin: Origin?
+
+    package enum Origin: String, Codable, Sendable {
+        case made
+        case imported
+    }
 
     package init(
         id: String = UUID().uuidString,
         name: String,
         prompt: String,
         icon: String = MeetingTemplates.customIconFallback,
-        skeleton: String? = nil
+        skeleton: String? = nil,
+        summary: String? = nil,
+        origin: Origin? = nil
     ) {
         self.id = id
         self.name = name
         self.prompt = prompt
         self.icon = MeetingTemplates.normalizedCustomIcon(named: icon)
         self.skeleton = MeetingTemplateSkeletonValidator.normalized(skeleton)
+        self.summary = Self.normalizedSummary(summary)
+        self.origin = origin
+    }
+
+    /// A summary is one trimmed line, and an empty one is no summary at all.
+    package static func normalizedSummary(_ raw: String?) -> String? {
+        guard let line = raw?.split(whereSeparator: \.isNewline).first?
+            .trimmingCharacters(in: .whitespaces), !line.isEmpty else { return nil }
+        return String(line.prefix(200))
     }
 
     private enum CodingKeys: String, CodingKey {
@@ -33,6 +54,8 @@ package struct CustomMeetingTemplate: Codable, Equatable, Identifiable, Sendable
         case prompt
         case icon
         case skeleton
+        case summary = "description"
+        case origin
     }
 
     package init(from decoder: Decoder) throws {
@@ -46,6 +69,10 @@ package struct CustomMeetingTemplate: Codable, Equatable, Identifiable, Sendable
         skeleton = MeetingTemplateSkeletonValidator.normalized(
             try c.decodeIfPresent(String.self, forKey: .skeleton)
         )
+        // Both fields are optional, so a config written before they existed still loads, and an
+        // origin this build does not know reads as unknown rather than failing the whole list.
+        summary = Self.normalizedSummary(try? c.decodeIfPresent(String.self, forKey: .summary))
+        origin = (try? c.decodeIfPresent(String.self, forKey: .origin)).flatMap { $0.flatMap(Origin.init(rawValue:)) }
     }
 
     package func encode(to encoder: Encoder) throws {
@@ -56,6 +83,12 @@ package struct CustomMeetingTemplate: Codable, Equatable, Identifiable, Sendable
         try c.encode(MeetingTemplates.normalizedCustomIcon(named: icon), forKey: .icon)
         if let skeleton {
             try c.encode(skeleton, forKey: .skeleton)
+        }
+        if let summary {
+            try c.encode(summary, forKey: .summary)
+        }
+        if let origin {
+            try c.encode(origin, forKey: .origin)
         }
     }
 }
@@ -79,7 +112,8 @@ package struct MeetingTemplateSnapshot: Equatable, Sendable {
 
 // MARK: - 4. MEETING TEMPLATE DEFINITION
 package struct MeetingTemplateDefinition: Identifiable, Equatable, Sendable {
-    package init(id: String, title: String, category: String?, icon: String, kind: MeetingTemplateKind, promptBody: String, skeleton: String? = nil) {
+    package init(id: String, title: String, category: String?, icon: String, kind: MeetingTemplateKind, promptBody: String,
+                 skeleton: String? = nil, summary: String? = nil) {
         self.id = id
         self.title = title
         self.category = category
@@ -87,6 +121,7 @@ package struct MeetingTemplateDefinition: Identifiable, Equatable, Sendable {
         self.kind = kind
         self.promptBody = promptBody
         self.skeleton = skeleton
+        self.summary = summary
     }
 
     package let id: String
@@ -96,6 +131,8 @@ package struct MeetingTemplateDefinition: Identifiable, Equatable, Sendable {
     package let kind: MeetingTemplateKind
     package let promptBody: String
     package let skeleton: String?
+    /// One line that says what the template produces, for the skills menu and the model's skill list.
+    package let summary: String?
 
     package var snapshot: MeetingTemplateSnapshot {
         MeetingTemplateSnapshot(
@@ -143,7 +180,8 @@ package enum MeetingTemplates {
 
         ## Notable Quotes
         - Any important or notable statements, if applicable
-        """
+        """,
+        summary: "The default structure: overview, decisions, action items."
     )
 
     package static let builtIns: [MeetingTemplateDefinition] = [
@@ -191,7 +229,8 @@ package enum MeetingTemplates {
 
             ## Manager Notes
             - Coaching, feedback, or context that should be remembered
-            """
+            """,
+            summary: "Check-in, updates, feedback and next steps."
         ),
         MeetingTemplateDefinition(
             id: "customer-discovery",
@@ -237,7 +276,8 @@ package enum MeetingTemplates {
 
             ## Next Steps
             {{action_items}}
-            """
+            """,
+            summary: "The customer's context, pains, workflow and buying signals."
         ),
         MeetingTemplateDefinition(
             id: "hiring",
@@ -283,7 +323,8 @@ package enum MeetingTemplates {
 
             ## Decision and Next Steps
             {{decisions}}
-            """
+            """,
+            summary: "Candidate summary: strengths, concerns and a clear signal."
         ),
         MeetingTemplateDefinition(
             id: "stand-up",
@@ -323,7 +364,8 @@ package enum MeetingTemplates {
 
             ## Coordination Notes
             {{decisions}}
-            """
+            """,
+            summary: "Yesterday, today, blockers and who needs to coordinate."
         ),
         MeetingTemplateDefinition(
             id: "weekly-team-meeting",
@@ -369,7 +411,8 @@ package enum MeetingTemplates {
 
             ## Action Items
             {{action_items}}
-            """
+            """,
+            summary: "The week's progress, decisions, risks and action items."
         ),
     ]
 
@@ -426,7 +469,8 @@ package enum MeetingTemplates {
             icon: normalizedCustomIcon(named: customTemplate.icon),
             kind: .custom,
             promptBody: customTemplate.prompt,
-            skeleton: customTemplate.skeleton
+            skeleton: customTemplate.skeleton,
+            summary: customTemplate.summary
         )
     }
 

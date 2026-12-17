@@ -154,15 +154,19 @@ package enum CustomMeetingTemplateCodec {
                 let template = templates[index]
                 if template.prompt == importedTemplate.prompt
                     && template.icon == importedTemplate.icon
-                    && template.skeleton == skeleton {
+                    && template.skeleton == skeleton
+                    && (importedTemplate.summary == nil || template.summary == importedTemplate.summary) {
                     skippedCount += 1
                 } else {
+                    // A file without a description keeps the one the person already wrote.
                     templates[index] = CustomMeetingTemplate(
                         id: template.id,
                         name: template.name,
                         prompt: importedTemplate.prompt,
                         icon: importedTemplate.icon,
-                        skeleton: skeleton
+                        skeleton: skeleton,
+                        summary: importedTemplate.summary ?? template.summary,
+                        origin: template.origin
                     )
                     updatedNames.append(template.name)
                     updatedCount += 1
@@ -175,7 +179,9 @@ package enum CustomMeetingTemplateCodec {
                         name: name,
                         prompt: importedTemplate.prompt,
                         icon: importedTemplate.icon,
-                        skeleton: skeleton
+                        skeleton: skeleton,
+                        summary: importedTemplate.summary,
+                        origin: importedTemplate.origin
                     )
                 )
                 addedCount += 1

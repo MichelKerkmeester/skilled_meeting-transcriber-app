@@ -232,6 +232,7 @@ enum ChatPopoverKeys {
 enum ChatPopoverIdentifiers {
     static let historyTasks = "chat.historyTasks"
     static let skillSuggestions = "chat.skillSuggestions"
+    static let skillsManager = "chat.skillsManager"
     static let search = "chat.search"
     static let find = "chat.find"
     static let scope = "meeting-chat-scope"
@@ -288,6 +289,12 @@ private struct ChatSettingsRenderOpenKey: EnvironmentKey {
     static let defaultValue = false
 }
 
+/// A draft the screenshot reference types into the composer with the caret at its end, so the
+/// "/" list is drawn as the person sees it. The app never sets it.
+private struct ChatRenderComposerDraftKey: EnvironmentKey {
+    static let defaultValue: String? = nil
+}
+
 extension EnvironmentValues {
     var chatPanelRenderExpanded: Bool {
         get { self[ChatPanelRenderExpandedKey.self] }
@@ -297,5 +304,10 @@ extension EnvironmentValues {
     var chatSettingsRenderOpen: Bool {
         get { self[ChatSettingsRenderOpenKey.self] }
         set { self[ChatSettingsRenderOpenKey.self] = newValue }
+    }
+
+    var chatRenderComposerDraft: String? {
+        get { self[ChatRenderComposerDraftKey.self] }
+        set { self[ChatRenderComposerDraftKey.self] = newValue }
     }
 }

@@ -1137,6 +1137,31 @@
     <dt>Composer and instructions</dt><dd><a href="https://www.untitledui.com/react/components/textareas">Untitled UI Textareas</a> supplies the label, hint, empty prompt and focus border. <a href="https://react-aria.adobe.com/TextField">React Aria TextField</a> keeps a spoken label when the prompt disappears. Native editing keys stay with the editor. Command-Return sends. Return chooses a visible suggestion or inserts a new line.</dd>
   </dl>
 
+  <h3 id="skills-menu">Described List and Skills Menu</h3>
+  <p style="font-size:13px;color:var(--text-secondary);margin-bottom:12px">How a list whose rows need a word about what each does is drawn on the Menu panel, so search, keys and VoiceOver come from the panel. First used by Chat's skills menu, its "/" list and the Manage skills sheet. Code: <code>MuesliActionRow</code>, <code>MuesliActionSectionHeader</code>, <code>MuesliActionPanelNoticeView</code> and <code>MuesliActionPanelPreview</code> in <code>muesli-list-components.swift</code>, the trigger and height estimate in <code>muesli-item-context-menu.swift</code>, and <code>chat-skills-menu.swift</code> and <code>chat-skills-manager-view.swift</code>. Reference: Untitled UI's advanced dropdown search and Base UI's menu with a filter Input, List and Empty part, with React Aria's Autocomplete for the keys.</p>
+  <div class="component-preview" style="padding:16px;display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap">
+    <div style="width:440px;background:var(--bg-raised);border:1px solid #444140;border-radius:12px;overflow:hidden;font-size:13px">
+      <div style="padding:9px 10px;color:var(--text-tertiary);border-bottom:1px solid #2A2725">Search skills&hellip;</div>
+      <div style="margin:8px;padding:10px;border-radius:8px;background:#201C19;font-size:12px;color:var(--text-secondary);display:flex;gap:10px"><span><b style="color:var(--text-primary)">Skills are saved instructions.</b> Pick one, add your question, then send.</span><span style="margin-left:auto;color:var(--text-tertiary)">&#x2715;</span></div>
+      <div style="padding:6px 10px 3px;font-size:11px;color:var(--text-secondary)">From your history <span style="color:var(--text-tertiary);font-weight:400">Built in</span></div>
+      <div style="display:flex;gap:10px;margin:0 4px;padding:6px;border-radius:7px;background:#26221F"><span style="color:var(--text-secondary)">&#x2726;</span><span><span style="color:var(--text-primary);font-weight:500">Daily recap</span><br><span style="font-size:12px;color:var(--text-tertiary)">A summary of your day&rsquo;s work, decisions and possible next steps.</span></span><span style="margin-left:auto;font-size:11px;color:var(--text-tertiary)">&#x21B5;</span></div>
+      <div style="display:flex;gap:10px;margin:0 4px;padding:6px"><span style="color:var(--text-secondary)">&#x2726;</span><span><span style="color:var(--text-primary);font-weight:500">Project brief</span> <span style="font-size:11px;color:var(--text-secondary);background:#201C19;padding:1px 6px;border-radius:6px">Needs a topic</span><br><span style="font-size:12px;color:var(--text-tertiary)">Bring together the day&rsquo;s context for a project or topic.</span></span></div>
+      <div style="padding:6px 10px 3px;font-size:11px;color:var(--text-secondary)">Meeting templates <span style="color:var(--text-tertiary);font-weight:400">Shape a summary in Chat</span></div>
+      <div style="display:flex;gap:10px;margin:0 4px 6px;padding:6px"><span style="color:var(--text-secondary)">&#x25CE;</span><span><span style="color:var(--text-primary);font-weight:500">Hiring</span> <span style="font-size:11px;color:var(--text-secondary);background:#201C19;padding:1px 6px;border-radius:6px">&#x2298; Hidden</span><br><span style="font-size:12px;color:var(--text-tertiary)">Candidate summary: strengths, concerns and a clear signal.</span></span></div>
+      <div style="padding:10px 14px;font-size:12px;color:var(--text-secondary);background:#1C1916;border-top:1px solid #2A2725">Reads today&rsquo;s meetings and enabled history. Inserts Daily recap into the message. Nothing is sent until you send.</div>
+    </div>
+  </div>
+  <table>
+    <tr><th>Part</th><th>Tokens and values</th></tr>
+    <tr><td>Row with a description</td><td><code>MuesliAction.subtitle</code>: Inter 12 <code>textTertiary</code> under the 13 medium title, one line, tail truncated. The row is <code>actionPanelTwoLineRowHeight</code>, 46pt, with 6pt vertical padding. The filter matches title and description. States: rest, highlighted on the <code>surfaceSelected</code> plate with the return key, disabled in <code>textTertiary</code>.</td></tr>
+    <tr><td>Group note</td><td><code>MuesliActionSection.note</code>: Inter 11 <code>textTertiary</code> after the title in <code>metadata</code> <code>textSecondary</code>, read with the title as one header.</td></tr>
+    <tr><td>Search-only row</td><td><code>isSearchOnly</code>: out of an empty query, in for a match, marked with a neutral badge and glyph such as Hidden.</td></tr>
+    <tr><td>Notice</td><td><code>MuesliActionPanelNotice</code>: bold <code>textPrimary</code> title and <code>textSecondary</code> sentence in Inter 12 on <code>surfacePrimary</code> at <code>cornerMedium</code>, 10pt padding, a 10pt close glyph labelled "Dismiss tip". Shown on the first page only.</td></tr>
+    <tr><td>Preview footer</td><td><code>MuesliAction.preview</code> of the highlighted row: up to three lines of Inter 12 <code>textSecondary</code> on <code>backgroundHover</code> behind a hairline, 14 by 10pt padding, read by VoiceOver as "Preview".</td></tr>
+    <tr><td>Size</td><td><code>describedPanelWidth</code> 440pt. The estimate counts 46pt rows and adds <code>actionPanelNoticeHeight</code> 76pt and <code>actionPanelPreviewHeight</code> 58pt to the cap.</td></tr>
+    <tr><td>Manage sheet</td><td>760 by 600pt on <code>backgroundBase</code>: a header with the title in <code>title2</code>, help in <code>callout</code> and secondary, primary and quiet buttons, a 260pt list with group headers, a native checkbox and a drag handle per row on the selection plate, and a detail pane of 100pt labels in <code>textTertiary</code> with values in <code>textPrimary</code>. Option-Command-Up and Down reorder, Space shows or hides, Escape closes.</td></tr>
+  </table>
+
 </section>
 
 <!-- 7. ANIMATION -->

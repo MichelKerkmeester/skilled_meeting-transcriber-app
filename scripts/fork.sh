@@ -122,6 +122,9 @@ readonly TEST_FILTERS=(
   ChatModelSettingsTests
   ChatModelPickerTests
   ChatComposerRowTests
+  ChatSkillsCatalogTests
+  ChatSkillsSlashTests
+  ChatSkillsPanelTests
   InsightsTests
   MeetingVocabularyTests
   TranscriptReconcilerTests

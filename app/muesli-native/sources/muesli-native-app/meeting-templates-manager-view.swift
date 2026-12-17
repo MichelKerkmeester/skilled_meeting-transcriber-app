@@ -16,6 +16,10 @@ struct SkillEditorDraft: Identifiable {
     var prompt = ""
     var icon = MeetingTemplates.customIconFallback
     var importNote: String?
+    /// The one-line description Chat shows under the skill's name.
+    var summary = ""
+    /// Set when the draft came from a SKILL.md file, so the saved template says it was imported.
+    var origin: CustomMeetingTemplate.Origin?
 }
 
 // MARK: - 3. SKILL EDITOR DRAFT EXTENSION
@@ -33,8 +37,13 @@ extension SkillEditorDraft {
             if let line = lines[1..<end].first(where: { $0.hasPrefix("name:") }) {
                 name = String(line.dropFirst(5)).trimmingCharacters(in: .whitespaces.union(CharacterSet(charactersIn: "\"'")))
             }
+            // The description becomes the line Chat shows under the skill, as it does in the file.
+            if let line = lines[1..<end].first(where: { $0.hasPrefix("description:") }) {
+                summary = String(line.dropFirst(12)).trimmingCharacters(in: .whitespaces.union(CharacterSet(charactersIn: "\"'")))
+            }
             prompt = lines.dropFirst(end + 1).joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
         }
+        origin = .imported
         importNote = "Imports the instructions only. Scripts, supporting files and external tools aren’t available in \(AppIdentity.displayName)."
     }
 }
@@ -53,6 +62,8 @@ struct MeetingTemplatesManagerView: View {
     @State private var draftTemplateName = ""
     @State private var draftTemplatePrompt = ""
     @State private var draftTemplateIcon = MeetingTemplates.customIconFallback
+    @State private var draftTemplateSummary = ""
+    @FocusState private var summaryFocused: Bool
     @State private var showNameValidationError = false
     @State private var showPromptValidationError = false
     @State private var templateToDelete: CustomMeetingTemplate?
@@ -145,6 +156,7 @@ struct MeetingTemplatesManagerView: View {
                 draftTemplateName = initialDraft.name
                 draftTemplatePrompt = initialDraft.prompt
                 draftTemplateIcon = initialDraft.icon
+                draftTemplateSummary = initialDraft.summary
             }
         }
         .background(MuesliTheme.backgroundBase)
@@ -287,6 +299,19 @@ struct MeetingTemplatesManagerView: View {
                 }
             }
 
+            if initialDraft != nil {
+                VStack(alignment: .leading, spacing: rem(6)) {
+                    Text("Description")
+                        .font(MuesliTheme.caption())
+                        .foregroundStyle(MuesliTheme.textSecondary)
+                    TextField("", text: $draftTemplateSummary)
+                        .textFieldStyle(.plain)
+                        .focused($summaryFocused)
+                        .muesliField("One line that says what it does", value: draftTemplateSummary, isFocused: summaryFocused,
+                                     accessibilityLabel: "Skill description")
+                }
+            }
+
             DisclosureGroup("Icon") { customIconPicker }
                 .font(MuesliTheme.caption())
 
@@ -381,12 +406,17 @@ struct MeetingTemplatesManagerView: View {
                 prompt: trimmedPrompt,
                 icon: draftTemplateIcon
             )
+            if initialDraft != nil {
+                controller.setCustomMeetingTemplateSummary(id: editingTemplateID, summary: draftTemplateSummary)
+            }
             onSaved?(editingTemplateID)
         } else {
             let createdID = controller.createCustomMeetingTemplate(
                 name: trimmedName,
                 prompt: trimmedPrompt,
-                icon: draftTemplateIcon
+                icon: draftTemplateIcon,
+                summary: initialDraft == nil ? nil : draftTemplateSummary,
+                origin: initialDraft == nil ? nil : (initialDraft?.origin ?? .made)
             )
             if let createdID { onSaved?(createdID) }
         }

@@ -27,6 +27,10 @@ struct MuesliContextMenuRequest: Identifiable {
     var footer: String? = nil
     /// A wider panel in unzoomed points, for rows that carry badges, such as a model picker.
     var width: CGFloat? = nil
+    /// A first-run tip above the list.
+    var notice: MuesliActionPanelNotice? = nil
+    /// The filter field's VoiceOver name.
+    var queryLabel: String = "Search for actions"
 }
 
 /// Where the anchored panel sits and whether it flipped above its item.
@@ -66,16 +70,28 @@ enum MuesliContextMenuLayout {
 
     /// The panel's height before it is measured, from its rows, headers and dividers, so the first
     /// placement already knows whether a short menu fits below and never flips and then drops back.
-    static func estimatedHeight(of sections: [MuesliActionSection]) -> CGFloat {
-        let rows = CGFloat(sections.reduce(0) { $0 + $1.actions.count })
+    static func estimatedHeight(of sections: [MuesliActionSection], hasNotice: Bool = false) -> CGFloat {
+        let actions = sections.flatMap(\.actions)
+        let described = CGFloat(actions.filter { $0.subtitle != nil }.count)
+        let plain = CGFloat(actions.count) - described
         let headers = CGFloat(sections.filter { !($0.title ?? "").isEmpty }.count)
         let dividers = CGFloat(max(sections.count - 1, 0))
-        let list = rows * MuesliListMetrics.actionPanelRowHeight
+        let list = plain * MuesliListMetrics.actionPanelRowHeight
+            + described * MuesliListMetrics.actionPanelTwoLineRowHeight
             + headers * headerHeight
             + dividers * (MuesliListMetrics.actionPanelHairline + 2 * dividerPadding)
             + 2 * MuesliListMetrics.actionPanelPadding
         let scroll = min(list, MuesliListMetrics.actionPanelScrollCap)
         return MuesliListMetrics.actionPanelSearchHeight + MuesliListMetrics.actionPanelHairline + scroll
+            + extraHeight(of: sections, hasNotice: hasNotice)
+    }
+
+    /// The parts outside the scrolling list: the notice above it and the preview under it. They
+    /// raise the panel's height cap too, so a tip never pushes rows out of the cap.
+    static func extraHeight(of sections: [MuesliActionSection], hasNotice: Bool) -> CGFloat {
+        let preview = sections.contains { $0.actions.contains { $0.preview != nil } }
+        return (hasNotice ? MuesliListMetrics.actionPanelNoticeHeight : 0)
+            + (preview ? MuesliListMetrics.actionPanelPreviewHeight : 0)
     }
 
     /// A group header line: metadata text with its top and bottom padding.
@@ -631,16 +647,18 @@ private struct MuesliItemContextMenuLayer: View {
                 // Anchors arrive in the window's top-left space; the layer may sit below a title bar.
                 let frame = proxy.frame(in: .global)
                 let visible = coordinator.panel.visibleSections(root: request.sections)
+                let hasNotice = request.notice != nil && coordinator.panel.pages.isEmpty
                 let height = measured?.id == request.id
                     ? measured?.height
-                    : rem(MuesliContextMenuLayout.estimatedHeight(of: visible))
+                    : rem(MuesliContextMenuLayout.estimatedHeight(of: visible, hasNotice: hasNotice))
                 let placement = MuesliContextMenuLayout.place(
                     anchor: request.anchor,
                     container: frame,
                     pointX: request.pointX,
                     measuredHeight: height,
                     panelWidth: rem(request.width ?? MuesliListMetrics.actionPanelWidth),
-                    panelMaxHeight: rem(MuesliListMetrics.actionPanelMaxHeight)
+                    panelMaxHeight: rem(MuesliListMetrics.actionPanelMaxHeight
+                                        + MuesliContextMenuLayout.extraHeight(of: request.sections, hasNotice: hasNotice))
                 )
                 let panelFrame = CGRect(x: placement.x, y: placement.y, width: placement.width, height: placement.height)
                 ZStack(alignment: .topLeading) {
@@ -656,6 +674,8 @@ private struct MuesliItemContextMenuLayer: View {
                         placeholder: request.placeholder,
                         footer: request.footer,
                         width: request.width ?? MuesliListMetrics.actionPanelWidth,
+                        notice: request.notice,
+                        queryLabel: request.queryLabel,
                         onRun: { action in
                             if let performed = coordinator.run(action) { performed.perform() }
                         }
@@ -697,13 +717,16 @@ extension View {
         placeholder: String = "Search actions…",
         footer: String? = nil,
         width: CGFloat? = nil,
+        notice: MuesliActionPanelNotice? = nil,
+        queryLabel: String = "Search for actions",
         onSelect: (() -> Void)? = nil,
         onClose: (() -> Void)? = nil
     ) -> some View {
         if isEnabled, !sections.isEmpty {
             modifier(MuesliItemContextMenuModifier(itemID: itemID, title: title, sections: sections,
                                                    keepsSectionTitles: keepsSectionTitles, placeholder: placeholder,
-                                                   footer: footer, width: width, onSelect: onSelect, onClose: onClose))
+                                                   footer: footer, width: width, notice: notice, queryLabel: queryLabel,
+                                                   onSelect: onSelect, onClose: onClose))
         } else {
             self
         }
@@ -718,6 +741,8 @@ private struct MuesliItemContextMenuModifier: ViewModifier {
     var placeholder = "Search actions…"
     var footer: String? = nil
     var width: CGFloat? = nil
+    var notice: MuesliActionPanelNotice? = nil
+    var queryLabel = "Search for actions"
     let onSelect: (() -> Void)?
     let onClose: (() -> Void)?
 
@@ -727,7 +752,7 @@ private struct MuesliItemContextMenuModifier: ViewModifier {
         if keepsSectionTitles { return sections }
         guard let first = sections.first else { return sections }
         var updated = sections
-        updated[0] = MuesliActionSection(id: first.id, title: title, actions: first.actions)
+        updated[0] = MuesliActionSection(id: first.id, title: title, actions: first.actions, note: first.note)
         // The anchored menu labels only the item group; later root groups keep their hairlines but no headers.
         for index in updated.indices.dropFirst() {
             updated[index].title = nil
@@ -742,7 +767,8 @@ private struct MuesliItemContextMenuModifier: ViewModifier {
                 MuesliContextMenuCoordinator.coordinator(for: window).open(
                     MuesliContextMenuRequest(itemID: itemID, title: title, sections: anchoredSections,
                                              anchor: anchor, pointX: point.x, onClose: onClose,
-                                             placeholder: placeholder, footer: footer, width: width)
+                                             placeholder: placeholder, footer: footer, width: width,
+                                             notice: notice, queryLabel: queryLabel)
                 )
             })
             .accessibilityAction(named: "Show actions") {
@@ -846,6 +872,9 @@ struct MuesliMenuTrigger<Label: View>: View {
     var footer: String? = nil
     /// A wider panel in unzoomed points.
     var width: CGFloat? = nil
+    /// A first-run tip above the list.
+    var notice: MuesliActionPanelNotice? = nil
+    var queryLabel = "Search for actions"
     var help: String? = nil
     var onOpen: (() -> Void)? = nil
     var onClose: (() -> Void)? = nil
@@ -859,7 +888,8 @@ struct MuesliMenuTrigger<Label: View>: View {
         }
         .buttonStyle(.plain)
         .muesliItemContextMenu(itemID: itemID, title: title, sections: sections, keepsSectionTitles: keepsSectionTitles,
-                               placeholder: placeholder, footer: footer, width: width, onSelect: onOpen, onClose: onClose)
+                               placeholder: placeholder, footer: footer, width: width, notice: notice,
+                               queryLabel: queryLabel, onSelect: onOpen, onClose: onClose)
         .help(help ?? title)
         .accessibilityLabel(title)
         .accessibilityHint("Opens a menu")

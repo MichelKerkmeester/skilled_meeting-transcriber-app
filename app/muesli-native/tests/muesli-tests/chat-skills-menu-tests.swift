@@ -1,0 +1,267 @@
+// ───────────────────────────────────────────────────────────────
+// MODULE: Chat Skills Menu Tests
+// ───────────────────────────────────────────────────────────────
+// SPDX-License-Identifier: MIT
+import AppKit
+import Foundation
+import Testing
+@testable import MuesliCore
+@testable import MuesliNativeApp
+
+private enum ChatSkillsTestSources {
+    static func source(_ name: String) throws -> String {
+        let url = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("sources/muesli-native-app/" + name)
+        return try String(contentsOf: url, encoding: .utf8)
+    }
+
+    static let mine = CustomMeetingTemplate(id: "mine", name: "Meeting", prompt: "## Summary", summary: "Your general meeting summary layout.",
+                                            origin: .made)
+    static let daily = CustomMeetingTemplate(id: "daily", name: "Daily", prompt: "## Today", origin: .imported)
+    static var catalog: [MuesliHistoryTask] { MuesliHistoryTask.catalog(custom: [mine, daily]) }
+}
+
+// MARK: - CATALOG, GROUPS AND ORDER
+@Suite("Chat skills catalog")
+struct ChatSkillsCatalogTests {
+    @Test("skills group by source in a fixed order, and every row says what it does")
+    func groupsBySource() {
+        let groups = ChatSkillsMenu.groups(ChatSkillsTestSources.catalog, order: [], hidden: [])
+        #expect(groups.map(\.title) == ["From your history", "Meeting templates", "Yours"])
+        #expect(groups.map(\.note) == ["Built in", "Shape a summary in Chat", "Custom templates"])
+        #expect(groups[0].skills.map(\.id) == MuesliHistoryTask.allCases.map(\.id))
+        #expect(groups[1].skills.first?.title == "Meeting summary")
+        #expect(groups[1].skills.count == 1 + MeetingTemplates.builtIns.count)
+        #expect(groups[2].skills.map(\.title) == ["Meeting", "Daily"])
+        let byID = Dictionary(uniqueKeysWithValues: ChatSkillsTestSources.catalog.map { ($0.id, $0) })
+        #expect(byID["template-auto"]?.summary == "The default structure: overview, decisions, action items.")
+        #expect(byID["template-one-to-one"]?.summary == "Check-in, updates, feedback and next steps.")
+        #expect(byID["template-hiring"]?.summary == "Candidate summary: strengths, concerns and a clear signal.")
+        #expect(byID["template-mine"]?.summary == "Your general meeting summary layout.")
+        #expect(byID["template-daily"]?.summary == "Imported from a SKILL.md file.")
+        #expect(byID["template-daily"]?.imported == true)
+        // No row falls back to a bare category word.
+        for skill in ChatSkillsTestSources.catalog {
+            #expect(!["Team", "Commercial", "Recruiting", "Custom", "Meeting template"].contains(skill.summary), "\(skill.id)")
+        }
+    }
+
+    @Test("the person's order moves skills inside their group, and new skills keep catalog order after it")
+    func orderInsideGroups() {
+        let catalog = ChatSkillsTestSources.catalog
+        let order = ["template-daily", "find-meetings", "template-hiring"]
+        let groups = ChatSkillsMenu.groups(catalog, order: order, hidden: [])
+        #expect(groups[0].skills.first?.id == "find-meetings")
+        #expect(groups[0].skills.dropFirst().map(\.id) == ["daily-recap", "resume-work", "project-brief", "follow-ups"])
+        #expect(groups[1].skills.first?.id == "template-hiring")
+        #expect(groups[2].skills.map(\.id) == ["template-daily", "template-mine"])
+        // A stale id in the order list changes nothing.
+        #expect(ChatSkillsMenu.groups(catalog, order: ["template-gone"], hidden: []) == ChatSkillsMenu.groups(catalog, order: [], hidden: []))
+    }
+
+    @Test("moving up and down stays inside the group and stops at its ends")
+    func moveWithinGroup() {
+        let catalog = ChatSkillsTestSources.catalog
+        let down = ChatSkillsMenu.moved("daily-recap", by: 1, catalog: catalog, order: [])
+        #expect(ChatSkillsMenu.groups(catalog, order: down, hidden: [])[0].skills.prefix(2).map(\.id) == ["resume-work", "daily-recap"])
+        let up = ChatSkillsMenu.moved("daily-recap", by: -1, catalog: catalog, order: down)
+        #expect(ChatSkillsMenu.groups(catalog, order: up, hidden: [])[0].skills.prefix(2).map(\.id) == ["daily-recap", "resume-work"])
+        // The first skill of a group cannot leave it upward, and the last cannot leave it downward.
+        let top = ChatSkillsMenu.moved("template-auto", by: -1, catalog: catalog, order: [])
+        #expect(ChatSkillsMenu.groups(catalog, order: top, hidden: [])[1].skills.first?.id == "template-auto")
+        let bottom = ChatSkillsMenu.moved("template-daily", by: 1, catalog: catalog, order: [])
+        #expect(ChatSkillsMenu.groups(catalog, order: bottom, hidden: [])[2].skills.last?.id == "template-daily")
+        #expect(ChatSkillsMenu.groups(catalog, order: bottom, hidden: [])[0].skills.map(\.id) == MuesliHistoryTask.allCases.map(\.id))
+    }
+
+    @Test("a drop lands in front of its target or at the end of the group, never in another group")
+    func dropReorders() {
+        let catalog = ChatSkillsTestSources.catalog
+        let front = ChatSkillsMenu.dropped("follow-ups", before: "daily-recap", catalog: catalog, order: [])
+        #expect(ChatSkillsMenu.groups(catalog, order: front, hidden: [])[0].skills.first?.id == "follow-ups")
+        let end = ChatSkillsMenu.dropped("daily-recap", before: nil, catalog: catalog, order: [])
+        #expect(ChatSkillsMenu.groups(catalog, order: end, hidden: [])[0].skills.last?.id == "daily-recap")
+        let across = ChatSkillsMenu.dropped("daily-recap", before: "template-hiring", catalog: catalog, order: [])
+        #expect(ChatSkillsMenu.groups(catalog, order: across, hidden: []) == ChatSkillsMenu.groups(catalog, order: [], hidden: []))
+    }
+}
+
+// MARK: - HIDING AND THE "/" LIST
+@Suite("Chat skills hiding and slash list")
+struct ChatSkillsSlashTests {
+    @Test("a hidden skill leaves the menu and the empty / list, and a search still finds it")
+    func hiddenOnlyLeavesTheMenu() {
+        let catalog = ChatSkillsTestSources.catalog
+        let hidden = ChatSkillsMenu.settingHidden("template-hiring", true, in: [])
+        #expect(hidden == ["template-hiring"])
+        #expect(ChatSkillsMenu.settingHidden("template-hiring", false, in: hidden).isEmpty)
+        let shown = ChatSkillsMenu.groups(catalog, order: [], hidden: hidden).flatMap(\.skills).map(\.id)
+        #expect(!shown.contains("template-hiring"))
+        for empty in ["", "s", "skills"] {
+            #expect(!ChatSkillsMenu.slashGroups(empty, catalog: catalog, order: [], hidden: hidden).flatMap(\.skills).map(\.id).contains("template-hiring"))
+        }
+        #expect(ChatSkillsMenu.slashGroups("hiring", catalog: catalog, order: [], hidden: hidden).flatMap(\.skills).map(\.id) == ["template-hiring"])
+        // Hiding is a menu setting only: Chat's own skill list still offers every skill.
+        let tools = try? ChatSkillsTestSources.source("chat-skill-tool-session.swift")
+        #expect(tools?.contains("chatHiddenSkillIDs") == false)
+    }
+
+    @Test("/ matches on the description and keeps the groups, so the source is never lost")
+    func slashMatchesDescription() {
+        let catalog = ChatSkillsTestSources.catalog
+        let byDescription = ChatSkillsMenu.slashGroups("decisions", catalog: catalog, order: [], hidden: [])
+        #expect(byDescription.flatMap(\.skills).map(\.id).contains("daily-recap"))
+        #expect(byDescription.flatMap(\.skills).map(\.id).contains("template-auto"))
+        #expect(byDescription.map(\.source) == byDescription.map(\.source).sorted { a, b in
+            MuesliHistoryTask.Source.allCases.firstIndex(of: a)! < MuesliHistoryTask.Source.allCases.firstIndex(of: b)!
+        })
+        let sum = ChatSkillsMenu.slashGroups("sum", catalog: catalog, order: [], hidden: [])
+        #expect(sum.map(\.title).contains("Meeting templates"))
+        #expect(sum.map(\.title).contains("Yours"))
+        #expect(ChatSkillsMenu.slashGroups("zzz", catalog: catalog, order: [], hidden: []).isEmpty)
+        let query = MuesliSkillQuery.find(in: "/recap", selection: NSRange(location: 6, length: 0))
+        #expect(query?.matches(in: catalog).map(\.id).contains("daily-recap") == true)
+    }
+
+    @Test("the config keeps the hidden list and the order, and an old config loads without them")
+    func configCoding() throws {
+        var config = AppConfig()
+        config.chatHiddenSkillIDs = ["template-hiring"]
+        config.chatSkillOrder = ["find-meetings"]
+        let data = try JSONEncoder().encode(config)
+        let object = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        #expect(object["chat_hidden_skill_ids"] as? [String] == ["template-hiring"])
+        #expect(object["chat_skill_order"] as? [String] == ["find-meetings"])
+        #expect(try JSONDecoder().decode(AppConfig.self, from: data).chatSkillOrder == ["find-meetings"])
+        var old = object
+        old.removeValue(forKey: "chat_hidden_skill_ids")
+        old.removeValue(forKey: "chat_skill_order")
+        let loaded = try JSONDecoder().decode(AppConfig.self, from: JSONSerialization.data(withJSONObject: old))
+        #expect(loaded.chatHiddenSkillIDs.isEmpty && loaded.chatSkillOrder.isEmpty)
+    }
+
+    @Test("a custom template keeps its description and origin, and an old one loads without them")
+    func templateDescriptionCoding() throws {
+        let data = try JSONEncoder().encode([ChatSkillsTestSources.mine, ChatSkillsTestSources.daily])
+        let decoded = try JSONDecoder().decode([MuesliCore.CustomMeetingTemplate].self, from: data)
+        #expect(decoded == [ChatSkillsTestSources.mine, ChatSkillsTestSources.daily])
+        let text = String(decoding: data, as: UTF8.self)
+        #expect(text.contains("\"description\":\"Your general meeting summary layout.\""))
+        #expect(text.contains("\"origin\":\"imported\""))
+        let old = try JSONDecoder().decode([MuesliCore.CustomMeetingTemplate].self,
+                                           from: Data(#"[{"id":"x","name":"Old","prompt":"P","origin":"future"}]"#.utf8))
+        #expect(old.first?.summary == nil && old.first?.origin == nil)
+        #expect(CustomMeetingTemplate.normalizedSummary("  One line\nsecond line ") == "One line")
+        #expect(CustomMeetingTemplate.normalizedSummary("   ") == nil)
+        // A merge keeps a description the file leaves out.
+        let merged = CustomMeetingTemplateCodec.merge([CustomMeetingTemplate(name: "Meeting", prompt: "## New")], into: [ChatSkillsTestSources.mine])
+        #expect(merged.templates.first?.summary == "Your general meeting summary layout.")
+    }
+
+    @Test("an imported SKILL.md keeps its description and is marked imported")
+    func importKeepsDescription() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let file = folder.appendingPathComponent("SKILL.md")
+        try "---\nname: Weekly digest\ndescription: \"The week in five bullets.\"\n---\n# Digest\nKeep it short.".write(to: file, atomically: true, encoding: .utf8)
+        let draft = try SkillEditorDraft(importing: file)
+        #expect(draft.name == "Weekly digest")
+        #expect(draft.summary == "The week in five bullets.")
+        #expect(draft.origin == .imported)
+        #expect(draft.prompt == "# Digest\nKeep it short.")
+    }
+}
+
+// MARK: - MENU PANEL PARTS AND KEYS
+@Suite("Chat skills menu panel")
+struct ChatSkillsPanelTests {
+    private func panelSections(hidden: [String] = []) -> [MuesliActionSection] {
+        ChatSkillsMenu.groups(ChatSkillsTestSources.catalog, order: [], hidden: hidden, includeHidden: true).map { group in
+            MuesliActionSection(id: group.id, title: group.title, actions: group.skills.map { skill in
+                MuesliAction(id: skill.id, title: skill.title, symbol: skill.icon,
+                             badges: ChatSkillsMenu.badges(skill, isHidden: hidden.contains(skill.id)),
+                             subtitle: skill.summary, preview: ChatSkillsMenu.preview(skill),
+                             isSearchOnly: hidden.contains(skill.id))
+            }, note: group.note)
+        }
+    }
+
+    @Test("the panel filter matches the description line and leaves search-only rows out of an empty query")
+    func panelFilter() {
+        let sections = panelSections(hidden: ["template-hiring"])
+        let empty = MuesliActionPanelLogic.filtered(sections, query: "")
+        #expect(!MuesliActionPanelLogic.flattened(empty).map(\.id).contains("template-hiring"))
+        #expect(empty.map(\.note) == ["Built in", "Shape a summary in Chat", "Custom templates"])
+        let search = MuesliActionPanelLogic.filtered(sections, query: "candidate")
+        #expect(MuesliActionPanelLogic.flattened(search).map(\.id) == ["template-hiring"])
+        #expect(MuesliActionPanelLogic.flattened(search).first?.badges.first?.text == "Hidden")
+        // A plain panel with no description or search-only rows filters as it always did.
+        let plain = [MuesliActionSection(id: "a", actions: [MuesliAction(id: "r", title: "Rename", symbol: "pencil")])]
+        #expect(MuesliActionPanelLogic.filtered(plain, query: "").map(\.id) == ["a"])
+        #expect(MuesliActionPanelLogic.filtered(plain, query: "pencil").isEmpty)
+    }
+
+    @Test("described rows, the notice and the preview raise the estimate and the height cap")
+    func panelHeights() {
+        let plain = [MuesliActionSection(id: "a", actions: (0..<3).map { MuesliAction(id: "\($0)", title: "Row", symbol: "circle") })]
+        let described = [MuesliActionSection(id: "a", actions: (0..<3).map {
+            MuesliAction(id: "\($0)", title: "Row", symbol: "circle", subtitle: "What it does.", preview: "Reads.")
+        })]
+        let base = MuesliContextMenuLayout.estimatedHeight(of: plain)
+        let rows = 3 * (MuesliListMetrics.actionPanelTwoLineRowHeight - MuesliListMetrics.actionPanelRowHeight)
+        #expect(MuesliContextMenuLayout.estimatedHeight(of: described) == base + rows + MuesliListMetrics.actionPanelPreviewHeight)
+        #expect(MuesliContextMenuLayout.estimatedHeight(of: described, hasNotice: true)
+                == base + rows + MuesliListMetrics.actionPanelPreviewHeight + MuesliListMetrics.actionPanelNoticeHeight)
+        #expect(MuesliContextMenuLayout.extraHeight(of: plain, hasNotice: false) == 0)
+    }
+
+    @Test("every row carries its description, a preview that names what it reads, and glyph badges")
+    func rowsAndPreview() {
+        let skills = ChatSkillsTestSources.catalog
+        let brief: MuesliHistoryTask! = skills.first { $0.id == "project-brief" }
+        #expect(ChatSkillsMenu.preview(brief!).contains("Add the project or topic after it."))
+        #expect(ChatSkillsMenu.preview(skills[0]).hasPrefix("Reads today's meetings and enabled history."))
+        #expect(ChatSkillsMenu.preview(skills[0]).hasSuffix("Nothing is sent until you send."))
+        #expect(ChatSkillsMenu.badges(brief!, isHidden: true).map(\.text) == ["Hidden", "Needs a topic"])
+        for badge in ChatSkillsMenu.badges(brief!, isHidden: true) { #expect(badge.symbol != nil) }
+        let daily = skills.first { $0.id == "template-daily" }!
+        #expect(ChatSkillsMenu.badges(daily, isHidden: false).map(\.text) == ["Imported"])
+        #expect(ChatSkillsMenu.alsoUsedFor(daily).hasPrefix("Meeting summaries"))
+        #expect(ChatSkillsMenu.kind(of: daily) == "Your template" && ChatSkillsMenu.origin(of: daily) == "Imported")
+        #expect(ChatSkillsMenu.origin(of: skills[0]) == "Built in")
+    }
+
+    @Test("the sheet's keys: arrows select, Option-Command arrows reorder, Space shows or hides, Escape closes")
+    func managerKeys() {
+        #expect(ChatSkillsManagerKeys.action(for: .moveUp) == .select(-1))
+        #expect(ChatSkillsManagerKeys.action(for: .moveDown) == .select(1))
+        #expect(ChatSkillsManagerKeys.action(for: .escape) == .close)
+        #expect(ChatSkillsManagerKeys.action(for: .shortcut(MuesliShortcut(key: .upArrow, [.command, .option]))) == .move(-1))
+        #expect(ChatSkillsManagerKeys.action(for: .shortcut(MuesliShortcut(key: .downArrow, [.command, .option]))) == .move(1))
+        #expect(ChatSkillsManagerKeys.action(for: .shortcut(MuesliShortcut(" "))) == .toggleShown)
+        #expect(ChatSkillsManagerKeys.action(for: .activate) == nil)
+        // The routing hands Option-Command arrows to the sheet even while the search field is focused.
+        #expect(MuesliKeyRouting.command(for: ChatSkillsManagerKeys.moveUp, focus: .singleLineField, menuOwnsShortcut: false)
+                == .shortcut(ChatSkillsManagerKeys.moveUp))
+    }
+
+    @Test("the sparkle opens the app's Menu panel, not a native menu, and the new files add no raw colour")
+    func customMenuOnly() throws {
+        let view = try ChatSkillsTestSources.source("meeting-chat-view.swift")
+        let start = try #require(view.range(of: "private func skillsMenuButton"))
+        let button = String(view[start.lowerBound...].prefix(1_400))
+        #expect(button.contains("MuesliMenuTrigger("))
+        #expect(button.contains("ChatSkillsMenu.placeholder"))
+        #expect(!button.contains("Menu {") && !button.contains(".menuStyle("))
+        #expect(!view.contains("skillMenuItems"))
+        for file in ["chat-skills-menu.swift", "chat-skills-manager-view.swift"] {
+            let text = try ChatSkillsTestSources.source(file)
+            // A SwiftUI Menu, a menu-style Picker, a context menu or an AppKit menu, by whole name.
+            let native = text.range(of: #"(?<![A-Za-z])(Menu \{|Picker\(|NSMenu|NSPopUpButton)|\.contextMenu"#, options: .regularExpression)
+            #expect(native == nil, "native menu in \(file)")
+            #expect(!text.contains("Color(red:") && !text.contains("NSColor(") && !text.contains("Color(hex:"), "raw colour in \(file)")
+        }
+    }
+}

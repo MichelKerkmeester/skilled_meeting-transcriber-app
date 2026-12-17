@@ -704,6 +704,14 @@ final class Fixture {
             try? store.updateMeetingNotes(id: openMeetingID, formattedNotes: Self.notes)
             showsFullMarkdown = false
         }
+        // The skills pictures' templates and hidden list would otherwise show on every later page.
+        if addedChatSkills {
+            _ = controller.updateConfig {
+                $0.customMeetingTemplates = []
+                $0.chatHiddenSkillIDs = []
+            }
+            addedChatSkills = false
+        }
         if movedOpenMeeting {
             controller.moveMeeting(id: openMeetingID, toFolder: nil)
             movedOpenMeeting = false
@@ -888,6 +896,24 @@ final class Fixture {
             $0.meetingSummaryBackend = MeetingSummaryBackendOption.anthropic.backend
             $0.anthropicAPIKey = "fixture-anthropic-key"
             $0.openAIAPIKey = "fixture-openai-key"
+        }
+    }
+
+    /// Set while the skills pictures' templates are in the config, so `reset` takes them out.
+    private var addedChatSkills = false
+
+    /// Two invented custom templates for the skills pictures, one written by hand and one imported,
+    /// and the Hiring template hidden from the menu, so every group and badge shows.
+    func addChatSkills() {
+        addedChatSkills = true
+        _ = controller.updateConfig {
+            $0.customMeetingTemplates = [
+                CustomMeetingTemplate(id: "fixture-meeting", name: "Meeting", prompt: "## Summary\n## Decisions\n## Action Items",
+                                      icon: "doc.text", summary: "Your general meeting summary layout.", origin: .made),
+                CustomMeetingTemplate(id: "fixture-daily", name: "Daily", prompt: "## Yesterday\n## Today\n## Blockers",
+                                      icon: "sun.max", summary: "Your daily stand-up summary layout.", origin: .imported),
+            ]
+            $0.chatHiddenSkillIDs = ["template-hiring"]
         }
     }
 
@@ -1710,6 +1736,25 @@ enum ScreenCatalog {
                   prepare: { fixture in fixture.connectChatProviders(); fixture.openChatConversation() }) { fixture in
                 AnyView(ChatWindowContent(controller: fixture.controller, model: ChatWindowModel(), onClose: {}, onToggle: {})
                     .environment(\.chatSettingsRenderOpen, true))
+            },
+            sheet("19i-chat-skills-menu", "The chat window with the skills menu open under the header's sparkle: the first-run tip, skills grouped as From your history, Meeting templates and Yours with a description line each, and the preview of the highlighted skill",
+                  width: 720, size: NSSize(width: 720, height: 760),
+                  prepare: { fixture in fixture.addChatSkills() }) { fixture in
+                AnyView(ChatWindowContent(controller: fixture.controller, model: ChatWindowModel(), onClose: {}, onToggle: {}))
+            }.opening { fixture, window in
+                fixture.openItemContextMenu(in: window, where: { $0.hasPrefix("chat.skills.") })
+            },
+            sheet("19j-chat-skills-slash", "The chat window with /sum typed in the composer: the same groups filtered on title and description, the hidden Hiring template found by the search and marked Hidden",
+                  width: 720, size: NSSize(width: 720, height: 620),
+                  prepare: { fixture in fixture.addChatSkills(); fixture.openChatConversation() }) { fixture in
+                AnyView(ChatWindowContent(controller: fixture.controller, model: ChatWindowModel(), onClose: {}, onToggle: {})
+                    .environment(\.chatRenderComposerDraft, "/sum"))
+            },
+            sheet("19k-chat-skills-manager", "The Manage skills sheet: every skill grouped by source with its Show in menu box and drag handle, and the 1 to 1 template's detail with what it reads, where else it is used, its instructions and the actions a built-in allows",
+                  width: 760, size: NSSize(width: 760, height: 600),
+                  prepare: { fixture in fixture.addChatSkills() }) { fixture in
+                AnyView(ChatSkillsManagerView(appState: fixture.controller.appState, controller: fixture.controller, onClose: {},
+                                              initialSelection: "template-one-to-one"))
             },
             // Drawn at its fitting height, so a fixture that grows can never be cut off.
             sheet("19h-chat-answer-markdown", "A chat answer that uses every markdown block, drawn by the shared block parser", width: 640) { _ in

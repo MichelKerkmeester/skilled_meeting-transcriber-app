@@ -4446,7 +4446,8 @@ public final class MuesliController: NSObject {
     }
 
     @discardableResult
-    func createCustomMeetingTemplate(name: String, prompt: String, icon: String, skeleton: String? = nil) -> String? {
+    func createCustomMeetingTemplate(name: String, prompt: String, icon: String, skeleton: String? = nil,
+                                     summary: String? = nil, origin: CustomMeetingTemplate.Origin? = nil) -> String? {
         let trimmedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
         let trimmedPrompt = prompt.trimmingCharacters(in: .whitespacesAndNewlines)
         let normalizedSkeleton = normalizedTemplateSkeleton(skeleton)
@@ -4457,10 +4458,21 @@ public final class MuesliController: NSObject {
             name: trimmedName,
             prompt: trimmedPrompt,
             icon: icon,
-            skeleton: normalizedSkeleton
+            skeleton: normalizedSkeleton,
+            summary: summary,
+            origin: origin
         )
         let saved = updateConfig { $0.customMeetingTemplates.append(template) }
         return saved ? template.id : nil
+    }
+
+    /// Sets the one-line description Chat shows for a custom template. An empty line clears it.
+    @discardableResult
+    func setCustomMeetingTemplateSummary(id: String, summary: String) -> Bool {
+        updateConfig {
+            guard let index = $0.customMeetingTemplates.firstIndex(where: { $0.id == id }) else { return }
+            $0.customMeetingTemplates[index].summary = CustomMeetingTemplate.normalizedSummary(summary)
+        }
     }
 
     /// Updates name, prompt and icon only, keeping a structured template's stored skeleton.
@@ -4513,7 +4525,9 @@ public final class MuesliController: NSObject {
             name: name,
             prompt: definition.promptBody,
             icon: definition.icon,
-            skeleton: definition.skeleton
+            skeleton: definition.skeleton,
+            summary: definition.summary,
+            origin: .made
         )
         let saved = updateConfig { $0.customMeetingTemplates.append(template) }
         return saved ? template.id : nil

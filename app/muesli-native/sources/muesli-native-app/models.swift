@@ -2424,6 +2424,12 @@ struct AppConfig: Codable, Equatable {
     var onboardingUseCase: String = OnboardingUseCase.dictation.rawValue
     var userName: String = ""
     var customMeetingTemplates: [CustomMeetingTemplate] = []
+    /// Skill ids left out of Chat's skills menu and the "/" list. Chat may still choose a hidden
+    /// skill by itself, so hiding only tidies the menu.
+    var chatHiddenSkillIDs: [String] = []
+    /// The person's order of Chat's skills, by id. Ids missing here keep their catalog order
+    /// after the ordered ones, so a new template appears at the end of its group.
+    var chatSkillOrder: [String] = []
     var meetingSummaryOutputLanguage: String = ""
     var meetingSummaryMaxTranscriptCharacters: Int = 0
     // Folders of the Agent terminal. Both stay empty until the operator chooses them.
@@ -2649,6 +2655,8 @@ struct AppConfig: Codable, Equatable {
         case onboardingUseCase = "onboarding_use_case"
         case userName = "user_name"
         case customMeetingTemplates = "custom_meeting_templates"
+        case chatHiddenSkillIDs = "chat_hidden_skill_ids"
+        case chatSkillOrder = "chat_skill_order"
         case meetingSummaryOutputLanguage = "meeting_summary_output_language"
         case meetingSummaryMaxTranscriptCharacters = "meeting_summary_max_transcript_characters"
         case agentTerminalFolder = "agent_terminal_folder"
@@ -2968,6 +2976,8 @@ struct AppConfig: Codable, Equatable {
             ?? OnboardingUseCase.resolved(onboardingUseCase).includesPushToTalk
         userName = (try? c.decode(String.self, forKey: .userName)) ?? defaults.userName
         customMeetingTemplates = (try? c.decode([CustomMeetingTemplate].self, forKey: .customMeetingTemplates)) ?? defaults.customMeetingTemplates
+        chatHiddenSkillIDs = (try? c.decode([String].self, forKey: .chatHiddenSkillIDs)) ?? defaults.chatHiddenSkillIDs
+        chatSkillOrder = (try? c.decode([String].self, forKey: .chatSkillOrder)) ?? defaults.chatSkillOrder
         meetingSummaryOutputLanguage = (try? c.decode(String.self, forKey: .meetingSummaryOutputLanguage)) ?? defaults.meetingSummaryOutputLanguage
         meetingSummaryMaxTranscriptCharacters = (try? c.decode(Int.self, forKey: .meetingSummaryMaxTranscriptCharacters)) ?? defaults.meetingSummaryMaxTranscriptCharacters
         agentTerminalFolder = (try? c.decode(String.self, forKey: .agentTerminalFolder)) ?? defaults.agentTerminalFolder
