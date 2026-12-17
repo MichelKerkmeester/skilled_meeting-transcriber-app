@@ -1005,6 +1005,7 @@
   <p class="pattern-note">Keys: a click or Tab puts the caret in a cell, Tab and Shift-Tab walk the row's editable cells and then the next row, Return or leaving the cell saves, Escape reverts typed text and a second Escape leaves the cell. With no cell focused the arrows move rows and Return focuses the selected row's first cell. Every cell is a native field, so dictation, paste, input methods and undo work in it.</p>
   <h4 style="margin-top:20px">People: pinned group, disclosure, read-only cells and the voice cell</h4>
   <p style="font-size:13px;color:var(--text-secondary);margin-bottom:12px">The second table, People, adds the parts a list of people needs. Code: <code>MuesliTableGroupHeader</code>, <code>MuesliTableDisclosure</code>, <code>MuesliTableChildRow</code> and <code>MuesliTableSortMemory</code> in the shared files, and the People rows in <code>people-table.swift</code>.</p>
+  <p class="pattern-note">At narrow widths, keep the play button and sample count together. Hide the decorative bars first. The compact bar keeps the primary action and Actions. People announces the column and order on sort, following the Untitled UI Table and React Aria Table references.</p>
   <div class="component-preview" style="padding:12px 6px;max-width:760px">
     <div style="display:flex;gap:8px;padding:0 8px;height:28px;align-items:center;border-bottom:1px solid #24201E;font-size:11px;font-weight:500;color:var(--text-tertiary)">
       <span style="width:200px;padding:0 8px;color:var(--text-secondary)">Name &#x2191;</span>
@@ -1015,7 +1016,7 @@
       <span style="width:110px;padding:0 8px">Voice</span>
     </div>
     <div style="display:flex;gap:6px;padding:0 16px;height:28px;align-items:center;border-bottom:1px solid #24201E;font-size:11px;color:var(--warning-text)">
-      <span style="width:6px;height:6px;border-radius:3px;background:currentColor"></span><b style="font-weight:600;letter-spacing:.06em">NEEDS A NAME</b> 1 <span style="color:var(--text-tertiary)">stays on top whatever the sort</span>
+      <span style="width:6px;height:6px;border-radius:3px;background:currentColor"></span><b style="font-weight:600;letter-spacing:.06em">NEEDS A NAME</b> 1 <span style="color:var(--text-tertiary)">Name voices in meetings</span>
     </div>
     <div style="display:flex;gap:8px;padding:0 8px;height:36px;align-items:center;font-size:13px">
       <span style="width:200px;padding:0 8px 0 28px;color:var(--text-secondary)">Who is Speaker 3?</span>

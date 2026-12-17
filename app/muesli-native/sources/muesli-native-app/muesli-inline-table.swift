@@ -248,7 +248,7 @@ struct MuesliTableGroupHeader: View {
     let title: String
     let count: Int
     var needsAction = false
-    /// A short line after the count, such as "stays on top whatever the sort".
+    /// A short line after the count, such as "Name voices in meetings".
     var note: String? = nil
 
     var body: some View {
@@ -281,6 +281,7 @@ struct MuesliTableGroupHeader: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(MuesliTablePinnedGroup.title(title, count: count))
+        .accessibilityHint(note ?? "")
         .accessibilityAddTraits(.isHeader)
     }
 }

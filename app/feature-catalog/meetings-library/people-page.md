@@ -33,7 +33,7 @@ The screen opens with the 48 point search bar the other list screens use: "Searc
 
 The page is a Finder list view: one table under a 28 point header that reads "Name", "Email", "Source", "Meetings", "Last met" and "Voice". A click on a header sorts by that column and a second click reverses it, with a small arrow after the active name. A name or an email sorts from A, a count or a date from the top, as Finder sorts names up and dates down. Names compare without case or accents, an empty email sorts last both ways, and a tie falls back to the name. The sort chip and the header always agree, and the sort is kept for the next visit, as the zoom level is.
 
-Two groups follow, each opened by a small line with its title and count. "Needs a name" comes first in amber with a dot and the words "stays on top whatever the sort", because a voice nobody named is the one thing to do here, and the sort never moves it. Its rows read "Who is Speaker 3?" with a question mark in the circle, the meeting the voice was heard in, which opens that meeting, "1" under Meetings, the day it was heard under Last met and a play button for its own sample. The group keeps the 20 most recent voices, and when more exist a line under them reads "Showing the 20 most recent unnamed voices." "Voices" follows in gray, one 36 point row per person with a confirmed voice, in the chosen sort.
+Two groups follow, each opened by a small line with its title and count. "Needs a name" comes first in amber with a dot and the words "Name voices in meetings". Sorting keeps this group at the top. Its rows read "Who is Speaker 3?" with a question mark in the circle, the meeting the voice was heard in, which opens that meeting, "1" under Meetings, the day it was heard under Last met and a play button for its own sample. The group keeps the 20 most recent voices, and when more exist a line under them reads "Showing the 20 most recent unnamed voices." "Voices" follows in gray, one 36 point row per person with a confirmed voice, in the chosen sort.
 
 A person's row shows a fold triangle, the initials in a 22 point circle, the name, the first stored email address or "No email", where the person came from as a neutral badge ("Contacts", "Calendar" or "Local"), the number of meetings the person took part in, the day last met ("Today", "9 Dec", or "6 Nov 2024" in another year) and the voice: a round play button, the sample drawn as bars and the count, such as "3 samples". A meeting counts once for a person, whether the person was a participant, a named speaker or a confirmed voice in it, and a deleted meeting does not count. The email shows and never edits, because a merge relies on the stored address and its source.
 
@@ -53,7 +53,7 @@ Until the first read finishes, the screen shows a small progress indicator. A fi
 
 ### The action bar and the panel
 
-The action bar counts on the left, such as "6 people, 2 voices need a name". On the right it shows "Play" with Space while the selected row has a voice, the primary action with Return ("Edit name" for a person, "Name voice" for an unnamed voice, "Save" while a name is edited), "Ask" with Command J and "Actions" with Command K.
+The action bar counts on the left, such as "6 people, 2 voices need a name". On the right it shows a clickable Play or Stop with Space while the selected row has a voice and the search and name fields are idle, the primary action with Return ("Edit name" for a person, "Name voice" for an unnamed voice, "Save" while a name is edited), "Ask" with Command J and "Actions" with Command K. A narrow bar keeps the primary action and Actions. Playback stays on the row and Ask stays in Actions. The Voice column drops its bars before shortening the sample count.
 
 Command K opens the action panel. For a person it lists "Edit name" (Command R), "Play sample" (Space), "Show meetings" or "Hide meetings" (the Right or Left Arrow), "Merge with…" (Command Shift M), "Open a meeting…", "Delete a sample…" and "Forget voice…" (Control X), the last two in coral. For an unnamed voice it lists "Name voice" with Return and "Play sample". Under them, for the screen, come "Ask about meetings" (Command J), "Review older meetings…", "Voice settings and calibration…" and "Forget all voices…". A right click on a row offers the same row actions. The keys are checked against the app menu, so none takes a key a menu item owns.
 
@@ -72,18 +72,18 @@ Command K opens the action panel. For a person it lists "Edit name" (Command R),
 | File | Layer | Role |
 |---|---|---|
 | `muesli-native/sources/muesli-native-app/people-view.swift` | Handler | line 14: PeopleView draws the search bar with its scope and sort chips, the table, the panel and the dialogs, and publishes the action bar |
-| `muesli-native/sources/muesli-native-app/people-view.swift` | Handler | line 284: table draws the header, the pinned and the named groups, the rows and the folded meetings |
-| `muesli-native/sources/muesli-native-app/people-view.swift` | Handler | line 485: commit saves an edited name through the store or says why it cannot |
-| `muesli-native/sources/muesli-native-app/people-view.swift` | Handler | line 539: play plays or stops the selected row's voice on Space or its play button |
-| `muesli-native/sources/muesli-native-app/people-view.swift` | Handler | line 590: toggleFold folds a person's meetings out or in |
+| `muesli-native/sources/muesli-native-app/people-view.swift` | Handler | line 293: table draws the header, the pinned and the named groups, the rows and the folded meetings |
+| `muesli-native/sources/muesli-native-app/people-view.swift` | Handler | line 494: commit saves an edited name through the store or says why it cannot |
+| `muesli-native/sources/muesli-native-app/people-view.swift` | Handler | line 548: play plays or stops the selected row's voice on Space or its play button |
+| `muesli-native/sources/muesli-native-app/people-view.swift` | Handler | line 599: toggleFold folds a person's meetings out or in |
 | `muesli-native/sources/muesli-native-app/people-view.swift` | Handler | line 630: itemActions lists the panel actions of a person or an unnamed voice, which a right click offers too |
-| `muesli-native/sources/muesli-native-app/people-view.swift` | Handler | line 805: settingsSheet holds the row that opens the switches in Settings, the review, the calibration and the voice data |
-| `muesli-native/sources/muesli-native-app/people-view.swift` | Handler | line 917: lastReviewRow draws "Undo last review" once a review finished and shows the caption of an undo that failed |
-| `muesli-native/sources/muesli-native-app/people-table-layout.swift` | Shared | line 53: PeopleTable holds the columns and the order they give way in, the sort, the cell words and the keys |
+| `muesli-native/sources/muesli-native-app/people-view.swift` | Handler | line 825: settingsSheet holds the row that opens the switches in Settings, the review, the calibration and the voice data |
+| `muesli-native/sources/muesli-native-app/people-view.swift` | Handler | line 937: lastReviewRow draws "Undo last review" once a review finished and shows the caption of an undo that failed |
+| `muesli-native/sources/muesli-native-app/people-table-layout.swift` | Shared | line 59: PeopleTable holds the columns and the order they give way in, the sort, the cell words and the keys |
 | `muesli-native/sources/muesli-native-app/people-table-layout.swift` | Shared | line 29: PeopleSort is the column and direction, kept per page in the user defaults |
 | `muesli-native/sources/muesli-native-app/people-table.swift` | Handler | line 50: PeopleTableRow draws a person's row with the fold triangle, the name field or its Contacts lock, and every field |
-| `muesli-native/sources/muesli-native-app/people-table.swift` | Handler | line 170: PeopleVoiceCell draws the play button, the sample bars and the sample count |
-| `muesli-native/sources/muesli-native-app/people-table.swift` | Handler | line 208: PeopleVoiceTableRow draws an unnamed voice pinned above the people |
+| `muesli-native/sources/muesli-native-app/people-table.swift` | Handler | line 173: PeopleVoiceCell draws the play button, the sample bars and the sample count |
+| `muesli-native/sources/muesli-native-app/people-table.swift` | Handler | line 221: PeopleVoiceTableRow draws an unnamed voice pinned above the people |
 | `muesli-native/sources/muesli-native-app/people-list-layout.swift` | Shared | line 66: PeopleListLogic builds the sections and filters them by search and scope |
 | `muesli-native/sources/muesli-native-app/people-list-layout.swift` | Shared | line 13: PeopleShortcuts names the keys the table answers itself |
 | `muesli-native/sources/muesli-native-app/people-view-model.swift` | Shared | line 94: PeopleViewModel reads the people with their email, source and meeting counts and the unnamed voices, folds out meetings, finds the sample a row plays, and renames and merges |

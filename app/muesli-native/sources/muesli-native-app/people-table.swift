@@ -122,6 +122,7 @@ struct PeopleTableRow: View {
             if let email = person.email, !email.isEmpty {
                 PeopleValueCell(text: email)
                     .help(email)
+                    .accessibilityLabel("Email \(email)")
             } else {
                 PeopleValueCell(text: "No email", ink: MuesliTheme.textTertiary)
             }
@@ -133,7 +134,9 @@ struct PeopleTableRow: View {
             PeopleValueCell(text: "\(person.meetingCount)", ink: MuesliTheme.textPrimary)
                 .accessibilityLabel(PeopleListLogic.count(person.meetingCount, "meeting"))
         case .lastMet:
-            PeopleValueCell(text: PeopleTable.lastMetLabel(person.lastHeardAt))
+            let date = PeopleTable.lastMetLabel(person.lastHeardAt)
+            PeopleValueCell(text: date)
+                .accessibilityLabel("Last met \(date)")
         case .voice:
             PeopleVoiceCell(samples: person.sampleCount, isPlaying: isPlaying, label: person.displayName, onPlay: onPlay)
         }
@@ -188,14 +191,24 @@ struct PeopleVoiceCell: View {
                 .buttonStyle(.plain)
                 .help(isPlaying ? "Stop the voice sample" : "Play the voice sample")
                 .accessibilityLabel(isPlaying ? "Stop sample of \(label)" : "Play sample of \(label)")
-                PeopleSampleBars()
-                    .frame(width: rem(32), height: rem(12))
             }
-            Text(PeopleTable.voiceLabel(samples))
-                .font(MuesliTheme.metadata())
-                .foregroundStyle(samples > 0 ? MuesliTheme.textSecondary : MuesliTheme.textTertiary)
-                .monospacedDigit()
-                .lineLimit(1)
+            ViewThatFits(in: .horizontal) {
+                if samples > 0 {
+                    HStack(spacing: rem(6)) {
+                        PeopleSampleBars()
+                            .frame(width: rem(32), height: rem(12))
+                            .accessibilityHidden(true)
+                        Text(PeopleTable.voiceLabel(samples))
+                    }
+                }
+                Text(PeopleTable.voiceLabel(samples))
+                Text(String(samples))
+            }
+            .font(MuesliTheme.metadata())
+            .foregroundStyle(samples > 0 ? MuesliTheme.textSecondary : MuesliTheme.textTertiary)
+            .monospacedDigit()
+            .lineLimit(1)
+            .accessibilityLabel(PeopleTable.voiceLabel(samples))
         }
         .padding(.horizontal, rem(MuesliInlineTableMetrics.cellInset))
         .frame(minHeight: rem(MuesliInlineTableMetrics.cellHeight))

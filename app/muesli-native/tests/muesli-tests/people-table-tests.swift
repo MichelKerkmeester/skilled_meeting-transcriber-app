@@ -66,6 +66,7 @@ struct PeopleTableTests {
 
     @Test("A header click sorts by its column and a second click reverses it, numbers and dates from the top")
     func headerClicks() {
+        #expect(PeopleSort(key: .meetings, ascending: false).announcement == "Sort: Meetings, High to low")
         let columns = Dictionary(uniqueKeysWithValues: PeopleTable.columns.map { ($0.key, $0) })
         let name = MuesliInlineTableLayout.headerClick(columns[.name]!, activeKey: .name, ascending: true)
         #expect(name.key == .name && !name.ascending)
@@ -137,6 +138,11 @@ struct PeopleTableTests {
 
     @Test("Space and the side arrows belong to the table only while the search is empty and no name is edited")
     func bareKeys() {
+        #expect(PeopleTable.playbackHint(available: true, playing: false, query: "", editing: false) == "Play")
+        #expect(PeopleTable.playbackHint(available: true, playing: true, query: "", editing: false) == "Stop")
+        #expect(PeopleTable.playbackHint(available: true, playing: true, query: "a", editing: false) == nil)
+        #expect(PeopleTable.playbackHint(available: true, playing: false, query: "", editing: true) == nil)
+        #expect(PeopleTable.playbackHint(available: false, playing: false, query: "", editing: false) == nil)
         #expect(PeopleTable.takesBareKeys(query: "", cellFocused: false))
         #expect(!PeopleTable.takesBareKeys(query: "avery", cellFocused: false))
         #expect(!PeopleTable.takesBareKeys(query: "", cellFocused: true))

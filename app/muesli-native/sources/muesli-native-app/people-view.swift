@@ -86,7 +86,10 @@ struct PeopleView: View {
                 expanded = expanded.intersection(live)
                 for personID in expanded { Task { await model.loadFoldedMeetings(personID: personID) } }
             }
-            .onChange(of: sort) { _, sort in sort.save() }
+            .onChange(of: sort) { _, sort in
+                sort.save()
+                AccessibilityNotification.Announcement(sort.announcement).post()
+            }
             .onChange(of: model.errorMessage) { _, message in
                 if let message { AccessibilityNotification.Announcement(message).post() }
             }
@@ -104,6 +107,8 @@ struct PeopleView: View {
     private func content(_ state: ListState) -> some View {
         VStack(spacing: 0) {
             searchRow
+                .onGeometryChange(for: Bool.self) { $0.size.width < rem(DashboardWindowLayout.minimumContentWidth) }
+                    action: { compactLayout = $0 }
             tableColumn(state)
         }
         .background(MuesliTheme.backgroundBase)
@@ -154,6 +159,7 @@ struct PeopleView: View {
             .onChange(of: chrome.primaryRequest) { _, _ in
                 if activeCell != nil { commitCell() } else { runPrimary(state.item) }
             }
+            .onChange(of: chrome.hintRequest) { _, _ in play(state.item) }
             .onChange(of: chrome.actionsRequest) { _, _ in list.togglePanel(chrome: chrome) }
             .onChange(of: cellFocus) { previous, current in focusMoved(from: previous, to: current) }
     }
@@ -217,8 +223,10 @@ struct PeopleView: View {
 
     // MARK: - 3. TABLE
 
+    @State private var compactLayout = false
+
     private var searchRow: some View {
-        MuesliSearchBar("Search people or emails…", text: $search, isFocused: $searchFocused,
+        MuesliSearchBar(compactLayout ? "Search" : "Search people or emails…", text: $search, isFocused: $searchFocused,
                         accessibilityLabel: "Search people", accessibilityIdentifier: "people.search") {
             HStack(spacing: rem(6)) {
                 Menu {
@@ -238,7 +246,8 @@ struct PeopleView: View {
                 }
                 .muesliScopeChip()
                 .help("Show everyone, named voices or unnamed voices")
-                MuesliTableSortChip(columns: PeopleTable.columns, activeKey: sort.key, ascending: sort.ascending) { key, ascending in
+                MuesliTableSortChip(columns: PeopleTable.columns, activeKey: sort.key,
+                                    ascending: sort.ascending, compact: compactLayout) { key, ascending in
                     sort = PeopleSort(key: key, ascending: ascending)
                 }
             }
@@ -300,7 +309,7 @@ struct PeopleView: View {
                         ForEach(state.sections) { section in
                             MuesliTableGroupHeader(title: PeopleTable.groupTitle(section), count: section.items.count,
                                                    needsAction: section.id == "unnamed",
-                                                   note: section.id == "unnamed" ? "stays on top whatever the sort" : nil)
+                                                   note: section.id == "unnamed" ? "Name voices in meetings" : nil)
                             ForEach(section.items) { item in
                                 tableRow(item, selected: state.selection == item.id, layout: layout)
                                     .id(item.id)
@@ -346,7 +355,7 @@ struct PeopleView: View {
                     isSelected: selected,
                     isHovered: hoveredRow == item.id,
                     isExpanded: expanded.contains(person.personID),
-                    isPlaying: player.playingSampleID != nil && player.playingSampleID == playingSample[person.personID],
+                    isPlaying: isPlaying(item),
                     focus: $cellFocus,
                     isEditing: edit?.cell.row == person.personID,
                     name: nameText(of: person),
@@ -365,7 +374,7 @@ struct PeopleView: View {
                     layout: layout,
                     isSelected: selected,
                     isHovered: hoveredRow == item.id,
-                    isPlaying: player.playingSampleID == voice.id,
+                    isPlaying: isPlaying(item),
                     onHover: { hovering in hover(item.id, hovering) },
                     onClick: { click(item.id) },
                     onOpenMeeting: { controller.showMeetingDocument(id: voice.meetingID) },
@@ -635,7 +644,7 @@ struct PeopleView: View {
                              shortcut: PeopleShortcuts.primary) {
                     controller.showMeetingDocument(id: voice.meetingID)
                 },
-                MuesliAction(id: "play", title: player.playingSampleID == voice.id ? "Stop sample" : "Play sample",
+                MuesliAction(id: "play", title: isPlaying(item) ? "Stop sample" : "Play sample",
                              symbol: "play.fill", shortcut: PeopleShortcuts.play) {
                     play(item)
                 },
@@ -645,7 +654,7 @@ struct PeopleView: View {
             let samples = isSelected ? model.samples : []
             let meetings = isSelected ? model.meetings : []
             let candidates = isSelected ? model.mergeCandidates : []
-            let isPlaying = playingSample[person.personID].map { $0 == player.playingSampleID } ?? false
+            let isPlaying = isPlaying(item)
             var actions = [
                 MuesliAction(id: "rename", title: "Edit name",
                              symbol: "pencil", shortcut: PeopleShortcuts.rename) {
@@ -718,6 +727,15 @@ struct PeopleView: View {
         return actions
     }
 
+    private func isPlaying(_ item: PeopleListItem?) -> Bool {
+        guard let id = player.playingSampleID else { return false }
+        switch item {
+        case .voice(let voice): return id == voice.id
+        case .person(let person): return id == playingSample[person.personID]
+        case nil: return false
+        }
+    }
+
     private func barContent(count: Int, item: PeopleListItem?) -> MeetingsActionBarContent {
         let editing = activeCell != nil
         let plays: Bool = switch item {
@@ -725,11 +743,13 @@ struct PeopleView: View {
         case .voice: true
         case nil: false
         }
+        let hint = PeopleTable.playbackHint(available: plays, playing: isPlaying(item), query: search, editing: editing)
         return MeetingsActionBarContent(title: "People",
-                                        detail: PeopleTable.barDetail(people: model.people.count, unnamed: model.unnamedVoices.count),
+                                        detail: compactLayout ? PeopleListLogic.count(count, "voice")
+                                            : PeopleTable.barDetail(people: model.people.count, unnamed: model.unnamedVoices.count),
                                         toast: list.toast,
-                                        hintLabel: plays && !editing ? "Play" : nil,
-                                        hintShortcut: plays && !editing ? PeopleShortcuts.play : nil,
+                                        hintLabel: hint,
+                                        hintShortcut: hint == nil ? nil : PeopleShortcuts.play,
                                         primaryLabel: editing ? "Save" : PeopleListLogic.primaryLabel(for: item))
     }
 

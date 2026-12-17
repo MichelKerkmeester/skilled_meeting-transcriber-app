@@ -2599,7 +2599,7 @@ enum ComponentCatalog {
                         MuesliTableSortChip(columns: columns, activeKey: .word, ascending: true) { _, _ in }
                     }
                     row("meter, 85 percent") { MuesliInlineMeter(progress: DictionaryTable.meterProgress(0.85)) }
-                    row("pinned group") { MuesliTableGroupHeader(title: "Needs a name", count: 2, needsAction: true, note: "stays on top whatever the sort").frame(width: 420) }
+                    row("pinned group") { MuesliTableGroupHeader(title: "Needs a name", count: 2, needsAction: true, note: "Name voices in meetings").frame(width: 420) }
                     row("group") { MuesliTableGroupHeader(title: "Voices", count: 6).frame(width: 420) }
                     row("disclosure, folded and open") {
                         HStack { MuesliTableDisclosure(isExpanded: false, label: "meetings") {}; MuesliTableDisclosure(isExpanded: true, label: "meetings") {} }

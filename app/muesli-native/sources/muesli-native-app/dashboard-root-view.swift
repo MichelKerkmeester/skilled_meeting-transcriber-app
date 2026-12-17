@@ -549,7 +549,8 @@ struct DashboardRootView: View {
                     primaryLabel: bar.primaryLabel,
                     onPrimary: { meetingsChrome.primaryRequest &+= 1 },
                     onAsk: { meetingsChrome.toggleChatPanel() },
-                    onActions: { meetingsChrome.actionsRequest &+= 1 }
+                    onActions: { meetingsChrome.actionsRequest &+= 1 },
+                    allowsCompactActions: appState.selectedTab == .people
                 )
             }
         }

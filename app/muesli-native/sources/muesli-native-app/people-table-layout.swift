@@ -27,6 +27,12 @@ enum PeopleSortKey: String, CaseIterable, Hashable {
 }
 
 struct PeopleSort: Equatable {
+    var announcement: String {
+        guard let column = PeopleTable.columns.first(where: { $0.key == key }) else { return key.title }
+        return MuesliInlineTableLayout.sortChipLabel(columnTitle: column.title, style: column.sortStyle ?? .text,
+                                                      ascending: ascending)
+    }
+
     var key: PeopleSortKey
     var ascending: Bool
 
@@ -276,6 +282,11 @@ enum PeopleTable {
             if shortcut == PeopleShortcuts.actions { return .toggleActions }
             return .action(shortcut)
         }
+    }
+
+    static func playbackHint(available: Bool, playing: Bool, query: String, editing: Bool) -> String? {
+        guard available, takesBareKeys(query: query, cellFocused: editing) else { return nil }
+        return playing ? "Stop" : "Play"
     }
 
     /// Space plays only while the search field is empty, so a name with a space in it can still

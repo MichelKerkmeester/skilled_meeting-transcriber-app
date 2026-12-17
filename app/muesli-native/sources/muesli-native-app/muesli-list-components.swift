@@ -578,7 +578,22 @@ struct MuesliActionBar: View {
 
     static let height: CGFloat = 38
 
+    /// The row already offers playback and Actions includes Ask, so these shortcuts can give
+    /// way before the bar forces the last table column offscreen.
+    var allowsCompactActions = false
+
     var body: some View {
+        if allowsCompactActions {
+            ViewThatFits(in: .horizontal) {
+                bar(compact: false)
+                bar(compact: true)
+            }
+        } else {
+            bar(compact: false)
+        }
+    }
+
+    private func bar(compact: Bool) -> some View {
         HStack(spacing: rem(10)) {
             if toast == nil, let notice {
                 notice
@@ -604,7 +619,7 @@ struct MuesliActionBar: View {
                     .accessibilityLabel(detail.map { "\(title), \($0)" } ?? title)
             }
             Spacer(minLength: rem(8))
-            if let hintLabel, let hintShortcut {
+            if !compact, let hintLabel, let hintShortcut {
                 barButton(hintLabel, shortcut: hintShortcut, ink: MuesliTheme.textTertiary, action: onHint)
                 barDivider
             }
@@ -616,7 +631,7 @@ struct MuesliActionBar: View {
                 barButton(primaryLabel, shortcut: .returnKey, ink: MuesliTheme.textPrimary, action: onPrimary)
                 barDivider
             }
-            if let onAsk {
+            if !compact, let onAsk {
                 barButton("Ask", shortcut: MuesliShortcut("j", .command), ink: MuesliTheme.textTertiary, action: onAsk)
                 barDivider
             }

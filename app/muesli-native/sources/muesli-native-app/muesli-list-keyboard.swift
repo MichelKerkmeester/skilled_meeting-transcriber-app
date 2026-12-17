@@ -64,11 +64,13 @@ enum MuesliKeyRouting {
         for shortcut: MuesliShortcut,
         focus: Focus,
         menuOwnsShortcut: Bool,
+        hasMarkedText: Bool = false,
         editorShortcuts: Set<MuesliShortcut> = [],
         fieldTakesSpace: Bool = false,
         takesSideArrows: Bool = false
     ) -> MuesliListCommand? {
-        if menuOwnsShortcut { return nil }
+        // Candidate selection belongs to the input method until the field commits its marked text.
+        if menuOwnsShortcut || hasMarkedText { return nil }
         if focus == .multiLineEditor {
             return editorShortcuts.contains(shortcut) ? .shortcut(shortcut) : nil
         }
@@ -161,6 +163,7 @@ struct MuesliKeyMonitor: NSViewRepresentable {
                 for: shortcut,
                 focus: focus,
                 menuOwnsShortcut: shortcut.isOwned(by: NSApp.mainMenu),
+                hasMarkedText: MuesliSearchFieldLogic.isComposing(in: window),
                 editorShortcuts: configuration.editorShortcuts,
                 fieldTakesSpace: configuration.fieldTakesSpace,
                 takesSideArrows: configuration.takesSideArrows
