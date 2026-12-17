@@ -12,11 +12,11 @@ version: 1.0.0.0
 
 # Skilled Transcriber screen captures
 
-Head: dd0758ef07397f29c96ea483da98215e531de4c3
-tree: Dictionary screens and table galleries refreshed from this fixture run. Other pictures retained from 0c96770d.
+Head: 9dd19c1800d7db99ff25141e522508a7ccc03805
+tree: Dictionary screens and table galleries refreshed from this fixture run. Other pictures retained from earlier runs.
 app: Skilled Transcriber 0.1.1.0, drawn in the test host at 1x pixels
 installed: no installation performed
-taken: Thu Dec 17 21:24:17 UTC 2026
+taken: Thu Dec 17 22:37:44 UTC 2026
 font: Inter and SF Symbols
 window: skipped
 
