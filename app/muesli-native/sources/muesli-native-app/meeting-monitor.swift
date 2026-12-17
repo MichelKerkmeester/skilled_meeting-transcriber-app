@@ -119,6 +119,17 @@ final class MeetingMonitor {
         }
     }
 
+    /// Re-arms detection after a deliberate discard, but keeps the prompt quiet for the rest of
+    /// the call, so "Record this meeting?" does not return seconds after the person threw the
+    /// recording away. One task orders the two, so the longer quiet always wins.
+    func resumeAfterDiscard(suppressingFor duration: TimeInterval) {
+        let monitoringMode = currentMonitoringMode()
+        Task { [detectionService] in
+            await detectionService.resumeAfterCooldown(monitoringMode: monitoringMode)
+            await detectionService.suppress(for: duration)
+        }
+    }
+
     func markPromptShown(_ candidate: MeetingCandidate) {
         Task { [detectionService] in
             await detectionService.markPromptShown(candidate)

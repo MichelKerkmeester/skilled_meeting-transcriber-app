@@ -1,0 +1,421 @@
+// ───────────────────────────────────────────────────────────────
+// MODULE: Meeting Discard Tests
+// ───────────────────────────────────────────────────────────────
+// SPDX-License-Identifier: MIT
+// Stop and discard: the sheet's buttons, keys and answers, the phase that decides whether a
+// processing stop can still be discarded, the order of every recording surface, and the session
+// gates that throw before audio is saved or meeting content is sent.
+import AppKit
+import Foundation
+import MuesliCore
+import Testing
+@testable import MuesliNativeApp
+
+// MARK: - SHEET
+@Suite("Meeting discard sheet")
+@MainActor
+struct MeetingDiscardSheetTests {
+    @Test("The live sheet names the meeting and lists Cancel, Stop and process instead, then Stop and discard")
+    func liveButtons() {
+        let sheet = MeetingDiscardSheet(kind: .live, meetingTitle: "Fixture standup")
+        #expect(sheet.title == "Stop and discard \u{201C}Fixture standup\u{201D}?")
+        #expect(sheet.message.contains("nothing is processed"))
+        #expect(sheet.message.contains("cannot be undone"))
+        #expect(sheet.buttonTitles == ["Cancel", "Stop and process instead", "Stop and discard"])
+    }
+
+    @Test("Cancel takes Return and only the last button needs Command-Delete")
+    func liveKeys() {
+        let built = MuesliController.discardAlert(for: MeetingDiscardSheet(kind: .live, meetingTitle: "Fixture standup"))
+        let buttons = built.alert.buttons
+        #expect(buttons.map(\.title) == ["Cancel", "Stop and process instead", "Stop and discard"])
+        #expect(buttons[0].keyEquivalent == "\r")
+        #expect(buttons[0].hasDestructiveAction == false)
+        #expect(buttons[1].keyEquivalent.isEmpty)
+        #expect(buttons[1].hasDestructiveAction == false)
+        #expect(buttons[2].keyEquivalent == "\u{8}")
+        #expect(buttons[2].keyEquivalentModifierMask == [.command])
+        #expect(buttons[2].hasDestructiveAction == true)
+        #expect(built.keepNotes == nil)
+        #expect(built.alert.accessoryView == nil)
+    }
+
+    @Test("Return, Escape and the middle button never discard, and only the third does")
+    func liveAnswers() {
+        let sheet = MeetingDiscardSheet(kind: .live, meetingTitle: "Fixture standup")
+        #expect(sheet.answer(for: .alertFirstButtonReturn) == .cancel)
+        #expect(sheet.answer(for: .alertSecondButtonReturn) == .processInstead)
+        #expect(sheet.answer(for: .alertThirdButtonReturn) == .discard)
+        #expect(sheet.answer(for: .abort) == .cancel)
+        #expect(sheet.answer(for: .cancel) == .cancel)
+    }
+
+    @Test("The processing sheet says notes are not saved and has Cancel then the discard")
+    func processingSheet() {
+        let sheet = MeetingDiscardSheet(kind: .processing, meetingTitle: "Fixture standup")
+        #expect(sheet.title == "Discard \u{201C}Fixture standup\u{201D} and stop processing?")
+        #expect(sheet.message.contains("before notes are saved"))
+        #expect(sheet.buttonTitles == ["Cancel", "Discard and stop processing"])
+        #expect(sheet.answer(for: .alertFirstButtonReturn) == .cancel)
+        #expect(sheet.answer(for: .alertSecondButtonReturn) == .discard)
+        #expect(sheet.answer(for: .alertThirdButtonReturn) == .cancel)
+        let buttons = MuesliController.discardAlert(for: sheet).alert.buttons
+        #expect(buttons[0].keyEquivalent == "\r")
+        #expect(buttons[1].keyEquivalent == "\u{8}" && buttons[1].keyEquivalentModifierMask == [.command])
+        #expect(buttons[1].hasDestructiveAction)
+    }
+
+    @Test("With written notes the sheet offers to keep them, unticked, so the default deletes the draft")
+    func keepNotesBox() throws {
+        let built = MuesliController.discardAlert(for: MeetingDiscardSheet(kind: .live, meetingTitle: "Fixture",
+                                                                            hasWrittenNotes: true))
+        let box = try #require(built.keepNotes)
+        #expect(box.title == "Keep my written notes as a note-only meeting")
+        #expect(box.state == .off)
+        #expect(built.alert.accessoryView === box)
+        #expect(MuesliController.discardResolution(for: .discard, keepWrittenNotes: false) == .deleteDraft)
+        #expect(MuesliController.discardResolution(for: .discard, keepWrittenNotes: true) == .keepManualNotes)
+        #expect(MuesliController.discardResolution(for: .discard, keepWrittenNotes: nil) == .discardRecording)
+        #expect(MuesliController.discardResolution(for: .cancel, keepWrittenNotes: true) == nil)
+        #expect(MuesliController.discardResolution(for: .processInstead, keepWrittenNotes: nil) == nil)
+    }
+
+    @Test("The Stop warning gains a plain Discard instead button that hands over to the discard sheet once")
+    func stopWarningDiscardInstead() {
+        let alert = MuesliController.stopRecordingAlert(for: StopRecordingWarning(meetingTitle: "Fixture standup"))
+        #expect(alert.buttons.map(\.title) == ["Cancel", "Stop recording", "Discard instead…"])
+        #expect(alert.buttons[2].keyEquivalent.isEmpty)
+        #expect(alert.buttons[2].hasDestructiveAction == false)
+        #expect(MuesliController.stopWarningConfirmation(for: .alertThirdButtonReturn) == .discard)
+        var stops = 0
+        var discards = 0
+        let presenter = StopRecordingWarningPresenter(stopMeetingRecording: { stops += 1 },
+                                                      discardMeetingRecording: { discards += 1 })
+        presenter.respond(.cancel)
+        #expect(stops == 0 && discards == 0)
+        presenter.respond(.discard)
+        #expect(stops == 0 && discards == 1)
+        presenter.respond(.confirm)
+        #expect(stops == 1 && discards == 1)
+    }
+}
+
+// MARK: - STOP PHASE
+@Suite("Meeting stop phase")
+struct MeetingStopPhaseTests {
+    @Test("A processing stop takes a discard once and then refuses another")
+    func requestDiscard() {
+        var phase = MeetingStopPhase.processing(.transcribingAudio)
+        #expect(phase.acceptsDiscard)
+        let first = phase.requestDiscard()
+        #expect(first)
+        #expect(phase == .discardRequested)
+        #expect(!phase.acceptsDiscard)
+        let second = phase.requestDiscard()
+        #expect(!second)
+    }
+
+    @Test("Progress moves the stage only while processing")
+    func advance() {
+        var phase = MeetingStopPhase.processing(.stoppingCapture)
+        phase.advance(to: .summarizingNotes)
+        #expect(phase == .processing(.summarizingNotes))
+        phase.requestDiscard()
+        phase.advance(to: .generatingTitle)
+        #expect(phase == .discardRequested)
+    }
+
+    @Test("The persist gate throws for a requested discard and commits otherwise")
+    func persistGate() throws {
+        var discarded = MeetingStopPhase.processing(.summarizingNotes)
+        discarded.requestDiscard()
+        var threw = false
+        do { try discarded.passPersistGate() } catch MeetingLifecycleError.discardedDuringProcessing { threw = true }
+        #expect(threw)
+        #expect(discarded == .discardRequested)
+        var kept = MeetingStopPhase.processing(.summarizingNotes)
+        try kept.passPersistGate()
+        #expect(kept == .committed)
+    }
+
+    @Test("A discard after the meeting is saved is refused")
+    func refusedAfterCommit() throws {
+        var phase = MeetingStopPhase.processing(.generatingTitle)
+        try phase.passPersistGate()
+        #expect(!phase.acceptsDiscard)
+        let accepted = phase.requestDiscard()
+        #expect(!accepted)
+        #expect(phase == .committed)
+    }
+
+    @Test("Detection stays quiet for the rest of the event, two minutes at least")
+    func quietPeriod() {
+        let now = Date(timeIntervalSince1970: 10_000)
+        #expect(MuesliController.detectionQuietAfterDiscard(calendarEnd: nil, now: now) == 120)
+        #expect(MuesliController.detectionQuietAfterDiscard(calendarEnd: now.addingTimeInterval(1_800), now: now) == 1_800)
+        #expect(MuesliController.detectionQuietAfterDiscard(calendarEnd: now.addingTimeInterval(30), now: now) == 120)
+    }
+}
+
+// MARK: - ORDER
+@Suite("Meeting discard order", .serialized)
+@MainActor
+struct MeetingDiscardOrderTests {
+    @Test("The Meetings panel puts Stop first in Recording and discard first in Delete, two rows and a group below Stop")
+    func meetingsPanelLive() {
+        let sections = MeetingsMeetingActionLayout.sections(isLive: true, hasCaptureMode: true, canDiscardProcessing: false)
+        #expect(sections.map(\.id) == ["meeting", "recording", "organize", "delete"])
+        #expect(sections[1].actionIDs == ["stop", "pause", "capture-mode"])
+        #expect(sections[3].actionIDs == ["discard", "delete"])
+        let flat = sections.flatMap(\.actionIDs)
+        let stop = flat.firstIndex(of: "stop")!
+        let discard = flat.firstIndex(of: "discard")!
+        #expect(discard - stop > 2)
+        #expect(MeetingsMeetingActionLayout.title(of: "delete") == "Delete")
+        #expect(MeetingsMeetingActionLayout.title(of: "recording") == "Recording")
+    }
+
+    @Test("A processing meeting shows Discard and stop processing in the same slot until it is saved")
+    func meetingsPanelProcessing() {
+        let before = MeetingsMeetingActionLayout.sections(isLive: false, hasCaptureMode: false, canDiscardProcessing: true)
+        #expect(before.map(\.id) == ["meeting", "organize", "delete"])
+        #expect(before.last?.actionIDs == ["discard-processing", "delete"])
+        let saved = MeetingsMeetingActionLayout.sections(isLive: false, hasCaptureMode: false, canDiscardProcessing: false)
+        #expect(saved.last?.actionIDs == ["delete"])
+    }
+
+    @Test("The meeting page puts Stop and discard first in the Delete group with the menu's key")
+    func meetingPage() {
+        let live = pageState(.recording) {
+            $0.isCapturing = true
+            $0.canDelete = false
+        }
+        let groups = MeetingDetailActionLogic.groups(live)
+        let recording = groups.first { $0.id == "recording" }
+        #expect(recording?.items.first?.id == .stopRecording)
+        #expect(recording?.items.contains { $0.id == .discardRecording } == false)
+        let danger = groups.last
+        #expect(danger?.id == "danger")
+        #expect(danger?.items.map(\.id) == [.discardRecording, .delete])
+        let discard = danger?.items.first
+        #expect(discard?.title == "Stop and discard…")
+        #expect(discard?.shortcut == MeetingDetailShortcuts.discard)
+        #expect(discard?.shortcutIsMenuOwned == true)
+        #expect(discard?.isDestructive == true)
+        #expect(!MeetingDetailShortcuts.pageShortcuts.contains(MeetingDetailShortcuts.discard))
+
+        let processing = pageState(.processing) { $0.canDiscardProcessing = true }
+        #expect(MeetingDetailActionLogic.groups(processing).last?.items.map(\.id) == [.discardProcessing, .delete])
+        #expect(MeetingDetailActionLogic.groups(processing).flatMap(\.items).first { $0.id == .discardProcessing }?.title == "Discard and stop processing…")
+        let saved = pageState(.processing)
+        #expect(MeetingDetailActionLogic.groups(saved).last?.items.map(\.id) == [.delete])
+    }
+
+    @Test("The Meeting menu sets discard apart behind a separator with Option-Command-period, never as an alternate")
+    func meetingMenu() throws {
+        _ = NSApplication.shared
+        let delegate = AppDelegate()
+        let menu = try #require(delegate.standardMenus().mainMenu.item(withTitle: "Meeting")?.submenu)
+        let stop = try #require(menu.item(withTitle: "Stop Recording"))
+        let discard = try #require(menu.item(withTitle: "Stop and Discard Recording…"))
+        let stopIndex = menu.index(of: stop)
+        let discardIndex = menu.index(of: discard)
+        #expect(discardIndex > stopIndex + 1)
+        #expect(menu.items[discardIndex - 1].isSeparatorItem)
+        #expect(discard.action == #selector(AppDelegate.discardMeeting(_:)))
+        #expect(discard.keyEquivalent == ".")
+        #expect(discard.keyEquivalentModifierMask == [.command, .option])
+        #expect(!discard.isAlternate)
+        #expect(!stop.isAlternate)
+        #expect(!delegate.validateMenuItem(discard))
+        #expect(MeetingsBottomEdge.discardShortcut == MuesliShortcut(".", [.command, .option]))
+        #expect(MeetingsBottomEdge.discardShortcut.isOwned(by: delegate.standardMenus().mainMenu))
+    }
+
+    private func pageState(_ status: MeetingStatus,
+                           configure: (inout MeetingDetailChromeState) -> Void = { _ in }) -> MeetingDetailChromeState {
+        var state = MeetingDetailChromeState(status: status, documentMode: .notes)
+        configure(&state)
+        return state
+    }
+
+    @Test("After a plain Stop the Meeting menu item reads Discard and Stop Processing until the meeting is saved")
+    func meetingMenuProcessing() {
+        #expect(AppDelegate.discardMenuTitle(isMeetingRecording: true) == "Stop and Discard Recording…")
+        #expect(AppDelegate.discardMenuTitle(isMeetingRecording: false) == "Discard and Stop Processing…")
+        #expect(!AppDelegate.discardCommandEnabled(isMeetingRecording: false, canDiscardProcessing: false))
+    }
+
+    @Test("The status menu leads with Stop and sets discard alone after a separator, two rows below Stop")
+    func statusMenu() {
+        let rows = StatusBarRecordingRow.rows(isRecording: true, isPaused: false, isCallEndCountdownActive: false,
+                                              screen: .idle(preparing: false), canDiscardProcessing: false)
+        #expect(rows == [.separator, .stop, .pause, .recordScreen, .separator, .discard, .separator])
+        #expect(rows.map(\.title).contains("Stop and Discard Recording…"))
+        let countdown = StatusBarRecordingRow.rows(isRecording: true, isPaused: true, isCallEndCountdownActive: true,
+                                                   screen: .recording(paused: false), canDiscardProcessing: false)
+        #expect(countdown == [.separator, .keepRecording, .stop, .resume, .pauseScreen, .stopScreen, .separator, .discard, .separator])
+        #expect(StatusBarRecordingRow.keepRecording.title == "Keep Recording")
+        let idle = StatusBarRecordingRow.rows(isRecording: false, isPaused: false, isCallEndCountdownActive: false,
+                                              screen: .idle(preparing: false), canDiscardProcessing: false)
+        #expect(idle == [.separator, .start, .separator])
+        let processing = StatusBarRecordingRow.rows(isRecording: false, isPaused: false, isCallEndCountdownActive: false,
+                                                    screen: .idle(preparing: false), canDiscardProcessing: true)
+        #expect(processing == [.separator, .start, .separator, .discardProcessing, .separator])
+        #expect(StatusBarRecordingRow.discardProcessing.title == "Discard and Stop Processing…")
+    }
+
+    @Test("Every surface uses one name for discard, and no shortcut is listed twice")
+    func oneName() {
+        #expect(MeetingDiscardCopy.panelTitle == "Stop and discard…")
+        #expect(MeetingDiscardCopy.menuTitle.lowercased() == "stop and discard recording…")
+        #expect(MeetingDiscardCopy.help == MeetingDiscardCopy.panelTitle)
+        let entries = ShortcutsTableLogic.entries(config: AppConfig(), menu: AppDelegate().standardMenus().mainMenu)
+        let discardRows = entries.filter { $0.binding == .fixed(MeetingsBottomEdge.discardShortcut) }
+        #expect(discardRows.count == 1)
+        #expect(discardRows.first?.title == "Stop and discard recording")
+        #expect(!ShortcutsTableLogic.screenShortcuts.contains(MeetingsBottomEdge.discardShortcut))
+    }
+}
+
+// MARK: - SESSION GATES
+/// Answers the summary request so a test can count whether one was sent.
+private final class DiscardGateSummaryURLProtocol: URLProtocol {
+    final class Counter: @unchecked Sendable {
+        private let lock = NSLock()
+        private var value = 0
+        func increment() { lock.lock(); value += 1; lock.unlock() }
+        func reset() { lock.lock(); value = 0; lock.unlock() }
+        var count: Int { lock.lock(); defer { lock.unlock() }; return value }
+    }
+
+    static let requests = Counter()
+
+    override class func canInit(with request: URLRequest) -> Bool {
+        request.url?.host == "discard-gate-summary.example.test"
+    }
+
+    override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
+
+    override func startLoading() {
+        Self.requests.increment()
+        guard let url = request.url else {
+            client?.urlProtocol(self, didFailWithError: URLError(.badURL))
+            return
+        }
+        let payload = Data(#"{"choices":[{"message":{"content":"Synthetic notes"}}]}"#.utf8)
+        let response = HTTPURLResponse(url: url, statusCode: 200, httpVersion: "HTTP/1.1",
+                                       headerFields: ["Content-Type": "application/json"])!
+        client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
+        client?.urlProtocol(self, didLoad: payload)
+        client?.urlProtocolDidFinishLoading(self)
+    }
+
+    override func stopLoading() {}
+}
+
+@Suite("Meeting stop abandon gates", .serialized)
+@MainActor
+struct MeetingStopAbandonGateTests {
+    /// Counts the gate's questions from the stop's own task.
+    private final class GateProbe: @unchecked Sendable {
+        private let lock = NSLock()
+        private var asked = 0
+        private var ready = 0
+        let abandonAt: Int
+
+        init(abandonAt: Int) { self.abandonAt = abandonAt }
+
+        func ask() -> Bool {
+            lock.lock(); defer { lock.unlock() }
+            asked += 1
+            return asked >= abandonAt
+        }
+
+        func recordingReady() { lock.lock(); ready += 1; lock.unlock() }
+        var readyCount: Int { lock.lock(); defer { lock.unlock() }; return ready }
+        var askedCount: Int { lock.lock(); defer { lock.unlock() }; return asked }
+    }
+
+    @Test("A discard before the recording is ready throws, never saves the audio and never sends a summary")
+    func abandonBeforeRecordingReady() async throws {
+        try await withSession(abandonAt: 1) { session, probe in
+            await #expect(throws: MeetingLifecycleError.self) {
+                _ = try await session.stop { _, _ in probe.recordingReady() }
+            }
+            #expect(probe.readyCount == 0)
+            #expect(DiscardGateSummaryURLProtocol.requests.count == 0)
+        }
+    }
+
+    @Test("A discard at the summary gate keeps the summary from being sent")
+    func abandonAtSummaryGate() async throws {
+        try await withSession(abandonAt: 4) { session, probe in
+            await #expect(throws: MeetingLifecycleError.self) {
+                _ = try await session.stop { _, _ in probe.recordingReady() }
+            }
+            #expect(probe.readyCount == 1)
+            #expect(probe.askedCount == 4)
+            #expect(DiscardGateSummaryURLProtocol.requests.count == 0)
+        }
+    }
+
+    @Test("A stop nobody discards asks at four gates and sends its summary once")
+    func unabandonedStop() async throws {
+        try await withSession(abandonAt: Int.max) { session, probe in
+            let result = try await session.stop { _, _ in probe.recordingReady() }
+            for url in [result.retainedRecordingURL, result.systemRecordingURL].compactMap({ $0 }) {
+                try? FileManager.default.removeItem(at: url)
+            }
+            #expect(probe.askedCount == 4)
+            #expect(DiscardGateSummaryURLProtocol.requests.count == 1)
+            #expect(result.formattedNotes == "Synthetic notes")
+        }
+    }
+
+    private func withSession(
+        abandonAt: Int,
+        _ exercise: @MainActor (MeetingSession, GateProbe) async throws -> Void
+    ) async throws {
+        DiscardGateSummaryURLProtocol.requests.reset()
+        URLProtocol.registerClass(DiscardGateSummaryURLProtocol.self)
+        defer { URLProtocol.unregisterClass(DiscardGateSummaryURLProtocol.self) }
+        let directory = FileManager.default.temporaryDirectory
+            .appendingPathComponent("meeting-discard-gate-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        var config = AppConfig()
+        config.meetingSummaryBackend = MeetingSummaryBackendOption.customLLM.backend
+        config.customLLMURL = "https://discard-gate-summary.example.test/v1"
+        config.customLLMModel = "synthetic-model"
+        config.customLLMFormat = CustomLLMFormat.openAI.rawValue
+        config.meetingSummaryRetryCount = 0
+        config.enableLiveStreamingPartials = false
+        config.enableScreenContext = false
+        config.soundEnabled = false
+        let coordinator = TranscriptionCoordinator()
+        await coordinator.testingInstallASR(prepare: { _ in }, infer: { _, _ in .init(text: "", segments: []) })
+        let producer = ContractProducer(useQueue: false, wrapped: false)
+        let route = RouteAwareMeetingMicRecorder(systemDefaultRecorder:
+            StreamingMeetingMicRecorderAdapter(recorder: producer, kind: .systemDefaultStreaming))
+        let session = MeetingSession(
+            title: "Synthetic meeting",
+            calendarEventID: nil,
+            backend: .parakeetEnglish,
+            runtime: RuntimePaths(repoRoot: directory, menuIcon: nil, appIcon: nil, bundlePath: nil),
+            config: config,
+            templateSnapshot: .init(id: "test", name: "test", kind: .custom, prompt: ""),
+            transcriptionCoordinator: coordinator,
+            meetingMicRecorder: route,
+            systemAudioCapture: ContractSystemAudio(),
+            aec: MeetingNeuralAec(preloadedProcessor: ContractAecProcessor())
+        )
+        session.liveTitleProvider = { "Synthetic title" }
+        session.manualNotesProvider = { "synthetic notes" }
+        let probe = GateProbe(abandonAt: abandonAt)
+        session.shouldAbandonStop = { probe.ask() }
+        try await session.testingStartCapture()
+        try producer.emit([1, 2, 3], at: 100)
+        try await exercise(session, probe)
+    }
+}

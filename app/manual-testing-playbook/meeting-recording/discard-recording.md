@@ -1,7 +1,7 @@
 ---
 title: "MUE-056 -- Discard a recording"
-description: "This scenario checks Discard a recording for MUE-056: the discard control stops a live recording, offers the notes choice and keeps the typed note on a Note only meeting."
-version: 1.0.0.0
+description: "This scenario checks Discard a recording for MUE-056: Stop and discard with Option-Command-period stops a live recording without processing, Return cancels the sheet and a typed note can stay on a Note only meeting."
+version: 1.1.0.0
 ---
 
 # MUE-056 -- Discard a recording
@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks the confirmation behind **Discard recording** and what happens to a note typed during the meeting. It matters because the alert is the last chance to keep that note before the captured audio is thrown away.
+This scenario checks **Stop and discard…**, its sheet and what happens to a note typed during the meeting. It matters because the sheet is the last chance to keep that note before the captured audio is thrown away, and because a stray Return must never discard.
 
 ---
 
@@ -26,7 +26,7 @@ Preconditions:
 
 - Feature ID: MUE-056
 - Feature Name: Discard a recording
-- Scenario Objective: Discarding a live recording with the notes box left clear keeps the typed note and turns the meeting into a Note only row.
+- Scenario Objective: Stop and discard on a live recording asks first, Return cancels, and with the keep box ticked the typed note stays on a Note only row with nothing processed.
 - Exact Prompt: `I want to stop a meeting I just started and throw the audio away but keep the note I typed.`
 
 ### Exact Command Sequence
@@ -34,19 +34,21 @@ Preconditions:
 1. Open Muesli and click **Meetings** in the sidebar.
 2. Press Command-N on the **Meetings** list and wait until the header shows a running timer.
 3. Click into the empty note area below the recording controls and type `Kestrelite frames stay`.
-4. Press Command-K and choose **Discard recording…**.
-5. Click the **Manual notes** checkbox.
-6. Click the **Manual notes** checkbox again.
-7. Click **Discard Recording**.
+4. Press Command-K and look at the panel's groups.
+5. Press Escape, then press Option-Command-period.
+6. Press Return.
+7. Press Option-Command-period again and tick **Keep my written notes as a note-only meeting**.
+8. Press Command-Delete.
 
 ### Expected Signals
 
 - Step 2: the new meeting opens with a running timer in the header and an X button beside **Stop**.
 - Step 3: the note area holds the note you typed.
-- Step 4: an alert titled **Discard recording?** opens with the text **This will stop the meeting. Choose whether to delete the written notes too.** and a **Will delete:** list.
-- Step 5: the main button reads **Discard**, while **Recording audio** is ticked and greyed and **Manual notes** is ticked.
-- Step 6: the main button reads **Discard Recording** again and **Manual notes** is clear.
-- Step 7: the status chip reads **Note only** and the note is still in the note area.
+- Step 4: **Stop recording** leads the **Recording** group, and **Stop and discard…** with ⌥⌘. leads the **Delete** group, below **Organize** and above **Delete meeting…**.
+- Step 5: a sheet titled **Stop and discard “…”?** says nothing is processed, shows the keep box unticked and lists **Cancel**, **Stop and process instead** and **Stop and discard** last.
+- Step 6: the sheet closes and the timer is still running.
+- Step 7: the keep box is ticked.
+- Step 8: the status chip reads **Note only**, the note is still in the note area, and no summary or notes export appears.
 
 ### Evidence
 
@@ -54,22 +56,22 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Pass/Fail Criteria
 
-- PASS when the alert offers the notes choice, the main button title follows the box and the meeting stays as **Note only** with the typed note.
-- FAIL when no alert appears, the meeting disappears together with the note or the note is gone after **Discard Recording**.
+- PASS when the row sits in the Delete group apart from Stop, Return cancels the sheet and the meeting stays as **Note only** with the typed note and no summary.
+- FAIL when no sheet appears, Return discards, the meeting disappears together with the note, or a summary or notes export is written.
 
 ### Failure Triage
 
-1. Check the note is still in the box before you click the X button.
-2. Repeat with a fresh recording and watch the main button title while you toggle **Manual notes**.
-3. Check that the header shows the running timer and not **Preparing** before you click the X button.
+1. Check the note is still in the box before you press Option-Command-period.
+2. Open the **Meeting** menu: **Stop and Discard Recording…** shows ⌥⌘. below a separator. If the key does nothing, check whether a system service claims Option-Command-period on this Mac.
+3. Check that the header shows the running timer and not **Preparing** before you press the key.
 
 ---
 
 ## 3. TEST EXECUTION
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
-- Skip: record `SKIP` when a precondition is missing and name that blocker, for example the header never shows a running timer, so the X button stays disabled.
-- Undo: open the fixture meeting, click **Delete** in the header and confirm **Delete**.
+- Skip: record `SKIP` when a precondition is missing and name that blocker, for example the header never shows a running timer, so the discard row stays disabled.
+- Undo: open the fixture meeting, press Command-K, choose **Delete meeting…** and confirm **Delete**.
 
 ---
 

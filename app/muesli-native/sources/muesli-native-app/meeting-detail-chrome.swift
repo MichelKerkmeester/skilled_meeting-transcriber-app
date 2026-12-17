@@ -30,6 +30,8 @@ enum MeetingDetailShortcuts {
     static let mark = MuesliShortcut("m", [.command, .shift])
     /// The Meeting menu owns Stop; the page draws its key and leaves it to the menu.
     static let stop = MeetingsBottomEdge.stopShortcut
+    /// The Meeting menu owns Stop and discard as well, so the page draws its key only.
+    static let discard = MeetingsBottomEdge.discardShortcut
     /// Switches a live meeting between Live meeting and In person, the key the list uses too.
     static let captureMode = MeetingCaptureModeControl.shortcut
 
@@ -69,6 +71,8 @@ struct MeetingDetailChromeState: Equatable {
     var isRetranscribing = false
     var isSplitting = false
     var isEditing = false
+    /// A confirmed Stop of this meeting is still processing and has saved no notes yet.
+    var canDiscardProcessing = false
 
     /// The notes editor replaces the document while a meeting is live, being processed, a note
     /// or failed, so only a finished meeting has the Notes and Transcript switch.
@@ -113,10 +117,10 @@ enum MeetingDetailPrimaryAction: Equatable {
 struct MeetingDetailActionItem: Equatable {
     enum ID: String, CaseIterable {
         case copy, notes, transcript, ask
-        case resume, followUp, pauseRecording, switchCaptureMode, stopRecording, markMoment, recordScreen, discardRecording
+        case resume, followUp, pauseRecording, switchCaptureMode, stopRecording, markMoment, recordScreen
         case playPause, export, regenerate, regenerateWith, applyRestore, template, retranscribe, repairTranscript, edit
         case rename, move, people, showRecording, splitRecording
-        case delete
+        case discardRecording, discardProcessing, delete
     }
 
     let id: ID
@@ -138,7 +142,8 @@ struct MeetingDetailActionGroup: Equatable {
 
 enum MeetingDetailActionLogic {
     /// Every action of the page for this state, in panel order: the document, the recording,
-    /// the notes, the meeting's place in the library, and Delete last in coral.
+    /// the notes, the meeting's place in the library, and the destructive rows last in coral,
+    /// with Stop and discard first among them and a group away from Stop.
     static func groups(_ state: MeetingDetailChromeState) -> [MeetingDetailActionGroup] {
         var groups: [MeetingDetailActionGroup] = []
         groups.append(MeetingDetailActionGroup(id: "document", title: "Meeting", items: documentItems(state)))
@@ -151,11 +156,7 @@ enum MeetingDetailActionLogic {
             groups.append(MeetingDetailActionGroup(id: "notes", title: "Notes", items: notes))
         }
         groups.append(MeetingDetailActionGroup(id: "library", title: "Organize", items: libraryItems(state)))
-        groups.append(MeetingDetailActionGroup(id: "danger", title: "Delete", items: [
-            MeetingDetailActionItem(id: .delete, title: "Delete meeting…", symbol: "trash",
-                                    shortcut: MeetingDetailShortcuts.delete, isDestructive: true,
-                                    isEnabled: state.canDelete && !state.isLive),
-        ]))
+        groups.append(MeetingDetailActionGroup(id: "danger", title: "Delete", items: dangerItems(state)))
         return groups
     }
 
@@ -207,8 +208,6 @@ enum MeetingDetailActionLogic {
             if state.canRecordScreen {
                 items.append(MeetingDetailActionItem(id: .recordScreen, title: "Record screen…", symbol: "record.circle"))
             }
-            items.append(MeetingDetailActionItem(id: .discardRecording, title: "Discard recording…", symbol: "xmark",
-                                                 isDestructive: true, isEnabled: canControl))
             return items
         }
         if state.canResume {
@@ -229,6 +228,24 @@ enum MeetingDetailActionLogic {
                 isEnabled: !state.isSplitting
             ))
         }
+        return items
+    }
+
+    private static func dangerItems(_ state: MeetingDetailChromeState) -> [MeetingDetailActionItem] {
+        var items: [MeetingDetailActionItem] = []
+        if state.isLive {
+            items.append(MeetingDetailActionItem(id: .discardRecording, title: MeetingDiscardCopy.panelTitle,
+                                                 symbol: MeetingDiscardCopy.symbol, shortcut: MeetingDetailShortcuts.discard,
+                                                 isDestructive: true, isEnabled: state.isCapturing && !state.isPreparing,
+                                                 shortcutIsMenuOwned: true))
+        } else if state.status == .processing && state.canDiscardProcessing {
+            items.append(MeetingDetailActionItem(id: .discardProcessing, title: MeetingDiscardCopy.processingPanelTitle,
+                                                 symbol: MeetingDiscardCopy.symbol, shortcut: MeetingDetailShortcuts.discard,
+                                                 isDestructive: true, shortcutIsMenuOwned: true))
+        }
+        items.append(MeetingDetailActionItem(id: .delete, title: "Delete meeting…", symbol: "trash",
+                                             shortcut: MeetingDetailShortcuts.delete, isDestructive: true,
+                                             isEnabled: state.canDelete && !state.isLive))
         return items
     }
 

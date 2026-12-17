@@ -119,10 +119,10 @@ struct MeetingDetailActionPanelTests {
         let ids = MeetingDetailActionLogic.ids(state)
         #expect(ids == [
             .copy, .ask,
-            .stopRecording, .pauseRecording, .markMoment, .recordScreen, .discardRecording,
+            .stopRecording, .pauseRecording, .markMoment, .recordScreen,
             .template,
             .rename, .move, .people,
-            .delete,
+            .discardRecording, .delete,
         ])
         #expect(DetailFixture.item(.stopRecording, in: state)?.shortcutIsMenuOwned == true)
         let mark = DetailFixture.item(.markMoment, in: state)

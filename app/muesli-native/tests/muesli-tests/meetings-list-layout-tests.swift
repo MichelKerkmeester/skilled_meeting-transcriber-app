@@ -698,7 +698,7 @@ struct TodayOverviewTests {
         let alert = MuesliController.stopRecordingAlert(for: warning)
         #expect(alert.messageText == StopRecordingWarning.title)
         #expect(alert.informativeText == warning.message)
-        #expect(alert.buttons.map(\.title) == ["Cancel", "Stop recording"])
+        #expect(alert.buttons.map(\.title) == ["Cancel", "Stop recording", "Discard instead…"])
         #expect(alert.buttons[0].keyEquivalent == "\r")
         #expect(alert.buttons[0].hasDestructiveAction == false)
         #expect(alert.buttons[1].keyEquivalent == "\u{8}")
@@ -706,7 +706,7 @@ struct TodayOverviewTests {
         #expect(alert.buttons[1].hasDestructiveAction == true)
         #expect(MuesliController.stopWarningConfirmation(for: .alertFirstButtonReturn) == .cancel)
         #expect(MuesliController.stopWarningConfirmation(for: .alertSecondButtonReturn) == .confirm)
-        #expect(MuesliController.stopWarningConfirmation(for: .alertThirdButtonReturn) == .cancel)
+        #expect(MuesliController.stopWarningConfirmation(for: .alertThirdButtonReturn) == .discard)
     }
 
     @Test("A repeated join for the same event inside the double-click interval is ignored")

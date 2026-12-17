@@ -1915,7 +1915,7 @@ final class FloatingIndicatorController: NSObject {
             return button
         }
         meetingDiscardButton = configure(meetingDiscardButton, symbol: "xmark",
-            label: hasDictationOverlap ? "Cancel dictation" : "Discard meeting recording…",
+            label: hasDictationOverlap ? "Cancel dictation" : MeetingDiscardCopy.help,
             x: hasDictationOverlap ? size.width - 30 : 1, action: #selector(discardMeetingFromPill))
         meetingStopButton = configure(meetingStopButton, symbol: "stop.fill",
             label: hasDictationOverlap ? "Finish dictation" : "Stop meeting recording",

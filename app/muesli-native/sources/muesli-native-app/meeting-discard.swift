@@ -1,0 +1,167 @@
+// ───────────────────────────────────────────────────────────────
+// MODULE: Meeting Discard
+// ───────────────────────────────────────────────────────────────
+// SPDX-License-Identifier: MIT
+// Stop and discard: the one name every surface gives it, the confirmation sheet's buttons and
+// answers, the order of a meeting's actions in the Meetings panel, and the phase of a stop that
+// is still processing, which decides whether a discard can still land. The rules are pure
+// values so a test can pin them without a running recording.
+import AppKit
+
+// MARK: - 1. NAMES
+/// One name for discarding a live recording, in the casing each surface uses: sentence case in
+/// the app's own panels, title case in the native menus.
+enum MeetingDiscardCopy {
+    static let panelTitle = "Stop and discard…"
+    static let processingPanelTitle = "Discard and stop processing…"
+    static let menuTitle = "Stop and Discard Recording…"
+    static let processingMenuTitle = "Discard and Stop Processing…"
+    static let symbol = "xmark.bin"
+    /// What the notch, the floating pill and the meeting page header button say on hover.
+    static let help = "Stop and discard…"
+    static let accessibilityLabel = "Stop and discard"
+}
+
+// MARK: - 2. CONFIRMATION SHEET
+/// The sheet every discard path opens. Cancel answers Return, so a stray Return never discards.
+/// The destructive button comes last and needs Command-Delete, the key the Stop warning uses.
+struct MeetingDiscardSheet: Equatable {
+    enum Kind: Equatable {
+        /// The recording is still capturing: discarding stops it and processes nothing.
+        case live
+        /// A plain Stop already started processing: discarding stops it before notes are saved.
+        case processing
+    }
+
+    let kind: Kind
+    let meetingTitle: String
+    /// The person typed notes during the meeting, so the sheet offers to keep them.
+    var hasWrittenNotes = false
+
+    static let cancelTitle = "Cancel"
+    static let processInsteadTitle = "Stop and process instead"
+    static let discardTitle = "Stop and discard"
+    static let processingDiscardTitle = "Discard and stop processing"
+    static let keepNotesTitle = "Keep my written notes as a note-only meeting"
+
+    var title: String {
+        switch kind {
+        case .live: return "Stop and discard \u{201C}\(meetingTitle)\u{201D}?"
+        case .processing: return "Discard \u{201C}\(meetingTitle)\u{201D} and stop processing?"
+        }
+    }
+
+    var message: String {
+        switch kind {
+        case .live:
+            return "Recording stops now and nothing is processed: no transcript, no summary, no notes export "
+                + "and no meeting hook. The audio and live transcript are deleted. This cannot be undone."
+        case .processing:
+            return "Processing stops before notes are saved. The audio and transcript are deleted. "
+                + "This cannot be undone."
+        }
+    }
+
+    /// The buttons in the order the sheet adds them: Cancel first so it takes Return, the
+    /// destructive button last.
+    var buttonTitles: [String] {
+        switch kind {
+        case .live: return [Self.cancelTitle, Self.processInsteadTitle, Self.discardTitle]
+        case .processing: return [Self.cancelTitle, Self.processingDiscardTitle]
+        }
+    }
+
+    /// What the person chose. Escape and Return end the sheet on its first button.
+    func answer(for response: NSApplication.ModalResponse) -> MeetingDiscardAnswer {
+        switch (kind, response) {
+        case (.live, .alertSecondButtonReturn): return .processInstead
+        case (.live, .alertThirdButtonReturn): return .discard
+        case (.processing, .alertSecondButtonReturn): return .discard
+        default: return .cancel
+        }
+    }
+}
+
+/// The answer to a discard sheet.
+enum MeetingDiscardAnswer: Equatable {
+    case cancel
+    /// Stop the recording the usual way, with processing, as plain Stop does.
+    case processInstead
+    case discard
+}
+
+// MARK: - 3. STOP PHASE
+/// Where a confirmed Stop is on its way to a saved meeting. A discard can land only while the
+/// stop is processing. The persist gate and a discard request both run on the main actor, so a
+/// discard can never fall between the gate's check and the save.
+enum MeetingStopPhase: Equatable {
+    case processing(MeetingProcessingStage)
+    case discardRequested
+    case committed
+
+    /// A discard is still possible: nothing has been saved yet.
+    var acceptsDiscard: Bool {
+        if case .processing = self { return true }
+        return false
+    }
+
+    /// Asks to discard. Refused once the meeting is saved or a discard is already asked for.
+    @discardableResult
+    mutating func requestDiscard() -> Bool {
+        guard acceptsDiscard else { return false }
+        self = .discardRequested
+        return true
+    }
+
+    /// Follows the stop's progress while it is processing. A requested discard or a saved
+    /// meeting keeps its phase.
+    mutating func advance(to stage: MeetingProcessingStage) {
+        guard acceptsDiscard else { return }
+        self = .processing(stage)
+    }
+
+    /// The last step before the meeting is saved: throws when a discard was asked for, and
+    /// otherwise commits so no later discard is accepted.
+    mutating func passPersistGate() throws {
+        if self == .discardRequested { throw MeetingLifecycleError.discardedDuringProcessing }
+        self = .committed
+    }
+}
+
+// MARK: - 4. MEETINGS PANEL ORDER
+/// The order of one meeting's actions in the Meetings panel and its context menu: go to the
+/// meeting, the recording with Stop first, organize, and the destructive rows last and apart,
+/// so a slip from Stop lands on Pause or a separator and never on discard.
+enum MeetingsMeetingActionLayout {
+    struct Section: Equatable {
+        let id: String
+        let actionIDs: [String]
+    }
+
+    static func sections(isLive: Bool, hasCaptureMode: Bool, canDiscardProcessing: Bool) -> [Section] {
+        var sections = [Section(id: "meeting", actionIDs: ["open", "copy-summary"])]
+        if isLive {
+            sections.append(Section(id: "recording",
+                                    actionIDs: ["stop", "pause"] + (hasCaptureMode ? ["capture-mode"] : [])))
+        }
+        sections.append(Section(id: "organize", actionIDs: ["rename", "move"]))
+        var destructive: [String] = []
+        if isLive {
+            destructive.append("discard")
+        } else if canDiscardProcessing {
+            destructive.append("discard-processing")
+        }
+        destructive.append("delete")
+        sections.append(Section(id: "delete", actionIDs: destructive))
+        return sections
+    }
+
+    static func title(of sectionID: String) -> String? {
+        switch sectionID {
+        case "recording": return "Recording"
+        case "organize": return "Organize"
+        case "delete": return "Delete"
+        default: return nil
+        }
+    }
+}

@@ -179,29 +179,26 @@ final class StatusBarController: NSObject, NSMenuDelegate {
         }
 
         menu.addItem(actionItem(title: "Open \(AppIdentity.displayName)", action: #selector(MuesliController.openHistoryWindow as (MuesliController) -> () -> Void)))
-        if controller.isMeetingRecording() {
-            let pauseTitle = controller.isMeetingRecordingPaused() ? "Resume Meeting Recording" : "Pause Meeting Recording"
-            menu.addItem(actionItem(title: pauseTitle, action: #selector(MuesliController.toggleMeetingRecordingPause)))
-            if controller.isCallEndCountdownActive {
-                menu.addItem(actionItem(title: "Keep recording", action: #selector(MuesliController.keepRecordingFromCallEndCountdown)))
+        let rows = StatusBarRecordingRow.rows(
+            isRecording: controller.isMeetingRecording(),
+            isPaused: controller.isMeetingRecordingPaused(),
+            isCallEndCountdownActive: controller.isCallEndCountdownActive,
+            screen: controller.visualMemory.recordingMeetingID == nil ? .idle(preparing: controller.visualMemory.isPreparing)
+                : .recording(paused: controller.visualMemory.pauseState.userPaused),
+            canDiscardProcessing: controller.latestDiscardableStopMeetingID != nil
+        )
+        for row in rows {
+            guard let action = row.action else {
+                menu.addItem(.separator())
+                continue
             }
-            menu.addItem(actionItem(title: "Stop Meeting Recording", action: #selector(MuesliController.toggleMeetingRecording)))
-            if controller.visualMemory.recordingMeetingID != nil {
-                menu.addItem(actionItem(title: controller.visualMemory.pauseState.userPaused ? "Resume Screen Recording" : "Pause Screen Recording", action: #selector(MuesliController.toggleMeetingScreenPause)))
-                menu.addItem(actionItem(title: "Stop Screen Recording", action: #selector(MuesliController.stopMeetingScreenRecording)))
-            } else {
-                let screen = actionItem(title: controller.visualMemory.isPreparing ? "Preparing Screen Recording…" : "Record Screen…", action: #selector(MuesliController.startMeetingScreenRecording))
-                screen.isEnabled = !controller.isMeetingRecordingPaused() && !controller.visualMemory.isPreparing && !controller.visualMemory.isFinalizing
-                menu.addItem(screen)
+            let item = actionItem(title: row.title, action: action)
+            if row == .recordScreen || row == .preparingScreen {
+                item.isEnabled = !controller.isMeetingRecordingPaused() && !controller.visualMemory.isPreparing
+                    && !controller.visualMemory.isFinalizing
             }
-            menu.addItem(actionItem(title: "Discard Meeting Recording...", action: #selector(MuesliController.discardMeetingWithConfirmation)))
-        } else {
-            menu.addItem(actionItem(
-                title: "Start Meeting Recording",
-                action: #selector(MuesliController.startMeetingRecordingFromMenuBar)
-            ))
+            menu.addItem(item)
         }
-        menu.addItem(.separator())
 
         let recentItem = NSMenuItem(title: "Recent Dictations", action: nil, keyEquivalent: "")
         let recentMenu = NSMenu()
@@ -605,5 +602,79 @@ final class StatusBarController: NSObject, NSMenuDelegate {
         item.target = controller
         item.isEnabled = controller.updaterController != nil
         return item
+    }
+}
+
+// MARK: - RECORDING BLOCK
+/// The status menu's recording rows in order, apart from the AppKit items that draw them, so a
+/// test can pin the order. Stop leads because it ends every recording. Discard sits alone after
+/// a separator, two rows or more below Stop, so a slip from Stop never lands on it, and it is
+/// never an Option alternate of Stop. The rows carry no key: the keys belong to the Meeting menu.
+enum StatusBarRecordingRow: Equatable {
+    enum Screen: Equatable {
+        case idle(preparing: Bool)
+        case recording(paused: Bool)
+    }
+
+    case separator
+    case keepRecording, stop, pause, resume
+    case recordScreen, preparingScreen, pauseScreen, resumeScreen, stopScreen
+    case discard
+    case start
+    case discardProcessing
+
+    var title: String {
+        switch self {
+        case .separator: return ""
+        case .keepRecording: return "Keep Recording"
+        case .stop: return "Stop Meeting Recording"
+        case .pause: return "Pause Meeting Recording"
+        case .resume: return "Resume Meeting Recording"
+        case .recordScreen: return "Record Screen…"
+        case .preparingScreen: return "Preparing Screen Recording…"
+        case .pauseScreen: return "Pause Screen Recording"
+        case .resumeScreen: return "Resume Screen Recording"
+        case .stopScreen: return "Stop Screen Recording"
+        case .discard: return MeetingDiscardCopy.menuTitle
+        case .start: return "Start Meeting Recording"
+        case .discardProcessing: return MeetingDiscardCopy.processingMenuTitle
+        }
+    }
+
+    @MainActor
+    var action: Selector? {
+        switch self {
+        case .separator: return nil
+        case .keepRecording: return #selector(MuesliController.keepRecordingFromCallEndCountdown)
+        case .stop: return #selector(MuesliController.toggleMeetingRecording)
+        case .pause, .resume: return #selector(MuesliController.toggleMeetingRecordingPause)
+        case .recordScreen, .preparingScreen: return #selector(MuesliController.startMeetingScreenRecording)
+        case .pauseScreen, .resumeScreen: return #selector(MuesliController.toggleMeetingScreenPause)
+        case .stopScreen: return #selector(MuesliController.stopMeetingScreenRecording)
+        case .discard: return #selector(MuesliController.discardMeetingWithConfirmation)
+        case .start: return #selector(MuesliController.startMeetingRecordingFromMenuBar)
+        case .discardProcessing: return #selector(MuesliController.discardLatestProcessingMeetingWithConfirmation)
+        }
+    }
+
+    /// The rows between "Open" and Recent Dictations, both separators included.
+    static func rows(isRecording: Bool, isPaused: Bool, isCallEndCountdownActive: Bool, screen: Screen,
+                     canDiscardProcessing: Bool) -> [StatusBarRecordingRow] {
+        var rows: [StatusBarRecordingRow] = [.separator]
+        if isRecording {
+            if isCallEndCountdownActive { rows.append(.keepRecording) }
+            rows.append(.stop)
+            rows.append(isPaused ? .resume : .pause)
+            switch screen {
+            case .recording(let paused): rows.append(contentsOf: [paused ? .resumeScreen : .pauseScreen, .stopScreen])
+            case .idle(let preparing): rows.append(preparing ? .preparingScreen : .recordScreen)
+            }
+            rows.append(contentsOf: [.separator, .discard])
+        } else {
+            rows.append(.start)
+            if canDiscardProcessing { rows.append(contentsOf: [.separator, .discardProcessing]) }
+        }
+        rows.append(.separator)
+        return rows
     }
 }

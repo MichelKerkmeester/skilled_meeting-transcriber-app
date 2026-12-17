@@ -293,6 +293,47 @@ Manual recordings show a reminder after 45 seconds without new transcript text.
 It stays for 30 seconds, pauses its countdown on hover, and never stops recording
 automatically. Paused recordings do not prompt; resume starts a fresh quiet period.
 
+### Stop and discard and the destructive group
+
+Stopping a recording without processing it is one action with one name: "Stop
+and discard…" in the app's panels and "Stop and Discard Recording…" in the
+native menus, with Option-Command-period, the Stop key with Option. The names
+live in `MeetingDiscardCopy`, the sheet in `MeetingDiscardSheet` and the panel
+order in `MeetingsMeetingActionLayout` (`meeting-discard.swift`), and the visual
+references are the **Stop and Discard** entry in `muesli-design-system.html` and
+the `meeting-discard-sheet` component render. The sheet follows Untitled UI's
+destructive modal, a warning, a title that names the object, one line of
+consequence and a destructive action, with Radix's AlertDialog for the rule that
+Cancel takes the focus and Escape, and React Aria's Dialog for the title as its
+accessible name. Nothing from their CSS crosses over: the panels use theme roles
+and the sheet is AppKit's own `NSAlert`.
+
+- **One order on every surface.** A meeting's actions go: the meeting itself
+  (open, copy, ask), Recording with Stop first, then Pause, the capture mode,
+  Mark this moment and Record screen, then Organize, then the destructive rows
+  last. Stop and discard leads the Delete group, above Delete meeting… A section
+  header and at least two rows sit between Stop and discard, so a slip from Stop
+  lands on Pause or a header. A native menu never makes discard an Option
+  alternate of Stop, which would draw it in Stop's own slot.
+- **Destructive rows.** `destructiveText` ink on the panel's own row plate, the
+  same key cap as every row, and the key drawn with `shortcutIsMenuOwned`, since
+  the Meeting menu answers it from every window. The status bar menu carries no
+  key equivalents. The menu bar menus use title case, the panels sentence case.
+- **The sheet.** `NSAlert` with the warning style, titled "Stop and discard
+  “<meeting>”?". Buttons in order: Cancel, which answers Return and Escape, "Stop
+  and process instead", and "Stop and discard" last with Command-Delete and the
+  destructive flag. With written notes, one checkbox, "Keep my written notes as a
+  note-only meeting", starts unticked. A meeting still processing gets the same
+  sheet with Cancel and "Discard and stop processing" only. AppKit fills the
+  default button with the person's system accent and ignores a bezel colour on
+  alert buttons, so Cancel keeps the safe key and the system fill.
+- **The same slot after Stop.** While a stopped meeting has not saved its notes,
+  the Delete group and the Meeting menu read "Discard and stop processing…" in
+  the row and key Stop and discard held.
+- **Stop warning.** The 068 warning keeps Cancel on Return and Stop recording on
+  Command-Delete, and gains a plain third button, "Discard instead…", which opens
+  the discard sheet once the warning has closed.
+
 ### Color roles
 
 The surfaces are Raycast's ladder tinted warm: window `#0B0908`, page and

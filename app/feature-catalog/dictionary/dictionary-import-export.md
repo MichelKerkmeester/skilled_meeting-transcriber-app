@@ -37,8 +37,8 @@ When the work ends, an alert titled "Dictionary" shows one message. A successful
 |---|---|---|
 | `muesli-native/sources/muesli-native-app/dictionary-file-operations.swift` | Handler | line 8: DictionaryFileOperation declares the importing and exporting states |
 | `muesli-native/sources/muesli-core/custom-word-dictionary.swift` | Shared | line 16: CustomWordDictionaryCodec decodes, merges and encodes the portable dictionary |
-| `muesli-native/sources/muesli-native-app/dictionary-view.swift` | Handler | line 1137: importDictionary opens the open panel and starts the import |
-| `muesli-native/sources/muesli-native-app/app-state.swift` | Shared | line 286: dictionaryFileOperation stores the running file operation |
+| `muesli-native/sources/muesli-native-app/dictionary-view.swift` | Handler | line 1149: importDictionary opens the open panel and starts the import |
+| `muesli-native/sources/muesli-native-app/app-state.swift` | Shared | line 289: dictionaryFileOperation stores the running file operation |
 
 ### Validation And Tests
 

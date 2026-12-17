@@ -1861,8 +1861,8 @@ struct MeetingDetailView: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.muesli(.quiet))
-        .help("Discard recording")
-        .accessibilityLabel("Discard recording")
+        .help(MeetingDiscardCopy.help)
+        .accessibilityLabel(MeetingDiscardCopy.accessibilityLabel)
         .disabled(!appState.isMeetingRecording)
     }
 
@@ -2853,7 +2853,8 @@ extension MeetingDetailView {
             isSummarizing: isSummarizing,
             isRetranscribing: isRetranscribing,
             isSplitting: isSplitting,
-            isEditing: isEditingNotes || isEditingTranscript
+            isEditing: isEditingNotes || isEditingTranscript,
+            canDiscardProcessing: meeting.status == .processing && appState.discardableStopMeetingIDs.contains(meeting.id)
         )
     }
 
@@ -2918,6 +2919,7 @@ extension MeetingDetailView {
             recordingMode = .notes
         case .recordScreen: controller.startMeetingScreenRecording()
         case .discardRecording: controller.discardMeetingWithConfirmation()
+        case .discardProcessing: controller.discardProcessingMeetingWithConfirmation(id: meeting.id)
         case .playPause: playback.toggle()
         case .regenerate: beginSummary(for: meeting)
         case .applyRestore:

@@ -144,6 +144,8 @@ enum TodayCardHitRouting {
 enum StopRecordingConfirmation: Equatable {
     case cancel
     case confirm
+    /// Throw the recording away instead of processing it: the discard sheet asks next.
+    case discard
 }
 
 /// The warning before a stop: the title, the meeting it names and the consequence.
@@ -153,18 +155,24 @@ struct StopRecordingWarning: Equatable {
     static let title = "Stop recording?"
     static let confirmTitle = "Stop recording"
     static let cancelTitle = "Cancel"
+    static let discardTitle = "Discard instead…"
 
     var message: String {
         "The recording of \"\(meetingTitle)\" will be finalized and cannot be undone."
     }
 }
 
-/// Answers a stop warning: a cancel changes nothing, a confirm stops the recording once.
+/// Answers a stop warning: a cancel changes nothing, a confirm stops the recording once and
+/// a discard hands over to the discard sheet once.
 struct StopRecordingWarningPresenter {
     let stopMeetingRecording: () -> Void
+    var discardMeetingRecording: () -> Void = {}
 
     func respond(_ confirmation: StopRecordingConfirmation) {
-        guard confirmation == .confirm else { return }
-        stopMeetingRecording()
+        switch confirmation {
+        case .cancel: return
+        case .confirm: stopMeetingRecording()
+        case .discard: discardMeetingRecording()
+        }
     }
 }

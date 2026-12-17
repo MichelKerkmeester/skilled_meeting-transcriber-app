@@ -84,9 +84,12 @@ struct StandardMenuShortcutTests {
         #expect(stop.keyEquivalent == ".")
         #expect(stop.keyEquivalentModifierMask == [.command])
         #expect(!delegate.validateMenuItem(stop))
-        let discard = try requiredItem(menu.item(withTitle: "Discard Recording…"), message: "Missing Discard command")
+        let discard = try requiredItem(menu.item(withTitle: "Stop and Discard Recording…"), message: "Missing Discard command")
         #expect(discard.action == #selector(AppDelegate.discardMeeting(_:)))
-        #expect(discard.keyEquivalent.isEmpty)
+        #expect(discard.keyEquivalent == ".")
+        #expect(discard.keyEquivalentModifierMask == [.command, .option])
+        #expect(!discard.isAlternate)
+        #expect(menu.items[menu.index(of: discard) - 1].isSeparatorItem)
         #expect(!delegate.validateMenuItem(discard))
 
         // Exercise AppKit matching as well as the menu configuration, including

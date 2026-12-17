@@ -26,7 +26,7 @@ Every user meets these menus in the menu bar. Their commands open Settings, move
 
 The Edit menu holds "Undo", "Redo", "Cut", "Copy", "Paste", "Delete", "Select All" and "Find". "Find" calls `focusSearchField`, which opens the dashboard and presents the search field.
 
-The View menu lists the sidebar rows in sidebar order with Command-1 to Command-9, so the first row takes Command-1 and a row moved in the sidebar takes the number of its new place. These come from `SidebarShortcuts`, the list the sidebar rows show as hints, and the menu renumbers as soon as a drag saves a new order. "Dictations" and "Meetings" keep their own commands and every other row calls `openSidebarDestination`, which lands where the sidebar row would. Below a separator it holds "Zoom In", "Zoom Out", "Actual Size" and a disabled "Zoom Level: N%" line, which [Main window zoom](zoom.md) describes. The Meeting menu stops the current recording with Command-period and discards a recording after confirmation. The Window menu holds "Minimize", "Zoom", "Close Window" and "Bring All to Front". `validateMenuItem` disables "Stop Recording" and "Discard Recording…" unless a meeting records and no modal window or attached sheet is open. It also disables "Check for Updates…" while `updaterController` is nil.
+The View menu lists the sidebar rows in sidebar order with Command-1 to Command-9, so the first row takes Command-1 and a row moved in the sidebar takes the number of its new place. These come from `SidebarShortcuts`, the list the sidebar rows show as hints, and the menu renumbers as soon as a drag saves a new order. "Dictations" and "Meetings" keep their own commands and every other row calls `openSidebarDestination`, which lands where the sidebar row would. Below a separator it holds "Zoom In", "Zoom Out", "Actual Size" and a disabled "Zoom Level: N%" line, which [Main window zoom](zoom.md) describes. The Meeting menu stops the current recording with Command-period. Below a separator, "Stop and Discard Recording…" discards it after confirmation with Option-Command-period, and it is never an Option alternate of Stop. After a plain Stop it reads "Discard and Stop Processing…" until the meeting's notes are saved. The Window menu holds "Minimize", "Zoom", "Close Window" and "Bring All to Front". `validateMenuItem` disables "Stop Recording" unless a meeting records, and the discard item unless a meeting records or a stop can still be discarded, and both while a modal window or attached sheet is open. It also disables "Check for Updates…" while `updaterController` is nil.
 
 ---
 
@@ -36,7 +36,7 @@ The View menu lists the sidebar rows in sidebar order with Command-1 to Command-
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/app-delegate.swift` | Handler | line 259: standardMenus declares the menu tree with its titles and key equivalents |
+| `muesli-native/sources/muesli-native-app/app-delegate.swift` | Handler | line 280: standardMenus declares the menu tree with its titles and key equivalents |
 | `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | Runs what the menu commands ask for: opens Settings, the dashboard tabs and the search field, starts the latest feature tour, checks for updates and stops or discards a meeting |
 
 ### Validation And Tests

@@ -237,6 +237,9 @@ final class AppState {
     var isMeetingRecording: Bool = false
     var isMeetingRecordingPaused: Bool = false
     var isMeetingStarting: Bool = false
+    /// Meetings whose confirmed Stop is still processing and has not saved notes yet, so a
+    /// discard can still stop it. A meeting leaves the set once its notes are saved.
+    var discardableStopMeetingIDs: Set<Int64> = []
     /// Capture mode picked on an upcoming event, keyed by event id.
     var eventCaptureModes: [String: MeetingCaptureMode] = [:]
     /// The mode the live meeting records in, nil when nothing records.

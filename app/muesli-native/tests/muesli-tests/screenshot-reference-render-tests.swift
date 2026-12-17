@@ -768,6 +768,7 @@ final class Fixture {
         state.upcomingCalendarEvents = []
         state.isMeetingRecording = false
         state.isMeetingRecordingPaused = false
+        state.discardableStopMeetingIDs = []
         state.liveMeetingTranscript = ""
         state.liveMeetingTranscriptOwnerID = nil
         state.liveMeetingPartialYou = ""
@@ -1503,6 +1504,17 @@ enum ScreenCatalog {
             page("56d-meeting-now-narrow", "Meeting now overlay at the 520 point minimum width: the split action on its own row, the capture switch, Snooze and Dismiss under it, and the card inside the window", size: NSSize(width: DashboardWindowLayout.minimumContentWidth, height: DashboardWindowLayout.minimumContentHeight)) { fixture in
                 fixture.showMeetingNowOverlay(started: false)
             },
+            page("02j-meetings-today-live-actions", "Meetings with the live Today card selected and the action panel filtered by \"stop\": Stop recording in Recording and Stop and discard in the Delete group, with the group headers between them") { fixture in
+                fixture.showToday()
+                fixture.seedTodayEvents()
+                fixture.appState.isMeetingRecording = true
+                fixture.liveCaptureMode(.call)
+                if let live = fixture.appState.meetingRows.first(where: { $0.status == .recording }) {
+                    fixture.renderSelection = .today(.meeting(live.id))
+                }
+                fixture.openPanel = .actions
+                fixture.openPanelQuery = "stop"
+            },
             page("02b-meetings-today-quiet-day", "Today band on a day with nothing yet, naming the next event") { $0.showQuietDay() },
             page("02c-meetings-today-folder", "A folder with one finished meeting today shows its own Today band with the meeting folded into Finished (1), without calendar events") { fixture in
                 fixture.showToday()
@@ -1622,6 +1634,16 @@ enum ScreenCatalog {
                 fixture.appState.isMeetingRecordingPaused = true
             },
             page("10-meeting-processing", "A meeting that stopped recording and is being processed, with the Notes and Transcript tabs over its notes") { $0.open(meeting: $0.processingMeetingID) },
+            page("07d-meeting-recording-action-panel", "A live meeting's action panel filtered by \"stop\": Stop recording with Command-period in Recording, and Stop and discard with Option-Command-period in its own Delete group, apart from Stop") { fixture in
+                fixture.startRecording()
+                fixture.openPanel = .actions
+                fixture.openPanelQuery = "stop"
+            },
+            page("10c-meeting-processing-discard", "A meeting still processing after a plain Stop: the action panel's Delete group offers Discard and stop processing in the slot Stop and discard held") { fixture in
+                fixture.open(meeting: fixture.processingMeetingID)
+                fixture.appState.discardableStopMeetingIDs = [fixture.processingMeetingID]
+                fixture.openPanel = .actions
+            },
             sheet("10b-meeting-processing-transcript", "The Transcript tab of a meeting being processed: the tabs and the waiting state, with no placeholder lines", width: 760) { _ in
                 AnyView(
                     VStack(alignment: .leading, spacing: MuesliTheme.spacing12) {
@@ -2373,7 +2395,11 @@ enum ComponentCatalog {
     /// A snapshot of the real stop warning alert built by the controller, captured through
     /// AppKit's own alert view so the render page shows the shipped copy and button order.
     private static func stopWarningPreview(meetingTitle: String = "Fixture standup") -> AnyView {
-        let alert = MuesliController.stopRecordingAlert(for: StopRecordingWarning(meetingTitle: meetingTitle))
+        alertPreview(MuesliController.stopRecordingAlert(for: StopRecordingWarning(meetingTitle: meetingTitle)))
+    }
+
+    /// A snapshot of a real alert, captured through AppKit's own alert view.
+    private static func alertPreview(_ alert: NSAlert) -> AnyView {
         let window = alert.window
         window.appearance = NSAppearance(named: .darkAqua)
         alert.layout()
@@ -2817,8 +2843,16 @@ enum ComponentCatalog {
                     row("pressed") { todayActionBand(forced: .pressed) }
                 })
             },
-            gallery("today-card-stop-warning", "Stop recording warning sheet: the meeting name and consequence, Cancel as the default button and Stop recording as the destructive action with Command-Delete", width: 520) { _ in
+            gallery("today-card-stop-warning", "Stop recording warning sheet: the meeting name and consequence, Cancel as the default button, Stop recording as the destructive action with Command-Delete and a plain Discard instead button", width: 520) { _ in
                 AnyView(stopWarningPreview())
+            },
+            gallery("meeting-discard-sheet", "Stop and discard sheet: the meeting name, nothing is processed, the keep notes box off, Cancel as the default button, Stop and process instead, and Stop and discard last with Command-Delete", width: 520) { _ in
+                AnyView(alertPreview(MuesliController.discardAlert(for: MeetingDiscardSheet(
+                    kind: .live, meetingTitle: "Fixture standup", hasWrittenNotes: true)).alert))
+            },
+            gallery("meeting-discard-sheet-processing", "Discard while processing sheet: processing stops before notes are saved, Cancel as the default button and Discard and stop processing with Command-Delete", width: 520) { _ in
+                AnyView(alertPreview(MuesliController.discardAlert(for: MeetingDiscardSheet(
+                    kind: .processing, meetingTitle: "Fixture standup")).alert))
             },
         ]
     }

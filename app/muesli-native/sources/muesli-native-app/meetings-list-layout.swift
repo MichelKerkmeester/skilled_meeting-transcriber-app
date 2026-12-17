@@ -341,6 +341,9 @@ enum MeetingsBottomEdge {
     static let deleteShortcut = MuesliShortcut("x", .control)
     /// Stop belongs to the Meeting menu; the list shows its key and leaves it to the menu.
     static let stopShortcut = MuesliShortcut(".", .command)
+    /// Stop and discard belongs to the Meeting menu too. Option on Stop's key reads as "Stop,
+    /// differently", while the row sits apart from Stop so the key is the only thing they share.
+    static let discardShortcut = MuesliShortcut(".", [.command, .option])
     /// Selects the meeting that is live now, or the next one that has not ended.
     static let todayShortcut = MuesliShortcut("t", .command)
     /// Copies the selected meeting's summary: the key a meeting page copies its notes with.

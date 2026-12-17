@@ -877,8 +877,8 @@ private struct NotchIndicatorView: View {
                             .frame(width: 22, height: 22)
                             .contentShape(Rectangle())
                     }
-                    .accessibilityLabel("Discard meeting")
-                    .help("Discard meeting…")
+                    .accessibilityLabel(MeetingDiscardCopy.accessibilityLabel)
+                    .help(MeetingDiscardCopy.help)
                 }
                 Button(action: onOpenHome) {
                     HStack(spacing: 5) {
@@ -967,8 +967,8 @@ private struct NotchIndicatorView: View {
                             .overlay { Circle().strokeBorder(.white.opacity(0.12), lineWidth: 0.5) }
                             .contentShape(Circle())
                     }
-                    .accessibilityLabel((outcome != nil || isStatus) ? "Dismiss result" : (meeting ? "Discard meeting" : (meetingStatus == nil ? "Cancel activity" : "Cancel dictation")))
-                    .help((outcome != nil || isStatus) ? "Dismiss result" : (meeting ? "Discard meeting…" : (meetingStatus == nil ? "Cancel · Esc" : "Cancel dictation")))
+                    .accessibilityLabel((outcome != nil || isStatus) ? "Dismiss result" : (meeting ? MeetingDiscardCopy.accessibilityLabel : (meetingStatus == nil ? "Cancel activity" : "Cancel dictation")))
+                    .help((outcome != nil || isStatus) ? "Dismiss result" : (meeting ? MeetingDiscardCopy.help : (meetingStatus == nil ? "Cancel · Esc" : "Cancel dictation")))
                 }
             }
             .padding(.horizontal, 6)

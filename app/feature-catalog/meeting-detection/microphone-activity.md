@@ -35,7 +35,7 @@ The flag is one input, not a detection of its own. `MeetingMediaSignalFilter` dr
 | File | Layer | Role |
 |---|---|---|
 | `muesli-native/sources/muesli-native-app/microphone-activity-observer.swift` | Shared | line 18: MicrophoneActivityMonitor publishes the input device state |
-| `muesli-native/sources/muesli-native-app/meeting-monitor.swift` | Shared | line 283: MeetingMediaSignalFilter removes the microphone signal that muesli owns |
+| `muesli-native/sources/muesli-native-app/meeting-monitor.swift` | Shared | line 294: MeetingMediaSignalFilter removes the microphone signal that muesli owns |
 | `muesli-native/sources/muesli-native-app/meeting-detector.swift` | Shared | line 68: MeetingDetector pairs the microphone with a second signal |
 
 ### Validation And Tests

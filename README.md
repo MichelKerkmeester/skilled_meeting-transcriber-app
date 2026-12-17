@@ -71,7 +71,7 @@ The transcript reads like a chat. Each turn is a bubble, your turns sit on the r
 
 ### Live recording
 
-Record a meeting as a Live meeting with the call and your microphone, or In person with only your microphone. Notes and the live transcript sit side by side in a wide window, and the live meeting keeps Stop on the page.
+Record a meeting as a Live meeting with the call and your microphone, or In person with only your microphone. Notes and the live transcript sit side by side in a wide window, and the live meeting keeps Stop on the page. Stop and discard, Option-Command-period, ends a recording you do not want without transcribing or summarizing it, after a sheet where Return cancels.
 
 <p align="center">
   <img src="app/assets/screenshots/screens/dark/07-meeting-recording-side-by-side.png" alt="A live meeting recording with notes and the live transcript side by side" width="900" />

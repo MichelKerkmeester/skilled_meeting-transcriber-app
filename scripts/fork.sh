@@ -341,6 +341,10 @@ readonly TEST_FILTERS=(
   AboutAcknowledgementsTests
   AboutNoticesViewTests
   DictationStoreTests
+  MeetingDiscardSheetTests
+  MeetingStopPhaseTests
+  MeetingDiscardOrderTests
+  MeetingStopAbandonGateTests
 )
 
 run_checkers() {

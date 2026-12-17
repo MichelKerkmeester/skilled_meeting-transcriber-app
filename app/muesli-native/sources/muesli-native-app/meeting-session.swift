@@ -326,6 +326,9 @@ final class MeetingSession {
     var speakerNamingProvider: ((String, [SpeakerRoutePrints]) async -> SpeakerStopNaming.Outcome)?
     /// True when the caller writes this stop's summary, as the resume join does.
     var summaryLeftToCaller: (() async -> Bool)?
+    /// True once the person discarded this stop while it processes. The stop asks before each
+    /// step that saves audio or sends meeting content out, and throws instead of going on.
+    var shouldAbandonStop: (() async -> Bool)?
     private var liveSpeakerNaming: Task<LiveSpeakerNaming, Never>?
     /// Display-only streaming partial for a source ("You"/"Others", tail text).
     /// Empty text clears the source's tail. Called on a background thread.
@@ -846,6 +849,20 @@ final class MeetingSession {
         fputs("[meeting] recording resumed\n", stderr)
     }
 
+    /// Throws when the person discarded this stop while it processes, after deleting the temporary
+    /// audio this stop still holds. Files the stop's own defer blocks own are left to them.
+    private func abandonStopIfRequested(removing urls: [URL?]) async throws {
+        guard let shouldAbandonStop, await shouldAbandonStop() else { return }
+        for url in urls.compactMap({ $0 }) {
+            try? FileManager.default.removeItem(at: url)
+        }
+        micChunkCollector.cancelAll()
+        systemChunkCollector.cancelAll()
+        _ = await screenContextCollector.stopAndDrain()
+        fputs("[meeting] stop abandoned: discarded during processing\n", stderr)
+        throw MeetingLifecycleError.discardedDuringProcessing
+    }
+
     /// Abandon the recording — stop everything, delete temp files, don't transcribe.
     func discard() {
         captureLifecycle.finishMicrophoneDelivery()
@@ -983,6 +1000,8 @@ final class MeetingSession {
             }
         }
 
+        // A discard before this point means the retained audio is never saved.
+        try await abandonStopIfRequested(removing: [retainedRecordingURL, systemAudioURL])
         // Persist retained audio before final ASR or summary work can fail.
         // Retention is best-effort and must not bypass ASR or session teardown.
         await onRecordingReady?(retainedRecordingURL, retainedRecordingWriterError)
@@ -1056,6 +1075,7 @@ final class MeetingSession {
             try? FileManager.default.removeItem(at: lastSystemChunkURL)
         }
 
+        try await abandonStopIfRequested(removing: [retainedRecordingURL, systemAudioURL])
         var diarizationSegments: [TimedSpeakerSegment]?
         var systemSpeakerPrints: [String: SpeakerPrint] = [:]
         if let systemAudioURL {
@@ -1177,6 +1197,8 @@ final class MeetingSession {
 
         let titleManualNotes = await manualNotesProvider?()
         let generatedTitle: String
+        // The title may be written by the summary backend, so it waits on the same answer.
+        try await abandonStopIfRequested(removing: [retainedRecordingURL, systemAudioURL])
         onProgress?(.generatingTitle)
         if let liveTitle = await userEditedLiveTitle() {
             generatedTitle = liveTitle
@@ -1205,6 +1227,9 @@ final class MeetingSession {
             SpeakerRoutePrints(route: .microphone, prints: micSpeakerPrints,
                                segments: protectedTranscriptInputs.micDiarizationSegments ?? []),
         ]
+        // The gate that matters most: the summary is the step that sends the meeting's
+        // content to the outside backend.
+        try await abandonStopIfRequested(removing: [retainedRecordingURL, systemAudioURL])
         let callerWritesSummary = await summaryLeftToCaller?() ?? false
         let speakerNaming: SpeakerStopNaming.Outcome? = callerWritesSummary
             ? nil

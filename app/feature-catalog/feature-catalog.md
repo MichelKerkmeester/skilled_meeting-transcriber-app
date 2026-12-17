@@ -982,11 +982,11 @@ See [`meeting-recording/resume-meeting.md`](meeting-recording/resume-meeting.md)
 
 #### Description
 
-Discard stops a running meeting recording and removes the captured audio, with a choice about the written notes.
+Stop and discard ends a live meeting recording and processes nothing, and a meeting still processing after a plain Stop can be discarded before its notes are saved.
 
 #### Current Reality
 
-Upstream feature. It starts at `discardMeetingRecording` in `muesli-controller.swift`.
+Upstream feature that the fork feature `stop-and-discard` changed. It starts at `discardMeetingWithConfirmation` and `discardProcessingMeetingWithConfirmation` in `muesli-controller.swift`. One sheet asks with Cancel on Return and the destructive button last, and the row leads the Delete group on every surface, apart from Stop.
 
 #### Source Files
 
@@ -4608,3 +4608,4 @@ The entries below are the fork's. Each line names the fork feature, the entry an
 | `item-context-menu` | [Item context menu](app-shell/item-context-menu.md) | fork-added |
 | `chat-skills-menu` | [Chat skills](meeting-chat/chat-skills.md) | fork-added |
 | `settings-modal` | [Settings window and panes](app-shell/settings-window.md) | fork-changed |
+| `stop-and-discard` | [Discard a recording](meeting-recording/discard-recording.md) | fork-changed |

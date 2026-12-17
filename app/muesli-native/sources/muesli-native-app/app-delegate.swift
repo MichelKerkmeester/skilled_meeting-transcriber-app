@@ -170,9 +170,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, 
     }
 
     func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
-        if menuItem.action == #selector(AppDelegate.stopMeeting(_:))
-            || menuItem.action == #selector(AppDelegate.discardMeeting(_:)) {
+        if menuItem.action == #selector(AppDelegate.stopMeeting(_:)) {
             return Self.meetingCommandsEnabled(isMeetingRecording: controller?.appState.isMeetingRecording == true)
+        }
+        if menuItem.action == #selector(AppDelegate.discardMeeting(_:)) {
+            let isRecording = controller?.appState.isMeetingRecording == true
+            menuItem.title = Self.discardMenuTitle(isMeetingRecording: isRecording)
+            return Self.discardCommandEnabled(isMeetingRecording: isRecording,
+                                              canDiscardProcessing: controller?.latestDiscardableStopMeetingID != nil)
         }
         if menuItem.action == #selector(AppDelegate.checkForUpdates(_:)) {
             return updaterController != nil
@@ -228,9 +233,25 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, 
         controller?.requestStopMeetingRecording()
     }
 
+    /// While a recording runs the item stops and discards it. After a plain Stop, until the
+    /// meeting's notes are saved, the same item discards it and stops its processing.
+    static func discardMenuTitle(isMeetingRecording: Bool) -> String {
+        isMeetingRecording ? MeetingDiscardCopy.menuTitle : MeetingDiscardCopy.processingMenuTitle
+    }
+
+    static func discardCommandEnabled(isMeetingRecording: Bool, canDiscardProcessing: Bool) -> Bool {
+        meetingCommandsEnabled(isMeetingRecording: isMeetingRecording || canDiscardProcessing)
+    }
+
     @objc func discardMeeting(_ sender: Any?) {
-        guard Self.meetingCommandsEnabled(isMeetingRecording: controller?.appState.isMeetingRecording == true) else { return }
-        controller?.discardMeetingWithConfirmation()
+        let isRecording = controller?.appState.isMeetingRecording == true
+        let processingID = controller?.latestDiscardableStopMeetingID
+        guard Self.discardCommandEnabled(isMeetingRecording: isRecording, canDiscardProcessing: processingID != nil) else { return }
+        if isRecording {
+            controller?.discardMeetingWithConfirmation()
+        } else if let processingID {
+            controller?.discardProcessingMeetingWithConfirmation(id: processingID)
+        }
     }
 
     private func installStandardEditMenu() {
@@ -353,11 +374,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, 
         stopMeetingItem.keyEquivalentModifierMask = [.command]
         stopMeetingItem.target = self
         meetingMenu.addItem(stopMeetingItem)
+        // Discard sits apart from Stop behind a separator and is never an Option alternate of
+        // it, which would draw it in Stop's own slot while Option is held.
+        meetingMenu.addItem(.separator())
         let discardMeetingItem = NSMenuItem(
-            title: "Discard Recording…",
+            title: MeetingDiscardCopy.menuTitle,
             action: #selector(AppDelegate.discardMeeting(_:)),
-            keyEquivalent: ""
+            keyEquivalent: "."
         )
+        discardMeetingItem.keyEquivalentModifierMask = [.command, .option]
         discardMeetingItem.target = self
         meetingMenu.addItem(discardMeetingItem)
         meetingMenuItem.submenu = meetingMenu

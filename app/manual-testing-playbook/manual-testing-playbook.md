@@ -1100,14 +1100,14 @@ Desired user-visible outcome: The earlier transcript is still shown, the new wor
 ### MUE-056 | Discard a recording
 
 #### Description
-Discarding a live recording with the notes box left clear keeps the typed note and turns the meeting into a Note only row.
+Stop and discard on a live recording asks first, Return cancels, and with the keep box ticked the typed note stays on a Note only row with nothing processed.
 
 #### Scenario Contract
 Prompt: `I want to stop a meeting I just started and throw the audio away but keep the note I typed.`
 
 Needs: recording, model-download, permission
 
-Desired user-visible outcome: The alert offers the notes choice, the main button title follows the box and the meeting stays as **Note only** with the typed note.
+Desired user-visible outcome: The row sits in the Delete group apart from Stop, Return cancels the sheet and the meeting stays as **Note only** with the typed note and no summary.
 
 #### Test Execution
 > **Feature File:** [MUE-056](meeting-recording/discard-recording.md)

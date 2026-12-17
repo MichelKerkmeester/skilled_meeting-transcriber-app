@@ -319,9 +319,13 @@ enum MeetingLifecycleError: Error, LocalizedError {
     case failedToSaveRecording(underlying: Error)
     case failedToDeleteRecording(underlying: Error)
     case failedToDeleteMeeting(underlying: Error)
+    /// The person discarded the meeting while its stop was still processing.
+    case discardedDuringProcessing
 
     var errorDescription: String? {
         switch self {
+        case .discardedDuringProcessing:
+            return "The meeting was discarded before its notes were saved."
         case .failedToSaveRecording(let underlying):
             return "The meeting finished transcribing, but the recording could not be saved. \(underlying.localizedDescription)"
         case .failedToDeleteRecording(let underlying):
@@ -1005,6 +1009,13 @@ public final class MuesliController: NSObject {
     private var meetingClamshellMicWarning = MeetingClamshellMicWarningState()
     private var isStoppingMeetingRecording: Bool { meetingCapture?.session.capturePhase == .stopping }
     private var isPresentingStopRecordingWarning = false
+    /// Guards the discard sheet the way the Stop warning is guarded: the panels do not pass
+    /// through the menu's enable rule, so two quick presses could otherwise stack sheets.
+    private var isPresentingDiscardWarning = false
+    /// Confirmed Stops still on their way to a saved meeting, by meeting, so a discard can stop
+    /// one before its notes are saved.
+    private var meetingStopsInFlight: [Int64: MeetingStopInFlight] = [:]
+    private var meetingStopSequence = 0
     private var isPresentingMeetingTerminationConfirmation = false
     private var isTerminatingAfterMeetingConfirmation = false
     private var backgroundMeetingProcessingCount = 0
@@ -10113,84 +10124,161 @@ public final class MuesliController: NSObject {
         case deleteDraft
     }
 
-    private struct MeetingDiscardAccessory {
-        let view: NSView
-        let manualNotesCheckbox: NSButton
+    /// A confirmed Stop that is still processing: its task, the processing row it drives and
+    /// how far it got, so a discard can stop it before the meeting is saved.
+    struct MeetingStopInFlight {
+        let processingID: UUID
+        var phase: MeetingStopPhase
+        let sequence: Int
+        var task: Task<Void, Never>?
     }
 
-    private final class MeetingDiscardAccessoryView: NSView {
-        var titleUpdater: AnyObject?
-    }
-
-    private final class MeetingDiscardButtonTitleUpdater: NSObject {
-        weak var discardButton: NSButton?
-
-        init(discardButton: NSButton?) {
-            self.discardButton = discardButton
-        }
-
-        @MainActor @objc func manualNotesCheckboxChanged(_ sender: NSButton) {
-            discardButton?.title = sender.state == .on ? "Discard" : "Discard Recording"
-        }
-    }
-
+    /// Stops the live recording and processes nothing, after the person confirms on the sheet.
     @objc func discardMeetingWithConfirmation() {
+        guard isMeetingRecording(), !isPresentingDiscardWarning else { return }
         NSApp.activate(ignoringOtherApps: true)
-
-        let alert = NSAlert()
         let hasManualNotes = activeMeetingID.map { id in
             !manualNotesForLiveMeeting(id: id).trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         } ?? false
-        alert.messageText = "Discard recording?"
-        alert.alertStyle = .warning
-        var manualNotesCheckbox: NSButton?
-        if hasManualNotes {
-            alert.informativeText = "This will stop the meeting. Choose whether to delete the written notes too."
-            let accessory = Self.makeDiscardMeetingAccessoryView()
-            manualNotesCheckbox = accessory.manualNotesCheckbox
-            alert.accessoryView = accessory.view
-            alert.addButton(withTitle: "Discard Recording")
-            alert.addButton(withTitle: "Cancel")
-            alert.buttons.first?.hasDestructiveAction = true
-            let titleUpdater = MeetingDiscardButtonTitleUpdater(discardButton: alert.buttons.first)
-            manualNotesCheckbox?.target = titleUpdater
-            manualNotesCheckbox?.action = #selector(MeetingDiscardButtonTitleUpdater.manualNotesCheckboxChanged(_:))
-            (accessory.view as? MeetingDiscardAccessoryView)?.titleUpdater = titleUpdater
-        } else {
-            alert.informativeText = "This will stop the meeting recording and delete all captured audio. This cannot be undone."
-            alert.addButton(withTitle: "Discard")
-            alert.addButton(withTitle: "Cancel")
-            alert.buttons.first?.hasDestructiveAction = true
+        let sheet = MeetingDiscardSheet(kind: .live, meetingTitle: activeMeetingDisplayTitle(), hasWrittenNotes: hasManualNotes)
+        presentDiscardSheet(sheet) { [weak self] answer, keepWrittenNotes in
+            guard let self else { return }
+            switch answer {
+            case .cancel: return
+            case .processInstead: self.stopMeetingRecording()
+            case .discard:
+                guard let resolution = Self.discardResolution(for: answer, keepWrittenNotes: keepWrittenNotes) else { return }
+                self.discardMeetingRecording(resolution: resolution)
+            }
         }
-        presentDiscardMeetingAlert(alert, manualNotesCheckbox: manualNotesCheckbox)
     }
 
-    private static func makeDiscardMeetingAccessoryView() -> MeetingDiscardAccessory {
-        let label = NSTextField(labelWithString: "Will delete:")
-        label.font = AppFonts.font(size: NSFont.systemFontSize)
-        label.textColor = .secondaryLabelColor
-
-        let recordingCheckbox = NSButton(checkboxWithTitle: "Recording audio", target: nil, action: nil)
-        recordingCheckbox.state = .on
-        recordingCheckbox.isEnabled = false
-
-        let notesCheckbox = NSButton(checkboxWithTitle: "Manual notes", target: nil, action: nil)
-        notesCheckbox.state = .off
-
-        let container = MeetingDiscardAccessoryView(frame: NSRect(x: 0, y: 0, width: 230, height: 76))
-        let stack = NSStackView(views: [label, recordingCheckbox, notesCheckbox])
-        stack.frame = container.bounds
-        stack.orientation = .vertical
-        stack.alignment = .leading
-        stack.spacing = 6
-        stack.autoresizingMask = [.width, .height]
-        container.addSubview(stack)
-        return MeetingDiscardAccessory(view: container, manualNotesCheckbox: notesCheckbox)
+    /// The newest meeting whose confirmed Stop has saved no notes yet, which the Meeting menu
+    /// and the status menu discard while nothing records.
+    var latestDiscardableStopMeetingID: Int64? {
+        meetingStopsInFlight.filter { $0.value.phase.acceptsDiscard }
+            .max { $0.value.sequence < $1.value.sequence }?.key
     }
 
-    private func presentDiscardMeetingAlert(_ alert: NSAlert, manualNotesCheckbox: NSButton?) {
-        presentConfirmationAlert(alert, logContext: "discard meeting") { [weak self] alert, window in
-            self?.beginDiscardMeetingAlert(alert, for: window, manualNotesCheckbox: manualNotesCheckbox)
+    @objc func discardLatestProcessingMeetingWithConfirmation() {
+        guard let id = latestDiscardableStopMeetingID else { return }
+        discardProcessingMeetingWithConfirmation(id: id)
+    }
+
+    /// Discards a meeting whose plain Stop is still processing, after the person confirms. Once
+    /// the meeting is saved the sheet is never shown, and Delete meeting takes over.
+    func discardProcessingMeetingWithConfirmation(id: Int64) {
+        guard meetingStopsInFlight[id]?.phase.acceptsDiscard == true, !isPresentingDiscardWarning else { return }
+        NSApp.activate(ignoringOtherApps: true)
+        let title = meeting(id: id)?.title ?? "Meeting"
+        let sheet = MeetingDiscardSheet(kind: .processing, meetingTitle: title,
+                                        hasWrittenNotes: !manualNotesForLiveMeeting(id: id)
+                                            .trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+        presentDiscardSheet(sheet) { [weak self] answer, keepWrittenNotes in
+            guard let self, answer == .discard else { return }
+            self.requestProcessingDiscard(id: id, keepWrittenNotes: keepWrittenNotes == true)
+        }
+    }
+
+    /// Marks the stop as discarded so its next gate throws, and cancels its task so a summary
+    /// request in flight can stop early. A stop that already saved its meeting is left alone.
+    private func requestProcessingDiscard(id: Int64, keepWrittenNotes: Bool) {
+        guard var stop = meetingStopsInFlight[id], stop.phase.requestDiscard() else { return }
+        meetingStopsInFlight[id] = stop
+        processingDiscardKeepsNotes[id] = keepWrittenNotes
+        publishDiscardableStops()
+        stop.task?.cancel()
+    }
+
+    private var processingDiscardKeepsNotes: [Int64: Bool] = [:]
+
+    private func publishDiscardableStops() {
+        let ids = Set(meetingStopsInFlight.filter { $0.value.phase.acceptsDiscard }.keys)
+        guard appState.discardableStopMeetingIDs != ids else { return }
+        appState.discardableStopMeetingIDs = ids
+        statusBarController?.refresh()
+    }
+
+    /// The persist gate of one stop: throws when the person discarded it, and otherwise commits
+    /// so no later discard is accepted. It runs in the same main-actor turn as the save.
+    private func passMeetingStopPersistGate(id: Int64?, processingID: UUID) throws {
+        guard let id, var stop = meetingStopsInFlight[id], stop.processingID == processingID else { return }
+        defer {
+            meetingStopsInFlight[id] = stop
+            publishDiscardableStops()
+        }
+        try stop.phase.passPersistGate()
+    }
+
+    private func isMeetingStopDiscarded(id: Int64?, processingID: UUID) -> Bool {
+        guard let id, let stop = meetingStopsInFlight[id], stop.processingID == processingID else { return false }
+        return stop.phase == .discardRequested
+    }
+
+    private static func makeDiscardKeepNotesCheckbox() -> NSButton {
+        let checkbox = NSButton(checkboxWithTitle: MeetingDiscardSheet.keepNotesTitle, target: nil, action: nil)
+        checkbox.font = AppFonts.font(size: NSFont.systemFontSize)
+        // Off by default: discarding deletes the draft unless the person keeps it.
+        checkbox.state = .off
+        checkbox.sizeToFit()
+        return checkbox
+    }
+
+    /// The discard sheet as an alert. Cancel comes first so it answers Return. AppKit fills that
+    /// default button with the system accent and ignores a bezel colour on alert buttons, so the
+    /// safe key wins over the app's surface colour. The destructive button comes last and needs
+    /// Command-Delete.
+    static func discardAlert(for sheet: MeetingDiscardSheet) -> (alert: NSAlert, keepNotes: NSButton?) {
+        let alert = NSAlert()
+        alert.messageText = sheet.title
+        alert.informativeText = sheet.message
+        alert.alertStyle = .warning
+        let buttons = sheet.buttonTitles.map { alert.addButton(withTitle: $0) }
+        for button in buttons { button.keyEquivalent = "" }
+        buttons.first?.keyEquivalent = "\r"
+        buttons.first?.hasDestructiveAction = false
+        buttons.last?.keyEquivalent = "\u{8}"
+        buttons.last?.keyEquivalentModifierMask = [.command]
+        buttons.last?.hasDestructiveAction = true
+        var keepNotes: NSButton?
+        if sheet.hasWrittenNotes {
+            let checkbox = makeDiscardKeepNotesCheckbox()
+            alert.accessoryView = checkbox
+            keepNotes = checkbox
+        }
+        return (alert, keepNotes)
+    }
+
+    private func presentDiscardSheet(_ sheet: MeetingDiscardSheet,
+                                     respond: @escaping (MeetingDiscardAnswer, Bool?) -> Void) {
+        let built = Self.discardAlert(for: sheet)
+        isPresentingDiscardWarning = true
+        presentConfirmationAlert(built.alert, logContext: "discard meeting", onUnavailable: { [weak self] in
+            // The discard never runs without its sheet.
+            self?.isPresentingDiscardWarning = false
+        }) { [weak self] alert, window in
+            let escapeMonitor = Self.installSheetEscapeMonitor(for: alert, on: window)
+            alert.beginSheetModal(for: window) { response in
+                if let escapeMonitor { NSEvent.removeMonitor(escapeMonitor) }
+                let answer = sheet.answer(for: response)
+                let keep = built.keepNotes.map { $0.state == .on }
+                Task { @MainActor [weak self] in
+                    self?.isPresentingDiscardWarning = false
+                    respond(answer, keep)
+                }
+            }
+        }
+    }
+
+    /// Escape ends a confirmation sheet on its first button, Cancel, as Return does.
+    private static func installSheetEscapeMonitor(for alert: NSAlert, on window: NSWindow) -> Any? {
+        NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak alert] event in
+            guard event.keyCode == 53,
+                  event.modifierFlags.intersection(.deviceIndependentFlagsMask).isEmpty,
+                  let alert,
+                  alert.window.sheetParent === window else { return event }
+            window.endSheet(alert.window, returnCode: .alertFirstButtonReturn)
+            return nil
         }
     }
 
@@ -10229,22 +10317,13 @@ public final class MuesliController: NSObject {
         }
     }
 
-    private func beginDiscardMeetingAlert(_ alert: NSAlert, for window: NSWindow, manualNotesCheckbox: NSButton?) {
-        alert.beginSheetModal(for: window) { [weak self] response in
-            guard let resolution = Self.discardResolution(
-                for: response,
-                deleteManualNotes: manualNotesCheckbox.map { $0.state == .on }
-            ) else { return }
-            Task { @MainActor [weak self] in
-                self?.discardMeetingRecording(resolution: resolution)
-            }
-        }
-    }
-
-    static func discardResolution(for response: NSApplication.ModalResponse, deleteManualNotes: Bool?) -> MeetingDiscardResolution? {
-        guard response == .alertFirstButtonReturn else { return nil }
-        if let deleteManualNotes {
-            return deleteManualNotes ? .deleteDraft : .keepManualNotes
+    /// What a confirmed discard removes: only the discard answer removes anything. Without
+    /// written notes the recording goes. With them, the box decides whether they stay as a
+    /// note-only meeting.
+    static func discardResolution(for answer: MeetingDiscardAnswer, keepWrittenNotes: Bool?) -> MeetingDiscardResolution? {
+        guard answer == .discard else { return nil }
+        if let keepWrittenNotes {
+            return keepWrittenNotes ? .keepManualNotes : .deleteDraft
         }
         return .discardRecording
     }
@@ -10268,6 +10347,7 @@ public final class MuesliController: NSObject {
         if let id = meetingCapture?.id { meetingAnalytics.removeValue(forKey: id)?.finish(.discarded) }
         guard let capture = meetingCapture, capture.session.capturePhase.isRecording else { return }
         let meetingID = capture.id
+        discardQuietPeriod = Self.detectionQuietAfterDiscard(calendarEnd: calendarEndDate(ofMeeting: meetingID), now: Date())
         meetingStartAttempt?.task.cancel()
         meetingStartAttempt = nil
         meetingRecordingHotkeyMonitor.cancelToggleMode()
@@ -10285,9 +10365,22 @@ public final class MuesliController: NSObject {
         resolveLiveMeetingAfterDiscard(id: meetingID, resolution: resolution)
     }
 
+    /// How long detection stays quiet after a discard: the rest of the calendar event, or two
+    /// minutes when no end is known, the floor Join only uses too.
+    nonisolated static func detectionQuietAfterDiscard(calendarEnd: Date?, now: Date) -> TimeInterval {
+        calendarEnd.map { max($0.timeIntervalSince(now), 120) } ?? 120
+    }
+
+    private var discardQuietPeriod: TimeInterval = 120
+
+    private func calendarEndDate(ofMeeting id: Int64) -> Date? {
+        guard let eventID = meeting(id: id)?.calendarEventID else { return nil }
+        return appState.visibleUpcomingCalendarEvents.first { $0.id == eventID }?.endDate
+    }
+
     private func finishDiscardMeetingRecording() {
         endMeetingActivity()
-        meetingMonitor.resumeAfterCooldown()
+        meetingMonitor.resumeAfterDiscard(suppressingFor: discardQuietPeriod)
         meetingMonitor.refreshState()
         if !isInteractiveAudioActivityInProgress { setState(.idle) }
         statusBarController?.refresh()
@@ -10322,7 +10415,12 @@ public final class MuesliController: NSObject {
     }
 
     private func deleteManualNotesDraftAfterDiscard(id: Int64) {
-        deleteMeetingDraftAndScheduleSync(id: id)
+        if !deleteMeetingDraftAndScheduleSync(id: id) {
+            // Leave a row the person can see and delete, never a meeting stuck as recording.
+            updateMeetingStatusAndScheduleSync(id: id, status: .failed)
+            presentErrorAlert(title: "Meeting Recording",
+                              message: "The recording was stopped and its audio deleted, but the meeting could not be removed from the list. Delete it from Meetings.")
+        }
         clearCachedMeetingManualNotes(id: id)
         clearCachedMeetingTitle(id: id)
         if appState.selectedMeetingID == id {
@@ -10420,12 +10518,55 @@ public final class MuesliController: NSObject {
         syncAppState()
     }
 
-    private func deleteMeetingDraftAndScheduleSync(id: Int64) {
+    @discardableResult
+    private func deleteMeetingDraftAndScheduleSync(id: Int64) -> Bool {
         do {
             try dictationStore.deleteMeeting(id: id)
             scheduleICloudSyncAfterLocalChange()
+            return true
         } catch {
             fputs("[muesli-native] failed to delete meeting draft \(id): \(ContentPrivacy.shared.logDescription(error))\n", stderr)
+            return false
+        }
+    }
+
+    /// Removes what a stop discarded during processing had made: the saved recording with its
+    /// recovery reference and waveform, the screen clips, then the row, or the written notes
+    /// kept as a note-only meeting when the person asked. A resumed meeting is restored first
+    /// so discarding a resume never deletes the meeting it continued.
+    private func resolveProcessingMeetingAfterDiscard(id: Int64, earlyRecordingPath: String?, screenSessionID: UUID) {
+        let keepNotes = processingDiscardKeepsNotes.removeValue(forKey: id) ?? false
+        Task { await visualMemory.discardSession(screenSessionID) }
+        let restored = restoreResumedMeetingIfNeeded(id: id)
+        var undeletedPath: String?
+        if let path = earlyRecordingPath, !path.isEmpty, !(restored && meeting(id: id)?.savedRecordingPath == path) {
+            do {
+                // The file goes before the row, the order Delete meeting uses.
+                try deleteSavedMeetingRecording(at: path)
+                try? FileManager.default.removeItem(at: MeetingRecordingRecoveryReference.url(for: URL(fileURLWithPath: path)))
+            } catch {
+                undeletedPath = path
+            }
+        }
+        defer {
+            if activeMeetingAudioWarning?.meetingID == id { activeMeetingAudioWarning = nil }
+            syncAppState()
+        }
+        if restored { return }
+        if let undeletedPath {
+            // Keep the row with its recording path so nothing is orphaned.
+            flushCachedMeetingManualNotes(id: id, sync: false)
+            updateMeetingStatusAndScheduleSync(id: id, status: .failed)
+            clearCachedMeetingManualNotes(id: id)
+            clearCachedMeetingTitle(id: id)
+            presentErrorAlert(title: "Meeting Recording",
+                              message: "Processing was stopped, but the recording at \(undeletedPath) could not be deleted. The meeting stays in Meetings so you can delete it there.")
+            return
+        }
+        if keepNotes {
+            keepManualNotesAfterDiscard(id: id)
+        } else {
+            deleteManualNotesDraftAfterDiscard(id: id)
         }
     }
 
@@ -10551,9 +10692,22 @@ public final class MuesliController: NSObject {
         indicator.setMeetingRecording(false, config: config)
         let processingID = UUID()
         setMeetingProcessingStage(.stoppingCapture, processingID: processingID)
+        if let liveMeetingID {
+            meetingStopSequence += 1
+            meetingStopsInFlight[liveMeetingID] = MeetingStopInFlight(processingID: processingID,
+                                                                      phase: .processing(.stoppingCapture),
+                                                                      sequence: meetingStopSequence)
+            publishDiscardableStops()
+            sessionToStop.shouldAbandonStop = { [weak self] in
+                await MainActor.run { self?.isMeetingStopDiscarded(id: liveMeetingID, processingID: processingID) == true }
+            }
+        }
         sessionToStop.onProgress = { [weak self] stage in
             Task { @MainActor [weak self] in
                 guard let self, self.meetingProcessingStages[processingID] != nil else { return }
+                if let liveMeetingID, self.meetingStopsInFlight[liveMeetingID]?.processingID == processingID {
+                    self.meetingStopsInFlight[liveMeetingID]?.phase.advance(to: stage)
+                }
                 self.setMeetingProcessingStage(
                     stage,
                     processingID: processingID,
@@ -10575,9 +10729,10 @@ public final class MuesliController: NSObject {
         meetingMonitor.suppressWhileActive()
         meetingMonitor.refreshState()
 
-        Task { [weak self] in
+        let stopTask = Task { [weak self] in
             guard let self else { return }
             defer { analytics?.finish(Task.isCancelled ? .cancelled : .failed) }
+            var discardedDuringProcessing = false
             var meetingTitle = "Meeting"
             var completedMeetingID: Int64?
             var meetingResult: MeetingSessionResult?
@@ -10652,7 +10807,10 @@ public final class MuesliController: NSObject {
                     preparedRecordingSave = await self.prepareMeetingRecordingSave(for: result, saveDecision: recordingSaveDecision)
                 }
                 let persistenceResult = try await MainActor.run {
-                    try self.persistCompletedMeetingResultAndDispatchHook(
+                    // A discard and this gate both run on the main actor, so none can land
+                    // between the check and the save.
+                    try self.passMeetingStopPersistGate(id: liveMeetingID, processingID: processingID)
+                    return try self.persistCompletedMeetingResultAndDispatchHook(
                         result,
                         existingMeetingID: liveMeetingID,
                         preparedRecordingSave: preparedRecordingSave
@@ -10679,30 +10837,44 @@ public final class MuesliController: NSObject {
                     }
                 }
             } catch {
-                fputs("[muesli-native] meeting transcription failed: \(ContentPrivacy.shared.logDescription(error))\n", stderr)
-                await MainActor.run {
-                    _ = self.recordDiagnosticIncident(
-                        kind: .meetingProcessingFailed,
-                        stage: .meetingStopProcessing,
-                        backend: self.selectedMeetingTranscriptionBackend,
-                        error: error
-                    )
-                }
-                let message: String
-                if let lifecycleError = error as? MeetingLifecycleError {
-                    message = lifecycleError.localizedDescription
+                if await MainActor.run(body: { self.isMeetingStopDiscarded(id: liveMeetingID, processingID: processingID) }) {
+                    // The person discarded this stop: no incident and no error alert. Any error
+                    // here, cancellation included, is the discard itself.
+                    discardedDuringProcessing = true
+                    fputs("[muesli-native] meeting discarded during processing\n", stderr)
                 } else {
-                    message = error.localizedDescription
-                }
-                failedLiveMeetingID = liveMeetingID
-                await MainActor.run {
-                    self.presentErrorAlert(title: "Meeting Recording", message: message)
+                    fputs("[muesli-native] meeting transcription failed: \(ContentPrivacy.shared.logDescription(error))\n", stderr)
+                    await MainActor.run {
+                        _ = self.recordDiagnosticIncident(
+                            kind: .meetingProcessingFailed,
+                            stage: .meetingStopProcessing,
+                            backend: self.selectedMeetingTranscriptionBackend,
+                            error: error
+                        )
+                    }
+                    let message: String
+                    if let lifecycleError = error as? MeetingLifecycleError {
+                        message = lifecycleError.localizedDescription
+                    } else {
+                        message = error.localizedDescription
+                    }
+                    failedLiveMeetingID = liveMeetingID
+                    await MainActor.run {
+                        self.presentErrorAlert(title: "Meeting Recording", message: message)
+                    }
                 }
             }
             await MainActor.run {
                 self.removeMeetingProcessing(processingID: processingID)
                 self.backgroundMeetingProcessingCount -= 1
-                if let failedLiveMeetingID {
+                if let liveMeetingID, self.meetingStopsInFlight[liveMeetingID]?.processingID == processingID {
+                    self.meetingStopsInFlight[liveMeetingID] = nil
+                    self.publishDiscardableStops()
+                }
+                if discardedDuringProcessing, let liveMeetingID {
+                    self.resolveProcessingMeetingAfterDiscard(id: liveMeetingID, earlyRecordingPath: earlyRecordingSave?.path,
+                                                              screenSessionID: sessionToStop.screenRecordingSessionID)
+                } else if let failedLiveMeetingID {
                     self.resolveLiveMeetingAfterStopFailure(id: failedLiveMeetingID, retainedRecordingPath: earlyRecordingSave?.path)
                 } else if let liveMeetingID {
                     // Resume merged + persisted successfully — drop the prior-transcript marker.
@@ -10717,11 +10889,14 @@ public final class MuesliController: NSObject {
                     self.cleanupTemporaryMeetingAudioFiles(for: meetingResult)
                 }
 
-                self.enqueueOrShowMeetingCompletionNotification(
-                    meetingID: completedMeetingID,
-                    title: meetingTitle
-                )
-                if failedLiveMeetingID == nil {
+                // A discarded stop skips the success tail: no completion notice and no full pass.
+                if !discardedDuringProcessing {
+                    self.enqueueOrShowMeetingCompletionNotification(
+                        meetingID: completedMeetingID,
+                        title: meetingTitle
+                    )
+                }
+                if failedLiveMeetingID == nil && !discardedDuringProcessing {
                     self.startAutomaticFullPassIfEnabled(
                         meetingID: completedMeetingID,
                         awaitingRetentionDecision: deferredRetentionDecision
@@ -10729,6 +10904,9 @@ public final class MuesliController: NSObject {
                 }
                 self.updateMeetingNotificationVisibility()
             }
+        }
+        if let liveMeetingID, meetingStopsInFlight[liveMeetingID]?.processingID == processingID {
+            meetingStopsInFlight[liveMeetingID]?.task = stopTask
         }
     }
 
@@ -16458,34 +16636,42 @@ public final class MuesliController: NSObject {
         alert.alertStyle = .warning
         let cancel = alert.addButton(withTitle: StopRecordingWarning.cancelTitle)
         let stop = alert.addButton(withTitle: StopRecordingWarning.confirmTitle)
+        let discard = alert.addButton(withTitle: StopRecordingWarning.discardTitle)
         cancel.keyEquivalent = "\r"
         stop.keyEquivalent = "\u{8}"
         stop.keyEquivalentModifierMask = [.command]
         stop.hasDestructiveAction = true
         cancel.hasDestructiveAction = false
+        // A plain button: it only opens the discard sheet, which asks again.
+        discard.keyEquivalent = ""
+        discard.hasDestructiveAction = false
         return alert
     }
 
     static func stopWarningConfirmation(for response: NSApplication.ModalResponse) -> StopRecordingConfirmation {
-        response == .alertSecondButtonReturn ? .confirm : .cancel
+        switch response {
+        case .alertSecondButtonReturn: return .confirm
+        case .alertThirdButtonReturn: return .discard
+        default: return .cancel
+        }
     }
 
     private func beginStopRecordingAlert(_ alert: NSAlert, for window: NSWindow) {
-        let escapeMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak alert] event in
-            guard event.keyCode == 53,
-                  event.modifierFlags.intersection(.deviceIndependentFlagsMask).isEmpty,
-                  let alert,
-                  alert.window.sheetParent === window else { return event }
-            window.endSheet(alert.window, returnCode: .alertFirstButtonReturn)
-            return nil
-        }
+        let escapeMonitor = Self.installSheetEscapeMonitor(for: alert, on: window)
         alert.beginSheetModal(for: window) { [weak self] response in
             if let escapeMonitor { NSEvent.removeMonitor(escapeMonitor) }
             let answer = Self.stopWarningConfirmation(for: response)
             Task { @MainActor [weak self] in
                 guard let self else { return }
                 self.isPresentingStopRecordingWarning = false
-                StopRecordingWarningPresenter(stopMeetingRecording: { self.stopMeetingRecording() }).respond(answer)
+                StopRecordingWarningPresenter(
+                    stopMeetingRecording: { self.stopMeetingRecording() },
+                    // The Stop sheet has ended; the discard sheet opens on the next turn so the
+                    // two never stack.
+                    discardMeetingRecording: {
+                        DispatchQueue.main.async { [weak self] in self?.discardMeetingWithConfirmation() }
+                    }
+                ).respond(answer)
             }
         }
     }
