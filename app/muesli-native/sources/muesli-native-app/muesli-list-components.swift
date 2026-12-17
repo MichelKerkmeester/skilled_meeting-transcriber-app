@@ -14,7 +14,7 @@ import SwiftUI
 struct MuesliShortcut: Hashable, Sendable {
     enum Key: Hashable, Sendable {
         case character(String)
-        case returnKey, escape, delete, upArrow, downArrow
+        case returnKey, escape, delete, upArrow, downArrow, leftArrow, rightArrow
         case f10, menuKey
     }
 
@@ -43,6 +43,8 @@ struct MuesliShortcut: Hashable, Sendable {
     static let escape = MuesliShortcut(key: .escape)
     static let upArrow = MuesliShortcut(key: .upArrow)
     static let downArrow = MuesliShortcut(key: .downArrow)
+    static let leftArrow = MuesliShortcut(key: .leftArrow)
+    static let rightArrow = MuesliShortcut(key: .rightArrow)
 
     /// The glyphs a key cap row draws, modifiers first in the macOS order.
     var glyphs: [String] {
@@ -52,12 +54,15 @@ struct MuesliShortcut: Hashable, Sendable {
         if modifiers.contains(.shift) { glyphs.append("⇧") }
         if modifiers.contains(.command) { glyphs.append("⌘") }
         switch key {
-        case .character(let character): glyphs.append(character.uppercased())
+        // A bare space has no glyph of its own, so its cap names it, as the macOS menus do.
+        case .character(let character): glyphs.append(character == " " ? "Space" : character.uppercased())
         case .returnKey: glyphs.append("↵")
         case .escape: glyphs.append("esc")
         case .delete: glyphs.append("⌫")
         case .upArrow: glyphs.append("↑")
         case .downArrow: glyphs.append("↓")
+        case .leftArrow: glyphs.append("←")
+        case .rightArrow: glyphs.append("→")
         case .f10: glyphs.append("F10")
         case .menuKey: glyphs.append("Menu")
         }
@@ -108,6 +113,8 @@ struct MuesliShortcut: Hashable, Sendable {
         case 51: self.init(key: .delete, modifiers)
         case 126: self.init(key: .upArrow, modifiers)
         case 125: self.init(key: .downArrow, modifiers)
+        case 123: self.init(key: .leftArrow, modifiers)
+        case 124: self.init(key: .rightArrow, modifiers)
         case 109: self.init(key: .f10, modifiers)
         case 110: self.init(key: .menuKey, modifiers)
         default:

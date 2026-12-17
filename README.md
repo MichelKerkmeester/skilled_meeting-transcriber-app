@@ -39,7 +39,7 @@ Runs as a macOS app at `/Applications/Skilled Transcriber.app` and as a skill in
 - **Ask Meetings** - chat with your notes and transcripts, attach meetings and open cited passages.
 - **Local models** - Parakeet, Nemotron, Whisper, Qwen3 ASR, SenseVoice, Cohere, Bodhan and Apple Speech, with optional hosted providers.
 - **Agent skill and CLI** - daily and weekly recaps, action items, filing rules, guarded folder moves and safe notes edits.
-- **Library tools** - search across everything, a dictionary of custom words you edit in place in a sortable table, People voice memory, Shortcuts and Siri actions.
+- **Library tools** - search across everything, a dictionary of custom words you edit in place in a sortable table, People voice memory in the same kind of table, Shortcuts and Siri actions.
 
 &nbsp;
 
@@ -107,10 +107,10 @@ Models opens on one searchable list grouped as Dictation, Live meetings, Cleanup
 
 ### People and search
 
-People lists everyone with a stored voice, the voices nobody has named yet and the meetings each voice appears in. Global search with Command F looks across dictations, meetings, chats and screen history, with a scope menu, match counts and cited excerpts.
+People is a sortable table of everyone with a stored voice, with each name, email, source, meeting count and voice on its row. Names edit in place, Space plays a voice, the meetings fold out under a row and the voices nobody has named yet stay pinned on top. Global search with Command F looks across dictations, meetings, chats and screen history, with a scope menu, match counts and cited excerpts.
 
 <p align="center">
-  <img src="app/assets/screenshots/screens/dark/12-people.png" alt="The People page with named voices and an unnamed voice waiting for a name" width="900" />
+  <img src="app/assets/screenshots/screens/dark/12-people.png" alt="The People table with an unnamed voice pinned on top and two named voices with their fields" width="900" />
 </p>
 
 <p align="center">

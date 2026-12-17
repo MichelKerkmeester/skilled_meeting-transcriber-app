@@ -18,6 +18,9 @@ struct PersonWithVoice: Sendable, Equatable, Identifiable {
     var meetingCount = 0
     /// Contacts owns this name, so it is changed there rather than renamed here.
     var namedByContacts = false
+    /// The first stored email address, shown and never edited here, because a merge relies on it.
+    var email: String? = nil
+    var source: MeetingPersonSource = .local
 
     var id: String { personID }
 }
@@ -53,6 +56,15 @@ struct UnnamedVoiceRow: Sendable, Equatable, Identifiable {
     let meetingTitle: String
     let speakerLabel: String
     let createdAt: Date
+    /// Where the voice sits in the meeting's kept recording, so its row can play it.
+    var sampleStart: Double? = nil
+    var sampleEnd: Double? = nil
+    var recordingPath: String? = nil
+
+    var recordingURL: URL? {
+        guard let recordingPath, !recordingPath.isEmpty else { return nil }
+        return URL(fileURLWithPath: recordingPath)
+    }
 }
 
 struct VoiceCalibrationSummary: Sendable, Equatable {
@@ -136,6 +148,8 @@ final class PeopleViewModel {
     private(set) var hasLoadedSamples = false
     private(set) var samplesFailed = false
     private(set) var errorMessage: String?
+    /// The meetings of each person folded out in the table, read when the row opens.
+    private(set) var foldedMeetings: [String: [PersonMeetingRow]] = [:]
 
     // Only the newest calibration run may assign its summary, so a slow earlier run cannot
     // overwrite a fresher one and a forgotten voice is never described after it is gone.
@@ -213,6 +227,7 @@ final class PeopleViewModel {
                 let store = DictationStore(databaseURL: url)
                 let counts = try store.meetingCountsByPerson()
                 let contactNamed = try store.contactNamedPeople()
+                let facts = try store.meetingPersonFacts()
                 let people = try store.peopleWithVoices().map { person in
                     PersonWithVoice(
                         personID: person.personID,
@@ -220,7 +235,9 @@ final class PeopleViewModel {
                         sampleCount: person.sampleCount,
                         lastHeardAt: person.lastHeardAt,
                         meetingCount: counts[person.personID] ?? 0,
-                        namedByContacts: contactNamed.contains(person.personID)
+                        namedByContacts: contactNamed.contains(person.personID),
+                        email: facts[person.personID]?.email,
+                        source: facts[person.personID]?.source ?? .local
                     )
                 }
                 var meetings: [Int64: (title: String, recordingPath: String?)] = [:]
@@ -246,7 +263,10 @@ final class PeopleViewModel {
                             meetingID: voiceprint.meetingID,
                             meetingTitle: entry.title,
                             speakerLabel: voiceprint.speakerLabel,
-                            createdAt: voiceprint.createdAt
+                            createdAt: voiceprint.createdAt,
+                            sampleStart: voiceprint.sampleStart,
+                            sampleEnd: voiceprint.sampleEnd,
+                            recordingPath: entry.recordingPath
                         )
                     }
                 return (people, unnamed)
@@ -441,6 +461,56 @@ final class PeopleViewModel {
         if let failure {
             errorMessage = failure
         }
+    }
+
+    /// Reads the meetings a person folds out under their row, newest first, as the pane once listed
+    /// them. A failed read folds out nothing and leaves the page note to say so.
+    func loadFoldedMeetings(personID: String) async {
+        let url = databaseURL
+        let limit = PeopleTable.foldedMeetingLimit
+        do {
+            let rows = try await Task.detached(priority: .userInitiated) { () -> [PersonMeetingRow] in
+                try DictationStore(databaseURL: url).personMeetings(personID: personID, limit: limit).map { meeting in
+                    PersonMeetingRow(id: meeting.meetingID, title: meeting.title.isEmpty ? "Untitled meeting" : meeting.title,
+                                     date: MeetingBrowserLogic.parseDate(meeting.startTime))
+                }
+            }.value
+            foldedMeetings[personID] = rows
+        } catch {
+            foldedMeetings[personID] = nil
+            errorMessage = "The meetings of this person could not be loaded."
+        }
+    }
+
+    /// Forgets the meetings of a row folded back in, so the next fold reads them fresh.
+    func dropFoldedMeetings(personID: String) {
+        foldedMeetings[personID] = nil
+    }
+
+    /// The sample a person's row plays: the newest, from the open person's list when it is
+    /// loaded, or read on its own for any other row, so Space and the play button work on a row
+    /// without waiting for a selection to load.
+    func firstSample(personID: String) async -> PersonVoiceSample? {
+        if selectedPersonID == personID, hasLoadedSamples { return samples.first }
+        let url = databaseURL
+        return try? await Task.detached(priority: .userInitiated) { () -> PersonVoiceSample? in
+            let store = DictationStore(databaseURL: url)
+            guard let voiceprint = try store.voiceSamples(personID: personID).first(where: { $0.id != nil }),
+                  let id = voiceprint.id else { return nil }
+            let record = try? store.meeting(id: voiceprint.meetingID)
+            let title = record?.title.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            return PersonVoiceSample(
+                id: id,
+                meetingID: voiceprint.meetingID,
+                meetingTitle: title.isEmpty ? "Untitled meeting" : title,
+                speakerLabel: voiceprint.speakerLabel,
+                speechSeconds: voiceprint.speechSeconds,
+                sampleStart: voiceprint.sampleStart,
+                sampleEnd: voiceprint.sampleEnd,
+                recordingPath: record?.savedRecordingPath,
+                createdAt: voiceprint.createdAt
+            )
+        }.value
     }
 
     /// Renames one person. Returns the reason when the store refuses, and nil once the new name is stored.

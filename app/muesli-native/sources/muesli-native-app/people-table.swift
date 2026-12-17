@@ -1,0 +1,274 @@
+// ───────────────────────────────────────────────────────────────
+// MODULE: People Table
+// ───────────────────────────────────────────────────────────────
+// SPDX-License-Identifier: MIT
+// The rows of the People table, built from the shared editable table parts: a person with the
+// fold triangle, initials and a name that edits in place, then email, source, meetings, last met
+// and a voice cell that plays, and the row of a voice nobody named yet.
+// MARK: - 1. IMPORTS
+import SwiftUI
+import MuesliCore
+
+// MARK: - 2. ROW CHROME
+private extension View {
+    /// The 36 point row every People line shares: the table inset, the selection and hover plate
+    /// and one click target, as the Dictionary's rows draw it.
+    func peopleRowChrome(isSelected: Bool, isHovered: Bool, onHover: @escaping (Bool) -> Void,
+                         onClick: @escaping () -> Void) -> some View {
+        padding(.horizontal, rem(MuesliInlineTableMetrics.horizontalInset))
+            .frame(maxWidth: .infinity, minHeight: rem(MuesliInlineTableMetrics.rowHeight), alignment: .leading)
+            .background(MuesliSelectionPlate(isSelected: isSelected, isHovering: isHovered,
+                                             radius: rem(MuesliInlineTableMetrics.rowRadius)))
+            .contentShape(Rectangle())
+            .simultaneousGesture(TapGesture().onEnded(onClick))
+            .onHover(perform: onHover)
+    }
+}
+
+/// A plain value in a cell: the metadata size, tabular figures and the cell inset, so it lines up
+/// under its header.
+private struct PeopleValueCell: View {
+    let text: String
+    var ink: Color = MuesliTheme.textSecondary
+    var font: Font = MuesliTheme.font(size: MuesliListMetrics.titleSize)
+
+    var body: some View {
+        Text(text)
+            .font(font)
+            .foregroundStyle(ink)
+            .monospacedDigit()
+            .lineLimit(1)
+            .truncationMode(.middle)
+            .padding(.horizontal, rem(MuesliInlineTableMetrics.cellInset))
+    }
+}
+
+// MARK: - 3. PERSON ROW
+/// One person as one table row. The name is a field at every moment, so a click puts the caret
+/// in it, unless Contacts owns it: then it is plain text with a lock, and a click says where to
+/// change it. The email shows and never edits, because a merge relies on the stored address.
+struct PeopleTableRow: View {
+    let person: PersonWithVoice
+    let layout: MuesliTableColumnLayout<PeopleSortKey>
+    let isSelected: Bool
+    let isHovered: Bool
+    let isExpanded: Bool
+    let isPlaying: Bool
+    let focus: FocusState<PeopleCell?>.Binding
+    /// True while this name is the one being edited, drawn with its well before the field focuses.
+    let isEditing: Bool
+    let name: Binding<String>
+    var highlight: [String] = []
+    let onHover: (Bool) -> Void
+    let onClick: () -> Void
+    let onToggleFold: () -> Void
+    let onPlay: () -> Void
+    let onLockedName: () -> Void
+    let onSubmit: () -> Void
+    let onTab: (PeopleCell, Bool) -> Bool
+
+    /// How far a folded-out meeting sits in, past the triangle and the initials, so its title
+    /// lines up under the name.
+    static var childIndent: CGFloat { MuesliTableDisclosure.width + rem(4) + monogramSize + rem(6) }
+    static var monogramSize: CGFloat { rem(22) }
+
+    private var cell: PeopleCell { PeopleCell(row: person.personID, column: .name) }
+
+    var body: some View {
+        HStack(spacing: rem(MuesliInlineTableMetrics.columnGap)) {
+            ForEach(layout.columns) { column in
+                cellView(column.key)
+                    .frame(width: layout.width(column.key), alignment: .leading)
+            }
+            Spacer(minLength: 0)
+        }
+        .peopleRowChrome(isSelected: isSelected, isHovered: isHovered, onHover: onHover, onClick: onClick)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(PeopleTable.accessibilityLabel(person))
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+        .accessibilityAction(named: isExpanded ? "Hide meetings" : "Show meetings", onToggleFold)
+        .accessibilityAction(named: isPlaying ? "Stop sample" : "Play sample", onPlay)
+    }
+
+    @ViewBuilder
+    private func cellView(_ column: PeopleSortKey) -> some View {
+        switch column {
+        case .name:
+            HStack(spacing: rem(4)) {
+                MuesliTableDisclosure(isExpanded: isExpanded, label: "meetings of \(person.displayName)", onToggle: onToggleFold)
+                PeopleMonogram(name: person.displayName, size: Self.monogramSize)
+                    .padding(.trailing, rem(2))
+                if person.namedByContacts {
+                    lockedName
+                } else {
+                    MuesliInlineTextCell(
+                        placeholder: "Name",
+                        text: name,
+                        focus: focus,
+                        focusValue: cell,
+                        isEditing: isEditing,
+                        isRowHovered: isHovered,
+                        font: MuesliTheme.font(size: MuesliListMetrics.titleSize, weight: .medium),
+                        restingText: SearchExcerptHighlight.attributed(person.displayName, terms: highlight),
+                        accessibilityLabel: "Name",
+                        onSubmit: onSubmit,
+                        onTab: { onTab(cell, $0) }
+                    )
+                    .help(PeopleTable.renameNote)
+                    .accessibilityHint(PeopleTable.renameNote)
+                }
+            }
+        case .email:
+            if let email = person.email, !email.isEmpty {
+                PeopleValueCell(text: email)
+                    .help(email)
+            } else {
+                PeopleValueCell(text: "No email", ink: MuesliTheme.textTertiary)
+            }
+        case .source:
+            MuesliBadge(text: PeopleTable.sourceLabel(person.source), neutralInk: MuesliTheme.textSecondary)
+                .padding(.horizontal, rem(MuesliInlineTableMetrics.cellInset))
+                .accessibilityLabel("Source \(PeopleTable.sourceLabel(person.source))")
+        case .meetings:
+            PeopleValueCell(text: "\(person.meetingCount)", ink: MuesliTheme.textPrimary)
+                .accessibilityLabel(PeopleListLogic.count(person.meetingCount, "meeting"))
+        case .lastMet:
+            PeopleValueCell(text: PeopleTable.lastMetLabel(person.lastHeardAt))
+        case .voice:
+            PeopleVoiceCell(samples: person.sampleCount, isPlaying: isPlaying, label: person.displayName, onPlay: onPlay)
+        }
+    }
+
+    /// A name Contacts owns: plain text and a lock, and a click that says where to change it.
+    private var lockedName: some View {
+        Button(action: onLockedName) {
+            HStack(spacing: rem(6)) {
+                Text(SearchExcerptHighlight.attributed(person.displayName, terms: highlight))
+                    .font(MuesliTheme.font(size: MuesliListMetrics.titleSize, weight: .medium))
+                    .foregroundStyle(MuesliTheme.textPrimary)
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+                Image(systemName: "lock.fill")
+                    .font(.system(size: rem(9), weight: .semibold))
+                    .foregroundStyle(MuesliTheme.textTertiary)
+                    .accessibilityHidden(true)
+            }
+            .padding(.horizontal, rem(MuesliInlineTableMetrics.cellInset))
+            .frame(minHeight: rem(MuesliInlineTableMetrics.cellHeight))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .help("This name comes from Contacts")
+        .accessibilityLabel("\(person.displayName), name from Contacts")
+        .accessibilityHint("Says where to change it")
+    }
+}
+
+// MARK: - 4. VOICE CELL
+/// The voice of a row: a round play button, the sample drawn as bars and how many samples are
+/// kept. A row with no sample left says so in the tertiary ink and has no button.
+struct PeopleVoiceCell: View {
+    let samples: Int
+    let isPlaying: Bool
+    let label: String
+    let onPlay: () -> Void
+
+    var body: some View {
+        HStack(spacing: rem(6)) {
+            if samples > 0 {
+                Button(action: onPlay) {
+                    Image(systemName: isPlaying ? "stop.fill" : "play.fill")
+                        .font(.system(size: rem(8), weight: .bold))
+                        .foregroundStyle(MuesliTheme.textPrimary)
+                        .frame(width: rem(20), height: rem(20))
+                        .background(MuesliTheme.surfacePrimary, in: Circle())
+                        .overlay { Circle().strokeBorder(MuesliTheme.listBorder, lineWidth: 1) }
+                        .contentShape(Circle())
+                }
+                .buttonStyle(.plain)
+                .help(isPlaying ? "Stop the voice sample" : "Play the voice sample")
+                .accessibilityLabel(isPlaying ? "Stop sample of \(label)" : "Play sample of \(label)")
+                PeopleSampleBars()
+                    .frame(width: rem(32), height: rem(12))
+            }
+            Text(PeopleTable.voiceLabel(samples))
+                .font(MuesliTheme.metadata())
+                .foregroundStyle(samples > 0 ? MuesliTheme.textSecondary : MuesliTheme.textTertiary)
+                .monospacedDigit()
+                .lineLimit(1)
+        }
+        .padding(.horizontal, rem(MuesliInlineTableMetrics.cellInset))
+        .frame(minHeight: rem(MuesliInlineTableMetrics.cellHeight))
+    }
+}
+
+// MARK: - 5. UNNAMED VOICE ROW
+/// A voice nobody named, pinned above the people: "Who is Speaker 3?", the meeting it was heard
+/// in, which opens it to name the voice there, the day and a play button for its own sample.
+struct PeopleVoiceTableRow: View {
+    let voice: UnnamedVoiceRow
+    let layout: MuesliTableColumnLayout<PeopleSortKey>
+    let isSelected: Bool
+    let isHovered: Bool
+    let isPlaying: Bool
+    let onHover: (Bool) -> Void
+    let onClick: () -> Void
+    let onOpenMeeting: () -> Void
+    let onPlay: () -> Void
+
+    var body: some View {
+        HStack(spacing: rem(MuesliInlineTableMetrics.columnGap)) {
+            ForEach(layout.columns) { column in
+                cellView(column.key, layout: layout)
+                    .frame(width: layout.width(column.key), alignment: .leading)
+            }
+            Spacer(minLength: 0)
+        }
+        .peopleRowChrome(isSelected: isSelected, isHovered: isHovered, onHover: onHover, onClick: onClick)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(PeopleTable.unnamedAccessibilityLabel(voice))
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+        .accessibilityAction(named: "Open meeting to name", onOpenMeeting)
+        .accessibilityAction(named: isPlaying ? "Stop sample" : "Play sample", onPlay)
+    }
+
+    @ViewBuilder
+    private func cellView(_ column: PeopleSortKey, layout: MuesliTableColumnLayout<PeopleSortKey>) -> some View {
+        switch column {
+        case .name:
+            HStack(spacing: rem(4)) {
+                Color.clear.frame(width: MuesliTableDisclosure.width, height: 1)
+                PeopleMonogram(name: "?", size: PeopleTableRow.monogramSize)
+                    .padding(.trailing, rem(2))
+                PeopleValueCell(text: PeopleTable.unnamedTitle(voice), ink: MuesliTheme.textSecondary)
+            }
+        case .email:
+            // The meeting stands where an address would, as the one link a voice has.
+            Button(action: onOpenMeeting) {
+                Text(voice.meetingTitle)
+                    .font(MuesliTheme.font(size: MuesliListMetrics.titleSize))
+                    .foregroundStyle(MuesliTheme.textPrimary)
+                    .underline(isHovered, color: MuesliTheme.textTertiary)
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+                    .padding(.horizontal, rem(MuesliInlineTableMetrics.cellInset))
+                    .frame(minHeight: rem(MuesliInlineTableMetrics.cellHeight))
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .help("Open the meeting to name \(voice.speakerLabel)")
+            .accessibilityLabel("Open \(voice.meetingTitle) to name \(voice.speakerLabel)")
+        case .source:
+            // A voice has no source yet, and the empty cell still holds its width so the
+            // columns after it line up with the people below.
+            Color.clear.frame(height: 1)
+        case .meetings:
+            PeopleValueCell(text: "1", ink: MuesliTheme.textPrimary)
+                .accessibilityLabel("1 meeting")
+        case .lastMet:
+            PeopleValueCell(text: PeopleTable.lastMetLabel(voice.createdAt))
+        case .voice:
+            PeopleVoiceCell(samples: 1, isPlaying: isPlaying, label: voice.speakerLabel, onPlay: onPlay)
+        }
+    }
+}

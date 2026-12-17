@@ -349,6 +349,22 @@ struct MuesliKeyRoutingTests {
         #expect(!MuesliShortcut("z", [.command, .option]).isOwned(by: menu))
     }
 
+    @Test("The side arrows stay with a field's caret unless a screen takes them, and never leave the composer")
+    func sideArrowsAreOptIn() {
+        for key in [MuesliShortcut.leftArrow, .rightArrow] {
+            #expect(MuesliKeyRouting.command(for: key, focus: .singleLineField, menuOwnsShortcut: false) == nil)
+            #expect(MuesliKeyRouting.command(for: key, focus: .none, menuOwnsShortcut: false) == nil)
+            #expect(MuesliKeyRouting.command(for: key, focus: .singleLineField, menuOwnsShortcut: false,
+                                             takesSideArrows: true) == .shortcut(key))
+            #expect(MuesliKeyRouting.command(for: key, focus: .multiLineEditor, menuOwnsShortcut: false,
+                                             takesSideArrows: true) == nil)
+        }
+        #expect(MuesliShortcut(keyCode: 123, characters: nil, flags: [.function, .numericPad]) == .leftArrow)
+        #expect(MuesliShortcut(keyCode: 124, characters: nil, flags: [.function, .numericPad]) == .rightArrow)
+        #expect(MuesliShortcut.rightArrow.label == "→")
+        #expect(MuesliShortcut(" ").label == "Space")
+    }
+
     @Test("A key press reads as the shortcut it shows")
     func readsKeyPresses() {
         #expect(MuesliShortcut(keyCode: 125, characters: nil, flags: [.function, .numericPad]) == .downArrow)

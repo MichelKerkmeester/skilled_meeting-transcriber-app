@@ -40,7 +40,7 @@ The caller passes the meeting ID and `--label`, and may pass `--remove-person`, 
 | `muesli-native/sources/muesli-cli/speakers-command.swift` | Handler | line 1132: SpeakersClearCommand declares the command, its label and route options and the dry run flag |
 | `muesli-native/sources/muesli-cli/speakers-command.swift` | Shared | line 397: write decides whether the label changes and prints the assign that puts a cleared name back |
 | `muesli-native/sources/muesli-core/speaker-assignment-service.swift` | Shared | line 117: clear removes the name of one label |
-| `muesli-native/sources/muesli-core/speaker-identity-store.swift` | Shared | line 777: clearSpeakerName removes the names, unconfirms the print and runs as one transaction |
+| `muesli-native/sources/muesli-core/speaker-identity-store.swift` | Shared | line 795: clearSpeakerName removes the names, unconfirms the print and runs as one transaction |
 
 ### Validation And Tests
 

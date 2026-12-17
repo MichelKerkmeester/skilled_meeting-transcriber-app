@@ -308,6 +308,24 @@ private enum SpeakerIdentitySchema {
     ]
 }
 
+/// Where a person's name and identity came from, strongest first: an Apple Contact, a calendar
+/// invitation, or a name typed or heard in this app.
+public enum MeetingPersonSource: String, Sendable, Equatable, CaseIterable {
+    case contacts, calendar, local
+}
+
+/// What the People table shows of a person beside the voice: the first stored email address, read
+/// only, and where the person came from.
+public struct MeetingPersonFacts: Sendable, Equatable {
+    public var email: String?
+    public var source: MeetingPersonSource
+
+    public init(email: String?, source: MeetingPersonSource) {
+        self.email = email
+        self.source = source
+    }
+}
+
 extension DictationStore {
 
     /// Runs on every launch, so each statement is idempotent.
@@ -1199,6 +1217,35 @@ extension DictationStore {
                 "SELECT DISTINCT person_id FROM meeting_person_identifiers WHERE identifier LIKE 'contact:%'",
                 db: db
             ) { MeetingChatSQL.text($0, 0) })
+        }
+    }
+
+    /// The first email address and the source of every person, in one read. A person with several
+    /// identifiers takes the strongest source: a contact, then a calendar invitation, then local.
+    /// Emails are provenance a merge depends on, so this only reads them.
+    public func meetingPersonFacts() throws -> [String: MeetingPersonFacts] {
+        try withChatDatabase { db in
+            let rows = try MeetingChatSQL.rows(
+                """
+                SELECT p.id,
+                       (SELECT e.email FROM meeting_person_emails e WHERE e.person_id = p.id
+                            ORDER BY e.email COLLATE NOCASE LIMIT 1),
+                       (SELECT CASE
+                            WHEN SUM(i.identifier LIKE 'contact:%') > 0 THEN 'contacts'
+                            WHEN SUM(i.identifier LIKE 'calendar:%' OR i.identifier LIKE 'email:%') > 0 THEN 'calendar'
+                            ELSE 'local' END
+                        FROM meeting_person_identifiers i WHERE i.person_id = p.id)
+                FROM meeting_people p
+                """,
+                db: db
+            ) { statement -> (String, MeetingPersonFacts) in
+                let email = sqlite3_column_type(statement, 1) == SQLITE_NULL ? nil : MeetingChatSQL.text(statement, 1)
+                let source = sqlite3_column_type(statement, 2) == SQLITE_NULL
+                    ? MeetingPersonSource.local
+                    : MeetingPersonSource(rawValue: MeetingChatSQL.text(statement, 2)) ?? .local
+                return (MeetingChatSQL.text(statement, 0), MeetingPersonFacts(email: email, source: source))
+            }
+            return Dictionary(rows, uniquingKeysWith: { first, _ in first })
         }
     }
 

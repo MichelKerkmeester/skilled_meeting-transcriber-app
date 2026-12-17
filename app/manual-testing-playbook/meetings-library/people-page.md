@@ -1,6 +1,6 @@
 ---
 title: "MUE-238 -- People page"
-description: "This scenario checks People page for MUE-238: the page lists the voice this Mac remembers for the fixture person, points to the speaker name switches in Settings and keeps the stored voices when the forget dialog is cancelled."
+description: "This scenario checks People page for MUE-238: the table lists the voice this Mac remembers for the fixture person with every field on its row, sorts by a header, edits the name in place, plays the voice on Space, folds out the meetings, points to the speaker name switches in Settings and keeps the stored voices when the forget dialog is cancelled."
 version: 1.0.0.0
 ---
 
@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks the **People** screen of the sidebar. It reads the keyboard list of voices and the pane of the fixture person, opens the Command-K panel, follows the voice settings sheet to the speaker name switches in **Settings**, opens the review from that sheet, and cancels the dialog that would forget every voice. It matters because this screen is where a person sees which voices the Mac keeps and where the switches that decide that are.
+This scenario checks the **People** screen of the sidebar. It reads the table of voices, sorts it by a header, edits the fixture person's name in place and puts it back, plays the voice with Space, folds the person's meetings out and in, opens the Command-K panel, follows the voice settings sheet to the speaker name switches in **Settings**, opens the review from that sheet, and cancels the dialog that would forget every voice. It matters because this screen is where a person sees which voices the Mac keeps and where the switches that decide that are.
 
 ---
 
@@ -30,34 +30,38 @@ Preconditions:
 
 - Feature ID: MUE-238
 - Feature Name: People page
-- Scenario Objective: The page lists the fixture person with one stored voice, its voice settings sheet leads to the switches in Settings and to the review, and a cancelled forget dialog leaves the voices in place.
+- Scenario Objective: The table lists the fixture person with one stored voice and every field on the row, a header click sorts it, Return edits the name and Escape puts it back, Space plays the voice, the right arrow folds out the meetings, its voice settings sheet leads to the switches in Settings and to the review, and a cancelled forget dialog leaves the voices in place.
 - Exact Prompt: `Show me the voices this Mac remembers and where the speaker name switches are.`
 
 ### Exact Command Sequence
 
 1. Click **People** in the sidebar.
 2. Click the chevron on the **Meetings** sidebar row so its folder list is closed, then read the rows above and below **People**.
-3. Read the list, the pane on the right and the bar at the bottom.
-4. Press the down arrow, read the pane and the bar, then press the up arrow.
-5. Press the down arrow, press Command-K and read the panel, then press Escape.
-6. Press Command-K, choose **Voice settings and calibration…** and read the **Speaker names** section of the sheet.
-7. Click **Open Settings** in that section.
-8. Read the **Transcription** section of the **Meetings** page in **Settings**.
-9. Click **People** in the sidebar, press Command-K, choose **Voice settings and calibration…**, click **Review…** in **Older meetings**, read the sheet that opens and click **Done**. Then press Command-K, choose **Voice settings and calibration…** again and read the **Calibration** section.
-10. Click **Forget all voices** in the **Voice data** section, click **Cancel** in the dialog and click **Done**.
+3. Read the table header, the rows and the bar at the bottom.
+4. Press the down arrow and read the bar. Click the **Meetings** column header, read the header and the sort chip, then click **Name** twice and read them again.
+5. With `Captain Teasel` selected, press Return, type ` Test`, press Escape, read the name, then press Escape again.
+6. Press Space, listen, then press Space again. Press the Right Arrow key, read the line under the row, then press the Left Arrow key.
+7. Press Command-K and read the panel, then press Escape.
+8. Press Command-K, choose **Voice settings and calibration…** and read the **Speaker names** section of the sheet.
+9. Click **Open Settings** in that section.
+10. Read the **Transcription** section of the **Meetings** page in **Settings**.
+11. Click **People** in the sidebar, press Command-K, choose **Voice settings and calibration…**, click **Review…** in **Older meetings**, read the sheet that opens and click **Done**. Then press Command-K, choose **Voice settings and calibration…** again and read the **Calibration** section.
+12. Click **Forget all voices** in the **Voice data** section, click **Cancel** in the dialog and click **Done**.
 
 ### Expected Signals
 
-- Step 1: the screen opens with a search field reading **Search people…** and a chip reading **Everyone** on its right.
+- Step 1: the screen opens with a search field reading **Search people or emails…**, a chip reading **Everyone** and a chip reading **Sort: Name, A to Z** on its right.
 - Step 2: with the default order the row directly above **People** reads **Meetings** and the row directly below reads **Dictionary**. With a sidebar order saved before this page existed, **People** sits at the end.
-- Step 3: the list opens with a raised block reading **ACTION NEEDED** in amber, **1 unnamed voice**, a line on naming voices and a **Name voice ↵** button. Under it one row reads `Speaker 2` with the fixture meeting title in gray, a day, the Return key and **name**. A second block follows, reading **VOICE MEMORY**, **1 named voice** and **Most heard: Captain Teasel, 1 meeting**, and under it one row reads `Captain Teasel` with its initials in a circle and **1 meeting** and **1 sample** at the right. The `Speaker 2` row is selected and the bar reads **Name voice**.
-- Step 4: the down arrow selects `Captain Teasel`; the pane on the right shows the name, **Last heard** with a date, **Samples** reading **1 voice sample**, a line with a **Play** button and a length such as `0:12`, and **Meetings** with the fixture meeting. The bar reads **2 people** on the left and **Rename**, **Play sample**, **Ask** and **Actions** with their keys on the right. The up arrow selects `Speaker 2` again; the pane shows `Speaker 2`, **Not named yet** and **Open meeting**.
-- Step 5: the panel lists **Play sample**, **Rename…**, **Merge with…**, **Open a meeting…**, **Delete a sample…** and **Forget voice…**, then **Ask about meetings**, **Review older meetings…**, **Voice settings and calibration…** and **Forget all voices…**. **Delete a sample…**, **Forget voice…** and **Forget all voices…** are drawn in red.
-- Step 6: a sheet opens whose **Speaker names** section names **Remember voices, Name speakers automatically, Show live speaker names** with the line **These switches are in Settings, under Meetings.** and an **Open Settings** button. The sheet holds no switch.
-- Step 7: the sheet closes and **Settings** opens on its **Meetings** page.
-- Step 8: the **Transcription** section holds the rows **Remember voices**, **Name speakers automatically** and **Show live speaker names**, each with a switch.
-- Step 9: the voice settings sheet closes and a sheet titled **Review older meetings** opens in its place, then **Done** closes it. **Calibration** shows **Calibration needs confirmed voice samples from at least two meetings.**
-- Step 10: a dialog titled **Forget all voices?** opens with a **Forget all voices** button and a **Cancel** button. After **Cancel** and **Done** the list still shows `Captain Teasel` under **Voices**.
+- Step 3: the header reads **Name**, **Email**, **Source**, **Meetings**, **Last met** and **Voice**, with an up arrow after **Name**. Under it a line in amber reads **NEEDS A NAME 1** and **stays on top whatever the sort**, over one row reading **Who is Speaker 2?** with the fixture meeting title, **1**, a day, a play button and **1 sample**. A gray line reads **VOICES 1**, over one row with a triangle, the initials in a circle, `Captain Teasel`, **No email**, **Local**, **1**, a day, a play button and **1 sample**. The **Who is Speaker 2?** row is selected and the bar reads **1 person, 1 voice needs a name** on the left and **Play** with **Space** and **Name voice** with the Return key on the right.
+- Step 4: the down arrow selects `Captain Teasel` and the bar names **Edit name** with the Return key. After the **Meetings** click the header shows a down arrow after **Meetings** and the chip reads **Sort: Meetings, High to low**, while **Who is Speaker 2?** stays on top. Two clicks on **Name** bring back the up arrow and **Sort: Name, A to Z**.
+- Step 5: Return puts the caret in the name inside a raised field and the bar reads **Save**. After the first Escape the field reads `Captain Teasel` again, and after the second the field closes and the row still reads `Captain Teasel`.
+- Step 6: the first Space plays the stored sample and the play button turns into a stop button. The second Space stops it. The Right Arrow key turns the triangle down and shows the fixture meeting title and its day under the row. The Left Arrow key folds it in again.
+- Step 7: the panel lists **Edit name**, **Play sample**, **Show meetings**, **Merge with…**, **Open a meeting…**, **Delete a sample…** and **Forget voice…**, then **Ask about meetings**, **Review older meetings…**, **Voice settings and calibration…** and **Forget all voices…**. **Delete a sample…**, **Forget voice…** and **Forget all voices…** are drawn in red.
+- Step 8: a sheet opens whose **Speaker names** section names **Remember voices, Name speakers automatically, Show live speaker names** with the line **These switches are in Settings, under Meetings.** and an **Open Settings** button. The sheet holds no switch.
+- Step 9: the sheet closes and **Settings** opens on its **Meetings** page.
+- Step 10: the **Transcription** section holds the rows **Remember voices**, **Name speakers automatically** and **Show live speaker names**, each with a switch.
+- Step 11: the voice settings sheet closes and a sheet titled **Review older meetings** opens in its place, then **Done** closes it. **Calibration** shows **Calibration needs confirmed voice samples from at least two meetings.**
+- Step 12: a dialog titled **Forget all voices?** opens with a **Forget all voices** button and a **Cancel** button. After **Cancel** and **Done** the table still shows `Captain Teasel` under **VOICES**.
 
 ### Evidence
 
@@ -65,8 +69,8 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Pass/Fail Criteria
 
-- PASS when the list shows `Captain Teasel` with one stored voice and the pane details it, the arrows and Command-K work, **Cancel** on **Forget all voices?** leaves that row in place, **Open Settings** reaches the three switches and **Review…** opens the review sheet.
-- FAIL when the sidebar has no **People** row, a section or the pane is missing, the sheet holds a switch or **Open Settings** lands elsewhere, **Review…** opens nothing, the pane shows no sample or **Cancel** empties the voice list.
+- PASS when the table shows `Captain Teasel` with one stored voice and every field on its row, the header sorts and reverses, Return and Escape edit and restore the name, Space plays and stops the voice, the arrows fold the meetings, Command-K works, **Cancel** on **Forget all voices?** leaves that row in place, **Open Settings** reaches the three switches and **Review…** opens the review sheet.
+- FAIL when the sidebar has no **People** row, a group or a column is missing, the unnamed voice moves under the people after a sort, Escape keeps the typed text, the sheet holds a switch or **Open Settings** lands elsewhere, **Review…** opens nothing, Space plays nothing or **Cancel** empties the voice list.
 
 ### Failure Triage
 

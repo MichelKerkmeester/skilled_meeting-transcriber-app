@@ -3,6 +3,7 @@
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: MIT
 import Foundation
+import MuesliCore
 import Testing
 @testable import MuesliNativeApp
 
@@ -160,5 +161,20 @@ struct MuesliInlineTableTests {
         // The table keeps the Raycast list numbers, so it lines up with every other list.
         #expect(MuesliInlineTableMetrics.rowHeight == MuesliListMetrics.rowHeight)
         #expect(MuesliInlineTableMetrics.headerHeight == 28)
+    }
+
+    @Test("A pinned group line names its title and count, and the sort memory of one page never reads another's")
+    func pinnedGroupAndSortMemory() throws {
+        #expect(MuesliTablePinnedGroup.title("Needs a name", count: 2) == "Needs a name, 2")
+        let suite = "inline-table-tests-\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let people = MuesliTableSortMemory(page: "people", defaults: defaults)
+        people.save(DictionarySortKey.addedAt, ascending: false)
+        let stored: (key: DictionarySortKey, ascending: Bool) = people.load(fallback: .word, fallbackAscending: true)
+        #expect(stored.key == .addedAt && !stored.ascending)
+        let other: (key: DictionarySortKey, ascending: Bool) = MuesliTableSortMemory(page: "dictionary", defaults: defaults)
+            .load(fallback: .word, fallbackAscending: true)
+        #expect(other.key == .word && other.ascending)
     }
 }

@@ -1003,6 +1003,63 @@
     <tr><td>Narrow window</td><td>Columns are fractions of the width over a per-column minimum. Columns with a drop order give way first (Dictionary: Added, then Tags) at the same unzoomed width at every zoom, and the editable cells always show.</td></tr>
   </table>
   <p class="pattern-note">Keys: a click or Tab puts the caret in a cell, Tab and Shift-Tab walk the row's editable cells and then the next row, Return or leaving the cell saves, Escape reverts typed text and a second Escape leaves the cell. With no cell focused the arrows move rows and Return focuses the selected row's first cell. Every cell is a native field, so dictation, paste, input methods and undo work in it.</p>
+  <h4 style="margin-top:20px">People: pinned group, disclosure, read-only cells and the voice cell</h4>
+  <p style="font-size:13px;color:var(--text-secondary);margin-bottom:12px">The second table, People, adds the parts a list of people needs. Code: <code>MuesliTableGroupHeader</code>, <code>MuesliTableDisclosure</code>, <code>MuesliTableChildRow</code> and <code>MuesliTableSortMemory</code> in the shared files, and the People rows in <code>people-table.swift</code>.</p>
+  <div class="component-preview" style="padding:12px 6px;max-width:760px">
+    <div style="display:flex;gap:8px;padding:0 8px;height:28px;align-items:center;border-bottom:1px solid #24201E;font-size:11px;font-weight:500;color:var(--text-tertiary)">
+      <span style="width:200px;padding:0 8px;color:var(--text-secondary)">Name &#x2191;</span>
+      <span style="width:170px;padding:0 8px">Email</span>
+      <span style="width:76px;padding:0 8px">Source</span>
+      <span style="width:64px;padding:0 8px">Meetings</span>
+      <span style="width:80px;padding:0 8px">Last met</span>
+      <span style="width:110px;padding:0 8px">Voice</span>
+    </div>
+    <div style="display:flex;gap:6px;padding:0 16px;height:28px;align-items:center;border-bottom:1px solid #24201E;font-size:11px;color:var(--warning-text)">
+      <span style="width:6px;height:6px;border-radius:3px;background:currentColor"></span><b style="font-weight:600;letter-spacing:.06em">NEEDS A NAME</b> 1 <span style="color:var(--text-tertiary)">stays on top whatever the sort</span>
+    </div>
+    <div style="display:flex;gap:8px;padding:0 8px;height:36px;align-items:center;font-size:13px">
+      <span style="width:200px;padding:0 8px 0 28px;color:var(--text-secondary)">Who is Speaker 3?</span>
+      <span style="width:170px;padding:0 8px">Zorvane planning</span>
+      <span style="width:76px;padding:0 8px"></span>
+      <span style="width:64px;padding:0 8px">1</span>
+      <span style="width:80px;padding:0 8px;color:var(--text-secondary)">Today</span>
+      <span style="width:110px;padding:0 8px;font-size:11px;color:var(--text-secondary)">&#x25B6; 1 sample</span>
+    </div>
+    <div style="display:flex;gap:6px;padding:0 16px;height:28px;align-items:center;border-bottom:1px solid #24201E;font-size:11px;color:var(--text-tertiary)">
+      <b style="font-weight:600;letter-spacing:.06em">VOICES</b> 2
+    </div>
+    <div style="display:flex;gap:8px;padding:0 8px;height:36px;align-items:center;font-size:13px;background:var(--surface-selected);border-radius:7px">
+      <span style="width:200px;padding:0 8px;font-weight:500"><span style="color:var(--text-tertiary)">&#x2304;</span> Avery Quinn <span style="font-size:9px;color:var(--text-tertiary)">&#x1F512;&#xFE0E;</span></span>
+      <span style="width:170px;padding:0 8px;color:var(--text-tertiary)">No email</span>
+      <span style="width:76px;padding:0 8px"><span style="font-size:11px;color:var(--text-secondary);background:#201C19;padding:2px 6px;border-radius:6px">Contacts</span></span>
+      <span style="width:64px;padding:0 8px">3</span>
+      <span style="width:80px;padding:0 8px;color:var(--text-secondary)">9 Dec</span>
+      <span style="width:110px;padding:0 8px;font-size:11px;color:var(--text-secondary)">&#x25B6; 2 samples</span>
+    </div>
+    <div style="display:flex;gap:8px;padding:0 8px 0 70px;height:36px;align-items:center;font-size:13px;color:var(--text-secondary)">
+      <span style="flex:1">Quillet design review</span><span style="font-size:11px;color:var(--text-tertiary);padding-right:16px">11 Dec</span>
+    </div>
+    <div style="display:flex;gap:8px;padding:0 8px;height:36px;align-items:center;font-size:13px">
+      <span style="width:200px;padding:0 8px;font-weight:500"><span style="color:var(--text-tertiary)">&#x203A;</span> <span style="display:inline-block;padding:0 8px;height:28px;line-height:26px;background:var(--bg-raised);border:1px solid var(--border-strong);border-radius:8px">Jordan Vale|</span></span>
+      <span style="width:170px;padding:0 8px;color:var(--text-secondary)">jordan.vale@example.com</span>
+      <span style="width:76px;padding:0 8px"><span style="font-size:11px;color:var(--text-secondary);background:#201C19;padding:2px 6px;border-radius:6px">Calendar</span></span>
+      <span style="width:64px;padding:0 8px">1</span>
+      <span style="width:80px;padding:0 8px;color:var(--text-secondary)">2 Dec</span>
+      <span style="width:110px;padding:0 8px;font-size:11px;color:var(--text-tertiary)">No voice yet</span>
+    </div>
+  </div>
+  <table>
+    <tr><th>Part</th><th>Tokens and values</th></tr>
+    <tr><td>Pinned group</td><td><code>MuesliTableGroupHeader</code>: 28pt, title in 11 semibold capitals with 0.6 tracking, the count, an optional note in <code>textTertiary</code>, <code>listHairline</code> rule. A group that waits on the reader takes <code>warningText</code> with a 6pt dot and stays above the sort, any other group <code>textTertiary</code>.</td></tr>
+    <tr><td>Disclosure</td><td><code>MuesliTableDisclosure</code>: 9pt bold chevron in <code>textTertiary</code> in a 16pt slot, turned 90 degrees while open. The Right and Left Arrow keys fold the selected row while the search is empty.</td></tr>
+    <tr><td>Child row</td><td><code>MuesliTableChildRow</code>: 36pt, indented past the parent's triangle and initials, title 13 <code>textSecondary</code>, trailing value in the metadata ink, the hover plate, a click opens the item.</td></tr>
+    <tr><td>Read-only value</td><td>Plain <code>textSecondary</code> text with the 8pt cell inset and no hover hairline. A missing value reads in <code>textTertiary</code>, such as "No email".</td></tr>
+    <tr><td>Owned elsewhere</td><td>The value with a 9pt <code>lock.fill</code> in <code>textTertiary</code> and no field. A click or Return says where to change it.</td></tr>
+    <tr><td>Source</td><td>A neutral <code>MuesliBadge</code> with the secondary ink: Contacts, Calendar or Local.</td></tr>
+    <tr><td>Voice cell</td><td>A 20pt round play button on <code>surfacePrimary</code> with a 1pt <code>listBorder</code> edge, the sample as Iron bars 32 by 12pt, and the count in the metadata ink. Space plays the selected row while the search is empty.</td></tr>
+    <tr><td>Sort memory</td><td><code>MuesliTableSortMemory(page:)</code> keeps the column and direction per page in the user defaults.</td></tr>
+  </table>
+
 </section>
 
 <!-- 7. ANIMATION -->

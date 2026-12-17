@@ -107,19 +107,16 @@ struct SpeakerViewRenderTests {
         #expect(pixels(seededImage) != pixels(emptyImage))
     }
 
-    @Test("The voice detail renders a person without samples")
-    func personVoiceDetailRenders() async throws {
-        let controller = try makeController()
-        let model = PeopleViewModel(controller: controller)
-        let person = PersonWithVoice(
-            personID: "person-a",
-            displayName: "person-a",
-            sampleCount: 0,
-            lastHeardAt: meetingStart
-        )
-        let size = NSSize(width: 700, height: 500)
+    @Test("The People table draws a voice nobody named with its meeting and play button")
+    func unnamedVoiceRowRenders() async throws {
+        let voice = UnnamedVoiceRow(id: 1, meetingID: 1, meetingTitle: "Planning", speakerLabel: "Speaker 3",
+                                    createdAt: meetingStart)
+        let layout = MuesliInlineTableLayout.layout(PeopleTable.columns, tableWidth: 680)
+        let size = NSSize(width: 700, height: 60)
         let image = try #require(
-            await renderInWindow(PersonVoiceDetailView(person: person, model: model, player: SpeakerSamplePlayer()), size: size)
+            await renderInWindow(PeopleVoiceTableRow(voice: voice, layout: layout, isSelected: true, isHovered: false,
+                                                     isPlaying: false, onHover: { _ in }, onClick: {},
+                                                     onOpenMeeting: {}, onPlay: {}), size: size)
         )
         #expect(image.size == size)
         #expect(!isBlank(image))

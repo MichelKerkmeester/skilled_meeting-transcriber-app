@@ -1,0 +1,248 @@
+// ───────────────────────────────────────────────────────────────
+// MODULE: People Table Tests
+// ───────────────────────────────────────────────────────────────
+// SPDX-License-Identifier: MIT
+import Foundation
+import MuesliCore
+import Testing
+@testable import MuesliNativeApp
+
+// MARK: - 1. TABLE
+@Suite("People table")
+struct PeopleTableTests {
+    private let utc = TimeZone(identifier: "UTC")!
+    private let gb = Locale(identifier: "en_GB")
+    private let now = Date(timeIntervalSince1970: 1_765_447_200)
+
+    private func person(_ id: String, _ name: String, email: String? = nil, source: MeetingPersonSource = .local,
+                        meetings: Int = 1, samples: Int = 1, daysAgo: Double = 0,
+                        contacts: Bool = false) -> PersonWithVoice {
+        PersonWithVoice(personID: id, displayName: name, sampleCount: samples,
+                        lastHeardAt: now.addingTimeInterval(-daysAgo * 86_400), meetingCount: meetings,
+                        namedByContacts: contacts, email: email, source: source)
+    }
+
+    private var people: [PersonWithVoice] {
+        [
+            person("a", "Avery Quinn", email: "avery@example.com", source: .contacts, meetings: 3, samples: 2, daysAgo: 5),
+            person("b", "jordan Vale", email: nil, source: .calendar, meetings: 9, samples: 1, daysAgo: 1),
+            person("c", "Émile Stone", email: "emile@example.com", source: .local, meetings: 1, samples: 4, daysAgo: 30),
+        ]
+    }
+
+    private func ids(_ sort: PeopleSort) -> [String] {
+        PeopleTable.sorted(people, by: sort).map(\.personID)
+    }
+
+    @Test("Every column sorts both ways, names without case or accents")
+    func everyColumnSorts() {
+        #expect(ids(PeopleSort(key: .name, ascending: true)) == ["a", "c", "b"])
+        #expect(ids(PeopleSort(key: .name, ascending: false)) == ["b", "c", "a"])
+        #expect(ids(PeopleSort(key: .source, ascending: true)) == ["a", "b", "c"])
+        #expect(ids(PeopleSort(key: .source, ascending: false)) == ["c", "b", "a"])
+        #expect(ids(PeopleSort(key: .meetings, ascending: false)) == ["b", "a", "c"])
+        #expect(ids(PeopleSort(key: .meetings, ascending: true)) == ["c", "a", "b"])
+        #expect(ids(PeopleSort(key: .lastMet, ascending: false)) == ["b", "a", "c"])
+        #expect(ids(PeopleSort(key: .lastMet, ascending: true)) == ["c", "a", "b"])
+        #expect(ids(PeopleSort(key: .voice, ascending: false)) == ["c", "a", "b"])
+    }
+
+    @Test("An empty email sorts last in both directions, and ties fall back to the name")
+    func emailsAndTies() {
+        #expect(ids(PeopleSort(key: .email, ascending: true)) == ["a", "c", "b"])
+        #expect(ids(PeopleSort(key: .email, ascending: false)) == ["c", "a", "b"])
+        let tied = [person("z", "Zed", meetings: 2), person("y", "Abe", meetings: 2)]
+        #expect(PeopleTable.sorted(tied, by: PeopleSort(key: .meetings, ascending: false)).map(\.personID) == ["y", "z"])
+    }
+
+    @Test("Unnamed voices stay pinned above the people whatever the sort")
+    func unnamedStayPinned() {
+        let voice = UnnamedVoiceRow(id: 3, meetingID: 7, meetingTitle: "Planning", speakerLabel: "Speaker 3", createdAt: now)
+        let filtered = PeopleListLogic.sections(people: people, unnamed: [voice], query: "", scope: .everyone)
+        let sections = PeopleTable.sections(filtered, sort: PeopleSort(key: .meetings, ascending: false))
+        #expect(PeopleListLogic.order(sections) == ["voice:3", "person:b", "person:a", "person:c"])
+        #expect(sections.map(PeopleTable.groupTitle) == ["Needs a name", "Voices"])
+    }
+
+    @Test("A header click sorts by its column and a second click reverses it, numbers and dates from the top")
+    func headerClicks() {
+        let columns = Dictionary(uniqueKeysWithValues: PeopleTable.columns.map { ($0.key, $0) })
+        let name = MuesliInlineTableLayout.headerClick(columns[.name]!, activeKey: .name, ascending: true)
+        #expect(name.key == .name && !name.ascending)
+        let meetings = MuesliInlineTableLayout.headerClick(columns[.meetings]!, activeKey: .name, ascending: true)
+        #expect(meetings.key == .meetings && !meetings.ascending)
+        let lastMet = MuesliInlineTableLayout.headerClick(columns[.lastMet]!, activeKey: .name, ascending: true)
+        #expect(lastMet.key == .lastMet && !lastMet.ascending)
+        let email = MuesliInlineTableLayout.headerClick(columns[.email]!, activeKey: .lastMet, ascending: false)
+        #expect(email.key == .email && email.ascending)
+    }
+
+    @Test("The sort is kept per page, and a stored column the page no longer has falls back to the name")
+    func sortMemory() throws {
+        let suite = "people-table-tests-\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let memory = MuesliTableSortMemory(page: "people", defaults: defaults)
+        #expect(PeopleSort.load(memory) == .standard)
+        PeopleSort(key: .lastMet, ascending: false).save(memory)
+        #expect(PeopleSort.load(memory) == PeopleSort(key: .lastMet, ascending: false))
+        defaults.set("retired", forKey: "muesli.tableSort.people.key")
+        #expect(PeopleSort.load(memory) == .standard)
+        // Another page keeps its own sort.
+        #expect(MuesliTableSortMemory(page: "dictionary", defaults: defaults)
+            .load(fallback: PeopleSortKey.voice, fallbackAscending: true).key == .voice)
+    }
+
+    @Test("A name edit saves trimmed changed text, refuses an empty name and reverts on Escape")
+    func commitAndRevert() {
+        let cell = PeopleCell(row: "b", column: .name)
+        var edit = MuesliInlineEdit(cell: cell, original: "Jordan Vale")
+        #expect(edit.commit(allowsEmpty: false) == .unchanged)
+        edit.text = "  Jordan Vale-Ortega "
+        #expect(edit.commit(allowsEmpty: false) == .save("Jordan Vale-Ortega"))
+        #expect(edit.escape == .revert)
+        let reverted = edit.reverted()
+        #expect(reverted.text == "Jordan Vale")
+        #expect(reverted.escape == .leave)
+        edit.text = "   "
+        #expect(edit.commit(allowsEmpty: false) == .refuse)
+    }
+
+    @Test("Return edits a name or opens an unnamed voice's meeting, Space plays, and the arrows fold a person")
+    func keys() {
+        func outcome(_ command: MuesliListCommand, focused: Bool = false, selected: PeopleTable.SelectedRow = .person,
+                     query: Bool = false) -> PeopleTable.Outcome {
+            PeopleTable.outcome(for: command, cellFocused: focused, selected: selected, hasQuery: query, hasRows: true)
+        }
+        #expect(outcome(.activate) == .edit)
+        #expect(outcome(.activate, selected: .voice) == .openVoiceMeeting)
+        #expect(outcome(.activate, selected: .none) == .ignore)
+        #expect(outcome(.shortcut(PeopleShortcuts.play)) == .play)
+        #expect(outcome(.shortcut(PeopleShortcuts.play), selected: .voice) == .play)
+        #expect(outcome(.shortcut(PeopleShortcuts.play), selected: .none) == .ignore)
+        #expect(outcome(.shortcut(.rightArrow)) == .fold(open: true))
+        #expect(outcome(.shortcut(.leftArrow)) == .fold(open: false))
+        #expect(outcome(.shortcut(.rightArrow), selected: .voice) == .ignore)
+        #expect(outcome(.moveDown) == .moveDown)
+        #expect(outcome(.escape, query: true) == .clearQuery)
+        #expect(outcome(.escape) == .ignore)
+        #expect(outcome(.shortcut(PeopleShortcuts.rename)) == .action(PeopleShortcuts.rename))
+        // While the name holds the keyboard, Return saves, Escape reverts and every other key types.
+        #expect(outcome(.activate, focused: true) == .commitCell)
+        #expect(outcome(.escape, focused: true) == .escapeCell)
+        #expect(outcome(.shortcut(PeopleShortcuts.play), focused: true) == .ignore)
+        #expect(outcome(.moveDown, focused: true) == .ignore)
+        #expect(outcome(.shortcut(PeopleShortcuts.actions), focused: true) == .toggleActions)
+    }
+
+    @Test("Space and the side arrows belong to the table only while the search is empty and no name is edited")
+    func bareKeys() {
+        #expect(PeopleTable.takesBareKeys(query: "", cellFocused: false))
+        #expect(!PeopleTable.takesBareKeys(query: "avery", cellFocused: false))
+        #expect(!PeopleTable.takesBareKeys(query: "", cellFocused: true))
+        #expect(PeopleShortcuts.play.label == "Space")
+    }
+
+    @Test("Tab walks the names one row at a time and leaves the table past either end")
+    func tabWalksNames() {
+        let rows = ["a", "b", "c"]
+        let next = MuesliInlineTableFocus.next(from: PeopleCell(row: "a", column: .name), rows: rows,
+                                               columns: PeopleTable.editableColumns)
+        #expect(next == PeopleCell(row: "b", column: .name))
+        #expect(MuesliInlineTableFocus.next(from: PeopleCell(row: "a", column: .name), rows: rows,
+                                            columns: PeopleTable.editableColumns, backwards: true) == nil)
+        #expect(MuesliInlineTableFocus.next(from: PeopleCell(row: "c", column: .name), rows: rows,
+                                            columns: PeopleTable.editableColumns) == nil)
+    }
+
+    @Test("A narrow window drops Source, Email, Last met and Meetings in turn, and keeps the name and the voice")
+    func narrowWindowKeepsNameAndVoice() {
+        let wide = MuesliInlineTableLayout.layout(PeopleTable.columns, tableWidth: 900)
+        #expect(wide.columns.map(\.key) == PeopleSortKey.allCases)
+        let middle = MuesliInlineTableLayout.layout(PeopleTable.columns, tableWidth: 650)
+        #expect(!middle.shows(.source) && middle.shows(.email))
+        let narrow = MuesliInlineTableLayout.layout(PeopleTable.columns, tableWidth: 470)
+        #expect(narrow.columns.map(\.key) == [.name, .meetings, .voice])
+        let minimum = MuesliInlineTableLayout.layout(PeopleTable.columns, tableWidth: 312)
+        #expect(minimum.columns.map(\.key) == [.name, .voice])
+        // At 200 percent the same columns give way at the same unzoomed width.
+        let zoomed = MuesliInlineTableLayout.layout(PeopleTable.columns, tableWidth: 1300, scale: 2)
+        #expect(zoomed.columns.map(\.key) == middle.columns.map(\.key))
+    }
+
+    @Test("A search finds a person by email as well as by name")
+    func searchFindsEmail() {
+        let sections = PeopleListLogic.sections(people: people, unnamed: [], query: "emile@", scope: .everyone)
+        #expect(PeopleListLogic.order(sections) == ["person:c"])
+    }
+
+    @Test("The cells, the bar and the folded meetings speak in plain words")
+    func words() {
+        #expect(PeopleTable.sourceLabel(.contacts) == "Contacts")
+        #expect(PeopleTable.sourceLabel(.calendar) == "Calendar")
+        #expect(PeopleTable.sourceLabel(.local) == "Local")
+        #expect(PeopleTable.voiceLabel(0) == "No voice yet")
+        #expect(PeopleTable.voiceLabel(1) == "1 sample")
+        #expect(PeopleTable.voiceLabel(3) == "3 samples")
+        #expect(PeopleTable.lastMetLabel(now, now: now, locale: gb, timeZone: utc) == "Today")
+        #expect(PeopleTable.lastMetLabel(now.addingTimeInterval(-86_400 * 2), now: now, locale: gb, timeZone: utc) == "9 Dec")
+        #expect(PeopleTable.lastMetLabel(now.addingTimeInterval(-86_400 * 400), now: now, locale: gb, timeZone: utc) == "6 Nov 2024")
+        #expect(PeopleTable.barDetail(people: 6, unnamed: 0) == "6 people")
+        #expect(PeopleTable.barDetail(people: 1, unnamed: 1) == "1 person, 1 voice needs a name")
+        #expect(PeopleTable.barDetail(people: 6, unnamed: 2) == "6 people, 2 voices need a name")
+        let voice = UnnamedVoiceRow(id: 3, meetingID: 7, meetingTitle: "Planning", speakerLabel: "Speaker 3", createdAt: now)
+        #expect(PeopleTable.unnamedTitle(voice) == "Who is Speaker 3?")
+        #expect(PeopleTable.moreMeetingsLabel(1) == "1 more meeting")
+        #expect(PeopleTable.moreMeetingsLabel(11) == "11 more meetings")
+        let meetings = (1...5).map { PersonMeetingRow(id: Int64($0), title: "Meeting \($0)", date: nil) }
+        let folded = PeopleTable.foldedMeetings(meetings, total: 16)
+        #expect(folded.shown.count == 5 && folded.more == 11)
+        #expect(PeopleTable.foldedMeetings(Array(meetings.prefix(2)), total: 2).more == 0)
+        let label = PeopleTable.accessibilityLabel(person("a", "Avery Quinn", email: "avery@example.com", source: .contacts,
+                                                          meetings: 3, samples: 2, contacts: true), now: now)
+        #expect(label.hasPrefix("Avery Quinn, name from Contacts, email avery@example.com, source Contacts, 3 meetings"))
+    }
+}
+
+// MARK: - 2. STORE READ
+@Suite("People facts read", .serialized)
+struct PeopleFactsReadTests {
+    private let start = Date(timeIntervalSince1970: 1_775_000_000)
+
+    private func makeStore() throws -> DictationStore {
+        let url = FileManager.default.temporaryDirectory
+            .appendingPathComponent("muesli-people-facts-\(UUID().uuidString).db")
+        let store = DictationStore(databaseURL: url)
+        try store.migrateIfNeeded()
+        return store
+    }
+
+    private func attach(_ store: DictationStore, meeting: Int64, identifier: String, name: String, email: String?) throws -> String {
+        try store.attachMeetingParticipant(
+            meetingID: meeting,
+            participant: MeetingParticipantDraft(participantIdentifier: identifier, displayName: name, emailAddress: email)
+        )
+        return try #require(try store.searchMeetingPeople(query: name).first { $0.displayName == name }?.personID)
+    }
+
+    @Test("Each person reads the first email and the strongest source, and the read writes nothing")
+    func factsPerPerson() throws {
+        let store = try makeStore()
+        let meeting = try store.insertMeeting(title: "Planning", calendarEventID: nil, startTime: start,
+                                              endTime: start.addingTimeInterval(60), rawTranscript: "",
+                                              formattedNotes: "", micAudioPath: nil, systemAudioPath: nil,
+                                              savedRecordingPath: nil)
+        let contact = try attach(store, meeting: meeting, identifier: "contact:fixture-1", name: "Avery Quinn", email: nil)
+        let calendar = try attach(store, meeting: meeting, identifier: "email:jordan@example.com", name: "Jordan Vale",
+                                  email: "jordan@example.com")
+        let local = try attach(store, meeting: meeting, identifier: "manual:fixture-3", name: "Sam Ortega", email: nil)
+
+        let facts = try store.meetingPersonFacts()
+        #expect(facts[contact] == MeetingPersonFacts(email: nil, source: .contacts))
+        #expect(facts[calendar] == MeetingPersonFacts(email: "jordan@example.com", source: .calendar))
+        #expect(facts[local]?.source == .local)
+        #expect(facts[local]?.email == nil)
+        // Reading twice gives the same answer, so the read changed nothing it reads.
+        #expect(try store.meetingPersonFacts() == facts)
+    }
+}

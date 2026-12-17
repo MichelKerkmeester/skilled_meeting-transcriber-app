@@ -1834,7 +1834,7 @@ See [`meetings-library/older-meeting-speaker-review.md`](meetings-library/older-
 
 #### Description
 
-The People screen lists the voices this Mac remembers as a keyboard list, with the selected person detailed in a pane and every action in the Command-K panel.
+The People screen lists the voices this Mac remembers as a sortable table with every field on its row, a name that edits in place, a voice that plays on Space and meetings that fold out under the row.
 
 #### Current Reality
 
@@ -1850,11 +1850,11 @@ See [`meetings-library/people-page.md`](meetings-library/people-page.md) for ful
 
 #### Description
 
-The pane of a person on the People screen shows the stored voice samples of that person, which can be played or deleted one by one.
+The People table plays the newest stored voice sample of a person from the row, and the Command-K panel deletes the samples one by one.
 
 #### Current Reality
 
-Added by the fork feature `people-page`. It starts at `PersonVoiceDetailView` in `person-voice-detail-view.swift`.
+Added by the fork feature `people-page`. It starts at `PeopleVoiceCell` in `people-table.swift`.
 
 #### Source Files
 

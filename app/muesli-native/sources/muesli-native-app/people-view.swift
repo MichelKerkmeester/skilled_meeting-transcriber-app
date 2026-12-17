@@ -7,9 +7,10 @@ import SwiftUI
 import MuesliCore
 
 // MARK: - 2. PEOPLE VIEW
-/// Everyone with a stored voice as a keyboard list: the search bar with its scope menu on top, one
-/// line per person and per unnamed voice, the selected one detailed in the pane on the right, and
-/// the action bar with Return to play the sample. Everything else is in the Command-K panel.
+/// Everyone with a stored voice as a Finder list: the search bar with its scope and sort chips on
+/// top, a table whose headers sort it, the voices nobody named pinned above the people, and the
+/// action bar. Every field shows on its row, the name edits in place, Space plays the voice and
+/// the right arrow folds out the person's meetings. Everything else is in the Command-K panel.
 struct PeopleView: View {
     let appState: AppState
     let controller: MuesliController
@@ -18,18 +19,24 @@ struct PeopleView: View {
     @Environment(\.zoomPresentingContentSize) private var presentingContentSize
     @Environment(\.meetingsListOpenPanel) private var openPanelOnAppear
     @Environment(\.peopleInitialSelection) private var initialSelection
+    @Environment(\.peopleInitialEdit) private var initialEdit
+    @Environment(\.peopleInitialExpanded) private var initialExpanded
     @State private var model: PeopleViewModel
     @State private var presentationCatalog = SettingsPresentationCatalog()
     @State private var list = ActivityListModel()
     @State private var search = ""
     @State private var scope: PeopleScope = .everyone
+    @State private var sort = PeopleSort.load()
     @FocusState private var searchFocused: Bool
+    @FocusState private var cellFocus: PeopleCell?
+    /// The name being edited, from its first key to Return, Escape or leaving the cell.
+    @State private var edit: MuesliInlineEdit<PeopleCell>?
+    @State private var hoveredRow: String?
+    /// The people whose meetings are folded out under their row.
+    @State private var expanded: Set<String> = []
     @State private var player = SpeakerSamplePlayer()
-    @State private var playbackNotes: [Int64: String] = [:]
     @State private var sheets = PeopleSheetFlow()
     @State private var undoFailedBatchID: String?
-    @State private var renameTarget: PersonWithVoice?
-    @State private var renameText = ""
     @State private var contactNameTarget: PersonWithVoice?
     @State private var forgetTarget: PersonWithVoice?
     @State private var sampleToDelete: PersonVoiceSample?
@@ -44,7 +51,7 @@ struct PeopleView: View {
         _model = State(initialValue: PeopleViewModel(controller: controller))
     }
 
-    /// Everything the keyboard, the panel, the pane and the bar read from one render.
+    /// Everything the keyboard, the panel, the table and the bar read from one render.
     private struct ListState {
         let sections: [PeopleListSection]
         let order: [String]
@@ -54,12 +61,16 @@ struct PeopleView: View {
     }
 
     private var listState: ListState {
-        let sections = PeopleListLogic.sections(people: model.people, unnamed: model.unnamedVoices, query: search, scope: scope)
+        let filtered = PeopleListLogic.sections(people: model.people, unnamed: model.unnamedVoices, query: search, scope: scope)
+        let sections = PeopleTable.sections(filtered, sort: sort)
         let order = PeopleListLogic.order(sections)
         let selection = PeopleListLogic.effectiveSelection(list.selection, order: order)
         let item = PeopleListLogic.item(selection, in: sections)
         return ListState(sections: sections, order: order, selection: selection, item: item, root: actionSections(item))
     }
+
+    /// The name holding the keyboard, or the one an edit was opened on before its field focused.
+    private var activeCell: PeopleCell? { cellFocus ?? edit?.cell }
 
     var body: some View {
         let state = listState
@@ -68,9 +79,14 @@ struct PeopleView: View {
             .task { await model.reload() }
             .task { await model.followNameChanges() }
             .task(id: state.selection) { await follow(state.item) }
-            .onChange(of: model.people) { _, _ in
+            .onChange(of: model.people) { _, people in
                 Task { await model.loadCalibration(margin: appState.config.speakerMatchMargin) }
+                // A rename or a merge can change a folded person's meetings, so open rows read again.
+                let live = Set(people.map(\.personID))
+                expanded = expanded.intersection(live)
+                for personID in expanded { Task { await model.loadFoldedMeetings(personID: personID) } }
             }
+            .onChange(of: sort) { _, sort in sort.save() }
             .onChange(of: model.errorMessage) { _, message in
                 if let message { AccessibilityNotification.Announcement(message).post() }
             }
@@ -86,19 +102,9 @@ struct PeopleView: View {
     }
 
     private func content(_ state: ListState) -> some View {
-        GeometryReader { proxy in
-            let showsPane = MeetingsListLogic.showsDetailPane(width: proxy.size.width) && state.item != nil
-            VStack(spacing: 0) {
-                searchRow
-                HStack(spacing: 0) {
-                    listColumn(state)
-                    if showsPane, let item = state.item {
-                        Rectangle().fill(MuesliTheme.listHairline).frame(width: 1)
-                        pane(item)
-                            .frame(width: rem(MeetingsListLogic.detailPaneWidth))
-                    }
-                }
-            }
+        VStack(spacing: 0) {
+            searchRow
+            tableColumn(state)
         }
         .background(MuesliTheme.backgroundBase)
         // A long list puts the end of the page out of sight, so an error stays pinned in view.
@@ -113,14 +119,29 @@ struct PeopleView: View {
     }
 
     private func listBehaviors(_ view: some View, state: ListState) -> some View {
-        view
+        let bareKeys = PeopleTable.takesBareKeys(query: search, cellFocused: cellFocus != nil)
+        return view
             .overlay(alignment: .bottomTrailing) {
                 if list.panel.isOpen {
                     ActivityActionPanelOverlay(model: list, root: state.root)
                 }
             }
-            .muesliKeyMonitor(isActive: sheets.presented == nil, editorShortcuts: [PeopleShortcuts.ask]) { command, focus in
+            .muesliKeyMonitor(isActive: sheets.presented == nil, editorShortcuts: [PeopleShortcuts.ask],
+                              fieldTakesSpace: bareKeys, takesSideArrows: bareKeys) { command, focus in
                 if case .shortcut(let shortcut) = command, shortcut == PeopleShortcuts.ask { list.panel.close(); controller.showMeetingChatWindow(); return true }
+                if !list.panel.isOpen && !chrome.chatPanelOpen && !MuesliContextMenuCoordinator.isAnyOpen {
+                    let outcome = PeopleTable.outcome(for: command, cellFocused: cellFocus != nil,
+                                                      selected: Self.selectedRow(state.item), hasQuery: !search.isEmpty,
+                                                      hasRows: !state.order.isEmpty)
+                    switch outcome {
+                    case .commitCell: commitCell(); return true
+                    case .escapeCell: escapeCell(); return true
+                    case .play: play(state.item); return true
+                    case .fold(let open): fold(state.item, open: open); return true
+                    case .ignore where cellFocus != nil: return false
+                    default: break
+                    }
+                }
                 return list.handle(command, focus: focus, order: state.order, root: state.root, chrome: chrome, query: $search) { _ in
                     runPrimary(state.item) }
             }
@@ -130,26 +151,27 @@ struct PeopleView: View {
             .onChange(of: barContent(count: state.order.count, item: state.item), initial: true) { _, content in
                 chrome.bar = content
             }
-            .onChange(of: chrome.primaryRequest) { _, _ in runPrimary(state.item) }
-            .onChange(of: chrome.actionsRequest) { _, _ in list.togglePanel(chrome: chrome) }
-            .onChange(of: chrome.secondaryRequest) { _, _ in
-                if case .person(let person) = state.item { beginRename(person) }
+            .onChange(of: chrome.primaryRequest) { _, _ in
+                if activeCell != nil { commitCell() } else { runPrimary(state.item) }
             }
+            .onChange(of: chrome.actionsRequest) { _, _ in list.togglePanel(chrome: chrome) }
+            .onChange(of: cellFocus) { previous, current in focusMoved(from: previous, to: current) }
     }
 
     private func focusBehaviors(_ view: some View) -> some View {
         view
             .onChange(of: list.panel.isOpen) { _, open in
-                if !open { searchFocused = true }
+                if !open && cellFocus == nil { searchFocused = true }
             }
             .onChange(of: chrome.chatPanelOpen) { _, open in
-                if !open && !list.panel.isOpen { searchFocused = true }
+                if !open && !list.panel.isOpen && cellFocus == nil { searchFocused = true }
             }
             .onChange(of: search) { _, _ in list.selection = nil }
             .onChange(of: scope) { _, _ in list.selection = nil }
             .onAppear {
                 searchFocused = true
                 if let initialSelection { list.selection = initialSelection }
+                applyInitialState()
                 switch openPanelOnAppear {
                 case .actions: list.togglePanel(chrome: chrome)
                 case .chat: chrome.toggleChatPanel()
@@ -157,48 +179,74 @@ struct PeopleView: View {
                 }
             }
             .onDisappear {
+                if let edit { commit(edit) }
                 chrome.chatPanelOpen = false
                 list.panel.close()
                 player.stop()
             }
     }
 
-    /// The pane follows the list: a person's samples, meetings and merge candidates load when the
-    /// person is selected, and a sample that plays stops when the selection moves on.
+    /// The fold and the edit a screenshot of the page opens with, so the reference renders show
+    /// both without a key press. The app itself opens with neither.
+    private func applyInitialState() {
+        if let initialExpanded {
+            expanded = [initialExpanded]
+            Task { await model.loadFoldedMeetings(personID: initialExpanded) }
+        }
+        if let initialEdit {
+            edit = MuesliInlineEdit(cell: PeopleCell(row: initialEdit.personID, column: .name),
+                                    original: initialEdit.original, text: initialEdit.text)
+        }
+    }
+
+    /// The Actions panel follows the table: a person's samples, meetings and merge candidates load
+    /// when the person is selected.
     private func follow(_ item: PeopleListItem?) async {
         let personID: String? = if case .person(let person) = item { person.personID } else { nil }
         guard personID != model.selectedPersonID else { return }
-        player.stop()
         await model.select(personID: personID)
     }
 
-    // MARK: - 3. LIST
+    static func selectedRow(_ item: PeopleListItem?) -> PeopleTable.SelectedRow {
+        switch item {
+        case .person: return .person
+        case .voice: return .voice
+        case nil: return .none
+        }
+    }
+
+    // MARK: - 3. TABLE
 
     private var searchRow: some View {
-        MuesliSearchBar("Search people…", text: $search, isFocused: $searchFocused,
+        MuesliSearchBar("Search people or emails…", text: $search, isFocused: $searchFocused,
                         accessibilityLabel: "Search people", accessibilityIdentifier: "people.search") {
-            Menu {
-                ForEach(PeopleScope.allCases) { option in
-                    Button {
-                        scope = option
-                    } label: {
-                        if scope == option {
-                            Label(option.label, systemImage: "checkmark")
-                        } else {
-                            Text(option.label)
+            HStack(spacing: rem(6)) {
+                Menu {
+                    ForEach(PeopleScope.allCases) { option in
+                        Button {
+                            scope = option
+                        } label: {
+                            if scope == option {
+                                Label(option.label, systemImage: "checkmark")
+                            } else {
+                                Text(option.label)
+                            }
                         }
                     }
+                } label: {
+                    MuesliScopeChipLabel(title: scope.label)
                 }
-            } label: {
-                MuesliScopeChipLabel(title: scope.label)
+                .muesliScopeChip()
+                .help("Show everyone, named voices or unnamed voices")
+                MuesliTableSortChip(columns: PeopleTable.columns, activeKey: sort.key, ascending: sort.ascending) { key, ascending in
+                    sort = PeopleSort(key: key, ascending: ascending)
+                }
             }
-            .muesliScopeChip()
-            .help("Show everyone, named voices or unnamed voices")
         }
     }
 
     @ViewBuilder
-    private func listColumn(_ state: ListState) -> some View {
+    private func tableColumn(_ state: ListState) -> some View {
         // A read that failed has no people to show, so the column carries the failure instead of
         // an empty state that would read as a real answer.
         if !model.hasLoaded && model.loadFailed {
@@ -212,155 +260,313 @@ struct PeopleView: View {
         } else if model.people.isEmpty && model.unnamedVoices.isEmpty {
             ScrollView { emptyVoices.padding(.horizontal, rem(24)) }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-        } else if state.sections.isEmpty {
-            VStack(spacing: MuesliTheme.spacing12) {
-                Image(systemName: "magnifyingglass")
-                    .font(.system(size: rem(40), weight: .thin))
-                    .foregroundStyle(MuesliTheme.textTertiary)
-                Text("No matching people")
-                    .font(MuesliTheme.title3())
-                    .foregroundStyle(MuesliTheme.textSecondary)
-                Text(scope == .everyone ? "Try another search" : "Try another search or show everyone")
-                    .font(MuesliTheme.callout())
-                    .foregroundStyle(MuesliTheme.textTertiary)
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else {
-            listScroll(state)
+            table(state)
         }
     }
 
-    private func listScroll(_ state: ListState) -> some View {
-        ScrollViewReader { proxy in
-            ScrollView {
-                LazyVStack(alignment: .leading, spacing: 0) {
-                    ForEach(Array(state.sections.enumerated()), id: \.element.id) { index, section in
-                        if let hero = PeopleListLogic.hero(for: section, totalPeople: model.people,
-                                                           totalUnnamed: model.unnamedVoices.count,
-                                                           truncated: model.unnamedTruncated,
-                                                           searching: !search.trimmingCharacters(in: .whitespaces).isEmpty) {
-                            PeopleSectionHero(hero: hero, onNameNext: hero.needsAction ? {
-                                guard let first = section.items.first else { return }
-                                list.selection = first.id
-                                runPrimary(first)
-                            } : nil,
-                            // Return names a voice only while an unnamed one is selected.
-                            showsReturnHint: section.items.contains { $0.id == list.selection })
-                            .padding(.top, rem(index == 0 ? 6 : 28))
-                            .padding(.bottom, rem(6))
-                        } else {
-                            MuesliListSectionHeader(title: section.title)
+    private var noMatch: some View {
+        VStack(spacing: MuesliTheme.spacing12) {
+            Image(systemName: "magnifyingglass")
+                .font(.system(size: rem(40), weight: .thin))
+                .foregroundStyle(MuesliTheme.textTertiary)
+            Text("No matching people")
+                .font(MuesliTheme.title3())
+                .foregroundStyle(MuesliTheme.textSecondary)
+            Text(scope == .everyone ? "Try another search" : "Try another search or show everyone")
+                .font(MuesliTheme.callout())
+                .foregroundStyle(MuesliTheme.textTertiary)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.top, rem(64))
+    }
+
+    private func table(_ state: ListState) -> some View {
+        GeometryReader { proxy in
+            let layout = MuesliInlineTableLayout.layout(PeopleTable.columns,
+                                                        tableWidth: max(proxy.size.width - rem(12), 0),
+                                                        scale: rem(1))
+            ScrollViewReader { scroller in
+                ScrollView {
+                    LazyVStack(alignment: .leading, spacing: 0) {
+                        MuesliTableHeader(layout: layout, activeKey: sort.key, ascending: sort.ascending) { key in
+                            guard let column = PeopleTable.columns.first(where: { $0.key == key }) else { return }
+                            let next = MuesliInlineTableLayout.headerClick(column, activeKey: sort.key, ascending: sort.ascending)
+                            sort = PeopleSort(key: next.key, ascending: next.ascending)
                         }
-                        ForEach(section.items) { item in
-                            row(item, selected: state.selection == item.id)
-                                .id(item.id)
+                        if state.sections.isEmpty {
+                            noMatch
                         }
-                        if section.id == "unnamed" && model.unnamedTruncated {
-                            Text("Showing the \(PeopleViewModel.unnamedVoiceLimit) most recent unnamed voices.")
-                                .font(MuesliTheme.font(size: 12))
-                                .foregroundStyle(MuesliTheme.textTertiary)
-                                .padding(.horizontal, rem(10))
-                                .padding(.vertical, rem(8))
+                        ForEach(state.sections) { section in
+                            MuesliTableGroupHeader(title: PeopleTable.groupTitle(section), count: section.items.count,
+                                                   needsAction: section.id == "unnamed",
+                                                   note: section.id == "unnamed" ? "stays on top whatever the sort" : nil)
+                            ForEach(section.items) { item in
+                                tableRow(item, selected: state.selection == item.id, layout: layout)
+                                    .id(item.id)
+                                if case .person(let person) = item, expanded.contains(person.personID) {
+                                    foldedMeetings(person)
+                                }
+                            }
+                            if section.id == "unnamed" && model.unnamedTruncated {
+                                Text("Showing the \(PeopleViewModel.unnamedVoiceLimit) most recent unnamed voices.")
+                                    .font(MuesliTheme.font(size: 12))
+                                    .foregroundStyle(MuesliTheme.textTertiary)
+                                    .padding(.horizontal, rem(16))
+                                    .padding(.vertical, rem(8))
+                            }
                         }
                     }
+                    .padding(.horizontal, rem(6))
+                    .padding(.top, rem(4))
+                    .padding(.bottom, rem(12))
                 }
-                .padding(.horizontal, rem(6))
-                .padding(.top, rem(4))
-                .padding(.bottom, rem(12))
-            }
-            .onChange(of: list.scrollTarget) { _, target in
-                guard let target else { return }
-                proxy.scrollTo(target)
+                .onChange(of: list.scrollTarget) { _, target in
+                    guard let target else { return }
+                    scroller.scrollTo(target)
+                }
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
-    private func row(_ item: PeopleListItem, selected: Bool) -> some View {
-        let title: String
-        let subtitle: String?
-        let avatar: String
-        switch item {
-        case .person(let person):
-            title = person.displayName; subtitle = nil; avatar = person.displayName
-        case .voice(let voice):
-            title = voice.speakerLabel; subtitle = voice.meetingTitle; avatar = "?"
-        }
+    @ViewBuilder
+    private func tableRow(_ item: PeopleListItem, selected: Bool, layout: MuesliTableColumnLayout<PeopleSortKey>) -> some View {
         let actions = itemActions(item)
-        return MuesliListRow(
-            icon: .avatar(avatar),
-            title: title,
-            subtitle: subtitle,
-            accessories: PeopleListLogic.accessories(for: item),
-            isSelected: selected,
-            accessibilityHint: PeopleListLogic.primaryLabel(for: item) ?? "Open",
-            onSelect: { list.selection = item.id },
-            onActivate: {
-                list.selection = item.id
-                runPrimary(item)
+        let title: String = switch item {
+        case .person(let person): person.displayName
+        case .voice(let voice): voice.speakerLabel
+        }
+        Group {
+            switch item {
+            case .person(let person):
+                PeopleTableRow(
+                    person: person,
+                    layout: layout,
+                    isSelected: selected,
+                    isHovered: hoveredRow == item.id,
+                    isExpanded: expanded.contains(person.personID),
+                    isPlaying: player.playingSampleID != nil && player.playingSampleID == playingSample[person.personID],
+                    focus: $cellFocus,
+                    isEditing: edit?.cell.row == person.personID,
+                    name: nameText(of: person),
+                    highlight: PeopleTable.highlightTerms(search),
+                    onHover: { hovering in hover(item.id, hovering) },
+                    onClick: { click(item.id) },
+                    onToggleFold: { toggleFold(person) },
+                    onPlay: { list.selection = item.id; play(item) },
+                    onLockedName: { list.selection = item.id; contactNameTarget = person },
+                    onSubmit: commitCell,
+                    onTab: { moveFocus(from: $0, backwards: $1) }
+                )
+            case .voice(let voice):
+                PeopleVoiceTableRow(
+                    voice: voice,
+                    layout: layout,
+                    isSelected: selected,
+                    isHovered: hoveredRow == item.id,
+                    isPlaying: player.playingSampleID == voice.id,
+                    onHover: { hovering in hover(item.id, hovering) },
+                    onClick: { click(item.id) },
+                    onOpenMeeting: { controller.showMeetingDocument(id: voice.meetingID) },
+                    onPlay: { list.selection = item.id; play(item) }
+                )
             }
-        )
+        }
         .muesliItemContextMenu(
             itemID: item.id,
             title: title,
             sections: actions.isEmpty ? [] : [MuesliActionSection(id: "person", title: title, actions: actions)],
             isEnabled: !actions.isEmpty,
             onSelect: { list.selection = item.id },
-            onClose: { searchFocused = true }
+            onClose: { if cellFocus == nil { searchFocused = true } }
         )
     }
 
     @ViewBuilder
-    private func pane(_ item: PeopleListItem) -> some View {
-        switch item {
-        case .person(let person):
-            PersonVoiceDetailView(
-                person: person,
-                model: model,
-                player: player,
-                playbackNotes: playbackNotes,
-                onPlay: { togglePlayback($0) },
-                onDeleteSample: { sampleToDelete = $0 },
-                onOpenMeeting: { controller.showMeetingDocument(id: $0) }
-            )
-        case .voice(let voice):
-            UnnamedVoiceDetailView(voice: voice, onOpenMeeting: { controller.showMeetingDocument(id: voice.meetingID) })
+    private func foldedMeetings(_ person: PersonWithVoice) -> some View {
+        if let meetings = model.foldedMeetings[person.personID] {
+            let folded = PeopleTable.foldedMeetings(meetings, total: person.meetingCount)
+            if folded.shown.isEmpty {
+                MuesliTableChildRow(title: "No meetings yet", indent: PeopleTableRow.childIndent) {}
+                    .disabled(true)
+            }
+            ForEach(folded.shown) { meeting in
+                MuesliTableChildRow(title: meeting.title,
+                                    detail: meeting.date.map { PeopleListLogic.dayMonth($0) },
+                                    hint: "Open",
+                                    indent: PeopleTableRow.childIndent) {
+                    controller.showMeetingDocument(id: meeting.id)
+                }
+            }
+            if folded.more > 0 {
+                MuesliTableChildRow(title: PeopleTable.moreMeetingsLabel(folded.more), hint: "Actions",
+                                    indent: PeopleTableRow.childIndent) {
+                    list.selection = PeopleListLogic.personItemID(person.personID)
+                    if !list.panel.isOpen { list.togglePanel(chrome: chrome) }
+                }
+            }
+        } else {
+            ProgressView()
+                .controlSize(MuesliTheme.controlSize(.small))
+                .padding(.leading, PeopleTableRow.childIndent + rem(16))
+                .frame(maxWidth: .infinity, minHeight: rem(MuesliInlineTableMetrics.rowHeight), alignment: .leading)
+                .accessibilityLabel("Loading meetings")
         }
     }
 
-    // MARK: - 4. ACTIONS AND BAR
+    private func hover(_ id: String, _ hovering: Bool) {
+        if hovering { hoveredRow = id } else if hoveredRow == id { hoveredRow = nil }
+    }
 
-    /// Return: a person's first sample plays or stops; an unnamed voice opens its meeting, where
-    /// its speaker label is named.
-    private func runPrimary(_ item: PeopleListItem?) {
+    /// A click selects the row. A click on another row's plain parts leaves the name being
+    /// edited, which then saves as leaving any cell does.
+    private func click(_ id: String) {
+        list.selection = id
+        DispatchQueue.main.async {
+            if let current = cellFocus, PeopleListLogic.personItemID(current.row) != id {
+                cellFocus = nil
+                searchFocused = true
+            }
+        }
+    }
+
+    // MARK: - 4. EDITING
+
+    /// The name binding of one person: the edit's text while it is the name being edited, the
+    /// stored name otherwise. The first change opens an edit from the stored name.
+    private func nameText(of person: PersonWithVoice) -> Binding<String> {
+        let cell = PeopleCell(row: person.personID, column: .name)
+        return Binding(
+            get: {
+                if let edit, edit.cell == cell { return edit.text }
+                return person.displayName
+            },
+            set: { value in
+                if edit?.cell != cell {
+                    if let open = edit { commit(open) }
+                    edit = MuesliInlineEdit(cell: cell, original: person.displayName)
+                }
+                edit?.text = value
+            }
+        )
+    }
+
+    /// Return or Command-R: the name takes the caret, as Finder renames on Return. A name
+    /// Contacts owns shows where to change it instead.
+    private func beginRename(_ person: PersonWithVoice) {
+        if person.namedByContacts {
+            contactNameTarget = person
+            return
+        }
+        let cell = PeopleCell(row: person.personID, column: .name)
+        list.panel.close()
+        list.selection = PeopleListLogic.personItemID(person.personID)
+        list.scrollTarget = list.selection
+        DispatchQueue.main.async { cellFocus = cell }
+    }
+
+    /// Runs whenever the keyboard moves between names, or out of the table: the name it left
+    /// saves and the name it entered opens an edit from its stored value.
+    private func focusMoved(from previous: PeopleCell?, to current: PeopleCell?) {
+        if let open = edit, open.cell != current {
+            commit(open)
+        }
+        if let current {
+            list.selection = PeopleListLogic.personItemID(current.row)
+            if edit?.cell != current, let person = model.people.first(where: { $0.personID == current.row }) {
+                edit = MuesliInlineEdit(cell: current, original: person.displayName)
+            }
+        }
+    }
+
+    /// Saves one name through the store, which refuses an empty name, a name someone else has and
+    /// a name Contacts owns, and says why.
+    private func commit(_ open: MuesliInlineEdit<PeopleCell>) {
+        edit = nil
+        switch open.commit(allowsEmpty: false) {
+        case .unchanged:
+            break
+        case .refuse:
+            list.showToast("A name can't be empty")
+        case .save(let value):
+            Task {
+                let failure = await model.rename(personID: open.cell.row, to: value)
+                list.showToast(failure ?? "Renamed to \(value)")
+            }
+        }
+    }
+
+    /// Return in a name: it saves and the keyboard goes back to the search field.
+    private func commitCell() {
+        if let open = edit { commit(open) }
+        cellFocus = nil
+        searchFocused = true
+    }
+
+    /// Escape in a name: typed text goes back first, a second Escape leaves the name.
+    private func escapeCell() {
+        guard let cell = activeCell else { return }
+        if let open = edit, open.cell == cell, open.escape == .revert {
+            edit = open.reverted()
+            return
+        }
+        edit = nil
+        cellFocus = nil
+        searchFocused = true
+    }
+
+    /// Tab and Shift-Tab: the next name the table can edit, skipping names Contacts owns.
+    private func moveFocus(from cell: PeopleCell, backwards: Bool) -> Bool {
+        let rows = listState.sections.flatMap(\.items).compactMap { item -> String? in
+            if case .person(let person) = item, !person.namedByContacts { return person.personID }
+            return nil
+        }
+        guard let next = MuesliInlineTableFocus.next(from: cell, rows: rows, columns: PeopleTable.editableColumns,
+                                                     backwards: backwards) else { return false }
+        cellFocus = next
+        list.scrollTarget = PeopleListLogic.personItemID(next.row)
+        return true
+    }
+
+    // MARK: - 5. PLAYBACK AND FOLDING
+
+    /// The sample each person's row last started, so only that row shows Stop.
+    @State private var playingSample: [String: Int64] = [:]
+
+    /// Space or the play button: the row's voice plays, or stops when it is already playing. A
+    /// person plays the newest sample, an unnamed voice its own.
+    private func play(_ item: PeopleListItem?) {
         switch item {
-        case .person:
-            guard let sample = model.samples.first else {
-                list.showToast(model.hasLoadedSamples ? "No voice sample to play" : "Loading the voice sample")
+        case .person(let person):
+            if let id = playingSample[person.personID], player.playingSampleID == id {
+                player.stop()
                 return
             }
-            togglePlayback(sample)
+            Task { @MainActor in
+                guard let sample = await model.firstSample(personID: person.personID) else {
+                    list.showToast("No voice sample to play")
+                    return
+                }
+                playingSample[person.personID] = sample.id
+                start(sampleID: sample.id, recordingURL: sample.recordingURL, start: sample.sampleStart, end: sample.sampleEnd)
+            }
         case .voice(let voice):
-            controller.showMeetingDocument(id: voice.meetingID)
+            if player.playingSampleID == voice.id {
+                player.stop()
+                return
+            }
+            start(sampleID: voice.id, recordingURL: voice.recordingURL, start: voice.sampleStart, end: voice.sampleEnd)
         case nil:
             break
         }
     }
 
-    private func togglePlayback(_ sample: PersonVoiceSample) {
-        if player.playingSampleID == sample.id {
-            player.stop()
-            return
-        }
+    private func start(sampleID: Int64, recordingURL: URL?, start: Double?, end: Double?) {
         Task { @MainActor in
-            let result = await player.play(
-                sampleID: sample.id,
-                recordingURL: sample.recordingURL,
-                start: sample.sampleStart,
-                end: sample.sampleEnd
-            )
-            // The player only says what the kept file allowed, so the pane explains a refusal.
-            playbackNotes[sample.id] = Self.playbackNote(result)
+            let result = await player.play(sampleID: sampleID, recordingURL: recordingURL, start: start, end: end)
+            // The player only says what the kept file allowed, so the bar explains a refusal.
+            if let note = Self.playbackNote(result) { list.showToast(note) }
         }
     }
 
@@ -374,12 +580,35 @@ struct PeopleView: View {
         }
     }
 
-    private func beginRename(_ person: PersonWithVoice) {
-        if person.namedByContacts {
-            contactNameTarget = person
+    /// The right arrow folds a person's meetings out under the row, the left arrow folds them in.
+    private func fold(_ item: PeopleListItem?, open: Bool) {
+        guard case .person(let person) = item else { return }
+        guard expanded.contains(person.personID) != open else { return }
+        toggleFold(person)
+    }
+
+    private func toggleFold(_ person: PersonWithVoice) {
+        if expanded.contains(person.personID) {
+            expanded.remove(person.personID)
+            model.dropFoldedMeetings(personID: person.personID)
         } else {
-            renameText = person.displayName
-            renameTarget = person
+            expanded.insert(person.personID)
+            Task { await model.loadFoldedMeetings(personID: person.personID) }
+        }
+    }
+
+    // MARK: - 6. ACTIONS AND BAR
+
+    /// Return: a person's name takes the caret, and an unnamed voice opens its meeting, where its
+    /// speaker label is named.
+    private func runPrimary(_ item: PeopleListItem?) {
+        switch item {
+        case .person(let person):
+            beginRename(person)
+        case .voice(let voice):
+            controller.showMeetingDocument(id: voice.meetingID)
+        case nil:
+            break
         }
     }
 
@@ -406,19 +635,30 @@ struct PeopleView: View {
                              shortcut: PeopleShortcuts.primary) {
                     controller.showMeetingDocument(id: voice.meetingID)
                 },
+                MuesliAction(id: "play", title: player.playingSampleID == voice.id ? "Stop sample" : "Play sample",
+                             symbol: "play.fill", shortcut: PeopleShortcuts.play) {
+                    play(item)
+                },
             ]
         case .person(let person):
             let isSelected = model.selectedPersonID == person.personID
             let samples = isSelected ? model.samples : []
             let meetings = isSelected ? model.meetings : []
             let candidates = isSelected ? model.mergeCandidates : []
+            let isPlaying = playingSample[person.personID].map { $0 == player.playingSampleID } ?? false
             var actions = [
-                MuesliAction(id: "play", title: player.playingSampleID == samples.first?.id && !samples.isEmpty ? "Stop sample" : "Play sample",
-                             symbol: "play.fill", isEnabled: !samples.isEmpty) {
-                    if let sample = samples.first { togglePlayback(sample) }
-                },
-                MuesliAction(id: "rename", title: "Rename…", symbol: "pencil", shortcut: PeopleShortcuts.rename) {
+                MuesliAction(id: "rename", title: "Edit name",
+                             symbol: "pencil", shortcut: PeopleShortcuts.rename) {
                     beginRename(person)
+                },
+                MuesliAction(id: "play", title: isPlaying ? "Stop sample" : "Play sample",
+                             symbol: "play.fill", shortcut: PeopleShortcuts.play, isEnabled: person.sampleCount > 0) {
+                    play(item)
+                },
+                MuesliAction(id: "fold", title: expanded.contains(person.personID) ? "Hide meetings" : "Show meetings",
+                             symbol: "list.bullet.indent",
+                             shortcut: expanded.contains(person.personID) ? .leftArrow : .rightArrow) {
+                    toggleFold(person)
                 },
                 MuesliAction(id: "merge", title: "Merge with…", symbol: "person.2", shortcut: PeopleShortcuts.merge,
                              isEnabled: !candidates.isEmpty,
@@ -479,34 +719,24 @@ struct PeopleView: View {
     }
 
     private func barContent(count: Int, item: PeopleListItem?) -> MeetingsActionBarContent {
-        let renames: Bool = if case .person = item { true } else { false }
-        return MeetingsActionBarContent(title: "People", detail: PeopleListLogic.peopleCount(count),
+        let editing = activeCell != nil
+        let plays: Bool = switch item {
+        case .person(let person): person.sampleCount > 0
+        case .voice: true
+        case nil: false
+        }
+        return MeetingsActionBarContent(title: "People",
+                                        detail: PeopleTable.barDetail(people: model.people.count, unnamed: model.unnamedVoices.count),
                                         toast: list.toast,
-                                        secondaryLabel: renames ? "Rename" : nil,
-                                        secondaryShortcut: renames ? PeopleShortcuts.rename : nil,
-                                        primaryLabel: PeopleListLogic.primaryLabel(for: item))
+                                        hintLabel: plays && !editing ? "Play" : nil,
+                                        hintShortcut: plays && !editing ? PeopleShortcuts.play : nil,
+                                        primaryLabel: editing ? "Save" : PeopleListLogic.primaryLabel(for: item))
     }
 
-    // MARK: - 5. DIALOGS
+    // MARK: - 7. DIALOGS
 
     private func dialogs(_ view: some View) -> some View {
         view
-            .alert("Rename \(renameTarget?.displayName ?? "")", isPresented: Binding(
-                get: { renameTarget != nil }, set: { if !$0 { renameTarget = nil } }
-            )) {
-                TextField("Name", text: $renameText)
-                Button("Rename") {
-                    guard let person = renameTarget else { return }
-                    let name = renameText
-                    Task {
-                        let failure = await model.rename(personID: person.personID, to: name)
-                        list.showToast(failure ?? "Renamed")
-                    }
-                }
-                Button("Cancel", role: .cancel) {}
-            } message: {
-                Text("Speaker names in every meeting follow the new name.")
-            }
             .alert("\(contactNameTarget?.displayName ?? "This name") comes from Contacts", isPresented: Binding(
                 get: { contactNameTarget != nil }, set: { if !$0 { contactNameTarget = nil } }
             )) {
@@ -568,7 +798,7 @@ struct PeopleView: View {
             }
     }
 
-    // MARK: - 6. VOICE SETTINGS SHEET
+    // MARK: - 8. VOICE SETTINGS SHEET
 
     /// The switches, the review of older meetings, the calibration and the stored voice data, as the
     /// page drew them below the list before it became a list.
@@ -597,7 +827,7 @@ struct PeopleView: View {
         .environment(\.muesliSettingDefinitions, presentationCatalog.definitions(for: controller))
     }
 
-    // MARK: - 7. SECTIONS
+    // MARK: - 9. SECTIONS
 
     /// The speaker name switches live in Settings only, so this row names them and opens that page.
     private var speakerNamesSection: some View {
@@ -791,7 +1021,7 @@ struct PeopleView: View {
         .background(MuesliTheme.backgroundBase)
     }
 
-    // MARK: - 8. HELPERS
+    // MARK: - 10. HELPERS
 
     // The undo a page offers belongs to the last review filed for this database, because a
     // newer finished review replaces the entry the earlier one left.
@@ -868,7 +1098,7 @@ struct PeopleView: View {
     }
 }
 
-// MARK: - 9. PAGE PIECES
+// MARK: - 11. PAGE PIECES
 
 /// The two sheets the People panel opens.
 enum PeopleSheet: String, Identifiable {
@@ -903,74 +1133,6 @@ struct PeopleSheetFlow: Equatable {
         guard presented == nil, let next = pending else { return }
         pending = nil
         presented = next
-    }
-}
-
-/// The block that opens a section of the People list: an eyebrow, the count as a title, one
-/// line on what the list holds and, for the unnamed voices, the action that names the next one.
-/// A raised well with a hairline edge, so the two lists read as separate places on one page.
-struct PeopleSectionHero: View {
-    let hero: PeopleListLogic.Hero
-    var onNameNext: (() -> Void)? = nil
-    var showsReturnHint = false
-
-    var body: some View {
-        HStack(alignment: .center, spacing: rem(16)) {
-            VStack(alignment: .leading, spacing: rem(4)) {
-                HStack(spacing: rem(6)) {
-                    if hero.needsAction {
-                        Circle().fill(MuesliTheme.warningText).frame(width: rem(6), height: rem(6))
-                            .accessibilityHidden(true)
-                    }
-                    Text(hero.eyebrow.uppercased())
-                        .font(MuesliTheme.font(size: 11, weight: .semibold))
-                        .tracking(0.8)
-                        .foregroundStyle(hero.needsAction ? MuesliTheme.warningText : MuesliTheme.listAsh)
-                }
-                Text(hero.title)
-                    .font(MuesliTheme.font(size: 18, weight: .medium))
-                    .foregroundStyle(MuesliTheme.textPrimary)
-                    .padding(.top, rem(2))
-                Text(hero.detail)
-                    .font(MuesliTheme.font(size: 13))
-                    .foregroundStyle(MuesliTheme.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                if let meta = hero.meta {
-                    Text(meta)
-                        .font(MuesliTheme.font(size: 12))
-                        .foregroundStyle(MuesliTheme.textTertiary)
-                        .padding(.top, rem(2))
-                }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            if let onNameNext {
-                Button(action: onNameNext) {
-                    HStack(spacing: rem(6)) {
-                        Text("Name voice")
-                        if showsReturnHint {
-                            Text("↵").accessibilityHidden(true)
-                        }
-                    }
-                    .font(MuesliTheme.font(size: 13, weight: .medium))
-                    .padding(.horizontal, rem(12))
-                    .frame(height: rem(28))
-                }
-                .buttonStyle(.muesli(.primary))
-                .help("Open the meeting of the first unnamed voice to name it")
-                .accessibilityLabel("Name voice")
-            }
-        }
-        .padding(.horizontal, rem(14))
-        .padding(.vertical, rem(14))
-        .background(MuesliTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium))
-        .overlay {
-            RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium)
-                .strokeBorder(MuesliTheme.listBorder, lineWidth: 1)
-        }
-        .muesliTopHighlight(radius: MuesliTheme.cornerMedium)
-        .padding(.horizontal, rem(4))
-        .accessibilityElement(children: .contain)
-        .accessibilityAddTraits(.isHeader)
     }
 }
 

@@ -174,6 +174,9 @@ final class Fixture {
     var failedMeetingID: Int64?
     /// The People row the screen opens on, for a picture of one person's actions.
     var peopleSelection: String?
+    /// The People name the screen opens mid-edit, and the person whose meetings fold out.
+    var peopleEdit: PeopleInitialEdit?
+    var peopleExpanded: String?
     /// A search, selection or recording row the Shortcuts page draws itself in.
     var shortcutsPreview: ShortcutsRenderPreview?
     /// Set while the conflict shot has given Vidshot a taken key, so reset puts the default back.
@@ -565,15 +568,18 @@ final class Fixture {
         }
     }
 
-    /// Invented people attached to the open meeting, each with one confirmed synthetic voice.
+    /// Invented people attached to the open meeting, each with one confirmed synthetic voice. The
+    /// second comes from a calendar invitation with an address, so the People table shows a name
+    /// it can edit beside one Contacts owns.
     private func seedPeople(meetingID: Int64) throws {
         for (index, name) in Self.people.enumerated() {
+            let email = index == 1 ? "jordan.vale@example.com" : nil
             try store.attachMeetingParticipant(
                 meetingID: meetingID,
                 participant: MeetingParticipantDraft(
-                    participantIdentifier: "contact:fixture-\(index)",
+                    participantIdentifier: email.map { "email:\($0)" } ?? "contact:fixture-\(index)",
                     displayName: name,
-                    emailAddress: nil
+                    emailAddress: email
                 )
             )
             let personID = try #require(try store.searchMeetingPeople(query: name).first?.personID)
@@ -746,6 +752,8 @@ final class Fixture {
             controller.syncAppState()
         }
         peopleSelection = nil
+        peopleEdit = nil
+        peopleExpanded = nil
         UserDefaults.standard.removeObject(forKey: MeetingsColumnLogic.widthKey)
         modelsSelection = nil
         modelsRenderPreview = nil
@@ -935,6 +943,8 @@ final class Fixture {
                 .environment(\.chatPanelRenderExpanded, chatPanelExpanded)
                 .environment(\.meetingsListOpenPanelQuery, openPanelQuery)
                 .environment(\.peopleInitialSelection, peopleSelection)
+                .environment(\.peopleInitialEdit, peopleEdit)
+                .environment(\.peopleInitialExpanded, peopleExpanded)
                 .environment(\.chatIndexPresetSearch, chatSearch)
                 .environment(\.modelsListInitialSelection, modelsSelection)
                 .environment(\.modelsListRenderPreview, modelsRenderPreview)
@@ -1545,8 +1555,20 @@ enum ScreenCatalog {
                 fixture.panelSearch = "beta"
                 fixture.appState.globalSearchPresented = true
             },
-            page("12-people", "People: search with its scope menu, the Action needed block over an unnamed voice, the Voice memory block over two named voices, the selected voice in the pane and the action bar") { $0.show(.people) },
-            page("12b-people-action-panel", "People with the action panel open for the selected person: play, rename, merge, meetings, samples and forget") { fixture in
+            page("12-people", "People as a Finder list: the scope and sort chips, the sortable header, the unnamed voice pinned in its amber group above the people, a Contacts name with its lock beside a calendar name with its email, and the action bar with Play on Space and Edit name on Return") { $0.show(.people) },
+            page("12c-people-editing", "People with a name being edited in place and the first person's meetings folded out under the row: the field well with the caret, the bar offering Save on Return") { fixture in
+                fixture.show(.people)
+                let first = (try? fixture.store.searchMeetingPeople(query: Fixture.people[0]).first?.personID).flatMap { $0 }
+                let second = (try? fixture.store.searchMeetingPeople(query: Fixture.people[1]).first?.personID).flatMap { $0 }
+                fixture.peopleExpanded = first
+                fixture.peopleSelection = second.map(PeopleListLogic.personItemID)
+                // The edit opens on the stored name, so closing the shot renames nobody.
+                fixture.peopleEdit = second.map { PeopleInitialEdit(personID: $0, original: Fixture.people[1], text: Fixture.people[1]) }
+            },
+            page("12d-people-200", "People at 200 percent zoom: Source, Email and Last met give way in that order, and Name, Meetings and Voice stay", zoom: .percent200) { $0.show(.people) },
+            page("12e-people-min", "People at the 520 point minimum window: Source, Email, Last met and Meetings give way, and the name that edits and the voice that plays stay",
+                 size: NSSize(width: 520, height: 760)) { $0.show(.people) },
+            page("12b-people-action-panel", "People with the action panel open for the selected person: edit name, play, show meetings, merge, meetings, samples and forget") { fixture in
                 fixture.show(.people)
                 fixture.peopleSelection = (try? fixture.store.searchMeetingPeople(query: Fixture.people[0]).first?.personID)
                     .flatMap { $0 }.map(PeopleListLogic.personItemID)
@@ -2528,7 +2550,7 @@ enum ComponentCatalog {
             gallery("preparation-banner", "Meeting preparation banner", width: 760) { _ in
                 AnyView(MeetingPreparationBanner(status: "Loading the transcription model", onCancel: {}))
             },
-            gallery("people-parts", "Monograms, action label and error lines", width: 640) { _ in
+            gallery("people-parts", "Monograms, action label, the Voice cell playing, at rest and without a sample, the source badges and error lines", width: 640) { _ in
                 AnyView(VStack(alignment: .leading, spacing: 10) {
                     row("monograms") {
                         HStack(spacing: 8) {
@@ -2537,6 +2559,16 @@ enum ComponentCatalog {
                         }
                     }
                     row("action label") { Button {} label: { PeopleActionLabel("Name voice") }.buttonStyle(.muesli(.secondary)) }
+                    row("voice cell") {
+                        HStack(spacing: 16) {
+                            PeopleVoiceCell(samples: 3, isPlaying: false, label: "Avery Quinn") {}
+                            PeopleVoiceCell(samples: 1, isPlaying: true, label: "Jordan Vale") {}
+                            PeopleVoiceCell(samples: 0, isPlaying: false, label: "Sam Ortega") {}
+                        }
+                    }
+                    row("source badges") {
+                        HStack { ForEach(MeetingPersonSource.allCases, id: \.self) { MuesliBadge(text: PeopleTable.sourceLabel($0), neutralInk: MuesliTheme.textSecondary) } }
+                    }
                     row("error line") { PeopleErrorLine(message: "The voice could not be saved.") }
                     row("error notice") { PeopleErrorNotice(message: "People could not be loaded.") }
                 })
@@ -2550,7 +2582,7 @@ enum ComponentCatalog {
                     row("filter empty") { DictionaryFilterEmptyState(onClear: {}) }
                 })
             },
-            gallery("inline-table-parts", "Editable table parts: the sortable header with its active column arrow, the three cell states, the sort chip and the value meter", width: 640) { _ in
+            gallery("inline-table-parts", "Editable table parts: the sortable header with its active column arrow, the three cell states, the sort chip, the value meter, the pinned and plain group lines, the disclosure triangle and a folded-out child row", width: 640) { _ in
                 let columns: [MuesliTableColumn<DictionarySortKey>] = DictionaryTable.columns
                 let layout = MuesliInlineTableLayout.layout(columns, tableWidth: 600)
                 return AnyView(VStack(alignment: .leading, spacing: 10) {
@@ -2567,6 +2599,12 @@ enum ComponentCatalog {
                         MuesliTableSortChip(columns: columns, activeKey: .word, ascending: true) { _, _ in }
                     }
                     row("meter, 85 percent") { MuesliInlineMeter(progress: DictionaryTable.meterProgress(0.85)) }
+                    row("pinned group") { MuesliTableGroupHeader(title: "Needs a name", count: 2, needsAction: true, note: "stays on top whatever the sort").frame(width: 420) }
+                    row("group") { MuesliTableGroupHeader(title: "Voices", count: 6).frame(width: 420) }
+                    row("disclosure, folded and open") {
+                        HStack { MuesliTableDisclosure(isExpanded: false, label: "meetings") {}; MuesliTableDisclosure(isExpanded: true, label: "meetings") {} }
+                    }
+                    row("child row") { MuesliTableChildRow(title: "Quillet design review", detail: "11 Dec", indent: 24) {}.frame(width: 420) }
                 })
             },
             gallery("small-parts", "Sidebar toggle, waveform mark and app icon", width: 560) { _ in

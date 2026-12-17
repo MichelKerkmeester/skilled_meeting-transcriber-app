@@ -307,6 +307,8 @@ readonly TEST_FILTERS=(
   SidebarSectionTests
   SidebarShortcutTests
   PeopleListLayoutTests
+  PeopleTableTests
+  PeopleFactsReadTests
   PeopleStoreTests
   SettingsSectionListTests
   SettingsFormStyleTests

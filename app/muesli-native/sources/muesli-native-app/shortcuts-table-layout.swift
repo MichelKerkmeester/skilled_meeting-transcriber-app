@@ -348,6 +348,10 @@ enum ShortcutsTableLogic {
             row(.lists, "Close a panel or clear the search", .escape),
             row(.lists, "Paste to front app", ActivityShortcuts.paste),
             row(.lists, "Show details", ActivityShortcuts.details),
+            row(.people, "Edit the selected name", PeopleShortcuts.primary),
+            row(.people, "Play a voice sample", PeopleShortcuts.play),
+            row(.people, "Show a person's meetings", .rightArrow),
+            row(.people, "Hide a person's meetings", .leftArrow),
             row(.people, "Merge with another person", PeopleShortcuts.merge),
         ]
     }

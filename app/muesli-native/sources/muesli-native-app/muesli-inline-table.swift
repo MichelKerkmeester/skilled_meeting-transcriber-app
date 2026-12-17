@@ -239,3 +239,124 @@ struct MuesliInlineMeter: View {
         .accessibilityHidden(true)
     }
 }
+
+// MARK: - 7. GROUP HEADER
+/// The line over a group of rows: the small gray title of a list section and the count. A group
+/// that waits on the reader, such as voices nobody has named, is pinned above the sort and takes
+/// the needs-input amber with a dot, so the state never rests on the hue alone.
+struct MuesliTableGroupHeader: View {
+    let title: String
+    let count: Int
+    var needsAction = false
+    /// A short line after the count, such as "stays on top whatever the sort".
+    var note: String? = nil
+
+    var body: some View {
+        HStack(spacing: rem(6)) {
+            if needsAction {
+                Circle().fill(MuesliTheme.warningText)
+                    .frame(width: rem(6), height: rem(6))
+                    .accessibilityHidden(true)
+            }
+            Text(title.uppercased())
+                .font(MuesliTheme.font(size: MuesliInlineTableMetrics.headerLabelSize, weight: .semibold))
+                .tracking(0.6)
+            Text("\(count)")
+                .font(MuesliTheme.font(size: MuesliInlineTableMetrics.headerLabelSize, weight: .medium))
+                .monospacedDigit()
+            if let note {
+                Text(note)
+                    .font(MuesliTheme.font(size: MuesliInlineTableMetrics.headerLabelSize))
+                    .foregroundStyle(MuesliTheme.textTertiary)
+                    .lineLimit(1)
+            }
+            Spacer(minLength: 0)
+        }
+        .foregroundStyle(needsAction ? MuesliTheme.warningText : MuesliTheme.textTertiary)
+        .padding(.horizontal, rem(MuesliInlineTableMetrics.horizontalInset + MuesliInlineTableMetrics.cellInset))
+        .frame(height: rem(MuesliInlineTableMetrics.headerHeight))
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .overlay(alignment: .bottom) {
+            Rectangle().fill(MuesliTheme.listHairline).frame(height: 1).allowsHitTesting(false)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(MuesliTablePinnedGroup.title(title, count: count))
+        .accessibilityAddTraits(.isHeader)
+    }
+}
+
+// MARK: - 8. DISCLOSURE
+/// The triangle before a row whose children fold out under it, as Finder's list view draws one
+/// for a folder: right while folded, down while open. The row's own keys fold it too.
+struct MuesliTableDisclosure: View {
+    let isExpanded: Bool
+    let label: String
+    let onToggle: () -> Void
+
+    var body: some View {
+        Button(action: onToggle) {
+            Image(systemName: "chevron.right")
+                .font(.system(size: rem(9), weight: .bold))
+                .foregroundStyle(MuesliTheme.textTertiary)
+                .rotationEffect(.degrees(isExpanded ? 90 : 0))
+                .frame(width: MuesliTableDisclosure.width, height: rem(MuesliInlineTableMetrics.cellHeight))
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .help(isExpanded ? "Hide \(label)" : "Show \(label)")
+        .accessibilityLabel(label)
+        .accessibilityValue(isExpanded ? "Expanded" : "Collapsed")
+    }
+
+    static var width: CGFloat { rem(16) }
+}
+
+// MARK: - 9. CHILD ROW
+/// One line folded out under a row: indented past the parent's disclosure, the secondary ink and
+/// the same 36 point height, with a trailing value and a hint of what a click does.
+struct MuesliTableChildRow: View {
+    let title: String
+    var detail: String? = nil
+    var hint: String? = nil
+    /// Room before the title, so it lines up under the parent's first text.
+    var indent: CGFloat = 0
+    let onOpen: () -> Void
+
+    @State private var isHovered = false
+
+    var body: some View {
+        Button(action: onOpen) {
+            HStack(spacing: rem(MuesliInlineTableMetrics.columnGap)) {
+                Text(title)
+                    .font(MuesliTheme.font(size: MuesliListMetrics.titleSize))
+                    .foregroundStyle(MuesliTheme.textSecondary)
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+                Spacer(minLength: rem(8))
+                if let detail {
+                    Text(detail)
+                        .font(MuesliTheme.metadata())
+                        .foregroundStyle(MuesliTheme.textTertiary)
+                        .monospacedDigit()
+                        .lineLimit(1)
+                }
+                if let hint, isHovered {
+                    Text(hint)
+                        .font(MuesliTheme.metadata())
+                        .foregroundStyle(MuesliTheme.textTertiary)
+                        .lineLimit(1)
+                }
+            }
+            .padding(.leading, indent + rem(MuesliInlineTableMetrics.horizontalInset + MuesliInlineTableMetrics.cellInset))
+            .padding(.trailing, rem(MuesliInlineTableMetrics.horizontalInset + MuesliInlineTableMetrics.cellInset))
+            .frame(maxWidth: .infinity, minHeight: rem(MuesliInlineTableMetrics.rowHeight), alignment: .leading)
+            .background(MuesliSelectionPlate(isSelected: false, isHovering: isHovered,
+                                             radius: rem(MuesliInlineTableMetrics.rowRadius)))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .onHover { isHovered = $0 }
+        .accessibilityLabel(detail.map { "\(title), \($0)" } ?? title)
+        .accessibilityHint(hint ?? "")
+    }
+}

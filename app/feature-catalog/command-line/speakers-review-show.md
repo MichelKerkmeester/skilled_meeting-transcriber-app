@@ -35,7 +35,7 @@ An agent reads it before it accepts or rejects a batch, so the operator sees eve
 |---|---|---|
 | `muesli-native/sources/muesli-cli/speakers-review-command.swift` | Handler | line 765: SpeakersReviewShowCommand declares the command and its batch argument and emits the payload |
 | `muesli-native/sources/muesli-cli/speakers-review-command.swift` | Shared | line 556: reviewShow finds the batch and builds its rows with their confidence |
-| `muesli-native/sources/muesli-core/speaker-identity-store.swift` | Shared | line 2065: speakerBatchAssignments reads the name rows of one batch |
+| `muesli-native/sources/muesli-core/speaker-identity-store.swift` | Shared | line 2112: speakerBatchAssignments reads the name rows of one batch |
 
 ### Validation And Tests
 

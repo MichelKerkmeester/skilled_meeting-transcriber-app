@@ -262,31 +262,6 @@ struct SpeakerPeopleFailedReadTests {
             == "Calibration could not be computed.")
     }
 
-    @Test("The sample summary shows a proved count and never a zero no read proved")
-    func sampleSummaryFollowsTheRead() {
-        // A finished read speaks for itself, even when it found nothing.
-        #expect(PersonVoiceDetailView.sampleSummary(
-            loaded: true, loadedCount: 0, personCount: 3
-        ) == "0 voice samples")
-        #expect(PersonVoiceDetailView.sampleSummary(
-            loaded: true, loadedCount: 1, personCount: 3
-        ) == "1 voice sample")
-        #expect(PersonVoiceDetailView.sampleSummary(
-            loaded: true, loadedCount: 4, personCount: 3
-        ) == "4 voice samples")
-
-        // A read that has not finished, or that failed, falls back to the person's own count.
-        #expect(PersonVoiceDetailView.sampleSummary(
-            loaded: false, loadedCount: 0, personCount: 1
-        ) == "1 voice sample")
-        #expect(PersonVoiceDetailView.sampleSummary(
-            loaded: false, loadedCount: 0, personCount: 5
-        ) == "5 voice samples")
-        #expect(PersonVoiceDetailView.sampleSummary(
-            loaded: false, loadedCount: 0, personCount: 0
-        ) == "0 voice samples")
-    }
-
     @Test("A deleted sample leaves the page when the sample read fails")
     func deletedSampleLeavesThePageWhenTheReadFails() async throws {
         let store = try makeStore()

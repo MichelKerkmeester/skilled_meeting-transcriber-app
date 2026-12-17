@@ -1,0 +1,286 @@
+// ───────────────────────────────────────────────────────────────
+// MODULE: People Table Layout
+// ───────────────────────────────────────────────────────────────
+// SPDX-License-Identifier: MIT
+// The People page as a Finder list: its columns and the order they give way in, the sort over
+// the named voices while the unnamed ones stay pinned on top, the rows the table draws with the
+// meetings a person folds out, and what each key does on it.
+// MARK: - 1. IMPORTS
+import Foundation
+import MuesliCore
+
+// MARK: - 2. SORT
+/// The columns of the People table, each one a sort.
+enum PeopleSortKey: String, CaseIterable, Hashable {
+    case name, email, source, meetings, lastMet, voice
+
+    var title: String {
+        switch self {
+        case .name: return "Name"
+        case .email: return "Email"
+        case .source: return "Source"
+        case .meetings: return "Meetings"
+        case .lastMet: return "Last met"
+        case .voice: return "Voice"
+        }
+    }
+}
+
+struct PeopleSort: Equatable {
+    var key: PeopleSortKey
+    var ascending: Bool
+
+    /// The order the store has always returned people in, by name from A.
+    static let standard = PeopleSort(key: .name, ascending: true)
+
+    static let memory = MuesliTableSortMemory(page: "people")
+
+    static func load(_ memory: MuesliTableSortMemory = Self.memory) -> PeopleSort {
+        let stored: (key: PeopleSortKey, ascending: Bool) = memory.load(fallback: standard.key,
+                                                                         fallbackAscending: standard.ascending)
+        return PeopleSort(key: stored.key, ascending: stored.ascending)
+    }
+
+    func save(_ memory: MuesliTableSortMemory = Self.memory) {
+        memory.save(key, ascending: ascending)
+    }
+}
+
+// MARK: - 3. TABLE
+/// One cell of the People table: a person's id and the column. Only the name edits.
+typealias PeopleCell = MuesliTableCell<String, PeopleSortKey>
+
+enum PeopleTable {
+    /// Name and the voice always show. Source, Email, Last met and then Meetings give way in a
+    /// narrow window, as the Dictionary's Tags and Added do, so the name that edits and the voice
+    /// that plays stay at every width.
+    static let columns: [MuesliTableColumn<PeopleSortKey>] = [
+        MuesliTableColumn(key: .name, title: PeopleSortKey.name.title, fraction: 1.4, minWidth: 170),
+        MuesliTableColumn(key: .email, title: PeopleSortKey.email.title, fraction: 1.3, minWidth: 120, dropOrder: 2),
+        MuesliTableColumn(key: .source, title: PeopleSortKey.source.title, fraction: 0.2, minWidth: 76, dropOrder: 1),
+        MuesliTableColumn(key: .meetings, title: PeopleSortKey.meetings.title, fraction: 0.1, minWidth: 72,
+                          dropOrder: 4, sortStyle: .number),
+        MuesliTableColumn(key: .lastMet, title: PeopleSortKey.lastMet.title, fraction: 0.2, minWidth: 88,
+                          dropOrder: 3, sortStyle: .date),
+        MuesliTableColumn(key: .voice, title: PeopleSortKey.voice.title, fraction: 0.5, minWidth: 104,
+                          sortStyle: .number),
+    ]
+
+    /// The cells Tab walks: a person has one, the name.
+    static let editableColumns: [PeopleSortKey] = [.name]
+
+    /// The rows of people in the chosen order. Names compare without case or accents, an empty
+    /// email sorts last in both directions, and a tie falls back to the name and then the id, so
+    /// the order never shifts between two reads of the same store.
+    static func sorted(_ people: [PersonWithVoice], by sort: PeopleSort) -> [PersonWithVoice] {
+        func byName(_ lhs: PersonWithVoice, _ rhs: PersonWithVoice) -> Bool {
+            let order = lhs.displayName.compare(rhs.displayName, options: [.caseInsensitive, .diacriticInsensitive])
+            if order != .orderedSame { return order == .orderedAscending }
+            return lhs.personID < rhs.personID
+        }
+        return people.sorted { lhs, rhs in
+            let order: ComparisonResult
+            switch sort.key {
+            case .name:
+                order = lhs.displayName.compare(rhs.displayName, options: [.caseInsensitive, .diacriticInsensitive])
+            case .email:
+                switch (lhs.email?.isEmpty == false ? lhs.email : nil, rhs.email?.isEmpty == false ? rhs.email : nil) {
+                case (nil, nil): order = .orderedSame
+                // An empty email is not a value to sort by, so it stays at the end either way.
+                case (nil, _): return false
+                case (_, nil): return true
+                case (let left?, let right?): order = left.compare(right, options: [.caseInsensitive])
+                }
+            case .source:
+                order = compare(rank(lhs.source), rank(rhs.source))
+            case .meetings:
+                order = compare(lhs.meetingCount, rhs.meetingCount)
+            case .lastMet:
+                order = compare(lhs.lastHeardAt, rhs.lastHeardAt)
+            case .voice:
+                order = compare(lhs.sampleCount, rhs.sampleCount)
+            }
+            if order == .orderedSame { return byName(lhs, rhs) }
+            return sort.ascending ? order == .orderedAscending : order == .orderedDescending
+        }
+    }
+
+    private static func compare<Value: Comparable>(_ lhs: Value, _ rhs: Value) -> ComparisonResult {
+        lhs < rhs ? .orderedAscending : (lhs > rhs ? .orderedDescending : .orderedSame)
+    }
+
+    /// Contacts first from A, as the strongest source of a name.
+    private static func rank(_ source: MeetingPersonSource) -> Int {
+        switch source {
+        case .contacts: return 0
+        case .calendar: return 1
+        case .local: return 2
+        }
+    }
+
+    /// The list sections in table order: the unnamed voices pinned above, newest first as the
+    /// store reads them, then the people in the sort.
+    static func sections(_ sections: [PeopleListSection], sort: PeopleSort) -> [PeopleListSection] {
+        sections.map { section in
+            guard section.id == "voices" else { return section }
+            let people: [PersonWithVoice] = section.items.compactMap { if case .person(let person) = $0 { return person }; return nil }
+            return PeopleListSection(id: section.id, title: section.title, items: sorted(people, by: sort).map(PeopleListItem.person))
+        }
+    }
+
+    /// The group title over each section of the table. The named group keeps the name the list
+    /// always gave it, Voices, because it holds the people with a confirmed voice.
+    static func groupTitle(_ section: PeopleListSection) -> String {
+        section.id == "unnamed" ? "Needs a name" : "Voices"
+    }
+
+    // MARK: - 4. CELL WORDS
+
+    /// What a rename does, said where the name edits, since a new name reaches every meeting.
+    static let renameNote = "Speaker names in every meeting follow the new name."
+
+    /// What the Source column says.
+    static func sourceLabel(_ source: MeetingPersonSource) -> String {
+        switch source {
+        case .contacts: return "Contacts"
+        case .calendar: return "Calendar"
+        case .local: return "Local"
+        }
+    }
+
+    /// The Voice cell after the play button: "3 samples", or "No voice yet" for a person whose
+    /// samples were all deleted.
+    static func voiceLabel(_ samples: Int) -> String {
+        samples == 0 ? "No voice yet" : PeopleListLogic.count(samples, "sample")
+    }
+
+    /// The Last met cell: "Today", or the day and short month, with the year when it is not this one.
+    static func lastMetLabel(_ date: Date, now: Date = Date(), locale: Locale = .current,
+                             timeZone: TimeZone = .current) -> String {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = timeZone
+        if calendar.isDate(date, inSameDayAs: now) { return "Today" }
+        let style = Date.FormatStyle(locale: locale, timeZone: timeZone)
+        if calendar.component(.year, from: date) == calendar.component(.year, from: now) {
+            return date.formatted(style.day().month(.abbreviated))
+        }
+        return date.formatted(style.day().month(.abbreviated).year())
+    }
+
+    /// What VoiceOver reads for a person's row: every field in column order.
+    static func accessibilityLabel(_ person: PersonWithVoice, now: Date = Date()) -> String {
+        var parts = [person.displayName]
+        if person.namedByContacts { parts.append("name from Contacts") }
+        parts.append(person.email.map { "email \($0)" } ?? "no email")
+        parts.append("source \(sourceLabel(person.source))")
+        parts.append(PeopleListLogic.count(person.meetingCount, "meeting"))
+        parts.append("last met \(lastMetLabel(person.lastHeardAt, now: now))")
+        parts.append(voiceLabel(person.sampleCount))
+        return parts.joined(separator: ", ")
+    }
+
+    /// The search text, tinted wherever it appears in a name.
+    static func highlightTerms(_ search: String) -> [String] {
+        DictionaryListLogic.highlightTerms(search)
+    }
+
+    /// The name cell of a voice nobody named: "Who is Speaker 3?".
+    static func unnamedTitle(_ voice: UnnamedVoiceRow) -> String {
+        "Who is \(voice.speakerLabel)?"
+    }
+
+    static func unnamedAccessibilityLabel(_ voice: UnnamedVoiceRow, now: Date = Date()) -> String {
+        "\(voice.speakerLabel), not named yet, heard in \(voice.meetingTitle), \(lastMetLabel(voice.createdAt, now: now))"
+    }
+
+    /// The bar's count: "6 people, 2 voices need a name".
+    static func barDetail(people: Int, unnamed: Int) -> String {
+        let count = PeopleListLogic.peopleCount(people)
+        switch unnamed {
+        case 0: return count
+        case 1: return "\(count), 1 voice needs a name"
+        default: return "\(count), \(unnamed) voices need a name"
+        }
+    }
+
+    // MARK: - 5. FOLD OUT
+
+    /// How many meetings fold out under a person before the "more" line.
+    static let foldedMeetingLimit = 5
+
+    /// The meetings shown under an open person and how many more there are.
+    static func foldedMeetings(_ meetings: [PersonMeetingRow], total: Int) -> (shown: [PersonMeetingRow], more: Int) {
+        let shown = Array(meetings.prefix(foldedMeetingLimit))
+        return (shown, max(total - shown.count, 0))
+    }
+
+    /// "11 more meetings", the line under the folded-out meetings that opens the Actions list.
+    static func moreMeetingsLabel(_ count: Int) -> String {
+        count == 1 ? "1 more meeting" : "\(count) more meetings"
+    }
+
+    // MARK: - 6. KEYS
+
+    /// What a key does on the table.
+    enum Outcome: Equatable {
+        case moveUp, moveDown
+        /// Return on a person: the name takes the caret, or the Contacts note shows for a locked name.
+        case edit
+        /// Return on an unnamed voice: its meeting opens, where the label is named.
+        case openVoiceMeeting
+        /// Space: the selected row's voice plays, or stops.
+        case play
+        case fold(open: Bool)
+        case commitCell, escapeCell
+        case clearQuery
+        case toggleActions
+        case itemMenu
+        case action(MuesliShortcut)
+        case ignore
+    }
+
+    enum SelectedRow: Equatable {
+        case person, voice, none
+    }
+
+    /// The table's keys, as Finder's list view uses them: Return edits the name, Space plays the
+    /// voice as Quick Look would preview a file, and the right and left arrows fold a person's
+    /// meetings out and in. While the name holds the keyboard, Return saves and Escape reverts.
+    static func outcome(for command: MuesliListCommand, cellFocused: Bool, selected: SelectedRow,
+                        hasQuery: Bool, hasRows: Bool) -> Outcome {
+        if cellFocused {
+            switch command {
+            case .activate: return .commitCell
+            case .escape: return .escapeCell
+            case .shortcut(let shortcut) where shortcut == PeopleShortcuts.actions: return .toggleActions
+            default: return .ignore
+            }
+        }
+        switch command {
+        case .moveUp: return hasRows ? .moveUp : .ignore
+        case .moveDown: return hasRows ? .moveDown : .ignore
+        case .activate:
+            switch selected {
+            case .person: return .edit
+            case .voice: return .openVoiceMeeting
+            case .none: return .ignore
+            }
+        case .escape:
+            return hasQuery ? .clearQuery : .ignore
+        case .itemMenu:
+            return hasRows ? .itemMenu : .ignore
+        case .shortcut(let shortcut):
+            if shortcut == PeopleShortcuts.play { return selected == .none ? .ignore : .play }
+            if shortcut == .rightArrow { return selected == .person ? .fold(open: true) : .ignore }
+            if shortcut == .leftArrow { return selected == .person ? .fold(open: false) : .ignore }
+            if shortcut == PeopleShortcuts.actions { return .toggleActions }
+            return .action(shortcut)
+        }
+    }
+
+    /// Space plays only while the search field is empty, so a name with a space in it can still
+    /// be typed, and the arrows fold only then, so they still move the caret in a query.
+    static func takesBareKeys(query: String, cellFocused: Bool) -> Bool {
+        query.isEmpty && !cellFocused
+    }
+}

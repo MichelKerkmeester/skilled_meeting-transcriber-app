@@ -39,7 +39,7 @@ Preconditions:
 5. Click the `Speaker 1` label on a transcript line, then pick `Captain Teasel`.
 6. Click the `Speaker 2` label on a transcript line, then pick `Doctor Bramble`.
 7. Click **People** in the sidebar, then click the `Captain Teasel` row under **Voices**.
-8. Click **Play** in the pane on the right.
+8. Click the play button in the **Voice** column of that row.
 9. Press Command-K, choose **Delete a sample…**, choose the one sample listed, then click **Delete sample**.
 
 ### Expected Signals
@@ -50,8 +50,8 @@ Preconditions:
 - Step 4: the header shows `Captain Teasel +1`.
 - Step 5: the speaker chip opens the picker straight away. The picker is headed **Who is Speaker 1?** with a **Search people** field that lists both names. After the choice, the label reads `Captain Teasel` with no waveform mark.
 - Step 6: every `Speaker 2` line reads `Doctor Bramble`.
-- Step 7: **Voices** lists `Captain Teasel` and `Doctor Bramble`, each with **1 meeting** and **1 sample** at the right of the row. The pane shows `Captain Teasel` with **Last heard** and a date, **Samples** reading **1 voice sample** and one line with a **Play** button, the sample drawn as bars and its length in minutes and seconds.
-- Step 8: the button reads **Stop**, the Mac plays the stored part of that meeting, then the sound stops and the button reads **Play** again.
+- Step 7: **Voices** lists `Captain Teasel` and `Doctor Bramble`, each with **1** under **Meetings**, a day under **Last met** and a play button, the sample drawn as bars and **1 sample** under **Voice**. The `Captain Teasel` row is selected.
+- Step 8: the play button turns into a stop button, the Mac plays the stored part of that meeting, then the sound stops and the play button returns.
 - Step 9: a dialog titled **Delete this voice sample?** says **The meeting and its transcript stay as they are.** and offers **Delete sample** and **Cancel**. After **Delete sample** **Voices** no longer holds `Captain Teasel`, still holds `Doctor Bramble`, and `Doctor Bramble` is selected.
 
 ### Evidence
@@ -60,7 +60,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Pass/Fail Criteria
 
-- PASS when the sample row shows the meeting, the label, a length and a date, the play control plays that part of the recording and **Delete sample** removes the sample and returns to **Voices** without that person. The meeting keeps its transcript and `Captain Teasel` still stands on its `Speaker 1` line.
+- PASS when the row shows the sample count and a play button, the play control plays that part of the recording and **Delete sample** removes the sample and returns to **Voices** without that person. The meeting keeps its transcript and `Captain Teasel` still stands on its `Speaker 1` line.
 - FAIL when no sample appears after a confirmed name. Also fail when the row says the recording is not kept or **Delete sample** leaves the row in place. Fail too when a note reads **That sample could not be deleted.**
 
 ### Failure Triage

@@ -276,8 +276,8 @@ Glyphs may be smaller than 11pt. `UIPolishConventionTests` checks both rules.
 
 Pages sit in one column through `muesliPage(wide:)`: the page inset, the page top
 and a cap of `pageMaxWidth` (960pt), or `pageWideMaxWidth` (1240pt) for Insights,
-centered in the window. Settings, Timeline and Dictations keep the full width, the
-People page keeps its 720pt layout and Chat keeps its 752pt column. A meeting's
+centered in the window. Settings, Timeline, Dictations and the People table keep
+the full width, and Chat keeps its 752pt column. A meeting's
 header, notes and transcript share the `pageMaxWidth` column, so their left edges
 line up. The notes and the transcript keep the 720pt reading measure from that
 left edge rather than centering in the column. Day labels in a list are leading,
@@ -383,7 +383,7 @@ carry font and foreground color explicitly; keep undo/redo behavior.
 
 ### Editable tables
 
-When every field of an item should show and change where it sits, a page draws an editable table instead of a list with a separate edit row, as Finder's list view and the Mac's Text Replacements table do. The Dictionary is the first. The shared parts live in `muesli-inline-table.swift` and their rules in `muesli-inline-table-layout.swift`, and the visual reference is the **Editable Table** entry in `muesli-design-system.html`.
+When every field of an item should show and change where it sits, a page draws an editable table instead of a list with a separate edit row, as Finder's list view and the Mac's Text Replacements table do. The Dictionary was the first and People the second. The shared parts live in `muesli-inline-table.swift` and their rules in `muesli-inline-table-layout.swift`, and the visual reference is the **Editable Table** entry in `muesli-design-system.html`.
 
 - **Header.** 28pt on `backgroundBase` with the `listHairline` rule under it. Labels are 11 medium `textTertiary`, and the sorted column reads `textSecondary` with a small arrow. A click sorts, a second click reverses. Text columns start A to Z, numbers and dates start from the top.
 - **Rows.** 36pt, an 8pt inset and 8pt gaps, on `MuesliSelectionPlate` at a 7pt radius.
@@ -391,13 +391,17 @@ When every field of an item should show and change where it sits, a page draws a
 - **Sort chip.** The search bar's scope chip look, reading "Sort: Heard as, A to Z", with the sortable columns and the two directions, for the keyboard and for anyone who does not see the arrow.
 - **Meter.** A 36 by 4pt capsule, a `surfacePrimary` track and a `textSecondary` fill. It carries no hue.
 - **Widths.** Columns are fractions of the width over a minimum in unzoomed points. A column with a drop order gives way first in a narrow window, at the same unzoomed width at every zoom, and the editable cells always show.
-- **Keys.** Tab and Shift-Tab walk the editable cells, then the next row. Return or leaving a cell saves it, Escape reverts typed text and a second Escape leaves the cell. With no cell focused the arrows move rows and Return focuses the selected row's first cell.
+- **Keys.** Tab and Shift-Tab walk the editable cells, then the next row. Return or leaving a cell saves it, Escape reverts typed text and a second Escape leaves the cell. With no cell focused the arrows move rows and Return focuses the selected row's first cell. A table may also take Space and the side arrows while its search is empty, as People does to play a voice and to fold a row: `muesliKeyMonitor(fieldTakesSpace:takesSideArrows:)` hands them over only then, so a query keeps its caret keys.
+- **Pinned group.** `MuesliTableGroupHeader`: a 28pt line with the title in 11 semibold capitals, the count and an optional note, on the `listHairline` rule. A group that waits on the reader stays above the sort and takes `warningText` with a 6pt dot, so the state never rests on the hue alone (People: "Needs a name"). Any other group reads `textTertiary`.
+- **Disclosure and child rows.** `MuesliTableDisclosure`: a 9pt bold chevron in `textTertiary` in a 16pt slot, turned down while open. `MuesliTableChildRow`: a 36pt row indented past the parent's triangle and leading mark, its title in `textSecondary`, a trailing value in the metadata ink, and the hover plate. People folds a person's meetings out this way, as Finder opens a folder in list view.
+- **Read-only cells.** A value that shows and never edits, such as People's email, stays plain `textSecondary` text with the cell inset and draws no hover hairline. A value another app owns, such as a name from Contacts, adds a 9pt `lock.fill` in `textTertiary` and opens a note on where to change it instead of a field. A source or kind is a neutral `MuesliBadge`.
+- **Sort memory.** `MuesliTableSortMemory(page:)` keeps a page's column and direction in the user defaults, as the zoom level is kept, and falls back when a stored column is gone.
 
 Use the [Untitled UI Table](https://github.com/untitleduico/react/blob/main/components/application/table/table.tsx) header and cell structure with the [React Aria Table](https://react-aria.adobe.com/Table) sort model. The entire header cell is the sort target. Announce the resulting column and direction. Keep the header and entry row pinned above scrolling results. While an input method has marked text, leave its keys with the editor.
 
 Use `MuesliPanelButton` for the sort and filter chips. It is the Menu panel's trigger part, after the [Untitled UI Dropdown](https://github.com/untitleduico/react/blob/main/components/base/dropdown/dropdown.tsx) trigger and the [React Aria MenuTrigger](https://react-aria.adobe.com/Menu), and opens the anchored `MuesliActionPanel` by click or keyboard. VoiceOver hears that it opens a menu. A chip label takes `muesliPanelChip()`, which matches the inset of the borderless Menu chips beside it. A bar action passes `kind: .quiet` and its plain bar label, so it reads and hovers like its neighbours. Share the sort chip's `sections` with Command-K and expose the current choices through `isChosen`. On narrow pages the filter can use its symbol and the sort chip keeps its column and arrow. Below the Match column minimum, omit the meter to protect the exact percent and band.
 
-A new table builds on `MuesliTableColumn`, `MuesliInlineTableLayout.layout(_:tableWidth:scale:)`, `MuesliTableHeader`, `MuesliInlineTextCell` and `muesliInlineCell(_:)`, and keeps each page's own save rules in its view.
+A new table builds on `MuesliTableColumn`, `MuesliInlineTableLayout.layout(_:tableWidth:scale:)`, `MuesliTableHeader`, `MuesliInlineTextCell`, `muesliInlineCell(_:)`, `MuesliTableGroupHeader`, `MuesliTableDisclosure`, `MuesliTableChildRow` and `MuesliTableSortMemory`, and keeps each page's own save rules in its view.
 
 ### Limited Liquid Glass prototype
 
