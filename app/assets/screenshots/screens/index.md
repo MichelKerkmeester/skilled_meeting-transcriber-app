@@ -12,11 +12,11 @@ version: 1.0.0.0
 
 # Skilled Transcriber screen captures
 
-Head: 4e94fe1de453fa0ceb1b4007688c35ecae743391
+Head: c18c2df70ba56359cf08b9791faa3921e5f25feb
 tree: that commit as committed, built in the test host, with nothing uncommitted beside these pictures
 app: Skilled Transcriber 0.1.1.0 (the fork), drawn in the test host at 100 percent zoom, 1x pixels
 installed: not this tree: Skilled Transcriber is not installed yet, and /Applications/Muesli.app is the old upstream-named build
-taken: 2026-12-17, one run from 12:52 to 13:04 UTC
+taken: 2026-12-17, full render from 21:51 to 22:04 UTC. Updated People and inline table images. Other pages retain their previous captures.
 font: Inter, bundled with the app; SF Symbols for glyphs
 window: skipped
 
