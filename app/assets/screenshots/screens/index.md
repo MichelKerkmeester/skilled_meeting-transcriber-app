@@ -12,12 +12,12 @@ version: 1.0.0.0
 
 # Skilled Transcriber screen captures
 
-Head: 0c96770d8e671559a15d99c70abcdcf9424b2731
-tree: that commit as committed, built in the test host, with nothing uncommitted beside these pictures
-app: Skilled Transcriber 0.1.1.0 (the fork), drawn in the test host at 100 percent zoom, 1x pixels
-installed: not this tree: Skilled Transcriber is not installed yet, and /Applications/Muesli.app is the old upstream-named build
-taken: 2026-12-17, one run from 11:55 to 12:06 UTC
-font: Inter, bundled with the app; SF Symbols for glyphs
+Head: dd0758ef07397f29c96ea483da98215e531de4c3
+tree: Dictionary screens and table galleries refreshed from this fixture run. Other pictures retained from 0c96770d.
+app: Skilled Transcriber 0.1.1.0, drawn in the test host at 1x pixels
+installed: no installation performed
+taken: Thu Dec 17 21:24:17 UTC 2026
+font: Inter and SF Symbols
 window: skipped
 
 This set shows the tree named above, with the one Dark appearance styled from the Raycast Style Reference in `app/design-system/styles/`. That tree is not installed yet. It holds 161 screen states, each drawn with the window in the dark appearance, the only one Skilled Transcriber has. The [contact sheet](./contact-sheet.html) shows every published picture on one page, the screens and the components.
