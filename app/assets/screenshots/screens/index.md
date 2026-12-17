@@ -12,15 +12,15 @@ version: 1.0.0.0
 
 # Skilled Transcriber screen captures
 
-Head: 9dd19c1800d7db99ff25141e522508a7ccc03805
-tree: Dictionary screens and table galleries refreshed from this fixture run. Other pictures retained from earlier runs.
-app: Skilled Transcriber 0.1.1.0, drawn in the test host at 1x pixels
-installed: no installation performed
-taken: Thu Dec 17 22:37:44 UTC 2026
-font: Inter and SF Symbols
+Head: 4e94fe1de453fa0ceb1b4007688c35ecae743391
+tree: that commit as committed, built in the test host, with nothing uncommitted beside these pictures
+app: Skilled Transcriber 0.1.1.0 (the fork), drawn in the test host at 100 percent zoom, 1x pixels
+installed: not this tree: Skilled Transcriber is not installed yet, and /Applications/Muesli.app is the old upstream-named build
+taken: 2026-12-17, one run from 12:52 to 13:04 UTC
+font: Inter, bundled with the app; SF Symbols for glyphs
 window: skipped
 
-This set shows the tree named above, with the one Dark appearance styled from the Raycast Style Reference in `app/design-system/styles/`. That tree is not installed yet. It holds 161 screen states, each drawn with the window in the dark appearance, the only one Skilled Transcriber has. The [contact sheet](./contact-sheet.html) shows every published picture on one page, the screens and the components.
+This set shows the tree named above, with the one Dark appearance styled from the Raycast Style Reference in `app/design-system/styles/`. That tree is not installed yet. It holds 164 screen states, each drawn with the window in the dark appearance, the only one Skilled Transcriber has. The [contact sheet](./contact-sheet.html) shows every published picture on one page, the screens and the components.
 
 Every picture is drawn from code by the render suite `ScreenshotReferenceRenderTests`, in `app/muesli-native/tests/muesli-tests/screenshot-reference-render-tests.swift`. It hosts each view in a borderless window with the theme's appearance, over a temporary store and config seeded with invented meetings, people, dictations and dictionary words, and keeps the first render that repeats pixel for pixel. No window of the running app was captured, so no real meeting, person or setting appears. The suite refuses to run while the home folder is the real one, so a view that scans the home folder reads an empty temporary home instead. It is off in the normal gate and runs only with `MUESLI_SCREENSHOT_RENDER=1`.
 
@@ -91,8 +91,11 @@ A picture marked moving in the table never drew the same pixels twice in a row, 
 | 10-meeting-processing | A meeting that stopped recording and is being processed, with the Notes and Transcript tabs over its notes | 1225x800 | - | [dark](./dark/10-meeting-processing.png) |
 | 10b-meeting-processing-transcript | The Transcript tab of a meeting being processed: the tabs and the waiting state, with no placeholder lines | 760x404 | - | [dark](./dark/10b-meeting-processing-transcript.png) |
 | 11-search-results | Search typed in the main window, the meetings and dictations that match | 1225x800 | - | [dark](./dark/11-search-results.png) |
-| 12-people | People: search with its scope menu, the Action needed block over an unnamed voice, the Voice memory block over two named voices, the selected voice in the pane and the action bar | 1225x800 | - | [dark](./dark/12-people.png) |
-| 12b-people-action-panel | People with the action panel open for the selected person: play, rename, merge, meetings, samples and forget | 1225x800 | - | [dark](./dark/12b-people-action-panel.png) |
+| 12-people | People as a Finder list: the scope and sort chips, the sortable header, the unnamed voice pinned in its amber group above the people, a Contacts name with its lock beside a calendar name with its email, and the action bar with Play on Space and Edit name on Return | 1225x800 | - | [dark](./dark/12-people.png) |
+| 12b-people-action-panel | People with the action panel open for the selected person: edit name, play, show meetings, merge, meetings, samples and forget | 1225x800 | - | [dark](./dark/12b-people-action-panel.png) |
+| 12c-people-editing | People with a name being edited in place and the first person's meetings folded out under the row: the field well with the caret, the bar offering Save on Return | 1225x800 | - | [dark](./dark/12c-people-editing.png) |
+| 12d-people-200 | People at 200 percent zoom: Source, Email and Last met give way in that order, and Name, Meetings and Voice stay | 1225x800 | - | [dark](./dark/12d-people-200.png) |
+| 12e-people-min | People at the 520 point minimum window: Source, Email, Last met and Meetings give way, and the name that edits and the voice that plays stay | 520x760 | - | [dark](./dark/12e-people-min.png) |
 | 13-people-empty | People page with nobody yet | 1225x800 | - | [dark](./dark/13-people-empty.png) |
 | 14-meetings-activity | Meetings on All activity: the scope chip, the figures with Privacy and the date menu in one gray line, one-line rows of every kind by day and the action bar | 1225x800 | - | [dark](./dark/14-meetings-activity.png) |
 | 14b-meetings-activity-action-panel | Meetings on All activity with the action panel open: the selected activity's actions, then Ask about activity, Show activity, Date range, Open insights and iCloud sync | 1225x800 | - | [dark](./dark/14b-meetings-activity-action-panel.png) |
