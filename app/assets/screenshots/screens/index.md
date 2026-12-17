@@ -12,15 +12,15 @@ version: 1.0.0.0
 
 # Skilled Transcriber screen captures
 
-Head: c18c2df70ba56359cf08b9791faa3921e5f25feb
+Head: 32062b374e6349a197da4b6e1986f0bd4b9611bd
 tree: that commit as committed, built in the test host, with nothing uncommitted beside these pictures
 app: Skilled Transcriber 0.1.1.0 (the fork), drawn in the test host at 100 percent zoom, 1x pixels
 installed: not this tree: Skilled Transcriber is not installed yet, and /Applications/Muesli.app is the old upstream-named build
-taken: 2026-12-17, full render from 21:51 to 22:04 UTC. Updated People and inline table images. Other pages retain their previous captures.
+taken: 2026-12-17, one run from 14:33 to 14:43 UTC
 font: Inter, bundled with the app; SF Symbols for glyphs
 window: skipped
 
-This set shows the tree named above, with the one Dark appearance styled from the Raycast Style Reference in `app/design-system/styles/`. That tree is not installed yet. It holds 164 screen states, each drawn with the window in the dark appearance, the only one Skilled Transcriber has. The [contact sheet](./contact-sheet.html) shows every published picture on one page, the screens and the components.
+This set shows the tree named above, with the one Dark appearance styled from the Raycast Style Reference in `app/design-system/styles/`. That tree is not installed yet. It holds 165 screen states, each drawn with the window in the dark appearance, the only one Skilled Transcriber has. The [contact sheet](./contact-sheet.html) shows every published picture on one page, the screens and the components.
 
 Every picture is drawn from code by the render suite `ScreenshotReferenceRenderTests`, in `app/muesli-native/tests/muesli-tests/screenshot-reference-render-tests.swift`. It hosts each view in a borderless window with the theme's appearance, over a temporary store and config seeded with invented meetings, people, dictations and dictionary words, and keeps the first render that repeats pixel for pixel. No window of the running app was captured, so no real meeting, person or setting appears. The suite refuses to run while the home folder is the real one, so a view that scans the home folder reads an empty temporary home instead. It is off in the normal gate and runs only with `MUESLI_SCREENSHOT_RENDER=1`.
 
@@ -191,12 +191,13 @@ A picture marked moving in the table never drew the same pixels twice in a row, 
 | 56b-meeting-now-started | Meeting now overlay after the start: the countdown reads Started 2 min ago with the same actions | 1120x790 | - | [dark](./dark/56b-meeting-now-started.png) |
 | 56c-meeting-now-no-link | Meeting now overlay for an event without a link: the primary action reads Transcribe only, there is no dropdown and no platform | 1120x790 | - | [dark](./dark/56c-meeting-now-no-link.png) |
 | 56d-meeting-now-narrow | Meeting now overlay at the 520 point minimum width: the split action on its own row, the capture switch, Snooze and Dismiss under it, and the card inside the window | 520x600 | - | [dark](./dark/56d-meeting-now-narrow.png) |
-| 57-templates-structured | Templates page with two invented custom templates, the structured one selected in the editor with its output skeleton and default badge | 1225x800 | - | [dark](./dark/57-templates-structured.png) |
-| 57b-templates-validation-error | Templates page editing the structured template with an unknown placeholder: the skeleton validation error blocks saving and disables Save | 1225x800 | - | [dark](./dark/57b-templates-validation-error.png) |
-| 57c-templates-preview | Templates page with the structured template selected and its preview open on Fixture Customer Call with the instruction tail expanded | 1225x1800 | - | [dark](./dark/57c-templates-preview.png) |
-| 57d-templates-empty | Templates page with no custom templates: the empty Custom state beside the starters, with Auto preselected in the detail pane | 1225x800 | - | [dark](./dark/57d-templates-empty.png) |
+| 57-templates-structured | Templates page with two invented custom templates above the starters, the structured one selected in the guided editor: icon button, status line, Use for new meetings switch, Instructions, Output layout with the placeholder chips | 1225x800 | - | [dark](./dark/57-templates-structured.png) |
+| 57b-templates-validation-error | Templates page editing the structured template with an unknown placeholder: the output layout validation error blocks saving and disables Save | 1225x800 | - | [dark](./dark/57b-templates-validation-error.png) |
+| 57c-templates-preview | Templates page with the structured template selected and its preview open on Fixture Customer Call with What is sent to the model expanded | 1225x1800 | - | [dark](./dark/57c-templates-preview.png) |
+| 57d-templates-empty | Templates page with no custom templates: the empty Custom state above the starters, with Auto preselected and its fallback and read-only callouts in the detail pane | 1225x800 | - | [dark](./dark/57d-templates-empty.png) |
 | 57e-templates-narrow | Templates page in a narrow window: one column, the selected structured template detail with its Back control above the action bar | 860x760 | - | [dark](./dark/57e-templates-narrow.png) |
-| 57f-templates-starter | Templates page with the first built-in starter selected: the read-only detail with Duplicate to edit and Set as default, and its prompt and output skeleton in reading type | 1225x800 | - | [dark](./dark/57f-templates-starter.png) |
+| 57f-templates-starter | Templates page with the first built-in starter selected: the read-only detail with the starter callout, Duplicate to edit and Set as default, and its instructions and output layout in reading type | 1225x800 | - | [dark](./dark/57f-templates-starter.png) |
+| 57g-templates-instructions-only | Templates page editing the instruction-only template whose instructions hold level-two and level-three headings: the empty Output layout, the heading helper callout with its section count and the preview listing the sections | 1225x1300 | - | [dark](./dark/57g-templates-instructions-only.png) |
 | 58-notice-call-end-countdown | Call-end countdown notice while counting: 10 seconds left, Keep recording and Stop now, no close button | 460x140 | - | [dark](./dark/58-notice-call-end-countdown.png) |
 | 58b-notice-call-end-countdown-final | Call-end countdown notice in its final seconds: 1 second left, the title and progress bar in warning amber, no close button | 460x140 | - | [dark](./dark/58b-notice-call-end-countdown-final.png) |
 | 58c-notice-call-end-undo | Post-stop Undo notice: Meeting stopped with Undo, the call source icon and its close button | 460x140 | - | [dark](./dark/58c-notice-call-end-undo.png) |

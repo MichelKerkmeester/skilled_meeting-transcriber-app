@@ -12,15 +12,15 @@ version: 1.0.0.0
 
 # Component reference
 
-Head: c18c2df70ba56359cf08b9791faa3921e5f25feb
+Head: 32062b374e6349a197da4b6e1986f0bd4b9611bd
 tree: that commit as committed, built in the test host, with nothing uncommitted beside these pictures
 app: Skilled Transcriber 0.1.1.0 (the fork), drawn in the test host at 100 percent zoom, 1x pixels
 installed: not this tree: Skilled Transcriber is not installed yet, and /Applications/Muesli.app is the old upstream-named build
-taken: 2026-12-17, full render from 21:51 to 22:04 UTC. Updated People and inline table images. Other pages retain their previous captures.
+taken: 2026-12-17, one run from 14:33 to 14:43 UTC
 font: Inter, bundled with the app; SF Symbols for glyphs
 window: skipped
 
-Each picture is one gallery of a shared part of the main window: every state the part takes from its inputs, with the state's name in the left column. The galleries are drawn by the same render suite and run as the screens, 33 of them in the one Dark appearance. Hover, press and keyboard focus are state the part keeps to itself, so a gallery shows the resting and disabled looks and, for the field, the focused look its `isFocused` input draws.
+Each picture is one gallery of a shared part of the main window: every state the part takes from its inputs, with the state's name in the left column. The galleries are drawn by the same render suite and run as the screens, 34 of them in the one Dark appearance. Hover, press and keyboard focus are state the part keeps to itself, so a gallery shows the resting and disabled looks and, for the field, the focused look its `isFocused` input draws.
 
 The File column is relative to the repository root. Inputs are the arguments a caller passes. Roles are the `MuesliTheme` style roles the part reads, as `app/design-system/README.md` names them.
 
@@ -59,3 +59,4 @@ The File column is relative to the repository root. Inputs are the arguments a c
 | 31 | today-card-action-rows-pressed | TodayOverviewBand, TodayCardRowAction | `app/muesli-native/sources/muesli-native-app/meetings-today-overview.swift`, `app/muesli-native/sources/muesli-native-app/today-card-action.swift` | overview, isRecordingActive, rowAction, captureMode, forced control state | Today card action rows forced to pressed: 11 percent fill and 2 percent compression on the live Stop row and the upcoming Join only row | textPrimary, textSecondary, destructiveText, surfacePrimary | [dark](./dark/today-card-action-rows-pressed.png) |
 | 32 | today-card-stop-warning | StopRecordingWarning, MuesliController | `app/muesli-native/sources/muesli-native-app/today-card-action.swift`, `app/muesli-native/sources/muesli-native-app/muesli-controller.swift` | meetingTitle | Stop recording warning sheet: the meeting name and consequence, Cancel as the default button and Stop recording as the destructive action with Command-Delete | textPrimary, textSecondary, destructiveText, backgroundBase | [dark](./dark/today-card-stop-warning.png) |
 | 33 | inline-table-parts | MuesliTableHeader, MuesliInlineCellState, MuesliTableSortChip, MuesliInlineMeter | `app/muesli-native/sources/muesli-native-app/muesli-inline-table.swift`, `muesli-inline-table-layout.swift` | layout, activeKey, ascending; state; columns; progress | Editable table parts: the sortable header with its active column arrow, the three cell states, the sort chip and the value meter | backgroundBase, listHairline, textTertiary, textSecondary, listBorder, backgroundRaised, borderStrong, surfacePrimary | [dark](./dark/inline-table-parts.png) |
+| 34 | form-parts | MuesliFormSectionHeader, MuesliCallout, MuesliTagGroup, MuesliInsertTag, MuesliPopoverTitle, MuesliMenuButton | `app/muesli-native/sources/muesli-native-app/muesli-form-parts.swift`, `app/muesli-native/sources/muesli-native-app/muesli-item-context-menu.swift` | title, tag, caption, help; message, tone, actions; title, tags, onInsert; title, detail; itemID, title, sections | Guided form parts: the section header with its tag, caption and help line, the info and suggestion callouts with actions, the two insert tag groups, the popover title and the Menu panel trigger | backgroundRaised, surfaceBorder, surfacePrimary, backgroundHover, textPrimary, textSecondary, textTertiary | [dark](./dark/form-parts.png) |
