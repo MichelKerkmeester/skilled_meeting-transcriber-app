@@ -12,15 +12,15 @@ version: 1.0.0.0
 
 # Skilled Transcriber screen captures
 
-Head: b1b3ba39e4806124c3f056197e2fd0523cd24b46
+Head: 8b517794229ab880464f5d0efc7e1c970830d99f
 tree: that commit as committed, built in the test host, with nothing uncommitted beside these pictures
 app: Skilled Transcriber 0.1.1.0 (the fork), drawn in the test host at 100 percent zoom, 1x pixels
 installed: not this tree: Skilled Transcriber is not installed yet, and /Applications/Muesli.app is the old upstream-named build
-taken: 2026-12-18, one run from 05:13 to 05:24 UTC, pictures re-taken only where the refinement changed them
+taken: 2026-12-17, one run from 20:00 to 20:11 UTC
 font: Inter, bundled with the app; SF Symbols for glyphs
 window: skipped
 
-This set shows the tree named above, with the one Dark appearance styled from the Raycast Style Reference in `app/design-system/styles/`. That tree is not installed yet. It holds 169 screen states, each drawn with the window in the dark appearance, the only one Skilled Transcriber has. The [contact sheet](./contact-sheet.html) shows every published picture on one page, the screens and the components.
+This set shows the tree named above, with the one Dark appearance styled from the Raycast Style Reference in `app/design-system/styles/`. That tree is not installed yet. It holds 171 screen states, each drawn with the window in the dark appearance, the only one Skilled Transcriber has. The [contact sheet](./contact-sheet.html) shows every published picture on one page, the screens and the components.
 
 Every picture is drawn from code by the render suite `ScreenshotReferenceRenderTests`, in `app/muesli-native/tests/muesli-tests/screenshot-reference-render-tests.swift`. It hosts each view in a borderless window with the theme's appearance, over a temporary store and config seeded with invented meetings, people, dictations and dictionary words, and keeps the first render that repeats pixel for pixel. No window of the running app was captured, so no real meeting, person or setting appears. The suite refuses to run while the home folder is the real one, so a view that scans the home folder reads an empty temporary home instead. It is off in the normal gate and runs only with `MUESLI_SCREENSHOT_RENDER=1`.
 
@@ -68,6 +68,7 @@ A picture marked moving in the table never drew the same pixels twice in a row, 
 | 02g-meetings-today-finished-only | Today band with zero upcoming meetings: two finished meetings folded into Finished (2), the next line and the day line, and no empty line | 1225x800 | - | [dark](./dark/02g-meetings-today-finished-only.png) |
 | 02h-meetings-today-finished-many | Today band with seven finished meetings expanded: the five most recent compact rows and the line naming the two earlier meetings | 1225x800 | - | [dark](./dark/02h-meetings-today-finished-many.png) |
 | 02i-meetings-today-finished-narrow | Today band in a narrow window with the finished group expanded: the Finished (2) disclosure and compact rows keeping their trailing time and length while the long title truncates | 860x760 | - | [dark](./dark/02i-meetings-today-finished-narrow.png) |
+| 02j-meetings-today-live-actions | Meetings with the live Today card selected and the action panel filtered by "stop": Stop recording in Recording and Stop and discard in the Delete group, with the group headers between them | 1225x800 | - | [dark](./dark/02j-meetings-today-live-actions.png) |
 | 03-meetings-empty | Meetings list with no meetings | 1225x800 | - | [dark](./dark/03-meetings-empty.png) |
 | 04-meeting-notes | A finished meeting open on its notes: the meetings column, the slim header, the Notes and Transcript tabs over the document and the action bar | 1225x800 | - | [dark](./dark/04-meeting-notes.png) |
 | 04b-meeting-action-panel | A finished meeting with the action panel open on every former header action | 1225x800 | - | [dark](./dark/04b-meeting-action-panel.png) |
@@ -86,10 +87,12 @@ A picture marked moving in the table never drew the same pixels twice in a row, 
 | 07-meeting-recording-side-by-side | A meeting recording live, notes and live transcript side by side | 1225x800 | - | [dark](./dark/07-meeting-recording-side-by-side.png) |
 | 07b-meeting-recording-capture-mode | A meeting recording In person: the capture mode control beside Stop and the mode on the recording tag | 1225x800 | - | [dark](./dark/07b-meeting-recording-capture-mode.png) |
 | 07c-meeting-recording-capture-refused | A switch to Live meeting the engine refused: the control reads back In person and the header names the refusal | 1225x800 | - | [dark](./dark/07c-meeting-recording-capture-refused.png) |
+| 07d-meeting-recording-action-panel | A live meeting's action panel filtered by "stop": Stop recording with Command-period in Recording, and Stop and discard with Option-Command-period in its own Delete group, apart from Stop | 1225x800 | - | [dark](./dark/07d-meeting-recording-action-panel.png) |
 | 08-meeting-recording-narrow | A meeting recording live in a narrow window, one pane with the Notes and Live switch | 860x760 | - | [dark](./dark/08-meeting-recording-narrow.png) |
 | 09-meeting-recording-paused | A meeting recording, paused | 1225x800 | - | [dark](./dark/09-meeting-recording-paused.png) |
 | 10-meeting-processing | A meeting that stopped recording and is being processed, with the Notes and Transcript tabs over its notes | 1225x800 | - | [dark](./dark/10-meeting-processing.png) |
 | 10b-meeting-processing-transcript | The Transcript tab of a meeting being processed: the tabs and the waiting state, with no placeholder lines | 760x404 | - | [dark](./dark/10b-meeting-processing-transcript.png) |
+| 10c-meeting-processing-discard | A meeting still processing after a plain Stop: the action panel's Delete group offers Discard and stop processing in the slot Stop and discard held | 1225x800 | - | [dark](./dark/10c-meeting-processing-discard.png) |
 | 11-search-results | Search typed in the main window, the meetings and dictations that match | 1225x800 | - | [dark](./dark/11-search-results.png) |
 | 12-people | People as a Finder list: the scope and sort chips, the sortable header, the unnamed voice pinned in its amber group above the people, a Contacts name with its lock beside a calendar name with its email, and the action bar with Play on Space and Edit name on Return | 1225x800 | - | [dark](./dark/12-people.png) |
 | 12b-people-action-panel | People with the action panel open for the selected person: edit name, play, show meetings, merge, meetings, samples and forget | 1225x800 | - | [dark](./dark/12b-people-action-panel.png) |
@@ -142,8 +145,7 @@ A picture marked moving in the table never drew the same pixels twice in a row, 
 | 25-vidshots | Vidshots page, experimental, none yet | 1225x800 | - | [dark](./dark/25-vidshots.png) |
 | 26-settings-general | Settings window, General tab | 940x640 | - | [dark](./dark/26-settings-general.png) |
 | 26-settings-general-full | Settings window, General tab, the whole page | 940x830 | - | [dark](./dark/26-settings-general-full.png) |
-| 26d-settings-search-floating | Settings window searched for "floating": the hit count on the Appearance tab, the other tabs dimmed, the matching rows under their heading with the word tinted | 940x640 | - | [dark](./dark/26d-settings-search-floating.png) |
-| 26f-settings-search-shortcuts | Settings window searched for "quill": the matching settings, then the matching shortcuts with the Shortcuts table's key caps, and the counts on their tabs | 940x640 | - | [dark](./dark/26f-settings-search-shortcuts.png) |
+| 26d-settings-search-floating | Settings window searched for "floating": the hit counts on the tabs, the matching rows under their heading with the word tinted, then the matching shortcuts | 940x640 | - | [dark](./dark/26d-settings-search-floating.png) |
 | 26e-settings-window-zoom | Settings window at 125 percent zoom, the window and its tabs grown with the main window's zoom | 1175x800 | - | [dark](./dark/26e-settings-window-zoom.png) |
 | 27-settings-dictation | Settings window, Dictations tab | 940x640 | - | [dark](./dark/27-settings-dictation.png) |
 | 27-settings-dictation-full | Settings window, Dictations tab, the whole page | 940x980 | - | [dark](./dark/27-settings-dictation-full.png) |
