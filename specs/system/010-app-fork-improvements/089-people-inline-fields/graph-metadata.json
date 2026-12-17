@@ -1,0 +1,238 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/089-people-inline-fields",
+  "spec_folder": "system/010-app-fork-improvements/089-people-inline-fields",
+  "parent_id": "system/010-app-fork-improvements",
+  "children_ids": [],
+  "migrated": true,
+  "migration_source": "legacy",
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "people inline fields",
+      "people editable table",
+      "people finder list",
+      "people header sorting",
+      "phase 89",
+      "people inline fields plan",
+      "people table plan",
+      "phase 89 plan",
+      "people inline fields tasks",
+      "phase 89 tasks",
+      "people inline fields acceptance criteria",
+      "people table acceptance criteria"
+    ],
+    "key_topics": [
+      "people",
+      "inline",
+      "fields",
+      "editable",
+      "table",
+      "finder",
+      "list",
+      "header",
+      "sorting",
+      "phase",
+      "plan",
+      "tasks"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      "research/research.md",
+      "scratch/build.log",
+      "scripts/done-check.sh",
+      "scratch/manual.md",
+      "mockups/option-a-finder-list.html",
+      "app/muesli-native/sources/muesli-core/speaker-identity-store.swift",
+      "app/muesli-native/sources/muesli-native-app/people-table-layout.swift",
+      "app/muesli-native/sources/muesli-native-app/people-table.swift",
+      "app/muesli-native/sources/muesli-native-app/people-view.swift",
+      "app/muesli-native/sources/muesli-native-app/people-view-model.swift",
+      "app/muesli-native/sources/muesli-native-app/people-list-layout.swift",
+      "app/muesli-native/sources/muesli-native-app/person-voice-detail-view.swift",
+      "app/muesli-native/sources/muesli-native-app/muesli-inline-table.swift",
+      "app/muesli-native/sources/muesli-native-app/muesli-list-keyboard.swift"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "goal.md",
+        "kind": "doc",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "research.md",
+        "kind": "doc",
+        "path": "research/research.md",
+        "source": "derived"
+      },
+      {
+        "name": "build.log",
+        "kind": "file",
+        "path": "scratch/build.log",
+        "source": "derived"
+      },
+      {
+        "name": "done-check.sh",
+        "kind": "script",
+        "path": "scripts/done-check.sh",
+        "source": "derived"
+      },
+      {
+        "name": "manual.md",
+        "kind": "doc",
+        "path": "scratch/manual.md",
+        "source": "derived"
+      },
+      {
+        "name": "option-a-finder-list.html",
+        "kind": "file",
+        "path": "mockups/option-a-finder-list.html",
+        "source": "derived"
+      },
+      {
+        "name": "speaker-identity-store.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-core/speaker-identity-store.swift",
+        "source": "derived"
+      },
+      {
+        "name": "people-table-layout.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/people-table-layout.swift",
+        "source": "derived"
+      },
+      {
+        "name": "people-table.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/people-table.swift",
+        "source": "derived"
+      },
+      {
+        "name": "people-view.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/people-view.swift",
+        "source": "derived"
+      },
+      {
+        "name": "people-view-model.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/people-view-model.swift",
+        "source": "derived"
+      },
+      {
+        "name": "people-list-layout.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/people-list-layout.swift",
+        "source": "derived"
+      },
+      {
+        "name": "person-voice-detail-view.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/person-voice-detail-view.swift",
+        "source": "derived"
+      },
+      {
+        "name": "muesli-inline-table.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/muesli-inline-table.swift",
+        "source": "derived"
+      },
+      {
+        "name": "muesli-list-keyboard.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/muesli-list-keyboard.swift",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "The People",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "User Request After",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement The",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "The shipped People page was a keyboard list of a name and two gray counts",
+    "created_at": "2026-12-17T13:35:00Z",
+    "last_save_at": "2026-12-17T13:35:00.739Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      "research/research.md"
+    ],
+    "source_fingerprint": "sha256:7f147c85b2ca08cd78ab55eb28895f30b80a7b5e6c701e7a95ba1a4ce14c2ae0",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "8da036bfe630701afe807a708de5b542ed40ebb1671bd2d55e419f2d7cef775e",
+      "plan.md": "97d9f979b12217f1a6092416295ea574010d12bf07f7c2af06843ec4c1427bd8",
+      "tasks.md": "492deca2070e3c142a76b9d3874f09f26d35879a93058c764f76ae4239b43107",
+      "implementation-summary.md": "f60011878ddb325a03c16929270f1975f2d068a0ef9a7e215e63a45e8fbad6a5",
+      "research/research.md": "6defd4011684a35a3c691d9c8c7f9f7e14d4d29016f458c9e26f3550c3053aaf"
+    },
+    "last_active_at": null
+  }
+}

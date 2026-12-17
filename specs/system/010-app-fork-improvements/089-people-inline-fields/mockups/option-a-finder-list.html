@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>People: Option A, Finder list</title><style>
+@font-face{font-family:InterApp;font-weight:400;src:local("Inter Regular"),local("Inter-Regular"),url(../../../../../app/assets/fonts/Inter-Regular.ttf)}
+@font-face{font-family:InterApp;font-weight:500;src:local("Inter Medium"),local("Inter-Medium"),url(../../../../../app/assets/fonts/Inter-Medium.ttf)}
+@font-face{font-family:InterApp;font-weight:600;src:local("Inter SemiBold"),local("Inter-SemiBold"),url(../../../../../app/assets/fonts/Inter-SemiBold.ttf)}
+:root{color-scheme:dark;
+ --bg-deep:#0B0908;--bg-base:#0F0D0B;--bg-raised:#181513;--bg-hover:#1C1916;--surface:#201C19;--selected:#26221F;
+ --border:rgba(255,255,255,.19);--border-strong:rgba(255,255,255,.36);--hair:#24201E;--slate:#2F3031;--iron:#454647;
+ --t1:#FFFFFF;--t2:#B4B4B5;--t3:#8C8D8D;--mist:#E6E6E6;--coral:#FF6363;--amber:#FFC531;--green:#59D499;--info:#56C2FF}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg-deep);color:var(--t1);font:14px/1.45 InterApp,Inter,system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+.page{max-width:1280px;margin:0 auto;padding:28px 16px 64px}
+.page h1{font-size:24px;font-weight:500;margin:0 0 6px}
+.page .lede{color:var(--t2);margin:0 0 18px;max-width:80ch}
+.page .tag{display:inline-block;font-size:11px;font-weight:500;color:var(--t2);border:1px solid var(--slate);border-radius:6px;padding:1px 7px;margin-right:6px}
+.fit{overflow-x:auto;padding-bottom:6px}
+.win{width:1200px;height:760px;display:flex;background:var(--bg-base);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin:0 auto}
+/* sidebar */
+.side{width:196px;flex:none;background:var(--bg-base);border-right:1px solid var(--hair);padding:12px 8px;display:flex;flex-direction:column;gap:1px;font-size:14px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:600;font-size:15px;padding:2px 8px 12px}
+.brand i{width:10px;height:10px;background:var(--coral);transform:rotate(45deg);border-radius:2px}
+.sh{font-size:11px;font-weight:500;color:var(--t3);padding:10px 8px 3px}
+.si{display:flex;align-items:center;gap:9px;padding:5px 8px;border-radius:8px;color:var(--t2)}
+.si svg{width:15px;height:15px;flex:none;stroke:currentColor;fill:none;stroke-width:1.5}
+.si.on{background:var(--selected);color:var(--t1)}
+.si .n{margin-left:auto;font-size:11px;color:var(--t3)}
+.si .kbd{margin-left:auto}
+/* main column */
+.main{flex:1;display:flex;flex-direction:column}
+.tool{height:48px;flex:none;display:flex;align-items:center;gap:8px;padding:0 12px 0 16px;border-bottom:1px solid var(--hair)}
+.search{flex:1;display:flex;align-items:center;gap:10px;color:var(--t3);font-size:15px}
+.search svg{width:16px;height:16px;stroke:var(--t3);fill:none;stroke-width:1.6}
+.chip{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 9px;border:1px solid var(--slate);border-radius:8px;color:var(--t2);font-size:12px;font-weight:500;background:var(--bg-base);cursor:default;white-space:nowrap}
+.chip b{color:var(--t1);font-weight:500}
+.chip svg{width:10px;height:10px;stroke:currentColor;fill:none;stroke-width:1.8}
+.seg{display:inline-flex;border:1px solid var(--slate);border-radius:8px;overflow:hidden;height:26px}
+.seg span{width:30px;display:grid;place-items:center;color:var(--t3)}
+.seg span+span{border-left:1px solid var(--slate)}
+.seg span.on{background:var(--selected);color:var(--t1)}
+.seg svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.5}
+.body{flex:1;display:flex;overflow:hidden}
+.bar{height:40px;flex:none;display:flex;align-items:center;gap:14px;padding:0 12px 0 16px;border-top:1px solid var(--hair);background:var(--bg-raised);font-size:13px;color:var(--t2)}
+.bar .count{color:var(--t1);font-weight:500;margin-right:auto}
+.bar .sep{width:1px;height:16px;background:var(--hair)}
+.bar .act{display:flex;align-items:center;gap:6px}
+.bar .act.primary{color:var(--t1);font-weight:500}
+.kbd{display:inline-grid;place-items:center;min-width:22px;height:18px;padding:0 5px;border:1px solid var(--slate);border-radius:5px;font-size:11px;font-weight:500;color:var(--t2);background:var(--bg-base)}
+/* shared table */
+.tbl{width:100%;border-collapse:separate;border-spacing:0;font-size:14px}
+.tbl th{position:sticky;top:0;background:var(--bg-base);height:30px;text-align:left;font-size:11px;font-weight:500;color:var(--t3);padding:0 10px;border-bottom:1px solid var(--hair);white-space:nowrap;user-select:none;cursor:pointer}
+.tbl th:hover{color:var(--t2)}
+.tbl th.sorted{color:var(--t1)}
+.tbl th .ar{display:inline-block;margin-left:4px;font-size:9px;color:var(--t2)}
+.tbl th.num,.tbl td.num{text-align:right}
+.tbl td{height:40px;padding:0 10px;border-bottom:1px solid var(--hair);color:var(--t2);white-space:nowrap;vertical-align:middle}
+.tbl tr.sel td{background:var(--selected)}
+.tbl tr.sel td:first-child{border-radius:8px 0 0 8px}
+.tbl tr.sel td:last-child{border-radius:0 8px 8px 0}
+.tbl tr.group td{height:30px;font-size:11px;font-weight:500;color:var(--t3);background:var(--bg-base);border-bottom:1px solid var(--hair)}
+.tbl tr.group td .dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--amber);margin-right:6px;vertical-align:1px}
+.tbl tr.group.amber td{color:var(--amber)}
+.tbl tr.child td{height:32px;font-size:13px;background:var(--bg-deep)}
+.av{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--iron);color:var(--t1);font-size:10px;font-weight:600;flex:none}
+.av.q{background:var(--surface);border:1px dashed var(--border-strong);color:var(--t3)}
+.av.lg{width:40px;height:40px;font-size:14px}
+.namecell{display:flex;align-items:center;gap:10px}
+/* inline field: caret-only at rest, a plate on hover, a hairline box while editing */
+.f{display:inline-flex;align-items:center;height:26px;padding:0 6px;margin-left:-6px;border-radius:6px;border:1px solid transparent;color:var(--t1);min-width:60px;max-width:100%}
+.f.dim{color:var(--t2)}
+.f.ph{color:var(--t3)}
+.f:hover{background:var(--bg-hover);border-color:var(--hair)}
+.f.edit{background:var(--bg-raised);border-color:var(--border-strong)}
+.f.edit::after{content:"";display:inline-block;width:1px;height:15px;background:var(--t1);margin-left:1px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.f.edit::after{animation:none}}
+.lock{display:inline-flex;align-items:center;gap:4px;font-size:11px;color:var(--t3);margin-left:6px}
+.lock svg{width:10px;height:10px;stroke:currentColor;fill:none;stroke-width:1.6}
+.src{display:inline-block;font-size:11px;font-weight:500;padding:1px 7px;border-radius:6px;border:1px solid var(--slate);color:var(--t2)}
+.play{display:inline-flex;align-items:center;gap:7px;color:var(--t2);font-size:13px}
+.play i{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;border:1px solid var(--slate);background:var(--bg-raised)}
+.play i svg{width:8px;height:8px;fill:var(--t1)}
+.bars{display:inline-flex;gap:2px;align-items:center;height:14px}
+.bars b{display:block;width:2px;background:var(--t3);border-radius:1px}
+.none{color:var(--t3)}
+.link{color:var(--mist);text-decoration:underline;text-decoration-color:var(--slate);text-underline-offset:3px}
+.sug{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--t2);border:1px dashed var(--border-strong);border-radius:6px;padding:1px 7px;margin-left:8px}
+.dis{display:inline-grid;place-items:center;width:14px;height:14px;color:var(--t3)}.dis svg{width:9px;height:9px;fill:currentColor}.dis.open svg{transform:rotate(90deg)}
+.more{color:var(--t3)}
+/* menu overlay */
+.menu{position:absolute;min-width:210px;background:var(--bg-raised);border:1px solid var(--border);border-radius:10px;padding:5px;font-size:13px;color:var(--t2);box-shadow:0 12px 32px rgba(0,0,0,.5);z-index:5}
+.menu .mi{display:flex;align-items:center;gap:8px;height:26px;padding:0 8px;border-radius:6px}
+.menu .mi.on{background:var(--selected);color:var(--t1)}
+.menu .mi .ck{width:12px;color:var(--t1)}
+.menu .mi .kbd{margin-left:auto}
+.menu hr{border:0;border-top:1px solid var(--hair);margin:4px 2px}
+.menu .mh{font-size:11px;color:var(--t3);padding:4px 8px 2px}
+.notes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:20px}
+@media(max-width:900px){.notes{grid-template-columns:minmax(0,1fr)}}
+.notes div{background:var(--bg-base);border:1px solid var(--hair);border-radius:12px;padding:14px 16px}
+.notes h3{margin:0 0 6px;font-size:13px;font-weight:600}
+.notes ul{margin:0;padding-left:18px;color:var(--t2);font-size:13px}
+.notes li{margin:3px 0}
+</style></head>
+<body><div class="page"><h1>People: Option A, Finder list</h1><p class="lede">A sortable table with every field visible and editable in place, a disclosure row for meetings, and no detail pane.</p><p><span class="tag">Recommended</span><span class="tag">List view ⌘1</span><span class="tag">Shares the Dictionary table</span></p>
+<div class="fit"><div class="win"><aside class="side"><div class="brand"><i></i>Transcriber</div><div class="si"><svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="5"/><path d="M11 11l3.5 3.5"/></svg><span>Search</span><span class="kbd">⌘F</span></div><div class="sh">Library</div><div class="si"><svg viewBox="0 0 16 16"><circle cx="6" cy="6" r="2.5"/><path d="M1.5 14c.5-2.5 2.3-4 4.5-4s4 1.5 4.5 4M11 4.5c1 .8 1 2.2 0 3M12.8 3c2 1.6 2 4.4 0 6"/></svg><span>Meetings</span><span class=n>48</span></div><div class="si"><svg viewBox="0 0 16 16"><path d="M4 1.5h5.5L12.5 4.5v10h-8.5z"/><path d="M9.5 1.5v3h3"/></svg><span>Templates</span></div><div class="si on"><svg viewBox="0 0 16 16"><rect x="1.5" y="3" width="13" height="10" rx="1.5"/><circle cx="6" cy="7" r="1.6"/><path d="M3.5 11c.4-1.2 1.4-1.8 2.5-1.8s2.1.6 2.5 1.8M10 6.5h3M10 9h2"/></svg><span>People</span><span class=n>6</span></div><div class="si"><svg viewBox="0 0 16 16"><path d="M3 2h9a1 1 0 011 1v11H4a1 1 0 01-1-1z"/><path d="M3 12a1 1 0 011-1h9"/></svg><span>Dictionary</span><span class=n>35</span></div><div class="sh">Capture</div><div class="si"><svg viewBox="0 0 16 16"><path d="M2 8h1M5 5v6M8 3v10M11 5v6M14 8h-1"/></svg><span>Dictations</span><span class=n>8</span></div><div class="sh">App</div><div class="si"><svg viewBox="0 0 16 16"><path d="M2 3h12v8H6l-3 2.5V11H2z"/></svg><span>Chat</span></div><div class="si"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.2"/><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M3.4 12.6l1.4-1.4M11.2 4.8l1.4-1.4"/></svg><span>Settings</span></div></aside><div class="main"><div class="tool"><div class="search"><svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="5"/><path d="M11 11l3.5 3.5"/></svg><span>Search people, emails or meetings…</span></div><span class="chip">Everyone <svg viewBox="0 0 10 10"><path d="M2 3.5l3 3 3-3"/></svg></span><span class="chip" id="sortchip">Sort: <b>Last met ↓</b> <svg viewBox="0 0 10 10"><path d="M2 3.5l3 3 3-3"/></svg></span><span class="seg"><span class="on" title="List ⌘1"><svg viewBox="0 0 16 16"><path d="M2 4h12M2 8h12M2 12h12"/></svg></span><span class="" title="Cards ⌘2"><svg viewBox="0 0 16 16"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg></span><span class="" title="Columns ⌘3"><svg viewBox="0 0 16 16"><rect x="2" y="2.5" width="12" height="11" rx="1.5"/><path d="M6 2.5v11M10 2.5v11"/></svg></span></span></div><div class="body"><div style="flex:1;overflow:auto;padding:0 8px;position:relative"><table class="tbl" data-sortable><thead><tr><th style="width:28px"></th><th class="" data-k="name" data-label="Name" data-def="asc" data-dir="">Name<span class="ar"></span></th><th class="" data-k="email" data-label="Email" data-def="asc" data-dir="">Email<span class="ar"></span></th><th class="" data-k="source" data-label="Source" data-def="asc" data-dir="">Source<span class="ar"></span></th><th class="num" data-k="meetings" data-label="Meetings" data-def="desc" data-dir="">Meetings<span class="ar"></span></th><th class="sorted" data-k="last" data-label="Last met" data-def="desc" data-dir="desc">Last met<span class="ar">▼</span></th><th class="" data-k="voice" data-label="Voice" data-def="desc" data-dir="">Voice<span class="ar"></span></th></tr></thead><tbody><tr class="group amber"><td colspan="7"><span class="dot"></span>NEEDS A NAME · 2 · stays on top whatever the sort</td></tr><tr><td><span class="dis"></span></td><td><div class="namecell"><span class="av q">?</span><span class="f ph">Who is Speaker 3?</span><span class="sug">Sounds like Sam? <span class="kbd">⌥↵</span></span></div></td><td colspan="2"><span class="link">Zorvane quarterly planning</span></td><td class="num">1</td><td>17 Dec</td><td><span class="play"><i><svg viewBox="0 0 8 8"><path d="M1.5 0.5l6 3.5-6 3.5z"/></svg></i><span class="bars"><b style="height:6px"></b><b style="height:13px"></b><b style="height:9px"></b><b style="height:5px"></b><b style="height:12px"></b><b style="height:8px"></b><b style="height:4px"></b><b style="height:11px"></b><b style="height:7px"></b><b style="height:3px"></b><b style="height:10px"></b><b style="height:6px"></b></span></span></td></tr><tr><td><span class="dis"></span></td><td><div class="namecell"><span class="av q">?</span><span class="f ph">Who is Speaker 2?</span></div></td><td colspan="2"><span class="link">Halvik launch standup</span></td><td class="num">1</td><td>16 Dec</td><td><span class="play"><i><svg viewBox="0 0 8 8"><path d="M1.5 0.5l6 3.5-6 3.5z"/></svg></i><span class="bars"><b style="height:11px"></b><b style="height:7px"></b><b style="height:3px"></b><b style="height:10px"></b><b style="height:6px"></b><b style="height:13px"></b><b style="height:9px"></b><b style="height:5px"></b><b style="height:12px"></b><b style="height:8px"></b><b style="height:4px"></b><b style="height:11px"></b></span></span></td></tr></tbody><tbody><tr class="group"><td colspan="7">PEOPLE · 6</td></tr><tr class="" data-p="1" data-name="riley" data-email="riley@example.com" data-source="Contacts" data-meetings="31" data-last="20261217" data-voice="4"><td><span class="dis"><svg viewBox="0 0 8 8"><path d="M2 0.8l4.2 3.2L2 7.2z"/></svg></span></td><td><div class="namecell"><span class="av">M</span><span class="f" title="Contacts owns this name">Riley</span><span class="lock" title="Name from Contacts"><svg viewBox="0 0 10 10"><rect x="2" y="4.5" width="6" height="4.5" rx="1"/><path d="M3.5 4.5V3a1.5 1.5 0 013 0v1.5"/></svg></span></div></td><td><span class="f dim">riley@example.com</span></td><td><span class="src">Contacts</span></td><td class="num"><span class="link">31</span></td><td>Today</td><td><span class="play"><i><svg viewBox="0 0 8 8"><path d="M1.5 0.5l6 3.5-6 3.5z"/></svg></i><span class="bars"><b style="height:12px"></b><b style="height:8px"></b><b style="height:4px"></b><b style="height:11px"></b><b style="height:7px"></b><b style="height:3px"></b><b style="height:10px"></b><b style="height:6px"></b><b style="height:13px"></b><b style="height:9px"></b><b style="height:5px"></b><b style="height:12px"></b></span> 4 samples</span></td></tr><tr class="sel" data-p="1" data-name="jordan" data-email="jordan@example.com" data-source="Local" data-meetings="14" data-last="20261216" data-voice="3"><td><span class="dis open"><svg viewBox="0 0 8 8"><path d="M2 0.8l4.2 3.2L2 7.2z"/></svg></span></td><td><div class="namecell"><span class="av">H</span><span class="f edit">Jordan</span></div></td><td><span class="f dim">jordan@example.com</span></td><td><span class="src">Local</span></td><td class="num"><span class="link">14</span></td><td>16 Dec</td><td><span class="play"><i><svg viewBox="0 0 8 8"><path d="M1.5 0.5l6 3.5-6 3.5z"/></svg></i><span class="bars"><b style="height:7px"></b><b style="height:3px"></b><b style="height:10px"></b><b style="height:6px"></b><b style="height:13px"></b><b style="height:9px"></b><b style="height:5px"></b><b style="height:12px"></b><b style="height:8px"></b><b style="height:4px"></b><b style="height:11px"></b><b style="height:7px"></b></span> 3 samples</span></td></tr><tr class="child"><td></td><td style="padding-left:44px" colspan="3"><span style="color:var(--t1)">Halvik launch standup</span></td><td class="num">0:32</td><td>16 Dec</td><td class="none">Open ⌘↓</td></tr><tr class="child"><td></td><td style="padding-left:44px" colspan="3"><span style="color:var(--t1)">Quillet design review</span></td><td class="num">0:47</td><td>11 Dec</td><td class="none">Open ⌘↓</td></tr><tr class="child"><td></td><td style="padding-left:44px" colspan="3"><span style="color:var(--t1)">Zorvane quarterly planning</span></td><td class="num">1:05</td><td>9 Dec</td><td class="none">Open ⌘↓</td></tr><tr class="child"><td></td><td style="padding-left:44px" colspan="6"><span class="more">11 more meetings · Show all in Meetings →</span></td></tr><tr class="" data-p="1" data-name="sam" data-email="sam@example.com" data-source="Local" data-meetings="9" data-last="20261215" data-voice="2"><td><span class="dis"><svg viewBox="0 0 8 8"><path d="M2 0.8l4.2 3.2L2 7.2z"/></svg></span></td><td><div class="namecell"><span class="av">J</span><span class="f">Sam</span></div></td><td><span class="f dim">sam@example.com</span></td><td><span class="src">Local</span></td><td class="num"><span class="link">9</span></td><td>15 Dec</td><td><span class="play"><i><svg viewBox="0 0 8 8"><path d="M1.5 0.5l6 3.5-6 3.5z"/></svg></i><span class="bars"><b style="height:13px"></b><b style="height:9px"></b><b style="height:5px"></b><b style="height:12px"></b><b style="height:8px"></b><b style="height:4px"></b><b style="height:11px"></b><b style="height:7px"></b><b style="height:3px"></b><b style="height:10px"></b><b style="height:6px"></b><b style="height:13px"></b></span> 2 samples</span></td></tr><tr class="" data-p="1" data-name="morgan" data-email="morgan@example.com" data-source="Contacts" data-meetings="7" data-last="20261212" data-voice="1"><td><span class="dis"><svg viewBox="0 0 8 8"><path d="M2 0.8l4.2 3.2L2 7.2z"/></svg></span></td><td><div class="namecell"><span class="av">S</span><span class="f" title="Contacts owns this name">Morgan</span><span class="lock" title="Name from Contacts"><svg viewBox="0 0 10 10"><rect x="2" y="4.5" width="6" height="4.5" rx="1"/><path d="M3.5 4.5V3a1.5 1.5 0 013 0v1.5"/></svg></span></div></td><td><span class="f dim">morgan@example.com</span></td><td><span class="src">Contacts</span></td><td class="num"><span class="link">7</span></td><td>12 Dec</td><td><span class="play"><i><svg viewBox="0 0 8 8"><path d="M1.5 0.5l6 3.5-6 3.5z"/></svg></i><span class="bars"><b style="height:8px"></b><b style="height:4px"></b><b style="height:11px"></b><b style="height:7px"></b><b style="height:3px"></b><b style="height:10px"></b><b style="height:6px"></b><b style="height:13px"></b><b style="height:9px"></b><b style="height:5px"></b><b style="height:12px"></b><b style="height:8px"></b></span> 1 sample</span></td></tr><tr class="" data-p="1" data-name="avery" data-email="~" data-source="Local" data-meetings="2" data-last="20261202" data-voice="1"><td><span class="dis"><svg viewBox="0 0 8 8"><path d="M2 0.8l4.2 3.2L2 7.2z"/></svg></span></td><td><div class="namecell"><span class="av">A</span><span class="f">Avery</span></div></td><td><span class="f ph">Add email</span></td><td><span class="src">Local</span></td><td class="num"><span class="link">2</span></td><td>2 Dec</td><td><span class="play"><i><svg viewBox="0 0 8 8"><path d="M1.5 0.5l6 3.5-6 3.5z"/></svg></i><span class="bars"><b style="height:8px"></b><b style="height:4px"></b><b style="height:11px"></b><b style="height:7px"></b><b style="height:3px"></b><b style="height:10px"></b><b style="height:6px"></b><b style="height:13px"></b><b style="height:9px"></b><b style="height:5px"></b><b style="height:12px"></b><b style="height:8px"></b></span> 1 sample</span></td></tr><tr class="" data-p="1" data-name="quinn" data-email="quinn@example.com" data-source="Calendar" data-meetings="3" data-last="20261128" data-voice="0"><td><span class="dis"><svg viewBox="0 0 8 8"><path d="M2 0.8l4.2 3.2L2 7.2z"/></svg></span></td><td><div class="namecell"><span class="av">N</span><span class="f">Quinn</span></div></td><td><span class="f dim">quinn@example.com</span></td><td><span class="src">Calendar</span></td><td class="num"><span class="link">3</span></td><td>28 Nov</td><td><span class="none">No voice yet</span></td></tr></tbody></table><div class="menu" style="right:120px;top:52px;display:none" id="m"></div></div></div><div class="bar"><span class="count">6 people · 2 voices need a name</span><span class="act primary">Edit name <span class="kbd">↵</span></span><span class="sep"></span><span class="act">Play <span class="kbd">Space</span></span><span class="sep"></span><span class="act">Ask <span class="kbd">⌘J</span></span><span class="sep"></span><span class="act">Actions <span class="kbd">⌘K</span></span></div></div></div></div>
+<div class="notes"><div><h3>What you see</h3><ul><li>Every field sits in its own column and is editable in place: click a name or email, or press Return on the selected row.</li><li>Names Contacts owns show a lock and open Contacts instead of a field.</li><li>The disclosure triangle (or →) folds a person's meetings out under the row, as Finder list view does with a folder.</li><li>Unnamed voices stay pinned on top with a 'Who is…?' field and the voice match suggestion.</li></ul></div><div><h3>Sorting and keys</h3><ul><li>Click a header to sort, click again to reverse. The Sort chip mirrors it and offers the same keys.</li><li>↑↓ move rows, Return edits the name, Tab moves to the email, Esc reverts, Return commits.</li><li>→ and ← fold meetings out and in, ⌘↓ opens the meeting, Space plays the voice sample.</li><li>⌘1 / ⌘2 / ⌘3 switch list, cards and columns.</li></ul></div><div><h3>Trade-offs</h3><ul><li>Densest option: about 15 people fit without scrolling at 100 percent zoom.</li><li>Closest to Finder and to the Dictionary table, so one shared component serves both pages.</li><li>The row plays the first sample. Other samples play from the Actions panel.</li></ul></div></div></div>
+<script>
+document.querySelectorAll('table[data-sortable]').forEach(function(t){
+  var heads=t.querySelectorAll('th[data-k]');
+  heads.forEach(function(h){h.addEventListener('click',function(){
+    var k=h.dataset.k, asc=!(h.classList.contains('sorted')&&h.dataset.dir==='asc');
+    if(!h.classList.contains('sorted')) asc=(h.dataset.def!=='desc');
+    heads.forEach(function(o){o.classList.remove('sorted');var a=o.querySelector('.ar');if(a)a.textContent='';});
+    h.classList.add('sorted');h.dataset.dir=asc?'asc':'desc';h.querySelector('.ar').textContent=asc?'▲':'▼';
+    var tb=t.tBodies[t.tBodies.length-1];
+    var blocks=[];var cur=null;
+    Array.prototype.forEach.call(tb.rows,function(r){if(r.dataset.p){cur={key:r.dataset[k]||'',rows:[r]};blocks.push(cur);}else if(cur){cur.rows.push(r);}});
+    blocks.sort(function(a,b){var x=a.key,y=b.key;var nx=parseFloat(x),ny=parseFloat(y);
+      var c=(!isNaN(nx)&&!isNaN(ny))?nx-ny:x.localeCompare(y);return asc?c:-c;});
+    blocks.forEach(function(b){b.rows.forEach(function(r){tb.appendChild(r);});});
+    var chip=document.querySelector('#sortchip b');if(chip)chip.textContent=h.dataset.label+(asc?' ↑':' ↓');
+  });});
+});
+</script></body></html>

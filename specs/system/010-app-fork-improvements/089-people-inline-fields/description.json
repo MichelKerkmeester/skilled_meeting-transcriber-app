@@ -1,0 +1,23 @@
+{
+  "specFolder": "system/010-app-fork-improvements/089-people-inline-fields",
+  "description": "The People page rebuilt as a Finder-style editable table, Option A of the approved decision, with every field of a person on the row, header sorting and a sort chip, the name edited in place, Space to play the voice, meetings folded out under the row and unnamed voices pinned on top, on the shared inline-table component extended in code and in the design system",
+  "keywords": [
+    "people inline fields",
+    "people editable table",
+    "people finder list",
+    "people header sorting",
+    "pinned group",
+    "disclosure row"
+  ],
+  "lastUpdated": "2026-12-17T15:30:00.000Z",
+  "specId": "089",
+  "folderSlug": "people-inline-fields",
+  "parentChain": [
+    "personal",
+    "muesli",
+    "010-app-fork-improvements"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

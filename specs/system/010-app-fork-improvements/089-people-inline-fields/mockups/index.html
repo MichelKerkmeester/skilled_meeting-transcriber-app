@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>People inline fields</title>
+<style>
+@font-face{font-family:InterApp;font-weight:400;src:local("Inter Regular"),local("Inter-Regular"),url(../../../../../app/assets/fonts/Inter-Regular.ttf)}
+@font-face{font-family:InterApp;font-weight:500;src:local("Inter Medium"),local("Inter-Medium"),url(../../../../../app/assets/fonts/Inter-Medium.ttf)}
+@font-face{font-family:InterApp;font-weight:600;src:local("Inter SemiBold"),local("Inter-SemiBold"),url(../../../../../app/assets/fonts/Inter-SemiBold.ttf)}
+:root{color-scheme:dark;--bg-deep:#0B0908;--bg-base:#0F0D0B;--bg-raised:#181513;--selected:#26221F;--hair:#24201E;--slate:#2F3031;--t1:#FFFFFF;--t2:#B4B4B5;--t3:#8C8D8D;--mist:#E6E6E6;--amber:#FFC531;--green:#59D499}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg-deep);color:var(--t1);font:15px/1.55 InterApp,Inter,system-ui,-apple-system,sans-serif}
+main{max-width:1200px;margin:0 auto;padding:36px 16px 72px}
+h1{font-size:28px;font-weight:500;margin:0 0 8px}
+h2{font-size:20px;font-weight:500;margin:36px 0 10px}
+p{color:var(--t2);max-width:78ch;margin:0 0 12px}
+a{color:var(--mist);text-underline-offset:3px;text-decoration-color:var(--slate)}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:20px}
+@media(max-width:900px){.cards{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--bg-base);border:1px solid var(--hair);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.card.rec{border-color:rgba(89,212,153,.45)}
+.card img{width:100%;display:block;border-bottom:1px solid var(--hair);aspect-ratio:1280/860;object-fit:cover;object-position:top}
+.card .in{padding:14px 16px 16px}
+.card h3{margin:0 0 4px;font-size:16px;font-weight:600}
+.card p{font-size:14px;margin:0 0 8px}
+.badge{display:inline-block;font-size:11px;font-weight:500;border-radius:6px;padding:1px 7px;border:1px solid var(--slate);color:var(--t2);margin-right:6px}
+.badge.rec{color:var(--green);border-color:#1f3a2c}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--hair);vertical-align:top}
+th{font-size:12px;font-weight:500;color:var(--t3)}
+td{color:var(--t2)}
+td:first-child{color:var(--t1)}
+.wrap{overflow-x:auto}
+.good{color:var(--green)}.warn{color:var(--amber)}
+</style>
+</head>
+<body>
+<main>
+<h1>People: every field visible, sortable</h1>
+<p>The operator asked for the Dictionary's fields to show without clicking each entry, then said "same for people actually", and wants Finder-like sorting and view types. Today the People page lists names with two gray counts, and the name, samples, meetings and merge actions only appear in the right pane after a click. Three options follow, each built on the real Dark tokens. Open one to click its headers and sort.</p>
+<p>Names are placeholders. Click a card to open the live mockup.</p>
+
+<div class="cards">
+  <a class="card rec" href="option-a-finder-list.html" style="text-decoration:none">
+    <img src="option-a-finder-list.png" alt="Option A: a sortable people table with inline name and email fields and a folded-out meetings row">
+    <div class="in"><span class="badge rec">Recommended</span><span class="badge">List ⌘1</span>
+      <h3>A. Finder list</h3>
+      <p>One sortable table: name, email, source, meetings, last met and voice, all editable in place. A disclosure folds a person's meetings out under the row.</p></div>
+  </a>
+  <a class="card" href="option-b-cards.html" style="text-decoration:none">
+    <img src="option-b-cards.png" alt="Option B: a grid of person cards with fields on each card and an open sort menu">
+    <div class="in"><span class="badge">Cards ⌘2</span>
+      <h3>B. Cards</h3>
+      <p>A card per person with every field on its face, a voice player and the two latest meetings. Sorted from a Finder-style sort menu.</p></div>
+  </a>
+  <a class="card" href="option-c-table-and-meetings-column.html" style="text-decoration:none">
+    <img src="option-c-table-and-meetings-column.png" alt="Option C: the people table beside a column listing the selected person's meetings and samples">
+    <div class="in"><span class="badge">Columns ⌘3</span>
+      <h3>C. Table plus meetings column</h3>
+      <p>Option A's table, narrower, beside a Finder-style column holding the selected person's meetings and voice samples.</p></div>
+  </a>
+</div>
+
+<h2>Side by side</h2>
+<div class="wrap"><table>
+<thead><tr><th></th><th>A. Finder list</th><th>B. Cards</th><th>C. Table plus column</th></tr></thead>
+<tbody>
+<tr><td>Fields visible without a click</td><td class="good">All</td><td class="good">All</td><td class="good">All, Source folds into a lock badge</td></tr>
+<tr><td>People per screen at 100 percent</td><td class="good">About 15</td><td class="warn">About 6</td><td class="good">About 15</td></tr>
+<tr><td>Sorting</td><td>Header click plus Sort chip</td><td>Sort chip only</td><td>Header click plus Sort chip</td></tr>
+<tr><td>A person's meetings</td><td>Fold out under the row (→)</td><td>Two latest on the card</td><td>Always in the right column</td></tr>
+<tr><td>Shares one table with Dictionary</td><td class="good">Yes, the same component</td><td class="warn">No headers to share</td><td>Yes, plus a pane</td></tr>
+<tr><td>Keyboard model</td><td>One focus region, Finder keys</td><td>2D grid navigation</td><td>Two focus regions</td></tr>
+<tr><td>Build size</td><td>Medium</td><td>Medium</td><td>Medium to large</td></tr>
+</tbody></table></div>
+
+<h2>Recommendation</h2>
+<p>Build A first. It answers the request directly, it is the densest, it matches Finder list view (header sort, Return edits, → folds out), and its table is the piece the Dictionary page can share. The view switch can ship with List only and gain Cards or Columns later, because all three read the same rows. The full reasoning, the open questions and the build plan are in <code>decision.md</code>, and the sources are in <code>research/research.md</code>.</p>
+</main>
+</body>
+</html>
