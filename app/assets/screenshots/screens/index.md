@@ -12,15 +12,15 @@ version: 1.0.0.0
 
 # Skilled Transcriber screen captures
 
-Head: d401e432956aa0b87db2d1f824a3a01613126cbc
+Head: ce00c42dbdc78fc719cdbf7b5de408fa7968bf5d
 tree: that commit as committed, built in the test host, with nothing uncommitted beside these pictures
 app: Skilled Transcriber 0.1.1.0 (the fork), drawn in the test host at 100 percent zoom, 1x pixels
 installed: not this tree: Skilled Transcriber is not installed yet, and /Applications/Muesli.app is the old upstream-named build
-taken: 2026-12-18, one run from 04:15 to 04:26 UTC
+taken: 2026-12-17, one run from 19:15 to 19:25 UTC
 font: Inter, bundled with the app; SF Symbols for glyphs
 window: skipped
 
-This set shows the tree named above, with the one Dark appearance styled from the Raycast Style Reference in `app/design-system/styles/`. That tree is not installed yet. It holds 171 screen states, each drawn with the window in the dark appearance, the only one Skilled Transcriber has. The [contact sheet](./contact-sheet.html) shows every published picture on one page, the screens and the components.
+This set shows the tree named above, with the one Dark appearance styled from the Raycast Style Reference in `app/design-system/styles/`. That tree is not installed yet. It holds 168 screen states, each drawn with the window in the dark appearance, the only one Skilled Transcriber has. The [contact sheet](./contact-sheet.html) shows every published picture on one page, the screens and the components.
 
 Every picture is drawn from code by the render suite `ScreenshotReferenceRenderTests`, in `app/muesli-native/tests/muesli-tests/screenshot-reference-render-tests.swift`. It hosts each view in a borderless window with the theme's appearance, over a temporary store and config seeded with invented meetings, people, dictations and dictionary words, and keeps the first render that repeats pixel for pixel. No window of the running app was captured, so no real meeting, person or setting appears. The suite refuses to run while the home folder is the real one, so a view that scans the home folder reads an empty temporary home instead. It is off in the normal gate and runs only with `MUESLI_SCREENSHOT_RENDER=1`.
 
@@ -126,47 +126,44 @@ A picture marked moving in the table never drew the same pixels twice in a row, 
 | 19h-chat-answer-markdown | A chat answer that uses every markdown block, drawn by the shared block parser | 640x1751 | - | [dark](./dark/19h-chat-answer-markdown.png) |
 | 21-insights | Insights page | 1225x800 | - | [dark](./dark/21-insights.png) |
 | 21-insights-full | Insights page, the whole page | 1225x1790 | - | [dark](./dark/21-insights-full.png) |
-| 22-shortcuts | Shortcuts: search on top, every shortcut in one table grouped by area, the global ones with key-cap recorders and switches, the rest fixed | 1225x800 | - | [dark](./dark/22-shortcuts.png) |
-| 22-shortcuts-full | Shortcuts: search on top, every shortcut in one table grouped by area, the global ones with key-cap recorders and switches, the rest fixed, the whole page | 1225x3000 | - | [dark](./dark/22-shortcuts-full.png) |
-| 22b-shortcuts-recording | Shortcuts with the dictation shortcut recording, Control and Option held | 1225x800 | - | [dark](./dark/22b-shortcuts-recording.png) |
-| 22c-shortcuts-conflict | Shortcuts with Vidshot on Command-J: the amber conflict note and the count in the search bar | 1225x800 | - | [dark](./dark/22c-shortcuts-conflict.png) |
-| 22d-shortcuts-search | Shortcuts filtered by a search for "meeting" | 1225x800 | - | [dark](./dark/22d-shortcuts-search.png) |
-| 23-about | About page | 1225x800 | - | [dark](./dark/23-about.png) |
-| 23-about-full | About page, the whole page | 1225x3960 | - | [dark](./dark/23-about-full.png) |
+| 22-shortcuts | Shortcuts: search on top, every shortcut in one table grouped by area, the global ones with key-cap recorders and switches, the rest fixed | 940x640 | - | [dark](./dark/22-shortcuts.png) |
+| 22-shortcuts-full | Shortcuts: search on top, every shortcut in one table grouped by area, the global ones with key-cap recorders and switches, the rest fixed, the whole page | 940x3000 | - | [dark](./dark/22-shortcuts-full.png) |
+| 22b-shortcuts-recording | Shortcuts with the dictation shortcut recording, Control and Option held | 940x640 | - | [dark](./dark/22b-shortcuts-recording.png) |
+| 22c-shortcuts-conflict | Shortcuts with Vidshot on Command-J: the amber conflict note and the count in the search bar | 940x640 | - | [dark](./dark/22c-shortcuts-conflict.png) |
+| 22d-shortcuts-search | Shortcuts filtered by a search for "meeting" | 940x640 | - | [dark](./dark/22d-shortcuts-search.png) |
+| 23-about | Settings window, About tab | 940x640 | - | [dark](./dark/23-about.png) |
+| 23-about-full | Settings window, About tab, the whole page | 940x3960 | - | [dark](./dark/23-about-full.png) |
+| 23e-sidebar-settings-update | Sidebar with an app update waiting: Chat and Terminal under App, then the one Settings row at the foot carrying the Update badge | 1225x800 | - | [dark](./dark/23e-sidebar-settings-update.png) |
+| 23f-settings-window-about-update | Settings window opened from the Settings row's Update badge: the About tab open, its dot in the toolbar, the update notice on the page | 940x640 | - | [dark](./dark/23f-settings-window-about-update.png) |
 | 23b-about-notices | All notices sheet from View notices: both MIT licenses at the top, then the third-party notices | 620x520 | - | [dark](./dark/23b-about-notices.png) |
 | 23c-about-notices-license-open | All notices sheet scrolled to the Inter entry with its full license text open | 620x520 | - | [dark](./dark/23c-about-notices-license-open.png) |
 | 23d-about-notices-model-terms | All notices sheet from View terms, opened at the model terms | 620x520 | - | [dark](./dark/23d-about-notices-model-terms.png) |
 | 24-time-turner | Time Turner page, experimental and off | 1225x800 | - | [dark](./dark/24-time-turner.png) |
 | 25-vidshots | Vidshots page, experimental, none yet | 1225x800 | - | [dark](./dark/25-vidshots.png) |
-| 26-settings-general | Settings, General section | 1225x800 | - | [dark](./dark/26-settings-general.png) |
-| 26-settings-general-full | Settings, General section, the whole page | 1225x830 | - | [dark](./dark/26-settings-general-full.png) |
-| 26b-settings-general-narrow | Settings, General section in a narrow window | 860x760 | - | [dark](./dark/26b-settings-general-narrow.png) |
-| 26c-settings-general-minimum | Settings, General section at the minimum window size, the sections in a menu | 520x600 | - | [dark](./dark/26c-settings-general-minimum.png) |
-| 26d-settings-search-floating | Settings searched for "floating": the pages that hold a match with their hit counts, and only the matching rows under their heading, the word tinted | 1225x800 | - | [dark](./dark/26d-settings-search-floating.png) |
-| 27-settings-dictation | Settings, Dictations section | 1225x800 | - | [dark](./dark/27-settings-dictation.png) |
-| 27-settings-dictation-full | Settings, Dictations section, the whole page | 1225x980 | - | [dark](./dark/27-settings-dictation-full.png) |
-| 28-settings-meetings | Settings, Meetings section | 1225x800 | - | [dark](./dark/28-settings-meetings.png) |
-| 28-settings-meetings-full | Settings, Meetings section, the whole page | 1225x2640 | - | [dark](./dark/28-settings-meetings-full.png) |
-| 28b-settings-meetings-narrow | Settings, Meetings section in a narrow window | 860x760 | - | [dark](./dark/28b-settings-meetings-narrow.png) |
-| 29-settings-appearance | Settings, Appearance section | 1225x800 | - | [dark](./dark/29-settings-appearance.png) |
-| 29-settings-appearance-full | Settings, Appearance section, the whole page | 1225x800 | - | [dark](./dark/29-settings-appearance-full.png) |
-| 30-settings-experimental | Settings, Experimental section | 1225x800 | - | [dark](./dark/30-settings-experimental.png) |
-| 30-settings-experimental-full | Settings, Experimental section, the whole page | 1225x1000 | - | [dark](./dark/30-settings-experimental-full.png) |
-| 31-models-dictation | Models: every model in one list by category, the first Dictation model in the pane | 1225x800 | - | [dark](./dark/31-models-dictation.png) |
-| 31b-models-downloading | Models with the live caption model downloading: the percent in its row, the bar in the pane, "Downloading 1 model" and Pause on the action bar | 1225x800 | - | [dark](./dark/31b-models-downloading.png) |
-| 31c-models-update | Models with a cleanup model one build behind: Update in blue, the notice in the pane, Update on Return | 1225x800 | - | [dark](./dark/31c-models-update.png) |
-| 31d-models-narrow | Models in a narrow window: the pane under a shorter list | 860x760 | - | [dark](./dark/31d-models-narrow.png) |
-| 31e-models-action-panel | Models with the action panel open for the selected model | 1225x800 | - | [dark](./dark/31e-models-action-panel.png) |
-| 31f-models-minimum | Models at the minimum window size: the sections in a menu beside the category chip | 520x600 | - | [dark](./dark/31f-models-minimum.png) |
-| 31g-models-status-column | Models list with the fixed status column before the glyph: status, logo and name on one line in every section, each name whole, setting values as borderless chips and the size at the right | 1225x800 | - | [dark](./dark/31g-models-status-column.png) |
-| 31h-models-language-chip-menu | Models row with the Language chip's one-level menu drawn open under the chip, the current value checked; the live chip opens the same list as a native menu | 1225x800 | - | [dark](./dark/31h-models-language-chip-menu.png) |
-| 31i-models-precision-download-pane | Models detail pane for Bodhan Flex: Language, Precision and Output each on their own line in one label column, the Language picker showing its value | 1225x800 | - | [dark](./dark/31i-models-precision-download-pane.png) |
-| 31j-models-row-chips-narrow | Models list in a narrow window: names stay whole, the sizes step aside and the chips step down to the first or none | 860x760 | - | [dark](./dark/31j-models-row-chips-narrow.png) |
-| 31k-models-chip-disabled | Models row for Bodhan Core while its variant downloads: the percent in the status column and the Precision chip disabled in tertiary ink | 1225x800 | - | [dark](./dark/31k-models-chip-disabled.png) |
-| 32-models-streaming | Models: every model in one list by category, the first Live meetings model in the pane | 1225x800 | - | [dark](./dark/32-models-streaming.png) |
-| 33-models-postprocessing | Models: every model in one list by category, the first Cleanup model in the pane | 1225x800 | - | [dark](./dark/33-models-postprocessing.png) |
-| 34-models-quill | Models: every model in one list by category, the first Quill model in the pane | 1225x800 | - | [dark](./dark/34-models-quill.png) |
-| 35-models-cotypist | Models: every model in one list by category, the first Cotypist model in the pane | 1225x800 | - | [dark](./dark/35-models-cotypist.png) |
+| 26-settings-general | Settings window, General tab | 940x640 | - | [dark](./dark/26-settings-general.png) |
+| 26-settings-general-full | Settings window, General tab, the whole page | 940x830 | - | [dark](./dark/26-settings-general-full.png) |
+| 26d-settings-search-floating | Settings window searched for "floating": the hit counts on the tabs, the matching rows under their heading with the word tinted, then the matching shortcuts | 940x640 | - | [dark](./dark/26d-settings-search-floating.png) |
+| 26e-settings-window-zoom | Settings window at 125 percent zoom, the window and its tabs grown with the main window's zoom | 1175x800 | - | [dark](./dark/26e-settings-window-zoom.png) |
+| 27-settings-dictation | Settings window, Dictations tab | 940x640 | - | [dark](./dark/27-settings-dictation.png) |
+| 27-settings-dictation-full | Settings window, Dictations tab, the whole page | 940x980 | - | [dark](./dark/27-settings-dictation-full.png) |
+| 28-settings-meetings | Settings window, Meetings tab | 940x640 | - | [dark](./dark/28-settings-meetings.png) |
+| 28-settings-meetings-full | Settings window, Meetings tab, the whole page | 940x2640 | - | [dark](./dark/28-settings-meetings-full.png) |
+| 29-settings-appearance | Settings window, Appearance tab | 940x640 | - | [dark](./dark/29-settings-appearance.png) |
+| 29-settings-appearance-full | Settings window, Appearance tab, the whole page | 940x800 | - | [dark](./dark/29-settings-appearance-full.png) |
+| 30-settings-experimental | Settings window, Experimental tab | 940x640 | - | [dark](./dark/30-settings-experimental.png) |
+| 30-settings-experimental-full | Settings window, Experimental tab, the whole page | 940x1000 | - | [dark](./dark/30-settings-experimental-full.png) |
+| 31-models-dictation | Models: every model in one list by category, the first Dictation model in the pane | 940x640 | - | [dark](./dark/31-models-dictation.png) |
+| 31b-models-downloading | Models with the live caption model downloading: the percent in its row, the bar in the pane, "Downloading 1 model" and Pause on the action bar | 940x640 | - | [dark](./dark/31b-models-downloading.png) |
+| 31c-models-update | Models with a cleanup model one build behind: Update in blue, the notice in the pane, Update on Return | 940x640 | - | [dark](./dark/31c-models-update.png) |
+| 31e-models-action-panel | Models with the action panel open for the selected model | 940x640 | - | [dark](./dark/31e-models-action-panel.png) |
+| 31g-models-status-column | Models list with the fixed status column before the glyph: status, logo and name on one line in every section, each name whole, setting values as borderless chips and the size at the right | 940x640 | - | [dark](./dark/31g-models-status-column.png) |
+| 31h-models-language-chip-menu | Models row with the Language chip's one-level menu drawn open under the chip, the current value checked; the live chip opens the same list as a native menu | 940x640 | - | [dark](./dark/31h-models-language-chip-menu.png) |
+| 31i-models-precision-download-pane | Models detail pane for Bodhan Flex: Language, Precision and Output each on their own line in one label column, the Language picker showing its value | 940x640 | - | [dark](./dark/31i-models-precision-download-pane.png) |
+| 31k-models-chip-disabled | Models row for Bodhan Core while its variant downloads: the percent in the status column and the Precision chip disabled in tertiary ink | 940x640 | - | [dark](./dark/31k-models-chip-disabled.png) |
+| 32-models-streaming | Models: every model in one list by category, the first Live meetings model in the pane | 940x640 | - | [dark](./dark/32-models-streaming.png) |
+| 33-models-postprocessing | Models: every model in one list by category, the first Cleanup model in the pane | 940x640 | - | [dark](./dark/33-models-postprocessing.png) |
+| 34-models-quill | Models: every model in one list by category, the first Quill model in the pane | 940x640 | - | [dark](./dark/34-models-quill.png) |
+| 35-models-cotypist | Models: every model in one list by category, the first Cotypist model in the pane | 940x640 | - | [dark](./dark/35-models-cotypist.png) |
 | 36-onboarding-welcome | Onboarding, step 1 of 7 (welcome), for dictation and meetings, with the shared tagline and the four use-case cards whose short subtitles stay inside their borders | 640x520 | - | [dark](./dark/36-onboarding-welcome.png) |
 | 37-onboarding-model | Onboarding, step 2 of 7 (model), for dictation and meetings | 640x520 | - | [dark](./dark/37-onboarding-model.png) |
 | 38-onboarding-hotkey | Onboarding, step 3 of 7 (hotkey), for dictation and meetings | 640x520 | - | [dark](./dark/38-onboarding-hotkey.png) |
