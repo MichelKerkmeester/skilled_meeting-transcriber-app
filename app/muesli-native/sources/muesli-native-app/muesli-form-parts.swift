@@ -4,8 +4,9 @@
 // SPDX-License-Identifier: MIT
 // The parts a guided editing form shares: a section header that names a block and says in one
 // line what it does, an inline callout that explains a rule or offers a next step, a group of
-// insert tags that put a token at the caret, and the title of a popover that holds a picker.
-// The anatomy follows Untitled UI's input label with hint text, its Alert and its Tags, with
+// insert tags that put a token at the caret, the title of a popover that holds a picker, and
+// the well of a multi-line field.
+// The anatomy follows Untitled UI's input label with hint text, its Alert, Tags and Textarea, with
 // React Aria's TagGroup for the tag keyboard. Every value is a theme role or a rem step.
 // MARK: - 1. IMPORTS
 import SwiftUI
@@ -231,5 +232,36 @@ struct MuesliPopoverTitle: View {
             }
             Spacer(minLength: 0)
         }
+    }
+}
+
+// MARK: - 6. TEXT AREA
+/// The well of a multi-line field and of read-only text shown in its place: the base surface
+/// with the field radius and the edge of `MuesliFieldStyle`, so an editor, its preview and the
+/// read-only copy of a starter read as the same kind of box as a one-line field. The edge
+/// follows the field's states: the resting edge, the focus ring and the invalid edge.
+struct MuesliTextAreaChrome: ViewModifier {
+    var isFocused = false
+    var isInvalid = false
+
+    func body(content: Content) -> some View {
+        let edge = MuesliFieldStyle.edge(chrome: .boxed, isFocused: isFocused, isInvalid: isInvalid)
+        content
+            .background(MuesliTheme.backgroundBase)
+            .clipShape(RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium))
+            .overlay {
+                if let edge {
+                    RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium)
+                        .strokeBorder(edge.color, lineWidth: edge.width)
+                        .allowsHitTesting(false)
+                }
+            }
+    }
+}
+
+extension View {
+    /// Draws the text-area well around a multi-line editor or a block of read-only text.
+    func muesliTextArea(isFocused: Bool = false, isInvalid: Bool = false) -> some View {
+        modifier(MuesliTextAreaChrome(isFocused: isFocused, isInvalid: isInvalid))
     }
 }

@@ -1972,7 +1972,7 @@ enum ScreenCatalog {
                 fixture.templatesRenderState = TemplatesPageRenderState(selection: Fixture.structuredTemplateID)
                 fixture.show(.templates)
             },
-            page("57f-templates-starter", "Templates page with the first built-in starter selected: the read-only detail with the starter callout, Duplicate to edit and Set as default, and its instructions and output layout in reading type") { fixture in
+            page("57f-templates-starter", "Templates page with the first built-in starter selected: the read-only detail with the starter callout, Duplicate to edit and Set as default, and its instructions and output layout under the editor's block headers, in the editor's text area and type") { fixture in
                 fixture.seedTemplates()
                 fixture.templatesRenderState = TemplatesPageRenderState(selection: MeetingTemplates.builtIns[0].id)
                 fixture.show(.templates)
@@ -2640,7 +2640,7 @@ enum ComponentCatalog {
                     row("child row") { MuesliTableChildRow(title: "Quillet design review", detail: "11 Dec", indent: 24) {}.frame(width: 420) }
                 })
             },
-            gallery("form-parts", "Guided form parts: the section header with its tag, caption and help line, the info and suggestion callouts with actions, the two insert tag groups, the popover title and the Menu panel trigger", width: 720) { _ in
+            gallery("form-parts", "Guided form parts: the section header with its tag, caption and help line, the info and suggestion callouts with actions, the two insert tag groups, the popover title, the Menu panel trigger and the text area at rest, focused and invalid", width: 720) { _ in
                 AnyView(VStack(alignment: .leading, spacing: 10) {
                     row("section header") {
                         MuesliFormSectionHeader("Instructions", caption: "What the model should write and how",
@@ -2676,6 +2676,18 @@ enum ComponentCatalog {
                     row("popover title") { MuesliPopoverTitle(title: "Icon", detail: "Checklist").frame(width: 260) }
                     row("menu button") {
                         MuesliMenuButton(itemID: "gallery-menu-button", title: "Start from a starter", sections: [])
+                    }
+                    row("text area") {
+                        Text("## Summary\n{{summary}}").font(MuesliTheme.font(size: 12, design: .monospaced))
+                            .frame(width: 440, alignment: .leading).padding(12).muesliTextArea()
+                    }
+                    row("text area, focused") {
+                        Text("## Summary\n{{summary}}").font(MuesliTheme.font(size: 12, design: .monospaced))
+                            .frame(width: 440, alignment: .leading).padding(12).muesliTextArea(isFocused: true)
+                    }
+                    row("text area, invalid") {
+                        Text("## Owner\n{{owner}}").font(MuesliTheme.font(size: 12, design: .monospaced))
+                            .frame(width: 440, alignment: .leading).padding(12).muesliTextArea(isInvalid: true)
                     }
                 })
             },

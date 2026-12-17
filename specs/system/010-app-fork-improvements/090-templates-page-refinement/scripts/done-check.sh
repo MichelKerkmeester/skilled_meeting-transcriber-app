@@ -39,14 +39,16 @@ blob() { git show "$1:$2" 2>/dev/null; }
 # writer's SIGPIPE as a miss.
 has() { grep -Fq -- "$3" <<< "$(blob "$1" "$2")"; }
 
-# 0. Code commit: the feature commit with the packet Spec trailer on this branch.
-CODE="$(git log HEAD --format=%H --grep='^Spec: system/010-app-fork-improvements/090-templates-page-refinement$' \
-  --grep='^feat(app): ' --all-match -n 1 2>/dev/null | sed -n '1p')"
+# 0. Code commit: the newest app code commit with the packet Spec trailer on this branch,
+# the feature commit or a later fix or style refinement of it, so the code, doc and render
+# legs read the code the renders were drawn from.
+CODE="$(git log HEAD -E --format=%H --grep='^Spec: system/010-app-fork-improvements/090-templates-page-refinement$' \
+  --grep='^(feat|fix|style)\(app\): ' --all-match -n 1 2>/dev/null | sed -n '1p')"
 if [ -n "$CODE" ] && git merge-base --is-ancestor "$BASE_COMMIT" "$CODE" 2>/dev/null; then
   say OK "code commit ${CODE:0:8} carries the packet Spec trailer and builds on $BASE_COMMIT"
 else
   CODE=""
-  say FAIL "no feat(app) commit on this branch carries the packet Spec trailer"
+  say FAIL "no feat, fix or style (app) commit on this branch carries the packet Spec trailer"
 fi
 
 # 1. Shared parts and the token in code.
@@ -54,13 +56,13 @@ leg=0
 if [ -n "$CODE" ]; then
   leg=1
   for want in "struct MuesliFormSectionHeader" "struct MuesliCallout" "struct MuesliTagGroup" "struct MuesliInsertTag" \
-              "struct MuesliPopoverTitle"; do
+              "struct MuesliPopoverTitle" "struct MuesliTextAreaChrome: ViewModifier"; do
     has "$CODE" "$PARTS" "$want" || leg=0
   done
   has "$CODE" "$MENU" "struct MuesliMenuButton: View" || leg=0
   has "$CODE" "$THEME" "var editorColumnMaxWidth: CGFloat { rem(760) }" || leg=0
 fi
-report "$leg" "form section header, callout, insert tag group, popover title, menu button and the editor column token are in the code commit"
+report "$leg" "form section header, callout, insert tag group, popover title, text area, menu button and the editor column token are in the code commit"
 
 # 2. The page in code: custom first, sidebar alignment, both heading levels, no native menu.
 leg=0
@@ -107,6 +109,12 @@ if [ -n "$CODE" ]; then
   has "$CODE" app/design-system/README.md "### Guided forms" || leg=0
   has "$CODE" app/design-system/README.md "- **Menu button.** \`MuesliMenuButton\`" || leg=0
   has "$CODE" app/design-system/README.md "Untitled UI" || leg=0
+  # Every part names its open-source reference with a link, in the README and the HTML.
+  has "$CODE" app/design-system/README.md "#### References" || leg=0
+  for part in "Section header" "Callout" "Insert tag group" "Popover title" "Menu button" "Text area"; do
+    grep -Eq "^- \*\*$part\*\* follows .*\]\(https://" <<< "$(blob "$CODE" app/design-system/README.md)" || leg=0
+  done
+  has "$CODE" app/design-system/muesli-design-system.html '<tr><th>Part</th><th>Tokens and values</th><th>Reference</th></tr>' || leg=0
   has "$CODE" app/design-system/muesli-design-system.html '<h3 id="guided-form">Guided Form</h3>' || leg=0
   has "$CODE" app/design-system/styles/mapping.md "Badge tag, as an insert chip" || leg=0
   has "$CODE" app/design-system/styles/mapping.md "Edge-highlight card, as an inline callout" || leg=0
