@@ -1,0 +1,67 @@
+---
+title: "Chat about meetings"
+description: "The chat window answers questions about saved meetings with a model that reads the conversations in the chosen scope."
+trigger_phrases:
+  - "chat about meetings"
+  - "ask a question about saved meetings"
+  - "meeting chat composer"
+  - "chat screen"
+version: 1.0.0.0
+---
+
+# Chat about meetings
+
+## 1. OVERVIEW
+
+The separate chat window answers questions about saved meetings with a model that reads the conversations in the chosen scope.
+
+A user opens it with "Chat" in the sidebar or Command-J. The Chat page retires as a destination, so the library stays reachable behind the non-modal chat window. The floating Ask panel over the action bar draws the same compact Raycast-style surface: a 44 point header, a gray question pill on plain streaming text, and a 44 point composer that grows to six lines behind a plus menu. The window's sidebar carries the chat history, search, day groups and item actions.
+
+---
+
+## 2. HOW IT WORKS
+
+The user types a question in the composer and presses Command-Return or the square send button, whose tooltip names `⌘↵` and `↵`; Return alone starts a new line. Escape stops an answer while it streams, and closes the window when idle. Find in chat opens from the header search button or Shift-Command-F, and the key belongs to no menu item. The coordinator refuses a question that runs past its length limit with "Keep your question within 2,000 characters."
+
+`MeetingChatCoordinator.send` saves the turn and starts the answer. While the answer runs, the newest line of the streaming answer fades at its foot, and `MeetingChatWaitingLabel` shows the phase text such as "Finding meeting context". For the phases "Contacting meeting AI", "Writing answer" and "Preparing answer" it shows a changing phrase from `MeetingChatWaitingStatus` instead; a real tool phase keeps its own label. The square send button turns into Stop for the length of the request. Reduce Motion removes the fade.
+
+The plus button opens Attach files, Choose meetings, @ Attach a meeting, Prepare a question and Skills. The two-line header title carries the model with its thinking level and the scope only when it is not the default, as two separate buttons. `ChatWindowController` opens one non-modal chat window above Skilled Transcriber only, at one remembered frame, and the sidebar Terminal row opens the same window in terminal mode.
+
+A finished answer appears in a `MeetingChatAnswerView` under its gray question pill. `MeetingChatView` marks a change of scope between turns with the turn label or with "Meeting context changed". When no meeting AI provider is connected, the view shows "Connect your meeting AI provider in AI Settings. Your question is saved here."
+
+---
+
+## 3. SOURCE FILES
+
+### Implementation
+
+| File | Layer | Role |
+|---|---|---|
+| `muesli-native/sources/muesli-native-app/meeting-chat-view.swift` | Handler | line 12: MeetingChatView draws the shared header, the turns and the composer |
+| `muesli-native/sources/muesli-native-app/chat-popover-chrome.swift` | Handler | `ChatHeaderBar`, `ChatMessageView`, `ChatComposerBar` and `ChatHistorySidebar` draw both surfaces |
+| `muesli-native/sources/muesli-native-app/chat-popover-metrics.swift` | Shared | `ChatPopoverMetrics` holds the 44 point header, the composer growth cap and the pill limit |
+| `muesli-native/sources/muesli-native-app/chat-window-controller.swift` | Handler | `ChatWindowController` opens the separate non-modal chat window at its remembered frame |
+| `muesli-native/sources/muesli-native-app/meeting-chat-coordinator.swift` | Shared | `send` reserves the turn and drives the answer |
+| `muesli-native/sources/muesli-native-app/meeting-chat-response-view.swift` | Shared | `MeetingChatAnswerView` renders the answer text |
+| `muesli-native/sources/muesli-native-app/dashboard-root-view.swift` | Handler | Draws the floating panel card over the action bar of the list screens |
+| `muesli-native/sources/muesli-core/meeting-chat-models.swift` | Shared | Holds the turn, the answer and the question length rule |
+
+### Validation And Tests
+
+| File | Type | Role |
+|---|---|---|
+| `muesli-native/tests/muesli-tests/meeting-chat-presentation-tests.swift` | Automated test | Calls `MeetingChatView.attributedAnswer` and `MeetingChatMentionQuery.find` |
+| `muesli-native/tests/muesli-tests/chat-popover-layout-tests.swift` | Automated test | Covers the popover metrics, growth cap, streaming fade, keys, window frame and page retirement |
+
+---
+
+## 4. SOURCE METADATA
+
+- Group: Meeting chat
+- Canonical catalog source: `feature-catalog.md`
+- Feature file path: `meeting-chat/meeting-chat.md`
+- Origin: upstream
+
+Related references:
+- [chat-scope.md](chat-scope.md) - Sets which meetings a conversation can search
+- [chat-citations.md](chat-citations.md) - Shows the sources behind each answer

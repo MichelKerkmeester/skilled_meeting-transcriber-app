@@ -1,0 +1,7 @@
+# Vendored, ported and generated sources that convention_check.py leaves out.
+# One path per line, a trailing slash marks a folder.
+muesli-native/sources/muesli-core/qwen3-asr/
+muesli-native/sources/muesli-llm/
+muesli-native/sources/gemma-audio-evaluation/
+ai-elements-swift/sources/ai-elements-swift/ai-icon.swift
+muesli-native/sources/muesli-native-app/whisper-preview-segment-seeker.swift

@@ -1,0 +1,25 @@
+{
+  "specFolder": "system/010-app-fork-improvements/057-raycast-shortcuts-table",
+  "description": "Shortcuts as one Raycast table grouped by area: a plain search by action or key, key-cap recorder cells for the global shortcuts, fixed keys marked as fixed, an amber conflict note and Reset to default in Command-K",
+  "keywords": [
+    "raycast",
+    "muesli",
+    "shortcuts",
+    "hotkey",
+    "recorder",
+    "conflict",
+    "table",
+    "layout"
+  ],
+  "lastUpdated": "2026-12-12T19:00:00.000Z",
+  "specId": "057",
+  "folderSlug": "raycast-shortcuts-table",
+  "parentChain": [
+    "personal",
+    "muesli",
+    "010-app-fork-improvements"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

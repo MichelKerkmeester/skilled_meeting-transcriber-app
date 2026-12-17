@@ -1,0 +1,22 @@
+{
+  "level": "2",
+  "specFolder": "system/010-app-fork-improvements/030-agent-terminal/001-skill-loading-proof",
+  "description": "Phase 1: skill-loading-proof",
+  "keywords": [
+    "phase",
+    "skill-loading-proof"
+  ],
+  "lastUpdated": "2026-12-09T08:03:54.081Z",
+  "specId": "001",
+  "folderSlug": "skill-loading-proof",
+  "parentChain": [
+    "personal",
+    "muesli",
+    "010-app-fork-improvements",
+    "030-agent-terminal"
+  ],
+  "memorySequence": 1,
+  "memoryNameHistory": [
+    "09-12-26_09-03__prove-the-skill-before-building-the-screen.md"
+  ]
+}

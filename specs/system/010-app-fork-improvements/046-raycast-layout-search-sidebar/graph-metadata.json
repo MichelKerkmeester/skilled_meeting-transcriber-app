@@ -1,0 +1,220 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/046-raycast-layout-search-sidebar",
+  "spec_folder": "system/010-app-fork-improvements/046-raycast-layout-search-sidebar",
+  "parent_id": "system/010-app-fork-improvements",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "raycast layout search sidebar",
+      "phase 46 raycast",
+      "global search scope menu",
+      "sidebar section headers",
+      "sidebar shortcut hints",
+      "raycast layout search sidebar plan",
+      "raycast layout search sidebar tasks",
+      "raycast layout search sidebar acceptance criteria",
+      "raycast layout search sidebar implementation summary",
+      "muesli search sidebar keyboard summary"
+    ],
+    "key_topics": [
+      "raycast",
+      "layout",
+      "search",
+      "sidebar",
+      "phase",
+      "global",
+      "scope",
+      "menu",
+      "section",
+      "headers",
+      "shortcut",
+      "hints"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md",
+      "scratch/046.patch.files.txt",
+      "scripts/fork.sh",
+      "scratch/046.patch"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "046.patch.files.txt",
+        "kind": "file",
+        "path": "scratch/046.patch.files.txt",
+        "source": "derived"
+      },
+      {
+        "name": "fork.sh",
+        "kind": "script",
+        "path": "scripts/fork.sh",
+        "source": "derived"
+      },
+      {
+        "name": "046.patch",
+        "kind": "file",
+        "path": "scratch/046.patch",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase Context",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Scope Boundary",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement The",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Swift Testing",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Overview Every",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "their",
+        "kind": "key_phrase",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "a",
+        "kind": "key_phrase",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Format",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Notation",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Gray New",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Completion Criteria",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "The global search panel carries a row of eleven scope chips that runs past the panel edge and scrolls sideways, and its results are three-line cards with a separate key legend",
+    "created_at": "2026-12-12T03:57:55.788Z",
+    "last_save_at": "2026-12-14T19:59:22.340Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:ed0667db3fd32da1eb311091b200f87064359d624cff0b86203971de34668aea",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "25fde03923f22c4ae4133aaf68dabfecd1e8f40516019e100a0b7898ac688022",
+      "plan.md": "2b31e356084b0a12aa7caf56c1d7fd5deba49fb941c841288a8e90fb74309c1c",
+      "tasks.md": "a299c00e09db755bc49b89c36f956cc3628d37826417ed9cc43e8ecbb47131d3",
+      "implementation-summary.md": "fe459d59b8b671ec3a3a52c48887e9d16f347e555dfde5bab1ec85492640baae"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

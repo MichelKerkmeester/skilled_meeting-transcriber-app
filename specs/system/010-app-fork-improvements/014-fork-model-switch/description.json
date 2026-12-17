@@ -1,0 +1,22 @@
+{
+  "level": "2",
+  "specFolder": "system/010-app-fork-improvements/014-fork-model-switch",
+  "description": "Phase 14: fork-model-switch",
+  "keywords": [
+    "phase",
+    "fork-model-switch"
+  ],
+  "lastUpdated": "2026-12-06T22:07:51.421Z",
+  "specId": "014",
+  "folderSlug": "fork-model-switch",
+  "parentChain": [
+    "personal",
+    "muesli",
+    "010-app-fork-improvements"
+  ],
+  "memorySequence": 2,
+  "memoryNameHistory": [
+    "06-12-26_21-22__phases-008-to-013-of-the-muesli-fork-packet-were.md",
+    "06-12-26_23-07__built-phase-014-of-the-muesli-fork-improvements.md"
+  ]
+}

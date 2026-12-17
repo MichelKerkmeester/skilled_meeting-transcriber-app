@@ -1,0 +1,230 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/016-speaker-identification/003-live-provisional-names",
+  "spec_folder": "system/016-speaker-identification/003-live-provisional-names",
+  "parent_id": "system/016-speaker-identification",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "live provisional names",
+      "phase 3 live provisional names",
+      "live speaker names",
+      "live provisional names plan",
+      "live provisional names tasks",
+      "live provisional names acceptance criteria",
+      "live provisional names goal",
+      "live provisional names implementation summary"
+    ],
+    "key_topics": [
+      "live",
+      "provisional",
+      "names",
+      "phase",
+      "speaker",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "goal",
+      "implementation",
+      "summary"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      "scratch/evidence.md",
+      "muesli-app/native/muesli-native/sources/muesli-core/live-speaker-grouper.swift",
+      "muesli-app/native/muesli-native/tests/muesli-tests/live-speaker-grouper-tests.swift",
+      "muesli-app/native/muesli-native/sources/muesli-core/system-chunk-purity.swift",
+      "muesli-app/native/muesli-native/tests/muesli-tests/system-chunk-purity-tests.swift",
+      "muesli-app/native/muesli-native/sources/muesli-native-app/transcription-runtime.swift",
+      "muesli-app/native/muesli-native/sources/muesli-native-app/live-speaker-naming.swift",
+      "muesli-app/native/muesli-native/sources/muesli-native-app/meeting-session.swift",
+      "muesli-app/native/muesli-native/tests/muesli-tests/live-speaker-naming-tests.swift",
+      "muesli-app/native/muesli-native/sources/muesli-native-app/muesli-controller.swift",
+      "muesli-app/native/muesli-native/sources/muesli-native-app/live-transcript-view.swift",
+      "scripts/fork.sh",
+      "muesli-app/fork/README.md",
+      "scratch/land-3A.diff"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "goal.md",
+        "kind": "doc",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "evidence.md",
+        "kind": "doc",
+        "path": "scratch/evidence.md",
+        "source": "derived"
+      },
+      {
+        "name": "live-speaker-grouper.swift",
+        "kind": "file",
+        "path": "muesli-app/native/muesli-native/sources/muesli-core/live-speaker-grouper.swift",
+        "source": "derived"
+      },
+      {
+        "name": "live-speaker-grouper-tests.swift",
+        "kind": "file",
+        "path": "muesli-app/native/muesli-native/tests/muesli-tests/live-speaker-grouper-tests.swift",
+        "source": "derived"
+      },
+      {
+        "name": "system-chunk-purity.swift",
+        "kind": "file",
+        "path": "muesli-app/native/muesli-native/sources/muesli-core/system-chunk-purity.swift",
+        "source": "derived"
+      },
+      {
+        "name": "system-chunk-purity-tests.swift",
+        "kind": "file",
+        "path": "muesli-app/native/muesli-native/tests/muesli-tests/system-chunk-purity-tests.swift",
+        "source": "derived"
+      },
+      {
+        "name": "transcription-runtime.swift",
+        "kind": "file",
+        "path": "muesli-app/native/muesli-native/sources/muesli-native-app/transcription-runtime.swift",
+        "source": "derived"
+      },
+      {
+        "name": "live-speaker-naming.swift",
+        "kind": "file",
+        "path": "muesli-app/native/muesli-native/sources/muesli-native-app/live-speaker-naming.swift",
+        "source": "derived"
+      },
+      {
+        "name": "meeting-session.swift",
+        "kind": "file",
+        "path": "muesli-app/native/muesli-native/sources/muesli-native-app/meeting-session.swift",
+        "source": "derived"
+      },
+      {
+        "name": "live-speaker-naming-tests.swift",
+        "kind": "file",
+        "path": "muesli-app/native/muesli-native/tests/muesli-tests/live-speaker-naming-tests.swift",
+        "source": "derived"
+      },
+      {
+        "name": "muesli-controller.swift",
+        "kind": "file",
+        "path": "muesli-app/native/muesli-native/sources/muesli-native-app/muesli-controller.swift",
+        "source": "derived"
+      },
+      {
+        "name": "live-transcript-view.swift",
+        "kind": "file",
+        "path": "muesli-app/native/muesli-native/sources/muesli-native-app/live-transcript-view.swift",
+        "source": "derived"
+      },
+      {
+        "name": "fork.sh",
+        "kind": "script",
+        "path": "scripts/fork.sh",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": "muesli-app/fork/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "land-3A.diff",
+        "kind": "file",
+        "path": "scratch/land-3A.diff",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Key Decisions",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Critical Dependencies",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "In Progress",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "Every remote line in the live transcript reads `Others` (`meeting-session.swift:1326`), whoever speaks",
+    "created_at": "2026-12-08T09:00:47Z",
+    "last_save_at": "2026-12-14T19:59:28.578Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:53f7583ca54adfeb219ec2d572010117a4523484c58af128474a4939ece523cd",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "5f0496e5fcc5c8e7dc45b5cf6e2e6e0b7d5a8d18c8dcc705188c5ac20ab21828",
+      "plan.md": "c6cd179ee1e1aa16108ad1028665af7abc856cc90c9e87da59df8ce317cac89c",
+      "tasks.md": "9990f3d8ca94dd8747aacb6d67c3a3dc85015583fd04e7d016a7cf40a35718bc",
+      "implementation-summary.md": "5ad9fc9794e2a3ec398f96d67f37c06a6c1b46c7ed00c261277e5824726d3c35"
+    },
+    "last_active_at": null
+  }
+}

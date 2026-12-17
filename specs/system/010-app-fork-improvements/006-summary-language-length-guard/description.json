@@ -1,0 +1,21 @@
+{
+  "level": "2",
+  "specFolder": "system/010-app-fork-improvements/006-summary-language-length-guard",
+  "description": "Phase 6: summary-language-length-guard",
+  "keywords": [
+    "phase",
+    "summary-language-length-guard"
+  ],
+  "lastUpdated": "2026-12-05T11:31:25.407Z",
+  "specId": "006",
+  "folderSlug": "summary-language-length-guard",
+  "parentChain": [
+    "personal",
+    "muesli",
+    "010-app-fork-improvements"
+  ],
+  "memorySequence": 1,
+  "memoryNameHistory": [
+    "05-12-26_12-31__planned-phase-006-summary-language-length-guard.md"
+  ]
+}

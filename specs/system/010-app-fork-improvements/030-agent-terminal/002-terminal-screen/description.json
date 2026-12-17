@@ -1,0 +1,24 @@
+{
+  "level": "2",
+  "specFolder": "system/010-app-fork-improvements/030-agent-terminal/002-terminal-screen",
+  "description": "Phase 2: terminal-screen",
+  "keywords": [
+    "phase",
+    "terminal-screen"
+  ],
+  "lastUpdated": "2026-12-09T22:11:38.012Z",
+  "specId": "002",
+  "folderSlug": "terminal-screen",
+  "parentChain": [
+    "personal",
+    "muesli",
+    "010-app-fork-improvements",
+    "030-agent-terminal"
+  ],
+  "memorySequence": 3,
+  "memoryNameHistory": [
+    "09-12-26_14-27__install-the-phase-2-build-for-the-manual-check.md",
+    "09-12-26_15-12__move-the-agent-terminal-into-the-chat-page-as-a.md",
+    "09-12-26_23-11__redesign-the-agent-terminal-setup-screen-and-the.md"
+  ]
+}

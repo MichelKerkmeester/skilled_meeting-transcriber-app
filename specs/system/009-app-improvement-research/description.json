@@ -1,0 +1,22 @@
+{
+  "level": "1",
+  "specFolder": "system/009-app-improvement-research",
+  "description": "Muesli app improvement research",
+  "keywords": [
+    "muesli",
+    "app",
+    "improvement",
+    "research"
+  ],
+  "lastUpdated": "2026-12-04T19:46:08.453Z",
+  "specId": "009",
+  "folderSlug": "app-improvement-research",
+  "parentChain": [
+    "personal",
+    "muesli"
+  ],
+  "memorySequence": 1,
+  "memoryNameHistory": [
+    "04-12-26_20-46__deep-research-fan-out-completed-40-iterations.md"
+  ]
+}

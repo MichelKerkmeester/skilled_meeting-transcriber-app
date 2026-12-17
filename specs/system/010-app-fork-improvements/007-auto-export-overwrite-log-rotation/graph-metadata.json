@@ -1,0 +1,225 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/007-auto-export-overwrite-log-rotation",
+  "spec_folder": "system/010-app-fork-improvements/007-auto-export-overwrite-log-rotation",
+  "parent_id": "system/010-app-fork-improvements",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "auto export overwrite log rotation",
+      "phase 7 auto export overwrite log rotation",
+      "auto export overwrite log rotation plan",
+      "auto export overwrite log rotation tasks",
+      "auto export overwrite log rotation acceptance criteria",
+      "packet goal",
+      "durable directive",
+      "completion criteria",
+      "goal binding",
+      "auto export overwrite log rotation implementation summary"
+    ],
+    "key_topics": [
+      "auto",
+      "export",
+      "overwrite",
+      "log",
+      "rotation",
+      "phase",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "packet",
+      "goal"
+    ],
+    "importance_tier": "normal",
+    "status": "draft",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      "scripts/fork.sh",
+      "muesli-app/fork/README.md",
+      "references/history-and-open-items.md",
+      "scratch/baseline.txt",
+      "scripts/export_notes.py",
+      "scripts/file_new_meeting.py",
+      "scratch/install-B.txt"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "goal.md",
+        "kind": "doc",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "fork.sh",
+        "kind": "script",
+        "path": "scripts/fork.sh",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": "muesli-app/fork/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "history-and-open-items.md",
+        "kind": "doc",
+        "path": "references/history-and-open-items.md",
+        "source": "derived"
+      },
+      {
+        "name": "baseline.txt",
+        "kind": "file",
+        "path": "scratch/baseline.txt",
+        "source": "derived"
+      },
+      {
+        "name": "export_notes.py",
+        "kind": "file",
+        "path": "scripts/export_notes.py",
+        "source": "derived"
+      },
+      {
+        "name": "file_new_meeting.py",
+        "kind": "file",
+        "path": "scripts/file_new_meeting.py",
+        "source": "derived"
+      },
+      {
+        "name": "install-B.txt",
+        "kind": "file",
+        "path": "scratch/install-B.txt",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase Context This",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Scope Boundary",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Deliberate Divergence From Upstream",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Swift Testing",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Overview Give",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Pattern Write",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "`writeMarkdown` and `writeReservedFile` reserve a new path with `OEXCL` and append `-2`, `-3` and so on when the name exists (`MeetingMarkdownAutoExporter.swift:107-134,155-180`)",
+    "created_at": "2026-12-05T11:11:23Z",
+    "last_save_at": "2026-12-14T19:59:14.285Z",
+    "save_lineage": "same_pass",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:29643875a58ea137602fbad8c468feea13627aaab5b2f87af0ad41b556606787",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "8aff156e9a4962d0bfbbac2fbc250a497d1742a725c500aac554a0d343a02ff5",
+      "plan.md": "b373cb414ae08f9504de0e07b836702116b6ab4dc5338ecd7fafafe5e47fc455",
+      "tasks.md": "744265d232b34585b6624b6d0900bc6e4390355a9045c2ad94f3ec4e071bd5de",
+      "implementation-summary.md": "a281c5ba25a46d14578501c38a5229a0e98f81e5a5b9cc4c1339c9b4a41746b2"
+    },
+    "last_active_at": null
+  }
+}

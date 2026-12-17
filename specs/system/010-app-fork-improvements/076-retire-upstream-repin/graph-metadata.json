@@ -1,0 +1,236 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/076-retire-upstream-repin",
+  "spec_folder": "system/010-app-fork-improvements/076-retire-upstream-repin",
+  "parent_id": "system/010-app-fork-improvements",
+  "children_ids": [],
+  "migrated": true,
+  "migration_source": "legacy",
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "retire upstream repin",
+      "phase 76 retire repin",
+      "remove upstream merge tooling",
+      "upstream ideas only",
+      "delete UPSTREAM.json",
+      "fork repin retirement",
+      "retire upstream repin plan",
+      "phase 76 plan",
+      "retire upstream repin tasks",
+      "phase 76 tasks",
+      "retire upstream repin acceptance criteria",
+      "phase 76 acceptance criteria"
+    ],
+    "key_topics": [
+      "retire",
+      "upstream",
+      "repin",
+      "phase",
+      "remove",
+      "merge",
+      "tooling",
+      "ideas",
+      "only",
+      "delete",
+      "json",
+      "fork"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      "scripts/fork.sh",
+      "scripts/README.md",
+      "references/system-map.md",
+      "muesli-app/changelog/README.md",
+      "references/upstream-ideas.md",
+      "references/README.md",
+      "references/history-and-open-items.md",
+      "scripts/done-check.sh",
+      "changelog/v1.1.4.0.md",
+      "muesli-app/native/muesli-native/tests/muesli-tests/fork-query-plan-tests.swift",
+      "muesli-app/native/ai-elements-swift/tests/ai-elements-swift-tests/README.md",
+      "muesli-app/fork/README.md",
+      "muesli-app/fork/conversion/exclusions.txt",
+      "muesli-app/fork/conversion/README.md"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "goal.md",
+        "kind": "doc",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "fork.sh",
+        "kind": "script",
+        "path": "scripts/fork.sh",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": "scripts/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "system-map.md",
+        "kind": "doc",
+        "path": "references/system-map.md",
+        "source": "derived"
+      },
+      {
+        "name": "upstream-ideas.md",
+        "kind": "doc",
+        "path": "references/upstream-ideas.md",
+        "source": "derived"
+      },
+      {
+        "name": "history-and-open-items.md",
+        "kind": "doc",
+        "path": "references/history-and-open-items.md",
+        "source": "derived"
+      },
+      {
+        "name": "done-check.sh",
+        "kind": "script",
+        "path": "scripts/done-check.sh",
+        "source": "derived"
+      },
+      {
+        "name": "v1.1.4.0.md",
+        "kind": "doc",
+        "path": "changelog/v1.1.4.0.md",
+        "source": "derived"
+      },
+      {
+        "name": "fork-query-plan-tests.swift",
+        "kind": "file",
+        "path": "muesli-app/native/muesli-native/tests/muesli-tests/fork-query-plan-tests.swift",
+        "source": "derived"
+      },
+      {
+        "name": "exclusions.txt",
+        "kind": "file",
+        "path": "muesli-app/fork/conversion/exclusions.txt",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase Context",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Scope Boundary",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Skilled Transcriber",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Overview The",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "The fork still carries the machinery of a source it no longer merges",
+    "created_at": "2026-12-14T20:30:00.000Z",
+    "last_save_at": "2026-12-16T22:13:59.063Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:95b825d6a9ca854062c68b071d1c129d726d065718cee734edbf58d247f56739",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "b82fd8838715ff6b2e9e82f3ad6f094454bb85ee539f68ef534e5f0bb5e32692",
+      "plan.md": "9c4bdb32b16081e9357daf0fc62c3f5088ea82873ce743369c018a9f95d5c5d2",
+      "tasks.md": "25dc1568434a136ff60f18e2ce6814c12c9493ecadbe07e369213e480ff9b743",
+      "implementation-summary.md": "943e7ff501fd1c0074c32b20afce42fa850c03a97e6ac2245aaefaf64941ffe9"
+    },
+    "last_active_at": null
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "specFolder": "system/010-app-fork-improvements/075-sk-code-alignment",
+  "description": "All code aligned with sk-code, and the stacks sk-code does not own yet, Swift first, added to it as a full language surface in the shared Skilled repo, then this repo's code aligned to that surface. Upstream-derived code is our own code and follows the rules, with legal notices kept",
+  "keywords": [
+    "sk code",
+    "swift surface",
+    "code conventions",
+    "language standards",
+    "ratchet",
+    "convention checker"
+  ],
+  "lastUpdated": "2026-12-14T19:45:00.000Z",
+  "specId": "075",
+  "folderSlug": "sk-code-alignment",
+  "parentChain": [
+    "personal",
+    "muesli",
+    "010-app-fork-improvements"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

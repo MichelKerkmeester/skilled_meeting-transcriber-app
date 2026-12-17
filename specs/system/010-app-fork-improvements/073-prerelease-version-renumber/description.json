@@ -1,0 +1,23 @@
+{
+  "specFolder": "system/010-app-fork-improvements/073-prerelease-version-renumber",
+  "description": "Renumber the skill changelog from 1.x to a pre-release 0.1.x line in patch steps, anchor SKILL.md at 0.1.5.0, name every version string, lean the app changelog to its own 0.1.x line with the upstream base in the README, and leave the bundle question open",
+  "keywords": [
+    "version renumber",
+    "changelog",
+    "prerelease",
+    "semantic version",
+    "SKILL.md version",
+    "app changelog"
+  ],
+  "lastUpdated": "2026-12-14T18:00:00.000Z",
+  "specId": "073",
+  "folderSlug": "prerelease-version-renumber",
+  "parentChain": [
+    "personal",
+    "muesli",
+    "010-app-fork-improvements"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

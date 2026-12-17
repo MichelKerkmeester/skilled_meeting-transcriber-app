@@ -1,0 +1,224 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/004-template-transfer-snapshot-fallback",
+  "spec_folder": "system/010-app-fork-improvements/004-template-transfer-snapshot-fallback",
+  "parent_id": "system/010-app-fork-improvements",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "template transfer snapshot fallback",
+      "phase 4 template transfer snapshot fallback",
+      "template transfer snapshot fallback plan",
+      "template transfer snapshot fallback tasks",
+      "template transfer snapshot fallback acceptance criteria",
+      "packet goal",
+      "durable directive",
+      "completion criteria",
+      "goal binding",
+      "template transfer snapshot fallback implementation summary"
+    ],
+    "key_topics": [
+      "template",
+      "transfer",
+      "snapshot",
+      "fallback",
+      "phase",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "packet",
+      "goal",
+      "durable"
+    ],
+    "importance_tier": "normal",
+    "status": "draft",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      "scripts/fork.sh",
+      "muesli-app/fork/README.md",
+      "references/history-and-open-items.md",
+      "scratch/baseline.txt",
+      "scripts/file_new_meeting.py",
+      "specs/system/010-app-fork-improvements/007-auto-export-overwrite-log-rotation/scratch/install-B.txt"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "goal.md",
+        "kind": "doc",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "fork.sh",
+        "kind": "script",
+        "path": "scripts/fork.sh",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": "muesli-app/fork/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "history-and-open-items.md",
+        "kind": "doc",
+        "path": "references/history-and-open-items.md",
+        "source": "derived"
+      },
+      {
+        "name": "baseline.txt",
+        "kind": "file",
+        "path": "scratch/baseline.txt",
+        "source": "derived"
+      },
+      {
+        "name": "file_new_meeting.py",
+        "kind": "file",
+        "path": "scripts/file_new_meeting.py",
+        "source": "derived"
+      },
+      {
+        "name": "install-B.txt",
+        "kind": "file",
+        "path": "specs/system/010-app-fork-improvements/007-auto-export-overwrite-log-rotation/scratch/install-B.txt",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase Context This",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Scope Boundary",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Swift Testing",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Overview Copy",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Pattern Portable",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Key Components",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "A custom template lives only in the app config of one Mac (`Models.swift:2386`)",
+    "created_at": "2026-12-05T11:11:21Z",
+    "last_save_at": "2026-12-14T19:59:14.251Z",
+    "save_lineage": "same_pass",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:51820728eef0de10e89c847a743144ac67445cf1a7149b0e53e763edf0e03d70",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "5652190711601aa394f066e118318ba0acbfcc179aee33eb83794956776ee073",
+      "plan.md": "d7e30d546ade2f8c60c42aee426eb93797bdcfecb271ee2a925b8d6f7e483a36",
+      "tasks.md": "9562a49eb785a6aa65ed6ba01ad4eab6ad9dade9e0eb0e9ce9cc017d640c0d96",
+      "implementation-summary.md": "4af7f8de531892c25471e653e4f5ee498bc93a55578a41c8f33c07fe96bba8e9"
+    },
+    "last_active_at": null
+  }
+}

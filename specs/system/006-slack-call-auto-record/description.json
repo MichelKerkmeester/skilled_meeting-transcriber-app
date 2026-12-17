@@ -1,0 +1,29 @@
+{
+  "level": "2",
+  "specFolder": "system/006-slack-call-auto-record",
+  "description": "Fork Muesli so a detected Slack huddle starts recording without a click",
+  "keywords": [
+    "fork",
+    "muesli",
+    "detected",
+    "slack",
+    "huddle",
+    "starts",
+    "recording",
+    "without",
+    "click"
+  ],
+  "lastUpdated": "2026-12-09T06:48:44.505Z",
+  "specId": "006",
+  "folderSlug": "slack-call-auto-record",
+  "parentChain": [
+    "personal",
+    "muesli"
+  ],
+  "memorySequence": 3,
+  "memoryNameHistory": [
+    "09-12-26_07-48__adopted-the-operator-answers-of-session-fdd43528.md",
+    "09-12-26_07-48__slack-call-auto-record-decisions-from-the-2026-12.md",
+    "09-12-26_07-48__slack-call-auto-record-decisions-from-the-2026-12.md"
+  ]
+}

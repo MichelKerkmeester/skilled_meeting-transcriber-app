@@ -1,0 +1,22 @@
+{
+  "level": "2",
+  "specFolder": "system/010-app-fork-improvements/024-conversation-scenarios",
+  "description": "Phase 24: conversation-scenarios",
+  "keywords": [
+    "phase",
+    "conversation-scenarios"
+  ],
+  "lastUpdated": "2026-12-08T22:48:04.988Z",
+  "specId": "024",
+  "folderSlug": "conversation-scenarios",
+  "parentChain": [
+    "personal",
+    "muesli",
+    "010-app-fork-improvements"
+  ],
+  "memorySequence": 2,
+  "memoryNameHistory": [
+    "08-12-26_23-10__wrote-the-rule-list-and-specs-collected-12.md",
+    "08-12-26_23-48__phase-024-conversation-scenarios-built-and.md"
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "specFolder": "system/020-generic-identity-cleanup",
+  "description": "Genericize operator and organization references across the Muesli repository",
+  "keywords": [
+    "genericize",
+    "operator",
+    "organization",
+    "references",
+    "across",
+    "muesli",
+    "repository"
+  ],
+  "lastUpdated": "2026-12-15T22:18:42.042Z",
+  "specId": "020",
+  "folderSlug": "generic-identity-cleanup",
+  "parentChain": [
+    "system"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "1"
+}

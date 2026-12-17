@@ -1,0 +1,277 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/081-public-readme-and-docs-marketing",
+  "spec_folder": "system/010-app-fork-improvements/081-public-readme-and-docs-marketing",
+  "parent_id": "system/010-app-fork-improvements",
+  "children_ids": [],
+  "migrated": true,
+  "migration_source": "legacy",
+  "manual": {
+    "depends_on": [
+      {
+        "packet_id": "system/010-app-fork-improvements/078-fork-rebrand-and-sponsor-removal",
+        "reason": "The README and About copy carry the Skilled Transcriber name and the re-rendered screenshots from tier 1.",
+        "source": "spec.md",
+        "spec_folder": "system/010-app-fork-improvements/078-fork-rebrand-and-sponsor-removal",
+        "title": "fork-rebrand-and-sponsor-removal"
+      },
+      {
+        "packet_id": "system/010-app-fork-improvements/074-flatten-app-layout",
+        "reason": "The screenshot library path and every doc path move to app/ with the flatten.",
+        "source": "spec.md",
+        "spec_folder": "system/010-app-fork-improvements/074-flatten-app-layout",
+        "title": "flatten-app-layout"
+      },
+      {
+        "packet_id": "system/010-app-fork-improvements/072-app-docs-to-skill-references",
+        "reason": "Packet 072 rewrites the front pages, sets the no-emoji H2 rule, moves the user guide and deletes 48 docs items.",
+        "source": "spec.md",
+        "spec_folder": "system/010-app-fork-improvements/072-app-docs-to-skill-references",
+        "title": "app-docs-to-skill-references"
+      },
+      {
+        "packet_id": "system/010-app-fork-improvements/079-public-release-and-licensing",
+        "reason": "Packet 079 owns THIRD-PARTY-NOTICES, the upstream MIT notice and the credits wording the README links.",
+        "source": "spec.md",
+        "spec_folder": "system/010-app-fork-improvements/079-public-release-and-licensing",
+        "title": "public-release-and-licensing"
+      }
+    ],
+    "supersedes": [],
+    "related_to": [
+      {
+        "packet_id": "system/010-app-fork-improvements/037-screenshot-reference",
+        "reason": "The fixture-only screenshot library and render harness this README embeds.",
+        "source": "spec.md",
+        "spec_folder": "system/010-app-fork-improvements/037-screenshot-reference",
+        "title": "screenshot-reference"
+      },
+      {
+        "packet_id": "system/010-app-fork-improvements/071-models-list-row-fields",
+        "reason": "The Models row change that re-renders the Models shots the README uses.",
+        "source": "spec.md",
+        "spec_folder": "system/010-app-fork-improvements/071-models-list-row-fields",
+        "title": "models-list-row-fields"
+      }
+    ]
+  },
+  "derived": {
+    "trigger_phrases": [
+      "public readme and docs marketing",
+      "phase 81 public readme",
+      "skilled transcriber readme",
+      "root readme marketing style",
+      "readme screenshots",
+      "stale readme image check",
+      "public readme and docs marketing plan",
+      "phase 81 plan",
+      "public readme and docs marketing tasks",
+      "public readme and docs marketing acceptance criteria",
+      "skilled transcriber readme acceptance criteria",
+      "packet goal"
+    ],
+    "key_topics": [
+      "public",
+      "readme",
+      "docs",
+      "marketing",
+      "phase",
+      "skilled",
+      "transcriber",
+      "root",
+      "style",
+      "screenshots",
+      "stale",
+      "image"
+    ],
+    "importance_tier": "normal",
+    "status": "planned",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "muesli-app/assets/screenshots/screens/index.md",
+      "muesli-app/AGENTS.md",
+      "muesli-app/README.md",
+      "muesli-app/CONTRIBUTING.md",
+      "changelog/README.md",
+      "muesli-app/changelog/README.md",
+      ".github/PULL_REQUEST_TEMPLATE.md",
+      ".github/workflows/README.md",
+      ".github/workflows/conversion-tools.yml",
+      "muesli-app/native/muesli-native/sources/muesli-native-app/about-view.swift",
+      "assets/export-footer.txt",
+      "scripts/fork.sh",
+      "specs/system/010-app-fork-improvements/059-ui-ux-improvement-loop/scripts/gate.sh",
+      "specs/system/010-app-fork-improvements/wednesday-queue.md"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "goal.md",
+        "kind": "doc",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "index.md",
+        "kind": "doc",
+        "path": "muesli-app/assets/screenshots/screens/index.md",
+        "source": "derived"
+      },
+      {
+        "name": "AGENTS.md",
+        "kind": "doc",
+        "path": "muesli-app/AGENTS.md",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": "muesli-app/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "CONTRIBUTING.md",
+        "kind": "doc",
+        "path": "muesli-app/CONTRIBUTING.md",
+        "source": "derived"
+      },
+      {
+        "name": "PULL_REQUEST_TEMPLATE.md",
+        "kind": "doc",
+        "path": ".github/PULL_REQUEST_TEMPLATE.md",
+        "source": "derived"
+      },
+      {
+        "name": "conversion-tools.yml",
+        "kind": "config",
+        "path": ".github/workflows/conversion-tools.yml",
+        "source": "derived"
+      },
+      {
+        "name": "about-view.swift",
+        "kind": "file",
+        "path": "muesli-app/native/muesli-native/sources/muesli-native-app/about-view.swift",
+        "source": "derived"
+      },
+      {
+        "name": "export-footer.txt",
+        "kind": "file",
+        "path": "assets/export-footer.txt",
+        "source": "derived"
+      },
+      {
+        "name": "fork.sh",
+        "kind": "script",
+        "path": "scripts/fork.sh",
+        "source": "derived"
+      },
+      {
+        "name": "gate.sh",
+        "kind": "script",
+        "path": "specs/system/010-app-fork-improvements/059-ui-ux-improvement-loop/scripts/gate.sh",
+        "source": "derived"
+      },
+      {
+        "name": "wednesday-queue.md",
+        "kind": "doc",
+        "path": "specs/system/010-app-fork-improvements/wednesday-queue.md",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Market Skilled Transcriber",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase Context",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Scope Boundary",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "How Skilled Transcriber",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "The repository is public on GitHub as `MichelKerkmeester/meeting-transcription-agent-cli-skill`, and its front page does not advertise the product",
+    "created_at": "2026-12-14T23:40:00.000Z",
+    "last_save_at": "2026-12-16T16:42:43.124Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": "2026-12-14T23:40:00.000Z",
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md"
+    ],
+    "source_fingerprint": "sha256:9439d6aef6a8528c01c92d4060045f48a3dd9ca943e96d826f624776c2ebe938",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "af2390c4e028ac2c64a6a3f27a73dd79155d00307bbe5dc9a25645215504b45e",
+      "plan.md": "d7636fe78c699948c1b8af1041b3c741cc7f85a6bb9fed537597738b270bbf33",
+      "tasks.md": "0ab77d002f24c500a2aa4261af84369d19cdbd95c3a33cb99ffac4bbd90af871"
+    },
+    "last_active_at": null
+  }
+}

@@ -1,0 +1,243 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/065-meetings-folders-navigation",
+  "spec_folder": "system/010-app-fork-improvements/065-meetings-folders-navigation",
+  "parent_id": "system/010-app-fork-improvements",
+  "status_review_required": true,
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": [
+      {
+        "packet_id": "system/010-app-fork-improvements/064-meeting-now-overlay",
+        "reason": "Both plan the Meetings surface and share the Raycast list style and render harness.",
+        "source": "spec.md",
+        "spec_folder": "system/010-app-fork-improvements/064-meeting-now-overlay",
+        "title": "meeting-now-overlay"
+      }
+    ]
+  },
+  "derived": {
+    "trigger_phrases": [
+      "meetings folders navigation",
+      "phase 65 meetings folders",
+      "group meetings by folder",
+      "folders page",
+      "meetings group by",
+      "meetings folders navigation plan",
+      "group meetings by folder plan",
+      "meetings folders navigation tasks",
+      "meetings folders navigation acceptance criteria",
+      "packet goal",
+      "durable directive",
+      "completion criteria"
+    ],
+    "key_topics": [
+      "meetings",
+      "folders",
+      "navigation",
+      "phase",
+      "group",
+      "folder",
+      "page",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "packet"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      "scripts/fork.sh",
+      "app/muesli-native/sources/muesli-native-app/meetings-list-layout.swift",
+      "app/muesli-native/sources/muesli-native-app/meetings-view.swift",
+      "app/muesli-native/tests/muesli-tests/meetings-list-layout-tests.swift",
+      "app/muesli-native/tests/muesli-tests/meetings-navigation-tests.swift",
+      "app/muesli-native/tests/muesli-tests/screenshot-reference-render-tests.swift",
+      "app/feature-catalog/meetings-library/meeting-folders.md",
+      "app/feature-catalog/meetings-library/meetings-screen.md",
+      "app/feature-catalog/meetings-library/meetings-list-keyboard.md",
+      "app/feature-catalog/meetings-library/today-overview.md",
+      "app/manual-testing-playbook/meetings-library/meeting-folders.md",
+      "app/changelog/v0.1.1.0.md",
+      "app/changelog/README.md",
+      "specs/system/010-app-fork-improvements/065-meetings-folders-navigation/plan.md"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "specs/system/010-app-fork-improvements/065-meetings-folders-navigation/plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "goal.md",
+        "kind": "doc",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "fork.sh",
+        "kind": "script",
+        "path": "scripts/fork.sh",
+        "source": "derived"
+      },
+      {
+        "name": "meetings-list-layout.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/meetings-list-layout.swift",
+        "source": "derived"
+      },
+      {
+        "name": "meetings-view.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/meetings-view.swift",
+        "source": "derived"
+      },
+      {
+        "name": "meetings-list-layout-tests.swift",
+        "kind": "file",
+        "path": "app/muesli-native/tests/muesli-tests/meetings-list-layout-tests.swift",
+        "source": "derived"
+      },
+      {
+        "name": "meetings-navigation-tests.swift",
+        "kind": "file",
+        "path": "app/muesli-native/tests/muesli-tests/meetings-navigation-tests.swift",
+        "source": "derived"
+      },
+      {
+        "name": "screenshot-reference-render-tests.swift",
+        "kind": "file",
+        "path": "app/muesli-native/tests/muesli-tests/screenshot-reference-render-tests.swift",
+        "source": "derived"
+      },
+      {
+        "name": "meeting-folders.md",
+        "kind": "doc",
+        "path": "app/feature-catalog/meetings-library/meeting-folders.md",
+        "source": "derived"
+      },
+      {
+        "name": "meetings-screen.md",
+        "kind": "doc",
+        "path": "app/feature-catalog/meetings-library/meetings-screen.md",
+        "source": "derived"
+      },
+      {
+        "name": "meetings-list-keyboard.md",
+        "kind": "doc",
+        "path": "app/feature-catalog/meetings-library/meetings-list-keyboard.md",
+        "source": "derived"
+      },
+      {
+        "name": "today-overview.md",
+        "kind": "doc",
+        "path": "app/feature-catalog/meetings-library/today-overview.md",
+        "source": "derived"
+      },
+      {
+        "name": "v0.1.1.0.md",
+        "kind": "doc",
+        "path": "app/changelog/v0.1.1.0.md",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": "app/changelog/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase Context",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Scope Boundary",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Decision State",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "The Meetings page gains a Group by Date or Folder switch in its search row, and the sidebar folders stay as filters.",
+    "created_at": "2026-12-14T13:30:00.000Z",
+    "last_save_at": "2026-12-17T07:39:44.802Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:775cc3ad02b56e955715c1cc9a476a70e9e0e61953d771860547587a1265501a",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "0685e321520d71d5987a59298a7f7eb6cd728573d04e3c1805e603d961aafc96",
+      "plan.md": "20e17009cd3e656a31390c52baa89cf86a5803821b611f84a854d8412640d558",
+      "tasks.md": "cc9d5e0ea95aab8c0d80d345881998dff6efb4c74f3866530137ffd0844d2935",
+      "implementation-summary.md": "3c4a2bb371a30600829849c676e2033b069ba3bf683189a14f15da6ba9456f44"
+    },
+    "last_active_at": null
+  }
+}

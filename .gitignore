@@ -1,0 +1,86 @@
+# OS-generated files
+.DS_Store
+
+# context/: reference material for the AI stays on this machine. The folder, .gitkeep and README.md are tracked
+/context/*
+!/context/.gitkeep
+!/context/README.md
+
+# local-settings.json: names used by the filing rules stay on this machine
+/local-settings.json
+
+# meeting-notes/: Muesli auto-exports each finished meeting's notes here. Meeting content is never committed
+/meeting-notes/
+
+# Database copies and a copied config.json hold meeting content or machine settings, so they never enter the repository
+*.db
+*.db-wal
+*.db-shm
+/config.json
+
+# Spec folders are tracked; this overrides the global /specs ignore
+!/specs/
+
+# specs/system/context/: cloned competitor repositories for research. Third-party code with its own licences, never committed
+/specs/system/context/
+
+# specs/personal/: spec folders about this one setup stay on this machine. The track, .gitkeep and README.md are tracked
+/specs/personal/*
+!/specs/personal/.gitkeep
+!/specs/personal/README.md
+!/specs/personal/z_archive/
+/specs/personal/z_archive/*
+!/specs/personal/z_archive/.gitkeep
+!/specs/personal/z_archive/README.md
+
+# specs/system/: the Muesli app and skill spec packets are tracked so the work is reviewable.
+# The heavy and machine-local parts stay on this machine: session clones and review lineages, scratch
+# patches, logs, screenshots, renders and recordings. Only packet documents and small hand-written
+# docs ship, which keeps the tracks around 7 MB instead of the 2.3 GB on disk. No document over 500 KB
+# is in the tracked set; if one grows past that, name its path here.
+/specs/system/**/scratch/
+/specs/system/**/logs/
+/specs/system/**/context/
+/specs/system/**/review/
+/specs/system/**/review-archive/
+/specs/system/**/research/
+/specs/system/**/research_archive/
+/specs/system/**/lineages/
+/specs/system/**/nodes/
+/specs/system/**/renders/
+/specs/system/**/screens/
+/specs/system/**/upstream/
+/specs/system/**/*.patch
+/specs/system/**/*.png
+/specs/system/**/*.jpg
+/specs/system/**/*.jpeg
+/specs/system/**/*.gif
+/specs/system/**/*.webp
+/specs/system/**/*.frame
+/specs/system/**/*.mp4
+/specs/system/**/*.mov
+/specs/system/**/*.wav
+/specs/system/**/*.m4a
+/specs/system/**/*.log
+/specs/system/**/*.jsonl
+/specs/system/**/*.db
+/specs/system/**/*.sqlite
+/specs/system/**/*.sqlite3
+
+# Deep-loop write-containment snapshots copy files from the whole working tree, so they never enter the repository
+specs/**/containment/
+
+# specs/system/014-competitor-research: only the packet docs and the research synthesis are tracked.
+# The deep-research machinery (state, ledgers, lineages, iteration records, registries) and scratch stay local.
+/specs/system/014-competitor-research/scratch/
+!/specs/system/014-competitor-research/research/
+/specs/system/014-competitor-research/research/*
+!/specs/system/014-competitor-research/research/research.md
+!/specs/system/014-competitor-research/research/resource-map.md
+!/specs/system/014-competitor-research/research/fanout-attribution.md
+
+# Local runtime links to the agent tooling on this machine, never part of the repository
+/.opencode
+/.pi
+/.skilled
+/.vibe

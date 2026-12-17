@@ -1,0 +1,21 @@
+{
+  "level": "2",
+  "specFolder": "system/010-app-fork-improvements/002-dictionary-threshold-import-diagnostics",
+  "description": "Phase 2: dictionary-threshold-import-diagnostics",
+  "keywords": [
+    "phase",
+    "dictionary-threshold-import-diagnostics"
+  ],
+  "lastUpdated": "2026-12-05T11:31:22.007Z",
+  "specId": "002",
+  "folderSlug": "dictionary-threshold-import-diagnostics",
+  "parentChain": [
+    "personal",
+    "muesli",
+    "010-app-fork-improvements"
+  ],
+  "memorySequence": 1,
+  "memoryNameHistory": [
+    "05-12-26_12-31__planned-phase-002-dictionary-threshold-import.md"
+  ]
+}

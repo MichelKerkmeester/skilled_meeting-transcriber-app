@@ -1,0 +1,215 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/061-component-library/002-atoms",
+  "spec_folder": "system/010-app-fork-improvements/061-component-library/002-atoms",
+  "parent_id": "system/010-app-fork-improvements/061-component-library",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "muesli atom components",
+      "muesli button toggle field styles",
+      "muesli atom components plan",
+      "muesli atom components tasks",
+      "packet goal",
+      "durable directive",
+      "completion criteria",
+      "goal binding"
+    ],
+    "key_topics": [
+      "muesli",
+      "atom",
+      "components",
+      "button",
+      "toggle",
+      "field",
+      "styles",
+      "plan",
+      "tasks",
+      "packet",
+      "goal",
+      "durable"
+    ],
+    "importance_tier": "normal",
+    "status": "draft",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "goal.md",
+      "muesli-app/native/muesli-native/sources/muesli-native-app/muesli-control-styles.swift",
+      "muesli-app/native/muesli-native/sources/muesli-native-app/sidebar-view.swift",
+      "muesli-app/native/muesli-native/sources/muesli-native-app/models-list-layout.swift",
+      "muesli-app/native/muesli-native/tests/muesli-tests/screenshot-reference-render-tests.swift"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "goal.md",
+        "kind": "doc",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "muesli-control-styles.swift",
+        "kind": "file",
+        "path": "muesli-app/native/muesli-native/sources/muesli-native-app/muesli-control-styles.swift",
+        "source": "derived"
+      },
+      {
+        "name": "sidebar-view.swift",
+        "kind": "file",
+        "path": "muesli-app/native/muesli-native/sources/muesli-native-app/sidebar-view.swift",
+        "source": "derived"
+      },
+      {
+        "name": "models-list-layout.swift",
+        "kind": "file",
+        "path": "muesli-app/native/muesli-native/sources/muesli-native-app/models-list-layout.swift",
+        "source": "derived"
+      },
+      {
+        "name": "screenshot-reference-render-tests.swift",
+        "kind": "file",
+        "path": "muesli-app/native/muesli-native/tests/muesli-tests/screenshot-reference-render-tests.swift",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase Context This",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Scope Boundary",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement Only",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Swift Package Manager",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Swift Testing",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Overview Every",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Pattern Style",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Format",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Notation",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Completion Criteria",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase 1: Setup",
+        "kind": "heading",
+        "path": "tasks.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "Only 165 button sites name a Muesli style, 76 use `.buttonStyle(.plain)` and draw their own chrome, and three private button styles plus a private toggle style live in screen files",
+    "created_at": "2026-12-13T16:50:11Z",
+    "last_save_at": "2026-12-16T05:02:04.739Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "goal.md"
+    ],
+    "source_fingerprint": "sha256:ea0a8cb7346ce5cf94eb9f68bbe1ae06b7c5882f0ca52cc395b799f05593faeb",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "6edb85bd329b04a115ad500730a08cfc4bde809c7cd87e4350c49f2c433485eb",
+      "plan.md": "0ebc33896b2e7292492d515c3bbc0f432b96bd7c305978edc48f86ea4afd38f2",
+      "tasks.md": "a665a101ecc9318d362ee7a2430d1c8b8e3e6bf54354bae9303673f4efbab9ab"
+    },
+    "last_active_at": null
+  }
+}

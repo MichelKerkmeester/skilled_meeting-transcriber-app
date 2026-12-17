@@ -1,0 +1,24 @@
+{
+  "specFolder": "system/010-app-fork-improvements/050-raycast-layout-chat",
+  "description": "The Chat page still looked like the old document pages: a centered Chat and Terminal switch above a second header row, a large \"Chat\" page title",
+  "keywords": [
+    "raycast",
+    "muesli",
+    "chat",
+    "composer",
+    "key cap",
+    "command return",
+    "layout"
+  ],
+  "lastUpdated": "2026-12-12T14:30:00.000Z",
+  "specId": "050",
+  "folderSlug": "raycast-layout-chat",
+  "parentChain": [
+    "personal",
+    "muesli",
+    "010-app-fork-improvements"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

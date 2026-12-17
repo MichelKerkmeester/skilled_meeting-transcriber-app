@@ -1,0 +1,23 @@
+{
+  "level": "1",
+  "specFolder": "system/012-competitor-idea-designs",
+  "description": "Competitor idea designs for the Muesli fork",
+  "keywords": [
+    "competitor",
+    "idea",
+    "designs",
+    "muesli",
+    "fork"
+  ],
+  "lastUpdated": "2026-12-05T19:33:35.638Z",
+  "specId": "012",
+  "folderSlug": "competitor-idea-designs",
+  "parentChain": [
+    "personal",
+    "muesli"
+  ],
+  "memorySequence": 1,
+  "memoryNameHistory": [
+    "05-12-26_20-33__deep-research-fan-out-completed-four-lineages-20.md"
+  ]
+}

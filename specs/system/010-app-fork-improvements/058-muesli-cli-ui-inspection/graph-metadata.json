@@ -1,0 +1,215 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/058-muesli-cli-ui-inspection",
+  "spec_folder": "system/010-app-fork-improvements/058-muesli-cli-ui-inspection",
+  "parent_id": "system/010-app-fork-improvements",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "muesli cli ui inspection",
+      "muesli cli ui inspection plan",
+      "muesli cli ui inspection tasks",
+      "muesli cli ui inspection acceptance criteria",
+      "muesli cli ui inspection implementation summary"
+    ],
+    "key_topics": [
+      "muesli",
+      "cli",
+      "inspection",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "implementation",
+      "summary",
+      "agents",
+      "checked",
+      "real"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md",
+      "scripts/fork.sh",
+      "references/cli-capabilities.md",
+      "scratch/058.patch"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "fork.sh",
+        "kind": "script",
+        "path": "scripts/fork.sh",
+        "source": "derived"
+      },
+      {
+        "name": "cli-capabilities.md",
+        "kind": "doc",
+        "path": "references/cli-capabilities.md",
+        "source": "derived"
+      },
+      {
+        "name": "058.patch",
+        "kind": "file",
+        "path": "scratch/058.patch",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "In Progress",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase Context",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Scope Boundary",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Swift Testing",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Overview The",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Setup Clone",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Build Core",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Format",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Notation",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Completion Criteria",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Verification Checklist",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "Agents checked the real Muesli window with macOS computer-use tools",
+    "created_at": "2026-12-12T18:45:12.473Z",
+    "last_save_at": "2026-12-14T19:59:24.257Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:4c29777ea0a9fa78139841a4661f3bf7d8d1dc5d3b6c0c2df809f8cb4dd9bb51",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "8711708266812063017e29fd9c3da10b5522f2055802626c3e3d61feb032b756",
+      "plan.md": "72e8ae98cecd30f1001aef17c8d42055893bbdb83d10f9395c6b7d1a03e69bbc",
+      "tasks.md": "389dfb91894e3809c590ad7dc9db35382bf0bb9ec796674be84e583777a5f7c4",
+      "implementation-summary.md": "d1c9848b6dbd0ebf364a4e81073601a479f95bac5b49dbc182e5bc5f7c42aa15"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

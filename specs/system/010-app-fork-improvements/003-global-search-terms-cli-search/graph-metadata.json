@@ -1,0 +1,225 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/003-global-search-terms-cli-search",
+  "spec_folder": "system/010-app-fork-improvements/003-global-search-terms-cli-search",
+  "parent_id": "system/010-app-fork-improvements",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "global search terms cli search",
+      "phase 3 global search terms cli search",
+      "global search terms cli search plan",
+      "global search terms cli search tasks",
+      "global search terms cli search acceptance criteria",
+      "packet goal",
+      "durable directive",
+      "completion criteria",
+      "goal binding",
+      "global search terms cli search implementation summary"
+    ],
+    "key_topics": [
+      "global",
+      "search",
+      "terms",
+      "cli",
+      "phase",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "packet",
+      "goal",
+      "durable"
+    ],
+    "importance_tier": "normal",
+    "status": "draft",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      "references/cli-capabilities.md",
+      "scripts/fork.sh",
+      "muesli-app/fork/README.md",
+      "references/history-and-open-items.md",
+      "scratch/baseline.txt",
+      "scripts/file_new_meeting.py",
+      "specs/system/010-app-fork-improvements/007-auto-export-overwrite-log-rotation/scratch/install-B.txt"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "goal.md",
+        "kind": "doc",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "cli-capabilities.md",
+        "kind": "doc",
+        "path": "references/cli-capabilities.md",
+        "source": "derived"
+      },
+      {
+        "name": "fork.sh",
+        "kind": "script",
+        "path": "scripts/fork.sh",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": "muesli-app/fork/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "history-and-open-items.md",
+        "kind": "doc",
+        "path": "references/history-and-open-items.md",
+        "source": "derived"
+      },
+      {
+        "name": "baseline.txt",
+        "kind": "file",
+        "path": "scratch/baseline.txt",
+        "source": "derived"
+      },
+      {
+        "name": "file_new_meeting.py",
+        "kind": "file",
+        "path": "scripts/file_new_meeting.py",
+        "source": "derived"
+      },
+      {
+        "name": "install-B.txt",
+        "kind": "file",
+        "path": "specs/system/010-app-fork-improvements/007-auto-export-overwrite-log-rotation/scratch/install-B.txt",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase Context This",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Scope Boundary",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement The",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Swift Testing",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Overview Replace",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Pattern Query",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "The global index wraps the whole query in one pair of quotes before it binds it (`GlobalSearchIndex.swift:226,285`), so two words match only when they stand next to each other",
+    "created_at": "2026-12-05T11:11:20Z",
+    "last_save_at": "2026-12-14T19:59:14.251Z",
+    "save_lineage": "same_pass",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:d5cc857cedfab7381e14d27ebbe5ac8349c9a6c8cc8ca25d23d1fec29cbe876d",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "f79d3eebf1209f7081bb14215752be2bd3361c77c3e354a2e5bdd36d6fb5ae09",
+      "plan.md": "baf8298a43543ce2324061cea0b86766873563099c85ddac7f643974b6118a7e",
+      "tasks.md": "5c47e0988754df0d8fedd86bfa14d497ee195425ee7f2e13fc1a4ce9b9f9d41e",
+      "implementation-summary.md": "e7a39aa60f627b25eaa0693c5f39717942a4518d42721df5e617d5e81da4ea3c"
+    },
+    "last_active_at": null
+  }
+}

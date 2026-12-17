@@ -1,0 +1,22 @@
+{
+  "specFolder": "system/019-generic-template-names",
+  "description": "Rename the branded meeting template names to generic Meeting and Daily",
+  "keywords": [
+    "rename",
+    "branded",
+    "meeting",
+    "template",
+    "names",
+    "generic",
+    "daily"
+  ],
+  "lastUpdated": "2026-12-15T22:03:41.784Z",
+  "specId": "019",
+  "folderSlug": "generic-template-names",
+  "parentChain": [
+    "system"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "1"
+}

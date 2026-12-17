@@ -1,0 +1,25 @@
+{
+  "specFolder": "system/010-app-fork-improvements/064-meeting-now-overlay",
+  "description": "A full window overlay inside muesli for the meeting that is about to start or already running, with the title, time, people, a countdown, the Join and Transcribe split button, the Live meeting and In person switch, Dismiss with Escape and Snooze 1 minute",
+  "keywords": [
+    "meeting overlay",
+    "meeting now",
+    "full window modal",
+    "scheduled meeting",
+    "join and transcribe",
+    "capture mode",
+    "lead time",
+    "focus"
+  ],
+  "lastUpdated": "2026-12-14T12:12:45.896Z",
+  "specId": "064",
+  "folderSlug": "meeting-now-overlay",
+  "parentChain": [
+    "personal",
+    "muesli",
+    "010-app-fork-improvements"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

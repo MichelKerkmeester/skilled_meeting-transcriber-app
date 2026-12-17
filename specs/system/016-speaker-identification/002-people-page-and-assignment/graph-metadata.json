@@ -1,0 +1,233 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/016-speaker-identification/002-people-page-and-assignment",
+  "spec_folder": "system/016-speaker-identification/002-people-page-and-assignment",
+  "parent_id": "system/016-speaker-identification",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "people page and assignment",
+      "phase 2 people page and assignment",
+      "speaker who is this",
+      "people page and assignment plan",
+      "people page and assignment tasks",
+      "people page and assignment acceptance criteria",
+      "people page and assignment goal",
+      "002-people-page-and-assignment operator decisions",
+      "people page and assignment implementation summary"
+    ],
+    "key_topics": [
+      "people",
+      "page",
+      "assignment",
+      "phase",
+      "speaker",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "goal",
+      "002-people-page-and-assignment",
+      "operator"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "decision-record.md",
+      "implementation-summary.md",
+      "scratch/evidence.md",
+      "muesli-app/native/muesli-native/sources/muesli-core/speaker-name-layer.swift",
+      "muesli-app/native/muesli-native/tests/muesli-tests/speaker-name-layer-tests.swift",
+      "muesli-app/native/muesli-native/tests/muesli-tests/speaker-assignment-service-tests.swift",
+      "muesli-app/native/muesli-native/sources/muesli-core/speaker-backfill-alignment.swift",
+      "muesli-app/native/muesli-native/tests/muesli-tests/speaker-backfill-alignment-tests.swift",
+      "muesli-app/native/muesli-native/sources/muesli-native-app/speaker-sample-player.swift",
+      "muesli-app/native/muesli-native/tests/muesli-tests/speaker-sample-player-tests.swift",
+      "muesli-app/native/muesli-native/sources/muesli-core/speaker-threshold-calibration.swift",
+      "muesli-app/native/muesli-native/tests/muesli-tests/speaker-threshold-calibration-tests.swift",
+      "muesli-app/native/muesli-native/sources/muesli-native-app/speaker-name-summary-input.swift",
+      "muesli-app/native/muesli-native/tests/muesli-tests/speaker-name-summary-input-tests.swift",
+      "muesli-app/native/muesli-native/sources/muesli-native-app/muesli-controller.swift"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "goal.md",
+        "kind": "doc",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "decision-record.md",
+        "kind": "doc",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "evidence.md",
+        "kind": "doc",
+        "path": "scratch/evidence.md",
+        "source": "derived"
+      },
+      {
+        "name": "speaker-name-layer.swift",
+        "kind": "file",
+        "path": "muesli-app/native/muesli-native/sources/muesli-core/speaker-name-layer.swift",
+        "source": "derived"
+      },
+      {
+        "name": "speaker-name-layer-tests.swift",
+        "kind": "file",
+        "path": "muesli-app/native/muesli-native/tests/muesli-tests/speaker-name-layer-tests.swift",
+        "source": "derived"
+      },
+      {
+        "name": "speaker-assignment-service-tests.swift",
+        "kind": "file",
+        "path": "muesli-app/native/muesli-native/tests/muesli-tests/speaker-assignment-service-tests.swift",
+        "source": "derived"
+      },
+      {
+        "name": "speaker-backfill-alignment.swift",
+        "kind": "file",
+        "path": "muesli-app/native/muesli-native/sources/muesli-core/speaker-backfill-alignment.swift",
+        "source": "derived"
+      },
+      {
+        "name": "speaker-backfill-alignment-tests.swift",
+        "kind": "file",
+        "path": "muesli-app/native/muesli-native/tests/muesli-tests/speaker-backfill-alignment-tests.swift",
+        "source": "derived"
+      },
+      {
+        "name": "speaker-sample-player.swift",
+        "kind": "file",
+        "path": "muesli-app/native/muesli-native/sources/muesli-native-app/speaker-sample-player.swift",
+        "source": "derived"
+      },
+      {
+        "name": "speaker-sample-player-tests.swift",
+        "kind": "file",
+        "path": "muesli-app/native/muesli-native/tests/muesli-tests/speaker-sample-player-tests.swift",
+        "source": "derived"
+      },
+      {
+        "name": "speaker-threshold-calibration.swift",
+        "kind": "file",
+        "path": "muesli-app/native/muesli-native/sources/muesli-core/speaker-threshold-calibration.swift",
+        "source": "derived"
+      },
+      {
+        "name": "speaker-threshold-calibration-tests.swift",
+        "kind": "file",
+        "path": "muesli-app/native/muesli-native/tests/muesli-tests/speaker-threshold-calibration-tests.swift",
+        "source": "derived"
+      },
+      {
+        "name": "speaker-name-summary-input.swift",
+        "kind": "file",
+        "path": "muesli-app/native/muesli-native/sources/muesli-native-app/speaker-name-summary-input.swift",
+        "source": "derived"
+      },
+      {
+        "name": "speaker-name-summary-input-tests.swift",
+        "kind": "file",
+        "path": "muesli-app/native/muesli-native/tests/muesli-tests/speaker-name-summary-input-tests.swift",
+        "source": "derived"
+      },
+      {
+        "name": "muesli-controller.swift",
+        "kind": "file",
+        "path": "muesli-app/native/muesli-native/sources/muesli-native-app/muesli-controller.swift",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Key Decisions",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Critical Dependencies",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "In Progress",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "The People directory lives inside Meetings and hides anyone with no visible meeting (`database-schema.md:389`)",
+    "created_at": "2026-12-08T09:00:46Z",
+    "last_save_at": "2026-12-14T19:59:28.890Z",
+    "save_lineage": "same_pass",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "decision-record.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:8457421e1b9dee92e190ae32b7ac8fb3ea76dc7eb2e3e3b6ba8bb274de5e7b9d",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "ba52f811e922432b5673002dd658391808487698d9a81ea3c9aead45ff3f4f80",
+      "plan.md": "c8eafe7d41c04aac90958d94a6a64238add99d80a433fe652a64ccce10f90c22",
+      "tasks.md": "641e287ccfcf0ae0108f165d9ec00ac800356506ee4fb2055cd8acd3b889914d",
+      "decision-record.md": "632c5c6c0f09e97a1feed166a2425cc1922203a15024d63e434f2621644b05ba",
+      "implementation-summary.md": "8ff3b47a01dd674070a083c0c621c8258d20724444e2b441731ec6e61d93b72d"
+    },
+    "last_active_at": null
+  }
+}

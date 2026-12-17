@@ -1,0 +1,228 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/038-mode-restyle",
+  "spec_folder": "system/010-app-fork-improvements/038-mode-restyle",
+  "parent_id": "system/010-app-fork-improvements",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "mode restyle",
+      "phase 38 mode restyle",
+      "granola raycast warp",
+      "muesli style references",
+      "mode restyle plan",
+      "mode restyle tasks",
+      "mode restyle acceptance criteria",
+      "mode restyle implementation summary",
+      "muesli mode restyle"
+    ],
+    "key_topics": [
+      "mode",
+      "restyle",
+      "phase",
+      "granola",
+      "raycast",
+      "warp",
+      "muesli",
+      "style",
+      "references",
+      "plan",
+      "tasks",
+      "acceptance"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md",
+      "muesli-app/AGENTS.md",
+      "scripts/fork.sh",
+      "muesli-app/scripts/run_ci_test_shard.sh",
+      "references/history-and-open-items.md",
+      "scratch/resume.md",
+      "scratch/038.patch",
+      "muesli-app/native/muesli-native/sources/muesli-native-app/muesli-theme.swift",
+      "muesli-app/native/muesli-native/sources/muesli-native-app/meeting-notification-controller.swift",
+      "muesli-app/native/muesli-native/tests/muesli-tests/muesli-mode-style-tests.swift",
+      "muesli-app/native/muesli-native/tests/muesli-tests/muesli-color-roles-tests.swift",
+      "muesli-app/design-system/muesli-design-system.html",
+      "scratch/contrast.py",
+      "scratch/contrast-table.tsv"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "AGENTS.md",
+        "kind": "doc",
+        "path": "muesli-app/AGENTS.md",
+        "source": "derived"
+      },
+      {
+        "name": "fork.sh",
+        "kind": "script",
+        "path": "scripts/fork.sh",
+        "source": "derived"
+      },
+      {
+        "name": "run_ci_test_shard.sh",
+        "kind": "script",
+        "path": "muesli-app/scripts/run_ci_test_shard.sh",
+        "source": "derived"
+      },
+      {
+        "name": "history-and-open-items.md",
+        "kind": "doc",
+        "path": "references/history-and-open-items.md",
+        "source": "derived"
+      },
+      {
+        "name": "resume.md",
+        "kind": "doc",
+        "path": "scratch/resume.md",
+        "source": "derived"
+      },
+      {
+        "name": "038.patch",
+        "kind": "file",
+        "path": "scratch/038.patch",
+        "source": "derived"
+      },
+      {
+        "name": "muesli-theme.swift",
+        "kind": "file",
+        "path": "muesli-app/native/muesli-native/sources/muesli-native-app/muesli-theme.swift",
+        "source": "derived"
+      },
+      {
+        "name": "meeting-notification-controller.swift",
+        "kind": "file",
+        "path": "muesli-app/native/muesli-native/sources/muesli-native-app/meeting-notification-controller.swift",
+        "source": "derived"
+      },
+      {
+        "name": "muesli-mode-style-tests.swift",
+        "kind": "file",
+        "path": "muesli-app/native/muesli-native/tests/muesli-tests/muesli-mode-style-tests.swift",
+        "source": "derived"
+      },
+      {
+        "name": "muesli-color-roles-tests.swift",
+        "kind": "file",
+        "path": "muesli-app/native/muesli-native/tests/muesli-tests/muesli-color-roles-tests.swift",
+        "source": "derived"
+      },
+      {
+        "name": "muesli-design-system.html",
+        "kind": "file",
+        "path": "muesli-app/design-system/muesli-design-system.html",
+        "source": "derived"
+      },
+      {
+        "name": "contrast.py",
+        "kind": "file",
+        "path": "scratch/contrast.py",
+        "source": "derived"
+      },
+      {
+        "name": "contrast-table.tsv",
+        "kind": "file",
+        "path": "scratch/contrast-table.tsv",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Ultra Dark",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Warp Style References",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase Context",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "The three appearance modes share one generic palette with no stated source, so there is no reference a new screen can take a value from, and a change can drift from the intended look without any test noticing",
+    "created_at": "2026-12-11T07:54:28Z",
+    "last_save_at": "2026-12-14T19:59:22.265Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:84737fec7cd5db891d5b647e5019ee699ed3258a1fe7a8efa47fd97dd98fe016",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "86cb58eaf7bc14472d7895755774b6d464e9bf11ee68044fdfff199819f4a467",
+      "plan.md": "e371f50998e3ee92b1332cf38a78250f6f1f1ff3d8487a5d4fa674fc1c08a57e",
+      "tasks.md": "c056b774a7ae674a1c7149d235ae306806091d61a9b38a2851aaa35616c011bf",
+      "implementation-summary.md": "b0b0d81e5bac32a1f4b9f3248db5bda14c2b6951cb81507b5baf32343ee969f0"
+    },
+    "last_active_at": null
+  }
+}

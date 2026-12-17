@@ -1,0 +1,226 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/030-agent-terminal/001-skill-loading-proof",
+  "spec_folder": "system/010-app-fork-improvements/030-agent-terminal/001-skill-loading-proof",
+  "parent_id": "system/010-app-fork-improvements/030-agent-terminal",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "skill loading proof",
+      "phase 1 skill loading proof",
+      "skill loading proof plan",
+      "skill loading proof tasks",
+      "skill loading proof acceptance criteria",
+      "skill loading proof goal",
+      "skill loading proof implementation summary"
+    ],
+    "key_topics": [
+      "skill",
+      "loading",
+      "proof",
+      "phase",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "goal",
+      "implementation",
+      "summary",
+      "folder"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      "scratch/cli-help.txt",
+      "scratch/prepare-folder.sh",
+      "scratch/folder-path.txt",
+      "scratch/launch-claude.command",
+      "scratch/proof-claude.log",
+      "scratch/result.txt",
+      "scratch/proof-opencode.log",
+      "scratch/proof-pi.log",
+      "specs/system/010-app-fork-improvements/030-agent-terminal/001-skill-loading-proof/scratch/prepare-folder.sh",
+      "specs/system/010-app-fork-improvements/030-agent-terminal/001-skill-loading-proof/scratch/launch-claude.command",
+      "specs/system/010-app-fork-improvements/030-agent-terminal/001-skill-loading-proof/scratch/proof-claude.log"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "goal.md",
+        "kind": "doc",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "cli-help.txt",
+        "kind": "file",
+        "path": "scratch/cli-help.txt",
+        "source": "derived"
+      },
+      {
+        "name": "prepare-folder.sh",
+        "kind": "script",
+        "path": "scratch/prepare-folder.sh",
+        "source": "derived"
+      },
+      {
+        "name": "folder-path.txt",
+        "kind": "file",
+        "path": "scratch/folder-path.txt",
+        "source": "derived"
+      },
+      {
+        "name": "launch-claude.command",
+        "kind": "file",
+        "path": "scratch/launch-claude.command",
+        "source": "derived"
+      },
+      {
+        "name": "proof-claude.log",
+        "kind": "file",
+        "path": "scratch/proof-claude.log",
+        "source": "derived"
+      },
+      {
+        "name": "result.txt",
+        "kind": "file",
+        "path": "scratch/result.txt",
+        "source": "derived"
+      },
+      {
+        "name": "proof-opencode.log",
+        "kind": "file",
+        "path": "scratch/proof-opencode.log",
+        "source": "derived"
+      },
+      {
+        "name": "proof-pi.log",
+        "kind": "file",
+        "path": "scratch/proof-pi.log",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase Context This",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Muesli Agent",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Scope Boundary",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Overview Change",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Pattern Prepared",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "The skill is a folder at the root of this repository",
+    "created_at": "2026-12-09T07:53:56Z",
+    "last_save_at": "2026-12-14T19:59:20.428Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:e9c905c95d0d893b6030f414210137089707dc6ed49ebc509b769e9466969fd5",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "d630985e3f2d3c8e1e047fb4cf6703201e43b9335009211cd43a50346025bb2c",
+      "plan.md": "dcd2b07ef08e819d03925e9a82f929d717b87e490e352b0b1f5c4b10c1b8c328",
+      "tasks.md": "ec503890ad0889327bf139099ef2f08382356cb397bbeac7646228a51c515c71",
+      "implementation-summary.md": "15cf1991f68d24a154b32a188dac7cc8ca9e315c6ff64a894201e284ac151288"
+    },
+    "last_active_at": null
+  }
+}

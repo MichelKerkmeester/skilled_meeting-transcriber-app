@@ -1,0 +1,226 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/019-generic-template-names",
+  "spec_folder": "system/019-generic-template-names",
+  "parent_id": null,
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "generic template names",
+      "meeting template rename",
+      "daily template rename",
+      "generic template names plan",
+      "template rename plan",
+      "generic template names tasks",
+      "generic template names implementation summary"
+    ],
+    "key_topics": [
+      "generic",
+      "template",
+      "names",
+      "meeting",
+      "rename",
+      "daily",
+      "plan",
+      "tasks",
+      "implementation",
+      "summary",
+      "public",
+      "skill"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md",
+      "scripts/render_summary.py",
+      "scripts/resummarize_meetings.py",
+      "scripts/status.sh",
+      "scripts/collect_meetings.py",
+      "tests/test_render_summary.py",
+      "tests/test_resummarize_meetings.py",
+      "assets/config-snapshot/meeting-templates.json",
+      "assets/config-snapshot/README.md",
+      "changelog/v1.1.5.0.md",
+      "changelog/v1.1.6.0.md",
+      "changelog/v1.1.7.0.md",
+      "changelog/README.md",
+      "specs/system/010-app-fork-improvements/033-ui-references/ui-improvements-plan.md",
+      "references/history-and-open-items.md",
+      "meeting-notes/2026-12-04-meeting-notes.md"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "render_summary.py",
+        "kind": "file",
+        "path": "scripts/render_summary.py",
+        "source": "derived"
+      },
+      {
+        "name": "resummarize_meetings.py",
+        "kind": "file",
+        "path": "scripts/resummarize_meetings.py",
+        "source": "derived"
+      },
+      {
+        "name": "status.sh",
+        "kind": "script",
+        "path": "scripts/status.sh",
+        "source": "derived"
+      },
+      {
+        "name": "collect_meetings.py",
+        "kind": "file",
+        "path": "scripts/collect_meetings.py",
+        "source": "derived"
+      },
+      {
+        "name": "test_render_summary.py",
+        "kind": "file",
+        "path": "tests/test_render_summary.py",
+        "source": "derived"
+      },
+      {
+        "name": "test_resummarize_meetings.py",
+        "kind": "file",
+        "path": "tests/test_resummarize_meetings.py",
+        "source": "derived"
+      },
+      {
+        "name": "meeting-templates.json",
+        "kind": "config",
+        "path": "assets/config-snapshot/meeting-templates.json",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": "assets/config-snapshot/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "v1.1.5.0.md",
+        "kind": "doc",
+        "path": "changelog/v1.1.5.0.md",
+        "source": "derived"
+      },
+      {
+        "name": "v1.1.6.0.md",
+        "kind": "doc",
+        "path": "changelog/v1.1.6.0.md",
+        "source": "derived"
+      },
+      {
+        "name": "v1.1.7.0.md",
+        "kind": "doc",
+        "path": "changelog/v1.1.7.0.md",
+        "source": "derived"
+      },
+      {
+        "name": "ui-improvements-plan.md",
+        "kind": "doc",
+        "path": "specs/system/010-app-fork-improvements/033-ui-references/ui-improvements-plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "history-and-open-items.md",
+        "kind": "doc",
+        "path": "references/history-and-open-items.md",
+        "source": "derived"
+      },
+      {
+        "name": "2026-12-04-meeting-notes.md",
+        "kind": "doc",
+        "path": "meeting-notes/2026-12-04-meeting-notes.md",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement The",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Purpose Use",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Measured Behavior",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "In Scope",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "File Path",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "The public skill repository named its meeting templates after one organization, so external readers saw branded template names in docs, scripts, snapshot data and test fixtures",
+    "created_at": "2026-12-15T22:03:41Z",
+    "last_save_at": "2026-12-15T22:06:36.668Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:4d4a8ab6f5c9a4d51f3f6a5ef2a6fcb9ce2272da65fc90d572bcdf03ee66279f",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "e73195c61f99082097634d29f3a076861866b00010e1ceb2f93cde8db0fe52e4",
+      "plan.md": "d86c2a21581a2ef1d79fc3d874246bb6ede71e33f23b12c13d66074996a7a9f1",
+      "tasks.md": "3cdd13925d6ed52baecc23d3ec2c5fcfb6fb1822c9859ceca804479f765cf15c",
+      "implementation-summary.md": "bc9ea38990e2a7f762e23a3ddd684c424af375ebb0bc38f1829180c9def26c53"
+    },
+    "last_active_at": null
+  }
+}

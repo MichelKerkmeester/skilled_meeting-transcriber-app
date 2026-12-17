@@ -1,0 +1,220 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/041-raycast-full-look",
+  "spec_folder": "system/010-app-fork-improvements/041-raycast-full-look",
+  "parent_id": "system/010-app-fork-improvements",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "raycast full look",
+      "phase 41 raycast",
+      "neutral accent",
+      "remove accent presets",
+      "muesli inter font",
+      "raycast full look plan",
+      "raycast full look tasks",
+      "raycast full look acceptance criteria",
+      "raycast full look implementation summary",
+      "muesli raycast full look"
+    ],
+    "key_topics": [
+      "raycast",
+      "full",
+      "look",
+      "phase",
+      "neutral",
+      "accent",
+      "remove",
+      "presets",
+      "muesli",
+      "inter",
+      "font",
+      "plan"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md",
+      "scratch/041.patch.files.txt",
+      "scratch/041.patch",
+      "scripts/fork.sh"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "041.patch.files.txt",
+        "kind": "file",
+        "path": "scratch/041.patch.files.txt",
+        "source": "derived"
+      },
+      {
+        "name": "041.patch",
+        "kind": "file",
+        "path": "scratch/041.patch",
+        "source": "derived"
+      },
+      {
+        "name": "fork.sh",
+        "kind": "script",
+        "path": "scripts/fork.sh",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase Context",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Scope Boundary",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "The Inter",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Swift Testing",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Overview The",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Nunito Sans",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Theme",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Format",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Notation",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Bundle Inter",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Completion Criteria",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "The operator opened the 039 build and said: \"it doesnt utilize raycast design md i still see blue and looks nothing like raycast\"",
+    "created_at": "2026-12-11T15:37:41.221Z",
+    "last_save_at": "2026-12-14T19:59:22.362Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:b561bd0c38f0fe0bbc9ea272344eccd947c0dfdcfa2896d90e01f1480d83203a",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "642bb1ea74385944ffee6c94a5f7640aa91ed2e99fe4969f43856c1a67e54cfa",
+      "plan.md": "077be7a73a14f14b5e38da0832d27fce552edb9afb455658b53cf106d212dfd2",
+      "tasks.md": "59691fad6222f3b10054634efe8b135c6191f677998e47fdb5eff00d3612fc9a",
+      "implementation-summary.md": "a41fb151552f59d2718a42ba219aeb8205a772655c2293c8dbd054c7614bf879"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "specFolder": "system/010-app-fork-improvements/061-component-library/006-enforcement-and-migration",
+  "description": "Phase 6: Enforcement and migration. A design-system convention suite that fails on new raw values and look-alikes from day one through a ratchet, and a sweep that drives the main-window counts to zero.",
+  "keywords": [
+    "muesli",
+    "design",
+    "system",
+    "convention",
+    "tests",
+    "muesli",
+    "component",
+    "library"
+  ],
+  "lastUpdated": "2026-12-13T18:30:00.000Z",
+  "specId": "006",
+  "folderSlug": "enforcement-and-migration",
+  "parentChain": [
+    "personal",
+    "muesli",
+    "010-app-fork-improvements",
+    "061-component-library"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "1"
+}

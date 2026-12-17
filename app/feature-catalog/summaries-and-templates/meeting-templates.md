@@ -1,0 +1,82 @@
+---
+title: "Meeting note templates"
+description: "A meeting template gives the summary model the sections and optional output skeleton to follow for one meeting."
+trigger_phrases:
+  - "meeting note templates"
+  - "meeting template"
+  - "default meeting template"
+  - "built-in templates"
+  - "structured meeting template"
+  - "output skeleton"
+version: 1.0.0.0
+---
+
+# Meeting note templates
+
+## 1. OVERVIEW
+
+A meeting template gives the summary model the sections to follow for one meeting, as a prompt alone or as a prompt plus a structured output skeleton with placeholders.
+
+A user picks a template in the template menu of a recording meeting, sets a default in the "Meeting notes" section of the "Meetings" pane of Settings, or manages the same custom templates and read-only starters on the dedicated **Templates** page under Library in the sidebar. The Templates page shows the five built-in starters with their skeletons and keeps Auto prompt-only.
+
+---
+
+## 2. HOW IT WORKS
+
+### Template definitions
+
+`MeetingTemplates` holds the `MeetingTemplates.auto` definition, the `builtIns` list and the custom definitions built from `CustomMeetingTemplate` entries. Each `MeetingTemplateDefinition` carries an id, a title, an icon, a kind, a prompt body and an optional output `skeleton`. The five built-ins carry skeletons matching their existing headings; Auto has no skeleton. A `MeetingTemplateSnapshot` copies the id, the name, the kind, the prompt and the optional skeleton.
+
+### Structured skeletons and placeholders
+
+A custom template gains an optional `skeleton` string stored in `config.json` only when present, so prompt-only entries keep their existing shape. A skeleton is markdown with placeholders in the form `{{name}}`, where `name` matches `[a-z][a-z0-9_]*`. The escapes `{{{{` and `}}}}` render as literal `{{` and `}}` before placeholder matching, and lone braces stay literal. Placeholders are recognised only in the skeleton; the prompt stays verbatim.
+
+The first pass registers six placeholders. The app fills `{{title}}`, `{{date}}` and `{{attendees}}` from the meeting title, start date and sanitised participant names, using the empty phrases "Untitled meeting", "Date not recorded" and "None noted.". The model fills `{{summary}}`, `{{action_items}}` and `{{decisions}}`, which stay visible in the skeleton block with a short model legend. Unknown, malformed, unclosed and over-16 KB skeletons fail validation in the editor and skip an imported entry; an empty or whitespace-only skeleton normalises to nil.
+
+The placeholder registry, parser, validator, app-fill renderer, instruction composer and two invented fixture previews live in `meeting-template-skeleton.swift`. The preview makes no provider call and reads no meeting from the library.
+
+### Resolution and storage
+
+`resolveSnapshot` returns the requested template. When the request is empty or names the auto template, it uses the configured `defaultMeetingTemplateID` and falls back to auto. `resolveExactSnapshot` returns nil for an id that no longer resolves, and the app then reports that the template is gone. `MeetingTemplates.snapshot` reuses the id, the name, the prompt and the stored skeleton from the meeting record when a stored prompt or skeleton exists, and otherwise resolves the template by id. In this fork a stored prompt or skeleton is kept when only the name is missing. `MeetingRecord` carries `selectedTemplateSkeleton`, stored in the nullable `selected_template_skeleton` column; old rows read nil and stay prompt-only.
+
+### Where the prompt and skeleton go
+
+For a prompt-only template, `summaryInstructions` closes the system prompt with "Follow this note template exactly:" and the template prompt, byte-identical to before. For a structured template, the app substitutes the app placeholders and appends the skeleton block after the prompt block and output-language sentence: the skeleton instruction, the model placeholder legend and the rendered output skeleton. A skeleton-only template omits the prompt heading. A recording meeting shows a menu whose label reads "Template:" followed by the template name, with a "Built-in Templates" section, a "Custom Templates" section when custom templates exist and a "Manage Templates…" action that opens the Templates page. The default setting with the `meeting_template` id offers the auto template, the built-in templates and the custom templates.
+
+---
+
+## 3. SOURCE FILES
+
+### Implementation
+
+| File | Layer | Role |
+|---|---|---|
+| `muesli-native/sources/muesli-core/meeting-templates.swift` | Shared | line 112: MeetingTemplates declares the auto template, the built-ins, the skeletons and the resolution rules |
+| `muesli-native/sources/muesli-core/meeting-template-skeleton.swift` | Shared | line 373: MeetingTemplateSkeleton owns the placeholder engine, validation, instruction block and fixture preview |
+| `muesli-native/sources/muesli-native-app/meeting-summary-client.swift` | Shared | line 702: summaryInstructions places the prompt or the structured skeleton block in the summary instructions |
+| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 4449: createCustomMeetingTemplate stores a new template with its optional skeleton |
+| `muesli-native/sources/muesli-native-app/meeting-detail-view.swift` | Handler | Shows the template menu on a recording meeting |
+| `muesli-native/sources/muesli-native-app/muesli-settings-definitions.swift` | Handler | Declares the `meeting_template` default setting |
+
+### Validation And Tests
+
+| File | Type | Automated test |
+|---|---|---|
+| `muesli-native/tests/muesli-tests/meeting-template-placeholder-tests.swift` | Automated test | Checks the placeholder grammar, escapes, app fill, model legend, validation errors, size limit and fixture previews |
+| `muesli-native/tests/muesli-tests/meeting-templates-default-fallback-tests.swift` | Automated test | Checks the resolution order, stored snapshot skeleton, built-in starter skeletons and duplicate and reorder logic |
+| `muesli-native/tests/muesli-tests/meeting-summary-client-tests.swift` | Automated test | Checks prompt-only instructions, structured block order, skeleton-only templates and language preservation |
+| `muesli-native/tests/muesli-tests/dictation-store-tests.swift` | Automated test | Checks `selected_template_skeleton` round trips through insert, summary update and transcript update |
+
+---
+
+## 4. SOURCE METADATA
+
+- Group: Summaries and templates
+- Canonical catalog source: `feature-catalog.md`
+- Feature file path: `summaries-and-templates/meeting-templates.md`
+- Origin: fork-changed (template-transfer-and-snapshot-fallback)
+
+Related references:
+- [templates-manager.md](templates-manager.md) - Templates manager
+- [template-export-import.md](template-export-import.md) - Export and import templates
+- [resummarize.md](resummarize.md) - Re-summarize a meeting

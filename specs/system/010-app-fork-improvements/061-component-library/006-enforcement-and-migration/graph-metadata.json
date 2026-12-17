@@ -1,0 +1,215 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/061-component-library/006-enforcement-and-migration",
+  "spec_folder": "system/010-app-fork-improvements/061-component-library/006-enforcement-and-migration",
+  "parent_id": "system/010-app-fork-improvements/061-component-library",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "muesli design system convention tests",
+      "muesli raw value ratchet sweep",
+      "muesli design system convention tests plan",
+      "muesli design system convention tests tasks",
+      "packet goal",
+      "durable directive",
+      "completion criteria",
+      "goal binding"
+    ],
+    "key_topics": [
+      "muesli",
+      "design",
+      "system",
+      "convention",
+      "tests",
+      "raw",
+      "value",
+      "ratchet",
+      "sweep",
+      "plan",
+      "tasks",
+      "packet"
+    ],
+    "importance_tier": "normal",
+    "status": "draft",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "goal.md",
+      "muesli-app/native/muesli-native/sources/muesli-native-app/insights-view.swift",
+      "muesli-app/native/muesli-native/sources/muesli-native-app/settings-view.swift",
+      "muesli-app/native/muesli-native/sources/muesli-native-app/onboarding-view.swift",
+      "muesli-app/native/muesli-native/tests/muesli-tests/screenshot-reference-render-tests.swift"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "goal.md",
+        "kind": "doc",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "insights-view.swift",
+        "kind": "file",
+        "path": "muesli-app/native/muesli-native/sources/muesli-native-app/insights-view.swift",
+        "source": "derived"
+      },
+      {
+        "name": "settings-view.swift",
+        "kind": "file",
+        "path": "muesli-app/native/muesli-native/sources/muesli-native-app/settings-view.swift",
+        "source": "derived"
+      },
+      {
+        "name": "onboarding-view.swift",
+        "kind": "file",
+        "path": "muesli-app/native/muesli-native/sources/muesli-native-app/onboarding-view.swift",
+        "source": "derived"
+      },
+      {
+        "name": "screenshot-reference-render-tests.swift",
+        "kind": "file",
+        "path": "muesli-app/native/muesli-native/tests/muesli-tests/screenshot-reference-render-tests.swift",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase Context This",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Scope Boundary",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Swift Package Manager",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Swift Testing",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Pattern Style",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Key Components",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Format",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Notation",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Completion Criteria",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "the",
+        "kind": "key_phrase",
+        "path": "tasks.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "`UIPolishConventionTests` holds 13 rules, and they have kept raw colors in main-window views down to 30, but no rule covers font sizes, radii, padding, spacing or look-alike recipes",
+    "created_at": "2026-12-13T16:50:15Z",
+    "last_save_at": "2026-12-16T05:02:20.668Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "goal.md"
+    ],
+    "source_fingerprint": "sha256:be7324cfceafa41f6ad9e5cbf18cd03dec7ad0f3e5a2320cd808c0703bcc0ea7",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "70856bc319c86f80a8cbd757c43c4bbfda3e14f2047db8a61db0787e03758d87",
+      "plan.md": "23be187b5ab5b76704385e3dee1ee4fbf4803b095b76255236f11cb2435a86b0",
+      "tasks.md": "8c424e2f75d1e85d2f61d788375efc21cd40721221e0b3846b938b500a0a64b4"
+    },
+    "last_active_at": null
+  }
+}

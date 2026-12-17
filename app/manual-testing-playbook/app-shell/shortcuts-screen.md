@@ -1,0 +1,102 @@
+---
+title: "MUE-216 -- Shortcuts screen"
+description: "This scenario checks Shortcuts screen for MUE-216: the table lists every shortcut, a click records into the key cap, Escape keeps the saved key and a taken key shows a conflict note."
+version: 1.0.1.0
+---
+
+# MUE-216 -- Shortcuts screen
+
+---
+
+## 1. OVERVIEW
+
+This scenario checks the **Shortcuts** page: one table of every shortcut grouped by area, the key-cap recorder cell that takes the next key press, the cancel path that must keep the saved key, the amber note for a key that is already taken and the search by key. It matters because a capture that goes wrong rewrites a global key for every app on the Mac, and the only way back is another capture.
+
+---
+
+## 2. SCENARIO CONTRACT
+
+Needs: none
+
+Preconditions:
+- Muesli is installed and open, and setup is finished.
+- Push to Talk is on for this copy, which the **Dictation** choice during setup sets, so the **Hold to dictate** row shows a key to change.
+- No dictation and no meeting recording is running.
+- The **Vidshot shortcut** switch under **Options** is off, and its key cap shows `⌥⇧S`.
+- Note the key cap of the **Hold to dictate** row before step 3, so that Undo can put it back.
+
+- Feature ID: MUE-216
+- Feature Name: Shortcuts screen
+- Scenario Objective: Escape during a capture keeps the saved dictation key, a captured chord replaces it in its cell, a taken key gets a conflict note and the search finds rows by key.
+- Exact Prompt: `I want to give dictation a different key and see what happens when I change my mind halfway.`
+
+### Exact Command Sequence
+
+1. Click **Shortcuts** in the sidebar.
+2. Note the key cap of the **Hold to dictate** row.
+3. Click that key cap.
+4. Press Escape.
+5. Click the key cap again and then press and release Control-Option-J.
+6. Wait a few seconds and then read the key cap again.
+7. Turn on the **Vidshot shortcut** switch under **Options**, click the key cap of the **Record a Vidshot** row and press and release Command-J.
+8. Type `command j` into the **Search shortcuts…** field.
+9. Replace the search with `meeting` and click **1 conflict**.
+10. Type `meeting` again, press Command-K and choose **Show first conflict**.
+11. Type `zoom` into the search field, read the rows, then click the **x** at the end of the field.
+12. Press Command-K, type `mode` and press Escape.
+
+### Expected Signals
+
+- Step 1: a **Search shortcuts…** field, the columns **Action**, **Shortcut** and **Scope**, groups starting with **Recording**, **Dictation** and **Quill and Computer Use**, and rows such as **Quit muesli** marked **Fixed**.
+- Step 2: the **Hold to dictate** row shows one key cap and the scope **Global**.
+- Step 3: the cell reads **Press keys…** with a coral dot and the action bar reads **Recording: press the new keys** with **Clear**, **Actions** and **Cancel**.
+- Step 4: the cell shows the key from step 2 again and the action bar shows the shortcut count.
+- Step 5: the cell switches to the new chord and shows **Saving…** for as long as the save takes.
+- Step 6: the key cap shows `⌃⌥J`.
+- Step 7: the **Record a Vidshot** row shows `⌘J` with an amber note **Conflicts with Ask about meetings in Chat**, and the search bar shows **1 conflict**.
+- Step 8: the table shows only the rows **Record a Vidshot** and **Ask about meetings**, both on `⌘J`.
+- Step 9: the search clears and the **Record a Vidshot** row is selected and in view.
+- Step 10: the search clears again and **Record a Vidshot** is selected.
+- Step 11: the rows read **Zoom in** and **Zoom out** in sentence case. The **x** empties the field, every row shows again and the caret stays in the field.
+- Step 12: the panel lists **Recording mode** and **Turn on hands-free mode** or **Turn off hands-free mode**. Escape closes it.
+
+### Evidence
+
+The verdict and one line of reason. Copy no transcript, note text, name or key.
+
+### Pass/Fail Criteria
+
+- PASS when the cell takes the captured chord, Escape leaves the key from step 2 in place, Command-J on Vidshot shows the conflict note and the count, the search finds both Command-J rows, and the chip and **Show first conflict** both select **Record a Vidshot**.
+- FAIL when the cell keeps the old key after a captured chord, Escape replaces the saved key, the cell gives no prompt while a capture runs, a taken key shows no note, the search misses a row with that key, or the chip or **Show first conflict** leaves another row selected.
+
+### Failure Triage
+
+1. Read any line under the row, because a chord macOS already owns is refused with a message instead of being saved.
+2. Press Escape once in case a capture is still running, then click the key cap again.
+3. Check that no dictation and no meeting is running, because a change is refused while the app is busy.
+
+---
+
+## 3. TEST EXECUTION
+
+- Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
+- Skip: record `SKIP` when a precondition is missing and name that blocker, for example a dictation or a meeting is running, so a key capture is refused.
+- Undo: click the key cap of the **Hold to dictate** row and press the key noted in step 2 again. If that key was a single modifier, press and release that modifier alone. Select **Record a Vidshot**, press Command-K and choose **Reset to default**, then turn the **Vidshot shortcut** switch off.
+
+---
+
+## 4. SOURCE FILES
+
+| File | Role |
+|---|---|
+| [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
+| [`app-shell/shortcuts-screen.md`](../../feature-catalog/app-shell/shortcuts-screen.md) | Feature catalog entry with the behavior, the source files and the tests |
+
+---
+
+## 5. SOURCE METADATA
+
+- Group: App shell
+- Playbook ID: MUE-216
+- Canonical root source: `manual-testing-playbook.md`
+- Feature file path: `app-shell/shortcuts-screen.md`

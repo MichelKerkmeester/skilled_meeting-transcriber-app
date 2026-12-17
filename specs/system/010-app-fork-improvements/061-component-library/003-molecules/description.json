@@ -1,0 +1,24 @@
+{
+  "specFolder": "system/010-app-fork-improvements/061-component-library/003-molecules",
+  "description": "Phase 3: Molecules. One shared row, section header, pane header, search bar, scope chip, menu label, notice and empty state, each consumed by every screen that shows that part.",
+  "keywords": [
+    "muesli",
+    "molecule",
+    "components",
+    "muesli",
+    "component",
+    "library"
+  ],
+  "lastUpdated": "2026-12-13T16:50:13.075Z",
+  "specId": "003",
+  "folderSlug": "molecules",
+  "parentChain": [
+    "personal",
+    "muesli",
+    "010-app-fork-improvements",
+    "061-component-library"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "1"
+}

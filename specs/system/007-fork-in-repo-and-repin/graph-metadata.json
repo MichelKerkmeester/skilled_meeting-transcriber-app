@@ -1,0 +1,231 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/007-fork-in-repo-and-repin",
+  "spec_folder": "system/007-fork-in-repo-and-repin",
+  "parent_id": "system",
+  "parent_id_review_required": true,
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "fork in repo and repin",
+      "move the muesli fork source into this repo",
+      "repin the muesli fork to the latest release",
+      "muesli-app and fork patches layout",
+      "fork.sh status repin build install",
+      "fork in repo and repin plan",
+      "one command repin to the latest muesli release",
+      "muesli-app vendor pin and patch",
+      "fork in repo and repin tasks",
+      "scripts/fork.sh repin latest",
+      "fork patch three-way apply",
+      "retire the separate muesli clone"
+    ],
+    "key_topics": [
+      "fork",
+      "repo",
+      "repin",
+      "move",
+      "muesli",
+      "source",
+      "latest",
+      "release",
+      "muesli-app",
+      "patches",
+      "layout",
+      "status"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "decision-record.md",
+      "implementation-summary.md",
+      "scripts/fork.sh",
+      "scripts/README.md",
+      "references/system-map.md",
+      "references/history-and-open-items.md",
+      "muesli-app/scripts/dev-test.sh",
+      "muesli-app/fork/UPSTREAM.json",
+      "references/cli-capabilities.md",
+      "muesli-app/fork/README.md",
+      ".skilled/commands/doctor/scripts/overlay-engine.cjs"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "decision-record.md",
+        "kind": "doc",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "fork.sh",
+        "kind": "script",
+        "path": "scripts/fork.sh",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": "scripts/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "system-map.md",
+        "kind": "doc",
+        "path": "references/system-map.md",
+        "source": "derived"
+      },
+      {
+        "name": "history-and-open-items.md",
+        "kind": "doc",
+        "path": "references/history-and-open-items.md",
+        "source": "derived"
+      },
+      {
+        "name": "dev-test.sh",
+        "kind": "script",
+        "path": "muesli-app/scripts/dev-test.sh",
+        "source": "derived"
+      },
+      {
+        "name": "UPSTREAM.json",
+        "kind": "config",
+        "path": "muesli-app/fork/UPSTREAM.json",
+        "source": "derived"
+      },
+      {
+        "name": "cli-capabilities.md",
+        "kind": "doc",
+        "path": "references/cli-capabilities.md",
+        "source": "derived"
+      },
+      {
+        "name": "overlay-engine.cjs",
+        "kind": "file",
+        "path": ".skilled/commands/doctor/scripts/overlay-engine.cjs",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "The Muesli",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "In Progress",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement The",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Purpose The",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Measured Behavior",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Upstream Muesli",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Overview The",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "The fork source for Muesli exists only in a separate clone at `~/Developer/muesli`, branch `auto-record-detected`, cut from upstream tag `v0.8.6`",
+    "created_at": "2026-12-04T13:14:11Z",
+    "last_save_at": "2026-12-14T19:59:16.559Z",
+    "save_lineage": "same_pass",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "decision-record.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:908c01ae945eb1b94d9c21ad0bf1222d3113c8680ea95a83a7b67fa398f821d1",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "e910002c3af896b4dd8887bb94a733a6ee7ef705e4073c14deb9711ed61f5502",
+      "plan.md": "0ee6fbb08380b9984268171fe40fb9ac81badb2639ee1f09cb3201175387e3e8",
+      "tasks.md": "c71fe4bb0225d316d1b32be319b8d0e6e7b7c1d8cc3bf2119f9641f4ec83f313",
+      "decision-record.md": "1f2e26f88ebe5832c5cfb6cbd0a1dacb7da13aa7407544c6cb5141554c04288a",
+      "implementation-summary.md": "4789b8f5b92283a858468a572936d84b47c33a88e2ba75925815ee15132734f4"
+    },
+    "last_active_at": null
+  }
+}

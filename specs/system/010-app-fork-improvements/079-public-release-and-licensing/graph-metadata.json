@@ -1,0 +1,258 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/079-public-release-and-licensing",
+  "spec_folder": "system/010-app-fork-improvements/079-public-release-and-licensing",
+  "parent_id": "system/010-app-fork-improvements",
+  "children_ids": [],
+  "migrated": true,
+  "migration_source": "legacy",
+  "manual": {
+    "depends_on": [
+      {
+        "packet_id": "system/010-app-fork-improvements/078-fork-rebrand-and-sponsor-removal",
+        "reason": "The public release waits for the rebrand and sponsor removal and must preserve legal attribution through it.",
+        "source": "spec.md",
+        "spec_folder": "system/010-app-fork-improvements/078-fork-rebrand-and-sponsor-removal",
+        "title": "fork-rebrand-and-sponsor-removal"
+      },
+      {
+        "packet_id": "system/010-app-fork-improvements/074-flatten-app-layout",
+        "reason": "The flatten moves paths named in NOTICE files, SPDX headers and plan documents.",
+        "source": "spec.md",
+        "spec_folder": "system/010-app-fork-improvements/074-flatten-app-layout",
+        "title": "flatten-app-layout"
+      },
+      {
+        "packet_id": "system/010-app-fork-improvements/076-retire-upstream-repin",
+        "reason": "The repin retirement removes fork merge tooling and the conversion workflow that the CI plan replaces.",
+        "source": "spec.md",
+        "spec_folder": "system/010-app-fork-improvements/076-retire-upstream-repin",
+        "title": "retire-upstream-repin"
+      }
+    ],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "public release and licensing",
+      "phase 79 public release",
+      "license inventory",
+      "third party notices",
+      "spdx headers",
+      "originality analysis",
+      "rewrite candidates",
+      "public release checklist",
+      "public release and licensing plan",
+      "phase 79 plan",
+      "public release and licensing tasks",
+      "public release and licensing acceptance criteria"
+    ],
+    "key_topics": [
+      "public",
+      "release",
+      "licensing",
+      "phase",
+      "license",
+      "inventory",
+      "third",
+      "party",
+      "notices",
+      "spdx",
+      "headers",
+      "originality"
+    ],
+    "importance_tier": "important",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      "scripts/check_licenses.sh",
+      "app/assets/screenshots/screens/index.md",
+      "app/manual-testing-playbook/app-shell/onboarding.md",
+      "app/feature-catalog/app-shell/about-screen.md",
+      "app/manual-testing-playbook/app-shell/about-screen.md",
+      "app/changelog/v0.1.1.0.md",
+      "app/muesli-native/Package.resolved",
+      "specs/system/privacy-scan.md",
+      "specs/system/010-app-fork-improvements/079-public-release-and-licensing/spec.md",
+      "specs/system/010-app-fork-improvements/079-public-release-and-licensing/plan.md",
+      "specs/system/010-app-fork-improvements/079-public-release-and-licensing/tasks.md",
+      "specs/system/010-app-fork-improvements/079-public-release-and-licensing/checklist.md",
+      "specs/system/010-app-fork-improvements/079-public-release-and-licensing/acceptance-criteria.md",
+      "specs/system/010-app-fork-improvements/079-public-release-and-licensing/description.json"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "specs/system/010-app-fork-improvements/079-public-release-and-licensing/spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "specs/system/010-app-fork-improvements/079-public-release-and-licensing/plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "specs/system/010-app-fork-improvements/079-public-release-and-licensing/tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "specs/system/010-app-fork-improvements/079-public-release-and-licensing/acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "goal.md",
+        "kind": "doc",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "check_licenses.sh",
+        "kind": "script",
+        "path": "scripts/check_licenses.sh",
+        "source": "derived"
+      },
+      {
+        "name": "index.md",
+        "kind": "doc",
+        "path": "app/assets/screenshots/screens/index.md",
+        "source": "derived"
+      },
+      {
+        "name": "onboarding.md",
+        "kind": "doc",
+        "path": "app/manual-testing-playbook/app-shell/onboarding.md",
+        "source": "derived"
+      },
+      {
+        "name": "about-screen.md",
+        "kind": "doc",
+        "path": "app/feature-catalog/app-shell/about-screen.md",
+        "source": "derived"
+      },
+      {
+        "name": "v0.1.1.0.md",
+        "kind": "doc",
+        "path": "app/changelog/v0.1.1.0.md",
+        "source": "derived"
+      },
+      {
+        "name": "Package.resolved",
+        "kind": "file",
+        "path": "app/muesli-native/Package.resolved",
+        "source": "derived"
+      },
+      {
+        "name": "privacy-scan.md",
+        "kind": "doc",
+        "path": "specs/system/privacy-scan.md",
+        "source": "derived"
+      },
+      {
+        "name": "checklist.md",
+        "kind": "doc",
+        "path": "specs/system/010-app-fork-improvements/079-public-release-and-licensing/checklist.md",
+        "source": "derived"
+      },
+      {
+        "name": "description.json",
+        "kind": "config",
+        "path": "specs/system/010-app-fork-improvements/079-public-release-and-licensing/description.json",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase Context",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Scope Boundary",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Skilled Transcriber",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Overview The",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "License obligations are spread across the root `LICENSE`, `muesli-app/LICENSE`, `muesli-app/NOTICE`, package-local license trees and `resources/licenses`, while no top-level `THIRD-PARTY-NOTICES` exists and no source file carries an SPDX identifier (0 matches outside two examples in `muesli-app/fork/code-conventions.md:318,347`)",
+    "created_at": "2026-12-14T23:00:00.000Z",
+    "last_save_at": "2026-12-17T06:56:34.012Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": "2026-12-14T23:00:00.000Z",
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:86c18868b82e46c47e9fd996134c4d75c477a7e3b017a2a43dcf18d74a796038",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "50568221e751b2cae24d96c1b3d8df1251e781861e5e00429f8f80ddec64aab1",
+      "plan.md": "272a2e61694353494cfa26bbbbbef5a8086539585b4d48240680d37893529ec0",
+      "tasks.md": "cdf4e645bdd0eb4e707bad38ed069c9221715017806506837e58a615548cc8d3",
+      "implementation-summary.md": "b2ec6c79e094ae594296a659c07d3994bd6de05f4a3f28f378d9459e7dafd426"
+    },
+    "last_active_at": null
+  }
+}

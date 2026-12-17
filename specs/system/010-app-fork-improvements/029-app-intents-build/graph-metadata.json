@@ -1,0 +1,236 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/029-app-intents-build",
+  "spec_folder": "system/010-app-fork-improvements/029-app-intents-build",
+  "parent_id": "system/010-app-fork-improvements",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "app intents build",
+      "phase 29 app intents build",
+      "shortcuts metadata fork build",
+      "app intents build plan",
+      "app intents build tasks",
+      "app intents build acceptance criteria",
+      "packet goal",
+      "durable directive",
+      "completion criteria",
+      "goal binding",
+      "029-app-intents-build operator decisions",
+      "app intents build implementation summary"
+    ],
+    "key_topics": [
+      "app",
+      "intents",
+      "phase",
+      "shortcuts",
+      "metadata",
+      "fork",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "packet",
+      "goal"
+    ],
+    "importance_tier": "normal",
+    "status": "draft",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "decision-record.md",
+      "implementation-summary.md",
+      "scripts/fork.sh",
+      "muesli-app/fork/README.md",
+      "muesli-app/ARCHITECTURE.md",
+      "muesli-app/feature-catalog/app-shell/app-intents.md",
+      "muesli-app/manual-testing-playbook/app-shell/app-intents.md",
+      "references/history-and-open-items.md",
+      "scratch/review-triage.txt",
+      "scratch/build-time.txt",
+      "muesli-app/native/muesli-xcode/project.yml",
+      "scratch/probe.txt",
+      "scratch/negative.txt",
+      "muesli-app/scripts/build_native_app.sh",
+      "muesli-app/AGENTS.md"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "goal.md",
+        "kind": "doc",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "decision-record.md",
+        "kind": "doc",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "fork.sh",
+        "kind": "script",
+        "path": "scripts/fork.sh",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": "muesli-app/fork/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "ARCHITECTURE.md",
+        "kind": "doc",
+        "path": "muesli-app/ARCHITECTURE.md",
+        "source": "derived"
+      },
+      {
+        "name": "app-intents.md",
+        "kind": "doc",
+        "path": "muesli-app/feature-catalog/app-shell/app-intents.md",
+        "source": "derived"
+      },
+      {
+        "name": "history-and-open-items.md",
+        "kind": "doc",
+        "path": "references/history-and-open-items.md",
+        "source": "derived"
+      },
+      {
+        "name": "review-triage.txt",
+        "kind": "file",
+        "path": "scratch/review-triage.txt",
+        "source": "derived"
+      },
+      {
+        "name": "build-time.txt",
+        "kind": "file",
+        "path": "scratch/build-time.txt",
+        "source": "derived"
+      },
+      {
+        "name": "project.yml",
+        "kind": "config",
+        "path": "muesli-app/native/muesli-xcode/project.yml",
+        "source": "derived"
+      },
+      {
+        "name": "probe.txt",
+        "kind": "file",
+        "path": "scratch/probe.txt",
+        "source": "derived"
+      },
+      {
+        "name": "negative.txt",
+        "kind": "file",
+        "path": "scratch/negative.txt",
+        "source": "derived"
+      },
+      {
+        "name": "build_native_app.sh",
+        "kind": "script",
+        "path": "muesli-app/scripts/build_native_app.sh",
+        "source": "derived"
+      },
+      {
+        "name": "AGENTS.md",
+        "kind": "doc",
+        "path": "muesli-app/AGENTS.md",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase Context This",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "App Intents",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "`scripts/fork.sh build` sets `MUESLIUSEXCODEBUILD=0`, so `buildnativeapp.sh` compiles the app with `swift build`",
+    "created_at": "2026-12-06T15:19:37Z",
+    "last_save_at": "2026-12-14T19:59:20.691Z",
+    "save_lineage": "same_pass",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "decision-record.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:842ed258831cee297b6736a5af1f0286f936a6267aa7aeddee476a403875d831",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "de0bc8f3e55dac9fff7039c8afeeef990b17ca34947789fe5291d7331295f7af",
+      "plan.md": "6fc154cfa31baddbf0846383faeb97f8f1f2dd39ede6d7dbd1b9521848856b71",
+      "tasks.md": "528745fcfeaa5e260bfbecb58aad81e49d9b09428f42f0f66e8042beaf5d1470",
+      "decision-record.md": "09425aded8feba0a805f215cb1d4f2e5d8637ccbc753c5a435a560115e8ab6fd",
+      "implementation-summary.md": "7b76a48f656d9acd8555fd79881148dca4f73e965ffab66adef87dc69ba1cf72"
+    },
+    "last_active_at": null
+  }
+}

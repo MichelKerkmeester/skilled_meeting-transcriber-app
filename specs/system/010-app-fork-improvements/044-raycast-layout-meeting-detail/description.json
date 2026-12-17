@@ -1,0 +1,25 @@
+{
+  "specFolder": "system/010-app-fork-improvements/044-raycast-layout-meeting-detail",
+  "description": "Second Raycast layout step: the meeting page with a slim header, action bar and Command-K panel, plus the list gaps of the first step",
+  "keywords": [
+    "raycast",
+    "muesli",
+    "keyboard",
+    "meeting detail",
+    "action panel",
+    "composer",
+    "today",
+    "layout"
+  ],
+  "lastUpdated": "2026-12-12T02:00:00.000Z",
+  "specId": "044",
+  "folderSlug": "raycast-layout-meeting-detail",
+  "parentChain": [
+    "personal",
+    "muesli",
+    "010-app-fork-improvements"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

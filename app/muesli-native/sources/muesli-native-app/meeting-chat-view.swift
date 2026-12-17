@@ -1,0 +1,1469 @@
+// ───────────────────────────────────────────────────────────────
+// MODULE: Meeting Chat View
+// ───────────────────────────────────────────────────────────────
+// SPDX-License-Identifier: Apache-2.0
+// MARK: - 1. IMPORTS
+import SwiftUI
+import UniformTypeIdentifiers
+import MuesliCore
+import AIElementsSwift
+
+// MARK: - 2. MEETING CHAT VIEW
+struct MeetingChatView: View {
+    let appState: AppState
+    let controller: MuesliController
+    @Bindable var coordinator: MeetingChatCoordinator
+    var docked = false
+    /// Changes when the composer is opened on demand, which puts the caret in it.
+    var focusRequest = 0
+    /// Changes when the chat window asks find in chat to open.
+    var findRequest = 0
+    /// Closes the floating panel or the chat window with Escape, once the composer has no menu
+    /// of its own open to dismiss first.
+    var onEscape: (() -> Void)? = nil
+    /// Which surface draws this view: the floating panel or the separate chat window.
+    var surface: ChatPresentationSurface = .panel
+    /// The window's sidebar visibility, so its header carries the toggle.
+    var windowSidebarVisible = true
+    /// Toggles the window's sidebar from the header's leading control.
+    var onWindowSidebarToggle: (() -> Void)? = nil
+    /// True while the composer floats as the panel over the action bar, whose card is the field.
+    var floats = false
+    /// Changes when the chat window asks an open find bar to close, before Escape closes the window.
+    var closeFindRequest = 0
+    /// Tells the chat window whether find is open, so Escape closes find first.
+    var onFindOpenChange: ((Bool) -> Void)? = nil
+    @Environment(\.chatPanelRenderExpanded) private var renderExpanded
+    @State private var expanded = false
+    @State private var showHistory = false
+    @State private var skillIndex = 0
+    @State private var dismissedSkill: MuesliSkillQuery?
+    @State private var skillEditor: SkillEditorDraft?
+    private var catalog: [MuesliHistoryTask] { MuesliHistoryTask.catalog(custom: appState.config.customMeetingTemplates) }
+    private var skillQuery: MuesliSkillQuery? {
+        guard !coordinator.isBusy, !coordinator.isUpdatingChat,
+              let query = MuesliSkillQuery.find(in: coordinator.composerDraft, selection: composerSelection),
+              query != dismissedSkill else { return nil }
+        return query
+    }
+    @State private var showScope = false
+    @State private var showModelPicker = false
+    @State private var showFilePicker = false
+    @State private var citation: MeetingChatCitation?
+    @State private var deletingChat: UUID?
+    @State private var renamingChat: UUID?
+    @State private var newTitle = ""
+    @State private var isFinding = false
+    @State private var findQuery = ""
+    @FocusState private var findFocused: Bool
+    private var scrollAnchor: Binding<UUID?> {
+        Binding(get: { coordinator.selectedSessionID.flatMap { coordinator.scrollAnchors[$0] } },
+                set: { if let session = coordinator.selectedSessionID { coordinator.scrollAnchors[session] = $0 } })
+    }
+    @State private var participantPrompt = false
+    @State private var participantName = ""
+    @State private var preparedIsDraft = false
+    @State private var composerSelection = NSRange(location: 0, length: 0)
+    @State private var mentionIndex = 0
+    @State private var dismissedMention: MeetingChatMentionQuery?
+    @State private var composerFocused = false
+    @State private var composerFocusRequest = UUID()
+    @State private var hasRequestedComposerFocus = false
+    private var mention: MeetingChatMentionQuery? {
+        guard !coordinator.isBusy, !coordinator.isUpdatingChat,
+              let query = MeetingChatMentionQuery.find(in: coordinator.composerDraft, selection: composerSelection),
+              query != dismissedMention else { return nil }
+        return query
+    }
+    private var mentionMatches: [MeetingChatSourceChoice] {
+        guard let mention else { return [] }
+        return coordinator.sourceChoices.filter {
+            mention.query.isEmpty || $0.title.localizedCaseInsensitiveContains(mention.query)
+        }
+    }
+    private var attachedMeetingIDs: [Int64]? {
+        if case .meetings(let ids) = coordinator.scope.selection { return ids }
+        return nil
+    }
+    private var requestConfig: AppConfig { appState.config }
+    private var thinkingLabel: String? {
+        guard [MeetingSummaryBackendOption.chatGPT.backend, MeetingSummaryBackendOption.openAI.backend].contains(requestConfig.meetingSummaryBackend) else { return nil }
+        return ReasoningEffortPolicy.resolvedEffort(for: MeetingTextGenerationClient.model(requestConfig), preferred: requestConfig.meetingSummaryReasoningEffort)?.label
+    }
+    private var scopeLabel: String {
+        switch coordinator.scope.selection {
+        case .all: return "All saved meetings"
+        case .folder(let id): return "\(appState.folders.first { $0.id == id }?.name ?? "Folder") · This folder only"
+        case .meetings(let ids):
+            if ids.isEmpty { return coordinator.scopeForRecentMeetingRequest.selection == .all ? "Saved history" : "Choose meetings" }
+            if ids.count == 1, let source = coordinator.sourceChoices.first(where: { $0.id == ids[0] }) { return source.title }
+            return "\(ids.count) selected meeting\(ids.count == 1 ? "" : "s")"
+        }
+    }
+    private var suggestedScope: MeetingChatScope {
+        guard docked else { return MeetingChatScopePolicy.empty }
+        return MeetingChatScopePolicy.suggestedScope(tab: appState.selectedTab,
+            navigation: appState.meetingsNavigationState,
+            searchActive: appState.isSearchActive, folderID: appState.selectedFolderID)
+    }
+    private var modelName: String {
+        MeetingSummaryBackendOption.resolved(requestConfig.meetingSummaryBackend) == .gemmaMLX
+            ? (Gemma4LiteRTModel.generalPurpose.first { $0.nativeChatModelID == requestConfig.gemmaChatModel }?.label ?? "Gemma 4")
+            : MeetingTextGenerationClient.model(requestConfig)
+    }
+    private var headerTitle: String {
+        selectedSessionTitle ?? "New chat"
+    }
+    private var headerModelText: String {
+        ChatPopoverMetrics.modelLine(model: modelName, thinking: thinkingLabel)
+    }
+    private var headerScopeText: String? {
+        let dates = MeetingChatScopePresentation.dateLabel(coordinator.scope)
+        return ChatPopoverMetrics.scopeLine(defaultScope: ChatPopoverMetrics.scopeIsDefault(coordinator.scope.selection),
+                                            label: scopeLabel, dates: dates)
+    }
+    /// The open find query's words, which the questions and answers tint; none while find is closed.
+    private var findTerms: [String] {
+        guard isFinding else { return [] }
+        return SearchExcerptHighlight.terms(in: findQuery)
+    }
+    var body: some View {
+        // Share one canonical catalog across every setting control on this surface.
+        let _ = appState.config
+        return chatContent.environment(\.muesliSettingDefinitions, controller.settingsDefinitions())
+            .aiElementsTheme(MuesliTheme.metrics.chatElements)
+            .font(MuesliTheme.body())
+    }
+
+    private var showsHeader: Bool {
+        surface == .window || expanded || (!composerIsCompact && coordinator.selectedSessionID != nil)
+    }
+
+    private var chatContent: some View {
+        // Lazy rows can outlive the render that created them during navigation.
+        // Read neighboring turns from that same snapshot, never a newer list.
+        let turns = coordinator.turns
+        let scope = coordinator.scope
+        return VStack(spacing: 0) {
+            if showsHeader {
+                header
+                    .zIndex(1)
+                Rectangle()
+                    .fill(MuesliTheme.surfaceBorder)
+                    .frame(height: MuesliTheme.hairline)
+                    .allowsHitTesting(false)
+            }
+            if isFinding { findBar }
+            if surface == .window || (expanded && (!turns.isEmpty || coordinator.isLoadingConversation)) {
+                conversation(turns: turns, scope: scope)
+            }
+            composer.layoutPriority(1)
+        }
+        .muesliKeyMonitor(isActive: (surface == .panel && docked && expanded) || isFinding,
+                          editorShortcuts: [ChatPopoverKeys.find]) { command, _ in
+            if MuesliContextMenuCoordinator.isAnyOpen { return false }
+            // Escape closes an open find bar first; the next Escape stops or closes as before.
+            if command == .escape && isFinding { closeFind(); return true }
+            guard case .shortcut(let shortcut) = command, shortcut == ChatPopoverKeys.find else { return false }
+            openFind()
+            return true
+        }
+        .sheet(item: $skillEditor) { draft in
+            MeetingTemplatesManagerView(appState: appState, controller: controller, onClose: { skillEditor = nil },
+                initialDraft: draft, onSaved: { id in
+                    let updated = MuesliHistoryTask.catalog(custom: controller.customMeetingTemplates())
+                    if let skill = updated.first(where: { $0.id == "template-" + id }) {
+                        tagSkill(skill, draft: skillQuery?.removing(from: coordinator.composerDraft) ?? coordinator.composerDraft)
+                    }
+                    skillEditor = nil
+                })
+        }
+        .sheet(isPresented: $showScope) { MeetingChatScopePicker(scope: coordinator.scope, folders: appState.folders, meetings: coordinator.sourceChoices) { scope in Task { await coordinator.setScope(scope) } } }
+        .popover(item: $citation) { source in
+            MeetingChatCitationView(citation: source, coordinator: coordinator) {
+                guard let sessionID = coordinator.selectedSessionID else { return }
+                citation = nil; controller.showMeetingChatSource(.init(citation: source, sessionID: sessionID))
+            }
+        }
+        .alert("Delete this chat?", isPresented: Binding(get: { deletingChat != nil }, set: { if !$0 { deletingChat = nil } })) {
+            Button("Delete", role: .destructive) { if let id = deletingChat { Task { await coordinator.deleteChat(id: id) } }; deletingChat = nil }
+            Button("Cancel", role: .cancel) { deletingChat = nil }
+        }
+        .alert("Rename chat", isPresented: Binding(get: { renamingChat != nil }, set: { if !$0 { renamingChat = nil } })) {
+            TextField("Chat title", text: $newTitle)
+            Button("Save") { if let id = renamingChat, !newTitle.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { let title = newTitle; Task { await coordinator.renameChat(id: id, title: title) } }; renamingChat = nil }
+            Button("Cancel", role: .cancel) { renamingChat = nil }
+        }
+        .alert("Whose next steps?", isPresented: $participantPrompt) {
+            TextField("Participant name", text: $participantName)
+            Button("Prepare question") { let name = participantName; Task { await prepare(.myNextSteps, name: name) } }.disabled(participantName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            Button("Cancel", role: .cancel) { }
+        }
+        .onChange(of: coordinator.selectedSessionID) { _, _ in citation = nil; preparedIsDraft = false }
+        .onChange(of: coordinator.composerDraft) { _, _ in dismissedMention = nil }
+        .fileImporter(isPresented: $showFilePicker, allowedContentTypes: ChatFileReader.supportedContentTypes, allowsMultipleSelection: true) { result in
+            if case let .success(urls) = result {
+                let session = coordinator.selectedSessionID
+                Task {
+                    guard coordinator.selectedSessionID == session else { return }
+                    await coordinator.attachFiles(urls)
+                    guard coordinator.selectedSessionID == session else { return }
+                    focusComposer()
+                }
+            } else if case let .failure(error) = result { coordinator.errorMessage = error.localizedDescription }
+        }
+        .onChange(of: mention) { _, _ in mentionIndex = 0 }
+        .onChange(of: skillQuery) { _, _ in skillIndex = 0 }
+        .onChange(of: coordinator.selectedSessionID) { _, _ in dismissedSkill = nil; skillIndex = 0 }
+        .onChange(of: coordinator.turns.count) { _, _ in
+            if let activeID = coordinator.activeTurnID, coordinator.turns.contains(where: { $0.id == activeID }) {
+                scrollAnchor.wrappedValue = activeID
+            }
+        }
+        .onChange(of: coordinator.sourceMutationVersion) { _, _ in
+            if let source = citation, !coordinator.turns.flatMap(\.citations).contains(where: { $0.meetingID == source.meetingID && $0.revision == source.revision }) { citation = nil }
+        }
+        .task { await coordinator.refreshChoices() }
+        .onChange(of: focusRequest) { _, _ in focusComposer() }
+        .onChange(of: findRequest) { _, _ in openFind() }
+        .onChange(of: closeFindRequest) { _, _ in if isFinding { closeFind() } }
+        .onChange(of: isFinding) { _, open in onFindOpenChange?(open) }
+        .onAppear { if renderExpanded && surface == .panel { expanded = true } }
+        .onChange(of: findFocused) { _, focused in if !focused && isFinding { focusComposer() } }
+        .onChange(of: suggestedScope, initial: true) { _, scope in
+            guard scope == suggestedScope else { return }
+            coordinator.prepareContextualDraft(scope: scope)
+        }
+    }
+
+    @ViewBuilder
+    private func conversation(turns: [MeetingChatTurn], scope: MeetingChatScope) -> some View {
+        let metrics = ChatPopoverMetrics.live
+        if surface == .window && turns.isEmpty && !coordinator.isLoadingConversation {
+            MuesliEmptyState(symbol: "bubble.left.and.bubble.right", title: ChatPopoverCopy.emptyChatsTitle,
+                             detail: ChatPopoverCopy.emptyChatsDetail)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+        } else {
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: metrics.messageSpacing) {
+                    if coordinator.isLoadingConversation {
+                        HStack(spacing: rem(8)) {
+                            ProgressView().controlSize(MuesliTheme.controlSize(.small))
+                            Text("Loading conversation…").font(MuesliTheme.callout()).foregroundStyle(MuesliTheme.textSecondary)
+                        }.accessibilityElement(children: .combine)
+                    }
+                    ForEach(Array(turns.enumerated()), id: \.element.id) { index, turn in
+                        if (index == 0 && turn.scope != scope) ||
+                            (index > 0 && turns[index - 1].scope != turn.scope) {
+                            Text(turn.scopeLabel ?? "Meeting context changed")
+                                .font(MuesliTheme.font(.caption)).foregroundStyle(MuesliTheme.textSecondary)
+                        }
+                        turnView(turn).id(turn.id)
+                    }
+                }
+                .scrollTargetLayout()
+                .padding(metrics.messagePadding)
+                .frame(maxWidth: metrics.messageColumnMaximumWidth, alignment: .leading)
+                .frame(maxWidth: .infinity)
+            }
+            .scrollPosition(id: scrollAnchor)
+            .frame(height: surface == .panel && docked ? rem(260) : nil)
+            .contentShape(Rectangle())
+            .clipped()
+        }
+    }
+
+    private var header: some View {
+        let metrics = ChatPopoverMetrics.live
+        return ChatHeaderBar(
+            title: headerTitle,
+            modelText: headerModelText,
+            scopeText: headerScopeText,
+            isBusy: coordinator.isBusy || coordinator.isUpdatingChat,
+            onNewChat: { startNewChat() },
+            onModel: { showModelPicker = true },
+            onScope: { showScope = true },
+            onSearch: { openFind() },
+            onSettings: { openSettings() },
+            leading: { headerLeading },
+            skills: { skillsMenuButton(metrics: metrics) },
+            trailing: { headerTrailing(metrics: metrics) }
+        )
+        .popover(isPresented: $showModelPicker, arrowEdge: .bottom) {
+            MeetingChatModelPicker(appState: appState, controller: controller)
+        }
+    }
+
+    @ViewBuilder
+    private var headerLeading: some View {
+        if surface == .window {
+            ChatHeaderIconButton(help: ChatPopoverCopy.sidebarLabel, accessibilityLabel: ChatPopoverCopy.sidebarLabel,
+                                 action: { onWindowSidebarToggle?() }) {
+                AIIcon(.panelLeft, size: MuesliTheme.iconLarge)
+            }
+        } else {
+            ChatHeaderIconButton(help: ChatPopoverCopy.historyLabel, accessibilityLabel: ChatPopoverCopy.historyLabel,
+                                 action: { showHistory.toggle() }) {
+                AIIcon(.clock, size: MuesliTheme.iconLarge)
+            }
+            .popover(isPresented: $showHistory) { history.frame(width: rem(280), height: rem(340)) }
+        }
+    }
+
+    private func skillsMenuButton(metrics: ChatPopoverMetrics) -> some View {
+        // A borderless menu bridges to an AppKit button that keeps only an Image or Text label,
+        // so the glyph is an SF Symbol at the header's icon size rather than a stroked AIIcon.
+        Menu { skillMenuItems } label: {
+            Image(systemName: "sparkles")
+                .font(.system(size: MuesliTheme.iconLarge))
+                .foregroundStyle(MuesliTheme.textSecondary)
+                .frame(width: metrics.controlSize, height: metrics.controlSize)
+                .contentShape(Rectangle())
+        }
+        .menuStyle(.borderlessButton)
+        .menuIndicator(.hidden)
+        .fixedSize()
+        .disabled(coordinator.isBusy)
+        .help(ChatPopoverCopy.skillsLabel)
+        .accessibilityLabel(ChatPopoverCopy.skillsLabel)
+        .accessibilityIdentifier(ChatPopoverIdentifiers.historyTasks)
+    }
+
+    @ViewBuilder
+    private func headerTrailing(metrics: ChatPopoverMetrics) -> some View {
+        if surface == .panel {
+            ChatHeaderIconButton(help: ChatPopoverCopy.openWindowLabel, accessibilityLabel: ChatPopoverCopy.openWindowLabel,
+                                 action: { controller.showMeetingChatWindow() }) {
+                AIIcon(.arrowUpRight, size: MuesliTheme.iconLarge)
+            }
+            if expanded {
+                ChatHeaderIconButton(help: ChatPopoverCopy.hideLabel, accessibilityLabel: ChatPopoverCopy.hideLabel,
+                                     action: { expanded = false }) {
+                    AIIcon(.chevronDown, size: MuesliTheme.iconLarge)
+                }
+            } else if coordinator.selectedSessionID != nil {
+                ChatHeaderIconButton(help: ChatPopoverCopy.showLabel, accessibilityLabel: ChatPopoverCopy.showLabel,
+                                     action: { expanded = true }) {
+                    AIIcon(.chevronUp, size: MuesliTheme.iconLarge)
+                }
+            }
+        }
+    }
+
+    private func openSettings() {
+        appState.selectedSettingsPane = .meetings
+        appState.selectedTab = .settings
+    }
+
+    private var findBar: some View {
+        let metrics = ChatPopoverMetrics.live
+        let matches = ChatPopoverFind.matchingTurnIDs(turns: coordinator.turns, query: findQuery)
+        return HStack(spacing: rem(8)) {
+            MuesliSearchField(ChatPopoverCopy.findPlaceholder, text: $findQuery, isFocused: $findFocused,
+                              accessibilityLabel: ChatPopoverCopy.searchLabel,
+                              accessibilityIdentifier: ChatPopoverIdentifiers.find,
+                              onSubmit: { advanceFind() })
+            if !findQuery.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                Text("\(matches.count) \(matches.count == 1 ? "match" : "matches")")
+                    .font(MuesliTheme.metadata())
+                    .foregroundStyle(MuesliTheme.textTertiary)
+            }
+            ChatHeaderIconButton(help: ChatPopoverCopy.closeFindLabel, accessibilityLabel: ChatPopoverCopy.closeFindLabel,
+                                 filled: false, action: { closeFind() }) {
+                AIIcon(.x, size: MuesliTheme.iconMedium)
+            }
+        }
+        .padding(.horizontal, metrics.headerHorizontalPadding)
+        .padding(.vertical, rem(6))
+        .background(MuesliTheme.backgroundBase)
+    }
+
+    private func openFind() {
+        isFinding = true
+        findFocused = true
+    }
+
+    private func closeFind() {
+        isFinding = false
+        findQuery = ""
+        focusComposer()
+    }
+
+    private func advanceFind() {
+        let matches = ChatPopoverFind.matchingTurnIDs(turns: coordinator.turns, query: findQuery)
+        scrollAnchor.wrappedValue = ChatPopoverFind.next(after: scrollAnchor.wrappedValue, in: matches)
+    }
+
+    private var selectedSessionTitle: String? {
+        coordinator.sessions.first { $0.id == coordinator.selectedSessionID }?.title
+    }
+
+    private func startNewChat() {
+        coordinator.startDraft()
+        coordinator.prepareContextualDraft(scope: suggestedScope)
+        if surface == .panel { expanded = false }
+        focusComposer()
+    }
+
+    @ViewBuilder private var skillMenuItems: some View {
+        ForEach(catalog) { skill in
+            Button(skill.title) { tagSkill(skill, draft: coordinator.composerDraft) }
+        }
+        Divider()
+        Button("New skill…") { skillEditor = SkillEditorDraft() }
+        Button("Import SKILL.md…") { importSkill() }
+    }
+
+    private var history: some View {
+        VStack(alignment: .leading, spacing: rem(12)) {
+            Text("Conversations").font(MuesliTheme.font(size: 11, weight: .medium))
+                .foregroundStyle(MuesliTheme.textSecondary).padding(.horizontal, rem(12)).padding(.top, rem(16))
+            ScrollView {
+                LazyVStack(spacing: rem(4)) {
+                    ForEach(coordinator.sessions) { session in
+                        let pending = coordinator.pendingChatMutations[session.id]
+                        Button { coordinator.selectChat(id: session.id); showHistory = false; expanded = true } label: {
+                            HStack(spacing: rem(8)) {
+                                VStack(alignment: .leading, spacing: rem(4)) {
+                                    Text(session.title).font(MuesliTheme.font(size: 12, weight: .regular)).lineLimit(2)
+                                        .foregroundStyle(coordinator.selectedSessionID == session.id ? MuesliTheme.textPrimary : MuesliTheme.textSecondary)
+                                    Text(pending.map(Self.pendingLabel) ?? session.updatedAt.formatted(.dateTime.month(.abbreviated).day()))
+                                        .font(MuesliTheme.font(size: 11)).foregroundStyle(MuesliTheme.textTertiary)
+                                }
+                                Spacer(minLength: 0)
+                                if pending != nil { ProgressView().controlSize(MuesliTheme.controlSize(.mini)) }
+                            }.frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, rem(8)).padding(.vertical, rem(8))
+                                .contentShape(Rectangle())
+                        }.buttonStyle(.muesli(coordinator.selectedSessionID == session.id ? .raised : .quiet, shape: .rounded(rem(7)), bordered: false, compresses: false))
+                            .disabled(pending != nil)
+                            .accessibilityAddTraits(coordinator.selectedSessionID == session.id ? .isSelected : [])
+                            .muesliItemContextMenu(
+                                itemID: "chat-history-\(session.id.uuidString)",
+                                title: session.title,
+                                sections: [MuesliActionSection(id: "chat", title: session.title, actions: historyActions(session))],
+                                isEnabled: pending == nil,
+                                onSelect: { coordinator.selectChat(id: session.id) }
+                            )
+                    }
+                }.padding(.horizontal, rem(6)).padding(.bottom, rem(12))
+            }
+        }.frame(maxWidth: .infinity).background(MuesliTheme.backgroundDeep.opacity(MuesliTheme.opacityStrong))
+    }
+
+    private func historyActions(_ session: MeetingChatSession) -> [MuesliAction] {
+        let pending = coordinator.pendingChatMutations[session.id]
+        return [
+            MuesliAction(id: "rename", title: "Rename", symbol: "pencil", isEnabled: pending == nil) {
+                renamingChat = session.id
+                newTitle = session.title
+            },
+            MuesliAction(id: "delete", title: "Delete", symbol: "trash", role: .destructive, isEnabled: pending == nil) {
+                deletingChat = session.id
+            },
+        ]
+    }
+
+
+    static func pendingLabel(_ mutation: MeetingChatPendingMutation) -> String {
+        switch mutation {
+        case .renaming: "Renaming…"
+        case .deleting: "Deleting…"
+        }
+    }
+
+    private var footerControlsDisabled: Bool { coordinator.isBusy || coordinator.isUpdatingChat || coordinator.isPreparingFiles }
+
+    /// Only the floating panel folds to one line; the window keeps its header and its full row
+    /// drawn, as the panel does once expanded.
+    private var composerIsCompact: Bool {
+        surface == .panel && docked && !composerFocused && coordinator.composerDraft.isEmpty && coordinator.composerFiles.isEmpty && !coordinator.isPreparingFiles
+            && !coordinator.isBusy && !expanded && !showScope && !showModelPicker
+            && coordinator.errorMessage == nil
+    }
+
+    private var sendDisabled: Bool {
+        footerControlsDisabled || (coordinator.composerDraft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && coordinator.composerFiles.isEmpty)
+    }
+
+    private var composer: some View {
+        let metrics = ChatPopoverMetrics.live
+        return VStack(alignment: .leading, spacing: rem(6)) {
+            if let error = coordinator.errorMessage {
+                Text(error).foregroundStyle(MuesliTheme.warningText).font(MuesliTheme.font(.callout)).textSelection(.enabled)
+            }
+            if let skillQuery { skillSuggestions(skillQuery) }
+            else if let mention { mentionSuggestions(mention) }
+            if coordinator.isBusy && coordinator.activeTurnID == nil {
+                AIShimmer(coordinator.phase.isEmpty ? "Saving question" : coordinator.phase)
+                    .padding(.horizontal, rem(4)).padding(.bottom, rem(4))
+            }
+            if let ids = attachedMeetingIDs, !ids.isEmpty { attachmentChips(ids) }
+            if !coordinator.composerFiles.isEmpty { fileChips }
+            if coordinator.isPreparingFiles { ProgressView("Checking attachments…").controlSize(MuesliTheme.controlSize(.small)) }
+            ChatComposerBar(
+                isFocused: composerFocused,
+                isBusy: coordinator.isBusy,
+                canSend: !sendDisabled,
+                showsPlaceholder: coordinator.composerDraft.isEmpty,
+                drawsField: !floats,
+                onSend: { send() },
+                onStop: { coordinator.stop() },
+                leading: { composerPlusMenu(metrics: metrics) },
+                editor: {
+                    MeetingChatComposerEditor(catalog: catalog, text: $coordinator.composerDraft, selection: $composerSelection, zoom: MuesliTheme.zoom.factor,
+                                              focusRequest: hasRequestedComposerFocus ? composerFocusRequest : nil, undoIdentity: coordinator.composerUndoIdentity, onFocus: { composerFocused = $0 }, onKey: handleComposerKey)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityLabel("Question about saved meetings. Type @ to attach a meeting or / to choose a skill.")
+                }
+            )
+            if !coordinator.composerFiles.isEmpty {
+                Text(MeetingSummaryBackendOption.resolved(appState.config.meetingSummaryBackend) == .gemmaMLX
+                    ? "Originals stay in place. Gemma reads requested document text entirely on this Mac."
+                    : "Originals stay in place. Your selected AI provider receives images and the document pages it requests. PDF page images need a vision-capable model.")
+                    .font(MuesliTheme.caption()).foregroundStyle(MuesliTheme.textSecondary)
+                    .lineLimit(nil).layoutPriority(1)
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.horizontal, metrics.composerHorizontalPadding)
+        .padding(.top, metrics.rem(8))
+        .padding(.bottom, metrics.rem(12))
+    }
+
+    private func composerPlusMenu(metrics: ChatPopoverMetrics) -> some View {
+        Menu {
+            Button { showFilePicker = true } label: {
+                Label { Text("Attach files…") } icon: { AIIcon(.paperclip, size: MuesliTheme.iconLarge) }
+            }
+            .accessibilityIdentifier(ChatPopoverIdentifiers.attachFiles)
+            Button { showScope = true } label: {
+                Label { Text("Choose meetings…") } icon: { AIIcon(.slidersHorizontal, size: MuesliTheme.iconLarge) }
+            }
+            Button { insertMentionTrigger() } label: {
+                Label { Text("@ Attach a meeting…") } icon: { AIIcon(.atSign, size: MuesliTheme.iconLarge) }
+            }
+            Menu {
+                ForEach(MeetingChatQuickAction.allCases) { action in
+                    Button(action.label) { Task { await prepare(action, name: appState.config.userName) } }
+                }
+            } label: {
+                Label { Text("Prepare a question…") } icon: { AIIcon(.wrench, size: MuesliTheme.iconLarge) }
+            }
+            Menu { skillMenuItems } label: {
+                Label { Text("Skills…") } icon: { Image(systemName: "sparkles") }
+            }
+        } label: {
+            // A borderless menu bridges to an AppKit button that draws only an Image or Text
+            // label, so the plus is an SF Symbol; a stroked AIIcon would leave the slot empty.
+            Image(systemName: "plus")
+                .font(.system(size: MuesliTheme.iconLarge))
+                .foregroundStyle(MuesliTheme.textSecondary)
+                .frame(width: metrics.sendButtonSize, height: metrics.sendButtonSize)
+                .contentShape(Rectangle())
+        }
+        .menuStyle(.borderlessButton)
+        .menuIndicator(.hidden)
+        .fixedSize()
+        .help(ChatPopoverCopy.plusMenuLabel)
+        .accessibilityLabel(ChatPopoverCopy.plusMenuLabel)
+        .disabled(footerControlsDisabled)
+    }
+
+    private var fileChips: some View {
+        filePreviews(coordinator.composerFiles, editable: true)
+    }
+    private func filePreviews(_ files: [ChatFileReference], editable: Bool, allowsPreview: Bool = true) -> some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            LazyHStack(alignment: .top, spacing: rem(8)) {
+                ForEach(files) { file in
+                    MeetingChatAttachmentPreview(file: file, coordinator: coordinator, allowsPreview: allowsPreview,
+                        onRemove: editable ? { Task { await coordinator.removeFile(file.id) } } : nil)
+                        .disabled(editable && footerControlsDisabled)
+                }
+            }
+        }.frame(height: files.contains(where: { $0.kind == .pdf || $0.kind == .image }) ? rem(180) : rem(76))
+    }
+
+    private func attachmentChips(_ ids: [Int64]) -> some View {
+        VStack(alignment: .leading, spacing: rem(8)) {
+            if !ids.isEmpty {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: rem(6)) {
+                        ForEach(ids, id: \.self) { id in
+                            let source = coordinator.sourceChoices.first { $0.id == id }
+                            AIAttachment(title: source?.title ?? "Unavailable meeting", onRemove: {
+                                let sessionID = coordinator.selectedSessionID
+                                Task {
+                                    guard coordinator.selectedSessionID == sessionID else { return }
+                                    _ = await coordinator.removeMeetingFromScope(id: id)
+                                }
+                            })
+                            .help("Remove \(source?.title ?? "meeting") from context")
+                            .disabled(coordinator.isBusy || coordinator.isUpdatingChat)
+                        }
+                    }
+                }.frame(height: rem(30))
+            }
+
+        }
+    }
+
+    private func skillActions(_ skill: MuesliHistoryTask) -> [MuesliAction] {
+        var actions = [
+            MuesliAction(id: "duplicate", title: "Duplicate…", symbol: "plus.square.on.square") {
+                editSkill(skill, duplicate: true)
+            },
+        ]
+        if skill.personal {
+            actions.append(MuesliAction(id: "edit", title: "Edit…", symbol: "pencil") {
+                editSkill(skill, duplicate: false)
+            })
+        }
+        return actions
+    }
+
+    private func skillSuggestions(_ query: MuesliSkillQuery) -> some View {
+        let matches = query.matches(in: catalog)
+        return VStack(alignment: .leading, spacing: 1) {
+            ScrollViewReader { proxy in
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 1) {
+                        if matches.isEmpty {
+                            Text("No matching skills").font(MuesliTheme.callout()).padding(rem(8))
+                        } else {
+                            ForEach(Array(matches.enumerated()), id: \.element.id) { index, skill in
+                                Button { chooseSkill(skill, query: query) } label: {
+                                    HStack(spacing: rem(8)) {
+                                        Image(systemName: skill.icon).foregroundStyle(MuesliTheme.accentText)
+                                        Text(skill.title).font(MuesliTheme.callout()).lineLimit(1)
+                                        Spacer(minLength: rem(4))
+                                        if skill.personal { Text("Personal").font(MuesliTheme.caption()).foregroundStyle(MuesliTheme.textSecondary) }
+                                        if index == skillIndex {
+                                            Image(systemName: "return").foregroundStyle(MuesliTheme.textSecondary)
+                                                .accessibilityHidden(true)
+                                        }
+                                    }
+                                    .padding(.horizontal, rem(8))
+                                    .frame(maxWidth: .infinity, minHeight: rem(26), alignment: .leading)
+                                    .background(index == skillIndex ? MuesliTheme.surfaceSelected : Color.clear,
+                                                in: RoundedRectangle(cornerRadius: rem(5)))
+                                    .contentShape(Rectangle())
+                                }
+                                .buttonStyle(.plain)
+                                .id(skill.id)
+                                .muesliItemContextMenu(
+                                    itemID: "chat-skill-\(skill.id)",
+                                    title: skill.title,
+                                    sections: [MuesliActionSection(id: "skill", title: skill.title, actions: skillActions(skill))]
+                                )
+                                .help(skill.summary)
+                                .accessibilityLabel("Open skill: " + skill.title)
+                                .accessibilityHint(skill.summary)
+                            }
+                        }
+                    }
+                }
+                .frame(height: CGFloat(min(5, max(matches.count, 1))) * rem(27))
+                .onChange(of: skillIndex) { _, index in
+                    if matches.indices.contains(index) { proxy.scrollTo(matches[index].id) }
+                }
+            }
+            HStack {
+                Button("New skill…") { skillEditor = SkillEditorDraft(name: query.query) }
+                Spacer()
+                Button("Import…") { importSkill() }
+            }.buttonStyle(.plain).font(MuesliTheme.caption()).padding(rem(6))
+        }
+        .padding(rem(4))
+        .frame(maxWidth: rem(248), alignment: .leading)
+        .background(MuesliTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: rem(8)))
+        .overlay(RoundedRectangle(cornerRadius: rem(8)).stroke(MuesliTheme.surfaceBorder).allowsHitTesting(false))
+        .accessibilityIdentifier(ChatPopoverIdentifiers.skillSuggestions)
+    }
+
+    private func editSkill(_ skill: MuesliHistoryTask, duplicate: Bool) {
+        do {
+            skillEditor = SkillEditorDraft(editID: duplicate ? nil : String(skill.id.dropFirst("template-".count)),
+                name: duplicate ? skill.title + " copy" : skill.title,
+                prompt: try skill.loadInstructions(), icon: skill.icon)
+        } catch { coordinator.errorMessage = error.localizedDescription }
+    }
+
+    private func importSkill() {
+        let panel = NSOpenPanel()
+        panel.allowedContentTypes = [UTType(filenameExtension: "md") ?? .plainText]
+        panel.allowsMultipleSelection = false
+        panel.prompt = "Review skill"
+        panel.begin { result in
+            guard result == .OK, let url = panel.url else { return }
+            do { skillEditor = try SkillEditorDraft(importing: url) }
+            catch { coordinator.errorMessage = error.localizedDescription }
+        }
+    }
+
+    private func chooseSkill(_ skill: MuesliHistoryTask, query: MuesliSkillQuery) {
+        guard skillQuery == query, query.matches(in: catalog).contains(skill) else { return }
+        // Like @ attachments, the edit goes through the native text sync/undo path.
+        // Picking a skill never sends a chat turn or invokes a provider.
+        tagSkill(skill, draft: query.removing(from: coordinator.composerDraft))
+    }
+
+    private func tagSkill(_ skill: MuesliHistoryTask, draft: String) {
+        let prompt = MuesliSkillInvocation(draft: draft, catalog: catalog)?.prompt ?? draft
+        let text = "$" + skill.id + " " + prompt
+        coordinator.composerDraft = text
+        composerSelection = NSRange(location: (text as NSString).length, length: 0)
+        dismissedSkill = nil
+        focusComposer()
+    }
+
+    private func mentionSuggestions(_ mention: MeetingChatMentionQuery) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack {
+                Label { Text("Attach a meeting") } icon: { AIIcon(.atSign, size: rem(16)) }.font(MuesliTheme.font(.caption).weight(.semibold))
+                Spacer()
+                Text("↑↓ Choose · ↵ Attach · Esc Close").font(MuesliTheme.font(size: 11)).foregroundStyle(MuesliTheme.textSecondary)
+            }.padding(rem(12))
+            Divider()
+            if mentionMatches.isEmpty {
+                Text("No saved meetings match “\(mention.query)”.")
+                    .font(MuesliTheme.font(.callout)).foregroundStyle(MuesliTheme.textSecondary).padding(rem(12))
+            } else {
+                ScrollViewReader { proxy in
+                    ScrollView {
+                        LazyVStack(spacing: 0) {
+                ForEach(Array(mentionMatches.enumerated()), id: \.element.id) { index, meeting in
+                    Button { attachMeeting(meeting, mention: mention) } label: {
+                        HStack(spacing: rem(12)) {
+                            AIIcon(.fileText, size: rem(16)).foregroundStyle(MuesliTheme.textSecondary)
+                            VStack(alignment: .leading, spacing: rem(4)) {
+                                Text(meeting.title).font(MuesliTheme.font(size: 13, weight: .medium)).lineLimit(1)
+                                Text(meeting.startDate, format: .dateTime.month(.abbreviated).day().year())
+                                    .font(MuesliTheme.font(.caption)).foregroundStyle(MuesliTheme.textSecondary)
+                            }
+                            Spacer()
+                            if attachedMeetingIDs?.contains(meeting.id) == true {
+                                AIIcon(.check, size: rem(16)).foregroundStyle(MuesliTheme.textSecondary)
+                            }
+                        }.padding(.horizontal, rem(12)).padding(.vertical, rem(8)).contentShape(Rectangle())
+                            .background(index == mentionIndex ? MuesliTheme.surfaceSelected : Color.clear)
+                    }.id(index).buttonStyle(.plain).accessibilityLabel("Attach \(meeting.title), \(meeting.startDate.formatted(date: .abbreviated, time: .omitted))")
+                }
+                        }
+                    }.frame(height: CGFloat(min(mentionMatches.count, 3)) * rem(53))
+                        .onChange(of: mentionIndex) { _, index in proxy.scrollTo(index, anchor: .center) }
+                }
+            }
+            if attachedMeetingIDs == nil {
+                Divider()
+                Text("Attaching a meeting narrows this chat to attached meetings and clears date filters.")
+                    .font(MuesliTheme.caption()).foregroundStyle(MuesliTheme.textSecondary).padding(rem(8))
+            }
+        }.background(MuesliTheme.backgroundBase, in: RoundedRectangle(cornerRadius: rem(12)))
+            .clipShape(RoundedRectangle(cornerRadius: rem(12)))
+            .overlay(RoundedRectangle(cornerRadius: rem(12)).stroke(MuesliTheme.surfaceBorder, lineWidth: 1))
+            .accessibilityIdentifier(ChatPopoverIdentifiers.mentionSuggestions)
+    }
+
+    private func focusComposer() {
+        hasRequestedComposerFocus = true
+        composerFocused = true
+        composerFocusRequest = UUID()
+    }
+
+    private func insertMentionTrigger() {
+        let text = coordinator.composerDraft
+        let ns = text as NSString
+        let location = min(max(0, composerSelection.location), ns.length)
+        let prefix = ns.substring(to: location)
+        let trigger = prefix.isEmpty || prefix.last?.isWhitespace == true ? "@" : " @"
+        coordinator.composerDraft = ns.replacingCharacters(in: NSRange(location: location, length: 0), with: trigger)
+        composerSelection = NSRange(location: location + (trigger as NSString).length, length: 0)
+        dismissedMention = nil; focusComposer()
+    }
+
+    private func attachMeeting(_ meeting: MeetingChatSourceChoice, mention: MeetingChatMentionQuery) {
+        let original = coordinator.composerDraft
+        let sessionID = coordinator.selectedSessionID
+        Task {
+            guard coordinator.selectedSessionID == sessionID else { return }
+            guard await coordinator.addMeetingToScope(id: meeting.id) else { return }
+            if coordinator.composerDraft == original {
+                coordinator.composerDraft = mention.removing(from: original)
+                composerSelection = NSRange(location: mention.range.location, length: 0)
+            }
+            dismissedMention = nil; focusComposer()
+        }
+    }
+
+    private func handleComposerKey(_ key: MeetingChatComposerEditor.Key) -> Bool {
+        if let query = skillQuery, query.interceptsSubmission(in: catalog) {
+            switch key {
+            case .up: skillIndex = max(0, skillIndex - 1)
+            case .down: skillIndex = min(max(0, query.matches(in: catalog).count - 1), skillIndex + 1)
+            case .escape: dismissedSkill = query
+            case .choose, .send, .tab:
+                if query.matches(in: catalog).indices.contains(skillIndex) { chooseSkill(query.matches(in: catalog)[skillIndex], query: query) }
+            }
+            return true
+        }
+        if let mention {
+            switch key {
+            case .up:
+                mentionIndex = max(0, mentionIndex - 1); return true
+            case .down:
+                mentionIndex = min(max(0, mentionMatches.count - 1), mentionIndex + 1); return true
+            case .escape:
+                dismissedMention = mention; return true
+            case .choose, .send, .tab:
+                if mentionMatches.indices.contains(mentionIndex) { attachMeeting(mentionMatches[mentionIndex], mention: mention) }
+                return true
+            }
+        }
+        if key == .send { send(); return true }
+        if key == .escape {
+            switch MeetingChatComposerKeys.escapeAction(isAnswering: coordinator.isBusy, closesPanel: onEscape != nil) {
+            case .stopAnswer: coordinator.stop(); return true
+            case .closePanel: onEscape?(); return true
+            case .none: return false
+            }
+        }
+        // Return on its own types a new line.
+        return false
+    }
+
+    private var modelContextWindow: Int? {
+        guard MeetingSummaryBackendOption.resolved(appState.config.meetingSummaryBackend) == .openRouter else { return nil }
+        return appState.openRouterSummaryModels.first { $0.id == appState.config.openRouterModel }?.contextWindowTokens
+    }
+
+    private func send() {
+        if let query = skillQuery, query.interceptsSubmission(in: catalog) {
+            if query.matches(in: catalog).indices.contains(skillIndex) { chooseSkill(query.matches(in: catalog)[skillIndex], query: query) }
+            return
+        }
+        guard !coordinator.isBusy, !coordinator.isUpdatingChat else { return }
+        guard controller.canUseSummaryProvider(MeetingSummaryBackendOption.resolved(requestConfig.meetingSummaryBackend)) else {
+            coordinator.errorMessage = "Connect your meeting AI provider in AI Settings. Your question is saved here."; return
+        }
+        if let run = MuesliSkillInvocation(draft: coordinator.composerDraft, catalog: catalog) {
+            guard !run.skill.requiresQuery || !run.prompt.isEmpty else {
+                coordinator.errorMessage = "Add a project or topic after the skill tag."
+                focusComposer()
+                return
+            }
+        } else if coordinator.composerDraft.trimmingCharacters(in: .whitespacesAndNewlines).hasPrefix("$template-") {
+            coordinator.errorMessage = "This template is no longer available. Choose another skill or remove its tag."
+            return
+        }
+        let question = coordinator.composerDraft; let config = appState.config; let draft = preparedIsDraft; let sessionID = coordinator.selectedSessionID
+        Task {
+            guard coordinator.selectedSessionID == sessionID else { return }
+            await coordinator.send(question: question, config: config, isDraft: draft, contextWindowTokens: modelContextWindow)
+            if coordinator.selectedSessionID == sessionID { scrollAnchor.wrappedValue = coordinator.turns.last?.id }
+            else if let turnID = coordinator.activeTurnID, coordinator.turns.contains(where: { $0.id == turnID }) { scrollAnchor.wrappedValue = turnID }
+        }
+        preparedIsDraft = false
+        if docked && surface == .panel { expanded = true }
+    }
+
+    @ViewBuilder private func turnView(_ turn: MeetingChatTurn) -> some View {
+        VStack(alignment: .leading, spacing: rem(20)) {
+            let questionText = turn.skillTitle.map { title in
+                ([title] + turn.question.split(maxSplits: 1, whereSeparator: { $0.isWhitespace }).dropFirst().map(String.init)).joined(separator: " ")
+            } ?? turn.question
+            HoverMessageActions(alignment: .trailing) {
+                ChatMessageView(role: .user) {
+                    VStack(alignment: .leading, spacing: rem(12)) {
+                        if let files = turn.fileAttachments, !files.isEmpty {
+                            filePreviews(files, editable: false, allowsPreview: turn.state != .sourceDeleted)
+                        }
+                        questionLabel(questionText)
+                    }
+                }
+            } actions: {
+                MeetingChatCopyButton(text: questionText)
+                    .buttonStyle(.borderless).font(MuesliTheme.font(.caption)).foregroundStyle(MuesliTheme.textSecondary)
+            }
+            HoverMessageActions(alignment: .leading) {
+                let isActiveTurn = turn.id == coordinator.activeTurnID
+                let isActivityTurn = turn.id == coordinator.activityTurnID
+                let pending = turn.state.isPending
+                let phase = ChatPopoverMetrics.pendingPhase(isActiveTurn ? coordinator.phase : "",
+                                                             turnIsFinding: turn.state == .finding)
+                ChatMessageView(role: .assistant) {
+                    VStack(alignment: .leading, spacing: rem(16)) {
+                        if pending {
+                            VStack(alignment: .leading, spacing: rem(12)) {
+                                // Streaming reasoning already provides its own thinking indicator.
+                                if !(isActiveTurn && coordinator.reasoningIsStreaming && !visibleReasoningSummaries.isEmpty) {
+                                    if ChatPopoverStreaming.usesWaitingPhrases(phase: phase) {
+                                        MeetingChatWaitingLabel(phase: phase)
+                                            .font(MuesliTheme.font(.callout)).foregroundStyle(MuesliTheme.textSecondary)
+                                    } else {
+                                        Text(phase)
+                                            .font(MuesliTheme.font(.callout))
+                                            .foregroundStyle(MuesliTheme.textSecondary)
+                                    }
+                                }
+                                if isActiveTurn && !coordinator.activities.isEmpty {
+                                    AIDisclosure(title: "\(coordinator.activities.count) research steps", icon: .search) {
+                                        activityRows
+                                    }
+                                }
+                            }.padding(.vertical, rem(4)).frame(maxWidth: .infinity, alignment: .leading)
+                        }
+                        if isActivityTurn {
+                            if !pending && !coordinator.activities.isEmpty {
+                                AIDisclosure(title: "Research · \(coordinator.activities.count) steps", icon: .search) {
+                                    activityRows
+                                }
+                            }
+                            if !visibleReasoningSummaries.isEmpty {
+                                AIReasoning(summary: visibleReasoningSummaries.joined(separator: "\n\n"),
+                                            state: coordinator.reasoningIsStreaming ? .streaming : .completed)
+                            }
+                        }
+                        if let answer = turn.originalAnswer {
+                            MeetingChatAnswerView(answer: answer, citations: turn.citations, highlightTerms: findTerms)
+                                .chatStreamingFade(isStreaming: pending && isActiveTurn)
+                                .environment(\.openURL, OpenURLAction { url in
+                                    let key = String(url.path.dropFirst())
+                                    guard url.scheme == "muesli-citation", let source = turn.citations.first(where: { $0.sourceKey == key }) else { return .discarded }
+                                    ProductAnalytics.event(.chat, .result_action, fields: [.action: .citation_open])
+                                    citation = source; return .handled
+                                })
+                            if !turn.citations.isEmpty {
+                                MeetingChatSourcesView(citations: turn.citations, databaseURL: coordinator.store.databaseURL) {
+                                    ProductAnalytics.event(.chat, .result_action, fields: [.action: .citation_open])
+                                    citation = $0
+                                }
+                            }
+                            if let documents = turn.documentCoverage, !documents.isEmpty {
+                                ForEach(documents, id: \.fileID) { document in
+                                    let name = turn.fileAttachments?.first { $0.id == document.fileID }?.name ?? "PDF"
+                                    Text("\(name): all \(document.totalPages) pages inspected."
+                                         + (document.wasCondensed ? " Answer uses condensed notes." : "")
+                                         + (document.pagesWithoutText > 0 ? " \(document.pagesWithoutText) pages had no recoverable text." : ""))
+                                        .font(MuesliTheme.font(.caption)).foregroundStyle(MuesliTheme.textSecondary)
+                                        .textSelection(.enabled)
+                                }
+                            }
+                        } else if turn.state == .sourceDeleted {
+                            Label { Text(turn.error ?? "Answer removed because a source meeting was deleted") } icon: { AIIcon(.fileText, size: rem(16)) }
+                                .font(MuesliTheme.font(.callout)).foregroundStyle(MuesliTheme.textSecondary)
+                        } else if !pending {
+                            Label { Text(turn.error ?? (turn.state == .stopped ? "Request stopped" : "Request interrupted")) } icon: { AIIcon(.circleAlert, size: rem(16)) }
+                                .font(MuesliTheme.font(.callout)).foregroundStyle(MuesliTheme.textSecondary)
+                            Button {
+                                let config = appState.config; Task { await coordinator.retry(turnID: turn.id, config: config, contextWindowTokens: modelContextWindow) }
+                            } label: { Label { Text("Try again") } icon: { AIIcon(.rotateCcw, size: rem(16)) } }.disabled(coordinator.isBusy || coordinator.isUpdatingChat)
+                        }
+                    }
+                }
+            } actions: {
+                if turn.originalAnswer != nil { answerActions(turn) }
+            }
+        }.frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    @ViewBuilder
+    private func questionLabel(_ text: String) -> some View {
+        if !findTerms.isEmpty {
+            Text(SearchExcerptHighlight.attributed(text, terms: findTerms))
+                .font(MuesliTheme.body()).lineSpacing(rem(4)).textSelection(.enabled)
+        } else {
+            Text(text).font(MuesliTheme.body()).lineSpacing(rem(4)).textSelection(.enabled)
+        }
+    }
+
+    private var visibleReasoningSummaries: [String] {
+        coordinator.reasoningSummaries.filter { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+    }
+
+    private var activityRows: some View {
+        VStack(alignment: .leading, spacing: rem(12)) {
+            ForEach(coordinator.activities) { activity in
+                AITool(title: activity.title, state: toolState(activity.state),
+                       input: activity.detail.isEmpty ? nil : activity.detail,
+                       output: activity.output, error: activity.error)
+            }
+        }
+    }
+
+    private func toolState(_ state: MeetingChatActivity.State) -> AIToolState {
+        switch state {
+        case .running: .running
+        case .completed: .completed
+        case .failed: .failed
+        case .cancelled: .cancelled
+        }
+    }
+
+    @ViewBuilder private func answerActions(_ turn: MeetingChatTurn) -> some View {
+        if let session = coordinator.sessions.first(where: { $0.id == turn.sessionID }) {
+            HStack(spacing: rem(16)) {
+                MeetingChatCopyButton(text: MeetingChatExporter.clipboardText(turn: turn))
+                Menu {
+                    Button("Export answer…") { MeetingChatExporter.export(turn: turn, session: session, useEditedDraft: false, databaseURL: coordinator.store.databaseURL) }
+                    if turn.editableDraft != nil {
+                        Button("Copy edited draft") {
+                            NSPasteboard.general.clearContents()
+                            NSPasteboard.general.setString(MeetingChatExporter.clipboardText(turn: turn, useEditedDraft: true), forType: .string)
+                        }
+                        Button("Export edited draft…") { MeetingChatExporter.export(turn: turn, session: session, useEditedDraft: true, databaseURL: coordinator.store.databaseURL) }
+                    }
+                } label: { Label { Text("Export") } icon: { AIIcon(.download, size: rem(16)) } }.menuStyle(.borderlessButton).fixedSize()
+                if turn.editableDraft != nil { AIIcon(.check, size: rem(16)).help("Edited draft saved").accessibilityLabel("Edited draft saved") }
+            }.buttonStyle(.borderless).font(MuesliTheme.font(.caption)).foregroundStyle(MuesliTheme.textSecondary)
+        }
+    }
+    private func prepare(_ action: MeetingChatQuickAction, name: String?) async {
+        let prompt = action.prepare(scope: coordinator.scope, now: Date(), calendar: .current, userDisplayName: name)
+        if prompt.needsParticipantName { participantName = ""; participantPrompt = true; return }
+        guard await coordinator.applyPreparedPrompt(prompt) else { return }
+        preparedIsDraft = prompt.isDraft; focusComposer()
+    }
+
+}
+
+// MARK: - 3. MEETING CHAT MENTION QUERY
+/// Caret-aware UTF-16 ranges match NSTextView, including titles after emoji.
+struct MeetingChatMentionQuery: Equatable {
+    let range: NSRange
+    let query: String
+
+    static func find(in text: String, selection: NSRange) -> Self? {
+        let ns = text as NSString
+        guard selection.length == 0, selection.location >= 0, selection.location <= ns.length else { return nil }
+        let prefix = ns.substring(to: selection.location)
+        guard let at = prefix.lastIndex(of: "@"), at == prefix.startIndex || prefix[prefix.index(before: at)].isWhitespace else { return nil }
+        let query = String(prefix[prefix.index(after: at)...])
+        guard query.count <= 80, !query.contains(where: \.isNewline) else { return nil }
+        return .init(range: NSRange(at..<prefix.endIndex, in: prefix), query: query)
+    }
+
+    func removing(from text: String) -> String {
+        let ns = text as NSString
+        guard range.location >= 0, range.length >= 0, range.location <= ns.length,
+              range.length <= ns.length - range.location,
+              ns.substring(with: range) == "@" + query else { return text }
+        return ns.replacingCharacters(in: range, with: "")
+    }
+}
+
+// MARK: - 4. MEETING CHAT COMPOSER EDITOR
+/// AppKit supplies reliable caret/IME handling on the app's macOS 14 deployment target.
+private struct MeetingChatComposerEditor: NSViewRepresentable {
+    typealias Key = MeetingChatComposerKeys.Key
+    var catalog: [MuesliHistoryTask]
+    @Binding var text: String
+    @Binding var selection: NSRange
+    // Read when the parent builds this value so a zoom change reaches updateNSView.
+    var zoom: CGFloat = MuesliTheme.zoom.factor
+    var focusRequest: UUID?
+    var undoIdentity: UUID
+    let onFocus: (Bool) -> Void
+    let onKey: (Key) -> Bool
+
+    func makeCoordinator() -> Coordinator { Coordinator(self) }
+    func makeNSView(context: Context) -> NSScrollView {
+        let scroll = NSScrollView()
+        let editor = Editor()
+        editor.identifier = NSUserInterfaceItemIdentifier("meeting-chat-editor")
+        editor.delegate = context.coordinator
+        context.coordinator.editor = editor
+        editor.catalog = catalog
+        editor.onKey = onKey
+        editor.onFocus = onFocus
+        editor.zoom = zoom
+        context.coordinator.appliedZoom = zoom
+        editor.isRichText = false
+        editor.allowsUndo = true
+        editor.insertionPointColor = NSColor.muesliHex(MuesliTheme.textPrimaryHex)
+        editor.minSize = NSSize(width: 0, height: 34 * zoom)
+        editor.maxSize = NSSize(width: CGFloat.greatestFiniteMagnitude, height: CGFloat.greatestFiniteMagnitude)
+        editor.isAutomaticQuoteSubstitutionEnabled = false
+        editor.isAutomaticDashSubstitutionEnabled = false
+        editor.font = AppFonts.font(size: 14 * zoom)
+        editor.textColor = .labelColor
+        editor.drawsBackground = false
+        editor.textContainerInset = NSSize(width: 0, height: 8 * zoom)
+        editor.isVerticallyResizable = true
+        editor.isHorizontallyResizable = false
+        editor.autoresizingMask = [.width]
+        editor.textContainer?.widthTracksTextView = true
+        editor.textContainer?.containerSize = NSSize(width: 0, height: CGFloat.greatestFiniteMagnitude)
+        editor.setAccessibilityLabel("Question about saved meetings. Type @ to attach a meeting or / to choose a skill.")
+        editor.string = SkillTagPresentation.displayText(text, catalog: catalog)
+        editor.styleSkillTag(in: text, accent: NSColor(MuesliTheme.accentText))
+        scroll.documentView = editor
+        scroll.drawsBackground = false
+        scroll.hasVerticalScroller = true
+        scroll.autohidesScrollers = true
+        return scroll
+    }
+    func sizeThatFits(_ proposal: ProposedViewSize, nsView: NSScrollView, context: Context) -> CGSize? {
+        let width = max(100 * zoom, proposal.width ?? 400 * zoom)
+        return CGSize(width: width, height: MeetingChatComposerLayout.height(for: text, width: width, catalog: catalog, zoom: zoom))
+    }
+
+    func updateNSView(_ scroll: NSScrollView, context: Context) {
+        guard let editor = scroll.documentView as? Editor else { return }
+        context.coordinator.parent = self
+        context.coordinator.isUpdating = true
+        defer { context.coordinator.isUpdating = false }
+        editor.catalog = catalog
+        editor.onKey = onKey
+        editor.onFocus = onFocus
+        guard !editor.hasMarkedText() else { return }
+        // A zoom change restyles the existing text in place; the draft, selection and undo stack stay.
+        if context.coordinator.appliedZoom != zoom {
+            editor.applyZoom(zoom)
+            context.coordinator.appliedZoom = zoom
+        }
+        MeetingChatComposerTextSync.apply(SkillTagPresentation.displayText(text, catalog: catalog), to: editor, resetUndo: context.coordinator.undoIdentity != undoIdentity, zoom: zoom)
+        editor.styleSkillTag(in: text, accent: NSColor(MuesliTheme.accentText))
+        context.coordinator.undoIdentity = undoIdentity
+        let length = (text as NSString).length
+        let safe = NSRange(location: min(selection.location, length), length: min(selection.length, max(0, length - selection.location)))
+        let visible = SkillTagPresentation(draft: text, catalog: catalog)?.displayRange(for: safe) ?? safe
+        if editor.selectedRange() != visible { editor.setSelectedRange(visible) }
+        // A nil request means no automatic focus, not a request to resign focus.
+        // Pointer focus must survive the idle-to-editing layout change.
+        if let focusRequest, context.coordinator.lastFocusRequest != focusRequest {
+            context.coordinator.lastFocusRequest = focusRequest
+            editor.requestComposerFocus()
+        }
+    }
+    final class Coordinator: NSObject, NSTextViewDelegate {
+        var parent: MeetingChatComposerEditor
+        var isUpdating = false
+        var lastFocusRequest: UUID?
+        var appliedZoom: CGFloat = 1
+        var undoIdentity: UUID
+        weak var editor: NSTextView?
+        init(_ parent: MeetingChatComposerEditor) {
+            self.parent = parent
+            lastFocusRequest = nil
+            undoIdentity = parent.undoIdentity
+            super.init()
+            for name in [Notification.Name.NSUndoManagerDidUndoChange, Notification.Name.NSUndoManagerDidRedoChange] {
+                NotificationCenter.default.addObserver(self, selector: #selector(undoManagerDidChange(_:)), name: name, object: nil)
+            }
+        }
+        deinit { NotificationCenter.default.removeObserver(self) }
+
+        @objc private func undoManagerDidChange(_ notification: Notification) {
+            guard !isUpdating, let editor,
+                  let manager = notification.object as? UndoManager,
+                  manager === editor.undoManager else { return }
+            // Native undo can update storage without the ordinary typing delegate callback.
+            // Scope the notification to this editor's manager and avoid duplicate publications.
+            publishEdit(editor)
+        }
+
+        func textDidChange(_ notification: Notification) {
+            guard !isUpdating, let editor = notification.object as? NSTextView else { return }
+            publishEdit(editor)
+        }
+        private func publishEdit(_ editor: NSTextView) {
+            let draft = SkillTagPresentation.draft(from: editor.attributedString(), catalog: parent.catalog)
+            if parent.text != draft { parent.text = draft }
+            parent.selection = draft == editor.string ? editor.selectedRange() :
+                (SkillTagPresentation(draft: draft, catalog: parent.catalog)?.draftRange(for: editor.selectedRange()) ?? editor.selectedRange())
+        }
+        func textViewDidChangeSelection(_ notification: Notification) {
+            guard !isUpdating, let editor = notification.object as? NSTextView else { return }
+            let draft = SkillTagPresentation.draft(from: editor.attributedString(), catalog: parent.catalog)
+            parent.selection = draft == editor.string ? editor.selectedRange() :
+                (SkillTagPresentation(draft: draft, catalog: parent.catalog)?.draftRange(for: editor.selectedRange()) ?? editor.selectedRange())
+        }
+    }
+    final class Editor: NSTextView {
+        var catalog: [MuesliHistoryTask] = [] {
+            didSet { if oldValue != catalog { styledAccent = nil } }
+        }
+        var zoom: CGFloat = 1
+        private var styledDraft = ""
+        private var styledAccent: NSColor?
+        private var styledZoom: CGFloat?
+        private var hadSkillTag = false
+
+        /// Rescales the composer's metrics and every font run without touching the text or the undo stack.
+        func applyZoom(_ zoom: CGFloat) {
+            self.zoom = zoom
+            minSize = NSSize(width: 0, height: 34 * zoom)
+            textContainerInset = NSSize(width: 0, height: 8 * zoom)
+            let font = AppFonts.font(size: 14 * zoom)
+            if let storage = textStorage, storage.length > 0 {
+                storage.beginEditing()
+                storage.addAttribute(.font, value: font, range: NSRange(location: 0, length: storage.length))
+                storage.endEditing()
+            }
+            typingAttributes[.font] = font
+            // The plain font pass above cleared any bold skill tag; force the next styling pass to restore it.
+            styledZoom = nil
+        }
+
+        func styleSkillTag(in draft: String, accent: NSColor) {
+            guard !hasMarkedText(), let storage = textStorage,
+                  styledDraft != draft || styledAccent != accent || styledZoom != zoom else { return }
+            styledDraft = draft
+            styledAccent = accent
+            styledZoom = zoom
+            let tag = SkillTagPresentation(draft: draft, catalog: catalog)
+            guard tag != nil || hadSkillTag else { return }
+            hadSkillTag = tag != nil
+            let body: [NSAttributedString.Key: Any] = [.font: AppFonts.regular(14 * zoom), .foregroundColor: NSColor.labelColor]
+            storage.beginEditing()
+            storage.addAttributes(body, range: NSRange(location: 0, length: storage.length))
+            let fullRange = NSRange(location: 0, length: storage.length)
+            storage.removeAttribute(SkillTagPresentation.attribute, range: fullRange)
+            storage.removeAttribute(.underlineStyle, range: fullRange)
+            if let tag {
+                storage.addAttributes([.font: AppFonts.bold(14 * zoom), .foregroundColor: accent,
+                    .underlineStyle: NSUnderlineStyle.single.rawValue, SkillTagPresentation.attribute: tag.skill.id],
+                    range: tag.visibleRange)
+            }
+            storage.endEditing()
+            typingAttributes.merge(body) { _, new in new }
+            typingAttributes.removeValue(forKey: SkillTagPresentation.attribute)
+            typingAttributes.removeValue(forKey: .underlineStyle)
+        }
+
+        override func writeSelection(to pasteboard: NSPasteboard, type: NSPasteboard.PasteboardType) -> Bool {
+            let draft = SkillTagPresentation.draft(from: attributedString(), catalog: catalog)
+            if type == .string, draft != string, let tag = SkillTagPresentation(draft: draft, catalog: catalog),
+               NSIntersectionRange(selectedRange(), tag.visibleRange) == tag.visibleRange {
+                let selected = (draft as NSString).substring(with: tag.draftRange(for: selectedRange()))
+                return pasteboard.setString(selected, forType: type)
+            }
+            return super.writeSelection(to: pasteboard, type: type)
+        }
+
+        private var pendingFocus = false
+        func requestComposerFocus() {
+            pendingFocus = true
+            applyPendingFocus()
+        }
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            applyPendingFocus()
+        }
+        private func applyPendingFocus() {
+            guard pendingFocus, let window else { return }
+            if window.makeFirstResponder(self) { pendingFocus = false }
+        }
+        var onKey: ((Key) -> Bool)?
+        var onFocus: ((Bool) -> Void)?
+        override func becomeFirstResponder() -> Bool {
+            let result = super.becomeFirstResponder()
+            if result { DispatchQueue.main.async { [weak self] in self?.onFocus?(true) } }
+            return result
+        }
+        override func resignFirstResponder() -> Bool {
+            let result = super.resignFirstResponder()
+            if result { DispatchQueue.main.async { [weak self] in self?.onFocus?(false) } }
+            return result
+        }
+        override func keyDown(with event: NSEvent) {
+            guard !hasMarkedText() else { super.keyDown(with: event); return }
+            if let key = MeetingChatComposerKeys.key(keyCode: event.keyCode, flags: event.modifierFlags), onKey?(key) == true { return }
+            super.keyDown(with: event)
+        }
+    }
+}
+
+
+// MARK: - 4b. MEETING CHAT COMPOSER KEYS
+/// The shortcuts the chat composer shows on its own controls.
+enum MeetingChatShortcuts {
+    /// Send. Return on its own types a new line.
+    static let send = MuesliShortcut(key: .returnKey, .command)
+    /// Stop the answer that is streaming. Command-period belongs to Stop Recording.
+    static let stop = MuesliShortcut.escape
+}
+
+/// The keys the composer answers itself, read from one key press. Command-Return sends. Return
+/// picks the highlighted skill or meeting while a suggestion list is open and otherwise types a
+/// new line, as does Shift-Return; any other key with Command, Option or Control stays with the
+/// text view and the menu bar.
+enum MeetingChatComposerKeys {
+    enum Key { case up, down, escape, choose, send, tab }
+
+    static func key(keyCode: UInt16, flags: NSEvent.ModifierFlags) -> Key? {
+        let modifiers = MuesliShortcut.modifiers(from: flags)
+        switch keyCode {
+        case 36, 76:
+            if modifiers == MeetingChatShortcuts.send.modifiers { return .send }
+            return modifiers.isEmpty ? .choose : nil
+        default:
+            guard modifiers.intersection([.command, .option, .control]).isEmpty else { return nil }
+            switch keyCode {
+            case 126: return .up
+            case 125: return .down
+            case 53: return .escape
+            case 48: return .tab
+            default: return nil
+            }
+        }
+    }
+
+    enum EscapeAction: Equatable { case stopAnswer, closePanel, none }
+
+    /// Whether a page key stops the answer: Escape, while one streams. The page's monitor asks
+    /// this for keys outside the composer, which answers Escape itself.
+    static func pageStopsAnswer(_ command: MuesliListCommand, isAnswering: Bool) -> Bool {
+        isAnswering && command == .escape
+    }
+
+    /// Escape stops an answer while it streams; otherwise it closes the floating panel, and on
+    /// the page it does nothing.
+    static func escapeAction(isAnswering: Bool, closesPanel: Bool) -> EscapeAction {
+        if isAnswering { return .stopAnswer }
+        return closesPanel ? .closePanel : .none
+    }
+}
+
+// MARK: - 5. HOVER MESSAGE ACTIONS
+/// Keep the action strip in layout so moving onto Copy never moves the message away.
+private struct HoverMessageActions<Message: View, Actions: View>: View {
+    let alignment: HorizontalAlignment
+    @ViewBuilder let message: () -> Message
+    @ViewBuilder let actions: () -> Actions
+    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
+    @Environment(\.accessibilityShowButtonShapes) private var showButtonShapes
+    @State private var hovering = false
+    @FocusState private var focused: Bool
+    var body: some View {
+        VStack(alignment: alignment, spacing: rem(4)) {
+            message()
+            actions()
+                .focusSection()
+                .focused($focused)
+                .opacity(hovering || focused || voiceOver || showButtonShapes ? 1 : 0)
+        }
+        .contentShape(Rectangle())
+        .onHover { hovering = $0 }
+    }
+}
+
+// MARK: - 6. MEETING CHAT COPY BUTTON
+private struct MeetingChatCopyButton: View {
+    let text: String
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var copyID: UUID?
+
+    var body: some View {
+        Button {
+            NSPasteboard.general.clearContents()
+            if NSPasteboard.general.setString(text, forType: .string) {
+                ProductAnalytics.event(.chat, .result_action, fields: [.action: .copy])
+                copyID = UUID()
+            }
+        } label: {
+            Label {
+                Text(copyID == nil ? "Copy" : "Copied")
+            } icon: {
+                AIIcon(copyID == nil ? .copy : .check, size: rem(16))
+                    .id(copyID == nil)
+                    .transition(.opacity.combined(with: .scale(scale: 0.8)))
+            }
+            .frame(minWidth: rem(64), alignment: .leading)
+        }
+        .animation(reduceMotion ? nil : .easeInOut(duration: 0.18), value: copyID == nil)
+        .help(copyID == nil ? "Copy message" : "Message copied")
+        .task(id: copyID) {
+            guard copyID != nil else { return }
+            do { try await Task.sleep(for: .seconds(2)) } catch { return }
+            copyID = nil
+        }
+    }
+}
+
+// MARK: - 7. MEETING CHAT WAITING LABEL
+/// Vary only a genuine provider-wait phase; retrieval/tool events retain their real labels.
+private struct MeetingChatWaitingLabel: View {
+    let phase: String
+    @State private var startedAt = Date()
+    @State private var phrases = MeetingChatWaitingStatus.phrases.shuffled()
+    var body: some View {
+        SwiftUI.TimelineView(.periodic(from: startedAt, by: 5)) { timeline in
+            AIShimmer(MeetingChatWaitingStatus.label(phase: phase, elapsed: timeline.date.timeIntervalSince(startedAt), phrases: phrases))
+        }.onChange(of: phase) { _, _ in startedAt = Date() }
+    }
+}
+
+// MARK: - 8. MEETING CHAT WAITING STATUS
+enum MeetingChatWaitingStatus {
+    static let phrases = ["Thinking", "Working through your question", "Preparing your answer", "Putting the answer together"]
+    static func label(phase: String, elapsed: TimeInterval, phrases: [String] = MeetingChatWaitingStatus.phrases) -> String {
+        guard ["Contacting meeting AI", "Writing answer", "Preparing answer"].contains(phase), !phrases.isEmpty else { return phase }
+        return phrases[Int(max(0, elapsed) / 5) % phrases.count] + "…"
+    }
+}
+
+
+// MARK: - 9. MEETING CHAT COMPOSER LAYOUT
+/// Measure the native font at the available width and cap long drafts for scrolling.
+enum MeetingChatComposerLayout {
+    static func height(for text: String, width: CGFloat, catalog: [MuesliHistoryTask] = MuesliHistoryTask.allCases, zoom: CGFloat = 1) -> CGFloat {
+        let content = NSMutableAttributedString(string: SkillTagPresentation.displayText(text, catalog: catalog) + "\u{200B}", attributes: [.font: AppFonts.regular(14 * zoom)])
+        if let range = SkillTagPresentation(draft: text, catalog: catalog)?.visibleRange {
+            content.addAttribute(.font, value: AppFonts.bold(14 * zoom), range: range)
+        }
+        // The 10 is twice NSTextContainer's default line fragment padding, which does not zoom.
+        let measured = content.boundingRect(with: NSSize(width: max(80 * zoom, width - 10), height: CGFloat.greatestFiniteMagnitude),
+                          options: [.usesLineFragmentOrigin, .usesFontLeading])
+        return min(144 * zoom, max(34 * zoom, ceil(measured.height) + 16 * zoom))
+    }
+}
+
+
+// MARK: - 10. MEETING CHAT COMPOSER TEXT SYNC
+/// Synchronize host-originated edits through NSTextView's undo registration.
+/// A different draft identity (chat switch or accepted send) is a hard boundary,
+/// including when the two drafts happen to contain identical text.
+@MainActor
+enum MeetingChatComposerTextSync {
+    static func apply(_ text: String, to editor: NSTextView, resetUndo: Bool, zoom: CGFloat = 1) {
+        guard resetUndo || editor.string != text else { return }
+        // Direct text-storage replacements do not inherit NSTextView's typing attributes
+        // when the composer is empty. Supply them explicitly for presets and restored drafts.
+        var attributes = editor.typingAttributes
+        attributes[.font] = AppFonts.font(size: 14 * zoom)
+        attributes[.foregroundColor] = NSColor.labelColor
+        editor.typingAttributes = attributes
+        if resetUndo {
+            editor.breakUndoCoalescing()
+            editor.undoManager?.removeAllActions()
+            if editor.string != text {
+                editor.textStorage?.setAttributedString(NSAttributedString(string: text, attributes: attributes))
+            }
+            return
+        }
+        guard editor.string != text else { return }
+        let range = NSRange(location: 0, length: (editor.string as NSString).length)
+        editor.breakUndoCoalescing()
+        guard editor.shouldChangeText(in: range, replacementString: text) else { return }
+        editor.textStorage?.replaceCharacters(in: range, with: NSAttributedString(string: text, attributes: attributes))
+        editor.didChangeText()
+        editor.breakUndoCoalescing()
+    }
+}
+
+// MARK: - 11. MEETING CHAT SCOPE PRESENTATION
+/// Keep active date restrictions visible independently of attachment chips.
+enum MeetingChatScopePresentation {
+    static func dateLabel(_ scope: MeetingChatScope) -> String? {
+        let start = scope.startDate?.formatted(date: .abbreviated, time: .omitted)
+        let end = scope.endDateExclusive?.addingTimeInterval(-1).formatted(date: .abbreviated, time: .omitted)
+        switch (start, end) {
+        case let (.some(start), .some(end)): return "\(start) – \(end)"
+        case let (.some(start), nil): return "From \(start)"
+        case let (nil, .some(end)): return "Through \(end)"
+        default: return nil
+        }
+    }
+}

@@ -1,0 +1,227 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/016-speaker-identification",
+  "spec_folder": "system/016-speaker-identification",
+  "parent_id": "system",
+  "parent_id_review_required": true,
+  "children_ids": [
+    "system/016-speaker-identification/001-voiceprint-store-and-matcher",
+    "system/016-speaker-identification/002-people-page-and-assignment",
+    "system/016-speaker-identification/003-live-provisional-names",
+    "system/016-speaker-identification/004-cli-speaker-assignment"
+  ],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "speaker identification phase parent spec",
+      "muesli speaker identification",
+      "voiceprint people page live names",
+      "speaker identification goal",
+      "speaker identification decision record",
+      "upstream speaker stack comparison",
+      "speaker identification upstream route"
+    ],
+    "key_topics": [
+      "speaker",
+      "identification",
+      "phase",
+      "parent",
+      "spec",
+      "muesli",
+      "voiceprint",
+      "people",
+      "page",
+      "live",
+      "names",
+      "goal"
+    ],
+    "importance_tier": "important",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "goal.md",
+      "decision-record.md",
+      "001-voiceprint-store-and-matcher/plan.md",
+      "muesli-app/database-schema.md",
+      "scripts/fork.sh",
+      "muesli-app/fork/README.md",
+      "004-cli-speaker-assignment/implementation-summary.md",
+      "scratch/round9/convergence.md",
+      "001-voiceprint-store-and-matcher/goal.md",
+      "002-people-page-and-assignment/goal.md",
+      "003-live-provisional-names/goal.md",
+      "scratch/state.md",
+      "scratch/upstream/overlap.tsv",
+      "scratch/checkpoints/round4-commit-2-dropped-names-merge-undo.patch",
+      "scratch/checkpoints/round4-commit-1-stop-save.patch"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "goal.md",
+        "kind": "doc",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "decision-record.md",
+        "kind": "doc",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "database-schema.md",
+        "kind": "doc",
+        "path": "muesli-app/database-schema.md",
+        "source": "derived"
+      },
+      {
+        "name": "fork.sh",
+        "kind": "script",
+        "path": "scripts/fork.sh",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": "muesli-app/fork/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "convergence.md",
+        "kind": "doc",
+        "path": "scratch/round9/convergence.md",
+        "source": "derived"
+      },
+      {
+        "name": "state.md",
+        "kind": "doc",
+        "path": "scratch/state.md",
+        "source": "derived"
+      },
+      {
+        "name": "overlap.tsv",
+        "kind": "file",
+        "path": "scratch/upstream/overlap.tsv",
+        "source": "derived"
+      },
+      {
+        "name": "round4-commit-2-dropped-names-merge-undo.patch",
+        "kind": "file",
+        "path": "scratch/checkpoints/round4-commit-2-dropped-names-merge-undo.patch",
+        "source": "derived"
+      },
+      {
+        "name": "round4-commit-1-stop-save.patch",
+        "kind": "file",
+        "path": "scratch/checkpoints/round4-commit-1-stop-save.patch",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Speaker Identification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Muesli Fork",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "In Progress",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Packet",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Decisions Frozen",
+        "kind": "proper_noun",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "a",
+        "kind": "key_phrase",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "voiceprints",
+        "kind": "key_phrase",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "off",
+        "kind": "key_phrase",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "Decision Record",
+        "kind": "proper_noun",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "The Fork",
+        "kind": "proper_noun",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "Own Design",
+        "kind": "proper_noun",
+        "path": "decision-record.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "Muesli separates speakers in a meeting but does not know who they are",
+    "created_at": "2026-12-08T09:00:45Z",
+    "last_save_at": "2026-12-14T19:59:29.208Z",
+    "save_lineage": "same_pass",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "goal.md",
+      "decision-record.md"
+    ],
+    "source_fingerprint": "sha256:4610696f5d66e8b73b0afda41319b0de4d5293c5f8d9d8cba04466be9939480c",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "b3dde1521a1ba1443c36a1625236393c51405693640616f7b2229e876ab94043",
+      "decision-record.md": "5378edd240911b593cee71a56da422597b0c11c168838308128d4060d9a74d89"
+    },
+    "last_active_child_id": "system/016-speaker-identification/004-cli-speaker-assignment",
+    "last_active_at": "2026-12-10T15:28:18.233Z"
+  }
+}

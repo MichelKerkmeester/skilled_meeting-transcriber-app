@@ -1,0 +1,37 @@
+{
+  "level": "1",
+  "specFolder": "system/003-library-open-items",
+  "description": "Muesli library open items: file one decided meeting, a colleague's vocabulary entry, post-meeting filing hook, notes auto-export, transcription model comparison",
+  "keywords": [
+    "muesli",
+    "library",
+    "open",
+    "items",
+    "file",
+    "meeting",
+    "yura",
+    "vocabulary",
+    "entry",
+    "post-meeting",
+    "filing",
+    "hook",
+    "notes",
+    "auto-export",
+    "transcription",
+    "model",
+    "comparison"
+  ],
+  "lastUpdated": "2026-12-02T08:01:24.917Z",
+  "specId": "003",
+  "folderSlug": "library-open-items",
+  "parentChain": [
+    "personal",
+    "muesli"
+  ],
+  "memorySequence": 3,
+  "memoryNameHistory": [
+    "01-12-26_23-29__carried-out-the-operator-s-answered-open-items-in.md",
+    "01-12-26_23-53__filed-the-six-meetings-left-unfiled-before-the.md",
+    "02-12-26_09-01__switched-the-meeting-transcription-model-from.md"
+  ]
+}

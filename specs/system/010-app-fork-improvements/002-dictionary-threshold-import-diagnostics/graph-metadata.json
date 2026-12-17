@@ -1,0 +1,225 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/002-dictionary-threshold-import-diagnostics",
+  "spec_folder": "system/010-app-fork-improvements/002-dictionary-threshold-import-diagnostics",
+  "parent_id": "system/010-app-fork-improvements",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "dictionary threshold import diagnostics",
+      "phase 2 dictionary threshold import diagnostics",
+      "dictionary threshold import diagnostics plan",
+      "dictionary threshold import diagnostics tasks",
+      "dictionary threshold import diagnostics acceptance criteria",
+      "packet goal",
+      "durable directive",
+      "completion criteria",
+      "goal binding",
+      "dictionary threshold import diagnostics implementation summary"
+    ],
+    "key_topics": [
+      "dictionary",
+      "threshold",
+      "import",
+      "diagnostics",
+      "phase",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "packet",
+      "goal",
+      "durable"
+    ],
+    "importance_tier": "normal",
+    "status": "draft",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      "muesli-app/fork/README.md",
+      "scripts/fork.sh",
+      "references/history-and-open-items.md",
+      "scratch/baseline.txt",
+      "scripts/file_new_meeting.py",
+      "scratch/install-A.txt",
+      "scratch/user-check.txt"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "goal.md",
+        "kind": "doc",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": "muesli-app/fork/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "fork.sh",
+        "kind": "script",
+        "path": "scripts/fork.sh",
+        "source": "derived"
+      },
+      {
+        "name": "history-and-open-items.md",
+        "kind": "doc",
+        "path": "references/history-and-open-items.md",
+        "source": "derived"
+      },
+      {
+        "name": "baseline.txt",
+        "kind": "file",
+        "path": "scratch/baseline.txt",
+        "source": "derived"
+      },
+      {
+        "name": "file_new_meeting.py",
+        "kind": "file",
+        "path": "scripts/file_new_meeting.py",
+        "source": "derived"
+      },
+      {
+        "name": "install-A.txt",
+        "kind": "file",
+        "path": "scratch/install-A.txt",
+        "source": "derived"
+      },
+      {
+        "name": "user-check.txt",
+        "kind": "file",
+        "path": "scratch/user-check.txt",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase Context This",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Scope Boundary",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Open Dictionary",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Swift Testing",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Overview Make",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Pattern Single",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "The threshold editor allows 0.70 to 0.99 (`DictionaryView.swift:518`) and labels the slider end 99% (`DictionaryView.swift:589-593`), while `CustomWord` clamps every value to 0.95 (`CustomWordMatcher.swift:44-46`)",
+    "created_at": "2026-12-05T11:11:19Z",
+    "last_save_at": "2026-12-14T19:59:14.295Z",
+    "save_lineage": "same_pass",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:1abb1c425990e02e1465914f18f1a046afd3a38b59ab6604c4713da4380742d9",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "b530f006c686a18920d984078ae7de46dcfe02fcb6056f075443d07f8dd864ed",
+      "plan.md": "dddffa071bc3fc722597dc5583cfc9974569147c7ae67113adce226e9c2e0cc9",
+      "tasks.md": "e832cb3d5fb943ea76dce64f534aba1fcd8339bcb993e007a97935ebc495f779",
+      "implementation-summary.md": "0800b2cf0dce7c60409320fce1b65fc20a79a0582a96975d20872778d4dc2d89"
+    },
+    "last_active_at": null
+  }
+}

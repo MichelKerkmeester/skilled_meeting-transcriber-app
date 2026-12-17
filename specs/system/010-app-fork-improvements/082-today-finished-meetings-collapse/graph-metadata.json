@@ -1,0 +1,236 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/082-today-finished-meetings-collapse",
+  "spec_folder": "system/010-app-fork-improvements/082-today-finished-meetings-collapse",
+  "parent_id": "system/010-app-fork-improvements",
+  "children_ids": [],
+  "migrated": true,
+  "migration_source": "legacy",
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "today finished meetings collapse",
+      "phase 82 today finished",
+      "collapse finished meetings",
+      "minimize completed meetings today",
+      "finished meetings disclosure today",
+      "upcoming meeting stand out today",
+      "today finished meetings collapse plan",
+      "phase 82 today finished plan",
+      "finished meetings disclosure plan",
+      "today finished meetings collapse tasks",
+      "phase 82 today finished tasks",
+      "today finished meetings collapse acceptance criteria"
+    ],
+    "key_topics": [
+      "today",
+      "finished",
+      "meetings",
+      "collapse",
+      "phase",
+      "minimize",
+      "completed",
+      "disclosure",
+      "upcoming",
+      "meeting",
+      "stand",
+      "plan"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      "app/assets/screenshots/screens/index.md",
+      "app/feature-catalog/meetings-library/today-overview.md",
+      "app/feature-catalog/meetings-library/meetings-list-keyboard.md",
+      "app/manual-testing-playbook/meetings-library/today-overview.md",
+      "app/fork/features.tsv",
+      "app/changelog/v0.1.1.0.md",
+      "specs/system/010-app-fork-improvements/082-today-finished-meetings-collapse/spec.md",
+      "specs/system/010-app-fork-improvements/082-today-finished-meetings-collapse/tasks.md",
+      "specs/system/010-app-fork-improvements/082-today-finished-meetings-collapse/checklist.md",
+      "specs/system/010-app-fork-improvements/082-today-finished-meetings-collapse/acceptance-criteria.md",
+      "specs/system/010-app-fork-improvements/082-today-finished-meetings-collapse/implementation-summary.md",
+      "references/history-and-open-items.md",
+      "specs/system/010-app-fork-improvements/spec.md",
+      "scripts/fork.sh"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "specs/system/010-app-fork-improvements/082-today-finished-meetings-collapse/spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "specs/system/010-app-fork-improvements/082-today-finished-meetings-collapse/tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "specs/system/010-app-fork-improvements/082-today-finished-meetings-collapse/acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "goal.md",
+        "kind": "doc",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "specs/system/010-app-fork-improvements/082-today-finished-meetings-collapse/implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "index.md",
+        "kind": "doc",
+        "path": "app/assets/screenshots/screens/index.md",
+        "source": "derived"
+      },
+      {
+        "name": "today-overview.md",
+        "kind": "doc",
+        "path": "app/feature-catalog/meetings-library/today-overview.md",
+        "source": "derived"
+      },
+      {
+        "name": "meetings-list-keyboard.md",
+        "kind": "doc",
+        "path": "app/feature-catalog/meetings-library/meetings-list-keyboard.md",
+        "source": "derived"
+      },
+      {
+        "name": "features.tsv",
+        "kind": "file",
+        "path": "app/fork/features.tsv",
+        "source": "derived"
+      },
+      {
+        "name": "v0.1.1.0.md",
+        "kind": "doc",
+        "path": "app/changelog/v0.1.1.0.md",
+        "source": "derived"
+      },
+      {
+        "name": "checklist.md",
+        "kind": "doc",
+        "path": "specs/system/010-app-fork-improvements/082-today-finished-meetings-collapse/checklist.md",
+        "source": "derived"
+      },
+      {
+        "name": "history-and-open-items.md",
+        "kind": "doc",
+        "path": "references/history-and-open-items.md",
+        "source": "derived"
+      },
+      {
+        "name": "fork.sh",
+        "kind": "script",
+        "path": "scripts/fork.sh",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase Context",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Scope Boundary",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Meeting Now",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Swift Testing",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Application Support",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "Finished meetings stop competing as full-size Today cards: they fold into one quiet Finished (N) disclosure with compact single-line rows when expanded, while the live and upcoming meetings keep full card size and visual priority.",
+    "created_at": "2026-12-16T09:00:00.000Z",
+    "last_save_at": "2026-12-17T07:07:45.186Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": "2026-12-16T09:00:00.000Z",
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:f6555850788def7497322223bd7b344eb24d4a761f73af601715fa53bb921bef",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "fde02ec75fec1c2c6ff70af609b09a52f240961dc113e35ff60d3ce0cbac8b59",
+      "plan.md": "29a4e0626f1fb1eafb4037e27a91ecabc325b7e40d77ba4eb4d59583a389298f",
+      "tasks.md": "59cb181256df8a51ce4fe781fb0aa797a791717996b4b291fea35ad0d0678c78",
+      "implementation-summary.md": "f7693d75209531a15207e9d4a312fae8322669892de87b808ffafd8e3bae7136"
+    },
+    "last_active_at": null
+  }
+}

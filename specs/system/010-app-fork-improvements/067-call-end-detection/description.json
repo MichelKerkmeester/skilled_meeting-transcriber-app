@@ -1,0 +1,27 @@
+{
+  "specFolder": "system/010-app-fork-improvements/067-call-end-detection",
+  "description": "Three Slack huddles became one 61 minute recording, and a closed Google Meet tab left a recording running. Every call source ends differently: a Slack or FaceTime process release, a browser process-wide assertion, a mic client release, a room URL leaving, a camera clear or only silence. Measure each source's signals first, then stop with no prompt when one is reliable, use the countdown and silence net when it is not, split at call boundaries and repair a stored long recording.",
+  "keywords": [
+    "slack huddle",
+    "call end detection",
+    "google meet tab close",
+    "browser meeting end",
+    "auto stop",
+    "recording boundary",
+    "split recording",
+    "silence auto stop",
+    "coreaudio process",
+    "meeting auto-stop"
+  ],
+  "lastUpdated": "2026-12-14T18:10:00.000Z",
+  "specId": "067",
+  "folderSlug": "call-end-detection",
+  "parentChain": [
+    "personal",
+    "muesli",
+    "010-app-fork-improvements"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

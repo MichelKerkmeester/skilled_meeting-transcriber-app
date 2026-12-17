@@ -1,0 +1,72 @@
+// ───────────────────────────────────────────────────────────────
+// MODULE: Feedback Capture Pill View
+// ───────────────────────────────────────────────────────────────
+// SPDX-License-Identifier: Apache-2.0
+// Stays at actual size under the main window zoom: lengths here are plain points and theme sizes
+// come from `MuesliTheme.fixed`.
+import SwiftUI
+
+struct FeedbackCapturePillView: View {
+    let state: FeedbackCapturePillState
+    var power: () -> Float = { -160 }
+    var finish: () -> Void = {}
+    var discard: () -> Void = {}
+    var open: () -> Void = {}
+    var repairPermission: () -> Void = {}
+    var copy: (() -> Void)?
+    var reduceMotionOverride: Bool?
+    /// True under the notch, where the pill stays black so it merges with the cutout.
+    var notch = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        HStack(spacing: 8) {
+            if case .recording = state {
+                Button(action: discard) {
+                    Image(systemName: "xmark").font(.system(size: 9, weight: .semibold))
+                        .frame(width: 22, height: 22).contentShape(Rectangle())
+                }
+                .accessibilityLabel("Cancel Vidshot")
+                .help("Cancel Vidshot")
+            }
+            VidshotIcon().frame(width: 14, height: 14)
+            switch state {
+            case .preparing, .processing:
+                ProgressView().controlSize(.small)
+            case .recording(_, let dead):
+                Circle().fill(MuesliTheme.recording).frame(width: 7, height: 7)
+                if dead {
+                    Rectangle().fill(MuesliTheme.recording).frame(width: 32, height: 2).accessibilityLabel("No microphone samples")
+                } else {
+                    NotchWaveform(power: power, scrolling: false, reduceMotion: reduceMotionOverride ?? reduceMotion,
+                                  accent: RecordingIndicatorPalette.accent)
+                        .frame(width: 36, height: 18).accessibilityLabel("Microphone level")
+                }
+            default: EmptyView()
+            }
+            Text(state.title).fixedSize(horizontal: false, vertical: true)
+            switch state {
+            case .recording:
+                Button("Finish", action: finish)
+            default:
+                switch state {
+                case .blocked: Button("Open Settings", action: repairPermission)
+                case .readyToCopy, .ready, .recovered, .copied:
+                    Button("Copy") { copy?() }.disabled(copy == nil)
+                    Button("Open", action: open)
+                case .failed(_, _, let retained) where retained: Button("Open", action: open)
+                default: EmptyView()
+                }
+            }
+        }
+        .font(MuesliTheme.fixed.font(size: 12, weight: .medium)).buttonStyle(.plain)
+        .padding(.horizontal, 14).padding(.vertical, 10)
+        .foregroundStyle(.white)
+        .background(Self.surface(notch: notch), in: Capsule())
+    }
+
+    /// Black under the notch; floating, the raised surface of the other floating cards.
+    static func surface(notch: Bool) -> Color {
+        notch ? .black : MuesliTheme.backgroundRaised
+    }
+}

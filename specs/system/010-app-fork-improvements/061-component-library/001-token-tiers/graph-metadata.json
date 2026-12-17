@@ -1,0 +1,230 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/061-component-library/001-token-tiers",
+  "spec_folder": "system/010-app-fork-improvements/061-component-library/001-token-tiers",
+  "parent_id": "system/010-app-fork-improvements/061-component-library",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "muesli token tiers",
+      "primitive semantic component tokens",
+      "muesli token tiers plan",
+      "muesli token tiers tasks",
+      "packet goal",
+      "durable directive",
+      "completion criteria",
+      "goal binding",
+      "token tiers implementation summary"
+    ],
+    "key_topics": [
+      "muesli",
+      "token",
+      "tiers",
+      "primitive",
+      "semantic",
+      "component",
+      "tokens",
+      "plan",
+      "tasks",
+      "packet",
+      "goal",
+      "durable"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "goal.md",
+      "implementation-summary.md",
+      "scripts/done-check.sh",
+      "scratch/token-tiers.patch",
+      "scratch/build.log",
+      "scratch/gate1.log",
+      "scratch/gate2.log",
+      "scratch/render-compare-pixels.log",
+      "scratch/render-compare-bytes.log",
+      "scratch/ds-q061/review.md",
+      "scratch/install.log",
+      "scratch/alignment-report.md",
+      "muesli-app/native/muesli-native/sources/muesli-native-app/design-system/tokens/muesli-palette.swift",
+      "muesli-app/native/muesli-native/tests/muesli-tests/ui-polish-convention-tests.swift",
+      "muesli-app/native/muesli-native/tests/muesli-tests/muesli-mode-style-tests.swift",
+      "muesli-app/native/muesli-native/tests/muesli-tests/design-system-baseline.tsv",
+      "scratch/render-before.log"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "goal.md",
+        "kind": "doc",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "done-check.sh",
+        "kind": "script",
+        "path": "scripts/done-check.sh",
+        "source": "derived"
+      },
+      {
+        "name": "token-tiers.patch",
+        "kind": "file",
+        "path": "scratch/token-tiers.patch",
+        "source": "derived"
+      },
+      {
+        "name": "build.log",
+        "kind": "file",
+        "path": "scratch/build.log",
+        "source": "derived"
+      },
+      {
+        "name": "gate1.log",
+        "kind": "file",
+        "path": "scratch/gate1.log",
+        "source": "derived"
+      },
+      {
+        "name": "gate2.log",
+        "kind": "file",
+        "path": "scratch/gate2.log",
+        "source": "derived"
+      },
+      {
+        "name": "render-compare-pixels.log",
+        "kind": "file",
+        "path": "scratch/render-compare-pixels.log",
+        "source": "derived"
+      },
+      {
+        "name": "render-compare-bytes.log",
+        "kind": "file",
+        "path": "scratch/render-compare-bytes.log",
+        "source": "derived"
+      },
+      {
+        "name": "review.md",
+        "kind": "doc",
+        "path": "scratch/ds-q061/review.md",
+        "source": "derived"
+      },
+      {
+        "name": "install.log",
+        "kind": "file",
+        "path": "scratch/install.log",
+        "source": "derived"
+      },
+      {
+        "name": "alignment-report.md",
+        "kind": "doc",
+        "path": "scratch/alignment-report.md",
+        "source": "derived"
+      },
+      {
+        "name": "muesli-palette.swift",
+        "kind": "file",
+        "path": "muesli-app/native/muesli-native/sources/muesli-native-app/design-system/tokens/muesli-palette.swift",
+        "source": "derived"
+      },
+      {
+        "name": "ui-polish-convention-tests.swift",
+        "kind": "file",
+        "path": "muesli-app/native/muesli-native/tests/muesli-tests/ui-polish-convention-tests.swift",
+        "source": "derived"
+      },
+      {
+        "name": "muesli-mode-style-tests.swift",
+        "kind": "file",
+        "path": "muesli-app/native/muesli-native/tests/muesli-tests/muesli-mode-style-tests.swift",
+        "source": "derived"
+      },
+      {
+        "name": "design-system-baseline.tsv",
+        "kind": "file",
+        "path": "muesli-app/native/muesli-native/tests/muesli-tests/design-system-baseline.tsv",
+        "source": "derived"
+      },
+      {
+        "name": "render-before.log",
+        "kind": "file",
+        "path": "scratch/render-before.log",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase Context This",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "`muesli-theme.swift` declares its 24 raw hex primitives inline beside the semantic roles, and there is no component-token tier, so components such as `MuesliKeyCap`, `MuesliBadge` and the scope chip hard-code radii, padding and sizes that no test can tell apart from a one-off",
+    "created_at": "2026-12-13T16:50:10Z",
+    "last_save_at": "2026-12-16T19:58:05.761Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:7a8a277f1ccf31d575d2cd9c8d59aa3c0b00afd060d228b9e181800a05a08e21",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "fe2df488529e2ad5962851cf9b8533bb4358d296d0316c1fc13856634e16c426",
+      "plan.md": "680e7411d2723ad0add7a3d028364d60c382166e9a9d04f4a3eb460406f6c03d",
+      "tasks.md": "983b4ea08b9ae4077db5ddd3bdb8bf56462659281fa86dd8045083d575fb3f0e",
+      "implementation-summary.md": "45578b9a8665f012492380eac654093c6e88cc6c148782935740dd38eff40ca7"
+    },
+    "last_active_at": null
+  }
+}

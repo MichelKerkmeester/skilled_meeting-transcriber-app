@@ -1,0 +1,19 @@
+{
+  "specFolder": "system/016-speaker-identification/003-live-provisional-names",
+  "description": "Phase 3: live-provisional-names",
+  "keywords": [
+    "phase",
+    "live-provisional-names"
+  ],
+  "lastUpdated": "2026-12-08T09:00:48.566Z",
+  "specId": "003",
+  "folderSlug": "live-provisional-names",
+  "parentChain": [
+    "personal",
+    "muesli",
+    "016-speaker-identification"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "3"
+}

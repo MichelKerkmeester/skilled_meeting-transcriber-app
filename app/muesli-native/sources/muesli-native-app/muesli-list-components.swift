@@ -1,0 +1,963 @@
+// ───────────────────────────────────────────────────────────────
+// MODULE: Muesli List Components
+// ───────────────────────────────────────────────────────────────
+// SPDX-License-Identifier: Apache-2.0
+// The keyboard list pieces of the Raycast layout, built once for every list screen: the
+// shortcut model and its key cap, the one-line row, the bottom action bar and the action panel.
+// MARK: - 1. IMPORTS
+import AppKit
+import SwiftUI
+
+// MARK: - 2. SHORTCUT
+/// One keyboard shortcut as a list shows it and matches it. A character key is stored
+/// lowercased, as AppKit reports it with the modifiers stripped.
+struct MuesliShortcut: Hashable, Sendable {
+    enum Key: Hashable, Sendable {
+        case character(String)
+        case returnKey, escape, delete, upArrow, downArrow
+        case f10, menuKey
+    }
+
+    struct Modifiers: OptionSet, Hashable, Sendable {
+        let rawValue: Int
+        static let command = Modifiers(rawValue: 1 << 0)
+        static let shift = Modifiers(rawValue: 1 << 1)
+        static let option = Modifiers(rawValue: 1 << 2)
+        static let control = Modifiers(rawValue: 1 << 3)
+    }
+
+    let key: Key
+    let modifiers: Modifiers
+
+    init(_ character: String, _ modifiers: Modifiers = []) {
+        self.key = .character(character.lowercased())
+        self.modifiers = modifiers
+    }
+
+    init(key: Key, _ modifiers: Modifiers = []) {
+        self.key = key
+        self.modifiers = modifiers
+    }
+
+    static let returnKey = MuesliShortcut(key: .returnKey)
+    static let escape = MuesliShortcut(key: .escape)
+    static let upArrow = MuesliShortcut(key: .upArrow)
+    static let downArrow = MuesliShortcut(key: .downArrow)
+
+    /// The glyphs a key cap row draws, modifiers first in the macOS order.
+    var glyphs: [String] {
+        var glyphs: [String] = []
+        if modifiers.contains(.control) { glyphs.append("⌃") }
+        if modifiers.contains(.option) { glyphs.append("⌥") }
+        if modifiers.contains(.shift) { glyphs.append("⇧") }
+        if modifiers.contains(.command) { glyphs.append("⌘") }
+        switch key {
+        case .character(let character): glyphs.append(character.uppercased())
+        case .returnKey: glyphs.append("↵")
+        case .escape: glyphs.append("esc")
+        case .delete: glyphs.append("⌫")
+        case .upArrow: glyphs.append("↑")
+        case .downArrow: glyphs.append("↓")
+        case .f10: glyphs.append("F10")
+        case .menuKey: glyphs.append("Menu")
+        }
+        return glyphs
+    }
+
+    var label: String { glyphs.joined() }
+
+    /// Whether the menu bar already answers this shortcut. A list never takes a key a menu item
+    /// owns, so the menu keeps working the same on every screen.
+    func isOwned(by menu: NSMenu?) -> Bool {
+        let character: String
+        switch key {
+        case .character(let value): character = value
+        // AppKit spells a Return key equivalent as a carriage return.
+        case .returnKey: character = "\r"
+        default: return false
+        }
+        guard let menu else { return false }
+        for item in menu.items {
+            if let submenu = item.submenu, isOwned(by: submenu) { return true }
+            let equivalent = item.keyEquivalent
+            guard !equivalent.isEmpty else { continue }
+            var itemModifiers = Self.modifiers(from: item.keyEquivalentModifierMask)
+            // AppKit reads an uppercase key equivalent as one that needs Shift.
+            if equivalent != equivalent.lowercased() { itemModifiers.insert(.shift) }
+            if equivalent.lowercased() == character && itemModifiers == modifiers { return true }
+        }
+        return false
+    }
+
+    static func modifiers(from flags: NSEvent.ModifierFlags) -> Modifiers {
+        var modifiers: Modifiers = []
+        if flags.contains(.command) { modifiers.insert(.command) }
+        if flags.contains(.shift) { modifiers.insert(.shift) }
+        if flags.contains(.option) { modifiers.insert(.option) }
+        if flags.contains(.control) { modifiers.insert(.control) }
+        return modifiers
+    }
+
+    /// Reads a key press. Arrows carry the function and numeric pad flags, which are not
+    /// modifiers a person holds, so only the four held modifiers count.
+    init?(keyCode: UInt16, characters: String?, flags: NSEvent.ModifierFlags) {
+        let modifiers = Self.modifiers(from: flags)
+        switch keyCode {
+        case 36, 76: self.init(key: .returnKey, modifiers)
+        case 53: self.init(key: .escape, modifiers)
+        case 51: self.init(key: .delete, modifiers)
+        case 126: self.init(key: .upArrow, modifiers)
+        case 125: self.init(key: .downArrow, modifiers)
+        case 109: self.init(key: .f10, modifiers)
+        case 110: self.init(key: .menuKey, modifiers)
+        default:
+            guard let characters, let first = characters.first else { return nil }
+            self.init(String(first), modifiers)
+        }
+    }
+}
+
+// MARK: - 3. KEY CAP
+/// The Raycast key cap: one cap per shortcut, its glyphs set together ("⌘⇧M"), a Graphite fill,
+/// a hairline edge, a 4 point radius and the inset top highlight the secondary buttons carry.
+struct MuesliKeyCap: View {
+    let glyph: String
+
+    var body: some View {
+        Text(glyph)
+            .font(MuesliTheme.font(size: 11, weight: .medium))
+            .foregroundStyle(MuesliTheme.textPrimary)
+            .lineLimit(1)
+            .padding(.horizontal, rem(5))
+            .frame(minWidth: rem(18), minHeight: rem(17))
+            .background {
+                ZStack {
+                    RoundedRectangle(cornerRadius: rem(4))
+                        .fill(Color.white.opacity(MuesliControlDepth.highlightOpacity(.edge, increasedContrast: false)))
+                    RoundedRectangle(cornerRadius: rem(4))
+                        .fill(MuesliTheme.surfacePrimary)
+                        .padding(.top, MuesliControlDepth.lipHeight)
+                }
+            }
+            .overlay {
+                RoundedRectangle(cornerRadius: rem(4))
+                    .strokeBorder(MuesliTheme.listBorder, lineWidth: 1)
+            }
+            .fixedSize()
+    }
+}
+
+/// One key cap for one shortcut, read to VoiceOver as the shortcut's text.
+struct MuesliShortcutHint: View {
+    let shortcut: MuesliShortcut
+
+    var body: some View {
+        MuesliKeyCap(glyph: shortcut.label)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(shortcut.label)
+    }
+}
+
+// MARK: - 4. LIST ROW
+/// The numbers of a Raycast list: one 36 point line per item, a 13 point title and a 56 point
+/// time column.
+enum MuesliListMetrics {
+    static let rowHeight: CGFloat = 36
+    static let titleSize: CGFloat = 13
+    static let leadingTextWidth: CGFloat = 56
+    /// The white of the inset top highlight on a selected row and on the action panel.
+    static let topHighlightOpacity: Double = 0.07
+    /// The action panel's own numbers, shared by the panel and the anchored menu placement so
+    /// the measured panel and its placement cannot drift apart.
+    static let actionPanelWidth: CGFloat = 330
+    static let actionPanelSearchHeight: CGFloat = 34
+    static let actionPanelHairline: CGFloat = 1
+    static let actionPanelScrollCap: CGFloat = 340
+    static let actionPanelRowHeight: CGFloat = 32
+    static let actionPanelPadding: CGFloat = 6
+    static var actionPanelMaxHeight: CGFloat {
+        actionPanelSearchHeight + actionPanelHairline + actionPanelScrollCap
+    }
+}
+
+enum MuesliListIcon: Hashable {
+    case symbol(String)
+    case avatar(String)
+    /// A plain 15 point Iron square with a 4 point radius, for an item the row names by its title.
+    case swatch
+}
+
+enum MuesliListAccessory: Hashable {
+    case tag(String, MuesliBadgeTone)
+    case folder(String)
+    case text(String)
+    /// A small gray symbol, read to VoiceOver by its label.
+    case symbol(String, label: String)
+    case shortcut(MuesliShortcut)
+    /// A 6 point status dot where a chip has no room, read to VoiceOver by its label.
+    case dot(MuesliBadgeTone, label: String)
+    /// A 7 point open ring in the same hue, for a status that ended, so it never reads as a live dot.
+    case ring(MuesliBadgeTone, label: String)
+}
+
+/// The selected plate of a keyboard list: the selected surface gray with a one point white line
+/// along its top inside edge, so a selected row is lighter than its neighbours and keeps a
+/// key-cap edge without outshining the text on it.
+struct MuesliSelectionPlate: View {
+    let isSelected: Bool
+    var isHovering = false
+    var radius: CGFloat = MuesliTheme.cornerMedium
+
+    var body: some View {
+        ZStack {
+            if isSelected {
+                RoundedRectangle(cornerRadius: radius)
+                    .fill(MuesliTheme.surfaceSelected)
+                    .muesliTopHighlight(radius: radius)
+            } else if isHovering {
+                RoundedRectangle(cornerRadius: radius)
+                    .fill(MuesliTheme.backgroundHover)
+            }
+        }
+        .allowsHitTesting(false)
+    }
+}
+
+/// One line per item: a 16 point icon, the title, an optional subtitle and the accessories on
+/// the right. A click selects, a double click or return runs the primary action.
+struct MuesliListRow: View {
+    let icon: MuesliListIcon?
+    let title: String
+    var subtitle: String? = nil
+    /// Words of a search to tint in the subtitle, so a reader sees why a row came back.
+    var subtitleHighlights: [String] = []
+    /// A gray accessory before the icon in tabular figures, such as the time of an activity feed row.
+    var leadingText: String? = nil
+    var accessories: [MuesliListAccessory] = []
+    /// The title ink. A row inside a detail pane takes the pane's softer text, as Raycast draws it.
+    var titleInk: Color = MuesliTheme.textPrimary
+    let isSelected: Bool
+    var accessibilityHint: String = "Open"
+    let onSelect: () -> Void
+    let onActivate: () -> Void
+    @State private var isHovering = false
+
+    var body: some View {
+        HStack(spacing: rem(10)) {
+            if let leadingText {
+                Text(leadingText)
+                    .font(MuesliTheme.font(size: 12))
+                    .monospacedDigit()
+                    .foregroundStyle(MuesliTheme.listAsh)
+                    .lineLimit(1)
+                    .frame(width: rem(MuesliListMetrics.leadingTextWidth), alignment: .leading)
+            }
+            if let icon {
+                iconView(icon)
+            }
+            Text(title)
+                .font(MuesliTheme.font(size: MuesliListMetrics.titleSize, weight: .medium))
+                .foregroundStyle(titleInk)
+                .lineLimit(1)
+                .truncationMode(.tail)
+            if let subtitle, !subtitle.isEmpty {
+                subtitleText(subtitle)
+                    .font(MuesliTheme.callout())
+                    .foregroundStyle(MuesliTheme.textSecondary)
+                    .lineLimit(1)
+                    .truncationMode(.tail)
+            }
+            Spacer(minLength: rem(8))
+            HStack(spacing: rem(8)) {
+                ForEach(accessories, id: \.self) { accessory in
+                    accessoryView(accessory)
+                }
+            }
+            .fixedSize(horizontal: true, vertical: false)
+            .layoutPriority(1)
+        }
+        .padding(.horizontal, rem(10))
+        .frame(maxWidth: .infinity, minHeight: rem(MuesliListMetrics.rowHeight), alignment: .leading)
+        .background(MuesliSelectionPlate(isSelected: isSelected, isHovering: isHovering, radius: rem(7)))
+        .contentShape(Rectangle())
+        .onTapGesture(count: 2, perform: onActivate)
+        .simultaneousGesture(TapGesture().onEnded { onSelect() })
+        .onHover { isHovering = $0 }
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
+        .accessibilityAction(.default, onActivate)
+        .accessibilityHint(accessibilityHint)
+    }
+
+    private func subtitleText(_ subtitle: String) -> Text {
+        guard !subtitleHighlights.isEmpty else { return Text(subtitle) }
+        return Text(SearchExcerptHighlight.attributed(subtitle, terms: subtitleHighlights))
+    }
+
+    @ViewBuilder
+    private func iconView(_ icon: MuesliListIcon) -> some View {
+        switch icon {
+        case .symbol(let name):
+            Image(systemName: name)
+                .font(.system(size: rem(12), weight: .medium))
+                .foregroundStyle(MuesliTheme.textSecondary)
+                .frame(width: rem(15), height: rem(15))
+                .accessibilityHidden(true)
+        case .avatar(let name):
+            MuesliListAvatar(name: name)
+        case .swatch:
+            RoundedRectangle(cornerRadius: rem(4))
+                .fill(MuesliTheme.listIron)
+                .frame(width: rem(15), height: rem(15))
+                .accessibilityHidden(true)
+        }
+    }
+
+    @ViewBuilder
+    private func accessoryView(_ accessory: MuesliListAccessory) -> some View {
+        switch accessory {
+        case .tag(let text, let tone):
+            MuesliBadge(text: text, tone: tone, neutralInk: MuesliTheme.textSecondary)
+        case .folder(let name):
+            MuesliBadge(text: name, tone: .neutral, neutralInk: MuesliTheme.textSecondary)
+                .accessibilityLabel("Folder \(name)")
+        case .text(let text):
+            Text(text)
+                .font(MuesliTheme.metadata())
+                .monospacedDigit()
+                .foregroundStyle(MuesliTheme.listAsh)
+                .lineLimit(1)
+        case .symbol(let name, let label):
+            Image(systemName: name)
+                .font(.system(size: rem(11), weight: .medium))
+                .foregroundStyle(MuesliTheme.listAsh)
+                .help(label)
+                .accessibilityLabel(label)
+        case .shortcut(let shortcut):
+            MuesliShortcutHint(shortcut: shortcut)
+        case .dot(let tone, let label):
+            Circle()
+                .fill(Self.dotColor(tone))
+                .frame(width: rem(6), height: rem(6))
+                .help(label)
+                .accessibilityLabel(label)
+        case .ring(let tone, let label):
+            Circle()
+                .strokeBorder(Self.dotColor(tone), lineWidth: rem(1.5))
+                .frame(width: rem(7), height: rem(7))
+                .help(label)
+                .accessibilityLabel(label)
+        }
+    }
+
+    /// Coral for live, amber for working, green for done, as the color ledger assigns them.
+    static func dotColor(_ tone: MuesliBadgeTone) -> Color {
+        switch tone {
+        case .destructive: return MuesliTheme.recording
+        case .warning: return MuesliTheme.warningText
+        case .success: return MuesliTheme.successText
+        case .accent, .neutral: return MuesliTheme.listAsh
+        }
+    }
+
+    static func initials(_ name: String) -> String {
+        let letters = name.split(separator: " ").prefix(2).compactMap(\.first)
+        return letters.isEmpty ? "?" : String(letters).uppercased()
+    }
+}
+
+/// A person's initials in an Iron circle: 22 points with 9 point type in a row, larger in a
+/// detail header.
+struct MuesliListAvatar: View {
+    let name: String
+    var size: CGFloat = 22
+    var fontSize: CGFloat = 9
+
+    var body: some View {
+        Text(MuesliListRow.initials(name))
+            .font(MuesliTheme.font(size: fontSize))
+            .foregroundStyle(MuesliTheme.textPrimary)
+            .frame(width: rem(size), height: rem(size))
+            .background(MuesliTheme.listIron, in: Circle())
+            .accessibilityHidden(true)
+    }
+}
+
+/// A small gray section header, as Raycast lists draw them. A list that counts its sections
+/// passes `count`, drawn after the title in the same gray; a list whose sections fold passes
+/// `isCollapsed` and `onToggle`, and the header becomes the disclosure button. A long title
+/// keeps one line and gives up its middle, so a nested path still ends on its leaf folder, and
+/// the full title shows on hover.
+struct MuesliListSectionHeader: View {
+    let title: String
+    var count: Int? = nil
+    /// What VoiceOver reads for the count, such as "3 meetings"; the bare number otherwise.
+    var countLabel: String? = nil
+    var isCollapsed: Bool? = nil
+    var onToggle: (() -> Void)? = nil
+
+    var body: some View {
+        if let isCollapsed, let onToggle {
+            Button(action: onToggle) {
+                content(chevron: isCollapsed ? "chevron.right" : "chevron.down")
+            }
+            .buttonStyle(.plain)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(accessibilityTitle)
+            .accessibilityValue(isCollapsed ? "Collapsed" : "Expanded")
+            .accessibilityHint(isCollapsed ? "Shows the section" : "Hides the section")
+            .accessibilityAddTraits(.isHeader)
+        } else {
+            content(chevron: nil)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(accessibilityTitle)
+                .accessibilityAddTraits(.isHeader)
+        }
+    }
+
+    private var accessibilityTitle: String {
+        guard let count else { return title }
+        return "\(title), \(countLabel ?? "\(count)")"
+    }
+
+    private func content(chevron: String?) -> some View {
+        HStack(spacing: rem(6)) {
+            if let chevron {
+                Image(systemName: chevron)
+                    .font(.system(size: rem(8), weight: .bold))
+                    .frame(width: rem(8))
+            }
+            Text(title)
+                .lineLimit(1)
+                .truncationMode(.middle)
+                .help(title)
+            if let count {
+                Text("\(count)")
+                    .monospacedDigit()
+                    .lineLimit(1)
+                    .fixedSize()
+            }
+        }
+        .font(MuesliTheme.metadata())
+        .foregroundStyle(MuesliTheme.listAsh)
+        .padding(.leading, rem(10))
+        .padding(.trailing, rem(10))
+        .padding(.top, rem(10))
+        .padding(.bottom, rem(3))
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .contentShape(Rectangle())
+    }
+}
+
+// MARK: - 4b. SEARCH BAR
+/// The label of a scope menu in a search bar: Raycast's dropdown accessory, "All meetings ▾".
+struct MuesliScopeChipLabel: View {
+    let title: String
+
+    var body: some View {
+        Text(title)
+            .font(MuesliTheme.font(size: 12))
+            .foregroundStyle(MuesliTheme.textSecondary)
+            .lineLimit(1)
+    }
+}
+
+extension View {
+    /// The top of a list screen: one 48 point line with the search field and its accessories, and
+    /// a Graphite hairline under it. In the dashboard the line asks to sit at the window's top
+    /// edge, under the see-through titlebar, and its empty parts move the window; a sheet passes
+    /// false for both.
+    func muesliListSearchBar(dragsWindow: Bool = true) -> some View {
+        self
+            .padding(.horizontal, rem(16))
+            .frame(height: rem(48))
+            .frame(maxWidth: .infinity)
+            .muesliWindowDragArea(dragsWindow)
+            .overlay(alignment: .bottom) {
+                Rectangle().fill(MuesliTheme.listHairline).frame(height: 1).allowsHitTesting(false)
+            }
+            .dashboardReachesTopEdge(dragsWindow)
+    }
+
+    /// Lets a press on the empty parts of this view move the window, as a titlebar does, and a
+    /// double click act as the titlebar's does. The controls on top keep their own clicks.
+    @ViewBuilder
+    func muesliWindowDragArea(_ isEnabled: Bool = true) -> some View {
+        if isEnabled {
+            background(WindowDragStrip().accessibilityHidden(true))
+        } else {
+            self
+        }
+    }
+
+    /// Raycast's inset top highlight: a one point line of white at 7 percent along the top inside
+    /// edge of a rounded surface, clipped to its corners.
+    func muesliTopHighlight(radius: CGFloat) -> some View {
+        overlay(alignment: .top) {
+            Rectangle()
+                .fill(Color.white.opacity(MuesliListMetrics.topHighlightOpacity))
+                .frame(height: 1)
+                .allowsHitTesting(false)
+        }
+        .clipShape(RoundedRectangle(cornerRadius: radius))
+    }
+
+    /// A menu drawn as the small scope chip on the right of a search bar: a raised fill, a Slate
+    /// edge, a 6 point radius and a small down chevron. A borderless menu draws only its label,
+    /// so the chip is drawn around it.
+    func muesliScopeChip() -> some View {
+        self
+            .menuStyle(.borderlessButton)
+            .menuIndicator(.hidden)
+            .fixedSize()
+            .padding(.leading, rem(8))
+            .padding(.trailing, rem(20))
+            .frame(minHeight: rem(22))
+            .overlay(alignment: .trailing) {
+                Image(systemName: "chevron.down")
+                    .font(.system(size: rem(8), weight: .bold))
+                    .foregroundStyle(MuesliTheme.textSecondary)
+                    .padding(.trailing, rem(8))
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            }
+            .background(MuesliTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: rem(6)))
+            .overlay {
+                RoundedRectangle(cornerRadius: rem(6))
+                    .strokeBorder(MuesliTheme.listBorder, lineWidth: 1)
+                    .allowsHitTesting(false)
+            }
+    }
+}
+
+// MARK: - 5. ACTION BAR
+/// The bottom edge of a list screen: a count or a toast on the left, as Raycast draws it; on the
+/// right an optional second action, the selected item's primary action with its return key,
+/// Ask and Actions. `title` names the screen to VoiceOver; `detail`, when given, is the visible
+/// label in its place, such as "9 meetings".
+struct MuesliActionBar: View {
+    let title: String
+    var detail: String? = nil
+    var toast: String? = nil
+    var toastActionLabel: String? = nil
+    var onToastAction: () -> Void = {}
+    /// A standing invitation with its own buttons, shown in place of the label while no toast shows.
+    var notice: AnyView? = nil
+    /// A standing key hint the screen offers before its item actions, such as "Group by ⌥⌘G".
+    var hintLabel: String? = nil
+    var hintShortcut: MuesliShortcut? = nil
+    var onHint: () -> Void = {}
+    var secondaryLabel: String? = nil
+    var secondaryShortcut: MuesliShortcut? = nil
+    var onSecondary: () -> Void = {}
+    var primaryLabel: String? = nil
+    var onPrimary: () -> Void = {}
+    var onAsk: (() -> Void)? = nil
+    var onActions: () -> Void
+    /// A panel of its own names Escape last, "Close esc", as Raycast's window does.
+    var onClose: (() -> Void)? = nil
+    /// The word before the Escape key cap, "Close" unless a screen names it otherwise.
+    var closeLabel = "Close"
+    /// The key cap beside Actions. A screen that is capturing keys passes nil, since pressing
+    /// the named key would be captured instead of opening the panel.
+    var actionsShortcut: MuesliShortcut? = MuesliShortcut("k", .command)
+
+    static let height: CGFloat = 38
+
+    var body: some View {
+        HStack(spacing: rem(10)) {
+            if toast == nil, let notice {
+                notice
+                    .layoutPriority(-1)
+            } else if let toast {
+                HStack(spacing: rem(8)) {
+                    Text(toast)
+                        .font(MuesliTheme.font(size: 12))
+                        .foregroundStyle(MuesliTheme.textSecondary)
+                        .lineLimit(1)
+                        .truncationMode(.tail)
+                        .accessibilityAddTraits(.updatesFrequently)
+                    if let toastActionLabel {
+                        MuesliTextButton(toastActionLabel, font: MuesliTheme.captionMedium(), color: MuesliTheme.accentText, action: onToastAction)
+                    }
+                }
+            } else {
+                Text(detail ?? title)
+                    .font(MuesliTheme.font(size: 12, weight: .medium))
+                    .foregroundStyle(MuesliTheme.textPrimary)
+                    .lineLimit(1)
+                    .truncationMode(.tail)
+                    .accessibilityLabel(detail.map { "\(title), \($0)" } ?? title)
+            }
+            Spacer(minLength: rem(8))
+            if let hintLabel, let hintShortcut {
+                barButton(hintLabel, shortcut: hintShortcut, ink: MuesliTheme.textTertiary, action: onHint)
+                barDivider
+            }
+            if let secondaryLabel, let secondaryShortcut {
+                barButton(secondaryLabel, shortcut: secondaryShortcut, ink: MuesliTheme.textTertiary, action: onSecondary)
+                barDivider
+            }
+            if let primaryLabel {
+                barButton(primaryLabel, shortcut: .returnKey, ink: MuesliTheme.textPrimary, action: onPrimary)
+                barDivider
+            }
+            if let onAsk {
+                barButton("Ask", shortcut: MuesliShortcut("j", .command), ink: MuesliTheme.textTertiary, action: onAsk)
+                barDivider
+            }
+            barButton("Actions", shortcut: actionsShortcut, ink: MuesliTheme.textTertiary, action: onActions)
+            if let onClose {
+                barDivider
+                barButton(closeLabel, shortcut: .escape, ink: MuesliTheme.textTertiary, action: onClose)
+            }
+        }
+        .padding(.leading, rem(12))
+        .padding(.trailing, rem(6))
+        .frame(height: rem(Self.height))
+        .frame(maxWidth: .infinity)
+        .background(MuesliTheme.backgroundRaised)
+        .overlay(alignment: .top) {
+            Rectangle().fill(MuesliTheme.listHairline).frame(height: 1).allowsHitTesting(false)
+        }
+    }
+
+    private var barDivider: some View {
+        Rectangle()
+            .fill(MuesliTheme.listBorder)
+            .frame(width: 1, height: rem(16))
+            .accessibilityHidden(true)
+    }
+
+    private func barButton(_ label: String, shortcut: MuesliShortcut?, ink: Color, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: rem(6)) {
+                Text(label)
+                    .font(MuesliTheme.font(size: 12))
+                    .foregroundStyle(ink)
+                    .lineLimit(1)
+                if let shortcut {
+                    MuesliShortcutHint(shortcut: shortcut)
+                }
+            }
+            .padding(.horizontal, rem(4))
+            .frame(minHeight: rem(28))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.muesli(.quiet))
+        .fixedSize()
+        .accessibilityLabel(shortcut.map { "\(label), \($0.label)" } ?? label)
+    }
+}
+
+// MARK: - 6. ACTIONS
+/// One command of a list item or screen, as the action panel lists it.
+struct MuesliAction: Identifiable {
+    enum Role { case normal, destructive }
+
+    let id: String
+    let title: String
+    let symbol: String
+    var shortcut: MuesliShortcut? = nil
+    var role: Role = .normal
+    var isEnabled = true
+    /// Drawn but never matched by the panel: a menu item runs the same command with this key.
+    var shortcutIsMenuOwned = false
+    /// A second page the action opens instead of running, such as the folder list of a move.
+    var children: [MuesliActionSection]? = nil
+    /// Whether this row is the current pick of a single-choice group, such as Group by or Sort
+    /// order. VoiceOver hears it as the row's value; the checkmark symbol is only the picture.
+    var isChosen = false
+    var perform: () -> Void = {}
+}
+
+extension View {
+    /// Names the current pick of a single-choice menu or panel row to VoiceOver. A row that is
+    /// not chosen keeps no value at all, rather than an empty one.
+    @ViewBuilder
+    func muesliChosenValue(_ isChosen: Bool) -> some View {
+        if isChosen {
+            accessibilityValue(Text("Current"))
+        } else {
+            self
+        }
+    }
+}
+
+struct MuesliActionSection: Identifiable {
+    let id: String
+    var title: String? = nil
+    let actions: [MuesliAction]
+}
+
+enum MuesliActionPanelLogic {
+    /// The sections whose actions match every word of the query, in their own order. An empty
+    /// query keeps everything; a section left with no match is dropped.
+    static func filtered(_ sections: [MuesliActionSection], query: String) -> [MuesliActionSection] {
+        let words = query.split(whereSeparator: \.isWhitespace).map(String.init)
+        guard !words.isEmpty else { return sections }
+        return sections.compactMap { section in
+            let matching = section.actions.filter { action in
+                words.allSatisfy { action.title.range(of: $0, options: [.caseInsensitive, .diacriticInsensitive]) != nil }
+            }
+            guard !matching.isEmpty else { return nil }
+            return MuesliActionSection(id: section.id, title: section.title, actions: matching)
+        }
+    }
+
+    static func flattened(_ sections: [MuesliActionSection]) -> [MuesliAction] {
+        sections.flatMap(\.actions)
+    }
+
+    /// The enabled action that answers a shortcut. A shortcut a menu item owns is left to the menu.
+    static func action(for shortcut: MuesliShortcut, in sections: [MuesliActionSection]) -> MuesliAction? {
+        flattened(sections).first { $0.shortcut == shortcut && $0.isEnabled && !$0.shortcutIsMenuOwned }
+    }
+
+    /// The first action that can run, which the panel selects when it opens or its filter changes.
+    static func firstEnabledID(in sections: [MuesliActionSection]) -> String? {
+        flattened(sections).first(where: \.isEnabled)?.id
+    }
+
+    /// The next enabled action up or down from the current one, staying put at either end.
+    static func moved(_ current: String?, in sections: [MuesliActionSection], by offset: Int) -> String? {
+        let enabled = flattened(sections).filter(\.isEnabled).map(\.id)
+        return MuesliListSelection.moved(current, in: enabled, by: offset)
+    }
+}
+
+/// The open state of one screen's action panel: the page stack of second-level choices, the
+/// filter text and the keyboard selection. Each screen keeps one and hands it its root actions.
+struct MuesliActionPanelState {
+    struct Page {
+        let title: String
+        let sections: [MuesliActionSection]
+    }
+
+    var isOpen = false
+    var query = ""
+    var selection: String?
+    var pages: [Page] = []
+
+    var pageTitle: String? { pages.last?.title }
+
+    mutating func open() {
+        pages = []
+        query = ""
+        selection = nil
+        isOpen = true
+    }
+
+    mutating func close() {
+        isOpen = false
+        pages = []
+        query = ""
+        selection = nil
+    }
+
+    func currentSections(root: [MuesliActionSection]) -> [MuesliActionSection] {
+        pages.last?.sections ?? root
+    }
+
+    func visibleSections(root: [MuesliActionSection]) -> [MuesliActionSection] {
+        MuesliActionPanelLogic.filtered(currentSections(root: root), query: query)
+    }
+
+    /// The highlighted action: the stored one while it is shown and enabled, else the first that can run.
+    func selectedID(root: [MuesliActionSection]) -> String? {
+        let sections = visibleSections(root: root)
+        if let selection, MuesliActionPanelLogic.flattened(sections).contains(where: { $0.id == selection && $0.isEnabled }) {
+            return selection
+        }
+        return MuesliActionPanelLogic.firstEnabledID(in: sections)
+    }
+
+    mutating func move(by offset: Int, root: [MuesliActionSection]) {
+        selection = MuesliActionPanelLogic.moved(selectedID(root: root), in: visibleSections(root: root), by: offset)
+    }
+
+    /// Runs an action from the panel. One with choices opens them as a page and keeps the panel
+    /// open; any other closes the panel and comes back for the screen to perform.
+    mutating func run(_ action: MuesliAction) -> MuesliAction? {
+        guard action.isEnabled else { return nil }
+        if let children = action.children {
+            pages.append(Page(title: action.title.replacingOccurrences(of: "…", with: ""), sections: children))
+            query = ""
+            selection = nil
+            isOpen = true
+            return nil
+        }
+        close()
+        return action
+    }
+
+    /// Escape: a page steps back to the one before it; the first page closes the panel.
+    mutating func back() {
+        if pages.isEmpty {
+            close()
+        } else {
+            pages.removeLast()
+            query = ""
+            selection = nil
+        }
+    }
+}
+
+// MARK: - 7. ACTION PANEL
+/// The list of every action for the selected item: sections, icons and shortcuts, filtered by
+/// typing in its own field. The owner routes the arrow keys, return and escape to it.
+struct MuesliActionPanel: View {
+    var pageTitle: String? = nil
+    let sections: [MuesliActionSection]
+    let selectedID: String?
+    @Binding var query: String
+    let onRun: (MuesliAction) -> Void
+    @FocusState private var queryFocused: Bool
+
+    var body: some View {
+        VStack(spacing: 0) {
+            TextField("", text: $query)
+                .textFieldStyle(.plain)
+                .focused($queryFocused)
+                .muesliField(pageTitle.map { "\($0)…" } ?? "Search actions…", value: query,
+                             isFocused: queryFocused, font: MuesliTheme.font(size: 13),
+                             accessibilityLabel: "Search for actions", chrome: .bare)
+                .padding(.horizontal, rem(10))
+                .frame(height: rem(MuesliListMetrics.actionPanelSearchHeight))
+                .accessibilityIdentifier("actionPanel.query")
+            Rectangle().fill(MuesliTheme.listHairline).frame(height: MuesliListMetrics.actionPanelHairline)
+            ScrollViewReader { proxy in
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 0) {
+                        if sections.isEmpty {
+                            Text("No matching actions")
+                                .font(MuesliTheme.callout())
+                                .foregroundStyle(MuesliTheme.textTertiary)
+                                .padding(rem(10))
+                        }
+                        ForEach(Array(sections.enumerated()), id: \.element.id) { index, section in
+                            if index > 0 {
+                                Rectangle().fill(MuesliTheme.listHairline).frame(height: MuesliListMetrics.actionPanelHairline)
+                                    .padding(.vertical, rem(4))
+                                    .accessibilityHidden(true)
+                            }
+                            if let title = section.title, !title.isEmpty {
+                                Text(title)
+                                    .font(MuesliTheme.metadata())
+                                    .foregroundStyle(MuesliTheme.textTertiary)
+                                    .lineLimit(1)
+                                    .truncationMode(.tail)
+                                    .padding(.horizontal, rem(10))
+                                    .padding(.top, rem(6))
+                                    .padding(.bottom, rem(3))
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                    .accessibilityAddTraits(.isHeader)
+                            }
+                            ForEach(section.actions) { action in
+                                row(action).id(action.id)
+                            }
+                        }
+                    }
+                    .padding(rem(MuesliListMetrics.actionPanelPadding))
+                }
+                .frame(maxHeight: rem(MuesliListMetrics.actionPanelScrollCap))
+                .fixedSize(horizontal: false, vertical: true)
+                .onChange(of: selectedID) { _, id in
+                    guard let id else { return }
+                    proxy.scrollTo(id)
+                }
+            }
+        }
+        .frame(width: rem(MuesliListMetrics.actionPanelWidth))
+        .background(MuesliTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: rem(12)))
+        .overlay {
+            RoundedRectangle(cornerRadius: rem(12))
+                .strokeBorder(MuesliTheme.listBorder, lineWidth: 1)
+                .allowsHitTesting(false)
+        }
+        .overlay(alignment: .top) {
+            // The inset highlight runs just inside the Slate edge, as on the mockup's panel.
+            Rectangle()
+                .fill(Color.white.opacity(MuesliListMetrics.topHighlightOpacity))
+                .frame(height: 1)
+                .padding(.top, 1)
+                .padding(.horizontal, rem(12))
+                .allowsHitTesting(false)
+        }
+        .clipShape(RoundedRectangle(cornerRadius: rem(12)))
+        .shadow(color: .black.opacity(0.8), radius: rem(25), y: rem(18))
+        .onAppear { queryFocused = true }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(pageTitle ?? "Actions")
+    }
+
+    private func row(_ action: MuesliAction) -> some View {
+        let selected = action.id == selectedID
+        let ink: Color = !action.isEnabled
+            ? MuesliTheme.textTertiary
+            : (action.role == .destructive ? MuesliTheme.destructiveText : MuesliTheme.textPrimary)
+        return Button {
+            onRun(action)
+        } label: {
+            HStack(spacing: rem(10)) {
+                Image(systemName: action.symbol)
+                    .font(.system(size: rem(12), weight: .medium))
+                    .foregroundStyle(!action.isEnabled ? MuesliTheme.textTertiary
+                                     : (action.role == .destructive ? MuesliTheme.destructiveText : MuesliTheme.textSecondary))
+                    .frame(width: rem(15))
+                    .accessibilityHidden(true)
+                Text(action.title)
+                    .font(MuesliTheme.font(size: 13, weight: .medium))
+                    .foregroundStyle(ink)
+                    .lineLimit(1)
+                Spacer(minLength: rem(8))
+                // Return runs the highlighted row, so it shows the return key, as Raycast does.
+                if selected {
+                    MuesliShortcutHint(shortcut: .returnKey)
+                } else if let shortcut = action.shortcut {
+                    MuesliShortcutHint(shortcut: shortcut)
+                } else if action.children != nil {
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: rem(10), weight: .semibold))
+                        .foregroundStyle(MuesliTheme.textTertiary)
+                        .accessibilityHidden(true)
+                }
+            }
+            .padding(.horizontal, rem(10))
+            .frame(maxWidth: .infinity, minHeight: rem(MuesliListMetrics.actionPanelRowHeight), alignment: .leading)
+            .background(MuesliSelectionPlate(isSelected: selected, radius: rem(7)))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(!action.isEnabled)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+        .muesliChosenValue(action.isChosen)
+    }
+}
+
+// MARK: - WINDOW DRAG STRIP
+/// An AppKit strip that moves its window from a press, for the parts of the dashboard that sit
+/// under the see-through titlebar. `performDrag` works on every supported macOS, so the strip
+/// does not wait for SwiftUI's window drag gesture. A double click does what the person chose
+/// for a titlebar double click in System Settings.
+struct WindowDragStrip: NSViewRepresentable {
+    func makeNSView(context: Context) -> StripView { StripView() }
+    func updateNSView(_ nsView: StripView, context: Context) {}
+
+    final class StripView: NSView {
+        override var mouseDownCanMoveWindow: Bool { true }
+
+        override func mouseDown(with event: NSEvent) {
+            guard let window else { return }
+            if event.clickCount == 2 {
+                switch UserDefaults.standard.string(forKey: "AppleActionOnDoubleClick") {
+                case "Minimize": window.performMiniaturize(nil)
+                case "None": break
+                default: window.performZoom(nil)
+                }
+                return
+            }
+            window.performDrag(with: event)
+        }
+    }
+}

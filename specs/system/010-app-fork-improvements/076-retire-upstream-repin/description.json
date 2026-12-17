@@ -1,0 +1,24 @@
+{
+  "specFolder": "system/010-app-fork-improvements/076-retire-upstream-repin",
+  "description": "Retire the upstream repin and merge tooling, its tests and its docs now that upstream is an ideas reference only; keep the validators, fork markers and all legal notices; add a light upstream-ideas reference. Recommended before 074-flatten-app-layout.",
+  "keywords": [
+    "retire upstream repin",
+    "upstream ideas only",
+    "delete UPSTREAM.json",
+    "retire repin tooling",
+    "fork markers",
+    "legal notices",
+    "upstream ideas note"
+  ],
+  "lastUpdated": "2026-12-14T20:30:00.000Z",
+  "specId": "076",
+  "folderSlug": "retire-upstream-repin",
+  "parentChain": [
+    "personal",
+    "muesli",
+    "010-app-fork-improvements"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

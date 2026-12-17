@@ -1,0 +1,92 @@
+---
+title: "MUE-274 -- Split a stored long recording"
+description: "This scenario checks that meetings split prints a dry run, applies one backup and one transaction, refuses unsafe input with a fix sentence and can be undone"
+version: 1.0.0.0
+---
+
+# MUE-274 -- Split a stored long recording
+
+---
+
+## 1. OVERVIEW
+
+This scenario checks **Split a stored long recording**: `muesli-cli meetings split` prints the cuts, segment counts, line counts and estimated sizes in a dry run without writing, `--apply` writes one backup and one transaction while keeping the original `.m4a`, a refused call names its fix sentence, and the split can be undone from the backup.
+
+---
+
+## 2. SCENARIO CONTRACT
+
+Needs: recording
+
+Preconditions:
+- Muesli is installed and open.
+- A fixture meeting with one recording of more than two minutes and at least three transcript lines exists in the library; note its id.
+- Note the fixture recording path shown by `muesli-cli meetings get ID`.
+- No meeting is recording.
+
+- Feature ID: MUE-274
+- Feature Name: Split a stored long recording
+- Scenario Objective: Dry run writes nothing and matches the apply plan, apply writes one backup, keeps the original audio and moves transcript lines by clock time, and each refusal names its fix sentence.
+- Exact Prompt: `I want muesli to split one long recording into the separate meetings it holds.`
+
+### Exact Command Sequence
+
+1. Read the fixture meeting with `muesli-cli meetings get ID` and note its raw transcript line count, summary and audio path.
+2. Run `muesli-cli meetings split ID --detect-silence --min-silence 30 --dry-run` and read the cuts, segment counts, line counts and estimated sizes.
+3. Run `muesli-cli meetings split ID --detect-silence --min-silence 30 --apply` and read the printed backup path, undo path and segment meeting ids.
+4. Run `muesli-cli meetings split ID --detect-silence --min-silence 30 --apply` a second time and confirm it reports no change.
+5. Run `muesli-cli meetings split ID --at 00:00:10 --dry-run` and read the refusal with its fix sentence.
+6. Run `muesli-cli meetings split ID --at 00:00:10 --apply --force` and check the result.
+7. Select the fixture meeting in **Meetings**, press Command-K and choose **Split recording** on a copy of the fixture.
+8. Restore the library from the printed backup and remove the new segment meetings.
+
+### Expected Signals
+
+- Step 2: the command exits 0, prints the same cuts and segment counts as step 3 and writes nothing.
+- Step 3: the command prints one backup path and one undo path, the segment durations rejoin to the original duration, the original `.m4a` still exists, and the original meeting summary is unchanged.
+- Step 4: the command reports no change and writes no second backup.
+- Step 5: the command exits with an input refusal and a fix sentence that asks for a longer side or `--force`.
+- Step 7: the action reports the kept and moved line counts and leaves the summary untouched.
+- Step 8: the original audio and summary are back and the new rows are removed.
+
+### Evidence
+
+The verdict and one line of reason. Copy no transcript, note text, name or key.
+
+### Pass/Fail Criteria
+
+- PASS when the dry run writes nothing and equals apply, apply writes one backup and keeps the original `.m4a`, a second apply is a no-op, a line exactly on a cut lands in the later segment, the four refusals name a fix sentence and undo restores the original state.
+- FAIL when the dry run writes anything, the original `.m4a` is deleted, a second apply duplicates rows, a refusal has no fix sentence, or a cut leaves under 60 seconds without `--force`.
+
+### Failure Triage
+
+1. Run `muesli-cli meetings get ID` and confirm the meeting is completed and the audio path exists.
+2. Check `meta.warnings` in the refusal envelope and read the `error.fix` sentence.
+3. Check that the fixture meeting is not live, and that its transcript has at least two lines.
+
+---
+
+## 3. TEST EXECUTION
+
+- Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
+- Skip: record `SKIP` when a precondition is missing and name that blocker, for example no fixture recording is long enough to split.
+- Undo: restore the fixture recording from the printed backup copy, set the original row's transcript and summary back from the backup record, and delete the new segment meetings with Control-X and **Delete**.
+
+---
+
+## 4. SOURCE FILES
+
+| File | Role |
+|---|---|
+| [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
+| [`meetings-library/split-recording.md`](../../feature-catalog/meetings-library/split-recording.md) | Feature catalog entry with the split behavior, source files and tests |
+| [`meeting-detection/call-end-detection.md`](../../feature-catalog/meeting-detection/call-end-detection.md) | Feature catalog entry with the call-end classes and boundary rules |
+
+---
+
+## 5. SOURCE METADATA
+
+- Group: Meetings library
+- Playbook ID: MUE-274
+- Canonical root source: `manual-testing-playbook.md`
+- Feature file path: `meetings-library/split-recording.md`

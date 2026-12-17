@@ -1,0 +1,260 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/075-sk-code-alignment",
+  "spec_folder": "system/010-app-fork-improvements/075-sk-code-alignment",
+  "parent_id": "system/010-app-fork-improvements",
+  "children_ids": [],
+  "migrated": true,
+  "migration_source": "legacy",
+  "manual": {
+    "depends_on": [
+      {
+        "packet_id": "system/010-app-fork-improvements/013-code-conventions",
+        "reason": "That phase wrote the Swift form of the sk-code rules into muesli-app/fork/code-conventions.md because sk-code named no Swift surface, and wrote the checker this packet folds in.",
+        "source": "spec.md",
+        "spec_folder": "system/010-app-fork-improvements/013-code-conventions",
+        "title": "code-conventions"
+      },
+      {
+        "packet_id": "system/010-app-fork-improvements/061-component-library",
+        "reason": "Its enforcement phase is the ratchet model Track B copies, and its migration rewrites the views Track B would touch.",
+        "source": "spec.md",
+        "spec_folder": "system/010-app-fork-improvements/061-component-library",
+        "title": "component-library"
+      },
+      {
+        "packet_id": "system/010-app-fork-improvements/074-flatten-app-layout",
+        "reason": "Track B waits for it, because it moves and rewrites the same Swift files a comment and header pass would edit.",
+        "source": "plan.md",
+        "spec_folder": "system/010-app-fork-improvements/074-flatten-app-layout",
+        "title": "flatten-app-layout"
+      }
+    ],
+    "supersedes": [],
+    "related_to": [
+      {
+        "packet_id": "system/skilled/sk-code/code-surfaces/008-sk-code-swift",
+        "reason": "Track A's own packet in the shared Skilled repository, which this packet proposes and does not create.",
+        "source": "spec.md"
+      }
+    ]
+  },
+  "derived": {
+    "trigger_phrases": [
+      "sk code alignment",
+      "phase 75 sk code",
+      "swift standards in sk code",
+      "swift surface sk-code-skilled",
+      "code conventions alignment",
+      "sk code alignment plan",
+      "swift surface plan",
+      "sk code alignment tasks",
+      "sk code alignment acceptance criteria",
+      "swift surface acceptance criteria",
+      "packet goal",
+      "durable directive"
+    ],
+    "key_topics": [
+      "code",
+      "alignment",
+      "phase",
+      "swift",
+      "standards",
+      "surface",
+      "sk-code-skilled",
+      "conventions",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      "scratch/w2/report.md",
+      "scratch/alignment-report.md",
+      "muesli-app/fork/code-conventions.md",
+      "scripts/render_summary.py",
+      "scripts/resummarize_meetings.py",
+      "changelog/v2.4.0.0.md",
+      "specs/system/010-app-fork-improvements/075-sk-code-alignment/spec.md",
+      "muesli-app/fork/conversion/exclusions.txt",
+      "specs/system/010-app-fork-improvements/059-ui-ux-improvement-loop/scripts/gate.sh",
+      "specs/system/010-app-fork-improvements/wednesday-queue.md"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "specs/system/010-app-fork-improvements/075-sk-code-alignment/spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "goal.md",
+        "kind": "doc",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "report.md",
+        "kind": "doc",
+        "path": "scratch/w2/report.md",
+        "source": "derived"
+      },
+      {
+        "name": "alignment-report.md",
+        "kind": "doc",
+        "path": "scratch/alignment-report.md",
+        "source": "derived"
+      },
+      {
+        "name": "code-conventions.md",
+        "kind": "doc",
+        "path": "muesli-app/fork/code-conventions.md",
+        "source": "derived"
+      },
+      {
+        "name": "render_summary.py",
+        "kind": "file",
+        "path": "scripts/render_summary.py",
+        "source": "derived"
+      },
+      {
+        "name": "resummarize_meetings.py",
+        "kind": "file",
+        "path": "scripts/resummarize_meetings.py",
+        "source": "derived"
+      },
+      {
+        "name": "v2.4.0.0.md",
+        "kind": "doc",
+        "path": "changelog/v2.4.0.0.md",
+        "source": "derived"
+      },
+      {
+        "name": "exclusions.txt",
+        "kind": "file",
+        "path": "muesli-app/fork/conversion/exclusions.txt",
+        "source": "derived"
+      },
+      {
+        "name": "gate.sh",
+        "kind": "script",
+        "path": "specs/system/010-app-fork-improvements/059-ui-ux-improvement-loop/scripts/gate.sh",
+        "source": "derived"
+      },
+      {
+        "name": "wednesday-queue.md",
+        "kind": "doc",
+        "path": "specs/system/010-app-fork-improvements/wednesday-queue.md",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase Context",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Scope Boundary",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Skilled Transcriber",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "How Swift",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "sk-code owns no Swift",
+    "created_at": "2026-12-14T19:45:00.000Z",
+    "last_save_at": "2026-12-16T16:01:52.133Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": "2026-12-14T19:45:00.000Z",
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:a09775320032b71fb2294af234a2d308ca7e314a9716c9c7a3b3f58d29f3d836",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "710de90afe4ba85904953beced1955ef320a5f0a717e44c12c6d4175cf9061e2",
+      "plan.md": "586910eacb95ce6d8961e2ab9011d013238359764d53f476a3c4c27a0308dc75",
+      "tasks.md": "8201b3bdc773cb3ef0d4795ab1c5566afa0c34410e7e2b9fd32759d640c5c131",
+      "implementation-summary.md": "4788f69d394ca397322440158655c561678e9b2d5f9547d6ff90d575fb1c0f9e"
+    },
+    "last_active_at": null
+  }
+}

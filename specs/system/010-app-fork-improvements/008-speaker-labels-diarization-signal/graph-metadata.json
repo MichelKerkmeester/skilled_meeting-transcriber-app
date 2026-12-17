@@ -1,0 +1,229 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/008-speaker-labels-diarization-signal",
+  "spec_folder": "system/010-app-fork-improvements/008-speaker-labels-diarization-signal",
+  "parent_id": "system/010-app-fork-improvements",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "speaker labels diarization signal",
+      "phase 8 speaker labels diarization signal",
+      "speaker labels diarization signal plan",
+      "speaker labels diarization signal tasks",
+      "speaker labels diarization signal acceptance criteria",
+      "packet goal",
+      "durable directive",
+      "completion criteria",
+      "goal binding",
+      "decision record",
+      "architecture decision",
+      "decision rationale"
+    ],
+    "key_topics": [
+      "speaker",
+      "labels",
+      "diarization",
+      "signal",
+      "phase",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "packet",
+      "goal",
+      "durable"
+    ],
+    "importance_tier": "normal",
+    "status": "draft",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "decision-record.md",
+      "implementation-summary.md",
+      "scripts/fork.sh",
+      "muesli-app/fork/README.md",
+      "scratch/baseline.txt",
+      "scripts/file_new_meeting.py",
+      "specs/system/010-app-fork-improvements/010-meeting-chat-cap-stop-words/scratch/install-C.txt",
+      "references/history-and-open-items.md"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "goal.md",
+        "kind": "doc",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "decision-record.md",
+        "kind": "doc",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "fork.sh",
+        "kind": "script",
+        "path": "scripts/fork.sh",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": "muesli-app/fork/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "baseline.txt",
+        "kind": "file",
+        "path": "scratch/baseline.txt",
+        "source": "derived"
+      },
+      {
+        "name": "file_new_meeting.py",
+        "kind": "file",
+        "path": "scripts/file_new_meeting.py",
+        "source": "derived"
+      },
+      {
+        "name": "install-C.txt",
+        "kind": "file",
+        "path": "specs/system/010-app-fork-improvements/010-meeting-chat-cap-stop-words/scratch/install-C.txt",
+        "source": "derived"
+      },
+      {
+        "name": "history-and-open-items.md",
+        "kind": "doc",
+        "path": "references/history-and-open-items.md",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase Context This",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Scope Boundary",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Upstream Reuse",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Swift Testing",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Overview Replace",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Pattern Error",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "`MeetingSession` runs speaker diarization on the system audio with `try?` (`MeetingSession.swift:937`)",
+    "created_at": "2026-12-05T11:11:24Z",
+    "last_save_at": "2026-12-14T19:59:14.293Z",
+    "save_lineage": "same_pass",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "decision-record.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:d79d72c9f4e371f3ea0a6ce4f73450ac6cb87adcd060ba65912f7ea8d27b603f",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "e553aebef6284547ba944c261c8b22ba67e5e10071306f9e62dc3cfe71c6508c",
+      "plan.md": "aa453e0013b95cd9c6e1c44a20700ec1bc937df6b7ef2c0c8a86f67fa3ef4ebe",
+      "tasks.md": "e3b13e34f02f54292b21f98e48562159e888dcf38a3ac8ae63495365a2b78e2b",
+      "decision-record.md": "4a125b872b2fe1c6183c6d536788fba0abfa980946897c6b5b3e273a14be1f89",
+      "implementation-summary.md": "f0d9ba15b00de1fef643717ae32456eabe1885c7849d320c114c604e8b5c73eb"
+    },
+    "last_active_at": null
+  }
+}

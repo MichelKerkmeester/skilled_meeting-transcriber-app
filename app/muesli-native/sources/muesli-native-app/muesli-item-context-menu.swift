@@ -1,0 +1,706 @@
+// ───────────────────────────────────────────────────────────────
+// MODULE: Muesli Item Context Menu
+// ───────────────────────────────────────────────────────────────
+// SPDX-License-Identifier: Apache-2.0
+// The secondary-click path for every list item that has item actions: one window-level
+// registry for right clicks and Control-clicks, one placement rule, one presenter and one
+// modifier that surfaces hand only their own item sections.
+// MARK: - 1. IMPORTS
+import AppKit
+import Observation
+import SwiftUI
+
+// MARK: - 2. REQUEST AND PLACEMENT
+/// One open anchored menu: the item it belongs to, the sections it shows, where the item sits
+/// in the window's top-left space and the click point's x for the panel's left edge.
+struct MuesliContextMenuRequest: Identifiable {
+    let id = UUID()
+    let itemID: String
+    let title: String
+    let sections: [MuesliActionSection]
+    let anchor: CGRect
+    let pointX: CGFloat
+    var onClose: (() -> Void)? = nil
+}
+
+/// Where the anchored panel sits and whether it flipped above its item.
+struct MuesliContextMenuPlacement: Equatable {
+    let x: CGFloat
+    let y: CGFloat
+    let width: CGFloat
+    let height: CGFloat
+    let isFlipped: Bool
+}
+
+/// The anchored panel placement: below the item with a small gap, flipped above when the
+/// bottom edge leaves no room, and clamped inside the window at both edges.
+enum MuesliContextMenuLayout {
+    static let gap: CGFloat = 2
+    static let margin: CGFloat = 8
+
+    static func place(
+        anchor: CGRect,
+        container: CGRect,
+        pointX: CGFloat,
+        measuredHeight: CGFloat? = nil,
+        panelWidth: CGFloat = MuesliListMetrics.actionPanelWidth,
+        panelMaxHeight: CGFloat = MuesliListMetrics.actionPanelMaxHeight
+    ) -> MuesliContextMenuPlacement {
+        let height = min(max(measuredHeight ?? panelMaxHeight, 0), panelMaxHeight)
+        let minX = container.minX + margin
+        let maxX = max(minX, container.maxX - margin - panelWidth)
+        let x = min(max(pointX, minX), maxX)
+        let below = anchor.maxY + gap
+        let bottomLimit = container.maxY - margin
+        let fitsBelow = below + height <= bottomLimit
+        let above = anchor.minY - gap - height
+        let y = fitsBelow ? below : max(container.minY + margin, above)
+        return MuesliContextMenuPlacement(x: x, y: y, width: panelWidth, height: height, isFlipped: !fitsBelow)
+    }
+
+    /// The panel's height before it is measured, from its rows, headers and dividers, so the first
+    /// placement already knows whether a short menu fits below and never flips and then drops back.
+    static func estimatedHeight(of sections: [MuesliActionSection]) -> CGFloat {
+        let rows = CGFloat(sections.reduce(0) { $0 + $1.actions.count })
+        let headers = CGFloat(sections.filter { !($0.title ?? "").isEmpty }.count)
+        let dividers = CGFloat(max(sections.count - 1, 0))
+        let list = rows * MuesliListMetrics.actionPanelRowHeight
+            + headers * headerHeight
+            + dividers * (MuesliListMetrics.actionPanelHairline + 2 * dividerPadding)
+            + 2 * MuesliListMetrics.actionPanelPadding
+        let scroll = min(list, MuesliListMetrics.actionPanelScrollCap)
+        return MuesliListMetrics.actionPanelSearchHeight + MuesliListMetrics.actionPanelHairline + scroll
+    }
+
+    /// A group header line: metadata text with its top and bottom padding.
+    static let headerHeight: CGFloat = 23
+    static let dividerPadding: CGFloat = 4
+
+    /// A scroll closes the menu unless it lands on the panel itself, whose own list scrolls.
+    static func scrollDismisses(at point: CGPoint, panelFrame: CGRect?) -> Bool {
+        guard let panelFrame else { return true }
+        return !panelFrame.contains(point)
+    }
+}
+
+// MARK: - 3. SECONDARY CLICK REGISTRY
+/// Every visible secondary-click region of one window registers here. One local event monitor
+/// per window resolves the topmost region under the press, so a long list keeps no per-row monitor.
+@MainActor
+final class MuesliSecondaryClickRegistry {
+    static let shared = MuesliSecondaryClickRegistry()
+
+    struct Registration {
+        let id: UUID
+        let itemID: String
+        var frame: CGRect
+        var windowID: ObjectIdentifier?
+        var frameProvider: (@MainActor () -> CGRect?)?
+        var onPress: (CGRect, CGPoint) -> Void
+
+        @MainActor
+        func currentFrame() -> CGRect? {
+            frameProvider?() ?? frame
+        }
+    }
+
+    private struct WeakWindow {
+        weak var value: NSWindow?
+        init(_ value: NSWindow) { self.value = value }
+    }
+
+    private(set) var registrations: [Registration] = []
+    private var monitors: [ObjectIdentifier: (window: WeakWindow, token: Any)] = [:]
+
+    /// A right press while the primary button is already down belongs to a drag, not a menu.
+    var isDragSessionActive: () -> Bool = {
+        NSEvent.pressedMouseButtons & 0x1 != 0
+    }
+
+    static func contentHeight(of window: NSWindow) -> CGFloat {
+        window.contentView?.bounds.height ?? window.contentRect(forFrameRect: window.frame).height
+    }
+
+    @discardableResult
+    func register(
+        id: UUID = UUID(),
+        itemID: String = "",
+        frame: CGRect,
+        window: NSWindow? = nil,
+        frameProvider: (@MainActor () -> CGRect?)? = nil,
+        onPress: @escaping (CGRect, CGPoint) -> Void
+    ) -> UUID {
+        let windowID = window.map { ObjectIdentifier($0) }
+        let registration = Registration(id: id, itemID: itemID, frame: frame, windowID: windowID,
+                                        frameProvider: frameProvider, onPress: onPress)
+        if let index = registrations.firstIndex(where: { $0.id == id }) {
+            registrations[index] = registration
+        } else {
+            registrations.append(registration)
+        }
+        if let window { attach(to: window) }
+        return id
+    }
+
+    func unregister(_ id: UUID) {
+        guard let index = registrations.firstIndex(where: { $0.id == id }) else { return }
+        let windowID = registrations[index].windowID
+        registrations.remove(at: index)
+        if registrations.isEmpty {
+            removeAllMonitors()
+        } else if let windowID {
+            removeMonitorIfUnused(windowID)
+        }
+    }
+
+    func unregister(itemID: String) {
+        for registration in registrations where registration.itemID == itemID {
+            unregister(registration.id)
+        }
+    }
+
+    /// The topmost region under a point: later registrations win over earlier ones.
+    func topmostRegion(at point: CGPoint, in window: NSWindow? = nil) -> Registration? {
+        let windowID = window.map { ObjectIdentifier($0) }
+        return registrations.last { registration in
+            if let windowID, registration.windowID != windowID { return false }
+            return registration.currentFrame()?.contains(point) ?? false
+        }
+    }
+
+    /// Runs the topmost region under a press. A press during a drag or in no region is ignored.
+    @discardableResult
+    func press(at point: CGPoint, in window: NSWindow? = nil, isSecondaryButton: Bool = true) -> Bool {
+        if isSecondaryButton, isDragSessionActive() { return false }
+        guard let region = topmostRegion(at: point, in: window),
+              let frame = region.currentFrame() else { return false }
+        region.onPress(frame, point)
+        return true
+    }
+
+    /// Opens the menu of an item from its accessibility custom action, anchored at its leading edge.
+    @discardableResult
+    func trigger(itemID: String) -> Bool {
+        guard let region = registrations.last(where: { $0.itemID == itemID }),
+              let frame = region.currentFrame() else { return false }
+        region.onPress(frame, CGPoint(x: frame.minX, y: frame.midY))
+        return true
+    }
+
+    func attach(to window: NSWindow) {
+        let key = ObjectIdentifier(window)
+        guard monitors[key] == nil else { return }
+        let token = NSEvent.addLocalMonitorForEvents(matching: [.rightMouseDown, .leftMouseDown]) { [weak self, weak window] event in
+            guard let self, let window, event.window === window else { return event }
+            return MainActor.assumeIsolated {
+                self.handle(event, in: window) ? nil : event
+            }
+        }
+        monitors[key] = (WeakWindow(window), token)
+    }
+
+    private func removeAllMonitors() {
+        for entry in monitors.values {
+            NSEvent.removeMonitor(entry.token)
+        }
+        monitors.removeAll()
+    }
+
+    private func removeMonitorIfUnused(_ windowID: ObjectIdentifier) {
+        guard !registrations.contains(where: { $0.windowID == windowID }) else { return }
+        if let entry = monitors.removeValue(forKey: windowID) {
+            NSEvent.removeMonitor(entry.token)
+        }
+    }
+
+    private func handle(_ event: NSEvent, in window: NSWindow) -> Bool {
+        let isRightClick = event.type == .rightMouseDown
+        let isControlClick = event.type == .leftMouseDown && event.modifierFlags.contains(.control)
+        guard isRightClick || isControlClick else { return false }
+        if Self.isTextRange(at: event.locationInWindow, in: window) { return false }
+        let height = Self.contentHeight(of: window)
+        let point = CGPoint(x: event.locationInWindow.x, y: height - event.locationInWindow.y)
+        return press(at: point, in: window, isSecondaryButton: isRightClick)
+    }
+
+    /// A right click on selectable text keeps the system menu with Copy and Select All.
+    private static func isTextRange(at windowPoint: NSPoint, in window: NSWindow) -> Bool {
+        guard let content = window.contentView else { return false }
+        let point = content.convert(windowPoint, from: nil)
+        var view = content.hitTest(point)
+        while let current = view {
+            if current is NSTextView || current is NSTextField { return true }
+            view = current.superview
+        }
+        return false
+    }
+}
+
+// MARK: - 4. SECONDARY CLICK REGION
+/// A background AppKit view that reports its window frame to the registry but takes no hit test,
+/// so primary clicks, double clicks and drags still reach the SwiftUI row underneath.
+struct MuesliSecondaryClickRegion: NSViewRepresentable {
+    let itemID: String
+    let onPress: (CGRect, CGPoint, NSWindow?) -> Void
+
+    func makeNSView(context: Context) -> RegionView {
+        let view = RegionView()
+        view.itemID = itemID
+        view.onPress = onPress
+        return view
+    }
+
+    func updateNSView(_ view: RegionView, context: Context) {
+        view.itemID = itemID
+        view.onPress = onPress
+        view.syncRegistration()
+    }
+
+    static func dismantleNSView(_ view: RegionView, coordinator: ()) {
+        view.tearDown()
+    }
+
+    @MainActor
+    final class RegionView: NSView {
+        var itemID = ""
+        var onPress: ((CGRect, CGPoint, NSWindow?) -> Void)?
+        private var registrationID: UUID?
+        private weak var registeredWindow: NSWindow?
+
+        override func hitTest(_ point: NSPoint) -> NSView? { nil }
+
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            syncRegistration()
+        }
+
+        override func layout() {
+            super.layout()
+            syncRegistration()
+        }
+
+        func syncRegistration() {
+            guard let window, let onPress else {
+                tearDown()
+                return
+            }
+            let rect = convert(bounds, to: nil)
+            let height = MuesliSecondaryClickRegistry.contentHeight(of: window)
+            let frame = CGRect(x: rect.minX, y: height - rect.maxY, width: rect.width, height: rect.height)
+            let id = registrationID ?? UUID()
+            registrationID = id
+            registeredWindow = window
+            let provider: @MainActor () -> CGRect? = { [weak self] in
+                guard let self, let window = self.window else { return nil }
+                let live = self.convert(self.bounds, to: nil)
+                let liveHeight = MuesliSecondaryClickRegistry.contentHeight(of: window)
+                return CGRect(x: live.minX, y: liveHeight - live.maxY, width: live.width, height: live.height)
+            }
+            // The press carries the region's own window, so the menu opens in that window's coordinator.
+            let press: (CGRect, CGPoint) -> Void = { [weak self] anchor, point in
+                onPress(anchor, point, self?.window)
+            }
+            MuesliSecondaryClickRegistry.shared.register(id: id, itemID: itemID, frame: frame, window: window,
+                                                         frameProvider: provider, onPress: press)
+        }
+
+        func tearDown() {
+            if let registrationID {
+                MuesliSecondaryClickRegistry.shared.unregister(registrationID)
+            }
+            registrationID = nil
+            registeredWindow = nil
+        }
+    }
+}
+
+// MARK: - 5. COORDINATOR
+/// The one open anchored menu of a window: a single optional request and the shared action
+/// panel state. Opening a second request replaces the first. Each window has its own, so a menu
+/// opened in the chat window or a sheet draws there and nowhere else.
+@MainActor
+@Observable
+final class MuesliContextMenuCoordinator {
+    /// The coordinator of a window, made on first use. A view not yet in a window gets a detached
+    /// one that no region can open.
+    static func coordinator(for window: NSWindow?) -> MuesliContextMenuCoordinator {
+        MuesliContextMenuCoordinators.coordinator(for: window)
+    }
+
+    /// True while any window shows an anchored menu, so list keys yield to the menu's own keys.
+    static var isAnyOpen: Bool {
+        MuesliContextMenuCoordinators.all.contains { $0.isOpen }
+    }
+
+    static func closeAll() {
+        for coordinator in MuesliContextMenuCoordinators.all {
+            coordinator.close()
+        }
+    }
+
+    private(set) var request: MuesliContextMenuRequest?
+    var panel = MuesliActionPanelState()
+
+    var isOpen: Bool {
+        request != nil && panel.isOpen
+    }
+
+    var selectedID: String? {
+        guard let request = request else { return nil }
+        return panel.selectedID(root: request.sections)
+    }
+
+    func open(_ newRequest: MuesliContextMenuRequest) {
+        request = newRequest
+        panel.open()
+        panel.selection = MuesliActionPanelLogic.firstEnabledID(in: newRequest.sections)
+    }
+
+    func close() {
+        guard request != nil else { return }
+        let onClose = request?.onClose
+        panel.close()
+        request = nil
+        onClose?()
+    }
+
+    func back() {
+        guard request != nil else { return }
+        panel.back()
+        if !panel.isOpen {
+            let onClose = request?.onClose
+            request = nil
+            onClose?()
+        }
+    }
+
+    func setQuery(_ query: String) {
+        guard panel.query != query else { return }
+        panel.query = query
+        panel.selection = nil
+    }
+
+    /// Runs an action through the panel state. A page stays open and returns nil; a leaf action
+    /// closes the menu once and returns the action for the surface to perform.
+    @discardableResult
+    func run(_ action: MuesliAction) -> MuesliAction? {
+        guard isOpen else { return nil }
+        guard let performed = panel.run(action) else { return nil }
+        let onClose = request?.onClose
+        request = nil
+        onClose?()
+        return performed
+    }
+
+    func handleKey(_ command: MuesliListCommand) -> Bool {
+        guard let request = request, isOpen else { return false }
+        let root = request.sections
+        switch command {
+        case .moveUp, .moveDown:
+            panel.move(by: command == .moveUp ? -1 : 1, root: root)
+            return true
+        case .activate:
+            guard let current = selectedID,
+                  let action = MuesliActionPanelLogic.flattened(panel.visibleSections(root: root)).first(where: { $0.id == current }) else { return true }
+            if let performed = run(action) { performed.perform() }
+            return true
+        case .escape:
+            back()
+            return true
+        case .itemMenu:
+            return true
+        case .shortcut(let shortcut):
+            if shortcut == MeetingsBottomEdge.actionsShortcut {
+                close()
+                return true
+            }
+            if let action = MuesliActionPanelLogic.action(for: shortcut, in: panel.currentSections(root: root)) {
+                if let performed = run(action) { performed.perform() }
+                return true
+            }
+            return false
+        }
+    }
+}
+
+/// The table of coordinators by window. A closed window's entry is dropped on the next lookup.
+@MainActor
+enum MuesliContextMenuCoordinators {
+    private struct Entry {
+        weak var window: NSWindow?
+        let coordinator: MuesliContextMenuCoordinator
+    }
+
+    private static var entries: [ObjectIdentifier: Entry] = [:]
+    private static let detached = MuesliContextMenuCoordinator()
+
+    static var all: [MuesliContextMenuCoordinator] {
+        [detached] + entries.values.filter { $0.window != nil }.map(\.coordinator)
+    }
+
+    static func coordinator(for window: NSWindow?) -> MuesliContextMenuCoordinator {
+        guard let window else { return detached }
+        entries = entries.filter { $0.value.window != nil }
+        let key = ObjectIdentifier(window)
+        if let entry = entries[key], entry.window === window { return entry.coordinator }
+        let coordinator = MuesliContextMenuCoordinator()
+        entries[key] = Entry(window: window, coordinator: coordinator)
+        return coordinator
+    }
+}
+
+// MARK: - 6. DISMISS OBSERVER
+/// Closes an open anchored menu on a scroll, window resize, window resign or sheet presentation.
+struct MuesliContextMenuDismissObserver: NSViewRepresentable {
+    let isActive: Bool
+    /// The panel in the window's top-left space; a scroll over it scrolls its list instead.
+    var panelFrame: CGRect? = nil
+    let onDismiss: () -> Void
+
+    func makeNSView(context: Context) -> ObserverView {
+        let view = ObserverView()
+        view.isActive = isActive
+        view.panelFrame = panelFrame
+        view.onDismiss = onDismiss
+        return view
+    }
+
+    func updateNSView(_ view: ObserverView, context: Context) {
+        view.isActive = isActive
+        view.panelFrame = panelFrame
+        view.onDismiss = onDismiss
+        view.sync()
+    }
+
+    static func dismantleNSView(_ view: ObserverView, coordinator: ()) {
+        view.tearDown()
+    }
+
+    @MainActor
+    final class ObserverView: NSView {
+        var isActive = false
+        var panelFrame: CGRect?
+        var onDismiss: (() -> Void)?
+        private var scrollMonitor: Any?
+        private var observers: [NSObjectProtocol] = []
+        private weak var observedWindow: NSWindow?
+
+        override func hitTest(_ point: NSPoint) -> NSView? { nil }
+
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            sync()
+        }
+
+        func sync() {
+            if isActive, let window {
+                attach(to: window)
+            } else {
+                tearDown()
+            }
+        }
+
+        private func attach(to window: NSWindow) {
+            if observedWindow === window, scrollMonitor != nil { return }
+            tearDown()
+            observedWindow = window
+            for name in [NSWindow.didResignKeyNotification, NSWindow.didResizeNotification, NSWindow.willBeginSheetNotification] {
+                observers.append(NotificationCenter.default.addObserver(forName: name, object: window, queue: .main) { [weak self] _ in
+                    Task { @MainActor in self?.dismiss() }
+                })
+            }
+            scrollMonitor = NSEvent.addLocalMonitorForEvents(matching: .scrollWheel) { [weak self, weak window] event in
+                guard let self, let window, event.window === window else { return event }
+                MainActor.assumeIsolated {
+                    let height = MuesliSecondaryClickRegistry.contentHeight(of: window)
+                    let point = CGPoint(x: event.locationInWindow.x, y: height - event.locationInWindow.y)
+                    if MuesliContextMenuLayout.scrollDismisses(at: point, panelFrame: self.panelFrame) {
+                        self.dismiss()
+                    }
+                }
+                return event
+            }
+        }
+
+        private func dismiss() {
+            guard isActive else { return }
+            onDismiss?()
+        }
+
+        func tearDown() {
+            for observer in observers {
+                NotificationCenter.default.removeObserver(observer)
+            }
+            observers.removeAll()
+            if let scrollMonitor {
+                NSEvent.removeMonitor(scrollMonitor)
+            }
+            scrollMonitor = nil
+            observedWindow = nil
+        }
+    }
+}
+
+// MARK: - 7. PRESENTER
+/// Drawn once in every window that hosts an item with a menu, above the pages and below sheets and
+/// notifications: the outside-click catcher and the shared action panel at the anchored placement.
+/// It draws only its own window's menu.
+struct MuesliItemContextMenuPresenter: View {
+    /// Set by tests; the live presenter follows the coordinator of the window it is in.
+    var coordinator: MuesliContextMenuCoordinator? = nil
+    @State private var window: NSWindow?
+
+    var body: some View {
+        MuesliItemContextMenuLayer(coordinator: coordinator ?? MuesliContextMenuCoordinator.coordinator(for: window))
+            .background(
+                MuesliHostWindowReader { window = $0 }
+                    .frame(width: 0, height: 0)
+                    .accessibilityHidden(true)
+            )
+    }
+}
+
+/// Reports the window a view is in, so a presenter finds its window's coordinator.
+struct MuesliHostWindowReader: NSViewRepresentable {
+    let onWindow: (NSWindow?) -> Void
+
+    func makeNSView(context: Context) -> ReaderView {
+        let view = ReaderView()
+        view.onWindow = onWindow
+        return view
+    }
+
+    func updateNSView(_ view: ReaderView, context: Context) {
+        view.onWindow = onWindow
+    }
+
+    @MainActor
+    final class ReaderView: NSView {
+        var onWindow: ((NSWindow?) -> Void)?
+
+        override func hitTest(_ point: NSPoint) -> NSView? { nil }
+
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            let window = self.window
+            Task { @MainActor [weak self] in self?.onWindow?(window) }
+        }
+    }
+}
+
+private struct MuesliItemContextMenuLayer: View {
+    let coordinator: MuesliContextMenuCoordinator
+    /// The measured panel height, kept with the request it belongs to so a new request starts
+    /// from its own estimate rather than the last menu's height.
+    @State private var measured: (id: UUID, height: CGFloat)?
+
+    var body: some View {
+        if let request = coordinator.request, coordinator.panel.isOpen {
+            GeometryReader { proxy in
+                // Anchors arrive in the window's top-left space; the layer may sit below a title bar.
+                let frame = proxy.frame(in: .global)
+                let visible = coordinator.panel.visibleSections(root: request.sections)
+                let height = measured?.id == request.id
+                    ? measured?.height
+                    : rem(MuesliContextMenuLayout.estimatedHeight(of: visible))
+                let placement = MuesliContextMenuLayout.place(
+                    anchor: request.anchor,
+                    container: frame,
+                    pointX: request.pointX,
+                    measuredHeight: height,
+                    panelWidth: rem(MuesliListMetrics.actionPanelWidth),
+                    panelMaxHeight: rem(MuesliListMetrics.actionPanelMaxHeight)
+                )
+                let panelFrame = CGRect(x: placement.x, y: placement.y, width: placement.width, height: placement.height)
+                ZStack(alignment: .topLeading) {
+                    Color.clear
+                        .contentShape(Rectangle())
+                        .onTapGesture { coordinator.close() }
+                        .accessibilityHidden(true)
+                    MuesliActionPanel(
+                        pageTitle: coordinator.panel.pageTitle,
+                        sections: visible,
+                        selectedID: coordinator.panel.selectedID(root: request.sections),
+                        query: Binding(get: { coordinator.panel.query }, set: { coordinator.setQuery($0) }),
+                        onRun: { action in
+                            if let performed = coordinator.run(action) { performed.perform() }
+                        }
+                    )
+                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { measured = (request.id, $0) }
+                    .offset(x: placement.x - frame.minX, y: placement.y - frame.minY)
+                    .id(request.id)
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                .onChange(of: proxy.size) { _, _ in coordinator.close() }
+                .muesliKeyMonitor(isActive: coordinator.isOpen) { command, _ in
+                    coordinator.handleKey(command)
+                }
+                .background(
+                    MuesliContextMenuDismissObserver(isActive: coordinator.isOpen, panelFrame: panelFrame) { coordinator.close() }
+                        .frame(width: 0, height: 0)
+                        .accessibilityHidden(true)
+                )
+            }
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel(request.title)
+            .accessibilityIdentifier("muesli.itemContextMenu.panel")
+            .onDisappear { coordinator.close() }
+        }
+    }
+}
+
+// MARK: - 8. MODIFIER
+extension View {
+    /// Opens the shared action panel anchored to this item on a secondary click, Control-click,
+    /// Shift-F10 or the context-menu key, with only the sections given here.
+    @ViewBuilder
+    func muesliItemContextMenu(
+        itemID: String,
+        title: String,
+        sections: [MuesliActionSection],
+        isEnabled: Bool = true,
+        onSelect: (() -> Void)? = nil,
+        onClose: (() -> Void)? = nil
+    ) -> some View {
+        if isEnabled, !sections.isEmpty {
+            modifier(MuesliItemContextMenuModifier(itemID: itemID, title: title, sections: sections,
+                                                   onSelect: onSelect, onClose: onClose))
+        } else {
+            self
+        }
+    }
+}
+
+private struct MuesliItemContextMenuModifier: ViewModifier {
+    let itemID: String
+    let title: String
+    let sections: [MuesliActionSection]
+    let onSelect: (() -> Void)?
+    let onClose: (() -> Void)?
+
+    /// The anchored menu uses the item title as its first group header.
+    private var anchoredSections: [MuesliActionSection] {
+        guard let first = sections.first else { return sections }
+        var updated = sections
+        updated[0] = MuesliActionSection(id: first.id, title: title, actions: first.actions)
+        // The anchored menu labels only the item group; later root groups keep their hairlines but no headers.
+        for index in updated.indices.dropFirst() {
+            updated[index].title = nil
+        }
+        return updated
+    }
+
+    func body(content: Content) -> some View {
+        content
+            .background(MuesliSecondaryClickRegion(itemID: itemID) { anchor, point, window in
+                onSelect?()
+                MuesliContextMenuCoordinator.coordinator(for: window).open(
+                    MuesliContextMenuRequest(itemID: itemID, title: title, sections: anchoredSections,
+                                             anchor: anchor, pointX: point.x, onClose: onClose)
+                )
+            })
+            .accessibilityAction(named: "Show actions") {
+                _ = MuesliSecondaryClickRegistry.shared.trigger(itemID: itemID)
+            }
+    }
+}

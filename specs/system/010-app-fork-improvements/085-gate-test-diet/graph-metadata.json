@@ -1,0 +1,228 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/085-gate-test-diet",
+  "spec_folder": "system/010-app-fork-improvements/085-gate-test-diet",
+  "parent_id": "system/010-app-fork-improvements",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "gate test diet",
+      "phase 85 gate test diet",
+      "fork gate flake fix",
+      "gate test time",
+      "gate test diet plan",
+      "gate test diet tasks",
+      "gate test diet implementation summary",
+      "phase 85 implementation summary"
+    ],
+    "key_topics": [
+      "gate",
+      "test",
+      "diet",
+      "phase",
+      "fork",
+      "flake",
+      "time",
+      "plan",
+      "tasks",
+      "implementation",
+      "summary",
+      "operator"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md",
+      "scratch/report.md",
+      "scratch/run-compile-fail.out",
+      "scratch/tree-equivalence.txt",
+      "scripts/fork.sh",
+      "scratch/worker-report.md",
+      "scratch/review.md",
+      "scratch/run.out",
+      "scratch/gate1.log",
+      "scratch/gate2.log",
+      "muesli-app/fork/README.md",
+      "muesli-app/native/muesli-native/sources/muesli-native-app/dictionary-external-change-relay.swift",
+      "muesli-app/native/muesli-native/sources/muesli-cli/dictionary-command.swift",
+      "muesli-app/native/muesli-native/sources/muesli-native-app/meeting-hook-runner.swift",
+      "muesli-app/native/muesli-native/sources/muesli-native-app/streaming-vad-controller.swift",
+      "muesli-app/native/muesli-native/tests/muesli-tests/dictionary-cli-write-tests.swift",
+      "muesli-app/native/muesli-native/tests/muesli-tests/dictionary-external-change-tests.swift"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "report.md",
+        "kind": "doc",
+        "path": "scratch/report.md",
+        "source": "derived"
+      },
+      {
+        "name": "run-compile-fail.out",
+        "kind": "file",
+        "path": "scratch/run-compile-fail.out",
+        "source": "derived"
+      },
+      {
+        "name": "tree-equivalence.txt",
+        "kind": "file",
+        "path": "scratch/tree-equivalence.txt",
+        "source": "derived"
+      },
+      {
+        "name": "fork.sh",
+        "kind": "script",
+        "path": "scripts/fork.sh",
+        "source": "derived"
+      },
+      {
+        "name": "worker-report.md",
+        "kind": "doc",
+        "path": "scratch/worker-report.md",
+        "source": "derived"
+      },
+      {
+        "name": "review.md",
+        "kind": "doc",
+        "path": "scratch/review.md",
+        "source": "derived"
+      },
+      {
+        "name": "run.out",
+        "kind": "file",
+        "path": "scratch/run.out",
+        "source": "derived"
+      },
+      {
+        "name": "gate1.log",
+        "kind": "file",
+        "path": "scratch/gate1.log",
+        "source": "derived"
+      },
+      {
+        "name": "gate2.log",
+        "kind": "file",
+        "path": "scratch/gate2.log",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": "muesli-app/fork/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "dictionary-external-change-relay.swift",
+        "kind": "file",
+        "path": "muesli-app/native/muesli-native/sources/muesli-native-app/dictionary-external-change-relay.swift",
+        "source": "derived"
+      },
+      {
+        "name": "dictionary-command.swift",
+        "kind": "file",
+        "path": "muesli-app/native/muesli-native/sources/muesli-cli/dictionary-command.swift",
+        "source": "derived"
+      },
+      {
+        "name": "meeting-hook-runner.swift",
+        "kind": "file",
+        "path": "muesli-app/native/muesli-native/sources/muesli-native-app/meeting-hook-runner.swift",
+        "source": "derived"
+      },
+      {
+        "name": "streaming-vad-controller.swift",
+        "kind": "file",
+        "path": "muesli-app/native/muesli-native/sources/muesli-native-app/streaming-vad-controller.swift",
+        "source": "derived"
+      },
+      {
+        "name": "dictionary-cli-write-tests.swift",
+        "kind": "file",
+        "path": "muesli-app/native/muesli-native/tests/muesli-tests/dictionary-cli-write-tests.swift",
+        "source": "derived"
+      },
+      {
+        "name": "dictionary-external-change-tests.swift",
+        "kind": "file",
+        "path": "muesli-app/native/muesli-native/tests/muesli-tests/dictionary-external-change-tests.swift",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase Context This",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "Operator answer, 2026-12-16, to the question which gate fixes become this phase: \"All proposals 1 to 8\"",
+    "created_at": "2026-12-16T16:41:03Z",
+    "last_save_at": "2026-12-16T21:28:03.189Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:320321aa8af84c544bf2c1091de63e819c98c8495d0007d0eb1e669b4b973f43",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "919e1ad8ecb7d197637d93b5fb32d551c506c5dd0c32064d8026e71f092e2d06",
+      "plan.md": "d6a55ffb62e66b632f63a60d4cc47556fb397dae6dcc73d44204b80e0ead318b",
+      "tasks.md": "97ecc2ab922dfb55207e869593835999dbdf7604213b6c7e4cf1bb92d5e3c8b9",
+      "implementation-summary.md": "2de00ba41de5bc419d5a93c1310dff4e08231f09e66f41adef629160eaad8d2a"
+    },
+    "last_active_at": null
+  }
+}

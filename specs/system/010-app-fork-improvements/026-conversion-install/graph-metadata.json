@@ -1,0 +1,235 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/026-conversion-install",
+  "spec_folder": "system/010-app-fork-improvements/026-conversion-install",
+  "parent_id": "system/010-app-fork-improvements",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "conversion install",
+      "phase 26 conversion install",
+      "conversion install plan",
+      "conversion install tasks",
+      "conversion install acceptance criteria",
+      "packet goal",
+      "durable directive",
+      "completion criteria",
+      "goal binding",
+      "conversion install decision record",
+      "conversion install implementation summary"
+    ],
+    "key_topics": [
+      "conversion",
+      "install",
+      "phase",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "packet",
+      "goal",
+      "durable",
+      "directive",
+      "completion"
+    ],
+    "importance_tier": "normal",
+    "status": "draft",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "decision-record.md",
+      "implementation-summary.md",
+      "muesli-app/fork/README.md",
+      "references/history-and-open-items.md",
+      "scratch/whole-app.txt",
+      "scratch/repin-drill.txt",
+      ".skilled/skills/sk-code/sk-code-skilled/SKILL.md",
+      "specs/system/010-app-fork-improvements/026-conversion-install/scratch/whole-app.txt",
+      "specs/system/010-app-fork-improvements/026-conversion-install/scratch/repin-drill.txt",
+      "scripts/fork.sh",
+      "scratch/dispatch.tsv",
+      "muesli-app/fork/code-conventions.md",
+      "scratch/commit.txt",
+      "specs/system/010-app-fork-improvements/026-conversion-install/scratch/gate-stability-evidence.txt",
+      "muesli-app/native/muesli-native/tests/muesli-tests/feedback-capture-transcript-tests.swift"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "goal.md",
+        "kind": "doc",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "decision-record.md",
+        "kind": "doc",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": "muesli-app/fork/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "history-and-open-items.md",
+        "kind": "doc",
+        "path": "references/history-and-open-items.md",
+        "source": "derived"
+      },
+      {
+        "name": "whole-app.txt",
+        "kind": "file",
+        "path": "scratch/whole-app.txt",
+        "source": "derived"
+      },
+      {
+        "name": "repin-drill.txt",
+        "kind": "file",
+        "path": "scratch/repin-drill.txt",
+        "source": "derived"
+      },
+      {
+        "name": "SKILL.md",
+        "kind": "doc",
+        "path": ".skilled/skills/sk-code/sk-code-skilled/SKILL.md",
+        "source": "derived"
+      },
+      {
+        "name": "fork.sh",
+        "kind": "script",
+        "path": "scripts/fork.sh",
+        "source": "derived"
+      },
+      {
+        "name": "dispatch.tsv",
+        "kind": "file",
+        "path": "scratch/dispatch.tsv",
+        "source": "derived"
+      },
+      {
+        "name": "code-conventions.md",
+        "kind": "doc",
+        "path": "muesli-app/fork/code-conventions.md",
+        "source": "derived"
+      },
+      {
+        "name": "commit.txt",
+        "kind": "file",
+        "path": "scratch/commit.txt",
+        "source": "derived"
+      },
+      {
+        "name": "gate-stability-evidence.txt",
+        "kind": "file",
+        "path": "specs/system/010-app-fork-improvements/026-conversion-install/scratch/gate-stability-evidence.txt",
+        "source": "derived"
+      },
+      {
+        "name": "feedback-capture-transcript-tests.swift",
+        "kind": "file",
+        "path": "muesli-app/native/muesli-native/tests/muesli-tests/feedback-capture-transcript-tests.swift",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase Context This",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Scope Boundary",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement Phases",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "Phases 015 to 021 each prove one step",
+    "created_at": "2026-12-06T15:19:37Z",
+    "last_save_at": "2026-12-14T19:59:18.589Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "decision-record.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:9e1d066f8983c763ee487cd4234156ec31c0497413fb2848c8a21aca0dc0b9e8",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "d2b5dbab7dfb6924964397b1adb10faccda0a4e3a6c701ae4f9f034ec72f23f8",
+      "plan.md": "a9fe1490ccba300c0c2287f5bf297068bbd4be8e04335624ec5ad6fda53ee088",
+      "tasks.md": "dbbdfebf9b6004fb61d5da41456cf5dbc99ac293a673114aa4eb3d39edb9034e",
+      "decision-record.md": "9f6d542f6dd524964a22adae32f667f68c92815fef085a5988492355fdd2c7c3",
+      "implementation-summary.md": "cf386096c0417ea3f8af36dd986a1515781bc0638adcc06f5dedc21c00f2ce0d"
+    },
+    "last_active_at": null
+  }
+}

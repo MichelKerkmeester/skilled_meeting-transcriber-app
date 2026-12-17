@@ -1,0 +1,235 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/032-design-pass",
+  "spec_folder": "system/010-app-fork-improvements/032-design-pass",
+  "parent_id": "system/010-app-fork-improvements",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "design pass",
+      "phase 32 design pass",
+      "muesli segmented switch",
+      "people page redesign",
+      "dictionary page redesign",
+      "main window zoom",
+      "rem zoom",
+      "design pass plan",
+      "design pass tasks",
+      "design pass acceptance criteria",
+      "design pass decision record",
+      "032-design-pass operator decisions"
+    ],
+    "key_topics": [
+      "design",
+      "pass",
+      "phase",
+      "muesli",
+      "segmented",
+      "switch",
+      "people",
+      "page",
+      "redesign",
+      "dictionary",
+      "main",
+      "window"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "decision-record.md",
+      "implementation-summary.md",
+      "muesli-app/native/muesli-native/sources/muesli-native-app/muesli-segmented-switch.swift",
+      "muesli-app/native/muesli-native/tests/muesli-tests/feedback-capture-lifecycle-tests.swift",
+      "muesli-app/fork/conversion/fork-delta.txt",
+      "references/history-and-open-items.md",
+      "scratch/032.files",
+      "scratch/review-032.md",
+      "muesli-app/native/muesli-native/sources/muesli-native-app/muesli-zoom.swift",
+      "scripts/fork.sh",
+      "muesli-app/scripts/run_ci_test_shard.sh",
+      "scratch/state.md",
+      "scratch/032.patch",
+      "muesli-app/fork/README.md",
+      "muesli-app/feature-catalog/app-shell/zoom.md",
+      "muesli-app/manual-testing-playbook/app-shell/zoom.md"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "decision-record.md",
+        "kind": "doc",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "muesli-segmented-switch.swift",
+        "kind": "file",
+        "path": "muesli-app/native/muesli-native/sources/muesli-native-app/muesli-segmented-switch.swift",
+        "source": "derived"
+      },
+      {
+        "name": "feedback-capture-lifecycle-tests.swift",
+        "kind": "file",
+        "path": "muesli-app/native/muesli-native/tests/muesli-tests/feedback-capture-lifecycle-tests.swift",
+        "source": "derived"
+      },
+      {
+        "name": "fork-delta.txt",
+        "kind": "file",
+        "path": "muesli-app/fork/conversion/fork-delta.txt",
+        "source": "derived"
+      },
+      {
+        "name": "history-and-open-items.md",
+        "kind": "doc",
+        "path": "references/history-and-open-items.md",
+        "source": "derived"
+      },
+      {
+        "name": "032.files",
+        "kind": "file",
+        "path": "scratch/032.files",
+        "source": "derived"
+      },
+      {
+        "name": "review-032.md",
+        "kind": "doc",
+        "path": "scratch/review-032.md",
+        "source": "derived"
+      },
+      {
+        "name": "muesli-zoom.swift",
+        "kind": "file",
+        "path": "muesli-app/native/muesli-native/sources/muesli-native-app/muesli-zoom.swift",
+        "source": "derived"
+      },
+      {
+        "name": "fork.sh",
+        "kind": "script",
+        "path": "scripts/fork.sh",
+        "source": "derived"
+      },
+      {
+        "name": "run_ci_test_shard.sh",
+        "kind": "script",
+        "path": "muesli-app/scripts/run_ci_test_shard.sh",
+        "source": "derived"
+      },
+      {
+        "name": "state.md",
+        "kind": "doc",
+        "path": "scratch/state.md",
+        "source": "derived"
+      },
+      {
+        "name": "032.patch",
+        "kind": "file",
+        "path": "scratch/032.patch",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": "muesli-app/fork/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "zoom.md",
+        "kind": "doc",
+        "path": "muesli-app/feature-catalog/app-shell/zoom.md",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "The People",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "In Progress",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "The People page, the Dictionary page and eleven stock segmented pickers were redesigned and gated in clones, but the main tree still holds the old views",
+    "created_at": "2026-12-10T04:52:29Z",
+    "last_save_at": "2026-12-14T19:59:20.496Z",
+    "save_lineage": "same_pass",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "decision-record.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:214a2cf6c8b6433cc989c862bf349a13e61719e2bd72dba8f01c6199d2763c66",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "8c97246fb693732893f0648f7bb030116989985c41c59b22b9237a7e085382f4",
+      "plan.md": "776ccad82c4e9189dfbf001b0eb94e39aba3d6f37c647e97575eb288600170d8",
+      "tasks.md": "d1374af9734ba4d9d25c7c5f3d4c0307a068e22fabddaa1ddeb3c894abb33274",
+      "decision-record.md": "bf8b4a18cfb4c14fafb78326569afbca6ea4036b6d9bbef6bd0e30d24f189b86",
+      "implementation-summary.md": "abd76b7e79c6c578792f92c19b1b3818252989a959e71c847a32571cad5833cf"
+    },
+    "last_active_at": null
+  }
+}

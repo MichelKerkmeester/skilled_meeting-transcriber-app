@@ -1,0 +1,230 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/005-chime-detection-calendar-window",
+  "spec_folder": "system/010-app-fork-improvements/005-chime-detection-calendar-window",
+  "parent_id": "system/010-app-fork-improvements",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "chime detection calendar window",
+      "phase 5 chime detection calendar window",
+      "chime detection calendar window plan",
+      "chime detection calendar window tasks",
+      "chime detection calendar window acceptance criteria",
+      "packet goal",
+      "durable directive",
+      "completion criteria",
+      "goal binding",
+      "decision record",
+      "architecture decision",
+      "decision rationale"
+    ],
+    "key_topics": [
+      "chime",
+      "detection",
+      "calendar",
+      "window",
+      "phase",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "packet",
+      "goal",
+      "durable"
+    ],
+    "importance_tier": "normal",
+    "status": "draft",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "decision-record.md",
+      "implementation-summary.md",
+      "scripts/fork.sh",
+      "muesli-app/fork/README.md",
+      "references/history-and-open-items.md",
+      "muesli-app/fork/settings.json",
+      "scratch/baseline.txt",
+      "scripts/file_new_meeting.py",
+      "specs/system/010-app-fork-improvements/007-auto-export-overwrite-log-rotation/scratch/install-B.txt"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "goal.md",
+        "kind": "doc",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "decision-record.md",
+        "kind": "doc",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "fork.sh",
+        "kind": "script",
+        "path": "scripts/fork.sh",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": "muesli-app/fork/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "history-and-open-items.md",
+        "kind": "doc",
+        "path": "references/history-and-open-items.md",
+        "source": "derived"
+      },
+      {
+        "name": "settings.json",
+        "kind": "config",
+        "path": "muesli-app/fork/settings.json",
+        "source": "derived"
+      },
+      {
+        "name": "baseline.txt",
+        "kind": "file",
+        "path": "scratch/baseline.txt",
+        "source": "derived"
+      },
+      {
+        "name": "file_new_meeting.py",
+        "kind": "file",
+        "path": "scripts/file_new_meeting.py",
+        "source": "derived"
+      },
+      {
+        "name": "install-B.txt",
+        "kind": "file",
+        "path": "specs/system/010-app-fork-improvements/007-auto-export-overwrite-log-rotation/scratch/install-B.txt",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "The Chime",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase Context This",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Amazon Chime",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Swift Testing",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Overview Add",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "Calendar auto-record considers an event only while it started less than 90 seconds ago (`ScheduledMeetingNotificationPolicy.swift:22,83-91`), so a laptop opened three minutes into a meeting records nothing",
+    "created_at": "2026-12-05T11:11:21Z",
+    "last_save_at": "2026-12-14T19:59:14.216Z",
+    "save_lineage": "same_pass",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "decision-record.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:7758f12a0abd92f7de861238e92ea45108c39b69cf4c3eb6f6d5c31cb9d3ed32",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "1f6553143e8705265b7a4c593c82a84d320bc429346e9838f14a35e6289ce681",
+      "plan.md": "b68bea299accf84dfcafab4d2c8daa1277646806aef54a316879c4f39a485ff5",
+      "tasks.md": "18c1068a4d0ba5d1b4af1f2950ccd496cfd91165814df8fc471c076a7d6486f4",
+      "decision-record.md": "0b6b0dbbc38b1f64454966e8a2baccf556eb867a27cae0aaf24d2d3136e5dba3",
+      "implementation-summary.md": "6520306f99aeebc977f46b49b7f87ac2ec85d5f898c797d26459ddb673f36f8d"
+    },
+    "last_active_at": null
+  }
+}

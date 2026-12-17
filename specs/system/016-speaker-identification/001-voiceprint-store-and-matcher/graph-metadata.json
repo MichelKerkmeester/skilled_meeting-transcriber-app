@@ -1,0 +1,231 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/016-speaker-identification/001-voiceprint-store-and-matcher",
+  "spec_folder": "system/016-speaker-identification/001-voiceprint-store-and-matcher",
+  "parent_id": "system/016-speaker-identification",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "voiceprint store and matcher",
+      "phase 1 voiceprint store and matcher",
+      "speaker voiceprint matcher",
+      "voiceprint store and matcher plan",
+      "speaker identification slices",
+      "voiceprint store and matcher tasks",
+      "voiceprint store and matcher acceptance criteria",
+      "voiceprint store and matcher goal",
+      "voiceprint store and matcher implementation summary"
+    ],
+    "key_topics": [
+      "voiceprint",
+      "store",
+      "matcher",
+      "phase",
+      "speaker",
+      "plan",
+      "identification",
+      "slices",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "goal"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      "scratch/evidence.md",
+      "muesli-app/native/muesli-native/sources/muesli-core/speaker-voiceprint-matcher.swift",
+      "muesli-app/native/muesli-native/sources/muesli-core/speaker-identity-store.swift",
+      "muesli-app/native/muesli-native/sources/muesli-native-app/speaker-print-accumulator.swift",
+      "muesli-app/native/muesli-native/sources/muesli-native-app/speaker-identity-capture.swift",
+      "muesli-app/native/muesli-native/tests/muesli-tests/speaker-voiceprint-matcher-tests.swift",
+      "muesli-app/native/muesli-native/tests/muesli-tests/speaker-identity-store-tests.swift",
+      "muesli-app/native/muesli-native/tests/muesli-tests/speaker-print-accumulator-tests.swift",
+      "muesli-app/native/muesli-native/tests/muesli-tests/speaker-identity-settings-tests.swift",
+      "muesli-app/native/muesli-native/tests/muesli-tests/speaker-identity-capture-tests.swift",
+      "muesli-app/native/muesli-native/tests/muesli-tests/speaker-identity-privacy-tests.swift",
+      "muesli-app/native/muesli-native/sources/muesli-core/dictation-store.swift",
+      "muesli-app/native/muesli-native/sources/muesli-native-app/meeting-recording-transcriber.swift",
+      "muesli-app/native/muesli-native/sources/muesli-native-app/transcription-runtime.swift"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "goal.md",
+        "kind": "doc",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "evidence.md",
+        "kind": "doc",
+        "path": "scratch/evidence.md",
+        "source": "derived"
+      },
+      {
+        "name": "speaker-voiceprint-matcher.swift",
+        "kind": "file",
+        "path": "muesli-app/native/muesli-native/sources/muesli-core/speaker-voiceprint-matcher.swift",
+        "source": "derived"
+      },
+      {
+        "name": "speaker-identity-store.swift",
+        "kind": "file",
+        "path": "muesli-app/native/muesli-native/sources/muesli-core/speaker-identity-store.swift",
+        "source": "derived"
+      },
+      {
+        "name": "speaker-print-accumulator.swift",
+        "kind": "file",
+        "path": "muesli-app/native/muesli-native/sources/muesli-native-app/speaker-print-accumulator.swift",
+        "source": "derived"
+      },
+      {
+        "name": "speaker-identity-capture.swift",
+        "kind": "file",
+        "path": "muesli-app/native/muesli-native/sources/muesli-native-app/speaker-identity-capture.swift",
+        "source": "derived"
+      },
+      {
+        "name": "speaker-voiceprint-matcher-tests.swift",
+        "kind": "file",
+        "path": "muesli-app/native/muesli-native/tests/muesli-tests/speaker-voiceprint-matcher-tests.swift",
+        "source": "derived"
+      },
+      {
+        "name": "speaker-identity-store-tests.swift",
+        "kind": "file",
+        "path": "muesli-app/native/muesli-native/tests/muesli-tests/speaker-identity-store-tests.swift",
+        "source": "derived"
+      },
+      {
+        "name": "speaker-print-accumulator-tests.swift",
+        "kind": "file",
+        "path": "muesli-app/native/muesli-native/tests/muesli-tests/speaker-print-accumulator-tests.swift",
+        "source": "derived"
+      },
+      {
+        "name": "speaker-identity-settings-tests.swift",
+        "kind": "file",
+        "path": "muesli-app/native/muesli-native/tests/muesli-tests/speaker-identity-settings-tests.swift",
+        "source": "derived"
+      },
+      {
+        "name": "speaker-identity-capture-tests.swift",
+        "kind": "file",
+        "path": "muesli-app/native/muesli-native/tests/muesli-tests/speaker-identity-capture-tests.swift",
+        "source": "derived"
+      },
+      {
+        "name": "speaker-identity-privacy-tests.swift",
+        "kind": "file",
+        "path": "muesli-app/native/muesli-native/tests/muesli-tests/speaker-identity-privacy-tests.swift",
+        "source": "derived"
+      },
+      {
+        "name": "dictation-store.swift",
+        "kind": "file",
+        "path": "muesli-app/native/muesli-native/sources/muesli-core/dictation-store.swift",
+        "source": "derived"
+      },
+      {
+        "name": "meeting-recording-transcriber.swift",
+        "kind": "file",
+        "path": "muesli-app/native/muesli-native/sources/muesli-native-app/meeting-recording-transcriber.swift",
+        "source": "derived"
+      },
+      {
+        "name": "transcription-runtime.swift",
+        "kind": "file",
+        "path": "muesli-app/native/muesli-native/sources/muesli-native-app/transcription-runtime.swift",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Key Decisions",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Critical Dependencies",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "In Progress",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "Each diarization job resets its speakers and returns segments with empty embeddings, so the voice of a meeting speaker is lost when the job ends",
+    "created_at": "2026-12-08T09:00:45Z",
+    "last_save_at": "2026-12-14T19:59:28.613Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:370643452399a516f6185507f22e090c2d65d3e70ac9b266359a9de1588017a6",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "fe252437eabe1714a7ebad2206b99e72d8bf2fa289debe8f42b1eaf551a81d96",
+      "plan.md": "90484decfed560ad35498fe5ddb95cac0e79b76ce629c590ab5bd898d6f01e56",
+      "tasks.md": "c0a6dba858b12a39a30c0290e8c9d79c18290afbac4c1be05682244f07efe5eb",
+      "implementation-summary.md": "daf5917799794a550ff3a4cdecf5f24d77a64791b87113bac91240496cbd03de"
+    },
+    "last_active_at": null
+  }
+}

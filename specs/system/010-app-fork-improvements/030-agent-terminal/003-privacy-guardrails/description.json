@@ -1,0 +1,20 @@
+{
+  "specFolder": "system/010-app-fork-improvements/030-agent-terminal/003-privacy-guardrails",
+  "description": "Phase 3: privacy-guardrails",
+  "keywords": [
+    "phase",
+    "privacy-guardrails"
+  ],
+  "lastUpdated": "2026-12-09T07:53:58.352Z",
+  "specId": "003",
+  "folderSlug": "privacy-guardrails",
+  "parentChain": [
+    "personal",
+    "muesli",
+    "010-app-fork-improvements",
+    "030-agent-terminal"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

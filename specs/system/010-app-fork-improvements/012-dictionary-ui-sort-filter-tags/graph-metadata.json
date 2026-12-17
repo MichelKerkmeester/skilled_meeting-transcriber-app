@@ -1,0 +1,234 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/012-dictionary-ui-sort-filter-tags",
+  "spec_folder": "system/010-app-fork-improvements/012-dictionary-ui-sort-filter-tags",
+  "parent_id": "system/010-app-fork-improvements",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "dictionary ui sort filter tags",
+      "phase 12 dictionary screen",
+      "dictionary ui sort filter tags plan",
+      "dictionary ui sort filter tags tasks",
+      "dictionary ui sort filter tags acceptance criteria",
+      "packet goal",
+      "durable directive",
+      "completion criteria",
+      "goal binding",
+      "dictionary ui sort filter tags decision record",
+      "dictionary ui sort filter tags implementation summary"
+    ],
+    "key_topics": [
+      "dictionary",
+      "sort",
+      "filter",
+      "tags",
+      "phase",
+      "screen",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "packet",
+      "goal"
+    ],
+    "importance_tier": "normal",
+    "status": "draft",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "decision-record.md",
+      "implementation-summary.md",
+      "scripts/fork.sh",
+      "muesli-app/fork/README.md",
+      "muesli-app/fork/markers.json",
+      "references/cli-capabilities.md",
+      "references/templates-and-vocabulary.md",
+      "references/history-and-open-items.md",
+      "scripts/vocabulary.py",
+      "assets/config-snapshot/custom-words.json",
+      "scratch/baseline.txt",
+      "scripts/file_new_meeting.py",
+      "scratch/install-D.txt"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "goal.md",
+        "kind": "doc",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "decision-record.md",
+        "kind": "doc",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "fork.sh",
+        "kind": "script",
+        "path": "scripts/fork.sh",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": "muesli-app/fork/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "markers.json",
+        "kind": "config",
+        "path": "muesli-app/fork/markers.json",
+        "source": "derived"
+      },
+      {
+        "name": "cli-capabilities.md",
+        "kind": "doc",
+        "path": "references/cli-capabilities.md",
+        "source": "derived"
+      },
+      {
+        "name": "templates-and-vocabulary.md",
+        "kind": "doc",
+        "path": "references/templates-and-vocabulary.md",
+        "source": "derived"
+      },
+      {
+        "name": "history-and-open-items.md",
+        "kind": "doc",
+        "path": "references/history-and-open-items.md",
+        "source": "derived"
+      },
+      {
+        "name": "vocabulary.py",
+        "kind": "file",
+        "path": "scripts/vocabulary.py",
+        "source": "derived"
+      },
+      {
+        "name": "custom-words.json",
+        "kind": "config",
+        "path": "assets/config-snapshot/custom-words.json",
+        "source": "derived"
+      },
+      {
+        "name": "baseline.txt",
+        "kind": "file",
+        "path": "scratch/baseline.txt",
+        "source": "derived"
+      },
+      {
+        "name": "file_new_meeting.py",
+        "kind": "file",
+        "path": "scripts/file_new_meeting.py",
+        "source": "derived"
+      },
+      {
+        "name": "install-D.txt",
+        "kind": "file",
+        "path": "scratch/install-D.txt",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "The Dictionary",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase Context This",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Scope Boundary",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "The Dictionary screen lists every word in the order of the stored array (`DictionaryView.swift:287`)",
+    "created_at": "2026-12-05T16:22:00.918Z",
+    "last_save_at": "2026-12-14T19:59:14.306Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "decision-record.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:0df00b15d63c31909ba19fe21f2eb27bc57a36ae0b4b77eee5b503f0218271ac",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "4da23b4064781bd711df4e863755c615c032c6da0f57af5f7e871746ee7c4f7e",
+      "plan.md": "8f67a239491f2a5077729a3692e4dbac903734ede8b48a8b937fe99c980c58c5",
+      "tasks.md": "33ee55509cb288b0f0cc3b7819d587272303f22d3f0ec39b08f9ca73eddcc54c",
+      "decision-record.md": "58d56c67adaccf5417ab7a5034322683c79451cff78cad2a0ee9526a15abc13a",
+      "implementation-summary.md": "1d3b214a4cb79701e6dfe8afdf18f35ea146359deedecd556412f945ca8db397"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

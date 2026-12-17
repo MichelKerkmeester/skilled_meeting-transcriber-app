@@ -1,0 +1,21 @@
+{
+  "level": "2",
+  "specFolder": "system/010-app-fork-improvements/001-hook-runner-status-log-payload",
+  "description": "Phase 1: hook-runner-status-log-payload",
+  "keywords": [
+    "phase",
+    "hook-runner-status-log-payload"
+  ],
+  "lastUpdated": "2026-12-05T11:31:20.910Z",
+  "specId": "001",
+  "folderSlug": "hook-runner-status-log-payload",
+  "parentChain": [
+    "personal",
+    "muesli",
+    "010-app-fork-improvements"
+  ],
+  "memorySequence": 1,
+  "memoryNameHistory": [
+    "05-12-26_12-31__planned-phase-001-hook-runner-status-log-payload.md"
+  ]
+}

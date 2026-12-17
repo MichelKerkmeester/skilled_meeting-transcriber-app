@@ -1,0 +1,234 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/031-cli-dictionary",
+  "spec_folder": "system/010-app-fork-improvements/031-cli-dictionary",
+  "parent_id": "system/010-app-fork-improvements",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "cli dictionary",
+      "phase 31 cli dictionary",
+      "muesli-cli dictionary commands",
+      "cli dictionary plan",
+      "cli dictionary tasks",
+      "cli dictionary acceptance criteria",
+      "cli dictionary goal",
+      "cli dictionary decision record",
+      "031-cli-dictionary operator decisions",
+      "cli dictionary implementation summary"
+    ],
+    "key_topics": [
+      "cli",
+      "dictionary",
+      "phase",
+      "muesli-cli",
+      "commands",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "goal",
+      "decision",
+      "record"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "decision-record.md",
+      "implementation-summary.md",
+      "scratch/p31.files",
+      "scripts/fork.sh",
+      "references/cli-capabilities.md",
+      "references/templates-and-vocabulary.md",
+      "references/history-and-open-items.md",
+      "scratch/p31.patch",
+      "scratch/review.md",
+      "muesli-app/native/muesli-native/sources/muesli-cli/muesli-cli.swift",
+      "scratch/cli-surface.md",
+      "muesli-app/fork/features.tsv",
+      "muesli-app/fork/markers.json",
+      "muesli-app/fork/conversion/fork-delta.txt",
+      "muesli-app/fork/README.md"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "goal.md",
+        "kind": "doc",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "decision-record.md",
+        "kind": "doc",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "p31.files",
+        "kind": "file",
+        "path": "scratch/p31.files",
+        "source": "derived"
+      },
+      {
+        "name": "fork.sh",
+        "kind": "script",
+        "path": "scripts/fork.sh",
+        "source": "derived"
+      },
+      {
+        "name": "cli-capabilities.md",
+        "kind": "doc",
+        "path": "references/cli-capabilities.md",
+        "source": "derived"
+      },
+      {
+        "name": "templates-and-vocabulary.md",
+        "kind": "doc",
+        "path": "references/templates-and-vocabulary.md",
+        "source": "derived"
+      },
+      {
+        "name": "history-and-open-items.md",
+        "kind": "doc",
+        "path": "references/history-and-open-items.md",
+        "source": "derived"
+      },
+      {
+        "name": "p31.patch",
+        "kind": "file",
+        "path": "scratch/p31.patch",
+        "source": "derived"
+      },
+      {
+        "name": "review.md",
+        "kind": "doc",
+        "path": "scratch/review.md",
+        "source": "derived"
+      },
+      {
+        "name": "muesli-cli.swift",
+        "kind": "file",
+        "path": "muesli-app/native/muesli-native/sources/muesli-cli/muesli-cli.swift",
+        "source": "derived"
+      },
+      {
+        "name": "cli-surface.md",
+        "kind": "doc",
+        "path": "scratch/cli-surface.md",
+        "source": "derived"
+      },
+      {
+        "name": "features.tsv",
+        "kind": "file",
+        "path": "muesli-app/fork/features.tsv",
+        "source": "derived"
+      },
+      {
+        "name": "markers.json",
+        "kind": "config",
+        "path": "muesli-app/fork/markers.json",
+        "source": "derived"
+      },
+      {
+        "name": "fork-delta.txt",
+        "kind": "file",
+        "path": "muesli-app/fork/conversion/fork-delta.txt",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": "muesli-app/fork/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Key Decisions",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Critical Dependencies",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "In Progress",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "An agent that helps the operator with a meeting cannot see which words the dictionary holds, cannot add a name it found misheard and cannot test what the dictionary would change in a transcript",
+    "created_at": "2026-12-09T15:11:46Z",
+    "last_save_at": "2026-12-14T19:59:21.738Z",
+    "save_lineage": "same_pass",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "decision-record.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:ec966b8162a43dfb470b2ed033912ab4e3bf4183f2cccdf21de0e6f62e0a1276",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "ac5d68c32cced63b9d4fd1f58514e859e307af8a974287f81f07174daadca353",
+      "plan.md": "d6a976dedd15686d2e56abb636cd0059630223c9c9190136b6f0f331d6dac8f3",
+      "tasks.md": "2c0868fbe6444511fb7313fb16f885b98a10d3be502aa930b8cba7a8061f05f3",
+      "decision-record.md": "f848f44473d9916414c9dbf6f13d761a923374f579af21630f6f019db9da72c9",
+      "implementation-summary.md": "fed6e7cf8118596b3ee1f981e16a30c8caf579b56d654a82b59b8429b3f09b90"
+    },
+    "last_active_at": null
+  }
+}

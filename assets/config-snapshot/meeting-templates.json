@@ -1,0 +1,20 @@
+{
+  "snapshot_date": "2026-12-16",
+  "default_meeting_template_id": "7B1E6A52-3C4D-4E8F-9A10-BA57E2000001",
+  "custom_meeting_templates": [
+    {
+      "id": "7B1E6A52-3C4D-4E8F-9A10-BA57E2000001",
+      "name": "Meeting",
+      "icon": "building.2.fill",
+      "prompt": "Use this structure exactly:\n\n## Meeting Summary\n***\nA 2-3 sentence overview of why the meeting happened and what it concluded.\n\n### In Short\n***\n- 3-5 short bullets ready to paste into Slack, covering decisions, owners and next steps. Leave out internal-only remarks.\n\n### Action Items\n***\n- [ ] **Owner:** the task, with timing if mentioned\n\n### Discussion Points\n***\n- **Topic:** what was discussed, and who drove it\n\n### Decisions Made\n***\n- Each decision reached, with its owner in parentheses\n\n### Notable Quotes\n***\n- \"Exact quote\" (Speaker)\n\n### Meeting Feedback\n***\n**Sentiment & Tone**\nOne or two sentences on the energy and alignment of the group.\n\n**Did well**\n- What worked in how the meeting ran\n\n**Could improve**\n- What slowed the meeting down or was left open",
+      "skeleton": "# {{title}}\n\nDate: {{date}}\nAttendees: {{attendees}}\n\n## Meeting Summary\n{{summary}}\n\n## In Short\n- 3-5 short bullets ready to paste into Slack, covering decisions, owners and next steps\n\n## Action Items\n{{action_items}}\n\n## Discussion Points\n- **Topic:** what was discussed, and who drove it\n\n## Decisions Made\n{{decisions}}\n\n## Notable Quotes\n- \"Exact quote\" (Speaker)\n\n## Meeting Feedback\n**Sentiment & Tone**\nOne or two sentences on the energy and alignment of the group.\n\n**Did well**\n- What worked in how the meeting ran\n\n**Could improve**\n- What slowed the meeting down or was left open\n"
+    },
+    {
+      "id": "7B1E6A52-3C4D-4E8F-9A10-BA57E2000002",
+      "name": "Daily",
+      "icon": "figure.stand",
+      "prompt": "Use this structure exactly:\n\n## Meeting Summary\n***\nOne or two sentences on the focus of today's daily.\n\n## In Short\n***\nA short, ready-to-paste update for the team channel: 2-4 bullets.\n\n### Action Items\n***\n- [ ] **Owner:** the task, with timing if mentioned\n\n### Progress Updates\n***\n- **Person:** what they finished and what they are working on now\n\n### Blockers\n***\n- Risks, delays or dependencies, with who is blocked\n\n### Decisions Made\n***\n- Decisions reached, with their owner in parentheses",
+      "skeleton": "# {{title}}\n\nDate: {{date}}\nAttendees: {{attendees}}\n\n## Meeting Summary\n{{summary}}\n\n## In Short\n- A short, ready-to-paste update for the team channel: 2-4 bullets\n\n## Action Items\n{{action_items}}\n\n## Progress Updates\n- **Person:** what they finished and what they are working on now\n\n## Blockers\n- Risks, delays or dependencies, with who is blocked\n\n## Decisions Made\n{{decisions}}\n"
+    }
+  ]
+}

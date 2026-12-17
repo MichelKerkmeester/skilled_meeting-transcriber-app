@@ -1,0 +1,219 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/056-raycast-models-list",
+  "spec_folder": "system/010-app-fork-improvements/056-raycast-models-list",
+  "parent_id": "system/010-app-fork-improvements",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "raycast models list",
+      "phase 56 raycast",
+      "models detail pane",
+      "models status chip",
+      "raycast models list plan",
+      "raycast models list tasks",
+      "raycast models list acceptance criteria",
+      "raycast models list implementation summary"
+    ],
+    "key_topics": [
+      "raycast",
+      "models",
+      "list",
+      "phase",
+      "detail",
+      "pane",
+      "status",
+      "chip",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md",
+      "scripts/fork.sh",
+      "scratch/056.patch",
+      "scratch/056.patch.files.txt",
+      "specs/system/context/screenshots/decision-pages/next-wave-decisions/index.html"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "fork.sh",
+        "kind": "script",
+        "path": "scripts/fork.sh",
+        "source": "derived"
+      },
+      {
+        "name": "056.patch",
+        "kind": "file",
+        "path": "scratch/056.patch",
+        "source": "derived"
+      },
+      {
+        "name": "056.patch.files.txt",
+        "kind": "file",
+        "path": "scratch/056.patch.files.txt",
+        "source": "derived"
+      },
+      {
+        "name": "index.html",
+        "kind": "file",
+        "path": "specs/system/context/screenshots/decision-pages/next-wave-decisions/index.html",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "The Models",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "In Progress",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase Context",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "How Models",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Swift Testing",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Overview The",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "no",
+        "kind": "key_phrase",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Format",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Notation",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "One Models",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "Models showed one category at a time as a long form of model groups, each with its own header, badge and buttons, and took five rows of the section list",
+    "created_at": "2026-12-12T16:40:00.000Z",
+    "last_save_at": "2026-12-14T19:59:24.291Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:3e0c4a68c943e98a7278b22e04fbe304903ef1082ca2640a4fd1027586b732c6",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "e220f21755a8538f73b577d01fe0737d9211609e8eae92ca2d2bc49dd7937194",
+      "plan.md": "2264bdcfd5eade8301a9f1cbf902995701256d08636eb524fddd422d3539e05c",
+      "tasks.md": "3603ade2f544ab22d599776a6c4e641525b60259ead5614761e455d3a471bebd",
+      "implementation-summary.md": "7682f1b87c1ae0cb5b032dc878f5237728f24d972c3b7c952df67bcb028e33da"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

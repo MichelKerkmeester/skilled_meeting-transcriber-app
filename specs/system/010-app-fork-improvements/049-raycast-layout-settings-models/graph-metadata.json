@@ -1,0 +1,220 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/049-raycast-layout-settings-models",
+  "spec_folder": "system/010-app-fork-improvements/049-raycast-layout-settings-models",
+  "parent_id": "system/010-app-fork-improvements",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "raycast layout settings models",
+      "phase 49 raycast",
+      "settings section list",
+      "settings form rows",
+      "models form groups",
+      "raycast layout settings models plan",
+      "raycast layout settings models tasks",
+      "raycast layout settings models acceptance criteria",
+      "raycast layout settings models implementation summary",
+      "settings form rows summary"
+    ],
+    "key_topics": [
+      "raycast",
+      "layout",
+      "settings",
+      "models",
+      "phase",
+      "section",
+      "list",
+      "form",
+      "rows",
+      "groups",
+      "plan",
+      "tasks"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md",
+      "scripts/fork.sh",
+      "scratch/049.patch",
+      "scratch/049.patch.files.txt"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "fork.sh",
+        "kind": "script",
+        "path": "scripts/fork.sh",
+        "source": "derived"
+      },
+      {
+        "name": "049.patch",
+        "kind": "file",
+        "path": "scratch/049.patch",
+        "source": "derived"
+      },
+      {
+        "name": "049.patch.files.txt",
+        "kind": "file",
+        "path": "scratch/049.patch.files.txt",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "In Progress",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase Context",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Scope Boundary",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "How Settings",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Swift Testing",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Overview The",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Time Turner",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Format",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Notation",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Completion Criteria",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Verification Checklist",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "Settings and Models still drew a page title, a centered segmented strip and rounded cards with uppercase headings",
+    "created_at": "2026-12-12T14:07:28.767Z",
+    "last_save_at": "2026-12-14T19:59:22.377Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:24628bc3dd1d93f7e28e6b5402f374721052e6644074e3c6a70fb0338c91a708",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "d603fa16a77f4b64a278937907ec077f60f1524c54a58879a5dd5c1360f6c6f7",
+      "plan.md": "be935191c953980f962954212b6c939a5906e01c734b4e93f8808cb1bb0ba51b",
+      "tasks.md": "83e281aeaf960a82a627e84792387669db6d9318ad5b25441992c50c43ddb22a",
+      "implementation-summary.md": "f0e798daf338bfe9058f526123d3731b81aa49ce2de9b105fdbb3426c87caaa4"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

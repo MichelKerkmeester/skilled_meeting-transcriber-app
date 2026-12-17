@@ -1,0 +1,231 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/080-public-history-privacy-scan",
+  "spec_folder": "system/010-app-fork-improvements/080-public-history-privacy-scan",
+  "parent_id": "system/010-app-fork-improvements",
+  "children_ids": [],
+  "migrated": true,
+  "migration_source": "legacy",
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "public history privacy scan",
+      "phase 80 privacy scan",
+      "git history secret scan",
+      "gitleaks trufflehog scan",
+      "history rewrite decision",
+      "fresh public repository",
+      "meeting name scan",
+      "email address scan",
+      "public history privacy scan plan",
+      "phase 80 plan",
+      "public history privacy scan tasks",
+      "public history privacy scan acceptance criteria"
+    ],
+    "key_topics": [
+      "public",
+      "history",
+      "privacy",
+      "scan",
+      "phase",
+      "git",
+      "secret",
+      "gitleaks",
+      "trufflehog",
+      "rewrite",
+      "decision",
+      "fresh"
+    ],
+    "importance_tier": "important",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "decision-record.md",
+      "implementation-summary.md",
+      "references/history-and-open-items.md",
+      "scratch/baseline.txt",
+      "scratch/after-state.txt",
+      "scratch/alignment-report.md",
+      "specs/system/privacy-scan.md",
+      "specs/system/010-app-fork-improvements/wednesday-queue.md"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "goal.md",
+        "kind": "doc",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "decision-record.md",
+        "kind": "doc",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "history-and-open-items.md",
+        "kind": "doc",
+        "path": "references/history-and-open-items.md",
+        "source": "derived"
+      },
+      {
+        "name": "baseline.txt",
+        "kind": "file",
+        "path": "scratch/baseline.txt",
+        "source": "derived"
+      },
+      {
+        "name": "after-state.txt",
+        "kind": "file",
+        "path": "scratch/after-state.txt",
+        "source": "derived"
+      },
+      {
+        "name": "alignment-report.md",
+        "kind": "doc",
+        "path": "scratch/alignment-report.md",
+        "source": "derived"
+      },
+      {
+        "name": "privacy-scan.md",
+        "kind": "doc",
+        "path": "specs/system/privacy-scan.md",
+        "source": "derived"
+      },
+      {
+        "name": "wednesday-queue.md",
+        "kind": "doc",
+        "path": "specs/system/010-app-fork-improvements/wednesday-queue.md",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase Context",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Scope Boundary",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Skilled Transcriber",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Overview The",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Only Boundary The",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Application Support",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "The current tree was scrubbed in places, including two real meeting titles in `references/history-and-open-items.md` and colleague names replaced in commit `aa87809`",
+    "created_at": "2026-12-14T23:00:00.000Z",
+    "last_save_at": "2026-12-16T16:42:41.520Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": "2026-12-14T23:00:00.000Z",
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "decision-record.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:4b9b30d5e560f92a09c4e4d27af5c777ca51dc4074fd049afbfc1caeab68f29d",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "b7178278024ad304da7df52dfd7827c302928eb372f0af5e05c76e652c80b525",
+      "plan.md": "2df101e08168e486588b7ab79216d63f959034775cbb5bda8f4eddb3870c0894",
+      "tasks.md": "de24fac4e1291f8ff293c269db93aa91e758f607fd4bd908c196513cee1d04c0",
+      "decision-record.md": "08e471a826ea08f01a28da6afaaea05a210a0e116347373ca303e49d2360cc7d",
+      "implementation-summary.md": "990d6c6e7b8bf790724010b29b4c92ad694936a35fded538e897ad5929cdbe73"
+    },
+    "last_active_at": null
+  }
+}

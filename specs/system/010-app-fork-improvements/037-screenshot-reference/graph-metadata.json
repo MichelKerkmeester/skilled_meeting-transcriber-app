@@ -1,0 +1,224 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/037-screenshot-reference",
+  "spec_folder": "system/010-app-fork-improvements/037-screenshot-reference",
+  "parent_id": "system/010-app-fork-improvements",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "screenshot reference",
+      "phase 37 screenshot reference",
+      "muesli screenshots",
+      "muesli component pictures",
+      "screenshot reference plan",
+      "screenshot reference tasks",
+      "screenshot reference acceptance criteria",
+      "screenshot reference implementation summary",
+      "muesli screenshot reference"
+    ],
+    "key_topics": [
+      "screenshot",
+      "reference",
+      "phase",
+      "muesli",
+      "screenshots",
+      "component",
+      "pictures",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "implementation"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md",
+      "muesli-app/native/muesli-native/tests/muesli-tests/screenshot-reference-render-tests.swift",
+      "scripts/fork.sh",
+      "scratch/build_index.py",
+      "scratch/check_set.py",
+      "scratch/make_provenance.py",
+      "scratch/provenance.json",
+      "scratch/manifest.tsv",
+      "references/history-and-open-items.md",
+      "scripts/status.sh"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "screenshot-reference-render-tests.swift",
+        "kind": "file",
+        "path": "muesli-app/native/muesli-native/tests/muesli-tests/screenshot-reference-render-tests.swift",
+        "source": "derived"
+      },
+      {
+        "name": "fork.sh",
+        "kind": "script",
+        "path": "scripts/fork.sh",
+        "source": "derived"
+      },
+      {
+        "name": "build_index.py",
+        "kind": "file",
+        "path": "scratch/build_index.py",
+        "source": "derived"
+      },
+      {
+        "name": "check_set.py",
+        "kind": "file",
+        "path": "scratch/check_set.py",
+        "source": "derived"
+      },
+      {
+        "name": "make_provenance.py",
+        "kind": "file",
+        "path": "scratch/make_provenance.py",
+        "source": "derived"
+      },
+      {
+        "name": "provenance.json",
+        "kind": "config",
+        "path": "scratch/provenance.json",
+        "source": "derived"
+      },
+      {
+        "name": "manifest.tsv",
+        "kind": "file",
+        "path": "scratch/manifest.tsv",
+        "source": "derived"
+      },
+      {
+        "name": "history-and-open-items.md",
+        "kind": "doc",
+        "path": "references/history-and-open-items.md",
+        "source": "derived"
+      },
+      {
+        "name": "status.sh",
+        "kind": "script",
+        "path": "scripts/status.sh",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Ultra Dark",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase Context",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Scope Boundary",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Swift Testing",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Overview The",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "The forked app has no picture reference",
+    "created_at": "2026-12-11T06:40:53Z",
+    "last_save_at": "2026-12-14T19:59:22.287Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:5914286feaf78f0ef2f6c14cdc232bcde284a627b8d472b5ec98a68f7d35fe01",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "0af4cc0f0b8d5056c8267ccf52e082f1dc4e8e008de2a9785bc67f37e884cba2",
+      "plan.md": "945b2eb48ec517792bc993cbb3425eea136c21d8a0fb27e63a3c1c197e004772",
+      "tasks.md": "3ffef7016c2814bcaf483f05045938908f1c9e799512437325bbf18316cc041d",
+      "implementation-summary.md": "cc3a957149f3eae4271eb35fd90a69c9405f18cfa81822a822b087c59e9e5621"
+    },
+    "last_active_at": null
+  }
+}

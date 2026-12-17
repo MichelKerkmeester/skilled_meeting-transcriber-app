@@ -1,0 +1,36 @@
+{
+  "level": "2",
+  "specFolder": "system/010-app-fork-improvements/030-agent-terminal",
+  "description": "Muesli Agent terminal: an embedded agent terminal screen beside the meeting chat, starting with a proof that the Muesli skill loads in claude, opencod",
+  "keywords": [
+    "muesli",
+    "agent",
+    "terminal",
+    "embedded",
+    "screen",
+    "beside",
+    "meeting",
+    "chat",
+    "starting",
+    "proof",
+    "skill",
+    "loads",
+    "claude",
+    "opencode"
+  ],
+  "lastUpdated": "2026-12-09T13:07:12.622Z",
+  "specId": "030",
+  "folderSlug": "agent-terminal",
+  "parentChain": [
+    "personal",
+    "muesli",
+    "010-app-fork-improvements"
+  ],
+  "memorySequence": 4,
+  "memoryNameHistory": [
+    "09-12-26_09-03__plan-the-muesli-agent-terminal-as-a-phase-parent.md",
+    "09-12-26_09-03__plan-the-muesli-agent-terminal-as-a-phase-parent.md",
+    "09-12-26_09-05__plan-the-muesli-agent-terminal-as-a-phase-parent.md",
+    "09-12-26_14-07__build-phase-2-of-the-agent-terminal-the-terminal.md"
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "specFolder": "system/010-app-fork-improvements/063-transcript-bubbles",
+  "description": "A processing meeting keeps the Notes and Transcript tabs with a calm waiting state, and the finished transcript becomes one message bubble per turn with a clickable speaker chip, in the live transcript's look",
+  "keywords": [
+    "muesli",
+    "transcript",
+    "bubbles",
+    "speaker chip",
+    "processing",
+    "turn splitting",
+    "meeting page"
+  ],
+  "lastUpdated": "2026-12-14T12:00:00.000Z",
+  "specId": "063",
+  "folderSlug": "transcript-bubbles",
+  "parentChain": [
+    "personal",
+    "muesli",
+    "010-app-fork-improvements"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

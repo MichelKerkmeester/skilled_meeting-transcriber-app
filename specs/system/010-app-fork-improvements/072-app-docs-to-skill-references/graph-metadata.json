@@ -1,0 +1,234 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/072-app-docs-to-skill-references",
+  "spec_folder": "system/010-app-fork-improvements/072-app-docs-to-skill-references",
+  "parent_id": "system/010-app-fork-improvements",
+  "children_ids": [],
+  "migrated": true,
+  "migration_source": "legacy",
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "app docs to skill references",
+      "phase 72 app docs",
+      "muesli app references",
+      "references app folder",
+      "docs audit verdicts",
+      "app docs move",
+      "app docs to skill references plan",
+      "phase 72 app docs plan",
+      "app references rewrite",
+      "app docs to skill references tasks",
+      "phase 72 app docs tasks",
+      "document conformance tasks"
+    ],
+    "key_topics": [
+      "app",
+      "docs",
+      "skill",
+      "references",
+      "phase",
+      "muesli",
+      "folder",
+      "audit",
+      "verdicts",
+      "move",
+      "plan",
+      "rewrite"
+    ],
+    "importance_tier": "normal",
+    "status": "planned",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "references/README.md",
+      "references/system-map.md",
+      "references/app/README.md",
+      "app/ARCHITECTURE.md",
+      "app/README.md",
+      "app/database-schema.md",
+      "app/AGENTS.md",
+      "app/CONTRIBUTING.md",
+      "app/muesli-native/README.md",
+      "changelog/README.md",
+      "app/muesli-native/sources/muesli-native-app/models.swift",
+      "app/muesli-native/sources/muesli-native-app/settings-row-layout.swift",
+      "app/scripts/cleanup_model_catalog.py",
+      "scripts/fork.sh",
+      "references/app/cleanup-model-updates.md"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "goal.md",
+        "kind": "doc",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": "references/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "system-map.md",
+        "kind": "doc",
+        "path": "references/system-map.md",
+        "source": "derived"
+      },
+      {
+        "name": "ARCHITECTURE.md",
+        "kind": "doc",
+        "path": "app/ARCHITECTURE.md",
+        "source": "derived"
+      },
+      {
+        "name": "database-schema.md",
+        "kind": "doc",
+        "path": "app/database-schema.md",
+        "source": "derived"
+      },
+      {
+        "name": "AGENTS.md",
+        "kind": "doc",
+        "path": "app/AGENTS.md",
+        "source": "derived"
+      },
+      {
+        "name": "CONTRIBUTING.md",
+        "kind": "doc",
+        "path": "app/CONTRIBUTING.md",
+        "source": "derived"
+      },
+      {
+        "name": "models.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/models.swift",
+        "source": "derived"
+      },
+      {
+        "name": "settings-row-layout.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/settings-row-layout.swift",
+        "source": "derived"
+      },
+      {
+        "name": "cleanup_model_catalog.py",
+        "kind": "file",
+        "path": "app/scripts/cleanup_model_catalog.py",
+        "source": "derived"
+      },
+      {
+        "name": "fork.sh",
+        "kind": "script",
+        "path": "scripts/fork.sh",
+        "source": "derived"
+      },
+      {
+        "name": "cleanup-model-updates.md",
+        "kind": "doc",
+        "path": "references/app/cleanup-model-updates.md",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase Context",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Scope Boundary",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Skilled Transcriber",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "Every tracked markdown document reaches one sk-doc target",
+    "created_at": "2026-12-14T18:37:07.724Z",
+    "last_save_at": "2026-12-17T00:48:46.719Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md"
+    ],
+    "source_fingerprint": "sha256:eba05bc1f50604e2f4b26ec948263e83e86f7aa80ce66d10e029a46c121a5dbd",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "044f1e177c643b1ff5ebe126430e29f0d53397a3ba4fc1965fe16c43df568a65",
+      "plan.md": "a3eeaa89958db52caf69e346e8cd62da48d6ff1fe7688e5cd0423e57fb6280f9",
+      "tasks.md": "ba2b900fb949f7e47cebbd3547c7b471b28373ae7bd982b9bd0f61a737aa6ba1"
+    },
+    "last_active_at": null
+  }
+}

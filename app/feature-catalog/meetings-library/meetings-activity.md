@@ -1,0 +1,87 @@
+---
+title: "Meetings activity feed"
+description: "The Meetings page's activity scope shows meetings, dictations, Quill conversations, Cotypist sessions and vidshots in one day-grouped keyboard list of one-line rows, with search, filters and a gray line of figures. It replaced the Timeline page."
+trigger_phrases:
+  - "all activity"
+  - "search activity"
+  - "activity feed"
+  - "timeline"
+  - "load more results"
+  - "paste to front app"
+version: 1.0.0.0
+---
+
+# Meetings activity feed
+
+## 1. OVERVIEW
+
+The Meetings page's activity scope shows meetings, dictations, Quill conversations, Cotypist sessions and vidshots in one day-grouped keyboard list of one-line rows, with search, filters and a gray line of figures. It replaced the Timeline page.
+
+A person opens it from the scope menu right of the Meetings search field, under "Activity", or from "Show activity" in the Command-K panel. The sidebar has no Timeline row, and a name saved or typed for the Timeline opens Meetings.
+
+---
+
+## 2. HOW IT WORKS
+
+The scope menu's "Activity" section lists "All activity", "Dictations", "Cotypist", "Quill" and "Vidshots". Choosing one shows the feed in the Meetings page and the chip reads its name; "All meetings", a folder or a source in the same menu, or "Meetings" under "Show activity", goes back to the meetings list. The choice is kept for the session in `AppState.meetingsActivity`, so a meeting opened from the feed goes back to the feed. The Dictations page stays the dictations' own page, with voice notes, app formatting and its notices; the feed is where Cotypist runs and Quill conversations live, since they have no page of their own.
+
+The top row is the bare search bar with the placeholder "Search activity…" and the Meetings scope chip. The text typed there is the Meetings search text, so it survives a switch between the meetings and the feed. A gray line under it reads the figures, such as "6 day streak  18.2k words dictated  142 avg WPM  41 meetings" with the figures in white; each figure opens its Insights section, and Insights goes "Back to Meetings". The same line carries the origin picker, the target application menu, the "Privacy" switch bound to `private_mode`, the compact size of `MuesliSwitchStyle`: a Slate track with an Ash knob while off and a green track with a white knob while on, and the date menu with "All time", "Last 2 days", "Last week", "Last 2 weeks", "Last month" and "Last 3 months". With private mode on, a note under it reads "Only meetings and their recordings are saved on this Mac. Time Turner and Cotypist are paused."
+
+The list groups rows by day under "Today", "Yesterday" or a date such as "Thursday, 9 October". Every row is one 36 point line in the grammar of a meetings row: an icon that names the kind, the text as the title, then the gray accessories on the right ending with the start time in tabular figures. A meeting is drawn exactly as the meetings face draws it, from the same `MeetingsListLogic` builders: its status glyph (a waveform when done, a record circle while recording, an hourglass while processing), a coral "Recording" or amber "Processing" tag, its folder, the speaker of a saved recording, a search's match count, the start time and the length ("25m"). Other kinds take a microphone for a dictation, a tape for a voice note, a pointer for a computer-use command, a quote bubble for Quill, a text cursor for Cotypist and a camera for a Vidshot, with at most one gray tag such as the app before the time; a Vidshot ends with its length. A row has no buttons of its own.
+
+Up and down move the selection from the search field or from no field. Return copies a dictation, the sentences of a Cotypist run or the last answer of a Quill conversation, and the action bar shows "Copied". On a meeting it opens the meeting page in Meetings through `showMeetingDocument`, with the meetings column, the folder crumb and every meeting action, and the crumb goes back to the feed. On a Vidshot it opens the Vidshot, whose back link reads "Meetings". Command-Return pastes the text into the app that was in front before muesli: muesli hides, waits for that app and pastes with the paste shortcut of the dictation settings. Command-Y shows the full text, the computer use trace, every sentence or the whole Quill conversation under the row. Control-X deletes a dictation, a Quill conversation or a Vidshot, or removes a Cotypist run with "Remove from activity…", behind a confirmation. Escape closes the composer first and then clears the search. Command-K opens the action panel with those actions and, under "Activity", "Ask about activity" (Command-J), "Show activity", "Date range", "Open insights" and the iCloud sync entry; a right click on a row offers the row's actions too. None of these keys belongs to a menu item. The meetings list's own Command-K gains "Show activity" and "Open insights" beside its "Ask about meetings", "Date range" and iCloud sync entries; `MeetingsActivityActions` builds the shared ones for both faces.
+
+The action bar takes the bottom edge: the scope's name and the item count on the left, then on the right "Paste to front app" with Command-Return while the selected row has text, the selected row's Return action, "Ask" with Command-J and "Actions" with Command-K. The composer folds behind Command-J as on the meetings list. A failed iCloud sync shows its Retry notice; the app formatting invitation stays on the Dictations page.
+
+The search bar is the shared `MuesliSearchBar`: only the caret on focus, no focus ring or border. The search waits 150 milliseconds, calls `searchTimeline` with the scope's activity name, shows `searchLimit` rows (50 at first) and offers "Load more results" for the next 50. `DictationStore.timelineSearch` keeps the entries that hold the typed text, then reads how often the search matches in each kept entry in one query of the global search index, so each row ends its gray accessories with the count global search shows, such as "2 matches", and the bar shows the total after the field, with no scan per row as the list draws. One kind always asks the store; "All activity" without a search reads the loaded rows. A changed query or scope resets the page size. Without a search, an end marker loads the next page.
+
+---
+
+## 3. SOURCE FILES
+
+### Implementation
+
+| File | Layer | Role |
+|---|---|---|
+| `muesli-native/sources/muesli-native-app/activity-feed-view.swift` | Handler | line 16: ActivityFeedView declares the search row, the figure line, the day-grouped rows and the bar content |
+| `muesli-native/sources/muesli-native-app/meetings-view.swift` | Handler | line 959: scopeMenu lists the activity scopes beside the folders and sources |
+| `muesli-native/sources/muesli-native-app/meetings-list-layout.swift` | Shared | line 842: MeetingsActivityScope names the scopes and the activity each asks the store for |
+| `muesli-native/sources/muesli-native-app/meetings-list-layout.swift` | Shared | line 881: MeetingsActivityActions builds Ask, Show activity, Date range and Open insights for both faces |
+| `muesli-native/sources/muesli-native-app/app-state.swift` | Shared | line 28: DashboardTab.restored opens Meetings for a stored or typed Timeline name |
+| `muesli-native/sources/muesli-native-app/activity-list-layout.swift` | Shared | line 14: ActivityShortcuts names the list keys |
+| `muesli-native/sources/muesli-native-app/activity-list-layout.swift` | Shared | line 68: ActivityListLogic builds one row per activity and groups rows by day |
+| `muesli-native/sources/muesli-native-app/activity-list-layout.swift` | Shared | line 226: ActivityActionLogic lists the actions of a row |
+| `muesli-native/sources/muesli-native-app/activity-list-layout.swift` | Shared | line 296: ActivityKeyLogic routes the list keys |
+| `muesli-native/sources/muesli-native-app/activity-list-layout.swift` | Shared | line 343: ActivityStatsLogic writes the figures of the gray line |
+| `muesli-native/sources/muesli-native-app/activity-list-layout.swift` | Shared | line 394: ActivityNotice picks the notice of the action bar |
+| `muesli-native/sources/muesli-native-app/activity-list-components.swift` | Shared | line 18: ActivityListModel keeps the selection, the panel, the toast and the delete confirmation |
+| `muesli-native/sources/muesli-native-app/activity-list-components.swift` | Shared | line 144: ActivityRowView draws one row and its details |
+| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | `searchTimeline`, `loadMoreTimelineEntries`, `filterTimeline` and `pasteToFrontApp` fill, filter and paste |
+| `muesli-native/sources/muesli-core/dictation-store.swift` | Shared | `timelineEntries` reads dictations, meetings, Quill, Cotypist and vidshot rows |
+| `muesli-native/sources/muesli-core/storage-models.swift` | Shared | `TimelineEntry` defines the row cases |
+
+### Validation And Tests
+
+| File | Type | Role |
+|---|---|---|
+| `muesli-native/tests/muesli-tests/meetings-activity-tests.swift` | Automated test | Checks the scopes and their store names, the moved Command-K entries, the stored and typed Timeline names, a saved sidebar order that names the Timeline, the View menu and the Insights return |
+| `muesli-native/tests/muesli-tests/activity-list-layout-tests.swift` | Automated test | Checks the rows and accessories, the actions per kind, the keys against the app menu, the figures and the notice with its saved dismissal |
+| `muesli-native/tests/muesli-tests/meetings-navigation-tests.swift` | Automated test | Checks that a meeting opened from the feed opens in Meetings and keeps the feed's scope and filters, and that `TimelineSearchRequest` keeps rows for the same scope while the limit stays or grows |
+| `muesli-native/tests/muesli-tests/feedback-capture-store-tests.swift` | Automated test | Checks `timelineEntries` paging, search and filters |
+| `muesli-native/tests/muesli-tests/dictation-store-tests.swift` | Automated test | Checks `timelineEntries` search text and offsets |
+| `muesli-native/tests/muesli-tests/muesli-search-bar-tests.swift` | Automated test | Checks the counts `timelineSearch` returns and the count at the end of an activity row |
+
+---
+
+## 4. SOURCE METADATA
+
+- Group: Meetings library
+- Canonical catalog source: `feature-catalog.md`
+- Feature file path: `meetings-library/meetings-activity.md`
+- Origin: fork-changed (raycast-layout-timeline-dictations)
+
+Related references:
+- [meetings-screen.md](meetings-screen.md) - The Meetings page whose scope menu opens the feed
+- [../search-and-insights/insights.md](../search-and-insights/insights.md) - Shows the totals behind the figures
+- [../dictation/dictations-history.md](../dictation/dictations-history.md) - The Dictations list, built from the same rows
+- [meetings-list-keyboard.md](meetings-list-keyboard.md) - The shared action bar, panel and composer

@@ -1,0 +1,60 @@
+---
+title: "Design review: 055 Dictionary as a Raycast list"
+description: "The design review of the Dictionary list step, with its must-fix and should-fix findings."
+trigger_phrases:
+  - "raycast dictionary list review"
+importance_tier: "normal"
+contextType: "review"
+---
+# Design review: 055 Dictionary as a Raycast list
+
+Reviewed 2026-12-12 against `scratch/055.patch` (base `40385e5`, 44 files, matches the clone `~/muesli-recovery/055`), the renders in `~/muesli-recovery/055-work/sbs/` and `055-work/after/screens/dark/`, option 2A of `specs/system/context/screenshots/decision-pages/next-wave-decisions/index.html` section 2, the Mobbin table research, `muesli-app/design-system/styles/raycast/DESIGN.md` and `styles/mapping.md`. Read only: nothing was built, tested, launched or captured. File and line references are to the clone, which is the patch applied.
+
+## Verdict
+
+**Changes required.** The direction is right and close to 2A: the boxed table is gone, each word is one 36 point line, the search bar is the shared plain bar with no focus ring, and the screen now reads like People and Meetings. Four defects block landing: the inline editor still draws the 2 point focus ring, Actions in the editing bar does nothing, keyboard multi-select stops after the first word, and "Select all shown words" was removed with no replacement.
+
+## What passes
+
+- **Search bar.** `dictionary-view.swift:145-163` uses `muesliField(..., chrome: .bare)` inside `muesliListSearchBar()` with the shared scope chip, the same pattern as `people-view.swift:174-181`. In `muesli-control-styles.swift:573-582` the `.bare` chrome draws no overlay, so a focused search field shows only its caret. The placeholder counts the words ("Search 6 words…").
+- **Fidelity to 2A.** The renders match: the Words header with its count on the right, a W tile, the word in 13 point medium, an arrow, the replacement in gray or a faint dash, band and tag chips on the right with "+N", the selected plate, the inline editor with Save and Cancel hints, the Command-K panel at the bottom right with a coral delete, and the bulk bar with check boxes, "3 selected", Clear esc, Set threshold, Add tag, coral Delete 3 and Actions.
+- **Capabilities kept.** Thresholds: the presets come from the panel, the right-click menu and the bulk bar, and the slider and exact percent from the editor's 85% button. Tags: hover, Command-T and the bulk Add tag. Import and export: the panel, Shift-Command-I and Shift-Command-E. Suggestions: the list line, the panel item and the pending rows with Add and Dismiss. Bulk delete and bulk tag still work. Sort and all three filters moved into the scope chip. Delete now always asks. The one capability lost is select all (M4).
+- **Shortcut collisions.** Each new key is checked against the main menu by `dictionary-list-layout-tests.swift:17-28`, and the Command-M to Shift-Command-M change is the right call. I did not run that test (see unconfirmed claims).
+- **Density and readability.** The 36 point rows, 13 point text and 11 point chips match the other Raycast lists, and the text roles come from the mapping ledger. No hue sits on a control: coral appears only on delete.
+- **Fixtures only.** All six render words (Silparth, fenkaru, Telodo, brenix labs, quillet, Zorvane) are fixtures. No real names or data appear.
+
+## Must-fix
+
+**M1. The inline editor draws the 2 point focus ring.** `dictionary-view.swift:999-1001` (Word) and `:1010-1011` (Replace with) call `muesliField` with the default `.boxed` chrome. When focused, that chrome strokes `accentText` at `rem(2)` (`muesli-control-styles.swift:574-579`), the bright white box in 17b. The implementation summary lists it under remaining differences, but the operator rule is caret only with no ring, so it must not ship.
+Fix: keep the resting box in both states and drop the focus change. Pass `chrome: .bare` and draw the well at the call site: `.padding(.horizontal, MuesliTheme.spacing8).frame(minHeight: rem(28)).background(MuesliTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium)).overlay(RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium).strokeBorder(MuesliTheme.borderStrong, lineWidth: 1).allowsHitTesting(false))`, applied the same way whether the field is focused or not. Keeping `borderStrong` keeps the 3:1 field edge from mapping section 7. Then re-render 17b and remove the ring line from the summary's limitations. Do it locally, not in the shared `muesliField`, because packet 054 owns that file.
+
+**M2. Actions Command-K does nothing while a word is being edited.** The editing bar still shows "Actions ⌘K" (`dictionary-view.swift:89-101`, render 17b), but `togglePanel()` opens the panel only when `draft == nil` (`:536-538`), and `DictionaryListLogic.outcome` returns `.ignore` for every shortcut while editing (`dictionary-list-layout.swift:169-175`). So both the click and the key do nothing. The test at `dictionary-list-layout-tests.swift:79-80` locks this in by expecting `.ignore`. 2A shows Actions as live during editing.
+Fix: while editing, Command-K and the Actions button save the draft (or keep it if it cannot save yet, with the existing "Type a word first" toast) and then open the word's panel. Change the outcome to `.toggleActions` for the actions shortcut while editing, make `togglePanel` save first, and update the test to expect the new outcome.
+
+**M3. Keyboard multi-select stops after the first word.** Shift-Command-Return marks the selected word through the word section's "Select" action (`dictionary-view.swift:606-608`). Once anything is marked, `actionSections` replaces the word section with `markedActions` (`:567-571`), which has no Select (`:616-630`). The lookup at `:502-504` then finds nothing and returns false. Arrow down plus Shift-Command-Return can therefore never mark a second word, and keyboard users cannot build a selection.
+Fix: handle `DictionaryShortcuts.select` in `handle(_:state:)` before the panel lookup by calling `toggleMark` on `state.selection`, whether or not words are marked. Also add "Select" or "Deselect <word>" for the cursor word to the marked section, so the panel offers it. Add a test that marks two words by key.
+
+**M4. "Select all shown words" was removed.** At `40385e5` the column header had a select-all toggle that marked or cleared every visible word (`dictionary-view.swift:428-436` at the base). The new list has no header toggle, no panel action and no key for it. The catalog still lists "select all words" as a trigger phrase (`muesli-app/feature-catalog/dictionary/dictionary-bulk-actions.md:6`), but its body no longer describes the feature. This breaks the rule that every capability is kept.
+Fix: add "Select all shown" to the Dictionary section of the panel (`screenActions`, `dictionary-view.swift:632-652`) and "Select all shown" or "Clear selection" to the marked section, built on `DictionaryBrowser.effectiveSelection` over `state.shown`. If a key is wanted, take one that the collision test accepts; Command-A belongs to Edit > Select All and to the search field. Then update the catalog and playbook entries.
+
+## Should-fix
+
+1. **The suggestions line is the loudest line in the list.** `dictionary-view.swift:341-374` always draws "Dictionary suggestions" in 13 point medium white plus a full sentence of description above Words. It reads like a Settings row and outweighs the words, and 2A has no such line. Keeping the tour target is right, but quiet it down: drop the description to `.help` and the accessibility hint (already present at `:370`), set the title in `textSecondary`, or show the line as a "Suggestions" section header with the switch on its right.
+2. **The cursor and marked words look the same.** `dictionary-view.swift:891` passes `isSelected || isMarked` to one `MuesliSelectionPlate`, so in bulk mode an arrowed-to unmarked word gets the same plate as the marked ones, and only the check box tells them apart. Draw marked rows with the hover plate (`backgroundHover`) and keep `surfaceSelected` for the cursor.
+3. **Return in bulk mode throws the marks away.** `dictionary-list-layout.swift:179` maps Return to `.edit` even when words are marked, and `beginEditing` clears `marked` (`dictionary-view.swift:419`). Three hand-picked words vanish on one key. With marks, Return should do nothing or open the panel.
+4. **A "Default" chip on most rows is noise.** Four of six fixture rows show "Default" (`dictionary-view.swift:952`). Showing the band chip only when it differs from the default would make the chips carry signal. This departs from the mock, which shows "Normal" on most rows, so it needs the operator's yes before it goes in.
+5. **The empty state hides import.** `dictionary-view.swift:213-228` offers only Add word. A first-time user who has a dictionary file finds Import only through Command-K. Add a quiet "Import dictionary… ⇧⌘I" beside Add word.
+6. **A filter has no one-click clear.** Under a tag filter, 2A shows "Clients ✕". The build shows "Clients ⌄", and Clear filters is two clicks into the menu (`dictionary-view.swift:154-160`, `:190-193`). Add a trailing clear button beside the chip while `hasFilters` is true, locally, so the shared chip stays untouched.
+7. **Sort is invisible.** `scopeLabel` (`dictionary-list-layout.swift:98-120`) ignores sort, so a non-default sort gives no sign on screen. At least add the sort to the chip's `.help`.
+8. **The same keys mean different things on different screens.** Export is Command-E in meeting detail (`meeting-detail-chrome.swift:19`) but Shift-Command-E here. Command-T is Today in Meetings and Template in detail. Shift-Command-M is Move, Merge and Mark elsewhere. None of these collide, but Export being different on two screens is worth aligning if Command-E is free in the menu.
+9. **The popover fields still draw the ring.** The "New tag" field (`dictionary-browser-views.swift:127`) and the threshold percent field (`dictionary-view.swift:1169`) existed before this packet and use the boxed ring. Mapping section 3 and section 6 still define the 2 point Mist ring as the focus rule for form fields, which conflicts with the caret-only direction. The operator should decide whether caret only covers every field or only search and in-list fields. Mapping.md should then be updated in the same change as the code.
+10. **The panel lacks the word's name as its title.** 2A titles the panel "Zorvain". The shared `MuesliActionPanel` draws no section titles (render 17c). That component is shared, so this is a note for its owner, not for this packet.
+
+## Unconfirmed claims
+
+- **"The gate passes twice" (AC-003 Met).** Both full runs failed: `gate1.log` "2096 tests in 194 suites failed ... with 7 issues" and `gate2.log` "... with 6 issues". "Dictionary external change" failed the same three assertions in both runs (`dictionary-external-change-tests.swift:92,96,97`), which is a consistent failure in the domain this packet touched, not a random flake. It passed when rerun alone (`gate2-flakes.log`: 25 tests passed). I saw no full-gate baseline log for `40385e5` in `055-work`; the 2089-passed figure comes from the brief. AC-003 overstates REQ-003 until a full run passes, or until that suite is shown to fail at `40385e5` under the same load.
+- **Menu collision test.** I read it but did not run it. It checks `AppDelegate().standardMenus()`, so system-wide hotkeys and anything added to the menu outside that builder are not covered.
+- **Hover state.** The harness cannot hover, so edit, tags and more on hover are described, never drawn. The tag popover is anchored to a view that switches between hover buttons and chips (`dictionary-view.swift:884-887`, `:906-917`). Whether it stays open when the pointer leaves the row is unverified.
+- **No ring on the focused search bar in the live app.** This is confirmed from code (`.bare` draws no overlay). No render shows the search field visibly focused with text.
+- **Tab from the word field to the replacement field.** This relies on native key-view order and is not covered by any test or render.
+- **Build `ok` line.** Confirmed in `055-work/build.log`.

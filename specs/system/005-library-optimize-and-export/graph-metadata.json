@@ -1,0 +1,223 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/005-library-optimize-and-export",
+  "spec_folder": "system/005-library-optimize-and-export",
+  "parent_id": "system",
+  "parent_id_review_required": true,
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "library optimize and export",
+      "muesli export tree",
+      "muesli summary review all meetings",
+      "library optimize and export plan",
+      "library optimize and export tasks",
+      "library optimize and export decision record",
+      "library optimize and export implementation summary"
+    ],
+    "key_topics": [
+      "library",
+      "optimize",
+      "export",
+      "muesli",
+      "tree",
+      "summary",
+      "review",
+      "meetings",
+      "plan",
+      "tasks",
+      "decision",
+      "record"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "decision-record.md",
+      "implementation-summary.md",
+      "scripts/export_notes.py",
+      "assets/export-footer.txt",
+      "scripts/file_new_meeting.py",
+      "references/filing.md",
+      "changelog/v1.1.3.0.md",
+      "changelog/README.md",
+      "feature-catalog/filing/notes-export-tree.md",
+      "manual-testing-playbook/filing/notes-export.md"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "decision-record.md",
+        "kind": "doc",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "export_notes.py",
+        "kind": "file",
+        "path": "scripts/export_notes.py",
+        "source": "derived"
+      },
+      {
+        "name": "export-footer.txt",
+        "kind": "file",
+        "path": "assets/export-footer.txt",
+        "source": "derived"
+      },
+      {
+        "name": "file_new_meeting.py",
+        "kind": "file",
+        "path": "scripts/file_new_meeting.py",
+        "source": "derived"
+      },
+      {
+        "name": "filing.md",
+        "kind": "doc",
+        "path": "references/filing.md",
+        "source": "derived"
+      },
+      {
+        "name": "v1.1.3.0.md",
+        "kind": "doc",
+        "path": "changelog/v1.1.3.0.md",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": "changelog/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "notes-export-tree.md",
+        "kind": "doc",
+        "path": "feature-catalog/filing/notes-export-tree.md",
+        "source": "derived"
+      },
+      {
+        "name": "notes-export.md",
+        "kind": "doc",
+        "path": "manual-testing-playbook/filing/notes-export.md",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement On",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Purpose Every",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Measured Behavior",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "In Scope",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "File Path",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Code Mode",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Overview Three",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Pattern Scripted",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "On 2026-12-02 the operator asked to analyze the library's meetings, optimize their transcriptions and summaries, and export every meeting, with the exports in a folder structure that mimics Muesli",
+    "created_at": "2026-12-03T10:10:04Z",
+    "last_save_at": "2026-12-14T19:59:16.339Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "decision-record.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:2b0c2d762624fffcc1a5590b5de39c9c7162d63938c4a4bc7c24b2b642852849",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "950851ae56abda34d950be2307770580b550d5f4bd1a2112d7f7a54bc08f74cf",
+      "plan.md": "2bff8cb70cd4131c35b9ce99b855da1d3df54e36f168922e7cf378b678f7ad05",
+      "tasks.md": "2d4168dee99a99ba8dae42c90c720e416307ef22410b23c7ad66f3dc3b97142b",
+      "decision-record.md": "173bf399e7f456969960c61cb99f2b51c3696c1730c10c22d003b82b6c58bb4d",
+      "implementation-summary.md": "2274d74c3a1567ab4f4c8635ee75d7710b1ea37ff368f473ef5a7dd1704884a4"
+    },
+    "last_active_at": null
+  }
+}

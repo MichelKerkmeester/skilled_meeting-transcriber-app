@@ -1,0 +1,220 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/044-raycast-layout-meeting-detail",
+  "spec_folder": "system/010-app-fork-improvements/044-raycast-layout-meeting-detail",
+  "parent_id": "system/010-app-fork-improvements",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "raycast layout meeting detail",
+      "phase 44 raycast",
+      "meeting page keyboard",
+      "meeting detail action panel",
+      "floating composer panel",
+      "raycast layout meeting detail plan",
+      "raycast layout meeting detail tasks",
+      "raycast layout meeting detail acceptance criteria",
+      "raycast layout meeting detail implementation summary",
+      "muesli meeting page keyboard summary"
+    ],
+    "key_topics": [
+      "raycast",
+      "layout",
+      "meeting",
+      "detail",
+      "phase",
+      "page",
+      "keyboard",
+      "action",
+      "panel",
+      "floating",
+      "composer",
+      "plan"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md",
+      "scratch/044.patch.files.txt",
+      "scripts/fork.sh",
+      "scratch/044.patch"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "044.patch.files.txt",
+        "kind": "file",
+        "path": "scratch/044.patch.files.txt",
+        "source": "derived"
+      },
+      {
+        "name": "fork.sh",
+        "kind": "script",
+        "path": "scripts/fork.sh",
+        "source": "derived"
+      },
+      {
+        "name": "044.patch",
+        "kind": "file",
+        "path": "scratch/044.patch",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase Context",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Scope Boundary",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement After",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Swift Testing",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Overview Every",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "their",
+        "kind": "key_phrase",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "a",
+        "kind": "key_phrase",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Format",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Notation",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Completion Criteria",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Verification Checklist",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "After the first step the Meetings list is a keyboard list, but a meeting page still has the old header: a back button, a row of buttons and menus, a context strip and a notes toolbar",
+    "created_at": "2026-12-12T01:00:53.491Z",
+    "last_save_at": "2026-12-14T19:59:22.254Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:ff593ba69c076acf982d5f96c36e78b3d8d887553391f80a47d844abbc275c6d",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "5a4a95c8c48e2b016c1a8f7e04493118dfeb333cf436da329027d1fa683d43a7",
+      "plan.md": "755604b92c4f84302d21bcf60df3ddef3659df26c311d9b8cf8e2c0197ca1c5d",
+      "tasks.md": "940c9937064f04524c8c03ed2dac818e7a53c82286e35c58522c1ae31e9b4e2d",
+      "implementation-summary.md": "cb6460d6e49ea1d5c1e98ee1925ed0eaeee69510f3a458c6f14aded84bd861ea"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

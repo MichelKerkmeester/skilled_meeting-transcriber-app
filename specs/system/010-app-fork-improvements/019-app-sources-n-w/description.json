@@ -1,0 +1,21 @@
+{
+  "level": "2",
+  "specFolder": "system/010-app-fork-improvements/019-app-sources-n-w",
+  "description": "Phase 19: app-sources-n-w",
+  "keywords": [
+    "phase",
+    "app-sources-n-w"
+  ],
+  "lastUpdated": "2026-12-07T13:04:12.413Z",
+  "specId": "019",
+  "folderSlug": "app-sources-n-w",
+  "parentChain": [
+    "personal",
+    "muesli",
+    "010-app-fork-improvements"
+  ],
+  "memorySequence": 1,
+  "memoryNameHistory": [
+    "07-12-26_14-04__built-phase-019-the-108-app-sources-whose-names.md"
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "level": "2",
+  "specFolder": "system/016-speaker-identification",
+  "description": "Automatic person identification for the forked Muesli app: stored voiceprints, retroactive speaker assignment, a People page and live provisional name",
+  "keywords": [
+    "automatic",
+    "person",
+    "identification",
+    "forked",
+    "muesli",
+    "app",
+    "stored",
+    "voiceprints",
+    "retroactive",
+    "speaker",
+    "assignment",
+    "people",
+    "page",
+    "live",
+    "provisional",
+    "names"
+  ],
+  "lastUpdated": "2026-12-09T13:07:29.199Z",
+  "specId": "016",
+  "folderSlug": "speaker-identification",
+  "parentChain": [
+    "personal",
+    "muesli"
+  ],
+  "memorySequence": 7,
+  "memoryNameHistory": [
+    "08-12-26_19-28__speaker-build-round-3-ran-headless-and-built-the.md",
+    "08-12-26_19-31__speaker-build-round-3-ran-headless-and-built-the.md",
+    "08-12-26_19-54__round-3-verified-by-the-orchestrator-flaky-render.md",
+    "08-12-26_21-34__speaker-branch-pushed-to-origin-at-b974ffe-round.md",
+    "09-12-26_11-49__round-9-loop-converged-at-iteration-6-17-findings.md",
+    "09-12-26_11-49__round-9-loop-converged-at-iteration-6-17-findings.md",
+    "09-12-26_14-07__verify-and-land-speaker-round-9.md"
+  ]
+}

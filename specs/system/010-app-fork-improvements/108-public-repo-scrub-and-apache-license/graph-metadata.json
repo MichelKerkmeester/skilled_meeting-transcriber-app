@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/108-public-repo-scrub-and-apache-license",
+  "spec_folder": "system/010-app-fork-improvements/108-public-repo-scrub-and-apache-license",
+  "parent_id": "system/010-app-fork-improvements",
+  "children_ids": [],
+  "migrated": false,
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": [
+      "system/010-app-fork-improvements/079-public-release-and-licensing"
+    ]
+  },
+  "derived": {
+    "trigger_phrases": [
+      "public repo scrub",
+      "apache license relicense",
+      "filing rules local settings",
+      "root notice file",
+      "public repo scrub plan",
+      "phase 108 tasks"
+    ],
+    "key_topics": [
+      "public",
+      "scrub",
+      "apache",
+      "license",
+      "notice",
+      "filing",
+      "settings"
+    ],
+    "importance_tier": "important",
+    "status": "built",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md",
+      "scripts/done-check.sh",
+      "scripts/file_new_meeting.py",
+      "local-settings.example.json",
+      "NOTICE",
+      "scripts/check_licenses.sh",
+      "app/fork/conversion/convention_check.py",
+      "app/muesli-native/sources/muesli-native-app/about-acknowledgements.swift"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "checklist.md",
+        "kind": "doc",
+        "path": "checklist.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "goal.md",
+        "kind": "doc",
+        "path": "goal.md",
+        "source": "derived"
+      }
+    ]
+  }
+}

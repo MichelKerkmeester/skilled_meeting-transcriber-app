@@ -1,0 +1,25 @@
+{
+  "specFolder": "system/010-app-fork-improvements/056-raycast-models-list",
+  "description": "Models as one searchable Raycast list grouped by category, a status chip per row and the selected model in a detail pane, with Return and Command-K actions",
+  "keywords": [
+    "raycast",
+    "muesli",
+    "models",
+    "list",
+    "detail pane",
+    "status chip",
+    "download",
+    "layout"
+  ],
+  "lastUpdated": "2026-12-12T18:00:00.000Z",
+  "specId": "056",
+  "folderSlug": "raycast-models-list",
+  "parentChain": [
+    "personal",
+    "muesli",
+    "010-app-fork-improvements"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

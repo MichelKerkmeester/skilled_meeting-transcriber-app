@@ -1,0 +1,232 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/021-readmes-architecture",
+  "spec_folder": "system/010-app-fork-improvements/021-readmes-architecture",
+  "parent_id": "system/010-app-fork-improvements",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "readmes architecture",
+      "phase 21 readmes architecture",
+      "readmes architecture plan",
+      "readmes architecture tasks",
+      "readmes architecture acceptance criteria",
+      "packet goal",
+      "durable directive",
+      "completion criteria",
+      "goal binding",
+      "readmes architecture implementation summary"
+    ],
+    "key_topics": [
+      "readmes",
+      "architecture",
+      "phase",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "packet",
+      "goal",
+      "durable",
+      "directive",
+      "completion"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      "muesli-app/ARCHITECTURE.md",
+      "scratch/landed-paths.txt",
+      "muesli-app/native/muesli-native/Package.swift",
+      "muesli-app/native/ai-elements-swift/Package.swift",
+      "muesli-app/fork/conversion/fork-delta.txt",
+      "muesli-app/fork/README.md",
+      "references/system-map.md",
+      "references/history-and-open-items.md",
+      "scripts/fork.sh",
+      "scratch/manifest_proof.py",
+      "scratch/gate-review.txt",
+      "scratch/review-triage.txt",
+      "scratch/state.md",
+      ".skilled/skills/sk-doc/sk-create-readme/SKILL.md"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "goal.md",
+        "kind": "doc",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "ARCHITECTURE.md",
+        "kind": "doc",
+        "path": "muesli-app/ARCHITECTURE.md",
+        "source": "derived"
+      },
+      {
+        "name": "landed-paths.txt",
+        "kind": "file",
+        "path": "scratch/landed-paths.txt",
+        "source": "derived"
+      },
+      {
+        "name": "Package.swift",
+        "kind": "file",
+        "path": "muesli-app/native/muesli-native/Package.swift",
+        "source": "derived"
+      },
+      {
+        "name": "fork-delta.txt",
+        "kind": "file",
+        "path": "muesli-app/fork/conversion/fork-delta.txt",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": "muesli-app/fork/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "system-map.md",
+        "kind": "doc",
+        "path": "references/system-map.md",
+        "source": "derived"
+      },
+      {
+        "name": "history-and-open-items.md",
+        "kind": "doc",
+        "path": "references/history-and-open-items.md",
+        "source": "derived"
+      },
+      {
+        "name": "fork.sh",
+        "kind": "script",
+        "path": "scripts/fork.sh",
+        "source": "derived"
+      },
+      {
+        "name": "manifest_proof.py",
+        "kind": "file",
+        "path": "scratch/manifest_proof.py",
+        "source": "derived"
+      },
+      {
+        "name": "gate-review.txt",
+        "kind": "file",
+        "path": "scratch/gate-review.txt",
+        "source": "derived"
+      },
+      {
+        "name": "review-triage.txt",
+        "kind": "file",
+        "path": "scratch/review-triage.txt",
+        "source": "derived"
+      },
+      {
+        "name": "state.md",
+        "kind": "doc",
+        "path": "scratch/state.md",
+        "source": "derived"
+      },
+      {
+        "name": "SKILL.md",
+        "kind": "doc",
+        "path": ".skilled/skills/sk-doc/sk-create-readme/SKILL.md",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase Context This",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Scope Boundary",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "A reader who opens `sources/muesli-native-app` finds 363 Swift files and no orientation",
+    "created_at": "2026-12-06T15:19:35Z",
+    "last_save_at": "2026-12-14T19:59:18.335Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:e036135fd9c7180f5a5d22d935a90e588938904f4194bc89f4afa7330b3e8df8",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "e5ecadb81bb84197be6eaec6cd5f407a3b2e2f177fe7c102e7a136a20cb513bb",
+      "plan.md": "c3c72ab7606bde3c0c65c9ac14631f42defe3d0f0ee2ce843b85821478e1c7b3",
+      "tasks.md": "85beee451d5e499c22a4b394041ce9e9db421e40a88666fd90f828e09efa878d",
+      "implementation-summary.md": "f7a849474340a44d7db26a92e8a349b084658edf994a8739c43e2aca2b63884c"
+    },
+    "last_active_at": null
+  }
+}

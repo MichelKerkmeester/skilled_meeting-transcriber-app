@@ -1,0 +1,21 @@
+{
+  "level": "2",
+  "specFolder": "system/010-app-fork-improvements/009-chunk-rotation-word-splits",
+  "description": "Phase 9: chunk-rotation-word-splits",
+  "keywords": [
+    "phase",
+    "chunk-rotation-word-splits"
+  ],
+  "lastUpdated": "2026-12-05T11:31:28.654Z",
+  "specId": "009",
+  "folderSlug": "chunk-rotation-word-splits",
+  "parentChain": [
+    "personal",
+    "muesli",
+    "010-app-fork-improvements"
+  ],
+  "memorySequence": 1,
+  "memoryNameHistory": [
+    "05-12-26_12-31__planned-phase-009-chunk-rotation-word-splits-spec.md"
+  ]
+}

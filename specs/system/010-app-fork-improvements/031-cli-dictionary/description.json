@@ -1,0 +1,23 @@
+{
+  "level": "3",
+  "specFolder": "system/010-app-fork-improvements/031-cli-dictionary",
+  "description": "Phase 31: cli-dictionary",
+  "keywords": [
+    "phase",
+    "cli-dictionary"
+  ],
+  "lastUpdated": "2026-12-10T17:24:59.080Z",
+  "specId": "031",
+  "folderSlug": "cli-dictionary",
+  "parentChain": [
+    "personal",
+    "muesli",
+    "010-app-fork-improvements"
+  ],
+  "memorySequence": 3,
+  "memoryNameHistory": [
+    "10-12-26_16-28__the-loop-clone-was-replayed-from-transcripts.md",
+    "10-12-26_16-42__records-the-operator-choice-that-rebuilt-the-loop.md",
+    "10-12-26_18-24__recorded-the-operator-answer-to-add-the-replay.md"
+  ]
+}

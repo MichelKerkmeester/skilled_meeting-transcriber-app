@@ -1,0 +1,234 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/071-models-list-row-fields",
+  "spec_folder": "system/010-app-fork-improvements/071-models-list-row-fields",
+  "parent_id": "system/010-app-fork-improvements",
+  "children_ids": [],
+  "migrated": true,
+  "migration_source": "legacy",
+  "manual": {
+    "depends_on": [
+      {
+        "packet_id": "system/010-app-fork-improvements/056-raycast-models-list",
+        "reason": "This packet restates the row order and the status chip that packet introduced.",
+        "source": "spec.md",
+        "spec_folder": "system/010-app-fork-improvements/056-raycast-models-list",
+        "title": "raycast-models-list"
+      }
+    ],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "models list row fields",
+      "phase 71 models list",
+      "status pill before name",
+      "model language chip",
+      "model precision chip",
+      "models row settings",
+      "models list row fields plan",
+      "models list row fields tasks",
+      "models list row fields acceptance criteria",
+      "models row chips acceptance criteria",
+      "packet goal",
+      "durable directive"
+    ],
+    "key_topics": [
+      "models",
+      "list",
+      "row",
+      "fields",
+      "phase",
+      "status",
+      "pill",
+      "name",
+      "model",
+      "language",
+      "chip",
+      "precision"
+    ],
+    "importance_tier": "normal",
+    "status": "planned",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "scripts/fork.sh",
+      "context/README.md",
+      "context/CleanShot 2026-12-14 at 16.29.14.png",
+      "context/CleanShot 2026-12-14 at 16.30.08.png",
+      "specs/system/010-app-fork-improvements/059-ui-ux-improvement-loop/scripts/gate.sh"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "goal.md",
+        "kind": "doc",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "fork.sh",
+        "kind": "script",
+        "path": "scripts/fork.sh",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": "context/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "CleanShot 2026-12-14 at 16.29.14.png",
+        "kind": "file",
+        "path": "context/CleanShot 2026-12-14 at 16.29.14.png",
+        "source": "derived"
+      },
+      {
+        "name": "CleanShot 2026-12-14 at 16.30.08.png",
+        "kind": "file",
+        "path": "context/CleanShot 2026-12-14 at 16.30.08.png",
+        "source": "derived"
+      },
+      {
+        "name": "gate.sh",
+        "kind": "script",
+        "path": "specs/system/010-app-fork-improvements/059-ui-ux-improvement-loop/scripts/gate.sh",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "The Models",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase Context",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Scope Boundary",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Swift Testing",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Overview The",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "The Bodhan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Q1",
+        "kind": "key_phrase",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Format",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Notation",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "A Models row reads glyph, name, then the size and the status pill at the far right",
+    "created_at": "2026-12-14T17:00:00.000Z",
+    "last_save_at": "2026-12-16T05:07:17.478Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": "2026-12-14T17:00:00.000Z",
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:ae400b18a559a74f94bd89d45d94338b9cd75804a4589340204980fe11b12725",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "44b4f4e1687cc82a8cafba1b699fc1d127858d6b2ca74d439d7e5a4d7971ec19",
+      "plan.md": "ea5cf413c0f0f120acebd15c11750727ee14614de47a557df03760dcb71984c3",
+      "tasks.md": "40fb29f8016ae706d92794a60aa927f6c1efb9eca5a2c2aba01c2b877f687d7a",
+      "implementation-summary.md": "93ad0fb459d0e5b17dc000c5b99b77269501ded8f04970ed703b733023900d9e"
+    },
+    "last_active_at": null
+  }
+}

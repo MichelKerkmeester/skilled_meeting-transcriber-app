@@ -1,0 +1,219 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/027-speaker-identification-research",
+  "spec_folder": "system/010-app-fork-improvements/027-speaker-identification-research",
+  "parent_id": "system/010-app-fork-improvements",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "speaker identification research",
+      "phase 27 speaker identification research",
+      "speaker identification research plan",
+      "speaker identification research tasks",
+      "speaker identification research goal",
+      "speaker identification research summary",
+      "phase 27 research results"
+    ],
+    "key_topics": [
+      "speaker",
+      "identification",
+      "research",
+      "phase",
+      "plan",
+      "tasks",
+      "goal",
+      "summary",
+      "results",
+      "muesli",
+      "separates",
+      "speakers"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "goal.md",
+      "implementation-summary.md",
+      "research/research.md",
+      "research/fanout-config.json",
+      "research_archive/20261207T102000Z/research.md",
+      "muesli-app/database-schema.md"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "goal.md",
+        "kind": "doc",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "research.md",
+        "kind": "doc",
+        "path": "research/research.md",
+        "source": "derived"
+      },
+      {
+        "name": "fanout-config.json",
+        "kind": "config",
+        "path": "research/fanout-config.json",
+        "source": "derived"
+      },
+      {
+        "name": "database-schema.md",
+        "kind": "doc",
+        "path": "muesli-app/database-schema.md",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Status Draft",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase Context This",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Scope Boundary",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Overview Two",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Pattern Fan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Key Components",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Data Flow Each",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Format",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Notation",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Completion Criteria",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "the",
+        "kind": "key_phrase",
+        "path": "tasks.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "Muesli separates speakers in a meeting but does not know who they are",
+    "created_at": "2026-12-07T09:52:34Z",
+    "last_save_at": "2026-12-14T19:59:19.527Z",
+    "save_lineage": "same_pass",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "goal.md",
+      "implementation-summary.md",
+      "research/research.md"
+    ],
+    "source_fingerprint": "sha256:517c9bb263f0d78df9edbebe125a06a0b7c4ab837d8da53747169889d4dac2dd",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "5a373890311fb0c3e4bc8521be04a139ddaa2cb0f868a8bf55d527f84de50651",
+      "plan.md": "a46d406562a989b81b18aa9f6dd5968655b8a552aea449f71d3333627af7427f",
+      "tasks.md": "29bf384660197ade3f74c47e590f187a3003fa26993db18dadbcfa49cb9ecb66",
+      "implementation-summary.md": "28134ea8ed9d650d9b3f240e8b78ce82396d48b2e14e4860ad1959c8b5150fa4",
+      "research/research.md": "61585fb54f8cd3e5eb7acdd0d66077b86001c4abcfb36a525f9172b5fbf68f63"
+    },
+    "last_active_at": null
+  }
+}

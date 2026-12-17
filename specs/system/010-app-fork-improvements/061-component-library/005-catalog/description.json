@@ -1,0 +1,25 @@
+{
+  "specFolder": "system/010-app-fork-improvements/061-component-library/005-catalog",
+  "description": "Phase 5: Catalog. A render sheet that shows every component in every variant, size and state, grouped by tier on the contact sheet, and a test that fails when a component lacks a gallery or a doc page.",
+  "keywords": [
+    "muesli",
+    "component",
+    "render",
+    "sheet",
+    "muesli",
+    "component",
+    "library"
+  ],
+  "lastUpdated": "2026-12-13T16:50:15.105Z",
+  "specId": "005",
+  "folderSlug": "catalog",
+  "parentChain": [
+    "personal",
+    "muesli",
+    "010-app-fork-improvements",
+    "061-component-library"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "1"
+}

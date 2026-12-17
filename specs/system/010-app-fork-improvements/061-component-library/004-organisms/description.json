@@ -1,0 +1,24 @@
+{
+  "specFolder": "system/010-app-fork-improvements/061-component-library/004-organisms",
+  "description": "Phase 4: Organisms. Cards, the action bar, the action panel, the player controls and the list screen shell each come from one component, and every hand-built copy is moved onto it.",
+  "keywords": [
+    "muesli",
+    "organism",
+    "components",
+    "muesli",
+    "component",
+    "library"
+  ],
+  "lastUpdated": "2026-12-13T16:50:14.192Z",
+  "specId": "004",
+  "folderSlug": "organisms",
+  "parentChain": [
+    "personal",
+    "muesli",
+    "010-app-fork-improvements",
+    "061-component-library"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "1"
+}

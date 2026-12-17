@@ -1,0 +1,65 @@
+---
+title: "Skilled Transcriber App Changelog"
+description: "Release notes for the Skilled Transcriber app in app/, one file per release."
+trigger_phrases:
+  - "Skilled Transcriber app changelog"
+  - "Skilled Transcriber app release notes"
+---
+
+# Changelog
+
+> Release notes for the Skilled Transcriber app in `app/`, one file per release.
+
+---
+
+## 1. OVERVIEW
+
+Each app release gets one file named after its version, such as `v0.1.0.0.md`. The file lists the app changes that landed on `main` since the last entry. The skill in the folder root keeps its own notes in [`../../changelog/`](../../changelog/).
+
+The files follow the format of `sk-create-changelog` in the Skilled repository. A small release uses the compact shape: a short summary, `What's New at a Glance` and `Upgrade`. A large one uses the expanded shape, with topical sections, `How It Was Checked` and `Upgrade Notes`.
+
+The upstream Muesli project keeps its own release history on its [releases page](https://github.com/Muesli-HQ/muesli/releases). These files cover only what the app changes.
+
+---
+
+## 2. VERSION SCHEME
+
+Skilled Transcriber has its own pre-release version line, starting at `v0.1.0.0`. The build script sets the bundle version from `DEFAULT_APP_VERSION` in `app/scripts/build_native_app.sh`. Each release file carries the same number. About, `status` and the diagnostics report the version in the file name.
+
+Each release raises the third segment and resets the fourth: `v0.1.0.0`, `v0.1.1.0`, `v0.1.2.0` and so on. The fourth segment is a build step for a hotfix.
+
+The app builds on upstream Muesli `v0.8.6` as its historical base, noted here once. Upstream Muesli is an ideas reference only and is never merged into the app source.
+
+---
+
+## 3. CONTENTS
+
+| File | Release |
+| --- | --- |
+| [`v0.1.0.0.md`](./v0.1.0.0.md) | Skilled Transcriber v0.1.0.0, the Raycast redesign: Dark only, keyboard-first lists, an action panel on every screen and a new sidebar |
+| [`v0.1.1.0.md`](./v0.1.1.0.md) | Skilled Transcriber v0.1.1.0, public README and docs marketing, microphone bleed filtering and transcript repair, Models row fields, the Meeting now overlay, Today card action buttons, a Meetings list grouping toggle, the chat in a compact separate window and call-end detection, split recording, item context menus, finished meetings folded in the Today band and a structured templates page: the root front page, screenshot library wiring, the stale-image check, rebranded docs, and the status column and Language and Precision chips on each Models row, and the full-window meeting prompt |
+
+Changes from before the Raycast redesign are not listed here. They live in the history table of [`../fork/README.md`](../fork/README.md) and in the git log.
+
+---
+
+## 4. USAGE
+
+Add a file for each app release, with the frontmatter block first. Check the shape from the Skilled repository root:
+
+```bash
+python3 .skilled/skills/sk-doc/sk-create-changelog/scripts/check_changelog_shape.py "<path to this folder>"/*.md
+```
+
+Expected output: one `PASS` line per file and `fail=0` in the summary.
+
+---
+
+## 5. RELATED RESOURCES
+
+| Resource | What it is |
+| --- | --- |
+| [`../README.md`](../README.md) | The app's front page |
+| [`../fork/README.md`](../fork/README.md) | The fork layer: the app features, markers and `fork.sh` |
+| [`../../changelog/README.md`](../../changelog/README.md) | The skill's own release notes |
+| [Skilled](https://github.com/MichelKerkmeester/skilled-agent-harness_spec-driven-loops) | The framework whose changelog standard these files follow |

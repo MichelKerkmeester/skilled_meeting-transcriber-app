@@ -1,0 +1,6 @@
+Test run with 2329 tests in 218 suites passed
+SCREENSHOT-RENDER wrote 172 pictures
+catalog: entries=276 anchors=991 violations=1
+playbook: scenarios=276 entries=276 violations=0
+convention: violations=21
+convention tests: violations=0

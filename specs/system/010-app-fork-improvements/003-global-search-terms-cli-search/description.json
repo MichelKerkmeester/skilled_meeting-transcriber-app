@@ -1,0 +1,21 @@
+{
+  "level": "2",
+  "specFolder": "system/010-app-fork-improvements/003-global-search-terms-cli-search",
+  "description": "Phase 3: global-search-terms-cli-search",
+  "keywords": [
+    "phase",
+    "global-search-terms-cli-search"
+  ],
+  "lastUpdated": "2026-12-05T11:31:23.098Z",
+  "specId": "003",
+  "folderSlug": "global-search-terms-cli-search",
+  "parentChain": [
+    "personal",
+    "muesli",
+    "010-app-fork-improvements"
+  ],
+  "memorySequence": 1,
+  "memoryNameHistory": [
+    "05-12-26_12-31__planned-phase-003-global-search-terms-cli-search.md"
+  ]
+}

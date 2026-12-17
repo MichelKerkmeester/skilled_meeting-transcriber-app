@@ -1,0 +1,21 @@
+{
+  "level": "2",
+  "specFolder": "system/010-app-fork-improvements/004-template-transfer-snapshot-fallback",
+  "description": "Phase 4: template-transfer-snapshot-fallback",
+  "keywords": [
+    "phase",
+    "template-transfer-snapshot-fallback"
+  ],
+  "lastUpdated": "2026-12-05T11:31:23.697Z",
+  "specId": "004",
+  "folderSlug": "template-transfer-snapshot-fallback",
+  "parentChain": [
+    "personal",
+    "muesli",
+    "010-app-fork-improvements"
+  ],
+  "memorySequence": 1,
+  "memoryNameHistory": [
+    "05-12-26_12-31__planned-phase-004-template-transfer-snapshot.md"
+  ]
+}

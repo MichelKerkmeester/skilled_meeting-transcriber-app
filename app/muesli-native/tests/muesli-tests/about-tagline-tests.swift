@@ -1,0 +1,48 @@
+// ───────────────────────────────────────────────────────────────
+// MODULE: About Tagline Tests
+// ───────────────────────────────────────────────────────────────
+// SPDX-License-Identifier: Apache-2.0
+import Foundation
+import Testing
+@testable import MuesliNativeApp
+
+@Suite("About tagline")
+struct AboutTaglineTests {
+    private static var appRoot: URL {
+        URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+    }
+
+    @Test("About tagline equals the picked public tagline and is shown under the title")
+    func taglineMatchesPickedCopy() throws {
+        let picked = "Private meeting transcription and dictation for your Mac."
+        #expect(AboutView.tagline == picked)
+        let about = try String(
+            contentsOf: Self.appRoot
+                .appendingPathComponent("muesli-native")
+                .appendingPathComponent("sources")
+                .appendingPathComponent("muesli-native-app")
+                .appendingPathComponent("about-view.swift"),
+            encoding: .utf8
+        )
+        #expect(about.contains("PageHeader(\"About \\(appName)\", subtitle: Self.tagline)"))
+    }
+
+    @Test("onboarding welcome shows the same tagline constant as About")
+    func onboardingSharesTheTagline() throws {
+        #expect(AppIdentity.tagline == AboutView.tagline)
+        let onboarding = try String(
+            contentsOf: Self.appRoot
+                .appendingPathComponent("muesli-native")
+                .appendingPathComponent("sources")
+                .appendingPathComponent("muesli-native-app")
+                .appendingPathComponent("onboarding-view.swift"),
+            encoding: .utf8
+        )
+        #expect(onboarding.contains("Text(AppIdentity.tagline)"))
+        #expect(!onboarding.contains("Local-first dictation and meeting transcription for macOS."))
+    }
+}

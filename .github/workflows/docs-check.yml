@@ -1,0 +1,50 @@
+---
+name: Docs Check
+
+# The README embeds the fixture-only screenshot library directly. A UI change
+# that lands without a re-render leaves the README stale, so this job fails the
+# pull request until the screenshots and index are re-rendered together.
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'README.md'
+      - 'app/README.md'
+      - 'app/assets/screenshots/**'
+      - 'app/muesli-native/sources/muesli-native-app/**'
+      - 'app/fork/conversion/check_readme_images.py'
+      - '.github/workflows/docs-check.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'README.md'
+      - 'app/README.md'
+      - 'app/assets/screenshots/**'
+      - 'app/muesli-native/sources/muesli-native-app/**'
+      - 'app/fork/conversion/check_readme_images.py'
+      - '.github/workflows/docs-check.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  docs-check:
+    name: README screenshots check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+
+      - name: Check README images against the screenshot library
+        run: python3 -I app/fork/conversion/check_readme_images.py --root .

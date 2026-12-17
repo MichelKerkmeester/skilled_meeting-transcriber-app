@@ -1,0 +1,25 @@
+{
+  "specFolder": "system/010-app-fork-improvements/055-raycast-dictionary-list",
+  "description": "The Dictionary as the approved option 2A: a Raycast one-line list with a plain search bar and scope chip, inline editing on Return, a Command-K panel per word and multi-select with a bulk bar",
+  "keywords": [
+    "raycast",
+    "muesli",
+    "dictionary",
+    "one-line list",
+    "inline edit",
+    "bulk bar",
+    "action panel",
+    "layout"
+  ],
+  "lastUpdated": "2026-12-12T17:45:00.000Z",
+  "specId": "055",
+  "folderSlug": "raycast-dictionary-list",
+  "parentChain": [
+    "personal",
+    "muesli",
+    "010-app-fork-improvements"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

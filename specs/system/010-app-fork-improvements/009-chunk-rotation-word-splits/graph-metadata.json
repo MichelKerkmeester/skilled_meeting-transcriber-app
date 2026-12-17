@@ -1,0 +1,225 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/009-chunk-rotation-word-splits",
+  "spec_folder": "system/010-app-fork-improvements/009-chunk-rotation-word-splits",
+  "parent_id": "system/010-app-fork-improvements",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "chunk rotation word splits",
+      "phase 9 chunk rotation word splits",
+      "chunk rotation word splits plan",
+      "chunk rotation word splits tasks",
+      "chunk rotation word splits acceptance criteria",
+      "packet goal",
+      "durable directive",
+      "completion criteria",
+      "goal binding",
+      "chunk rotation word splits implementation summary"
+    ],
+    "key_topics": [
+      "chunk",
+      "rotation",
+      "word",
+      "splits",
+      "phase",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "packet",
+      "goal",
+      "durable"
+    ],
+    "importance_tier": "normal",
+    "status": "draft",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      "muesli-app/fork/markers.json",
+      "muesli-app/fork/README.md",
+      "scripts/fork.sh",
+      "references/history-and-open-items.md",
+      "scratch/baseline.txt",
+      "scripts/file_new_meeting.py",
+      "specs/system/010-app-fork-improvements/010-meeting-chat-cap-stop-words/scratch/install-C.txt"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "goal.md",
+        "kind": "doc",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "markers.json",
+        "kind": "config",
+        "path": "muesli-app/fork/markers.json",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": "muesli-app/fork/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "fork.sh",
+        "kind": "script",
+        "path": "scripts/fork.sh",
+        "source": "derived"
+      },
+      {
+        "name": "history-and-open-items.md",
+        "kind": "doc",
+        "path": "references/history-and-open-items.md",
+        "source": "derived"
+      },
+      {
+        "name": "baseline.txt",
+        "kind": "file",
+        "path": "scratch/baseline.txt",
+        "source": "derived"
+      },
+      {
+        "name": "file_new_meeting.py",
+        "kind": "file",
+        "path": "scripts/file_new_meeting.py",
+        "source": "derived"
+      },
+      {
+        "name": "install-C.txt",
+        "kind": "file",
+        "path": "specs/system/010-app-fork-improvements/010-meeting-chat-cap-stop-words/scratch/install-C.txt",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase Context This",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Scope Boundary",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Swift Testing",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Overview Teach",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Pattern Deferred",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "`StreamingVadController` rotates the audio chunk when speech ends, and also every 5 seconds whatever is being said (`StreamingVadController.swift:38-47,139-153`)",
+    "created_at": "2026-12-05T11:11:25Z",
+    "last_save_at": "2026-12-14T19:59:14.261Z",
+    "save_lineage": "same_pass",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:f28df583e55b4e892a346103b76e6016bae008004706580a3dbdf6f4bf8073af",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "a9bce1a2a27b797428197cd551b0538ce384b314f471fbb4ebb253e80e9f65fc",
+      "plan.md": "044683ed62bb328a27d88f4b7690b224736e8826083f1b3819f67ad105041841",
+      "tasks.md": "b41f2146e08737b35560797c59d1b43c6f710049b1b9cbd728213b9bed95254a",
+      "implementation-summary.md": "525f6d4be996a739d4c7796fbf3af5910cd684a00bd541c8721b9eb579cfbb5e"
+    },
+    "last_active_at": null
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "level": "2",
+  "specFolder": "system/011-fork-patch-deep-review",
+  "description": "Deep review of the shipped Muesli fork patches 0003 to 0008",
+  "keywords": [
+    "deep",
+    "review",
+    "shipped",
+    "muesli",
+    "fork",
+    "patches"
+  ],
+  "lastUpdated": "2026-12-05T20:40:00.700Z",
+  "specId": "011",
+  "folderSlug": "fork-patch-deep-review",
+  "parentChain": [
+    "personal",
+    "muesli"
+  ],
+  "memorySequence": 1,
+  "memoryNameHistory": [
+    "05-12-26_21-40__fan-out-deep-review-of-muesli-fork-patches-0003.md"
+  ]
+}

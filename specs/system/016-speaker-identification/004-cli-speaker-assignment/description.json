@@ -1,0 +1,21 @@
+{
+  "level": "3",
+  "specFolder": "system/016-speaker-identification/004-cli-speaker-assignment",
+  "description": "Phase 4: cli-speaker-assignment",
+  "keywords": [
+    "phase",
+    "cli-speaker-assignment"
+  ],
+  "lastUpdated": "2026-12-10T15:28:18.181Z",
+  "specId": "004",
+  "folderSlug": "cli-speaker-assignment",
+  "parentChain": [
+    "personal",
+    "muesli",
+    "016-speaker-identification"
+  ],
+  "memorySequence": 1,
+  "memoryNameHistory": [
+    "10-12-26_16-28__the-loop-patch-was-merged-into-the-main-tree-with.md"
+  ]
+}

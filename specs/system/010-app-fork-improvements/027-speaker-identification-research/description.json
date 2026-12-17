@@ -1,0 +1,26 @@
+{
+  "level": "1",
+  "specFolder": "system/010-app-fork-improvements/027-speaker-identification-research",
+  "description": "Muesli separates speakers in a meeting but does not know who they are",
+  "keywords": [
+    "muesli",
+    "separates",
+    "speakers",
+    "meeting",
+    "know"
+  ],
+  "lastUpdated": "2026-12-07T10:41:03.518Z",
+  "specId": "027",
+  "folderSlug": "speaker-identification-research",
+  "parentChain": [
+    "personal",
+    "muesli",
+    "010-app-fork-improvements"
+  ],
+  "memorySequence": 3,
+  "memoryNameHistory": [
+    "07-12-26_11-12__deep-research-on-speaker-identification-completed.md",
+    "07-12-26_11-12__deep-research-on-speaker-identification-completed.md",
+    "07-12-26_11-41__second-deep-research-run-merged-with-the-first.md"
+  ]
+}

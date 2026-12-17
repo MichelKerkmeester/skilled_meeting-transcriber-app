@@ -1,0 +1,21 @@
+{
+  "level": "2",
+  "specFolder": "system/010-app-fork-improvements/028-native-folder-names",
+  "description": "Phase 28: native-folder-names",
+  "keywords": [
+    "phase",
+    "native-folder-names"
+  ],
+  "lastUpdated": "2026-12-07T18:36:49.452Z",
+  "specId": "028",
+  "folderSlug": "native-folder-names",
+  "parentChain": [
+    "personal",
+    "muesli",
+    "010-app-fork-improvements"
+  ],
+  "memorySequence": 1,
+  "memoryNameHistory": [
+    "07-12-26_19-36__built-phase-028-in-the-working-tree-unstaged-the.md"
+  ]
+}

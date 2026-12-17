@@ -1,0 +1,159 @@
+---
+title: "muesli-native-app: macOS App Target"
+description: "Source folder of the MuesliNativeApp target, holding app startup, the central controller, feature controllers and the SwiftUI windows."
+trigger_phrases:
+  - "muesli native app target"
+  - "menu bar app startup"
+  - "dictation and meeting controllers"
+  - "dashboard and settings views"
+version: 1.0.0.0
+---
+
+# muesli-native-app: macOS App Target
+
+---
+
+## 1. OVERVIEW
+
+`muesli-native-app/` is the source folder of the `MuesliNativeApp` target. The package manifest two folders up, `../../Package.swift`, declares that target with the source path `sources/muesli-native-app`, declares the bundled resources under `resources/` and lists the package dependencies. The `MuesliNativeAppShell` executable target depends on this target and calls the `run` method on `MuesliAppEntry` at launch.
+
+The folder holds the app lifecycle, the `MuesliController` that coordinates the services, the observable `AppState` and the SwiftUI views that render the dashboard, the dictation and meeting screens and the settings panes. It also holds the local and hosted transcription backends, the meeting chat client and tools, the computer use executor and the CloudKit sync engine. Files import `MuesliCore` for shared records, configuration and storage.
+
+---
+
+## 2. STARTUP FLOW
+
+`app-entry.swift` holds the code that runs at launch. The shell target calls `run` on `MuesliAppEntry`, which creates `NSApplication`, assigns `AppDelegate` and enters `NSApplicationMain`.
+
+```text
+MuesliNativeAppShell (executable target)
+                  │
+                  ▼
+┌──────────────────────────────────┐
+│ MuesliAppEntry.run()             │
+└─────────────────┬────────────────┘
+                  ▼
+┌──────────────────────────────────┐
+│ AppDelegate                      │
+│ applicationDidFinishLaunching    │
+└─────────────────┬────────────────┘
+                  ▼
+┌──────────────────────────────────┐
+│ RuntimePaths.resolve()           │
+│ AppFonts.registerIfNeeded        │
+└─────────────────┬────────────────┘
+                  ▼
+┌──────────────────────────────────┐
+│ MuesliController(runtime:)       │
+│ controller.start()               │
+└─────────────────┬────────────────┘
+                  ▼
+┌──────────────────────────────────┐
+│ AppState                         │
+└──────────────────────────────────┘
+```
+
+`applicationDidFinishLaunching` resolves `RuntimePaths`, registers `AppFonts`, creates a `MuesliController` with the resolved runtime paths and calls `controller.start()`. It creates a `SPUStandardUpdaterController` only when the bundle sets a nonempty `SUFeedURL`. When `RuntimePaths.resolve()` throws, the delegate shows an alert and calls `ApplicationTermination.request()`. `applicationShouldTerminate` runs `controller.shutdown()` inside `ShutdownDeadline.run(seconds:)` and replies to AppKit from a task.
+
+---
+
+## 3. DIRECTORY TREE
+
+```text
+muesli-native-app/
++-- app-entry.swift                 # Startup entry from the shell target
++-- app-delegate.swift              # Launch, menus, termination
++-- muesli-controller.swift         # Central app controller
++-- app-state.swift                 # Observable view state
++-- config-store.swift              # Config load and save
++-- runtime-paths.swift             # Bundle and dev asset paths
++-- app-fonts.swift                 # Bundled font registration
++-- dashboard-root-view.swift       # Window root and tab switching
++-- sidebar-view.swift              # Sidebar sections, rows and folders
++-- settings-view.swift             # Settings panes
++-- meeting-session.swift           # Meeting chunk collection and result
++-- transcription-runtime.swift     # Speech results and coordinator
++-- resources/                      # Bundled app resources
+|   +-- fonts/                      # Inter font files
+|   `-- licenses/                   # Bundled license texts
+`-- README.md
+```
+
+The tree shows the main entries. The folder holds more files than it lists.
+
+---
+
+## 4. KEY FILES
+
+| File | Responsibility |
+|---|---|
+| `app-entry.swift` | Defines `MuesliAppEntry` with the `run` method. Creates `NSApplication`, installs `AppDelegate` and calls `NSApplicationMain`. |
+| `app-delegate.swift` | Defines `AppDelegate`, `SparkleUpdateDelegate` and `UpdateFailureGuidance`. Handles launch, menus, reopen and termination. |
+| `muesli-controller.swift` | Defines `MuesliController`. Owns the config store, dictation, meeting recording, hotkey monitors, the floating indicator and the meeting chat coordinator. |
+| `app-state.swift` | Defines `AppState` and the navigation enums `DashboardTab`, `SettingsPane`, `ModelsCategory` and `MeetingsNavigationState`. |
+| `config-store.swift` | Defines `ConfigStore`. Loads and saves the app configuration and keeps API keys in a `CredentialVault`. |
+| `runtime-paths.swift` | Defines `RuntimePaths.resolve()`. Reads bundle resources or searches parent folders for a development asset root. |
+| `app-fonts.swift` | Defines `AppFonts`. Registers the Inter faces from `resources/fonts`, turns on tabular figures and caches `NSFont` instances. |
+| `design-system/tokens/muesli-palette.swift` | Defines `MuesliPalette`, the raw values the semantic roles read. |
+| `design-system/tokens/muesli-theme.swift` | Defines `MuesliTheme` colors and text styles plus the one dark appearance name. |
+| `muesli-page-layout.swift` | Defines `PageTitle`, `PageHeader` and `muesliPage`, the shared page column. |
+| `muesli-setting.swift` | Defines `MuesliSetting` and the `apply` function in `MuesliSettings`. The apply path checks a selection before the setter runs and verifies the saved value. |
+| `muesli-settings-definitions.swift` | Adds the `MuesliSetting` definitions to `MuesliController` so the settings UI and the voice tools share one catalog. |
+| `dashboard-root-view.swift` | Defines `DashboardRootView`. Switches the selected `DashboardTab` into a detail view, keeps the one chat composer and the Meetings action bar on the bottom edge, and presents the global search overlay, the feature tour overlay and the incident sheet. |
+| `meetings-view.swift` | Defines `MeetingsView`: the Meetings list with its search row and scope menu (folders, sources, the activity scopes and People), the gray line of figures with Privacy and the date range, Today band, one-line rows, detail pane with its Copy summary button, action panel and keys, the meetings column beside an open meeting with its keys and its remembered width, and `MeetingBrowserLogic` for filtering, sorting and day groups. |
+| `activity-feed-view.swift` | Defines `ActivityFeedView`, the Meetings page while its scope is an activity: meetings, dictations, Cotypist runs, Quill conversations and Vidshots in one day-grouped keyboard list with search, origin, app, Privacy and date controls; also the Vidshots page and its rows. `MeetingsActivityScope` and `MeetingsActivityActions` in `meetings-list-layout.swift` hold its scopes and its shared Command-K entries. |
+| `meetings-column.swift` | Defines `MeetingsColumn`, `MeetingsColumnLogic` and `MeetingsColumnResizeHandle`: the narrow list of meetings beside an open meeting page, its default, dragged and stored width with its limits, its narrow-page rule, its step and toggle keys, its row accessories and the trailing hairline the mouse drags to resize it. |
+| `muesli-list-components.swift` | The keyboard list pieces every list screen shares: `MuesliShortcut`, `MuesliKeyCap`, `MuesliListRow`, `MuesliActionBar` and `MuesliActionPanel`. |
+| `muesli-search-bar.swift` | `MuesliSearchBar` and `MuesliSearchField`, the one search bar of every list screen, with `MuesliSearchFieldLogic` for Escape and `MuesliMatchCount` for the "N matches" accessory. See the API below. |
+| `activity-list-layout.swift` | The pure rules of the Meetings activity feed and the Dictations list: their shortcuts, one row per activity, the Return action, the panel actions, the key routing, the gray stats line, the bar notice and the paste to the front app. |
+| `activity-list-components.swift` | What the activity feed and the Dictations list share in views: `ActivityListModel` with its key handling, `ActivityRowView`, the details under a row, the action panel overlay, and the statline controls (`PrivacyStatlineControl`, `StatlineDateMenu`, `StatlineSwitchStyle`) of the Meetings gray line. |
+| `global-search-layout.swift` | The pure rules of the global search panel: `GlobalSearchScope` for the scope menu, `GlobalSearchSort`, one-line rows with their match counts, the count line, the action panel items, the key routing and `GlobalSearchTransition` for the fade. |
+| `global-search-panel.swift` | `GlobalSearchPanel` and `GlobalSearchOverlay`, which floats the panel over the dimmed window with an opacity fade, plus `GlobalSearchPresentation` for results, sort and people counts. |
+| `sidebar-order.swift` | `SidebarOrder` with the saved order, `SidebarSection` with the Library, Capture and App headers, `SidebarShortcuts` with the View menu keys the rows show and the drag and drop reorder modifiers. |
+| `muesli-list-keyboard.swift` | `MuesliListSelection`, `MuesliKeyRouting` and `MuesliKeyMonitor`: moving a list selection, keeping it through a refresh and taking only the keys no menu item owns. A monitor stands aside while `muesliKeyMonitorsSuspended` is set under a floating panel. |
+| `settings-view.swift` | Defines `SettingsView` and the controls for each `SettingsPane`. |
+| `meeting-session.swift` | Defines `MeetingChunkCollector`, `MeetingSessionResult` and `MeetingSession`. |
+| `meeting-detail-view.swift` | Defines `MeetingDetailView` with the notes and transcript modes plus the live transcript section. |
+| `meeting-detail-chrome.swift` | The pure rules of the meeting page: its shortcuts, the Return action, the Command-K groups, the key routing and the header crumb and meta line. |
+| `shortcuts-table-layout.swift` | The pure rules of the Shortcuts table: its areas and rows from the global shortcuts, the main menu and the list keys, the search by action, area, scope or key, the selection kept when the screen clears a search, the conflict note of a global shortcut and the column split. |
+| `meeting-chat-coordinator.swift` | Defines `MeetingChatWorker` and `MeetingChatCoordinator`. Owns chat sessions, turns and file attachments. |
+| `transcription-runtime.swift` | Defines `SpeechSegment`, `SpeechTranscriptionResult`, `AppleSpeechUseLifecycle` and `TranscriptionCoordinator`. |
+| `models.swift` | Defines `BackendOption` and the language enums used by the model pickers. |
+| `computer-use-executor.swift` | Defines `ComputerUseToolExecutor`, `ComputerUseExecutor` and `ComputerUseExecutionResult`. |
+| `muesli-icloud-sync-engine.swift` | Defines the iCloud sync result types and `ICloudChangeTokenStore`. |
+
+### Shared search bar
+
+The list screens, the global search panel and its app filter, and the search fields inside Chat, Time Turner and the meetings People directory draw their search with `MuesliSearchBar` or `MuesliSearchField`, which compose the shared pieces. The Models page search goes through it as well, from `SettingsPageLayout`. A few search fields still build their own: the action panel's filter and the Shortcuts search are bare `muesliField`s in their own layouts, and the transcript's find field and the Dictionary search keep a boxed well with `chrome: .search`. Every search field, shared or not, shows focus with its caret alone, with no focus ring, and a convention test fails on a magnifying glass field that would draw one:
+
+```swift
+MuesliSearchBar("Search meetings…", text: $query, isFocused: $queryFocused,
+                count: MuesliMatchCount.total(matchCounts.values),
+                accessibilityIdentifier: "meetings.titleFilter") {
+    Menu { /* scope choices */ } label: { MuesliScopeChipLabel(title: "All meetings") }
+        .muesliScopeChip()
+}
+```
+
+| Parameter | Meaning |
+|---|---|
+| `placeholder` | The gray prompt of an empty field. |
+| `text`, `isFocused` | The query binding and a `FocusState<Bool>.Binding`. |
+| `count` | Optional gray text after the field, such as the total from `MuesliMatchCount.total`. |
+| `accessibilityLabel`, `accessibilityIdentifier` | Passed to the native field. |
+| `dragsWindow` | False in a sheet or panel, where the bar must not move the window. |
+| `onSubmit` | What Return does in the field, such as opening the first match. |
+| `onTab` | What Tab and Shift-Tab do, for a floating panel that must keep the keyboard. Omit it to let Tab move focus. |
+| trailing builder | The screen's accessory, usually its scope chip. Omit it for none. |
+
+The field is `.muesliField(..., leadingSymbol: "magnifyingglass", font: 14, chrome: .bare)` inside `.muesliListSearchBar()`. Focus shows only the caret, with no focus ring and no border. While the field holds text a gray circled x sits at its trailing edge. It empties the query and keeps the caret in the field, so the list shows everything again (`MuesliSearchFieldLogic.cleared`). Escape empties a field that holds text, and an empty field gives the keyboard back to the list (`MuesliSearchFieldLogic.escape`). A bar that sits inside another line, such as the Chat page's, uses `MuesliSearchField` alone. A row that can match more than once ends its accessories with `MuesliMatchCount.accessory(count)`, which reads "1 match" or "50 matches". Read the counts from the search index (`GlobalSearchWorker.matchSummaries`) for the ids the list shows after its filter and sort, never with a scan per row, and keep the last counts on screen until the new read lands so they do not blink while typing.
+
+The global search panel uses `MuesliSearchBar` too. It routes the arrows, Return and Escape from its key monitor while the field has the caret, checks `MuesliSearchFieldLogic.isComposing` first so an input method keeps its keys, and passes `onTab` so Tab never leaves the panel.
+
+---
+
+## 5. RELATED
+
+- [Parent package README](../../README.md)
+- [Architecture document](../../../ARCHITECTURE.md)
+- Section 3 of the [fork README](../../../fork/README.md) holds the test gate command.

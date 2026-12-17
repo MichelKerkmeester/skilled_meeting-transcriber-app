@@ -1,0 +1,220 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/004-external-style-readme",
+  "spec_folder": "system/004-external-style-readme",
+  "parent_id": "system",
+  "parent_id_review_required": true,
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "muesli external-style readme",
+      "muesli public readme",
+      "muesli external-style readme plan",
+      "muesli external-style readme tasks",
+      "004-external-style-readme operator decisions",
+      "muesli external-style readme implementation summary"
+    ],
+    "key_topics": [
+      "muesli",
+      "external-style",
+      "readme",
+      "public",
+      "plan",
+      "tasks",
+      "004-external-style-readme",
+      "operator",
+      "decisions",
+      "implementation",
+      "summary",
+      "meetings"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "decision-record.md",
+      "implementation-summary.md",
+      "changelog/v1.1.2.0.md",
+      "scripts/file_new_meeting.py",
+      "specs/personal/README.md",
+      "specs/personal/z_archive/README.md",
+      "changelog/v1.0.0.0.md"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "decision-record.md",
+        "kind": "doc",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "v1.1.2.0.md",
+        "kind": "doc",
+        "path": "changelog/v1.1.2.0.md",
+        "source": "derived"
+      },
+      {
+        "name": "file_new_meeting.py",
+        "kind": "file",
+        "path": "scripts/file_new_meeting.py",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": "specs/personal/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "v1.0.0.0.md",
+        "kind": "doc",
+        "path": "changelog/v1.0.0.0.md",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "The Muesli Meetings",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Product Owner",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Prompt Improver",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Media Editor",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement The Muesli Meetings",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Overview One",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Pattern Front",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Format",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Notation",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Related Documents",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Decision Record",
+        "kind": "proper_noun",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "Operator Decisions",
+        "kind": "proper_noun",
+        "path": "decision-record.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "The Muesli Meetings README is a skill README for the operator",
+    "created_at": "2026-12-02T07:59:32.089Z",
+    "last_save_at": "2026-12-14T19:59:16.254Z",
+    "save_lineage": "same_pass",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "decision-record.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:07b4da3793bd78d593af234602acec3525fb4c7ce4dafef9b6bdbad06b99e0e3",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "c6a6e8f206e228cdb74aa67feff8cdd91b6f26cb9147bb7f8f53fdba10bb8000",
+      "plan.md": "62cc0243ffe99015885151c3636f3cf84126aa79c9a5a55c45b3caf84ba35d82",
+      "tasks.md": "6556f797030a02557cad5be5fa225ad3eb4e63fa46c5d93c623894aac689dc6d",
+      "decision-record.md": "1f76b4da0769d825e425d924319c9eeb373c35c51d14b6bb35c44308463c2a54",
+      "implementation-summary.md": "18f86b863e8ff1bf17beb16edc19e1d7d08d68860e74765713a78b74a0a20036"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

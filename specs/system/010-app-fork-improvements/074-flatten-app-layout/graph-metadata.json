@@ -1,0 +1,257 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/074-flatten-app-layout",
+  "spec_folder": "system/010-app-fork-improvements/074-flatten-app-layout",
+  "parent_id": "system/010-app-fork-improvements",
+  "children_ids": [],
+  "migrated": true,
+  "migration_source": "legacy",
+  "manual": {
+    "depends_on": [
+      {
+        "packet_id": "system/010-app-fork-improvements/061-component-library/001-token-tiers",
+        "reason": "The token tiers patch creates the code-side design-system folder and moves muesli-theme.swift inside the package, so it must land before the packages move.",
+        "source": "spec.md",
+        "spec_folder": "system/010-app-fork-improvements/061-component-library/001-token-tiers",
+        "title": "token-tiers"
+      }
+    ],
+    "supersedes": [],
+    "related_to": [
+      {
+        "packet_id": "system/010-app-fork-improvements/028-native-folder-names",
+        "reason": "The earlier path move set the rule this packet applies again: one move commit, one reference commit, every native path follows.",
+        "source": "plan.md",
+        "spec_folder": "system/010-app-fork-improvements/028-native-folder-names",
+        "title": "native-folder-names"
+      },
+      {
+        "packet_id": "system/010-app-fork-improvements/072-app-docs-to-skill-references",
+        "reason": "It plans to move and delete items under muesli-app/docs/, the same tree this packet's docs row counts, so the two must not interleave.",
+        "source": "spec.md",
+        "spec_folder": "system/010-app-fork-improvements/072-app-docs-to-skill-references",
+        "title": "app-docs-to-skill-references"
+      }
+    ]
+  },
+  "derived": {
+    "trigger_phrases": [
+      "flatten app layout",
+      "phase 74 app layout",
+      "move native packages to app root",
+      "why does native folder exist",
+      "design system location",
+      "flatten muesli-app",
+      "rename muesli-app to app",
+      "flatten app layout plan",
+      "native packages move plan",
+      "flatten app layout tasks",
+      "native packages move tasks",
+      "flatten app layout acceptance criteria"
+    ],
+    "key_topics": [
+      "flatten",
+      "app",
+      "layout",
+      "phase",
+      "move",
+      "native",
+      "packages",
+      "root",
+      "folder",
+      "exist",
+      "design",
+      "system"
+    ],
+    "importance_tier": "normal",
+    "status": "planned",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "scripts/fork.sh",
+      "muesli-app/fork/UPSTREAM.json",
+      "muesli-app/AGENTS.md",
+      "muesli-app/ARCHITECTURE.md",
+      "muesli-app/CONTRIBUTING.md",
+      "muesli-app/README.md",
+      "muesli-app/REVIEW.md",
+      "muesli-app/database-schema.md",
+      "muesli-app/vercel.json",
+      "muesli-app/.gitignore",
+      "scripts/status.sh",
+      ".github/workflows/conversion-tools.yml",
+      ".github/workflows/README.md",
+      "references/history-and-open-items.md",
+      "specs/system/010-app-fork-improvements/059-ui-ux-improvement-loop/scripts/gate.sh"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "goal.md",
+        "kind": "doc",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "fork.sh",
+        "kind": "script",
+        "path": "scripts/fork.sh",
+        "source": "derived"
+      },
+      {
+        "name": "UPSTREAM.json",
+        "kind": "config",
+        "path": "muesli-app/fork/UPSTREAM.json",
+        "source": "derived"
+      },
+      {
+        "name": "AGENTS.md",
+        "kind": "doc",
+        "path": "muesli-app/AGENTS.md",
+        "source": "derived"
+      },
+      {
+        "name": "ARCHITECTURE.md",
+        "kind": "doc",
+        "path": "muesli-app/ARCHITECTURE.md",
+        "source": "derived"
+      },
+      {
+        "name": "CONTRIBUTING.md",
+        "kind": "doc",
+        "path": "muesli-app/CONTRIBUTING.md",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": "muesli-app/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "REVIEW.md",
+        "kind": "doc",
+        "path": "muesli-app/REVIEW.md",
+        "source": "derived"
+      },
+      {
+        "name": "database-schema.md",
+        "kind": "doc",
+        "path": "muesli-app/database-schema.md",
+        "source": "derived"
+      },
+      {
+        "name": "vercel.json",
+        "kind": "config",
+        "path": "muesli-app/vercel.json",
+        "source": "derived"
+      },
+      {
+        "name": ".gitignore",
+        "kind": "file",
+        "path": "muesli-app/.gitignore",
+        "source": "derived"
+      },
+      {
+        "name": "status.sh",
+        "kind": "script",
+        "path": "scripts/status.sh",
+        "source": "derived"
+      },
+      {
+        "name": "conversion-tools.yml",
+        "kind": "config",
+        "path": ".github/workflows/conversion-tools.yml",
+        "source": "derived"
+      },
+      {
+        "name": "history-and-open-items.md",
+        "kind": "doc",
+        "path": "references/history-and-open-items.md",
+        "source": "derived"
+      },
+      {
+        "name": "gate.sh",
+        "kind": "script",
+        "path": "specs/system/010-app-fork-improvements/059-ui-ux-improvement-loop/scripts/gate.sh",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase Context",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Scope Boundary",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "`muesli-app/native/` is a single grouping folder with four children and no file of its own",
+    "created_at": "2026-12-14T20:00:00.000Z",
+    "last_save_at": "2026-12-16T05:05:33.640Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": "2026-12-14T20:00:00.000Z",
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md"
+    ],
+    "source_fingerprint": "sha256:d1acad0abffd432d93dd1b414c908d585b843c6849859af782937188d15ba618",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "9dabe02ddb5f66001d6528f07bb412161562e57e45eac9288970ea50aae426c2",
+      "plan.md": "1c7473ead0c1fced686f717579910ad8ba261b9e8da5105108611320342ab83d",
+      "tasks.md": "3948e0d0fb8bcaff25612d9d0332b2ab4b7d6f551aaa84c54a46165fee209a4d"
+    },
+    "last_active_at": null
+  }
+}

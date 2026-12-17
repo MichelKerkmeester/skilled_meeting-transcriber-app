@@ -1,0 +1,308 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements",
+  "spec_folder": "system/010-app-fork-improvements",
+  "parent_id": "system",
+  "parent_id_review_required": true,
+  "children_ids": [
+    "system/010-app-fork-improvements/001-hook-runner-status-log-payload",
+    "system/010-app-fork-improvements/002-dictionary-threshold-import-diagnostics",
+    "system/010-app-fork-improvements/003-global-search-terms-cli-search",
+    "system/010-app-fork-improvements/004-template-transfer-snapshot-fallback",
+    "system/010-app-fork-improvements/005-chime-detection-calendar-window",
+    "system/010-app-fork-improvements/006-summary-language-length-guard",
+    "system/010-app-fork-improvements/007-auto-export-overwrite-log-rotation",
+    "system/010-app-fork-improvements/008-speaker-labels-diarization-signal",
+    "system/010-app-fork-improvements/009-chunk-rotation-word-splits",
+    "system/010-app-fork-improvements/010-meeting-chat-cap-stop-words",
+    "system/010-app-fork-improvements/011-meeting-custom-words",
+    "system/010-app-fork-improvements/012-dictionary-ui-sort-filter-tags",
+    "system/010-app-fork-improvements/013-code-conventions",
+    "system/010-app-fork-improvements/014-fork-model-switch",
+    "system/010-app-fork-improvements/015-file-names",
+    "system/010-app-fork-improvements/016-core-cli-scripts",
+    "system/010-app-fork-improvements/017-app-sources-a-l",
+    "system/010-app-fork-improvements/018-app-sources-m",
+    "system/010-app-fork-improvements/019-app-sources-n-w",
+    "system/010-app-fork-improvements/020-test-sources",
+    "system/010-app-fork-improvements/021-readmes-architecture",
+    "system/010-app-fork-improvements/022-feature-catalog",
+    "system/010-app-fork-improvements/023-manual-testing-playbook",
+    "system/010-app-fork-improvements/024-conversation-scenarios",
+    "system/010-app-fork-improvements/025-upstream-update",
+    "system/010-app-fork-improvements/026-conversion-install",
+    "system/010-app-fork-improvements/027-speaker-identification-research",
+    "system/010-app-fork-improvements/028-native-folder-names",
+    "system/010-app-fork-improvements/029-app-intents-build",
+    "system/010-app-fork-improvements/030-agent-terminal",
+    "system/010-app-fork-improvements/031-cli-dictionary",
+    "system/010-app-fork-improvements/032-design-pass",
+    "system/010-app-fork-improvements/033-ui-references",
+    "system/010-app-fork-improvements/034-recording-and-models",
+    "system/010-app-fork-improvements/035-ui-build",
+    "system/010-app-fork-improvements/036-merge-and-land",
+    "system/010-app-fork-improvements/037-screenshot-reference",
+    "system/010-app-fork-improvements/038-mode-restyle",
+    "system/010-app-fork-improvements/039-dark-only-raycast",
+    "system/010-app-fork-improvements/040-dictionary-people-redesign",
+    "system/010-app-fork-improvements/041-raycast-full-look",
+    "system/010-app-fork-improvements/042-auto-record-calendar-calls",
+    "system/010-app-fork-improvements/043-raycast-layout-pilot",
+    "system/010-app-fork-improvements/044-raycast-layout-meeting-detail",
+    "system/010-app-fork-improvements/045-raycast-layout-timeline-dictations",
+    "system/010-app-fork-improvements/046-raycast-layout-search-sidebar",
+    "system/010-app-fork-improvements/047-raycast-layout-fidelity",
+    "system/010-app-fork-improvements/048-raycast-layout-people",
+    "system/010-app-fork-improvements/049-raycast-layout-settings-models",
+    "system/010-app-fork-improvements/050-raycast-layout-chat",
+    "system/010-app-fork-improvements/051-raycast-layout-review-fixes",
+    "system/010-app-fork-improvements/052-raycast-layout-user-feedback-1",
+    "system/010-app-fork-improvements/053-raycast-background-tint",
+    "system/010-app-fork-improvements/054-raycast-shared-search",
+    "system/010-app-fork-improvements/055-raycast-dictionary-list",
+    "system/010-app-fork-improvements/056-raycast-models-list",
+    "system/010-app-fork-improvements/057-raycast-shortcuts-table",
+    "system/010-app-fork-improvements/058-muesli-cli-ui-inspection",
+    "system/010-app-fork-improvements/059-ui-ux-improvement-loop",
+    "system/010-app-fork-improvements/060-changelog-tracking",
+    "system/010-app-fork-improvements/061-component-library",
+    "system/010-app-fork-improvements/062-capture-mode-switch",
+    "system/010-app-fork-improvements/063-transcript-bubbles",
+    "system/010-app-fork-improvements/064-meeting-now-overlay",
+    "system/010-app-fork-improvements/065-meetings-folders-navigation",
+    "system/010-app-fork-improvements/066-mic-bleed-transcript",
+    "system/010-app-fork-improvements/067-call-end-detection",
+    "system/010-app-fork-improvements/068-today-card-click-actions",
+    "system/010-app-fork-improvements/069-item-context-menus",
+    "system/010-app-fork-improvements/070-chat-popover-redesign",
+    "system/010-app-fork-improvements/071-models-list-row-fields",
+    "system/010-app-fork-improvements/072-app-docs-to-skill-references",
+    "system/010-app-fork-improvements/073-prerelease-version-renumber",
+    "system/010-app-fork-improvements/074-flatten-app-layout",
+    "system/010-app-fork-improvements/075-sk-code-alignment",
+    "system/010-app-fork-improvements/076-retire-upstream-repin",
+    "system/010-app-fork-improvements/077-sk-code-muesli-local-mode",
+    "system/010-app-fork-improvements/078-fork-rebrand-and-sponsor-removal",
+    "system/010-app-fork-improvements/079-public-release-and-licensing",
+    "system/010-app-fork-improvements/080-public-history-privacy-scan",
+    "system/010-app-fork-improvements/081-public-readme-and-docs-marketing",
+    "system/010-app-fork-improvements/082-today-finished-meetings-collapse",
+    "system/010-app-fork-improvements/083-meeting-templates-page",
+    "system/010-app-fork-improvements/084-sidebar-shortcut-renumber",
+    "system/010-app-fork-improvements/085-gate-test-diet",
+    "system/010-app-fork-improvements/108-public-repo-scrub-and-apache-license"
+  ],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "app fork improvements phase parent spec",
+      "packet goal",
+      "durable directive",
+      "completion criteria",
+      "goal binding",
+      "010-app-fork-improvements operator decisions"
+    ],
+    "key_topics": [
+      "app",
+      "fork",
+      "improvements",
+      "phase",
+      "parent",
+      "spec",
+      "packet",
+      "goal",
+      "durable",
+      "directive",
+      "completion",
+      "criteria"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "goal.md",
+      "decision-record.md",
+      "specs/system/014-competitor-research/research/research.md",
+      "scripts/fork.sh",
+      "references/cli-capabilities.md",
+      "references/templates-and-vocabulary.md",
+      "references/system-map.md",
+      "manual-testing-playbook/manual-testing-playbook.md",
+      "references/history-and-open-items.md",
+      "changelog/v0.1.11.0.md",
+      "app/changelog/v0.1.1.0.md",
+      ".skilled/skills/sk-code/shared/references/universal/code-quality-standards.md",
+      ".skilled/skills/sk-doc/sk-create-feature-catalog/SKILL.md",
+      ".skilled/skills/sk-doc/sk-create-manual-testing-playbook/SKILL.md",
+      "scripts/loop-done.sh"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "goal.md",
+        "kind": "doc",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "decision-record.md",
+        "kind": "doc",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "fork.sh",
+        "kind": "script",
+        "path": "scripts/fork.sh",
+        "source": "derived"
+      },
+      {
+        "name": "cli-capabilities.md",
+        "kind": "doc",
+        "path": "references/cli-capabilities.md",
+        "source": "derived"
+      },
+      {
+        "name": "templates-and-vocabulary.md",
+        "kind": "doc",
+        "path": "references/templates-and-vocabulary.md",
+        "source": "derived"
+      },
+      {
+        "name": "system-map.md",
+        "kind": "doc",
+        "path": "references/system-map.md",
+        "source": "derived"
+      },
+      {
+        "name": "manual-testing-playbook.md",
+        "kind": "doc",
+        "path": "manual-testing-playbook/manual-testing-playbook.md",
+        "source": "derived"
+      },
+      {
+        "name": "history-and-open-items.md",
+        "kind": "doc",
+        "path": "references/history-and-open-items.md",
+        "source": "derived"
+      },
+      {
+        "name": "v0.1.11.0.md",
+        "kind": "doc",
+        "path": "changelog/v0.1.11.0.md",
+        "source": "derived"
+      },
+      {
+        "name": "v0.1.1.0.md",
+        "kind": "doc",
+        "path": "app/changelog/v0.1.1.0.md",
+        "source": "derived"
+      },
+      {
+        "name": "code-quality-standards.md",
+        "kind": "doc",
+        "path": ".skilled/skills/sk-code/shared/references/universal/code-quality-standards.md",
+        "source": "derived"
+      },
+      {
+        "name": "SKILL.md",
+        "kind": "doc",
+        "path": ".skilled/skills/sk-doc/sk-create-feature-catalog/SKILL.md",
+        "source": "derived"
+      },
+      {
+        "name": "loop-done.sh",
+        "kind": "script",
+        "path": "scripts/loop-done.sh",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Packet",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement The",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Purpose Each",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Decisions Frozen",
+        "kind": "proper_noun",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "Upstream Muesli",
+        "kind": "proper_noun",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "cli-opencode",
+        "kind": "key_phrase",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "its",
+        "kind": "key_phrase",
+        "path": "goal.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "The app research in packet 009 ranked 15 improvements to the Muesli macOS app and named three more: speaker labeling, words split mid-transcript and meeting chat's hidden excerpt cap with English-only stop words",
+    "created_at": "2026-12-05T11:11:18Z",
+    "last_save_at": "2026-12-17T06:17:15.674Z",
+    "save_lineage": "same_pass",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "goal.md",
+      "decision-record.md"
+    ],
+    "source_fingerprint": "sha256:b2b69ae421abcf477b5bc0ba347b7e2464a3189c6a2558f7af4e8876bb47455a",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "bc1d466251c1701ae999d116da00a5154e032032e829654418793bf48cb31708",
+      "decision-record.md": "2617780332d8964431f00cc9c04687f452e689d16bd8f0cdc98abbc569f8f9d2"
+    },
+    "last_active_child_id": "system/010-app-fork-improvements/031-cli-dictionary",
+    "last_active_at": "2026-12-10T17:24:59.221Z"
+  }
+}

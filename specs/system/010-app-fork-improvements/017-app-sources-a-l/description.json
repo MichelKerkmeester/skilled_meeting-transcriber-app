@@ -1,0 +1,21 @@
+{
+  "level": "2",
+  "specFolder": "system/010-app-fork-improvements/017-app-sources-a-l",
+  "description": "Phase 17: app-sources-a-l",
+  "keywords": [
+    "phase",
+    "app-sources-a-l"
+  ],
+  "lastUpdated": "2026-12-07T09:11:23.442Z",
+  "specId": "017",
+  "folderSlug": "app-sources-a-l",
+  "parentChain": [
+    "personal",
+    "muesli",
+    "010-app-fork-improvements"
+  ],
+  "memorySequence": 1,
+  "memoryNameHistory": [
+    "07-12-26_10-11__built-phase-017-in-the-working-tree-148-app.md"
+  ]
+}

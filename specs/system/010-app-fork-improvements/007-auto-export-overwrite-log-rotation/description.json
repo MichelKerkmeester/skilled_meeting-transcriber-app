@@ -1,0 +1,21 @@
+{
+  "level": "2",
+  "specFolder": "system/010-app-fork-improvements/007-auto-export-overwrite-log-rotation",
+  "description": "Phase 7: auto-export-overwrite-log-rotation",
+  "keywords": [
+    "phase",
+    "auto-export-overwrite-log-rotation"
+  ],
+  "lastUpdated": "2026-12-05T11:31:26.485Z",
+  "specId": "007",
+  "folderSlug": "auto-export-overwrite-log-rotation",
+  "parentChain": [
+    "personal",
+    "muesli",
+    "010-app-fork-improvements"
+  ],
+  "memorySequence": 1,
+  "memoryNameHistory": [
+    "05-12-26_12-31__planned-phase-007-auto-export-overwrite-log.md"
+  ]
+}

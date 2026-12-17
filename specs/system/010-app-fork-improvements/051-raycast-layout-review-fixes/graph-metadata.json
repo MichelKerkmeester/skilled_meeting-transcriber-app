@@ -1,0 +1,221 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/051-raycast-layout-review-fixes",
+  "spec_folder": "system/010-app-fork-improvements/051-raycast-layout-review-fixes",
+  "parent_id": "system/010-app-fork-improvements",
+  "children_ids": [],
+  "migrated": true,
+  "migration_source": "legacy",
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "raycast layout review fixes",
+      "phase 51 raycast",
+      "muesli design review fixes",
+      "selection plate ash accessories",
+      "search panel 620",
+      "raycast layout review fixes plan",
+      "raycast layout review fixes tasks",
+      "raycast layout review fixes acceptance criteria",
+      "raycast layout review fixes implementation summary",
+      "muesli design review fixes summary"
+    ],
+    "key_topics": [
+      "raycast",
+      "layout",
+      "review",
+      "phase",
+      "muesli",
+      "design",
+      "selection",
+      "plate",
+      "ash",
+      "accessories",
+      "search",
+      "panel"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md",
+      "scratch/051.patch.files.txt",
+      "scratch/051.patch",
+      "scripts/fork.sh"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "051.patch.files.txt",
+        "kind": "file",
+        "path": "scratch/051.patch.files.txt",
+        "source": "derived"
+      },
+      {
+        "name": "051.patch",
+        "kind": "file",
+        "path": "scratch/051.patch",
+        "source": "derived"
+      },
+      {
+        "name": "fork.sh",
+        "kind": "script",
+        "path": "scripts/fork.sh",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "In Progress",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase Context",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Scope Boundary",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Swift Testing",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Overview The",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Setup Clone",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "its",
+        "kind": "key_phrase",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Format",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Notation",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Live Today",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Completion Criteria",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "The fidelity pass came close but an Opus high review measured gaps a person sees: the live Today card wrapped \"Stop\" in every committed picture, a blank titlebar band sat above the search bar in the real window, an iCloud ring button was the brightest thing in the top row, the search panel was a fixed 780 by 580 window with mostly empty space, the sidebar was 240 points against 196, the selection plate was brighter than the mockup and dropped row accessories below 4.5:1, the notes kept the wrong rhythm, search dates were long and subtitles repeated titles, and Timeline rows carried two chips",
+    "created_at": "2026-12-12T16:00:00.000Z",
+    "last_save_at": "2026-12-14T19:59:23.354Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:8aecaad58ec31ecc11660f3d00c8f74730939c89ef98ef17f74c1d302db944c1",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "87d40d854e1e10da4b04d33ab9176cc2085ddf23c0ad6751232119ad8dc560e5",
+      "plan.md": "1b3c1a3e5b1887481833b7cfef631496835e81b2e9f4303528e5b619c0893084",
+      "tasks.md": "73d8fff92dfa4a624f5a426151bfc1847f22434794a9b2332c612eb9c1e4de82",
+      "implementation-summary.md": "c3a4a723442df1882f21077e21ce6f686b7ae84121c735aed50bcf0e12c245fd"
+    },
+    "last_active_at": null
+  }
+}

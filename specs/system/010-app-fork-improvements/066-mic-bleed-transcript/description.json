@@ -1,0 +1,25 @@
+{
+  "specFolder": "system/010-app-fork-improvements/066-mic-bleed-transcript",
+  "description": "The microphone route records the call through the laptop speakers and nothing removes that copy, so remote speech appears as long You lines. Anchor the echo reference, filter bleed after transcription with a tunable trigram and time window, cap mic line length, and repair stored meetings",
+  "keywords": [
+    "microphone bleed",
+    "echo cancellation",
+    "transcript dedupe",
+    "you line",
+    "system audio",
+    "trigram filter",
+    "line cap",
+    "repair transcript"
+  ],
+  "lastUpdated": "2026-12-14T14:10:00.000Z",
+  "specId": "066",
+  "folderSlug": "mic-bleed-transcript",
+  "parentChain": [
+    "personal",
+    "muesli",
+    "010-app-fork-improvements"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

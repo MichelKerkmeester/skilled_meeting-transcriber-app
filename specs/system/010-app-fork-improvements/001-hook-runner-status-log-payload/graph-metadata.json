@@ -1,0 +1,224 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/001-hook-runner-status-log-payload",
+  "spec_folder": "system/010-app-fork-improvements/001-hook-runner-status-log-payload",
+  "parent_id": "system/010-app-fork-improvements",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "hook runner status log payload",
+      "phase 1 hook runner status log payload",
+      "hook runner status log payload plan",
+      "hook runner status log payload tasks",
+      "hook runner status log payload acceptance criteria",
+      "packet goal",
+      "durable directive",
+      "completion criteria",
+      "goal binding",
+      "hook runner status log payload implementation summary"
+    ],
+    "key_topics": [
+      "hook",
+      "runner",
+      "status",
+      "log",
+      "payload",
+      "phase",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "packet",
+      "goal"
+    ],
+    "importance_tier": "normal",
+    "status": "draft",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      "muesli-app/fork/README.md",
+      "scripts/fork.sh",
+      "references/history-and-open-items.md",
+      "scripts/file_new_meeting.py",
+      "scratch/baseline.txt",
+      "specs/system/010-app-fork-improvements/002-dictionary-threshold-import-diagnostics/scratch/install-A.txt"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "goal.md",
+        "kind": "doc",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": "muesli-app/fork/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "fork.sh",
+        "kind": "script",
+        "path": "scripts/fork.sh",
+        "source": "derived"
+      },
+      {
+        "name": "history-and-open-items.md",
+        "kind": "doc",
+        "path": "references/history-and-open-items.md",
+        "source": "derived"
+      },
+      {
+        "name": "file_new_meeting.py",
+        "kind": "file",
+        "path": "scripts/file_new_meeting.py",
+        "source": "derived"
+      },
+      {
+        "name": "baseline.txt",
+        "kind": "file",
+        "path": "scratch/baseline.txt",
+        "source": "derived"
+      },
+      {
+        "name": "install-A.txt",
+        "kind": "file",
+        "path": "specs/system/010-app-fork-improvements/002-dictionary-threshold-import-diagnostics/scratch/install-A.txt",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase Context This",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Scope Boundary",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "See Research Claims Checked",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Swift Testing",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Overview Change",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Pattern Single",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Key Components",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "The hook runner copies the child's exit status into a local variable from a termination handler on another thread and reads it later (`MeetingHookRunner.swift:129-131,169`)",
+    "created_at": "2026-12-05T11:11:18Z",
+    "last_save_at": "2026-12-14T19:59:14.243Z",
+    "save_lineage": "same_pass",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:8a76b705172dcafcc55b9800238955bec6b5d13ff9aeb324686aba0bf0b29f20",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "7301ff41dd093de3b5ad7f058da639ecf3e39fd79d01d6997fc0102bca66a488",
+      "plan.md": "ccbc9cd913e016d3c5b62551684d6aa85274c5f8f88d85de9104f17c3d0dfd62",
+      "tasks.md": "ed7b0561ca40cfb87c26b8ce4cac89be26812d89fbc12205fe92203e5864737b",
+      "implementation-summary.md": "cde7dacca32565621ae1c3387593eafcb38b8c06fa58d0835b08ec4bc63e12e0"
+    },
+    "last_active_at": null
+  }
+}

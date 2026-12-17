@@ -1,0 +1,258 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/067-call-end-detection",
+  "spec_folder": "system/010-app-fork-improvements/067-call-end-detection",
+  "parent_id": "system/010-app-fork-improvements",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [
+      {
+        "packet_id": "system/010-app-fork-improvements/062-capture-mode-switch",
+        "reason": "Sequencing only: it edits the same capture session lifecycle in muesli-controller.swift that the boundary split touches. The split reuses the calendar recording switch that already exists there.",
+        "source": "spec.md",
+        "spec_folder": "system/010-app-fork-improvements/062-capture-mode-switch",
+        "title": "capture-mode-switch"
+      }
+    ],
+    "supersedes": [],
+    "related_to": [
+      {
+        "packet_id": "system/010-app-fork-improvements/042-auto-record-calendar-calls",
+        "reason": "The auto-record decision, the detected start origin and the platform switch it added decide what an ended Slack call does.",
+        "source": "spec.md",
+        "spec_folder": "system/010-app-fork-improvements/042-auto-record-calendar-calls",
+        "title": "auto-record-calendar-calls"
+      },
+      {
+        "packet_id": "system/010-app-fork-improvements/066-mic-bleed-transcript",
+        "reason": "Both packets read the same audio routes and the same diagnostics, and this packet's repair must not disturb the transcript filter.",
+        "source": "plan.md",
+        "spec_folder": "system/010-app-fork-improvements/066-mic-bleed-transcript",
+        "title": "mic-bleed-transcript"
+      }
+    ]
+  },
+  "derived": {
+    "trigger_phrases": [
+      "slack huddle end detection",
+      "auto stop slack recording",
+      "one long recording three calls",
+      "closed google meet tab keeps recording",
+      "browser meeting end signal",
+      "split recording at call boundary",
+      "meeting silence auto stop",
+      "repair split recording",
+      "call end detection plan",
+      "per source end signal plan",
+      "browser meeting end plan",
+      "reliable signal stop now plan"
+    ],
+    "key_topics": [
+      "slack",
+      "huddle",
+      "end",
+      "detection",
+      "auto",
+      "stop",
+      "recording",
+      "one",
+      "long",
+      "three",
+      "calls",
+      "closed"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      "app/muesli-native/sources/muesli-native-app/meeting-notification-controller.swift",
+      "app/muesli-native/sources/muesli-native-app/muesli-controller.swift",
+      "app/muesli-native/sources/muesli-native-app/settings-view.swift",
+      "app/muesli-native/sources/muesli-native-app/settings-section-list.swift",
+      "app/muesli-native/sources/muesli-native-app/meeting-split-confirmation-view.swift",
+      "app/muesli-native/sources/muesli-native-app/meeting-detail-view.swift",
+      "app/muesli-native/sources/muesli-native-app/meeting-split-service.swift",
+      "app/muesli-native/sources/muesli-cli/muesli-cli.swift",
+      "app/muesli-native/sources/muesli-native-app/meeting-detail-chrome.swift",
+      "app/muesli-native/sources/muesli-native-app/status-bar-controller.swift",
+      "app/muesli-native/tests/muesli-tests/screenshot-reference-render-tests.swift",
+      "app/assets/screenshots/screens/index.md",
+      "scripts/fork.sh",
+      "references/history-and-open-items.md"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "goal.md",
+        "kind": "doc",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "meeting-notification-controller.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/meeting-notification-controller.swift",
+        "source": "derived"
+      },
+      {
+        "name": "muesli-controller.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/muesli-controller.swift",
+        "source": "derived"
+      },
+      {
+        "name": "settings-view.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/settings-view.swift",
+        "source": "derived"
+      },
+      {
+        "name": "settings-section-list.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/settings-section-list.swift",
+        "source": "derived"
+      },
+      {
+        "name": "meeting-split-confirmation-view.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/meeting-split-confirmation-view.swift",
+        "source": "derived"
+      },
+      {
+        "name": "meeting-detail-view.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/meeting-detail-view.swift",
+        "source": "derived"
+      },
+      {
+        "name": "meeting-split-service.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/meeting-split-service.swift",
+        "source": "derived"
+      },
+      {
+        "name": "muesli-cli.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-cli/muesli-cli.swift",
+        "source": "derived"
+      },
+      {
+        "name": "meeting-detail-chrome.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/meeting-detail-chrome.swift",
+        "source": "derived"
+      },
+      {
+        "name": "status-bar-controller.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/status-bar-controller.swift",
+        "source": "derived"
+      },
+      {
+        "name": "screenshot-reference-render-tests.swift",
+        "kind": "file",
+        "path": "app/muesli-native/tests/muesli-tests/screenshot-reference-render-tests.swift",
+        "source": "derived"
+      },
+      {
+        "name": "index.md",
+        "kind": "doc",
+        "path": "app/assets/screenshots/screens/index.md",
+        "source": "derived"
+      },
+      {
+        "name": "fork.sh",
+        "kind": "script",
+        "path": "scripts/fork.sh",
+        "source": "derived"
+      },
+      {
+        "name": "history-and-open-items.md",
+        "kind": "doc",
+        "path": "references/history-and-open-items.md",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Three Slack",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Google Meet",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "The operator held three separate Slack calls inside one recorded meeting",
+    "created_at": "2026-12-14T15:40:00.000Z",
+    "last_save_at": "2026-12-17T07:39:44.807Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:c00bc39c5386f1fd33ca5c3f0949b58e84217874efe31280fa697734bee499a2",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "47c61bb9097cb4fd1cf2164824a765f4bf5aa94129dc95325aafe46c158cc828",
+      "plan.md": "fefc2a20f19e86068b31e5be4e3fb8c5d05b9332c10ab07de28a62258aaec5b1",
+      "tasks.md": "ff07c8e8a01df73c6eaad3523792b07768c385b65f8f81357e03ae68d4f3d4ad",
+      "implementation-summary.md": "86f9de0e514b83eb730dc31ebae4c39e7c105af40e11e4d76b668466617a53a8"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

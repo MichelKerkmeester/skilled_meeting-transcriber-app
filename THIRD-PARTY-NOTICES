@@ -1,0 +1,608 @@
+# Third-Party Notices
+
+Skilled Transcriber is a fork of Muesli by Pranav Hari, MIT, Copyright (c) 2026 Pranav Hari.
+Our own code and documentation are licensed under the Apache License, Version 2.0, Copyright (c)
+2026 Michel Kerkmeester, in [`LICENSE`](LICENSE). [`NOTICE`](NOTICE) carries the verbatim upstream
+Muesli MIT notice block, and the upstream-only copy is [`app/LICENSE`](app/LICENSE). The fork keeps every upstream copyright and permission notice intact and
+uses the upstream name only for factual attribution, with no implied endorsement.
+
+This file is the complete third-party notice for the repository: the section 4 inventory, all 24
+`app/muesli-native/Package.resolved` pins, the Apache-2.0 section 4(b) change statements, model terms
+and pointers to the bundled license texts. The appendix reproduces verbatim the standard MIT and
+Apache-2.0 texts and the unique license and NOTICE texts that ship only in the pinned checkouts.
+
+## Upstream and first-party
+
+- **Muesli** (`Muesli-HQ/muesli` v0.8.6, commit `ecc2af265409168ea52c1eb10cc46403cd7212f6`): MIT,
+  Copyright (c) 2026 Pranav Hari. Modified: yes, source-tree fork with later fork changes; never
+  repinned from upstream. Notices: `NOTICE` and `app/LICENSE`; no trademark grant.
+- **Skilled Transcriber and its first-party skill, scripts, references, fork tooling, catalogs and
+  changelog** (`SKILL.md`, `ROUTER.md`, `USER-GUIDE.md`, `references/`, `scripts/`, `assets/`,
+  `feature-catalog/`, `manual-testing-playbook/`, `changelog/`, `app/fork/`): Apache-2.0, Copyright (c)
+  2026 Michel Kerkmeester. The root skill and README keep the factual upstream credit only.
+
+## Vendored and adapted source (Apache-2.0 section 4(b) statements)
+
+- **FluidAudio Qwen3 ASR, vendored** (`app/muesli-native/sources/muesli-core/qwen3-asr/`, six Swift
+  files): Apache-2.0, FluidAudio v0.15.1 `ASR/Qwen3/`, FluidInference. License:
+  `app/muesli-native/sources/muesli-core/qwen3-asr/LICENSE-Apache-2.0`; notice: `app/NOTICE`.
+  4(b): copied from FluidAudio v0.15.1 and renamed with the `MuesliQwen3` prefix; later edits are
+  further changes. Copyright, license and attribution notices are kept.
+- **AI Elements Swift** (`app/ai-elements-swift/`): Apache-2.0, Copyright 2026 Muesli contributors;
+  adaptation of Vercel AI Elements, Copyright 2023 Vercel, Inc. (Apache-2.0), reference revision
+  `6a9d5b1822ffb10bba4bd97175f01edd7d8651cd`. License: `app/ai-elements-swift/LICENSE`; notice:
+  `app/ai-elements-swift/NOTICE` and `licenses/AI-Elements-LICENSE`. 4(b): rewritten as SwiftUI
+  views and further fork edits; not affiliated with or endorsed by Vercel.
+- **Lucide icons inside AI Elements Swift** (`app/ai-elements-swift/sources` and `upstream/lucide/`):
+  ISC, Copyright (c) 2026 Lucide Icons and Contributors; Feather-derived artwork MIT, Copyright (c)
+  2013-present Cole Bemis, reference revision `70562c1ee1c4fdcf736fe97bc893fb8511927934`. Converted
+  from SVG to SwiftUI vectors by `app/ai-elements-swift/scripts/generate_icons.py`. Notices:
+  `app/ai-elements-swift/licenses/Lucide-LICENSE` and `app/ai-elements-swift/NOTICE`.
+- **Gemma audio evaluation port** (`app/muesli-native/sources/gemma-audio-evaluation/`, three Swift
+  files): Apache-2.0, Copyright 2018- The Hugging Face team; port of Hugging Face Transformers Gemma4
+  reference commit `50e35cc0ca18ec19b80653690de553e6decf74f5` (HuggingFace/Google 2026). License:
+  `app/muesli-native/sources/gemma-audio-evaluation/LICENSE`. 4(b): reference Python algorithm ported
+  to Swift for native prep and encoding; README asks to retain upstream attribution.
+- **muesli-llm wrapper** (`app/muesli-native/sources/muesli-llm/`): MIT, Copyright (c) 2023
+  eastriver; source `obra/LLM.swift` revision `f1e1e11982dbc59662be191b8bed408dfb48e9df`. License:
+  `app/muesli-native/sources/muesli-llm/LICENSE`. Modified: local wrapper with
+  `generation-limit.patch` recording the generation budget difference.
+- **WhisperKit SegmentSeeker adaptation**
+  (`app/muesli-native/sources/muesli-native-app/whisper-preview-segment-seeker.swift`): MIT,
+  Copyright (c) 2024 argmax, inc., adapted from WhisperKit commit
+  `80d96762fa727f816ffceab76a6529cd12c2726f`; MIT notice in file header lines 1-19. Modified:
+  adapted alignment and token-span handling.
+- **Meeting Transcriber vocabulary prompt**
+  (`app/muesli-native/sources/muesli-native-app/meeting-vocabulary.swift`): MIT, Copyright (c) 2025
+  pasrom, `github.com/pasrom/meeting-transcriber`; adapted the `promptTokens` budget rule from
+  `WhisperVocabularyPrompt.swift`. Full MIT text and copyright in the Appendix.
+- **XGrammar**: Apache-2.0, Copyright (c) 2024 by XGrammar Contributors. License and NOTICE:
+  `app/muesli-native/sources/muesli-native-app/resources/licenses/XGrammar-Apache-2.0.txt` and
+  `XGrammar-NOTICE.txt`. Not modified.
+
+## Swift package dependencies (`app/muesli-native/Package.resolved`, 24 pins)
+
+| Identity | Version / revision | License and copyright | Modified | License text |
+|---|---|---|---|---|
+| `dtln-aec-coreml` | 0.6.0-beta (`2f8fae06c12d976f1901630fd0de681783503c31`) | MIT, Copyright (c) 2026 Anthropic; DTLN-aec model weights MIT, Copyright (c) 2020 and 2021 Nils L. Westhausen | Not modified | MIT text and both license files in Appendix |
+| `eventsource` | 1.5.1 (`86b5096ac59ab46e66bd1f6377c604bc1dab0bc2`) | MIT, Copyright 2025 Mattt (https://mat.tt) | Not modified | Exact license in Appendix |
+| `fluidaudio` | 0.17.3 (`a6b826ce9a09028fc685a4b32a8927ec920c3188`) | Apache-2.0, FluidInference; third-party notices for fastcluster, JapaneseG2P, KokoroAneSpanishFrenchG2P, NemoTextProcessing and vbx | Not modified as checkout; vendored qwen3-asr copy has its 4(b) statement above | Apache-2.0 text at qwen3-asr/LICENSE-Apache-2.0; third-party notices in pinned checkout ThirdPartyLicenses/ |
+| `h` | 1.0.1 (`aa3626829160917d4378330617971977cbd78f5b`) | Apache-2.0; NOTICE credits diana ma (@tayloraswift) | Not modified | Apache-2.0 text at app/ai-elements-swift/LICENSE; NOTICE in Appendix |
+| `llm.swift` | revision f1e1e11 (`f1e1e11982dbc59662be191b8bed408dfb48e9df`) | MIT, Copyright (c) 2023 eastriver; obra fork | Not modified as checkout; muesli-llm wrapper has generation-limit.patch | MIT text at app/muesli-native/sources/muesli-llm/LICENSE |
+| `mlx-audio-swift` | revision 6fd9386 (`6fd938669e45412f5c35e011e7086ecd20397dbd`) | MIT, Copyright (c) 2025 Prince Canuma | Not modified | MIT text at LICENSE |
+| `mlx-swift` | 0.32.3 (`19601207e9a0de51e03ee6ec0c3c5f3784275075`) | MIT, Copyright (c) 2023 ml-explore | Not modified | Bundled copy at app/muesli-native/sources/muesli-native-app/resources/licenses/MLX-Swift-MIT.txt |
+| `mlx-swift-lm` | 3.32.3 (`3b339ad6e3b3f44c8121ecff5131c7fd55e075e6`) | MIT, Copyright (c) 2024 ml-explore | Not modified | Bundled copy at resources/licenses/MLX-Swift-LM-MIT.txt |
+| `sparkle` | 2.9.5 (`79bc9e872948e47877e76f194cb0c8e0412b0b90`) | MIT, Copyright (c) 2006-2013 Andy Matuschak, 2009-2013 Elgato Systems GmbH, 2011-2014 Kornel Lesiński, 2015-2017 Mayur Pawashe, 2014 C.W. Betts, 2014 Petroules Corporation, 2014 Big Nerd Ranch; external bsdiff/bspatch, sais-lite, Orson Peters and Mark Hamlin texts | Not modified | Exact license with external texts in Appendix |
+| `swift-argument-parser` | 1.7.0 (`c5d11a805e765f52ba34ec7284bd4fcd6ba68615`) | Apache-2.0 with Swift Runtime Library Exception, swift-argument-parser contributors | Not modified | Apache-2.0 text at app/ai-elements-swift/LICENSE; exception in Appendix |
+| `swift-asn1` | 1.7.3 (`3b6410f7dee09eb33cdd26260c5fd47fda19b0e2`) | Apache-2.0, Copyright 2022 The SwiftASN1 Project; NOTICE credits SwiftNIO and Swift OpenAPI Generator derivations | Not modified | Apache-2.0 text above; NOTICE in Appendix |
+| `swift-atomics` | 1.3.0 (`b601256eab081c0f92f059e12818ac1d4f178ff7`) | Apache-2.0 with Swift Runtime Library Exception, Swift Atomics contributors | Not modified | Apache-2.0 text above; exception in Appendix |
+| `swift-collections` | 1.7.4 (`844289ac455816e193f1dbbe014f3c4dbe429410`) | Apache-2.0 with Swift Runtime Library Exception, Swift Collections contributors | Not modified | Apache-2.0 text above; exception in Appendix |
+| `swift-crypto` | 4.5.2 (`da9d28d69ebe3894b18376c8f2395c2f37b8448f`) | Apache-2.0, Copyright 2019 The SwiftCrypto Project; NOTICE credits Google wycheproof test vectors and SwiftNIO derivations | Not modified | Apache-2.0 text above; NOTICE in Appendix |
+| `swift-huggingface` | 0.13.0 (`f0a0cb43cb1b402d2bbf6fb10d8981328c449c48`) | Apache-2.0, Hugging Face | Not modified | Apache-2.0 text above |
+| `swift-jinja` | 2.5.2 (`1e4d0dc69f7ec1277131fb3853808229c5991825`) | Apache-2.0, Hugging Face | Not modified | Apache-2.0 text above |
+| `swift-numerics` | 1.1.1 (`0c0290ff6b24942dadb83a929ffaaa1481df04a2`) | Apache-2.0 with Swift Runtime Library Exception, Swift Numerics contributors | Not modified | Apache-2.0 text above; exception in Appendix |
+| `swift-png` | 4.5.2 (`2d17c6c51c098628574c0383f1119892655a73a2`) | Apache-2.0 library; examples public domain; NOTICE credits diana ma (@tayloraswift) | Not modified | Apache-2.0 text above; NOTICE in Appendix |
+| `swift-syntax` | 602.0.0 (`4799286537280063c85a32f09884cfbca301b1a1`) | Apache-2.0 with Swift Runtime Library Exception, Swift Syntax contributors | Not modified | Apache-2.0 text above; exception in Appendix |
+| `swift-transformers` | 1.3.2 (`349a7ce54ccb8ebe4bc10c2022e9806f01adb7c6`) | Apache-2.0, Copyright 2022 Hugging Face SAS | Not modified | Bundled copy at resources/licenses/Swift-Transformers-Apache-2.0.txt |
+| `swiftterm` | 1.99.6 (`2ac12e98beadedc67cd56e622285a38f369075b8`) | MIT, Copyright (c) 2019-2026 Miguel de Icaza and the xterm.js, SourceLair, Christopher Jeffrey and Ryan L McIntyre copyrights | Not modified | Full notice at app/NOTICE lines 19-46 |
+| `whisperkit` | revision b0495d8 (`b0495d85f2e2cdc5b86ce58b0d1b814f01f2c0ca`) | MIT, Copyright (c) 2024 argmax, inc.; NOTICES carries swift-transformers Apache-2.0 notice, Copyright 2022 Hugging Face SAS | Not modified as checkout; SegmentSeeker adaptation has notice in file header | Notices in Appendix |
+| `yyjson` | 0.12.0 (`8b4a38dc994a110abaec8a400615567bd996105f`) | MIT, Copyright (c) 2020 YaoYuan <ibireme@gmail.com> | Not modified | MIT text above |
+| `zipfoundation` | 0.9.20 (`22787ffb59de99e5dc1fbfe80b19c97a904ad48d`) | MIT, Copyright (c) 2017-2025 Thomas Zoechling (https://www.peakstep.com) | Not modified | Bundled copy at app/muesli-native/sources/muesli-core/resources/ZIPFoundation-LICENSE.txt |
+
+## Runtime, models, fonts and assets
+
+- **LocalVQE runtime and ggml libraries**: `localai-org/LocalVQE` ref
+  `134aa7fd73d6a61dcab24c4f0c70bc49a38c0494`, Apache-2.0, Copyright 2024-2026 Richard Sherwood
+  Palethorpe (upstream license and model card); ggml submodule MIT, ggml contributors. Apache-2.0
+  text: `app/muesli-native/sources/muesli-core/qwen3-asr/LICENSE-Apache-2.0`. Exact
+  ggml checkout terms stay a phase 6 release verification point.
+- **Committed LocalVQE GGUF model** (`app/muesli-native/local-vqe/models/localvqe-v1.2-1.3M-f32.gguf`):
+  Apache-2.0 per the `LocalAI-io/LocalVQE` model card; unchanged; keep license and attribution.
+- **Model cards** (downloaded on demand, not MIT; each card governs its terms):
+  - Apple Speech: system-managed by macOS.
+  - Parakeet Unified, v2, v3, Redux and Realtime EOU: CC-BY-4.0, Moondream, NVIDIA Parakeet TDT
+    0.6B v3 and FluidInference conversions. Parakeet Redux attribution and no-modification statement:
+    `app/NOTICE` lines 48-58.
+  - Qwen3 ASR: Apache-2.0, Qwen team and FluidInference Core ML conversion.
+  - Whisper: MIT, OpenAI Whisper; Core ML conversion by Argmax.
+  - Nemotron 3.5 ASR: OpenMDW 1.1, NVIDIA; FluidInference Core ML conversion.
+  - SenseVoice Small: SenseVoice model license, FunAudioLLM; FluidInference Core ML conversion.
+  - Cohere Transcribe 2B: Apache-2.0 per its CohereLabs model card, CohereLabs; Core ML conversion
+    by Muesli-HQ. The Core ML conversion card is absent from the local cache; redistribution terms
+    stay a lawyer confirmation point (L6), with no legal conclusion here.
+  - Bodhan Core and Flex: Indic Open Model License v1, Bodhan AI; Muesli-HQ conversions.
+  - Gemma 4 E2B and E4B: Gemma 4 license, Google; MLX Community conversions and Muesli-HQ
+    fine-tunes. The card metadata lists apache-2.0 with a Gemma 4 licence link; the Gemma 4 model
+    terms are not bundled in this repository; the Gemma audio code port above has its own Apache-2.0
+    LICENSE. The Gemma terms stay a lawyer confirmation point (L6), with no legal conclusion here.
+  - Granite Speech 4.1: Apache-2.0, IBM. Voxtral Mini: Apache-2.0, Mistral AI.
+  - Cotypist and cleanup: Qwen 3.5 Apache-2.0 (Qwen); LFM 2.5 LFM 1.0 license (LiquidAI); Gemma
+    cleanup `google/gemma-4-E2B-it` Gemma 4 license (Google), same L6 point; s1-mini s1-mini license
+    (superwhisper).
+- **Phonon-2.5 weights** (downloaded on demand): CC-BY-4.0, Fermion Research and NVIDIA Parakeet
+  base; conversion by Muesli-HQ. Bundled terms:
+  `app/muesli-native/sources/muesli-native-app/resources/licenses/Phonon-2.5-NOTICE.txt` and
+  `Phonon-2.5-CC-BY-4.0.txt`; runtime notes list MIT, BSD-3-Clause, Apache-2.0 and dynamically
+  linked LGPL-2.1 libsndfile. Not modified.
+- **Google MedASR** (downloaded on demand): Google HAI-DEF Terms of Use and Prohibited Use Policy,
+  not an open-source license; acceptance required before use; use restrictions apply; conversion
+  credited as `Muesli-HQ/medasr-coreml`; no Google endorsement; this repository's Apache-2.0 license
+  does not replace these terms. Bundled terms:
+  `app/muesli-native/sources/muesli-core/resources/med-asr/LICENSE.txt` and
+  `PROHIBITED_USE_POLICY.txt`; acceptance in
+  `app/muesli-native/sources/muesli-core/med-asr-license.swift`. MedASR terms stay a lawyer
+  confirmation point (L6), with no legal conclusion here.
+- **Inter font files** (`app/muesli-native/sources/muesli-native-app/resources/fonts/*.ttf`): SIL
+  OFL 1.1, Copyright (c) 2016 The Inter Project Authors, `resources/fonts/OFL.txt`; unchanged files
+  with hashes in `resources/fonts/README.md`.
+- **Upstream Muesli brand assets, website pages and screenshots**: upstream's own materials where
+  still present; the MIT code license grants no brand, trademark or endorsement rights; replaced or
+  removed where required and used otherwise only for factual attribution.
+- **Root skill assets and README upstream block**: Apache-2.0, Copyright (c) 2026 Michel Kerkmeester; the
+  factual upstream credit and links remain without upstream sponsor or brand badges.
+
+## Full texts and pointers
+
+Bundled license and notice files stay at the paths named above and inside `app/`. The MIT standard
+text is in `NOTICE` and `app/LICENSE`; the Apache License, Version 2.0 text is in `LICENSE`,
+`app/ai-elements-swift/LICENSE` and
+`app/muesli-native/sources/muesli-core/qwen3-asr/LICENSE-Apache-2.0`. Package-local texts bundled
+in the app: `resources/licenses/MLX-Swift-MIT.txt`, `MLX-Swift-LM-MIT.txt`,
+`Swift-Transformers-Apache-2.0.txt`, `XGrammar-Apache-2.0.txt`, `XGrammar-NOTICE.txt`,
+`Phonon-2.5-CC-BY-4.0.txt`, `Phonon-2.5-NOTICE.txt`, `resources/fonts/OFL.txt`,
+`app/muesli-native/sources/muesli-core/resources/ZIPFoundation-LICENSE.txt`,
+`app/muesli-native/sources/muesli-llm/LICENSE`, `app/muesli-native/sources/gemma-audio-evaluation/LICENSE`,
+`app/NOTICE`, `app/ai-elements-swift/NOTICE` and `app/ai-elements-swift/licenses/`. Where an older
+notice refers to a path without `app/`, the source now lives under `app/`.
+
+## Appendix: verbatim license and notice texts
+
+The standard MIT text is the permission text in `NOTICE` and `app/LICENSE`; the standard Apache
+License, Version 2.0 text is the root `LICENSE` and the bundled copy in `app/ai-elements-swift/LICENSE` and
+`app/muesli-native/sources/muesli-core/qwen3-asr/LICENSE-Apache-2.0`. Each package copyright line is
+in its table row above. The unique license and notice texts that exist only in the pinned checkouts,
+with the Meeting Transcriber MIT text, are reproduced verbatim below.
+
+### Meeting Transcriber MIT license
+
+```text
+MIT License
+
+Copyright (c) 2025 pasrom
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+### EventSource MIT license
+
+```text
+Copyright 2025 Mattt (https://mat.tt)
+
+Permission is hereby granted, free of charge, to any person obtaining a
+copy of this software and associated documentation files (the "Software"),
+to deal in the Software without restriction, including without limitation
+the rights to use, copy, modify, merge, publish, distribute, sublicense,
+and/or sell copies of the Software, and to permit persons to whom the
+Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
+OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.
+```
+
+### dtln-aec-coreml MIT license
+
+```text
+MIT License
+
+Copyright (c) 2026 Anthropic
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+---
+
+DTLN-aec Model Weights License:
+
+The DTLN-aec model weights included in this package are from:
+https://github.com/breizhn/DTLN-aec
+
+Copyright (c) 2020 Nils L. Westhausen
+Licensed under the MIT License.
+```
+
+### DTLN-aec model weights license
+
+```text
+DTLN-aec - Dual-Signal Transformation LSTM Network for Acoustic Echo Cancellation
+==================================================================================
+
+Repository: https://github.com/breizhn/DTLN-aec
+Author: Nils L. Westhausen
+
+MIT License
+
+Copyright (c) 2021 Nils L. Westhausen
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+---
+
+Citation:
+If you use DTLN-aec in your research, please cite:
+
+@inproceedings{westhausen2021acoustic,
+    title={Acoustic Echo Cancellation with the Dual-Signal Transformation LSTM Network},
+    author={Westhausen, Nils L and Meyer, Bernd T},
+    booktitle={ICASSP 2021-2021 IEEE International Conference on Acoustics, Speech and Signal Processing (ICASSP)},
+    pages={7138--7142},
+    year={2021},
+    organization={IEEE}
+}
+
+This model placed 3rd in the Microsoft AEC Challenge 2021.
+```
+
+### Sparkle LICENSE with external licenses
+
+```text
+Copyright (c) 2006-2013 Andy Matuschak.
+Copyright (c) 2009-2013 Elgato Systems GmbH.
+Copyright (c) 2011-2014 Kornel Lesiński.
+Copyright (c) 2015-2017 Mayur Pawashe.
+Copyright (c) 2014 C.W. Betts.
+Copyright (c) 2014 Petroules Corporation.
+Copyright (c) 2014 Big Nerd Ranch.
+All rights reserved.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the "Software"), to deal in
+the Software without restriction, including without limitation the rights to
+use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software is furnished to do so,
+subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS
+FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
+COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+=================
+EXTERNAL LICENSES
+=================
+
+bspatch.c and bsdiff.c, from bsdiff 4.3 <http://www.daemonology.net/bsdiff/>:
+
+Copyright 2003-2005 Colin Percival
+All rights reserved
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted providing that the following conditions 
+are met:
+1. Redistributions of source code must retain the above copyright
+   notice, this list of conditions and the following disclaimer.
+2. Redistributions in binary form must reproduce the above copyright
+   notice, this list of conditions and the following disclaimer in the
+   documentation and/or other materials provided with the distribution.
+
+THIS SOFTWARE IS PROVIDED BY THE AUTHOR ``AS IS'' AND ANY EXPRESS OR
+IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+ARE DISCLAIMED.  IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY
+DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS
+OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)
+HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT,
+STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING
+IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+POSSIBILITY OF SUCH DAMAGE.
+
+--
+
+sais.c and sais.h, from sais-lite (2010/08/07) <https://sites.google.com/site/yuta256/sais>:
+
+The sais-lite copyright is as follows:
+
+Copyright (c) 2008-2010 Yuta Mori All Rights Reserved.
+
+Permission is hereby granted, free of charge, to any person
+obtaining a copy of this software and associated documentation
+files (the "Software"), to deal in the Software without
+restriction, including without limitation the rights to use,
+copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the
+Software is furnished to do so, subject to the following
+conditions:
+
+The above copyright notice and this permission notice shall be
+included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
+OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT
+HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
+OTHER DEALINGS IN THE SOFTWARE.
+
+--
+
+Portable C implementation of Ed25519, from https://github.com/orlp/ed25519
+
+Copyright (c) 2015 Orson Peters <orsonpeters@gmail.com>
+
+This software is provided 'as-is', without any express or implied warranty. In no event will the
+authors be held liable for any damages arising from the use of this software.
+
+Permission is granted to anyone to use this software for any purpose, including commercial
+applications, and to alter it and redistribute it freely, subject to the following restrictions:
+
+1. The origin of this software must not be misrepresented; you must not claim that you wrote the
+   original software. If you use this software in a product, an acknowledgment in the product
+   documentation would be appreciated but is not required.
+
+2. Altered source versions must be plainly marked as such, and must not be misrepresented as
+   being the original software.
+
+3. This notice may not be removed or altered from any source distribution.
+
+--
+
+SUSignatureVerifier.m:
+
+Copyright (c) 2011 Mark Hamlin.
+
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted providing that the following conditions
+are met:
+1. Redistributions of source code must retain the above copyright
+   notice, this list of conditions and the following disclaimer.
+2. Redistributions in binary form must reproduce the above copyright
+   notice, this list of conditions and the following disclaimer in the
+   documentation and/or other materials provided with the distribution.
+
+THIS SOFTWARE IS PROVIDED BY THE AUTHOR ``AS IS'' AND ANY EXPRESS OR
+IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+ARE DISCLAIMED.  IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY
+DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS
+OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)
+HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT,
+STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING
+IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+POSSIBILITY OF SUCH DAMAGE.
+```
+
+### h NOTICE
+
+```text
+the `h` package was created by diana ma (@tayloraswift).
+
+you are welcome to contribute to this project at:
+
+    https://github.com/rarestype/h
+
+we do not maintain any other mirrors of this repository, and such
+forks of this repository may not carry the most up-to-date code.
+```
+
+### swift-asn1 NOTICE.txt
+
+```text
+
+                            The SwiftASN1 Project
+                            =====================
+
+Please visit the SwiftASN1 web site for more information:
+
+  * https://github.com/apple/swift-asn1
+
+Copyright 2022 The SwiftASN1 Project
+
+The SwiftASN1 Project licenses this file to you under the Apache License,
+version 2.0 (the "License"); you may not use this file except in compliance
+with the License. You may obtain a copy of the License at:
+
+  https://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
+WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the
+License for the specific language governing permissions and limitations
+under the License.
+
+Also, please refer to each LICENSE.txt file, which is located in
+the 'license' directory of the distribution file, for the license terms of the
+components that this product depends on.
+
+---
+
+This product contains derivations of various scripts from SwiftNIO.
+
+  * LICENSE (Apache License 2.0):
+    * https://www.apache.org/licenses/LICENSE-2.0
+  * HOMEPAGE:
+    * https://github.com/apple/swift-nio
+    
+---
+
+This product contains derivations of various scripts from Swift OpenAPI Generator.
+
+  * LICENSE (Apache License 2.0):
+    * https://www.apache.org/licenses/LICENSE-2.0
+  * HOMEPAGE:
+    * https://github.com/apple/swift-openapi-generator
+```
+
+### swift-crypto NOTICE.txt
+
+```text
+                            The SwiftCrypto Project
+                            =======================
+
+Please visit the SwiftCrypto web site for more information:
+
+  * https://github.com/apple/swift-crypto
+
+Copyright 2019 The SwiftCrypto Project
+
+The SwiftCrypto Project licenses this file to you under the Apache License,
+version 2.0 (the "License"); you may not use this file except in compliance
+with the License. You may obtain a copy of the License at:
+
+  https://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
+WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the
+License for the specific language governing permissions and limitations
+under the License.
+
+Also, please refer to each LICENSE.<component>.txt file, which is located in
+the 'license' directory of the distribution file, for the license terms of the
+components that this product depends on.
+
+-------------------------------------------------------------------------------
+
+This product contains test vectors from Google's wycheproof project.
+
+  * LICENSE (Apache License 2.0):
+    * https://github.com/C2SP/wycheproof/blob/31387e2cd596587c859c611027b6a44d2e2b65ff/LICENSE
+  * HOMEPAGE:
+    * https://github.com/google/wycheproof
+
+---
+
+This product contains a derivation of various files from SwiftNIO.
+
+  * LICENSE (Apache License 2.0):
+    * https://www.apache.org/licenses/LICENSE-2.0
+  * HOMEPAGE:
+    * https://github.com/apple/swift-nio
+```
+
+### swift-png NOTICE
+
+```text
+the `swift-png` package was created by diana ma (@tayloraswift).
+
+you are welcome to contribute to this project at:
+
+    https://github.com/tayloraswift/swift-png
+
+we do not maintain any other mirrors of this repository, and such
+forks of this repository may not carry the most up-to-date code.
+
+for the full list of contributors, please see
+
+    https://github.com/tayloraswift/swift-png/graphs/contributors
+```
+
+### WhisperKit NOTICES (attribution part; the Apache License 2.0 follows in the pinned package and at app/ai-elements-swift/LICENSE)
+
+```text
+This file lists third-party software incorporated into Argmax OSS and the
+license terms under which that software is distributed. Argmax OSS itself is
+released under the MIT License (see LICENSE in the repository root).
+
+================================================================================
+swift-transformers
+================================================================================
+
+Portions of Argmax OSS (under Sources/ArgmaxCore/External) are derived from the
+swift-transformers project:
+
+  https://github.com/huggingface/swift-transformers
+
+Copyright 2022 Hugging Face SAS.
+
+These files have been modified by Argmax, Inc. Modifications are marked in the
+source with "Argmax-modification:" comments, and each derived file retains its
+original copyright notice in the file header.
+
+Licensed under the Apache License, Version 2.0 (the "License"); you may not use
+these files except in compliance with the License. You may obtain a copy of the
+License at:
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software distributed
+under the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR
+CONDITIONS OF ANY KIND, either express or implied. See the License for the
+specific language governing permissions and limitations under the License.
+```
+
+### Swift Runtime Library Exception
+
+```text
+## Runtime Library Exception to the Apache 2.0 License: ##
+
+
+    As an exception, if you use this Software to compile your source code and
+    portions of this Software are embedded into the binary product as a result,
+    you may redistribute such product without providing attribution as would
+    otherwise be required by Sections 4(a), 4(b) and 4(d) of the License.
+```

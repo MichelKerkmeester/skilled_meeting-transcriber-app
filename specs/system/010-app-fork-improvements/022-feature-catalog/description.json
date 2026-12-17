@@ -1,0 +1,21 @@
+{
+  "level": "2",
+  "specFolder": "system/010-app-fork-improvements/022-feature-catalog",
+  "description": "Phase 22: feature-catalog",
+  "keywords": [
+    "phase",
+    "feature-catalog"
+  ],
+  "lastUpdated": "2026-12-08T06:12:13.792Z",
+  "specId": "022",
+  "folderSlug": "feature-catalog",
+  "parentChain": [
+    "personal",
+    "muesli",
+    "010-app-fork-improvements"
+  ],
+  "memorySequence": 1,
+  "memoryNameHistory": [
+    "08-12-26_07-12__built-the-inventory-of-229-features-the-anchor.md"
+  ]
+}

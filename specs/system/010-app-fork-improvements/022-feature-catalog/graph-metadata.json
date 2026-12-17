@@ -1,0 +1,235 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/022-feature-catalog",
+  "spec_folder": "system/010-app-fork-improvements/022-feature-catalog",
+  "parent_id": "system/010-app-fork-improvements",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "feature catalog",
+      "phase 22 feature catalog",
+      "feature catalog plan",
+      "feature catalog tasks",
+      "feature catalog acceptance criteria",
+      "packet goal",
+      "durable directive",
+      "completion criteria",
+      "goal binding",
+      "022-feature-catalog operator decisions",
+      "feature catalog implementation summary"
+    ],
+    "key_topics": [
+      "feature",
+      "catalog",
+      "phase",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "packet",
+      "goal",
+      "durable",
+      "directive",
+      "completion"
+    ],
+    "importance_tier": "normal",
+    "status": "draft",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "decision-record.md",
+      "implementation-summary.md",
+      "scratch/make_root.py",
+      "muesli-app/fork/conversion/check_catalog_anchors.py",
+      "muesli-app/feature-catalog/feature-catalog.md",
+      "muesli-app/fork/conversion/test_check_catalog_anchors.py",
+      "muesli-app/fork/conversion/README.md",
+      "muesli-app/fork/README.md",
+      "references/system-map.md",
+      "references/history-and-open-items.md",
+      "scratch/state.md",
+      "scratch/fixes.tsv",
+      "scratch/inventory.tsv",
+      ".skilled/skills/sk-doc/sk-create-feature-catalog/SKILL.md",
+      ".skilled/skills/sk-doc/sk-create-feature-catalog/assets/feature-catalog-template.md"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "goal.md",
+        "kind": "doc",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "decision-record.md",
+        "kind": "doc",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "make_root.py",
+        "kind": "file",
+        "path": "scratch/make_root.py",
+        "source": "derived"
+      },
+      {
+        "name": "check_catalog_anchors.py",
+        "kind": "file",
+        "path": "muesli-app/fork/conversion/check_catalog_anchors.py",
+        "source": "derived"
+      },
+      {
+        "name": "feature-catalog.md",
+        "kind": "doc",
+        "path": "muesli-app/feature-catalog/feature-catalog.md",
+        "source": "derived"
+      },
+      {
+        "name": "test_check_catalog_anchors.py",
+        "kind": "file",
+        "path": "muesli-app/fork/conversion/test_check_catalog_anchors.py",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": "muesli-app/fork/conversion/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "system-map.md",
+        "kind": "doc",
+        "path": "references/system-map.md",
+        "source": "derived"
+      },
+      {
+        "name": "history-and-open-items.md",
+        "kind": "doc",
+        "path": "references/history-and-open-items.md",
+        "source": "derived"
+      },
+      {
+        "name": "state.md",
+        "kind": "doc",
+        "path": "scratch/state.md",
+        "source": "derived"
+      },
+      {
+        "name": "fixes.tsv",
+        "kind": "file",
+        "path": "scratch/fixes.tsv",
+        "source": "derived"
+      },
+      {
+        "name": "inventory.tsv",
+        "kind": "file",
+        "path": "scratch/inventory.tsv",
+        "source": "derived"
+      },
+      {
+        "name": "SKILL.md",
+        "kind": "doc",
+        "path": ".skilled/skills/sk-doc/sk-create-feature-catalog/SKILL.md",
+        "source": "derived"
+      },
+      {
+        "name": "feature-catalog-template.md",
+        "kind": "doc",
+        "path": ".skilled/skills/sk-doc/sk-create-feature-catalog/assets/feature-catalog-template.md",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase Context This",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Scope Boundary",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "Nothing lists what the forked app can do",
+    "created_at": "2026-12-06T15:19:35Z",
+    "last_save_at": "2026-12-14T19:59:18.350Z",
+    "save_lineage": "same_pass",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "decision-record.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:4121cdedc5a108fd2ef775042a7387b3dbd6f7b4b796873b19aadf411285c391",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "7200584fe68427ed46ceeca1b8f4981d71a596aa36607949ca0b3bc5f7c8da82",
+      "plan.md": "075db6446c3b57a3b6ae3474770634d9025afeb0309e25c2911f9fc2c99f1bd3",
+      "tasks.md": "6c65b902e275a637c5656bed580578132a0e46c2af661c35d20613587b14bef4",
+      "decision-record.md": "59554564356be9043b28bda50c7c22f67fcd81441cdaef73110aed46e617dcc4",
+      "implementation-summary.md": "fae0f90809efd43518ba79116a1619798a57805ed6de389fbd12b23e62eedb8f"
+    },
+    "last_active_at": null
+  }
+}

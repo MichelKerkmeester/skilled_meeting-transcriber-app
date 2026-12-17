@@ -1,0 +1,19 @@
+{
+  "specFolder": "system/016-speaker-identification/002-people-page-and-assignment",
+  "description": "Phase 2: people-page-and-assignment",
+  "keywords": [
+    "phase",
+    "people-page-and-assignment"
+  ],
+  "lastUpdated": "2026-12-08T09:00:47.535Z",
+  "specId": "002",
+  "folderSlug": "people-page-and-assignment",
+  "parentChain": [
+    "personal",
+    "muesli",
+    "016-speaker-identification"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "3"
+}

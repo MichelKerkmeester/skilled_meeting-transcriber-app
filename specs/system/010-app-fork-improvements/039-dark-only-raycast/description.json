@@ -1,0 +1,25 @@
+{
+  "specFolder": "system/010-app-fork-improvements/039-dark-only-raycast",
+  "description": "Make Muesli Dark-only and make Dark follow the Raycast Style Reference",
+  "keywords": [
+    "dark",
+    "only",
+    "raycast",
+    "muesli",
+    "appearance",
+    "theme",
+    "style",
+    "reference"
+  ],
+  "lastUpdated": "2026-12-11T13:20:05.000Z",
+  "specId": "039",
+  "folderSlug": "dark-only-raycast",
+  "parentChain": [
+    "personal",
+    "muesli",
+    "010-app-fork-improvements"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

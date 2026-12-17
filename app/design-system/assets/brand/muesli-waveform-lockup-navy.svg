@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="665" height="161" viewBox="0 0 665 161" role="img" aria-label="Skilled Transcriber lockup">
+  <title>Skilled Transcriber lockup</title>
+
+  <g>
+    <rect x="20" y="60" width="14" height="48" rx="7" fill="#12365B"/>
+    <rect x="42" y="44" width="14" height="80" rx="7" fill="#12365B"/>
+    <rect x="64" y="32" width="14" height="104" rx="7" fill="#FF6363"/>
+    <rect x="86" y="46" width="14" height="76" rx="7" fill="#12365B"/>
+    <rect x="108" y="62" width="14" height="44" rx="7" fill="#12365B"/>
+  </g>
+  <text x="150" y="94" font-family="Helvetica, Arial, sans-serif" font-size="44" font-weight="700" fill="#12365B">Skilled Transcriber</text>
+</svg>

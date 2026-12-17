@@ -1,0 +1,223 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/001-muesli-meetings-skill",
+  "spec_folder": "system/001-muesli-meetings-skill",
+  "parent_id": "system",
+  "parent_id_review_required": true,
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "muesli meetings skill",
+      "muesli meetings system and operator skill",
+      "muesli meetings skill plan",
+      "muesli meetings skill tasks",
+      "muesli meetings skill acceptance criteria",
+      "muesli meetings skill goal",
+      "muesli meetings skill implementation summary"
+    ],
+    "key_topics": [
+      "muesli",
+      "meetings",
+      "skill",
+      "system",
+      "operator",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "goal",
+      "implementation",
+      "summary"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      "scripts/status.sh",
+      "changelog/v1.1.0.0.md",
+      "benchmark/README.md",
+      "changelog/v1.1.1.0.md",
+      "references/history-and-open-items.md",
+      "scripts/move_meetings.py",
+      "scripts/collect_meetings.py"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "goal.md",
+        "kind": "doc",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "status.sh",
+        "kind": "script",
+        "path": "scripts/status.sh",
+        "source": "derived"
+      },
+      {
+        "name": "v1.1.0.0.md",
+        "kind": "doc",
+        "path": "changelog/v1.1.0.0.md",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": "benchmark/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "v1.1.1.0.md",
+        "kind": "doc",
+        "path": "changelog/v1.1.1.0.md",
+        "source": "derived"
+      },
+      {
+        "name": "history-and-open-items.md",
+        "kind": "doc",
+        "path": "references/history-and-open-items.md",
+        "source": "derived"
+      },
+      {
+        "name": "move_meetings.py",
+        "kind": "file",
+        "path": "scripts/move_meetings.py",
+        "source": "derived"
+      },
+      {
+        "name": "collect_meetings.py",
+        "kind": "file",
+        "path": "scripts/collect_meetings.py",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Muesli Meetings",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement On",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Measured Behavior",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "In Scope",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Claude Project",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Application Support",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Overview The",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Pattern Routed",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "On 2026-11-28 the operator moved from Biscotti to Muesli: 127 meetings were imported, reshaped into Muesli's native format, filed into folders, given their original audio, and the operator's templates and a custom vocabulary were added",
+    "created_at": "2026-11-28T14:22:25Z",
+    "last_save_at": "2026-12-14T19:59:16.560Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:7e30a5343badc24e47753052500e83290d89d0ad33537c110f3973973a8b5624",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "639b6d037f00ff5124d97b7c675b517ec12db21b6ebb55cda474c01991716b97",
+      "plan.md": "e4133dda3f654c6b59cdd62203e170db6f8dcc2de5b314a63051135311ab56ac",
+      "tasks.md": "c0d91f7a11448076d3ceddcf0dae9cbb3de774ccbbd1da20150c2453bfed7081",
+      "implementation-summary.md": "71d1dcc13ec049a60cfdc62ae547f9b9cbee6fc5d883b9c91150818348924eb9"
+    },
+    "last_active_at": null
+  }
+}

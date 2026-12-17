@@ -1,0 +1,19 @@
+{
+  "specFolder": "system/016-speaker-identification/001-voiceprint-store-and-matcher",
+  "description": "Phase 1: voiceprint-store-and-matcher",
+  "keywords": [
+    "phase",
+    "voiceprint-store-and-matcher"
+  ],
+  "lastUpdated": "2026-12-08T09:00:46.584Z",
+  "specId": "001",
+  "folderSlug": "voiceprint-store-and-matcher",
+  "parentChain": [
+    "personal",
+    "muesli",
+    "016-speaker-identification"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "3"
+}

@@ -1,0 +1,1215 @@
+// ───────────────────────────────────────────────────────────────
+// MODULE: Sidebar View
+// ───────────────────────────────────────────────────────────────
+// SPDX-License-Identifier: Apache-2.0
+// MARK: - 1. IMPORTS
+import SwiftUI
+import MuesliCore
+
+// MARK: - 2. SIDEBAR TOGGLE BUTTON
+struct SidebarToggleButton: View {
+    static let accessibilityIdentifier = "dashboard.sidebar.toggle"
+
+    let isCollapsed: Bool
+    let action: () -> Void
+
+    var accessibilityTitle: String {
+        isCollapsed ? "Expand sidebar" : "Collapse sidebar"
+    }
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: "sidebar.left")
+                .font(.system(size: rem(13), weight: .medium))
+                .foregroundStyle(MuesliTheme.textTertiary)
+                .frame(width: rem(26), height: rem(26))
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(SidebarRowButtonStyle())
+        .help(accessibilityTitle)
+        .accessibilityLabel(accessibilityTitle)
+        .accessibilityIdentifier(Self.accessibilityIdentifier)
+    }
+}
+
+// MARK: - 3. SIDEBAR VIEW
+struct SidebarView: View {
+    private var sidebarIconColumnWidth: CGFloat { rem(20) }
+    /// Meetings header actions are full-height 36pt targets; the new-folder target also owns
+    /// the 4pt trailing inset, so the icons keep the former 24pt column centers.
+    private var meetingsHeaderActionWidth: CGFloat { rem(26) }
+    private var meetingsHeaderTrailingInset: CGFloat { rem(4) }
+    /// Matches the search field's inner padding so the row icon column sits
+    /// exactly under the magnifier instead of 6pt to its right.
+    private var sidebarRowHorizontalPadding: CGFloat { rem(8) }
+    private var sidebarRowOuterPadding: CGFloat { rem(8) }
+    /// Indent for nested Meetings section rows. The sidebar is 196 points wide, so nesting
+    /// shows by a small indent that puts a folder's name where the mockup's sits, 58 points in.
+    private var meetingsChildIndent: CGFloat { rem(14) }
+    private var folderDepthIndent: CGFloat { rem(16) }
+
+    let appState: AppState
+    let controller: MuesliController
+    var isCollapsed: Bool = false
+    var onToggleCollapsed: () -> Void = {}
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @AppStorage(SidebarOrder.preferenceKey) private var savedSidebarOrder = ""
+    @State private var meetingsExpanded = true
+    @State private var meetingsHeaderPressed = false
+    @State private var renamingFolderID: Int64?
+    @State private var renamingFolderName = ""
+    @State private var folderToDelete: MeetingFolder?
+    @State private var showDeleteConfirmation = false
+    @State private var draggingFolderID: Int64?
+    @State private var dragOrderedFolders: [MeetingFolder]?
+    @State private var collapsedFolderIDs: Set<Int64> = []
+    /// The row under the pointer, which shows its View menu key in place of its count.
+    @State private var hoveredTab: DashboardTab?
+    /// Raycast list density: one row is 28 points, one point apart.
+    private var sidebarRowHeight: CGFloat { rem(SidebarMetrics.rowHeight) }
+    private var sidebarRowSpacing: CGFloat { rem(1) }
+
+    private struct UpdateCTA {
+        let label: String
+        let icon: String
+        let accessibilityLabel: String
+        let tooltip: String
+    }
+
+    /// Cleanup models update outside app releases; surface them on the Models row.
+    private var modelsUpdateCTA: UpdateCTA? {
+        let count = appState.modelLibrary.cleanupModelUpdates.count
+        guard count > 0 else { return nil }
+        return UpdateCTA(
+            label: "Update",
+            icon: "arrow.down",
+            accessibilityLabel: count == 1 ? "Cleanup model update available" : "\(count) cleanup model updates available",
+            tooltip: "A newer cleanup model is ready to install"
+        )
+    }
+
+    private var pendingUpdateCTA: UpdateCTA? {
+        switch appState.sparkleUpdateStatus {
+        case .available:
+            return UpdateCTA(
+                label: "Update",
+                icon: "arrow.down",
+                accessibilityLabel: "Update available",
+                tooltip: "Open About for update instructions"
+            )
+        case .downloaded:
+            return UpdateCTA(
+                label: "Ready",
+                icon: "arrow.clockwise",
+                accessibilityLabel: "Update ready to install",
+                tooltip: "Open About for update instructions"
+            )
+        case .idle, .checking, .busy, .installing, .upToDate, .disabled, .failed:
+            return nil
+        }
+    }
+
+    var body: some View {
+        if isCollapsed {
+            collapsedSidebar
+        } else {
+            expandedSidebar
+        }
+    }
+
+    private var collapsedSidebar: some View {
+        VStack(spacing: MuesliTheme.spacing8) {
+            sidebarToggleButton
+                .padding(.top, MuesliTheme.spacing16)
+                .padding(.bottom, MuesliTheme.spacing12)
+
+            Button { appState.globalSearchPresented = true } label: {
+                Image(systemName: "magnifyingglass").frame(width: rem(36), height: rem(32))
+            }.buttonStyle(.muesli(.quiet)).help("Search all history (⌘F)")
+                .accessibilityLabel("Search all history")
+                .featureTourTarget(.searchSidebar)
+
+            ScrollView(.vertical) {
+                VStack(spacing: MuesliTheme.spacing8) {
+                    ForEach(SidebarOrder.displayOrder(from: savedSidebarOrder), id: \.rawValue) { tab in
+                        collapsedItem(tab: tab, icon: tab.sidebarIcon, label: tab.sidebarLabel)
+                    }
+                }
+                .frame(maxWidth: .infinity)
+            }
+            .scrollIndicators(.hidden)
+            Spacer(minLength: 0)
+            collapsedChatItems
+            collapsedItem(tab: .models, icon: "cpu", label: "Models", tooltip: modelsUpdateCTA?.tooltip)
+                .overlay(alignment: .topTrailing) {
+                    if let modelsUpdateCTA {
+                        Circle()
+                            .fill(MuesliTheme.accent)
+                            .frame(width: rem(7), height: rem(7))
+                            .offset(x: rem(-6), y: rem(6))
+                            .accessibilityLabel(modelsUpdateCTA.accessibilityLabel)
+                            // Decorative: clicks belong to the Models button underneath.
+                            .allowsHitTesting(false)
+                    }
+                }
+            collapsedItem(tab: .shortcuts, icon: "command", label: "Shortcuts")
+            collapsedItem(tab: .settings, icon: "gearshape", label: "Settings")
+            collapsedItem(tab: .about, icon: "info.circle", label: "About")
+                .padding(.bottom, MuesliTheme.spacing16)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(MuesliTheme.backgroundBase)
+    }
+
+    private var sidebarToggleButton: some View {
+        SidebarToggleButton(isCollapsed: isCollapsed, action: onToggleCollapsed)
+    }
+
+    private func collapsedItem(tab: DashboardTab, icon: String, label: String, tooltip: String? = nil) -> some View {
+        Button {
+            if let feature = NewFeature.sidebar(tab) {
+                NewFeatureDiscovery.shared.markUsed(feature)
+            }
+            withAnimation(navigationAnimation) {
+                if tab == .timeTurner {
+                    appState.searchQuery = ""
+                    appState.selectedTab = .timeTurner
+                } else if tab == .vidshots {
+                    appState.searchQuery = ""
+                    appState.selectedVidshotID = nil
+                    appState.selectedTab = .vidshots
+                } else if tab == .meetings {
+                    // Mirror the expanded Meetings action: returning to the
+                    // rail must restore the browser, not leave a document open,
+                    // unless a meeting is recording and the row leads back to it.
+                    meetingsExpanded = true
+                    if appState.isMeetingRecording, controller.openActiveMeetingNotes() {
+                        return
+                    }
+                    controller.showMeetingsHome()
+                } else if tab == .meetingChat {
+                    controller.showMeetingChatIndex()
+                } else if tab == .models, modelsUpdateCTA != nil, appState.selectedTab != .models {
+                    controller.showModels(category: .postProcessing)
+                } else {
+                    appState.selectedTab = tab
+                }
+            }
+        } label: {
+            Group {
+                if tab == .vidshots { VidshotIcon().frame(width: rem(16), height: rem(16)) }
+                else if tab == .timeTurner { Image(nsImage: TimeTurnerIcon.image(scale: MuesliTheme.zoom.factor)) }
+                else { Image(systemName: icon) }
+            }
+                .font(.system(size: rem(16), weight: .medium))
+                .foregroundStyle(appState.selectedTab == tab ? MuesliTheme.accentText : MuesliTheme.textSecondary)
+                .frame(width: rem(40), height: rem(36))
+                .background(Color.clear)
+                .clipShape(RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall))
+                .modifier(SidebarDragSourceModifier(tab: tab, label: label))
+        }
+        .buttonStyle(SidebarRowButtonStyle(isSelected: appState.selectedTab == tab))
+        .modifier(OptionalSidebarReorderModifier(tab: tab, label: label, savedOrder: $savedSidebarOrder))
+        .help(tooltip ?? SidebarShortcuts.help(for: tab, label: label, in: savedSidebarOrder))
+        .accessibilityLabel(label)
+        .accessibilityAddTraits(appState.selectedTab == tab ? .isSelected : [])
+        // The rail has no room for the elapsed time, so the Meetings icon carries
+        // the dot alone and the recording stays visible while collapsed.
+        .overlay(alignment: .topTrailing) {
+            if tab == .meetings, appState.isMeetingRecording {
+                Circle()
+                    .fill(appState.isMeetingRecordingPaused ? MuesliTheme.transcribing : MuesliTheme.recording)
+                    .frame(width: rem(7), height: rem(7))
+                    .offset(x: rem(-6), y: rem(6))
+                    .accessibilityLabel(appState.isMeetingRecordingPaused ? "Recording paused" : "Recording")
+                    // Decorative: clicks belong to the Meetings button underneath.
+                    .allowsHitTesting(false)
+            }
+        }
+        // Match the expanded rows so a tour targeting the sidebar keeps its
+        // spotlight when the rail is collapsed mid-tour.
+        .featureTourTarget(tab.sidebarFeatureTourTarget)
+    }
+
+    private var expandedSidebar: some View {
+        // A pinned footer of fixed rows can take the whole column at a large zoom
+        // step, leaving the navigation block no height. Below the height that keeps
+        // a few rows visible beside the footer, the same rows scroll as one column
+        // so every row stays reachable.
+        GeometryReader { proxy in
+            if proxy.size.height >= pinnedFooterMinimumHeight {
+                pinnedFooterSidebar
+            } else {
+                scrollingSidebar
+            }
+        }
+        .frame(maxHeight: .infinity)
+        .background(MuesliTheme.backgroundBase)
+        .onChange(of: appState.selectedTab) { _, tab in
+            if tab == .meetings {
+                meetingsExpanded = true
+            }
+            // Reset drag state if user navigates away during a drag
+            if draggingFolderID != nil {
+                draggingFolderID = nil
+                dragOrderedFolders = nil
+            }
+        }
+        .alert(
+            "Delete \"\(folderToDelete?.name ?? "")\"?",
+            isPresented: $showDeleteConfirmation
+        ) {
+            Button("Cancel", role: .cancel) {
+                folderToDelete = nil
+            }
+            Button("Delete", role: .destructive) {
+                if let folder = folderToDelete {
+                    controller.deleteFolder(id: folder.id)
+                    controller.showMeetingsHome(folderID: appState.selectedFolderID)
+                }
+                folderToDelete = nil
+            }
+        } message: {
+            let directCount = folderToDelete.map { folder in
+                appState.directMeetingCountsByFolder[folder.id] ?? 0
+            } ?? 0
+            if directCount > 0 {
+                Text("\(directCount) meeting\(directCount == 1 ? "" : "s") in this folder will be moved to Unfiled. Subfolders will be kept.")
+            } else {
+                Text("This folder will be permanently removed. Subfolders will be kept.")
+            }
+        }
+    }
+
+    /// The normal column: the navigation block scrolls on its own so a long
+    /// Meetings folder tree cannot push the header and footer out of the window,
+    /// or raise the window's minimum height past the screen. A ScrollView has no
+    /// intrinsic minimum height, unlike a plain stack.
+    private var pinnedFooterSidebar: some View {
+        VStack(alignment: .leading, spacing: sidebarRowSpacing) {
+            sidebarHeader
+            searchBar
+            ScrollViewReader { proxy in
+                ScrollView(.vertical) {
+                    // The App section follows Capture straight away, as one list.
+                    VStack(alignment: .leading, spacing: sidebarRowSpacing) {
+                        navigationRows
+                        sidebarFooter
+                    }
+                }
+                .scrollIndicators(.automatic)
+                .scrollBounceBehavior(.basedOnSize)
+                .onChange(of: renamingFolderID) { _, folderID in
+                    revealRenamedFolder(folderID, using: proxy)
+                }
+            }
+            .frame(maxHeight: .infinity)
+        }
+        .frame(maxHeight: .infinity)
+    }
+
+    /// Every row in one scroll view, for a column too short to show a useful
+    /// number of navigation rows beside the pinned footer.
+    private var scrollingSidebar: some View {
+        ScrollViewReader { proxy in
+            ScrollView(.vertical) {
+                VStack(alignment: .leading, spacing: sidebarRowSpacing) {
+                    sidebarHeader
+                    searchBar
+                    navigationRows
+                    sidebarFooter
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .scrollIndicators(.automatic)
+            .scrollBounceBehavior(.basedOnSize)
+            .onChange(of: renamingFolderID) { _, folderID in
+                revealRenamedFolder(folderID, using: proxy)
+            }
+        }
+    }
+
+    /// Header, search, footer and a few navigation rows in unzoomed points. Below
+    /// this the pinned footer leaves too little of the navigation block to choose
+    /// from, so the column scrolls as one instead.
+    private var pinnedFooterMinimumHeight: CGFloat { rem(480) }
+
+    private var navigationRows: some View {
+        VStack(alignment: .leading, spacing: sidebarRowSpacing) {
+            ForEach(SidebarOrder.sections(from: savedSidebarOrder), id: \.section) { group in
+                sectionHeader(group.section)
+                ForEach(group.tabs, id: \.rawValue) { tab in
+                    if tab == .meetings {
+                        meetingsSection
+                    } else {
+                        sidebarItem(tab: tab, icon: tab.sidebarIcon, label: tab.sidebarLabel,
+                                    updateCTA: tab == .about ? pendingUpdateCTA : nil)
+                    }
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// A small gray header over a group of rows, as Raycast lists draw them.
+    private func sectionHeader(_ section: SidebarSection) -> some View {
+        Text(section.title)
+            .font(MuesliTheme.metadata())
+            .foregroundStyle(MuesliTheme.textTertiary)
+            .padding(.leading, sidebarRowOuterPadding + sidebarRowHorizontalPadding)
+            .padding(.top, rem(10))
+            .padding(.bottom, rem(3))
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    @ViewBuilder
+    private var sidebarFooter: some View {
+        VStack(alignment: .leading, spacing: sidebarRowSpacing) {
+            modelPreparationStatus
+            sectionHeader(.app)
+            chatWindowItems
+            sidebarItem(tab: .models, icon: "cpu", label: "Models", updateCTA: modelsUpdateCTA)
+            sidebarItem(tab: .shortcuts, icon: "command", label: "Shortcuts")
+            sidebarItem(tab: .settings, icon: "gearshape", label: "Settings")
+            sidebarItem(tab: .about, icon: "info.circle", label: "About", updateCTA: pendingUpdateCTA)
+                .padding(.bottom, MuesliTheme.spacing16)
+        }
+    }
+
+    private func revealRenamedFolder(_ folderID: Int64?, using proxy: ScrollViewProxy) {
+        // A new folder enters rename mode straight away; in a long tree its row
+        // can be below the visible area, so bring it into view. Wait a turn so
+        // the new row is laid out first.
+        guard let folderID else { return }
+        Task { @MainActor in
+            await Task.yield()
+            withAnimation(navigationAnimation) {
+                proxy.scrollTo(folderID, anchor: .center)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var sidebarHeader: some View {
+        HStack(alignment: .center, spacing: rem(8)) {
+            // The brand mark is Raycast's coral diamond: a 10 point square, 2 point corners,
+            // turned 45 degrees. It sits apart from any status, so its coral reads as the brand.
+            RoundedRectangle(cornerRadius: rem(2))
+                .fill(MuesliTheme.recordingFill)
+                .frame(width: rem(10), height: rem(10))
+                .rotationEffect(.degrees(45))
+                .frame(width: rem(16), height: rem(16))
+                .accessibilityHidden(true)
+            Text("Transcriber")
+                .font(MuesliTheme.font(size: 15, weight: .semibold))
+                .foregroundStyle(MuesliTheme.textPrimary)
+            Spacer(minLength: MuesliTheme.spacing8)
+            sidebarToggleButton
+        }
+        .padding(.leading, sidebarRowOuterPadding + sidebarRowHorizontalPadding)
+        .padding(.trailing, sidebarRowOuterPadding)
+        .padding(.top, rem(4))
+        .padding(.bottom, rem(6))
+    }
+
+    @ViewBuilder
+    private var searchBar: some View {
+        Button { appState.globalSearchPresented = true } label: {
+            HStack(spacing: rem(8)) {
+                Image(systemName: "magnifyingglass")
+                    .font(.system(size: rem(13), weight: .medium))
+                    .frame(width: sidebarIconColumnWidth)
+                Text("Search")
+                    .font(MuesliTheme.font(size: 13))
+                Spacer(minLength: 0)
+                MuesliShortcutHint(shortcut: SidebarShortcuts.search)
+            }
+            .foregroundStyle(MuesliTheme.textSecondary)
+            .padding(.horizontal, sidebarRowHorizontalPadding)
+            .frame(height: sidebarRowHeight)
+            .frame(maxWidth: .infinity)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(SidebarRowButtonStyle())
+        .accessibilityLabel("Search all history")
+        .accessibilityHint(SidebarShortcuts.search.label)
+        .featureTourTarget(.searchSidebar)
+        .padding(.horizontal, sidebarRowOuterPadding)
+    }
+
+    @ViewBuilder
+    private var meetingsSection: some View {
+        VStack(alignment: .leading, spacing: rem(2)) {
+            let isSelected = appState.selectedTab == .meetings && appState.selectedFolderID == nil
+            let showsRowActions = hoveredTab == .meetings || renamingFolderID != nil
+            // The primary button owns the row's leading padding and full height; the two
+            // trailing actions are separate full-height targets. One row fill reflects
+            // hover and the primary button's press.
+            HStack(spacing: 0) {
+                Button {
+                    withAnimation(navigationAnimation) {
+                        meetingsExpanded = true
+                    }
+                    // While a meeting records, the row is the way back into the
+                    // live document rather than a way out of it.
+                    if appState.isMeetingRecording, controller.openActiveMeetingNotes() {
+                        return
+                    }
+                    controller.showMeetingsHome()
+                } label: {
+                    HStack(spacing: rem(8)) {
+                        Image(systemName: "person.wave.2")
+                            .font(.system(size: rem(14), weight: .medium))
+                            .foregroundStyle(isSelected ? MuesliTheme.accentText : MuesliTheme.textSecondary)
+                            .frame(width: sidebarIconColumnWidth)
+                        Text("Meetings")
+                            .font(MuesliTheme.font(size: 13))
+                            .foregroundStyle(isSelected ? MuesliTheme.textPrimary : MuesliTheme.textSecondary)
+                            .lineLimit(1)
+                            .fixedSize()
+                        if appState.isMeetingRecording {
+                            // A static dot and a counting number keep Reduce Motion
+                            // untouched while the recording stays visible here. A pause shows
+                            // the amber dot alone: the narrow sidebar has no room for a word
+                            // beside the name and the count, and the meeting page names it.
+                            HStack(spacing: rem(6)) {
+                                Circle()
+                                    .fill(appState.isMeetingRecordingPaused ? MuesliTheme.transcribing : MuesliTheme.recording)
+                                    .frame(width: rem(7), height: rem(7))
+                                if !appState.isMeetingRecordingPaused, let startedAt = controller.activeMeetingStartedAt {
+                                    Text(startedAt, style: .timer)
+                                        .lineLimit(1)
+                                        .fixedSize()
+                                }
+                            }
+                            .font(MuesliTheme.font(size: 12, weight: .medium))
+                            .monospacedDigit()
+                            .foregroundStyle(MuesliTheme.textSecondary)
+                            .accessibilityElement(children: .combine)
+                            .accessibilityLabel(appState.isMeetingRecordingPaused ? "Recording paused" : "Recording")
+                        }
+                        Spacer(minLength: 0)
+                        if !showsRowActions {
+                            Text(formattedCount(appState.totalMeetingCount))
+                                .font(MuesliTheme.metadata())
+                                .monospacedDigit()
+                                .foregroundStyle(MuesliTheme.textTertiary)
+                                .padding(.trailing, sidebarRowHorizontalPadding)
+                                .accessibilityLabel("\(appState.totalMeetingCount) meetings")
+                        }
+                    }
+                    .padding(.leading, sidebarRowHorizontalPadding)
+                    .frame(maxWidth: .infinity, minHeight: sidebarRowHeight, maxHeight: .infinity, alignment: .leading)
+                    .contentShape(Rectangle())
+                    .modifier(SidebarDragSourceModifier(tab: .meetings, label: "Meetings"))
+                }
+                .buttonStyle(SidebarHeaderButtonStyle(isPressed: $meetingsHeaderPressed))
+                .modifier(SidebarReorderModifier(tab: .meetings, label: "Meetings", savedOrder: $savedSidebarOrder, acceptsDrop: false))
+                .accessibilityAddTraits(isSelected ? .isSelected : [])
+
+                // The collapse and new folder controls show while the pointer is over the
+                // row, so the row at rest reads as Raycast's one line: name and count.
+                if showsRowActions {
+                    Button {
+                        withAnimation(navigationAnimation) {
+                            meetingsExpanded.toggle()
+                        }
+                    } label: {
+                        Image(systemName: meetingsExpanded ? "chevron.down" : "chevron.right")
+                            .font(.system(size: rem(11), weight: .semibold))
+                            .foregroundStyle(isSelected ? MuesliTheme.textSecondary : MuesliTheme.textTertiary)
+                            .frame(width: meetingsHeaderActionWidth)
+                            .frame(maxHeight: .infinity)
+                    }
+                    .buttonStyle(SidebarRowButtonStyle())
+                    .help(meetingsExpanded ? "Collapse meeting folders" : "Expand meeting folders")
+                    .accessibilityLabel(meetingsExpanded ? "Collapse meeting folders" : "Expand meeting folders")
+
+                    Button(action: createNewFolder) {
+                        Image(systemName: "folder.badge.plus")
+                            .font(.system(size: rem(11), weight: .medium))
+                            .foregroundStyle(isSelected ? MuesliTheme.textSecondary : MuesliTheme.textTertiary)
+                            .frame(width: meetingsHeaderActionWidth)
+                            // The trailing inset belongs to this target rather than a dead margin;
+                            // it keeps the icon centers over the folder-count column below.
+                            .padding(.trailing, meetingsHeaderTrailingInset)
+                            .frame(maxHeight: .infinity)
+                    }
+                    .buttonStyle(SidebarRowButtonStyle())
+                    .help("New Meeting Folder")
+                    .accessibilityLabel("New meeting folder")
+                }
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .modifier(SidebarRowFeedback(isSelected: isSelected, isPressed: meetingsHeaderPressed))
+            .onHover { hovering in trackHover(.meetings, hovering) }
+            .help(SidebarShortcuts.help(for: .meetings, label: "Meetings", in: savedSidebarOrder))
+            .padding(.horizontal, sidebarRowOuterPadding)
+            .featureTourTarget(.meetingsSidebar)
+
+            if meetingsExpanded {
+                let folderTree = folderTreePresentation
+                // Section children are indented as a group: previously they had zero
+                // indent and nesting only read via the smaller icon size.
+                VStack(alignment: .leading, spacing: rem(2)) {
+                    ForEach(folderTree.visibleFolders) { folder in
+                        let depth = folderTree.depth(of: folder)
+                        let hasChildren = folderTree.hasChildren(folder.id)
+                        let isCollapsed = collapsedFolderIDs.contains(folder.id)
+                        if renamingFolderID == folder.id {
+                            folderRenameField(folder: folder)
+                                .padding(.leading, CGFloat(depth) * folderDepthIndent)
+                                .id(folder.id)
+                        } else {
+                            meetingFilterRow(
+                                icon: "folder",
+                                label: folder.name,
+                                count: appState.meetingCountsByFolder[folder.id] ?? 0,
+                                isSelected: appState.selectedTab == .meetings && appState.selectedFolderID == folder.id,
+                                disclosureIcon: hasChildren ? (isCollapsed ? "chevron.right" : "chevron.down") : nil,
+                                disclosureAction: hasChildren ? { toggleFolderCollapse(folder.id) } : nil
+                            ) {
+                                controller.showMeetingsHome(folderID: folder.id)
+                            }
+                            .padding(.leading, CGFloat(depth) * folderDepthIndent)
+                            .opacity(draggingFolderID == folder.id ? MuesliTheme.opacitySubtle : 1)
+                            .onDrag {
+                                draggingFolderID = folder.id
+                                dragOrderedFolders = appState.folders
+                                return NSItemProvider(object: "\(folder.id)" as NSString)
+                            }
+                            .onDrop(of: [.text], delegate: FolderDropDelegate(
+                                folderID: folder.id,
+                                dragOrderedFolders: $dragOrderedFolders,
+                                draggingFolderID: $draggingFolderID,
+                                commitOrder: { ids in controller.reorderFolders(ids: ids) }
+                            ))
+                            .muesliItemContextMenu(
+                                itemID: "folder-\(folder.id)",
+                                title: folder.name,
+                                sections: folderMenuSections(folder),
+                                onSelect: { appState.selectedFolderID = folder.id }
+                            )
+                        }
+                    }
+                }
+                .padding(.leading, meetingsChildIndent)
+                .padding(.horizontal, sidebarRowOuterPadding)
+            }
+        }
+        .modifier(SidebarDropModifier(tab: .meetings, savedOrder: $savedSidebarOrder))
+    }
+
+    private func folderMenuSections(_ folder: MeetingFolder) -> [MuesliActionSection] {
+        var actions = [
+            MuesliAction(id: "folder-new", title: "New Subfolder", symbol: "folder.badge.plus") {
+                createNewSubfolder(parentID: folder.id)
+            },
+            MuesliAction(id: "folder-rename", title: "Rename", symbol: "pencil") {
+                renamingFolderID = folder.id
+                renamingFolderName = folder.name
+            },
+        ]
+        if folder.parentID != nil {
+            actions.append(MuesliAction(id: "folder-top", title: "Move to Top Level", symbol: "arrow.up.to.line") {
+                controller.moveFolder(id: folder.id, toParent: nil)
+            })
+        }
+        return [
+            MuesliActionSection(id: "folder", title: folder.name, actions: actions),
+            MuesliActionSection(id: "folder-delete", actions: [
+                MuesliAction(id: "folder-delete", title: "Delete", symbol: "trash", role: .destructive) {
+                    folderToDelete = folder
+                    showDeleteConfirmation = true
+                },
+            ]),
+        ]
+    }
+
+    @ViewBuilder
+    private var modelPreparationStatus: some View {
+        if let title = appState.modelPreparationTitle {
+            HStack(spacing: MuesliTheme.spacing8) {
+                Group {
+                    if appState.modelPreparationIsComplete {
+                        Image(systemName: "checkmark.circle.fill")
+                            .font(.system(size: rem(15), weight: .semibold))
+                            .foregroundStyle(MuesliTheme.successText)
+                    } else if appState.isModelPreparingAfterDownload || appState.modelPreparationProgress == nil {
+                        ProgressView()
+                            .controlSize(MuesliTheme.controlSize(.small))
+                            .frame(width: rem(16), height: rem(16))
+                    } else {
+                        ProgressView(value: appState.modelPreparationProgress ?? 0, total: 1)
+                            .progressViewStyle(.circular)
+                            .controlSize(MuesliTheme.controlSize(.small))
+                            .frame(width: rem(16), height: rem(16))
+                    }
+                }
+                .frame(width: sidebarIconColumnWidth, height: sidebarIconColumnWidth)
+
+                VStack(alignment: .leading, spacing: rem(1)) {
+                    Text(title)
+                        .font(MuesliTheme.font(size: 11, weight: .semibold, design: .rounded))
+                        .foregroundStyle(MuesliTheme.textSecondary)
+                        .lineLimit(1)
+                    if let detail = appState.modelPreparationDetail, !detail.isEmpty {
+                        Text(detail)
+                            .font(MuesliTheme.font(size: 11, weight: .medium, design: .rounded))
+                            .foregroundStyle(MuesliTheme.textTertiary)
+                            .lineLimit(1)
+                    }
+                }
+
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, sidebarRowHorizontalPadding)
+            .padding(.vertical, MuesliTheme.spacing8)
+            .background(
+                RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall)
+                    .fill(MuesliTheme.backgroundRaised)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall)
+                    .strokeBorder(MuesliTheme.surfaceBorder, lineWidth: 1)
+            )
+            .padding(.horizontal, sidebarRowOuterPadding)
+            .padding(.bottom, MuesliTheme.spacing4)
+        }
+    }
+
+    @ViewBuilder
+    private func sidebarItem(tab: DashboardTab, icon: String, label: String, updateCTA: UpdateCTA? = nil) -> some View {
+        let isSelected = appState.selectedTab == tab
+        Button {
+            if let feature = NewFeature.sidebar(tab) {
+                NewFeatureDiscovery.shared.markUsed(feature)
+            }
+            withAnimation(navigationAnimation) {
+                if tab == .timeTurner {
+                    appState.searchQuery = ""
+                    appState.selectedTab = .timeTurner
+                } else if tab == .vidshots {
+                    appState.searchQuery = ""
+                    appState.selectedVidshotID = nil
+                    appState.selectedTab = .vidshots
+                } else if tab == .meetingChat {
+                    controller.showMeetingChatIndex()
+                } else if tab == .models, updateCTA != nil, appState.selectedTab != .models {
+                    controller.showModels(category: .postProcessing)
+                } else {
+                    appState.selectedTab = tab
+                }
+            }
+        } label: {
+            HStack(spacing: rem(8)) {
+                Group {
+                    if tab == .vidshots { VidshotIcon().frame(width: rem(14), height: rem(14)) }
+                    else if tab == .timeTurner { Image(nsImage: TimeTurnerIcon.image(scale: MuesliTheme.zoom.factor)) }
+                    else { Image(systemName: icon) }
+                }
+                    .font(.system(size: rem(13), weight: .medium))
+                    .foregroundStyle(isSelected ? MuesliTheme.accentText : MuesliTheme.textSecondary)
+                    .frame(width: sidebarIconColumnWidth, height: sidebarIconColumnWidth, alignment: .center)
+                Text(label)
+                    .font(MuesliTheme.font(size: 13))
+                    .foregroundStyle(isSelected ? MuesliTheme.textPrimary : MuesliTheme.textSecondary)
+                Spacer(minLength: 0)
+                if let feature = NewFeature.sidebar(tab) {
+                    NewFeatureBadge(feature: feature)
+                }
+                rowAccessory(tab)
+                if let updateCTA {
+                    HStack(spacing: rem(4)) {
+                        Image(systemName: updateCTA.icon)
+                            .font(.system(size: rem(9), weight: .bold))
+                        Text(updateCTA.label)
+                            .font(MuesliTheme.font(size: 11, weight: .bold))
+                            .lineLimit(1)
+                    }
+                    .foregroundStyle(MuesliTheme.onAccent)
+                    .padding(.horizontal, rem(8))
+                    .padding(.vertical, rem(4))
+                    .background(MuesliTheme.accent)
+                    .clipShape(Capsule())
+                    // The badge keeps its whole word; the row's label gives way first.
+                    .fixedSize()
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(updateCTA.accessibilityLabel)
+                    .help(updateCTA.tooltip)
+                }
+            }
+            .padding(.horizontal, sidebarRowHorizontalPadding)
+            .frame(minHeight: sidebarRowHeight)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
+            .modifier(SidebarDragSourceModifier(tab: tab, label: label))
+        }
+        .buttonStyle(SidebarRowButtonStyle(isSelected: isSelected))
+        .onHover { hovering in trackHover(tab, hovering) }
+        .help(SidebarShortcuts.help(for: tab, label: label, in: savedSidebarOrder))
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+        .padding(.horizontal, sidebarRowOuterPadding)
+        .featureTourTarget(tab.sidebarFeatureTourTarget)
+        .modifier(OptionalSidebarReorderModifier(tab: tab, label: label, savedOrder: $savedSidebarOrder))
+    }
+
+    /// Chat and its Terminal face open the separate chat window rather than a page, so the
+    /// library stays where it was.
+    @ViewBuilder
+    private var chatWindowItems: some View {
+        sidebarItem(tab: .meetingChat, icon: DashboardTab.meetingChat.sidebarIcon, label: DashboardTab.meetingChat.sidebarLabel)
+        sidebarWindowItem(mode: .terminal, icon: ChatPageMode.terminal.symbolName, label: ChatPageMode.terminal.label)
+    }
+
+    private func sidebarWindowItem(mode: ChatPageMode, icon: String, label: String) -> some View {
+        Button {
+            controller.showMeetingChatWindow(mode: mode)
+        } label: {
+            HStack(spacing: rem(8)) {
+                Image(systemName: icon)
+                    .font(.system(size: rem(13), weight: .medium))
+                    .foregroundStyle(MuesliTheme.textSecondary)
+                    .frame(width: sidebarIconColumnWidth, height: sidebarIconColumnWidth, alignment: .center)
+                Text(label)
+                    .font(MuesliTheme.font(size: 13))
+                    .foregroundStyle(MuesliTheme.textSecondary)
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, sidebarRowHorizontalPadding)
+            .frame(minHeight: sidebarRowHeight)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(SidebarRowButtonStyle(isSelected: false))
+        .help(label)
+        .accessibilityLabel(label)
+        .padding(.horizontal, sidebarRowOuterPadding)
+    }
+
+    @ViewBuilder
+    private var collapsedChatItems: some View {
+        collapsedItem(tab: .meetingChat, icon: DashboardTab.meetingChat.sidebarIcon, label: DashboardTab.meetingChat.sidebarLabel)
+        collapsedWindowItem(mode: .terminal, icon: ChatPageMode.terminal.symbolName, label: ChatPageMode.terminal.label)
+    }
+
+    private func collapsedWindowItem(mode: ChatPageMode, icon: String, label: String) -> some View {
+        Button {
+            controller.showMeetingChatWindow(mode: mode)
+        } label: {
+            Image(systemName: icon)
+                .font(.system(size: rem(16), weight: .medium))
+                .foregroundStyle(MuesliTheme.textSecondary)
+                .frame(width: rem(40), height: rem(36))
+                .background(Color.clear)
+                .clipShape(RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall))
+        }
+        .buttonStyle(SidebarRowButtonStyle(isSelected: false))
+        .help(label)
+        .accessibilityLabel(label)
+    }
+
+    private var navigationAnimation: Animation? {
+        MuesliMotion.animation(MuesliMotion.navigation, reduceMotion: reduceMotion)
+    }
+
+    /// The gray accessory on the right of a row: its View menu key while the pointer is over it,
+    /// else its count when it has one.
+    @ViewBuilder
+    private func rowAccessory(_ tab: DashboardTab) -> some View {
+        let accessory = SidebarRowAccessory.accessory(
+            for: tab, isHovered: hoveredTab == tab,
+            dictationCount: appState.dictationStats.totalSessions,
+            dictionaryCount: appState.config.customWords.count,
+            savedOrder: savedSidebarOrder)
+        switch accessory {
+        case .shortcut(let shortcut):
+            MuesliShortcutHint(shortcut: shortcut)
+                .accessibilityHidden(true)
+        case .count(let count):
+            Text(formattedCount(count))
+                .font(MuesliTheme.metadata())
+                .monospacedDigit()
+                .foregroundStyle(MuesliTheme.textTertiary)
+        case .none:
+            EmptyView()
+        }
+    }
+
+    private func trackHover(_ tab: DashboardTab, _ hovering: Bool) {
+        if hovering {
+            hoveredTab = tab
+        } else if hoveredTab == tab {
+            hoveredTab = nil
+        }
+    }
+
+    private func meetingFilterRowContent(icon: String, label: String, count: Int, isSelected: Bool) -> some View {
+        HStack(spacing: rem(8)) {
+            Image(systemName: icon)
+                .font(.system(size: rem(13), weight: .medium))
+                .foregroundStyle(isSelected ? MuesliTheme.accentText : MuesliTheme.textTertiary)
+                .frame(width: sidebarIconColumnWidth)
+            // 13 point like the other sidebar rows; the count takes only its own width at the
+            // trailing edge, so a folder name keeps its room in the 196 point column.
+            Text(label)
+                .font(MuesliTheme.font(size: 13))
+                .foregroundStyle(isSelected ? MuesliTheme.textPrimary : MuesliTheme.textSecondary)
+                .lineLimit(1)
+            Spacer(minLength: rem(6))
+            Text(formattedCount(count))
+                .font(MuesliTheme.metadata())
+                .monospacedDigit()
+                .foregroundStyle(MuesliTheme.textTertiary)
+                .fixedSize()
+        }
+        .padding(.horizontal, sidebarRowHorizontalPadding)
+        .frame(minHeight: sidebarRowHeight)
+    }
+
+    /// Folder rows stay gestures so drag/drop and context menus keep working. They show
+    /// hover and selection fills; a mouse-down fill would need a zero-distance gesture that
+    /// competes with the drag source, so it is intentionally omitted.
+    @ViewBuilder
+    private func meetingFilterRow(
+        icon: String,
+        label: String,
+        count: Int,
+        isSelected: Bool,
+        disclosureIcon: String? = nil,
+        disclosureAction: (() -> Void)? = nil,
+        action: @escaping () -> Void
+    ) -> some View {
+        meetingFilterRowContent(icon: icon, label: label, count: count, isSelected: isSelected)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .modifier(SidebarRowFeedback(isSelected: isSelected))
+            .contentShape(Rectangle())
+            .onTapGesture(perform: action)
+            // The row stays a gesture so folder drag/drop and context menus keep working; it is
+            // one keyboard/VoiceOver element. The disclosure overlay below remains its own Button.
+            .accessibilityElement(children: .combine)
+            .muesliRowActivation(isSelected: isSelected, action: action)
+            .overlay(alignment: .leading) {
+                if let disclosureIcon, let disclosureAction {
+                    // Fills the indent left of the row; it never overlaps the row's own target.
+                    Button(action: disclosureAction) {
+                        Image(systemName: disclosureIcon)
+                            .font(.system(size: rem(9), weight: .semibold))
+                            .foregroundStyle(MuesliTheme.textTertiary)
+                            .frame(width: rem(22), height: rem(28))
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(SidebarRowButtonStyle())
+                    .offset(x: rem(-22))
+                    .help(disclosureIcon == "chevron.right" ? "Show subfolders" : "Hide subfolders")
+                    .accessibilityLabel(disclosureIcon == "chevron.right" ? "Show subfolders of \(label)" : "Hide subfolders of \(label)")
+                }
+            }
+    }
+
+    @ViewBuilder
+    private func folderRenameField(folder: MeetingFolder) -> some View {
+        HStack(spacing: MuesliTheme.spacing8) {
+            Image(systemName: "folder")
+                .font(.system(size: rem(11), weight: .medium))
+                .foregroundStyle(MuesliTheme.accentText)
+                .frame(width: sidebarIconColumnWidth)
+            TextField("Folder name", text: $renamingFolderName)
+                .font(MuesliTheme.callout())
+                .textFieldStyle(.plain)
+                .onSubmit {
+                    let trimmed = renamingFolderName.trimmingCharacters(in: .whitespacesAndNewlines)
+                    if !trimmed.isEmpty {
+                        controller.renameFolder(id: folder.id, name: trimmed)
+                    }
+                    renamingFolderID = nil
+                }
+        }
+        .padding(.horizontal, sidebarRowHorizontalPadding)
+        .padding(.vertical, rem(6))
+        .background(
+            RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall)
+                .fill(MuesliTheme.surfaceSelected.opacity(MuesliTheme.opacityStrong))
+        )
+    }
+
+    private func formattedCount(_ count: Int) -> String {
+        if count < 1000 { return "\(count)" }
+        if count < 10000 {
+            let k = Double(count) / 1000.0
+            return String(format: "%.1fk", Double(Int(k * 10)) / 10.0)
+        }
+        return "\(count / 1000)k"
+    }
+
+    private var folderTreePresentation: FolderTreePresentation {
+        FolderTreePresentation(
+            folders: dragOrderedFolders ?? appState.folders,
+            collapsedFolderIDs: collapsedFolderIDs
+        )
+    }
+
+    private func toggleFolderCollapse(_ folderID: Int64) {
+        withAnimation(MuesliMotion.animation(.easeInOut(duration: 0.12), reduceMotion: reduceMotion)) {
+            if collapsedFolderIDs.contains(folderID) {
+                collapsedFolderIDs.remove(folderID)
+            } else {
+                collapsedFolderIDs.insert(folderID)
+            }
+        }
+    }
+
+    private func createNewFolder() {
+        if let id = controller.createFolder(name: "New Folder") {
+            withAnimation(navigationAnimation) {
+                meetingsExpanded = true
+            }
+            renamingFolderID = id
+            renamingFolderName = "New Folder"
+            controller.showMeetingsHome(folderID: id)
+        }
+    }
+
+    private func createNewSubfolder(parentID: Int64) {
+        if let id = controller.createSubfolder(name: "New Folder", parentID: parentID) {
+            withAnimation(navigationAnimation) {
+                meetingsExpanded = true
+                collapsedFolderIDs.remove(parentID)
+            }
+            renamingFolderID = id
+            renamingFolderName = "New Folder"
+            controller.showMeetingsHome(folderID: id)
+        }
+    }
+}
+
+// MARK: - 4. FOLDER TREE PRESENTATION
+private struct FolderTreePresentation {
+    let visibleFolders: [MeetingFolder]
+    let depthByID: [Int64: Int]
+    let childrenByParent: [Int64: [Int64]]
+
+    init(folders: [MeetingFolder], collapsedFolderIDs: Set<Int64>) {
+        let byID = Dictionary(uniqueKeysWithValues: folders.map { ($0.id, $0) })
+        var childrenByParent: [Int64: [Int64]] = [:]
+        for folder in folders {
+            if let parentID = folder.parentID {
+                childrenByParent[parentID, default: []].append(folder.id)
+            }
+        }
+
+        var depthCache: [Int64: Int] = [:]
+        func depth(for folder: MeetingFolder, visited: Set<Int64> = []) -> Int {
+            if let cached = depthCache[folder.id] { return cached }
+            guard let parentID = folder.parentID,
+                  let parent = byID[parentID],
+                  !visited.contains(folder.id) else {
+                depthCache[folder.id] = 0
+                return 0
+            }
+            var nextVisited = visited
+            nextVisited.insert(folder.id)
+            let value = 1 + depth(for: parent, visited: nextVisited)
+            depthCache[folder.id] = value
+            return value
+        }
+
+        var hiddenCache: [Int64: Bool] = [:]
+        func isHidden(_ folder: MeetingFolder, visited: Set<Int64> = []) -> Bool {
+            if let cached = hiddenCache[folder.id] { return cached }
+            guard let parentID = folder.parentID,
+                  let parent = byID[parentID],
+                  !visited.contains(folder.id) else {
+                hiddenCache[folder.id] = false
+                return false
+            }
+            if collapsedFolderIDs.contains(parentID) {
+                hiddenCache[folder.id] = true
+                return true
+            }
+            var nextVisited = visited
+            nextVisited.insert(folder.id)
+            let hidden = isHidden(parent, visited: nextVisited)
+            hiddenCache[folder.id] = hidden
+            return hidden
+        }
+
+        var computedDepths: [Int64: Int] = [:]
+        for folder in folders {
+            computedDepths[folder.id] = depth(for: folder)
+        }
+
+        self.visibleFolders = folders.filter { !isHidden($0) }
+        self.depthByID = computedDepths
+        self.childrenByParent = childrenByParent
+    }
+
+    func depth(of folder: MeetingFolder) -> Int {
+        depthByID[folder.id] ?? 0
+    }
+
+    func hasChildren(_ folderID: Int64) -> Bool {
+        !(childrenByParent[folderID] ?? []).isEmpty
+    }
+}
+
+// MARK: - 5. FOLDER DROP DELEGATE
+private struct FolderDropDelegate: DropDelegate {
+    let folderID: Int64
+    @Binding var dragOrderedFolders: [MeetingFolder]?
+    @Binding var draggingFolderID: Int64?
+    let commitOrder: ([Int64]) -> Void
+
+    func dropEntered(info: DropInfo) {
+        guard let dragID = draggingFolderID, dragID != folderID,
+              var folders = dragOrderedFolders else { return }
+        guard canReorder(dragID: dragID, targetID: folderID, folders: folders),
+              let fromIndex = folders.firstIndex(where: { $0.id == dragID }),
+              let toIndex = folders.firstIndex(where: { $0.id == folderID }) else { return }
+
+        let draggedSubtree = subtreeIDs(rootedAt: dragID, folders: folders)
+        let movedFolders = folders.filter { draggedSubtree.contains($0.id) }
+        folders.removeAll { draggedSubtree.contains($0.id) }
+        guard let adjustedTargetIndex = folders.firstIndex(where: { $0.id == folderID }) else { return }
+        let insertionIndex: Int
+        if toIndex > fromIndex {
+            let targetSubtree = subtreeIDs(rootedAt: folderID, folders: folders)
+            let lastTargetIndex = folders.indices.last { targetSubtree.contains(folders[$0].id) } ?? adjustedTargetIndex
+            insertionIndex = lastTargetIndex + 1
+        } else {
+            insertionIndex = adjustedTargetIndex
+        }
+
+        MuesliMotion.perform {
+            folders.insert(contentsOf: movedFolders, at: insertionIndex)
+            dragOrderedFolders = folders
+        }
+    }
+
+    func performDrop(info: DropInfo) -> Bool {
+        if let folders = dragOrderedFolders {
+            commitOrder(folders.map(\.id))
+        }
+        draggingFolderID = nil
+        dragOrderedFolders = nil
+        return true
+    }
+
+    func dropUpdated(info: DropInfo) -> DropProposal? {
+        guard let dragID = draggingFolderID,
+              let folders = dragOrderedFolders,
+              canReorder(dragID: dragID, targetID: folderID, folders: folders) else {
+            return nil
+        }
+        return DropProposal(operation: .move)
+    }
+
+    private func canReorder(dragID: Int64, targetID: Int64, folders: [MeetingFolder]) -> Bool {
+        guard dragID != targetID,
+              let dragged = folders.first(where: { $0.id == dragID }),
+              let target = folders.first(where: { $0.id == targetID }) else {
+            return false
+        }
+        return dragged.parentID == target.parentID
+    }
+
+    private func subtreeIDs(rootedAt rootID: Int64, folders: [MeetingFolder]) -> Set<Int64> {
+        var childrenByParent: [Int64: [Int64]] = [:]
+        for folder in folders {
+            if let parentID = folder.parentID {
+                childrenByParent[parentID, default: []].append(folder.id)
+            }
+        }
+
+        var result: Set<Int64> = []
+        func visit(_ id: Int64) {
+            guard result.insert(id).inserted else { return }
+            for childID in childrenByParent[id] ?? [] {
+                visit(childID)
+            }
+        }
+        visit(rootID)
+        return result
+    }
+}
+
+
+// MARK: - 6. SIDEBAR ROW BUTTON STYLE
+/// Navigation uses fills for selection and pointer feedback. Only keyboard focus gets a ring.
+private struct SidebarRowButtonStyle: ButtonStyle {
+    var isSelected = false
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .modifier(SidebarRowFeedback(isSelected: isSelected, isPressed: configuration.isPressed))
+    }
+}
+
+// MARK: - 7. SIDEBAR HEADER BUTTON STYLE
+/// For a row's primary button when the row also hosts sibling actions: the row draws one
+/// shared fill (`SidebarRowFeedback`), so this style only reports the press and focus.
+private struct SidebarHeaderButtonStyle: ButtonStyle {
+    @Binding var isPressed: Bool
+
+    func makeBody(configuration: Configuration) -> some View {
+        SidebarHeaderButtonBody(configuration: configuration, isPressed: $isPressed)
+    }
+}
+
+// MARK: - 8. SIDEBAR HEADER BUTTON BODY
+private struct SidebarHeaderButtonBody: View {
+    let configuration: ButtonStyleConfiguration
+    @Binding var isPressed: Bool
+    @Environment(\.isFocused) private var isFocused
+
+    var body: some View {
+        configuration.label
+            .overlay {
+                if isFocused {
+                    RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall)
+                        .strokeBorder(MuesliTheme.accentText, lineWidth: rem(2))
+                        .allowsHitTesting(false)
+                }
+            }
+            .onChange(of: configuration.isPressed) { _, pressed in isPressed = pressed }
+    }
+}
+
+// MARK: - 9. SIDEBAR ROW FEEDBACK
+/// Flat by design: navigation rows acknowledge a press with an immediate fill, not a scale.
+private struct SidebarRowFeedback: ViewModifier {
+    var isSelected: Bool
+    var isPressed = false
+    @Environment(\.isFocused) private var isFocused
+    @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var isHovered = false
+
+    func body(content: Content) -> some View {
+        content
+            .background {
+                RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall)
+                    .fill(isSelected ? MuesliTheme.surfaceSelected :
+                          (isEnabled && (isHovered || isPressed) ? MuesliTheme.backgroundHover : .clear))
+                    .overlay {
+                        if isEnabled && isPressed {
+                            RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall)
+                                .fill(MuesliTheme.textPrimary.opacity(MuesliTheme.opacityFaint))
+                        }
+                    }
+                    .allowsHitTesting(false)
+                    .animation(MuesliMotion.animation(MuesliMotion.feedback, reduceMotion: reduceMotion), value: isHovered)
+            }
+            .overlay {
+                if isFocused && isEnabled {
+                    RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall)
+                        .strokeBorder(MuesliTheme.accentText, lineWidth: rem(2))
+                        .allowsHitTesting(false)
+                }
+            }
+            .contentShape(Rectangle())
+            .onHover { isHovered = $0 }
+    }
+}

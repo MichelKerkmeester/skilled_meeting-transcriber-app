@@ -1,0 +1,28 @@
+{
+  "specFolder": "system/005-library-optimize-and-export",
+  "description": "Re-transcribe the new Muesli meetings, review every summary, export all notes into a folder tree that mirrors Muesli",
+  "keywords": [
+    "re-transcribe",
+    "new",
+    "muesli",
+    "meetings",
+    "review",
+    "every",
+    "summary",
+    "export",
+    "notes",
+    "folder",
+    "tree",
+    "mirrors"
+  ],
+  "lastUpdated": "2026-12-03T10:10:04.844Z",
+  "specId": "005",
+  "folderSlug": "library-optimize-and-export",
+  "parentChain": [
+    "personal",
+    "muesli"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "1"
+}

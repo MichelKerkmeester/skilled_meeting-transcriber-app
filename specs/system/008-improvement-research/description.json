@@ -1,0 +1,25 @@
+{
+  "level": "1",
+  "specFolder": "system/008-improvement-research",
+  "description": "The Muesli Meetings system has grown through seven packets",
+  "keywords": [
+    "muesli",
+    "meetings",
+    "system",
+    "grown",
+    "seven",
+    "packets"
+  ],
+  "lastUpdated": "2026-12-04T17:43:50.727Z",
+  "specId": "008",
+  "folderSlug": "improvement-research",
+  "parentChain": [
+    "personal",
+    "muesli"
+  ],
+  "memorySequence": 2,
+  "memoryNameHistory": [
+    "04-12-26_17-57__deep-research-ran-10-iterations-on-cli-pi-with.md",
+    "04-12-26_18-43__planned-five-muesli-quick-wins-from-the-research.md"
+  ]
+}

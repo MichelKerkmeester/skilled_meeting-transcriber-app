@@ -1,0 +1,192 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/002-skill-upgrade-cli-and-workflows",
+  "spec_folder": "system/002-skill-upgrade-cli-and-workflows",
+  "parent_id": "system",
+  "parent_id_review_required": true,
+  "children_ids": [
+    "system/002-skill-upgrade-cli-and-workflows/001-cli-capability-reference",
+    "system/002-skill-upgrade-cli-and-workflows/002-transcript-summary-improvement",
+    "system/002-skill-upgrade-cli-and-workflows/003-vocabulary-folder-improvement"
+  ],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "skill upgrade cli and workflows phase parent spec",
+      "muesli skill upgrade",
+      "muesli improvement workflows",
+      "muesli skill upgrade goal"
+    ],
+    "key_topics": [
+      "skill",
+      "upgrade",
+      "cli",
+      "workflows",
+      "phase",
+      "parent",
+      "spec",
+      "muesli",
+      "improvement",
+      "goal",
+      "sk-muesli-meetings",
+      "names"
+    ],
+    "importance_tier": "important",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "goal.md",
+      "references/cli-capabilities.md",
+      "references/system-map.md",
+      "references/improving-meetings.md",
+      "references/templates-and-vocabulary.md",
+      "references/filing.md",
+      "scripts/vocabulary.py",
+      "001-cli-capability-reference/goal.md",
+      "002-transcript-summary-improvement/goal.md",
+      "003-vocabulary-folder-improvement/goal.md"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "goal.md",
+        "kind": "doc",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "cli-capabilities.md",
+        "kind": "doc",
+        "path": "references/cli-capabilities.md",
+        "source": "derived"
+      },
+      {
+        "name": "system-map.md",
+        "kind": "doc",
+        "path": "references/system-map.md",
+        "source": "derived"
+      },
+      {
+        "name": "improving-meetings.md",
+        "kind": "doc",
+        "path": "references/improving-meetings.md",
+        "source": "derived"
+      },
+      {
+        "name": "templates-and-vocabulary.md",
+        "kind": "doc",
+        "path": "references/templates-and-vocabulary.md",
+        "source": "derived"
+      },
+      {
+        "name": "filing.md",
+        "kind": "doc",
+        "path": "references/filing.md",
+        "source": "derived"
+      },
+      {
+        "name": "vocabulary.py",
+        "kind": "file",
+        "path": "scripts/vocabulary.py",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "The Muesli",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Packet",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement The",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Decisions Frozen",
+        "kind": "proper_noun",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "Time Turner",
+        "kind": "proper_noun",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "Muesli Meetings",
+        "kind": "proper_noun",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "no",
+        "kind": "key_phrase",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "the",
+        "kind": "key_phrase",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "no P0",
+        "kind": "key_phrase",
+        "path": "goal.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "The `sk-muesli-meetings` skill names nine of the twenty commands the installed `muesli-cli` offers and none of `transcribe`'s `--model` or `--dictionary` options, so a session does not know it can transcribe a saved recording with another model, apply the custom vocabulary through `--dictionary`, read Muesli's own templates or check dictations",
+    "created_at": "2026-12-01T17:58:05Z",
+    "last_save_at": "2026-12-14T19:59:15.999Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "goal.md"
+    ],
+    "source_fingerprint": "sha256:dab1a93c1e11855ba2ee6c708d90a37b25b2ee00c2ac54d0f3ff26e5ec8d26b6",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "8fa42437c4079761507fe8937ed08f3226ff0b39a17d2b52ddd8f5dea6cb3951"
+    },
+    "last_active_child_id": "system/002-skill-upgrade-cli-and-workflows/003-vocabulary-folder-improvement",
+    "last_active_at": "2026-12-01T19:52:48.608Z"
+  }
+}

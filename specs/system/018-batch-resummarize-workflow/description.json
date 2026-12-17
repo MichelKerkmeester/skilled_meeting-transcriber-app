@@ -1,0 +1,25 @@
+{
+  "specFolder": "system/018-batch-resummarize-workflow",
+  "description": "Add the reusable Muesli batch resummarize workflow, helper script, router intent and tests",
+  "keywords": [
+    "reusable",
+    "muesli",
+    "batch",
+    "resummarize",
+    "workflow",
+    "helper",
+    "script",
+    "router",
+    "intent",
+    "tests"
+  ],
+  "lastUpdated": "2026-12-15T21:34:40.076Z",
+  "specId": "018",
+  "folderSlug": "batch-resummarize-workflow",
+  "parentChain": [
+    "system"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "1"
+}

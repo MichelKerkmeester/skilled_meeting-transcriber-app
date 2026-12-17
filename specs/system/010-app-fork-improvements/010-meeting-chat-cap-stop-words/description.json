@@ -1,0 +1,21 @@
+{
+  "level": "2",
+  "specFolder": "system/010-app-fork-improvements/010-meeting-chat-cap-stop-words",
+  "description": "Phase 10: meeting-chat-cap-stop-words",
+  "keywords": [
+    "phase",
+    "meeting-chat-cap-stop-words"
+  ],
+  "lastUpdated": "2026-12-05T11:31:30.145Z",
+  "specId": "010",
+  "folderSlug": "meeting-chat-cap-stop-words",
+  "parentChain": [
+    "personal",
+    "muesli",
+    "010-app-fork-improvements"
+  ],
+  "memorySequence": 1,
+  "memoryNameHistory": [
+    "05-12-26_12-31__planned-phase-010-meeting-chat-cap-stop-words.md"
+  ]
+}

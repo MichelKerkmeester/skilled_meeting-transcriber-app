@@ -1,0 +1,18 @@
+{
+  "specFolder": "system/010-app-fork-improvements/085-gate-test-diet",
+  "description": "Phase 85: gate-test-diet",
+  "keywords": [
+    "phase",
+    "gate-test-diet"
+  ],
+  "lastUpdated": "2026-12-16T20:15:49.000Z",
+  "specId": "085",
+  "folderSlug": "gate-test-diet",
+  "parentChain": [
+    "system",
+    "010-app-fork-improvements"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "1"
+}

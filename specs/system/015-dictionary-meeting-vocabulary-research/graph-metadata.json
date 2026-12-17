@@ -1,0 +1,230 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/015-dictionary-meeting-vocabulary-research",
+  "spec_folder": "system/015-dictionary-meeting-vocabulary-research",
+  "parent_id": "system",
+  "parent_id_review_required": true,
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "dictionary meeting vocabulary research",
+      "dictionary and meeting vocabulary improvement research",
+      "dictionary meeting vocabulary research plan",
+      "dictionary meeting vocabulary research tasks",
+      "dictionary meeting vocabulary acceptance criteria",
+      "dictionary corpus closure gate",
+      "dictionary meeting vocabulary research goal",
+      "dictionary meeting vocabulary research implementation summary"
+    ],
+    "key_topics": [
+      "dictionary",
+      "meeting",
+      "vocabulary",
+      "research",
+      "improvement",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "corpus",
+      "closure",
+      "gate"
+    ],
+    "importance_tier": "normal",
+    "status": "draft",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      "research/research.md",
+      "research/finding-review.md",
+      "scripts/fork.sh",
+      "references/templates-and-vocabulary.md",
+      "muesli-app/fork/README.md",
+      "references/history-and-open-items.md",
+      "references/cli-capabilities.md",
+      "muesli-app/fork/markers.json",
+      "research/research-v1.md",
+      "scratch/gate-baseline.txt",
+      "scratch/corpus-report-baseline.txt"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "goal.md",
+        "kind": "doc",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "research.md",
+        "kind": "doc",
+        "path": "research/research.md",
+        "source": "derived"
+      },
+      {
+        "name": "finding-review.md",
+        "kind": "doc",
+        "path": "research/finding-review.md",
+        "source": "derived"
+      },
+      {
+        "name": "fork.sh",
+        "kind": "script",
+        "path": "scripts/fork.sh",
+        "source": "derived"
+      },
+      {
+        "name": "templates-and-vocabulary.md",
+        "kind": "doc",
+        "path": "references/templates-and-vocabulary.md",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": "muesli-app/fork/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "history-and-open-items.md",
+        "kind": "doc",
+        "path": "references/history-and-open-items.md",
+        "source": "derived"
+      },
+      {
+        "name": "cli-capabilities.md",
+        "kind": "doc",
+        "path": "references/cli-capabilities.md",
+        "source": "derived"
+      },
+      {
+        "name": "markers.json",
+        "kind": "config",
+        "path": "muesli-app/fork/markers.json",
+        "source": "derived"
+      },
+      {
+        "name": "research-v1.md",
+        "kind": "doc",
+        "path": "research/research-v1.md",
+        "source": "derived"
+      },
+      {
+        "name": "gate-baseline.txt",
+        "kind": "file",
+        "path": "scratch/gate-baseline.txt",
+        "source": "derived"
+      },
+      {
+        "name": "corpus-report-baseline.txt",
+        "kind": "file",
+        "path": "scratch/corpus-report-baseline.txt",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement The",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Purpose The",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Measured Behavior",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Halvern Inc",
+        "kind": "proper_noun",
+        "path": "research/research.md",
+        "source": "derived"
+      },
+      {
+        "name": "Zorvanta Halvern",
+        "kind": "proper_noun",
+        "path": "research/research.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "The custom word dictionary replaces a whole space-separated token, so a saved meeting transcript loses Dutch endings, loses text glued to a name and gets doubled words, with no record of the original",
+    "created_at": "2026-12-06T15:22:26Z",
+    "last_save_at": "2026-12-14T19:59:29.494Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      "research/research.md"
+    ],
+    "source_fingerprint": "sha256:e9d52f7d3753e497ea93a1c3dfac59aca15d3d4fa7482eedb03b8a4ed652e049",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "92304b8ed29a46dd5290151bb30f5f01896ca245a761e3cf5000a3b200625462",
+      "plan.md": "8660f79f0d1fa9849d040f5962c8e1b276a7a40e46a889d743604d1ba150099d",
+      "tasks.md": "77c50d71bc1a607902ff86a91fe477fa8a2ca32c87f930ec337e692fa5508d8c",
+      "implementation-summary.md": "4e9ad6ed0591be66c62504b823377a7789b0fbc1872470ab3942142881b54772",
+      "research/research.md": "91e0af081334c1473b09a48500ac37345067448734c5700d3b8a0383fd8b5738"
+    },
+    "last_active_at": null
+  }
+}

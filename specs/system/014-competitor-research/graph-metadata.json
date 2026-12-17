@@ -1,0 +1,224 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/014-competitor-research",
+  "spec_folder": "system/014-competitor-research",
+  "parent_id": null,
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "competitor research",
+      "competitor research what muesli can learn from open",
+      "competitor research plan",
+      "competitor research tasks",
+      "competitor research implementation summary",
+      "muesli competitor ideas",
+      "meeting app comparison",
+      "ranked ideas for the muesli fork"
+    ],
+    "key_topics": [
+      "competitor",
+      "research",
+      "muesli",
+      "learn",
+      "open",
+      "plan",
+      "tasks",
+      "implementation",
+      "summary",
+      "ideas",
+      "meeting",
+      "app"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md",
+      "research/research.md",
+      "research/findings-registry.json",
+      "research/resource-map.md",
+      "research/orchestration-summary.json",
+      "specs/system/014-competitor-research/research/research.md",
+      "research/frontier-seed.json",
+      "research/deep-research-config.json",
+      "references/templates-and-vocabulary.md",
+      "references/improving-meetings.md",
+      "references/recaps-and-actions.md"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "research.md",
+        "kind": "doc",
+        "path": "research/research.md",
+        "source": "derived"
+      },
+      {
+        "name": "findings-registry.json",
+        "kind": "config",
+        "path": "research/findings-registry.json",
+        "source": "derived"
+      },
+      {
+        "name": "orchestration-summary.json",
+        "kind": "config",
+        "path": "research/orchestration-summary.json",
+        "source": "derived"
+      },
+      {
+        "name": "frontier-seed.json",
+        "kind": "config",
+        "path": "research/frontier-seed.json",
+        "source": "derived"
+      },
+      {
+        "name": "deep-research-config.json",
+        "kind": "config",
+        "path": "research/deep-research-config.json",
+        "source": "derived"
+      },
+      {
+        "name": "templates-and-vocabulary.md",
+        "kind": "doc",
+        "path": "references/templates-and-vocabulary.md",
+        "source": "derived"
+      },
+      {
+        "name": "improving-meetings.md",
+        "kind": "doc",
+        "path": "references/improving-meetings.md",
+        "source": "derived"
+      },
+      {
+        "name": "recaps-and-actions.md",
+        "kind": "doc",
+        "path": "references/recaps-and-actions.md",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Muesli Meetings",
+        "kind": "proper_noun",
+        "path": "research/research.md",
+        "source": "derived"
+      },
+      {
+        "name": "Status Draft",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement Muesli",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Measured Behavior",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "In Scope",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Overview Five",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Pattern Parallel",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Key Components",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Data Flow Each",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "Muesli records and transcribes meetings on the Mac, and the Muesli Meetings skill files the notes",
+    "created_at": "2026-12-05T11:11:41Z",
+    "last_save_at": "2026-12-14T19:59:29.488Z",
+    "save_lineage": "same_pass",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md",
+      "research/research.md"
+    ],
+    "source_fingerprint": "sha256:bb954daaae0edcc82f94f976a772640b396e8462b6e91cdc57e36d2c53ed3bef",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "b153121acb3a74ef4510477bee9937279fae77c7e84ce764538a130096ace292",
+      "plan.md": "1605ae359734866ea1319dc985f112aedf3174886036aa4c8ddfa5d6c74d6c50",
+      "tasks.md": "4e66b0f297c67111e2c30a795174b6bac62c3fb75d3f60c4aa3276dee9e7b576",
+      "implementation-summary.md": "0d0f7f98b442ff2209517ce9dad1beabc8f74cf181b391457c779d9854ce51fc",
+      "research/research.md": "7b86abb1b600fd3d2627d8be507af9ccfc104be41f33f2e9de0b03d417ba4117"
+    },
+    "last_active_at": null
+  }
+}

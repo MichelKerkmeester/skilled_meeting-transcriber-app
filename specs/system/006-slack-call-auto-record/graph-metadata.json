@@ -1,0 +1,226 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/006-slack-call-auto-record",
+  "spec_folder": "system/006-slack-call-auto-record",
+  "parent_id": "system",
+  "parent_id_review_required": true,
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "slack call auto record",
+      "fork muesli so a detected slack huddle starts",
+      "auto_record_detected_meeting_platforms",
+      "muesli huddle recording without a click",
+      "muesli fork auto-record-detected",
+      "slack call auto record plan",
+      "fork muesli auto record detected meeting",
+      "muesli fork build and install",
+      "slack huddle recording without a click",
+      "slack call auto record tasks",
+      "fork muesli detected huddle recording",
+      "muesli fork build install rollback"
+    ],
+    "key_topics": [
+      "slack",
+      "call",
+      "auto",
+      "record",
+      "fork",
+      "muesli",
+      "detected",
+      "huddle",
+      "starts",
+      "recording",
+      "without",
+      "click"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "decision-record.md",
+      "implementation-summary.md",
+      "references/system-map.md",
+      "references/history-and-open-items.md",
+      "scratch/fork-source.diff",
+      "scripts/status.sh"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "decision-record.md",
+        "kind": "doc",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "system-map.md",
+        "kind": "doc",
+        "path": "references/system-map.md",
+        "source": "derived"
+      },
+      {
+        "name": "history-and-open-items.md",
+        "kind": "doc",
+        "path": "references/history-and-open-items.md",
+        "source": "derived"
+      },
+      {
+        "name": "fork-source.diff",
+        "kind": "file",
+        "path": "scratch/fork-source.diff",
+        "source": "derived"
+      },
+      {
+        "name": "status.sh",
+        "kind": "script",
+        "path": "scripts/status.sh",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Fork Muesli",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "In Progress",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement Muesli",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Measured Behavior",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "In Scope",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Pattern Config",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Key Components",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Notation",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Format",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Muesli Meeting Transcriptions",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "App Intents",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "Muesli 0.8.6 detects a Slack call and shows a \"Meeting detected\" pop-up for about 15 seconds, and the recording starts only when the operator clicks the button",
+    "created_at": "2026-12-04T12:06:19Z",
+    "last_save_at": "2026-12-14T19:59:16.492Z",
+    "save_lineage": "same_pass",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "decision-record.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:4d5933db27a6b56e3da291991e552e505f873ca2c09600db922dd5377d46fb86",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "7bcde5e1ff5cbb4d9f3dc1d04d26cac784d048bc664217976554555aec45f4be",
+      "plan.md": "bef29f59d0972981b20e7e99eec3cf69f931868f794e053a70f4105eb9db996d",
+      "tasks.md": "963408b2f7039e5ab5b567afb9cc9a9f1dfd1af4a9aff2f7e1f8c74889b1e83d",
+      "decision-record.md": "1357cbf077014a3ac6cbf17ab366f87f596b1ab992ef51e00464e89dba6947c3",
+      "implementation-summary.md": "889e2d85350394218e6520ae07a98d8bd5ffe61dac8af43e20cea7d243e2a842"
+    },
+    "last_active_at": null
+  }
+}

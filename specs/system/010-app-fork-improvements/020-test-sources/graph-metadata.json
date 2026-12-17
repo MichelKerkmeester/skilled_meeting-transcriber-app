@@ -1,0 +1,232 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/020-test-sources",
+  "spec_folder": "system/010-app-fork-improvements/020-test-sources",
+  "parent_id": "system/010-app-fork-improvements",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "test sources",
+      "phase 20 test sources",
+      "test sources plan",
+      "test sources tasks",
+      "test sources acceptance criteria",
+      "packet goal",
+      "durable directive",
+      "completion criteria",
+      "goal binding",
+      "test sources implementation summary"
+    ],
+    "key_topics": [
+      "test",
+      "sources",
+      "phase",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "packet",
+      "goal",
+      "durable",
+      "directive",
+      "completion"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      "scratch/files.txt",
+      "muesli-app/fork/README.md",
+      "references/history-and-open-items.md",
+      "scratch/reader.tsv",
+      "scratch/gate-names-before.txt",
+      "scratch/gate-names-diff.txt",
+      "scratch/commit-paths.txt",
+      "scratch/dispatch.tsv",
+      "scratch/baseline.txt",
+      "scratch/carried.txt",
+      "scratch/capitalized-check.txt",
+      "scratch/capitalized.tsv",
+      "scratch/moved.txt",
+      "scratch/deleted-check.txt"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "goal.md",
+        "kind": "doc",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "files.txt",
+        "kind": "file",
+        "path": "scratch/files.txt",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": "muesli-app/fork/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "history-and-open-items.md",
+        "kind": "doc",
+        "path": "references/history-and-open-items.md",
+        "source": "derived"
+      },
+      {
+        "name": "reader.tsv",
+        "kind": "file",
+        "path": "scratch/reader.tsv",
+        "source": "derived"
+      },
+      {
+        "name": "gate-names-before.txt",
+        "kind": "file",
+        "path": "scratch/gate-names-before.txt",
+        "source": "derived"
+      },
+      {
+        "name": "gate-names-diff.txt",
+        "kind": "file",
+        "path": "scratch/gate-names-diff.txt",
+        "source": "derived"
+      },
+      {
+        "name": "commit-paths.txt",
+        "kind": "file",
+        "path": "scratch/commit-paths.txt",
+        "source": "derived"
+      },
+      {
+        "name": "dispatch.tsv",
+        "kind": "file",
+        "path": "scratch/dispatch.tsv",
+        "source": "derived"
+      },
+      {
+        "name": "baseline.txt",
+        "kind": "file",
+        "path": "scratch/baseline.txt",
+        "source": "derived"
+      },
+      {
+        "name": "carried.txt",
+        "kind": "file",
+        "path": "scratch/carried.txt",
+        "source": "derived"
+      },
+      {
+        "name": "capitalized-check.txt",
+        "kind": "file",
+        "path": "scratch/capitalized-check.txt",
+        "source": "derived"
+      },
+      {
+        "name": "capitalized.tsv",
+        "kind": "file",
+        "path": "scratch/capitalized.tsv",
+        "source": "derived"
+      },
+      {
+        "name": "moved.txt",
+        "kind": "file",
+        "path": "scratch/moved.txt",
+        "source": "derived"
+      },
+      {
+        "name": "deleted-check.txt",
+        "kind": "file",
+        "path": "scratch/deleted-check.txt",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "In Progress",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "The 247 files of the test targets, 245 in the planning count, carry no component header, mix comment styles and name upstream issue numbers in comments",
+    "created_at": "2026-12-06T15:19:30Z",
+    "last_save_at": "2026-12-14T19:59:18.585Z",
+    "save_lineage": "same_pass",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:b86b8e21759d38f95fefe6909671c43b21e33af641de82e8f3fa0e6c545e1e21",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "747c36a5f9aa411b776ad02c80749a9a4aed29c3ba791fbace43cdc222fa31b7",
+      "plan.md": "fa154705907bfe8d46a9072c003f68e0d1fccbf4117468922c096f547439dd08",
+      "tasks.md": "18f07e91c097255673f22ed410b63099a68ef381a774f6b6d682b5436ec1ed5f",
+      "implementation-summary.md": "42942370795c1c027f2cbfac2faadb6dacea166fadcc60a54a9d8a9272a9b0d0"
+    },
+    "last_active_at": null
+  }
+}

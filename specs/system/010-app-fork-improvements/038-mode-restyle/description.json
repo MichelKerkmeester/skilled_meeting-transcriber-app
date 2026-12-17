@@ -1,0 +1,27 @@
+{
+  "specFolder": "system/010-app-fork-improvements/038-mode-restyle",
+  "description": "Restyle Muesli Light, Dark and Ultra Dark from the Granola, Raycast and Warp Style References",
+  "keywords": [
+    "restyle",
+    "muesli",
+    "light",
+    "dark",
+    "ultra",
+    "granola",
+    "raycast",
+    "warp",
+    "style",
+    "references"
+  ],
+  "lastUpdated": "2026-12-11T07:54:28.152Z",
+  "specId": "038",
+  "folderSlug": "mode-restyle",
+  "parentChain": [
+    "personal",
+    "muesli",
+    "010-app-fork-improvements"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

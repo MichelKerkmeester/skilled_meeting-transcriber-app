@@ -1,0 +1,58 @@
+name: Convention and License Checks
+
+# Static checks for the flattened fork: the checker tests, the source convention
+# checker and the license and notice layout. They need Python and bash only,
+# no macOS.
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'app/**'
+      - 'LICENSE'
+      - 'THIRD-PARTY-NOTICES'
+      - 'scripts/check_licenses.sh'
+      - '.github/workflows/doc-checks.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'app/**'
+      - 'LICENSE'
+      - 'THIRD-PARTY-NOTICES'
+      - 'scripts/check_licenses.sh'
+      - '.github/workflows/doc-checks.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  doc-checks:
+    name: convention and license checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+
+      - name: Run the conversion tool tests
+        working-directory: app/fork/conversion
+        run: python3 -I -m unittest discover -p 'test_*.py'
+
+      - name: Check code conventions
+        run: python3 -I app/fork/conversion/convention_check.py app
+
+      # Reported but not blocking until the root notices file credits every
+      # pinned package. Updating that file is a licensing step held for review.
+      - name: Check license and notice layout
+        continue-on-error: true
+        run: bash scripts/check_licenses.sh
+
+      - name: Check shell syntax
+        run: bash -n scripts/check_licenses.sh app/scripts/run_ci_test_shard.sh

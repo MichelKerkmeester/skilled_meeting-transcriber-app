@@ -1,0 +1,21 @@
+{
+  "level": "2",
+  "specFolder": "system/010-app-fork-improvements/008-speaker-labels-diarization-signal",
+  "description": "Phase 8: speaker-labels-diarization-signal",
+  "keywords": [
+    "phase",
+    "speaker-labels-diarization-signal"
+  ],
+  "lastUpdated": "2026-12-05T11:31:27.581Z",
+  "specId": "008",
+  "folderSlug": "speaker-labels-diarization-signal",
+  "parentChain": [
+    "personal",
+    "muesli",
+    "010-app-fork-improvements"
+  ],
+  "memorySequence": 1,
+  "memoryNameHistory": [
+    "05-12-26_12-31__planned-phase-008-speaker-labels-diarization.md"
+  ]
+}

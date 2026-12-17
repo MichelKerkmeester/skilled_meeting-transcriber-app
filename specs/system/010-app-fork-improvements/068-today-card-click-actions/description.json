@@ -1,0 +1,26 @@
+{
+  "specFolder": "system/010-app-fork-improvements/068-today-card-click-actions",
+  "description": "The Today band's action rows read as labels: the upcoming card's Join Only and key cap are plain text with no button, and the live card's Stop is a plain-styled button with no hover or pressed feedback. Make each row a real button that runs its action, keep the card body as selection, keep the capture mode control's hit area separate, and prove the action chosen for every card state.",
+  "keywords": [
+    "today card",
+    "action row",
+    "hover state",
+    "pressed state",
+    "stop recording",
+    "join only",
+    "join and transcribe",
+    "hit routing",
+    "meetings list"
+  ],
+  "lastUpdated": "2026-12-14T16:40:00.000Z",
+  "specId": "068",
+  "folderSlug": "today-card-click-actions",
+  "parentChain": [
+    "personal",
+    "muesli",
+    "010-app-fork-improvements"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

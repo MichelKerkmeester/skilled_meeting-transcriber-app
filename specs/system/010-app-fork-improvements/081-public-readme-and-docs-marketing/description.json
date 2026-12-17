@@ -1,0 +1,25 @@
+{
+  "specFolder": "system/010-app-fork-improvements/081-public-readme-and-docs-marketing",
+  "description": "The public face of Skilled Transcriber: a root README in the house marketing style of the Skilled and AI Systems repos with a hero, badges, feature screenshots from the maintained fixture-only library, privacy, skill and CLI, install, how it works, shortcuts, roadmap, credits and license, plus a stale-image check, the inventory of every other user-facing doc, the GitHub metadata and the About tagline",
+  "keywords": [
+    "public readme",
+    "docs marketing",
+    "skilled transcriber",
+    "readme screenshots",
+    "screenshot library",
+    "stale image check",
+    "github metadata",
+    "about tagline"
+  ],
+  "lastUpdated": "2026-12-14T23:40:00.000Z",
+  "specId": "081",
+  "folderSlug": "public-readme-and-docs-marketing",
+  "parentChain": [
+    "personal",
+    "muesli",
+    "010-app-fork-improvements"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

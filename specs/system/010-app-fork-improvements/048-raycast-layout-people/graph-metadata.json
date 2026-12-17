@@ -1,0 +1,220 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/048-raycast-layout-people",
+  "spec_folder": "system/010-app-fork-improvements/048-raycast-layout-people",
+  "parent_id": "system/010-app-fork-improvements",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "raycast layout people",
+      "phase 48 raycast",
+      "muesli people list",
+      "people detail pane",
+      "unnamed voices section",
+      "raycast layout people plan",
+      "raycast layout people tasks",
+      "raycast layout people acceptance criteria",
+      "raycast layout people implementation summary"
+    ],
+    "key_topics": [
+      "raycast",
+      "layout",
+      "people",
+      "phase",
+      "muesli",
+      "list",
+      "detail",
+      "pane",
+      "unnamed",
+      "voices",
+      "section",
+      "plan"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md",
+      "scratch/048.patch.files.txt",
+      "scratch/048.patch",
+      "muesli-app/design-system/styles/raycast/DESIGN.md",
+      "scripts/fork.sh"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "048.patch.files.txt",
+        "kind": "file",
+        "path": "scratch/048.patch.files.txt",
+        "source": "derived"
+      },
+      {
+        "name": "048.patch",
+        "kind": "file",
+        "path": "scratch/048.patch",
+        "source": "derived"
+      },
+      {
+        "name": "DESIGN.md",
+        "kind": "doc",
+        "path": "muesli-app/design-system/styles/raycast/DESIGN.md",
+        "source": "derived"
+      },
+      {
+        "name": "fork.sh",
+        "kind": "script",
+        "path": "scripts/fork.sh",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "The People",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase Context",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Scope Boundary",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Swift Testing",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Overview The",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Raycast Style Reference",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Style Reference",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Format",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Notation",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Completion Criteria",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "The People page was still a centered settings page: cards of people with chevrons, a separate page per person with a back button, and the switches, review, calibration and voice data below a rule",
+    "created_at": "2026-12-12T13:30:00.000Z",
+    "last_save_at": "2026-12-14T19:59:22.454Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:b0418f37de312b3e51e83214fd6613afa01607844ead6e9e7a5e3e37a639fb7a",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "e07659ab6533a3e5546e0481c17264e457b407545485696e59794789f962d0a9",
+      "plan.md": "50d885a8d5e6093da04015fdf2eed3064fcfeb343b02c9b525af8d773913fe90",
+      "tasks.md": "4840ff7053bd3095dd721bdcdc7aa298f7ee3088db2c2befc13e6aa3cff6b1a1",
+      "implementation-summary.md": "546f111819d3d56e44df15a5d9a289846647ca4b4bad5688655572e8847c1e6a"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

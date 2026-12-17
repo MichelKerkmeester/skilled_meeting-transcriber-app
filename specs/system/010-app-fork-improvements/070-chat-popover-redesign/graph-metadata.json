@@ -1,0 +1,228 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/070-chat-popover-redesign",
+  "spec_folder": "system/010-app-fork-improvements/070-chat-popover-redesign",
+  "parent_id": "system/010-app-fork-improvements",
+  "children_ids": [],
+  "migrated": true,
+  "migration_source": "legacy",
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "chat popover redesign",
+      "phase 70 chat popover",
+      "raycast chat window",
+      "single frame chat panel",
+      "chat composer plus menu",
+      "chat header model subtitle",
+      "chat popover redesign plan",
+      "chat popover redesign tasks",
+      "chat popover redesign acceptance criteria",
+      "chat window acceptance criteria",
+      "packet goal",
+      "durable directive"
+    ],
+    "key_topics": [
+      "chat",
+      "popover",
+      "redesign",
+      "phase",
+      "raycast",
+      "window",
+      "single",
+      "frame",
+      "panel",
+      "composer",
+      "plus",
+      "menu"
+    ],
+    "importance_tier": "normal",
+    "status": "planned",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "scripts/fork.sh",
+      "context/README.md",
+      "context/CleanShot 2026-12-14 at 16.27.33.png",
+      "context/CleanShot 2026-12-14 at 16.27.42.png",
+      "context/CleanShot 2026-12-14 at 16.28.26.png",
+      "context/CleanShot 2026-12-14 at 16.28.33.png",
+      "muesli-app/ARCHITECTURE.md",
+      "specs/system/010-app-fork-improvements/059-ui-ux-improvement-loop/scripts/gate.sh",
+      "specs/system/010-app-fork-improvements/wednesday-queue.md"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "goal.md",
+        "kind": "doc",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "fork.sh",
+        "kind": "script",
+        "path": "scripts/fork.sh",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": "context/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "CleanShot 2026-12-14 at 16.27.33.png",
+        "kind": "file",
+        "path": "context/CleanShot 2026-12-14 at 16.27.33.png",
+        "source": "derived"
+      },
+      {
+        "name": "CleanShot 2026-12-14 at 16.27.42.png",
+        "kind": "file",
+        "path": "context/CleanShot 2026-12-14 at 16.27.42.png",
+        "source": "derived"
+      },
+      {
+        "name": "CleanShot 2026-12-14 at 16.28.26.png",
+        "kind": "file",
+        "path": "context/CleanShot 2026-12-14 at 16.28.26.png",
+        "source": "derived"
+      },
+      {
+        "name": "CleanShot 2026-12-14 at 16.28.33.png",
+        "kind": "file",
+        "path": "context/CleanShot 2026-12-14 at 16.28.33.png",
+        "source": "derived"
+      },
+      {
+        "name": "ARCHITECTURE.md",
+        "kind": "doc",
+        "path": "muesli-app/ARCHITECTURE.md",
+        "source": "derived"
+      },
+      {
+        "name": "gate.sh",
+        "kind": "script",
+        "path": "specs/system/010-app-fork-improvements/059-ui-ux-improvement-loop/scripts/gate.sh",
+        "source": "derived"
+      },
+      {
+        "name": "wednesday-queue.md",
+        "kind": "doc",
+        "path": "specs/system/010-app-fork-improvements/wednesday-queue.md",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "The Ask",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase Context",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Scope Boundary",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Swift Testing",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Overview The",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "A chat popover redrawn as one compact Raycast-style window: one frame, a 44 point header with the model as the title's subtitle, a gray question pill on plain streaming text, and one 44 point composer that grows to six lines behind a plus menu. The panel, the new non-modal window and its history sidebar draw the same components, and every current feature keeps a named home in section 4.3.",
+    "created_at": "2026-12-14T15:33:50.481Z",
+    "last_save_at": "2026-12-16T05:00:29.337Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md"
+    ],
+    "source_fingerprint": "sha256:bb1a424d9bb069ad2216ecaeba0d6747cc35250953a5e1668e3352877a023617",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "d807d7fd9ea5f1a19ca0203487bb4a44137e73bdf34536f72e898cd7557e630d",
+      "plan.md": "3cd02c04dc8e48419b2322122269413535d2fe87dbe886433d433bdaa29c9985",
+      "tasks.md": "57e19a0e6f11cb52b62b0a4f1a02ee1521a935a500e6c16bd03b284e4c661e6f"
+    },
+    "last_active_at": null
+  }
+}

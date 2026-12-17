@@ -1,0 +1,16 @@
+{
+  "strategy_person": "Robin Example",
+  "company_folder": "All Hands",
+  "filing_rules": [
+    {"rule": 1, "folder": "Partnerships", "title_contains": ["partner"]},
+    {"rule": 2, "folder": "Roadmap Planning", "strategy_person": true},
+    {"rule": 3, "folder": "D. Platform", "title_starts": ["daily - platform team", "retro - platform team"]},
+    {"rule": 4, "folder": "D. Mobile", "title_starts": ["daily - mobile team", "retro - mobile team"]},
+    {"rule": 5, "folder": "D. Growth", "title_starts": ["daily - growth"]},
+    {"rule": 6, "folder": "D. Research", "title_search": "\\bdaily\\b|\\bstand-?up\\b"},
+    {"rule": 7, "folder": "Roadmap Planning", "title_contains": ["roadmap sync", "priorities weekly"], "title_starts": ["weekly review - engineering"]},
+    {"rule": 8, "folder": "Design Review", "title_contains_all": ["brand + design", "review"]},
+    {"rule": 9, "company_wide": true},
+    {"rule": 10, "folder": "Project Starts", "title_match": "kick[ -]?off\\b"}
+  ]
+}

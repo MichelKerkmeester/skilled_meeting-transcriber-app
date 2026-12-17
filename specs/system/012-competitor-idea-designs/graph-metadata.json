@@ -1,0 +1,229 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/012-competitor-idea-designs",
+  "spec_folder": "system/012-competitor-idea-designs",
+  "parent_id": "system",
+  "parent_id_review_required": true,
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "competitor idea designs",
+      "competitor idea designs for the muesli fork",
+      "competitor idea designs plan",
+      "competitor idea designs tasks",
+      "packet goal",
+      "durable directive",
+      "completion criteria",
+      "goal binding",
+      "competitor idea designs implementation summary",
+      "muesli fork patch designs",
+      "which competitor idea to plan next",
+      "muesli coverage line design"
+    ],
+    "key_topics": [
+      "competitor",
+      "idea",
+      "designs",
+      "muesli",
+      "fork",
+      "plan",
+      "tasks",
+      "packet",
+      "goal",
+      "durable",
+      "directive",
+      "completion"
+    ],
+    "importance_tier": "normal",
+    "status": "draft",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "goal.md",
+      "implementation-summary.md",
+      "research/research.md",
+      "research/findings-registry.json",
+      "specs/system/012-competitor-idea-designs/research/research.md",
+      "scripts/status.sh",
+      "references/cli-capabilities.md",
+      "muesli-app/fork/README.md",
+      "muesli-app/fork/UPSTREAM.json",
+      "references/history-and-open-items.md"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "goal.md",
+        "kind": "doc",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "research.md",
+        "kind": "doc",
+        "path": "research/research.md",
+        "source": "derived"
+      },
+      {
+        "name": "findings-registry.json",
+        "kind": "config",
+        "path": "research/findings-registry.json",
+        "source": "derived"
+      },
+      {
+        "name": "status.sh",
+        "kind": "script",
+        "path": "scripts/status.sh",
+        "source": "derived"
+      },
+      {
+        "name": "cli-capabilities.md",
+        "kind": "doc",
+        "path": "references/cli-capabilities.md",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": "muesli-app/fork/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "UPSTREAM.json",
+        "kind": "config",
+        "path": "muesli-app/fork/UPSTREAM.json",
+        "source": "derived"
+      },
+      {
+        "name": "history-and-open-items.md",
+        "kind": "doc",
+        "path": "references/history-and-open-items.md",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Status Draft",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement The",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Purpose One",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Measured Behavior",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "In Scope",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Overview Four",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Pattern Fan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Key Components",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Data Flow The",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "The competitor research in `specs/system/014-competitor-research` ranked fifteen ideas, and thirteen of them are neither planned in packet 010 nor designed anywhere",
+    "created_at": "2026-12-05T18:40:23Z",
+    "last_save_at": "2026-12-14T19:59:29.697Z",
+    "save_lineage": "same_pass",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "goal.md",
+      "implementation-summary.md",
+      "research/research.md"
+    ],
+    "source_fingerprint": "sha256:ff998af8a1a7ff1d2f9ff27d4340b458734a986c668a935d1bc31c086593c915",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "3edec0b23022930605372e2941b104c90bb765e0a2c7a34510e769a6cbe1009f",
+      "plan.md": "3c298b608ebc0940b5752c39c02640a153823baf7f48497a7f877ea213d77a9e",
+      "tasks.md": "488de4a5ae29c546bed70c9de5184d7ca3f868a9f7a8d82409fd26f45ef3cfa8",
+      "implementation-summary.md": "0c75e2d12125836d0684e19c1e93dd78cf50fcd54f05ebe15c2516b19ddd21b2",
+      "research/research.md": "3dad3d80608837461f8054f3c64fc3ede1cf27939668a4a7e159e4de497ede2b"
+    },
+    "last_active_at": null
+  }
+}

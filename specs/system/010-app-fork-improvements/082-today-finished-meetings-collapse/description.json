@@ -1,0 +1,27 @@
+{
+  "specFolder": "system/010-app-fork-improvements/082-today-finished-meetings-collapse",
+  "description": "Collapse finished meetings in the Today band into one quiet Finished (N) disclosure with compact single-line rows when expanded, so live and upcoming meetings keep full card size and visual priority. Covers local expansion state, keyboard and VoiceOver access, zero-upcoming and many-finished days, a meeting that just ended, compatibility with the 059 next-meeting patch and 068 card click actions, tests, fixture renders, docs, screenshot library and one app changelog line.",
+  "keywords": [
+    "today band",
+    "finished meetings",
+    "collapse disclosure",
+    "upcoming priority",
+    "compact rows",
+    "keyboard access",
+    "voiceover",
+    "command-t next meeting",
+    "fixture renders",
+    "meetings list"
+  ],
+  "lastUpdated": "2026-12-16T09:00:00.000Z",
+  "specId": "082",
+  "folderSlug": "today-finished-meetings-collapse",
+  "parentChain": [
+    "personal",
+    "muesli",
+    "010-app-fork-improvements"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

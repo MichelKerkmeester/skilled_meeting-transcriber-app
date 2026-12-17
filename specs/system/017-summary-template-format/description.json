@@ -1,0 +1,20 @@
+{
+  "specFolder": "system/017-summary-template-format",
+  "description": "Muesli canonical Meeting summary format",
+  "keywords": [
+    "muesli",
+    "canonical",
+    "meeting",
+    "summary",
+    "format"
+  ],
+  "lastUpdated": "2026-12-15T17:03:14.201Z",
+  "specId": "017",
+  "folderSlug": "summary-template-format",
+  "parentChain": [
+    "system"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "1"
+}

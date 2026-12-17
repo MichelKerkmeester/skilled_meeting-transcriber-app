@@ -1,0 +1,217 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/020-generic-identity-cleanup",
+  "spec_folder": "system/020-generic-identity-cleanup",
+  "parent_id": null,
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "generic identity cleanup",
+      "repository name cleanup",
+      "generic operator wording",
+      "generic identity cleanup plan",
+      "generic identity cleanup tasks",
+      "generic identity cleanup implementation summary"
+    ],
+    "key_topics": [
+      "generic",
+      "identity",
+      "cleanup",
+      "repository",
+      "name",
+      "operator",
+      "wording",
+      "plan",
+      "tasks",
+      "implementation",
+      "summary",
+      "public"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md",
+      "scripts/file_new_meeting.py",
+      "assets/config-snapshot/custom-words.json",
+      "assets/config-snapshot/README.md",
+      "muesli-app/native/muesli-native/tests/muesli-tests/dictionary-browser-tests.swift",
+      "changelog/v1.1.8.0.md",
+      "changelog/README.md",
+      "references/history-and-open-items.md"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "file_new_meeting.py",
+        "kind": "file",
+        "path": "scripts/file_new_meeting.py",
+        "source": "derived"
+      },
+      {
+        "name": "custom-words.json",
+        "kind": "config",
+        "path": "assets/config-snapshot/custom-words.json",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": "assets/config-snapshot/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "dictionary-browser-tests.swift",
+        "kind": "file",
+        "path": "muesli-app/native/muesli-native/tests/muesli-tests/dictionary-browser-tests.swift",
+        "source": "derived"
+      },
+      {
+        "name": "v1.1.8.0.md",
+        "kind": "doc",
+        "path": "changelog/v1.1.8.0.md",
+        "source": "derived"
+      },
+      {
+        "name": "history-and-open-items.md",
+        "kind": "doc",
+        "path": "references/history-and-open-items.md",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement The",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Purpose Keep",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Measured Behavior",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "In Scope",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "File Path",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Overview Apply",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Pattern Exact",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Key Components",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Data Flow",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Format",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Notation",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "The public skill repository still named the operator and one organization in instruction prose, examples, vocabulary snapshots, filing rules, test fixtures, paths and tracked spec records",
+    "created_at": "2026-12-15T22:18:41Z",
+    "last_save_at": "2026-12-15T22:21:33.068Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:e6fc5583764ade20971dc8ecfa6e7fa6929b7d5dcdd3fcbc9161baf744ffa7d0",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "5bd7fff56f0940de35f4b388b031f9130c58e2652664a1bb75e09f67b36cd5d1",
+      "plan.md": "2cfc90da9e17407f2a0d206108f2c6be6f50cd37a9bab1903754803e7971b145",
+      "tasks.md": "83c5fb9cc92c8744ec3392d15499c75c3d4710f036c448081a6c642c46bda80a",
+      "implementation-summary.md": "8375bda141af18aefa69ee56a55e28e36c87718e991bff60a60b7feda6855499"
+    },
+    "last_active_at": null
+  }
+}

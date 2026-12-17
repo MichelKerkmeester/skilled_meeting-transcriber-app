@@ -1,0 +1,23 @@
+{
+  "level": "1",
+  "specFolder": "system/002-skill-upgrade-cli-and-workflows/003-vocabulary-folder-improvement",
+  "description": "Phase 3: vocabulary-folder-improvement",
+  "keywords": [
+    "phase",
+    "vocabulary-folder-improvement"
+  ],
+  "lastUpdated": "2026-12-01T19:52:48.590Z",
+  "specId": "003",
+  "folderSlug": "vocabulary-folder-improvement",
+  "parentChain": [
+    "personal",
+    "muesli",
+    "002-skill-upgrade-cli-and-workflows"
+  ],
+  "memorySequence": 3,
+  "memoryNameHistory": [
+    "01-12-26_19-35__closed-the-muesli-skill-upgrade-two-deepseek.md",
+    "01-12-26_20-30__amendment-on-the-operator-s-request-fixed-the.md",
+    "01-12-26_20-52__deepseek-round-3-reviewed-the-router-and-contract.md"
+  ]
+}

@@ -1,0 +1,281 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/077-sk-code-muesli-local-mode",
+  "spec_folder": "system/010-app-fork-improvements/077-sk-code-muesli-local-mode",
+  "parent_id": "system/010-app-fork-improvements",
+  "children_ids": [],
+  "migrated": true,
+  "migration_source": "legacy",
+  "manual": {
+    "depends_on": [
+      {
+        "packet_id": "system/010-app-fork-improvements/075-sk-code-alignment",
+        "reason": "The local mode points at the generic Swift surface added to sk-code-skilled by Track A, and Track B decides the code-conventions pointer.",
+        "source": "spec.md",
+        "spec_folder": "system/010-app-fork-improvements/075-sk-code-alignment",
+        "title": "sk-code-alignment"
+      },
+      {
+        "packet_id": "system/010-app-fork-improvements/074-flatten-app-layout",
+        "reason": "Detection markers and reference paths follow the flattened muesli-app package layout.",
+        "source": "spec.md",
+        "spec_folder": "system/010-app-fork-improvements/074-flatten-app-layout",
+        "title": "flatten-app-layout"
+      },
+      {
+        "packet_id": "system/010-app-fork-improvements/076-retire-upstream-repin",
+        "reason": "The build and land reference describes fork.sh reduced to status, build and install.",
+        "source": "spec.md",
+        "spec_folder": "system/010-app-fork-improvements/076-retire-upstream-repin",
+        "title": "retire-upstream-repin"
+      }
+    ],
+    "supersedes": [],
+    "related_to": [
+      {
+        "packet_id": "system/010-app-fork-improvements/061-component-library",
+        "reason": "The SwiftUI reference points at the token and component tiers, render sheet and convention suite.",
+        "source": "spec.md",
+        "spec_folder": "system/010-app-fork-improvements/061-component-library",
+        "title": "component-library"
+      },
+      {
+        "packet_id": "system/010-app-fork-improvements/059-ui-ux-improvement-loop",
+        "reason": "The testing and land references document the gate.sh and node-check.sh rules while the scripts stay in that packet.",
+        "source": "spec.md",
+        "spec_folder": "system/010-app-fork-improvements/059-ui-ux-improvement-loop",
+        "title": "ui-ux-improvement-loop"
+      },
+      {
+        "packet_id": "system/010-app-fork-improvements/073-prerelease-version-renumber",
+        "reason": "The mode changelog starts at 0.1.0.0 on the pre-release line.",
+        "source": "spec.md",
+        "spec_folder": "system/010-app-fork-improvements/073-prerelease-version-renumber",
+        "title": "prerelease-version-renumber"
+      },
+      {
+        "packet_id": "system/010-app-fork-improvements/072-app-docs-to-skill-references",
+        "reason": "The docs alignment reference follows that packet's verdict on app docs.",
+        "source": "spec.md",
+        "spec_folder": "system/010-app-fork-improvements/072-app-docs-to-skill-references",
+        "title": "app-docs-to-skill-references"
+      }
+    ]
+  },
+  "derived": {
+    "trigger_phrases": [
+      "sk code muesli local mode",
+      "phase 77 local muesli",
+      "local-skilled-transcriber",
+      "muesli sk-code surface",
+      "local mode like local-webflow",
+      "sk code muesli local mode plan",
+      "local-skilled-transcriber plan",
+      "phase 77 plan",
+      "sk code muesli local mode tasks",
+      "local-skilled-transcriber tasks",
+      "sk code muesli local mode acceptance criteria",
+      "local-skilled-transcriber acceptance criteria"
+    ],
+    "key_topics": [
+      "code",
+      "muesli",
+      "local",
+      "mode",
+      "phase",
+      "local-skilled-transcriber",
+      "sk-code",
+      "surface",
+      "like",
+      "local-webflow",
+      "plan",
+      "tasks"
+    ],
+    "importance_tier": "normal",
+    "status": "planned",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "scripts/fork.sh",
+      "specs/system/010-app-fork-improvements/077-sk-code-muesli-local-mode/spec.md",
+      "manual-testing-playbook/manual-testing-playbook.md",
+      "changelog/README.md",
+      "benchmark/reports/README.md",
+      "benchmark/README.md",
+      "scripts/status.sh",
+      "references/history-and-open-items.md",
+      "references/system-map.md",
+      "specs/system/010-app-fork-improvements/059-ui-ux-improvement-loop/scripts/gate.sh",
+      "specs/system/010-app-fork-improvements/wednesday-queue.md"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "specs/system/010-app-fork-improvements/077-sk-code-muesli-local-mode/spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "goal.md",
+        "kind": "doc",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "fork.sh",
+        "kind": "script",
+        "path": "scripts/fork.sh",
+        "source": "derived"
+      },
+      {
+        "name": "manual-testing-playbook.md",
+        "kind": "doc",
+        "path": "manual-testing-playbook/manual-testing-playbook.md",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": "changelog/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "status.sh",
+        "kind": "script",
+        "path": "scripts/status.sh",
+        "source": "derived"
+      },
+      {
+        "name": "history-and-open-items.md",
+        "kind": "doc",
+        "path": "references/history-and-open-items.md",
+        "source": "derived"
+      },
+      {
+        "name": "system-map.md",
+        "kind": "doc",
+        "path": "references/system-map.md",
+        "source": "derived"
+      },
+      {
+        "name": "gate.sh",
+        "kind": "script",
+        "path": "specs/system/010-app-fork-improvements/059-ui-ux-improvement-loop/scripts/gate.sh",
+        "source": "derived"
+      },
+      {
+        "name": "wednesday-queue.md",
+        "kind": "doc",
+        "path": "specs/system/010-app-fork-improvements/wednesday-queue.md",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Skilled Transcriber",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase Context",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Scope Boundary",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Overview The",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Scope Reminder This",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "App Intents",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "This repository has a second body of code beside the meeting-library operator skill: the Skilled Transcriber app under `app/` (read today at `app/`), its Swift packages, its build, test gate, install and land procedure, the 061 component library, the 059 loop scripts and the repo's Python and shell scripts",
+    "created_at": "2026-12-14T21:30:00.000Z",
+    "last_save_at": "2026-12-16T05:06:01.395Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": "2026-12-14T21:30:00.000Z",
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md"
+    ],
+    "source_fingerprint": "sha256:acaecce3896976c2cf1fd6425fb742ba272198284da1d4904a2427b81a21523f",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "42b5ff8df94c2e2b67ae2f6f132ebadd7fc0cee056a6d563b50b985388b0ef15",
+      "plan.md": "03b782937a6df0f25b72b1f4afc5945c41065ec25718673988d6f1260dec4e63",
+      "tasks.md": "7477b00a6030499467c96c9edf61a0e895fcc20198e4fb377b2322213e3fdbfd"
+    },
+    "last_active_at": null
+  }
+}

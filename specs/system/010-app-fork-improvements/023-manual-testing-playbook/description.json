@@ -1,0 +1,21 @@
+{
+  "level": "2",
+  "specFolder": "system/010-app-fork-improvements/023-manual-testing-playbook",
+  "description": "Phase 23: manual-testing-playbook",
+  "keywords": [
+    "phase",
+    "manual-testing-playbook"
+  ],
+  "lastUpdated": "2026-12-08T17:53:53.990Z",
+  "specId": "023",
+  "folderSlug": "manual-testing-playbook",
+  "parentChain": [
+    "personal",
+    "muesli",
+    "010-app-fork-improvements"
+  ],
+  "memorySequence": 1,
+  "memoryNameHistory": [
+    "08-12-26_18-53__manual-testing-playbook-checker-built-and-tested.md"
+  ]
+}

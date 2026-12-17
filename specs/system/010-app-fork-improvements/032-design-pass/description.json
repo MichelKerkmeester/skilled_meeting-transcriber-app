@@ -1,0 +1,22 @@
+{
+  "level": "2",
+  "specFolder": "system/010-app-fork-improvements/032-design-pass",
+  "description": "Phase 32: design-pass",
+  "keywords": [
+    "phase",
+    "design-pass"
+  ],
+  "lastUpdated": "2026-12-10T17:24:57.413Z",
+  "specId": "032",
+  "folderSlug": "design-pass",
+  "parentChain": [
+    "personal",
+    "muesli",
+    "010-app-fork-improvements"
+  ],
+  "memorySequence": 2,
+  "memoryNameHistory": [
+    "10-12-26_16-28__after-the-reboot-the-zoom-proofs-were-recovered.md",
+    "10-12-26_18-24__the-add-person-picker-row-was-built-proved-and.md"
+  ]
+}

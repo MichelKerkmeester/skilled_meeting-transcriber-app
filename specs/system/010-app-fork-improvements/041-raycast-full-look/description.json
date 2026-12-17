@@ -1,0 +1,25 @@
+{
+  "specFolder": "system/010-app-fork-improvements/041-raycast-full-look",
+  "description": "Make muesli's Dark appearance read as Raycast: neutral accent, no presets, rationed color, Inter, pinned sidebar",
+  "keywords": [
+    "raycast",
+    "muesli",
+    "accent",
+    "neutral",
+    "inter",
+    "sidebar",
+    "theme",
+    "layout"
+  ],
+  "lastUpdated": "2026-12-11T16:00:00.000Z",
+  "specId": "041",
+  "folderSlug": "raycast-full-look",
+  "parentChain": [
+    "personal",
+    "muesli",
+    "010-app-fork-improvements"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

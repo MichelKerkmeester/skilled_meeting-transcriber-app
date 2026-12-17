@@ -1,0 +1,24 @@
+{
+  "specFolder": "system/010-app-fork-improvements/061-component-library/001-token-tiers",
+  "description": "Phase 1: Token tiers. Three explicit token tiers over `MuesliTheme`, recursive convention readers and a recorded ratchet baseline, with an empty screenshot diff.",
+  "keywords": [
+    "muesli",
+    "token",
+    "tiers",
+    "muesli",
+    "component",
+    "library"
+  ],
+  "lastUpdated": "2026-12-13T16:50:11.336Z",
+  "specId": "001",
+  "folderSlug": "token-tiers",
+  "parentChain": [
+    "personal",
+    "muesli",
+    "010-app-fork-improvements",
+    "061-component-library"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "1"
+}

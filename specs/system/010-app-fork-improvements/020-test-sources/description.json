@@ -1,0 +1,21 @@
+{
+  "level": "2",
+  "specFolder": "system/010-app-fork-improvements/020-test-sources",
+  "description": "Phase 20: test-sources",
+  "keywords": [
+    "phase",
+    "test-sources"
+  ],
+  "lastUpdated": "2026-12-07T14:58:51.450Z",
+  "specId": "020",
+  "folderSlug": "test-sources",
+  "parentChain": [
+    "personal",
+    "muesli",
+    "010-app-fork-improvements"
+  ],
+  "memorySequence": 1,
+  "memoryNameHistory": [
+    "07-12-26_15-58__built-phase-020-test-sources-in-the-working-tree.md"
+  ]
+}

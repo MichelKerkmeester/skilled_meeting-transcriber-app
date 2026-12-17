@@ -1,0 +1,24 @@
+{
+  "level": "1",
+  "specFolder": "system/014-competitor-research",
+  "description": "Competitor research: what Muesli can learn from open-source meeting apps",
+  "keywords": [
+    "competitor",
+    "research",
+    "muesli",
+    "learn",
+    "open-source",
+    "meeting",
+    "apps"
+  ],
+  "lastUpdated": "2026-12-05T12:46:59.976Z",
+  "specId": "014",
+  "folderSlug": "competitor-research",
+  "parentChain": [
+    "system"
+  ],
+  "memorySequence": 1,
+  "memoryNameHistory": [
+    "05-12-26_13-46__deep-research-fan-out-completed-five-lineages-and.md"
+  ]
+}

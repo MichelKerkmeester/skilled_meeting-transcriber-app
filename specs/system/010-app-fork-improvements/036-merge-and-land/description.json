@@ -1,0 +1,19 @@
+{
+  "specFolder": "system/010-app-fork-improvements/036-merge-and-land",
+  "description": "Phase 36: merge-and-land",
+  "keywords": [
+    "phase",
+    "merge-and-land"
+  ],
+  "lastUpdated": "2026-12-11T06:27:57.465Z",
+  "specId": "036",
+  "folderSlug": "merge-and-land",
+  "parentChain": [
+    "personal",
+    "muesli",
+    "010-app-fork-improvements"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

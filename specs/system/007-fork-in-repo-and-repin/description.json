@@ -1,0 +1,29 @@
+{
+  "level": "2",
+  "specFolder": "system/007-fork-in-repo-and-repin",
+  "description": "Move the Muesli fork source into this repo with a one-command repin to the latest upstream release",
+  "keywords": [
+    "move",
+    "muesli",
+    "fork",
+    "source",
+    "repo",
+    "one-command",
+    "repin",
+    "latest",
+    "upstream",
+    "release"
+  ],
+  "lastUpdated": "2026-12-09T06:48:45.410Z",
+  "specId": "007",
+  "folderSlug": "fork-in-repo-and-repin",
+  "parentChain": [
+    "personal",
+    "muesli"
+  ],
+  "memorySequence": 2,
+  "memoryNameHistory": [
+    "09-12-26_07-48__fork-in-repo-and-repin-decisions-from-the-2026-12.md",
+    "09-12-26_07-48__fork-in-repo-and-repin-decisions-from-the-2026-12.md"
+  ]
+}

@@ -1,0 +1,250 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/066-mic-bleed-transcript",
+  "spec_folder": "system/010-app-fork-improvements/066-mic-bleed-transcript",
+  "parent_id": "system/010-app-fork-improvements",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": [
+      {
+        "packet_id": "system/010-app-fork-improvements/062-capture-mode-switch",
+        "reason": "Item (d) turns the mic diarization on for an In person capture, which needs the capture mode 062 adds.",
+        "source": "spec.md",
+        "spec_folder": "system/010-app-fork-improvements/062-capture-mode-switch",
+        "title": "capture-mode-switch"
+      },
+      {
+        "packet_id": "system/010-app-fork-improvements/008-speaker-labels-diarization-signal",
+        "reason": "The You fallback and the local speaker significance rule decide how the mic route is labelled.",
+        "source": "spec.md",
+        "spec_folder": "system/010-app-fork-improvements/008-speaker-labels-diarization-signal",
+        "title": "speaker-labels-diarization-signal"
+      }
+    ]
+  },
+  "derived": {
+    "trigger_phrases": [
+      "microphone bleed transcript",
+      "phase 66 mic bleed",
+      "you line duplicate of system audio",
+      "echo cancellation meeting transcript",
+      "repair transcript bleed",
+      "mic bleed transcript plan",
+      "bleed filter plan",
+      "mic bleed transcript tasks",
+      "mic bleed transcript acceptance criteria",
+      "packet goal",
+      "durable directive",
+      "completion criteria"
+    ],
+    "key_topics": [
+      "microphone",
+      "bleed",
+      "transcript",
+      "phase",
+      "mic",
+      "line",
+      "duplicate",
+      "system",
+      "audio",
+      "echo",
+      "cancellation",
+      "meeting"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      "references/history-and-open-items.md",
+      "assets/config-snapshot/meeting-recording.json",
+      "app/changelog/v0.1.1.0.md",
+      "references/improving-meetings.md",
+      "references/cli-capabilities.md",
+      "references/user-guide.md",
+      "specs/system/010-app-fork-improvements/066-mic-bleed-transcript/spec.md",
+      "specs/system/010-app-fork-improvements/066-mic-bleed-transcript/tasks.md",
+      "specs/system/010-app-fork-improvements/066-mic-bleed-transcript/checklist.md",
+      "specs/system/010-app-fork-improvements/066-mic-bleed-transcript/acceptance-criteria.md",
+      "specs/system/010-app-fork-improvements/066-mic-bleed-transcript/implementation-summary.md",
+      "specs/system/010-app-fork-improvements/spec.md",
+      "scripts/fork.sh",
+      "feature-catalog/feature-catalog.md"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "specs/system/010-app-fork-improvements/066-mic-bleed-transcript/spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "specs/system/010-app-fork-improvements/066-mic-bleed-transcript/tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "specs/system/010-app-fork-improvements/066-mic-bleed-transcript/acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "goal.md",
+        "kind": "doc",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "specs/system/010-app-fork-improvements/066-mic-bleed-transcript/implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "history-and-open-items.md",
+        "kind": "doc",
+        "path": "references/history-and-open-items.md",
+        "source": "derived"
+      },
+      {
+        "name": "meeting-recording.json",
+        "kind": "config",
+        "path": "assets/config-snapshot/meeting-recording.json",
+        "source": "derived"
+      },
+      {
+        "name": "v0.1.1.0.md",
+        "kind": "doc",
+        "path": "app/changelog/v0.1.1.0.md",
+        "source": "derived"
+      },
+      {
+        "name": "improving-meetings.md",
+        "kind": "doc",
+        "path": "references/improving-meetings.md",
+        "source": "derived"
+      },
+      {
+        "name": "cli-capabilities.md",
+        "kind": "doc",
+        "path": "references/cli-capabilities.md",
+        "source": "derived"
+      },
+      {
+        "name": "user-guide.md",
+        "kind": "doc",
+        "path": "references/user-guide.md",
+        "source": "derived"
+      },
+      {
+        "name": "checklist.md",
+        "kind": "doc",
+        "path": "specs/system/010-app-fork-improvements/066-mic-bleed-transcript/checklist.md",
+        "source": "derived"
+      },
+      {
+        "name": "fork.sh",
+        "kind": "script",
+        "path": "scripts/fork.sh",
+        "source": "derived"
+      },
+      {
+        "name": "feature-catalog.md",
+        "kind": "doc",
+        "path": "feature-catalog/feature-catalog.md",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase Context",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Scope Boundary",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement The",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Swift Testing",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "The microphone route of a 14-minute video call recorded the call through the laptop speakers, and nothing in the tree removes that copy, so the far side of the call is printed twice: once under the speaker who said it, once under You",
+    "created_at": "2026-12-14T14:10:00.000Z",
+    "last_save_at": "2026-12-17T08:30:16.436Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:f3bd20df23e0576821b92db260054fefaa49bafe1c577f82a6537cab1b7aed3e",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "96b1898c774bc94123d9531e7acee49c8f1422270e81e9791201463aa149a94a",
+      "plan.md": "111df1697e2e1a33349e0aed00732d0a799205533a0ab801273d2f00615c76cd",
+      "tasks.md": "a1034bf4a3cfa449f82a313d5073f461483b4497eeb300b0da81f273370f6c8e",
+      "implementation-summary.md": "83fd02be22e415ec925b3cad79bb0577984b012394478824b9bafef5166d1654"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

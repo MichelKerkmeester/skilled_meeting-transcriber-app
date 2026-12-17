@@ -1,0 +1,19 @@
+{
+  "level": "2",
+  "specFolder": "system/010-app-fork-improvements/029-app-intents-build",
+  "description": "Phase 29: app-intents-build",
+  "keywords": [
+    "phase",
+    "app-intents-build"
+  ],
+  "lastUpdated": "2026-12-08T21:00:00.000Z",
+  "specId": "029",
+  "folderSlug": "app-intents-build",
+  "parentChain": [
+    "personal",
+    "muesli",
+    "010-app-fork-improvements"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

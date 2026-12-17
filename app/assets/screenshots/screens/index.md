@@ -1,0 +1,216 @@
+---
+title: "Skilled Transcriber screen captures"
+description: "Every page, sheet and floating surface of the installed Skilled Transcriber build, drawn from invented fixture data in its one Dark appearance, with the commit, the build and the time they were taken."
+trigger_phrases:
+  - "Skilled Transcriber screen captures"
+  - "Skilled Transcriber screenshots"
+  - "Skilled Transcriber app screenshots"
+importance_tier: "normal"
+contextType: "reference"
+version: 1.0.0.0
+---
+
+# Skilled Transcriber screen captures
+
+Head: d6317cef2541d6eb151fa5c732e603a35163becb
+tree: that commit as committed, built in the test host, with nothing uncommitted beside these pictures
+app: Skilled Transcriber 0.1.1.0 (the fork), drawn in the test host at 100 percent zoom, 1x pixels
+installed: not this tree: Skilled Transcriber is not installed yet, and /Applications/Muesli.app is the old upstream-named build
+taken: 2026-12-17, one run from 18:08 to 18:18 UTC
+font: Inter, bundled with the app; SF Symbols for glyphs
+window: skipped
+
+This set shows the tree named above, with the one Dark appearance styled from the Raycast Style Reference in `app/design-system/styles/`. That tree is not installed yet. It holds 159 screen states, each drawn with the window in the dark appearance, the only one Skilled Transcriber has. The [contact sheet](./contact-sheet.html) shows every published picture on one page, the screens and the components.
+
+Every picture is drawn from code by the render suite `ScreenshotReferenceRenderTests`, in `app/muesli-native/tests/muesli-tests/screenshot-reference-render-tests.swift`. It hosts each view in a borderless window with the theme's appearance, over a temporary store and config seeded with invented meetings, people, dictations and dictionary words, and keeps the first render that repeats pixel for pixel. No window of the running app was captured, so no real meeting, person or setting appears. The suite refuses to run while the home folder is the real one, so a view that scans the home folder reads an empty temporary home instead. It is off in the normal gate and runs only with `MUESLI_SCREENSHOT_RENDER=1`.
+
+To redraw the pictures, run this from the system folder. It writes `screens/dark/`, `components/dark/` and a `manifest.tsv` into this folder:
+
+```bash
+H=$(mktemp -d); C="$HOME/Library/Caches/muesli-fork"
+rsync -a --delete --filter='P muesli-native/local-vqe/lib/' --exclude=/fork/ app/ "$C/src/" \
+  && CFFIXED_USER_HOME="$H" MUESLI_SCREENSHOT_RENDER=1 MUESLI_SCREENSHOT_ROOT="$PWD/app/assets/screenshots" \
+     swift test --package-path "$C/src/muesli-native" --scratch-path "$C/spm/test" --filter ScreenshotReferenceRenderTests
+```
+
+The two index files and the contact sheet are written from that manifest by `build_index.py`, which the change that added this set keeps in its spec folder (`specs/system/010-app-fork-improvements/037-screenshot-reference/scratch/build_index.py`, gitignored with the personal specs; the Dark-only copy sits in `039-dark-only-raycast/scratch/`), and `check_set.py` beside it checks the links, the counts and that no picture is blank. The manifest is moved out of this folder after that.
+
+Folder: `dark/`, one picture per state. Main window pages are 1225 by 800 points, the size the UI build checked its pages at. A name ending in `-full` is the same state drawn at the page's whole height, so a long page shows in one picture. Sheets and floating surfaces are drawn at their own size.
+
+The fixtures carry fixed dates in October 2025, so the lists group by those days and the Insights heatmap, which counts back from today, stays empty. The Today band fixtures pin their own moment, so its cards do not move between runs. The About page reads the version from the app bundle; the test host has none, so it shows its fallback `v0.2.0` where the installed app shows 0.8.6. The permission rows of Settings, General and the onboarding permission step show the access macOS gives the test process, not the app's own grants. Calendars come from an invented reader, two under "Fixture account" (Work and Team) and Holidays under "Subscribed Calendars", with no events, so no picture lists the calendars or accounts of the Mac that draws it. The suite pins the region to English (Europe), so dates, times, sizes and the Apple Speech "System Language" label read the same on every Mac; the Calendars and permission rows still show the real access state of the Mac that draws them. The Welcome step shows a plain folder icon because the test host has no app icon.
+
+A picture marked moving in the table never drew the same pixels twice in a row, for example because a spinner turns, so it shows one frame of the motion. This set has 1 such picture.
+
+| Shot | State | Size | Moving | Picture |
+|---|---|---|---|---|
+| 01-meetings-list | Meetings list: search on top, the Today band with the finished meeting folded into Finished (1), one-line rows, the detail pane and the action bar | 1225x800 | - | [dark](./dark/01-meetings-list.png) |
+| 01b-meetings-action-panel | Meetings list with the action panel open for the selected meeting | 1225x800 | - | [dark](./dark/01b-meetings-action-panel.png) |
+| 01c-meetings-chat-panel | Meetings list with the floating Ask panel open over the action bar | 1225x800 | - | [dark](./dark/01c-meetings-chat-panel.png) |
+| 01c-meetings-chat-panel-200 | Meetings list with the floating Ask panel at 200 percent zoom | 1225x800 | - | [dark](./dark/01c-meetings-chat-panel-200.png) |
+| 01c-meetings-chat-panel-expanded | Meetings list with the floating Ask panel opened on a saved conversation: the 44 point header with its title and model, the gray question pill, the plain answer and the composer, inside one frame | 1225x800 | - | [dark](./dark/01c-meetings-chat-panel-expanded.png) |
+| 01c-meetings-chat-panel-min | Meetings list with the floating Ask panel at the 520 point minimum window width | 520x760 | - | [dark](./dark/01c-meetings-chat-panel-min.png) |
+| 01d-meetings-narrow | Meetings list in a narrow window, the detail pane hidden and the finished meeting folded into Finished (1) | 860x760 | - | [dark](./dark/01d-meetings-narrow.png) |
+| 01e-meetings-pane-long-notes | Meetings list detail pane: the Copy summary button beside the title, long notes drawn as markdown and scrolling under the pinned facts, a long people list folded to two names and a count | 330x760 | - | [dark](./dark/01e-meetings-pane-long-notes.png) |
+| 01f-meetings-search-counts | Meetings searched for "launch": the shared search bar with its total, and each meeting's match count in title, notes and transcript | 1225x800 | - | [dark](./dark/01f-meetings-search-counts.png) |
+| 01g-meetings-pane-markdown | Meetings list detail pane: notes with every markdown block, headings of all six levels, rules, nested lists, checkboxes, a table and code | 330x2796 | - | [dark](./dark/01g-meetings-pane-markdown.png) |
+| 01h-meetings-grouped-by-folder | Meetings list grouped by folder: the Date and Folder switch beside the scope chip set to Folder, folder sections under the Today band ordered by their latest meeting, each header with its fold chevron and meeting count, a nested folder path header, rows dated Today, Yesterday or by weekday, the path accessory hidden inside its section, Unfiled last and Group by with its key in the action bar | 1225x800 | - | [dark](./dark/01h-meetings-grouped-by-folder.png) |
+| 01i-meetings-unfiled | Meetings list grouped by folder with a search for "Quillet": the Unfiled section last, holding a meeting with no folder | 1225x800 | - | [dark](./dark/01i-meetings-unfiled.png) |
+| 01j-meetings-grouped-narrow | Meetings list grouped by folder in a narrow window: a three-level folder path header kept to one line, shortened in the middle when it runs out of room so the leaf folder stays readable, dated rows with the path accessory hidden inside its section, the detail pane hidden and the action bar without the Group by hint | 860x760 | - | [dark](./dark/01j-meetings-grouped-narrow.png) |
+| 01k-meetings-group-by-toggle | Meetings list with the action panel open filtered to the View section and its Group by rows: Group by Date checked and Group by Folder offered with its Option-Command-G key | 1225x800 | - | [dark](./dark/01k-meetings-group-by-toggle.png) |
+| 01l-meetings-grouped-collapsed | Meetings list grouped by folder with the Unfiled section folded: its header keeps the right chevron and its meeting count while its rows step aside, and the folder sections above stay open | 1225x800 | - | [dark](./dark/01l-meetings-grouped-collapsed.png) |
+| 01m-meetings-folder-filter-grouped | Meetings list browsing Client projects while grouped by folder: the scope chip names the folder, the folder's own meetings lead above its Workshops subfolder section even though the subfolder holds the more recent meeting | 1225x800 | - | [dark](./dark/01m-meetings-folder-filter-grouped.png) |
+| 02-meetings-today | Today band with the finished morning meeting folded into Finished (1), the processing and live cards and three events coming up | 1225x800 | - | [dark](./dark/02-meetings-today.png) |
+| 02b-meetings-today-quiet-day | Today band on a day with nothing yet, naming the next event | 1225x800 | - | [dark](./dark/02b-meetings-today-quiet-day.png) |
+| 02c-meetings-today-folder | A folder with one finished meeting today shows its own Today band with the meeting folded into Finished (1), without calendar events | 1225x800 | - | [dark](./dark/02c-meetings-today-folder.png) |
+| 02d-meetings-today-capture-mode | Today band with the capture mode control: the finished meeting folded into Finished (1), the live card recording as a Live meeting, the first and third events on Live meeting by their link and the second switched to In person | 1225x800 | - | [dark](./dark/02d-meetings-today-capture-mode.png) |
+| 02e-meetings-today-finished | Today band with two finished meetings folded into Finished (2) under the full processing, live and upcoming cards | 1225x800 | - | [dark](./dark/02e-meetings-today-finished.png) |
+| 02f-meetings-today-finished-expanded | Today band with the finished group expanded to compact single-line rows in the meetings list's own layout, the later finished meeting selected | 1225x800 | - | [dark](./dark/02f-meetings-today-finished-expanded.png) |
+| 02g-meetings-today-finished-only | Today band with zero upcoming meetings: two finished meetings folded into Finished (2), the next line and the day line, and no empty line | 1225x800 | - | [dark](./dark/02g-meetings-today-finished-only.png) |
+| 02h-meetings-today-finished-many | Today band with seven finished meetings expanded: the five most recent compact rows and the line naming the two earlier meetings | 1225x800 | - | [dark](./dark/02h-meetings-today-finished-many.png) |
+| 02i-meetings-today-finished-narrow | Today band in a narrow window with the finished group expanded: the Finished (2) disclosure and compact rows keeping their trailing time and length while the long title truncates | 860x760 | - | [dark](./dark/02i-meetings-today-finished-narrow.png) |
+| 03-meetings-empty | Meetings list with no meetings | 1225x800 | - | [dark](./dark/03-meetings-empty.png) |
+| 04-meeting-notes | A finished meeting open on its notes: the meetings column, the slim header, the Notes and Transcript tabs over the document and the action bar | 1225x800 | - | [dark](./dark/04-meeting-notes.png) |
+| 04b-meeting-action-panel | A finished meeting with the action panel open on every former header action | 1225x800 | - | [dark](./dark/04b-meeting-action-panel.png) |
+| 04c-meeting-chat-panel | A finished meeting with the floating Ask panel open over the action bar | 1225x800 | - | [dark](./dark/04c-meeting-chat-panel.png) |
+| 04d-meeting-narrow-no-column | A finished meeting in a narrow window: the meetings column steps aside for the document | 860x760 | - | [dark](./dark/04d-meeting-narrow-no-column.png) |
+| 04e-meeting-column-resized | A finished meeting with the meetings column dragged wider, its width remembered | 1225x800 | - | [dark](./dark/04e-meeting-column-resized.png) |
+| 04f-meeting-column-failed | The meetings column with a live, a processing and a failed meeting: a coral dot, an amber dot and an open coral ring | 1225x800 | - | [dark](./dark/04f-meeting-column-failed.png) |
+| 04g-meeting-narrow-search | A meeting in a narrow window with its action panel filtered by "search": Search meetings opens the app's search where the column has no room | 860x760 | - | [dark](./dark/04g-meeting-narrow-search.png) |
+| 04h-meeting-action-panel-view | A meeting's action panel filtered by "meeting": the View rows that show, hide and search the meetings column and step through meetings | 1225x800 | - | [dark](./dark/04h-meeting-action-panel-view.png) |
+| 04i-meeting-notes-reading-markdown | Notes with every markdown block in the reading type, as quick notes and imported manual notes draw them off the page edge | 640x2278 | - | [dark](./dark/04i-meeting-notes-reading-markdown.png) |
+| 04j-meeting-markdown | A finished meeting whose notes use every markdown block: headings of all six levels, rules, nested lists, checkboxes, a table and code | 1225x1500 | - | [dark](./dark/04j-meeting-markdown.png) |
+| 04k-meeting-capture-mode-stored | A finished meeting that switched once: the header line names Live meeting, then In person | 1225x800 | - | [dark](./dark/04k-meeting-capture-mode-stored.png) |
+| 05-meeting-transcript | A finished meeting with no notes, open on its transcript | 1225x800 | - | [dark](./dark/05-meeting-transcript.png) |
+| 06-meeting-player | A finished meeting with a saved recording and its player | 1225x800 | - | [dark](./dark/06-meeting-player.png) |
+| 06b-meeting-player-scrub | The player waveform part way through, with the pointer scrubbing ahead and its time | 640x112 | - | [dark](./dark/06b-meeting-player-scrub.png) |
+| 07-meeting-recording-side-by-side | A meeting recording live, notes and live transcript side by side | 1225x800 | - | [dark](./dark/07-meeting-recording-side-by-side.png) |
+| 07b-meeting-recording-capture-mode | A meeting recording In person: the capture mode control beside Stop and the mode on the recording tag | 1225x800 | - | [dark](./dark/07b-meeting-recording-capture-mode.png) |
+| 07c-meeting-recording-capture-refused | A switch to Live meeting the engine refused: the control reads back In person and the header names the refusal | 1225x800 | - | [dark](./dark/07c-meeting-recording-capture-refused.png) |
+| 08-meeting-recording-narrow | A meeting recording live in a narrow window, one pane with the Notes and Live switch | 860x760 | - | [dark](./dark/08-meeting-recording-narrow.png) |
+| 09-meeting-recording-paused | A meeting recording, paused | 1225x800 | - | [dark](./dark/09-meeting-recording-paused.png) |
+| 10-meeting-processing | A meeting that stopped recording and is being processed, with the Notes and Transcript tabs over its notes | 1225x800 | - | [dark](./dark/10-meeting-processing.png) |
+| 10b-meeting-processing-transcript | The Transcript tab of a meeting being processed: the tabs and the waiting state, with no placeholder lines | 760x404 | - | [dark](./dark/10b-meeting-processing-transcript.png) |
+| 11-search-results | Search typed in the main window, the meetings and dictations that match | 1225x800 | - | [dark](./dark/11-search-results.png) |
+| 12-people | People: search with its scope menu, the Action needed block over an unnamed voice, the Voice memory block over two named voices, the selected voice in the pane and the action bar | 1225x800 | - | [dark](./dark/12-people.png) |
+| 12b-people-action-panel | People with the action panel open for the selected person: play, rename, merge, meetings, samples and forget | 1225x800 | - | [dark](./dark/12b-people-action-panel.png) |
+| 13-people-empty | People page with nobody yet | 1225x800 | - | [dark](./dark/13-people-empty.png) |
+| 14-meetings-activity | Meetings on All activity: the scope chip, the figures with Privacy and the date menu in one gray line, one-line rows of every kind by day and the action bar | 1225x800 | - | [dark](./dark/14-meetings-activity.png) |
+| 14b-meetings-activity-action-panel | Meetings on All activity with the action panel open: the selected activity's actions, then Ask about activity, Show activity, Date range, Open insights and iCloud sync | 1225x800 | - | [dark](./dark/14b-meetings-activity-action-panel.png) |
+| 14c-meetings-privacy-on | Meetings with Privacy on: the switch lit in the gray line and the note under it | 1225x800 | - | [dark](./dark/14c-meetings-privacy-on.png) |
+| 15-dictations | Dictations: eight one-line dictations under the search field, Return to copy | 1225x800 | - | [dark](./dark/15-dictations.png) |
+| 15b-dictations-action-panel | Dictations with the action panel open: copy, paste to the front app, details and delete | 1225x800 | - | [dark](./dark/15b-dictations-action-panel.png) |
+| 15c-dictations-sync-notice | Dictations once app formatting is skipped: the iPhone sync notice in the action bar | 1225x800 | - | [dark](./dark/15c-dictations-sync-notice.png) |
+| 15d-dictations-search-counts | Dictations searched for "the": the shared search bar with its total, and each dictation's match count | 1225x800 | - | [dark](./dark/15d-dictations-search-counts.png) |
+| 16-dictations-empty | Dictations page with none yet | 1225x800 | - | [dark](./dark/16-dictations-empty.png) |
+| 17-dictionary | Dictionary: the shared search bar with the word count and its scope chip, the suggestions switch, one-line words with their thresholds and tags, and the action bar | 1225x800 | - | [dark](./dark/17-dictionary.png) |
+| 17b-dictionary-editing | Dictionary with a word open for editing in place: word and replacement fields, the threshold, Return and Escape | 1225x800 | - | [dark](./dark/17b-dictionary-editing.png) |
+| 17c-dictionary-action-panel | Dictionary with the action panel open for the selected word: edit, threshold, tags, duplicate, select and delete | 1225x800 | - | [dark](./dark/17c-dictionary-action-panel.png) |
+| 17d-dictionary-bulk | Dictionary with three words marked and the bulk bar: threshold, tag and delete for all of them | 1225x800 | - | [dark](./dark/17d-dictionary-bulk.png) |
+| 17e-dictionary-search | Dictionary searched for "en": the shared search bar with its clear button, and the match tinted in each word and replacement | 1225x800 | - | [dark](./dark/17e-dictionary-search.png) |
+| 18-dictionary-empty | Dictionary with no words | 1225x800 | - | [dark](./dark/18-dictionary-empty.png) |
+| 19-chat-window | The separate chat window: one frame, the 44 point header over the history sidebar and the composer | 720x210 | - | [dark](./dark/19-chat-window.png) |
+| 19b-chat-window-conversation | The separate chat window in a saved conversation: gray question pill, plain answer and the sidebar | 720x476 | - | [dark](./dark/19b-chat-window-conversation.png) |
+| 19c-chat-window-sidebar | The separate chat window with three saved chats in its sidebar | 720x313 | - | [dark](./dark/19c-chat-window-sidebar.png) |
+| 19d-chat-window-answering | The separate chat window while an answer streams: the square Stop in place of Send | 720x302 | moving | [dark](./dark/19d-chat-window-answering.png) |
+| 19h-chat-answer-markdown | A chat answer that uses every markdown block, drawn by the shared block parser | 640x1751 | - | [dark](./dark/19h-chat-answer-markdown.png) |
+| 21-insights | Insights page | 1225x800 | - | [dark](./dark/21-insights.png) |
+| 21-insights-full | Insights page, the whole page | 1225x1790 | - | [dark](./dark/21-insights-full.png) |
+| 22-shortcuts | Shortcuts: search on top, every shortcut in one table grouped by area, the global ones with key-cap recorders and switches, the rest fixed | 1225x800 | - | [dark](./dark/22-shortcuts.png) |
+| 22-shortcuts-full | Shortcuts: search on top, every shortcut in one table grouped by area, the global ones with key-cap recorders and switches, the rest fixed, the whole page | 1225x3000 | - | [dark](./dark/22-shortcuts-full.png) |
+| 22b-shortcuts-recording | Shortcuts with the dictation shortcut recording, Control and Option held | 1225x800 | - | [dark](./dark/22b-shortcuts-recording.png) |
+| 22c-shortcuts-conflict | Shortcuts with Vidshot on Command-J: the amber conflict note and the count in the search bar | 1225x800 | - | [dark](./dark/22c-shortcuts-conflict.png) |
+| 22d-shortcuts-search | Shortcuts filtered by a search for "meeting" | 1225x800 | - | [dark](./dark/22d-shortcuts-search.png) |
+| 23-about | About page | 1225x800 | - | [dark](./dark/23-about.png) |
+| 23-about-full | About page, the whole page | 1225x3960 | - | [dark](./dark/23-about-full.png) |
+| 23b-about-notices | All notices sheet from View notices: the app license and the upstream MIT license at the top, then the third-party notices | 620x520 | - | [dark](./dark/23b-about-notices.png) |
+| 23c-about-notices-license-open | All notices sheet scrolled to the Inter entry with its full license text open | 620x520 | - | [dark](./dark/23c-about-notices-license-open.png) |
+| 23d-about-notices-model-terms | All notices sheet from View terms, opened at the model terms | 620x520 | - | [dark](./dark/23d-about-notices-model-terms.png) |
+| 24-time-turner | Time Turner page, experimental and off | 1225x800 | - | [dark](./dark/24-time-turner.png) |
+| 25-vidshots | Vidshots page, experimental, none yet | 1225x800 | - | [dark](./dark/25-vidshots.png) |
+| 26-settings-general | Settings, General section | 1225x800 | - | [dark](./dark/26-settings-general.png) |
+| 26-settings-general-full | Settings, General section, the whole page | 1225x830 | - | [dark](./dark/26-settings-general-full.png) |
+| 26b-settings-general-narrow | Settings, General section in a narrow window | 860x760 | - | [dark](./dark/26b-settings-general-narrow.png) |
+| 26c-settings-general-minimum | Settings, General section at the minimum window size, the sections in a menu | 520x600 | - | [dark](./dark/26c-settings-general-minimum.png) |
+| 26d-settings-search-floating | Settings searched for "floating": the pages that hold a match with their hit counts, and only the matching rows under their heading, the word tinted | 1225x800 | - | [dark](./dark/26d-settings-search-floating.png) |
+| 27-settings-dictation | Settings, Dictations section | 1225x800 | - | [dark](./dark/27-settings-dictation.png) |
+| 27-settings-dictation-full | Settings, Dictations section, the whole page | 1225x980 | - | [dark](./dark/27-settings-dictation-full.png) |
+| 28-settings-meetings | Settings, Meetings section | 1225x800 | - | [dark](./dark/28-settings-meetings.png) |
+| 28-settings-meetings-full | Settings, Meetings section, the whole page | 1225x2640 | - | [dark](./dark/28-settings-meetings-full.png) |
+| 28b-settings-meetings-narrow | Settings, Meetings section in a narrow window | 860x760 | - | [dark](./dark/28b-settings-meetings-narrow.png) |
+| 29-settings-appearance | Settings, Appearance section | 1225x800 | - | [dark](./dark/29-settings-appearance.png) |
+| 29-settings-appearance-full | Settings, Appearance section, the whole page | 1225x800 | - | [dark](./dark/29-settings-appearance-full.png) |
+| 30-settings-experimental | Settings, Experimental section | 1225x800 | - | [dark](./dark/30-settings-experimental.png) |
+| 30-settings-experimental-full | Settings, Experimental section, the whole page | 1225x1000 | - | [dark](./dark/30-settings-experimental-full.png) |
+| 31-models-dictation | Models: every model in one list by category, the first Dictation model in the pane | 1225x800 | - | [dark](./dark/31-models-dictation.png) |
+| 31b-models-downloading | Models with the live caption model downloading: the percent in its row, the bar in the pane, "Downloading 1 model" and Pause on the action bar | 1225x800 | - | [dark](./dark/31b-models-downloading.png) |
+| 31c-models-update | Models with a cleanup model one build behind: Update in blue, the notice in the pane, Update on Return | 1225x800 | - | [dark](./dark/31c-models-update.png) |
+| 31d-models-narrow | Models in a narrow window: the pane under a shorter list | 860x760 | - | [dark](./dark/31d-models-narrow.png) |
+| 31e-models-action-panel | Models with the action panel open for the selected model | 1225x800 | - | [dark](./dark/31e-models-action-panel.png) |
+| 31f-models-minimum | Models at the minimum window size: the sections in a menu beside the category chip | 520x600 | - | [dark](./dark/31f-models-minimum.png) |
+| 31g-models-status-column | Models list with the fixed status column before the glyph: status, logo and name on one line in every section, each name whole, setting values as borderless chips and the size at the right | 1225x800 | - | [dark](./dark/31g-models-status-column.png) |
+| 31h-models-language-chip-menu | Models row with the Language chip's one-level menu drawn open under the chip, the current value checked; the live chip opens the same list as a native menu | 1225x800 | - | [dark](./dark/31h-models-language-chip-menu.png) |
+| 31i-models-precision-download-pane | Models detail pane for Bodhan Flex: Language, Precision and Output each on their own line in one label column, the Language picker showing its value | 1225x800 | - | [dark](./dark/31i-models-precision-download-pane.png) |
+| 31j-models-row-chips-narrow | Models list in a narrow window: names stay whole, the sizes step aside and the chips step down to the first or none | 860x760 | - | [dark](./dark/31j-models-row-chips-narrow.png) |
+| 31k-models-chip-disabled | Models row for Bodhan Core while its variant downloads: the percent in the status column and the Precision chip disabled in tertiary ink | 1225x800 | - | [dark](./dark/31k-models-chip-disabled.png) |
+| 32-models-streaming | Models: every model in one list by category, the first Live meetings model in the pane | 1225x800 | - | [dark](./dark/32-models-streaming.png) |
+| 33-models-postprocessing | Models: every model in one list by category, the first Cleanup model in the pane | 1225x800 | - | [dark](./dark/33-models-postprocessing.png) |
+| 34-models-quill | Models: every model in one list by category, the first Quill model in the pane | 1225x800 | - | [dark](./dark/34-models-quill.png) |
+| 35-models-cotypist | Models: every model in one list by category, the first Cotypist model in the pane | 1225x800 | - | [dark](./dark/35-models-cotypist.png) |
+| 36-onboarding-welcome | Onboarding, step 1 of 7 (welcome), for dictation and meetings, with the shared tagline and the four use-case cards whose short subtitles stay inside their borders | 640x520 | - | [dark](./dark/36-onboarding-welcome.png) |
+| 37-onboarding-model | Onboarding, step 2 of 7 (model), for dictation and meetings | 640x520 | - | [dark](./dark/37-onboarding-model.png) |
+| 38-onboarding-hotkey | Onboarding, step 3 of 7 (hotkey), for dictation and meetings | 640x520 | - | [dark](./dark/38-onboarding-hotkey.png) |
+| 39-onboarding-permissions | Onboarding, step 4 of 7 (permissions), for dictation and meetings | 640x520 | - | [dark](./dark/39-onboarding-permissions.png) |
+| 40-sheet-meeting-templates | Meeting templates sheet, no custom template yet | 760x520 | - | [dark](./dark/40-sheet-meeting-templates.png) |
+| 41-sheet-cleanup-prompts | Cleanup presets sheet, the built-in preset | 1058x560 | - | [dark](./dark/41-sheet-cleanup-prompts.png) |
+| 42-sheet-new-contact | New contact sheet, empty | 430x276 | - | [dark](./dark/42-sheet-new-contact.png) |
+| 43-sheet-speaker-assignment | Name a speaker sheet, three people to pick from | 300x300 | - | [dark](./dark/43-sheet-speaker-assignment.png) |
+| 44-sheet-granola-import | Granola import sheet, the export guide | 620x360 | - | [dark](./dark/44-sheet-granola-import.png) |
+| 45-sheet-iphone-pairing | iPhone pairing sheet with an invented code, waiting for the device | 430x353 | - | [dark](./dark/45-sheet-iphone-pairing.png) |
+| 46-panel-global-search | Global search panel, nothing typed | 620x229 | - | [dark](./dark/46-panel-global-search.png) |
+| 46b-panel-global-search-results | Global search panel, one-line results for a typed word | 620x256 | - | [dark](./dark/46b-panel-global-search-results.png) |
+| 46c-panel-global-search-actions | Global search panel, results with the action panel open | 620x283 | - | [dark](./dark/46c-panel-global-search-actions.png) |
+| 46d-panel-global-search-counts | Global search panel: each result's match count and the sentence that holds the match | 620x409 | - | [dark](./dark/46d-panel-global-search-counts.png) |
+| 46e-panel-global-search-sort-matches | Global search panel sorted by matches from the scope chip, the most matches first | 620x409 | - | [dark](./dark/46e-panel-global-search-sort-matches.png) |
+| 46f-panel-global-search-no-matches | Global search panel, a word nothing holds | 620x229 | - | [dark](./dark/46f-panel-global-search-no-matches.png) |
+| 46g-panel-global-search-overlay | Global search floating over the dimmed Meetings list with "beta" typed, as it shows after its fade in | 1225x800 | - | [dark](./dark/46g-panel-global-search-overlay.png) |
+| 47-sheet-speaker-backfill | Review older meetings sheet, one meeting to review | 748x156 | - | [dark](./dark/47-sheet-speaker-backfill.png) |
+| 48-notch-quill-listening | Notch instruction preview from Settings, Quill listening | 732x555 | - | [dark](./dark/48-notch-quill-listening.png) |
+| 49-notch-live-instruction | Notch, a spoken instruction in progress | 420x128 | - | [dark](./dark/49-notch-live-instruction.png) |
+| 50-notch-live-instruction-review | Notch, an instruction done and waiting for review: the short attention line over the Review in app button | 420x179 | - | [dark](./dark/50-notch-live-instruction-review.png) |
+| 51-recording-indicator-styles | Recording indicator style picker, Classic selected | 560x638 | - | [dark](./dark/51-recording-indicator-styles.png) |
+| 52-quill-answer | Quill answer panel | 460x242 | - | [dark](./dark/52-quill-answer.png) |
+| 53-feedback-pill-recording | Feedback capture pill, recording | 420x74 | - | [dark](./dark/53-feedback-pill-recording.png) |
+| 54-feedback-pill-ready | Feedback capture pill, ready to copy | 420x67 | - | [dark](./dark/54-feedback-pill-ready.png) |
+| 55-feedback-pill-failed | Feedback capture pill, failed | 420x67 | - | [dark](./dark/55-feedback-pill-failed.png) |
+| 56-meeting-now-before-start | Meeting now overlay before the start: an opaque field so only the meeting shows, title, time with the Google Meet platform, countdown, people, then one row with the split action, the labelled capture switch, Snooze and Dismiss with Escape | 1120x790 | - | [dark](./dark/56-meeting-now-before-start.png) |
+| 56b-meeting-now-started | Meeting now overlay after the start: the countdown reads Started 2 min ago with the same actions | 1120x790 | - | [dark](./dark/56b-meeting-now-started.png) |
+| 56c-meeting-now-no-link | Meeting now overlay for an event without a link: the primary action reads Transcribe only, there is no dropdown and no platform | 1120x790 | - | [dark](./dark/56c-meeting-now-no-link.png) |
+| 56d-meeting-now-narrow | Meeting now overlay at the 520 point minimum width: the split action on its own row, the capture switch, Snooze and Dismiss under it, and the card inside the window | 520x600 | - | [dark](./dark/56d-meeting-now-narrow.png) |
+| 57-templates-structured | Templates page with two invented custom templates, the structured one selected in the editor with its output skeleton and default badge | 1225x800 | - | [dark](./dark/57-templates-structured.png) |
+| 57b-templates-validation-error | Templates page editing the structured template with an unknown placeholder: the skeleton validation error blocks saving and disables Save | 1225x800 | - | [dark](./dark/57b-templates-validation-error.png) |
+| 57c-templates-preview | Templates page with the structured template selected and its preview open on Fixture Customer Call with the instruction tail expanded | 1225x1800 | - | [dark](./dark/57c-templates-preview.png) |
+| 57d-templates-empty | Templates page with no custom templates: the empty Custom state beside the starters, with Auto preselected in the detail pane | 1225x800 | - | [dark](./dark/57d-templates-empty.png) |
+| 57e-templates-narrow | Templates page in a narrow window: one column, the selected structured template detail with its Back control above the action bar | 860x760 | - | [dark](./dark/57e-templates-narrow.png) |
+| 57f-templates-starter | Templates page with the first built-in starter selected: the read-only detail with Duplicate to edit and Set as default, and its prompt and output skeleton in reading type | 1225x800 | - | [dark](./dark/57f-templates-starter.png) |
+| 58-notice-call-end-countdown | Call-end countdown notice while counting: 10 seconds left, Keep recording and Stop now, no close button | 460x140 | - | [dark](./dark/58-notice-call-end-countdown.png) |
+| 58b-notice-call-end-countdown-final | Call-end countdown notice in its final seconds: 1 second left, the title and progress bar in warning amber, no close button | 460x140 | - | [dark](./dark/58b-notice-call-end-countdown-final.png) |
+| 58c-notice-call-end-undo | Post-stop Undo notice: Meeting stopped with Undo, the call source icon and its close button | 460x140 | - | [dark](./dark/58c-notice-call-end-undo.png) |
+| 58d-notice-call-end-signal-lost | Both notices side by side: the call-end countdown and the existing Meeting signal lost notice | 880x140 | - | [dark](./dark/58d-notice-call-end-signal-lost.png) |
+| context-menu-chat | The chat window with a saved chat's anchored item menu open below its history row | 720x600 | - | [dark](./dark/context-menu-chat.png) |
+| context-menu-dictionary | Dictionary with a word row's anchored item menu on its threshold page | 1225x800 | - | [dark](./dark/context-menu-dictionary.png) |
+| context-menu-flipped | The lowest meeting row at the 520 point minimum window size, its anchored item menu flipped above it | 520x600 | - | [dark](./dark/context-menu-flipped.png) |
+| context-menu-meetings | Meetings list with the third row's anchored item menu open below it, showing only the meeting actions | 1225x800 | - | [dark](./dark/context-menu-meetings.png) |
+| context-menu-people | People list with a person row's anchored item menu on its merge page | 1225x800 | - | [dark](./dark/context-menu-people.png) |
+| context-menu-today | Today band with an upcoming card's anchored item menu open below it | 1225x800 | - | [dark](./dark/context-menu-today.png) |
+
+## Not captured
+
+| Surface | Reason |
+|---|---|
+| Status bar menu and every AppKit menu (sort, filter, template, speaker label menus) | A menu draws only while AppKit tracks it open in a live menu session, which a hosted view cannot start |
+| Onboarding steps 5 to 7 (dictation test, meeting summary, calendar access) | The view sends a later step back to Permissions while the test process lacks microphone access, which is real macOS state, not fixture data |
+| The notch status bar while recording and dictating (`NotchStatusView`, `NotchIndicatorView`) | Both are private to `notch-indicator-controller.swift`, so the test target cannot build them |
+| The floating meeting transcript panel (`FloatingMeetingTranscriptPanelView`) | Private to its file; the live transcript it hosts is drawn in screens 07 to 09 |
+| Hover, pressed and keyboard focus looks of buttons and rows | Each control keeps them in its own `@State` or the focus system, which a still render cannot set |
+| Native alerts other than the Stop recording warning, open and save panels, System Settings permission guides | AppKit draws them in their own windows outside the view tree; the warning is shown in the component reference as a snapshot of the real alert view |
+| A live chat answer and a running agent terminal | Both need a model or a shell process, which the fixture does not start |

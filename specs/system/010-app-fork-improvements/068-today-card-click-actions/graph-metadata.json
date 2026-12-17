@@ -1,0 +1,262 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/068-today-card-click-actions",
+  "spec_folder": "system/010-app-fork-improvements/068-today-card-click-actions",
+  "parent_id": "system/010-app-fork-improvements",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [
+      {
+        "packet_id": "system/010-app-fork-improvements/062-capture-mode-switch",
+        "reason": "Read-only sequencing: it owns the capture mode control on the Today card, whose hit area this packet must keep separate and must not edit.",
+        "source": "spec.md",
+        "spec_folder": "system/010-app-fork-improvements/062-capture-mode-switch",
+        "title": "capture-mode-switch"
+      }
+    ],
+    "supersedes": [],
+    "related_to": [
+      {
+        "packet_id": "system/010-app-fork-improvements/055-raycast-dictionary-list",
+        "reason": "It recorded that the screenshot harness cannot hover a view, which decides how the hover state of this packet's row is proven.",
+        "source": "plan.md",
+        "spec_folder": "system/010-app-fork-improvements/055-raycast-dictionary-list",
+        "title": "raycast-dictionary-list"
+      },
+      {
+        "packet_id": "system/010-app-fork-improvements/061-component-library",
+        "reason": "The row reuses the shared MuesliButtonStyle quiet kind, and a forced hover render hook would live in that shared chrome.",
+        "source": "plan.md",
+        "spec_folder": "system/010-app-fork-improvements/061-component-library",
+        "title": "component-library"
+      },
+      {
+        "packet_id": "system/010-app-fork-improvements/067-call-end-detection",
+        "reason": "The previous phase; it owns the stop path's countdown and end policy, which this row calls through the same stop method and does not change.",
+        "source": "spec.md",
+        "spec_folder": "system/010-app-fork-improvements/067-call-end-detection",
+        "title": "call-end-detection"
+      }
+    ]
+  },
+  "derived": {
+    "trigger_phrases": [
+      "today card click actions",
+      "today card action row",
+      "stop shortcut on today card",
+      "join only shortcut",
+      "today card hover state",
+      "clicking today card does nothing",
+      "today card click actions plan",
+      "today card action row button",
+      "today card hover plan",
+      "join only row plan",
+      "card hit routing plan",
+      "today card click actions tasks"
+    ],
+    "key_topics": [
+      "today",
+      "card",
+      "click",
+      "actions",
+      "action",
+      "row",
+      "stop",
+      "shortcut",
+      "join",
+      "only",
+      "hover",
+      "state"
+    ],
+    "importance_tier": "normal",
+    "status": "draft",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "scripts/fork.sh",
+      "muesli-app/design-system/styles/raycast/DESIGN.md",
+      "muesli-app/design-system/styles/mapping.md",
+      "muesli-app/native/muesli-native/sources/muesli-native-app/meetings-today-overview.swift",
+      "muesli-app/native/muesli-native/sources/muesli-native-app/meetings-view.swift",
+      "muesli-app/native/muesli-native/tests/muesli-tests/meetings-list-layout-tests.swift",
+      "muesli-app/native/muesli-native/tests/muesli-tests/screenshot-reference-render-tests.swift",
+      "muesli-app/feature-catalog/meetings-library/today-overview.md",
+      "muesli-app/feature-catalog/meetings-library/meetings-list-keyboard.md",
+      "muesli-app/feature-catalog/feature-catalog.md",
+      "muesli-app/manual-testing-playbook/meetings-library/today-overview.md",
+      "context/README.md",
+      "context/CleanShot 2026-12-14 at 16.23.52.png",
+      "context/CleanShot 2026-12-14 at 10.28.46.png",
+      "muesli-app/AGENTS.md"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "goal.md",
+        "kind": "doc",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "fork.sh",
+        "kind": "script",
+        "path": "scripts/fork.sh",
+        "source": "derived"
+      },
+      {
+        "name": "DESIGN.md",
+        "kind": "doc",
+        "path": "muesli-app/design-system/styles/raycast/DESIGN.md",
+        "source": "derived"
+      },
+      {
+        "name": "mapping.md",
+        "kind": "doc",
+        "path": "muesli-app/design-system/styles/mapping.md",
+        "source": "derived"
+      },
+      {
+        "name": "meetings-today-overview.swift",
+        "kind": "file",
+        "path": "muesli-app/native/muesli-native/sources/muesli-native-app/meetings-today-overview.swift",
+        "source": "derived"
+      },
+      {
+        "name": "meetings-view.swift",
+        "kind": "file",
+        "path": "muesli-app/native/muesli-native/sources/muesli-native-app/meetings-view.swift",
+        "source": "derived"
+      },
+      {
+        "name": "meetings-list-layout-tests.swift",
+        "kind": "file",
+        "path": "muesli-app/native/muesli-native/tests/muesli-tests/meetings-list-layout-tests.swift",
+        "source": "derived"
+      },
+      {
+        "name": "screenshot-reference-render-tests.swift",
+        "kind": "file",
+        "path": "muesli-app/native/muesli-native/tests/muesli-tests/screenshot-reference-render-tests.swift",
+        "source": "derived"
+      },
+      {
+        "name": "today-overview.md",
+        "kind": "doc",
+        "path": "muesli-app/feature-catalog/meetings-library/today-overview.md",
+        "source": "derived"
+      },
+      {
+        "name": "meetings-list-keyboard.md",
+        "kind": "doc",
+        "path": "muesli-app/feature-catalog/meetings-library/meetings-list-keyboard.md",
+        "source": "derived"
+      },
+      {
+        "name": "feature-catalog.md",
+        "kind": "doc",
+        "path": "muesli-app/feature-catalog/feature-catalog.md",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": "context/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "CleanShot 2026-12-14 at 16.23.52.png",
+        "kind": "file",
+        "path": "context/CleanShot 2026-12-14 at 16.23.52.png",
+        "source": "derived"
+      },
+      {
+        "name": "CleanShot 2026-12-14 at 10.28.46.png",
+        "kind": "file",
+        "path": "context/CleanShot 2026-12-14 at 10.28.46.png",
+        "source": "derived"
+      },
+      {
+        "name": "AGENTS.md",
+        "kind": "doc",
+        "path": "muesli-app/AGENTS.md",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "The Today",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Join Only",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "Both Today band action rows become real buttons with hover and pressed states; Stop asks for confirmation and Join runs the armed action.",
+    "created_at": "2026-12-14T15:25:52Z",
+    "last_save_at": "2026-12-16T05:00:10.645Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md"
+    ],
+    "source_fingerprint": "sha256:55d18c85d97b3b6e8d4b1897a4be34eb33147ba62aa8ea3068ca493942f73151",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "fa1aa16e57aa41d70da69234da7311e8c2aa5fac2d79e0f1fa6086ed1c9ffc6a",
+      "plan.md": "2406b52d20fc844e098f9fdb543afd46b44e77416e360e3281e1b82f623808b6",
+      "tasks.md": "05c328c349d40d8110dfb01442b54ac63774907680d7fc58a2f98d9e8660a893"
+    },
+    "last_active_at": null
+  }
+}

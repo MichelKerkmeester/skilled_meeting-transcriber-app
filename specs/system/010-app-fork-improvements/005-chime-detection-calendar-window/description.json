@@ -1,0 +1,21 @@
+{
+  "level": "2",
+  "specFolder": "system/010-app-fork-improvements/005-chime-detection-calendar-window",
+  "description": "Phase 5: chime-detection-calendar-window",
+  "keywords": [
+    "phase",
+    "chime-detection-calendar-window"
+  ],
+  "lastUpdated": "2026-12-05T11:31:24.357Z",
+  "specId": "005",
+  "folderSlug": "chime-detection-calendar-window",
+  "parentChain": [
+    "personal",
+    "muesli",
+    "010-app-fork-improvements"
+  ],
+  "memorySequence": 1,
+  "memoryNameHistory": [
+    "05-12-26_12-31__planned-phase-005-chime-detection-calendar-window.md"
+  ]
+}

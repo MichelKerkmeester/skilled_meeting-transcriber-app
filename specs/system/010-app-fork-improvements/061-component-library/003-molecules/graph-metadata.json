@@ -1,0 +1,217 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/061-component-library/003-molecules",
+  "spec_folder": "system/010-app-fork-improvements/061-component-library/003-molecules",
+  "parent_id": "system/010-app-fork-improvements/061-component-library",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "muesli molecule components",
+      "muesli rows headers notices",
+      "muesli molecule components plan",
+      "muesli molecule components tasks",
+      "packet goal",
+      "durable directive",
+      "completion criteria",
+      "goal binding"
+    ],
+    "key_topics": [
+      "muesli",
+      "molecule",
+      "components",
+      "rows",
+      "headers",
+      "notices",
+      "plan",
+      "tasks",
+      "packet",
+      "goal",
+      "durable",
+      "directive"
+    ],
+    "importance_tier": "normal",
+    "status": "draft",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "goal.md",
+      "muesli-app/native/muesli-native/sources/muesli-native-app/muesli-list-components.swift",
+      "muesli-app/native/muesli-native/sources/muesli-native-app/models-list-layout.swift",
+      "muesli-app/native/muesli-native/sources/muesli-native-app/person-voice-detail-view.swift",
+      "muesli-app/native/muesli-native/sources/muesli-native-app/activity-list-layout.swift",
+      "muesli-app/native/muesli-native/sources/muesli-native-app/people-view.swift",
+      "muesli-app/native/muesli-native/tests/muesli-tests/screenshot-reference-render-tests.swift"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "goal.md",
+        "kind": "doc",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "muesli-list-components.swift",
+        "kind": "file",
+        "path": "muesli-app/native/muesli-native/sources/muesli-native-app/muesli-list-components.swift",
+        "source": "derived"
+      },
+      {
+        "name": "models-list-layout.swift",
+        "kind": "file",
+        "path": "muesli-app/native/muesli-native/sources/muesli-native-app/models-list-layout.swift",
+        "source": "derived"
+      },
+      {
+        "name": "person-voice-detail-view.swift",
+        "kind": "file",
+        "path": "muesli-app/native/muesli-native/sources/muesli-native-app/person-voice-detail-view.swift",
+        "source": "derived"
+      },
+      {
+        "name": "activity-list-layout.swift",
+        "kind": "file",
+        "path": "muesli-app/native/muesli-native/sources/muesli-native-app/activity-list-layout.swift",
+        "source": "derived"
+      },
+      {
+        "name": "people-view.swift",
+        "kind": "file",
+        "path": "muesli-app/native/muesli-native/sources/muesli-native-app/people-view.swift",
+        "source": "derived"
+      },
+      {
+        "name": "screenshot-reference-render-tests.swift",
+        "kind": "file",
+        "path": "muesli-app/native/muesli-native/tests/muesli-tests/screenshot-reference-render-tests.swift",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase Context This",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Scope Boundary",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Swift Package Manager",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Swift Testing",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Overview One",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Pattern Style",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Format",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Notation",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "`MuesliListRow` has 8 call sites while 14 custom row structs in 11 files draw their own rows",
+    "created_at": "2026-12-13T16:50:12Z",
+    "last_save_at": "2026-12-16T05:02:09.012Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "goal.md"
+    ],
+    "source_fingerprint": "sha256:bb744f1aa8709d233807248819cd2c2f5b636992168d48aded1624f97cbcf711",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "37bcdc8085f8462547cc94ab9a486ea11ed1a2e3ab9cb643e084a0900832a9b8",
+      "plan.md": "336649a8d1b94bcee17831bbff20c187099a9dd7090aed3bef0978557958a231",
+      "tasks.md": "ece87f6393749f6ff1c93dcddb3461b9d968fcdb016e2ee3a91e2b7096add830"
+    },
+    "last_active_at": null
+  }
+}

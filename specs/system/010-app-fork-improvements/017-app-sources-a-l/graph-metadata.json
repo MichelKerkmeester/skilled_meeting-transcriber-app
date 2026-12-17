@@ -1,0 +1,232 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/017-app-sources-a-l",
+  "spec_folder": "system/010-app-fork-improvements/017-app-sources-a-l",
+  "parent_id": "system/010-app-fork-improvements",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "app sources a l",
+      "phase 17 app sources a l",
+      "app sources a l plan",
+      "app sources a l tasks",
+      "app sources a l acceptance criteria",
+      "packet goal",
+      "durable directive",
+      "completion criteria",
+      "goal binding",
+      "app sources a l implementation summary"
+    ],
+    "key_topics": [
+      "app",
+      "sources",
+      "phase",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "packet",
+      "goal",
+      "durable",
+      "directive",
+      "completion"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      "scratch/files.txt",
+      "muesli-app/fork/README.md",
+      "references/history-and-open-items.md",
+      "scratch/review-triage.txt",
+      "scratch/gate-names-diff.txt",
+      "scratch/commit.txt",
+      "scratch/proof.txt",
+      "scripts/fork.sh",
+      "muesli-app/fork/code-conventions.md",
+      ".skilled/skills/sk-code/shared/references/universal/code-quality-standards.md",
+      ".skilled/skills/sk-code/sk-code-skilled/assets/checklists/universal-checklist.md",
+      ".skilled/skills/sk-code/sk-code-skilled/references/shared/universal-patterns/organization-security-and-examples.md",
+      ".skilled/skills/sk-code/sk-code-quality/references/code-style-guide.md",
+      ".skilled/skills/sk-code/sk-code-skilled/references/shared/universal-patterns/naming-and-commenting.md"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "goal.md",
+        "kind": "doc",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "files.txt",
+        "kind": "file",
+        "path": "scratch/files.txt",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": "muesli-app/fork/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "history-and-open-items.md",
+        "kind": "doc",
+        "path": "references/history-and-open-items.md",
+        "source": "derived"
+      },
+      {
+        "name": "review-triage.txt",
+        "kind": "file",
+        "path": "scratch/review-triage.txt",
+        "source": "derived"
+      },
+      {
+        "name": "gate-names-diff.txt",
+        "kind": "file",
+        "path": "scratch/gate-names-diff.txt",
+        "source": "derived"
+      },
+      {
+        "name": "commit.txt",
+        "kind": "file",
+        "path": "scratch/commit.txt",
+        "source": "derived"
+      },
+      {
+        "name": "proof.txt",
+        "kind": "file",
+        "path": "scratch/proof.txt",
+        "source": "derived"
+      },
+      {
+        "name": "fork.sh",
+        "kind": "script",
+        "path": "scripts/fork.sh",
+        "source": "derived"
+      },
+      {
+        "name": "code-conventions.md",
+        "kind": "doc",
+        "path": "muesli-app/fork/code-conventions.md",
+        "source": "derived"
+      },
+      {
+        "name": "code-quality-standards.md",
+        "kind": "doc",
+        "path": ".skilled/skills/sk-code/shared/references/universal/code-quality-standards.md",
+        "source": "derived"
+      },
+      {
+        "name": "universal-checklist.md",
+        "kind": "doc",
+        "path": ".skilled/skills/sk-code/sk-code-skilled/assets/checklists/universal-checklist.md",
+        "source": "derived"
+      },
+      {
+        "name": "organization-security-and-examples.md",
+        "kind": "doc",
+        "path": ".skilled/skills/sk-code/sk-code-skilled/references/shared/universal-patterns/organization-security-and-examples.md",
+        "source": "derived"
+      },
+      {
+        "name": "code-style-guide.md",
+        "kind": "doc",
+        "path": ".skilled/skills/sk-code/sk-code-quality/references/code-style-guide.md",
+        "source": "derived"
+      },
+      {
+        "name": "naming-and-commenting.md",
+        "kind": "doc",
+        "path": ".skilled/skills/sk-code/sk-code-skilled/references/shared/universal-patterns/naming-and-commenting.md",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "In Progress",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "The 148 files of the app target whose file names start with a to l carry no component header, mix comment styles and name upstream issue numbers in comments",
+    "created_at": "2026-12-06T15:19:25Z",
+    "last_save_at": "2026-12-14T19:59:18.193Z",
+    "save_lineage": "same_pass",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:2620d6735fa248b3ff8f46f54b800944ae35771a44cbb18c425d29deb2672597",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "176a5f07f2e99149e3cf05228c65bbd1f8b6a270fe9d490a8499669cfe7bbfb6",
+      "plan.md": "b891a41e0977ac60a58fe237377c955a832315aa759ed39cac95fc7fa7b442f0",
+      "tasks.md": "92a37a0b3904d1bb0c69ed4c35a52f677e51ca86dd56b763e33ee6e08d90d9de",
+      "implementation-summary.md": "9fa79286da7bb61076b27113deca4eaf2353026a01ea6b26c57153e369cf0f64"
+    },
+    "last_active_at": null
+  }
+}

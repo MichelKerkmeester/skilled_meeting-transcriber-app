@@ -1,0 +1,26 @@
+{
+  "level": "1",
+  "specFolder": "system/013-phase-reviews",
+  "description": "Short deep reviews of each fork improvement phase before its commit",
+  "keywords": [
+    "short",
+    "deep",
+    "reviews",
+    "fork",
+    "improvement",
+    "phase",
+    "commit"
+  ],
+  "lastUpdated": "2026-12-06T19:16:21.741Z",
+  "specId": "013",
+  "folderSlug": "phase-reviews",
+  "parentChain": [
+    "personal",
+    "muesli"
+  ],
+  "memorySequence": 2,
+  "memoryNameHistory": [
+    "05-12-26_20-43__phase-007-short-deep-review-completed-two.md",
+    "06-12-26_20-16__seventh-review-part-phase-013-code-conventions.md"
+  ]
+}

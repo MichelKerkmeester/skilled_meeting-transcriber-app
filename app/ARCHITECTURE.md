@@ -1,0 +1,245 @@
+---
+title: "Architecture: Muesli app"
+description: "How the Muesli macOS app works as one system: two Swift packages, the dependency direction between their targets, the dictation and meeting flows, the runtime subsystems and the build and test gate."
+trigger_phrases:
+  - "muesli architecture"
+  - "swift package topology"
+  - "dictation and meeting flow"
+  - "build and test gate"
+importance_tier: "important"
+version: 1.0.0.0
+---
+
+# Architecture: Muesli app
+
+> How the Muesli code works as one system, from the package targets to the flows that write a dictation row or a saved meeting.
+
+---
+
+## 1. OVERVIEW
+
+Muesli is a native macOS app for dictation and meeting transcription. Its code lives in two Swift packages at the root of the app folder: `muesli-native` and `ai-elements-swift`. The process starts in `muesli-native/sources/muesli-native-app-shell/main.swift`, where the `MuesliMain` enum calls `MuesliAppEntry.run()`. That call in `muesli-native/sources/muesli-native-app/app-entry.swift` creates `NSApplication`, installs `AppDelegate` and enters `NSApplicationMain`. `AppDelegate.applicationDidFinishLaunching` resolves `RuntimePaths`, registers the bundled fonts, builds a `MuesliController` and calls `start()` on it.
+
+`muesli-native/Package.swift` declares four products. The library `MuesliCore` builds the `MuesliCore` target. The library `MuesliNativeAppCore` builds the `MuesliNativeApp` target, which holds the app itself. The executable `MuesliNativeApp` builds the thin shell target `MuesliNativeAppShell`. The executable `muesli-cli` builds the `MuesliCLI` target. `ai-elements-swift/Package.swift` declares one product, the library `AIElementsSwift`, which holds the chat views the app reuses. `MuesliController` owns the services. `AppState` holds the observable state that the windows read.
+
+### Architecture diagram
+
+```text
+hotkey      menu bar      Shortcuts and Siri
+                      │
+                      ▼
+┌────────────────────────────────────────────┐
+│ MuesliNativeAppShell                       │
+│ main.swift, app-intents/                   │
+└────────────────────────────────────────────┘
+                      ▼
+┌────────────────────────────────────────────┐
+│ MuesliNativeApp                            │
+│ MuesliController, views, speech engines    │
+└────────────────────────────────────────────┘
+                      ▼
+┌────────────────────────────────────────────┐
+│ MuesliCore                                 │
+│ DictationStore, meeting chat, search       │
+└────────────────────────────────────────────┘
+                      ▼
+┌────────────────────────────────────────────┐
+│ muesli.db and the support folder           │
+└────────────────────────────────────────────┘
+```
+
+---
+
+## 2. PACKAGE TOPOLOGY
+
+```text
+app root
+├── muesli-native/                          # package MuesliNative
+│   ├── sources/
+│   │   ├── muesli-core/                    # stores and records
+│   │   ├── muesli-native-app/              # controller, views
+│   │   ├── muesli-native-app-shell/        # entry, intents
+│   │   ├── muesli-cli/                     # MuesliCLI
+│   │   ├── muesli-llm/                     # LLM wrapper
+│   │   ├── gemma-audio-evaluation/         # audio encoder
+│   │   ├── audio-graph-exception-bridge/   # audio guard
+│   │   └── local-vqe-bridge/               # C loader
+│   ├── tests/                              # two test targets
+│   └── local-vqe/                          # model folder
+├── ai-elements-swift/                      # chat components
+├── cotypist-input-method/                  # input method
+├── muesli-xcode/                           # xcodegen spec
+├── design-system/                          # visual reference
+├── scripts/                                # build and release
+├── docs/                                   # documentation
+├── assets/                                 # images and icons
+├── database-schema.md                      # schema guide
+└── README.md
+```
+
+Allowed dependency direction. Every edge below is a `dependencies:` entry of one of the two manifests:
+
+```text
+MuesliNativeAppShell       ──▶ MuesliNativeApp
+MuesliNativeApp            ──▶ MuesliCore
+MuesliNativeApp            ──▶ MuesliLLM
+MuesliNativeApp            ──▶ GemmaAudioEvaluation
+MuesliNativeApp            ──▶ AudioGraphExceptionBridge
+MuesliNativeApp            ──▶ LocalVQEBridge
+MuesliNativeApp            ──▶ AIElementsSwift
+MuesliCLI                  ──▶ MuesliCore
+MuesliCLI                  ──▶ MuesliNativeApp
+MuesliTests                ──▶ MuesliNativeApp
+MuesliTests                ──▶ MuesliCore
+MuesliTests                ──▶ MuesliCLI
+MuesliTests                ──▶ MuesliLLM
+MuesliTests                ──▶ GemmaAudioEvaluation
+MuesliTests                ──▶ AudioGraphExceptionBridge
+MuesliTests                ──▶ AudioGraphTestSupport
+MuesliTests                ──▶ HeadlessPresentationTestSupport
+MuesliTests                ──▶ LocalVQEBridge
+GemmaAudioEvaluationTests  ──▶ GemmaAudioEvaluation
+AIElementsSwiftTests       ──▶ AIElementsSwift
+```
+
+The direction is one way. `muesli-native/sources/muesli-native-app-shell` depends on `muesli-native/sources/muesli-native-app`. `muesli-native/sources/muesli-native-app` depends on `muesli-native/sources/muesli-core`. `MuesliCore` names no target of its own package, so the store layer cannot reach a view or a controller. `MuesliCLI` sits beside the shell and also depends on the app target. The app target reaches `AIElementsSwift` as a product of the package at `ai-elements-swift`. That package names no package dependency. Its test target depends on its own library. Nothing there imports the app.
+
+The app target also names products of remote packages, among them `MLX`, `MLXNN`, `MLXLLM`, `FluidAudio`, `WhisperKit`, `Sparkle`, `Tokenizers` and `Atomics`. The core target names one remote product, `ZIPFoundation`.
+
+---
+
+## 3. CANONICAL FLOWS
+
+**Dictation, from the hotkey or the App Intent to the pasted text.**
+
+1. `HotkeyMonitor` in `muesli-native/sources/muesli-native-app/hotkey-monitor.swift` turns a key press into a call of its `onStart` or `onStop` closure.
+2. `MuesliController` in `muesli-native/sources/muesli-native-app/muesli-controller.swift` assigns those closures to `handleStart()` and `handleStop()`.
+3. `handleStart()` calls `beginRecording(mode:duckingEnabled:mediaPauseEnabled:captureInterval:)` on `DictationAudioSessionManager` in `muesli-native/sources/muesli-native-app/dictation-audio-session-manager.swift` and keeps the returned session id.
+4. `handleStop()` calls `stop()` on the same manager. The session then reports the `stopped` case of `DictationAudioSessionEvent` with the recorded WAV file to `handleDictationAudioSessionEvent(_:)`, which calls `finishStandardDictationStop(wavURL:startedAt:hostedSession:)`.
+5. `finishStandardDictationStop(wavURL:startedAt:hostedSession:)` runs `BufferedDictationFinalizer.transcribe(session:recordedSampleCount:drainTimeout:onDecision:reuse:nonStreaming:)` from `muesli-native/sources/muesli-native-app/buffered-dictation-finalizer.swift` and gets a `SpeechTranscriptionResult`.
+6. The same method finishes in `completeDictationPaste(text:duration:appContext:startedAt:formattingRules:backend:bodhanMeasurement:transcriptionModel:latencyTrace:recoveredAfterFailure:)`, which calls `paste(text:appendDictationSentenceSpace:prepareTextForTarget:onTextPrepared:pasteboard:)` on `PasteController` in `muesli-native/sources/muesli-native-app/paste-controller.swift`. That function writes the clipboard, sends the paste shortcut and the text lands at the cursor.
+
+The App Intent enters at the same controller. `StartDictationIntent` in `muesli-native/sources/muesli-native-app-shell/app-intents/start-dictation-intent.swift` calls `MuesliShortcutsRuntime.waitForController(timeout:)`, then `startDictationForShortcuts()`. That method runs the admission guards and calls `handleToggleStart()`. `StopDictationIntent` reaches `stopDictationForShortcuts()`, which calls `handleToggleStop()`.
+
+A streaming backend takes the second path. `StreamingDictationController` in `muesli-native/sources/muesli-native-app/streaming-dictation-controller.swift` starts with `start()`. Its partial text is typed at the cursor with `typeText(_:)` on `PasteController`. On stop, `handleStop()` calls `stop` on the streaming controller with a completion closure and `finishNemotronStreamingStop(finalText:startedAt:sessionID:)` closes the flow through `completeDictationPaste(...)`.
+
+**A recorded meeting, from the start of the recording to the saved notes.**
+
+1. `startMeetingRecording(...)` on `MuesliController` checks the backend and writes the live row with `createLiveMeeting(...)` on `DictationStore` in `muesli-native/sources/muesli-core/dictation-store.swift`.
+2. `installMeetingCapture(id:title:calendarEventID:backend:templateSnapshot:)` builds the microphone recorder and a `MeetingSession` from `muesli-native/sources/muesli-native-app/meeting-session.swift`.
+3. `MeetingSession.start()` begins capture. Rotated chunks go to `transcribeMeetingChunk(at:backend:...)` on `TranscriptionCoordinator` in `muesli-native/sources/muesli-native-app/transcription-runtime.swift`. `MeetingChunkCollector` keeps the in-flight tasks. Microphone audio first passes `MeetingNeuralAec`, which aligns host-time anchored reference frames and applies the delay estimate to the active processor. After transcription, `TranscriptReconciler` calls `MicrophoneBleedFilter` to drop microphone sentences that repeat the system route in a padded window, then `TranscriptFormatter` consolidates turns and caps each line at 600 characters and 90 seconds.
+4. `stopMeetingRecording(forSystemSuspension:preservingCalendarSwitch:)` calls `MeetingSession.stop(template:onRecordingReady:)`. That method drains the collectors and calls `summarize(transcript:meetingTitle:config:template:...)` on `MeetingSummaryClient` in `muesli-native/sources/muesli-native-app/meeting-summary-client.swift`.
+5. The notes come back in `formattedNotes` on `MeetingSessionResult`. `persistCompletedMeetingResultAndDispatchHook(_:existingMeetingID:preparedRecordingSave:)` saves them through `persistCompletedMeetingResult(...)`. That method calls `completeLiveMeeting(...)` on `DictationStore` for a live row and `insertMeeting(...)` for a new record.
+6. `persistCompletedMeetingResultAndDispatchHook(...)` then calls `dispatchCompletedMeetingHook(meetingID:completedAt:details:config:)` on the hook dispatcher. When `config.autoExportMarkdownEnabled` is set, it calls `exportIfConfigured(meeting:config:)` on `MeetingMarkdownAutoExporter` in `muesli-native/sources/muesli-native-app/meeting-markdown-auto-exporter.swift`.
+
+**Call end, boundary and split.** While a recording runs, `MeetingDetectionService` in `muesli-native/sources/muesli-native-app/meeting-monitor.swift` reads the armed source through `MeetingEndSignalReader` in `muesli-native/sources/muesli-native-app/meeting-end-signals.swift` using only retained CoreAudio objects, the assertion reader, the sensor snapshot and the browser window room probe. `MeetingCallEndPolicy` in `muesli-native/sources/muesli-native-app/meeting-call-end-policy.swift` classifies the source and returns the end reason; `MuesliController.handleCallEndDecision` stops a reliable source at once through `stopMeetingRecording` with the post-stop Undo notice, or shows the countdown notice with Keep recording and Stop now. `MeetingSilenceAutoStopTracker` in `muesli-native/sources/muesli-native-app/meeting-silence-scanner.swift` is the silence safety net for unreliable sources. `MeetingCallBoundaryPolicy` in `muesli-native/sources/muesli-native-app/meeting-call-boundary-policy.swift` decides from the observed gap whether the next call merges or starts a new meeting, sharing the pending recording switch with the calendar switch so the finished meeting transcribes first. For a stored long recording, `MeetingSplitService` in `muesli-native/sources/muesli-native-app/meeting-split-service.swift` plans cuts from explicit clock times or `MeetingSilenceScanner`, refuses unsafe input with a fix sentence, keeps the original `.m4a` and records one backup and one undo record.
+
+---
+
+## 4. RUNTIME SUBSYSTEMS
+
+**App lifecycle and controller.** `muesli-native/sources/muesli-native-app/app-entry.swift` holds `MuesliAppEntry`. `muesli-native/sources/muesli-native-app/app-delegate.swift` holds `AppDelegate`. `MuesliController` lives in `muesli-native/sources/muesli-native-app/muesli-controller.swift`. `AppState` lives in `muesli-native/sources/muesli-native-app/app-state.swift`. `RuntimePaths.resolve()` finds bundled or development resources. `ShutdownDeadline.run(seconds:)` bounds termination.
+
+**Dictation.** `muesli-native/sources/muesli-native-app/hotkey-monitor.swift` reads the hotkey. `muesli-native/sources/muesli-native-app/dictation-audio-session-manager.swift` owns the recording session and reports `DictationAudioSessionEvent` values. `muesli-native/sources/muesli-native-app/buffered-dictation-finalizer.swift` turns the capture into text and `muesli-native/sources/muesli-native-app/paste-controller.swift` inserts it. `muesli-native/sources/muesli-native-app/streaming-dictation-controller.swift` covers the streaming backend. `muesli-native/sources/muesli-native-app/live-dictation-text-target.swift` inserts text straight into a running app.
+
+**Item actions and anchored context menus.** `muesli-native/sources/muesli-native-app/muesli-item-context-menu.swift` holds the secondary-click region and its one-monitor-per-window registry, the pure anchored panel placement, the one-menu coordinator and the window presenter. Every surface with item actions attaches `.muesliItemContextMenu` to its rows, cards and chips with only its own item sections, and `DashboardRootView` draws one presenter over the window below sheets. The shared `MuesliActionPanel` in `muesli-list-components.swift` draws the section headers and serves both Command-K and the anchored menu.
+
+**Meetings.** `muesli-native/sources/muesli-native-app/meeting-session.swift` holds `MeetingSession` and `MeetingChunkCollector`. `muesli-native/sources/muesli-native-app/meeting-capture-lifecycle.swift` orders start and stop against the audio device. `MeetingSummaryClient` lives in `muesli-native/sources/muesli-native-app/meeting-summary-client.swift`. `muesli-native/sources/muesli-native-app/meeting-exporter.swift` and `muesli-native/sources/muesli-native-app/meeting-markdown-auto-exporter.swift` write files. `MeetingHookRunner` lives in `muesli-native/sources/muesli-native-app/meeting-hook-runner.swift`. `muesli-native/sources/muesli-native-app/microphone-bleed-filter.swift` holds the pure bleed filter, `sentence-timeline.swift` the shared sentence splitter, and `meeting-transcript-repair.swift` the guarded repair service behind `muesli-cli meetings repair-transcript` and the meeting page Repair transcript item. `MeetingEndSignalReader` in `meeting-end-signals.swift`, `MeetingCallEndPolicy` in `meeting-call-end-policy.swift`, `MeetingCallBoundaryPolicy` in `meeting-call-boundary-policy.swift`, `MeetingSilenceScanner` and `MeetingSilenceAutoStopTracker` in `meeting-silence-scanner.swift`, `MeetingSplitService` in `meeting-split-service.swift` and `MeetingSignalProbe` in `meeting-signal-probe.swift` cover per-source call ends, boundaries, the silence net, diagnostics and stored-recording repair.
+
+**Transcription.** `muesli-native/sources/muesli-native-app/transcription-runtime.swift` holds the `TranscriptionCoordinator` actor. It builds buffered dictation sessions, finalizes dictation transcripts and transcribes meeting chunks. `muesli-native/sources/gemma-audio-evaluation` holds the native audio encoder that the app target links.
+
+**Storage.** `muesli-native/sources/muesli-core/dictation-store.swift` holds `DictationStore`, which creates the SQLite schema and reads and writes dictations, meetings and folders. `muesli-native/sources/muesli-core/storage-models.swift` holds the records. `muesli-native/sources/muesli-core/muesli-paths.swift` builds the support folder and database URLs. `database-schema.md` is the written schema guide.
+
+**Meeting chat and retrieval.** `muesli-native/sources/muesli-core/meeting-chat-store.swift` holds `MeetingChatStore`, `muesli-native/sources/muesli-core/meeting-chat-retrieval.swift` holds the passage search and `muesli-native/sources/muesli-core/meeting-chat-sql.swift` holds the chat tables and triggers. `muesli-native/sources/muesli-native-app/meeting-chat-coordinator.swift` drives a chat turn in the app. The floating panel and the separate non-modal chat window draw the shared `ChatHeaderBar`, `ChatMessageView` and `ChatComposerBar` from `muesli-native/sources/muesli-native-app/chat-popover-chrome.swift`, with their numbers in `chat-popover-metrics.swift`. `ChatWindowController` in `chat-window-controller.swift` opens the one chat window from the sidebar Chat item and Command-J, with the history sidebar in the same frame, and the retired Chat page no longer has a destination. The skill's `references/app/meeting-chat-architecture.md` is the written reference.
+
+**Global search.** `muesli-native/sources/muesli-core/global-search-index.swift` defines `GlobalSearchQuery` and `GlobalSearchKind`. `muesli-native/sources/muesli-core/global-search-service.swift` merges the hits. `muesli-native/sources/muesli-native-app/global-search-worker.swift` and `muesli-native/sources/muesli-native-app/global-search-panel.swift` run and show the search.
+
+**Model downloads and model state.** `muesli-native/sources/muesli-core/model-download-coordinator.swift` reports `ModelDownloadPhase` and installs downloaded files. `muesli-native/sources/muesli-core/managed-asr-model-downloads.swift` and `muesli-native/sources/muesli-core/hugging-face-model-manifest-resolver.swift` plan an ASR download. `muesli-native/sources/muesli-native-app/models-view.swift` renders the state.
+
+**Settings.** `muesli-native/sources/muesli-native-app/muesli-setting.swift` defines `MuesliSetting` with its `Choice` and `Snapshot` types. `muesli-native/sources/muesli-native-app/muesli-settings-definitions.swift` declares the catalog that the settings screen and the voice tools share. `muesli-native/sources/muesli-native-app/muesli-setting-control.swift` renders one setting and `muesli-native/sources/muesli-native-app/settings-view.swift` holds the panes.
+
+**Computer use.** `muesli-native/sources/muesli-native-app/computer-use-executor.swift` defines `ComputerUseExecutionResult` with its `Status` cases. `muesli-native/sources/muesli-native-app/computer-use-planner-runtime.swift`, `muesli-native/sources/muesli-native-app/computer-use-tool-registry.swift` and `muesli-native/sources/muesli-native-app/computer-use-settings.swift` carry the planner, the tool list and the settings surface.
+
+**Quill and Cotypist.** `muesli-native/sources/muesli-native-app/quill-assistant.swift` defines `QuillAssistantAction` and `QuillAssistantError`. `muesli-native/sources/muesli-native-app/quil-transformation.swift` applies the instruction to the selected text. `muesli-native/sources/muesli-native-app/cotypist-service.swift` defines `CotypistService`, which answers the input method over a Unix socket. `cotypist-input-method/` holds the helper that shows the suggestion.
+
+**iCloud sync.** `muesli-native/sources/muesli-native-app/muesli-icloud-sync-engine.swift` defines `ICloudSyncKindCounts` and moves sync rows through CloudKit. `muesli-native/sources/muesli-native-app/muesli-ck-sync-engine.swift` and `muesli-native/sources/muesli-native-app/dashboard-icloud-sync-button.swift` complete the path.
+
+**Audio bridges and LocalVQE.** `muesli-native/sources/audio-graph-exception-bridge` wraps `AVAudioEngine` input calls and reports an `NSError` instead of an exception. `muesli-native/sources/local-vqe-bridge/LocalVQEBridge.c` loads the LocalVQE library with `dlopen` and `dlsym`. `muesli-native/sources/muesli-native-app/local-vqe-processor.swift` calls it.
+
+---
+
+## 5. HOOK AND PLUGIN INTEGRATION
+
+**The meeting hook.** After a meeting is saved, `persistCompletedMeetingResultAndDispatchHook(_:existingMeetingID:preparedRecordingSave:)` calls `dispatchCompletedMeetingHook(meetingID:completedAt:details:config:)`. `MeetingHookRunner` in `muesli-native/sources/muesli-native-app/meeting-hook-runner.swift` implements `MeetingHookDispatching`. It returns at once unless `config.meetingHookEnabled` is set and `config.meetingHookPath` names an absolute path to an executable file. It encodes a `MeetingHookEvent` with `event` set to `meeting.completed` and writes the JSON to the hook on stdin. The wait is `max(config.meetingHookTimeoutSeconds, 1)` seconds.
+
+The hook runs on a detached utility task, so the save does not wait for it. On a timeout the runner sends `SIGTERM` to the hook process group and then `SIGKILL`. It writes a line that starts with `timed out:` to the hook log in the support folder. A nonzero exit or a signal writes a `failed:` line in the same log. A missing or non-executable path writes `launch failed:`. A payload that cannot be encoded writes `encoding failed:`.
+
+**The command line tool.** The `MuesliCLI` target builds the `muesli-cli` executable from `muesli-native/sources/muesli-cli`. `muesli-native/sources/muesli-cli/muesli-cli.swift` holds `CLIContext`, which resolves the database from `--db-path`, `--support-dir` or the support folder. Commands print a `SuccessEnvelope` through `emitSuccess` or a `FailureEnvelope` through `emitFailure`. `CLIError` maps `invalidInput`, `notFound`, `databaseUnavailable` and `databaseError` to exit codes 4, 3, 5 and 6. `MeetingsRepairTranscriptCommand` adds `meetings repair-transcript` with dry-run, filter and recording modes, threshold, force, backup and compare-and-swap guards. A missing database throws `databaseUnavailable` with a `fix` string. `withMigration` attaches a migration warning as that fix when a store read fails afterwards. `meetings signals` reads the call-end diagnostic probe and prints no meeting content, and `meetings split` runs `MeetingSplitService` with a dry run by default and `--apply` to write. The `ui` commands of `ui-command.swift` are the one group that talks to the running app: they post a distributed notice that `UIInspectionServer` in `muesli-native/sources/muesli-native-app/ui-inspection-server.swift` answers, when UI inspection was switched on at launch, by drawing, reading or driving its own windows and writing a reply file in a private temporary folder.
+
+**App Intents.** The intents live in `muesli-native/sources/muesli-native-app-shell/app-intents/`. `MuesliAppShortcuts` in `muesli-native/sources/muesli-native-app-shell/app-intents/muesli-app-shortcuts.swift` declares the phrases for `StartDictationIntent`, `StopDictationIntent`, `StartMeetingIntent`, `StopMeetingIntent`, `GetLastDictationIntent` and `GetLastMeetingIntent`. The start and stop intents set `openAppWhenRun`, then call `MuesliShortcutsRuntime.waitForController(timeout:)`. That function polls `MuesliController.current` until its timeout passes. It then throws `MuesliShortcutsError.notRunning`. The read intents skip the controller and open a `DictationStore` through `MuesliShortcutsStore.open()` in `muesli-native/sources/muesli-native-app-shell/app-intents/muesli-shortcuts-store.swift`, so they answer while the app is closed.
+
+---
+
+## 6. ENFORCEMENT AND VERIFICATION
+
+**Test targets.** `muesli-native/Package.swift` declares `MuesliTests` at `muesli-native/tests/muesli-tests` and `GemmaAudioEvaluationTests` at `muesli-native/tests/gemma-audio-evaluation-tests`. It also builds `AudioGraphTestSupport` from `muesli-native/tests/audio-graph-test-support` and `HeadlessPresentationTestSupport` from `muesli-native/tests/headless-presentation-test-support` as plain targets. The second keeps every window a test orders in off the real screen. `ai-elements-swift/Package.swift` declares `AIElementsSwiftTests` at `ai-elements-swift/tests/ai-elements-swift-tests`.
+
+**The build gate.** Run `bash scripts/fork.sh build` from the repository that holds the app folder, using the fork build script `scripts/fork.sh`, one level above the app folder. Its `cmd_build` function copies the tree to a build folder without `fork/` and builds the LocalVQE runtime when it is missing. It then runs `scripts/build_native_app.sh release` with `MUESLI_USE_XCODE_BUILD=1`, `MUESLI_SKIP_SIGN=1`, `MUESLI_REQUIRE_LOCALVQE=1` and an empty `MUESLI_SPARKLE_FEED_URL`. The app is therefore compiled by xcodebuild from the project that `xcodegen` makes out of `muesli-xcode/project.yml`, and `muesli-cli` is still built by SwiftPM. A settings file leaves out the app shell READMEs and the MLX `.metal` files. After the build it unregisters Xcode's intermediate app from Launch Services. At the end `verify_app` checks the deep code signature, the bundle identifier, an empty `SUFeedURL`, a complete LocalVQE runtime, every setting name from the settings list in the binary, every marker of the marker map in the staged app bundle and the Shortcuts metadata with its six actions. It then prints one line that starts with `ok`.
+
+**The suite list.** `TEST_FILTERS` in `scripts/fork.sh` names the suites that the gate runs. The function `run_tests` joins the names with `|` and passes them as `--filter` to `swift test` with an explicit `--package-path` and `--scratch-path`. No command of `scripts/fork.sh` calls that function now. The gate command to run by hand stands in section 3 of [fork/README.md](fork/README.md).
+
+The list stands in `scripts/fork.sh` alone and is not repeated here. A change that adds a suite adds its name there.
+
+**The checkers.** `fork/conversion/` holds `convention_check.py`, `check_catalog_anchors.py`, `check_playbook_scenarios.py` and `check_readme_images.py`. Every checker runs with `python3 -I` from the repository root. `convention_check.py` ends with `violations=<n>`. `fork/conversion/README.md` describes the rest.
+
+---
+
+## 7. DECISION RECORDS
+
+The numbers in this table are local to it. No other file carries them.
+
+| ADR | Subject | Status |
+|---|---|---|
+| ADR-001 | The app folder is the source and is edited directly. `scripts/fork.sh` builds from it with `status`, `build` and `install`; upstream Muesli is an ideas reference only. | Accepted |
+| ADR-002 | A conversion changes comments, header lines and file names only. The token check is the gate. | Accepted |
+| ADR-003 | Every source file opens with the three-line `MODULE` header. License and provenance lines stay directly below it, byte-identical. | Accepted |
+| ADR-004 | Every Swift file takes a kebab-case name. `main.swift` and `Package.swift` keep their names. Type names do not change. | Accepted |
+| ADR-005 | A file past 500 lines is not split. A split moves `private` and `fileprivate` members, which changes an interface. | Accepted |
+| ADR-006 | No formatter runs and no line length rule applies. | Accepted |
+| ADR-007 | A long file takes numbered `// MARK: - N. LABEL` dividers around the order it already has. No declaration moves. | Accepted |
+| ADR-008 | A comment states why, sits on the line before the code, carries no issue number or PR number and describes current behavior. | Accepted |
+| ADR-009 | The build signs with `scripts/MuesliLocalOnly.entitlements` and an empty `SUFeedURL`. The staged app carries no iCloud or APNs entitlement and no update feed. | Accepted |
+| ADR-010 | The build runs with `MUESLI_USE_XCODE_BUILD=0`. The Xcode project is not on the build path, so the build ships without Shortcuts metadata. | Superseded by ADR-012 |
+| ADR-011 | A test run passes the `TEST_FILTERS` list to `swift test` as its `--filter` value. | Accepted |
+| ADR-012 | The build runs with `MUESLI_USE_XCODE_BUILD=1`, so the app bundle holds Shortcuts metadata, and the build fails without it. The app shell READMEs and the MLX `.metal` files are left out of the Xcode build. | Accepted |
+
+---
+
+## 8. RELATED
+
+- [README.md](README.md): the app overview and feature list.
+- [database-schema.md](database-schema.md): the SQLite schema and the serialization rules.
+- `references/app/meeting-chat-architecture.md` (in the skill): providers, tool contracts, memory budgets and source validation for meeting chat.
+- [muesli-native/README.md](muesli-native/README.md): package targets, entrypoints and boundaries.
+- [muesli-native/sources/muesli-native-app/README.md](muesli-native/sources/muesli-native-app/README.md): the app target and its key files.
+- [muesli-native/sources/muesli-core/README.md](muesli-native/sources/muesli-core/README.md): the stores, the retrieval path and the model support.
+- [muesli-native/sources/muesli-cli/README.md](muesli-native/sources/muesli-cli/README.md): the commands of `muesli-cli`.
+- [ai-elements-swift/README.md](ai-elements-swift/README.md): the chat component package.
+- [scripts/README.md](scripts/README.md): the app's build, packaging and release scripts.
+- [fork/README.md](fork/README.md): the fork layer, the build command and the test gate command.
+- [code-conventions.md](../references/code-conventions.md): the written code conventions behind the decision records.
+- [fork/conversion/README.md](fork/conversion/README.md): the surviving source and documentation checkers.
+- [muesli-native/sources/muesli-native-app-shell/README.md](muesli-native/sources/muesli-native-app-shell/README.md): the executable entry and the intents.
+- [muesli-native/sources/muesli-native-app-shell/app-intents/README.md](muesli-native/sources/muesli-native-app-shell/app-intents/README.md): each App Intent and its job.
+- [muesli-native/tests/muesli-tests/README.md](muesli-native/tests/muesli-tests/README.md): the app test suites by area.
+- [cotypist-input-method/README.md](cotypist-input-method/README.md): the input method helper and its socket.
+- [muesli-native/sources/audio-graph-exception-bridge/README.md](muesli-native/sources/audio-graph-exception-bridge/README.md): the Objective-C boundary around the audio engine calls.
+- [muesli-native/sources/local-vqe-bridge/README.md](muesli-native/sources/local-vqe-bridge/README.md): the C boundary to the LocalVQE library.
+- [muesli-native/tests/audio-graph-test-support/README.md](muesli-native/tests/audio-graph-test-support/README.md): the fault-injecting audio engine for tests.
+- [muesli-native/tests/headless-presentation-test-support/README.md](muesli-native/tests/headless-presentation-test-support/README.md): the guard that keeps test windows off the real screen.
+- [muesli-native/tests/gemma-audio-evaluation-tests/README.md](muesli-native/tests/gemma-audio-evaluation-tests/README.md): the tests of the audio evaluation target.
+- [ai-elements-swift/sources/ai-elements-swift/README.md](ai-elements-swift/sources/ai-elements-swift/README.md): the source files of the chat components.
+- [ai-elements-swift/tests/ai-elements-swift-tests/README.md](ai-elements-swift/tests/ai-elements-swift-tests/README.md): the tests of the chat component package.
+- [ai-elements-swift/scripts/README.md](ai-elements-swift/scripts/README.md): the scripts that maintain the icon source.
+- [scripts/fixtures/README.md](scripts/fixtures/README.md): the termination probe program.
+- [scripts/indic_mel_parity/README.md](scripts/indic_mel_parity/README.md): the mel spectrogram comparison scripts.

@@ -1,0 +1,21 @@
+{
+  "specFolder": "system/015-dictionary-meeting-vocabulary-research",
+  "description": "Dictionary and meeting vocabulary improvement research",
+  "keywords": [
+    "dictionary",
+    "meeting",
+    "vocabulary",
+    "improvement",
+    "research"
+  ],
+  "lastUpdated": "2026-12-06T15:22:26.533Z",
+  "specId": "015",
+  "folderSlug": "dictionary-meeting-vocabulary-research",
+  "parentChain": [
+    "personal",
+    "muesli"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

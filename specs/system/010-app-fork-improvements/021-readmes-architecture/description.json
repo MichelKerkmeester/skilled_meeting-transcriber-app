@@ -1,0 +1,19 @@
+{
+  "specFolder": "system/010-app-fork-improvements/021-readmes-architecture",
+  "description": "Phase 21: readmes-architecture",
+  "keywords": [
+    "phase",
+    "readmes-architecture"
+  ],
+  "lastUpdated": "2026-12-06T15:19:36.805Z",
+  "specId": "021",
+  "folderSlug": "readmes-architecture",
+  "parentChain": [
+    "personal",
+    "muesli",
+    "010-app-fork-improvements"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

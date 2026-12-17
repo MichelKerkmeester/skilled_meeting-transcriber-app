@@ -1,0 +1,387 @@
+<div align="center">
+
+# Skilled Transcriber - Private Meeting Notes and Dictation for macOS
+
+**Private meeting transcription and dictation for your Mac.**
+
+[![License](https://img.shields.io/github/license/MichelKerkmeester/meeting-transcription-agent-cli-skill?style=for-the-badge&color=7bd88f&labelColor=222222)](LICENSE)
+[![Platform](https://img.shields.io/badge/platform-macOS%2014.2%2B-555555?style=for-the-badge&logo=apple)](https://www.apple.com/macos/)
+[![Swift](https://img.shields.io/badge/Swift-6.3-f05138?style=for-the-badge&logo=swift&logoColor=white)](https://www.swift.org)
+[![On-device](https://img.shields.io/badge/on--device-by%20default-5ad4e6?style=for-the-badge&labelColor=222222)](#3-privacy-and-on-device-processing)
+
+<a href="https://www.buymeacoffee.com/michelkerkmeester"><img src="https://raw.githubusercontent.com/MichelKerkmeester/skilled-agent-harness_spec-driven-loops/main/.github/buy-me-a-coffee.png" alt="Buy me a coffee" width="184" /></a>
+
+**[Overview](#1-overview)** · **[What it does](#2-what-it-does)** · **[Privacy](#3-privacy-and-on-device-processing)** · **[Skill and CLI](#4-agent-skill-and-cli)** · **[Install](#5-install-and-quick-start)** · **[How it works](#6-how-it-works)** · **[Shortcuts](#7-shortcuts)** · **[FAQ](#8-faq)**
+
+</div>
+
+&nbsp;
+
+## 1. OVERVIEW
+
+Skilled Transcriber is a native macOS app that records your meetings, transcribes them on your Mac and turns them into notes. It also turns speech into text in any text field, so dictation works beside your meetings. Speech recognition runs on your Mac by default.
+
+The repository holds two halves of one workflow. The app keeps a local library of meetings, notes, transcripts, recordings and dictations. An agent skill in the same folder reads that library through the bundled `muesli-cli`, writes recaps and open action items, files new meetings by your rules and edits notes with a rollback.
+
+Runs as a macOS app at `/Applications/Skilled Transcriber.app` and as a skill in Claude Code, OpenCode and Pi, or any agent CLI that reads `AGENTS.md`.
+
+<p align="center">
+  <img src="app/assets/screenshots/screens/dark/01-meetings-list.png" alt="Skilled Transcriber meetings list with the Today band, meeting rows, the meeting detail pane and the action bar" width="900" />
+</p>
+<p align="center"><sub>Every screenshot in this README is drawn from invented fixture data by the fixture-only screenshot library.</sub></p>
+
+**What's inside**
+
+- **On-device dictation** - hold a hotkey, double-tap for hands-free recording or use press to toggle, then paste text at your cursor.
+- **Meeting recording** - capture your microphone and system audio with speaker labels and no bot in the call.
+- **Meeting notes** - summaries, decisions, action items and a Markdown notes editor, with templates and re-summarization.
+- **Transcript bubbles** - one bubble per turn, speaker chips you can click to name and a transcript find bar.
+- **Ask Meetings** - chat with your notes and transcripts, attach meetings and open cited passages.
+- **Local models** - Parakeet, Nemotron, Whisper, Qwen3 ASR, SenseVoice, Cohere, Bodhan and Apple Speech, with optional hosted providers.
+- **Agent skill and CLI** - daily and weekly recaps, action items, filing rules, guarded folder moves and safe notes edits.
+- **Library tools** - search across everything, a dictionary of custom words, People voice memory, Shortcuts and Siri actions.
+
+&nbsp;
+
+## 2. WHAT IT DOES
+
+### Today band and the meeting list
+
+The Meetings page opens on one keyboard-first list. The Today band sits above it with today's recorded meetings, the live recording and the calendar events still to come. Up and down move the selection, Return opens the meeting or joins the event, and Command K lists every action.
+
+<p align="center">
+  <img src="app/assets/screenshots/screens/dark/02-meetings-today.png" alt="Skilled Transcriber Today band with recorded meetings, a live recording and upcoming calendar events" width="900" />
+</p>
+
+### Meeting notes and summaries
+
+A finished meeting opens on its notes: a summary, decisions, action items, a Markdown editor and a generated summary you can regenerate with another model or template. Notes and Transcript are tabs over the document, with the player above them when a recording exists.
+
+<p align="center">
+  <img src="app/assets/screenshots/screens/dark/04-meeting-notes.png" alt="A finished meeting on its notes with summary, decisions, action items and Notes and Transcript tabs" width="900" />
+</p>
+
+### Transcript bubbles
+
+The transcript reads like a chat. Each turn is a bubble, your turns sit on the right and the speaker sits in a chip above the bubble. Click a Speaker 1 chip to pick or add the person, and every turn of that voice follows.
+
+<p align="center">
+  <img src="app/assets/screenshots/screens/dark/05-meeting-transcript.png" alt="A meeting transcript drawn as one bubble per turn with speaker chips" width="900" />
+</p>
+
+### Live recording
+
+Record a meeting as a Live meeting with the call and your microphone, or In person with only your microphone. Notes and the live transcript sit side by side in a wide window, and the live meeting keeps Stop on the page.
+
+<p align="center">
+  <img src="app/assets/screenshots/screens/dark/07-meeting-recording-side-by-side.png" alt="A live meeting recording with notes and the live transcript side by side" width="900" />
+</p>
+
+### Ask Meetings
+
+Ask Meetings opens a chat composer over the action bar with Command J. Attach saved meetings with `@`, continue with follow-ups and open a cited passage to check the source in the meeting.
+
+<p align="center">
+  <img src="app/assets/screenshots/screens/dark/04c-meeting-chat-panel.png" alt="The Ask Meetings composer floating over the action bar of a finished meeting" width="900" />
+</p>
+
+### Dictation and the notch
+
+Dictation works anywhere: hold the hotkey, double-tap for hands-free recording or press to toggle. Dictations collect in one searchable list, Return copies the text and Command Return pastes it. During dictation and live meetings the notch indicator shows that recording is live, with the floating indicator as an option.
+
+<p align="center">
+  <img src="app/assets/screenshots/screens/dark/15-dictations.png" alt="The Dictations list with one-line dictations under the search field" width="900" />
+</p>
+
+<p align="center">
+  <img src="app/assets/screenshots/screens/dark/49-notch-live-instruction.png" alt="The notch indicator while a spoken instruction is in progress" width="420" />
+</p>
+
+### Local models
+
+Models opens on one searchable list grouped as Dictation, Live meetings, Cleanup, Quill and Cotypist. Each row shows its size and state, and the pane on the right holds the variant, language, progress and buttons. Choose Parakeet for English, multilingual models for other languages and local or hosted cleanup when you want it.
+
+<p align="center">
+  <img src="app/assets/screenshots/screens/dark/31-models-dictation.png" alt="The Models list with every dictation model, states and the model detail pane" width="900" />
+</p>
+
+### People and search
+
+People lists everyone with a stored voice, the voices nobody has named yet and the meetings each voice appears in. Global search with Command F looks across dictations, meetings, chats and screen history, with a scope menu, match counts and cited excerpts.
+
+<p align="center">
+  <img src="app/assets/screenshots/screens/dark/12-people.png" alt="The People page with named voices and an unnamed voice waiting for a name" width="900" />
+</p>
+
+<p align="center">
+  <img src="app/assets/screenshots/screens/dark/46g-panel-global-search-overlay.png" alt="Global search floating over the dimmed meetings list" width="900" />
+</p>
+
+### Action panel and settings
+
+Every list screen shares the same keyboard model. Command K opens a filterable action panel with every action and its key. Settings uses one section list for General, Dictations, Meetings, Appearance and Experimental, with a Models row beside them and search over every setting.
+
+<p align="center">
+  <img src="app/assets/screenshots/screens/dark/04b-meeting-action-panel.png" alt="The action panel open on every action of a finished meeting" width="900" />
+</p>
+
+<p align="center">
+  <img src="app/assets/screenshots/screens/dark/26-settings-general.png" alt="Settings on the General section with the section list and search" width="900" />
+</p>
+
+&nbsp;
+
+## 3. PRIVACY AND ON-DEVICE PROCESSING
+
+Skilled Transcriber is local-first. On-device speech recognition is the default, no bot joins your call, and recordings and transcripts stay on your Mac. Screen capture for Time Turner is off by default and never starts unless you turn it on.
+
+Hosted providers are optional. If you choose a hosted dictation provider, a hosted cleanup model or a hosted summary backend, the app sends the content needed for that task to the provider you selected. OpenAI, Anthropic, OpenRouter, a custom endpoint or your chosen local server each carry their own terms. The Privacy switch and its note under the Meetings figures line describe what is stored.
+
+iCloud sync carries text and sync metadata only, never audio, and stays off unless you turn it on. The app sends no network analytics. The local word counts in Insights come from the database on this Mac.
+
+<p align="center">
+  <img src="app/assets/screenshots/screens/dark/14c-meetings-privacy-on.png" alt="Meetings with the Privacy switch on and its privacy note under the figures line" width="900" />
+</p>
+
+&nbsp;
+
+## 4. AGENT SKILL AND CLI
+
+The skill sits at the repository root and loads in Claude Code, OpenCode and Pi, or any agent CLI that reads `AGENTS.md`. It teaches an agent how your library is laid out, which folders a meeting belongs in and which changes need the app closed and a dated backup first.
+
+- **Daily and weekly recaps** - built from meeting notes and transcripts instead of screen capture, decision-first, with owners and sources.
+- **Open action items** - unticked items from app summaries and your written notes, grouped by owner.
+- **Filing rules** - your ordered folder rules, applied in order, with a question when a meeting sits on the edge of a rule.
+- **Guarded folder moves** - the move the CLI does not expose, done with the app closed, after a backup, with a read-back per meeting.
+- **Safe notes edits** - one summary line changed through `muesli-cli meetings update-notes`, while your written notes stay untouched.
+- **Improvement workflows** - reading copies, speaker names only where the transcript proves them, model comparisons and batch re-summarization.
+
+The CLI binary is `muesli-cli` inside the app bundle. It reads meetings, notes, transcripts, speakers, dictations and the dictionary as JSON, and it transcribes audio files with any installed model. Read the [Skill](SKILL.md), the [User Guide](references/user-guide.md), the [CLI capabilities](references/cli-capabilities.md) and the [system map](references/system-map.md) for the full contract.
+
+```bash
+export PATH="/Applications/Skilled Transcriber.app/Contents/MacOS:$PATH"
+muesli-cli info
+muesli-cli meetings list --limit 10
+muesli-cli meetings get 42
+```
+
+&nbsp;
+
+## 5. INSTALL AND QUICK START
+
+### Requirements
+
+| Need | Requirement |
+| --- | --- |
+| Mac | Apple Silicon, macOS 14.2 or later. Some models need macOS 15 or 26. |
+| App install | The latest release build of the app. |
+| Source build | Xcode 26.6 with Swift 6.3 on macOS 26, matching CI. |
+| Agent skill | Claude Code, OpenCode, Pi or another agent CLI that reads `AGENTS.md`, plus `python3` and `sqlite3` from macOS. |
+
+### Install the app
+
+Download the latest build from the [releases page](https://github.com/MichelKerkmeester/skilled_meeting-transcriber-app/releases), move Skilled Transcriber to Applications and open it once so onboarding can walk through permissions and model downloads. The app is signed and notarized for direct download.
+
+To build from source, clone this repository and run the fork build from its root:
+
+```bash
+git clone https://github.com/MichelKerkmeester/meeting-transcription-agent-cli-skill.git
+cd meeting-transcription-agent-cli-skill
+bash scripts/fork.sh build
+bash scripts/fork.sh install
+```
+
+`fork.sh build` builds the app from `app/`, signs it to the staging folder and prints an `ok` line with the signature, bundle ID, LocalVQE runtime, fork settings, fork markers and Shortcuts metadata. `fork.sh install` replaces `/Applications/Skilled Transcriber.app` after dated backups. Quit the app before installing.
+
+### Verify the install
+
+From the repository root, check the fork status and then the live library:
+
+```bash
+bash scripts/fork.sh status
+bash scripts/status.sh
+```
+
+`fork.sh status` prints the fork tree, the installed version and any staged build. `scripts/status.sh` prints one `ok` line per area and exits 0 when the library, recordings, folders, templates, hook and privacy settings look as expected. A `FAIL` line names the area that needs attention.
+
+### First task
+
+Open the repository folder in your agent CLI and ask for `daily recap`. The skill reads the library, groups the meetings by day and leads with what was decided. Ask `what's open for me` for the open action items, `file my new meetings` to apply your filing rules or `status` for a short library report.
+
+&nbsp;
+
+## 6. HOW IT WORKS
+
+Three building blocks sit in one folder:
+
+1. **Record and transcribe on the Mac.** The app captures your microphone and system audio, transcribes speech on-device by default and writes recordings, transcripts, notes and dictations to the library on disk.
+2. **Keep the library on disk.** Meetings, folders, people, notes, transcripts and audio live in `~/Library/Application\ Support/Muesli/`. The SQLite database and the recordings folder are the single source of truth.
+3. **Let the skill read and file.** The skill calls the bundled `muesli-cli` and a few Python helpers. Reads go through the CLI. Writes that the CLI does not support happen with the app closed, after a dated backup, and are read back before the agent reports them.
+
+```text
+ microphone and system audio
+             │
+             ▼
+ ┌─────────────────────────────┐
+ │ Skilled Transcriber app     │
+ │ on-device speech, notes,    │
+ │ chat, dictionary, People    │
+ └─────────────────────────────┘
+             │ writes
+             ▼
+ ┌─────────────────────────────┐        ┌─────────────────────────────┐
+ │ Library on this Mac         │◀──────▶│ Agent skill in your CLI     │
+ │ muesli.db and recordings    │  reads │ recaps, actions, filing     │
+ └─────────────────────────────┘  writes│ guarded moves, notes edits  │
+                                         └─────────────────────────────┘
+```
+
+The app is two Swift packages with a one-way dependency direction. `app/ARCHITECTURE.md` describes the targets, the dictation and meeting flows and the build. The skill's references describe the library schema, the files and the rules for each change.
+
+&nbsp;
+
+## 7. SHORTCUTS
+
+The app is built for the keyboard. Every list shares search, selection, Return for the main action and Command K for every other action. The full table lives in [Shortcuts in the user guide](references/user-guide.md).
+
+| Keys | Action |
+| --- | --- |
+| Command K | Open the action panel for the selection |
+| Command J | Open Ask Meetings chat |
+| Command F | Search everything |
+| Command 1 to Command 9 | Open a sidebar page |
+| Command N | New meeting or new dictionary word |
+| Command R | Regenerate notes or rename a person |
+| Command T | Change the meeting template or jump to the next meeting |
+| Command E | Export a meeting or export the dictionary |
+| Command Shift M | Move to folder, merge two people or mark the moment while recording |
+| Command L | Switch between Live meeting and In person |
+| Command Shift C | Copy the meeting summary |
+| Option Command 1 | Show the meeting notes |
+| Option Command 2 | Show the meeting transcript |
+| Command Return | Send a chat message or paste a dictation to the front app |
+
+<p align="center">
+  <img src="app/assets/screenshots/screens/dark/22-shortcuts.png" alt="The Shortcuts table with every shortcut grouped by area" width="900" />
+</p>
+
+&nbsp;
+
+## 8. FAQ
+
+### Is my meeting content sent anywhere?
+
+No, not by default. Transcription and speech recognition run on your Mac, and the library stays in `~/Library/Application\ Support/Muesli/`. If you choose a hosted provider for dictation, cleanup, Quill or summaries, the content needed for that task is sent to the provider you selected.
+
+### Does it join calls with a bot?
+
+No. Skilled Transcriber records your microphone and system audio on your Mac. No bot joins the meeting and no meeting platform account is needed.
+
+### Do I need an API key?
+
+No API key is needed for on-device dictation, local meeting transcription, dictionary features or the agent skill. Hosted summary and dictation providers are optional and need their own key or sign-in.
+
+### What Mac does it need?
+
+Skilled Transcriber runs on Apple Silicon with macOS 14.2 or later. Some models need macOS 15, and Apple Speech needs macOS 26. Detailed model requirements appear on the Models page and in the [user guide](references/user-guide.md).
+
+### Can I use the skill without the app?
+
+The skill reads and files the library that Skilled Transcriber keeps on disk and calls the CLI bundled inside the app. Install the app first, then open the repository folder in Claude Code, OpenCode, Pi or another agent CLI.
+
+### How do the README screenshots stay current?
+
+Every picture comes from the tracked screenshot library under `app/assets/screenshots/screens/dark/`. The library is drawn from invented fixture data by `ScreenshotReferenceRenderTests`, and the README references the library files directly, so a re-render updates the page without a copy step. `app/fork/conversion/check_readme_images.py` runs in the build check and CI and fails when a README image is missing, unlisted, moving or older than the newest UI commit.
+
+### Where do my settings and backups live?
+
+The app, its CLI and the skill share one folder at `~/Library/Application\ Support/Muesli/`. Changes the skill makes take a dated backup first, and `scripts/status.sh` reports whether the library, templates, hook and privacy settings look healthy.
+
+&nbsp;
+
+## 9. ROADMAP
+
+Skilled Transcriber is in pre-release. The short public roadmap is in [ROADMAP.md](ROADMAP.md), with what is landing next and what stays out of scope. Release notes for the skill live in the [skill changelog](changelog/), and the app's notes live in the [app changelog](app/changelog/).
+
+&nbsp;
+
+## 10. CREDITS
+
+Based on Muesli by Pranav Hari, MIT. See [LICENSE](LICENSE), [NOTICE](NOTICE) and [THIRD-PARTY-NOTICES](THIRD-PARTY-NOTICES).
+
+Skilled Transcriber is a fork of the open-source Muesli project by Pranav Hari, used under its MIT license. The app bundles and credits these third-party projects:
+
+- [FluidAudio](https://github.com/FluidInference/FluidAudio) by FluidInference: CoreML speech models and the vendored Qwen3 ASR code under Apache-2.0.
+- [AI Elements Swift](https://github.com/MichelKerkmeester/skilled_meeting-transcriber-app): an independent SwiftUI adaptation of Vercel AI Elements concepts under Apache-2.0, with Lucide icons under their own license.
+- [Hugging Face Transformers](https://github.com/huggingface/swift-transformers) and [XGrammar](https://github.com/mlc-ai/xgrammar): tokenization and constrained tool generation, with the Gemma audio evaluation port under Apache-2.0.
+- [LocalVQE](https://github.com/localai-org/LocalVQE) by localai-org: on-device acoustic echo cancellation.
+- [WhisperKit](https://github.com/argmaxinc/WhisperKit) by Argmax: Whisper inference on CoreML and the Apple Neural Engine.
+- [MLX Swift and MLX Swift LM](https://github.com/ml-explore/mlx-swift-lm) by ml-explore: on-device Gemma inference in native Swift.
+- [SwiftTerm](https://github.com/migueldeicaza/SwiftTerm) by Miguel de Icaza and contributors, under MIT.
+- [Inter](https://rsms.me/inter/) by the Inter Project Authors, under the SIL Open Font License.
+- Model families including Parakeet, Whisper, Qwen3 ASR, Nemotron, Cohere Transcribe, SenseVoice, Bodhan and Gemma, plus the Skilled Transcriber Cleanup Lite and Pro Cleanup models and Superwhisper S1-mini, each under its own model license or terms.
+
+Notices and full license texts live in [THIRD-PARTY-NOTICES](THIRD-PARTY-NOTICES), [app/NOTICE](app/NOTICE) and the bundled `licenses` folders.
+
+&nbsp;
+
+## 11. LICENSE
+
+Our own code and documentation are licensed under the [Apache License 2.0](LICENSE), Copyright (c) 2026 Michel Kerkmeester. Upstream Muesli code stays under its MIT notice, reproduced in [NOTICE](NOTICE) and kept in [app/LICENSE](app/LICENSE). The vendored Apache-2.0 components stay under Apache-2.0 with their notices intact in [app/NOTICE](app/NOTICE) and [THIRD-PARTY-NOTICES](THIRD-PARTY-NOTICES). Downloaded models and model weights follow their own terms, and the app shows those terms on the Models page.
+
+&nbsp;
+
+## 12. RELATED DOCUMENTS
+
+**Start here**
+
+- [User Guide](references/user-guide.md) - your own steps in Skilled Transcriber.
+- [Skill](SKILL.md) - workflow, rules and references for the agent skill.
+- [Agent Bootstrap](AGENTS.md) - identity, boundaries and the change protocol.
+- [Router](ROUTER.md) - intents, resources and loading rules.
+- [System Map](references/system-map.md) - where the app keeps its data and how each part changes.
+
+**App**
+
+- [App README](app/README.md) - the developer and build front page.
+- [Architecture](app/ARCHITECTURE.md) - packages, targets, flows and the build.
+- [Screenshot Library](app/assets/screenshots/screens/index.md) - every fixture-only screen capture with its commit, size and state.
+- [Feature Catalog](app/feature-catalog/feature-catalog.md) - what the app does, with source anchors and tests.
+- [Manual Testing Playbook](app/manual-testing-playbook/manual-testing-playbook.md) - how each feature is checked by hand.
+- [Database Schema](app/database-schema.md) - tables, triggers and sync fields.
+- [Fork Guide](app/fork/README.md) - fork features, markers and build commands.
+
+**Contributing and security**
+
+- [Contributing Guide](app/CONTRIBUTING.md) - local builds, signing, tests and pull request rules.
+- [Developer Certificate of Origin](app/DCO) - sign-off requirements for contributions.
+- Security reports - open a private vulnerability report through the repository Security tab.
+
+**Releases**
+
+- [Roadmap](ROADMAP.md) - what is planned next.
+- [Skill Changelog](changelog/) - release notes for the skill.
+- [App Changelog](app/changelog/) - release notes for the app.
+
+**Legal**
+
+- [License](LICENSE) - Apache 2.0 for our code and documentation.
+- [Notice](NOTICE) - the copyright notice and the upstream Muesli MIT notice.
+- [Upstream License](app/LICENSE) - the MIT notice of the upstream project.
+- [Third-Party Notices](THIRD-PARTY-NOTICES) - third-party components, licenses and notices.
+- [App Notice](app/NOTICE) - vendored and bundled notices.
+
+**References**
+
+- [Filing](references/filing.md) - folder rules, guarded moves and the post-meeting hook.
+- [Recaps and Actions](references/recaps-and-actions.md) - daily and weekly recaps and open action items.
+- [Templates and Vocabulary](references/templates-and-vocabulary.md) - templates, custom words and the vocabulary review.
+- [Improving Meetings](references/improving-meetings.md) - reading copies, speaker names, model comparison and summary review.
+- [Batch Resummarize](references/batch-resummarize.md) - regenerate many summaries after template changes.
+- [CLI Capabilities](references/cli-capabilities.md) - every CLI command, model and dictionary format.
+- [Data Model](references/data-model.md) - tables, fields and the write procedure.
+- [History and Open Items](references/history-and-open-items.md) - dated timeline and settled decisions.
+
+**App references**
+
+- [App References](references/app/README.md) - credentials, cleanup model updates, Chat architecture, history skills, meeting screen recording, MedASR, Phonon-2.5 and typography.

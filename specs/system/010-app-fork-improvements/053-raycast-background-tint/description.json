@@ -1,0 +1,24 @@
+{
+  "specFolder": "system/010-app-fork-improvements/053-raycast-background-tint",
+  "description": "The whole surface ladder moves from Raycast's blue near-black to a warm off-black a little darker than #141110: sidebar, page, raised surfaces, hover, chips, selected row and list hairline, with every text role still at 4.5:1 and the hard-coded panel blacks routed to the theme",
+  "keywords": [
+    "raycast",
+    "muesli",
+    "background",
+    "warm off-black",
+    "surface ladder",
+    "theme tokens",
+    "contrast"
+  ],
+  "lastUpdated": "2026-12-12T20:00:00.000Z",
+  "specId": "053",
+  "folderSlug": "raycast-background-tint",
+  "parentChain": [
+    "personal",
+    "muesli",
+    "010-app-fork-improvements"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

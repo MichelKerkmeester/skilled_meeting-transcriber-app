@@ -1,0 +1,223 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/059-ui-ux-improvement-loop",
+  "spec_folder": "system/010-app-fork-improvements/059-ui-ux-improvement-loop",
+  "parent_id": "system/010-app-fork-improvements",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "ui ux improvement loop",
+      "graph loop for iterative muesli ui and ux",
+      "ui ux improvement loop plan",
+      "ui ux improvement loop tasks",
+      "ui ux improvement loop acceptance criteria",
+      "ui ux improvement loop goal",
+      "ui ux improvement loop implementation summary"
+    ],
+    "key_topics": [
+      "improvement",
+      "loop",
+      "graph",
+      "iterative",
+      "muesli",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "goal",
+      "implementation",
+      "summary"
+    ],
+    "importance_tier": "normal",
+    "status": "draft",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      "scripts/node-check.sh",
+      "scratch/next-meeting.patch",
+      "scratch/ds-q059-review/review.md",
+      "scratch/ds-q059-p2fix/report.md",
+      "scratch/build.log",
+      "scratch/gate1.log",
+      "scratch/gate2.log",
+      "scratch/alignment-report.md"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "goal.md",
+        "kind": "doc",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "node-check.sh",
+        "kind": "script",
+        "path": "scripts/node-check.sh",
+        "source": "derived"
+      },
+      {
+        "name": "next-meeting.patch",
+        "kind": "file",
+        "path": "scratch/next-meeting.patch",
+        "source": "derived"
+      },
+      {
+        "name": "review.md",
+        "kind": "doc",
+        "path": "scratch/ds-q059-review/review.md",
+        "source": "derived"
+      },
+      {
+        "name": "report.md",
+        "kind": "doc",
+        "path": "scratch/ds-q059-p2fix/report.md",
+        "source": "derived"
+      },
+      {
+        "name": "build.log",
+        "kind": "file",
+        "path": "scratch/build.log",
+        "source": "derived"
+      },
+      {
+        "name": "gate1.log",
+        "kind": "file",
+        "path": "scratch/gate1.log",
+        "source": "derived"
+      },
+      {
+        "name": "gate2.log",
+        "kind": "file",
+        "path": "scratch/gate2.log",
+        "source": "derived"
+      },
+      {
+        "name": "alignment-report.md",
+        "kind": "doc",
+        "path": "scratch/alignment-report.md",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement Eight Raycast",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Measured Behavior",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Muesli Meeting Transcriptions",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "In Scope",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "File Path",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Overview The",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Pattern Parent",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "Eight Raycast UI and UX items (050, 052 to 058) were worked by in-session Opus medium agents that end with their session",
+    "created_at": "2026-12-12T17:16:35Z",
+    "last_save_at": "2026-12-16T18:22:23.247Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:26574d3b0a93e3001cc96452e34cdd74d65abe4f9eedb7279f424bacaa651390",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "edaae8ed7165ffa3cada7e47b97d99d2066b9927f0fd5ba5461d541b05ddd5a7",
+      "plan.md": "2c32c3917afb61b0d0109e47144613c64a1b4c6275452be7f7994bc5e15bf683",
+      "tasks.md": "0cc904b78e0a8ddacae8acbed8edeffbf4aa4a1da38cbe7b0a13be963a54e99d",
+      "implementation-summary.md": "72b53e131097e4e150ad14474b0f88ecd07367ea4be0ddabb9153d3072b8901a"
+    },
+    "last_active_at": null
+  }
+}
