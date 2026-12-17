@@ -27,6 +27,9 @@ struct MuesliSegmentedSwitch<Option: Hashable>: View {
     let size: Size
     let title: (Option) -> String
     let symbol: (Option) -> String?
+    /// The VoiceOver name of a segment whose visible title is empty, such as an icon-only view
+    /// switch, so its name never comes from a glyph.
+    let accessibilityTitle: (Option) -> String?
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.muesliZoomExempt) private var exempt
     /// Actual size under the notch preview and other exempt surfaces; the main window zoom elsewhere.
@@ -39,7 +42,8 @@ struct MuesliSegmentedSwitch<Option: Hashable>: View {
         selectedKind: MuesliButtonStyle.Kind = .primary,
         size: Size = .regular,
         title: @escaping (Option) -> String,
-        symbol: @escaping (Option) -> String? = { _ in nil }
+        symbol: @escaping (Option) -> String? = { _ in nil },
+        accessibilityTitle: @escaping (Option) -> String? = { _ in nil }
     ) {
         self.options = options
         self._selection = selection
@@ -48,6 +52,7 @@ struct MuesliSegmentedSwitch<Option: Hashable>: View {
         self.size = size
         self.title = title
         self.symbol = symbol
+        self.accessibilityTitle = accessibilityTitle
     }
 
     private var trackInset: CGFloat { m.rem(2) }
@@ -93,8 +98,10 @@ struct MuesliSegmentedSwitch<Option: Hashable>: View {
                         .accessibilityHidden(true)
                 }
                 // One weight in both states, so selecting a segment never shifts its width.
-                Text(title(option))
-                    .font(m.font(size: 12, weight: .semibold))
+                if !title(option).isEmpty {
+                    Text(title(option))
+                        .font(m.font(size: 12, weight: .semibold))
+                }
             }
             // Quiet buttons keep the label's own color, so it is set here for both states.
             .foregroundStyle(isSelected ? selectedForeground : MuesliTheme.textSecondary)
@@ -104,7 +111,7 @@ struct MuesliSegmentedSwitch<Option: Hashable>: View {
             .muesliSelectionOutline(isSelected && selectedKind == .tinted, radius: m.cornerSmall)
         }
         .buttonStyle(.muesli(isSelected ? selectedKind : .quiet, shape: .rounded(m.cornerSmall)))
-        .accessibilityLabel(title(option))
+        .accessibilityLabel(accessibilityTitle(option) ?? title(option))
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
@@ -122,7 +129,8 @@ extension MuesliSegmentedSwitch where Option: CaseIterable, Option.AllCases == [
         selectedKind: MuesliButtonStyle.Kind = .primary,
         size: Size = .regular,
         title: @escaping (Option) -> String,
-        symbol: @escaping (Option) -> String? = { _ in nil }
+        symbol: @escaping (Option) -> String? = { _ in nil },
+        accessibilityTitle: @escaping (Option) -> String? = { _ in nil }
     ) {
         self.init(
             options: Option.allCases,
@@ -131,7 +139,8 @@ extension MuesliSegmentedSwitch where Option: CaseIterable, Option.AllCases == [
             selectedKind: selectedKind,
             size: size,
             title: title,
-            symbol: symbol
+            symbol: symbol,
+            accessibilityTitle: accessibilityTitle
         )
     }
 }

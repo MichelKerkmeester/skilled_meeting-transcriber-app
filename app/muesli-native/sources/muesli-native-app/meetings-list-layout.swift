@@ -1123,3 +1123,1075 @@ extension MeetingsListLogic {
         return folderID == browsedFolderID
     }
 }
+
+// MARK: - 9. FOLDER BROWSER
+/// Where the folder browser is: the whole library at the top level, one folder, or the meetings
+/// no folder holds. The browser keeps this beside the sidebar's selected folder, since Unfiled
+/// is a place without a folder id.
+enum MeetingsFolderLocation: Hashable, Codable, Sendable {
+    case library
+    case folder(Int64)
+    case unfiled
+
+    var folderID: Int64? {
+        if case .folder(let id) = self { return id }
+        return nil
+    }
+
+    var title: String {
+        switch self {
+        case .library: return "Meetings"
+        case .folder: return "Folder"
+        case .unfiled: return "Unfiled"
+        }
+    }
+}
+
+/// One meeting's place on a folder's timeline: when it started and how long it ran.
+struct FolderMeetingSpan: Equatable, Hashable, Sendable {
+    let start: Date
+    let duration: TimeInterval
+}
+
+/// One of a folder's newest meetings, as the preview pane lists it.
+struct FolderLatestMeeting: Equatable, Hashable, Sendable {
+    let id: Int64
+    let title: String
+    let date: Date
+    let duration: TimeInterval
+}
+
+/// A folder's rolled-up facts: everything the tile, the list columns and the preview pane read.
+/// `id` is nil for Unfiled, which holds the meetings no folder claims and always sorts last.
+struct FolderSummary: Identifiable, Equatable, Sendable {
+    let id: Int64?
+    let name: String
+    /// Meetings filed directly in this folder.
+    let directCount: Int
+    /// Meetings in this folder or any of its subfolders.
+    let count: Int
+    /// Folders directly inside this one.
+    let subfolderCount: Int
+    /// The newest meeting at or below this folder.
+    let newestDate: Date?
+    /// The summed length of every meeting at or below this folder.
+    let totalDuration: TimeInterval
+    /// Distinct people across the folder and its subfolders, most recently met first.
+    let people: [String]
+    /// Up to three newest meetings. A folder with no meetings of its own takes them from its
+    /// subfolders, so a parent such as Dailies still previews what is inside.
+    let newestMeetings: [FolderLatestMeeting]
+    /// Every meeting of the last eight weeks at or below this folder, oldest to newest.
+    let recentMeetings: [FolderMeetingSpan]
+    /// The eight weeks the tile's timeline draws.
+    let timelineWindow: DateInterval
+
+    var isEmpty: Bool { count == 0 }
+    var isUnfiled: Bool { id == nil }
+}
+
+enum FolderSummaryLogic {
+    /// The timeline window and `recentMeetings` cover eight weeks.
+    static let timelineDays = 56
+    static let newestLimit = 3
+
+    /// One summary per folder in the order the folders are given, then Unfiled last. A meeting
+    /// whose folder is gone counts as Unfiled, so nothing in the library disappears from the grid.
+    static func summaries(
+        meetings: [FolderMeetingRow],
+        folders: [MeetingFolder],
+        participants: [Int64: [String]] = [:],
+        now: Date,
+        calendar: Calendar = .current
+    ) -> [FolderSummary] {
+        let knownFolderIDs = Set(folders.map(\.id))
+        let children = Dictionary(grouping: folders.compactMap { folder -> (Int64, Int64)? in
+            guard let parentID = folder.parentID, knownFolderIDs.contains(parentID) else { return nil }
+            return (parentID, folder.id)
+        }, by: { $0.0 }).mapValues { $0.map { $0.1 } }
+
+        var datedRows: [Int64: [DatedFolderRow]] = [:]
+        var unfiledRows: [DatedFolderRow] = []
+        for meeting in meetings {
+            let dated = DatedFolderRow(row: meeting, date: MeetingBrowserLogic.parseDate(meeting.startTime))
+            if let folderID = meeting.folderID, knownFolderIDs.contains(folderID) {
+                datedRows[folderID, default: []].append(dated)
+            } else {
+                unfiledRows.append(dated)
+            }
+        }
+
+        var rolled: [Int64: [DatedFolderRow]] = [:]
+        func rowsUnder(_ id: Int64) -> [DatedFolderRow] {
+            if let known = rolled[id] { return known }
+            var all = datedRows[id] ?? []
+            for child in children[id] ?? [] { all += rowsUnder(child) }
+            rolled[id] = all
+            return all
+        }
+
+        let window = DateInterval(start: now.addingTimeInterval(-Double(timelineDays) * 86_400), end: now)
+        var result: [FolderSummary] = folders.map { folder in
+            makeSummary(
+                id: folder.id,
+                name: folder.name,
+                directCount: datedRows[folder.id]?.count ?? 0,
+                all: rowsUnder(folder.id),
+                subfolderCount: children[folder.id]?.count ?? 0,
+                participants: participants,
+                window: window
+            )
+        }
+        result.append(makeSummary(
+            id: nil,
+            name: "Unfiled",
+            directCount: unfiledRows.count,
+            all: unfiledRows,
+            subfolderCount: 0,
+            participants: participants,
+            window: window
+        ))
+        return result
+    }
+
+    private struct DatedFolderRow {
+        let row: FolderMeetingRow
+        let date: Date?
+    }
+
+    private static func makeSummary(
+        id: Int64?,
+        name: String,
+        directCount: Int,
+        all: [DatedFolderRow],
+        subfolderCount: Int,
+        participants: [Int64: [String]],
+        window: DateInterval
+    ) -> FolderSummary {
+        let dated = all.filter { $0.date != nil }
+        let newestDate = dated.compactMap(\.date).max()
+        let totalDuration = all.reduce(0) { $0 + max(0, $1.row.durationSeconds) }
+
+        let byRecency = dated.sorted { left, right in
+            let l = left.date ?? .distantPast
+            let r = right.date ?? .distantPast
+            if l != r { return l > r }
+            return left.row.id > right.row.id
+        }
+        var seenPeople = Set<String>()
+        var people: [String] = []
+        for entry in byRecency {
+            for raw in participants[entry.row.id] ?? [] {
+                let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+                guard !trimmed.isEmpty else { continue }
+                if seenPeople.insert(trimmed.lowercased()).inserted { people.append(trimmed) }
+            }
+        }
+        let newestMeetings = byRecency.prefix(newestLimit).map { entry in
+            FolderLatestMeeting(
+                id: entry.row.id,
+                title: entry.row.title,
+                date: entry.date ?? .distantPast,
+                duration: max(0, entry.row.durationSeconds)
+            )
+        }
+        let recent = dated.compactMap { entry -> FolderMeetingSpan? in
+            guard let date = entry.date, date >= window.start, date <= window.end else { return nil }
+            return FolderMeetingSpan(start: date, duration: max(0, entry.row.durationSeconds))
+        }.sorted { left, right in
+            if left.start != right.start { return left.start < right.start }
+            return left.duration < right.duration
+        }
+        return FolderSummary(
+            id: id,
+            name: name,
+            directCount: directCount,
+            count: all.count,
+            subfolderCount: subfolderCount,
+            newestDate: newestDate,
+            totalDuration: totalDuration,
+            people: people,
+            newestMeetings: Array(newestMeetings),
+            recentMeetings: recent,
+            timelineWindow: window
+        )
+    }
+
+    /// The summary for a folder id, or Unfiled for nil.
+    static func summary(for id: Int64?, in summaries: [FolderSummary]) -> FolderSummary? {
+        summaries.first { $0.id == id }
+    }
+}
+
+/// The five ways a folder grid can be ordered, as Finder's View menu names them.
+enum FolderSortKey: String, CaseIterable, Hashable, Codable, Sendable {
+    case name, lastMeeting, recordedTime, meetingCount, people
+
+    /// The sort button and the action panel name.
+    var label: String {
+        switch self {
+        case .name: return "Name"
+        case .lastMeeting: return "Last meeting"
+        case .recordedTime: return "Recorded time"
+        case .meetingCount: return "Meetings"
+        case .people: return "People"
+        }
+    }
+
+    /// The list view's column header.
+    var columnTitle: String {
+        switch self {
+        case .name: return "Name"
+        case .lastMeeting: return "Last meeting"
+        case .recordedTime: return "Recorded"
+        case .meetingCount: return "Meetings"
+        case .people: return "People"
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .name: return "textformat"
+        case .lastMeeting: return "clock"
+        case .recordedTime: return "timer"
+        case .meetingCount: return "number"
+        case .people: return "person.2"
+        }
+    }
+
+    /// A text key starts at A and numbers and dates start at the top, as a Finder header click does.
+    var defaultAscending: Bool { self == .name }
+
+    /// What the two directions read for this key, as the action panel and VoiceOver say them.
+    func directionLabel(ascending: Bool) -> String {
+        switch self {
+        case .name: return ascending ? "A to Z" : "Z to A"
+        case .lastMeeting: return ascending ? "Oldest first" : "Newest first"
+        case .recordedTime: return ascending ? "Shortest first" : "Longest first"
+        case .meetingCount, .people: return ascending ? "Low to high" : "High to low"
+        }
+    }
+
+    var sortStyle: MuesliSortDirectionStyle {
+        switch self {
+        case .name: return .text
+        case .lastMeeting: return .date
+        case .recordedTime, .meetingCount, .people: return .number
+        }
+    }
+}
+
+/// A key and its direction. The default is the newest meeting first, which is how the grid opens.
+struct FolderSort: Equatable, Hashable, Codable, Sendable {
+    var key: FolderSortKey = .lastMeeting
+    var ascending: Bool = false
+
+    static let `default` = FolderSort(key: .lastMeeting, ascending: false)
+
+    var chipLabel: String { "\(key.label) \(ascending ? "↑" : "↓")" }
+}
+
+/// The three Finder views the view switch offers, in switch order.
+enum FolderBrowserViewMode: String, CaseIterable, Hashable, Codable, Sendable {
+    case icons, list, columns
+
+    var label: String {
+        switch self {
+        case .icons: return "Icons"
+        case .list: return "List"
+        case .columns: return "Columns"
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .icons: return "square.grid.2x2"
+        case .list: return "list.bullet"
+        case .columns: return "rectangle.split.3x1"
+        }
+    }
+
+    /// Command-1, 2 and 3 jump to sidebar rows, so the view keys take Control too.
+    var shortcut: MuesliShortcut {
+        switch self {
+        case .icons: return MuesliShortcut("1", [.control, .command])
+        case .list: return MuesliShortcut("2", [.control, .command])
+        case .columns: return MuesliShortcut("3", [.control, .command])
+        }
+    }
+
+    var toggled: FolderBrowserViewMode {
+        switch self {
+        case .icons: return .list
+        case .list: return .columns
+        case .columns: return .icons
+        }
+    }
+}
+
+/// The three icon sizes the slider steps through: 48, 96 and 144 points at 100 percent.
+enum FolderIconSize: String, CaseIterable, Hashable, Codable, Sendable {
+    case small, medium, large
+
+    var width: CGFloat {
+        switch self {
+        case .small: return 48
+        case .medium: return 96
+        case .large: return 144
+        }
+    }
+
+    var label: String {
+        switch self {
+        case .small: return "Small"
+        case .medium: return "Medium"
+        case .large: return "Large"
+        }
+    }
+
+    /// The space one tile takes in the grid, tile plus its side padding for the name.
+    var cellWidth: CGFloat { width + 26 }
+
+    var next: FolderIconSize {
+        switch self {
+        case .small: return .medium
+        case .medium: return .large
+        case .large: return .large
+        }
+    }
+
+    var previous: FolderIconSize {
+        switch self {
+        case .small: return .small
+        case .medium: return .small
+        case .large: return .medium
+        }
+    }
+}
+
+/// The semantic zoom of a folder tile, picked from the unzoomed width so text never drops below
+/// the 11 point metadata step.
+enum FolderTileTier: String, CaseIterable, Hashable, Sendable {
+    case small, medium, large
+
+    init(unzoomedWidth: CGFloat) {
+        if unzoomedWidth < 64 {
+            self = .small
+        } else if unzoomedWidth < 120 {
+            self = .medium
+        } else {
+            self = .large
+        }
+    }
+}
+
+/// What a tile, row or grid item draws: at rest, under the pointer or chosen.
+enum MuesliTileState: Equatable, Hashable, Sendable {
+    case rest, hover, selected
+}
+
+/// What the folder browser opens with in one place. View, sort and icon size are remembered per
+/// folder, falling back to the defaults.
+struct FolderBrowserSettings: Equatable, Codable, Sendable {
+    var view: FolderBrowserViewMode = .icons
+    var sort: FolderSort = .default
+    var iconSize: FolderIconSize = .medium
+}
+
+/// The stored memory of the folder browser: one default and a per-folder override where the
+/// operator changed something. Folders are keyed by their id, with the library root and Unfiled
+/// as their own keys.
+struct FolderBrowserStore: Equatable, Codable, Sendable {
+    var defaults = FolderBrowserSettings()
+    var folders: [String: FolderBrowserSettings] = [:]
+}
+
+enum MeetingsFolderBrowserMemory {
+    static let storageKey = "meetings.folderBrowser.v1"
+
+    static func key(for location: MeetingsFolderLocation) -> String {
+        switch location {
+        case .library: return "library"
+        case .unfiled: return "unfiled"
+        case .folder(let id): return "folder-\(id)"
+        }
+    }
+
+    static func decode(_ stored: String) -> FolderBrowserStore {
+        guard let data = stored.data(using: .utf8),
+              let store = try? JSONDecoder().decode(FolderBrowserStore.self, from: data) else {
+            return FolderBrowserStore()
+        }
+        return store
+    }
+
+    static func encode(_ store: FolderBrowserStore) -> String {
+        guard let data = try? JSONEncoder().encode(store), let text = String(data: data, encoding: .utf8) else {
+            return ""
+        }
+        return text
+    }
+
+    static func settings(for location: MeetingsFolderLocation, in store: FolderBrowserStore) -> FolderBrowserSettings {
+        store.folders[key(for: location)] ?? store.defaults
+    }
+
+    static func updating(_ store: FolderBrowserStore, location: MeetingsFolderLocation,
+                         _ change: (inout FolderBrowserSettings) -> Void) -> FolderBrowserStore {
+        var next = store
+        var settings = settings(for: location, in: store)
+        change(&settings)
+        next.folders[key(for: location)] = settings
+        return next
+    }
+
+    /// "Use as defaults": the current place's settings become the default for every folder and
+    /// the per-folder overrides are cleared, as Finder's Use as Defaults resets its views.
+    static func usingAsDefaults(_ store: FolderBrowserStore, location: MeetingsFolderLocation) -> FolderBrowserStore {
+        var next = store
+        next.defaults = settings(for: location, in: store)
+        next.folders = [:]
+        return next
+    }
+}
+
+/// One thing the browser can select: a folder, Unfiled or a meeting.
+enum FolderBrowserItem: Hashable, Sendable {
+    case folder(Int64)
+    case unfiled
+    case meeting(Int64)
+}
+
+/// What one folder level holds: its subfolders in sort order, Unfiled last at the root, and the
+/// meetings directly in it.
+struct FolderBrowserEntries: Equatable {
+    var folders: [FolderSummary] = []
+    var unfiled: FolderSummary? = nil
+    var meetings: [FolderMeetingRow] = []
+
+    var isEmpty: Bool { folders.isEmpty && unfiled == nil && meetings.isEmpty }
+
+    var items: [FolderBrowserItem] {
+        folders.map { .folder($0.id ?? -1) } + (unfiled == nil ? [] : [.unfiled]) + meetings.map { .meeting($0.id) }
+    }
+}
+
+/// A column of the Finder column view: one folder level, named by its header.
+struct FolderBrowserColumn: Identifiable, Equatable {
+    let id: String
+    let title: String
+    let entries: FolderBrowserEntries
+}
+
+/// A part of the bottom path bar. Each folder part opens a menu of the folders at that level.
+struct FolderBrowserCrumb: Identifiable, Equatable {
+    enum Kind: Equatable {
+        case root
+        case folder(Int64)
+        case unfiled
+        case meeting(Int64)
+    }
+
+    let kind: Kind
+    let title: String
+    let symbol: String
+    let isLocation: Bool
+    let hasMenu: Bool
+
+    var id: String {
+        switch kind {
+        case .root: return "root"
+        case .folder(let id): return "folder-\(id)"
+        case .unfiled: return "unfiled"
+        case .meeting(let id): return "meeting-\(id)"
+        }
+    }
+}
+
+/// One row of a folder part's menu: where it goes, what it reads and whether it is where the
+/// browser already is.
+struct FolderBrowserMenuChoice: Equatable {
+    let title: String
+    let location: MeetingsFolderLocation
+    let isChosen: Bool
+}
+
+/// The back and forward stacks of the browser. Moving somewhere new pushes the place left behind
+/// and drops any forward history, as Finder does.
+struct FolderBrowserHistory: Equatable, Sendable {
+    var location: MeetingsFolderLocation = .library
+    var back: [MeetingsFolderLocation] = []
+    var forward: [MeetingsFolderLocation] = []
+
+    var canGoBack: Bool { !back.isEmpty }
+    var canGoForward: Bool { !forward.isEmpty }
+
+    mutating func go(to next: MeetingsFolderLocation) {
+        guard next != location else { return }
+        back.append(location)
+        forward.removeAll()
+        location = next
+    }
+
+    mutating func goBack() {
+        guard let previous = back.popLast() else { return }
+        forward.append(location)
+        location = previous
+    }
+
+    mutating func goForward() {
+        guard let next = forward.popLast() else { return }
+        back.append(location)
+        location = next
+    }
+}
+
+/// The list view's columns. Every column but Latest sorts; Latest shows the newest meeting by
+/// title and date as round three planned.
+enum FolderListColumn: Hashable, CaseIterable, Sendable {
+    case name, latest, lastMeeting, meetings, recorded, people
+
+    var title: String {
+        switch self {
+        case .name: return "Name"
+        case .latest: return "Latest"
+        case .lastMeeting: return "Last meeting"
+        case .meetings: return "Meetings"
+        case .recorded: return "Recorded"
+        case .people: return "People"
+        }
+    }
+
+    var sortKey: FolderSortKey? {
+        switch self {
+        case .name: return .name
+        case .latest: return nil
+        case .lastMeeting: return .lastMeeting
+        case .meetings: return .meetingCount
+        case .recorded: return .recordedTime
+        case .people: return .people
+        }
+    }
+
+    var sortStyle: MuesliSortDirectionStyle? {
+        switch self {
+        case .name: return .text
+        case .latest: return nil
+        case .lastMeeting: return .date
+        case .meetings, .recorded, .people: return .number
+        }
+    }
+}
+
+/// The rules of the folder browser: the summaries' sort order, what a level holds, the path bar
+/// and its menus, the column levels, the history and the grid keyboard. All pure, so the tests
+/// pin the behaviour without a window.
+enum FolderBrowserLogic {
+    static let backShortcut = MuesliShortcut("[", .command)
+    static let forwardShortcut = MuesliShortcut("]", .command)
+    static let enclosingShortcut = MuesliShortcut(key: .upArrow, .command)
+    static let openShortcut = MuesliShortcut(key: .downArrow, .command)
+
+    // MARK: SORT
+
+    static func sorted(_ summaries: [FolderSummary], by sort: FolderSort) -> [FolderSummary] {
+        summaries.sorted { left, right in
+            let primary = compare(left, right, key: sort.key, ascending: sort.ascending)
+            if primary != .orderedSame { return primary == .orderedAscending }
+            let names = left.name.localizedCaseInsensitiveCompare(right.name)
+            if names != .orderedSame { return names == .orderedAscending }
+            return (left.id ?? -1) < (right.id ?? -1)
+        }
+    }
+
+    private static func compare(_ left: FolderSummary, _ right: FolderSummary, key: FolderSortKey,
+                                ascending: Bool) -> ComparisonResult {
+        switch key {
+        case .name:
+            let result = left.name.localizedCaseInsensitiveCompare(right.name)
+            if result == .orderedSame { return .orderedSame }
+            return (result == .orderedAscending) == ascending ? .orderedAscending : .orderedDescending
+        case .lastMeeting:
+            switch (left.newestDate, right.newestDate) {
+            case (nil, nil): return .orderedSame
+            case (nil, _): return .orderedDescending
+            case (_, nil): return .orderedAscending
+            case let (l?, r?):
+                if l == r { return .orderedSame }
+                return (l < r) == ascending ? .orderedAscending : .orderedDescending
+            }
+        case .recordedTime:
+            return ordered(left.totalDuration, right.totalDuration, ascending: ascending)
+        case .meetingCount:
+            return ordered(left.count, right.count, ascending: ascending)
+        case .people:
+            return ordered(left.people.count, right.people.count, ascending: ascending)
+        }
+    }
+
+    private static func ordered<T: Comparable>(_ left: T, _ right: T, ascending: Bool) -> ComparisonResult {
+        if left == right { return .orderedSame }
+        return (left < right) == ascending ? .orderedAscending : .orderedDescending
+    }
+
+    /// The sort after a click on a list header: the same column reverses, another column starts
+    /// in its own first direction, and a column that does not sort changes nothing.
+    static func headerClick(_ key: FolderSortKey?, current: FolderSort) -> FolderSort {
+        guard let key else { return current }
+        if key == current.key { return FolderSort(key: key, ascending: !current.ascending) }
+        return FolderSort(key: key, ascending: key.defaultAscending)
+    }
+
+    // MARK: ENTRIES
+
+    /// What a level holds, with folders sorted by the current sort, folders first, Unfiled last
+    /// at the root, and the meetings directly in the folder narrowed by the search text.
+    static func entries(
+        location: MeetingsFolderLocation,
+        folders: [MeetingFolder],
+        summaries: [FolderSummary],
+        meetings: [FolderMeetingRow],
+        query: String = "",
+        sort: FolderSort
+    ) -> FolderBrowserEntries {
+        let normalized = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        let known = Set(folders.map(\.id))
+        let children: [MeetingFolder]
+        switch location {
+        case .library:
+            children = folders.filter { $0.parentID == nil || !known.contains($0.parentID ?? -1) }
+        case .folder(let id):
+            children = folders.filter { $0.parentID == id }
+        case .unfiled:
+            children = []
+        }
+        let childSummaries = sorted(children.compactMap { FolderSummaryLogic.summary(for: $0.id, in: summaries) }, by: sort)
+
+        func matches(_ meeting: FolderMeetingRow) -> Bool {
+            guard !normalized.isEmpty else { return true }
+            return meeting.title.range(of: normalized, options: [.caseInsensitive, .diacriticInsensitive]) != nil
+        }
+
+        switch location {
+        case .library:
+            let unfiled = FolderSummaryLogic.summary(for: nil, in: summaries)
+            return FolderBrowserEntries(folders: childSummaries,
+                                         unfiled: (unfiled?.count ?? 0) > 0 ? unfiled : nil,
+                                         meetings: [])
+        case .folder(let id):
+            let direct = meetings.filter { $0.folderID == id && matches($0) }
+            return FolderBrowserEntries(folders: childSummaries, unfiled: nil,
+                                         meetings: sortedMeetings(direct, by: sort))
+        case .unfiled:
+            let loose = meetings.filter { meeting in
+                guard let folderID = meeting.folderID else { return true }
+                return !known.contains(folderID)
+            }.filter(matches)
+            return FolderBrowserEntries(folders: [], unfiled: nil, meetings: sortedMeetings(loose, by: sort))
+        }
+    }
+
+    /// Meetings inside a folder sort by the same keys as folders where the key means something:
+    /// name and length follow the direction, date uses its own, and the folder-only keys keep the
+    /// newest meeting first.
+    static func sortedMeetings(_ meetings: [FolderMeetingRow], by sort: FolderSort) -> [FolderMeetingRow] {
+        let dated = meetings.map { ($0, MeetingBrowserLogic.parseDate($0.startTime) ?? .distantPast) }
+        return dated.sorted { left, right in
+            switch sort.key {
+            case .name:
+                let order = left.0.title.localizedCaseInsensitiveCompare(right.0.title)
+                if order != .orderedSame { return (order == .orderedAscending) == sort.ascending }
+            case .lastMeeting:
+                if left.1 != right.1 { return (left.1 < right.1) == sort.ascending }
+            case .recordedTime:
+                if left.0.durationSeconds != right.0.durationSeconds {
+                    return (left.0.durationSeconds < right.0.durationSeconds) == sort.ascending
+                }
+            case .meetingCount, .people:
+                if left.1 != right.1 { return left.1 > right.1 }
+            }
+            let names = left.0.title.localizedCaseInsensitiveCompare(right.0.title)
+            if names != .orderedSame { return names == .orderedAscending }
+            return left.0.id < right.0.id
+        }.map(\.0)
+    }
+
+    // MARK: TREE AND PATH
+
+    /// The folders from the top level down to and including `id`, or empty when it is unknown.
+    static func ancestorChain(of id: Int64, in folders: [MeetingFolder]) -> [MeetingFolder] {
+        let byID = Dictionary(folders.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        var chain: [MeetingFolder] = []
+        var seen = Set<Int64>()
+        var current: Int64? = id
+        while let folderID = current, let folder = byID[folderID], seen.insert(folderID).inserted {
+            chain.insert(folder, at: 0)
+            current = folder.parentID
+        }
+        return chain
+    }
+
+    /// The folder one level above the location, or nil at the top level.
+    static func enclosing(of location: MeetingsFolderLocation, folders: [MeetingFolder]) -> MeetingsFolderLocation? {
+        switch location {
+        case .library: return nil
+        case .unfiled: return .library
+        case .folder(let id):
+            guard let folder = folders.first(where: { $0.id == id }) else { return .library }
+            guard let parentID = folder.parentID, folders.contains(where: { $0.id == parentID }) else { return .library }
+            return .folder(parentID)
+        }
+    }
+
+    /// The path bar: the browsed path from the root down, then the selected folder or meeting as
+    /// its last part when that is not already on the path.
+    static func crumbs(
+        location: MeetingsFolderLocation,
+        selection: FolderBrowserItem?,
+        folders: [MeetingFolder],
+        summaries: [FolderSummary],
+        meetings: [FolderMeetingRow]
+    ) -> [FolderBrowserCrumb] {
+        let topFolders = folders.filter { $0.parentID == nil }
+        let hasUnfiled = (FolderSummaryLogic.summary(for: nil, in: summaries)?.count ?? 0) > 0
+        var crumbs: [FolderBrowserCrumb] = [
+            FolderBrowserCrumb(kind: .root, title: "Meetings", symbol: "person.wave.2",
+                               isLocation: true, hasMenu: !topFolders.isEmpty || hasUnfiled),
+        ]
+        func hasChildFolders(_ id: Int64) -> Bool { folders.contains { $0.parentID == id } }
+        switch location {
+        case .library:
+            break
+        case .folder(let id):
+            for folder in ancestorChain(of: id, in: folders) {
+                crumbs.append(FolderBrowserCrumb(kind: .folder(folder.id), title: folder.name, symbol: "folder",
+                                                 isLocation: true, hasMenu: hasChildFolders(folder.id)))
+            }
+        case .unfiled:
+            crumbs.append(FolderBrowserCrumb(kind: .unfiled, title: "Unfiled", symbol: "tray",
+                                             isLocation: true, hasMenu: false))
+        }
+        guard let selection else { return crumbs }
+        let alreadyListed: Bool
+        switch selection {
+        case .folder(let id): alreadyListed = crumbs.contains { $0.kind == .folder(id) }
+        case .unfiled: alreadyListed = crumbs.contains { $0.kind == .unfiled }
+        case .meeting: alreadyListed = false
+        }
+        guard !alreadyListed else { return crumbs }
+        switch selection {
+        case .folder(let id):
+            if let folder = folders.first(where: { $0.id == id }) {
+                crumbs.append(FolderBrowserCrumb(kind: .folder(id), title: folder.name, symbol: "folder",
+                                                 isLocation: false, hasMenu: hasChildFolders(id)))
+            }
+        case .unfiled:
+            crumbs.append(FolderBrowserCrumb(kind: .unfiled, title: "Unfiled", symbol: "tray",
+                                             isLocation: false, hasMenu: false))
+        case .meeting(let id):
+            if let meeting = meetings.first(where: { $0.id == id }) {
+                crumbs.append(FolderBrowserCrumb(kind: .meeting(id), title: meeting.title, symbol: "waveform",
+                                                 isLocation: false, hasMenu: false))
+            }
+        }
+        return crumbs
+    }
+
+    /// The folders at the level a path part stands for: the top-level folders for the root, and
+    /// the child folders of a folder part. Unfiled is offered at the root when it holds anything.
+    static func menuChoices(
+        for crumb: FolderBrowserCrumb,
+        location: MeetingsFolderLocation,
+        folders: [MeetingFolder],
+        summaries: [FolderSummary]
+    ) -> [FolderBrowserMenuChoice] {
+        let known = Set(folders.map(\.id))
+        func choice(_ folder: MeetingFolder) -> FolderBrowserMenuChoice {
+            FolderBrowserMenuChoice(title: folder.name, location: .folder(folder.id), isChosen: location == .folder(folder.id))
+        }
+        switch crumb.kind {
+        case .root:
+            var choices = folders.filter { $0.parentID == nil || !known.contains($0.parentID ?? -1) }.map(choice)
+            if (FolderSummaryLogic.summary(for: nil, in: summaries)?.count ?? 0) > 0 {
+                choices.append(FolderBrowserMenuChoice(title: "Unfiled", location: .unfiled, isChosen: location == .unfiled))
+            }
+            return choices
+        case .folder(let id):
+            return folders.filter { $0.parentID == id }.map(choice)
+        case .unfiled, .meeting:
+            return []
+        }
+    }
+
+    // MARK: COLUMNS
+
+    /// The Miller columns: the top level first, then one column per folder on the way down to the
+    /// browsed folder, whose own contents close the row.
+    static func columns(
+        location: MeetingsFolderLocation,
+        folders: [MeetingFolder],
+        summaries: [FolderSummary],
+        meetings: [FolderMeetingRow],
+        query: String = "",
+        sort: FolderSort
+    ) -> [FolderBrowserColumn] {
+        let rootEntries = entries(location: .library, folders: folders, summaries: summaries, meetings: meetings,
+                                  query: "", sort: sort)
+        var columns = [FolderBrowserColumn(id: "root", title: "Meetings", entries: rootEntries)]
+        switch location {
+        case .library:
+            break
+        case .folder(let id):
+            for folder in ancestorChain(of: id, in: folders) {
+                let level = entries(location: .folder(folder.id), folders: folders, summaries: summaries,
+                                    meetings: meetings, query: query, sort: sort)
+                columns.append(FolderBrowserColumn(id: "folder-\(folder.id)", title: folder.name, entries: level))
+            }
+        case .unfiled:
+            let level = entries(location: .unfiled, folders: folders, summaries: summaries, meetings: meetings,
+                                query: query, sort: sort)
+            columns.append(FolderBrowserColumn(id: "unfiled", title: "Unfiled", entries: level))
+        }
+        return columns
+    }
+
+    // MARK: GRID KEYBOARD
+
+    /// How many tiles fit across a width at an unzoomed icon size.
+    static func gridColumns(width: CGFloat, iconSize: FolderIconSize, spacing: CGFloat = 8) -> Int {
+        let cell = rem(iconSize.cellWidth)
+        guard cell > 0 else { return 1 }
+        return max(1, Int((width + spacing) / (cell + spacing)))
+    }
+
+    /// The tile index one arrow move lands on in a grid of `columns`.
+    static func movedIndex(_ index: Int?, count: Int, columns: Int, direction: MuesliTileGridDirection) -> Int? {
+        MuesliTileGridLayout.moved(index, count: count, columns: columns, direction: direction)
+    }
+
+    /// Type-to-select: the next item whose title starts with the typed prefix, searching on from
+    /// the current one and wrapping round. Nil when nothing matches.
+    static func typeSelectIndex(titles: [String], prefix: String, from current: Int?) -> Int? {
+        MuesliTileGridLayout.typeSelectIndex(titles: titles, prefix: prefix, from: current)
+    }
+
+    // MARK: LIST ROWS
+
+    /// One visible row of the list view: a folder at its outline depth, Unfiled, or a meeting.
+    struct ListRow: Identifiable, Equatable {
+        let item: FolderBrowserItem
+        let depth: Int
+        let hasChildren: Bool
+        let isExpanded: Bool
+        let summary: FolderSummary?
+        let meeting: FolderMeetingRow?
+
+        var id: String {
+            switch item {
+            case .folder(let id): return "folder-\(id)"
+            case .unfiled: return "unfiled"
+            case .meeting(let id): return "meeting-\(id)"
+            }
+        }
+    }
+
+    /// The rows the list view draws: the level's folders at depth zero, each expanded folder's
+    /// subfolders right under it at the next depth, Unfiled last, then the level's meetings.
+    static func listRows(
+        entries: FolderBrowserEntries,
+        folders: [MeetingFolder],
+        summaries: [FolderSummary],
+        expanded: Set<Int64>,
+        sort: FolderSort
+    ) -> [ListRow] {
+        var rows: [ListRow] = []
+        func appendFolder(_ summary: FolderSummary, depth: Int) {
+            guard let id = summary.id else { return }
+            let children = folders.filter { $0.parentID == id }
+                .compactMap { FolderSummaryLogic.summary(for: $0.id, in: summaries) }
+            let isExpanded = expanded.contains(id)
+            rows.append(ListRow(item: .folder(id), depth: depth, hasChildren: !children.isEmpty,
+                                isExpanded: isExpanded, summary: summary, meeting: nil))
+            guard isExpanded else { return }
+            for child in sorted(children, by: sort) {
+                appendFolder(child, depth: depth + 1)
+            }
+        }
+        for folder in entries.folders { appendFolder(folder, depth: 0) }
+        if let unfiled = entries.unfiled {
+            rows.append(ListRow(item: .unfiled, depth: 0, hasChildren: false, isExpanded: false,
+                                summary: unfiled, meeting: nil))
+        }
+        for meeting in entries.meetings {
+            rows.append(ListRow(item: .meeting(meeting.id), depth: 0, hasChildren: false, isExpanded: false,
+                                summary: nil, meeting: meeting))
+        }
+        return rows
+    }
+
+    /// The folder ids of the visible rows, so a selected folder that is not one of the level's
+    /// own folders (an expanded parent, for example) still resolves to its summary.
+    static func summary(for item: FolderBrowserItem, in summaries: [FolderSummary]) -> FolderSummary? {
+        switch item {
+        case .folder(let id): return FolderSummaryLogic.summary(for: id, in: summaries)
+        case .unfiled: return FolderSummaryLogic.summary(for: nil, in: summaries)
+        case .meeting: return nil
+        }
+    }
+
+    /// The list view's columns: Name first, then Latest, then the four sortable facts. Latest
+    /// and Recorded give way first in a narrow window.
+    static let listColumns: [MuesliTableColumn<FolderListColumn>] = [
+        MuesliTableColumn(key: .name, title: FolderListColumn.name.title, fraction: 2.2, minWidth: 195, sortStyle: .text),
+        MuesliTableColumn(key: .latest, title: FolderListColumn.latest.title, fraction: 1.5, minWidth: 110, dropOrder: 3, sortStyle: nil),
+        MuesliTableColumn(key: .lastMeeting, title: FolderListColumn.lastMeeting.title, fraction: 1.0, minWidth: 96, dropOrder: 2, sortStyle: .date),
+        MuesliTableColumn(key: .meetings, title: FolderListColumn.meetings.title, fraction: 0.5, minWidth: 66, sortStyle: .number),
+        MuesliTableColumn(key: .recorded, title: FolderListColumn.recorded.title, fraction: 0.6, minWidth: 68, dropOrder: 1, sortStyle: .number),
+        MuesliTableColumn(key: .people, title: FolderListColumn.people.title, fraction: 0.4, minWidth: 52, sortStyle: .number),
+    ]
+
+    // MARK: PRESENTATION
+
+    /// The tile's date label: "Today" or "15 Dec".
+    static func tileDateLabel(_ date: Date, now: Date, calendar: Calendar = .current,
+                              locale: Locale = .current, timeZone: TimeZone = .current) -> String {
+        if calendar.isDate(date, inSameDayAs: now) { return "Today" }
+        var style = Date.FormatStyle().day().month(.abbreviated)
+        style.locale = locale
+        style.timeZone = timeZone
+        return date.formatted(style)
+    }
+
+    /// "22h 47m", or "55m" under an hour; nil when there is nothing recorded to add up.
+    static func recordedLabel(_ seconds: TimeInterval) -> String? {
+        let minutes = Int((seconds / 60).rounded())
+        guard minutes > 0 else { return nil }
+        if minutes < 60 { return "\(minutes)m" }
+        let hours = minutes / 60
+        let remainder = minutes % 60
+        return remainder == 0 ? "\(hours)h" : "\(hours)h \(String(format: "%02d", remainder))m"
+    }
+
+    /// "38 meetings", or "1 meeting".
+    static func countLabel(_ count: Int) -> String {
+        "\(count) meeting\(count == 1 ? "" : "s")"
+    }
+
+    /// The line under a tile's name: "38 meetings", or "Empty".
+    static func tileInfoLabel(_ summary: FolderSummary) -> String {
+        summary.isEmpty ? "Empty" : countLabel(summary.count)
+    }
+
+    /// What VoiceOver reads for a tile: its name, how many meetings it rolls up and when the
+    /// newest was, or that it is empty.
+    static func tileAccessibilityLabel(_ summary: FolderSummary, now: Date, calendar: Calendar = .current) -> String {
+        guard !summary.isEmpty else { return "\(summary.name), Empty folder" }
+        var parts = ["\(summary.name) folder", countLabel(summary.count)]
+        if let newest = summary.newestDate {
+            parts.append("last meeting \(shortDate(newest, now: now, calendar: calendar))")
+        }
+        return parts.joined(separator: ", ")
+    }
+
+    /// "Today", or "Tue 15 Dec" within the year, or "15 Dec 2025" before it.
+    static func shortDate(_ date: Date, now: Date, calendar: Calendar = .current,
+                          locale: Locale = .current, timeZone: TimeZone = .current) -> String {
+        if calendar.isDate(date, inSameDayAs: now) { return "Today" }
+        var style = calendar.isDate(date, equalTo: now, toGranularity: .year)
+            ? Date.FormatStyle().weekday(.abbreviated).day().month(.abbreviated)
+            : Date.FormatStyle().day().month(.abbreviated).year()
+        style.locale = locale
+        style.timeZone = timeZone
+        return date.formatted(style)
+    }
+
+    /// The Latest column: the newest meeting's title and date, or "No meetings".
+    static func latestLabel(_ summary: FolderSummary, now: Date, calendar: Calendar = .current) -> String {
+        guard let latest = summary.newestMeetings.first else { return "No meetings" }
+        return "\(latest.title), \(shortDate(latest.date, now: now, calendar: calendar))"
+    }
+
+    /// The location row's quiet figure on the right: folders and meetings at the root, direct
+    /// meetings and the rolled-up total inside a folder.
+    static func locationMeta(location: MeetingsFolderLocation, summaries: [FolderSummary],
+                             folders: [MeetingFolder], totalMeetings: Int) -> String {
+        switch location {
+        case .library:
+            return "\(folders.filter { $0.parentID == nil }.count) folders, \(countLabel(totalMeetings))"
+        case .folder(let id):
+            guard let summary = FolderSummaryLogic.summary(for: id, in: summaries) else { return "" }
+            var parts: [String] = []
+            if summary.subfolderCount > 0 { parts.append("\(summary.subfolderCount) folder\(summary.subfolderCount == 1 ? "" : "s")") }
+            parts.append(countLabel(summary.directCount))
+            if summary.count != summary.directCount { parts.append("\(summary.count) in all") }
+            return parts.joined(separator: ", ")
+        case .unfiled:
+            guard let summary = FolderSummaryLogic.summary(for: nil, in: summaries) else { return "" }
+            return countLabel(summary.count)
+        }
+    }
+
+    /// The action bar's detail for a location: the rolled-up count and its recorded time.
+    static func locationDetail(location: MeetingsFolderLocation, summaries: [FolderSummary],
+                               folders: [MeetingFolder], totalMeetings: Int) -> String {
+        switch location {
+        case .library:
+            return "\(folders.filter { $0.parentID == nil }.count) folders, \(countLabel(totalMeetings))"
+        case .folder(let id):
+            guard let summary = FolderSummaryLogic.summary(for: id, in: summaries) else { return "" }
+            if summary.isEmpty { return "Empty" }
+            return [countLabel(summary.count), recordedLabel(summary.totalDuration)].compactMap { $0 }.joined(separator: ", ")
+        case .unfiled:
+            guard let summary = FolderSummaryLogic.summary(for: nil, in: summaries) else { return "" }
+            if summary.isEmpty { return "Empty" }
+            return [countLabel(summary.count), recordedLabel(summary.totalDuration)].compactMap { $0 }.joined(separator: ", ")
+        }
+    }
+
+    /// The path bar's quiet line on the right: how many folders the level holds and whether one is
+    /// selected, or how many meetings it holds.
+    static func pathMeta(location: MeetingsFolderLocation, entries: FolderBrowserEntries, selection: FolderBrowserItem?) -> String {
+        var parts: [String] = []
+        let folderCount = entries.folders.count
+        if folderCount > 0 { parts.append("\(folderCount) folder\(folderCount == 1 ? "" : "s")") }
+        if !entries.meetings.isEmpty || entries.meetings.count > 0 { parts.append(countLabel(entries.meetings.count)) }
+        if let selection {
+            switch selection {
+            case .folder, .unfiled: parts.append("1 selected")
+            case .meeting: parts.append("1 meeting selected")
+            }
+        }
+        if parts.isEmpty { return "Empty" }
+        return parts.joined(separator: ", ")
+    }
+
+    /// Whether a search query narrows the level's meetings, for an empty result line.
+    static func searchEmpty(location: MeetingsFolderLocation, entries: FolderBrowserEntries, query: String) -> Bool {
+        let normalized = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !normalized.isEmpty else { return false }
+        return entries.meetings.isEmpty && entries.folders.isEmpty && entries.unfiled == nil
+    }
+}
+
+/// What a fixture render pins in the folder browser: where it starts, how it draws and what it
+/// selects. The app never sets it.
+struct MeetingsFolderBrowserRenderState: Equatable {
+    var location: MeetingsFolderLocation?
+    var view: FolderBrowserViewMode?
+    var sort: FolderSort?
+    var iconSize: FolderIconSize?
+    var selection: FolderBrowserItem?
+    var expanded: Set<Int64>?
+    var query: String?
+}
+
+private struct MeetingsFolderBrowserRenderKey: EnvironmentKey {
+    static let defaultValue: MeetingsFolderBrowserRenderState? = nil
+}
+
+extension EnvironmentValues {
+    var meetingsFolderBrowserRender: MeetingsFolderBrowserRenderState? {
+        get { self[MeetingsFolderBrowserRenderKey.self] }
+        set { self[MeetingsFolderBrowserRenderKey.self] = newValue }
+    }
+}

@@ -2114,6 +2114,8 @@ public final class MuesliController: NSObject {
             folderID: appState.selectedFolderID,
             origin: appState.meetingOriginFilter
         )) ?? []
+        appState.folderBrowserMeetings = (try? dictationStore.folderMeetingRows(origin: appState.meetingOriginFilter)) ?? []
+        appState.meetingPeopleByMeeting = (try? dictationStore.meetingParticipantNames()) ?? [:]
         appState.eventCaptureModes = meetingCaptureModeChoices.modes
         publishMeetingCaptureMode()
         let counts = (try? dictationStore.meetingCounts(origin: appState.meetingOriginFilter))
@@ -7114,7 +7116,30 @@ public final class MuesliController: NSObject {
         appState.meetingChatDocumentTarget = nil
         appState.selectedTab = .meetings
         appState.selectedFolderID = folderID
+        appState.folderBrowserHistory.go(to: folderID.map { .folder($0) } ?? .library)
         appState.meetingsNavigationState = .browser
+        syncAppState()
+    }
+
+    /// Moves the folder browser to a place, keeping the place left behind for Back. Unfiled has no
+    /// folder id, so the sidebar's selected folder clears there while the browser stays at Unfiled.
+    func openFolderBrowser(_ location: MeetingsFolderLocation) {
+        appState.folderBrowserHistory.go(to: location)
+        appState.selectedFolderID = location.folderID
+        syncAppState()
+    }
+
+    func folderBrowserBack() {
+        guard appState.folderBrowserHistory.canGoBack else { return }
+        appState.folderBrowserHistory.goBack()
+        appState.selectedFolderID = appState.folderBrowserHistory.location.folderID
+        syncAppState()
+    }
+
+    func folderBrowserForward() {
+        guard appState.folderBrowserHistory.canGoForward else { return }
+        appState.folderBrowserHistory.goForward()
+        appState.selectedFolderID = appState.folderBrowserHistory.location.folderID
         syncAppState()
     }
 
@@ -8390,6 +8415,18 @@ public final class MuesliController: NSObject {
         if appState.selectedFolderID == id {
             appState.selectedFolderID = nil
         }
+        // A folder that just left the tree cannot stay the browser's place or in its history.
+        let remaining = Set(((try? dictationStore.listFolders()) ?? []).map(\.id))
+        func survives(_ location: MeetingsFolderLocation) -> Bool {
+            if case .folder(let folderID) = location { return remaining.contains(folderID) }
+            return true
+        }
+        let history = appState.folderBrowserHistory
+        appState.folderBrowserHistory = FolderBrowserHistory(
+            location: survives(history.location) ? history.location : .library,
+            back: history.back.filter(survives),
+            forward: history.forward.filter(survives)
+        )
         syncAppState()
     }
 

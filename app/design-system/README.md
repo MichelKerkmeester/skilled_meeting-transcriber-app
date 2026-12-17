@@ -548,6 +548,19 @@ When a page edits one item through several blocks of text, such as a meeting tem
 - **Menu button** follows Untitled UI's [Dropdown](https://www.untitledui.com/react/components/dropdowns), whose root is React Aria's MenuTrigger ([Menu](https://react-spectrum.adobe.com/react-aria/Menu.html)): a pressable trigger with a trailing chevron, then the popover and the menu, here the Menu panel anchored under the trigger. From React Aria come Return or Space to open, the arrows to move, Return to run and Escape to close. Down Arrow on the trigger is not wired to open it. VoiceOver reads the title and "Opens a menu".
 - **Text area** follows Untitled UI's [Textarea](https://www.untitledui.com/react/components/textareas): the label and hint parts are the section header above, and the well takes its states (resting edge, focus ring, invalid edge). The native text view keeps typing, undo, dictation and input methods, as the platform's behaviour comes first.
 
+### Folder browser
+
+Folder mode of the Meetings page is a Finder-style browser rather than a list grouped by folder. It was the first user of the round-four timeline folder tile and of the shared tile grid and slider. The visual reference is the **Folder Browser** entry in `muesli-design-system.html`. The rules behind it are the pure `FolderSummaryLogic` and `FolderBrowserLogic` in `meetings-list-layout.swift`, and the views are `FolderTile`, `FolderSummaryDetail`, `FolderBrowserLocationRow`, `FolderBrowserPathBar`, `FolderBrowserTodayLine`, `FolderBrowserListRowView` and `FolderBrowserColumnView` in `meetings-folder-browser.swift`, over the shared `MuesliTileGrid`, `MuesliSlider` and `MuesliSortChip`. The grid keys follow React Aria's GridList, the sort chip follows Untitled UI's Dropdown trigger over React Aria's MenuTrigger, the slider follows Untitled UI's Slider, and the tile plate borrows the app's own card anatomy. Nothing from those libraries' styling crosses over: every value is a theme role or a `rem` step.
+
+- **Three views.** Icons, list and columns, switched from the toolbar segmented control or with Control-Command-1, 2 and 3 (Command-1, 2 and 3 already jump to sidebar rows). The view, the sort and the icon size are remembered per folder, with the library root and Unfiled as their own places, and "Use as defaults" in the action panel makes the current place's choices the default for every folder and clears the overrides.
+- **Icon view.** Folders are the timeline tile, `FolderTile(summary:width:state:)`, in three tiers chosen from the unzoomed width: small under 64 points, medium 64 to 119, large 120 and up, drawn at 48, 96 and 144. The tier fixes the corner radius (`cornerSmall`, `cornerMedium`, `cornerLarge`). The plate is `backgroundRaised` with a white hairline at `opacitySubtle`. Hover lifts it to `backgroundHover` with the `surfaceBorder` edge, and selection to `surfaceSelected` with the `borderStrong` edge and a `listIron` name pill. A `Canvas` draws the lower half as a faint eight-week axis (white at `opacitySubtle`) with one bar per meeting in the window (white at `opacityMedium`, height the meeting's length capped at an hour), the newest bar in `accent`. Medium adds the newest date top left, large adds its length top right and two month marks under the axis. Empty is an unfilled plate with a dashed edge and "Empty" from medium up. Unfiled keeps the filled plate with a dashed edge and ends the grid. There are no tag colours. Inside a folder, meetings draw as `MeetingThumbnail` pages, never as a second kind of folder card. The icon-size slider sits at the right of the path bar in icon view and has no key. Command-Plus and Command-Minus zoom the window.
+- **List view.** The shared sortable header, `MuesliTableHeader`, over the columns Name, Latest, Last meeting, Meetings, Recorded and People. Latest shows the newest meeting by title and date and does not sort. The other five share the sort with the toolbar chip. A folder that holds subfolders has a `MuesliTableDisclosure` triangle that folds its subfolders out below it, and Unfiled stays last. Rows keep the plain folder glyph. Meetings inside a folder follow as rows after the folders.
+- **Column view.** One column per folder level from the top level down to the browsed folder, whose contents close the row, with a grouped folder and meeting row, 26 point rows, the selected row on the selection plate and the preview pane on the right. Clicking a folder opens its column. Clicking a meeting selects it for the preview.
+- **Preview pane.** The existing 330 point detail pane. A selected meeting shows its notes. A selected folder shows `FolderSummaryDetail`: the large tile above the folder name, Last meeting, Recorded and People facts, and its newest three meetings. A folder with no meetings of its own previews its subfolders' newest meetings.
+- **Location row and path bar.** The location row carries back and forward, the current place's glyph and name, and a quiet meta line ("3 folders, 5 meetings, 24 in all"). The foot path bar lists the browsed path and the selected item. Every folder part opens the shared Menu panel anchored under it with the folders at that level and the current one checked, never a native menu. Type-to-select, arrows, Return or Command-Down to open, Command-Up for the enclosing folder, Command-[ and Command-] for back and forward.
+- **Today line.** The stats strip leaves Folder mode and the Today band folds to one 34 point line: the day, its counts, the next meeting, "join next" with Command-T and "show today" with Option-Command-T, which returns to Date mode. Inside a folder or Unfiled with nothing today the line hides.
+- **No native dropdowns.** The view switch is the segmented switch with icon-only segments and their `accessibilityTitle`. The sort chip and every path-bar part open the Menu panel through the shared anchored presenter.
+
 ### Limited Liquid Glass prototype
 
 On macOS 26+, `MuesliFloatingGlassButtonStyle` applies native regular glass to
@@ -607,6 +620,88 @@ There is one size on purpose, so two badges side by side always weigh the same, 
 - Use the toolbar tab's badge for a count on a tab.
 
 Swift: `MuesliBadge(text:tone:monospaced:symbol:neutralInk:)` in `muesli-control-styles.swift`.
+
+#### Tile grid
+
+The icon view's grid of selectable tiles, as Finder's icon view draws one: a media picture over a name and one line of metadata, with hover and selected states. Tier 2, a behaviour model and a Root with named slots. Follows Untitled UI's selection card grid and its Dropdown part list, with React Aria's GridList for the two-dimensional keyboard, grid role and type-to-select, translated into theme roles and `rem` steps.
+
+**Anatomy.** Three slots in drawing order, the same names as the `slots` list: `media` is the item's picture (a Folder tile or a meeting thumbnail), `label` is the name under it and draws the selected pill, and `meta` is one quiet line in `textTertiary`. The Root lays the cells out in a fixed column count of `itemWidth`-wide cells with `spacing` between columns and `rowSpacing` between rows.
+
+**Variants and sizes.** One axis, `state`, with three values: `rest`, `hover` and `selected`. The cell size is not an axis: the page passes `itemWidth`, and the folder browser takes it from `FolderIconSize` (48, 96 or 144 points at 100 percent). Every length is a `rem` step.
+
+**States.** `rest` shows the media plate at rest. `hover` lifts the plate and the label's hover treatment. `selected` puts the item on the selected plate and the name on its pill, and the cell carries the selected trait to VoiceOver. A grid never takes a pressed or disabled state in this use.
+
+**Keyboard and accessibility.** Maps to the WAI-ARIA grid pattern: Left and Right step one tile inside the row, Up and Down keep the column and clamp at the first and last row, and typing letters selects the next title that starts with the typed prefix, wrapping round. The page routes the keys and opens the selected item on Return or Command-Down. Each cell is one button element whose spoken summary comes from the page's `accessibilityLabel`, such as "Dailies folder, 98 meetings, last meeting Today", with the selected trait on the chosen tile and the default action opening it. The media and pills are hidden from VoiceOver, so a spoken summary never reads a glyph or a bar.
+
+**Usage.**
+
+- Use it for a grid of folders or meetings in the folder browser's icon view.
+- Use `MuesliListRow` for a one-dimensional list of meetings or people.
+- Use `MuesliTableHeader` and a table layout for sortable columns.
+- A new tile type plugs into the `media`, `label` and `meta` slots instead of drawing its own grid.
+
+Swift: `MuesliTileGrid(items:selection:columns:itemWidth:spacing:rowSpacing:accessibilityLabel:media:label:meta:onSelect:onOpen:)` in `muesli-tile-grid.swift`. The behaviour model is `MuesliTileGridLayout`.
+
+#### Slider
+
+The folder browser's icon-size control: a short track whose thumb snaps to a small ordered set of steps. Tier 1, a single component. Follows Untitled UI's Slider with React Aria's Slider for the step keys, Home and End and the adjustable VoiceOver action, in the app's own tokens.
+
+**Anatomy.** Five parts: a 4 point `surfacePrimary` track capsule, a `textSecondary` fill from the start to the thumb, a 4 point `textTertiary` mark at each step, a 14 point `textPrimary` thumb and a 2 point `accentText` ring while the track holds the keyboard. Small 4 and 8 point `textTertiary` dots at the ends show the range.
+
+**Variants and sizes.** One axis-less control in one size, with the track 96 points wide at 100 percent zoom. The steps come from the page's value list, such as the three `FolderIconSize` cases.
+
+**States.** Rest, dragging, where the thumb follows the pointer to the nearest step, and keyboard focus, which draws the ring. It never takes a selected, disabled or invalid state here.
+
+**Keyboard and accessibility.** Maps to the WAI-ARIA slider pattern with discrete stops: Left and Right step, Home and End jump to the ends, and a drag or click anywhere on the track picks the nearest step. VoiceOver reads the label and the current step value, such as "Icon size, Medium", and adjusts it with increment and decrement. The app gives it no keyboard shortcut, because Command-Plus and Command-Minus zoom the window.
+
+**Usage.**
+
+- Use it for a small ordered choice beside a toolbar or status bar, such as the icon size.
+- Use `MuesliSteppedSlider` in a settings form where a label and a named value sit beside the track.
+- Use a filter chip for an on-or-off choice.
+
+Swift: `MuesliSlider(values:selection:label:valueLabel:trackWidth:)` in `muesli-slider.swift`.
+
+#### Sort chip
+
+The toolbar chip that names the current sort key and its direction and opens the Menu panel anchored under itself. Tier 1, a single component. Follows Untitled UI's Dropdown trigger and React Aria's MenuTrigger by way of the shared `MuesliMenuTrigger`.
+
+**Anatomy.** Four slots in drawing order: an `arrow.up.arrow.down` icon at 11 points medium in `textSecondary`, the key label in 12 point medium `textPrimary`, a small direction arrow in `textTertiary` (up for ascending, down for descending), and a `chevron.down` in `textTertiary`. The surface is `surfacePrimary` at `cornerSmall` with a `surfaceBorder` hairline, 24 points high.
+
+**Variants and sizes.** One size, in a full and a compact form. The direction arrow changes with the `ascending` property. The key label comes from the page's sort key, such as "Last meeting", "Name" or "Recorded time". The compact form, drawn in a narrow toolbar, keeps the icon, the direction arrow and the chevron and drops the key words, while VoiceOver still reads the full name.
+
+**States.** Rest and open. While the Menu panel is open the panel draws over its anchor and the chip takes no separate fill. It never takes a disabled, selected or invalid state.
+
+**Keyboard and accessibility.** Maps to the WAI-ARIA menu button: a click, Return or Space opens the Menu panel anchored below the chip, with the panel's own field, arrow keys, Return and Escape. VoiceOver reads the chip as a button named "Sort: Last meeting, descending" and the hint "Opens a menu". A row that is the current pick carries the chosen value in the panel.
+
+**Usage.**
+
+- Use it in a toolbar beside a view switch to name and change a page's sort.
+- Use `MuesliTableSortChip` inside an editable table beside its search field.
+- Use `MuesliMenuButton` for a plain text menu button without a sort.
+
+Swift: `MuesliSortChip(itemID:title:ascending:sections:width:)` in `muesli-sort-chip.swift`.
+
+#### Folder tile
+
+The timeline folder tile of Folder mode: a flat dark plate whose lower half previews the folder's last eight weeks as thin bars. Tier 1, a single component. The round-four tile design is the app's own. Its plate follows the app's card anatomy and Untitled UI's card surface and badge-like metadata, with no library counterpart for the timeline drawing.
+
+**Anatomy.** Six parts in drawing order: the `plate` (`RoundedRectangle` at the tier's radius), the `timeline` canvas, the newest `date` top left, the newest `length` top right at the large tier, two `month marks` under the axis at the large tier, and the centred `empty label`. The canvas draws a white axis at `opacitySubtle` across the lower half and one rounded bar per meeting in the eight-week window at its date, its height the meeting's length capped at one hour, white at `opacityMedium`, the newest bar in `accent`. The tile is 1 to 0.78 wide to high, and the label and info line under it are the page's `label` and `meta` slots.
+
+**Variants and sizes.** Two axes. `tier` has `small`, `medium` and `large`, picked from the unzoomed width: under 64, 64 to 119, and 120 and up, drawn at 48, 96 and 144 points. The tier picks the radius (`cornerSmall`, `cornerMedium`, `cornerLarge`), the padding (5, 9 and 12), the bar width (1.2, 1.6 and 2) and what text shows: none at small, the newest date at medium, the date, length and month marks at large. `state` has `rest`, `hover` and `selected`. A folder with no meetings is the empty variant: an unfilled plate with a dashed edge. Unfiled is a filled plate with a dashed edge.
+
+**States.** Rest is `backgroundRaised` with a white hairline at `opacitySubtle`. The empty rest plate is unfilled with the `surfaceBorder` dashed edge. Hover is `backgroundHover` with the `surfaceBorder` edge. Selected is `surfaceSelected` with the `borderStrong` edge, and the parent grid draws the name pill. A tile never takes a pressed, focused or disabled state.
+
+**Keyboard and accessibility.** No WAI-ARIA widget pattern: the tile is the media of a tile grid cell, which owns the focus, click and keys. The tile is hidden from VoiceOver. The cell reads the spoken summary "Name folder, 38 meetings, last meeting Tue 15 Dec" or "Name, Empty folder". VoiceOver never reads the bars, the axis or the month marks. Meaning never rests on the newest bar's Mist tint alone: the newest date prints from medium up and the summary carries the count and date in words.
+
+**Usage.**
+
+- Use it for folders in the icon view of the folder browser.
+- Use `MeetingThumbnail` for meetings inside a folder in icon view, never this tile.
+- Use a plain folder glyph in list rows, column rows, the sidebar and menus, where a preview cannot read at that size.
+- A category tag colour is not part of this tile. The operator's default is no tag colours.
+
+Swift: `FolderTile(summary:width:state:)` in `meetings-folder-browser.swift`. The summary comes from `FolderSummaryLogic.summaries(meetings:folders:participants:now:calendar:)`.
 
 ---
 

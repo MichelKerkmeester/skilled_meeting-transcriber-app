@@ -27,8 +27,7 @@ A folder row calls `showMeetingsHome`. The browser then lists the meetings retur
 
 "Move to folder…" in the action panel of the Meetings list, or Shift-Command-M on the selected row, opens a page with "Unfiled", every folder path and "New folder…". A choice calls `moveMeeting` and the action bar shows "Moved to" and the folder for three seconds; "New folder…" asks for a name and calls `createFolderAndMoveMeeting`. Deleting a folder moves its meetings to unfiled and reparents its subfolders to the deleted folder's parent or to the top level.
 
-The Meetings page also groups its list by folder. A Group by Date or Folder choice sits in the scope chip and in the View section of the action panel. Date is the default and the choice is remembered between launches as a view preference. Folder mode walks the folders in their tree order, draws one section per folder that holds a meeting, heads each section with the folder's full path and puts the meetings with no folder or an unknown folder id in an Unfiled section last; a folder named Unfiled makes that last header read Unfiled (no folder). Nested folders stay a flat list of full-path headers, empty folders show no section, and the path accessory is hidden inside a meeting's own section. A folder filter from the sidebar stays active with Folder grouping: each subfolder that holds matches gets its own section, with the browsed folder's own meetings first, and the scope chip clears the filter. When the library holds no folder, the Folder choice is disabled and the page reads as Date. Deleting a folder while grouped drops its section and moves its meetings into Unfiled. The Today band stays above the sections, and a search keeps the grouping while the band steps aside.
-
+The Meetings page also has a Folder mode. A Date or Folder choice sits in the scope chip and in the View section of the action panel. Date is the default and the choice is remembered between launches as a view preference. When the library holds no folder, the Folder choice is disabled and the page reads as Date. Folder mode draws the Finder-style folder browser described in [folder-browser.md](folder-browser.md): timeline folder tiles, a sortable list or Miller columns, a preview pane with the folder summary, and a foot path bar whose parts open the folders at each level. The folder tree, its counts and the Move to folder flow above are unchanged, and a search in Folder mode narrows the meetings the browser lists while the Today line steps aside.
 ---
 
 ## 3. SOURCE FILES
@@ -37,16 +36,16 @@ The Meetings page also groups its list by folder. A Group by Date or Folder choi
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-core/dictation-store.swift` | Shared | line 5078: createFolder inserts a folder row with an optional parent |
+| `muesli-native/sources/muesli-core/dictation-store.swift` | Shared | line 5143: createFolder inserts a folder row with an optional parent |
 | `muesli-native/sources/muesli-native-app/sidebar-view.swift` | Handler | `createNewFolder` and `createNewSubfolder` create a folder and start its rename field |
 | `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | `createFolder`, `createSubfolder`, `moveMeeting` and `deleteFolder` call the store and refresh app state |
-| `muesli-native/sources/muesli-native-app/meetings-view.swift` | Handler | line 1498: folderSections lists the folders a meeting can move to and offers a new folder |
+| `muesli-native/sources/muesli-native-app/meetings-view.swift` | Handler | line 1532: folderSections lists the folders a meeting can move to and offers a new folder |
 | `muesli-native/sources/muesli-native-app/meetings-list-layout.swift` | Shared | line 922: MeetingsGrouping names the Date and Folder grouping choices and their labels |
 | `muesli-native/sources/muesli-native-app/meetings-list-layout.swift` | Shared | line 991: sections builds the day or folder sections and appends Unfiled last |
 | `muesli-native/sources/muesli-native-app/meetings-list-layout.swift` | Shared | line 1116: folderAccessoryHidden hides the folder path inside its own section and the browsed folder |
-| `muesli-native/sources/muesli-native-app/meetings-view.swift` | Handler | line 390: groupingStored remembers the Group by choice, Date by default |
-| `muesli-native/sources/muesli-native-app/meetings-view.swift` | Handler | line 1061: MuesliListSectionHeader draws one section header per folder or day section |
-| `muesli-native/sources/muesli-native-app/meetings-view.swift` | Handler | line 1315: viewActions offers Group by Date and Folder with the current choice checked |
+| `muesli-native/sources/muesli-native-app/meetings-view.swift` | Handler | line 391: groupingStored remembers the Group by choice, Date by default |
+| `muesli-native/sources/muesli-native-app/meetings-view.swift` | Handler | line 1095: MuesliListSectionHeader draws one section header per folder or day section |
+| `muesli-native/sources/muesli-native-app/meetings-view.swift` | Handler | line 1349: viewActions offers Group by Date and Folder with the current choice checked |
 
 ### Validation And Tests
 

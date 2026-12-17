@@ -49,16 +49,16 @@ An empty library shows "No meetings yet" with no figures line above it. An empty
 | File | Layer | Role |
 |---|---|---|
 | `muesli-native/sources/muesli-native-app/meetings-view.swift` | Handler | line 349: MeetingsView builds the search row, the Today band, the rows, the detail pane and the action bar |
-| `muesli-native/sources/muesli-native-app/meetings-view.swift` | Handler | line 926: statsLine draws the figures, the Privacy switch, the date menu and the privacy note |
+| `muesli-native/sources/muesli-native-app/meetings-view.swift` | Handler | line 960: statsLine draws the figures, the Privacy switch, the date menu and the privacy note |
 | `muesli-native/sources/muesli-native-app/activity-list-components.swift` | Shared | line 406: PrivacyStatlineControl binds the Privacy switch to `private_mode` |
 | `muesli-native/sources/muesli-native-app/activity-list-components.swift` | Shared | line 438: StatlineDateMenu draws the date menu at the end of the gray line |
 | `muesli-native/sources/muesli-native-app/meetings-list-layout.swift` | Handler | line 52: MeetingsListLogic orders the selection and builds each row's accessories |
 | `muesli-native/sources/muesli-native-app/meetings-list-layout.swift` | Handler | line 585: MeetingsDetailPane draws the pane that follows the selection |
 | `muesli-native/sources/muesli-native-app/meetings-list-layout.swift` | Shared | line 484: MeetingsPreviewCopy picks the summary section, or the whole text, that Copy summary puts on the pasteboard |
-| `muesli-native/sources/muesli-native-app/meetings-view.swift` | Handler | line 1416: copySummary puts the text on the pasteboard and names it in the action bar |
-| `muesli-native/sources/muesli-native-app/meetings-view.swift` | Handler | line 390: groupingStored remembers the Group by Date or Folder choice through @AppStorage, Date by default |
-| `muesli-native/sources/muesli-native-app/meetings-view.swift` | Handler | line 1061: MuesliListSectionHeader draws one section header per day or folder section, with the Today band above |
-| `muesli-native/sources/muesli-native-app/meetings-view.swift` | Handler | line 1315: viewActions lists Group by Date and Folder and the sort order in the action panel View section |
+| `muesli-native/sources/muesli-native-app/meetings-view.swift` | Handler | line 1450: copySummary puts the text on the pasteboard and names it in the action bar |
+| `muesli-native/sources/muesli-native-app/meetings-view.swift` | Handler | line 391: groupingStored remembers the Group by Date or Folder choice through @AppStorage, Date by default |
+| `muesli-native/sources/muesli-native-app/meetings-view.swift` | Handler | line 1095: MuesliListSectionHeader draws one section header per day or folder section, with the Today band above |
+| `muesli-native/sources/muesli-native-app/meetings-view.swift` | Handler | line 1349: viewActions lists Group by Date and Folder and the sort order in the action panel View section |
 | `muesli-native/sources/muesli-native-app/meetings-list-layout.swift` | Shared | line 922: MeetingsGrouping names the Date and Folder grouping choices and their labels |
 | `muesli-native/sources/muesli-native-app/meetings-list-layout.swift` | Shared | line 991: sections returns the day sections or the folder sections with Unfiled last |
 | `muesli-native/sources/muesli-native-app/meetings-list-layout.swift` | Shared | line 1116: folderAccessoryHidden hides the path inside the meeting's section and the browsed folder |

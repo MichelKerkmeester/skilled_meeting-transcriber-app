@@ -206,7 +206,17 @@ final class AppState {
     var folders: [MeetingFolder] = []
     // A nil value means "All Meetings"
     var selectedFolderID: Int64?
+    /// The folder browser's place in Folder mode, with its back and forward history. Unfiled is a
+    /// place without a folder id, so the browser keeps it here beside the sidebar's selection.
+    var folderBrowserHistory = FolderBrowserHistory()
+    /// Every live meeting as the folder browser reads it, loaded once per sync.
+    var folderBrowserMeetings: [FolderMeetingRow] = []
+    /// Participant display names by meeting id, for the folder summaries' people.
+    var meetingPeopleByMeeting: [Int64: [String]] = [:]
     var meetingsNavigationState: MeetingsNavigationState = .browser
+
+    /// Where the folder browser currently is.
+    var folderBrowserLocation: MeetingsFolderLocation { folderBrowserHistory.location }
     var meetingNotesFocusRequest = 0
     var dictationStats: DictationStats = DictationStats(
         totalWords: 0, totalSessions: 0, averageWordsPerSession: 0,

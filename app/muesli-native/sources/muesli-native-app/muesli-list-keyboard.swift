@@ -114,18 +114,21 @@ struct MuesliKeyMonitor: NSViewRepresentable {
     var editorShortcuts: Set<MuesliShortcut> = []
     var fieldTakesSpace = false
     var takesSideArrows = false
+    /// Type-to-select in a keyboard list or grid: a bare letter or digit while nothing holds the
+    /// keyboard. Answers whether the key was used; an unused one goes on to the window unchanged.
+    var onTypeSelect: ((String) -> Bool)? = nil
     var handler: (MuesliListCommand, MuesliKeyRouting.Focus) -> Bool
 
     func makeNSView(context: Context) -> MonitorView {
         let view = MonitorView()
         view.configuration = (isActive && !context.environment.muesliKeyMonitorsSuspended, editorShortcuts,
-                              fieldTakesSpace, takesSideArrows, handler)
+                              fieldTakesSpace, takesSideArrows, onTypeSelect, handler)
         return view
     }
 
     func updateNSView(_ view: MonitorView, context: Context) {
         view.configuration = (isActive && !context.environment.muesliKeyMonitorsSuspended, editorShortcuts,
-                              fieldTakesSpace, takesSideArrows, handler)
+                              fieldTakesSpace, takesSideArrows, onTypeSelect, handler)
     }
 
     static func dismantleNSView(_ view: MonitorView, coordinator: ()) {
@@ -134,7 +137,8 @@ struct MuesliKeyMonitor: NSViewRepresentable {
 
     final class MonitorView: NSView {
         var configuration: (isActive: Bool, editorShortcuts: Set<MuesliShortcut>, fieldTakesSpace: Bool,
-                            takesSideArrows: Bool, handler: (MuesliListCommand, MuesliKeyRouting.Focus) -> Bool)?
+                            takesSideArrows: Bool, onTypeSelect: ((String) -> Bool)?,
+                            handler: (MuesliListCommand, MuesliKeyRouting.Focus) -> Bool)?
         private var monitor: Any?
 
         override func viewDidMoveToWindow() {
@@ -159,6 +163,13 @@ struct MuesliKeyMonitor: NSViewRepresentable {
                   let shortcut = MuesliShortcut(keyCode: event.keyCode, characters: event.charactersIgnoringModifiers,
                                                 flags: event.modifierFlags) else { return false }
             let focus = MuesliKeyRouting.focus(of: window.firstResponder)
+            if focus == .none, let onTypeSelect = configuration.onTypeSelect,
+               shortcut.modifiers.intersection([.command, .control, .option]).isEmpty,
+               let characters = event.charactersIgnoringModifiers, !characters.isEmpty,
+               characters.unicodeScalars.allSatisfy({ CharacterSet.alphanumerics.contains($0) || $0 == " " }),
+               onTypeSelect(characters) {
+                return true
+            }
             let command = MuesliKeyRouting.command(
                 for: shortcut,
                 focus: focus,
@@ -195,11 +206,12 @@ extension View {
         editorShortcuts: Set<MuesliShortcut> = [],
         fieldTakesSpace: Bool = false,
         takesSideArrows: Bool = false,
+        onTypeSelect: ((String) -> Bool)? = nil,
         handler: @escaping (MuesliListCommand, MuesliKeyRouting.Focus) -> Bool
     ) -> some View {
         background(
             MuesliKeyMonitor(isActive: isActive, editorShortcuts: editorShortcuts, fieldTakesSpace: fieldTakesSpace,
-                             takesSideArrows: takesSideArrows, handler: handler)
+                             takesSideArrows: takesSideArrows, onTypeSelect: onTypeSelect, handler: handler)
                 .frame(width: 0, height: 0)
                 .accessibilityHidden(true)
         )

@@ -1,0 +1,6 @@
+1-landing 1225
+2-inside 1225
+3-sidebar-arrival 1225
+4-list 1225
+5-columns 1225
+6-narrow 860

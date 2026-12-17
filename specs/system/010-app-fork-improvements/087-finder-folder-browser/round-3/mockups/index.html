@@ -1,0 +1,27 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Folder browser, round three</title><style>
+@font-face{font-family:InterApp;src:url('../../../../../../app/assets/fonts/Inter-Regular.ttf');font-weight:400}
+@font-face{font-family:InterApp;src:url('../../../../../../app/assets/fonts/Inter-SemiBold.ttf');font-weight:600}
+:root{--bg:#0F0D0B;--raised:#181513;--hair:#24201E;--slate:#2F3031;--t1:#fff;--t2:#B4B4B5;--t3:#8C8D8D}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){--bg:#0F0D0B}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--t1);font-family:InterApp,Inter,system-ui,-apple-system,sans-serif}
+main{max-width:1320px;margin:0 auto;padding:40px 16px 80px}
+h1{font-size:clamp(26px,4vw,38px);line-height:1.1;font-weight:600;margin:0 0 12px;letter-spacing:-.4px}
+h2{font-size:22px;font-weight:600;margin:48px 0 8px}
+h3{font-size:15px;font-weight:600;margin:0 0 6px}
+p{font-size:15px;line-height:1.55;color:var(--t2);max-width:820px;margin:0 0 12px}
+a{color:var(--t1)}
+.tag{display:inline-block;font-size:12px;color:var(--t2);border:1px solid var(--slate);border-radius:6px;padding:2px 8px;margin-bottom:14px}
+figure{margin:28px 0 0}
+figure img{width:100%;height:auto;display:block;border-radius:12px;border:1px solid var(--slate)}
+figure.narrow img{max-width:860px}
+figcaption{font-size:14px;color:var(--t2);margin-top:10px}
+figcaption b{color:var(--t1);font-weight:600}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:start}
+@media(max-width:900px){.pair,.three{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--raised);border:1px solid var(--hair);border-radius:16px;padding:16px}
+.card img{width:100%;display:block;border-radius:8px;border:1px solid var(--slate);margin-bottom:12px}
+.card p{font-size:14px}
+.lab{font-size:12px;color:var(--t3);text-transform:uppercase;letter-spacing:.6px;margin:0 0 8px}
+</style></head><body><main><span class="tag">087 round three</span><h1>Folder styles that preview what is inside</h1><p>The operator liked round two’s direction A and asked for folders that are more custom styled, with some sort of preview. The layout stays: the view switch, the preview pane, the path bar, the column view and the sidebar click. Only the folder changes. All titles, folders and initials are placeholders.</p><h2>Before: round two</h2><figure><img src="../../round-2/mockups/a-finder/1-landing.png" alt="Round two landing"></figure><h2>The three styles</h2><div class="three"><div class="card"><img src="a-peek/1-landing.png" alt="Pages peek out landing"><img src="a-peek/5-specimen.png" alt="Pages peek out states"><h3>Pages peek out</h3><p>The round-two Graphite folder stays, and the newest three meetings rise out of it as paper pages. At the default size each page is a date leaf, the day number over the month, so you read how recent a folder is at a glance. At the large size the front page carries its title and date, and the front flap a waveform strip of the recent lengths. Closest to Finder and to what the operator already liked.</p><p><a href="a-peek/index.html">All five screens</a></p></div><div class="card"><img src="b-label/1-landing.png" alt="A label on the face landing"><img src="b-label/5-specimen.png" alt="A label on the face states"><h3>A label on the face</h3><p>The folder’s front becomes a dark index label: the meeting count large, the newest date, and the newest titles as readable lines. At the small size the label shows only the count. The most information per folder, and every word on it is real text at 11 points or larger.</p><p><a href="b-label/index.html">All five screens</a></p></div><div class="card"><img src="c-stack/1-landing.png" alt="A stack of meetings landing"><img src="c-stack/5-specimen.png" alt="A stack of meetings states"><h3>A stack of meetings</h3><p>The folder becomes a stack of its own meetings, the newest card on top with its date, title, waveform and length, and a tab on the back card so it still reads as a folder. One meeting is a single card and an empty folder a dashed outline. The most distinctive, the least Finder-like.</p><p><a href="c-stack/index.html">All five screens</a></p></div></div><p>The recommendation and how it changes the build plan are in decision.md. The research with every link is research/round-3.md.</p></main></body></html>

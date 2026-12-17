@@ -37,7 +37,7 @@ When the system default input moves during a live recording, the recorder prepar
 |---|---|---|
 | `muesli-native/sources/muesli-native-app/meeting-mic-recording.swift` | Shared | line 50: MeetingMicRecording declares the recorder contract the session uses |
 | `muesli-native/sources/muesli-native-app/meeting-mic-recording.swift` | Shared | line 209: RouteAwareMeetingMicRecorder builds the graph for the chosen input and swaps it on route changes |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 9534: installMeetingCapture creates the recorder and assigns the meeting input route |
+| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 9571: installMeetingCapture creates the recorder and assigns the meeting input route |
 | `muesli-native/sources/muesli-native-app/settings-view.swift` | Handler | Renders the "Microphone" row in the Meetings settings pane with its "Automatic" choice |
 
 ### Validation And Tests

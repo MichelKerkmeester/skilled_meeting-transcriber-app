@@ -4911,3 +4911,4 @@ Each [feature catalog](../feature-catalog/feature-catalog.md) entry names the au
 | MUE-272 | Repair a stored meeting transcript | Meeting recording | [MUE-272](meeting-recording/microphone-bleed-filter.md) |
 | MUE-276 | Item context menu | App shell | [MUE-276](app-shell/item-context-menu.md) |
 | MUE-277 | Chat skills | Meeting chat | [MUE-277](meeting-chat/chat-skills.md) |
+| MUE-278 | Folder browser | Meetings library | [MUE-278](meetings-library/folder-browser.md) |

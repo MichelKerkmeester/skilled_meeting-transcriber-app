@@ -42,7 +42,7 @@ Each row carries a submenu. "Record Meeting" starts a recording for the event. "
 | File | Layer | Role |
 |---|---|---|
 | `muesli-native/sources/muesli-native-app/status-bar-controller.swift` | Handler | line 433: addUpcomingEventsSection groups the events and builds their rows |
-| `muesli-native/sources/muesli-native-app/app-state.swift` | Shared | line 283: visibleUpcomingCalendarEvents filters the cached events for the list |
+| `muesli-native/sources/muesli-native-app/app-state.swift` | Shared | line 293: visibleUpcomingCalendarEvents filters the cached events for the list |
 | `muesli-native/sources/muesli-native-app/models.swift` | Shared | line 2452: showNextMeetingInMenuBar stores the menu bar title switch |
 | `muesli-native/sources/muesli-native-app/muesli-settings-definitions.swift` | Shared | Declares the `show_next_meeting` toggle labelled "Show next meeting in menu bar" |
 | `muesli-native/sources/muesli-native-app/settings-view.swift` | Handler | Renders the "Show next meeting in menu bar" row in Settings |

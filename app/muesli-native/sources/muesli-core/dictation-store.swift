@@ -1734,6 +1734,71 @@ public final class DictationStore {
         return rows
     }
 
+    /// Every live meeting as the folder browser reads it, newest first, with the origin filter
+    /// the Meetings page applies. A light projection: no notes or transcript leave the store.
+    public func folderMeetingRows(origin: RecordOriginFilter = .all) throws -> [FolderMeetingRow] {
+        let db = try openDatabase()
+        defer { sqlite3_close(db) }
+
+        let originCondition: String
+        switch origin {
+        case .all:
+            originCondition = ""
+        case .thisMac:
+            originCondition = " AND LOWER(TRIM(COALESCE(source, ''))) <> 'ios'"
+        case .fromIPhone:
+            originCondition = " AND LOWER(TRIM(COALESCE(source, ''))) = 'ios'"
+        }
+
+        let sql = """
+            SELECT id, title, start_time, duration_seconds, folder_id FROM meetings
+            WHERE deleted_at IS NULL\(originCondition)
+            ORDER BY julianday(start_time) DESC, id DESC
+            """
+        var statement: OpaquePointer?
+        guard sqlite3_prepare_v2(db, sql, -1, &statement, nil) == SQLITE_OK else {
+            throw lastError(db)
+        }
+        defer { sqlite3_finalize(statement) }
+        var rows: [FolderMeetingRow] = []
+        while sqlite3_step(statement) == SQLITE_ROW {
+            rows.append(FolderMeetingRow(
+                id: sqlite3_column_int64(statement, 0),
+                title: stringColumn(statement, index: 1),
+                startTime: stringColumn(statement, index: 2),
+                durationSeconds: sqlite3_column_double(statement, 3),
+                folderID: sqlite3_column_type(statement, 4) == SQLITE_NULL ? nil : sqlite3_column_int64(statement, 4)
+            ))
+        }
+        return rows
+    }
+
+    /// The display names of every participant on a live meeting, grouped by meeting id, in the
+    /// order each meeting lists them. Suppressed snapshots and deleted meetings stay out.
+    public func meetingParticipantNames() throws -> [Int64: [String]] {
+        let db = try openDatabase()
+        defer { sqlite3_close(db) }
+
+        let sql = """
+            SELECT p.meeting_id, p.display_name
+            FROM meeting_participants p
+            JOIN meetings m ON m.id = p.meeting_id
+            WHERE p.is_suppressed = 0 AND m.deleted_at IS NULL
+            ORDER BY p.meeting_id ASC, p.insertion_order ASC, p.participant_identifier ASC
+            """
+        var statement: OpaquePointer?
+        guard sqlite3_prepare_v2(db, sql, -1, &statement, nil) == SQLITE_OK else {
+            throw lastError(db)
+        }
+        defer { sqlite3_finalize(statement) }
+        var names: [Int64: [String]] = [:]
+        while sqlite3_step(statement) == SQLITE_ROW {
+            let meetingID = sqlite3_column_int64(statement, 0)
+            names[meetingID, default: []].append(stringColumn(statement, index: 1))
+        }
+        return names
+    }
+
     public func staleLiveMeetings() throws -> [MeetingRecord] {
         let db = try openDatabase()
         defer { sqlite3_close(db) }

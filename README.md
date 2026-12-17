@@ -47,7 +47,7 @@ Runs as a macOS app at `/Applications/Skilled Transcriber.app` and as a skill in
 
 ### Today band and the meeting list
 
-The Meetings page opens on one keyboard-first list. The Today band sits above it with today's recorded meetings, the live recording and the calendar events still to come. Up and down move the selection, Return opens the meeting or joins the event, and Command K lists every action.
+The Meetings page opens on one keyboard-first list. The Today band sits above it with today's recorded meetings, the live recording and the calendar events still to come. Up and down move the selection, Return opens the meeting or joins the event, and Command K lists every action. Switch the grouping to Folder and the page becomes a Finder-style browser: timeline folder tiles that preview the last eight weeks, a sortable list or columns, a preview pane, a foot path bar whose parts open the folders at each level, and a sidebar folder click that opens the folder in the same browser.
 
 <p align="center">
   <img src="app/assets/screenshots/screens/dark/02-meetings-today.png" alt="Skilled Transcriber Today band with recorded meetings, a live recording and upcoming calendar events" width="900" />

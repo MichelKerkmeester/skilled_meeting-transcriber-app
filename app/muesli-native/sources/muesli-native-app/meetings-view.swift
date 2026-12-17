@@ -357,6 +357,7 @@ struct MeetingsView: View {
     @Environment(\.meetingsListCollapsedSections) private var collapsedPreset
     @Environment(\.meetingsListOpenPanel) private var openPanelOnAppear
     @Environment(\.meetingsListOpenPanelQuery) private var openPanelQuery
+    @Environment(\.meetingsFolderBrowserRender) private var folderRenderState
     @Environment(\.muesliPresetSearch) private var presetSearch
     @State private var isGranolaImportPresented = false
     @State private var selectedFilter: MeetingBrowserFilter = .all
@@ -388,6 +389,19 @@ struct MeetingsView: View {
     @AppStorage(MeetingsColumnLogic.widthKey) private var columnStoredWidth = 0.0
     /// The grouping choice, remembered between launches; Date is the default.
     @AppStorage(MeetingsListLogic.groupingKey) private var groupingStored = MeetingsGrouping.date.rawValue
+    /// The folder browser's view, sort and icon size per folder, stored as JSON in the user defaults.
+    @AppStorage(MeetingsFolderBrowserMemory.storageKey) private var folderBrowserStored = ""
+    /// The folder browser's selection in the current place; nil follows the first item.
+    @State private var folderSelection: FolderBrowserItem?
+    /// The folders folded open in list view.
+    @State private var folderExpanded: Set<Int64> = []
+    /// Type-to-select: the letters typed in a row and when the last one arrived.
+    @State private var folderTypePrefix = ""
+    @State private var folderTypeLastAt = Date.distantPast
+    /// How many tiles fit across the icon view at the current width.
+    @State private var folderGridColumns = 6
+    /// True while the icon-size slider holds the keyboard, so the side arrows step it.
+    @State private var folderSliderFocused = false
     /// The folder sections folded away in this view; every section opens again with a new view.
     @State private var collapsedSections: Set<String> = []
     /// The width while a drag runs, stored once the drag ends.
@@ -656,7 +670,16 @@ struct MeetingsView: View {
         }
     }
 
+    @ViewBuilder
     private var listView: some View {
+        if effectiveGrouping == .folder {
+            folderBrowserPage
+        } else {
+            dateListView
+        }
+    }
+
+    private var dateListView: some View {
         let now = fixedNow ?? Date()
         let presentation = browserPresentation
         let sections = MeetingsListLogic.sections(
@@ -855,9 +878,20 @@ struct MeetingsView: View {
     /// The top of the page: the search field filters the list and the scope menu beside it picks
     /// the whole library, a folder, a source or the People directory.
     private var searchRow: some View {
-        MuesliSearchBar(searchPlaceholder, text: $titleQuery, isFocused: $titleQueryFocused,
+        searchRow(folderTools: false)
+    }
+
+    /// The search row with the Date mode's accessories, or with the folder browser's view switch
+    /// and sort chip beside them. A narrow window shows the sort chip without its key words.
+    private func searchRow(folderTools: Bool, compactTools: Bool = false) -> some View {
+        MuesliSearchBar(folderTools ? folderSearchPlaceholder : searchPlaceholder,
+                        text: $titleQuery, isFocused: $titleQueryFocused,
                         count: MuesliMatchCount.total(matchCounts.values),
                         accessibilityIdentifier: "meetings.titleFilter") {
+            if folderTools {
+                folderViewSwitch
+                folderSortChip(compact: compactTools)
+            }
             if !MeetingsListLogic.groupingUnavailable(folders: appState.folders) {
                 groupingSwitch
             }
@@ -1608,7 +1642,7 @@ struct MeetingsView: View {
 
     private func handleKey(_ command: MuesliListCommand, focus: MuesliKeyRouting.Focus, context: ListContext) -> Bool {
         if MuesliContextMenuCoordinator.isAnyOpen { return false }
-        if panel.isOpen { return handlePanelKey(command, context: context) }
+        if panel.isOpen { return handlePanelKey(command, root: actionSections(context)) }
         switch command {
         case .moveUp, .moveDown:
             guard !context.order.isEmpty else { return false }
@@ -1659,8 +1693,7 @@ struct MeetingsView: View {
         }
     }
 
-    private func handlePanelKey(_ command: MuesliListCommand, context: ListContext) -> Bool {
-        let root = actionSections(context)
+    private func handlePanelKey(_ command: MuesliListCommand, root: [MuesliActionSection]) -> Bool {
         switch command {
         case .moveUp, .moveDown:
             panel.move(by: command == .moveUp ? -1 : 1, root: root)
@@ -1842,6 +1875,1014 @@ struct MeetingsView: View {
             select(.today(card.id), context: context)
         }
     }
+    // MARK: - 10. FOLDER BROWSER
+
+    /// One render's worth of folder browser facts, computed once per body and handed to the
+    /// drawing helpers and the keyboard handler.
+    private struct FolderContext {
+        let now: Date
+        let location: MeetingsFolderLocation
+        let settings: FolderBrowserSettings
+        let summaries: [FolderSummary]
+        let entries: FolderBrowserEntries
+        let selection: FolderBrowserItem?
+        let meetingsByID: [Int64: FolderMeetingRow]
+        let locationTitle: String
+        let locationSymbol: String
+        let selectedMeeting: MeetingRecord?
+        let selectedFolder: FolderSummary?
+    }
+
+    /// One tile in the icon grid: a folder summary or a meeting.
+    private struct FolderGridItem: Identifiable {
+        let id: String
+        let item: FolderBrowserItem
+        let folder: FolderSummary?
+        let meeting: FolderMeetingRow?
+    }
+
+    private var effectiveFolderLocation: MeetingsFolderLocation {
+        folderRenderState?.location ?? appState.folderBrowserLocation
+    }
+
+    private var folderBrowserStore: FolderBrowserStore {
+        MeetingsFolderBrowserMemory.decode(folderBrowserStored)
+    }
+
+    private func folderSettings(for location: MeetingsFolderLocation) -> FolderBrowserSettings {
+        var settings = MeetingsFolderBrowserMemory.settings(for: location, in: folderBrowserStore)
+        if let preset = folderRenderState {
+            if let view = preset.view { settings.view = view }
+            if let sort = preset.sort { settings.sort = sort }
+            if let iconSize = preset.iconSize { settings.iconSize = iconSize }
+        }
+        return settings
+    }
+
+    private func saveFolderSettings(_ change: (inout FolderBrowserSettings) -> Void) {
+        let location = effectiveFolderLocation
+        folderBrowserStored = MeetingsFolderBrowserMemory.encode(
+            MeetingsFolderBrowserMemory.updating(folderBrowserStore, location: location, change))
+    }
+
+    private func setFolderView(_ view: FolderBrowserViewMode) {
+        saveFolderSettings { $0.view = view }
+    }
+
+    private func setFolderSort(_ sort: FolderSort) {
+        saveFolderSettings { $0.sort = sort }
+    }
+
+    private func setFolderIconSize(_ size: FolderIconSize) {
+        saveFolderSettings { $0.iconSize = size }
+    }
+
+    private func useFolderSettingsAsDefaults() {
+        let location = effectiveFolderLocation
+        folderBrowserStored = MeetingsFolderBrowserMemory.encode(
+            MeetingsFolderBrowserMemory.usingAsDefaults(folderBrowserStore, location: location))
+        showToast("View defaults saved")
+    }
+
+    private func folderLocationTitle(_ location: MeetingsFolderLocation) -> String {
+        switch location {
+        case .library: return "Meetings"
+        case .unfiled: return "Unfiled"
+        case .folder(let id): return appState.folders.first { $0.id == id }?.name ?? "Folder"
+        }
+    }
+
+    private func folderLocationSymbol(_ location: MeetingsFolderLocation) -> String {
+        switch location {
+        case .library: return "person.wave.2"
+        case .unfiled: return "tray"
+        case .folder: return "folder"
+        }
+    }
+
+    private var folderSearchPlaceholder: String {
+        let location = effectiveFolderLocation
+        let query = titleQuery.isEmpty
+        switch location {
+        case .library: return query ? "Search meetings and folders…" : "Search meetings…"
+        case .folder(let id): return query ? "Search \(appState.folders.first { $0.id == id }?.name ?? "folder")…" : "Search meetings…"
+        case .unfiled: return query ? "Search Unfiled…" : "Search meetings…"
+        }
+    }
+
+    private func folderGridID(_ item: FolderBrowserItem) -> String {
+        switch item {
+        case .folder(let id): return "folder-\(id)"
+        case .unfiled: return "unfiled"
+        case .meeting(let id): return "meeting-\(id)"
+        }
+    }
+
+    private func makeFolderContext() -> FolderContext {
+        let now = fixedNow ?? Date()
+        let location = effectiveFolderLocation
+        let settings = folderSettings(for: location)
+        let summaries = FolderSummaryLogic.summaries(
+            meetings: appState.folderBrowserMeetings,
+            folders: appState.folders,
+            participants: appState.meetingPeopleByMeeting,
+            now: now
+        )
+        let entries = FolderBrowserLogic.entries(
+            location: location,
+            folders: appState.folders,
+            summaries: summaries,
+            meetings: appState.folderBrowserMeetings,
+            query: titleQuery,
+            sort: settings.sort
+        )
+        let items = entries.items
+        let selection: FolderBrowserItem?
+        if let preset = folderRenderState?.selection, items.contains(preset) {
+            selection = preset
+        } else if let stored = folderSelection, items.contains(stored) {
+            selection = stored
+        } else {
+            selection = items.first
+        }
+        let byID = Dictionary(appState.folderBrowserMeetings.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        var selectedMeeting: MeetingRecord?
+        if case .meeting(let id)? = selection {
+            selectedMeeting = appState.meetingRows.first { $0.id == id } ?? controller.meeting(id: id)
+        }
+        let selectedFolder: FolderSummary? = selection.flatMap { FolderBrowserLogic.summary(for: $0, in: summaries) }
+        return FolderContext(
+            now: now,
+            location: location,
+            settings: settings,
+            summaries: summaries,
+            entries: entries,
+            selection: selection,
+            meetingsByID: byID,
+            locationTitle: folderLocationTitle(location),
+            locationSymbol: folderLocationSymbol(location),
+            selectedMeeting: selectedMeeting,
+            selectedFolder: selectedFolder
+        )
+    }
+
+    private func folderMainWidth(_ width: CGFloat, showsPane: Bool) -> CGFloat {
+        width - (showsPane ? rem(MeetingsListLogic.detailPaneWidth) + 1 : 0)
+    }
+
+    private var folderBrowserPage: some View {
+        let context = makeFolderContext()
+        let crumbs = FolderBrowserLogic.crumbs(
+            location: context.location,
+            selection: context.selection,
+            folders: appState.folders,
+            summaries: context.summaries,
+            meetings: appState.folderBrowserMeetings
+        )
+        let columns = FolderBrowserLogic.columns(
+            location: context.location,
+            folders: appState.folders,
+            summaries: context.summaries,
+            meetings: appState.folderBrowserMeetings,
+            query: titleQuery,
+            sort: context.settings.sort
+        )
+        let overview = folderTodayOverview(now: context.now, location: context.location)
+        return GeometryReader { proxy in
+            let width = proxy.size.width
+            let showsPane = MeetingsListLogic.showsDetailPane(width: width)
+            let mainWidth = folderMainWidth(width, showsPane: showsPane)
+            VStack(spacing: 0) {
+                searchRow(folderTools: true, compactTools: width < rem(940))
+                if let overview {
+                    FolderBrowserTodayLine(
+                        overview: overview,
+                        onJoinNext: { _ = folderJoinNext(context: context) },
+                        onShowToday: { grouping = .date }
+                    )
+                }
+                FolderBrowserLocationRow(
+                    title: context.locationTitle,
+                    symbol: context.locationSymbol,
+                    meta: FolderBrowserLogic.locationMeta(
+                        location: context.location, summaries: context.summaries,
+                        folders: appState.folders, totalMeetings: appState.totalMeetingCount),
+                    canGoBack: appState.folderBrowserHistory.canGoBack,
+                    canGoForward: appState.folderBrowserHistory.canGoForward,
+                    onBack: { folderStepBack() },
+                    onForward: { folderStepForward() }
+                )
+                HStack(spacing: 0) {
+                    folderBrowserMain(context: context, columns: columns, mainWidth: mainWidth, showsPane: showsPane)
+                    if showsPane {
+                        Rectangle().fill(MuesliTheme.listHairline).frame(width: 1)
+                        folderPreviewPane(context: context)
+                            .frame(width: rem(MeetingsListLogic.detailPaneWidth))
+                    }
+                }
+                FolderBrowserPathBar(
+                    crumbs: crumbs,
+                    meta: FolderBrowserLogic.pathMeta(location: context.location, entries: context.entries,
+                                                      selection: context.selection),
+                    menuSections: { crumb in folderCrumbSections(crumb, context: context) },
+                    showsSizeSlider: context.settings.view == .icons,
+                    iconSize: Binding(
+                        get: { context.settings.iconSize },
+                        set: { setFolderIconSize($0) }
+                    ),
+                    onSliderFocusChange: { folderSliderFocused = $0 }
+                )
+            }
+            .overlay(alignment: .bottomTrailing) {
+                if panel.isOpen { folderActionPanelOverlay(context) }
+            }
+            .muesliKeyMonitor(
+                isActive: true,
+                editorShortcuts: [MeetingsBottomEdge.askShortcut],
+                takesSideArrows: titleQuery.isEmpty && !panel.isOpen && !folderSliderFocused,
+                onTypeSelect: { characters in folderTypeSelect(characters, context: context) }
+            ) { command, focus in
+                handleFolderKey(command, focus: focus, context: context, columns: columns)
+            }
+            .onChange(of: folderBarContent(context), initial: true) { _, content in
+                chrome.bar = content
+            }
+            .onChange(of: chrome.primaryRequest) { _, _ in
+                if let selection = context.selection { _ = folderOpen(selection, context: context) }
+            }
+            .onChange(of: chrome.actionsRequest) { _, _ in
+                toggleActionPanel()
+            }
+            .onChange(of: chrome.secondaryRequest) { _, _ in
+                _ = folderGoEnclosing(context: context)
+            }
+            .onChange(of: chrome.hintRequest) { _, _ in
+                setFolderView(context.settings.view.toggled)
+            }
+            .onChange(of: width) { _, _ in
+                folderGridColumns = FolderBrowserLogic.gridColumns(
+                    width: max(mainWidth - rem(32), rem(96)), iconSize: context.settings.iconSize)
+            }
+            .onChange(of: context.settings.iconSize) { _, size in
+                folderGridColumns = FolderBrowserLogic.gridColumns(
+                    width: max(mainWidth - rem(32), rem(96)), iconSize: size)
+            }
+            .onAppear {
+                folderGridColumns = FolderBrowserLogic.gridColumns(
+                    width: max(mainWidth - rem(32), rem(96)), iconSize: context.settings.iconSize)
+                if let preset = folderRenderState {
+                    if let location = preset.location, location != appState.folderBrowserLocation {
+                        controller.openFolderBrowser(location)
+                    }
+                    if let query = preset.query { titleQuery = query }
+                    if let selection = preset.selection { folderSelection = selection }
+                    folderExpanded = preset.expanded ?? []
+                }
+                titleQueryFocused = true
+                if let presetSearch { titleQuery = presetSearch }
+                switch openPanelOnAppear {
+                case .actions: openActionPanel()
+                case .chat: toggleChatPanel()
+                case .none: break
+                }
+                chrome.bar = folderBarContent(context)
+            }
+            .onDisappear {
+                chrome.chatPanelOpen = false
+            }
+            .onChange(of: chrome.chatPanelOpen) { _, open in
+                if !open && !panel.isOpen { titleQueryFocused = true }
+            }
+            .onChange(of: appState.folderBrowserLocation) { _, _ in
+                folderSelection = nil
+                folderExpanded = []
+            }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: NSLocale.currentLocaleDidChangeNotification)) { _ in
+            localeChangeVersion &+= 1
+        }
+        .alert("Rename meeting", isPresented: Binding(get: { renameTarget != nil }, set: { if !$0 { renameTarget = nil } })) {
+            TextField("Meeting title", text: $renameText)
+            Button("Rename") {
+                let title = renameText.trimmingCharacters(in: .whitespacesAndNewlines)
+                if let meeting = renameTarget, !title.isEmpty, title != meeting.title {
+                    controller.updateMeetingTitle(id: meeting.id, title: title)
+                    showToast("Renamed to \(title)")
+                }
+                renameTarget = nil
+            }
+            Button("Cancel", role: .cancel) { renameTarget = nil }
+        }
+        .alert("Delete Meeting", isPresented: Binding(get: { deleteTarget != nil }, set: { if !$0 { deleteTarget = nil } })) {
+            Button("Delete", role: .destructive) {
+                if let meeting = deleteTarget {
+                    controller.deleteMeeting(id: meeting.id)
+                    showToast("Deleted \(meeting.title)")
+                }
+                deleteTarget = nil
+            }
+            Button("Cancel", role: .cancel) { deleteTarget = nil }
+        } message: {
+            Text("Are you sure you want to delete this meeting? Saved notes, transcript, and any retained recording will be removed.")
+        }
+        .alert("New Folder", isPresented: Binding(get: { newFolderTarget != nil }, set: { if !$0 { newFolderTarget = nil } })) {
+            TextField("Folder name", text: $newFolderName)
+            Button("Create") {
+                let name = newFolderName.trimmingCharacters(in: .whitespacesAndNewlines)
+                if let meeting = newFolderTarget, !name.isEmpty {
+                    controller.createFolderAndMoveMeeting(name: name, meetingID: meeting.id)
+                    showToast("Moved to \(name)")
+                }
+                newFolderTarget = nil
+            }
+            Button("Cancel", role: .cancel) { newFolderTarget = nil }
+        } message: {
+            Text("Create a new folder and move this meeting into it.")
+        }
+    }
+
+    @ViewBuilder
+    private func folderBrowserMain(context: FolderContext, columns: [FolderBrowserColumn],
+                                   mainWidth: CGFloat, showsPane: Bool) -> some View {
+        switch context.settings.view {
+        case .icons:
+            folderIconGrid(context: context)
+        case .list:
+            folderListView(context: context, mainWidth: mainWidth)
+        case .columns:
+            FolderBrowserColumnView(
+                columns: columns,
+                selection: context.selection,
+                now: context.now,
+                onNavigate: { folderNavigate(to: $0) },
+                onSelect: { folderSelection = $0 },
+                onOpenMeeting: { controller.showMeetingDocument(id: $0) }
+            )
+        }
+    }
+
+    @ViewBuilder
+    private func folderPreviewPane(context: FolderContext) -> some View {
+        if let meeting = context.selectedMeeting {
+            MeetingsDetailPane(
+                meeting: meeting,
+                event: nil,
+                folders: appState.folders,
+                controller: controller,
+                onCopySummary: { copySummary($0) }
+            )
+        } else if let folder = context.selectedFolder {
+            FolderSummaryDetail(summary: folder, now: context.now) { id in
+                controller.showMeetingDocument(id: id)
+            }
+        } else {
+            Text("Nothing selected")
+                .font(MuesliTheme.callout())
+                .foregroundStyle(MuesliTheme.textTertiary)
+                .padding(.horizontal, rem(18))
+                .padding(.vertical, rem(16))
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                .background(MuesliTheme.backgroundBase)
+        }
+    }
+
+    // MARK: FOLDER ICON VIEW
+
+    private func folderGridItems(_ context: FolderContext) -> [FolderGridItem] {
+        var items: [FolderGridItem] = []
+        for folder in context.entries.folders {
+            let key: FolderBrowserItem = folder.id.map { .folder($0) } ?? .unfiled
+            items.append(FolderGridItem(id: folderGridID(key), item: key, folder: folder, meeting: nil))
+        }
+        if let unfiled = context.entries.unfiled {
+            items.append(FolderGridItem(id: "unfiled", item: .unfiled, folder: unfiled, meeting: nil))
+        }
+        return items
+    }
+
+    private func folderMeetingGridItems(_ context: FolderContext) -> [FolderGridItem] {
+        context.entries.meetings.map { meeting in
+            FolderGridItem(id: "meeting-\(meeting.id)", item: .meeting(meeting.id), folder: nil, meeting: meeting)
+        }
+    }
+
+    @ViewBuilder
+    private func folderIconGrid(context: FolderContext) -> some View {
+        let folderWidth = context.settings.iconSize.width
+        let cellWidth = context.settings.iconSize.cellWidth
+        let meetingWidth: CGFloat = folderWidth >= 120 ? 84 : (folderWidth >= 64 ? 56 : 40)
+        let folderItems = folderGridItems(context)
+        let meetingItems = folderMeetingGridItems(context)
+        ScrollView {
+            VStack(alignment: .leading, spacing: rem(14)) {
+                if context.entries.isEmpty {
+                    folderEmptyState(context: context)
+                } else {
+                    if !folderItems.isEmpty {
+                        if !context.entries.folders.isEmpty {
+                            folderSectionLabel("Folders", count: context.entries.folders.count, note: nil)
+                        }
+                        MuesliTileGrid(
+                            items: folderItems,
+                            selection: Binding(
+                                get: { context.selection.map { folderGridID($0) } },
+                                set: { id in if let id, let item = folderItems.first(where: { $0.id == id }) { folderSelection = item.item } }
+                            ),
+                            columns: folderGridColumns,
+                            itemWidth: cellWidth,
+                            spacing: rem(4),
+                            rowSpacing: rem(14),
+                            accessibilityLabel: { item in
+                                item.folder.map { FolderBrowserLogic.tileAccessibilityLabel($0, now: context.now) } ?? ""
+                            },
+                            media: { item, state in
+                                if let folder = item.folder {
+                                    FolderTile(summary: folder, width: folderWidth, state: state)
+                                }
+                            },
+                            label: { item, state in
+                                if let folder = item.folder {
+                                    FolderTileLabel(text: folder.name, state: state)
+                                }
+                            },
+                            meta: { item, _ in
+                                if let folder = item.folder {
+                                    FolderTileMeta(text: FolderBrowserLogic.tileInfoLabel(folder))
+                                }
+                            },
+                            onSelect: { item in folderSelection = item.item },
+                            onOpen: { item in _ = folderOpen(item.item, context: context) }
+                        )
+                    }
+                    if !meetingItems.isEmpty {
+                        folderSectionLabel(
+                            "Meetings", count: meetingItems.count,
+                            note: context.entries.folders.isEmpty ? "Sorted by \(context.settings.sort.key.label.lowercased())" : nil)
+                        MuesliTileGrid(
+                            items: meetingItems,
+                            selection: Binding(
+                                get: { context.selection.map { folderGridID($0) } },
+                                set: { id in if let id, let item = meetingItems.first(where: { $0.id == id }) { folderSelection = item.item } }
+                            ),
+                            columns: folderGridColumns,
+                            itemWidth: cellWidth,
+                            spacing: rem(4),
+                            rowSpacing: rem(14),
+                            accessibilityLabel: { item in
+                                guard let meeting = item.meeting else { return "" }
+                                let date = MeetingBrowserLogic.parseDate(meeting.startTime)
+                                let when = date.map { FolderBrowserLogic.shortDate($0, now: context.now) } ?? ""
+                                return "\(meeting.title), \(when)"
+                            },
+                            media: { item, state in
+                                if let meeting = item.meeting {
+                                    MeetingThumbnail(duration: meeting.durationSeconds, width: meetingWidth, state: state)
+                                }
+                            },
+                            label: { item, state in
+                                if let meeting = item.meeting {
+                                    FolderTileLabel(text: meeting.title, state: state)
+                                }
+                            },
+                            meta: { item, _ in
+                                if let meeting = item.meeting {
+                                    let date = MeetingBrowserLogic.parseDate(meeting.startTime)
+                                    FolderTileMeta(text: date.map { FolderBrowserLogic.shortDate($0, now: context.now) } ?? "")
+                                }
+                            },
+                            onSelect: { item in folderSelection = item.item },
+                            onOpen: { item in _ = folderOpen(item.item, context: context) }
+                        )
+                    }
+                }
+            }
+            .padding(.horizontal, rem(16))
+            .padding(.top, rem(14))
+            .padding(.bottom, rem(24))
+            .frame(maxWidth: .infinity, alignment: .topLeading)
+        }
+    }
+
+    private func folderSectionLabel(_ title: String, count: Int, note: String?) -> some View {
+        HStack(spacing: rem(6)) {
+            Text(title.uppercased())
+                .font(MuesliTheme.font(size: 11, weight: .semibold))
+                .tracking(0.6)
+                .foregroundStyle(MuesliTheme.textTertiary)
+            Text("\(count)")
+                .font(MuesliTheme.font(size: 11, weight: .medium))
+                .monospacedDigit()
+                .foregroundStyle(MuesliTheme.textTertiary)
+            Rectangle()
+                .fill(MuesliTheme.listHairline)
+                .frame(height: 1)
+            if let note {
+                Text(note)
+                    .font(MuesliTheme.metadata())
+                    .foregroundStyle(MuesliTheme.textTertiary)
+                    .lineLimit(1)
+            }
+        }
+        .frame(height: rem(20))
+    }
+
+    @ViewBuilder
+    private func folderEmptyState(context: FolderContext) -> some View {
+        let searching = !titleQuery.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        MuesliEmptyState(
+            symbol: searching ? "magnifyingglass" : (context.location == .library ? "folder" : "tray"),
+            title: searching ? "No meetings match" : (context.location == .library ? "No folders yet" : "Empty folder"),
+            detail: searching
+                ? "Try another title."
+                : (context.location == .library
+                    ? "Create a folder in the sidebar or move a meeting into one."
+                    : "Nothing is filed here yet.")
+        ) { EmptyView() }
+        .padding(.vertical, MuesliTheme.spacing32)
+        .frame(maxWidth: .infinity)
+    }
+
+    // MARK: FOLDER LIST VIEW
+
+    @ViewBuilder
+    private func folderListView(context: FolderContext, mainWidth: CGFloat) -> some View {
+        let layout = MuesliInlineTableLayout.layout(
+            FolderBrowserLogic.listColumns,
+            tableWidth: max(mainWidth - rem(16), rem(240)),
+            scale: MuesliTheme.zoom.factor)
+        let rows = FolderBrowserLogic.listRows(
+            entries: context.entries,
+            folders: appState.folders,
+            summaries: context.summaries,
+            expanded: folderExpanded,
+            sort: context.settings.sort)
+        let activeColumn = FolderListColumn.allCases.first { $0.sortKey == context.settings.sort.key }
+        VStack(spacing: 0) {
+            MuesliTableHeader(
+                layout: layout,
+                activeKey: activeColumn,
+                ascending: context.settings.sort.ascending,
+                onSort: { column in
+                    setFolderSort(FolderBrowserLogic.headerClick(column.sortKey, current: context.settings.sort))
+                }
+            )
+            if rows.isEmpty {
+                ScrollView { folderEmptyState(context: context) }
+            } else {
+                ScrollView {
+                    LazyVStack(alignment: .leading, spacing: rem(1)) {
+                        ForEach(rows) { row in
+                            FolderBrowserListRowView(
+                                row: row,
+                                layout: layout,
+                                now: context.now,
+                                isSelected: context.selection == row.item,
+                                onSelect: { folderSelection = row.item },
+                                onOpen: { _ = folderOpen(row.item, context: context) },
+                                onToggleDisclosure: {
+                                    if let id = row.summary?.id { toggleFolderExpanded(id) }
+                                }
+                            )
+                        }
+                    }
+                    .padding(.vertical, rem(4))
+                }
+            }
+        }
+        .padding(.horizontal, rem(8))
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    }
+
+    private func toggleFolderExpanded(_ id: Int64) {
+        if folderExpanded.contains(id) {
+            folderExpanded.remove(id)
+        } else {
+            folderExpanded.insert(id)
+        }
+    }
+
+    // MARK: FOLDER NAVIGATION AND TOOLBAR
+
+    private func folderNavigate(to location: MeetingsFolderLocation) {
+        folderSelection = nil
+        folderExpanded = []
+        folderTypePrefix = ""
+        controller.openFolderBrowser(location)
+    }
+
+    private func folderStepBack() {
+        folderSelection = nil
+        folderExpanded = []
+        controller.folderBrowserBack()
+    }
+
+    private func folderStepForward() {
+        folderSelection = nil
+        folderExpanded = []
+        controller.folderBrowserForward()
+    }
+
+    private func folderGoEnclosing(context: FolderContext) -> Bool {
+        guard let up = FolderBrowserLogic.enclosing(of: context.location, folders: appState.folders) else {
+            return false
+        }
+        let cameFrom = context.location
+        folderNavigate(to: up)
+        if case .folder(let id) = cameFrom { folderSelection = .folder(id) }
+        return true
+    }
+
+    private func folderOpen(_ item: FolderBrowserItem, context: FolderContext) -> Bool {
+        switch item {
+        case .folder(let id):
+            folderNavigate(to: .folder(id))
+            return true
+        case .unfiled:
+            folderNavigate(to: .unfiled)
+            return true
+        case .meeting(let id):
+            controller.showMeetingDocument(id: id)
+            return true
+        }
+    }
+
+    private func folderCrumbSections(_ crumb: FolderBrowserCrumb, context: FolderContext) -> [MuesliActionSection] {
+        let choices = FolderBrowserLogic.menuChoices(
+            for: crumb, location: context.location, folders: appState.folders, summaries: context.summaries)
+        guard !choices.isEmpty else { return [] }
+        let actions = choices.map { choice in
+            MuesliAction(
+                id: "crumb-\(folderGridID(folderItem(for: choice.location)))",
+                title: choice.title,
+                symbol: choice.isChosen ? "checkmark" : (choice.location == .unfiled ? "tray" : "folder"),
+                isChosen: choice.isChosen
+            ) {
+                folderNavigate(to: choice.location)
+            }
+        }
+        return [MuesliActionSection(id: "crumb-\(crumb.id)-folders",
+                                    title: crumb.kind == .root ? "Meetings" : crumb.title,
+                                    actions: actions)]
+    }
+
+    private func folderItem(for location: MeetingsFolderLocation) -> FolderBrowserItem {
+        switch location {
+        case .library: return .unfiled
+        case .folder(let id): return .folder(id)
+        case .unfiled: return .unfiled
+        }
+    }
+
+    private var folderViewSwitch: some View {
+        let settings = folderSettings(for: effectiveFolderLocation)
+        return MuesliSegmentedSwitch(
+            options: FolderBrowserViewMode.allCases,
+            selection: Binding(get: { settings.view }, set: { setFolderView($0) }),
+            accessibilityLabel: "View",
+            selectedKind: .tinted,
+            size: .compact,
+            title: { _ in "" },
+            symbol: { $0.symbol },
+            accessibilityTitle: { $0.label }
+        )
+        .help("View: icons, list or columns (⌃⌘1, ⌃⌘2, ⌃⌘3)")
+    }
+
+    private func folderSortChip(compact: Bool) -> some View {
+        let settings = folderSettings(for: effectiveFolderLocation)
+        return MuesliSortChip(
+            itemID: "folder-sort-chip",
+            title: settings.sort.key.label,
+            ascending: settings.sort.ascending,
+            sections: folderSortMenuSections(settings.sort),
+            compact: compact
+        )
+    }
+
+    private func folderSortMenuSections(_ sort: FolderSort) -> [MuesliActionSection] {
+        let keys = FolderSortKey.allCases.map { key in
+            MuesliAction(
+                id: "folder-sort-\(key.rawValue)",
+                title: key.label,
+                symbol: sort.key == key ? "checkmark" : key.symbol,
+                isChosen: sort.key == key
+            ) {
+                setFolderSort(FolderSort(key: key, ascending: key == sort.key ? sort.ascending : key.defaultAscending))
+            }
+        }
+        let directions = [true, false].map { ascending in
+            MuesliAction(
+                id: "folder-order-\(ascending ? "asc" : "desc")",
+                title: sort.key.directionLabel(ascending: ascending),
+                symbol: sort.ascending == ascending ? "checkmark" : (ascending ? "arrow.up" : "arrow.down"),
+                isChosen: sort.ascending == ascending
+            ) {
+                setFolderSort(FolderSort(key: sort.key, ascending: ascending))
+            }
+        }
+        return [
+            MuesliActionSection(id: "sort-by", title: "Sort by", actions: keys),
+            MuesliActionSection(id: "order", title: "Order", actions: directions),
+        ]
+    }
+
+    // MARK: FOLDER ACTION PANEL AND BAR
+
+    private func folderActionSections(context: FolderContext) -> [MuesliActionSection] {
+        var sections: [MuesliActionSection] = []
+        if let meeting = context.selectedMeeting {
+            sections.append(contentsOf: meetingSections(meeting))
+        }
+        sections.append(MuesliActionSection(id: "view", title: "View", actions: folderViewActions(context)))
+        sections.append(MuesliActionSection(id: "sort-by", title: "Sort by",
+                                            actions: folderSortMenuSections(context.settings.sort).first?.actions ?? []))
+        sections.append(MuesliActionSection(id: "order", title: "Order",
+                                            actions: folderSortMenuSections(context.settings.sort).last?.actions ?? []))
+        let sizes = FolderIconSize.allCases.map { size in
+            MuesliAction(
+                id: "folder-size-\(size.rawValue)",
+                title: size.label,
+                symbol: context.settings.iconSize == size ? "checkmark" : "square",
+                isChosen: context.settings.iconSize == size
+            ) {
+                setFolderIconSize(size)
+            }
+        }
+        sections.append(MuesliActionSection(id: "icon-size", title: "Icon size", actions: sizes))
+        sections.append(MuesliActionSection(id: "defaults", actions: [
+            MuesliAction(id: "folder-use-defaults", title: "Use as defaults", symbol: "pin") {
+                useFolderSettingsAsDefaults()
+            },
+        ]))
+        sections.append(MuesliActionSection(id: "screen", title: "Meetings", actions: screenActions()))
+        return sections
+    }
+
+    private func folderViewActions(_ context: FolderContext) -> [MuesliAction] {
+        var actions = FolderBrowserViewMode.allCases.map { mode in
+            MuesliAction(
+                id: "folder-view-\(mode.rawValue)",
+                title: mode.label,
+                symbol: mode == context.settings.view ? "checkmark" : mode.symbol,
+                shortcut: mode.shortcut,
+                isChosen: mode == context.settings.view
+            ) {
+                setFolderView(mode)
+            }
+        }
+        actions.append(MuesliAction(id: "group-by-date", title: "Group by Date", symbol: "calendar",
+                                    shortcut: MeetingsBottomEdge.groupingShortcut) {
+            grouping = .date
+        })
+        actions.append(MuesliAction(id: "group-by-folder", title: "Group by Folder", symbol: "checkmark",
+                                    isChosen: true) {
+            grouping = .folder
+        })
+        return actions
+    }
+
+    private func folderActionPanelOverlay(_ context: FolderContext) -> some View {
+        let root = folderActionSections(context: context)
+        return ZStack(alignment: .bottomTrailing) {
+            Color.clear
+                .contentShape(Rectangle())
+                .onTapGesture { closeActionPanel() }
+                .accessibilityHidden(true)
+            MuesliActionPanel(
+                pageTitle: panel.pageTitle,
+                sections: panel.visibleSections(root: root),
+                selectedID: panel.selectedID(root: root),
+                query: $panel.query,
+                onRun: { run($0) }
+            )
+            .padding(.trailing, rem(8))
+            .padding(.bottom, rem(6))
+        }
+        .onChange(of: panel.query) { _, _ in panel.selection = nil }
+    }
+
+    private func folderBarContent(_ context: FolderContext) -> MeetingsActionBarContent {
+        let enclosing = FolderBrowserLogic.enclosing(of: context.location, folders: appState.folders)
+        let primary: String? = context.selection.map { item in
+            switch item {
+            case .meeting: return "Open meeting"
+            case .folder, .unfiled: return "Open"
+            }
+        }
+        return MeetingsActionBarContent(
+            title: context.locationTitle,
+            detail: FolderBrowserLogic.locationDetail(
+                location: context.location, summaries: context.summaries,
+                folders: appState.folders, totalMeetings: appState.totalMeetingCount),
+            toast: toast,
+            hintLabel: "View",
+            hintShortcut: context.settings.view.shortcut,
+            secondaryLabel: enclosing == nil ? nil : "Enclosing folder",
+            secondaryShortcut: enclosing == nil ? nil : FolderBrowserLogic.enclosingShortcut,
+            primaryLabel: primary
+        )
+    }
+
+    // MARK: FOLDER TODAY LINE
+
+    private func folderTodayOverview(now: Date, location: MeetingsFolderLocation) -> TodayOverview? {
+        guard titleQuery.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
+        switch location {
+        case .library:
+            return TodayOverviewLogic.overview(
+                meetings: scopedMeetings,
+                upcoming: appState.visibleUpcomingCalendarEvents,
+                now: now,
+                calendar: .current
+            )
+        case .folder:
+            let overview = TodayOverviewLogic.overview(meetings: scopedMeetings, upcoming: [], now: now, calendar: .current)
+            return overview.isEmpty ? nil : overview
+        case .unfiled:
+            let known = Set(appState.folders.map(\.id))
+            let loose = appState.meetingRows.filter { meeting in
+                guard let folderID = meeting.folderID else { return true }
+                return !known.contains(folderID)
+            }
+            let overview = TodayOverviewLogic.overview(meetings: loose, upcoming: [], now: now, calendar: .current)
+            return overview.isEmpty ? nil : overview
+        }
+    }
+
+    private func folderJoinNext(context: FolderContext) -> Bool {
+        let upcoming = context.location == .library ? appState.visibleUpcomingCalendarEvents : []
+        let overview = TodayOverviewLogic.overview(
+            meetings: scopedMeetings, upcoming: upcoming, now: context.now, calendar: .current)
+        guard let card = overview.cards.first(where: { $0.kind == .live })
+            ?? overview.cards.first(where: { $0.kind == .upcoming })
+            ?? overview.cards.last else { return false }
+        if let event = card.event {
+            switch eventPrimary(event) {
+            case .join(let action):
+                guard let url = event.meetingURL else { return false }
+                performJoinAction(action, for: event, meetingURL: url)
+                return true
+            case .addToMeetings:
+                controller.createMeetingFromCalendarEvent(event, folderID: appState.selectedFolderID)
+                showToast("Added \(event.title)")
+                return true
+            }
+        }
+        if case .meeting(let id) = card.id {
+            controller.showMeetingDocument(id: id)
+            return true
+        }
+        return false
+    }
+
+    // MARK: FOLDER KEYBOARD
+
+    private func folderTypeSelect(_ characters: String, context: FolderContext) -> Bool {
+        guard !characters.isEmpty,
+              characters.allSatisfy({ $0.isLetter || $0.isNumber || $0 == " " }) else { return false }
+        if Date().timeIntervalSince(folderTypeLastAt) > 1.0 { folderTypePrefix = "" }
+        folderTypeLastAt = Date()
+        folderTypePrefix += characters
+        let items = context.entries.items
+        let titles = items.map { item -> String in
+            switch item {
+            case .folder(let id): return appState.folders.first { $0.id == id }?.name ?? ""
+            case .unfiled: return "Unfiled"
+            case .meeting(let id): return context.meetingsByID[id]?.title ?? ""
+            }
+        }
+        let current = context.selection.flatMap { items.firstIndex(of: $0) }
+        guard let index = FolderBrowserLogic.typeSelectIndex(titles: titles, prefix: folderTypePrefix, from: current) else {
+            return true
+        }
+        folderSelection = items[index]
+        return true
+    }
+
+    private func folderMove(_ offset: Int, context: FolderContext) -> Bool {
+        switch context.settings.view {
+        case .icons:
+            let items = context.entries.items
+            guard !items.isEmpty else { return false }
+            let current = context.selection.flatMap { items.firstIndex(of: $0) }
+            let direction: MuesliTileGridDirection = offset < 0 ? .up : .down
+            if let next = FolderBrowserLogic.movedIndex(current, count: items.count, columns: folderGridColumns, direction: direction) {
+                folderSelection = items[next]
+            }
+            return true
+        case .list:
+            let rows = FolderBrowserLogic.listRows(
+                entries: context.entries, folders: appState.folders, summaries: context.summaries,
+                expanded: folderExpanded, sort: context.settings.sort)
+            let order = rows.map(\.item)
+            guard !order.isEmpty else { return false }
+            if let next = MuesliListSelection.moved(context.selection, in: order, by: offset) {
+                folderSelection = next
+            }
+            return true
+        case .columns:
+            let order = context.entries.items
+            guard !order.isEmpty else { return false }
+            if let next = MuesliListSelection.moved(context.selection, in: order, by: offset) {
+                folderSelection = next
+            }
+            return true
+        }
+    }
+
+    private func folderLeftArrow(context: FolderContext) -> Bool {
+        switch context.settings.view {
+        case .icons:
+            let items = context.entries.items
+            guard !items.isEmpty else { return false }
+            let current = context.selection.flatMap { items.firstIndex(of: $0) }
+            if let next = FolderBrowserLogic.movedIndex(current, count: items.count, columns: folderGridColumns, direction: .left) {
+                folderSelection = items[next]
+            }
+            return true
+        case .list:
+            guard let selection = context.selection, case .folder(let id) = selection else { return false }
+            if folderExpanded.contains(id) {
+                toggleFolderExpanded(id)
+                return true
+            }
+            guard let folder = appState.folders.first(where: { $0.id == id }),
+                  let parentID = folder.parentID,
+                  appState.folders.contains(where: { $0.id == parentID }) else { return false }
+            folderSelection = .folder(parentID)
+            return true
+        case .columns:
+            return folderGoEnclosing(context: context)
+        }
+    }
+
+    private func folderRightArrow(context: FolderContext) -> Bool {
+        switch context.settings.view {
+        case .icons:
+            let items = context.entries.items
+            guard !items.isEmpty else { return false }
+            let current = context.selection.flatMap { items.firstIndex(of: $0) }
+            if let next = FolderBrowserLogic.movedIndex(current, count: items.count, columns: folderGridColumns, direction: .right) {
+                folderSelection = items[next]
+            }
+            return true
+        case .list:
+            guard let selection = context.selection, case .folder(let id) = selection else { return false }
+            guard appState.folders.contains(where: { $0.parentID == id }) else { return false }
+            if !folderExpanded.contains(id) {
+                toggleFolderExpanded(id)
+                return true
+            }
+            return false
+        case .columns:
+            guard let selection = context.selection else { return false }
+            switch selection {
+            case .folder, .unfiled: return folderOpen(selection, context: context)
+            case .meeting: return false
+            }
+        }
+    }
+
+    private func handleFolderKey(_ command: MuesliListCommand, focus: MuesliKeyRouting.Focus,
+                                 context: FolderContext, columns: [FolderBrowserColumn]) -> Bool {
+        if MuesliContextMenuCoordinator.isAnyOpen { return false }
+        let root = folderActionSections(context: context)
+        if panel.isOpen { return handlePanelKey(command, root: root) }
+        switch command {
+        case .moveUp: return folderMove(-1, context: context)
+        case .moveDown: return folderMove(1, context: context)
+        case .activate:
+            guard let selection = context.selection else { return false }
+            return folderOpen(selection, context: context)
+        case .escape:
+            if chrome.chatPanelOpen { chrome.chatPanelOpen = false; titleQueryFocused = true; return true }
+            if !titleQuery.isEmpty { titleQuery = ""; return true }
+            return false
+        case .itemMenu:
+            return false
+        case .shortcut(let shortcut):
+            if shortcut == MeetingsBottomEdge.askShortcut { controller.showMeetingChatWindow(); return true }
+            if focus == .multiLineEditor { return false }
+            if shortcut == MeetingsBottomEdge.actionsShortcut { toggleActionPanel(); return true }
+            if shortcut == MeetingsBottomEdge.todayShortcut { return folderJoinNext(context: context) }
+            if shortcut == FolderBrowserTodayLine.showTodayShortcut { grouping = .date; return true }
+            if shortcut == FolderBrowserLogic.backShortcut { folderStepBack(); return true }
+            if shortcut == FolderBrowserLogic.forwardShortcut { folderStepForward(); return true }
+            if shortcut == FolderBrowserLogic.enclosingShortcut { return folderGoEnclosing(context: context) }
+            if shortcut == FolderBrowserLogic.openShortcut {
+                guard let selection = context.selection else { return false }
+                return folderOpen(selection, context: context)
+            }
+            if shortcut == .leftArrow { return folderLeftArrow(context: context) }
+            if shortcut == .rightArrow { return folderRightArrow(context: context) }
+            if let action = MuesliActionPanelLogic.action(for: shortcut, in: root) {
+                run(action)
+                return true
+            }
+            return false
+        }
+    }
+
 }
 
 

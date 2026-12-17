@@ -55,13 +55,13 @@ The page's Import opens a JSON file panel and reports added, updated and skipped
 | File | Layer | Role |
 |---|---|---|
 | `muesli-native/sources/muesli-native-app/meeting-templates-manager-view.swift` | Handler | line 52: MeetingTemplatesManagerView draws the list, the editor and the file panels |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 4461: createCustomMeetingTemplate stores a new custom template |
+| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 4463: createCustomMeetingTemplate stores a new custom template |
 | `muesli-native/sources/muesli-native-app/meeting-templates-view.swift` | Handler | line 420: TemplatesPage draws the list, detail, editor, preview, file panels and banners |
 | `muesli-native/sources/muesli-native-app/meeting-templates-view.swift` | Handler | line 14: MeetingTemplatesPageLogic holds the pure duplicate, reorder, dirty, validation, selection, list order, heading and copy helpers |
 | `muesli-native/sources/muesli-native-app/muesli-form-parts.swift` | Handler | Shared form section header, callout, insert tag group and popover title |
 | `muesli-native/sources/muesli-native-app/muesli-item-context-menu.swift` | Handler | MuesliMenuButton opens the Menu panel from a primary click for Start from a starter |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 4527: duplicateCustomMeetingTemplate and the move helpers update the custom template array |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 7207: showMeetingTemplatesManager selects the Templates destination |
+| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 4529: duplicateCustomMeetingTemplate and the move helpers update the custom template array |
+| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 7232: showMeetingTemplatesManager selects the Templates destination |
 | `muesli-native/sources/muesli-native-app/meeting-template-file-operations.swift` | Handler | Runs the import and export tasks and reports the result |
 | `muesli-native/sources/muesli-native-app/sidebar-order.swift` | Handler | line 12: SidebarOrder places Templates under Library beside Meetings |
 | `muesli-native/sources/muesli-native-app/meeting-templates-manager-view.swift` | Handler | line 52: MeetingTemplatesManagerView remains the Chat skill editor sheet |

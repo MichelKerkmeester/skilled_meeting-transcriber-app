@@ -1,0 +1,229 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/087-finder-folder-browser",
+  "spec_folder": "system/010-app-fork-improvements/087-finder-folder-browser",
+  "parent_id": "system/010-app-fork-improvements",
+  "children_ids": [],
+  "migrated": true,
+  "migration_source": "legacy",
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "finder folder browser",
+      "folder browser",
+      "folder mode",
+      "timeline folder tile",
+      "path bar menus",
+      "phase 87",
+      "folder browser plan",
+      "finder folder browser plan",
+      "phase 87 plan",
+      "folder browser tasks",
+      "finder folder browser tasks",
+      "phase 87 tasks"
+    ],
+    "key_topics": [
+      "finder",
+      "folder",
+      "browser",
+      "mode",
+      "timeline",
+      "tile",
+      "path",
+      "bar",
+      "menus",
+      "phase",
+      "plan",
+      "tasks"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      "research/research.md",
+      "round-2/decision.md",
+      "round-4/decision.md",
+      "round-4/scripts/generate.py",
+      "round-2/scripts/generate.py"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "goal.md",
+        "kind": "doc",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "research.md",
+        "kind": "doc",
+        "path": "research/research.md",
+        "source": "derived"
+      },
+      {
+        "name": "decision.md",
+        "kind": "doc",
+        "path": "round-2/decision.md",
+        "source": "derived"
+      },
+      {
+        "name": "generate.py",
+        "kind": "file",
+        "path": "round-4/scripts/generate.py",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "User Request The",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement Folder",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Purpose Make Folder",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Measured Behavior",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "In Scope",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Swift Testing",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Overview The",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "text",
+        "kind": "technology",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "the",
+        "kind": "key_phrase",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Notation",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Folder Browser",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Completion Criteria",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "Folder mode drew one flat section per folder: a sidebar folder click filtered the page to that folder with no path, no siblings and no way back, folders spilled their meetings onto the page, every folder was a list header rather than something to open, and a folder with more than a few meetings pushed the rest of the library off screen",
+    "created_at": "2026-12-17T22:30:00Z",
+    "last_save_at": "2026-12-17T21:36:47.627Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      "research/research.md"
+    ],
+    "source_fingerprint": "sha256:d27265ebe659d087396fbcffae2c50bd5eb23f8cb8d42f8d2cacfd3fc91f114b",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "737b93ca16eabe9b2e59d3a545cbab1644353a6320c0652a6cded9ea0a403652",
+      "plan.md": "0d7cdeba9e392031ca46c310ac8a577cf3f67f1c76558e8ec311650ef8eca80c",
+      "tasks.md": "012fdeb93c5f26f5a44f7fc55b7bca65a215ded2b5513e629f2d582c5addb27d",
+      "implementation-summary.md": "8bc8ba19834a2d7d3c0c08c1b0ce02392bcf221c6d2c3e210d2b375835941f08",
+      "research/research.md": "3bfd6cd5bc0fde6dd94f2e1921bf4f77aec696eb4aced984d57bc1407dcb65c8"
+    },
+    "last_active_at": null
+  }
+}

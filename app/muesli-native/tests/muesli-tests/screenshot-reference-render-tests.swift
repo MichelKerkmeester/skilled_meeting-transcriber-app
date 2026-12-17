@@ -192,6 +192,11 @@ final class Fixture {
     var groupingGrandchildFolderID: Int64?
     /// The folder sections the Meetings list draws folded, for the collapsed section picture.
     var collapsedSections: Set<String>?
+    /// What the folder browser renders pin: view, sort, icon size, selection and folds.
+    var browserRender: MeetingsFolderBrowserRenderState?
+    /// Folders and meetings seeded for the folder browser pictures, removed again by reset.
+    private var browserSeededFolderIDs: [Int64] = []
+    private var browserSeededMeetingIDs: [Int64] = []
     /// The model the Models page selects as it appears.
     var modelsSelection: ModelsListEntry.Kind?
     /// A chip menu the Models page draws open, for the row picture.
@@ -731,6 +736,16 @@ final class Fixture {
             groupingMovedMeetingParentID = nil
             controller.syncAppState()
         }
+        if !browserSeededMeetingIDs.isEmpty {
+            for id in browserSeededMeetingIDs { try? store.deleteMeeting(id: id) }
+            browserSeededMeetingIDs = []
+        }
+        for id in browserSeededFolderIDs.reversed() { try? store.deleteFolder(id: id) }
+        browserSeededFolderIDs = []
+        if browserRender != nil || state.folderBrowserLocation != .library {
+            state.folderBrowserHistory = FolderBrowserHistory()
+        }
+        browserRender = nil
         UserDefaults.standard.removeObject(forKey: MeetingsListLogic.groupingKey)
         state.selectedFolderID = nil
         state.selectedMeetingID = nil
@@ -1020,6 +1035,7 @@ final class Fixture {
                 .environment(\.meetingsTodayFinishedExpanded, finishedExpanded)
                 .environment(\.meetingsListRenderSelection, renderSelection)
                 .environment(\.meetingsListCollapsedSections, collapsedSections)
+                .environment(\.meetingsFolderBrowserRender, browserRender)
                 .environment(\.meetingsListOpenPanel, openPanel)
                 .environment(\.chatPanelRenderExpanded, chatPanelExpanded)
                 .environment(\.meetingsListOpenPanelQuery, openPanelQuery)
@@ -1169,6 +1185,101 @@ final class Fixture {
         controller.moveMeeting(id: openMeetingID, toFolder: folderID)
         movedOpenMeeting = true
         controller.showMeetingsHome(folderID: folderID)
+    }
+
+    /// Seeds the invented folders and meetings the folder browser pictures draw, on the fixture
+    /// day: recent meetings across the last eight weeks in every folder, an empty folder and a
+    /// subfolder, with invented participants. Removed again by reset.
+    func seedFolderBrowser() {
+        let now = Self.base.addingTimeInterval(1_800)
+        let top = ["Product launch", "Design reviews", "Hiring", "Archive"]
+        for name in top where !appState.folders.contains(where: { $0.name == name && $0.parentID == nil }) {
+            if let id = try? store.createFolder(name: name) { browserSeededFolderIDs.append(id) }
+        }
+        controller.syncAppState()
+        let clientID = appState.folders.first { $0.name == "Client projects" }?.id
+        var workshopID: Int64? = appState.folders.first { $0.name == "Workshops" }?.id
+        if workshopID == nil, let clientID, let id = try? store.createFolder(name: "Workshops", parentID: clientID) {
+            browserSeededFolderIDs.append(id)
+            workshopID = id
+        }
+        let folder = { (name: String) -> Int64? in self.appState.folders.first { $0.name == name }?.id }
+        let people = ["Avery Quinn", "Jordan Vale", "Sam Ortega", "Riley Park", "Casey Moreno", "Harper Ines"]
+        func seed(_ title: String, minutesAgo: Double, minutes: Double, folderID: Int64?, with peopleCount: Int) {
+            let start = now.addingTimeInterval(-minutesAgo * 60)
+            guard let id = try? store.insertMeeting(
+                title: title, calendarEventID: nil, startTime: start,
+                endTime: start.addingTimeInterval(minutes * 60), rawTranscript: "",
+                formattedNotes: "## Summary\nDiscussed the launch checklist and next steps.\n\n## Action items\n- [ ] Send the notes.",
+                micAudioPath: nil, systemAudioPath: nil, folderID: folderID) else { return }
+            browserSeededMeetingIDs.append(id)
+            for index in 0..<peopleCount {
+                try? store.attachMeetingParticipant(meetingID: id, participant: MeetingParticipantDraft(
+                    participantIdentifier: "fixture-browser-\(id)-\(index)", displayName: people[index % people.count]))
+            }
+        }
+        let day = 1_440.0
+        let launch = [
+            ("Launch readiness review", 60.0, 55.0, 5), ("Pricing follow-up", day * 2, 40.0, 4),
+            ("Roadmap review", day * 4, 25.0, 5), ("Partner launch sync", day * 8, 48.0, 3),
+            ("Messaging workshop", day * 14, 30.0, 4), ("Beta feedback round", day * 21, 20.0, 3),
+            ("Launch checklist", day * 29, 35.0, 4), ("Positioning review", day * 43, 45.0, 2),
+        ]
+        for (title, ago, minutes, count) in launch {
+            seed(title, minutesAgo: ago, minutes: minutes, folderID: folder("Product launch"), with: count)
+        }
+        let reviews = [
+            ("Settings design crit", day, 35.0, 3), ("Onboarding review", day * 4, 20.0, 4),
+            ("Notes layout review", day * 11, 50.0, 5), ("Search review", day * 20, 25.0, 3),
+            ("Player review", day * 32, 40.0, 2),
+        ]
+        for (title, ago, minutes, count) in reviews {
+            seed(title, minutesAgo: ago, minutes: minutes, folderID: folder("Design reviews"), with: count)
+        }
+        let hiring = [("Hiring sync", day * 6, 30.0, 3), ("Portfolio review", day * 18, 45.0, 4), ("Interview debrief", day * 39, 20.0, 3)]
+        for (title, ago, minutes, count) in hiring {
+            seed(title, minutesAgo: ago, minutes: minutes, folderID: folder("Hiring"), with: count)
+        }
+        let client = [("Client kickoff follow-up", day * 3, 35.0, 4), ("Client pricing call", day * 12, 25.0, 3)]
+        for (title, ago, minutes, count) in client {
+            seed(title, minutesAgo: ago, minutes: minutes, folderID: clientID, with: count)
+        }
+        let workshops = [("Workshop planning", day * 2, 40.0, 4), ("Workshop retro", day * 16, 30.0, 3)]
+        for (title, ago, minutes, count) in workshops {
+            seed(title, minutesAgo: ago, minutes: minutes, folderID: workshopID, with: count)
+        }
+        controller.syncAppState()
+    }
+
+    /// Folder mode for the folder browser pictures: the seeded tree, the chosen view, and
+    /// optionally a browsed folder, selection, expanded folders and search.
+    func showFolderBrowser(_ mode: FolderBrowserViewMode? = nil, folder: String? = nil,
+                           selection: FolderBrowserItem? = nil, expanded: Set<Int64>? = nil,
+                           query: String? = nil) {
+        todayNow = Self.base.addingTimeInterval(1_800)
+        seedFolderBrowser()
+        browserRender = MeetingsFolderBrowserRenderState(view: mode, selection: selection, expanded: expanded, query: query)
+        UserDefaults.standard.set(MeetingsGrouping.folder.rawValue, forKey: MeetingsListLogic.groupingKey)
+        if let folder {
+            if folder == "Unfiled" {
+                controller.openFolderBrowser(.unfiled)
+            } else if let id = appState.folders.first(where: { $0.name == folder })?.id {
+                controller.openFolderBrowser(.folder(id))
+            }
+        } else {
+            controller.showMeetingsHome(folderID: nil)
+        }
+        show(.meetings)
+    }
+
+    /// The id of a meeting the folder browser seed added, by title.
+    func browserMeetingID(_ title: String) -> Int64? {
+        appState.folderBrowserMeetings.first { $0.title == title }?.id
+    }
+
+    /// The id of a folder by name.
+    func folderID(_ name: String) -> Int64? {
+        appState.folders.first { $0.name == name }?.id
     }
 
     /// The Meetings list grouped by folder: a nested folder under the fixture folder holds one of
@@ -1442,26 +1553,51 @@ enum ScreenCatalog {
                 fixture.listSearch = "launch"
             },
             page("01d-meetings-narrow", "Meetings list in a narrow window, the detail pane hidden and the finished meeting folded into Finished (1)", size: narrow) { $0.showToday() },
-            page("01h-meetings-grouped-by-folder", "Meetings list grouped by folder: the Date and Folder switch beside the scope chip set to Folder, folder sections under the Today band ordered by their latest meeting, each header with its fold chevron and meeting count, a nested folder path header, rows dated Today, Yesterday or by weekday, the path accessory hidden inside its section, Unfiled last and Group by with its key in the action bar") { fixture in
-                fixture.showGroupedByFolder()
+            page("01h-meetings-grouped-by-folder", "Folder browser landing in icon view: the Date and Folder switch set to Folder, the location row naming Meetings with back and forward disabled, the folded one-line Today band, the timeline folder tiles in medium with the newest bar in Mist and the newest date top left, the selected tile on the selected plate with its name pill, an empty folder as a dashed plate reading Empty, Unfiled last with a dashed edge, the folder preview pane with its large tile, facts and newest three meetings, and the foot path bar with the icon-size slider") { fixture in
+                fixture.showFolderBrowser(.icons)
                 fixture.seedTodayEvents()
             },
-            page("01l-meetings-grouped-collapsed", "Meetings list grouped by folder with the Unfiled section folded: its header keeps the right chevron and its meeting count while its rows step aside, and the folder sections above stay open") { fixture in
-                fixture.showGroupedByFolder()
-                fixture.collapsedSections = ["folder-unfiled"]
-            },
-            page("01m-meetings-folder-filter-grouped", "Meetings list browsing Client projects while grouped by folder: the scope chip names the folder, the folder's own meetings lead above its Workshops subfolder section even though the subfolder holds the more recent meeting") { fixture in
-                fixture.showGroupedByFolder()
-                if let folderID = fixture.groupingMovedMeetingParentID {
-                    fixture.controller.showMeetingsHome(folderID: folderID)
+            page("01l-meetings-grouped-collapsed", "Folder browser in list view at the landing: the sortable header over Name, Latest, Last meeting, Meetings, Recorded and People with Last meeting active, folders first and Unfiled last, Client projects folded open to show its Workshops subfolder indented under it, the selected folder on the selection plate, and the folder summary in the preview pane") { fixture in
+                fixture.showFolderBrowser(.list)
+                if let client = fixture.folderID("Client projects") {
+                    fixture.browserRender?.selection = .folder(client)
+                    fixture.browserRender?.expanded = [client]
                 }
             },
-            page("01i-meetings-unfiled", "Meetings list grouped by folder with a search for \"Quillet\": the Unfiled section last, holding a meeting with no folder") { fixture in
-                fixture.showGroupedByFolder()
-                fixture.listSearch = "Quillet"
+            page("01m-meetings-folder-filter-grouped", "Folder browser inside Client projects in icon view: the scope chip naming the folder, the location row with back and forward enabled, the Folders section holding the Workshops tile and the Meetings section holding page thumbnails with their dates, the Workshops folder summary in the preview pane and the path bar reading Meetings, Client projects, Workshops") { fixture in
+                fixture.showFolderBrowser(.icons, folder: "Client projects")
             },
-            page("01j-meetings-grouped-narrow", "Meetings list grouped by folder in a narrow window: a three-level folder path header kept to one line, shortened in the middle when it runs out of room so the leaf folder stays readable, dated rows with the path accessory hidden inside its section, the detail pane hidden and the action bar without the Group by hint", size: narrow) { fixture in
-                fixture.showGroupedByFolder(deepPath: true)
+            page("01i-meetings-unfiled", "Folder browser at Unfiled in list view with a search for \"Quillet\": the location row naming Unfiled, the single matching meeting row under the header and the Unfiled summary in the preview pane") { fixture in
+                fixture.showFolderBrowser(.list, folder: "Unfiled", query: "Quillet")
+            },
+            page("01j-meetings-grouped-narrow", "Folder browser in a narrow window: the preview pane hidden, the timeline tiles across the narrower grid, the folded Today line, the location row and the path bar with its slider kept, and the action bar without the enclosing folder row", size: narrow) { fixture in
+                fixture.showFolderBrowser(.icons)
+            },
+            page("01n-folder-browser-inside", "Folder browser inside Client projects in icon view with Brennix Labs onboarding selected: the meeting's page thumbnail on the selected plate, its row in the Meetings section, the meeting notes in the preview pane with the Copy summary button, and the path bar reading Meetings, Client projects, Brennix Labs onboarding") { fixture in
+                fixture.showFolderBrowser(.icons, folder: "Client projects")
+                if let id = fixture.browserMeetingID("Brennix Labs onboarding") {
+                    fixture.browserRender?.selection = .meeting(id)
+                }
+            },
+            page("01o-folder-browser-columns", "Folder browser in column view inside Client projects with Brennix Labs onboarding selected: the Meetings column of top-level folders and Unfiled, the Client projects column of its subfolder and meetings with the selected meeting on the selection plate, its date and length trailing, and the meeting notes in the preview pane") { fixture in
+                fixture.showFolderBrowser(.columns, folder: "Client projects")
+                if let id = fixture.browserMeetingID("Brennix Labs onboarding") {
+                    fixture.browserRender?.selection = .meeting(id)
+                }
+            },
+            page("01p-folder-browser-action-panel", "Folder browser with the action panel open over the action bar: the View rows Icons, List, Columns and Group by Date and Folder, the Sort by rows for the five keys, the Order rows, Icon size and Use as defaults") { fixture in
+                fixture.showFolderBrowser(.icons)
+                fixture.openPanel = .actions
+            },
+            page("01q-folder-browser-path-menu", "Folder browser with the Meetings part of the foot path bar opened as the app's own Menu panel anchored above it: the top-level folders with counts and Unfiled last, the current folder checked") { fixture in
+                fixture.showFolderBrowser(.icons)
+            }.opening { fixture, window in
+                fixture.openItemContextMenu(in: window, where: { $0 == "folder-path-root" })
+            },
+            page("01r-folder-browser-sort-menu", "Folder browser with the toolbar sort chip opened as the app's own Menu panel anchored under it: the five sort keys under Sort by with the current key checked and the two directions under Order") { fixture in
+                fixture.showFolderBrowser(.icons)
+            }.opening { fixture, window in
+                fixture.openItemContextMenu(in: window, where: { $0 == "folder-sort-chip" })
             },
             page("01k-meetings-group-by-toggle", "Meetings list with the action panel open filtered to the View section and its Group by rows: Group by Date checked and Group by Folder offered with its Option-Command-G key") { fixture in
                 fixture.showToday()
@@ -2825,6 +2961,75 @@ enum ComponentCatalog {
                     row("sidebar collapsed") { SidebarToggleButton(isCollapsed: true) {} }
                     row("waveform mark") { MWaveformIcon().frame(width: 24, height: 16).foregroundStyle(MuesliTheme.textPrimary) }
                     row("app icon") { TargetApplicationIconView(appName: "Notes", bundleIdentifier: "com.example.notes") }
+                })
+            },
+            gallery("folder-tile", "Folder tile specimens: the timeline tile at small, medium and large in rest, hover and selected states, an empty folder with its dashed plate and Empty word, and Unfiled with its dashed edge", width: 760) { _ in
+                let end = Date(timeIntervalSince1970: 1_797_000_000)
+                let window = DateInterval(start: end.addingTimeInterval(-56 * 86_400), end: end)
+                func summary(_ name: String, id: Int64?, count: Int, empty: Bool = false) -> FolderSummary {
+                    let offsets: [Double] = [2, 5, 7, 10, 14, 18, 21, 25, 29, 34, 39, 43, 47, 50, 54]
+                    let minutes: [Double] = [20, 45, 30, 55, 25, 40, 20, 35, 50, 30, 45, 25, 55, 20, 40]
+                    let spans = empty ? [] : offsets.enumerated().map { index, days in
+                        FolderMeetingSpan(start: end.addingTimeInterval(-days * 86_400), duration: minutes[index % minutes.count] * 60)
+                    }
+                    let newest = empty ? nil : FolderLatestMeeting(id: 1, title: "Roadmap review", date: end.addingTimeInterval(-2 * 86_400), duration: 55 * 60)
+                    return FolderSummary(id: id, name: name, directCount: count, count: count, subfolderCount: 0,
+                                         newestDate: newest?.date, totalDuration: Double(count) * 1_800,
+                                         people: empty ? [] : ["Avery Quinn", "Jordan Vale"], newestMeetings: newest.map { [$0] } ?? [],
+                                         recentMeetings: spans, timelineWindow: window)
+                }
+                let launch = summary("Launch planning", id: 1, count: 38)
+                let archive = summary("Archive", id: 2, count: 0, empty: true)
+                let unfiled = summary("Unfiled", id: nil, count: 10)
+                return AnyView(VStack(alignment: .leading, spacing: 12) {
+                    row("small, rest, hover, selected") {
+                        HStack(spacing: 12) {
+                            FolderTile(summary: launch, width: 48, state: .rest)
+                            FolderTile(summary: launch, width: 48, state: .hover)
+                            FolderTile(summary: launch, width: 48, state: .selected)
+                        }
+                    }
+                    row("medium, rest, hover, selected") {
+                        HStack(spacing: 12) {
+                            FolderTile(summary: launch, width: 96, state: .rest)
+                            FolderTile(summary: launch, width: 96, state: .hover)
+                            FolderTile(summary: launch, width: 96, state: .selected)
+                            FolderTile(summary: archive, width: 96, state: .rest)
+                            FolderTile(summary: unfiled, width: 96, state: .rest)
+                        }
+                    }
+                    row("large, rest, selected") {
+                        HStack(spacing: 12) {
+                            FolderTile(summary: launch, width: 144, state: .rest)
+                            FolderTile(summary: launch, width: 144, state: .selected)
+                        }
+                    }
+                    row("label and info") {
+                        VStack(spacing: 6) {
+                            FolderTileLabel(text: "Launch planning", state: .rest)
+                            FolderTileLabel(text: "Launch planning", state: .selected)
+                            FolderTileMeta(text: "38 meetings")
+                            FolderTileMeta(text: "Empty")
+                        }
+                    }
+                })
+            },
+            gallery("folder-browser-parts", "Folder browser parts: the sort chip for a descending date and an ascending name, the icon-size slider at its three steps, the location row and the foot path bar with the icon-size slider", width: 760) { _ in
+                let root = FolderBrowserCrumb(kind: .root, title: "Meetings", symbol: "person.wave.2", isLocation: true, hasMenu: true)
+                let clients = FolderBrowserCrumb(kind: .folder(4), title: "Clients", symbol: "folder", isLocation: true, hasMenu: true)
+                let halvik = FolderBrowserCrumb(kind: .folder(5), title: "Halvik", symbol: "folder", isLocation: false, hasMenu: false)
+                return AnyView(VStack(alignment: .leading, spacing: 12) {
+                    row("sort chip, descending") { MuesliSortChip(itemID: "gallery-sort-chip", title: "Last meeting", ascending: false, sections: []) }
+                    row("sort chip, ascending") { MuesliSortChip(itemID: "gallery-sort-chip-asc", title: "Name", ascending: true, sections: []) }
+                    row("slider, medium") { MuesliSlider(values: FolderIconSize.allCases, selection: .constant(.medium), label: "Icon size", valueLabel: { $0.label }) }
+                    row("location row") {
+                        FolderBrowserLocationRow(title: "Clients", symbol: "folder", meta: "3 folders, 5 meetings, 24 in all",
+                                                 canGoBack: true, canGoForward: false, onBack: {}, onForward: {}).frame(width: 560)
+                    }
+                    row("path bar with slider") {
+                        FolderBrowserPathBar(crumbs: [root, clients, halvik], meta: "3 folders, 1 selected", menuSections: { _ in [] },
+                                             showsSizeSlider: true, iconSize: .constant(.medium)).frame(width: 560)
+                    }
                 })
             },
             gallery("today-card-action-rows-rest", "Today card action rows at rest at band width: live Stop row and upcoming Join only row with the capture mode control, and the disabled Stop row", width: 960) { _ in

@@ -1510,6 +1510,22 @@ See [`meetings-library/meeting-folders.md`](meetings-library/meeting-folders.md)
 
 ---
 
+### Folder browser
+
+#### Description
+
+Folder mode of the Meetings page draws a Finder-style browser: timeline folder tiles, a sortable list or Miller columns, a preview pane with the folder summary, a foot path bar whose folder parts open the folders at each level, and back and forward.
+
+#### Current Reality
+
+Upstream feature that the fork feature `meetings-list-review` changed. Folder mode starts at `folderBrowserPage` in `meetings-view.swift`. Its rules start at `FolderSummaryLogic` and `FolderBrowserLogic` in `meetings-list-layout.swift`, and its views start at `FolderTile` in `meetings-folder-browser.swift`.
+
+#### Source Files
+
+See [`meetings-library/folder-browser.md`](meetings-library/folder-browser.md) for full implementation and test file listings.
+
+---
+
 ### Meeting list filters
 
 #### Description
@@ -4584,6 +4600,7 @@ The entries below are the fork's. Each line names the fork feature, the entry an
 | `meeting-notes-toolbar` | [Meeting notes editing](meetings-library/meeting-notes.md) | fork-changed |
 | `meetings-list-review` | [Meetings screen](meetings-library/meetings-screen.md) | fork-changed |
 | `meetings-list-review` | [Meeting folders](meetings-library/meeting-folders.md) | fork-changed |
+| `meetings-list-review` | [Folder browser](meetings-library/folder-browser.md) | fork-changed |
 | `meetings-list-review` | [Meeting list filters](meetings-library/meeting-filters.md) | fork-changed |
 | `meetings-list-review` | [People directory](meetings-library/people-directory.md) | fork-changed |
 | `transcript-and-player-review` | [Recording player](meetings-library/recording-player.md) | fork-changed |

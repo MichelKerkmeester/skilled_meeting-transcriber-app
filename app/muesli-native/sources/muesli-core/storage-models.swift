@@ -988,3 +988,22 @@ public struct InsightsCotypistTotals: Codable, Sendable, Equatable {
         self.rateDays = rateDays
     }
 }
+
+// MARK: - 40. FOLDER MEETING ROW
+/// One meeting as the folder browser reads it: the date, length and folder a folder summary,
+/// a list column and a sort need, without the notes or transcript a full record carries.
+public struct FolderMeetingRow: Identifiable, Equatable, Sendable {
+    public let id: Int64
+    public let title: String
+    public let startTime: String
+    public let durationSeconds: Double
+    public let folderID: Int64?
+
+    public init(id: Int64, title: String, startTime: String, durationSeconds: Double, folderID: Int64?) {
+        self.id = id
+        self.title = title
+        self.startTime = startTime
+        self.durationSeconds = durationSeconds
+        self.folderID = folderID
+    }
+}

@@ -1,0 +1,226 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=1225"><title>Monogram: Empty, one, many, subfolders only and Unfiled at three sizes, the list row, and the rest, hover and selected states</title><style>
+@font-face{font-family:InterApp;src:url('../../../../../../../app/assets/fonts/Inter-Regular.ttf');font-weight:400}
+@font-face{font-family:InterApp;src:url('../../../../../../../app/assets/fonts/Inter-Medium.ttf');font-weight:500}
+@font-face{font-family:InterApp;src:url('../../../../../../../app/assets/fonts/Inter-SemiBold.ttf');font-weight:600}
+:root{
+--deep:#0B0908;--base:#0F0D0B;--raised:#181513;--hover:#1C1916;--chip:#201C19;--sel:#26221F;
+--hair:#23201E;--border:rgba(255,255,255,.19);--strong:rgba(255,255,255,.36);--slate:#2F3031;--iron:#454647;
+--t1:#FFFFFF;--t2:#B4B4B5;--t3:#8C8D8D;--mist:#E6E6E6;--coral:#FF6363;--amber:#FFC531;--green:#59D499;
+--focus:#3A3836;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--base);color:var(--t1);font-family:InterApp,Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body{overflow:hidden}
+svg{display:block;flex:none}
+.win{display:flex;width:100vw;height:100vh;background:var(--base);font-size:14px;line-height:1.3;overflow:hidden;position:relative}
+/* sidebar */
+.side{width:197px;flex:none;border-right:1px solid var(--hair);display:flex;flex-direction:column;padding:7px 0 0}
+.brand{display:flex;align-items:center;height:22px;padding:0 9px 0 18px;margin-bottom:6px}
+.brand .dia{width:11px;height:11px;background:var(--coral);transform:rotate(45deg);border-radius:2px;margin-right:13px}
+.brand b{font-size:16px;font-weight:600;letter-spacing:-.1px}
+.brand .tg{margin-left:auto;color:var(--t2)}
+.si{display:flex;align-items:center;height:29px;margin:0 9px 0 8px;padding:0 8px 0 8px;border-radius:8px;color:var(--t1);font-size:14px;font-weight:500;white-space:nowrap;gap:10px;position:relative}
+.si svg{color:var(--t2)}
+.si em{margin-left:auto;font-style:normal;font-size:11px;font-weight:500;color:var(--t3)}
+.si .kb{margin-left:auto}
+.si.on{background:var(--sel)}
+.si.l1{padding-left:24px}.si.l2{padding-left:40px}
+.si .disc{position:absolute;left:-1px;color:var(--t3)}
+.si.l1 .disc{left:3px}
+.si .nm{overflow:hidden;text-overflow:ellipsis}
+.sh{font-size:12px;font-weight:500;color:var(--t3);padding:9px 16px 4px}
+.badge-new{margin-left:auto;font-size:11px;font-weight:600;background:#2a2725;color:var(--t1);border-radius:6px;padding:2px 6px}
+/* main */
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.top{height:48px;flex:none;display:flex;align-items:center;gap:8px;padding:0 12px 0 16px;border-bottom:1px solid var(--hair)}
+.top .q{display:flex;align-items:center;gap:10px;color:var(--t3);font-size:15px;flex:1;min-width:0;white-space:nowrap;overflow:hidden}
+.top .q svg{color:var(--t2)}
+.seg{display:flex;align-items:center;height:26px;border:1px solid var(--border);border-radius:8px;padding:2px;gap:2px;flex:none}
+.seg span{display:flex;align-items:center;gap:6px;height:20px;padding:0 8px;border-radius:6px;color:var(--t2);font-size:13px;font-weight:500;white-space:nowrap}
+.seg span.on{background:#353433;color:var(--t1);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}
+.seg.ic span{padding:0 6px}
+.btn{display:flex;align-items:center;gap:6px;height:26px;padding:0 9px;border:1px solid var(--border);border-radius:8px;color:var(--t1);font-size:13px;font-weight:500;white-space:nowrap;flex:none}
+.btn svg{color:var(--t2)}
+.vsep{width:1px;height:18px;background:var(--hair);flex:none;margin:0 2px}
+/* location row */
+.loc{height:40px;flex:none;display:flex;align-items:center;gap:6px;padding:0 14px 0 12px;border-bottom:1px solid var(--hair);white-space:nowrap}
+.nav{display:flex;gap:2px}
+.nav i{width:26px;height:24px;border-radius:6px;display:flex;align-items:center;justify-content:center;color:var(--t2)}
+.nav i.off{color:#4d4946}
+.loc .title{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600;margin-left:4px}
+.loc .meta{margin-left:auto;font-size:12px;color:var(--t3);font-weight:500}
+.crumb{display:flex;align-items:center;gap:4px;font-size:13px;font-weight:500;color:var(--t2);margin-left:4px}
+.crumb span{display:flex;align-items:center;gap:6px;height:24px;padding:0 6px;border-radius:6px}
+.crumb span.cur{color:var(--t1);background:var(--chip)}
+.crumb .sep{color:#5b5754;padding:0}
+/* today folded */
+.today{height:34px;flex:none;display:flex;align-items:center;gap:10px;padding:0 16px;border-bottom:1px solid var(--hair);font-size:12.5px;color:var(--t2);white-space:nowrap;overflow:hidden}
+.today b{color:var(--t1);font-weight:600;font-size:13.5px}
+.today .dot{width:3px;height:3px;border-radius:50%;background:#5b5754}
+.today .r{margin-left:auto;display:flex;gap:8px;align-items:center;color:var(--t3)}
+.kbd{display:inline-flex;align-items:center;justify-content:center;height:20px;min-width:20px;padding:0 5px;border-radius:5px;background:var(--chip);border:1px solid var(--slate);color:var(--t1);font-size:11px;font-weight:600;letter-spacing:.2px}
+/* body */
+.body{flex:1;min-height:0;display:flex}
+.pane-c{flex:1;min-width:0;display:flex;flex-direction:column;position:relative}
+.scroll{flex:1;min-height:0;overflow:hidden;padding:14px 16px 0}
+.grp{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:500;color:var(--t3);margin:2px 2px 8px;white-space:nowrap}
+.grp b{color:var(--t2);font-weight:500}
+.grp .rule{flex:1;height:1px;background:var(--hair)}
+/* path bar (Finder places it at the foot of the window body) */
+.pathbar{height:26px;flex:none;display:flex;align-items:center;gap:3px;padding:0 12px;border-top:1px solid var(--hair);font-size:12px;color:var(--t2);white-space:nowrap;position:relative}
+.pathbar span{display:flex;align-items:center;gap:5px;height:20px;padding:0 5px;border-radius:5px}
+.pathbar span.cur{color:var(--t1)}
+.pathbar span.open{background:var(--sel);color:var(--t1)}
+.pathbar .sep{color:#5b5754;padding:0}
+.pathbar .r{margin-left:auto;color:var(--t3);font-size:11.5px}
+/* detail pane */
+.detail{width:330px;flex:none;border-left:1px solid var(--hair);padding:20px 18px 0;overflow:hidden}
+.detail h4{margin:0;font-size:16px;font-weight:600;line-height:1.3}
+.detail .st{font-size:14px;color:var(--t2);margin:3px 0 14px}
+.kv{display:grid;grid-template-columns:90px 1fr;gap:9px 0;font-size:13px;padding:14px 0;border-top:1px solid var(--hair);border-bottom:1px solid var(--hair);margin-bottom:14px}
+.kv span{color:var(--t3)}
+.detail .lab{font-size:13px;color:var(--t3);margin:0 0 12px}
+.detail h5{margin:0 0 6px;font-size:15px;font-weight:600}
+.detail p{margin:0 0 14px;font-size:14px;line-height:1.45;color:var(--t1)}
+.detail ul{margin:0 0 12px;padding-left:20px;font-size:14px;line-height:1.45}
+.dhead{display:flex;gap:12px;align-items:flex-start;margin-bottom:14px}
+.mini{display:flex;align-items:center;gap:8px;height:28px;font-size:13px;color:var(--t1);white-space:nowrap}
+.mini svg{color:var(--t3)}
+.mini .m{margin-left:auto;color:var(--t3);font-size:12px}
+.mini .nm{overflow:hidden;text-overflow:ellipsis}
+.ava{display:flex}
+.ava i{width:22px;height:22px;border-radius:50%;background:#34302d;border:2px solid var(--base);margin-left:-5px;font-style:normal;font-size:8.5px;font-weight:600;color:var(--t2);display:flex;align-items:center;justify-content:center}
+.ava i:first-child{margin-left:0}
+/* action bar */
+.act{height:38px;flex:none;display:flex;align-items:center;gap:10px;padding:0 10px 0 12px;border-top:1px solid var(--hair);background:var(--raised);font-size:13px;color:var(--t2);white-space:nowrap;overflow:hidden}
+.act b{color:var(--t1);font-weight:600}
+.act .sp{margin-left:auto}
+.act .h{display:flex;align-items:center;gap:7px}
+.act .h.w{color:var(--t1);font-weight:500}
+.act .bar{width:1px;height:16px;background:#2c2826}
+/* meeting rows (shipped list style) */
+.row{display:flex;align-items:center;gap:12px;height:36px;padding:0 10px;border-radius:8px;white-space:nowrap}
+.row.on{background:var(--sel)}
+.row svg{color:var(--t2)}
+.row .tt{font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+.row .m{font-size:12px;font-weight:500;color:var(--t2);display:flex;gap:10px}
+.row .m .d{color:var(--t2)}
+.row .m .l{width:34px;text-align:right}
+/* table (list view) */
+.th{display:flex;align-items:center;height:28px;padding:0 10px;font-size:12px;font-weight:500;color:var(--t3);border-bottom:1px solid var(--hair);margin:0 0 4px;white-space:nowrap}
+.th span{display:flex;align-items:center;gap:4px}
+.th span.on{color:var(--t1)}
+.tr{display:flex;align-items:center;height:30px;padding:0 10px;border-radius:6px;font-size:13px;white-space:nowrap}
+.tr.on{background:var(--sel)}
+.tr.on.key{background:#3a3634}
+.tr .n{flex:1;min-width:0;display:flex;align-items:center;gap:8px;overflow:hidden}
+.tr .n .x{overflow:hidden;text-overflow:ellipsis}
+.tr .n.f .x{font-weight:500}
+.tr .c{color:var(--t2);font-size:12.5px}
+.tr .c3{color:var(--t3)}
+.tw{width:16px;display:flex;justify-content:center;color:var(--t3)}
+.c-date{width:128px}.c-cnt{width:72px;text-align:right;justify-content:flex-end}.c-len{width:76px;text-align:right;justify-content:flex-end}.c-ppl{width:70px;justify-content:flex-end;text-align:right}.c-fold{width:140px}
+/* columns view */
+.cols{flex:1;min-width:0;display:flex}
+.col{flex:none;border-right:1px solid var(--hair);padding:8px 6px;overflow:hidden}
+.cols .col:last-child{flex:1 1 auto;border-right:none}
+.ci{display:flex;align-items:center;gap:8px;height:26px;padding:0 6px 0 8px;border-radius:6px;font-size:13px;white-space:nowrap}
+.ci .x{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.ci .m{color:var(--t3);font-size:12px;font-weight:500}
+.ci .chev{color:var(--t3)}
+.ci.on{background:var(--sel)}
+.ci.key{background:#3d3a37}
+.ci.key .m,.ci.key .chev{color:var(--t2)}
+.ci svg.w{color:var(--t3)}
+.colhead{font-size:11.5px;font-weight:500;color:var(--t3);padding:2px 8px 6px;white-space:nowrap;display:flex;gap:6px}
+.colsep{height:1px;background:var(--hair);margin:6px 8px}
+/* finder icon view */
+.igrid{display:grid;grid-template-columns:repeat(auto-fill,122px);gap:10px 0;justify-content:start}
+.tile{width:122px;display:flex;flex-direction:column;align-items:center;padding-top:4px}
+.tile .ib{width:90px;height:78px;display:flex;align-items:center;justify-content:center;border-radius:8px}
+.tile .nm{margin-top:4px;font-size:12.5px;font-weight:500;line-height:1.25;text-align:center;max-width:116px;padding:1px 6px;border-radius:5px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.tile .inf{font-size:11px;color:var(--t3);margin-top:2px;white-space:nowrap}
+.tile.on .ib{background:rgba(255,255,255,.08)}
+.tile.on .nm{background:#4a4745;color:#fff}
+.tile.hov .ib{background:rgba(255,255,255,.04)}
+/* label-right grid (direction B) */
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(232px,1fr));gap:4px 12px}
+.rt{display:flex;align-items:center;gap:12px;height:58px;padding:0 10px;border-radius:10px}
+.rt .tx{min-width:0}
+.rt .nm{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rt .inf{font-size:12px;color:var(--t3);margin-top:3px;white-space:nowrap}
+.rt .inf b{color:var(--t2);font-weight:500}
+.rt.on{background:var(--sel)}
+/* drawer (direction C) */
+.drawer{grid-column:1/-1;position:relative;margin:6px -6px 10px;background:var(--raised);border:1px solid var(--hair);border-radius:12px;padding:12px 12px 8px}
+.drawer:before{content:"";position:absolute;top:-7px;left:var(--nx,50px);width:12px;height:12px;background:var(--raised);border-left:1px solid var(--hair);border-top:1px solid var(--hair);transform:rotate(45deg)}
+.dh{display:flex;align-items:center;gap:8px;margin:0 2px 8px;white-space:nowrap}
+.dh b{font-size:14px;font-weight:600}
+.dh .m{font-size:12px;color:var(--t3)}
+.dh .r{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:12px;color:var(--t2)}
+.subs{display:flex;gap:6px;margin:0 0 8px;flex-wrap:wrap}
+.chipf{display:flex;align-items:center;gap:7px;height:30px;padding:0 10px 0 8px;border-radius:8px;background:var(--chip);font-size:13px;font-weight:500;white-space:nowrap}
+.chipf em{font-style:normal;color:var(--t3);font-size:11.5px}
+.more{display:flex;align-items:center;gap:8px;height:30px;padding:0 10px;font-size:12.5px;color:var(--t3)}
+/* popover */
+.pop{position:absolute;background:#1d1a18;border:1px solid var(--border);border-radius:10px;box-shadow:0 18px 50px rgba(0,0,0,.7);padding:5px;font-size:13px;z-index:5;width:232px}
+.pop .it{display:flex;align-items:center;gap:8px;height:26px;padding:0 8px;border-radius:6px;white-space:nowrap}
+.pop .it em{margin-left:auto;font-style:normal;color:var(--t3);font-size:11.5px}
+.pop .it.on{background:#3d3a37}
+.pop .it .ck{width:12px;color:var(--t1)}
+.pop .hd{font-size:11.5px;color:var(--t3);padding:5px 8px 3px}
+.pop .sepl{height:1px;background:var(--hair);margin:4px 6px}
+.note{position:absolute;font-size:11.5px;color:var(--t1);background:#3b3836;border-radius:6px;padding:4px 8px;white-space:nowrap;z-index:6}
+
+.igrid3{display:grid;justify-content:start}
+.t3{display:flex;flex-direction:column;align-items:center;padding-top:4px}
+.t3 .ib{display:flex;align-items:flex-end;justify-content:center;border-radius:10px;padding:6px}
+.t3 .nm{margin-top:4px;font-size:12.5px;font-weight:500;line-height:1.25;text-align:center;padding:1px 6px;border-radius:5px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.t3 .inf{font-size:11px;color:var(--t3);margin-top:2px;white-space:nowrap}
+.t3.on .ib{background:rgba(255,255,255,.08)}
+.t3.on .nm{background:#4a4745;color:#fff}
+.zoom{display:flex;align-items:center;gap:7px;color:var(--t3);font-size:11.5px}
+.zoom .trk{position:relative;width:84px;height:3px;border-radius:2px;background:#3a3633}
+.zoom .trk i{position:absolute;top:-5px;width:13px;height:13px;border-radius:50%;background:#E6E6E6;box-shadow:0 1px 2px rgba(0,0,0,.5)}
+.zoom .sm,.zoom .lg{border:1.3px solid #8C8D8D;border-radius:2px}
+.zoom .sm{width:7px;height:6px}.zoom .lg{width:12px;height:10px}
+.spec{padding:18px 22px;color:var(--t1)}
+.spec h1{font-size:20px;font-weight:600;margin:0 0 4px}
+.spec .sub{font-size:13px;color:var(--t2);margin:0 0 14px}
+.sg{display:grid;grid-template-columns:120px 100px 150px 200px 1fr;align-items:end;column-gap:16px}
+.sg .hd{font-size:11px;font-weight:600;color:var(--t3);letter-spacing:.6px;text-transform:uppercase;padding-bottom:8px;border-bottom:1px solid var(--hair);align-self:end}
+.sg .rl{font-size:13px;font-weight:600;color:var(--t1);align-self:center}
+.sg .rl em{display:block;font-style:normal;font-weight:400;font-size:12px;color:var(--t3);margin-top:3px}
+.sg .cell{display:flex;flex-direction:column;align-items:center;padding:10px 0 6px;border-bottom:1px solid var(--hair);height:100%;justify-content:flex-end}
+.sg .rl,.sg .lst{border-bottom:1px solid var(--hair);height:100%;display:flex;flex-direction:column;justify-content:center}
+.sg .cell .nm{font-size:12px;font-weight:500;margin-top:4px}
+.sg .cell .inf{font-size:11px;color:var(--t3)}
+.lst .tr{height:28px;padding:0 6px}
+.lst .tr .latest{width:170px;color:var(--t2);font-size:12.5px;overflow:hidden;text-overflow:ellipsis}
+.lst .cap{font-size:11px;color:var(--t3);margin:0 6px 4px}
+
+.t4 .ib{padding:4px;background:none!important}
+.t4 .nm{margin-top:6px}
+.cmp{padding:20px 24px;color:var(--t1)}
+.cmp h1{font-size:20px;font-weight:600;margin:0 0 4px}
+.cmp .sub{font-size:13px;color:var(--t2);margin:0 0 10px}
+.cmp .crow{display:grid;grid-template-columns:150px repeat(7,1fr);align-items:end;border-top:1px solid var(--hair);padding:8px 0 6px}
+.cmp .crow .lb{align-self:center;font-size:13px;font-weight:600}
+.cmp .crow .lb em{display:block;font-style:normal;font-weight:400;font-size:11px;color:var(--t3);margin-top:3px}
+.cmp .t3{padding-top:0}
+.sg4{display:grid;grid-template-columns:130px 90px 140px 190px 1fr;align-items:end;column-gap:16px}
+.sg4 .hd{font-size:11px;font-weight:600;color:var(--t3);letter-spacing:.6px;text-transform:uppercase;padding-bottom:8px;border-bottom:1px solid var(--hair)}
+.sg4 .rl{font-size:13px;font-weight:600;align-self:stretch;display:flex;flex-direction:column;justify-content:center;border-bottom:1px solid var(--hair)}
+.sg4 .rl em{display:block;font-style:normal;font-weight:400;font-size:12px;color:var(--t3);margin-top:3px}
+.sg4 .cell{display:flex;flex-direction:column;align-items:center;padding:10px 0 6px;border-bottom:1px solid var(--hair);align-self:stretch;justify-content:flex-end}
+.sg4 .cell .nm{font-size:12px;font-weight:500;margin-top:5px}
+.sg4 .lst{border-bottom:1px solid var(--hair);align-self:stretch;display:flex;flex-direction:column;justify-content:center}
+.lst .tr{height:28px;padding:0 6px;display:flex;align-items:center;gap:8px;font-size:13px;border-radius:6px}
+.lst .tr .x{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lst .tr .latest{width:170px;color:var(--t2);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lst .tr .c{width:24px;text-align:right;color:var(--t3);font-size:12px}
+.lst .tr.sel{background:#26221F}
+.stt{display:flex;gap:28px;margin-top:14px;align-items:flex-end}
+.stt figure{margin:0;display:flex;flex-direction:column;align-items:center}
+.stt figcaption{font-size:11px;color:var(--t3);margin-top:6px}
+</style></head><body style="width:1225px;min-height:800px"><div style="width:100vw;min-height:100vh;background:var(--base);overflow:hidden"><div class="spec"><h1>Monogram: states and sizes</h1><p class="sub">The folder&#x27;s initials, large and light, on a flat tile, with seven dots under them that fill for the meetings of the last two weeks. Identity first, activity second.</p><div class="sg4"><div class="hd">State</div><div class="hd">Small, 48</div><div class="hd">Medium, 96</div><div class="hd">Large, 144</div><div class="hd">List and column row</div><div class="rl">Empty<em>No meetings</em></div><div class="cell"><svg width="48" height="37" viewBox="0 0 48 37"><rect x="0.5" y="0.5" width="47.0" height="36.0" rx="6" fill="none" stroke="rgba(255,255,255,.19)" stroke-dasharray="4 3"/><text x="24.0" y="23.9" text-anchor="middle" font-family="InterApp" font-size="15" font-weight="500" fill="#8C8D8D">A</text></svg><span class="nm">Archive</span></div><div class="cell"><svg width="96" height="75" viewBox="0 0 96 75"><rect x="0.5" y="0.5" width="95.0" height="74.0" rx="8" fill="none" stroke="rgba(255,255,255,.19)" stroke-dasharray="4 3"/><text x="48.0" y="42.1" text-anchor="middle" font-family="InterApp" font-size="24" font-weight="500" fill="#8C8D8D">A</text><text x="48.0" y="65.0" text-anchor="middle" font-family="InterApp" font-size="11" font-weight="500" fill="#8C8D8D">Empty</text></svg><span class="nm">Archive</span></div><div class="cell"><svg width="144" height="112" viewBox="0 0 144 112"><rect x="0.5" y="0.5" width="143.0" height="111.0" rx="16" fill="none" stroke="rgba(255,255,255,.19)" stroke-dasharray="4 3"/><text x="14.0" y="37.7" text-anchor="start" font-family="InterApp" font-size="32" font-weight="500" fill="#8C8D8D">A</text><text x="14.0" y="98.0" text-anchor="start" font-family="InterApp" font-size="11" font-weight="500" fill="#8C8D8D">Empty</text></svg><span class="nm">Archive</span></div><div class="lst"><div class="tr"><svg width="18" height="14" viewBox="0 0 18 14"><rect x=".5" y=".5" width="17" height="13" rx="3.5" fill="none" stroke="rgba(255,255,255,.36)" stroke-dasharray="2 1.5"/><text x="9" y="10.4" text-anchor="middle" font-family="InterApp" font-size="8" font-weight="600" fill="#B4B4B5">A</text></svg><span class="x">Archive</span><span class="latest">No meetings</span><span class="c">0</span></div></div><div class="rl">One meeting<em>A single meeting</em></div><div class="cell"><svg width="48" height="37" viewBox="0 0 48 37"><rect x="0.5" y="0.5" width="47.0" height="36.0" rx="6" fill="#181513" stroke="rgba(255,255,255,.10)"/><text x="24.0" y="23.9" text-anchor="middle" font-family="InterApp" font-size="15" font-weight="500" fill="#B4B4B5">Q</text></svg><span class="nm">Quillet</span></div><div class="cell"><svg width="96" height="75" viewBox="0 0 96 75"><rect x="0.5" y="0.5" width="95.0" height="74.0" rx="8" fill="#181513" stroke="rgba(255,255,255,.10)"/><text x="48.0" y="42.1" text-anchor="middle" font-family="InterApp" font-size="24" font-weight="500" fill="#B4B4B5">Q</text><circle cx="27.0" cy="63" r="2" fill="rgba(255,255,255,.12)"/><circle cx="34.0" cy="63" r="2" fill="rgba(255,255,255,.12)"/><circle cx="41.0" cy="63" r="2" fill="rgba(255,255,255,.12)"/><circle cx="48.0" cy="63" r="2" fill="rgba(255,255,255,.12)"/><circle cx="55.0" cy="63" r="2" fill="rgba(255,255,255,.12)"/><circle cx="62.0" cy="63" r="2" fill="rgba(255,255,255,.12)"/><circle cx="69.0" cy="63" r="2" fill="rgba(255,255,255,.12)"/></svg><span class="nm">Quillet</span></div><div class="cell"><svg width="144" height="112" viewBox="0 0 144 112"><rect x="0.5" y="0.5" width="143.0" height="111.0" rx="16" fill="#181513" stroke="rgba(255,255,255,.10)"/><text x="14.0" y="37.7" text-anchor="start" font-family="InterApp" font-size="32" font-weight="500" fill="#B4B4B5">Q</text><circle cx="16.4" cy="96" r="2.4" fill="rgba(255,255,255,.12)"/><circle cx="24.4" cy="96" r="2.4" fill="rgba(255,255,255,.12)"/><circle cx="32.4" cy="96" r="2.4" fill="rgba(255,255,255,.12)"/><circle cx="40.4" cy="96" r="2.4" fill="rgba(255,255,255,.12)"/><circle cx="48.4" cy="96" r="2.4" fill="rgba(255,255,255,.12)"/><circle cx="56.4" cy="96" r="2.4" fill="rgba(255,255,255,.12)"/><circle cx="64.4" cy="96" r="2.4" fill="rgba(255,255,255,.12)"/><text x="14.0" y="80.0" text-anchor="start" font-family="InterApp" font-size="11" font-weight="500" fill="#B4B4B5">Quillet intro call</text></svg><span class="nm">Quillet</span></div><div class="lst"><div class="tr"><svg width="18" height="14" viewBox="0 0 18 14"><rect x=".5" y=".5" width="17" height="13" rx="3.5" fill="#181513" stroke="rgba(255,255,255,.36)"/><text x="9" y="10.4" text-anchor="middle" font-family="InterApp" font-size="8" font-weight="600" fill="#B4B4B5">Q</text></svg><span class="x">Quillet</span><span class="latest">Quillet intro call, Fri 27 Nov</span><span class="c">1</span></div></div><div class="rl">Many meetings<em>Newest three, last eight weeks</em></div><div class="cell"><svg width="48" height="37" viewBox="0 0 48 37"><rect x="0.5" y="0.5" width="47.0" height="36.0" rx="6" fill="#181513" stroke="rgba(255,255,255,.10)"/><text x="24.0" y="23.9" text-anchor="middle" font-family="InterApp" font-size="15" font-weight="500" fill="#B4B4B5">LP</text></svg><span class="nm">Launch planning</span></div><div class="cell"><svg width="96" height="75" viewBox="0 0 96 75"><rect x="0.5" y="0.5" width="95.0" height="74.0" rx="8" fill="#181513" stroke="rgba(255,255,255,.10)"/><text x="48.0" y="42.1" text-anchor="middle" font-family="InterApp" font-size="24" font-weight="500" fill="#B4B4B5">LP</text><circle cx="27.0" cy="63" r="2" fill="#E6E6E6"/><circle cx="34.0" cy="63" r="2" fill="#E6E6E6"/><circle cx="41.0" cy="63" r="2" fill="#E6E6E6"/><circle cx="48.0" cy="63" r="2" fill="#E6E6E6"/><circle cx="55.0" cy="63" r="2" fill="#E6E6E6"/><circle cx="62.0" cy="63" r="2" fill="rgba(255,255,255,.12)"/><circle cx="69.0" cy="63" r="2" fill="rgba(255,255,255,.12)"/></svg><span class="nm">Launch planning</span></div><div class="cell"><svg width="144" height="112" viewBox="0 0 144 112"><rect x="0.5" y="0.5" width="143.0" height="111.0" rx="16" fill="#181513" stroke="rgba(255,255,255,.10)"/><text x="14.0" y="37.7" text-anchor="start" font-family="InterApp" font-size="32" font-weight="500" fill="#B4B4B5">LP</text><circle cx="16.4" cy="96" r="2.4" fill="#E6E6E6"/><circle cx="24.4" cy="96" r="2.4" fill="#E6E6E6"/><circle cx="32.4" cy="96" r="2.4" fill="#E6E6E6"/><circle cx="40.4" cy="96" r="2.4" fill="#E6E6E6"/><circle cx="48.4" cy="96" r="2.4" fill="#E6E6E6"/><circle cx="56.4" cy="96" r="2.4" fill="rgba(255,255,255,.12)"/><circle cx="64.4" cy="96" r="2.4" fill="rgba(255,255,255,.12)"/><text x="14.0" y="80.0" text-anchor="start" font-family="InterApp" font-size="11" font-weight="500" fill="#B4B4B5">Roadmap review</text></svg><span class="nm">Launch planning</span></div><div class="lst"><div class="tr sel"><svg width="18" height="14" viewBox="0 0 18 14"><rect x=".5" y=".5" width="17" height="13" rx="3.5" fill="#181513" stroke="rgba(255,255,255,.36)"/><text x="9" y="10.4" text-anchor="middle" font-family="InterApp" font-size="8" font-weight="600" fill="#B4B4B5">L</text></svg><span class="x">Launch planning</span><span class="latest">Roadmap review, Tue 15 Dec</span><span class="c">38</span></div></div><div class="rl">Subfolders only<em>Newest from its subfolders</em></div><div class="cell"><svg width="48" height="37" viewBox="0 0 48 37"><rect x="0.5" y="0.5" width="47.0" height="36.0" rx="6" fill="#181513" stroke="rgba(255,255,255,.10)"/><text x="24.0" y="23.9" text-anchor="middle" font-family="InterApp" font-size="15" font-weight="500" fill="#B4B4B5">D</text></svg><span class="nm">Dailies</span></div><div class="cell"><svg width="96" height="75" viewBox="0 0 96 75"><rect x="0.5" y="0.5" width="95.0" height="74.0" rx="8" fill="#181513" stroke="rgba(255,255,255,.10)"/><text x="48.0" y="42.1" text-anchor="middle" font-family="InterApp" font-size="24" font-weight="500" fill="#B4B4B5">D</text><circle cx="27.0" cy="63" r="2" fill="#E6E6E6"/><circle cx="34.0" cy="63" r="2" fill="#E6E6E6"/><circle cx="41.0" cy="63" r="2" fill="#E6E6E6"/><circle cx="48.0" cy="63" r="2" fill="#E6E6E6"/><circle cx="55.0" cy="63" r="2" fill="#E6E6E6"/><circle cx="62.0" cy="63" r="2" fill="#E6E6E6"/><circle cx="69.0" cy="63" r="2" fill="#E6E6E6"/></svg><span class="nm">Dailies</span></div><div class="cell"><svg width="144" height="112" viewBox="0 0 144 112"><rect x="0.5" y="0.5" width="143.0" height="111.0" rx="16" fill="#181513" stroke="rgba(255,255,255,.10)"/><text x="14.0" y="37.7" text-anchor="start" font-family="InterApp" font-size="32" font-weight="500" fill="#B4B4B5">D</text><circle cx="16.4" cy="96" r="2.4" fill="#E6E6E6"/><circle cx="24.4" cy="96" r="2.4" fill="#E6E6E6"/><circle cx="32.4" cy="96" r="2.4" fill="#E6E6E6"/><circle cx="40.4" cy="96" r="2.4" fill="#E6E6E6"/><circle cx="48.4" cy="96" r="2.4" fill="#E6E6E6"/><circle cx="56.4" cy="96" r="2.4" fill="#E6E6E6"/><circle cx="64.4" cy="96" r="2.4" fill="#E6E6E6"/><text x="14.0" y="80.0" text-anchor="start" font-family="InterApp" font-size="11" font-weight="500" fill="#B4B4B5">Platform daily</text></svg><span class="nm">Dailies</span></div><div class="lst"><div class="tr"><svg width="18" height="14" viewBox="0 0 18 14"><rect x=".5" y=".5" width="17" height="13" rx="3.5" fill="#181513" stroke="rgba(255,255,255,.36)"/><text x="9" y="10.4" text-anchor="middle" font-family="InterApp" font-size="8" font-weight="600" fill="#B4B4B5">D</text></svg><span class="x">Dailies</span><span class="latest">Platform daily, Today</span><span class="c">98</span></div></div><div class="rl">Unfiled<em>Always last, dashed edge</em></div><div class="cell"><svg width="48" height="37" viewBox="0 0 48 37"><rect x="0.5" y="0.5" width="47.0" height="36.0" rx="6" fill="#181513" stroke="rgba(255,255,255,.10)" stroke-dasharray="4 3"/><text x="24.0" y="23.9" text-anchor="middle" font-family="InterApp" font-size="15" font-weight="500" fill="#B4B4B5">–</text></svg><span class="nm">Unfiled</span></div><div class="cell"><svg width="96" height="75" viewBox="0 0 96 75"><rect x="0.5" y="0.5" width="95.0" height="74.0" rx="8" fill="#181513" stroke="rgba(255,255,255,.10)" stroke-dasharray="4 3"/><text x="48.0" y="42.1" text-anchor="middle" font-family="InterApp" font-size="24" font-weight="500" fill="#B4B4B5">–</text><circle cx="27.0" cy="63" r="2" fill="#E6E6E6"/><circle cx="34.0" cy="63" r="2" fill="#E6E6E6"/><circle cx="41.0" cy="63" r="2" fill="#E6E6E6"/><circle cx="48.0" cy="63" r="2" fill="rgba(255,255,255,.12)"/><circle cx="55.0" cy="63" r="2" fill="rgba(255,255,255,.12)"/><circle cx="62.0" cy="63" r="2" fill="rgba(255,255,255,.12)"/><circle cx="69.0" cy="63" r="2" fill="rgba(255,255,255,.12)"/></svg><span class="nm">Unfiled</span></div><div class="cell"><svg width="144" height="112" viewBox="0 0 144 112"><rect x="0.5" y="0.5" width="143.0" height="111.0" rx="16" fill="#181513" stroke="rgba(255,255,255,.10)" stroke-dasharray="4 3"/><text x="14.0" y="37.7" text-anchor="start" font-family="InterApp" font-size="32" font-weight="500" fill="#B4B4B5">–</text><circle cx="16.4" cy="96" r="2.4" fill="#E6E6E6"/><circle cx="24.4" cy="96" r="2.4" fill="#E6E6E6"/><circle cx="32.4" cy="96" r="2.4" fill="#E6E6E6"/><circle cx="40.4" cy="96" r="2.4" fill="rgba(255,255,255,.12)"/><circle cx="48.4" cy="96" r="2.4" fill="rgba(255,255,255,.12)"/><circle cx="56.4" cy="96" r="2.4" fill="rgba(255,255,255,.12)"/><circle cx="64.4" cy="96" r="2.4" fill="rgba(255,255,255,.12)"/><text x="14.0" y="80.0" text-anchor="start" font-family="InterApp" font-size="11" font-weight="500" fill="#B4B4B5">Partner intro call</text></svg><span class="nm">Unfiled</span></div><div class="lst"><div class="tr"><svg width="18" height="14" viewBox="0 0 18 14"><rect x=".5" y=".5" width="17" height="13" rx="3.5" fill="#181513" stroke="rgba(255,255,255,.36)" stroke-dasharray="2 1.5"/><text x="9" y="10.4" text-anchor="middle" font-family="InterApp" font-size="8" font-weight="600" fill="#B4B4B5">-</text></svg><span class="x">Unfiled</span><span class="latest">Partner intro call, Wed 16 Dec</span><span class="c">10</span></div></div></div><div class="stt"><figure><div class="t3 t4" style="width:130px"><div class="ib"><svg width="96" height="75" viewBox="0 0 96 75"><rect x="0.5" y="0.5" width="95.0" height="74.0" rx="8" fill="#181513" stroke="rgba(255,255,255,.10)"/><text x="48.0" y="42.1" text-anchor="middle" font-family="InterApp" font-size="24" font-weight="500" fill="#B4B4B5">LP</text><circle cx="27.0" cy="63" r="2" fill="#E6E6E6"/><circle cx="34.0" cy="63" r="2" fill="#E6E6E6"/><circle cx="41.0" cy="63" r="2" fill="#E6E6E6"/><circle cx="48.0" cy="63" r="2" fill="#E6E6E6"/><circle cx="55.0" cy="63" r="2" fill="#E6E6E6"/><circle cx="62.0" cy="63" r="2" fill="rgba(255,255,255,.12)"/><circle cx="69.0" cy="63" r="2" fill="rgba(255,255,255,.12)"/></svg></div><div class="nm" style="max-width:124px">Launch planning</div><div class="inf">38 meetings</div></div><figcaption>Rest, medium</figcaption></figure><figure><div class="t3 t4" style="width:130px"><div class="ib"><svg width="96" height="75" viewBox="0 0 96 75"><rect x="0.5" y="0.5" width="95.0" height="74.0" rx="8" fill="#1C1916" stroke="rgba(255,255,255,.19)"/><text x="48.0" y="42.1" text-anchor="middle" font-family="InterApp" font-size="24" font-weight="500" fill="#B4B4B5">LP</text><circle cx="27.0" cy="63" r="2" fill="#E6E6E6"/><circle cx="34.0" cy="63" r="2" fill="#E6E6E6"/><circle cx="41.0" cy="63" r="2" fill="#E6E6E6"/><circle cx="48.0" cy="63" r="2" fill="#E6E6E6"/><circle cx="55.0" cy="63" r="2" fill="#E6E6E6"/><circle cx="62.0" cy="63" r="2" fill="rgba(255,255,255,.12)"/><circle cx="69.0" cy="63" r="2" fill="rgba(255,255,255,.12)"/></svg></div><div class="nm" style="max-width:124px">Launch planning</div><div class="inf">38 meetings</div></div><figcaption>Hover: hover fill, stronger edge</figcaption></figure><figure><div class="t3 t4 on" style="width:130px"><div class="ib"><svg width="96" height="75" viewBox="0 0 96 75"><rect x="0.5" y="0.5" width="95.0" height="74.0" rx="8" fill="#26221F" stroke="rgba(255,255,255,.36)"/><text x="48.0" y="42.1" text-anchor="middle" font-family="InterApp" font-size="24" font-weight="500" fill="#B4B4B5">LP</text><circle cx="27.0" cy="63" r="2" fill="#E6E6E6"/><circle cx="34.0" cy="63" r="2" fill="#E6E6E6"/><circle cx="41.0" cy="63" r="2" fill="#E6E6E6"/><circle cx="48.0" cy="63" r="2" fill="#E6E6E6"/><circle cx="55.0" cy="63" r="2" fill="#E6E6E6"/><circle cx="62.0" cy="63" r="2" fill="rgba(255,255,255,.12)"/><circle cx="69.0" cy="63" r="2" fill="rgba(255,255,255,.12)"/></svg></div><div class="nm" style="max-width:124px">Launch planning</div><div class="inf">38 meetings</div></div><figcaption>Selected: selected plate, strong edge, name pill</figcaption></figure><figure><div class="t3 t4 on" style="width:178px"><div class="ib"><svg width="144" height="112" viewBox="0 0 144 112"><rect x="0.5" y="0.5" width="143.0" height="111.0" rx="16" fill="#26221F" stroke="rgba(255,255,255,.36)"/><text x="14.0" y="37.7" text-anchor="start" font-family="InterApp" font-size="32" font-weight="500" fill="#B4B4B5">LP</text><circle cx="16.4" cy="96" r="2.4" fill="#E6E6E6"/><circle cx="24.4" cy="96" r="2.4" fill="#E6E6E6"/><circle cx="32.4" cy="96" r="2.4" fill="#E6E6E6"/><circle cx="40.4" cy="96" r="2.4" fill="#E6E6E6"/><circle cx="48.4" cy="96" r="2.4" fill="#E6E6E6"/><circle cx="56.4" cy="96" r="2.4" fill="rgba(255,255,255,.12)"/><circle cx="64.4" cy="96" r="2.4" fill="rgba(255,255,255,.12)"/><text x="14.0" y="80.0" text-anchor="start" font-family="InterApp" font-size="11" font-weight="500" fill="#B4B4B5">Roadmap review</text></svg></div><div class="nm" style="max-width:172px">Launch planning</div><div class="inf">38 meetings</div></div><figcaption>Selected, large</figcaption></figure></div></div></div></body></html>

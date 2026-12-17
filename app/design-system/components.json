@@ -383,7 +383,7 @@
       "model": [],
       "readme": null,
       "html": null,
-      "note": "Merges with Keyed segments into one Segmented control with a switch and a keyed style, by the operator's decision."
+      "note": "Icon-only segments carry an accessibilityTitle, so a view switch made of glyphs reads its names to VoiceOver. Merges with Keyed segments into one Segmented control with a switch and a keyed style, by the operator's decision."
     },
     {
       "name": "Keyed segments",
@@ -766,6 +766,111 @@
       "readme": "README.md#editable-tables",
       "html": "muesli-design-system.html#editable-table",
       "note": "No Root view yet: each page composes the parts. A later packet adds the data-driven Root."
+    },
+    {
+      "name": "Tile grid",
+      "tier": 2,
+      "swiftType": "MuesliTileGrid",
+      "file": "muesli-tile-grid.swift",
+      "axes": [
+        {
+          "property": "state",
+          "swiftEnum": "MuesliTileState",
+          "values": [
+            "rest",
+            "hover",
+            "selected"
+          ]
+        }
+      ],
+      "slots": [
+        "media",
+        "label",
+        "meta"
+      ],
+      "parts": [
+        {
+          "slot": "item",
+          "swiftType": "MuesliTileGridCell"
+        }
+      ],
+      "model": [
+        "MuesliTileGridLayout"
+      ],
+      "readme": "README.md#tile-grid",
+      "html": "muesli-design-system.html#tile-grid"
+    },
+    {
+      "name": "Slider",
+      "tier": 1,
+      "swiftType": "MuesliSlider",
+      "file": "muesli-slider.swift",
+      "axes": [],
+      "slots": [
+        "track",
+        "fill",
+        "mark",
+        "thumb"
+      ],
+      "parts": [],
+      "model": [],
+      "readme": "README.md#slider",
+      "html": "muesli-design-system.html#slider"
+    },
+    {
+      "name": "Sort chip",
+      "tier": 1,
+      "swiftType": "MuesliSortChip",
+      "file": "muesli-sort-chip.swift",
+      "axes": [],
+      "slots": [
+        "icon",
+        "label",
+        "direction arrow",
+        "chevron"
+      ],
+      "parts": [],
+      "model": [],
+      "readme": "README.md#sort-chip",
+      "html": "muesli-design-system.html#sort-chip"
+    },
+    {
+      "name": "Folder tile",
+      "tier": 1,
+      "swiftType": "FolderTile",
+      "file": "meetings-folder-browser.swift",
+      "axes": [
+        {
+          "property": "tier",
+          "swiftEnum": "FolderTileTier",
+          "values": [
+            "small",
+            "medium",
+            "large"
+          ]
+        },
+        {
+          "property": "state",
+          "swiftEnum": "MuesliTileState",
+          "values": [
+            "rest",
+            "hover",
+            "selected"
+          ]
+        }
+      ],
+      "slots": [
+        "plate",
+        "timeline",
+        "date",
+        "length",
+        "month marks",
+        "empty label"
+      ],
+      "parts": [],
+      "model": [],
+      "readme": "README.md#folder-tile",
+      "html": "muesli-design-system.html#folder-tile"
     }
   ],
   "internals": [

@@ -38,7 +38,7 @@ The control in that row is `settingsControl("meeting_detection")`. The definitio
 | `muesli-native/sources/muesli-native-app/models.swift` | Shared | line 2335: showMeetingDetectionNotification holds the saved value |
 | `muesli-native/sources/muesli-native-app/muesli-settings-definitions.swift` | Shared | line 170: toggle declares the setting id and its label |
 | `muesli-native/sources/muesli-native-app/settings-view.swift` | Handler | line 3502: settingsCompactRow draws the row and hosts the control |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 4968: syncMeetingDetectionMonitor stops the monitor when nothing needs it |
+| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 4970: syncMeetingDetectionMonitor stops the monitor when nothing needs it |
 
 ### Validation And Tests
 

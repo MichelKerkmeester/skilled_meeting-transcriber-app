@@ -453,7 +453,10 @@ struct SidebarView: View {
     @ViewBuilder
     private var meetingsSection: some View {
         VStack(alignment: .leading, spacing: rem(2)) {
+            // Unfiled is a place in the folder browser without a folder id, so the Meetings row
+            // does not claim the selection while the browser sits there.
             let isSelected = appState.selectedTab == .meetings && appState.selectedFolderID == nil
+                && appState.folderBrowserLocation != .unfiled
             let showsRowActions = hoveredTab == .meetings || renamingFolderID != nil
             // The primary button owns the row's leading padding and full height; the two
             // trailing actions are separate full-height targets. One row fill reflects
