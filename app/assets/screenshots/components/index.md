@@ -1,6 +1,6 @@
 ---
 title: "Skilled Transcriber component reference"
-description: "The 28 shared visual parts of the Skilled Transcriber main window, each with its source file, its inputs, its gallery states and the style roles it reads, in the one Dark appearance."
+description: "The 30 shared visual parts of the Skilled Transcriber main window, each with its source file, its inputs, its gallery states and the style roles it reads, in the one Dark appearance."
 trigger_phrases:
   - "Skilled Transcriber components"
   - "Skilled Transcriber component pictures"
@@ -12,15 +12,15 @@ version: 1.0.0.0
 
 # Component reference
 
-Head: 8b517794229ab880464f5d0efc7e1c970830d99f
+Head: f236384b4ab3a14db9288de2e56cc7ad6fd0763d
 tree: that commit as committed, built in the test host, with nothing uncommitted beside these pictures
 app: Skilled Transcriber 0.1.1.0 (the fork), drawn in the test host at 100 percent zoom, 1x pixels
 installed: not this tree: Skilled Transcriber is not installed yet, and /Applications/Muesli.app is the old upstream-named build
-taken: 2026-12-17, one run from 20:00 to 20:11 UTC
+taken: 2026-12-17, one run from 22:55 to 23:08 UTC
 font: Inter, bundled with the app; SF Symbols for glyphs
 window: skipped
 
-Each picture is one gallery of a shared part of the main window: every state the part takes from its inputs, with the state's name in the left column. The galleries are drawn by the same render suite and run as the screens, 36 of them in the one Dark appearance. Hover, press and keyboard focus are state the part keeps to itself, so a gallery shows the resting and disabled looks and, for the field, the focused look its `isFocused` input draws.
+Each picture is one gallery of a shared part of the main window: every state the part takes from its inputs, with the state's name in the left column. The galleries are drawn by the same render suite and run as the screens, 38 of them in the one Dark appearance. Hover, press and keyboard focus are state the part keeps to itself, so a gallery shows the resting and disabled looks and, for the field, the focused look its `isFocused` input draws.
 
 The File column is relative to the repository root. Inputs are the arguments a caller passes. Roles are the `MuesliTheme` style roles the part reads, as `app/design-system/README.md` names them.
 
@@ -62,3 +62,5 @@ The File column is relative to the repository root. Inputs are the arguments a c
 | 34 | form-parts | MuesliFormSectionHeader, MuesliCallout, MuesliTagGroup, MuesliInsertTag, MuesliPopoverTitle, MuesliMenuButton | `app/muesli-native/sources/muesli-native-app/muesli-form-parts.swift`, `app/muesli-native/sources/muesli-native-app/muesli-item-context-menu.swift` | title, tag, caption, help; message, tone, actions; title, tags, onInsert; title, detail; itemID, title, sections | Guided form parts: the section header with its tag, caption and help line, the info and suggestion callouts with actions, the two insert tag groups, the popover title and the Menu panel trigger | backgroundRaised, surfaceBorder, surfacePrimary, backgroundHover, textPrimary, textSecondary, textTertiary | [dark](./dark/form-parts.png) |
 | 35 | meeting-discard-sheet | MeetingDiscardSheet, MuesliController | `app/muesli-native/sources/muesli-native-app/meeting-discard.swift`, `app/muesli-native/sources/muesli-native-app/muesli-controller.swift` | kind, meetingTitle, hasWrittenNotes | Stop and discard sheet: the meeting name, nothing is processed, the keep notes box off, Cancel as the default button, Stop and process instead, and Stop and discard last with Command-Delete | textPrimary, textSecondary, destructiveText, backgroundBase | [dark](./dark/meeting-discard-sheet.png) |
 | 36 | meeting-discard-sheet-processing | MeetingDiscardSheet, MuesliController | `app/muesli-native/sources/muesli-native-app/meeting-discard.swift`, `app/muesli-native/sources/muesli-native-app/muesli-controller.swift` | kind, meetingTitle | Discard while processing sheet: processing stops before notes are saved, Cancel as the default button and Discard and stop processing with Command-Delete | textPrimary, textSecondary, destructiveText, backgroundBase | [dark](./dark/meeting-discard-sheet-processing.png) |
+| 37 | folder-tile | FolderTile, FolderTileLabel, FolderTileMeta | `app/muesli-native/sources/muesli-native-app/meetings-folder-browser.swift` | summary, width, state | Folder tile specimens: the timeline tile at small, medium and large in rest, hover and selected states, an empty folder with its dashed plate and Empty word, and Unfiled with its dashed edge | backgroundRaised, backgroundHover, surfaceSelected, opacitySubtle, opacityMedium, opacityLight, accent, surfaceBorder, borderStrong, textSecondary, textTertiary, listIron, cornerSmall, cornerMedium, cornerLarge, metadata | [dark](./dark/folder-tile.png) |
+| 38 | folder-browser-parts | MuesliSortChip, MuesliSlider, FolderBrowserLocationRow, FolderBrowserPathBar | `app/muesli-native/sources/muesli-native-app/muesli-sort-chip.swift`, `app/muesli-native/sources/muesli-native-app/muesli-slider.swift`, `app/muesli-native/sources/muesli-native-app/meetings-folder-browser.swift` | title, ascending; values, selection; crumbs, meta, showsSizeSlider, iconSize | Folder browser parts: the sort chip for a descending date and an ascending name, the icon-size slider at its three steps, the location row and the foot path bar with the icon-size slider | textPrimary, textSecondary, textTertiary, surfacePrimary, surfaceBorder, accentText, listHairline, listBorder, backgroundRaised | [dark](./dark/folder-browser-parts.png) |
