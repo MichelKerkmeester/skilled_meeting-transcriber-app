@@ -12,14 +12,13 @@ version: 1.0.0.0
 
 # Skilled Transcriber screen captures
 
-Head: d6317cef2541d6eb151fa5c732e603a35163becb
+Head: 0c96770d8e671559a15d99c70abcdcf9424b2731
 tree: that commit as committed, built in the test host, with nothing uncommitted beside these pictures
 app: Skilled Transcriber 0.1.1.0 (the fork), drawn in the test host at 100 percent zoom, 1x pixels
 installed: not this tree: Skilled Transcriber is not installed yet, and /Applications/Muesli.app is the old upstream-named build
-taken: 2026-12-17, one run from 18:08 to 18:18 UTC
+taken: 2026-12-17, one run from 11:55 to 12:06 UTC
 font: Inter, bundled with the app; SF Symbols for glyphs
 window: skipped
-updated: 2026-12-17, the Dictionary pictures 17 to 18 and context-menu-dictionary redrawn on branch q088 for the editable table, with 17f and 17g added
 
 This set shows the tree named above, with the one Dark appearance styled from the Raycast Style Reference in `app/design-system/styles/`. That tree is not installed yet. It holds 161 screen states, each drawn with the window in the dark appearance, the only one Skilled Transcriber has. The [contact sheet](./contact-sheet.html) shows every published picture on one page, the screens and the components.
 
@@ -125,7 +124,7 @@ A picture marked moving in the table never drew the same pixels twice in a row, 
 | 22d-shortcuts-search | Shortcuts filtered by a search for "meeting" | 1225x800 | - | [dark](./dark/22d-shortcuts-search.png) |
 | 23-about | About page | 1225x800 | - | [dark](./dark/23-about.png) |
 | 23-about-full | About page, the whole page | 1225x3960 | - | [dark](./dark/23-about-full.png) |
-| 23b-about-notices | All notices sheet from View notices: the app license and the upstream MIT license at the top, then the third-party notices | 620x520 | - | [dark](./dark/23b-about-notices.png) |
+| 23b-about-notices | All notices sheet from View notices: both MIT licenses at the top, then the third-party notices | 620x520 | - | [dark](./dark/23b-about-notices.png) |
 | 23c-about-notices-license-open | All notices sheet scrolled to the Inter entry with its full license text open | 620x520 | - | [dark](./dark/23c-about-notices-license-open.png) |
 | 23d-about-notices-model-terms | All notices sheet from View terms, opened at the model terms | 620x520 | - | [dark](./dark/23d-about-notices-model-terms.png) |
 | 24-time-turner | Time Turner page, experimental and off | 1225x800 | - | [dark](./dark/24-time-turner.png) |

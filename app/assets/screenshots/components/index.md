@@ -12,14 +12,13 @@ version: 1.0.0.0
 
 # Component reference
 
-Head: d6317cef2541d6eb151fa5c732e603a35163becb
+Head: 0c96770d8e671559a15d99c70abcdcf9424b2731
 tree: that commit as committed, built in the test host, with nothing uncommitted beside these pictures
 app: Skilled Transcriber 0.1.1.0 (the fork), drawn in the test host at 100 percent zoom, 1x pixels
 installed: not this tree: Skilled Transcriber is not installed yet, and /Applications/Muesli.app is the old upstream-named build
-taken: 2026-12-17, one run from 18:08 to 18:18 UTC
+taken: 2026-12-17, one run from 11:55 to 12:06 UTC
 font: Inter, bundled with the app; SF Symbols for glyphs
 window: skipped
-updated: 2026-12-17, dictionary-parts redrawn and inline-table-parts added on branch q088 for the editable table
 
 Each picture is one gallery of a shared part of the main window: every state the part takes from its inputs, with the state's name in the left column. The galleries are drawn by the same render suite and run as the screens, 33 of them in the one Dark appearance. Hover, press and keyboard focus are state the part keeps to itself, so a gallery shows the resting and disabled looks and, for the field, the focused look its `isFocused` input draws.
 
