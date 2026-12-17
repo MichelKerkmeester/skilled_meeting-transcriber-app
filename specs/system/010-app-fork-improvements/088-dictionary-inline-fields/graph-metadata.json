@@ -204,7 +204,7 @@
         "source": "derived"
       },
       {
-        "name": "Problem Statement The",
+        "name": "Problem Statement The Dictionary",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -212,7 +212,7 @@
     ],
     "causal_summary": "The Dictionary needs an editable table that exposes each field and supports sorting without opening a separate editor",
     "created_at": "2026-12-17T10:00:00Z",
-    "last_save_at": "2026-12-17T12:23:17.754Z",
+    "last_save_at": "2026-12-17T22:39:19.569Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -224,14 +224,14 @@
       "implementation-summary.md",
       "research/research.md"
     ],
-    "source_fingerprint": "sha256:f8c285a9ecf369bfa467c3c0f321690cb007b2a1b0172d7aaa01406f38495e87",
+    "source_fingerprint": "sha256:2cb447ed94d9e5a71da98e5792d5a481dd9073598790b618d8a693c17b1ddadd",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "0a8b4b1b4d106581bbf30873acfc4236b4dc5e2f76d6756838375adb9d657552",
+      "spec.md": "acd04d94815b8e65e91d15049654f1b9bc2e73b25014dc2834c14bdc82164289",
       "plan.md": "24dc781b50d6ff5c6667ad96b3b3bc577fc2f78894f10d5d46295f57be787610",
-      "tasks.md": "5e6e96469508820934fa8cdd2f61d9a29a7168f8ca22f466d2ac309a9e46f0d7",
-      "implementation-summary.md": "786251ba6dc0653e203d1726e6a98c62b53298dd55894dcb2a65001615b7c5f2",
-      "research/research.md": "e6602068aecf239df06aa4afe149fd8498285a0af215f1e242e452d037d8a147"
+      "tasks.md": "b9fdc2f366388fd3c223dd5b927ba93a7aea22477ca0ec55e733493e4040ec01",
+      "implementation-summary.md": "af3d9a24084f3c114a6900a4b047dfa5ea6e95823e15652a0b06aaee91cb30b5",
+      "research/research.md": "94f997a10eeaf0d6557a66cd76b282a3ad9dad1e3cad1f7a5df70ec9c0f341d9"
     },
     "last_active_at": null
   }

@@ -126,6 +126,14 @@ The local follow-up in `dd0758ef` keeps Option A. The column headings and new wo
 - Compact bars keep Actions and move secondary commands into that panel when space runs out. Below the Match minimum, preserve the percent and band and omit the meter. This is the default, pending operator.
 - The complete screenshot run passed after separating panel button identifiers from word identifiers. The eleven Dictionary and shared table images in `aaa6eb04` were stable. The original build and gate counts above describe q088.
 
+## Second refinement on o088
+
+A review of the r088 refinement kept all of its changes and fixed three things in `9dd19c18`, with the renders in `a0536575`.
+
+- The filter and sort chips had lost the three point inset a borderless Menu gives its label, so they were smaller than every other page's chips and the chevron sat against the text. Chip labels inside `MuesliPanelButton` now take `muesliPanelChip()`, and the chip edge in `17-dictionary` is back where the first build drew it.
+- The bulk bar's Set threshold had become a bordered chip in secondary ink beside plain bar actions. It is a plain bar action again in `17d-dictionary-bulk` and still opens the preset panel in place.
+- `MuesliPanelButton` now tells VoiceOver that it opens a menu, as the native pop-up button it replaced did, and the design-system README and HTML name its Untitled UI Dropdown and React Aria MenuTrigger reference.
+
 ## Known Limitations
 
 1. At the 520 point minimum, long entries truncate at rest. The action bar fits in the new render.

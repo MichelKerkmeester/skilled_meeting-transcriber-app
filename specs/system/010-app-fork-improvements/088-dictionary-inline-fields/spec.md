@@ -24,9 +24,9 @@ contextType: "implementation"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1, operator request, design approved as Option A |
-| **Status** | Built on `q088` and refined locally on `r088` at `dd0758ef`, not pushed and not installed |
+| **Status** | Built on `q088`, refined on `r088` at `dd0758ef` and again on `o088` at `9dd19c18`, not pushed and not installed |
 | **Created** | 2026-12-17 |
-| **Branch** | `r088`, started from `q088` at `f207cbc5` |
+| **Branch** | `o088`, started from `r088` at `e2e92cb3` |
 | **Parent** | `specs/system/010-app-fork-improvements` |
 | **Design** | `decision.md`, `research/research.md`, `mockups/option-a-table.html` |
 <!-- /ANCHOR:metadata -->
