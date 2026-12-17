@@ -208,11 +208,11 @@ struct DictionaryView: View {
                         accessibilityIdentifier: "dictionary.search") {
             MuesliPanelButton(title: "Filter words, \(scope)", sections: sections) {
                 ViewThatFits(in: .horizontal) {
-                    if !compact { MuesliScopeChipLabel(title: scope).muesliScopeChip() }
+                    if !compact { MuesliScopeChipLabel(title: scope).muesliPanelChip() }
                     Image(systemName: "line.3.horizontal.decrease")
                         .font(MuesliTheme.font(size: 12))
                         .foregroundStyle(MuesliTheme.textSecondary)
-                        .muesliScopeChip()
+                        .muesliPanelChip()
                 }
             }
             .help("Filter by replacement, threshold or tag")
@@ -1023,13 +1023,13 @@ struct DictionaryView: View {
             bulkButton("Clear", shortcut: .escape, ink: MuesliTheme.textTertiary) { marked = [] }
             Spacer(minLength: rem(8))
             if !compact {
+                // A bar action like its neighbours, which opens the preset choices in place.
                 MuesliPanelButton(title: "Set threshold", sections: presetActions(current: nil) {
                     controller.setThreshold($0, forCustomWords: state.marked)
-                }) {
-                    MuesliScopeChipLabel(title: "Set threshold").muesliScopeChip()
+                }, kind: .quiet) {
+                    bulkLabel("Set threshold", ink: MuesliTheme.textPrimary)
                 }
                 .fixedSize()
-                .padding(.horizontal, rem(4))
                 barDivider
                 bulkButton("Add tag", ink: MuesliTheme.textPrimary) { isAddingTagToMarked = true }
                 barDivider
@@ -1070,20 +1070,24 @@ struct DictionaryView: View {
 
     private func bulkButton(_ label: String, shortcut: MuesliShortcut? = nil, ink: Color, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            HStack(spacing: rem(6)) {
-                Text(label)
-                    .font(MuesliTheme.font(size: 12))
-                    .foregroundStyle(ink)
-                    .lineLimit(1)
-                if let shortcut { MuesliShortcutHint(shortcut: shortcut) }
-            }
-            .padding(.horizontal, rem(4))
-            .frame(minHeight: rem(28))
-            .contentShape(Rectangle())
+            bulkLabel(label, shortcut: shortcut, ink: ink)
         }
         .buttonStyle(.muesli(.quiet))
         .fixedSize()
         .accessibilityLabel(shortcut.map { "\(label), \($0.label)" } ?? label)
+    }
+
+    private func bulkLabel(_ label: String, shortcut: MuesliShortcut? = nil, ink: Color) -> some View {
+        HStack(spacing: rem(6)) {
+            Text(label)
+                .font(MuesliTheme.font(size: 12))
+                .foregroundStyle(ink)
+                .lineLimit(1)
+            if let shortcut { MuesliShortcutHint(shortcut: shortcut) }
+        }
+        .padding(.horizontal, rem(4))
+        .frame(minHeight: rem(28))
+        .contentShape(Rectangle())
     }
 
     // MARK: - 11. DIALOGS AND FILES

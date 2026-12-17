@@ -528,6 +528,13 @@ extension View {
                     .allowsHitTesting(false)
             }
     }
+
+    /// The scope chip around a plain label, as a `MuesliPanelButton` draws it. A borderless
+    /// Menu insets its label by three points on each side, so a plain label takes the same
+    /// inset and both kinds of chip keep one size and one gap before the chevron.
+    func muesliPanelChip() -> some View {
+        padding(.horizontal, rem(3)).muesliScopeChip()
+    }
 }
 
 // MARK: - 5. ACTION BAR

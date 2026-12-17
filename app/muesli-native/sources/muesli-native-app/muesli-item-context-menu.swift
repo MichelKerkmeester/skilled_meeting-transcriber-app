@@ -705,27 +705,43 @@ private struct MuesliItemContextMenuModifier: ViewModifier {
     }
 }
 
-/// A primary click and keyboard activation use the same live window anchor as a secondary click.
-/// Each instance owns its registration so identical controls in two windows stay independent.
+/// The trigger of the anchored Menu panel, as Untitled UI's Dropdown trigger and React Aria's
+/// MenuTrigger are to their menus. A primary click and keyboard activation use the same live
+/// window anchor as a secondary click. Each instance owns its registration so identical
+/// controls in two windows stay independent.
 struct MuesliPanelButton<Label: View>: View {
     let title: String
     let sections: [MuesliActionSection]
+    /// Nil keeps the label's own chrome, as a scope chip draws. A bar action passes its kind so
+    /// it hovers and presses like the plain buttons beside it.
+    var kind: MuesliButtonStyle.Kind? = nil
     @ViewBuilder let label: () -> Label
     @State private var itemID = "panel-button-" + UUID().uuidString
 
     var body: some View {
-        Button {
+        styled(Button {
             _ = MuesliSecondaryClickRegistry.shared.trigger(itemID: itemID)
         } label: {
             label().contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
+        })
         .accessibilityLabel(title)
+        // A plain button reads as a button only, so say that it opens choices, as the
+        // native pop-up button it replaces did.
+        .accessibilityHint("Opens a menu")
         .background(MuesliSecondaryClickRegion(itemID: itemID) { anchor, point, window in
             MuesliContextMenuCoordinator.coordinator(for: window).open(
                 MuesliContextMenuRequest(itemID: itemID, title: title, sections: sections,
                                          anchor: anchor, pointX: point.x, onClose: nil)
             )
         })
+    }
+
+    @ViewBuilder
+    private func styled(_ button: some View) -> some View {
+        if let kind {
+            button.buttonStyle(.muesli(kind))
+        } else {
+            button.buttonStyle(.plain)
+        }
     }
 }

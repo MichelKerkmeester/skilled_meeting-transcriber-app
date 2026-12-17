@@ -179,7 +179,7 @@ struct MuesliTableSortChip<Key: Hashable>: View {
     var body: some View {
         MuesliPanelButton(title: label, sections: sections) {
             MuesliScopeChipLabel(title: compact ? compactLabel : label)
-                .muesliScopeChip()
+                .muesliPanelChip()
         }
         .help("Sort the table. \(label)")
     }
