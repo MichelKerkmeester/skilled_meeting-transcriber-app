@@ -49,7 +49,8 @@ struct DictionaryBrowserTests {
         #expect(DictionaryBrowser.sorted(words, by: .oldest).map(\.word) == ["zebra", "Caivex", "beacon deal", "éclair", "Beacon"])
         #expect(DictionaryBrowser.sorted(words, by: .newest).map(\.word) == ["Beacon", "éclair", "beacon deal", "Caivex", "zebra"])
         #expect(DictionaryQuery().sort == .newest)
-        #expect(DictionarySort.allCases.map(\.title) == ["Recently added", "Oldest first", "A to Z", "Z to A"])
+        #expect([DictionarySort.newest, .oldest, .alphabetical, .reverseAlphabetical].map(\.title)
+                == ["Added, Newest first", "Added, Oldest first", "Heard as, A to Z", "Heard as, Z to A"])
     }
 
     @Test("Letter sorts ignore case and diacritics")

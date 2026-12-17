@@ -15,7 +15,7 @@ version: 1.0.0.0
 
 One similarity range sets how close a transcribed word must be to a saved word before the dictionary replaces it.
 
-A person meets the threshold as a band chip on each dictionary line, as a percentage in the inline editor and as presets in the action panel. A low value accepts more distant words and a high value leaves more text as transcribed. In this fork the slider, the percentage field and the stored entry share one range.
+A person meets the threshold in each dictionary row's Match cell, as a meter, the exact percent and the band, in the slider that cell opens and as presets in the action panel. A low value accepts more distant words and a high value leaves more text as transcribed. In this fork the slider, the percentage field and the stored entry share one range.
 
 ---
 
@@ -23,7 +23,7 @@ A person meets the threshold as a band chip on each dictionary line, as a percen
 
 `CustomWord.thresholdRange` runs from 0.70 to 0.95. `clampedThreshold` moves any value into that range in the constructor and in the decoder. An entry saved without a value keeps the 0.85 default. The `similarity` function in `CustomWordMatcher` keeps a match only when the score is at or above the entry's `matchingThreshold`.
 
-Each line shows the band its value falls in, "Strict" above 85%, "Default" at 85% and "Loose" below, with the percent in its help text. "Set threshold…" in the action panel offers the presets "Strict, 95%", "Default, 85%" and "Loose, 75%" and "Custom threshold…". The inline editor's control is `ThresholdEditor`. It shows the value as a whole percent and opens a popover with a percentage field and `ThresholdSlider`. Both read `CustomWord.thresholdRange` as their bounds, so a typed 99 lands on 95. The slider rounds to a whole percent.
+Each row's Match cell shows a meter from the loosest to the strictest value, the exact whole percent and the band its value falls in, "Strict" above 85%, "Default" at 85% and "Loose" below. A click on the cell, or Return while it holds the keyboard, opens a popover with a percentage field, `ThresholdSlider` and the presets "Loose 75", "Default 85" and "Strict 95", the one in use filled. The popover keeps its value while open and saves once as it closes, or at once on a preset. While the cell holds the keyboard, the Left and Right arrows step the threshold by one point and save each step. "Set threshold…" in the action panel offers the presets "Strict, 95%", "Default, 85%" and "Loose, 75%" and "Custom threshold…", which opens the same popover. The field, the slider and the arrow steps read `CustomWord.thresholdRange` as their bounds, so a typed 99 lands on 95. The slider rounds to a whole percent. The Match header sorts the table by threshold, strictest first.
 
 An import counts entries whose `matching_threshold` sits outside the range in `adjustedThresholdCount`. `importDictionary` adds a sentence that names the count and the range when it is not zero and the import was saved. The imported entries themselves arrive clamped.
 
@@ -36,7 +36,8 @@ An import counts entries whose `matching_threshold` sits outside the range in `a
 | File | Layer | Role |
 |---|---|---|
 | `muesli-native/sources/muesli-core/custom-word-matcher.swift` | Shared | line 67: thresholdRange holds the single range that CustomWord clamps to |
-| `muesli-native/sources/muesli-native-app/dictionary-view.swift` | Handler | `ThresholdEditor` and `ThresholdSlider` read the range and round the percentage |
+| `muesli-native/sources/muesli-native-app/dictionary-view.swift` | Handler | `DictionaryMatchCell`, `DictionaryThresholdPopover` and `ThresholdSlider` read the range and round the percentage |
+| `muesli-native/sources/muesli-native-app/dictionary-list-layout.swift` | Handler | `DictionaryTable.stepped` moves a threshold by whole points inside the range |
 | `muesli-native/sources/muesli-core/custom-word-dictionary.swift` | Shared | `decodeReportingAdjustments` counts the entries that sit outside the range |
 | `muesli-native/sources/muesli-native-app/dictionary-file-operations.swift` | Handler | `importDictionary` reports the adjusted count to the view |
 

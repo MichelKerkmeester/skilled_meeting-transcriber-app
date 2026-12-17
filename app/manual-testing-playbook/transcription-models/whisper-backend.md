@@ -37,7 +37,7 @@ Preconditions:
 2. Click the **Whisper** row and choose **Whisper Small Multilingual** in the **Variant** menu of the pane.
 3. Click **Download** in the pane and wait until its **Status** reads **Downloaded**.
 4. Open **Settings**, click **Meetings**, note the model in **Final transcript** and set that row to **Whisper Small Multilingual**.
-5. Click **Dictionary** in the sidebar, Press Command-N, type `Velmoor` into the **Word** field and press Return.
+5. Click **Dictionary** in the sidebar, Press Command-N, type `Velmoor` into the **New word** field and press Return.
 6. Click **Meetings** in the sidebar, press Command-K and read the **New meeting** row with its Command-N key cap. Then press Escape and press Command-N.
 7. Read the fixture script aloud at a normal pace and click **Stop**.
 8. Wait until the meeting finishes, click **Transcript** and read the text.

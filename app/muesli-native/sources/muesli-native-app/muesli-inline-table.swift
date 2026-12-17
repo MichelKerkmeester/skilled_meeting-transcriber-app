@@ -1,0 +1,243 @@
+// ───────────────────────────────────────────────────────────────
+// MODULE: Muesli Inline Table
+// ───────────────────────────────────────────────────────────────
+// SPDX-License-Identifier: MIT
+// The parts of an editable table, as Finder's list view and the Mac's Text Replacements table
+// draw one: a 28 point header whose names sort the table, a sort chip for the keyboard, and
+// cells that are plain text at rest, show a hairline when the pointer is on their row and a
+// field well while they hold the keyboard. The rules behind them are in
+// muesli-inline-table-layout.swift.
+// MARK: - 1. IMPORTS
+import SwiftUI
+
+// MARK: - 2. CELL CHROME
+/// What a cell draws around its content.
+enum MuesliInlineCellState: Equatable {
+    /// Plain text on the row, nothing around it.
+    case rest
+    /// The pointer is on the row: a Slate hairline says the cell can be edited.
+    case hover
+    /// The cell holds the keyboard: the raised field well with the strong field edge.
+    case focus
+
+    init(isFocused: Bool, isRowHovered: Bool) {
+        self = isFocused ? .focus : (isRowHovered ? .hover : .rest)
+    }
+
+    /// The fill behind the cell, or nil for none.
+    var fill: Color? { self == .focus ? MuesliTheme.backgroundRaised : nil }
+
+    /// The edge of the cell, or nil for none.
+    var edge: Color? {
+        switch self {
+        case .rest: return nil
+        case .hover: return MuesliTheme.listBorder
+        case .focus: return MuesliTheme.borderStrong
+        }
+    }
+}
+
+extension View {
+    /// The box of one table cell: the cell inset on both sides, the 28 point height, and the
+    /// fill and edge of its state. The inset is the same in every state, so text never moves.
+    func muesliInlineCell(_ state: MuesliInlineCellState) -> some View {
+        padding(.horizontal, rem(MuesliInlineTableMetrics.cellInset))
+            .frame(minHeight: rem(MuesliInlineTableMetrics.cellHeight))
+            .background {
+                if let fill = state.fill {
+                    RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium).fill(fill)
+                }
+            }
+            .overlay {
+                if let edge = state.edge {
+                    RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium)
+                        .strokeBorder(edge, lineWidth: 1)
+                        .allowsHitTesting(false)
+                }
+            }
+            .contentShape(RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium))
+    }
+}
+
+// MARK: - 3. TEXT CELL
+/// One text cell: a native field at every moment, so a single click puts the caret in it and
+/// dictation, paste, input methods and undo work as in any field. The page owns the text, so it
+/// decides what Return, Escape and leaving the cell do.
+struct MuesliInlineTextCell<Focus: Hashable>: View {
+    let placeholder: String
+    @Binding var text: String
+    let focus: FocusState<Focus?>.Binding
+    let focusValue: Focus
+    /// True while this cell is the one being edited, which draws the well even before the field
+    /// has taken the keyboard, as a screenshot of an edit shows it.
+    var isEditing = false
+    var isRowHovered = false
+    var font: Font = MuesliTheme.font(size: MuesliListMetrics.titleSize)
+    /// The resting value as it should look, such as with a search match tinted or in a softer
+    /// ink. Nil draws it plain in the primary ink.
+    var restingText: AttributedString? = nil
+    var accessibilityLabel: String
+    var onSubmit: () -> Void = {}
+    /// Tab and Shift-Tab, the latter with `true`. Answer false to let the window move focus.
+    var onTab: (Bool) -> Bool = { _ in false }
+
+    private var isFocused: Bool { focus.wrappedValue == focusValue }
+
+    var body: some View {
+        TextField("", text: $text)
+            .textFieldStyle(.plain)
+            .focused(focus, equals: focusValue)
+            .muesliField(placeholder, value: text, isFocused: isFocused,
+                         font: font, accessibilityLabel: accessibilityLabel, chrome: .bare,
+                         restingText: restingText)
+            .muesliInlineCell(MuesliInlineCellState(isFocused: isFocused || isEditing, isRowHovered: isRowHovered))
+            .onSubmit(onSubmit)
+            .onKeyPress(keys: [.tab, KeyEquivalent("\u{19}")]) { press in
+                let backwards = press.key == KeyEquivalent("\u{19}") || press.modifiers.contains(.shift)
+                return onTab(backwards) ? .handled : .ignored
+            }
+    }
+}
+
+// MARK: - 4. HEADER
+/// The column names over a table, 28 points tall on the page surface with the list hairline under
+/// it. A sortable name is a button: a click sorts by it, a second click reverses, and the active
+/// column shows its direction as a small arrow.
+struct MuesliTableHeader<Key: Hashable>: View {
+    let layout: MuesliTableColumnLayout<Key>
+    /// Room before the first column, such as for the check boxes of marked rows.
+    var leadingInset: CGFloat = 0
+    let activeKey: Key?
+    let ascending: Bool
+    let onSort: (Key) -> Void
+
+    var body: some View {
+        HStack(spacing: rem(MuesliInlineTableMetrics.columnGap)) {
+            if leadingInset > 0 {
+                Color.clear.frame(width: max(leadingInset - rem(MuesliInlineTableMetrics.columnGap), 0), height: 1)
+            }
+            ForEach(layout.columns) { column in
+                label(column)
+                    .frame(width: layout.width(column.key), alignment: .leading)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, rem(MuesliInlineTableMetrics.horizontalInset))
+        .frame(height: rem(MuesliInlineTableMetrics.headerHeight))
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(MuesliTheme.backgroundBase)
+        .overlay(alignment: .bottom) {
+            Rectangle().fill(MuesliTheme.listHairline).frame(height: 1).allowsHitTesting(false)
+        }
+    }
+
+    @ViewBuilder
+    private func label(_ column: MuesliTableColumn<Key>) -> some View {
+        let isActive = column.key == activeKey
+        let text = HStack(spacing: rem(4)) {
+            Text(column.title)
+                .lineLimit(1)
+            if isActive && column.isSortable {
+                Image(systemName: ascending ? "arrow.up" : "arrow.down")
+                    .font(.system(size: rem(8), weight: .bold))
+                    .accessibilityHidden(true)
+            }
+        }
+        .font(MuesliTheme.font(size: MuesliInlineTableMetrics.headerLabelSize, weight: .medium))
+        .foregroundStyle(isActive ? MuesliTheme.textSecondary : MuesliTheme.textTertiary)
+        .padding(.horizontal, rem(MuesliInlineTableMetrics.cellInset))
+        .frame(minHeight: rem(MuesliInlineTableMetrics.headerHeight), alignment: .leading)
+        .contentShape(Rectangle())
+
+        if column.isSortable {
+            Button { onSort(column.key) } label: { text }
+                .buttonStyle(.plain)
+                .help("Sort by \(column.title.lowercased())")
+                .accessibilityLabel("Sort by \(column.title)")
+                .accessibilityValue(MuesliInlineTableLayout.headerAccessibilityValue(
+                    isActive: isActive, style: column.sortStyle, ascending: ascending))
+                .accessibilityAddTraits(isActive ? [.isHeader, .isSelected] : .isHeader)
+        } else {
+            text.accessibilityAddTraits(.isHeader)
+        }
+    }
+}
+
+// MARK: - 5. SORT CHIP
+/// The sort as a chip on the right of the search bar, for the keyboard and for anyone who does
+/// not see the header arrow: the sortable columns, then the two directions of the active one.
+struct MuesliTableSortChip<Key: Hashable>: View {
+    let columns: [MuesliTableColumn<Key>]
+    let activeKey: Key
+    let ascending: Bool
+    /// A narrow page shows only the column and an arrow, so the search field keeps its room.
+    var compact = false
+    let onSelect: (Key, Bool) -> Void
+
+    private var active: MuesliTableColumn<Key>? { columns.first { $0.key == activeKey } }
+
+    var body: some View {
+        Menu {
+            Section("Sort by") {
+                ForEach(columns.filter(\.isSortable)) { column in
+                    choice(column.title, on: column.key == activeKey) {
+                        // A new column starts in its own first direction, as a header click does.
+                        onSelect(column.key, column.key == activeKey ? ascending : column.defaultAscending)
+                    }
+                }
+            }
+            if let active, let style = active.sortStyle {
+                Section("Order") {
+                    choice(style.title(ascending: true), on: ascending) { onSelect(activeKey, true) }
+                    choice(style.title(ascending: false), on: !ascending) { onSelect(activeKey, false) }
+                }
+            }
+        } label: {
+            MuesliScopeChipLabel(title: compact ? compactLabel : label)
+        }
+        .muesliScopeChip()
+        .help("Sort the table. \(label)")
+        .accessibilityLabel(label)
+    }
+
+    private var compactLabel: String {
+        guard let active, active.isSortable else { return "Sort" }
+        return MuesliInlineTableLayout.compactSortChipLabel(columnTitle: active.title, ascending: ascending)
+    }
+
+    private var label: String {
+        guard let active, let style = active.sortStyle else { return "Sort" }
+        return MuesliInlineTableLayout.sortChipLabel(columnTitle: active.title, style: style, ascending: ascending)
+    }
+
+    private func choice(_ title: String, on: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            if on {
+                Label(title, systemImage: "checkmark")
+            } else {
+                Text(title)
+            }
+        }
+    }
+}
+
+// MARK: - 6. METER
+/// A small horizontal bar for a value in a cell, such as a match threshold: a chip-surface track
+/// and a secondary-ink fill. It carries no hue, because a plain value is not a state.
+struct MuesliInlineMeter: View {
+    /// From 0 to 1.
+    let progress: Double
+
+    var body: some View {
+        GeometryReader { proxy in
+            ZStack(alignment: .leading) {
+                Capsule().fill(MuesliTheme.surfacePrimary)
+                Capsule()
+                    .fill(MuesliTheme.textSecondary)
+                    .frame(width: max(proxy.size.width * min(max(progress, 0), 1), rem(3)))
+            }
+        }
+        .frame(width: rem(36), height: rem(4))
+        .accessibilityHidden(true)
+    }
+}

@@ -2384,7 +2384,7 @@ See [`dictionary/whisper-meeting-vocabulary.md`](dictionary/whisper-meeting-voca
 
 #### Description
 
-The Dictionary destination lists saved words and lets a person add, edit, tag, filter and delete them.
+The Dictionary destination shows saved words as an editable table and lets a person add, edit in place, tag, sort, filter and delete them.
 
 #### Current Reality
 
@@ -2480,7 +2480,7 @@ See [`dictionary/dictionary-suggestions.md`](dictionary/dictionary-suggestions.m
 
 #### Description
 
-The Dictionary screen narrows the word list with search text, replacement, threshold and tag, then sorts it by date or letters.
+The Dictionary screen narrows the word table with search text, replacement, threshold and tag, then sorts it by any column.
 
 #### Current Reality
 
@@ -2496,11 +2496,11 @@ See [`dictionary/dictionary-search-sort.md`](dictionary/dictionary-search-sort.m
 
 #### Description
 
-Tags group dictionary words, appear beside each word and filter the word list.
+Tags group dictionary words, appear in each word's Tags cell and filter the word table.
 
 #### Current Reality
 
-Added by the fork feature `dictionary-sort-filter-tags`. It starts at `DictionaryWordChips` in `dictionary-view.swift`.
+Added by the fork feature `dictionary-sort-filter-tags`. It starts at `DictionaryTagsCell` in `dictionary-view.swift`.
 
 #### Source Files
 

@@ -381,6 +381,20 @@ Use adaptive foreground attributes for native text inputs, including preset
 insertion and restored drafts. A replacement into empty NSTextStorage must
 carry font and foreground color explicitly; keep undo/redo behavior.
 
+### Editable tables
+
+When every field of an item should show and change where it sits, a page draws an editable table instead of a list with a separate edit row, as Finder's list view and the Mac's Text Replacements table do. The Dictionary is the first. The shared parts live in `muesli-inline-table.swift` and their rules in `muesli-inline-table-layout.swift`, and the visual reference is the **Editable Table** entry in `muesli-design-system.html`.
+
+- **Header.** 28pt on `backgroundBase` with the `listHairline` rule under it. Labels are 11 medium `textTertiary`, and the sorted column reads `textSecondary` with a small arrow. A click sorts, a second click reverses. Text columns start A to Z, numbers and dates start from the top.
+- **Rows.** 36pt, an 8pt inset and 8pt gaps, on `MuesliSelectionPlate` at a 7pt radius.
+- **Cells.** Plain text at rest. On a hovered row each editable cell draws a 1pt `listBorder` hairline, and the cell holding the keyboard draws the field well: `backgroundRaised` with a 1pt `borderStrong` edge at `cornerMedium`. The 8pt inner inset is the same in all three states, so text never moves. Every cell is a native field, so dictation, paste, input methods and undo work in it.
+- **Sort chip.** The search bar's scope chip look, reading "Sort: Heard as, A to Z", with the sortable columns and the two directions, for the keyboard and for anyone who does not see the arrow.
+- **Meter.** A 36 by 4pt capsule, a `surfacePrimary` track and a `textSecondary` fill. It carries no hue.
+- **Widths.** Columns are fractions of the width over a minimum in unzoomed points. A column with a drop order gives way first in a narrow window, at the same unzoomed width at every zoom, and the editable cells always show.
+- **Keys.** Tab and Shift-Tab walk the editable cells, then the next row. Return or leaving a cell saves it, Escape reverts typed text and a second Escape leaves the cell. With no cell focused the arrows move rows and Return focuses the selected row's first cell.
+
+A new table builds on `MuesliTableColumn`, `MuesliInlineTableLayout.layout(_:tableWidth:scale:)`, `MuesliTableHeader`, `MuesliInlineTextCell` and `muesliInlineCell(_:)`, and keeps each page's own save rules in its view.
+
 ### Limited Liquid Glass prototype
 
 On macOS 26+, `MuesliFloatingGlassButtonStyle` applies native regular glass to

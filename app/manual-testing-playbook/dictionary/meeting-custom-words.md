@@ -32,7 +32,7 @@ Preconditions:
 ### Exact Command Sequence
 
 1. Click **Dictionary** in the sidebar.
-2. Press Command-N, type `lantern` into the **Word** field, press Tab, type `lantern frame` into the **Replace with** field and press Return.
+2. Press Command-N, type `lantern` into the **New word** field, press Tab, type `lantern frame` into the **Write as** field and press Return.
 3. Open the muesli menu in the menu bar and choose **Start Meeting Recording**.
 4. In the meeting window that opens, click **Live** next to **Notes**.
 5. Read part A and part B of the fixture script aloud at a normal pace.
@@ -42,7 +42,7 @@ Preconditions:
 
 ### Expected Signals
 
-- Step 2: a row for `lantern` appears with `lantern frame` in its **Replace with** cell.
+- Step 2: a row for `lantern` appears with `lantern frame` in its **Write as** cell.
 - Step 4: the window stops showing the notes and shows the live captions.
 - Step 5: captions appear in the live view as you speak.
 - Step 6: that caption shows a speaker and a time above its text and the text reads `lantern frame` or `lantern frames`.

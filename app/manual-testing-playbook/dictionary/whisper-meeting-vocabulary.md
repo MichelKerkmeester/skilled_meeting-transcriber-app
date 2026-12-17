@@ -34,7 +34,7 @@ Preconditions:
 
 1. Click **Settings** in the sidebar, choose **Meetings** and read the model named in the **Final transcript** row.
 2. Choose **Whisper Small Multilingual** in the **Final transcript** row.
-3. Click **Dictionary** in the sidebar, Press Command-N, type `vel more` into the **Word** field, press Tab, type `Velmoor` into the **Replace with** field and press Return.
+3. Click **Dictionary** in the sidebar, Press Command-N, type `vel more` into the **New word** field, press Tab, type `Velmoor` into the **Write as** field and press Return.
 4. Open the muesli menu in the menu bar and choose **Start Meeting Recording**.
 5. Read part A and part B of the fixture script aloud at a normal pace, then click **Stop** and wait until the meeting finishes processing.
 6. Click **Meetings** in the sidebar, open the meeting you just recorded and click **Transcript** next to **Notes**.
@@ -43,7 +43,7 @@ Preconditions:
 ### Expected Signals
 
 - Step 2: the **Final transcript** row shows **Whisper Small Multilingual**.
-- Step 3: a row for `vel more` appears with `Velmoor` in its **Replace with** cell.
+- Step 3: a row for `vel more` appears with `Velmoor` in its **Write as** cell.
 - Step 4: the meeting window opens with a recording control that reads **Stop**.
 - Step 5: the header no longer shows **Stop**.
 - Step 6: the meeting detail offers **Notes** and **Transcript** above the text.

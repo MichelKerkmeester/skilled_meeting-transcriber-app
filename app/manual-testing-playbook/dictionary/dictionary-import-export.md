@@ -33,7 +33,7 @@ Preconditions:
 
 1. Open Muesli and click **Dictionary** in the sidebar.
 2. Note how many rows the word list shows.
-3. Press Command-N, type `Velmoor` into the **Word** field and press Return.
+3. Press Command-N, type `Velmoor` into the **New word** field and press Return.
 4. Press Command-K, choose **Export dictionary…**, choose the Desktop and keep the name `muesli-dictionary.json`, then click **Export** in the panel.
 5. Select the `Velmoor` row, press Control-X and click **Delete** in the dialog.
 6. Press Command-K, choose **Import dictionary…** and choose the `muesli-dictionary.json` file on the Desktop.

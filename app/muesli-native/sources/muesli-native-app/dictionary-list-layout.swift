@@ -2,15 +2,15 @@
 // MODULE: Dictionary List Layout
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
-// The rules of the Dictionary as a Raycast list: its keys, the threshold presets, the scope chip
-// label, click selection, the inline edit draft and what each key does on the list.
+// The rules of the Dictionary as an editable table: its keys, its columns, the threshold presets,
+// the filter chip label, click selection, the edit of one cell and what each key does.
 // MARK: - 1. IMPORTS
 import Foundation
 import MuesliCore
 
 // MARK: - 2. SHORTCUTS
 enum DictionaryShortcuts {
-    /// Return edits the selected word in place; Return again saves it.
+    /// Return puts the caret in the selected word's first cell, and Return again saves the cell.
     static let primary = MuesliShortcut.returnKey
     static let add = MeetingsBottomEdge.newMeetingShortcut
     static let actions = MeetingsBottomEdge.actionsShortcut
@@ -73,7 +73,8 @@ enum DictionaryThresholdPreset: String, CaseIterable, Identifiable {
 
 // MARK: - 4. LIST LOGIC
 enum DictionaryListLogic {
-    static let visibleTagLimit = 2
+    /// A row shows every tag up to this many, then a count of the rest.
+    static let visibleTagLimit = 3
     static let suggestionPageSize = 10
 
     static func searchPlaceholder(total: Int) -> String {
@@ -110,12 +111,10 @@ enum DictionaryListLogic {
         DictionaryThresholdPreset.band(for: threshold).name
     }
 
-    /// The scope chip names the one filter that is on, or how many are on, then a sort other
-    /// than the default; search text is not a filter here because the field already shows it.
+    /// The filter chip names the one filter that is on, or how many are on. The sort has its own
+    /// chip, and search text is not a filter here because the field already shows it.
     static func scopeLabel(_ query: DictionaryQuery, tagCounts: [DictionaryTagCount]) -> String {
-        let filters = filterLabel(query, tagCounts: tagCounts)
-        guard query.sort != DictionaryQuery().sort else { return filters }
-        return "\(filters) · \(query.sort.title)"
+        filterLabel(query, tagCounts: tagCounts)
     }
 
     private static func filterLabel(_ query: DictionaryQuery, tagCounts: [DictionaryTagCount]) -> String {
@@ -184,20 +183,6 @@ enum DictionaryListLogic {
         "Delete \(count)"
     }
 
-    enum EditorHandoff: Equatable {
-        case none, keep, save, discard
-    }
-
-    /// What opening a word's editor does to the editor already open. Another word's draft saves
-    /// first, as a click on another row does, and one with no word left is dropped as Escape
-    /// drops it. Either way a pending Duplicate copy goes through the save or Escape that removes
-    /// it when unchanged. The same word keeps its draft and the text typed into it.
-    static func editorHandoff(from draft: DictionaryEditDraft?, opening id: UUID) -> EditorHandoff {
-        guard let draft else { return .none }
-        if draft.id == id { return .keep }
-        return draft.canSave ? .save : .discard
-    }
-
     /// Whether a click on a word row lands on the check box that leads it while words are marked.
     /// The row reads every click itself, so the box toggles its word alone instead of also
     /// running the plain click that clears the other marks.
@@ -206,27 +191,28 @@ enum DictionaryListLogic {
     }
 
     enum Outcome: Equatable {
-        case moveUp, moveDown, edit, save, cancelEdit, clearMarked, clearQuery, toggleActions, toggleMark, itemMenu
+        case moveUp, moveDown, edit, commitCell, escapeCell, clearMarked, clearQuery, toggleActions, toggleMark, itemMenu
         case action(MuesliShortcut)
         case ignore
     }
 
-    /// What a key does while the action panel is closed. An open editor keeps every key but
-    /// Return, which saves, Escape, which cancels, and Command-K, which saves and opens the panel.
-    /// Escape on the list clears the marked words first, then the search. With words marked,
+    /// What a key does while the action panel is closed. A cell holding the keyboard keeps every
+    /// key but Return, which saves the cell, Escape, which reverts it and then leaves it, and
+    /// Command-K, which saves and opens the panel. The arrows stay with its caret.
+    /// Escape on the table clears the marked words first, then the search. With words marked,
     /// Return opens the actions for them instead of editing one and dropping the marks.
     /// Shift-Command-Return marks or unmarks the cursor word whether or not others are marked.
     static func outcome(
         for command: MuesliListCommand,
-        isEditing: Bool,
+        cellFocused: Bool,
         hasMarked: Bool,
         hasQuery: Bool,
         hasRows: Bool
     ) -> Outcome {
-        if isEditing {
+        if cellFocused {
             switch command {
-            case .activate: return .save
-            case .escape: return .cancelEdit
+            case .activate: return .commitCell
+            case .escape: return .escapeCell
             case .shortcut(let shortcut) where shortcut == DictionaryShortcuts.actions: return .toggleActions
             default: return .ignore
             }
@@ -250,8 +236,102 @@ enum DictionaryListLogic {
     }
 }
 
+// MARK: - 4b. TABLE
+/// One cell of the Dictionary table: a word's id, or `newRowID` for the pinned new word row,
+/// and the column.
+typealias DictionaryCell = MuesliTableCell<UUID, DictionarySortKey>
+
+/// The Dictionary as a table: Heard as, Write as, Match, Tags and Added, under headers that sort.
+/// Tags and then Added give way in a narrow window, so the three cells that edit always show.
+enum DictionaryTable {
+    static let columns: [MuesliTableColumn<DictionarySortKey>] = [
+        MuesliTableColumn(key: .word, title: DictionarySortKey.word.title, fraction: 1.2, minWidth: 96),
+        MuesliTableColumn(key: .replacement, title: DictionarySortKey.replacement.title, fraction: 1.2, minWidth: 96),
+        MuesliTableColumn(key: .threshold, title: DictionarySortKey.threshold.title, fraction: 0.2, minWidth: 128,
+                          sortStyle: .number),
+        MuesliTableColumn(key: .tags, title: DictionarySortKey.tags.title, fraction: 0.9, minWidth: 96, dropOrder: 2),
+        MuesliTableColumn(key: .addedAt, title: DictionarySortKey.addedAt.title, fraction: 0.2, minWidth: 84,
+                          dropOrder: 1, sortStyle: .date),
+    ]
+
+    /// The cells Tab walks, in order. Tags open their editor from the row's plus or Command-T.
+    static let editableColumns: [DictionarySortKey] = [.word, .replacement, .threshold]
+
+    /// The row id of the new word row pinned above the first word.
+    static let newRowID = UUID(uuidString: "00000000-0000-0000-0000-00000000FFFF")!
+
+    /// The text a cell edits: the word, or its replacement, empty when it has none.
+    static func text(of column: DictionarySortKey, in word: CustomWord) -> String {
+        switch column {
+        case .word: return word.word
+        case .replacement: return word.replacement ?? ""
+        case .threshold: return DictionaryListLogic.percentLabel(word.matchingThreshold)
+        case .tags: return word.tags.joined(separator: ", ")
+        case .addedAt: return ""
+        }
+    }
+
+    /// The word after one cell's edit is saved, or nil when nothing would change or the word
+    /// would be left empty. An edit keeps the word's id, date and tags.
+    static func applying(_ value: String, to column: DictionarySortKey, of word: CustomWord) -> CustomWord? {
+        var draft = DictionaryEditDraft(editing: word)
+        switch column {
+        case .word: draft.word = value
+        case .replacement: draft.replacement = value
+        case .threshold, .tags, .addedAt: return nil
+        }
+        return draft.committed(original: word, now: word.addedAt ?? Date())
+    }
+
+    /// The word with a new threshold, or nil when the value would not change.
+    static func applying(threshold: Double, to word: CustomWord) -> CustomWord? {
+        var draft = DictionaryEditDraft(editing: word)
+        draft.threshold = min(max(threshold, CustomWord.thresholdRange.lowerBound), CustomWord.thresholdRange.upperBound)
+        return draft.committed(original: word, now: word.addedAt ?? Date())
+    }
+
+    /// A threshold moved by whole percentage points, as the left and right arrows step it on a
+    /// focused Match cell, held inside the range a word may carry.
+    static func stepped(_ threshold: Double, by points: Int) -> Double {
+        let percent = Int((threshold * 100).rounded()) + points
+        let lower = Int((CustomWord.thresholdRange.lowerBound * 100).rounded())
+        let upper = Int((CustomWord.thresholdRange.upperBound * 100).rounded())
+        return Double(min(max(percent, lower), upper)) / 100
+    }
+
+    /// Where a threshold sits on the meter, from the loosest a word may be to the strictest.
+    static func meterProgress(_ threshold: Double) -> Double {
+        let range = CustomWord.thresholdRange
+        return (threshold - range.lowerBound) / (range.upperBound - range.lowerBound)
+    }
+
+    /// The date a word was added, as "2 Dec 2026" in an English region, or nothing for a word
+    /// imported without one.
+    static func addedLabel(_ date: Date?, locale: Locale = .current, timeZone: TimeZone = .current) -> String {
+        guard let date else { return "" }
+        let formatter = DateFormatter()
+        formatter.locale = locale
+        formatter.timeZone = timeZone
+        formatter.setLocalizedDateFormatFromTemplate("dMMMyyyy")
+        return formatter.string(from: date)
+    }
+
+    /// The line VoiceOver reads for a word's row.
+    static func accessibilityLabel(_ word: CustomWord) -> String {
+        var parts = [word.word]
+        let replacement = word.replacement.flatMap { $0.isEmpty ? nil : $0 }
+        parts.append(replacement.map { "written as \($0)" } ?? "written the same as heard")
+        let band = DictionaryThresholdPreset.band(for: word.matchingThreshold)
+        parts.append("match \(DictionaryListLogic.percentLabel(word.matchingThreshold)), \(band.name)")
+        if !word.tags.isEmpty { parts.append("tags \(word.tags.joined(separator: ", "))") }
+        let added = addedLabel(word.addedAt)
+        if !added.isEmpty { parts.append("added \(added)") }
+        return parts.joined(separator: ", ")
+    }
+}
+
 // MARK: - 5. EDIT DRAFT
-/// The word being edited in place, or a new one when `id` is nil.
+/// The fields of one word as an edit changes them, or a new one when `id` is nil.
 struct DictionaryEditDraft: Equatable {
     var id: UUID?
     var word: String
@@ -297,10 +377,10 @@ struct DictionaryEditDraft: Equatable {
 
 // MARK: - 6. OPEN STATE
 /// A state the Dictionary opens in. The app always opens with none; the screenshot reference
-/// sets one to draw the inline editor and the marked words.
+/// sets one to draw a cell being edited, with the text typed into it, and the marked words.
 enum DictionaryOpenState: Equatable {
     case none
-    case editing(UUID)
+    case editing(DictionaryCell, text: String?)
     case marked(Set<UUID>)
 }
 

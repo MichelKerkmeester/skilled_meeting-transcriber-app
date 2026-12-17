@@ -30,10 +30,10 @@ Preconditions:
 ### Exact Command Sequence
 
 1. Open Muesli and click **Dictionary** in the sidebar.
-2. Press Command-N, type `Velmoor` into the **Word** field and press Return.
+2. Press Command-N, type `Velmoor` into the **New word** field and press Return.
 3. Click the `Velmoor` row and press Command-T.
 4. Type `lantern` into the **New tag** field and press Return.
-5. Click outside the editor, open the scope chip that reads **All words** and choose `lantern (1)` under **Tag**.
+5. Click outside the editor, open the filter chip that reads **All words** and choose `lantern (1)` under **Tag**.
 6. Without the mouse, press Command-K, choose **Remove tag** with the arrow keys and Return, then choose `lantern` and press Return.
 7. Choose **Clear filters** from Command-K, select the `Velmoor` row, press Command-T, type `all` into the **New tag** field and press Return, then press Escape. Press Command-K, choose **Tag**, press the Down Arrow until the cursor passes `all (1)` and reaches the last row, come back to `all (1)` and press Return.
 
@@ -42,9 +42,9 @@ Preconditions:
 - Step 2: a row for `Velmoor` appears in the word list.
 - Step 3: the **New tag** field holds the caret as soon as the popover opens.
 - Step 4: a `lantern` chip shows in the editor and in the row.
-- Step 5: the list shows the `Velmoor` row and no other word, and the scope chip reads `lantern`.
+- Step 5: the list shows the `Velmoor` row and no other word, and the filter chip reads `lantern`.
 - Step 6: the bar says `Removed lantern from Velmoor`, and the row leaves the list because it no longer carries the tag.
-- Step 7: the cursor moves through every row of the **Tag** page, and Return leaves the scope chip reading `all` with only `Velmoor` listed, not **All words**.
+- Step 7: the cursor moves through every row of the **Tag** page, and Return leaves the filter chip reading `all` with only `Velmoor` listed, not **All words**.
 
 ### Evidence
 
@@ -57,9 +57,9 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Failure Triage
 
-1. Choose **Clear filters** in the scope chip and check that the `Velmoor` row still carries the chip.
+1. Choose **Clear filters** in the filter chip and check that the `Velmoor` row still carries the chip.
 2. Quit and reopen Muesli, then check whether the chip is still there.
-3. Open the scope chip again and check that `lantern (1)` is still offered under **Tag**.
+3. Open the filter chip again and check that `lantern (1)` is still offered under **Tag**.
 
 ---
 
@@ -67,7 +67,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
 - Skip: record `SKIP` when a precondition is missing and name that blocker, for example a word spelled `Velmoor` already exists and must stay.
-- Undo: choose **Clear filters** in the scope chip, then select the `Velmoor` row, press Control-X and click **Delete** in the dialog.
+- Undo: choose **Clear filters** in the filter chip, then select the `Velmoor` row, press Control-X and click **Delete** in the dialog.
 
 ---
 

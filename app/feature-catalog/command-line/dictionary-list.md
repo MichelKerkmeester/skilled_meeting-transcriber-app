@@ -41,10 +41,10 @@ Each word carries `id`, `word`, `replacement`, `thresholdPercent`, `tags` and `a
 | `muesli-native/sources/muesli-cli/dictionary-command.swift` | Shared | line 185: query maps each flag onto the Dictionary screen's query and refuses a value outside its choices |
 | `muesli-native/sources/muesli-cli/dictionary-command.swift` | Shared | line 224: list filters, sorts and limits the words and builds the counts and the tag counts |
 | `muesli-native/sources/muesli-cli/dictionary-command.swift` | Shared | line 137: warnings explains a list that holds the built-in default |
-| `muesli-native/sources/muesli-core/dictionary-browser.swift` | Shared | line 166: visible applies the screen's filters and order |
-| `muesli-native/sources/muesli-core/dictionary-browser.swift` | Shared | line 199: countLabel builds the screen's count label |
+| `muesli-native/sources/muesli-core/dictionary-browser.swift` | Shared | line 246: visible applies the screen's filters and order |
+| `muesli-native/sources/muesli-core/dictionary-browser.swift` | Shared | line 279: countLabel builds the screen's count label |
 | `muesli-native/sources/muesli-core/dictionary-config-file.swift` | Shared | line 126: read reads the dictionary of config.json and tells a stored list from the built-in default |
-| `muesli-native/sources/muesli-core/dictionary-browser.swift` | Shared | line 193: canonicalTag trims a tag and makes each run of spaces one, as edit stores it |
+| `muesli-native/sources/muesli-core/dictionary-browser.swift` | Shared | line 273: canonicalTag trims a tag and makes each run of spaces one, as edit stores it |
 | `muesli-native/sources/muesli-cli/muesli-cli.swift` | Shared | line 409: main runs the dictionary commands itself, so each refusal exits with its own code |
 | `muesli-native/sources/muesli-cli/muesli-cli.swift` | Shared | line 434: exit turns a dictionary call the parser refuses into `invalid_input` with exit 4 |
 

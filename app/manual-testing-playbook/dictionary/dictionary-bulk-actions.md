@@ -30,8 +30,8 @@ Preconditions:
 ### Exact Command Sequence
 
 1. Open Muesli and click **Dictionary** in the sidebar.
-2. Press Command-N, type `Velmoor` into the **Word** field and press Return.
-3. Press Command-N again, type `Kestrelite` into **Word** and press Return.
+2. Press Command-N, type `Velmoor` into the **New word** field and press Return.
+3. Press Command-N again, type `Kestrelite` into **New word** and press Return.
 4. Click the `Velmoor` row, then Command-click the `Kestrelite` row.
 5. Press Shift-Command-Return twice, then press Return. Press Escape once to close the panel.
 6. Click **Add tag** in the action bar, type `lantern` into the **New tag** field and press Return.

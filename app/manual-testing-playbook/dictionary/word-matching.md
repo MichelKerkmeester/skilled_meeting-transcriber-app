@@ -32,8 +32,8 @@ Preconditions:
 ### Exact Command Sequence
 
 1. Click **Dictionary** in the sidebar.
-2. Press Command-N, type `lantern` into the **Word** field, press Tab, type `lantern frame` into the **Replace with** field and press Return.
-3. Press Command-N again, type `south path` into the **Word** field, press Tab, type `south walk` into the **Replace with** field and press Return.
+2. Press Command-N, type `lantern` into the **New word** field, press Tab, type `lantern frame` into the **Write as** field and press Return.
+3. Press Command-N again, type `south path` into the **New word** field, press Tab, type `south walk` into the **Write as** field and press Return.
 4. Open the muesli menu in the menu bar and choose **Start Meeting Recording**.
 5. Read part A and part B of the fixture script aloud at a normal pace.
 6. Click **Stop** and wait until the meeting finishes processing.
@@ -60,7 +60,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ### Failure Triage
 
 1. Check that the transcript holds a line about the lanterns and a line about the path at all, because a missed sentence leaves nothing to compare.
-2. Open **Dictionary** and check that both rows still hold their **Replace with** text and that their threshold cells read `85%`.
+2. Open **Dictionary** and check that both rows still hold their **Write as** text and that their **Match** cells read `85%`.
 3. Record the fixture script once more, because one garbled word in a line is enough to miss a match on that line.
 
 ---

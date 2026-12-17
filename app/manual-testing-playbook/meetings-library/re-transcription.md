@@ -24,7 +24,7 @@ Preconditions:
 - A fixture recording of the fixture script exists in **Meetings**, it is completed and it kept its audio. Record the fixture script through the app after the setting above if the library has none.
 - A meeting transcription model is downloaded in **Models**.
 - The fixture recording is a two-channel WAV, as a recording made with the default **WAV (lossless)** format is. An older one-channel recording takes the mixed path and still passes the product name check.
-- **Dictionary** holds an entry whose **Word** is `vel more` and whose **Replace with** is `Velmoor`.
+- **Dictionary** holds an entry whose **Heard as** is `vel more` and whose **Write as** is `Velmoor`.
 
 - Feature ID: MUE-089
 - Feature Name: Re-transcribe a recording
@@ -66,7 +66,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 1. Check **Models** for a downloaded meeting transcription model.
 2. If the strip stays at **Re-summarizing…**, check the meeting summary backend in **Settings**.
-3. Check **Dictionary** for the `vel more` entry and its **Replace with** value.
+3. Check **Dictionary** for the `vel more` entry and its **Write as** value.
 4. Check the saved recording with `afinfo`. A one-channel file takes the mixed path and reads every line as one speaker.
 
 ---

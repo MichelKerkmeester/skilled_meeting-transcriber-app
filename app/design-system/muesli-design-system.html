@@ -957,6 +957,51 @@
       <span style="font-size:12px;color:var(--text-tertiary)">3</span>
     </div>
   </div>
+
+  <h3 id="editable-table">Editable Table</h3>
+  <p style="font-size:13px;color:var(--text-secondary);margin-bottom:12px">The list a page draws when every field of an item should show and change where it sits, as Finder's list view and the Mac's Text Replacements table do. First used by the Dictionary. Code: <code>muesli-inline-table.swift</code> (views) and <code>muesli-inline-table-layout.swift</code> (widths, sorting, cell edits, Tab order).</p>
+  <div class="component-preview" style="padding:12px 6px;max-width:760px">
+    <div style="display:flex;gap:8px;padding:0 8px;height:28px;align-items:center;border-bottom:1px solid #24201E;font-size:11px;font-weight:500;color:var(--text-tertiary)">
+      <span style="width:180px;padding:0 8px;color:var(--text-secondary)">Heard as &#x2191;</span>
+      <span style="width:180px;padding:0 8px">Write as</span>
+      <span style="width:140px;padding:0 8px">Match</span>
+      <span style="width:120px;padding:0 8px">Tags</span>
+      <span style="width:84px;padding:0 8px">Added</span>
+    </div>
+    <div style="display:flex;gap:8px;padding:0 8px;height:36px;align-items:center;font-size:13px">
+      <span style="width:180px;padding:0 8px;height:28px;line-height:28px;font-weight:500">brenix labs</span>
+      <span style="width:180px;padding:0 8px;height:28px;line-height:28px;color:var(--text-secondary)">&#x2192; Brennix Labs</span>
+      <span style="width:140px;padding:0 8px;font-size:12px"><span style="display:inline-block;width:36px;height:4px;border-radius:2px;background:#201C19;vertical-align:middle;margin-right:6px"><span style="display:block;width:60%;height:4px;border-radius:2px;background:var(--text-secondary)"></span></span>85% <span style="font-size:11px;color:var(--text-tertiary)">Default</span></span>
+      <span style="width:120px;padding:0 8px"></span>
+      <span style="width:84px;padding:0 8px;font-size:11px;color:var(--text-tertiary)">2 Dec 2026</span>
+    </div>
+    <div style="display:flex;gap:8px;padding:0 8px;height:36px;align-items:center;font-size:13px;background:var(--bg-hover);border-radius:7px">
+      <span style="width:180px;padding:0 8px;height:28px;line-height:26px;font-weight:500;border:1px solid #2F3031;border-radius:8px">quillet</span>
+      <span style="width:180px;padding:0 8px;height:28px;line-height:26px;color:var(--text-secondary);border:1px solid #2F3031;border-radius:8px">Quillet</span>
+      <span style="width:140px;padding:0 8px;font-size:12px">92% <span style="font-size:11px;color:var(--text-tertiary)">Strict</span></span>
+      <span style="width:120px;padding:0 8px"><span style="font-size:11px;color:var(--text-secondary);background:#201C19;padding:2px 6px;border-radius:6px">Product</span></span>
+      <span style="width:84px;padding:0 8px;font-size:11px;color:var(--text-tertiary)">18 Nov 2026</span>
+    </div>
+    <div style="display:flex;gap:8px;padding:0 8px;height:36px;align-items:center;font-size:13px;background:var(--surface-selected);border-radius:7px">
+      <span style="width:180px;padding:0 8px;height:28px;line-height:28px;font-weight:500">whisper kit</span>
+      <span style="width:180px;padding:0 8px;height:28px;line-height:26px;background:var(--bg-raised);border:1px solid var(--border-strong);border-radius:8px">WhisperKit|</span>
+      <span style="width:140px;padding:0 8px;font-size:12px">88% <span style="font-size:11px;color:var(--text-tertiary)">Strict</span></span>
+      <span style="width:120px;padding:0 8px"></span>
+      <span style="width:84px;padding:0 8px;font-size:11px;color:var(--text-tertiary)">12 Nov 2026</span>
+    </div>
+  </div>
+  <table>
+    <tr><th>Part</th><th>Tokens and values</th></tr>
+    <tr><td>Header</td><td>28pt, <code>backgroundBase</code>, <code>listHairline</code> rule under it. Labels 11 medium <code>textTertiary</code>, the sorted column in <code>textSecondary</code> with a small up or down arrow. A click sorts, a second click reverses. Text columns start A to Z, numbers and dates from the top.</td></tr>
+    <tr><td>Row</td><td>36pt (<code>MuesliListMetrics.rowHeight</code>), 8pt inset, 8pt gaps, <code>MuesliSelectionPlate</code> at 7pt radius: <code>backgroundHover</code> on hover, <code>surfaceSelected</code> with the top highlight when selected.</td></tr>
+    <tr><td>Cell at rest</td><td>Plain text, no box, 8pt inner inset so text never moves between states. Values 13 (<code>textPrimary</code>, the leading cell medium), secondary values <code>textSecondary</code>, placeholders <code>textPlaceholder</code>.</td></tr>
+    <tr><td>Cell, row hovered</td><td>1pt <code>listBorder</code> (Slate) hairline at <code>cornerMedium</code>, the cue that the cell can be edited.</td></tr>
+    <tr><td>Cell with focus</td><td><code>backgroundRaised</code> fill and 1pt <code>borderStrong</code> edge at <code>cornerMedium</code>, the Dictionary field well. The caret marks focus, with no accent ring.</td></tr>
+    <tr><td>Sort chip</td><td>The scope chip look (<code>muesliScopeChip</code>): "Sort: Heard as, A to Z", a menu of the sortable columns and the two directions.</td></tr>
+    <tr><td>Meter</td><td>36 by 4pt capsule, <code>surfacePrimary</code> track, <code>textSecondary</code> fill. No hue: a plain value is not a state.</td></tr>
+    <tr><td>Narrow window</td><td>Columns are fractions of the width over a per-column minimum. Columns with a drop order give way first (Dictionary: Added, then Tags) at the same unzoomed width at every zoom, and the editable cells always show.</td></tr>
+  </table>
+  <p class="pattern-note">Keys: a click or Tab puts the caret in a cell, Tab and Shift-Tab walk the row's editable cells and then the next row, Return or leaving the cell saves, Escape reverts typed text and a second Escape leaves the cell. With no cell focused the arrows move rows and Return focuses the selected row's first cell. Every cell is a native field, so dictation, paste, input methods and undo work in it.</p>
 </section>
 
 <!-- 7. ANIMATION -->

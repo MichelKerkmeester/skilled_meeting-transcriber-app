@@ -1582,12 +1582,15 @@ enum ScreenCatalog {
                 fixture.show(.dictations)
             },
             page("16-dictations-empty", "Dictations page with none yet") { $0.show(.dictations) },
-            page("17-dictionary", "Dictionary: the shared search bar with the word count and its scope chip, the suggestions switch, one-line words with their thresholds and tags, and the action bar") { fixture in
+            page("17-dictionary", "Dictionary as an editable table: the search bar with its filter and sort chips, the suggestions switch, the sortable column header, the new word row and one row per word with every field shown, and the action bar") { fixture in
                 DictionaryBrowserState.shared.openState = .none
                 fixture.show(.dictionary)
             },
-            page("17b-dictionary-editing", "Dictionary with a word open for editing in place: word and replacement fields, the threshold, Return and Escape") { fixture in
-                DictionaryBrowserState.shared.openState = .editing(Fixture.fixedID(3))
+            page("17b-dictionary-editing", "Dictionary with one cell being edited in place: the Write as cell of a word in its field well, the bar naming the word and the column, Save on Return") { fixture in
+                // The edit opens on the stored text, so closing the shot saves nothing into the
+                // fixture the later Dictionary shots draw.
+                DictionaryBrowserState.shared.openState = .editing(
+                    DictionaryCell(row: Fixture.fixedID(3), column: .replacement), text: nil)
                 fixture.show(.dictionary)
             },
             page("17c-dictionary-action-panel", "Dictionary with the action panel open for the selected word: edit, threshold, tags, duplicate, select and delete") { fixture in
@@ -1599,10 +1602,19 @@ enum ScreenCatalog {
                 DictionaryBrowserState.shared.openState = .marked([Fixture.fixedID(2), Fixture.fixedID(3), Fixture.fixedID(5)])
                 fixture.show(.dictionary)
             },
-            page("17e-dictionary-search", "Dictionary searched for \"en\": the shared search bar with its clear button, and the match tinted in each word and replacement") { fixture in
+            page("17e-dictionary-search", "Dictionary searched for \"en\": the shared search bar with its clear button, and the match tinted in each word and replacement cell") { fixture in
                 DictionaryBrowserState.shared.openState = .none
                 fixture.show(.dictionary)
                 fixture.listSearch = "en"
+            },
+            page("17f-dictionary-200", "Dictionary at 200 percent zoom: Added gives way first, the sort chip shows only its column and arrow, and the editable cells stay", zoom: .percent200) { fixture in
+                DictionaryBrowserState.shared.openState = .none
+                fixture.show(.dictionary)
+            },
+            page("17g-dictionary-min", "Dictionary at the 520 point minimum window: Added and Tags give way and Heard as, Write as and Match stay, while the shared action bar runs past the right edge as it does on every list page at this width",
+                 size: NSSize(width: 520, height: 760)) { fixture in
+                DictionaryBrowserState.shared.openState = .none
+                fixture.show(.dictionary)
             },
             page("18-dictionary-empty", "Dictionary with no words") { fixture in
                 DictionaryBrowserState.shared.query = DictionaryQuery()
@@ -2529,14 +2541,32 @@ enum ComponentCatalog {
                     row("error notice") { PeopleErrorNotice(message: "People could not be loaded.") }
                 })
             },
-            gallery("dictionary-parts", "Dictionary selection toggle, word tile, word chips and the filter empty state", width: 640) { _ in
+            gallery("dictionary-parts", "Dictionary selection toggle, tags cell with its overflow count and plus, and the filter empty state", width: 640) { _ in
                 AnyView(VStack(alignment: .leading, spacing: 10) {
                     row("selection on") { DictionarySelectionToggle(isOn: true, label: "Select Quillet") {} }
                     row("selection off") { DictionarySelectionToggle(isOn: false, label: "Select Telodo") {} }
-                    row("word tile") { DictionaryWordTile() }
-                    row("chips") { DictionaryWordChips(threshold: 0.92, tags: ["Product", "Clients", "Team"]) }
-                    row("no tags") { DictionaryWordChips(threshold: 0.85, tags: []) }
+                    row("tags") { DictionaryTagsCell(tags: ["Product", "Clients", "Team", "Models"], showsAdd: true) {}.frame(width: 260) }
+                    row("no tags") { DictionaryTagsCell(tags: [], showsAdd: true) {}.frame(width: 260) }
                     row("filter empty") { DictionaryFilterEmptyState(onClear: {}) }
+                })
+            },
+            gallery("inline-table-parts", "Editable table parts: the sortable header with its active column arrow, the three cell states, the sort chip and the value meter", width: 640) { _ in
+                let columns: [MuesliTableColumn<DictionarySortKey>] = DictionaryTable.columns
+                let layout = MuesliInlineTableLayout.layout(columns, tableWidth: 600)
+                return AnyView(VStack(alignment: .leading, spacing: 10) {
+                    row("header, A to Z") {
+                        MuesliTableHeader(layout: layout, activeKey: .word, ascending: true) { _ in }.frame(width: 600)
+                    }
+                    row("header, High to low") {
+                        MuesliTableHeader(layout: layout, activeKey: .threshold, ascending: false) { _ in }.frame(width: 600)
+                    }
+                    row("cell at rest") { Text("Brennix Labs").font(MuesliTheme.font(size: 13)).muesliInlineCell(.rest).frame(width: 180, alignment: .leading) }
+                    row("cell, row hovered") { Text("Brennix Labs").font(MuesliTheme.font(size: 13)).muesliInlineCell(.hover).frame(width: 180, alignment: .leading) }
+                    row("cell, focused") { Text("Brennix Labs").font(MuesliTheme.font(size: 13)).muesliInlineCell(.focus).frame(width: 180, alignment: .leading) }
+                    row("sort chip") {
+                        MuesliTableSortChip(columns: columns, activeKey: .word, ascending: true) { _, _ in }
+                    }
+                    row("meter, 85 percent") { MuesliInlineMeter(progress: DictionaryTable.meterProgress(0.85)) }
                 })
             },
             gallery("small-parts", "Sidebar toggle, waveform mark and app icon", width: 560) { _ in

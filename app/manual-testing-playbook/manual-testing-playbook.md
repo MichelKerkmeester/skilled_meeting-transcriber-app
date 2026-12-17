@@ -2503,7 +2503,7 @@ Prompt: `I want to sort and filter my dictionary so I can find one word quickly.
 
 Needs: none
 
-Desired user-visible outcome: Both rows carry the text you typed with the `lantern` tag on the `vel more` row and each of the sort, search and tag controls changes the list as listed.
+Desired user-visible outcome: Both rows carry the text you typed, a replacement saves from its own cell, the `lantern` tag is on the `vel more` row and each of the header sort, search and tag controls changes the list as listed.
 
 #### Test Execution
 > **Feature File:** [MUE-124](dictionary/dictionary-screen.md)
@@ -2535,7 +2535,7 @@ Prompt: `I want to set how close a word has to be before my dictionary replaces 
 
 Needs: none
 
-Desired user-visible outcome: Typing `99` leaves `95` in the field, typing `10` leaves `70` and the saved row shows `90%`.
+Desired user-visible outcome: Typing `99` leaves `95` in the field, typing `10` leaves `70`, the saved row shows `90%` and the arrow keys step its **Match** cell to `92%`.
 
 #### Test Execution
 > **Feature File:** [MUE-126](dictionary/matching-threshold.md)
@@ -2583,7 +2583,7 @@ Prompt: `I want muesli to notice the word I keep fixing after a dictation and ad
 
 Needs: recording, permission, model-download
 
-Desired user-visible outcome: The card offers the corrected pair, the section lists that pair and **Add** leaves a new row with `Velmoor` in **Replace with** at the top of **Recently added**.
+Desired user-visible outcome: The card offers the corrected pair, the section lists that pair and **Add** leaves a new row with `Velmoor` in **Write as** at the top of the table sorted by **Added**, newest first.
 
 #### Test Execution
 > **Feature File:** [MUE-129](dictionary/dictionary-suggestions.md)
@@ -2592,14 +2592,14 @@ Desired user-visible outcome: The card offers the corrected pair, the section li
 ### MUE-130 | Dictionary search, sort and filters
 
 #### Description
-A search for `lantern` leaves the two fixture rows with the match tinted, the sort pickers order them in opposite ways, the replacement filter hides both until the filters are cleared and the clear button empties the shared search field.
+A search for `lantern` leaves the two fixture rows with the match tinted, two clicks on a column header order them in opposite ways, the replacement filter hides both until the filters are cleared and the clear button empties the shared search field.
 
 #### Scenario Contract
 Prompt: `I want to narrow my dictionary to a few words and change the order they appear in.`
 
 Needs: none
 
-Desired user-visible outcome: The search leaves exactly the two fixture rows, the two sort choices order them in opposite ways, **Plain words** hides both, **Clear filters** brings the whole list back and the clear button empties the field with the caret kept in it.
+Desired user-visible outcome: The search leaves exactly the two fixture rows, two clicks on one header order them in opposite ways, **Plain words** hides both, **Clear filters** brings the whole list back and the clear button empties the field with the caret kept in it.
 
 #### Test Execution
 > **Feature File:** [MUE-130](dictionary/dictionary-search-sort.md)

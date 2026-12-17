@@ -63,11 +63,12 @@ extension DictionaryBrowserTests {
         stale.tag = .tag("Gone")
         #expect(DictionaryListLogic.scopeLabel(stale, tagCounts: tags) == "All words")
         #expect(DictionaryListLogic.headerCount(visible: 6, total: 6) == "6")
+        // The sort has its own chip now, so the filter chip never names it.
         var sorted = DictionaryQuery()
         sorted.sort = .alphabetical
-        #expect(DictionaryListLogic.scopeLabel(sorted, tagCounts: tags) == "All words · A to Z")
+        #expect(DictionaryListLogic.scopeLabel(sorted, tagCounts: tags) == "All words")
         sorted.tag = .tag("Clients")
-        #expect(DictionaryListLogic.scopeLabel(sorted, tagCounts: tags) == "Clients · A to Z")
+        #expect(DictionaryListLogic.scopeLabel(sorted, tagCounts: tags) == "Clients")
         #expect(DictionaryListLogic.searchPlaceholder(total: 6) == "Search 6 words…")
         #expect(DictionaryListLogic.searchPlaceholder(total: 0) == "Search words…")
         #expect(DictionaryListLogic.headerCount(visible: 3, total: 35) == "3 of 35")
@@ -103,24 +104,24 @@ extension DictionaryBrowserTests {
         #expect(run.marked == Set(order[0...2]) && run.anchor == order[2])
     }
 
-    @Test("An open editor takes Return, Escape and Command-K only; the list clears marks before the search")
+    @Test("A cell holding the keyboard takes Return, Escape and Command-K only; the table clears marks before the search")
     func keyOutcomes() {
-        #expect(DictionaryListLogic.outcome(for: .activate, isEditing: true, hasMarked: false, hasQuery: false, hasRows: true) == .save)
-        #expect(DictionaryListLogic.outcome(for: .escape, isEditing: true, hasMarked: false, hasQuery: true, hasRows: true) == .cancelEdit)
-        #expect(DictionaryListLogic.outcome(for: .moveDown, isEditing: true, hasMarked: false, hasQuery: false, hasRows: true) == .ignore)
-        #expect(DictionaryListLogic.outcome(for: .shortcut(DictionaryShortcuts.actions), isEditing: true,
+        #expect(DictionaryListLogic.outcome(for: .activate, cellFocused: true, hasMarked: false, hasQuery: false, hasRows: true) == .commitCell)
+        #expect(DictionaryListLogic.outcome(for: .escape, cellFocused: true, hasMarked: false, hasQuery: true, hasRows: true) == .escapeCell)
+        #expect(DictionaryListLogic.outcome(for: .moveDown, cellFocused: true, hasMarked: false, hasQuery: false, hasRows: true) == .ignore)
+        #expect(DictionaryListLogic.outcome(for: .shortcut(DictionaryShortcuts.actions), cellFocused: true,
                                             hasMarked: false, hasQuery: false, hasRows: true) == .toggleActions)
-        #expect(DictionaryListLogic.outcome(for: .shortcut(DictionaryShortcuts.duplicate), isEditing: true,
+        #expect(DictionaryListLogic.outcome(for: .shortcut(DictionaryShortcuts.duplicate), cellFocused: true,
                                             hasMarked: false, hasQuery: false, hasRows: true) == .ignore)
-        #expect(DictionaryListLogic.outcome(for: .activate, isEditing: false, hasMarked: false, hasQuery: false, hasRows: true) == .edit)
-        #expect(DictionaryListLogic.outcome(for: .activate, isEditing: false, hasMarked: false, hasQuery: false, hasRows: false) == .ignore)
+        #expect(DictionaryListLogic.outcome(for: .activate, cellFocused: false, hasMarked: false, hasQuery: false, hasRows: true) == .edit)
+        #expect(DictionaryListLogic.outcome(for: .activate, cellFocused: false, hasMarked: false, hasQuery: false, hasRows: false) == .ignore)
         // Return with words marked opens their actions instead of editing one and dropping the marks.
-        #expect(DictionaryListLogic.outcome(for: .activate, isEditing: false, hasMarked: true, hasQuery: false, hasRows: true) == .toggleActions)
-        #expect(DictionaryListLogic.outcome(for: .escape, isEditing: false, hasMarked: true, hasQuery: true, hasRows: true) == .clearMarked)
-        #expect(DictionaryListLogic.outcome(for: .escape, isEditing: false, hasMarked: false, hasQuery: true, hasRows: true) == .clearQuery)
-        #expect(DictionaryListLogic.outcome(for: .shortcut(DictionaryShortcuts.actions), isEditing: false,
+        #expect(DictionaryListLogic.outcome(for: .activate, cellFocused: false, hasMarked: true, hasQuery: false, hasRows: true) == .toggleActions)
+        #expect(DictionaryListLogic.outcome(for: .escape, cellFocused: false, hasMarked: true, hasQuery: true, hasRows: true) == .clearMarked)
+        #expect(DictionaryListLogic.outcome(for: .escape, cellFocused: false, hasMarked: false, hasQuery: true, hasRows: true) == .clearQuery)
+        #expect(DictionaryListLogic.outcome(for: .shortcut(DictionaryShortcuts.actions), cellFocused: false,
                                             hasMarked: false, hasQuery: false, hasRows: true) == .toggleActions)
-        #expect(DictionaryListLogic.outcome(for: .shortcut(DictionaryShortcuts.duplicate), isEditing: false,
+        #expect(DictionaryListLogic.outcome(for: .shortcut(DictionaryShortcuts.duplicate), cellFocused: false,
                                             hasMarked: false, hasQuery: false, hasRows: true) == .action(DictionaryShortcuts.duplicate))
     }
 
@@ -130,14 +131,14 @@ extension DictionaryBrowserTests {
         var marked: Set<UUID> = []
         var cursor = order.first
         for _ in 0..<2 {
-            let outcome = DictionaryListLogic.outcome(for: .shortcut(DictionaryShortcuts.select), isEditing: false,
+            let outcome = DictionaryListLogic.outcome(for: .shortcut(DictionaryShortcuts.select), cellFocused: false,
                                                       hasMarked: !marked.isEmpty, hasQuery: false, hasRows: true)
             #expect(outcome == .toggleMark)
             if let current = cursor { marked.insert(current) }
             cursor = MuesliListSelection.moved(cursor, in: order, by: 1)
         }
         #expect(marked == [order[0], order[1]])
-        #expect(DictionaryListLogic.outcome(for: .shortcut(DictionaryShortcuts.select), isEditing: false,
+        #expect(DictionaryListLogic.outcome(for: .shortcut(DictionaryShortcuts.select), cellFocused: false,
                                             hasMarked: true, hasQuery: false, hasRows: false) == .ignore)
         #expect(DictionaryListLogic.selectAllApplies(focus: .singleLineField, fieldIsEmpty: true, isEditing: false))
         #expect(DictionaryListLogic.selectAllApplies(focus: .none, fieldIsEmpty: true, isEditing: false))
@@ -175,8 +176,10 @@ extension DictionaryBrowserTests {
         #expect(result?.copyID != Self.id(1) && result?.words[1].word == "quillet" && result?.words[1].tags == ["Product"])
         #expect(result?.words[1].addedAt == now)
         #expect(DictionaryEdits.duplicating(id: Self.id(9), in: words, now: now) == nil)
-        let chips = DictionaryListLogic.tagChips(["A", "B", "C"])
-        #expect(chips.shown == ["A", "B"] && chips.overflow == 1)
+        // A row now shows three tags before it counts the rest.
+        let chips = DictionaryListLogic.tagChips(["A", "B", "C", "D"])
+        #expect(chips.shown == ["A", "B", "C"] && chips.overflow == 1)
+        #expect(DictionaryListLogic.tagChips(["A", "B", "C"]).overflow == 0)
     }
 
     @Test("The tag pages keep every id unique, whatever the tags are named")
@@ -201,26 +204,6 @@ extension DictionaryBrowserTests {
         var changed = DictionaryEditDraft(editing: copy)
         changed.word = "quillets"
         #expect(changed.committed(original: copy, now: Self.base)?.word == "quillets")
-    }
-
-    @Test("Editing another word saves or drops the open draft first, so typed text and a copy never linger")
-    func editingAnotherWordHandsOffTheOpenDraft() {
-        // Opening another word once replaced the draft outright: the typed text was lost and a
-        // pending Duplicate copy stayed behind as a twin of its source.
-        let open = CustomWord(id: Self.id(1), word: "quillet", replacement: "Quillet", addedAt: Self.base)
-        var typed = DictionaryEditDraft(editing: open)
-        typed.word = "quillets"
-        #expect(DictionaryListLogic.editorHandoff(from: typed, opening: Self.id(2)) == .save)
-        #expect(DictionaryListLogic.editorHandoff(from: typed, opening: Self.id(1)) == .keep)
-        var emptied = typed
-        emptied.word = "  "
-        #expect(DictionaryListLogic.editorHandoff(from: emptied, opening: Self.id(2)) == .discard)
-        #expect(DictionaryListLogic.editorHandoff(from: DictionaryEditDraft(), opening: Self.id(2)) == .discard)
-        #expect(DictionaryListLogic.editorHandoff(from: nil, opening: Self.id(2)) == .none)
-        // An untouched copy saves as nothing, the path that removes it again.
-        let copy = DictionaryEditDraft(editing: open)
-        #expect(DictionaryListLogic.editorHandoff(from: copy, opening: Self.id(2)) == .save)
-        #expect(copy.committed(original: open, now: Self.base) == nil)
     }
 
     @Test("A click on a marked row's check box toggles that word and keeps the other marks")

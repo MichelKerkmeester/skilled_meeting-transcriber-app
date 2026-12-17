@@ -1,6 +1,6 @@
 ---
 title: "MUE-124 -- Dictionary screen"
-description: "This scenario checks Dictionary screen for MUE-124: adding two words then sorting, searching and filtering the list"
+description: "This scenario checks Dictionary screen for MUE-124: adding two words in the new word row, editing a cell in place, then sorting by a column header, searching and filtering the table"
 version: 1.0.0.0
 ---
 
@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks the **Dictionary** page: the two fields of a saved word, the tags cell and the bar that holds the sort popup, the search field and the filters. The count label at the right end of that bar is the quickest way to see whether a filter narrowed the list. Sorting, filtering and that count label are what this fork changed on this page.
+This scenario checks the **Dictionary** table: the new word row, a saved word's cells edited where they sit, the tags cell, the column headers that sort and the bar that holds the search field, the filter chip and the sort chip. The count label in the action bar is the quickest way to see whether a filter narrowed the list. The editable table, header sorting, filtering and that count label are what this fork changed on this page.
 
 ---
 
@@ -25,26 +25,26 @@ Preconditions:
 
 - Feature ID: MUE-124
 - Feature Name: Dictionary screen
-- Scenario Objective: Two words added on the **Dictionary** page can be tagged, sorted, searched and filtered while the count label follows each change.
+- Scenario Objective: Two words added in the new word row of the **Dictionary** table can be edited in their cells, tagged, sorted by a column header, searched and filtered while the count label follows each change.
 - Exact Prompt: `I want to sort and filter my dictionary so I can find one word quickly.`
 
 ### Exact Command Sequence
 
 1. Click **Dictionary** in the sidebar.
-2. Press Command-N, type `Kestrelite` into the **Word** field and press Return.
-3. Press Command-N again, type `vel more` into the **Word** field, press Tab, type `Velmoor` into the **Replace with** field and press Return.
-4. Click the `vel more` row, press Command-T, type `lantern` into the **New tag** field and press Return. Then click outside the editor.
-5. Open the scope chip on the right of the search field and choose **Oldest first** under **Sort**.
+2. Press Command-N, type `Kestrelite` into the **New word** field and press Return.
+3. The **New word** field keeps the caret. Type `vel more`, press Tab, type `Velmoor` into the **Write as** field and press Return. Then press Escape.
+4. Click the **Write as** cell of the `Kestrelite` row, which reads `Same as heard`, type `Kestrel` and press Tab. Then click the **Added** date of the `vel more` row, press Command-T, type `lantern` into the **New tag** field and press Return. Then click outside the editor.
+5. Click the **Added** column header.
 6. Type `Kestr` into the search field at the top of the page.
 7. Press Escape to clear the search field.
-8. Open the scope chip, which reads **All words**, and choose `lantern (1)` under **Tag**.
+8. Open the filter chip, which reads **All words**, and choose `lantern (1)` under **Tag**.
 
 ### Expected Signals
 
-- Step 2: a row for `Kestrelite` appears and the **Words** header counts the words. Note that count. A new install already lists the word `muesli`.
-- Step 3: a second row for `vel more` appears with `Velmoor` in its **Replace with** cell and the count label is one higher than after step 2. This is your total.
-- Step 4: a `lantern` chip shows on the `vel more` row and the scope chip menu lists `lantern (1)` under **Tag**.
-- Step 5: the `Kestrelite` row moves above the `vel more` row and the scope chip reads `All words · Oldest first`.
+- Step 2: a row for `Kestrelite` appears under the new word row, the new word row is empty again with the caret in **New word**, and the count label in the action bar counts the words. Note that count. A new install already lists the word `muesli`.
+- Step 3: a second row for `vel more` appears with `Velmoor` in its **Write as** cell and the count label is one higher than after step 2. This is your total. Every row shows its **Match** percent and band and its **Added** date without a click.
+- Step 4: the cell shows a field well while you type, Tab saves it with the toast `Saved Kestrelite` and the row then reads `Kestrel` in **Write as**. A `lantern` chip shows in the **Tags** cell of the `vel more` row and the filter chip menu lists `lantern (1)` under **Tag**.
+- Step 5: the `Kestrelite` row moves above the `vel more` row, **Added** shows an up arrow and the sort chip reads `Sort: Added, Oldest first`.
 - Step 6: only the `Kestrelite` row is listed, the count label reads `1 of <total>` and the search field shows `Kestr`.
 - Step 7: every word is listed again and the count label reads your total.
 - Step 8: only the `vel more` row is listed with the `lantern` chip and the count label reads `1 of <total>`.
@@ -55,12 +55,12 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Pass/Fail Criteria
 
-- PASS when both rows carry the text you typed with the `lantern` tag on the `vel more` row and each of the sort, search and tag controls changes the list as listed.
-- FAIL when a row is missing after a step, the count label names a number that does not match the rows on screen or the sort, search or tag control leaves the list unchanged.
+- PASS when both rows carry the text you typed, the `Kestrelite` replacement was saved from its own cell, the `lantern` tag is on the `vel more` row and each of the header sort, search and tag controls changes the list as listed.
+- FAIL when a row is missing after a step, a cell edit is lost when the caret leaves it, the count label names a number that does not match the rows on screen or the header sort, search or tag control leaves the list unchanged.
 
 ### Failure Triage
 
-1. Click the clear button beside the scope chip, or choose **Clear filters** in its menu, and check that both rows are listed again.
+1. Click the clear button beside the filter chip, or choose **Clear filters** in its menu, and check that both rows are listed again.
 2. Quit and reopen Muesli, open **Dictionary** and check that both rows and the `lantern` chip are still there.
 3. Check that no other word in the dictionary carries the `lantern` tag, which would make the tag filter list more than one row.
 
@@ -70,7 +70,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
 - Skip: record `SKIP` when a precondition is missing and name that blocker, for example a word spelled `vel more` or `Kestrelite` already exists and must stay.
-- Undo: choose **Clear filters** in the scope chip, Command-click both rows you added, click **Delete 2** in the action bar and confirm the dialog with **Delete**.
+- Undo: choose **Clear filters** in the filter chip, Command-click both rows you added, click **Delete 2** in the action bar and confirm the dialog with **Delete**. Click the **Added** header again so the sort chip reads `Sort: Added, Newest first`.
 
 ---
 

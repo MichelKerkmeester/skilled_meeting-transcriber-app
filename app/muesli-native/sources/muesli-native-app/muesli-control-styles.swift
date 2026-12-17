@@ -568,6 +568,7 @@ extension View {
     /// `value`: the style draws the placeholder in the placeholder role while `value` is empty,
     /// and names the field for VoiceOver. A field with no placeholder, such as a number, passes
     /// nil and an `accessibilityLabel`. An invalid field draws its edge in the destructive role.
+    /// `restingText` replaces the resting value's look, for a table cell that tints a search match.
     func muesliField(
         _ placeholder: String?,
         value: String,
@@ -577,7 +578,8 @@ extension View {
         trailingAligned: Bool = false,
         font: Font = MuesliTheme.body(),
         accessibilityLabel: String? = nil,
-        chrome: MuesliFieldStyle.Chrome = .boxed
+        chrome: MuesliFieldStyle.Chrome = .boxed,
+        restingText: AttributedString? = nil
     ) -> some View {
         HStack(spacing: chrome == .bare ? rem(10) : MuesliTheme.spacing4) {
             if let leadingSymbol {
@@ -590,7 +592,16 @@ extension View {
                 // AppKit draws a resting field's text in its cell, which sets the bundled font
                 // heavier than SwiftUI text does. The style draws the resting text and the
                 // placeholder itself and shows the native text only while the field edits.
-                if !isFocused || value.isEmpty {
+                // A table cell may pass its resting value styled, with a search match tinted
+                // or its own ink, which shows only while the field does not edit.
+                if !isFocused, !value.isEmpty, let restingText {
+                    Text(restingText)
+                        .foregroundStyle(MuesliFieldStyle.valueColor)
+                        .lineLimit(1)
+                        .truncationMode(.tail)
+                        .allowsHitTesting(false)
+                        .accessibilityHidden(true)
+                } else if !isFocused || value.isEmpty {
                     Text(value.isEmpty ? (placeholder ?? "") : value)
                         .foregroundStyle(value.isEmpty ? MuesliFieldStyle.placeholderColor : MuesliFieldStyle.valueColor)
                         .lineLimit(1)

@@ -39,7 +39,7 @@ Preconditions:
 4. Use your dictation shortcut, say `We keep the Velmoor lanterns` and end the dictation.
 5. In TextEdit, correct the word muesli wrote for `Velmoor` so the sentence reads `We keep the Velmoor lanterns`.
 6. Watch for the card near the recording indicator and wait until it fades.
-7. Return to Muesli, click **Dictionary**, choose **Recently added** under **Sort** in the scope chip and click **Add** on that pair in the **Suggestions** section.
+7. Return to Muesli, click **Dictionary**, open the sort chip, choose **Added** under **Sort by** and **Newest first** under **Order**, and click **Add** on that pair in the **Suggestions** section.
 
 ### Expected Signals
 
@@ -54,7 +54,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Pass/Fail Criteria
 
-- PASS when the card offers the corrected pair, the section lists that pair and **Add** leaves a new row with `Velmoor` in **Replace with** at the top of **Recently added**.
+- PASS when the card offers the corrected pair, the section lists that pair and **Add** leaves a new row with `Velmoor` in **Write as** at the top of the table sorted by **Added**, newest first.
 - FAIL when no card appears after the correction, or the pair is missing from the **Suggestions** section, or the accepted row is absent, or that row does not sort as the newest word.
 
 ### Failure Triage

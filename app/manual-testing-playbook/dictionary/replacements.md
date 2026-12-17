@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks the **Replace with** field of a saved dictionary word and the rule an import follows. A word is added without a replacement, exported, then given a replacement by hand. Importing that older file must leave the hand written replacement in place, because an import that cleared it would undo the text the person chose.
+This scenario checks the **Write as** cell of a saved dictionary word and the rule an import follows. A word is added without a replacement, exported, then given a replacement by hand. Importing that older file must leave the hand written replacement in place, because an import that cleared it would undo the text the person chose.
 
 ---
 
@@ -31,20 +31,20 @@ Preconditions:
 ### Exact Command Sequence
 
 1. Click **Dictionary** in the sidebar.
-2. Press Command-N, type `lantern` into the **Word** field, leave the **Replace with** field empty and press Return.
+2. Press Command-N, type `lantern` into the **New word** field, leave the **Write as** field empty and press Return.
 3. Press Command-E and save the file as `muesli-dictionary.json` in the folder from the preconditions.
 4. Read the alert titled **Dictionary** and click **OK**.
-5. Select the `lantern` row, press Return, press Tab, type `lantern frame` into the **Replace with** field and press Return.
+5. Click the **Write as** cell of the `lantern` row, type `lantern frame` and press Return.
 6. Press Shift-Command-I and choose the file you saved in step 3.
 7. Read the message in the alert and click **OK**.
 
 ### Expected Signals
 
-- Step 2: a row for `lantern` appears with a faint dash after its arrow instead of a replacement.
+- Step 2: a row for `lantern` appears with `Same as heard` in gray in its **Write as** cell instead of a replacement.
 - Step 4: the alert reports `Exported <total> dictionary entries.`, where the total is the number of words the page lists, your own words included.
-- Step 5: the row shows `lantern frame` in gray after its arrow.
+- Step 5: the cell shows a field well while you type, and after Return the **Write as** cell shows `lantern frame` in gray.
 - Step 6: an alert titled **Dictionary** appears.
-- Step 7: the message reads `All dictionary entries were already present.` and the **Replace with** cell of the row still holds `lantern frame`.
+- Step 7: the message reads `All dictionary entries were already present.` and the **Write as** cell of the row still holds `lantern frame`.
 
 ### Evidence
 
@@ -53,11 +53,11 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ### Pass/Fail Criteria
 
 - PASS when the row still holds `lantern frame` after the import and the alert says all dictionary entries were already present.
-- FAIL when the import empties the **Replace with** cell or the alert reports an imported entry or an updated entry.
+- FAIL when the import empties the **Write as** cell or the alert reports an imported entry or an updated entry.
 
 ### Failure Triage
 
-1. Click **OK** and read the **Replace with** cell of the `lantern` row once more.
+1. Click **OK** and read the **Write as** cell of the `lantern` row once more.
 2. Quit and reopen Muesli, open **Dictionary** and check that the row still holds `lantern frame`.
 3. Check that the file from step 3 was saved before you typed the replacement in step 5.
 

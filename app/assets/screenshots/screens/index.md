@@ -19,8 +19,9 @@ installed: not this tree: Skilled Transcriber is not installed yet, and /Applica
 taken: 2026-12-17, one run from 18:08 to 18:18 UTC
 font: Inter, bundled with the app; SF Symbols for glyphs
 window: skipped
+updated: 2026-12-17, the Dictionary pictures 17 to 18 and context-menu-dictionary redrawn on branch q088 for the editable table, with 17f and 17g added
 
-This set shows the tree named above, with the one Dark appearance styled from the Raycast Style Reference in `app/design-system/styles/`. That tree is not installed yet. It holds 159 screen states, each drawn with the window in the dark appearance, the only one Skilled Transcriber has. The [contact sheet](./contact-sheet.html) shows every published picture on one page, the screens and the components.
+This set shows the tree named above, with the one Dark appearance styled from the Raycast Style Reference in `app/design-system/styles/`. That tree is not installed yet. It holds 161 screen states, each drawn with the window in the dark appearance, the only one Skilled Transcriber has. The [contact sheet](./contact-sheet.html) shows every published picture on one page, the screens and the components.
 
 Every picture is drawn from code by the render suite `ScreenshotReferenceRenderTests`, in `app/muesli-native/tests/muesli-tests/screenshot-reference-render-tests.swift`. It hosts each view in a borderless window with the theme's appearance, over a temporary store and config seeded with invented meetings, people, dictations and dictionary words, and keeps the first render that repeats pixel for pixel. No window of the running app was captured, so no real meeting, person or setting appears. The suite refuses to run while the home folder is the real one, so a view that scans the home folder reads an empty temporary home instead. It is off in the normal gate and runs only with `MUESLI_SCREENSHOT_RENDER=1`.
 
@@ -102,11 +103,13 @@ A picture marked moving in the table never drew the same pixels twice in a row, 
 | 15c-dictations-sync-notice | Dictations once app formatting is skipped: the iPhone sync notice in the action bar | 1225x800 | - | [dark](./dark/15c-dictations-sync-notice.png) |
 | 15d-dictations-search-counts | Dictations searched for "the": the shared search bar with its total, and each dictation's match count | 1225x800 | - | [dark](./dark/15d-dictations-search-counts.png) |
 | 16-dictations-empty | Dictations page with none yet | 1225x800 | - | [dark](./dark/16-dictations-empty.png) |
-| 17-dictionary | Dictionary: the shared search bar with the word count and its scope chip, the suggestions switch, one-line words with their thresholds and tags, and the action bar | 1225x800 | - | [dark](./dark/17-dictionary.png) |
-| 17b-dictionary-editing | Dictionary with a word open for editing in place: word and replacement fields, the threshold, Return and Escape | 1225x800 | - | [dark](./dark/17b-dictionary-editing.png) |
+| 17-dictionary | Dictionary as an editable table: the search bar with its filter and sort chips, the suggestions switch, the sortable column header, the new word row and one row per word with every field shown, and the action bar | 1225x800 | - | [dark](./dark/17-dictionary.png) |
+| 17b-dictionary-editing | Dictionary with one cell being edited in place: the Write as cell of a word in its field well, the bar naming the word and the column, Save on Return | 1225x800 | - | [dark](./dark/17b-dictionary-editing.png) |
 | 17c-dictionary-action-panel | Dictionary with the action panel open for the selected word: edit, threshold, tags, duplicate, select and delete | 1225x800 | - | [dark](./dark/17c-dictionary-action-panel.png) |
 | 17d-dictionary-bulk | Dictionary with three words marked and the bulk bar: threshold, tag and delete for all of them | 1225x800 | - | [dark](./dark/17d-dictionary-bulk.png) |
-| 17e-dictionary-search | Dictionary searched for "en": the shared search bar with its clear button, and the match tinted in each word and replacement | 1225x800 | - | [dark](./dark/17e-dictionary-search.png) |
+| 17e-dictionary-search | Dictionary searched for "en": the shared search bar with its clear button, and the match tinted in each word and replacement cell | 1225x800 | - | [dark](./dark/17e-dictionary-search.png) |
+| 17f-dictionary-200 | Dictionary at 200 percent zoom: Added gives way first, the sort chip shows only its column and arrow, and the editable cells stay | 1225x800 | - | [dark](./dark/17f-dictionary-200.png) |
+| 17g-dictionary-min | Dictionary at the 520 point minimum window: Added and Tags give way and Heard as, Write as and Match stay, while the shared action bar runs past the right edge as it does on every list page at this width | 520x760 | - | [dark](./dark/17g-dictionary-min.png) |
 | 18-dictionary-empty | Dictionary with no words | 1225x800 | - | [dark](./dark/18-dictionary-empty.png) |
 | 19-chat-window | The separate chat window: one frame, the 44 point header over the history sidebar and the composer | 720x210 | - | [dark](./dark/19-chat-window.png) |
 | 19b-chat-window-conversation | The separate chat window in a saved conversation: gray question pill, plain answer and the sidebar | 720x476 | - | [dark](./dark/19b-chat-window-conversation.png) |

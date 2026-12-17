@@ -39,7 +39,7 @@ The payload is that of every dictionary write. `updated` holds each changed word
 | `muesli-native/sources/muesli-cli/dictionary-command.swift` | Shared | line 797: WordEdit holds the requested changes and tells an empty edit |
 | `muesli-native/sources/muesli-cli/dictionary-command.swift` | Shared | line 812: editing refuses the conflicting flags, renames one word and applies the replacement, threshold and tags |
 | `muesli-native/sources/muesli-cli/dictionary-command.swift` | Shared | line 497: commit writes the change with a backup and checks it stayed |
-| `muesli-native/sources/muesli-core/dictionary-browser.swift` | Shared | line 214: DictionaryEdits adds and removes tags as the screen's tag menu does |
+| `muesli-native/sources/muesli-core/dictionary-browser.swift` | Shared | line 294: DictionaryEdits adds and removes tags as the screen's tag menu does |
 
 ### Validation And Tests
 

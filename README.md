@@ -39,7 +39,7 @@ Runs as a macOS app at `/Applications/Skilled Transcriber.app` and as a skill in
 - **Ask Meetings** - chat with your notes and transcripts, attach meetings and open cited passages.
 - **Local models** - Parakeet, Nemotron, Whisper, Qwen3 ASR, SenseVoice, Cohere, Bodhan and Apple Speech, with optional hosted providers.
 - **Agent skill and CLI** - daily and weekly recaps, action items, filing rules, guarded folder moves and safe notes edits.
-- **Library tools** - search across everything, a dictionary of custom words, People voice memory, Shortcuts and Siri actions.
+- **Library tools** - search across everything, a dictionary of custom words you edit in place in a sortable table, People voice memory, Shortcuts and Siri actions.
 
 &nbsp;
 

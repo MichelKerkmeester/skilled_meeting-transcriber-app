@@ -30,21 +30,22 @@ Preconditions:
 ### Exact Command Sequence
 
 1. Click **Dictionary** in the sidebar.
-2. Press Command-N, then click the button in the new row that reads `85%` and whose help text reads **Matching threshold**.
-3. Type `99` into the field beside the **Threshold** caption and press Return.
-4. Type `10` into the same field and press Return.
-5. Type `90` into the same field, press Return and click outside the popover.
-6. Click the **Word** field of the new row, type `Kestrelite` and press Return.
-7. Open the scope chip on the right of the search field, which reads **All words**, and choose **Strict, above 85%** under **Threshold**.
+2. Press Command-N, type `Kestrelite` into the **New word** field, press Return and then Escape.
+3. Click the **Match** cell of the `Kestrelite` row, which reads `85%` and `Default`.
+4. Type `99` into the field beside the **Match threshold** caption and press Return.
+5. Type `10` into the same field and press Return.
+6. Type `90` into the same field, press Return and click outside the popover.
+7. Click the **Write as** cell of the `Kestrelite` row, press Tab, then press the Right Arrow key twice and press Escape.
+8. Open the filter chip on the right of the search field, which reads **All words**, and choose **Strict, above 85%** under **Threshold**.
 
 ### Expected Signals
 
-- Step 2: a popover opens with the **Threshold** caption, a field reading `85`, a slider and the two ends `70%` and `95%`.
-- Step 3: the field shows `95` and the slider handle sits at the right end.
-- Step 4: the field shows `70` and the slider handle sits at the left end.
-- Step 5: the field shows `90`.
-- Step 6: a row for `Kestrelite` appears with the **Strict** chip, whose help text reads `Matching threshold 90%`.
-- Step 7: the `Kestrelite` row stays in the list, next to any word of yours with a threshold above 85%.
+- Step 3: a popover opens with the **Match threshold** caption, a field reading `85`, a slider, the three presets **Loose 75**, **Default 85** and **Strict 95** with **Default 85** filled, and a line that says the arrow keys step by one.
+- Step 4: the field shows `95` and the slider handle sits at the right end.
+- Step 5: the field shows `70` and the slider handle sits at the left end.
+- Step 6: the field shows `90`, and once the popover closes the row's **Match** cell reads `90%` and `Strict` with a longer meter.
+- Step 7: Tab moves the field well from **Write as** to the **Match** cell, each Right Arrow raises the percent by one, and the cell reads `92%`.
+- Step 8: the `Kestrelite` row stays in the list, next to any word of yours with a threshold above 85%.
 
 ### Evidence
 
@@ -52,14 +53,14 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Pass/Fail Criteria
 
-- PASS when typing `99` leaves `95` in the field, typing `10` leaves `70` and the saved row carries `90%`.
-- FAIL when a typed percentage stays in the field above `95` or below `70` or the saved row carries a percentage outside that range.
+- PASS when typing `99` leaves `95` in the field, typing `10` leaves `70`, the saved row carries `90%` and the arrow keys step it to `92%`.
+- FAIL when a typed percentage stays in the field above `95` or below `70`, the saved row carries a percentage outside that range or an arrow key moves the row instead of the threshold.
 
 ### Failure Triage
 
-1. Select the `Kestrelite` row, press Return, open its threshold control and check that its field matches the help text of the row's chip. Press Escape after.
-2. Choose **Default, 85%** under **Threshold** in the scope chip and check that the row disappears, then choose **Strict, above 85%** again.
-3. Set the value with the slider instead of the field and check that the field and the row's help text keep the same whole percentage.
+1. Click the `Kestrelite` row's **Match** cell again and check that its field matches the percent the cell shows. Press Escape after.
+2. Choose **Default, 85%** under **Threshold** in the filter chip and check that the row disappears, then choose **Strict, above 85%** again.
+3. Set the value with the slider instead of the field and check that the field and the row's **Match** cell keep the same whole percentage.
 
 ---
 
@@ -67,7 +68,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
 - Skip: record `SKIP` when a precondition is missing and name that blocker, for example a word spelled `Kestrelite` already exists and must stay.
-- Undo: choose **Clear filters** in the scope chip, then select the `Kestrelite` row, press Control-X and click **Delete** in the dialog.
+- Undo: choose **Clear filters** in the filter chip, then select the `Kestrelite` row, press Control-X and click **Delete** in the dialog.
 
 ---
 
