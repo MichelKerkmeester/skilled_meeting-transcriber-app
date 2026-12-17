@@ -1,0 +1,245 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/107-component-library-reference",
+  "spec_folder": "system/010-app-fork-improvements/107-component-library-reference",
+  "parent_id": "system/010-app-fork-improvements",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": [
+      {
+        "packet_id": "system/010-app-fork-improvements/094-stop-and-discard-recording",
+        "reason": "Imported from legacy graph-metadata.json",
+        "source": "legacy"
+      },
+      {
+        "packet_id": "system/010-app-fork-improvements/088-dictionary-inline-fields",
+        "reason": "Imported from legacy graph-metadata.json",
+        "source": "legacy"
+      }
+    ]
+  },
+  "derived": {
+    "trigger_phrases": [
+      "component library reference",
+      "untitled ui reference",
+      "component architecture",
+      "component manifest",
+      "design tokens export",
+      "design to code contract",
+      "phase 107 component library reference",
+      "component library reference plan",
+      "component manifest plan",
+      "component library reference tasks",
+      "component manifest tasks",
+      "component manifest acceptance criteria"
+    ],
+    "key_topics": [
+      "component",
+      "library",
+      "reference",
+      "untitled",
+      "architecture",
+      "manifest",
+      "design",
+      "tokens",
+      "export",
+      "code",
+      "contract",
+      "phase"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      "research/libraries.md",
+      "research/component-reference.md",
+      "research/architecture-analysis.md",
+      "app/design-system/components.json",
+      "app/design-system/tokens/tokens.json",
+      "app/design-system/component-entry-template.md",
+      "scratch/build.log",
+      "scratch/gate1.log",
+      "scratch/gate2.log",
+      "scratch/parity-findings.txt",
+      "scratch/check-set.log",
+      "app/design-system/README.md",
+      "app/design-system/muesli-design-system.html",
+      "app/muesli-native/tests/muesli-tests/design-token-export-tests.swift"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "goal.md",
+        "kind": "doc",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "libraries.md",
+        "kind": "doc",
+        "path": "research/libraries.md",
+        "source": "derived"
+      },
+      {
+        "name": "component-reference.md",
+        "kind": "doc",
+        "path": "research/component-reference.md",
+        "source": "derived"
+      },
+      {
+        "name": "architecture-analysis.md",
+        "kind": "doc",
+        "path": "research/architecture-analysis.md",
+        "source": "derived"
+      },
+      {
+        "name": "components.json",
+        "kind": "config",
+        "path": "app/design-system/components.json",
+        "source": "derived"
+      },
+      {
+        "name": "tokens.json",
+        "kind": "config",
+        "path": "app/design-system/tokens/tokens.json",
+        "source": "derived"
+      },
+      {
+        "name": "component-entry-template.md",
+        "kind": "doc",
+        "path": "app/design-system/component-entry-template.md",
+        "source": "derived"
+      },
+      {
+        "name": "build.log",
+        "kind": "file",
+        "path": "scratch/build.log",
+        "source": "derived"
+      },
+      {
+        "name": "gate1.log",
+        "kind": "file",
+        "path": "scratch/gate1.log",
+        "source": "derived"
+      },
+      {
+        "name": "gate2.log",
+        "kind": "file",
+        "path": "scratch/gate2.log",
+        "source": "derived"
+      },
+      {
+        "name": "parity-findings.txt",
+        "kind": "file",
+        "path": "scratch/parity-findings.txt",
+        "source": "derived"
+      },
+      {
+        "name": "check-set.log",
+        "kind": "file",
+        "path": "scratch/check-set.log",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": "app/design-system/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "muesli-design-system.html",
+        "kind": "file",
+        "path": "app/design-system/muesli-design-system.html",
+        "source": "derived"
+      },
+      {
+        "name": "design-token-export-tests.swift",
+        "kind": "file",
+        "path": "app/muesli-native/tests/muesli-tests/design-token-export-tests.swift",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase Context This",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Scope Boundary",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "The app's shared components had no list, no record of their variants and no token export, so a designer had nothing to import and a new shared view could appear without a spec",
+    "created_at": "2026-12-17T13:03:00Z",
+    "last_save_at": "2026-12-17T21:07:58.641Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:8c64b88f9803c34e7dde1669af0548a561f16f3ed603f3d11135d46f103e6d51",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "0a315c5ff569d4ebc1768fde1633f9d4fc092ddebf9950c592995122b1b581cc",
+      "plan.md": "39b3f67e4365dba980bb6f1a63693cc0a2be06d30c4cedcd041171194cc60c03",
+      "tasks.md": "b11c84aa320bdb53499ae846bd55f79434076c70c1453007448fd5125be517dd",
+      "implementation-summary.md": "d8d14f35d350a9da56fc40576aa4e0e2480979d6fa002ccc2875ee02fec51475"
+    },
+    "last_active_at": null
+  }
+}

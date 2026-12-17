@@ -1,0 +1,22 @@
+{
+  "specFolder": "system/010-app-fork-improvements/107-component-library-reference",
+  "description": "Untitled UI and eight other component libraries read as references for an adopted tiered design-system architecture, then its design-to-code contract scaffold: a component manifest of 31 shared components with tiers, Swift types, variant axes and doc anchors, an entry template with a written Badge entry, a W3C design tokens export of the Swift theme as Figma variable collections with a golden test, and manifest guard tests in report mode. No component looks or behaves differently",
+  "keywords": [
+    "component manifest",
+    "design tokens",
+    "figma variables",
+    "tiered architecture",
+    "untitled ui",
+    "design to code contract"
+  ],
+  "lastUpdated": "2026-12-17T23:30:00.000Z",
+  "specId": "107",
+  "folderSlug": "component-library-reference",
+  "parentChain": [
+    "system",
+    "010-app-fork-improvements"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}
