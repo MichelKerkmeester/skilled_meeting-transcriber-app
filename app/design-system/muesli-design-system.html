@@ -1061,6 +1061,35 @@
     <tr><td>Sort memory</td><td><code>MuesliTableSortMemory(page:)</code> keeps the column and direction per page in the user defaults. Reference: React Aria Table's sortDescriptor and Untitled UI Table.Head's sortDirection.</td></tr>
   </table>
 
+  <h3 id="guided-form">Guided Form</h3>
+  <p style="font-size:13px;color:var(--text-secondary);margin-bottom:12px">The column a page draws when one item is edited through several blocks of text, each named for what it does with one line of help. First used by the Templates page. Code: <code>muesli-form-parts.swift</code> (section header, callout, insert tag group, popover title) and <code>MuesliMenuButton</code> in <code>muesli-item-context-menu.swift</code>. Reference: Untitled UI's input label and hint text, Alert and Tags, with React Aria's TagGroup and MenuTrigger for the keys.</p>
+  <div class="component-preview" style="padding:16px;max-width:760px;display:flex;flex-direction:column;gap:12px">
+    <div>
+      <div style="display:flex;gap:8px;align-items:baseline"><b style="font-size:13px;color:var(--text-primary)">Output layout</b><span style="font-size:11px;color:var(--text-secondary);background:#201C19;padding:2px 6px;border-radius:6px">Optional</span></div>
+      <div style="font-size:12px;color:var(--text-secondary);margin-top:4px">The exact headings and order of the notes. When a layout is set the model must follow it, and your instructions guide the content.</div>
+    </div>
+    <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:11px">
+      <span style="color:var(--text-tertiary)">Filled by the app</span>
+      <span style="font-family:ui-monospace,monospace;color:var(--text-primary);background:#201C19;border:1px solid #444140;border-radius:6px;padding:3px 6px">{{title}}</span>
+      <span style="font-family:ui-monospace,monospace;color:var(--text-primary);background:#201C19;border:1px solid #444140;border-radius:6px;padding:3px 6px">{{date}}</span>
+      <span style="color:var(--text-tertiary);margin-left:8px">Written by the model</span>
+      <span style="font-family:ui-monospace,monospace;color:var(--text-primary);background:#201C19;border:1px solid #444140;border-radius:6px;padding:3px 6px">&#x2726; {{summary}}</span>
+    </div>
+    <div style="display:flex;gap:8px;background:var(--bg-raised);border:1px solid #444140;border-radius:8px;padding:8px 12px;font-size:12px;color:var(--text-secondary)">
+      <span>&#x24D8;</span><span><b style="color:var(--text-primary);font-weight:600">Starters are read-only.</b> Duplicate one to change it.</span>
+    </div>
+    <div><span style="font-size:12px;font-weight:500;color:var(--text-primary);padding:6px 10px;border-radius:8px">Start from a starter <span style="color:var(--text-tertiary);font-size:9px">&#x2304;</span></span></div>
+  </div>
+  <table>
+    <tr><th>Part</th><th>Tokens and values</th></tr>
+    <tr><td>Section header</td><td><code>MuesliFormSectionHeader</code>: title in <code>headline</code> <code>textPrimary</code> as a heading, optional neutral tag, caption in the metadata size <code>textTertiary</code>, one help line in <code>caption</code> <code>textSecondary</code>, optional trailing control.</td></tr>
+    <tr><td>Callout</td><td><code>MuesliCallout</code>: 12pt glyph, message in <code>caption</code> <code>textSecondary</code> with semibold <code>textPrimary</code> lead words, up to two actions, <code>backgroundRaised</code> with a 1pt <code>surfaceBorder</code> edge at <code>cornerMedium</code>. Tones <code>info</code> and <code>suggestion</code> change the glyph only.</td></tr>
+    <tr><td>Insert tag group</td><td><code>MuesliTagGroup</code> and <code>MuesliInsertTag</code>: group title in the metadata ink, tags 22pt high in 11 medium fixed pitch on <code>surfacePrimary</code> with a 1pt <code>surfaceBorder</code> edge at <code>cornerSmall</code>, <code>backgroundHover</code> under the pointer, an optional 9pt glyph for who fills it. Not removable, not selectable. Each tag is a button: Tab, Space and "Insert {{date}}" for VoiceOver.</td></tr>
+    <tr><td>Popover title</td><td><code>MuesliPopoverTitle</code>: <code>captionMedium</code> heading with an optional <code>caption</code> detail, at the top of a popover that holds a picker.</td></tr>
+    <tr><td>Menu button</td><td><code>MuesliMenuButton</code>: quiet button, 12 medium label, 9pt <code>chevron.down</code> in <code>textTertiary</code>, 28pt high. A click, Return or Space opens the Menu panel anchored under it, with its filter, keys and VoiceOver. Used instead of a native <code>Menu</code>.</td></tr>
+    <tr><td>Column</td><td>Against the sidebar with the 32pt page inset. The editing column caps at <code>editorColumnMaxWidth</code>, 760pt.</td></tr>
+  </table>
+
 </section>
 
 <!-- 7. ANIMATION -->

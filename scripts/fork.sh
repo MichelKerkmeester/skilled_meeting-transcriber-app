@@ -101,6 +101,7 @@ readonly TEST_FILTERS=(
   MeetingTemplatesDefaultFallbackTests
   MeetingTemplatePlaceholderTests
   MeetingTemplatesPageTests
+  MeetingTemplatesGuidedStackTests
   MeetingTemplateSnapshotStoreTests
   MeetingCandidateResolverTests
   MeetingNotificationControllerTests

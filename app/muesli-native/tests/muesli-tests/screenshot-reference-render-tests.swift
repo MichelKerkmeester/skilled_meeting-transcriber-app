@@ -398,6 +398,30 @@ final class Fixture {
         icon: "message.fill"
     )
 
+    /// Invented instructions in the shape of a real instruction-only template: one level-two
+    /// heading, then level-three headings, of which only three have a model placeholder.
+    static let headedTemplatePrompt = """
+    Use this structure exactly:
+
+    ## Fixture Summary
+    A short overview of the fixture meeting.
+
+    ### In Short
+    - Three short bullets.
+
+    ### Action Items
+    - [ ] Owner and task.
+
+    ### Discussion Points
+    - What was discussed.
+
+    ### Decisions Made
+    - What was decided.
+
+    ### Notable Quotes
+    - One or two lines.
+    """
+
     static let structuredTemplate = CustomMeetingTemplate(
         id: structuredTemplateID,
         name: "Fixture Structured Review",
@@ -1917,12 +1941,12 @@ enum ScreenCatalog {
             },
         ]
         shots += [
-            page("57-templates-structured", "Templates page with two invented custom templates, the structured one selected in the editor with its output skeleton and default badge") { fixture in
+            page("57-templates-structured", "Templates page with two invented custom templates above the starters, the structured one selected in the guided editor: icon button, status line, Use for new meetings switch, Instructions, Output layout with the placeholder chips") { fixture in
                 fixture.seedTemplates()
                 fixture.templatesRenderState = TemplatesPageRenderState(selection: Fixture.structuredTemplateID)
                 fixture.show(.templates)
             },
-            page("57b-templates-validation-error", "Templates page editing the structured template with an unknown placeholder: the skeleton validation error blocks saving and disables Save") { fixture in
+            page("57b-templates-validation-error", "Templates page editing the structured template with an unknown placeholder: the output layout validation error blocks saving and disables Save") { fixture in
                 fixture.seedTemplates()
                 var draft = MeetingTemplatesPageLogic.Draft(template: Fixture.structuredTemplate)
                 draft.skeleton += "\n## Follow-up owner\n{{owner}}\n"
@@ -1930,7 +1954,7 @@ enum ScreenCatalog {
                 fixture.show(.templates)
             },
             // Drawn tall so the output skeleton, prompt and preview panel with its expanded instruction tail fit in one picture.
-            page("57c-templates-preview", "Templates page with the structured template selected and its preview open on Fixture Customer Call with the instruction tail expanded",
+            page("57c-templates-preview", "Templates page with the structured template selected and its preview open on Fixture Customer Call with What is sent to the model expanded",
                  size: NSSize(width: window.width, height: 1800)) { fixture in
                 fixture.seedTemplates()
                 fixture.templatesRenderState = TemplatesPageRenderState(
@@ -1940,7 +1964,7 @@ enum ScreenCatalog {
                 )
                 fixture.show(.templates)
             },
-            page("57d-templates-empty", "Templates page with no custom templates: the empty Custom state beside the starters, with Auto preselected in the detail pane") { fixture in
+            page("57d-templates-empty", "Templates page with no custom templates: the empty Custom state above the starters, with Auto preselected and its fallback and read-only callouts in the detail pane") { fixture in
                 fixture.show(.templates)
             },
             page("57e-templates-narrow", "Templates page in a narrow window: one column, the selected structured template detail with its Back control above the action bar", size: narrow) { fixture in
@@ -1948,9 +1972,18 @@ enum ScreenCatalog {
                 fixture.templatesRenderState = TemplatesPageRenderState(selection: Fixture.structuredTemplateID)
                 fixture.show(.templates)
             },
-            page("57f-templates-starter", "Templates page with the first built-in starter selected: the read-only detail with Duplicate to edit and Set as default, and its prompt and output skeleton in reading type") { fixture in
+            page("57f-templates-starter", "Templates page with the first built-in starter selected: the read-only detail with the starter callout, Duplicate to edit and Set as default, and its instructions and output layout in reading type") { fixture in
                 fixture.seedTemplates()
                 fixture.templatesRenderState = TemplatesPageRenderState(selection: MeetingTemplates.builtIns[0].id)
+                fixture.show(.templates)
+            },
+            // Drawn tall so the heading helper and the section outline of the preview fit in one picture.
+            page("57g-templates-instructions-only", "Templates page editing the instruction-only template whose instructions hold level-two and level-three headings: the empty Output layout, the heading helper callout with its section count and the preview listing the sections",
+                 size: NSSize(width: window.width, height: 1300)) { fixture in
+                fixture.seedTemplates()
+                var draft = MeetingTemplatesPageLogic.Draft(template: Fixture.promptOnlyTemplate)
+                draft.prompt = Fixture.headedTemplatePrompt
+                fixture.templatesRenderState = TemplatesPageRenderState(selection: Fixture.promptOnlyTemplateID, draft: draft)
                 fixture.show(.templates)
             },
         ]
@@ -2605,6 +2638,45 @@ enum ComponentCatalog {
                         HStack { MuesliTableDisclosure(isExpanded: false, label: "meetings") {}; MuesliTableDisclosure(isExpanded: true, label: "meetings") {} }
                     }
                     row("child row") { MuesliTableChildRow(title: "Quillet design review", detail: "11 Dec", indent: 24) {}.frame(width: 420) }
+                })
+            },
+            gallery("form-parts", "Guided form parts: the section header with its tag, caption and help line, the info and suggestion callouts with actions, the two insert tag groups, the popover title and the Menu panel trigger", width: 720) { _ in
+                AnyView(VStack(alignment: .leading, spacing: 10) {
+                    row("section header") {
+                        MuesliFormSectionHeader("Instructions", caption: "What the model should write and how",
+                                                help: "Sent with every summary. Write the sections you want.").frame(width: 460)
+                    }
+                    row("section header, tag") {
+                        MuesliFormSectionHeader("Output layout", tag: "Optional", help: "The exact headings and order of the notes.").frame(width: 460)
+                    }
+                    row("callout, info") {
+                        MuesliCallout(MuesliCallout.lead("Starters are read-only.", "Duplicate one to change it.")).frame(width: 460)
+                    }
+                    row("callout, suggestion") {
+                        MuesliCallout(Text("Your instructions contain 3 headings."), tone: .suggestion) {
+                            HStack(spacing: 8) {
+                                Button {} label: { Text("Create layout").font(MuesliTheme.font(size: 12, weight: .medium)).padding(.horizontal, 10).frame(minHeight: 28) }
+                                    .buttonStyle(.muesli(.secondary))
+                                Button {} label: { Text("Keep instructions only").font(MuesliTheme.font(size: 12)).padding(.horizontal, 10).frame(minHeight: 28) }
+                                    .buttonStyle(.muesli(.quiet))
+                            }
+                        }
+                        .frame(width: 460)
+                    }
+                    row("tag group, app") {
+                        MuesliTagGroup(title: "Filled by the app", tags: MeetingTemplatePlaceholder.appFilled.map {
+                            MuesliTagGroup.Tag(id: $0.rawValue, label: $0.token)
+                        }) { _ in }
+                    }
+                    row("tag group, model") {
+                        MuesliTagGroup(title: "Written by the model", tags: MeetingTemplatePlaceholder.modelFilled.map {
+                            MuesliTagGroup.Tag(id: $0.rawValue, label: $0.token, symbol: "sparkle")
+                        }) { _ in }
+                    }
+                    row("popover title") { MuesliPopoverTitle(title: "Icon", detail: "Checklist").frame(width: 260) }
+                    row("menu button") {
+                        MuesliMenuButton(itemID: "gallery-menu-button", title: "Start from a starter", sections: [])
+                    }
                 })
             },
             gallery("small-parts", "Sidebar toggle, waveform mark and app icon", width: 560) { _ in

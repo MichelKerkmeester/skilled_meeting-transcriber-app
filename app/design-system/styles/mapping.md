@@ -203,7 +203,7 @@ Each rule of the Raycast `DESIGN.md` that could touch an app screen, with what m
 | 9999 px pills and circular icon containers | Applied as before | Capsule and circle control shapes already exist |
 | 8 px spacing grid snapping to 8, 12, 16, 24, 40 | Not applied | muesli's 4 point grid (4, 6, 8, 12, 16, 20, 24, 32) serves dense app rows and 28 point targets; Raycast's grid is measured on a marketing page with 80 to 120 px section gaps |
 | Card padding 24 px | Not applied | `muesliCard` leaves the inset to the page that knows its density |
-| Page max width 1200 px | Not applied | muesli's page columns (720 reading, 960 and 1240) are set for windows and zoom |
+| Page max width 1200 px | Not applied | muesli's page columns (720 reading, 760 editor, 960 and 1240) are set for windows and zoom |
 
 ### Depth
 
@@ -240,6 +240,8 @@ Each rule of the Raycast `DESIGN.md` that could touch an app screen, with what m
 | Edge-highlight card, for Markdown code blocks and tables | Adapted | In meeting notes they sit on Obsidian with an 8 point corner and the list hairline (`#24201E`, tinted warm) as their 1 point edge, the line that divides list rows, so a box reads as part of the document. Chat answers draw the same boxes with the 0.5 point `surfaceBorder` edge every other Chat surface takes, so code and tables share one edge within each surface |
 | Section header, as a pinned table group | Adapted | An editable table pins a group that waits on the reader above its sort (`MuesliTableGroupHeader`), the list section header in 11 semibold capitals with its count, in the Amber `warningText` with a dot for a group that needs input, as the old People hero eyebrow did. No new color: the line reuses `warningText`, `textTertiary` and `listHairline` |
 | Inset input field, as a table cell | Adapted | An editable table (`muesli-inline-table.swift`) draws each cell as plain text at rest, a 1 point Slate (`listBorder`) hairline on a hovered row and the Obsidian well with the strong edge while it holds the caret, so a page of fields stays as quiet as a list. No new color: the cell reuses `backgroundRaised`, `listBorder` and `borderStrong` |
+| Badge tag, as an insert chip | Adapted | A guided form's placeholder chips (`MuesliInsertTag`) keep the neutral badge's Graphite fill and 6 point tag with a 1 point `surfaceBorder` edge, so a chip reads as pressable beside a static badge. No new color: the chip reuses `surfacePrimary`, `surfaceBorder` and `backgroundHover` |
+| Edge-highlight card, as an inline callout | Adapted | `MuesliCallout` is the card's Obsidian fill and `surfaceBorder` edge at the 8 point field corner, smaller than a card because it sits inside a form. No new color and no status hue |
 | Selected row: a single coral highlight | Not applied | Coral means live here; a selected row sits on the `surfaceSelected` plate `#26221F`, one lighter step of the ladder, as in Raycast's list rows |
 | Focus | Raycast draws no focus ring | Caret only is the rule for every text field in the Raycast screens, popover fields included. Bare fields and the Dictionary meet it; boxed fields elsewhere still ring |
 | Settings form switch: 30 by 18, gray knob when off, Ash track when on | Adapted | `MuesliSwitchStyle`: the native switch at its mini size, about 36 by 16, the size nearest the mockup; the knob stays white in both states because the native switch has no knob color, and the on track is the `toggleAccent` tint, Success Green rather than Ash, by the operator's choice (Muesli extension) |

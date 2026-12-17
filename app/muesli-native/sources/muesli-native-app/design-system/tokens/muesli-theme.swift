@@ -73,6 +73,9 @@ struct MuesliMetrics: Equatable {
     var pageTop: CGFloat { rem(8) }
     var pageInset: CGFloat { rem(32) }
     var readingWidth: CGFloat { rem(720) }
+    /// The widest an editing column grows beside a list, so a long field line stays readable
+    /// on a wide window while the page itself sits against the sidebar.
+    var editorColumnMaxWidth: CGFloat { rem(760) }
     var pageMaxWidth: CGFloat { rem(960) }
     var pageWideMaxWidth: CGFloat { rem(1240) }
     var spacing4: CGFloat { rem(4) }
@@ -388,6 +391,7 @@ enum MuesliTheme {
     /// Comfortable long-form text, separate from compact control labels.
     static func reading() -> Font { metrics.reading() }
     static var readingWidth: CGFloat { metrics.readingWidth }
+    static var editorColumnMaxWidth: CGFloat { metrics.editorColumnMaxWidth }
     static var pageMaxWidth: CGFloat { metrics.pageMaxWidth }
     static var pageWideMaxWidth: CGFloat { metrics.pageWideMaxWidth }
     static var pageInset: CGFloat { metrics.pageInset }

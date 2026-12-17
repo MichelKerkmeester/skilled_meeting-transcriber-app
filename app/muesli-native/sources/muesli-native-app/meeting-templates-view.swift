@@ -172,30 +172,88 @@ enum MeetingTemplatesPageLogic {
         }
     }
 
-    static func skeletonFromPromptHeadings(_ prompt: String) -> String? {
-        let lines = prompt
-            .replacingOccurrences(of: "\r\n", with: "\n")
-            .components(separatedBy: "\n")
-        let headings = lines.compactMap { line -> String? in
+    /// One heading the instructions ask for: its level, two or three, and its title.
+    struct PromptHeading: Equatable {
+        let level: Int
+        let title: String
+    }
+
+    /// The level-two and level-three headings of the instructions, in order. A heading inside a
+    /// fenced code block is an example, not a section, so fences are skipped.
+    static func promptHeadings(_ prompt: String) -> [PromptHeading] {
+        var headings: [PromptHeading] = []
+        var inFence = false
+        for line in prompt.replacingOccurrences(of: "\r\n", with: "\n").components(separatedBy: "\n") {
             let trimmed = line.trimmingCharacters(in: .whitespaces)
-            guard trimmed.hasPrefix("## ") else { return nil }
-            let title = String(trimmed.dropFirst(3)).trimmingCharacters(in: .whitespaces)
-            return title.isEmpty ? nil : title
+            if trimmed.hasPrefix("```") {
+                inFence.toggle()
+                continue
+            }
+            guard !inFence else { continue }
+            let level: Int
+            if trimmed.hasPrefix("### ") {
+                level = 3
+            } else if trimmed.hasPrefix("## ") {
+                level = 2
+            } else {
+                continue
+            }
+            let title = String(trimmed.dropFirst(level + 1)).trimmingCharacters(in: .whitespaces)
+            if !title.isEmpty { headings.append(PromptHeading(level: level, title: title)) }
         }
+        return headings
+    }
+
+    /// The section titles an instruction-only template asks the model for, which the preview
+    /// lists instead of echoing the instructions.
+    static func promptHeadingOutline(_ prompt: String) -> [String] {
+        promptHeadings(prompt).map(\.title)
+    }
+
+    /// The model placeholder a heading gets when a layout is made from the instructions. Only
+    /// three sections have one, so any other heading keeps the text written under it.
+    static func modelPlaceholder(forHeading title: String) -> MeetingTemplatePlaceholder? {
+        let lower = title.lowercased()
+        if lower.contains("action") { return .action_items }
+        if lower.contains("decision") { return .decisions }
+        if lower.contains("summary") || lower.contains("overview") { return .summary }
+        return nil
+    }
+
+    /// How many headings of the instructions would get no generated content in a layout made
+    /// from them, which the heading helper states before it is used.
+    static func sectionsWithoutModelPlaceholder(_ prompt: String) -> Int {
+        promptHeadings(prompt).filter { modelPlaceholder(forHeading: $0.title) == nil }.count
+    }
+
+    /// A layout made from the instructions' level-two and level-three headings, each heading
+    /// kept at its level, under the app-filled title, date and attendees lines.
+    static func skeletonFromPromptHeadings(_ prompt: String) -> String? {
+        let headings = promptHeadings(prompt)
         guard !headings.isEmpty else { return nil }
         var skeleton = "# {{title}}\n\nDate: {{date}}\nAttendees: {{attendees}}\n"
         for heading in headings {
-            let lower = heading.lowercased()
-            skeleton += "\n## \(heading)\n"
-            if lower.contains("action") {
-                skeleton += "{{action_items}}\n"
-            } else if lower.contains("decision") {
-                skeleton += "{{decisions}}\n"
-            } else if lower.contains("summary") || lower.contains("overview") {
-                skeleton += "{{summary}}\n"
+            skeleton += "\n\(String(repeating: "#", count: heading.level)) \(heading.title)\n"
+            if let placeholder = modelPlaceholder(forHeading: heading.title) {
+                skeleton += "\(placeholder.token)\n"
             }
         }
         return skeleton.trimmingCharacters(in: .whitespacesAndNewlines) + "\n"
+    }
+
+    /// The heading helper's note: how many headings it found and how many of them would keep
+    /// only the text written under them, so the operator chooses with the limit in view.
+    static func headingHelperNote(headingCount: Int, withoutPlaceholder: Int) -> (lead: String, rest: String) {
+        let lead = "Your instructions contain \(headingCount) \(headingCount == 1 ? "heading" : "headings")."
+        let copies = "Create layout from headings copies \(headingCount == 1 ? "it" : "them") here."
+        let limit: String
+        if withoutPlaceholder == 0 {
+            limit = "Each one gets a placeholder the model fills."
+        } else {
+            let sections = withoutPlaceholder == 1 ? "1 section" : "\(withoutPlaceholder) sections"
+            limit = "Only Summary, Action Items and Decisions have a placeholder the model fills, so \(withoutPlaceholder == headingCount ? "" : "the other ")\(sections) would keep the text you write under \(withoutPlaceholder == 1 ? "it" : "them"). Keep instructions only if you want the model to write every section."
+        }
+        return (lead, "\(copies) \(limit)")
     }
 
     static func starterSkeleton() -> String {
@@ -260,6 +318,79 @@ enum MeetingTemplatesPageLogic {
         if hasDraft { return isDirty || isNewDraft ? .save : .edit }
         return starterSelected ? .duplicate : nil
     }
+
+    // MARK: Order and copy
+
+    /// The list and keyboard order: the operator's custom templates first, then the starters,
+    /// so Up and Down walk the rows in the order the screen shows them.
+    static func listOrder(customIDs: [String], starterIDs: [String]) -> [String] {
+        customIDs + starterIDs
+    }
+
+    /// The one line under the Starters heading.
+    static let startersNote = "Read-only. Duplicate one to change it."
+
+    /// What the Auto starter is for, since its name suggests it picks a template.
+    static let autoNote = (
+        lead: "Auto is the general fallback.",
+        rest: "It is used when a meeting has no template and no default is set, and when the default template is deleted. It does not choose a template for you."
+    )
+
+    /// What every starter's detail says about editing it.
+    static let starterNote = (
+        lead: "Starters are read-only.",
+        rest: "Duplicate one to change it. Your copy appears under Custom and will not pick up later changes to the starter."
+    )
+
+    /// The rule between the two text blocks, as the summary call applies it.
+    static let layoutRule = "When a layout is set the model must follow it, and your instructions guide the content. Leave it empty and your instructions decide the layout."
+
+    static let instructionsCaption = "What the model should write and how"
+
+    /// The help line of the Instructions block, which depends on whether a layout decides the headings.
+    static func instructionsHelp(hasLayout: Bool) -> String {
+        hasLayout
+            ? "Sent with every summary, before the layout. Describe focus and tone. The layout below decides the headings."
+            : "Sent with every summary. Write the sections you want, what goes in each and the tone. Placeholders such as {{title}} are not filled here."
+    }
+
+    /// The help line of the Output layout block.
+    static func layoutHelp(hasLayout: Bool) -> String {
+        hasLayout
+            ? "The model keeps these headings in this order and replaces each placeholder. Any other line is kept as you wrote it."
+            : "The exact headings and order of the notes. " + layoutRule
+    }
+
+    static let emptyLayoutHint = "Empty. This template uses the layout written in its instructions."
+    static let chipNote = "Click a chip to insert it at the cursor. Placeholders only work in the layout."
+
+    /// The status line under the name, such as "Custom template · Default for new meetings ·
+    /// Edited, not saved".
+    static func statusLine(isNew: Bool, isDefault: Bool, isDirty: Bool) -> String {
+        var parts = [isNew ? "New template" : "Custom template"]
+        if !isNew { parts.append(isDefault ? "Default for new meetings" : "Not the default") }
+        if isDirty { parts.append(isNew ? "Not saved" : "Edited, not saved") }
+        return parts.joined(separator: " · ")
+    }
+
+    static let defaultSwitchTitle = "Use for new meetings"
+
+    /// The line under the default switch, which says what the switch does in its current state.
+    static func defaultSwitchHelp(isSaved: Bool, isOn: Bool, currentDefaultName: String?) -> String {
+        guard isSaved else { return "Save the template first." }
+        if isOn {
+            return "New meetings are summarised with this template. You can still switch one meeting's template from its Template menu. Off falls back to Auto."
+        }
+        let current = currentDefaultName ?? "Auto"
+        return "Off. New meetings use \(current). Turn on to use this template instead."
+    }
+
+    /// The preview intro for a template with no layout: the output depends on the meeting.
+    static func outlineIntro(sectionCount: Int) -> String {
+        sectionCount == 0
+            ? "With instructions only, the exact output depends on the meeting. Your instructions name no sections, so the model decides the layout."
+            : "With instructions only, the exact output depends on the meeting. These are the sections the model is asked for:"
+    }
 }
 
 // MARK: - 2b. KEYS
@@ -281,10 +412,11 @@ private struct TemplatesBannerMessage: Identifiable, Equatable {
 }
 
 // MARK: - 4. TEMPLATES PAGE
-/// The Templates page, laid out as the other library lists: a list column for the read-only
-/// starters and the operator's custom templates, a detail pane for reading a starter or editing
-/// a custom template with its output skeleton, prompt and fixture preview, and the action bar
-/// with the count, New template, the primary action and the Command-K panel.
+/// The Templates page, laid out as the other library lists: a list column with the operator's
+/// custom templates above the read-only starters, a detail pane for reading a starter or editing
+/// a custom template as a guided stack of instructions, output layout and preview, and the action
+/// bar with the count, New template, the primary action and the Command-K panel. The page labels
+/// the stored prompt and skeleton as Instructions and Output layout.
 struct TemplatesPage: View {
     let appState: AppState
     let controller: MuesliController
@@ -310,6 +442,9 @@ struct TemplatesPage: View {
     @State private var narrowShowsDetail = false
     @State private var panel = MuesliActionPanelState()
     @State private var showIconPicker = false
+    /// Set when the operator chose to keep an instruction-only template, which hides the
+    /// heading helper until another template is opened.
+    @State private var keepsInstructionsOnly = false
     @FocusState private var nameFocused: Bool
     @FocusState private var skeletonFocused: Bool
     @FocusState private var promptFocused: Bool
@@ -327,7 +462,7 @@ struct TemplatesPage: View {
     }
 
     private var orderedIDs: [String] {
-        starters.map(\.id) + customTemplates.map(\.id)
+        MeetingTemplatesPageLogic.listOrder(customIDs: customTemplates.map(\.id), starterIDs: starters.map(\.id))
     }
 
     private var selectedDefinition: MeetingTemplateDefinition? {
@@ -472,7 +607,11 @@ struct TemplatesPage: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                 }
             }
-            .muesliPage(wide: true)
+            // The page sits against the sidebar like the other library lists rather than
+            // centring in the wide-page cap, which left a dead band beside the list. The editor
+            // column carries its own cap instead.
+            .padding(.horizontal, MuesliTheme.pageInset)
+            .padding(.top, MuesliTheme.pageTop)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         }
     }
@@ -605,16 +744,12 @@ struct TemplatesPage: View {
     private func listColumn() -> some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 0) {
-                MuesliListSectionHeader(title: "Starters")
-                ForEach(starters) { definition in
-                    starterRow(definition)
-                }
                 MuesliListSectionHeader(title: "Custom")
                 if customTemplates.isEmpty {
                     MuesliEmptyState(
                         symbol: "doc.text",
                         title: "No custom templates yet",
-                        detail: "Create a template to reuse your meeting instructions and output skeleton."
+                        detail: "Create a template to reuse your meeting instructions and output layout."
                     ) {
                         HStack(spacing: MuesliTheme.spacing8) {
                             Button { beginNewTemplate() } label: {
@@ -636,6 +771,16 @@ struct TemplatesPage: View {
                         customRow(template)
                     }
                 }
+                MuesliListSectionHeader(title: "Starters")
+                Text(MeetingTemplatesPageLogic.startersNote)
+                    .font(MuesliTheme.metadata())
+                    .foregroundStyle(MuesliTheme.textTertiary)
+                    .padding(.horizontal, MuesliTheme.spacing8)
+                    .padding(.bottom, MuesliTheme.spacing6)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                ForEach(starters) { definition in
+                    starterRow(definition)
+                }
             }
             .padding(.horizontal, rem(6))
             .padding(.top, rem(4))
@@ -650,9 +795,12 @@ struct TemplatesPage: View {
         if defaultID == definition.id {
             accessories.append(.tag("Default", .accent))
         }
+        if definition.kind == .auto {
+            accessories.append(.tag("Fallback", .neutral))
+        }
         // Every built-in starter carries a skeleton, so a chip on starters would say nothing
         // and cost title width; the detail pane and VoiceOver still name it.
-        let label = "\(definition.title), \(kindLabel(definition.kind)) starter\(defaultID == definition.id ? ", default" : ""), \(definition.skeleton == nil ? "no skeleton" : "has skeleton")"
+        let label = "\(definition.title), \(kindLabel(definition.kind)) starter\(definition.kind == .auto ? ", fallback" : "")\(defaultID == definition.id ? ", default" : ""), \(definition.skeleton == nil ? "no output layout" : "has output layout")"
         return MuesliListRow(
             icon: .symbol(definition.icon),
             title: definition.title,
@@ -673,9 +821,9 @@ struct TemplatesPage: View {
             accessories.append(.tag("Default", .accent))
         }
         if template.skeleton != nil {
-            accessories.append(.tag("Skeleton", .neutral))
+            accessories.append(.tag("Layout", .neutral))
         }
-        let label = "\(template.name), custom\(defaultID == template.id ? ", default" : ""), \(template.skeleton == nil ? "no skeleton" : "has skeleton")"
+        let label = "\(template.name), custom\(defaultID == template.id ? ", default" : ""), \(template.skeleton == nil ? "no output layout" : "has output layout")"
         let index = customTemplates.firstIndex(where: { $0.id == template.id })
         return MuesliListRow(
             icon: .symbol(MeetingTemplates.normalizedCustomIcon(named: template.icon)),
@@ -802,26 +950,34 @@ struct TemplatesPage: View {
                     .foregroundStyle(MuesliTheme.accentText)
                     .frame(width: rem(36), height: rem(36))
                     .background(MuesliTheme.accentSubtle, in: RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall))
+                    .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: rem(4)) {
                     Text(definition.title)
                         .font(MuesliTheme.title2())
                         .foregroundStyle(MuesliTheme.textPrimary)
+                        .accessibilityAddTraits(.isHeader)
                     HStack(spacing: MuesliTheme.spacing8) {
                         if let category = definition.category {
                             MuesliBadge(text: category, tone: .neutral)
                         }
-                        MuesliBadge(text: kindLabel(definition.kind), tone: .neutral)
+                        MuesliBadge(text: "Starter", tone: .neutral)
+                        if definition.kind == .auto {
+                            MuesliBadge(text: "Fallback", tone: .neutral)
+                        }
                         if defaultID == definition.id {
                             MuesliBadge(text: "Default", tone: .accent)
                         }
                     }
                 }
                 Spacer(minLength: 0)
-            }
-            Text("Read-only starter")
-                .font(MuesliTheme.callout())
-                .foregroundStyle(MuesliTheme.textSecondary)
-            HStack(spacing: MuesliTheme.spacing8) {
+                if defaultID != definition.id {
+                    Button {
+                        controller.updateDefaultMeetingTemplate(id: definition.id)
+                    } label: {
+                        buttonLabel("Set as default")
+                    }
+                    .buttonStyle(.muesli(.quiet))
+                }
                 Button {
                     beginDuplicate(id: definition.id)
                 } label: {
@@ -829,24 +985,24 @@ struct TemplatesPage: View {
                 }
                 .buttonStyle(.muesli(.primary))
                 .help("Copy this starter into a new custom template")
-                if defaultID != definition.id {
-                    Button {
-                        controller.updateDefaultMeetingTemplate(id: definition.id)
-                    } label: {
-                        buttonLabel("Set as default")
-                    }
-                    .buttonStyle(.muesli(.secondary))
+            }
+            if definition.kind == .auto {
+                MuesliCallout(MuesliCallout.lead(MeetingTemplatesPageLogic.autoNote.lead, MeetingTemplatesPageLogic.autoNote.rest))
+            }
+            MuesliCallout(MuesliCallout.lead(MeetingTemplatesPageLogic.starterNote.lead, MeetingTemplatesPageLogic.starterNote.rest))
+            readingCard("Instructions", text: definition.promptBody)
+            if let skeleton = definition.skeleton, !skeleton.isEmpty {
+                readingCard("Output layout", text: skeleton)
+            } else {
+                VStack(alignment: .leading, spacing: MuesliTheme.spacing4) {
+                    MuesliFormSectionHeader("Output layout")
+                    Text("None. \(definition.title) uses the layout written in its instructions.")
+                        .font(MuesliTheme.caption())
+                        .foregroundStyle(MuesliTheme.textSecondary)
                 }
             }
-            readingCard("Prompt", text: definition.promptBody)
-            if let skeleton = definition.skeleton, !skeleton.isEmpty {
-                readingCard("Output skeleton", text: skeleton)
-            } else {
-                Text("Auto stays prompt-only and has no output skeleton.")
-                    .font(MuesliTheme.caption())
-                    .foregroundStyle(MuesliTheme.textTertiary)
-            }
         }
+        .frame(maxWidth: MuesliTheme.editorColumnMaxWidth, alignment: .leading)
     }
 
     /// A button's label in the shared geometry: the style draws its chrome around the padding
@@ -876,6 +1032,9 @@ struct TemplatesPage: View {
 
     // MARK: - 8. EDITOR
 
+    /// The editor of a custom template as one guided column: the icon and name with a status
+    /// line, the default switch with its effect spelled out, then Instructions, Output layout and
+    /// Preview, each named for what it does with one line of help.
     @ViewBuilder
     private func editorPane() -> some View {
         let current = draftBinding.wrappedValue
@@ -890,128 +1049,165 @@ struct TemplatesPage: View {
         let fixture = MeetingTemplatesPageLogic.fixture(id: previewFixtureID)
         let editorActions = MeetingTemplatesPageLogic.editorActions(isDirty: isDirty, isNew: current.id == nil)
 
-        VStack(alignment: .leading, spacing: MuesliTheme.spacing16) {
-            HStack(alignment: .firstTextBaseline, spacing: MuesliTheme.spacing12) {
-                Text(current.id == nil ? "New template" : "Edit template")
-                    .font(MuesliTheme.title2())
-                    .foregroundStyle(MuesliTheme.textPrimary)
-                Spacer(minLength: 0)
-                if let saveError {
-                    Text(saveError)
-                        .font(MuesliTheme.caption())
-                        .foregroundStyle(MuesliTheme.destructiveText)
-                }
-                if editorActions.showsCancel {
-                    Button {
-                        cancelDraft()
-                    } label: {
-                        buttonLabel("Cancel")
-                    }
-                    .buttonStyle(.muesli(.secondary))
-                }
-                if editorActions.showsSave {
-                    Button {
-                        persistDraft()
-                    } label: {
-                        buttonLabel("Save")
-                    }
-                    .buttonStyle(.muesli(.primary))
-                    .disabled(!check.skeletonDiagnostics.isEmpty)
-                }
-            }
-
-            if current.id == nil {
-                Menu {
-                    ForEach(starters) { definition in
-                        Button(definition.title) { startDraft(from: definition) }
-                    }
-                    if !customTemplates.isEmpty {
-                        Divider()
-                        ForEach(customTemplates) { template in
-                            Button(template.name) {
-                                startDraft(from: MeetingTemplates.customDefinition(from: template))
+        VStack(alignment: .leading, spacing: MuesliTheme.spacing20) {
+            VStack(alignment: .leading, spacing: rem(6)) {
+                HStack(alignment: .center, spacing: MuesliTheme.spacing8) {
+                    iconButton(current: current)
+                    TextField("", text: draftBinding.name)
+                        .textFieldStyle(.plain)
+                        .focused($nameFocused)
+                        .muesliField(
+                            "Customer follow-up",
+                            value: current.name,
+                            isFocused: nameFocused,
+                            isInvalid: showNameError,
+                            font: MuesliTheme.title3(),
+                            accessibilityLabel: "Template name"
+                        )
+                        .onChange(of: current.name) { _, newValue in
+                            if !newValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                                showNameError = false
                             }
                         }
-                    }
-                } label: {
-                    Text("Start from a starter")
-                        .font(MuesliTheme.font(size: 12, weight: .medium))
-                }
-                .menuStyle(.borderlessButton)
-                .fixedSize()
-            }
-
-            VStack(alignment: .leading, spacing: rem(6)) {
-                Text("Name")
-                    .font(MuesliTheme.caption())
-                    .foregroundStyle(MuesliTheme.textSecondary)
-                TextField("", text: draftBinding.name)
-                    .textFieldStyle(.plain)
-                    .focused($nameFocused)
-                    .muesliField(
-                        "Customer follow-up",
-                        value: current.name,
-                        isFocused: nameFocused,
-                        isInvalid: showNameError,
-                        accessibilityLabel: "Template name"
-                    )
-                    .onChange(of: current.name) { _, newValue in
-                        if !newValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                            showNameError = false
+                    if editorActions.showsCancel {
+                        Button {
+                            cancelDraft()
+                        } label: {
+                            buttonLabel("Cancel")
                         }
+                        .buttonStyle(.muesli(.quiet))
                     }
+                    if editorActions.showsSave {
+                        Button {
+                            persistDraft()
+                        } label: {
+                            buttonLabel("Save")
+                        }
+                        .buttonStyle(.muesli(.primary))
+                        .disabled(!check.skeletonDiagnostics.isEmpty)
+                    }
+                }
+                HStack(spacing: MuesliTheme.spacing8) {
+                    Text(MeetingTemplatesPageLogic.statusLine(
+                        isNew: current.id == nil,
+                        isDefault: current.id.map { $0 == defaultID } ?? false,
+                        isDirty: isDirty
+                    ))
+                    .font(MuesliTheme.metadata())
+                    .foregroundStyle(MuesliTheme.textTertiary)
+                    if let saveError {
+                        Text(saveError)
+                            .font(MuesliTheme.metadata())
+                            .foregroundStyle(MuesliTheme.destructiveText)
+                    }
+                    Spacer(minLength: 0)
+                    if current.id == nil {
+                        MuesliMenuButton(
+                            itemID: "templates-start-from",
+                            title: "Start from a starter",
+                            sections: startFromSections()
+                        )
+                    }
+                }
+                .padding(.leading, rem(44))
                 if showNameError {
                     Text("Enter a template name.")
                         .font(MuesliTheme.caption())
                         .foregroundStyle(MuesliTheme.destructiveText)
+                        .padding(.leading, rem(44))
                 }
             }
 
             defaultSwitchRow(current: current)
 
-            DisclosureGroup(isExpanded: $showIconPicker) {
-                iconPicker(draftBinding.icon)
-            } label: {
-                HStack(spacing: MuesliTheme.spacing8) {
-                    Text("Icon")
-                        .font(MuesliTheme.caption())
-                    Image(systemName: current.icon)
-                        .font(.system(size: MuesliTheme.iconSmall, weight: .medium))
-                        .foregroundStyle(MuesliTheme.accentText)
-                        .accessibilityHidden(true)
-                    Text(selectedIconLabel(current.icon))
-                        .font(MuesliTheme.caption())
-                        .foregroundStyle(MuesliTheme.textTertiary)
-                }
-                .accessibilityElement(children: .combine)
-            }
+            instructionsEditor(current: current, normalizedSkeleton: normalizedSkeleton)
 
-            skeletonEditor(
+            layoutEditor(
                 current: current,
                 diagnostics: diagnostics,
                 normalizedSkeleton: normalizedSkeleton,
                 headingSkeleton: headingSkeleton
             )
 
-            promptEditor(current: current, normalizedSkeleton: normalizedSkeleton)
-
             previewPanel(current: current, fixture: fixture, normalizedSkeleton: normalizedSkeleton)
+        }
+        .frame(maxWidth: MuesliTheme.editorColumnMaxWidth, alignment: .leading)
+    }
+
+    /// The rows of the Start from a starter menu: the starters, then the custom templates.
+    private func startFromSections() -> [MuesliActionSection] {
+        var sections = [
+            MuesliActionSection(id: "starters", title: "Starters", actions: starters.map { definition in
+                MuesliAction(id: "start-\(definition.id)", title: definition.title, symbol: definition.icon) {
+                    startDraft(from: definition)
+                }
+            }),
+        ]
+        if !customTemplates.isEmpty {
+            sections.append(MuesliActionSection(id: "custom", title: "Custom", actions: customTemplates.map { template in
+                MuesliAction(id: "start-\(template.id)", title: template.name,
+                             symbol: MeetingTemplates.normalizedCustomIcon(named: template.icon)) {
+                    startDraft(from: MeetingTemplates.customDefinition(from: template))
+                }
+            }))
+        }
+        return sections
+    }
+
+    /// The icon as a button left of the name. It opens the icon grid in a titled popover, so the
+    /// choice sits where the icon shows rather than behind a disclosure under the form.
+    private func iconButton(current: MeetingTemplatesPageLogic.Draft) -> some View {
+        Button {
+            showIconPicker.toggle()
+        } label: {
+            Image(systemName: current.icon)
+                .font(.system(size: MuesliTheme.iconLarge, weight: .medium))
+                .foregroundStyle(MuesliTheme.accentText)
+                .frame(width: rem(36), height: rem(36))
+        }
+        .buttonStyle(.muesli(.raised))
+        .help("Choose an icon")
+        .accessibilityLabel("Icon, \(selectedIconLabel(current.icon))")
+        .accessibilityHint("Opens the icon picker")
+        .popover(isPresented: $showIconPicker, arrowEdge: .bottom) {
+            VStack(alignment: .leading, spacing: MuesliTheme.spacing8) {
+                MuesliPopoverTitle(title: "Icon", detail: selectedIconLabel(draftBinding.wrappedValue.icon))
+                iconPicker(draftBinding.icon)
+            }
+            .padding(MuesliTheme.spacing12)
+            .frame(width: rem(280))
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel("Icon picker")
         }
     }
 
-    /// One row for both a stored and an unsaved template: the visible label, then the switch,
-    /// because the switch style draws the track alone and keeps its label for VoiceOver.
+    /// The default switch as a card: what it does on the left, the switch on the right, and the
+    /// effect of its current state spelled out under the title.
     @ViewBuilder
     private func defaultSwitchRow(current: MeetingTemplatesPageLogic.Draft) -> some View {
         let storedID = current.id.flatMap { id in customTemplates.contains(where: { $0.id == id }) ? id : nil }
-        HStack(spacing: MuesliTheme.spacing8) {
-            Text("Set as default")
-                .font(MuesliTheme.callout())
-                .foregroundStyle(storedID == nil ? MuesliTheme.textSecondary : MuesliTheme.textPrimary)
+        let isOn = storedID.map { defaultID == $0 } ?? false
+        let currentDefaultName = (starters.first { $0.id == defaultID }?.title)
+            ?? customTemplates.first { $0.id == defaultID }?.name
+        HStack(alignment: .center, spacing: MuesliTheme.spacing12) {
+            VStack(alignment: .leading, spacing: rem(2)) {
+                Text(MeetingTemplatesPageLogic.defaultSwitchTitle)
+                    .font(MuesliTheme.callout())
+                    .foregroundStyle(storedID == nil ? MuesliTheme.textSecondary : MuesliTheme.textPrimary)
+                Text(MeetingTemplatesPageLogic.defaultSwitchHelp(
+                    isSaved: storedID != nil,
+                    isOn: isOn,
+                    currentDefaultName: currentDefaultName
+                ))
+                .font(MuesliTheme.caption())
+                .foregroundStyle(MuesliTheme.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
             Toggle(
-                "Set as default",
+                MeetingTemplatesPageLogic.defaultSwitchTitle,
                 isOn: Binding(
-                    get: { storedID.map { defaultID == $0 } ?? false },
+                    get: { isOn },
                     set: { newValue in
                         guard let storedID else { return }
                         if newValue {
@@ -1025,50 +1221,73 @@ struct TemplatesPage: View {
             .labelsHidden()
             .toggleStyle(.muesliSwitch)
             .disabled(storedID == nil)
-            if storedID == nil {
-                Text("Save the template first.")
+        }
+        .muesliCard(inset: MuesliTheme.spacing12)
+    }
+
+    @ViewBuilder
+    private func instructionsEditor(
+        current: MeetingTemplatesPageLogic.Draft,
+        normalizedSkeleton: String?
+    ) -> some View {
+        let trimmedPrompt = current.prompt.trimmingCharacters(in: .whitespacesAndNewlines)
+        VStack(alignment: .leading, spacing: MuesliTheme.spacing8) {
+            MuesliFormSectionHeader(
+                "Instructions",
+                caption: MeetingTemplatesPageLogic.instructionsCaption,
+                help: MeetingTemplatesPageLogic.instructionsHelp(hasLayout: normalizedSkeleton != nil)
+            )
+            TextEditor(text: draftBinding.prompt)
+                .font(MuesliTheme.font(size: 12))
+                .foregroundStyle(MuesliTheme.textPrimary)
+                .scrollContentBackground(.hidden)
+                .focused($promptFocused)
+                .frame(minHeight: rem(130))
+                .padding(MuesliTheme.spacing8)
+                .modifier(TemplateEditorChrome(
+                    isFocused: promptFocused,
+                    isInvalid: showContentError && trimmedPrompt.isEmpty && normalizedSkeleton == nil
+                ))
+                .accessibilityLabel("Instructions")
+            if trimmedPrompt.isEmpty && normalizedSkeleton != nil {
+                Text("No instructions. The output layout is sent alone.")
                     .font(MuesliTheme.caption())
                     .foregroundStyle(MuesliTheme.textTertiary)
             }
-            Spacer(minLength: 0)
+            if showContentError && trimmedPrompt.isEmpty && normalizedSkeleton == nil {
+                Text("Write instructions or an output layout for this template.")
+                    .font(MuesliTheme.caption())
+                    .foregroundStyle(MuesliTheme.destructiveText)
+            }
         }
     }
 
     @ViewBuilder
-    private func skeletonEditor(
+    private func layoutEditor(
         current: MeetingTemplatesPageLogic.Draft,
         diagnostics: [MeetingTemplateSkeletonDiagnostic],
         normalizedSkeleton: String?,
         headingSkeleton: String?
     ) -> some View {
+        let headingCount = MeetingTemplatesPageLogic.promptHeadings(current.prompt).count
         VStack(alignment: .leading, spacing: MuesliTheme.spacing8) {
-            HStack(alignment: .center, spacing: MuesliTheme.spacing8) {
-                Text("Output skeleton")
-                    .font(MuesliTheme.captionMedium())
-                    .foregroundStyle(MuesliTheme.textSecondary)
-                Spacer(minLength: 0)
-                Menu {
-                    ForEach(MeetingTemplatePlaceholder.allCases, id: \.rawValue) { placeholder in
-                        Button(placeholder.token) {
-                            insertPlaceholder(placeholder.token, into: current)
-                        }
-                    }
-                } label: {
-                    Text("Insert placeholder")
-                        .font(MuesliTheme.font(size: 12, weight: .medium))
-                }
-                .menuStyle(.borderlessButton)
-                .fixedSize()
-                if normalizedSkeleton == nil, let headingSkeleton {
-                    Button {
-                        var updated = current
-                        updated.skeleton = headingSkeleton
-                        draft = updated
-                    } label: {
-                        buttonLabel("Add skeleton from headings")
-                    }
-                    .buttonStyle(.muesli(.quiet))
-                }
+            MuesliFormSectionHeader(
+                "Output layout",
+                tag: "Optional",
+                help: MeetingTemplatesPageLogic.layoutHelp(hasLayout: normalizedSkeleton != nil)
+            )
+
+            VStack(alignment: .leading, spacing: rem(6)) {
+                MuesliTagGroup(
+                    title: "Filled by the app",
+                    tags: placeholderTags(MeetingTemplatePlaceholder.appFilled),
+                    onInsert: { insertPlaceholder($0.label, into: current) }
+                )
+                MuesliTagGroup(
+                    title: "Written by the model",
+                    tags: placeholderTags(MeetingTemplatePlaceholder.modelFilled),
+                    onInsert: { insertPlaceholder($0.label, into: current) }
+                )
             }
 
             TextEditor(text: draftBinding.skeleton)
@@ -1076,13 +1295,29 @@ struct TemplatesPage: View {
                 .foregroundStyle(MuesliTheme.textPrimary)
                 .scrollContentBackground(.hidden)
                 .focused($skeletonFocused)
-                .frame(minHeight: rem(170))
+                .frame(minHeight: rem(normalizedSkeleton == nil ? 60 : 170))
                 .padding(MuesliTheme.spacing8)
+                .overlay(alignment: .topLeading) {
+                    if current.skeleton.isEmpty {
+                        Text(MeetingTemplatesPageLogic.emptyLayoutHint)
+                            .font(MuesliTheme.font(size: 12, design: .monospaced))
+                            .foregroundStyle(MuesliTheme.textTertiary)
+                            .padding(.horizontal, MuesliTheme.spacing12)
+                            .padding(.vertical, MuesliTheme.spacing8)
+                            .allowsHitTesting(false)
+                            .accessibilityHidden(true)
+                    }
+                }
                 .modifier(TemplateEditorChrome(isFocused: skeletonFocused, isInvalid: !diagnostics.isEmpty))
-                .accessibilityLabel("Output skeleton")
+                .accessibilityLabel("Output layout")
+                .accessibilityHint(current.skeleton.isEmpty ? MeetingTemplatesPageLogic.emptyLayoutHint : "")
+
+            Text(MeetingTemplatesPageLogic.chipNote)
+                .font(MuesliTheme.caption())
+                .foregroundStyle(MuesliTheme.textTertiary)
 
             if let normalizedSkeleton, !MeetingTemplatesPageLogic.skeletonContainsPlaceholder(normalizedSkeleton) {
-                Text("This skeleton has no placeholders")
+                Text("This layout has no placeholders.")
                     .font(MuesliTheme.caption())
                     .foregroundStyle(MuesliTheme.textTertiary)
             }
@@ -1101,66 +1336,43 @@ struct TemplatesPage: View {
                 .accessibilityElement(children: .combine)
             }
 
-            VStack(alignment: .leading, spacing: rem(6)) {
-                Text("Placeholders")
-                    .font(MuesliTheme.captionMedium())
-                    .foregroundStyle(MuesliTheme.textSecondary)
-                // A grid keeps the filler and description columns at one x on every row.
-                Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: MuesliTheme.spacing12, verticalSpacing: rem(6)) {
-                    ForEach(MeetingTemplatePlaceholder.allCases, id: \.rawValue) { placeholder in
-                        GridRow {
-                            Text(placeholder.token)
-                                .font(MuesliTheme.font(size: 12, design: .monospaced))
-                                .foregroundStyle(MuesliTheme.accentText)
-                            Text(placeholder.filler == .app ? "App fills" : "Model fills")
-                                .font(MuesliTheme.caption())
-                                .foregroundStyle(MuesliTheme.textTertiary)
-                            Text(placeholder.legendDescription ?? "")
-                                .font(MuesliTheme.caption())
-                                .foregroundStyle(MuesliTheme.textSecondary)
-                                .fixedSize(horizontal: false, vertical: true)
-                                .frame(maxWidth: .infinity, alignment: .leading)
+            if normalizedSkeleton == nil, !keepsInstructionsOnly, let headingSkeleton {
+                let note = MeetingTemplatesPageLogic.headingHelperNote(
+                    headingCount: headingCount,
+                    withoutPlaceholder: MeetingTemplatesPageLogic.sectionsWithoutModelPlaceholder(current.prompt)
+                )
+                MuesliCallout(MuesliCallout.lead(note.lead, note.rest), tone: .suggestion) {
+                    HStack(spacing: MuesliTheme.spacing8) {
+                        Button {
+                            var updated = current
+                            updated.skeleton = headingSkeleton
+                            draft = updated
+                        } label: {
+                            buttonLabel("Create layout from headings")
                         }
+                        .buttonStyle(.muesli(.secondary))
+                        Button {
+                            keepsInstructionsOnly = true
+                        } label: {
+                            buttonLabel("Keep instructions only", weight: .regular)
+                        }
+                        .buttonStyle(.muesli(.quiet))
                     }
                 }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .muesliCard(inset: MuesliTheme.spacing12)
         }
     }
 
-    @ViewBuilder
-    private func promptEditor(
-        current: MeetingTemplatesPageLogic.Draft,
-        normalizedSkeleton: String?
-    ) -> some View {
-        let trimmedPrompt = current.prompt.trimmingCharacters(in: .whitespacesAndNewlines)
-        VStack(alignment: .leading, spacing: rem(6)) {
-            Text("Prompt")
-                .font(MuesliTheme.captionMedium())
-                .foregroundStyle(MuesliTheme.textSecondary)
-            TextEditor(text: draftBinding.prompt)
-                .font(MuesliTheme.font(size: 12))
-                .foregroundStyle(MuesliTheme.textPrimary)
-                .scrollContentBackground(.hidden)
-                .focused($promptFocused)
-                .frame(minHeight: rem(130))
-                .padding(MuesliTheme.spacing8)
-                .modifier(TemplateEditorChrome(
-                    isFocused: promptFocused,
-                    isInvalid: showContentError && trimmedPrompt.isEmpty && normalizedSkeleton == nil
-                ))
-                .accessibilityLabel("Prompt")
-            if trimmedPrompt.isEmpty && normalizedSkeleton != nil {
-                Text("No prompt instructions; the output skeleton is sent alone")
-                    .font(MuesliTheme.caption())
-                    .foregroundStyle(MuesliTheme.textTertiary)
-            }
-            if showContentError && trimmedPrompt.isEmpty && normalizedSkeleton == nil {
-                Text("Enter the prompt instructions or an output skeleton for this template.")
-                    .font(MuesliTheme.caption())
-                    .foregroundStyle(MuesliTheme.destructiveText)
-            }
+    /// The placeholders of one filler as insert tags, with the model's own description as help.
+    private func placeholderTags(_ placeholders: [MeetingTemplatePlaceholder]) -> [MuesliTagGroup.Tag] {
+        placeholders.map { placeholder in
+            MuesliTagGroup.Tag(
+                id: placeholder.rawValue,
+                label: placeholder.token,
+                symbol: placeholder.filler == .model ? "sparkle" : nil,
+                help: placeholder.legendDescription.map { "The model writes \($0)" }
+                    ?? "The app fills this from the meeting."
+            )
         }
     }
 
@@ -1170,41 +1382,60 @@ struct TemplatesPage: View {
         fixture: MeetingTemplatePreviewFixture,
         normalizedSkeleton: String?
     ) -> some View {
-        let previewText: String = {
-            if let normalizedSkeleton, MeetingTemplateSkeletonValidator.isValid(normalizedSkeleton) {
-                return MeetingTemplateSkeleton.preview(skeleton: normalizedSkeleton, fixture: fixture)
-            }
-            return current.prompt
-        }()
+        let validLayout = normalizedSkeleton.flatMap { MeetingTemplateSkeletonValidator.isValid($0) ? $0 : nil }
+        let outline = MeetingTemplatesPageLogic.promptHeadingOutline(current.prompt)
         let tailText = MeetingTemplateSkeleton.instructionTail(
             prompt: current.prompt,
             skeleton: normalizedSkeleton,
             fixture: fixture
         )
         VStack(alignment: .leading, spacing: MuesliTheme.spacing8) {
-            Text("Preview")
-                .font(MuesliTheme.captionMedium())
-                .foregroundStyle(MuesliTheme.textSecondary)
-            MuesliSegmentedSwitch(
-                options: MeetingTemplateSkeleton.fixtures.map(\.id),
-                selection: $previewFixtureID,
-                accessibilityLabel: "Preview fixture",
-                selectedKind: .tinted,
-                size: .compact,
-                title: { id in MeetingTemplatesPageLogic.fixture(id: id).title }
-            )
-            Text("\(fixture.title) · \(MeetingTemplateSkeleton.previewSampleNotice)")
-                .font(MuesliTheme.caption())
-                .foregroundStyle(MuesliTheme.textTertiary)
-            Text(previewText.isEmpty ? "No content to preview yet." : previewText)
-                .font(MuesliTheme.font(size: 12, design: .monospaced))
-                .foregroundStyle(MuesliTheme.textPrimary)
-                .textSelection(.enabled)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(MuesliTheme.spacing12)
-                .modifier(TemplateEditorChrome(isFocused: false, isInvalid: false))
-            DisclosureGroup("Instruction tail", isExpanded: $showInstructionTail) {
+            MuesliFormSectionHeader("Preview", caption: "No model call, invented sample meeting") {
+                if validLayout != nil {
+                    MuesliSegmentedSwitch(
+                        options: MeetingTemplateSkeleton.fixtures.map(\.id),
+                        selection: $previewFixtureID,
+                        accessibilityLabel: "Preview fixture",
+                        selectedKind: .tinted,
+                        size: .compact,
+                        title: { id in MeetingTemplatesPageLogic.fixture(id: id).title }
+                    )
+                }
+            }
+            if let validLayout {
+                Text(MeetingTemplateSkeleton.previewSampleNotice)
+                    .font(MuesliTheme.caption())
+                    .foregroundStyle(MuesliTheme.textTertiary)
+                Text(MeetingTemplateSkeleton.preview(skeleton: validLayout, fixture: fixture))
+                    .font(MuesliTheme.font(size: 12, design: .monospaced))
+                    .foregroundStyle(MuesliTheme.textPrimary)
+                    .textSelection(.enabled)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(MuesliTheme.spacing12)
+                    .modifier(TemplateEditorChrome(isFocused: false, isInvalid: false))
+            } else if current.prompt.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                Text("No content to preview yet.")
+                    .font(MuesliTheme.caption())
+                    .foregroundStyle(MuesliTheme.textTertiary)
+            } else {
+                Text(MeetingTemplatesPageLogic.outlineIntro(sectionCount: outline.count))
+                    .font(MuesliTheme.caption())
+                    .foregroundStyle(MuesliTheme.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                if !outline.isEmpty {
+                    VStack(alignment: .leading, spacing: rem(3)) {
+                        ForEach(Array(outline.enumerated()), id: \.offset) { index, title in
+                            Text("\(index + 1). \(title)")
+                                .font(MuesliTheme.callout())
+                                .foregroundStyle(MuesliTheme.textPrimary)
+                        }
+                    }
+                    .accessibilityElement(children: .combine)
+                    .accessibilityLabel("Sections: \(outline.joined(separator: ", "))")
+                }
+            }
+            DisclosureGroup("What is sent to the model", isExpanded: $showInstructionTail) {
                 Text(tailText)
                     .font(MuesliTheme.font(size: 12, design: .monospaced))
                     .foregroundStyle(MuesliTheme.textSecondary)
@@ -1226,17 +1457,6 @@ struct TemplatesPage: View {
         ]
         let currentIcon = selection.wrappedValue
         VStack(alignment: .leading, spacing: MuesliTheme.spacing8) {
-            HStack(spacing: MuesliTheme.spacing8) {
-                Image(systemName: currentIcon)
-                    .font(.system(size: MuesliTheme.iconMedium, weight: .medium))
-                    .foregroundStyle(MuesliTheme.accentText)
-                    .frame(width: rem(24), height: rem(24))
-                    .background(MuesliTheme.accentSubtle)
-                    .clipShape(RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall))
-                Text(selectedIconLabel(currentIcon))
-                    .font(MuesliTheme.caption())
-                    .foregroundStyle(MuesliTheme.textSecondary)
-            }
             LazyVGrid(columns: columns, alignment: .leading, spacing: rem(6)) {
                 ForEach(MeetingTemplates.customIconOptions) { icon in
                     Button {
@@ -1318,6 +1538,7 @@ struct TemplatesPage: View {
 
     private func applySelection(_ id: String) {
         selection = id
+        keepsInstructionsOnly = false
         showNameError = false
         showContentError = false
         saveError = nil
@@ -1339,6 +1560,7 @@ struct TemplatesPage: View {
 
     private func startNewDraft() {
         selection = nil
+        keepsInstructionsOnly = false
         draft = MeetingTemplatesPageLogic.Draft()
         showNameError = false
         showContentError = false

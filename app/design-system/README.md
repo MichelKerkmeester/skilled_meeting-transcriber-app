@@ -405,6 +405,17 @@ Use `MuesliPanelButton` for the sort and filter chips. It is the Menu panel's tr
 
 A new table builds on `MuesliTableColumn`, `MuesliInlineTableLayout.layout(_:tableWidth:scale:)`, `MuesliTableHeader`, `MuesliInlineTextCell`, `muesliInlineCell(_:)`, `MuesliTableGroupHeader`, `MuesliTableDisclosure`, `MuesliTableChildRow` and `MuesliTableSortMemory`, and keeps each page's own save rules in its view.
 
+### Guided forms
+
+When a page edits one item through several blocks of text, such as a meeting template's instructions and output layout, it reads as a guided stack: one column, each block named for what it does, with one line of help, and the rules stated once where they apply. The Templates page was the first. The shared parts live in `muesli-form-parts.swift`, the menu trigger in `muesli-item-context-menu.swift`, and the visual reference is the **Guided Form** entry in `muesli-design-system.html`. The anatomy follows Untitled UI's input label with hint text, its Alert and its Tags, with React Aria's TagGroup and MenuTrigger for the keys, translated into theme roles and `rem` steps.
+
+- **Section header.** `MuesliFormSectionHeader`: the title in `headline` `textPrimary` and a VoiceOver heading, an optional neutral tag such as "Optional", a short caption in the metadata size and `textTertiary`, one help line in `caption` `textSecondary` under it and an optional trailing control. The help line may change with the state it explains, as the layout help does once a layout is set.
+- **Callout.** `MuesliCallout`: a 12pt glyph, a message in `caption` `textSecondary` whose lead words may be semibold `textPrimary` (`MuesliCallout.lead`), and up to two actions under it, on `backgroundRaised` with a 1pt `surfaceBorder` edge at `cornerMedium`. Two tones, `info` and `suggestion`, change only the glyph: a callout explains or offers and never carries a state hue, as a card does not.
+- **Insert tag group.** `MuesliTagGroup` with `MuesliInsertTag`: a group title in the metadata ink, then tags that put a token at the caret. A tag is the neutral badge's weight in fixed pitch on `surfacePrimary` with a 1pt `surfaceBorder` edge at `cornerSmall`, 22pt high, `backgroundHover` under the pointer, and an optional 9pt leading glyph that says who fills it. Tags are not removable or selectable. Each one is a button, so Tab reaches it, Space runs it and VoiceOver reads "Insert {{date}}". When the editor does not hold the caret the token goes on its own line at the end.
+- **Popover title.** `MuesliPopoverTitle`: the heading of a popover that holds a picker, in `captionMedium` with an optional detail, so VoiceOver says what opened. The Templates icon button opens the icon grid this way.
+- **Menu button.** `MuesliMenuButton`: a quiet button with a 9pt `chevron.down` that opens the Menu panel anchored under itself on a click, Return or Space. It is the app's own dropdown where a SwiftUI `Menu` would draw a native pop-up, and it shares the anchored presenter, filter, keys and VoiceOver of the item context menu.
+- **Column.** A guided stack sits against the sidebar like the other library lists and caps its editing column at `editorColumnMaxWidth`, 760pt, rather than centring the page in the wide cap.
+
 ### Limited Liquid Glass prototype
 
 On macOS 26+, `MuesliFloatingGlassButtonStyle` applies native regular glass to
