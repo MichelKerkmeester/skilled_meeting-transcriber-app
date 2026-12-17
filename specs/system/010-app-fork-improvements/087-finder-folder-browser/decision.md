@@ -6,7 +6,7 @@ trigger_phrases:
   - "finder folder tile decision"
   - "timeline folder tile"
 importance_tier: "normal"
-contextType: "design"
+contextType: "planning"
 ---
 # Decision: a Finder-like folder browser for the Meetings page
 

@@ -27,7 +27,7 @@ PKT="specs/system/010-app-fork-improvements/087-finder-folder-browser"
 SCRATCH="$PKT/scratch"
 BASE_COMMIT="bc920348"
 MIN_TESTS=2928
-RENDER_COUNT=__RENDER_COUNT__
+RENDER_COUNT=214
 SRC="app/muesli-native/sources/muesli-native-app"
 CORE="app/muesli-native/sources/muesli-core"
 TESTS="app/muesli-native/tests/muesli-tests"
@@ -104,7 +104,7 @@ if [ -n "$CODE" ]; then
     has "$CODE" "$VIEW" "$want" || leg=0
   done
   for want in "func openFolderBrowser(_ location: MeetingsFolderLocation) {" "func folderBrowserBack() {" "func folderBrowserForward() {" \
-              "appState.folderBrowserHistory.go(to: folderID.map { .folder($0) } ?? .library)" \
+              'appState.folderBrowserHistory.go(to: folderID.map { .folder($0) } ?? .library)' \
               "appState.meetingPeopleByMeeting = (try? dictationStore.meetingParticipantNames()) ?? [:]"; do
     has "$CODE" "$CONTROLLER" "$want" || leg=0
   done

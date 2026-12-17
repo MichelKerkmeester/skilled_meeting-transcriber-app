@@ -45,8 +45,8 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Branch** | `q087` in `~/muesli-recovery/land/q087/src`, from `bc920348` |
-| **Commits** | Code, renders, then this record |
-| **State** | Local only. Not pushed, not installed |
+| **Commits** | `f236384b` code and docs, `b74e9d43` screenshots, then this record |
+| **Status** | Built on branch `q087` in the clone `~/muesli-recovery/land/q087/src`, not pushed and not installed |
 <!-- /ANCHOR:metadata -->
 
 ---
@@ -70,8 +70,8 @@ At `bc920348` the q107s gates passed with 3041 tests in 270 suites. The checkers
 - **Sort and path bar.** Five keys both ways shared by the sort chip and the headers. The foot path bar lists the browsed path and the selected item. Every folder part opens the shared Menu panel anchored under it with the folders at that level. Never a native menu.
 - **Navigation and memory.** Back and forward, Command-Up, Command-[ and Command-], Return and Command-Down, arrows, type-to-select. A sidebar folder click opens the folder in the same browser. Unfiled is a place without a folder id. View, sort and icon size are remembered per folder with Use as defaults in the action panel. The icon-size slider sits at the right of the path bar in icon view with no key.
 - **Today line.** The Today band folds to one 34 point line with join next on Command-T and show today on Option-Command-T. The stats strip leaves Folder mode.
-- **Design system.** `MuesliTileGrid` (Tier 2), `MuesliSlider`, `MuesliSortChip` and `FolderTile` (Tier 1) are registered in `components.json` with their axes, with README entries under the five headings and HTML specimens in the new Folder Browser catalogue entry. References named: React Aria GridList and MenuTrigger, Untitled UI Dropdown trigger and Slider, the app's own card anatomy for the tile.
-- **Docs and renders.** Catalog entry `meetings-library/folder-browser.md`, `meeting-folders.md` updated, playbook MUE-278, the Folder Browser changelog section, README and ARCHITECTURE lines, the folder shots re-taken and new browser shots and galleries.
+- **Design system.** `MuesliTileGrid` (Tier 2), `MuesliSlider`, `MuesliSortChip` and `FolderTile` (Tier 1) are registered in `components.json` with their axes, with README entries under the five headings and HTML specimens in the new Folder Browser catalogue entry. References named: React Aria GridList and MenuTrigger, Untitled UI Dropdown trigger and Slider, the app's own card anatomy for the tile. The sort chip draws compact below 940 points of width.
+- **Docs and renders.** Catalog entry `meetings-library/folder-browser.md`, `meeting-folders.md` updated, playbook MUE-278, the Folder Browser changelog section, README and ARCHITECTURE lines. The full set of 214 pictures was drawn in one run at `f236384b`: the folder browser screens 01h, 01i, 01j, 01l and 01m re-taken, the five new screens 01n to 01r, the folder-tile and folder-browser-parts galleries, the indexes and contact sheet updated and `check_set.py` passing.
 <!-- /ANCHOR:what-built -->
 
 ---
@@ -97,6 +97,9 @@ The pure rules live in `meetings-list-layout.swift` and are pinned by `FolderSum
 | Icon-size slider has no key. Default, pending operator | Command-Plus and Command-Minus zoom the window |
 | List and column rows keep a plain folder glyph and gain a Latest column. Default, pending operator | The brief states this and supersedes the round-four table row that proposed a mini plate |
 | In list view, expanding a folder folds out its subfolders only. Default, pending operator | Keeps the outline short. The folder's meetings show when it is opened |
+| The sort chip draws compact below 940 points of width, keeping its icon, direction arrow and chevron and dropping the key words. Default, pending operator | Keeps the narrow search field usable while VoiceOver still reads the full sort name |
+| All six list columns show at 1225 points. Recorded then Latest give way first in a narrower window. Default, pending operator | The shared column layout gives way by drop order, and the six fit one 1225 point window beside the preview pane |
+| The path bar meta counts the real folders at the level, so Unfiled is named in the path menu and not counted as a folder. Default, pending operator | Matches the sidebar's folder tree |
 <!-- /ANCHOR:decisions -->
 
 ---
@@ -104,15 +107,18 @@ The pure rules live in `meetings-list-layout.swift` and are pinned by `FolderSum
 <!-- ANCHOR:verification -->
 ## Verification
 
+Commands: `bash scripts/fork.sh build`, `bash ~/muesli-recovery/q061-work/bin/gate.sh <clone src> <log>` twice, `python3 app/fork/conversion/check_catalog_anchors.py`, `check_playbook_scenarios.py`, `convention_check.py`, `check_readme_images.py`, `python3 ~/muesli-recovery/land/q087/tools/check_set.py app/assets/screenshots`, `bash specs/system/010-app-fork-improvements/087-finder-folder-browser/scripts/done-check.sh`. Artifacts: `scratch/build.log`, `scratch/gate1.log`, `scratch/gate2.log`, `scratch/render.log`, `scratch/check-set.log`, `scratch/manual.md`.
+
 | Check | Result |
 |-------|--------|
-| Full gate on the working tree before the commit | PENDING |
-| Build | PENDING |
-| Gate 1 | PENDING |
-| Gate 2 | PENDING |
-| Checkers at HEAD | PENDING |
-| Renders | PENDING |
-| done-check | PENDING |
+| Build at `b74e9d43` (app tree = `f236384b`) | `scratch/build.log`: the fork.sh `ok` line for the staged app, `build exit=0` |
+| Gate 1 | `scratch/gate1.log`: 3065 tests in 274 suites passed, gate exit=0 (333 s) |
+| Gate 2 | `scratch/gate2.log`: 3065 tests in 274 suites passed, gate exit=0 (145 s) |
+| New suites in both gates | Folder summaries, Folder browser, Muesli tile grid, Folder meeting rows all passed. 24 tests in 4 suites |
+| Checkers at HEAD | Catalog 278 entries, 1063 anchors and the one known agent-terminal finding. Playbook 278 scenarios, 278 entries, 0 violations. Convention 0. README images PASS |
+| Renders | `scratch/render.log`: `SCREENSHOT-RENDER wrote 214 pictures`, render exit=0, one run at `f236384b` |
+| check_set.py with plain python3 | `pngs=214 linked=214 missing_links=0 unlinked=0`, `contact_sheet_images=214`, `blank=0`, `RESULT: PASS` |
+| done-check | 12 automated legs OK. Seven FAIL rows, all manual or VoiceOver rows in `scratch/manual.md` |
 <!-- /ANCHOR:verification -->
 
 ---
@@ -124,4 +130,6 @@ The pure rules live in `meetings-list-layout.swift` and are pinned by `FolderSum
 - The timeline window follows the moment the view renders. A render pins its own now.
 - The summary reads the meetings the origin filter admits. A meeting whose folder was deleted counts as Unfiled.
 - Round-four's mini plate in list and column rows is not built, since the brief keeps the plain folder glyph.
+- The Latest column shows one line, so long titles and dates truncate at the column's tail in a narrow window.
+- Fourteen unrelated pictures changed in the re-render by run noise only: 12-people, 12b, 12c, the seven chat window pictures, 21-insights and 21-insights-full, 23-about-full, 24-time-turner and context-menu-people.
 <!-- /ANCHOR:limitations -->

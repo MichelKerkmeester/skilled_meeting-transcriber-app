@@ -50,6 +50,13 @@
       "goal.md",
       "implementation-summary.md",
       "research/research.md",
+      "scratch/build.log",
+      "scratch/gate1.log",
+      "scratch/gate2.log",
+      "scratch/render.log",
+      "scratch/check-set.log",
+      "scratch/manual.md",
+      "scripts/done-check.sh",
       "round-2/decision.md",
       "round-4/decision.md",
       "round-4/scripts/generate.py",
@@ -96,6 +103,48 @@
         "name": "research.md",
         "kind": "doc",
         "path": "research/research.md",
+        "source": "derived"
+      },
+      {
+        "name": "build.log",
+        "kind": "file",
+        "path": "scratch/build.log",
+        "source": "derived"
+      },
+      {
+        "name": "gate1.log",
+        "kind": "file",
+        "path": "scratch/gate1.log",
+        "source": "derived"
+      },
+      {
+        "name": "gate2.log",
+        "kind": "file",
+        "path": "scratch/gate2.log",
+        "source": "derived"
+      },
+      {
+        "name": "render.log",
+        "kind": "file",
+        "path": "scratch/render.log",
+        "source": "derived"
+      },
+      {
+        "name": "check-set.log",
+        "kind": "file",
+        "path": "scratch/check-set.log",
+        "source": "derived"
+      },
+      {
+        "name": "manual.md",
+        "kind": "doc",
+        "path": "scratch/manual.md",
+        "source": "derived"
+      },
+      {
+        "name": "done-check.sh",
+        "kind": "script",
+        "path": "scripts/done-check.sh",
         "source": "derived"
       },
       {
@@ -157,53 +206,11 @@
         "kind": "proper_noun",
         "path": "plan.md",
         "source": "derived"
-      },
-      {
-        "name": "Swift Testing",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Overview The",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "text",
-        "kind": "technology",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "the",
-        "kind": "key_phrase",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Task Notation",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Folder Browser",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
-      },
-      {
-        "name": "Completion Criteria",
-        "kind": "proper_noun",
-        "path": "tasks.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "Folder mode drew one flat section per folder: a sidebar folder click filtered the page to that folder with no path, no siblings and no way back, folders spilled their meetings onto the page, every folder was a list header rather than something to open, and a folder with more than a few meetings pushed the rest of the library off screen",
     "created_at": "2026-12-17T22:30:00Z",
-    "last_save_at": "2026-12-17T21:36:47.627Z",
+    "last_save_at": "2026-12-17T23:59:18.486Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -215,13 +222,13 @@
       "implementation-summary.md",
       "research/research.md"
     ],
-    "source_fingerprint": "sha256:d27265ebe659d087396fbcffae2c50bd5eb23f8cb8d42f8d2cacfd3fc91f114b",
+    "source_fingerprint": "sha256:83453ec3be185db0c2f1cb52d720525dd9f7f58feaebb7a614f3c91774734715",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "737b93ca16eabe9b2e59d3a545cbab1644353a6320c0652a6cded9ea0a403652",
-      "plan.md": "0d7cdeba9e392031ca46c310ac8a577cf3f67f1c76558e8ec311650ef8eca80c",
-      "tasks.md": "012fdeb93c5f26f5a44f7fc55b7bca65a215ded2b5513e629f2d582c5addb27d",
-      "implementation-summary.md": "8bc8ba19834a2d7d3c0c08c1b0ce02392bcf221c6d2c3e210d2b375835941f08",
+      "spec.md": "495c41777db1c034f3554ce43070af2cff8308dfffb71f633793a3b317ad60fb",
+      "plan.md": "1dfb0ab436e20edc493be6a288e88b0934aea989550e9cb3ba9c6d5f3dec3027",
+      "tasks.md": "b61c2cb5db6d1eb9bc9f4f02b84b3e01b354fc85028805edf66052151886885a",
+      "implementation-summary.md": "711693dbf4d9cfc972fb9069fec84c61b4f92872992b1721238f45169aba962d",
       "research/research.md": "3bfd6cd5bc0fde6dd94f2e1921bf4f77aec696eb4aced984d57bc1407dcb65c8"
     },
     "last_active_at": null
