@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Discard option B</title>
+<style>
+@font-face{font-family:'Inter';src:url('../../../../../app/muesli-native/sources/muesli-native-app/resources/fonts/Inter-Regular.ttf') format('truetype');font-weight:400}
+@font-face{font-family:'Inter';src:url('../../../../../app/muesli-native/sources/muesli-native-app/resources/fonts/Inter-Medium.ttf') format('truetype');font-weight:500}
+@font-face{font-family:'Inter';src:url('../../../../../app/muesli-native/sources/muesli-native-app/resources/fonts/Inter-SemiBold.ttf') format('truetype');font-weight:600}
+:root{color-scheme:dark;
+--deep:#0B0908;--base:#0F0D0B;--raised:#181513;--hover:#1C1916;--chip:#201C19;--sel:#26221F;
+--border:rgba(255,255,255,.19);--strong:rgba(255,255,255,.36);--hair:#24201E;--slate:#2F3031;--iron:#454647;
+--t1:#FFFFFF;--t2:#B4B4B5;--t3:#8C8D8D;--mist:#E6E6E6;--onaccent:#454647;--green:#59D499;
+--rec:#FF6363;--coral:#FF6363;--amber:#FFC531;--info:#56C2FF}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--deep);color:var(--t1);font-family:Inter,system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+body{padding:24px}
+h1{font-size:20px;font-weight:600;margin:0 auto 4px;max-width:1200px}
+.lede{max-width:1200px;margin:0 auto 22px;color:var(--t2);font-size:13px;line-height:1.55}
+.grid{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.frame{background:var(--base);border:1px solid var(--slate);border-radius:12px;overflow:hidden;position:relative}
+.frame.wide{grid-column:1 / -1}
+.ftitle{display:flex;align-items:center;gap:8px;height:34px;padding:0 14px;border-bottom:1px solid var(--hair);font-size:12px;color:var(--t3);font-weight:500}
+.ftitle b{color:var(--t1);font-weight:600}
+.ftitle .tag{margin-left:auto;font-size:10.5px;font-weight:600;border-radius:5px;padding:2px 7px;background:var(--chip);color:var(--t2)}
+.ftitle .tag.new{color:var(--deep);background:var(--mist)}
+.stage{padding:18px;position:relative;min-height:300px}
+.note{font-size:11.5px;line-height:1.5;color:var(--t2);padding:10px 14px 14px;border-top:1px solid var(--hair)}
+.note b{color:var(--t1);font-weight:600}
+/* Today band */
+.today{display:flex;align-items:baseline;gap:10px;margin-bottom:10px}
+.today h2{margin:0;font-size:18px;font-weight:600}
+.today span{color:var(--t3);font-size:13px}
+.cards{display:flex;gap:10px}
+.card{width:260px;border:1px solid var(--slate);border-radius:10px;background:var(--raised);padding:10px 12px}
+.card.live{border-color:rgba(255,99,99,.55);background:linear-gradient(0deg,rgba(255,99,99,.07),rgba(255,99,99,.07)),var(--raised)}
+.card .time{font-size:13px;color:var(--t3);font-variant-numeric:tabular-nums}
+.card.live .time{color:var(--rec)}
+.card .tt{font-size:14px;font-weight:600;margin:3px 0 8px}
+.card .row{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--t2)}
+.pill{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 8px;border-radius:6px;background:rgba(255,99,99,.16);color:var(--rec);font-weight:500;font-size:12.5px}
+.pill:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--rec)}
+.pill.proc{background:rgba(255,197,49,.12);color:var(--amber)}
+.pill.proc:before{background:var(--amber)}
+.kbd{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:20px;padding:0 6px;border:1px solid var(--slate);border-radius:5px;background:var(--chip);color:var(--t1);font-size:11px;font-weight:600;white-space:nowrap}
+.kbd.dim{color:var(--iron)}
+/* Actions panel */
+.panel{width:470px;background:var(--raised);border:1px solid var(--border);border-radius:12px;box-shadow:0 18px 40px rgba(0,0,0,.55);overflow:hidden}
+.panel .q{height:44px;display:flex;align-items:center;padding:0 14px;color:var(--t3);font-size:14px;border-bottom:1px solid var(--hair)}
+.panel .sec{font-size:12px;color:var(--t3);padding:10px 22px 4px;font-weight:500}
+.panel .list{padding:2px 8px 8px}
+.it{display:flex;align-items:center;gap:12px;height:40px;padding:0 12px;border-radius:8px;font-size:14px;font-weight:500}
+.it.on{background:var(--sel)}
+.it.off{color:var(--iron)}
+.it .ic{width:18px;text-align:center;color:var(--t2);font-size:14px}
+.it.off .ic{color:var(--iron)}
+.it.danger,.it.danger .ic{color:var(--coral)}
+.it .k{margin-left:auto}
+.it .newdot{font-size:10px;font-weight:600;color:var(--deep);background:var(--mist);border-radius:4px;padding:1px 5px;margin-left:6px}
+.sep{height:1px;background:var(--hair);margin:4px 8px}
+/* Sheet */
+.dim-bg{position:absolute;inset:0;background:rgba(0,0,0,.45)}
+.sheet{position:relative;width:480px;margin:0 auto;background:#221E1B;border:1px solid var(--border);border-radius:12px;padding:18px 18px 14px;box-shadow:0 18px 40px rgba(0,0,0,.6)}
+.sheet .icon{width:40px;height:40px;border-radius:10px;background:rgba(255,99,99,.14);display:grid;place-items:center;color:var(--coral);font-size:18px;margin-bottom:10px}
+.sheet h3{margin:0 0 6px;font-size:15px;font-weight:600}
+.sheet p{margin:0 0 10px;font-size:13px;line-height:1.5;color:var(--t2)}
+.sheet ul{margin:0 0 12px;padding:0;list-style:none;font-size:12.5px;color:var(--t2)}
+.sheet li{display:flex;gap:8px;align-items:center;height:22px}
+.sheet li i{font-style:normal;width:14px;color:var(--coral)}
+.sheet li.keep i{color:var(--green)}
+.chk{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--t1);margin:2px 0 14px}
+.chk u{width:14px;height:14px;border:1px solid var(--strong);border-radius:4px;display:inline-block}
+.chk u.on{background:var(--mist);border-color:var(--mist)}
+.btns{display:flex;gap:8px;justify-content:flex-end}
+.btn{white-space:nowrap;height:28px;padding:0 11px;border-radius:7px;font-size:13px;font-weight:500;display:inline-flex;align-items:center;gap:8px;border:1px solid var(--slate);background:var(--chip);color:var(--t1)}
+.btn.def{background:var(--mist);color:var(--onaccent);border-color:var(--mist);font-weight:600}
+.btn.destr{background:rgba(255,99,99,.16);border-color:rgba(255,99,99,.45);color:var(--coral)}
+.btn .kbd{height:17px;min-width:18px;font-size:10px;background:transparent}
+.btn.def .kbd{border-color:rgba(69,70,71,.4);color:var(--onaccent)}
+.btn.destr .kbd{border-color:rgba(255,99,99,.4);color:var(--coral)}
+.btns .sp{flex:1}
+/* Menu bar */
+.mbar{height:26px;background:rgba(40,36,33,.95);display:flex;align-items:center;justify-content:flex-end;gap:16px;padding:0 14px;font-size:12.5px;color:var(--t1);border-bottom:1px solid var(--hair)}
+.mbar .app{display:inline-flex;align-items:center;gap:6px;padding:2px 7px;border-radius:5px;background:rgba(255,255,255,.16)}
+.mbar .app:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--rec)}
+.menu{position:absolute;right:60px;top:30px;width:300px;background:rgba(36,32,29,.98);border:1px solid var(--border);border-radius:10px;padding:5px;box-shadow:0 18px 40px rgba(0,0,0,.55);font-size:13px}
+.mi{display:flex;align-items:center;height:24px;padding:0 10px;border-radius:5px;color:var(--t1)}
+.mi.hl{background:#3A6FD8}
+.mi.gray{color:var(--t3)}
+.mi .ks{margin-left:auto;color:var(--t3);font-size:12px}
+.mi.hl .ks{color:#E6EEFF}
+.msep{height:1px;background:var(--hair);margin:4px 6px}
+/* Toast and action bar */
+.abar{position:absolute;left:0;right:0;bottom:0;height:40px;border-top:1px solid var(--hair);background:var(--raised);display:flex;align-items:center;gap:12px;padding:0 14px;font-size:12.5px;color:var(--t2)}
+.toast{display:flex;align-items:center;gap:10px;color:var(--t1)}
+.toast .ring{width:16px;height:16px;border-radius:50%;background:conic-gradient(var(--t2) 0 70%,var(--chip) 70% 100%)}
+.abar .sp{flex:1}
+.abar .lnk{color:var(--t1);font-weight:600}
+.callout{position:absolute;font-size:11px;color:var(--amber);background:rgba(255,197,49,.08);border:1px solid rgba(255,197,49,.35);border-radius:6px;padding:4px 8px;line-height:1.35;max-width:230px;z-index:5}
+.flow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--t2)}
+.flow .st{border:1px solid var(--slate);border-radius:7px;padding:6px 10px;background:var(--raised);color:var(--t1)}
+.flow .st.gone{border-style:dashed;color:var(--t3)}
+.flow .st.red{border-color:rgba(255,99,99,.45);color:var(--coral)}
+.flow .ar{color:var(--t3)}
+.lst{display:flex;flex-direction:column;gap:2px;margin-top:14px}
+.lr{display:flex;align-items:center;gap:10px;height:32px;padding:0 10px;border-radius:7px;font-size:13.5px;font-weight:600}
+.lr.sel{background:var(--sel)}
+.lr small{font-weight:400;color:var(--t3);margin-left:auto;font-size:12px}
+@media (max-width:900px){.grid{grid-template-columns:1fr}.panel,.sheet{width:100%}}
+</style></head>
+<body>
+<h1>Option B. Discard now, undo for 10 seconds</h1>
+<p class="lede">No sheet. The recording stops at once and the audio is held for 10 seconds behind an Undo, the short undo window Gmail uses for Undo Send.</p>
+<div class="grid">
+<div class="frame"><div class="ftitle"><b>1. Actions panel</b> · same item, no sheet<span class="tag new">changed</span></div>
+<div class="stage"><div class="panel"><div class="q">Search actions…</div><div class="sec">Fixture standup</div><div class="list"><div class="it on"><span class="ic">↗</span>Open notes<span class="k"><span class="kbd">↵</span></span></div><div class="it off"><span class="ic">⧉</span>Copy notes<span class="k"><span class="kbd dim">⇧⌘C</span></span></div><div class="it "><span class="ic">❚❚</span>Pause recording</div><div class="it "><span class="ic">⚇</span>Switch to In person<span class="k"><span class="kbd">⌘L</span></span></div><div class="it "><span class="ic">■</span>Stop recording<span class="k"><span class="kbd">⌘.</span></span></div><div class="it danger"><span class="ic">⊘</span>Stop and discard<span class="newdot">NEW</span><span class="k"><span class="kbd">⌥⌘.</span></span></div><div class="it "><span class="ic">✎</span>Rename…<span class="k"><span class="kbd">⌘R</span></span></div><div class="it "><span class="ic">▭</span>Move to folder…<span class="k"><span class="kbd">⇧⌘M</span></span></div><div class="it off"><span class="ic">🗑</span>Delete meeting…<span class="k"><span class="kbd dim">^X</span></span></div></div></div></div>
+<div class="note">No ellipsis, because the item acts at once. The key is the same <b>⌥⌘.</b>.</div></div>
+
+<div class="frame"><div class="ftitle"><b>2. Right after the discard</b> · undo in the action bar<span class="tag new">new</span></div>
+<div class="stage" style="min-height:330px">
+<div class="today"><h2>Today</h2><span>Thursday, 17 December · 4 coming up</span></div>
+<div class="cards"><div class="card"><div class="time">13:00 to 13:20</div><div class="tt">Daily, side quest team</div><div class="row">Join only</div></div></div>
+<div class="abar"><div class="toast"><span class="ring"></span>Discarded “Fixture standup”, 9 min. Nothing was processed.</div><span class="sp"></span><span class="lnk">Undo</span><span class="kbd">⌘Z</span><span class="lnk" style="color:var(--t2);font-weight:500">Process it instead</span></div>
+</div>
+<div class="note">Capture stops and the card leaves at once. The audio waits in a hidden holding folder for <b>10 seconds</b>, shown by the ring. <b>Undo</b> brings the card back as a stopped meeting that is not processed. <b>Process it instead</b> runs the normal pipeline. When the ring runs out, the audio is deleted for good.</div></div>
+
+<div class="frame"><div class="ftitle"><b>3. Menu bar</b><span class="tag new">renamed + key</span></div>
+<div class="stage" style="padding:0;min-height:300px"><div class="mbar"><span>Wi-Fi</span><span class="app">9:12</span><span>Thu 17 Dec 12:07</span></div><div class="menu"><div class="mi ">Open Skilled Transcriber</div><div class="mi ">Pause Meeting Recording</div><div class="mi ">Stop Meeting Recording<span class="ks">⌘.</span></div><div class="mi hl">Stop and Discard Recording<span class="ks">⌥⌘.</span></div><div class="msep"></div><div class="mi gray">Undo Discard of “Fixture standup”</div><div class="msep"></div><div class="mi gray">Recent Dictations<span class="ks">›</span></div></div></div>
+<div class="note">With the main window closed, the menu bar shows <b>Undo Discard</b> for the same 10 seconds, because the action bar toast is not visible there.</div></div>
+
+<div class="frame"><div class="ftitle"><b>4. Pressed plain Stop by mistake</b><span class="tag">same as A</span></div>
+<div class="stage" style="min-height:300px">
+<div class="cards"><div class="card live" style="border-color:rgba(255,197,49,.45);background:var(--raised)"><div class="time" style="color:var(--amber)">11:57 · 9m</div><div class="tt">Fixture standup</div><div class="row"><span class="pill proc">Summarizing</span></div></div></div>
+<div class="lst"><div class="lr sel">⊘ <span style="color:var(--coral)">Discard and stop processing</span><small>⌥⌘.</small></div></div>
+<div class="abar"><div class="toast"><span class="ring"></span>Processing stopped, “Fixture standup” discarded.</div><span class="sp"></span><span class="lnk">Undo</span><span class="kbd">⌘Z</span></div>
+</div>
+<div class="note">Same discard flag on the running stop as option A, followed by the same 10 second undo instead of a sheet. Undo here returns a stopped, unprocessed meeting with its audio.</div></div>
+</div>
+</body></html>

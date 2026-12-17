@@ -1,0 +1,114 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Round two, frame 3. App Meeting menu, native</title><style>
+:root{
+  --deep:#0B0908; --base:#0F0D0B; --raised:#181513; --hover:#1C1916; --surface:#201C19;
+  --selected:#26221F; --border:rgba(255,255,255,.19); --strong:rgba(255,255,255,.36);
+  --hairline:#24201E; --listborder:#2F3031; --iron:#454647; --mist:#E6E6E6;
+  --t1:#FFFFFF; --t2:#B4B4B5; --t3:#8C8D8D; --coral:#FF6363; --amber:#FFC531; --green:#59D499;
+}
+
+@font-face{font-family:Inter;src:url(../../../../../app/assets/fonts/Inter-Regular.ttf);font-weight:400}
+@font-face{font-family:Inter;src:url(../../../../../app/assets/fonts/Inter-Medium.ttf);font-weight:500}
+@font-face{font-family:Inter;src:url(../../../../../app/assets/fonts/Inter-SemiBold.ttf);font-weight:600}
+
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--deep);color:var(--t1);font-family:Inter;font-size:13px;padding:28px;width:1280px}
+h1{font-size:20px;font-weight:600;margin-bottom:6px}
+.lede{color:var(--t2);font-size:13px;line-height:1.5;max-width:1100px;margin-bottom:22px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+.grid.one{grid-template-columns:1fr}
+.card{background:var(--base);border:1px solid var(--border);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.card-head{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--hairline)}
+.card-head b{font-weight:600;font-size:13px}
+.card-head span{color:var(--t3);font-size:12px}
+.tag{margin-left:auto;font-size:11px;font-weight:500;border-radius:6px;padding:2px 7px}
+.tag.native{color:var(--t2);background:rgba(180,180,181,.12)}
+.tag.ds{color:var(--green);background:rgba(89,212,153,.12)}
+.stage{padding:22px;display:flex;justify-content:center;align-items:flex-start;gap:24px;flex:1}
+.note{border-top:1px solid var(--hairline);padding:12px 16px;color:var(--t2);font-size:12px;line-height:1.55}
+.note b{color:var(--t1);font-weight:600}
+.note .c{color:var(--coral)}
+
+/* ---------- design system action panel (MuesliActionPanel) ---------- */
+.panel{width:330px;background:var(--raised);border:1px solid var(--listborder);border-radius:12px;
+  box-shadow:0 18px 25px rgba(0,0,0,.8);position:relative;overflow:hidden;flex:none}
+.panel:before{content:"";position:absolute;top:1px;left:12px;right:12px;height:1px;background:rgba(255,255,255,.07)}
+.panel .q{height:34px;display:flex;align-items:center;padding:0 10px;color:var(--t3);font-size:13px;border-bottom:1px solid var(--hairline)}
+.panel .body{padding:6px}
+.panel .sec{color:var(--t3);font-size:11px;font-weight:500;padding:6px 10px 3px}
+.panel .rule{height:1px;background:var(--hairline);margin:4px 0}
+.row{height:32px;display:flex;align-items:center;gap:10px;padding:0 10px;border-radius:7px;font-weight:500;font-size:13px}
+.row.sel{background:var(--selected)}
+.row .ic{width:15px;display:flex;justify-content:center;color:var(--t2)}
+.row .ic svg{width:12px;height:12px}
+.row .t{flex:1;white-space:nowrap}
+.row.destr{color:var(--coral)} .row.destr .ic{color:var(--coral)}
+.row.off{color:var(--t3)} .row.off .ic{color:var(--t3)}
+.cap{font-size:11px;font-weight:500;color:var(--t1);min-width:18px;height:17px;padding:0 5px;display:inline-flex;
+  align-items:center;justify-content:center;background:var(--surface);border:1px solid var(--listborder);border-radius:4px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+.row.off .cap{color:var(--t3)}
+.panel-label{color:var(--t3);font-size:11px;font-weight:500;margin-bottom:8px;text-align:left}
+
+/* ---------- native macOS dark menu (NSMenu as AppKit draws it) ---------- */
+.desk{background:#16181c;border-radius:10px;width:100%;position:relative;overflow:hidden}
+.menubar{height:26px;background:rgba(30,30,32,.92);display:flex;align-items:center;padding:0 12px;gap:16px;
+  font-family:-apple-system,system-ui;font-size:13px;color:rgba(255,255,255,.92)}
+.menubar .app{font-weight:700}
+.menubar .open{background:rgba(255,255,255,.18);border-radius:5px;padding:1px 7px;margin:0 -7px}
+.menubar .right{margin-left:auto;display:flex;gap:16px;align-items:center}
+.si{display:inline-flex;align-items:center;justify-content:center;background:rgba(255,255,255,.18);border-radius:5px;padding:2px 6px}
+.nmenu{font-family:-apple-system,system-ui;font-size:13px;color:rgba(255,255,255,.88);
+  background:rgba(40,40,42,.96);border:.5px solid rgba(255,255,255,.2);border-radius:11px;padding:5px;
+  box-shadow:0 0 0 .5px rgba(0,0,0,.8),0 10px 30px rgba(0,0,0,.55);position:absolute}
+.ni{height:22px;display:flex;align-items:center;padding:0 9px 0 20px;border-radius:6px;white-space:nowrap}
+.ni .k{margin-left:auto;padding-left:28px;color:rgba(255,255,255,.5);letter-spacing:1px}
+.ni .sub{margin-left:auto;padding-left:28px;color:rgba(255,255,255,.5)}
+.ni.off{color:rgba(255,255,255,.28)} .ni.off .k{color:rgba(255,255,255,.2)}
+.ni.hl{background:var(--hl,#0a5fd6);color:#fff} .ni.hl .k{color:rgba(255,255,255,.85)}
+.ni.hdr{color:rgba(255,255,255,.5);font-size:11px;font-weight:600;padding-left:9px;height:20px}
+.nsep{height:1px;background:rgba(255,255,255,.11);margin:5px 9px}
+.flag{position:absolute;font-family:Inter;font-size:11px;font-weight:500;color:var(--t2);display:flex;align-items:center;gap:6px}
+.flag i{display:inline-block;width:18px;height:1px;background:var(--t3)}
+
+/* ---------- native NSAlert sheet, darkAqua, macOS 26 layout ---------- */
+.alert{width:300px;background:#1d1d1f;border:.5px solid rgba(255,255,255,.18);border-radius:22px;padding:20px;
+  font-family:-apple-system,system-ui;color:rgba(255,255,255,.9);box-shadow:0 18px 40px rgba(0,0,0,.6)}
+.alert img{width:56px;height:56px;border-radius:12px;display:block;margin-bottom:14px}
+.alert .ttl{font-weight:700;font-size:13px;margin-bottom:6px}
+.alert .msg{font-size:12px;line-height:1.45;color:rgba(255,255,255,.85);margin-bottom:12px}
+.alert .chk{font-size:12px;display:flex;align-items:center;gap:7px;margin-bottom:14px}
+.alert .chk i{width:14px;height:14px;border-radius:4px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.06)}
+.ab{height:28px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:13px;margin-top:8px;
+  background:rgba(255,255,255,.12);color:rgba(255,255,255,.92)}
+.ab.neutral{background:var(--surface);border:1px solid var(--strong);color:#fff}
+.ab.destr{background:rgba(255,69,58,.22);color:#ff6961}
+.keyhint{font-family:Inter;font-size:11px;color:var(--t3);margin-top:3px;text-align:center}
+
+/* ---------- order map ---------- */
+.map{display:grid;grid-template-columns:150px repeat(5,1fr);gap:0;border:1px solid var(--border);border-radius:16px;overflow:hidden;background:var(--base)}
+.map > div{padding:9px 12px;border-bottom:1px solid var(--hairline);border-right:1px solid var(--hairline);font-size:12px;line-height:1.5}
+.map .h{font-weight:600;color:var(--t1);background:var(--raised);font-size:12px}
+.map .g{color:var(--t3);font-weight:500;font-size:11px}
+.map .destr{color:var(--coral);font-weight:500}
+.map .na{color:var(--t3)}
+.map .grp-d{background:rgba(255,99,99,.06)}
+.map .k{color:var(--t3);font-size:11px;margin-left:4px}
+.rules{margin-top:20px;display:grid;grid-template-columns:1fr 1fr;gap:14px 28px;color:var(--t2);font-size:12.5px;line-height:1.55}
+.rules b{color:var(--t1);font-weight:600}
+
+/* ---------- notch and pill ---------- */
+.notch{display:flex;height:34px;background:#000;border-radius:0 0 12px 12px;color:#fff;font-family:Inter;align-items:center;
+  border:.75px solid rgba(255,255,255,.08);border-top:none}
+.wing{display:flex;align-items:center;gap:4px;padding:0 7px;height:100%}
+.cut{width:180px;height:100%;background:#000}
+.nb{width:22px;height:22px;display:flex;align-items:center;justify-content:center;border-radius:6px}
+.nb.hot{outline:1px dashed var(--coral);outline-offset:2px}
+.nb.stop{outline:1px dashed var(--t2);outline-offset:2px}
+.nt{display:flex;flex-direction:column;font-size:10px;font-weight:600;line-height:1.2}
+.nt small{font-size:9px;font-weight:400;color:rgba(255,255,255,.6)}
+.wave{display:flex;gap:2px;align-items:center;height:20px}
+.wave i{width:2px;background:var(--coral);border-radius:1px}
+.pill{display:flex;align-items:center;height:28px;background:rgba(20,20,20,.94);border-radius:14px;border:1px solid rgba(255,255,255,.12);
+  padding:0 2px;gap:8px;font-family:Inter;font-size:10px;font-weight:600;color:#fff}
+.tip{font-family:Inter;font-size:11px;color:var(--t1);background:var(--raised);border:1px solid var(--listborder);border-radius:6px;padding:4px 8px;display:inline-block}
+</style></head><body><h1>Round two, frame 3. App Meeting menu, native</h1><p class="lede">Round one drew the status bar menu and the Meeting menu as one frame. They are two native menus, and only this one carries the keys.</p><div class="grid"><div class="card"><div class="card-head"><b>Recording</b><span>Meeting menu in the app's menu bar</span><span class="tag native">Native NSMenu</span></div><div class="stage" style=""><div class="desk" style="height:150px"><div class="menubar"><span style="font-size:15px"></span><span class="app">Skilled Transcriber</span><span>Edit</span><span>View</span><span class="open">Meeting</span><span>Window</span><span class="right"><span>Thu 17 Dec 12:07</span></span></div><div class="nmenu" style="top:30px;left:268px;width:300px"><div class="ni ">Stop Recording<span class="k">⌘.</span></div><div class="nsep"></div><div class="ni ">Stop and Discard Recording…<span class="k">⌥⌘.</span></div></div></div></div><div class="note">Stop keeps ⌘. and stays first. Discard moves below a separator, takes ⌥⌘. and the title "Stop and Discard Recording…". It is a separate item, never <code>isAlternate</code> of Stop, so holding Option never swaps Stop for Discard in the same slot. AppKit draws the key column, so the keys here are real menu key equivalents and work from every window.</div></div><div class="card"><div class="card-head"><b>Processing after a plain Stop</b><span>before the persist gate</span><span class="tag native">Native NSMenu</span></div><div class="stage" style=""><div class="desk" style="height:150px"><div class="menubar"><span style="font-size:15px"></span><span class="app">Skilled Transcriber</span><span>Edit</span><span>View</span><span class="open">Meeting</span><span>Window</span><span class="right"><span>Thu 17 Dec 12:07</span></span></div><div class="nmenu" style="top:30px;left:268px;width:300px"><div class="ni off">Stop Recording<span class="k">⌘.</span></div><div class="nsep"></div><div class="ni ">Discard and Stop Processing…<span class="k">⌥⌘.</span></div></div></div></div><div class="note">Stop is off because nothing records. The same slot and key now read "Discard and Stop Processing…". Once the notes are saved the item turns off again, and Delete meeting in the panels takes over.</div></div></div></body></html>

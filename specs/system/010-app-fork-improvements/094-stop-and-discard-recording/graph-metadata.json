@@ -1,0 +1,237 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/094-stop-and-discard-recording",
+  "spec_folder": "system/010-app-fork-improvements/094-stop-and-discard-recording",
+  "parent_id": "system/010-app-fork-improvements",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "stop and discard",
+      "discard recording",
+      "discard and stop processing",
+      "phase 94",
+      "stop and discard step a",
+      "stop and discard plan",
+      "phase 94 plan",
+      "discard recording plan",
+      "stop and discard tasks",
+      "phase 94 tasks",
+      "stop and discard acceptance criteria",
+      "phase 94 acceptance criteria"
+    ],
+    "key_topics": [
+      "stop",
+      "discard",
+      "recording",
+      "processing",
+      "phase",
+      "step",
+      "plan",
+      "tasks",
+      "acceptance",
+      "criteria",
+      "app",
+      "working"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      "research/research.md",
+      "scratch/build.log",
+      "app/muesli-native/sources/muesli-native-app/meeting-discard.swift",
+      "app/muesli-native/sources/muesli-native-app/muesli-controller.swift",
+      "app/muesli-native/sources/muesli-native-app/meeting-session.swift",
+      "app/muesli-native/sources/muesli-native-app/meetings-view.swift",
+      "app/muesli-native/sources/muesli-native-app/meeting-detail-chrome.swift",
+      "app/muesli-native/sources/muesli-native-app/app-delegate.swift",
+      "app/muesli-native/sources/muesli-native-app/status-bar-controller.swift",
+      "app/muesli-native/sources/muesli-native-app/today-card-action.swift",
+      "app/muesli-native/sources/muesli-native-app/meetings-list-layout.swift",
+      "app/muesli-native/sources/muesli-native-app/meeting-participants-view.swift",
+      "app/muesli-native/tests/muesli-tests/meeting-discard-tests.swift",
+      "app/muesli-native/tests/muesli-tests/screenshot-reference-render-tests.swift"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "goal.md",
+        "kind": "doc",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "research.md",
+        "kind": "doc",
+        "path": "research/research.md",
+        "source": "derived"
+      },
+      {
+        "name": "build.log",
+        "kind": "file",
+        "path": "scratch/build.log",
+        "source": "derived"
+      },
+      {
+        "name": "meeting-discard.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/meeting-discard.swift",
+        "source": "derived"
+      },
+      {
+        "name": "muesli-controller.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/muesli-controller.swift",
+        "source": "derived"
+      },
+      {
+        "name": "meeting-session.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/meeting-session.swift",
+        "source": "derived"
+      },
+      {
+        "name": "meetings-view.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/meetings-view.swift",
+        "source": "derived"
+      },
+      {
+        "name": "meeting-detail-chrome.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/meeting-detail-chrome.swift",
+        "source": "derived"
+      },
+      {
+        "name": "app-delegate.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/app-delegate.swift",
+        "source": "derived"
+      },
+      {
+        "name": "status-bar-controller.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/status-bar-controller.swift",
+        "source": "derived"
+      },
+      {
+        "name": "today-card-action.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/today-card-action.swift",
+        "source": "derived"
+      },
+      {
+        "name": "meetings-list-layout.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/meetings-list-layout.swift",
+        "source": "derived"
+      },
+      {
+        "name": "meeting-participants-view.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/meeting-participants-view.swift",
+        "source": "derived"
+      },
+      {
+        "name": "meeting-discard-tests.swift",
+        "kind": "file",
+        "path": "app/muesli-native/tests/muesli-tests/meeting-discard-tests.swift",
+        "source": "derived"
+      },
+      {
+        "name": "screenshot-reference-render-tests.swift",
+        "kind": "file",
+        "path": "app/muesli-native/tests/muesli-tests/screenshot-reference-render-tests.swift",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "User Request The",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement The",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Purpose Give",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "The app had a working live discard, but the Meetings actions panel the operator uses had no discard row and no surface had a key",
+    "created_at": "2026-12-17T20:15:30.992Z",
+    "last_save_at": "2026-12-17T20:15:30.992Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      "research/research.md"
+    ],
+    "source_fingerprint": "sha256:6df5707856f96ede39d5c800e90639f8f6dd76de3d290c53b871eef889034d52",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "c7c09e31e51a8395e266a421ef9e161506ddf0d7f448053466150f94f454f1a2",
+      "plan.md": "eed3a53e5e8a0648eeaf378d0da82ed06a90387f94d9e3f9f732702e854bd46a",
+      "tasks.md": "e7fc5658c3cf279d126da0069d5fae4c5650c5f0771bac6f376cf2025186d8dd",
+      "implementation-summary.md": "975d1f609a663ab4e266893f1f34370842c2075e1953da1ae5691e43abf1606b",
+      "research/research.md": "5762106d608d6ee20a9db230dae3857c1b6318917786996de66a07f55aeefc06"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

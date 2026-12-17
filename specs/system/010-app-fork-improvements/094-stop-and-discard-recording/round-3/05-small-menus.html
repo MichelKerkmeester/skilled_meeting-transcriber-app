@@ -1,0 +1,149 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Small menus: chosen marks, casing and ellipsis</title><style>
+:root{
+  --deep:#0B0908; --base:#0F0D0B; --raised:#181513; --hover:#1C1916; --surface:#201C19;
+  --selected:#26221F; --border:rgba(255,255,255,.19); --strong:rgba(255,255,255,.36);
+  --hairline:#24201E; --listborder:#2F3031; --iron:#454647; --mist:#E6E6E6;
+  --t1:#FFFFFF; --t2:#B4B4B5; --t3:#8C8D8D; --coral:#FF6363; --amber:#FFC531; --green:#59D499;
+}
+
+@font-face{font-family:Inter;src:url(../../../../../app/assets/fonts/Inter-Regular.ttf);font-weight:400}
+@font-face{font-family:Inter;src:url(../../../../../app/assets/fonts/Inter-Medium.ttf);font-weight:500}
+@font-face{font-family:Inter;src:url(../../../../../app/assets/fonts/Inter-SemiBold.ttf);font-weight:600}
+
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--deep);color:var(--t1);font-family:Inter;font-size:13px;padding:28px;width:1280px}
+h1{font-size:20px;font-weight:600;margin-bottom:6px}
+.lede{color:var(--t2);font-size:13px;line-height:1.5;max-width:1100px;margin-bottom:22px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+.grid.one{grid-template-columns:1fr}
+.card{background:var(--base);border:1px solid var(--border);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.card-head{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--hairline)}
+.card-head b{font-weight:600;font-size:13px}
+.card-head span{color:var(--t3);font-size:12px}
+.tag{margin-left:auto;font-size:11px;font-weight:500;border-radius:6px;padding:2px 7px}
+.tag.native{color:var(--t2);background:rgba(180,180,181,.12)}
+.tag.ds{color:var(--green);background:rgba(89,212,153,.12)}
+.stage{padding:22px;display:flex;justify-content:center;align-items:flex-start;gap:24px;flex:1}
+.note{border-top:1px solid var(--hairline);padding:12px 16px;color:var(--t2);font-size:12px;line-height:1.55}
+.note b{color:var(--t1);font-weight:600}
+.note .c{color:var(--coral)}
+
+/* ---------- design system action panel (MuesliActionPanel) ---------- */
+.panel{width:330px;background:var(--raised);border:1px solid var(--listborder);border-radius:12px;
+  box-shadow:0 18px 25px rgba(0,0,0,.8);position:relative;overflow:hidden;flex:none}
+.panel:before{content:"";position:absolute;top:1px;left:12px;right:12px;height:1px;background:rgba(255,255,255,.07)}
+.panel .q{height:34px;display:flex;align-items:center;padding:0 10px;color:var(--t3);font-size:13px;border-bottom:1px solid var(--hairline)}
+.panel .body{padding:6px}
+.panel .sec{color:var(--t3);font-size:11px;font-weight:500;padding:6px 10px 3px}
+.panel .rule{height:1px;background:var(--hairline);margin:4px 0}
+.row{height:32px;display:flex;align-items:center;gap:10px;padding:0 10px;border-radius:7px;font-weight:500;font-size:13px}
+.row.sel{background:var(--selected)}
+.row .ic{width:15px;display:flex;justify-content:center;color:var(--t2)}
+.row .ic svg{width:12px;height:12px}
+.row .t{flex:1;white-space:nowrap}
+.row.destr{color:var(--coral)} .row.destr .ic{color:var(--coral)}
+.row.off{color:var(--t3)} .row.off .ic{color:var(--t3)}
+.cap{font-size:11px;font-weight:500;color:var(--t1);min-width:18px;height:17px;padding:0 5px;display:inline-flex;
+  align-items:center;justify-content:center;background:var(--surface);border:1px solid var(--listborder);border-radius:4px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+.row.off .cap{color:var(--t3)}
+.panel-label{color:var(--t3);font-size:11px;font-weight:500;margin-bottom:8px;text-align:left}
+
+/* ---------- native macOS dark menu (NSMenu as AppKit draws it) ---------- */
+.desk{background:#16181c;border-radius:10px;width:100%;position:relative;overflow:hidden}
+.menubar{height:26px;background:rgba(30,30,32,.92);display:flex;align-items:center;padding:0 12px;gap:16px;
+  font-family:-apple-system,system-ui;font-size:13px;color:rgba(255,255,255,.92)}
+.menubar .app{font-weight:700}
+.menubar .open{background:rgba(255,255,255,.18);border-radius:5px;padding:1px 7px;margin:0 -7px}
+.menubar .right{margin-left:auto;display:flex;gap:16px;align-items:center}
+.si{display:inline-flex;align-items:center;justify-content:center;background:rgba(255,255,255,.18);border-radius:5px;padding:2px 6px}
+.nmenu{font-family:-apple-system,system-ui;font-size:13px;color:rgba(255,255,255,.88);
+  background:rgba(40,40,42,.96);border:.5px solid rgba(255,255,255,.2);border-radius:11px;padding:5px;
+  box-shadow:0 0 0 .5px rgba(0,0,0,.8),0 10px 30px rgba(0,0,0,.55);position:absolute}
+.ni{height:22px;display:flex;align-items:center;padding:0 9px 0 20px;border-radius:6px;white-space:nowrap}
+.ni .k{margin-left:auto;padding-left:28px;color:rgba(255,255,255,.5);letter-spacing:1px}
+.ni .sub{margin-left:auto;padding-left:28px;color:rgba(255,255,255,.5)}
+.ni.off{color:rgba(255,255,255,.28)} .ni.off .k{color:rgba(255,255,255,.2)}
+.ni.hl{background:var(--hl,#0a5fd6);color:#fff} .ni.hl .k{color:rgba(255,255,255,.85)}
+.ni.hdr{color:rgba(255,255,255,.5);font-size:11px;font-weight:600;padding-left:9px;height:20px}
+.nsep{height:1px;background:rgba(255,255,255,.11);margin:5px 9px}
+.flag{position:absolute;font-family:Inter;font-size:11px;font-weight:500;color:var(--t2);display:flex;align-items:center;gap:6px}
+.flag i{display:inline-block;width:18px;height:1px;background:var(--t3)}
+
+/* ---------- native NSAlert sheet, darkAqua, macOS 26 layout ---------- */
+.alert{width:300px;background:#1d1d1f;border:.5px solid rgba(255,255,255,.18);border-radius:22px;padding:20px;
+  font-family:-apple-system,system-ui;color:rgba(255,255,255,.9);box-shadow:0 18px 40px rgba(0,0,0,.6)}
+.alert img{width:56px;height:56px;border-radius:12px;display:block;margin-bottom:14px}
+.alert .ttl{font-weight:700;font-size:13px;margin-bottom:6px}
+.alert .msg{font-size:12px;line-height:1.45;color:rgba(255,255,255,.85);margin-bottom:12px}
+.alert .chk{font-size:12px;display:flex;align-items:center;gap:7px;margin-bottom:14px}
+.alert .chk i{width:14px;height:14px;border-radius:4px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.06)}
+.ab{height:28px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:13px;margin-top:8px;
+  background:rgba(255,255,255,.12);color:rgba(255,255,255,.92)}
+.ab.neutral{background:var(--surface);border:1px solid var(--strong);color:#fff}
+.ab.destr{background:rgba(255,69,58,.22);color:#ff6961}
+.keyhint{font-family:Inter;font-size:11px;color:var(--t3);margin-top:3px;text-align:center}
+
+/* ---------- order map ---------- */
+.map{display:grid;grid-template-columns:150px repeat(5,1fr);gap:0;border:1px solid var(--border);border-radius:16px;overflow:hidden;background:var(--base)}
+.map > div{padding:9px 12px;border-bottom:1px solid var(--hairline);border-right:1px solid var(--hairline);font-size:12px;line-height:1.5}
+.map .h{font-weight:600;color:var(--t1);background:var(--raised);font-size:12px}
+.map .g{color:var(--t3);font-weight:500;font-size:11px}
+.map .destr{color:var(--coral);font-weight:500}
+.map .na{color:var(--t3)}
+.map .grp-d{background:rgba(255,99,99,.06)}
+.map .k{color:var(--t3);font-size:11px;margin-left:4px}
+.rules{margin-top:20px;display:grid;grid-template-columns:1fr 1fr;gap:14px 28px;color:var(--t2);font-size:12.5px;line-height:1.55}
+.rules b{color:var(--t1);font-weight:600}
+
+/* ---------- notch and pill ---------- */
+.notch{display:flex;height:34px;background:#000;border-radius:0 0 12px 12px;color:#fff;font-family:Inter;align-items:center;
+  border:.75px solid rgba(255,255,255,.08);border-top:none}
+.wing{display:flex;align-items:center;gap:4px;padding:0 7px;height:100%}
+.cut{width:180px;height:100%;background:#000}
+.nb{width:22px;height:22px;display:flex;align-items:center;justify-content:center;border-radius:6px}
+.nb.hot{outline:1px dashed var(--coral);outline-offset:2px}
+.nb.stop{outline:1px dashed var(--t2);outline-offset:2px}
+.nt{display:flex;flex-direction:column;font-size:10px;font-weight:600;line-height:1.2}
+.nt small{font-size:9px;font-weight:400;color:rgba(255,255,255,.6)}
+.wave{display:flex;gap:2px;align-items:center;height:20px}
+.wave i{width:2px;background:var(--coral);border-radius:1px}
+.pill{display:flex;align-items:center;height:28px;background:rgba(20,20,20,.94);border-radius:14px;border:1px solid rgba(255,255,255,.12);
+  padding:0 2px;gap:8px;font-family:Inter;font-size:10px;font-weight:600;color:#fff}
+.tip{font-family:Inter;font-size:11px;color:var(--t1);background:var(--raised);border:1px solid var(--listborder);border-radius:6px;padding:4px 8px;display:inline-block}
+
+.ba{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.ba3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.lab{font-family:Inter;font-size:11px;font-weight:600;letter-spacing:.04em;color:var(--t3);margin-bottom:10px}
+.lab.after{color:var(--green)}
+.col{display:flex;flex-direction:column;align-items:flex-start}
+.stage.desk2{background:#16181c;border-radius:10px;margin:16px;padding:20px;justify-content:flex-start}
+.nm{position:static;min-width:230px}
+.ni .ck{position:absolute;margin-left:-14px;font-size:12px}
+.ni{position:relative}
+.ni .nic{width:16px;margin-right:7px;opacity:.75;display:inline-flex}
+.ni .nic svg{width:13px;height:13px}
+.ni .tck{margin-left:auto;padding-left:20px}
+.ni.hdr2{color:rgba(255,255,255,.5);font-size:11px;font-weight:600;height:20px}
+.chev{color:var(--t3);font-size:12px;margin-left:6px}
+.row .ic.mist{color:var(--mist)}
+.pop{background:rgba(40,40,42,.96);border:.5px solid rgba(255,255,255,.2);border-radius:12px;padding:8px;width:270px;position:relative}
+.pop:before{content:"";position:absolute;top:-6px;left:40px;width:12px;height:12px;background:rgba(40,40,42,.96);
+  border-left:.5px solid rgba(255,255,255,.2);border-top:.5px solid rgba(255,255,255,.2);transform:rotate(45deg)}
+.prow{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:8px;font-family:Inter;font-size:13px;color:var(--t1)}
+.prow .pi{width:16px;color:var(--t2);display:flex}
+.prow .pi svg{width:11px;height:11px}
+.prow.hov{background:var(--surface)}
+.prow .pc{margin-left:auto;color:var(--mist)}
+.prow .pc svg{width:10px;height:10px}
+.psep{height:1px;background:rgba(255,255,255,.11);margin:4px 0}
+.callout{font-family:Inter;font-size:11px;color:var(--amber);margin-top:8px;line-height:1.45;max-width:330px}
+.spec{width:100%;border-collapse:collapse;font-size:12px}
+.spec td{border-bottom:1px solid var(--hairline);padding:6px 8px;color:var(--t2);vertical-align:top}
+.spec td:first-child{color:var(--t1);font-weight:500;width:150px}
+.anno{font-family:Inter;font-size:11px;color:var(--t3);line-height:1.5}
+.anno b{color:var(--t1)}
+.ai{width:230px;background:var(--raised);border:1px solid var(--listborder);border-radius:12px;padding:0}
+.ai .r{height:32px;display:flex;align-items:center;padding:0 12px;font-size:12px}
+.ai .r.on{background:var(--surface)}
+</style></head><body><h1>Small menus: chosen marks, casing and ellipsis</h1><p class="lede">Three of the most inconsistent small menus.</p><div class="grid one"><div class="card"><div class="card-head"><b>Chosen marks</b><span>models-view.swift:298 and activity-list-components.swift:447</span><span class="tag native">Native, SwiftUI Menu</span></div><div class="stage desk2"><div class="ba"><div class="col"><div class="col"><div class="lab ">BEFORE: MODELS CHIP (C3)</div><div class="nmenu nm" style="min-width:190px"><div class="ni "><span class="nic"><svg viewBox="0 0 12 12"><path d="M2 6.5l2.6 2.5L10 3" stroke="currentColor" fill="none" stroke-width="1.5"/></svg></span>All categories</div><div class="ni ">Dictation</div><div class="ni ">Meetings</div><div class="ni hl">Cleanup</div></div><div class="callout">Only the chosen row carries a label icon, so its title sits further right than its neighbours.</div></div><div style="height:14px"></div><div class="col"><div class="lab ">BEFORE: DATE MENU (M1)</div><div class="nmenu nm" style="min-width:190px"><div class="ni ">Today</div><div class="ni hl">Last 7 days<span class="tck">✓</span></div><div class="ni ">Last 30 days</div><div class="ni ">All time</div></div><div class="callout">A trailing check, the only one among the native menus.</div></div></div><div class="col"><div class="col"><div class="lab after">AFTER: MODELS CHIP</div><div class="nmenu nm" style="min-width:190px"><div class="ni "><span class="ck">✓</span>All categories</div><div class="nsep"></div><div class="ni hl">Cleanup</div><div class="ni ">Dictation</div><div class="ni ">Meetings</div></div><div class="callout">A Picker draws the system checkmark column. The neutral choice leads, peers A to Z.</div></div><div style="height:14px"></div><div class="col"><div class="lab after">AFTER: DATE MENU</div><div class="nmenu nm" style="min-width:190px"><div class="ni ">Today</div><div class="ni hl"><span class="ck">✓</span>Last 7 days</div><div class="ni ">Last 30 days</div><div class="ni ">All time</div></div><div class="callout">Same column. Ranges stay short to long.</div></div></div></div></div><div class="note">R7, R8, R11.</div></div><div class="card"><div class="card-head"><b>Sidebar folder context menu (X9)</b><span>sidebar-view.swift:605</span><span class="tag ds">Design system</span></div><div class="stage"><div class="ba"><div class="col"><div class="lab ">BEFORE</div><div class="panel" style="width:280px"><div class="body"><div class="sec">Client projects</div><div class="row sel"><span class="ic"><svg viewBox="0 0 12 12"><path d="M1.5 3h3l1 1h5v5.5h-9z" stroke="currentColor" fill="none" stroke-width="1.2"/><path d="M6 5.5v3M4.5 7h3" stroke="currentColor" stroke-width="1.1"/></svg></span><span class="t">New Subfolder</span><span class="cap">↵</span></div><div class="row "><span class="ic"><svg viewBox="0 0 12 12"><path d="M2 10l1-3 5.5-5.5 2 2L5 9z" stroke="currentColor" fill="none" stroke-width="1.2"/></svg></span><span class="t">Rename</span></div><div class="row "><span class="ic"><svg viewBox="0 0 12 12"><path d="M6 10V2M3 5l3-3 3 3" stroke="currentColor" fill="none" stroke-width="1.2"/></svg></span><span class="t">Move to Top Level</span></div><div class="rule"></div><div class="row destr"><span class="ic"><svg viewBox="0 0 12 12"><path d="M1.5 2.5h9M3 2.5l.6 8h4.8l.6-8M4.5 2.5V1.5h3v1" stroke="currentColor" fill="none" stroke-width="1.2"/></svg></span><span class="t">Delete</span></div></div></div><div class="callout">Title case in the app window, and a Delete that opens a confirmation shows no ellipsis.</div></div><div class="col"><div class="lab after">AFTER</div><div class="panel" style="width:280px"><div class="body"><div class="sec">Client projects</div><div class="row sel"><span class="ic"><svg viewBox="0 0 12 12"><path d="M1.5 3h3l1 1h5v5.5h-9z" stroke="currentColor" fill="none" stroke-width="1.2"/><path d="M6 5.5v3M4.5 7h3" stroke="currentColor" stroke-width="1.1"/></svg></span><span class="t">New subfolder</span><span class="cap">↵</span></div><div class="row "><span class="ic"><svg viewBox="0 0 12 12"><path d="M2 10l1-3 5.5-5.5 2 2L5 9z" stroke="currentColor" fill="none" stroke-width="1.2"/></svg></span><span class="t">Rename</span></div><div class="row "><span class="ic"><svg viewBox="0 0 12 12"><path d="M6 10V2M3 5l3-3 3 3" stroke="currentColor" fill="none" stroke-width="1.2"/></svg></span><span class="t">Move to top level</span></div><div class="rule"></div><div class="row destr"><span class="ic"><svg viewBox="0 0 12 12"><path d="M1.5 2.5h9M3 2.5l.6 8h4.8l.6-8M4.5 2.5V1.5h3v1" stroke="currentColor" fill="none" stroke-width="1.2"/></svg></span><span class="t">Delete folder…</span></div></div></div><div class="callout">Sentence case, and the ellipsis says a confirmation follows.</div></div></div></div><div class="note">R5, R6.</div></div><div class="card"><div class="card-head"><b>Chat composer plus menu (M6)</b><span>meeting-chat-view.swift:534</span><span class="tag native">Native, SwiftUI Menu</span></div><div class="stage desk2"><div class="ba"><div class="col"><div class="lab ">BEFORE</div><div class="nmenu nm" style="min-width:230px"><div class="ni "><span class="nic"><svg viewBox="0 0 12 12"><rect x="2" y="1.5" width="8" height="9" rx="1" stroke="currentColor" fill="none" stroke-width="1.2"/><path d="M4 4.5h4M4 6.5h4M4 8.5h2.5" stroke="currentColor" stroke-width="1"/></svg></span>Attach files…</div><div class="ni "><span class="nic"><svg viewBox="0 0 12 12"><rect x="1.5" y="2" width="8" height="8.5" rx="1" stroke="currentColor" fill="none" stroke-width="1.2"/><path d="M5 7.5l5-5.5" stroke="currentColor" stroke-width="1.2"/></svg></span>Choose meetings…</div><div class="ni "><span class="nic"><svg viewBox="0 0 12 12"><path d="M1.5 2h6v4.5h-3L2.5 8V6.5h-1zM8.5 4.5h2v4h-1V10L8 8.5H5.5V7.5" stroke="currentColor" fill="none" stroke-width="1.05"/></svg></span>@ Attach a meeting…</div><div class="ni "><span class="nic"><svg viewBox="0 0 12 12"><path d="M6 1l1.2 3.8L11 6 7.2 7.2 6 11 4.8 7.2 1 6l3.8-1.2z" stroke="currentColor" fill="none" stroke-width="1"/></svg></span>Prepare a question…<span class="sub">›</span></div><div class="ni hl"><span class="nic"><svg viewBox="0 0 12 12"><path d="M6 1l1.2 3.8L11 6 7.2 7.2 6 11 4.8 7.2 1 6l3.8-1.2z" stroke="currentColor" fill="none" stroke-width="1"/></svg></span>Skills…<span class="sub">›</span></div></div><div class="callout">Two submenus carry an ellipsis as well as the submenu arrow.</div></div><div class="col"><div class="lab after">AFTER</div><div class="nmenu nm" style="min-width:230px"><div class="ni "><span class="nic"><svg viewBox="0 0 12 12"><rect x="2" y="1.5" width="8" height="9" rx="1" stroke="currentColor" fill="none" stroke-width="1.2"/><path d="M4 4.5h4M4 6.5h4M4 8.5h2.5" stroke="currentColor" stroke-width="1"/></svg></span>Attach files…</div><div class="ni "><span class="nic"><svg viewBox="0 0 12 12"><path d="M1.5 2h6v4.5h-3L2.5 8V6.5h-1zM8.5 4.5h2v4h-1V10L8 8.5H5.5V7.5" stroke="currentColor" fill="none" stroke-width="1.05"/></svg></span>@ Attach a meeting…</div><div class="ni "><span class="nic"><svg viewBox="0 0 12 12"><rect x="1.5" y="2" width="8" height="8.5" rx="1" stroke="currentColor" fill="none" stroke-width="1.2"/><path d="M5 7.5l5-5.5" stroke="currentColor" stroke-width="1.2"/></svg></span>Choose meetings…</div><div class="nsep"></div><div class="ni "><span class="nic"><svg viewBox="0 0 12 12"><path d="M6 1l1.2 3.8L11 6 7.2 7.2 6 11 4.8 7.2 1 6l3.8-1.2z" stroke="currentColor" fill="none" stroke-width="1"/></svg></span>Prepare a question<span class="sub">›</span></div><div class="ni hl"><span class="nic"><svg viewBox="0 0 12 12"><path d="M6 1l1.2 3.8L11 6 7.2 7.2 6 11 4.8 7.2 1 6l3.8-1.2z" stroke="currentColor" fill="none" stroke-width="1"/></svg></span>Skills<span class="sub">›</span></div></div><div class="callout">Attachments grouped, submenus apart, no ellipsis where the next list is the choice.</div></div></div></div><div class="note">R1, R5. Icons are marked only: packet 095 chooses them.</div></div></div></body></html>
