@@ -355,6 +355,7 @@ readonly TEST_FILTERS=(
   MenuPanelV2Tests
   NativeDropdownGuardTests
   MenuPanelTriggerTests
+  MenuContextV2Tests
 )
 
 run_checkers() {
