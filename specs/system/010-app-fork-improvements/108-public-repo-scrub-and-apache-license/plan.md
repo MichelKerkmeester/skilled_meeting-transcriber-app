@@ -75,8 +75,25 @@ The root `LICENSE` is the Apache text from the repository's first commit. The ro
 
 ---
 
+<!-- ANCHOR:dependencies -->
+## 6. DEPENDENCIES
+
+| Dependency | Type | Status | Impact if Blocked |
+|------------|------|--------|-------------------|
+| Python 3 | Internal | Available | The filing hook, the root tests, the conversion tests and `check_set.py` cannot run |
+| bash and git | Internal | Available | `scripts/fork.sh`, `scripts/check_licenses.sh`, the two gate runs and `scripts/done-check.sh` cannot run |
+| Private term list `~/muesli-recovery/private-terms/terms.txt` | External | Present outside the repository | Done-check leg 4 has no term list to scan |
+| Real filing rules `~/muesli-recovery/builds/pub-local-settings.json` | External | Present outside every repository, mode 600 | The live hook finds no `filing_rules` and leaves new meetings unfiled |
+| Build and gate logs `logs/build.log`, `logs/gate1.log` and `logs/gate2.log` | Evidence | Kept in the build clone per `implementation-summary.md` | Done-check leg 9 cannot bind the build and gate results to a commit |
+| Committed tree at HEAD | Repository state | Landed in `6ebeae95` with fresh history | Done-check legs 4 to 8 and 10 to 12 cannot verify the tracked files |
+
+No new external package is added.
+<!-- /ANCHOR:dependencies -->
+
+---
+
 <!-- ANCHOR:rollback -->
-## 6. ROLLBACK PLAN
+## 7. ROLLBACK PLAN
 
 Nothing is pushed and nothing is installed. Deleting branch `pub` in the scrub clone undoes the work. After a push, a revert of the three work commits restores the old tree, and the live hook keeps working from the real settings file either way.
 <!-- /ANCHOR:rollback -->

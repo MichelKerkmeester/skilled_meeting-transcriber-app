@@ -39,3 +39,13 @@ contextType: "implementation"
 | AC-008 | REQ-001 | Given the live tree, When the real rules file is installed, Then the live hook files by the operator's rules | `pub-local-settings.json` installed as `local-settings.json` | Deferred to the operator | The main session installs it, this session may not edit the live tree |
 | AC-009 | REQ-003 | Given the installed app, When About is opened, Then the Licenses group and All notices read right, with VoiceOver | Manual pass | Deferred to the operator | No install from this session |
 <!-- /ANCHOR:criteria -->
+
+---
+
+<!-- ANCHOR:closure -->
+## 3. CLOSURE STATEMENT
+
+**Closeable:** Yes
+
+Every row is met or deferred to the operator with its reason, the work is done and landed through commit `6ebeae95`, and the public push stays with the operator.
+<!-- /ANCHOR:closure -->

@@ -23,7 +23,7 @@ contextType: "implementation"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P0, it blocks the first push to the new public repository |
-| **Status** | Built on branch `pub` in the scrub clone, not pushed. The push is the operator's |
+| **Status** | Done: closed on 2026-12-18, landed on the integration branch from its refined head, the public push stays with the operator |
 | **Created** | 2026-12-17 |
 | **Branch** | `pub` in `~/muesli-recovery/land/pub/src`, from the local import commit `38eccfd` |
 | **Parent Spec** | ../spec.md |

@@ -60,6 +60,16 @@ The whole set of 191 pictures was drawn in one run from `d6317ce` and published 
 
 ---
 
+<!-- ANCHOR:how-delivered -->
+## How It Was Delivered
+
+The work ran on branch `pub` in the scrub clone from the local import `38eccfd` in six commits. `cd83866` moved the filing rules into local settings, `dc1e3b0` scrubbed the tracked docs, `d6317ce` relicensed first-party code under Apache 2.0, `547c8a0` re-took the reference screenshots, `04d3e39` removed the root license assertions from the app test host after the first gate pair failed, and the records commit wrote this packet. The build at `04d3e39` printed its `ok` line, both gate runs passed with 2928 tests in 249 suites and 0 failures, and `scripts/done-check.sh` on the records commit reported 14 automatic legs OK, 0 FAIL and 3 MANUAL rows.
+
+The work is done and landed through commit `6ebeae95`, which published the tree with fresh history. The public push to the new public repository stays with the operator, as do the install of `pub-local-settings.json` as the live `local-settings.json` and the About screen read with VoiceOver in the installed app.
+<!-- /ANCHOR:how-delivered -->
+
+---
+
 <!-- ANCHOR:verification -->
 ## Verification
 
