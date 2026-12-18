@@ -1,7 +1,7 @@
 // ───────────────────────────────────────────────────────────────
 // MODULE: Chat Skills Manager View
 // ───────────────────────────────────────────────────────────────
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: Apache-2.0
 // The Manage skills sheet of the Chat window: every skill grouped by source with a Show in menu
 // box and a drag handle, and a detail pane that says what the selected skill reads, where else
 // it is used, its instructions and the actions its source allows.

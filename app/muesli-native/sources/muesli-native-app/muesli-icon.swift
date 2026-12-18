@@ -1,7 +1,7 @@
 // ───────────────────────────────────────────────────────────────
 // MODULE: Muesli Icon
 // ───────────────────────────────────────────────────────────────
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: Apache-2.0
 import AIElementsSwift
 import AppKit
 import SwiftUI

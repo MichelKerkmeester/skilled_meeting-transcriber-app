@@ -1,7 +1,7 @@
 // ───────────────────────────────────────────────────────────────
 // MODULE: Meeting Discard Tests
 // ───────────────────────────────────────────────────────────────
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: Apache-2.0
 // Stop and discard: the sheet's buttons, keys and answers, the phase that decides whether a
 // processing stop can still be discarded, the order of every recording surface, and the session
 // gates that throw before audio is saved or meeting content is sent.

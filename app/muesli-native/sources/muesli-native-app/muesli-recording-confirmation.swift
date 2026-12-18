@@ -1,7 +1,7 @@
 // ───────────────────────────────────────────────────────────────
 // MODULE: Muesli Recording Confirmation
 // ───────────────────────────────────────────────────────────────
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: Apache-2.0
 // Both recording warnings use AppKit's sheet layout and the same safe keyboard contract.
 import AppKit
 

@@ -1,7 +1,7 @@
 // ───────────────────────────────────────────────────────────────
 // MODULE: Muesli Slider
 // ───────────────────────────────────────────────────────────────
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: Apache-2.0
 // A short slider with no label row for a toolbar or status bar, as Finder puts the icon-size
 // control in its status bar: the shared track between a small and a large dot that show the
 // range. A drag or a click picks the nearest step. While it holds the keyboard Left and Down

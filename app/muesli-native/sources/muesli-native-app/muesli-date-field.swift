@@ -1,7 +1,7 @@
 // ───────────────────────────────────────────────────────────────
 // MODULE: Muesli Date Field
 // ───────────────────────────────────────────────────────────────
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: Apache-2.0
 // The custom date field and calendar of the Menu panel family: a pure calendar model over the
 // person's locale calendar and first weekday, the day grid, keyboard entry and the floating
 // panel every date field and graphical calendar opens.

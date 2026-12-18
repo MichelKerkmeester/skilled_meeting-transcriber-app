@@ -1,7 +1,7 @@
 // ───────────────────────────────────────────────────────────────
 // MODULE: Muesli Inline Table Layout
 // ───────────────────────────────────────────────────────────────
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: Apache-2.0
 // The rules of an editable table, the list a page draws when every field of an item should show
 // and change where it sits: the column widths and which columns give way in a narrow window,
 // header sorting, the sort chip's words, one cell's edit from its first key to save or revert,

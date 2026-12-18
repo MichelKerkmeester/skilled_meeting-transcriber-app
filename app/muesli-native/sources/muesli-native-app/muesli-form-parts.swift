@@ -1,7 +1,7 @@
 // ───────────────────────────────────────────────────────────────
 // MODULE: Muesli Form Parts
 // ───────────────────────────────────────────────────────────────
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: Apache-2.0
 // The parts a guided editing form shares: a section header that names a block and says in one
 // line what it does, an inline callout that explains a rule or offers a next step, a group of
 // insert tags that put a token at the caret, the title of a popover that holds a picker, and

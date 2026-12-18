@@ -46,7 +46,7 @@ The `SpeakerReviewRunPayload` carries `dryRun`, `batchID`, `speakerModelCached`,
 | `muesli-native/sources/muesli-cli/speakers-review-command.swift` | Shared | line 226: runUntilInterrupted runs the review as a task that a SIGINT cancels |
 | `muesli-native/sources/muesli-cli/speakers-review-command.swift` | Shared | line 26: SpeakerReviewRunPayload shapes the printed result |
 | `muesli-native/sources/muesli-core/speaker-backfill-service.swift` | Shared | line 134: candidates lists the completed meetings with a recording, a transcript and no stored print |
-| `muesli-native/sources/muesli-core/speaker-backfill-service.swift` | Shared | line 230: run diarizes each recording, stores suggestions under the batch and removes them on a cancel |
+| `muesli-native/sources/muesli-core/speaker-backfill-service.swift` | Shared | line 231: run diarizes each recording, stores suggestions under the batch and removes them on a cancel |
 | `muesli-native/sources/muesli-core/speaker-backfill-service.swift` | Shared | line 214: readable is the one check of whether the run would read a meeting, which the run and the dry run audio count share |
 | `muesli-native/sources/muesli-native-app/native-recording-diarizer.swift` | Shared | line 20: NativeRecordingDiarizer exposes the model cache check and one diarizer per run |
 

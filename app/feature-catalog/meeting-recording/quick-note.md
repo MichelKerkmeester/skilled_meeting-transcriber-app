@@ -33,7 +33,7 @@ The person presses Command-N on the "Meetings" list, picks "New meeting" in the 
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 9188: startQuickNoteMeeting starts a meeting titled Meeting |
+| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 9192: startQuickNoteMeeting starts a meeting titled Meeting |
 | `muesli-native/sources/muesli-native-app/meetings-view.swift` | Handler | The "New meeting" action passes the selected folder to startQuickNoteMeeting |
 | `muesli-native/sources/muesli-core/dictation-store.swift` | Shared | createLiveMeeting inserts the live meeting row |
 

@@ -1,7 +1,7 @@
 // ───────────────────────────────────────────────────────────────
 // MODULE: People Table Layout
 // ───────────────────────────────────────────────────────────────
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: Apache-2.0
 // The People page as a Finder list: its columns and the order they give way in, the sort over
 // the named voices while the unnamed ones stay pinned on top, the rows the table draws with the
 // meetings a person folds out, and what each key does on it.

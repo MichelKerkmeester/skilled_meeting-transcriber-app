@@ -1,7 +1,7 @@
 // ───────────────────────────────────────────────────────────────
 // MODULE: Muesli Inline Table
 // ───────────────────────────────────────────────────────────────
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: Apache-2.0
 // The parts of an editable table, as Finder's list view and the Mac's Text Replacements table
 // draw one: a 28 point header whose names sort the table, a sort chip for the keyboard, and
 // cells that are plain text at rest, show a hairline when the pointer is on their row and a

@@ -1,7 +1,7 @@
 // ───────────────────────────────────────────────────────────────
 // MODULE: Meeting Discard
 // ───────────────────────────────────────────────────────────────
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: Apache-2.0
 // Stop and discard: the one name every surface gives it, the confirmation sheet's buttons and
 // answers, the order of a meeting's actions in the Meetings panel, and the phase of a stop that
 // is still processing, which decides whether a discard can still land. The rules are pure

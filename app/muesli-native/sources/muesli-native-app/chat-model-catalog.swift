@@ -1,7 +1,7 @@
 // ───────────────────────────────────────────────────────────────
 // MODULE: Chat Model Catalog
 // ───────────────────────────────────────────────────────────────
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: Apache-2.0
 // One list of the models a chat can use, with the names people read, the capabilities each
 // one has, and the rules that turn one chat's settings into the configuration of a request.
 // Chats keep their own model over a chat default, and meeting summaries keep theirs, so a

@@ -18,7 +18,7 @@ TESTS="$APP/muesli-native/tests/muesli-tests"
 PKT="specs/system/010-app-fork-improvements/112-merged-meetings-browser"
 SCRATCH="$PKT/scratch"
 CODE_PATHS=("$SRC" "$TESTS" "$APP/muesli-native/Package.swift" "scripts/fork.sh" "$APP/design-system" "$APP/feature-catalog" "$APP/manual-testing-playbook" "$APP/changelog" "$APP/ARCHITECTURE.md" "$APP/fork/features.tsv")
-BASE_SHA="40697b6860bd5aa50f18d6d5a425fa9b6413d522"
+BASE_SHA="2a15bfa945c34fbc1fe05f324bf35fa2f6dd240f"
 
 HEAD_SHA="$(git rev-parse HEAD 2>/dev/null || true)"
 has_spec_trailer() {

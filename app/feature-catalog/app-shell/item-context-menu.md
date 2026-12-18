@@ -43,18 +43,18 @@ Meetings rows and the Up next line, the Activity, Dictations and Vidshot rows, P
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/muesli-item-context-menu.swift` | Shared | line 47: MuesliContextMenuLayout computes below, flip and clamp with place |
-| `muesli-native/sources/muesli-native-app/muesli-item-context-menu.swift` | Shared | line 147: register keeps one visible region and its press closure for the window registry |
-| `muesli-native/sources/muesli-native-app/muesli-item-context-menu.swift` | Shared | line 205: trigger opens the item menu from its Show actions accessibility action |
-| `muesli-native/sources/muesli-native-app/muesli-item-context-menu.swift` | Shared | line 264: MuesliSecondaryClickRegion reports a secondary click without taking hit tests |
-| `muesli-native/sources/muesli-native-app/muesli-item-context-menu.swift` | Handler | line 345: MuesliContextMenuCoordinator holds one request and one MuesliActionPanelState |
-| `muesli-native/sources/muesli-native-app/muesli-item-context-menu.swift` | Handler | line 603: MuesliItemContextMenuPresenter draws the catcher and the anchored action panel |
-| `muesli-native/sources/muesli-native-app/muesli-item-context-menu.swift` | Shared | line 705: muesliItemContextMenu attaches the anchored menu to an item view |
+| `muesli-native/sources/muesli-native-app/muesli-item-context-menu.swift` | Shared | line 50: MuesliContextMenuLayout computes below, flip and clamp with place |
+| `muesli-native/sources/muesli-native-app/muesli-item-context-menu.swift` | Shared | line 150: register keeps one visible region and its press closure for the window registry |
+| `muesli-native/sources/muesli-native-app/muesli-item-context-menu.swift` | Shared | line 208: trigger opens the item menu from its Show actions accessibility action |
+| `muesli-native/sources/muesli-native-app/muesli-item-context-menu.swift` | Shared | line 267: MuesliSecondaryClickRegion reports a secondary click without taking hit tests |
+| `muesli-native/sources/muesli-native-app/muesli-item-context-menu.swift` | Handler | line 348: MuesliContextMenuCoordinator holds one request and one MuesliActionPanelState |
+| `muesli-native/sources/muesli-native-app/muesli-item-context-menu.swift` | Handler | line 606: MuesliItemContextMenuPresenter draws the catcher and the anchored action panel |
+| `muesli-native/sources/muesli-native-app/muesli-item-context-menu.swift` | Shared | line 709: muesliItemContextMenu attaches the anchored menu to an item view |
 | `muesli-native/sources/muesli-native-app/muesli-list-components.swift` | Shared | line 201: actionPanelWidth holds the panel width in MuesliListMetrics |
-| `muesli-native/sources/muesli-native-app/muesli-list-components.swift` | Shared | line 1038: MuesliActionPanel draws the shared panel and its section headers |
+| `muesli-native/sources/muesli-native-app/muesli-list-components.swift` | Shared | line 1068: MuesliActionPanel draws the shared panel and its section headers |
 | `muesli-native/sources/muesli-native-app/muesli-list-keyboard.swift` | Handler | line 39: MuesliListCommand carries the context menu command |
 | `muesli-native/sources/muesli-native-app/dashboard-root-view.swift` | Handler | line 482: MuesliItemContextMenuPresenter mounts once over the window |
-| `muesli-native/sources/muesli-native-app/meetings-view.swift` | Handler | line 2558: muesliItemContextMenu attaches the meeting item actions to a row |
+| `muesli-native/sources/muesli-native-app/meetings-view.swift` | Handler | line 2561: muesliItemContextMenu attaches the meeting item actions to a row |
 
 ### Validation And Tests
 

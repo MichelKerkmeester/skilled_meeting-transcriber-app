@@ -1,7 +1,7 @@
 // ───────────────────────────────────────────────────────────────
 // MODULE: Muesli Custom Panel
 // ───────────────────────────────────────────────────────────────
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: Apache-2.0
 // The floating Menu panel surface for the app's custom picker content: the speaker picker, the
 // tag picker, the template icon grid and any choice list whose body is not rows alone. It uses
 // the same borderless panel window, anchors and close triggers as the Menu panel host.

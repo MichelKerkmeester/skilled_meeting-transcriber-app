@@ -47,13 +47,13 @@ Measured on this Mac with the Homebrew MLX shader library: Voxtral transcribed a
 | `muesli-native/sources/muesli-native-app/mlx-speech-backend.swift` | Shared | line 53: MLXShaderLibrary finds the Metal shader library or refuses before MLX loads |
 | `muesli-native/sources/muesli-native-app/mlx-speech-backend.swift` | Shared | line 132: MLXSpeechTranscriber holds one MLX model and transcribes audio on the GPU |
 | `muesli-native/sources/muesli-core/managed-asr-model-downloads.swift` | Shared | line 371: voxtralMini4Bit downloads the pinned Voxtral Mini files into the MLX speech folder |
-| `muesli-native/sources/muesli-native-app/models.swift` | Shared | line 251: BackendOption.voxtralMini declares the "Voxtral Mini" row in the `experimental` list, shown under the "Dictation · Experimental" heading |
+| `muesli-native/sources/muesli-native-app/models.swift` | Shared | line 11: BackendOption.voxtralMini declares the "Voxtral Mini" row in the `experimental` list, shown under the "Dictation · Experimental" heading |
 | `muesli-native/sources/muesli-native-app/models.swift` | Shared | line 389: supportsMeetingTranscription accepts the `mlx-speech` backend |
 | `muesli-native/sources/muesli-native-app/transcription-runtime.swift` | Shared | line 2237: transcribeWithMLXSpeech sends the model and a nil language to MLXSpeechTranscriber |
-| `muesli-native/sources/muesli-native-app/models-view.swift` | Handler | line 2534: deleteModelFiles removes the Voxtral Mini cache folder |
+| `muesli-native/sources/muesli-native-app/models-view.swift` | Handler | line 2532: deleteModelFiles removes the Voxtral Mini cache folder |
 | `muesli-native/sources/muesli-native-app/native-file-transcriber.swift` | Shared | line 22: voxtralMini maps `voxtral-mini` to the MLX speech backend |
 | `muesli-native/sources/muesli-cli/transcribe-command.swift` | Handler | line 32: voxtralMini accepts `--model voxtral-mini` |
-| `muesli-native/Package.swift` | Shared | line 29: mlx pins the mlx-audio-swift package at 0.1.7, the last release that accepts mlx-swift 0.32.3 |
+| `muesli-native/Package.swift` | Shared | line 26: mlx pins the mlx-audio-swift package at 0.1.7, the last release that accepts mlx-swift 0.32.3 |
 
 ### Validation And Tests
 

@@ -1,7 +1,7 @@
 // ───────────────────────────────────────────────────────────────
 // MODULE: Muesli Toolbar Tabs
 // ───────────────────────────────────────────────────────────────
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: Apache-2.0
 // The tab list a window toolbar draws, as Raycast's settings window does: an icon over a short
 // label per tab, the open tab on the selected fill. The anatomy follows Untitled UI's Tabs in its
 // "button-gray" type (a list of tabs, each an icon, a label and an optional badge, with the

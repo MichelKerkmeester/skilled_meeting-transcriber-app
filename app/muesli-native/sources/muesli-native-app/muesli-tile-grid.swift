@@ -1,7 +1,7 @@
 // ───────────────────────────────────────────────────────────────
 // MODULE: Muesli Tile Grid
 // ───────────────────────────────────────────────────────────────
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: Apache-2.0
 // A grid of selectable tiles, as Finder's icon view draws one: media over a label and one line
 // of metadata per item, hover and selected states, single click to select, double click or
 // Return to open, and a pure layout that the arrow keys and type-to-select walk in two

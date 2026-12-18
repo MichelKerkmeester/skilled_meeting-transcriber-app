@@ -1,7 +1,7 @@
 // ───────────────────────────────────────────────────────────────
 // MODULE: Muesli Overlay Dismiss Layer
 // ───────────────────────────────────────────────────────────────
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: Apache-2.0
 // The reusable dismissal layer for overlays inside a window: an outside click or Escape closes
 // the overlay, and a click inside the protected content passes through to the content.
 import AppKit

@@ -1,7 +1,7 @@
 // ───────────────────────────────────────────────────────────────
 // MODULE: Chat Settings Inspector
 // ───────────────────────────────────────────────────────────────
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: Apache-2.0
 // The settings of one chat, in a side panel at the trailing edge: the model and its thinking
 // level, creativity, standing instructions, the meeting context and the library tool, with
 // Reset and Save as chat default. Every change is live for this chat only. The panel follows

@@ -36,8 +36,8 @@ The menu lists the actions by label: "My next steps", "Decisions", "Draft follow
 | File | Layer | Role |
 |---|---|---|
 | `muesli-native/sources/muesli-native-app/meeting-chat-quick-action.swift` | Shared | line 14: MeetingChatQuickAction declares the prepared prompts and their labels |
-| `muesli-native/sources/muesli-native-app/meeting-chat-view.swift` | Handler | line 750: prepare fills the composer from the selected action |
-| `muesli-native/sources/muesli-native-app/meeting-chat-coordinator.swift` | Handler | line 704: applyPreparedPrompt applies the prompt scope and text to the composer |
+| `muesli-native/sources/muesli-native-app/meeting-chat-view.swift` | Handler | line 751: prepare fills the composer from the selected action |
+| `muesli-native/sources/muesli-native-app/meeting-chat-coordinator.swift` | Handler | line 714: applyPreparedPrompt applies the prompt scope and text to the composer |
 
 ### Validation And Tests
 

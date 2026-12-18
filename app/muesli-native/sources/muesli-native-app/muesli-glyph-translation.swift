@@ -1,7 +1,7 @@
 // ───────────────────────────────────────────────────────────────
 // MODULE: Muesli Glyph Translation
 // ───────────────────────────────────────────────────────────────
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: Apache-2.0
 import AIElementsSwift
 
 /// What one stored SF Symbol name draws as a Phosphor glyph. The weight is the default line

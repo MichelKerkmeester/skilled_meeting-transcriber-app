@@ -50,7 +50,7 @@ The command is safe while Muesli runs. `removeUnusedPerson` runs in one transact
 | `muesli-native/sources/muesli-cli/speakers-command.swift` | Shared | line 969: withoutPrivateValues hides the person of a parse error |
 | `muesli-native/sources/muesli-core/dictation-store.swift` | Shared | line 2495: personRemovalCheck reads whether the person exists, their uses and their typed-name identifiers |
 | `muesli-native/sources/muesli-core/dictation-store.swift` | Shared | line 2504: removeUnusedPerson checks again and removes in one transaction |
-| `muesli-native/sources/muesli-core/dictation-store.swift` | Shared | line 2523: personUses is the one query of everything that refers to a person |
+| `muesli-native/sources/muesli-core/dictation-store.swift` | Shared | line 2532: personUses is the one query of everything that refers to a person |
 | `muesli-native/sources/muesli-core/dictation-store.swift` | Shared | line 2574: removeTypedNamePerson deletes the person and their identifiers when nothing refers to them |
 
 ### Validation And Tests

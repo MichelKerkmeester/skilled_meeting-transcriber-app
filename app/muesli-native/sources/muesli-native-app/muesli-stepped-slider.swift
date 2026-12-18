@@ -1,7 +1,7 @@
 // ───────────────────────────────────────────────────────────────
 // MODULE: Muesli Stepped Slider
 // ───────────────────────────────────────────────────────────────
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: Apache-2.0
 // A slider over a few named steps, such as None, Low, Medium, High and Maximum. The anatomy
 // follows Untitled UI's slider and React Aria's Slider (label, value, track, fill, thumb and
 // marks), with Base UI's part names, translated into theme roles and rem steps. It may hold

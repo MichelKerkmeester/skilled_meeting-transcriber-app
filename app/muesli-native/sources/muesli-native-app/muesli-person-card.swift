@@ -1,7 +1,7 @@
 // ───────────────────────────────────────────────────────────────
 // MODULE: Muesli Person Card
 // ───────────────────────────────────────────────────────────────
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: Apache-2.0
 // The people parts of the meetings browser: the avatar stack on a meeting row, the person chip
 // in the preview pane and the person card both open on hover. The card rides the shared Menu
 // panel, so it anchors, dismisses and walks the keyboard the way every other panel does.

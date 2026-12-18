@@ -1,7 +1,7 @@
 // ───────────────────────────────────────────────────────────────
 // MODULE: Muesli Sort Chip
 // ───────────────────────────────────────────────────────────────
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: Apache-2.0
 // The toolbar sort chip: the current sort key and its direction beside the view switch, opening
 // the Menu panel anchored under itself through the shared presenter. It names the active key as
 // Finder's View Options and a Notion sort do, so the sort reads without opening anything.

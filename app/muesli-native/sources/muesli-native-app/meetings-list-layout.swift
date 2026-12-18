@@ -1763,6 +1763,7 @@ enum FolderBrowserLogic {
         summaries: [FolderSummary],
         meetings: [FolderMeetingRow]
     ) -> [FolderBrowserCrumb] {
+        func hasChildFolders(_ id: Int64) -> Bool { folders.contains { $0.parentID == id } }
         var crumbs: [FolderBrowserCrumb] = [
             FolderBrowserCrumb(kind: .root, title: "Meetings", symbol: "person.wave.2",
                                isLocation: true, hasMenu: true),

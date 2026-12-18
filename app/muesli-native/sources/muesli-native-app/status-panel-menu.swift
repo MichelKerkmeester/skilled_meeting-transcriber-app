@@ -1,7 +1,7 @@
 // ───────────────────────────────────────────────────────────────
 // MODULE: Status Panel Menu
 // ───────────────────────────────────────────────────────────────
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: Apache-2.0
 // The status panel's root page and its pages, built fresh on every open from the live state.
 // The order is pinned here so a test can read the titles without a running app.
 // MARK: - 1. IMPORTS

@@ -1,7 +1,7 @@
 // ───────────────────────────────────────────────────────────────
 // MODULE: Muesli Menu Panel
 // ───────────────────────────────────────────────────────────────
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: Apache-2.0
 // The Menu panel v2: one behaviour model, one placement rule, one accessibility tree and one
 // floating host for every list, pop-up, pull-down, context menu and status panel in the app.
 // MARK: - 1. IMPORTS

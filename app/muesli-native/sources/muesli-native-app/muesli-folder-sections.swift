@@ -1,7 +1,7 @@
 // ───────────────────────────────────────────────────────────────
 // MODULE: Muesli Folder Sections
 // ───────────────────────────────────────────────────────────────
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: Apache-2.0
 // One folder list for every folder picker: the Command-K folder pages, the meeting pill and
 // the row button all read these sections, so Unfiled, the folder paths and New folder… agree.
 // MARK: - 1. IMPORTS

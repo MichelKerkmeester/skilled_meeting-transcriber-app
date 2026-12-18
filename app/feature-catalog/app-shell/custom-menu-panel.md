@@ -43,15 +43,15 @@ The status item no longer owns an `NSMenu`. `StatusBarController` opens the Menu
 | File | Layer | Role |
 |---|---|---|
 | `muesli-native/sources/muesli-native-app/muesli-menu-panel.swift` | Shared | line 15: MuesliMenuPanelVariant names the four Menu panel variants |
-| `muesli-native/sources/muesli-native-app/muesli-menu-panel.swift` | Shared | line 83: MuesliMenuPanelLayout places a panel and fits a list width |
-| `muesli-native/sources/muesli-native-app/muesli-menu-panel.swift` | Shared | line 236: MuesliMenuPanelKeyboard maps the full keyboard table |
-| `muesli-native/sources/muesli-native-app/muesli-menu-panel.swift` | Shared | line 282: MuesliMenuAccessibilityBuilder builds the menu role tree |
-| `muesli-native/sources/muesli-native-app/muesli-menu-panel.swift` | Shared | line 437: MuesliMenuPanelModel holds the live state of one hosted panel |
-| `muesli-native/sources/muesli-native-app/muesli-menu-panel.swift` | Shared | line 705: MuesliMenuPanelWindow is the borderless non-activating floating host window |
-| `muesli-native/sources/muesli-native-app/muesli-menu-panel.swift` | Shared | line 700: MuesliMenuPanelHost presents and closes the one floating Menu panel |
-| `muesli-native/sources/muesli-native-app/muesli-menu-panel.swift` | Shared | line 1214: MuesliPopUpButton is the closed pop-up control showing its current value |
-| `muesli-native/sources/muesli-native-app/muesli-list-components.swift` | Shared | line 694: MuesliActionMark and MuesliActionGroupKind extend the row and section model |
-| `muesli-native/sources/muesli-native-app/muesli-list-components.swift` | Shared | line 1038: MuesliActionPanel draws the panel with back row, mark column and value text |
+| `muesli-native/sources/muesli-native-app/muesli-menu-panel.swift` | Shared | line 85: MuesliMenuPanelLayout places a panel and fits a list width |
+| `muesli-native/sources/muesli-native-app/muesli-menu-panel.swift` | Shared | line 244: MuesliMenuPanelKeyboard maps the full keyboard table |
+| `muesli-native/sources/muesli-native-app/muesli-menu-panel.swift` | Shared | line 290: MuesliMenuAccessibilityBuilder builds the menu role tree |
+| `muesli-native/sources/muesli-native-app/muesli-menu-panel.swift` | Shared | line 445: MuesliMenuPanelModel holds the live state of one hosted panel |
+| `muesli-native/sources/muesli-native-app/muesli-menu-panel.swift` | Shared | line 684: MuesliMenuPanelWindow is the borderless non-activating floating host window |
+| `muesli-native/sources/muesli-native-app/muesli-menu-panel.swift` | Shared | line 708: MuesliMenuPanelHost presents and closes the one floating Menu panel |
+| `muesli-native/sources/muesli-native-app/muesli-menu-panel.swift` | Shared | line 1282: MuesliPopUpButton is the closed pop-up control showing its current value |
+| `muesli-native/sources/muesli-native-app/muesli-list-components.swift` | Shared | line 721: MuesliActionMark and MuesliActionGroupKind extend the row and section model |
+| `muesli-native/sources/muesli-native-app/muesli-list-components.swift` | Shared | line 1068: MuesliActionPanel draws the panel with back row, mark column and value text |
 | `muesli-native/sources/muesli-native-app/muesli-date-field.swift` | Shared | line 25: MuesliCalendarLogic holds the locale calendar, grid and typed date rules |
 | `muesli-native/sources/muesli-native-app/muesli-date-field.swift` | Shared | line 168: MuesliDatePickerModel holds the open calendar state |
 | `muesli-native/sources/muesli-native-app/muesli-date-field.swift` | Shared | line 266: MuesliCalendarPanelView draws the month grid and date entry |
@@ -61,7 +61,7 @@ The status item no longer owns an `NSMenu`. `StatusBarController` opens the Menu
 | `muesli-native/sources/muesli-native-app/status-panel-menu.swift` | Handler | line 34: StatusPanelMenu orders the status panel root and pages |
 | `muesli-native/sources/muesli-native-app/status-bar-controller.swift` | Handler | line 181: openStatusPanel opens the status item as the custom floating panel |
 | `muesli-native/sources/muesli-native-app/meeting-notification-controller.swift` | Handler | line 568: chevronMenuSections builds the notification pull-down sections |
-| `muesli-native/sources/muesli-native-app/muesli-item-context-menu.swift` | Handler | line 603: MuesliItemContextMenuPresenter bridges context requests to the floating host |
+| `muesli-native/sources/muesli-native-app/muesli-item-context-menu.swift` | Handler | line 606: MuesliItemContextMenuPresenter bridges context requests to the floating host |
 | `muesli-native/sources/muesli-native-app/meeting-exporter.swift` | Handler | line 56: MeetingExportFormat names PDF and Markdown for the Export page |
 
 ### Validation And Tests

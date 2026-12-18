@@ -38,9 +38,9 @@ Each word carries `id`, `word`, `replacement`, `thresholdPercent`, `tags` and `a
 | File | Layer | Role |
 |---|---|---|
 | `muesli-native/sources/muesli-cli/dictionary-command.swift` | Handler | line 1119: DictionaryListCommand declares the command, its filter, sort and limit options and emits the payload |
-| `muesli-native/sources/muesli-cli/dictionary-command.swift` | Shared | line 185: query maps each flag onto the Dictionary screen's query and refuses a value outside its choices |
+| `muesli-native/sources/muesli-cli/dictionary-command.swift` | Shared | line 186: query maps each flag onto the Dictionary screen's query and refuses a value outside its choices |
 | `muesli-native/sources/muesli-cli/dictionary-command.swift` | Shared | line 224: list filters, sorts and limits the words and builds the counts and the tag counts |
-| `muesli-native/sources/muesli-cli/dictionary-command.swift` | Shared | line 137: warnings explains a list that holds the built-in default |
+| `muesli-native/sources/muesli-cli/dictionary-command.swift` | Shared | line 138: warnings explains a list that holds the built-in default |
 | `muesli-native/sources/muesli-core/dictionary-browser.swift` | Shared | line 246: visible applies the screen's filters and order |
 | `muesli-native/sources/muesli-core/dictionary-browser.swift` | Shared | line 279: countLabel builds the screen's count label |
 | `muesli-native/sources/muesli-core/dictionary-config-file.swift` | Shared | line 126: read reads the dictionary of config.json and tells a stored list from the built-in default |

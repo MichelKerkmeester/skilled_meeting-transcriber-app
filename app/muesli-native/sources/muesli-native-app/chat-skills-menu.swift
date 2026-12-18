@@ -1,7 +1,7 @@
 // ───────────────────────────────────────────────────────────────
 // MODULE: Chat Skills Menu
 // ───────────────────────────────────────────────────────────────
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: Apache-2.0
 // The model behind Chat's skills menu, the "/" suggestions and the Manage skills sheet: one
 // grouping by source, one order and one hidden list, so the three surfaces never disagree.
 // MARK: - 1. IMPORTS

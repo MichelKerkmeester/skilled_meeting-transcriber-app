@@ -1,7 +1,7 @@
 // ───────────────────────────────────────────────────────────────
 // MODULE: People Table
 // ───────────────────────────────────────────────────────────────
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: Apache-2.0
 // The rows of the People table, built from the shared editable table parts: a person with the
 // fold triangle, initials and a name that edits in place, then email, source, meetings, last met
 // and a voice cell that plays, and the row of a voice nobody named yet.

@@ -39,7 +39,7 @@ The payload carries `source`, `meetingID`, `onlyChanged`, `lineCount`, `changedL
 | `muesli-native/sources/muesli-cli/dictionary-command.swift` | Shared | line 283: applySource takes exactly one source |
 | `muesli-native/sources/muesli-cli/dictionary-command.swift` | Shared | line 299: apply runs the line rule over the text and builds the payload |
 | `muesli-native/sources/muesli-cli/dictionary-command.swift` | Shared | line 348: typedText drops a leading byte order mark and reads CRLF and CR as LF |
-| `muesli-native/sources/muesli-cli/dictionary-command.swift` | Shared | line 363: lineCount counts the lines as an editor does |
+| `muesli-native/sources/muesli-cli/dictionary-command.swift` | Shared | line 89: lineCount counts the lines as an editor does |
 | `muesli-native/sources/muesli-cli/dictionary-command.swift` | Shared | line 371: meetingTranscript reads a stored transcript without the schema upgrade |
 | `muesli-native/sources/muesli-cli/dictionary-command.swift` | Shared | line 59: DictionaryApplyRow is one replacement with its line |
 | `muesli-native/sources/muesli-core/meeting-transcript-dictionary.swift` | Shared | line 107: applyReporting keeps each timestamp and speaker label and records each match with its line |

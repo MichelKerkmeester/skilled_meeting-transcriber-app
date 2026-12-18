@@ -34,7 +34,7 @@ The write is the one `dictionary add` describes: a dated backup, a swap only of 
 | File | Layer | Role |
 |---|---|---|
 | `muesli-native/sources/muesli-cli/dictionary-command.swift` | Handler | line 1243: DictionaryRemoveCommand declares the command, its word or id arguments and the dry run flag |
-| `muesli-native/sources/muesli-cli/dictionary-command.swift` | Shared | line 873: removing finds each word and drops it from the list |
+| `muesli-native/sources/muesli-cli/dictionary-command.swift` | Shared | line 878: removing finds each word and drops it from the list |
 | `muesli-native/sources/muesli-cli/dictionary-command.swift` | Shared | line 497: commit writes the change with a backup and checks it stayed |
 | `muesli-native/sources/muesli-core/dictionary-browser.swift` | Shared | line 306: removing drops the chosen ids, as the screen's delete does |
 

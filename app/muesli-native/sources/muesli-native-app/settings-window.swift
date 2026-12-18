@@ -1,7 +1,7 @@
 // ───────────────────────────────────────────────────────────────
 // MODULE: Settings Window
 // ───────────────────────────────────────────────────────────────
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: Apache-2.0
 // Settings, Models, Shortcuts and About live in one separate window, as Raycast's settings do.
 // It has a toolbar of tabs with a search over every setting, Command-comma opens it, Escape or
 // Command-W closes it, and it shows the last tab again on the next open. The main window keeps the

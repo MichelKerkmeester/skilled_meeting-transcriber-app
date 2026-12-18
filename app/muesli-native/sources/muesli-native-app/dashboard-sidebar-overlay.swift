@@ -1,7 +1,7 @@
 // ───────────────────────────────────────────────────────────────
 // MODULE: Dashboard Sidebar Overlay
 // ───────────────────────────────────────────────────────────────
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: Apache-2.0
 // The compact-mode sidebar overlay: a theme scrim over the detail and the full sidebar on a
 // raised surface with the floating shadow, above the rail and detail in the window's z order.
 import AppKit

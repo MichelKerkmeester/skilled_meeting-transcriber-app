@@ -1,7 +1,7 @@
 // ───────────────────────────────────────────────────────────────
 // MODULE: Chat Model Picker
 // ───────────────────────────────────────────────────────────────
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: Apache-2.0
 // The model picker of a chat, built as the Menu panel with a field: models grouped by
 // provider, each with its capability badges, filtered as one types. Return chooses a model for
 // this chat, Command-Return makes it the default for new chats and Right opens its settings
