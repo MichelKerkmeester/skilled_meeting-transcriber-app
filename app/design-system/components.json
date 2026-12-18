@@ -196,7 +196,7 @@
       "readme": "README.md#stored-icon",
       "html": "muesli-design-system.html#stored-icon",
       "page": "components/stored-icon.md",
-      "gallery": "stored-icon"
+      "gallery": "phosphor-icons"
     },
     {
       "name": "Key cap",
@@ -379,7 +379,9 @@
       "parts": [],
       "model": [],
       "readme": "README.md#form-section-header",
-      "html": "muesli-design-system.html#form-section-header"
+      "html": "muesli-design-system.html#form-section-header",
+      "page": "components/form-section-header.md",
+      "gallery": "form-parts"
     },
     {
       "name": "Callout",
@@ -403,7 +405,9 @@
       "parts": [],
       "model": [],
       "readme": "README.md#callout",
-      "html": "muesli-design-system.html#callout"
+      "html": "muesli-design-system.html#callout",
+      "page": "components/callout.md",
+      "gallery": "form-parts"
     },
     {
       "name": "Tag group",
@@ -440,7 +444,9 @@
         "MuesliTagGroupLogic"
       ],
       "readme": "README.md#tag-group",
-      "html": "muesli-design-system.html#tag-group"
+      "html": "muesli-design-system.html#tag-group",
+      "page": "components/tag-group.md",
+      "gallery": "form-parts"
     },
     {
       "name": "Popover title",
@@ -455,7 +461,9 @@
       "parts": [],
       "model": [],
       "readme": "README.md#popover-title",
-      "html": "muesli-design-system.html#popover-title"
+      "html": "muesli-design-system.html#popover-title",
+      "page": "components/popover-title.md",
+      "gallery": "form-parts"
     },
     {
       "name": "Segmented control",
@@ -525,7 +533,9 @@
         "MuesliUnderlineTabsLogic"
       ],
       "readme": "README.md#underline-tabs",
-      "html": "muesli-design-system.html#underline-tabs"
+      "html": "muesli-design-system.html#underline-tabs",
+      "page": "components/underline-tabs.md",
+      "gallery": "underline-tabs"
     },
     {
       "name": "Toolbar tabs",
@@ -558,7 +568,9 @@
         "MuesliToolbarTabsKeys"
       ],
       "readme": "README.md#toolbar-tabs",
-      "html": "muesli-design-system.html#toolbar-tabs"
+      "html": "muesli-design-system.html#toolbar-tabs",
+      "page": "components/toolbar-tabs.md",
+      "gallery": "toolbar-tabs"
     },
     {
       "name": "Stepped slider",
@@ -583,7 +595,9 @@
         "MuesliSteppedSliderLogic"
       ],
       "readme": "README.md#stepped-slider",
-      "html": "muesli-design-system.html#stepped-slider"
+      "html": "muesli-design-system.html#stepped-slider",
+      "page": "components/stepped-slider.md",
+      "gallery": "stepped-slider"
     },
     {
       "name": "Search field",
@@ -837,7 +851,9 @@
         "MuesliMenuPanelLayout"
       ],
       "readme": "README.md#pull-down-button",
-      "html": "muesli-design-system.html#pull-down-button"
+      "html": "muesli-design-system.html#pull-down-button",
+      "page": "components/pull-down-button.md",
+      "gallery": "form-parts"
     },
     {
       "name": "Menu trigger",
@@ -868,7 +884,9 @@
         "MuesliMenuPanelLayout"
       ],
       "readme": "README.md#menu-trigger",
-      "html": "muesli-design-system.html#menu-trigger"
+      "html": "muesli-design-system.html#menu-trigger",
+      "page": "components/menu-trigger.md",
+      "gallery": "form-parts"
     },
     {
       "name": "Context menu",
@@ -900,7 +918,9 @@
         "MuesliMenuPanelModel"
       ],
       "readme": "README.md#context-menu",
-      "html": "muesli-design-system.html#context-menu"
+      "html": "muesli-design-system.html#context-menu",
+      "page": "components/context-menu.md",
+      "gallery": "action-panel"
     },
     {
       "name": "Editable table",
@@ -967,7 +987,9 @@
       ],
       "readme": "README.md#editable-table",
       "html": "muesli-design-system.html#editable-table",
-      "note": "The Root view renders the shared header over a page's rows; each page still composes the cell and group parts."
+      "note": "The Root view renders the shared header over a page's rows; each page still composes the cell and group parts.",
+      "page": "components/editable-table.md",
+      "gallery": "inline-table-parts"
     },
     {
       "name": "Tile grid",
@@ -1000,7 +1022,9 @@
         "MuesliTileGridLayout"
       ],
       "readme": "README.md#tile-grid",
-      "html": "muesli-design-system.html#tile-grid"
+      "html": "muesli-design-system.html#tile-grid",
+      "page": "components/tile-grid.md",
+      "gallery": "tile-grid"
     },
     {
       "name": "Slider",
@@ -1022,7 +1046,9 @@
       ],
       "model": [],
       "readme": "README.md#slider",
-      "html": "muesli-design-system.html#slider"
+      "html": "muesli-design-system.html#slider",
+      "page": "components/slider.md",
+      "gallery": "folder-browser-parts"
     },
     {
       "name": "Sort chip",
@@ -1039,7 +1065,9 @@
       "parts": [],
       "model": [],
       "readme": "README.md#sort-chip",
-      "html": "muesli-design-system.html#sort-chip"
+      "html": "muesli-design-system.html#sort-chip",
+      "page": "components/sort-chip.md",
+      "gallery": "folder-browser-parts"
     },
     {
       "name": "Folder tile",
@@ -1077,7 +1105,9 @@
       "parts": [],
       "model": [],
       "readme": "README.md#folder-tile",
-      "html": "muesli-design-system.html#folder-tile"
+      "html": "muesli-design-system.html#folder-tile",
+      "page": "components/folder-tile.md",
+      "gallery": "folder-tile"
     },
     {
       "name": "Columns browser",
@@ -1145,7 +1175,9 @@
         "FolderBrowserHistory"
       ],
       "readme": "README.md#path-bar",
-      "html": "muesli-design-system.html#path-bar"
+      "html": "muesli-design-system.html#path-bar",
+      "page": "components/path-bar.md",
+      "gallery": "folder-browser-parts"
     },
     {
       "name": "Avatar stack",
@@ -1221,7 +1253,9 @@
         "MuesliMenuTriggerLogic"
       ],
       "readme": "README.md#pop-up-button",
-      "html": "muesli-design-system.html#pop-up-button"
+      "html": "muesli-design-system.html#pop-up-button",
+      "page": "components/pop-up-button.md",
+      "gallery": "pop-up-button"
     },
     {
       "name": "Date field",
@@ -1252,7 +1286,9 @@
         "MuesliCalendarLogic"
       ],
       "readme": "README.md#date-field",
-      "html": "muesli-design-system.html#date-field"
+      "html": "muesli-design-system.html#date-field",
+      "page": "components/date-field.md",
+      "gallery": "date-field"
     },
     {
       "name": "Calendar",
@@ -1278,7 +1314,9 @@
         "MuesliDatePickerModel"
       ],
       "readme": "README.md#calendar",
-      "html": "muesli-design-system.html#calendar"
+      "html": "muesli-design-system.html#calendar",
+      "page": "components/calendar.md",
+      "gallery": "calendar"
     },
     {
       "name": "Sidebar",
@@ -1320,7 +1358,9 @@
         "DashboardSidebarCommand"
       ],
       "readme": "README.md#sidebar",
-      "html": "muesli-design-system.html#sidebar"
+      "html": "muesli-design-system.html#sidebar",
+      "page": "components/sidebar.md",
+      "gallery": "sidebar"
     },
     {
       "name": "Sidebar overlay",
@@ -1349,7 +1389,9 @@
         "DashboardSidebarPresentation"
       ],
       "readme": "README.md#sidebar-overlay",
-      "html": "muesli-design-system.html#sidebar-overlay"
+      "html": "muesli-design-system.html#sidebar-overlay",
+      "page": "components/sidebar-overlay.md",
+      "gallery": "sidebar-overlay"
     },
     {
       "name": "Overlay dismiss layer",
@@ -1372,7 +1414,9 @@
         "MuesliOverlayDismissGeometry"
       ],
       "readme": "README.md#overlay-dismiss-layer",
-      "html": "muesli-design-system.html#overlay-dismiss-layer"
+      "html": "muesli-design-system.html#overlay-dismiss-layer",
+      "page": "components/overlay-dismiss-layer.md",
+      "gallery": "action-panel"
     },
     {
       "name": "Text area",

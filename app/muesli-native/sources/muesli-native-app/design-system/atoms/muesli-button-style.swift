@@ -102,22 +102,31 @@ struct MuesliButtonChrome: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.colorSchemeContrast) private var colorSchemeContrast
     @Environment(\.muesliZoomExempt) private var exempt
-    @Environment(\.muesliForcedControlState) private var forcedState
+    @Environment(\.muesliForcedInteractionState) private var forcedInteraction
     /// Actual size under the notch, floating panels and guides; the main window zoom elsewhere.
     private var m: MuesliMetrics { exempt ? .fixed : .live }
     @State private var isHovered = false
 
     private var state: MuesliControlState {
-        if let forcedState { return forcedState }
+        if let forced = forcedInteraction {
+            switch forced {
+            case .rest: return .rest
+            case .hover, .focused, .selected: return .highlighted
+            case .pressed: return .pressed
+            case .disabled: return .disabled
+            }
+        }
         return MuesliControlState(
             isEnabled: isEnabled,
             isPressed: configuration.isPressed,
-            isHighlighted: isHovered || isFocused
+            isHighlighted: isHovered || showsFocus
         )
     }
 
+    private var showsFocus: Bool { isFocused || forcedInteraction == .focused }
+
     private var isStyleEnabled: Bool {
-        isEnabled && forcedState != .disabled
+        isEnabled && forcedInteraction != .disabled
     }
 
     /// Fixed per button, so the layer structure never changes with state or appearance.
@@ -167,7 +176,7 @@ struct MuesliButtonChrome: View {
             }
             .overlay {
                 // Quiet controls use fills for hover/press; only keyboard focus draws a ring.
-                if isFocused && isStyleEnabled {
+                if showsFocus && isStyleEnabled {
                     shape.strokeBorder(MuesliTheme.accentText, lineWidth: m.rem(2))
                         .allowsHitTesting(false)
                 } else if bordered {

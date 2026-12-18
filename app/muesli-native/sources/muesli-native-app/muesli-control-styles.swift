@@ -148,19 +148,6 @@ enum MuesliControlState: Equatable {
     }
 }
 
-private struct MuesliForcedControlStateKey: EnvironmentKey {
-    static let defaultValue: MuesliControlState? = nil
-}
-
-extension EnvironmentValues {
-    /// A fixed control state for the screenshot reference, which cannot hover or press a view.
-    /// Nil follows the pointer and keyboard; render pages set it for rest, hover and pressed proof.
-    var muesliForcedControlState: MuesliControlState? {
-        get { self[MuesliForcedControlStateKey.self] }
-        set { self[MuesliForcedControlStateKey.self] = newValue }
-    }
-}
-
 // MARK: - 13. VIEW ROW ACTIVATION
 extension View {
     /// Keyboard and VoiceOver activation for a gesture-driven row that cannot become a Button

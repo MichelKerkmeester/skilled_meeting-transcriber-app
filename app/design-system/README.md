@@ -1720,47 +1720,67 @@ Swift: `MuesliSidePanel(title:closeLabel:docks:onClose:content:footer:)` in `mue
 
 ### Component pages
 
-Each shared component has a standalone page under [`components/`](./components/) that follows [`component-entry-template.md`](./component-entry-template.md): purpose and reference, anatomy, variants and sizes, states, keyboard and accessibility, and usage. The pages are grouped by tier:
+Each shared component has a standalone page under [`components/`](./components/) that follows [`component-entry-template.md`](./component-entry-template.md): purpose and reference, anatomy, variants and sizes, states, keyboard and accessibility, and usage. The pages are grouped by tier. The render sheet and `DesignSystemCatalogTests` prove every listed component keeps a picture and a page.
 
-**Atoms**
+**Tier 1: Atoms and single components**
 
+- [Action bar](./components/action-bar.md)
+- [Avatar](./components/avatar.md)
+- [Badge](./components/badge.md)
 - [Button](./components/button.md)
+- [Callout](./components/callout.md)
+- [Card](./components/card.md)
+- [Divider](./components/divider.md)
+- [Empty state](./components/empty-state.md)
+- [Field](./components/field.md)
+- [Floating glass button](./components/floating-glass-button.md)
+- [Folder tile](./components/folder-tile.md)
+- [Form section header](./components/form-section-header.md)
+- [Icon](./components/icon.md)
 - [Icon button](./components/icon-button.md)
 - [Icon label](./components/icon-label.md)
-- [Floating glass button](./components/floating-glass-button.md)
-- [Text button](./components/text-button.md)
-- [Badge](./components/badge.md)
-- [Field](./components/field.md)
-- [Switch](./components/switch.md)
 - [Key cap](./components/key-cap.md)
-- [Shortcut hint](./components/shortcut-hint.md)
-- [Avatar](./components/avatar.md)
-- [Divider](./components/divider.md)
-- [Icon](./components/icon.md)
-- [Stored icon](./components/stored-icon.md)
-
-**Molecules**
-
+- [Keyed segments](./components/keyed-segments.md)
 - [List row](./components/list-row.md)
-- [Selection plate](./components/selection-plate.md)
+- [List screen](./components/list-screen.md)
 - [List section header](./components/section-header.md)
-- [Pane header](./components/pane-header.md)
-- [Search bar](./components/search-bar.md)
-- [Search field](./components/search-field.md)
-- [Scope chip](./components/scope-chip.md)
 - [Menu label](./components/menu-label.md)
 - [Notice](./components/notice.md)
-- [Empty state](./components/empty-state.md)
-- [Setting row](./components/setting-row.md)
-- [Setting control](./components/setting-control.md)
-
-**Organisms**
-
-- [Card](./components/card.md)
-- [Action bar](./components/action-bar.md)
-- [Action panel](./components/action-panel.md)
+- [Overlay dismiss layer](./components/overlay-dismiss-layer.md)
+- [Pane header](./components/pane-header.md)
 - [Player controls](./components/player-controls.md)
-- [List screen](./components/list-screen.md)
+- [Pop-up button](./components/pop-up-button.md)
+- [Popover title](./components/popover-title.md)
+- [Scope chip](./components/scope-chip.md)
+- [Search bar](./components/search-bar.md)
+- [Search field](./components/search-field.md)
+- [Segmented switch](./components/segmented-switch.md)
+- [Selection plate](./components/selection-plate.md)
+- [Setting control](./components/setting-control.md)
+- [Shortcut hint](./components/shortcut-hint.md)
+- [Slider](./components/slider.md)
+- [Sort chip](./components/sort-chip.md)
+- [Stepped slider](./components/stepped-slider.md)
+- [Stored icon](./components/stored-icon.md)
+- [Switch](./components/switch.md)
+- [Tag group](./components/tag-group.md)
+- [Text button](./components/text-button.md)
+- [Underline tabs](./components/underline-tabs.md)
+
+**Tier 2: Collections and overlays**
+
+- [Action panel](./components/action-panel.md)
+- [Calendar](./components/calendar.md)
+- [Context menu](./components/context-menu.md)
+- [Date field](./components/date-field.md)
+- [Editable table](./components/editable-table.md)
+- [Menu trigger](./components/menu-trigger.md)
+- [Path bar](./components/path-bar.md)
+- [Pull-down button](./components/pull-down-button.md)
+- [Sidebar](./components/sidebar.md)
+- [Sidebar overlay](./components/sidebar-overlay.md)
+- [Tile grid](./components/tile-grid.md)
+- [Toolbar tabs](./components/toolbar-tabs.md)
 
 ## 5. SOURCE OF TRUTH
 

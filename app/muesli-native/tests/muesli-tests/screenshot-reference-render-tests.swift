@@ -2164,7 +2164,148 @@ private struct GallerySearchBar: View {
 }
 
 @MainActor
+private struct GalleryKeyedSegments: View {
+    @State private var selection = "Notes"
+    var body: some View {
+        MuesliKeyedSegments(options: ["Notes", "Transcript"], selection: $selection,
+                            accessibilityLabel: "Pane", title: { $0 },
+                            shortcut: { $0 == "Notes" ? MuesliShortcut(key: .character("1"), .command) : MuesliShortcut("2", .command) })
+    }
+}
+
+@MainActor
+private struct GalleryUnderlineTabs: View {
+    @State private var selection = "Notes"
+    var body: some View {
+        MuesliUnderlineTabs(options: ["Notes", "Transcript", "Actions"], selection: $selection,
+                            accessibilityLabel: "Meeting tabs", title: { $0 },
+                            shortcut: { $0 == "Notes" ? MuesliShortcut("1", .command) : nil })
+    }
+}
+
+@MainActor
+private struct GalleryToolbarTabs: View {
+    @State private var selection = "general"
+    var body: some View {
+        MuesliToolbarTabs(tabs: [
+            MuesliToolbarTab(id: "general", title: "General", symbol: "gear"),
+            MuesliToolbarTab(id: "meetings", title: "Meetings", symbol: "waveform", badge: .count(3)),
+            MuesliToolbarTab(id: "dictation", title: "Dictation", symbol: "microphone", badge: .dot(accessibilityLabel: "Update available")),
+        ], selection: $selection, accessibilityLabel: "Settings tabs")
+    }
+}
+
+@MainActor
+private struct GallerySteppedSlider: View {
+    @State private var selection: String? = "medium"
+    var body: some View {
+        MuesliSteppedSlider(label: "Effort", steps: [
+            .init(value: "low", title: "Low"),
+            .init(value: "medium", title: "Medium"),
+            .init(value: "high", title: "High"),
+        ], selection: $selection)
+    }
+}
+
+@MainActor
+private struct GalleryPopUpButton: View {
+    var body: some View {
+        HStack(spacing: 12) {
+            MuesliPopUpButton(itemID: "gallery-popup", label: "Language",
+                              choices: [MuesliAction(id: "en", title: "English", symbol: ""), MuesliAction(id: "nl", title: "Dutch", symbol: "")],
+                              selectedIndex: 0, width: 140, onSelect: { _ in })
+            MuesliPopUpButton(itemID: "gallery-popup-disabled", label: "Disabled",
+                              choices: [MuesliAction(id: "a", title: "Unavailable", symbol: "")], selectedIndex: 0, width: 140,
+                              isEnabled: false, onSelect: { _ in })
+        }
+    }
+}
+
+private struct GalleryTile: Identifiable {
+    let id: String
+    let title: String
+}
+
+@MainActor
+private struct GalleryTileGrid: View {
+    @State private var selection: String? = "b"
+    private let items = [GalleryTile(id: "a", title: "Dailies"), GalleryTile(id: "b", title: "Clients"), GalleryTile(id: "c", title: "Team")]
+    var body: some View {
+        MuesliTileGrid(items: items, selection: $selection, columns: 3, itemWidth: 120,
+                       accessibilityLabel: { $0.title },
+                       media: { item, _ in
+                           RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium)
+                               .fill(MuesliTheme.listIron)
+                               .frame(height: rem(70))
+                       },
+                       label: { item, _ in Text(item.title).font(MuesliTheme.callout()) },
+                       meta: { _, _ in Text("2 meetings").font(MuesliTheme.metadata()) },
+                       onOpen: { _ in })
+    }
+}
+
+@MainActor
+private struct GalleryDateField: View {
+    @State private var date = Date(timeIntervalSince1970: 1_760_000_000)
+    var body: some View {
+        MuesliDateField(itemID: "gallery-date", label: "Start date", selection: $date, width: 150,
+                        locale: Locale(identifier: "en_150"), now: { Date(timeIntervalSince1970: 1_760_000_000) })
+    }
+}
+
+@MainActor
+private struct GalleryCalendarPanel: View {
+    @State private var model = MuesliDatePickerModel(selection: Date(timeIntervalSince1970: 1_760_000_000),
+                                                     locale: Locale(identifier: "en_150"),
+                                                     now: { Date(timeIntervalSince1970: 1_760_000_000) })
+    var body: some View {
+        MuesliCalendarPanelView(model: model)
+            .padding(MuesliTheme.spacing12)
+            .background(MuesliTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium))
+    }
+}
+
+@MainActor
+private struct GallerySidebarOverlay: View {
+    var body: some View {
+        DashboardSidebarOverlay(isOpen: true, titlebarHeight: 0, protectedWidth: 0, onDismiss: { _ in }) {
+            Text("Sidebar overlay").font(MuesliTheme.body()).foregroundStyle(MuesliTheme.textPrimary)
+                .padding()
+        }
+        .frame(width: 320, height: 260)
+        .background(MuesliTheme.backgroundBase)
+    }
+}
+
+@MainActor
 enum ComponentCatalog {
+    private static let forcedStates: [MuesliForcedInteractionState] = [.rest, .hover, .pressed, .focused, .disabled, .selected]
+
+    private static func stateName(_ state: MuesliForcedInteractionState) -> String {
+        switch state {
+        case .rest: return "rest"
+        case .hover: return "hover"
+        case .pressed: return "pressed"
+        case .focused: return "focused"
+        case .disabled: return "disabled"
+        case .selected: return "selected"
+        }
+    }
+
+    private static func forcedRow<Content: View>(_ label: String,
+                                                  @ViewBuilder _ content: @escaping () -> Content) -> AnyView {
+        AnyView(HStack(spacing: 10) {
+            ForEach(forcedStates, id: \.self) { state in
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(stateName(state))
+                        .font(.system(size: 10, design: .monospaced))
+                        .foregroundStyle(MuesliTheme.textTertiary)
+                    content()
+                        .environment(\.muesliForcedInteractionState, state)
+                }
+            }
+        })
+    }
     /// One labeled state of a component, the label in a narrow column on the left.
     private struct StateRow<Content: View>: View {
         let label: String
@@ -2202,7 +2343,7 @@ enum ComponentCatalog {
     /// forced control state the screenshot harness cannot hover.
     private static let todayActionBandWidth: CGFloat = 754
 
-    private static func todayActionBand(forced: MuesliControlState?, isRecordingActive: Bool = true) -> AnyView {
+    private static func todayActionBand(forced: MuesliForcedInteractionState?, isRecordingActive: Bool = true) -> AnyView {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = TimeZone(identifier: "UTC")!
         let now = calendar.date(from: DateComponents(year: 2026, month: 12, day: 15, hour: 10, minute: 30))!
@@ -2242,7 +2383,7 @@ enum ComponentCatalog {
             onToggleFinished: {}
         )
         guard let forced else { return AnyView(band) }
-        return AnyView(band.environment(\.muesliForcedControlState, forced))
+        return AnyView(band.environment(\.muesliForcedInteractionState, forced))
     }
 
     /// A snapshot of the real stop warning alert built by the controller, captured through
@@ -2277,7 +2418,7 @@ enum ComponentCatalog {
             (.destructiveTinted, "destructiveTinted"), (.quiet, "quiet"),
         ]
         return [
-            gallery("buttons", "Every button kind, enabled and disabled") { _ in
+            gallery("buttons", "Every button kind at rest and disabled, the size ladder, and the rest, hover, pressed, focused, disabled and selected states on primary and secondary buttons") { _ in
                 AnyView(VStack(alignment: .leading, spacing: 10) {
                     ForEach(kinds, id: \.1) { kind in
                         row(kind.1) {
@@ -2292,6 +2433,19 @@ enum ComponentCatalog {
                             }
                         }
                     }
+                    row("sizes") {
+                        HStack(spacing: 8) {
+                            Button {} label: { Text("Compact").padding(.horizontal, 8) }.buttonStyle(.muesli(.primary, size: .compact))
+                            Button {} label: { Text("Regular").padding(.horizontal, 12) }.buttonStyle(.muesli(.primary, size: .regular))
+                            Button {} label: { Text("Large").padding(.horizontal, 16) }.buttonStyle(.muesli(.primary, size: .large))
+                        }
+                    }
+                    row("states, primary") { forcedRow("primary") {
+                        Button {} label: { Text("Primary").padding(.horizontal, 12).frame(minHeight: 28) }.buttonStyle(.muesli(.primary))
+                    } }
+                    row("states, secondary") { forcedRow("secondary") {
+                        Button {} label: { Text("Secondary").padding(.horizontal, 12).frame(minHeight: 28) }.buttonStyle(.muesli(.secondary))
+                    } }
                 })
             },
             gallery("button-shapes", "Button shapes: rounded, capsule, circle") { _ in
@@ -2302,11 +2456,12 @@ enum ComponentCatalog {
                     row("row, flat") { Button {} label: { Text("Full-width row").frame(maxWidth: .infinity, alignment: .leading).padding(8) }.buttonStyle(.muesli(.quiet, compresses: false)) }
                 })
             },
-            gallery("text-button", "Text-only action") { _ in
+            gallery("text-button", "Text-only action: caption, body and disabled, plus rest, hover, pressed, focused, disabled and selected states") { _ in
                 AnyView(VStack(alignment: .leading, spacing: 10) {
                     row("caption") { MuesliTextButton("Check again") {} }
                     row("body") { MuesliTextButton("Manage key", font: MuesliTheme.body(), color: MuesliTheme.accentText) {} }
                     row("disabled") { MuesliTextButton("Sign out") {}.disabled(true) }
+                    row("states") { forcedRow("text") { MuesliTextButton("Check again") {} } }
                 })
             },
             gallery("field", "Text field: placeholder, value, focused, invalid, with a symbol") { _ in
@@ -2319,7 +2474,7 @@ enum ComponentCatalog {
                     row("trailing aligned") { TextField("", text: .constant("250")).textFieldStyle(.plain).muesliField(nil, value: "250", isFocused: false, trailingAligned: true, accessibilityLabel: "Delay").frame(width: 80) }
                 })
             },
-            gallery("switch", "Switches: on, off, disabled on and off, small, compact on and off") { _ in
+            gallery("switch", "Switches: on, off, disabled on and off, small, compact on and off, and rest, hover, pressed, focused, disabled and selected states") { _ in
                 AnyView(VStack(alignment: .leading, spacing: 10) {
                     row("on") { Toggle("", isOn: .constant(true)).labelsHidden().toggleStyle(.muesliSwitch) }
                     row("off") { Toggle("", isOn: .constant(false)).labelsHidden().toggleStyle(.muesliSwitch) }
@@ -2328,6 +2483,7 @@ enum ComponentCatalog {
                     row("small") { Toggle("", isOn: .constant(true)).labelsHidden().toggleStyle(.muesliSwitch).controlSize(.small) }
                     row("compact on") { Toggle("Compact", isOn: .constant(true)).labelsHidden().toggleStyle(.muesliCompactSwitch) }
                     row("compact off") { Toggle("Compact", isOn: .constant(false)).labelsHidden().toggleStyle(.muesliCompactSwitch) }
+                    row("states") { forcedRow("switch") { Toggle("", isOn: .constant(true)).labelsHidden().toggleStyle(.muesliSwitch) } }
                 })
             },
             gallery("segmented-switch", "Segmented control: regular, compact, with symbols, tinted, disabled, keyed") { _ in
@@ -2472,7 +2628,7 @@ enum ComponentCatalog {
                     onSelect: { _ in }
                 ).padding(.vertical, 8))
             },
-            gallery("meeting-row", "Meeting rows, unselected, selected and with a saved recording", width: 760) { fixture in
+            gallery("meeting-row", "Meeting rows, unselected, selected and with a saved recording, plus rest, hover, pressed, focused, disabled and selected states", width: 760) { fixture in
                 let saved = fixture.meeting(fixture.playerMeetingID)
                 let rows = Array(fixture.appState.meetingRows.prefix(2)) + (saved.map { [$0] } ?? [])
                 return AnyView(VStack(alignment: .leading, spacing: 10) {
@@ -2488,9 +2644,16 @@ enum ComponentCatalog {
                             )
                         }
                     }
+                    if let first = rows.first {
+                        row("states") { forcedRow("row") {
+                            MuesliListRow(icon: MeetingsListLogic.icon(for: first), title: first.title,
+                                          accessories: MeetingsListLogic.accessories(for: first, folderName: nil), isSelected: false,
+                                          onSelect: {}, onActivate: {})
+                        } }
+                    }
                 })
             },
-            gallery("action-bar", "The bottom action bar of a list, with and without a toast, with a notice, and the key caps", width: 760) { fixture in
+            gallery("action-bar", "The bottom action bar of a list, with and without a toast, with a notice, the key caps and rest, hover, pressed, focused, disabled and selected states", width: 760) { fixture in
                 AnyView(VStack(alignment: .leading, spacing: 10) {
                     row("count") {
                         MuesliActionBar(title: "Meetings", detail: "8 meetings", primaryLabel: "Open meeting", onAsk: {}, onActions: {})
@@ -2511,6 +2674,9 @@ enum ComponentCatalog {
                             }
                         }
                     }
+                    row("states") { forcedRow("bar") {
+                        MuesliActionBar(title: "Meetings", detail: "8 meetings", primaryLabel: "Open meeting", onAsk: {}, onActions: {})
+                    } }
                 })
             },
             gallery("action-panel", "The action panel: sections, icons, shortcuts and a destructive action", width: 400) { _ in
@@ -2794,7 +2960,7 @@ enum ComponentCatalog {
             },
             gallery("today-card-action-rows-hover", "Today card action rows forced to hover: 6 percent fill on the live Stop row and the upcoming Join only row", width: 960) { _ in
                 AnyView(VStack(alignment: .leading, spacing: 10) {
-                    row("hover") { todayActionBand(forced: .highlighted) }
+                    row("hover") { todayActionBand(forced: .hover) }
                 })
             },
             gallery("today-card-action-rows-pressed", "Today card action rows forced to pressed: 11 percent fill and 2 percent compression on the live Stop row and the upcoming Join only row", width: 960) { _ in
@@ -2813,7 +2979,7 @@ enum ComponentCatalog {
                 AnyView(alertPreview(MuesliController.discardAlert(for: MeetingDiscardSheet(
                     kind: .processing, meetingTitle: "Fixture standup")).alert))
             },
-            gallery("icon-button", "Icon buttons: every size and tone, quiet enabled and disabled") { _ in
+            gallery("icon-button", "Icon buttons: every size and tone, quiet enabled and disabled, plus rest, hover, pressed, focused, disabled and selected") { _ in
                 AnyView(VStack(alignment: .leading, spacing: 10) {
                     ForEach([MuesliIconButtonStyle.Size.compact, .regular, .large], id: \.self) { size in
                         row("size \(size)") {
@@ -2826,6 +2992,7 @@ enum ComponentCatalog {
                             }
                         }
                     }
+                    row("states") { forcedRow("icon") { Button {} label: { MuesliIcon(.plus, size: MuesliTheme.glyphMedium) }.buttonStyle(.muesliIcon()) } }
                 })
             },
             gallery("icon-label", "Icon labels at the three control sizes") { _ in
@@ -2938,8 +3105,26 @@ enum ComponentCatalog {
                     row("playing") { MuesliPlayerControls(isPlaying: true, isEnabled: true, onTogglePlayback: {}, onSkipBack: {}, onSkipForward: {}) }
                     row("paused") { MuesliPlayerControls(isPlaying: false, isEnabled: true, onTogglePlayback: {}, onSkipBack: {}, onSkipForward: {}) }
                     row("disabled") { MuesliPlayerControls(isPlaying: false, isEnabled: false, onTogglePlayback: {}, onSkipBack: {}, onSkipForward: {}) }
+                    row("states") { forcedRow("play") {
+                        MuesliPlayerControls(isPlaying: false, isEnabled: true, onTogglePlayback: {}, onSkipBack: {}, onSkipForward: {})
+                    } }
                 })
             },
+            gallery("floating-glass-button", "Floating glass button: rest, hover, pressed, focused, disabled and selected states") { _ in
+                AnyView(forcedRow("glass") {
+                    Button {} label: { Text("Sidebar").padding(.horizontal, 12).frame(minHeight: 28) }
+                        .buttonStyle(MuesliFloatingGlassButtonStyle())
+                })
+            },
+            gallery("keyed-segments", "Keyed segments with number key caps") { _ in AnyView(GalleryKeyedSegments()) },
+            gallery("underline-tabs", "Underline tabs with a selected tab and shortcut cap") { _ in AnyView(GalleryUnderlineTabs()) },
+            gallery("toolbar-tabs", "Toolbar tabs with a count badge, a dot badge and selection") { _ in AnyView(GalleryToolbarTabs()) },
+            gallery("stepped-slider", "Stepped slider at its middle step") { _ in AnyView(GallerySteppedSlider()) },
+            gallery("pop-up-button", "Pop-up button closed at its current value and disabled") { _ in AnyView(GalleryPopUpButton()) },
+            gallery("tile-grid", "Tile grid with media, label and meta slots") { _ in AnyView(GalleryTileGrid()) },
+            gallery("date-field", "Date field with its calendar button") { _ in AnyView(GalleryDateField()) },
+            gallery("calendar", "Calendar panel with month header, weekday row and day grid") { _ in AnyView(GalleryCalendarPanel()) },
+            gallery("sidebar-overlay", "Sidebar overlay open over a scrim") { _ in AnyView(GallerySidebarOverlay()) },
             gallery("list-screen", "List screen shell: search bar, content and empty action bar", width: 760) { _ in
                 AnyView(
                     MuesliListScreen(search: {

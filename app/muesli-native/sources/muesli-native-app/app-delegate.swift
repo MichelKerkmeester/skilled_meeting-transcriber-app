@@ -8,6 +8,9 @@ import CloudKit
 import Foundation
 import Sparkle
 import MuesliCore
+#if DEBUG
+import SwiftUI
+#endif
 
 // MARK: - 2. APP DELEGATE
 @MainActor
@@ -24,6 +27,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, 
     private var terminationTask: Task<Void, Never>?
     private(set) var updaterController: SPUStandardUpdaterController?
     private let sparkleUpdateDelegate = SparkleUpdateDelegate()
+#if DEBUG
+    private var componentsWindow: NSWindow?
+#endif
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         installStandardEditMenu()
@@ -160,6 +166,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, 
     @objc func showAbout(_ sender: Any?) {
         controller?.openSettings(.about)
     }
+
+#if DEBUG
+    @objc func showComponentsScreen(_ sender: Any?) {
+        if let componentsWindow {
+            componentsWindow.makeKeyAndOrderFront(nil)
+            return
+        }
+        let window = NSWindow(contentViewController: NSHostingController(rootView: ComponentsScreen()))
+        window.title = "Components"
+        window.setContentSize(NSSize(width: 960, height: 720))
+        window.isReleasedWhenClosed = false
+        window.center()
+        componentsWindow = window
+        window.makeKeyAndOrderFront(nil)
+    }
+#endif
 
     @objc func focusSearch(_ sender: Any?) {
         controller?.focusSearchField()
@@ -389,6 +411,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, 
         addDestinationItems(to: viewMenu)
         addSidebarItem(to: viewMenu)
         addZoomItems(to: viewMenu)
+#if DEBUG
+        viewMenu.addItem(.separator())
+        let componentsItem = NSMenuItem(title: "Design System Components", action: #selector(showComponentsScreen(_:)), keyEquivalent: "")
+        componentsItem.target = self
+        viewMenu.addItem(componentsItem)
+#endif
         viewMenuItem.submenu = viewMenu
         mainMenu.addItem(viewMenuItem)
 

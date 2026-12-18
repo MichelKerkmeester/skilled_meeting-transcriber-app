@@ -102,6 +102,10 @@ struct MuesliListRow: View {
     let onSelect: () -> Void
     let onActivate: () -> Void
     @State private var isHovering = false
+    @Environment(\.muesliForcedInteractionState) private var forced
+
+    private var showsSelected: Bool { isSelected || forced == .selected }
+    private var showsHovering: Bool { isHovering || forced == .hover || forced == .pressed }
 
     var body: some View {
         HStack(spacing: rem(10)) {
@@ -143,11 +147,19 @@ struct MuesliListRow: View {
         }
         .padding(.horizontal, rem(10))
         .frame(maxWidth: .infinity, minHeight: rem(avatars == nil ? MuesliListMetrics.rowHeight : MuesliBrowserMetrics.meeting), alignment: .leading)
-        .background(MuesliSelectionPlate(isSelected: isSelected, isHovering: isHovering, radius: rem(7)))
+        .background(MuesliSelectionPlate(isSelected: showsSelected, isHovering: showsHovering, radius: rem(7)))
         .contentShape(Rectangle())
         .onTapGesture(count: 2, perform: onActivate)
         .simultaneousGesture(TapGesture().onEnded { onSelect() })
         .onHover { isHovering = $0 }
+        .opacity(forced == .disabled ? 0.45 : 1)
+        .overlay {
+            if forced == .focused {
+                RoundedRectangle(cornerRadius: rem(7))
+                    .strokeBorder(MuesliTheme.accentText, lineWidth: rem(2))
+                    .allowsHitTesting(false)
+            }
+        }
         .accessibilityElement(children: avatars == nil ? .combine : .contain)
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
         .accessibilityAction(.default, onActivate)

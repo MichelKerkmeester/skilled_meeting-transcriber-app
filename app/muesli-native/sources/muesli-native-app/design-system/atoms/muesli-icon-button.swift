@@ -109,20 +109,33 @@ extension LabelStyle where Self == MuesliIconLabelStyle {
 /// It keeps its circle and shade instead of the button depth lip, because it sits over a waveform.
 struct MuesliPlayerButtonStyle: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.isFocused) private var isFocused
+    @Environment(\.muesliForcedInteractionState) private var forced
     @State private var isHovering = false
+
+    private var isActive: Bool { isEnabled && forced != .disabled }
+    private var isPressed: Bool { forced == .pressed }
+    private var isHovered: Bool { isHovering || forced == .hover || forced == .focused }
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .foregroundStyle(isEnabled ? MuesliTheme.onAccent : MuesliTheme.textTertiary)
+            .foregroundStyle(isActive ? MuesliTheme.onAccent : MuesliTheme.textTertiary)
             .background {
-                Circle().fill(isEnabled ? MuesliTheme.accent : MuesliTheme.surfacePrimary)
+                Circle().fill(isActive ? MuesliTheme.accent : MuesliTheme.surfacePrimary)
                     .overlay {
-                        if isEnabled {
-                            Circle().fill(MuesliTheme.accentStateShade.opacity(configuration.isPressed
-                                ? MuesliTheme.accentShadePressed : (isHovering ? MuesliTheme.accentShadeHover : 0)))
+                        if isActive {
+                            Circle().fill(MuesliTheme.accentStateShade.opacity(configuration.isPressed || isPressed
+                                ? MuesliTheme.accentShadePressed : (isHovered ? MuesliTheme.accentShadeHover : 0)))
                         }
                     }
             }
+            .overlay {
+                if (isFocused || forced == .focused) && isActive {
+                    Circle().strokeBorder(MuesliTheme.accentText, lineWidth: rem(2))
+                        .allowsHitTesting(false)
+                }
+            }
+            .opacity(isActive ? 1 : 0.45)
             .contentShape(Circle())
             .onHover { isHovering = $0 }
     }
