@@ -43,7 +43,7 @@ _memory:
 |-------|-------|
 | **Branch** | `q112` in `~/muesli-recovery/land/q112/src`, from the o109 head `40697b68`, refined on `o112` from the q112 head `62d2c0eb`, then replayed onto the integration head `2a15bfa9` on branch `rb112` in `~/muesli-recovery/land/rb112/src` |
 | **Commits** | Replayed on `rb112` as `cd0c014e` through `a688f1ca`, then `c674cfdf` for the integration refinements, the licence headers and the moved catalog anchors, and `23a75722` for the re-taken renders |
-| **Status** | Rebased onto the integration head, built, gated twice, re-rendered and verified on branch `rb112`, not pushed and not installed |
+| **Status** | Done: closed on 2026-12-18, landed on the integration branch at `5e1fcf6d` after the rebase on `rb112`, built, gated twice and re-rendered; manual and VoiceOver checks in the running app deferred to the operator |
 <!-- /ANCHOR:metadata -->
 
 ---

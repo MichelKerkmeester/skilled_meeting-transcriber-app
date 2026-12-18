@@ -49,11 +49,6 @@
       "acceptance-criteria.md",
       "goal.md",
       "implementation-summary.md",
-      "scratch/gate1.log",
-      "scratch/gate2.log",
-      "scratch/build.log",
-      "scratch/render.log",
-      "scratch/manual.md",
       "app/muesli-native/sources/muesli-native-app/meetings-view.swift",
       "app/muesli-native/sources/muesli-native-app/meetings-list-layout.swift",
       "app/muesli-native/sources/muesli-native-app/meetings-folder-browser.swift",
@@ -62,7 +57,12 @@
       "app/muesli-native/sources/muesli-native-app/muesli-list-components.swift",
       "app/muesli-native/sources/muesli-core/speaker-identity-store.swift",
       "app/muesli-native/sources/muesli-native-app/people-view.swift",
-      "app/muesli-native/sources/muesli-native-app/shortcuts-table-layout.swift"
+      "app/muesli-native/sources/muesli-native-app/shortcuts-table-layout.swift",
+      "scripts/fork.sh",
+      "app/changelog/v0.1.1.0.md",
+      "app/changelog/README.md",
+      "app/ARCHITECTURE.md",
+      "app/fork/markers.json"
     ],
     "entities": [
       {
@@ -99,36 +99,6 @@
         "name": "implementation-summary.md",
         "kind": "doc",
         "path": "implementation-summary.md",
-        "source": "derived"
-      },
-      {
-        "name": "gate1.log",
-        "kind": "file",
-        "path": "scratch/gate1.log",
-        "source": "derived"
-      },
-      {
-        "name": "gate2.log",
-        "kind": "file",
-        "path": "scratch/gate2.log",
-        "source": "derived"
-      },
-      {
-        "name": "build.log",
-        "kind": "file",
-        "path": "scratch/build.log",
-        "source": "derived"
-      },
-      {
-        "name": "render.log",
-        "kind": "file",
-        "path": "scratch/render.log",
-        "source": "derived"
-      },
-      {
-        "name": "manual.md",
-        "kind": "doc",
-        "path": "scratch/manual.md",
         "source": "derived"
       },
       {
@@ -186,6 +156,36 @@
         "source": "derived"
       },
       {
+        "name": "fork.sh",
+        "kind": "script",
+        "path": "scripts/fork.sh",
+        "source": "derived"
+      },
+      {
+        "name": "v0.1.1.0.md",
+        "kind": "doc",
+        "path": "app/changelog/v0.1.1.0.md",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": "app/changelog/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "ARCHITECTURE.md",
+        "kind": "doc",
+        "path": "app/ARCHITECTURE.md",
+        "source": "derived"
+      },
+      {
+        "name": "markers.json",
+        "kind": "config",
+        "path": "app/fork/markers.json",
+        "source": "derived"
+      },
+      {
         "name": "Feature Specification",
         "kind": "proper_noun",
         "path": "spec.md",
@@ -212,7 +212,7 @@
     ],
     "causal_summary": "The Meetings page had two modes behind a Date and Folder switch: a day-grouped list with the Today band, and a Finder-style folder browser that opened in Icons and drew meetings inside folders as page thumbnails",
     "created_at": "2026-12-18T15:00:00Z",
-    "last_save_at": "2026-12-18T21:00:35.509Z",
+    "last_save_at": "2026-12-18T21:34:53.125Z",
     "save_lineage": "description_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -223,13 +223,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:4081bf15d02171e523dc4eb7ecef133d2eb40064dda4190b1ebe4fce949eaf2b",
+    "source_fingerprint": "sha256:2367f477f9de8f464bdfa5b826859abf6a4598e7952bcb17e8892def9f60fc83",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "9983c77b68309eab15634f9ea393e4234888500a5d00dfc4ba57661f8d50cc7e",
+      "spec.md": "e5766be5fdebc8266a9d346832cf0ea9f135c58a3d7edb2c5fd5adcd2d055017",
       "plan.md": "427a480a629f1d41102fc60ce331de431bf4bcc26e35c18ec4c71b5cd88c53f1",
       "tasks.md": "57d4e5e5501e7d968cc456159acf8f4451b5288be8e1212bece5c0f9e9b533eb",
-      "implementation-summary.md": "4dacce6a47b6bc0aeccd2a666a1e625d214290dc5af0f33e7241633d5e15c78d"
+      "implementation-summary.md": "24a02fcd76218b7b06727634539c46193247f006cdc2f0da4f008dad60822155"
     },
     "last_active_child_id": null,
     "last_active_at": null
