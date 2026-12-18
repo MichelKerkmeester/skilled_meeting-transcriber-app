@@ -376,6 +376,8 @@ and `Actions` footer on one `NSAlert`. Use `.stop` for the Stop warning or
 `.discard(sheet)` for either discard state. The existing `MuesliActionPanel`
 renders the Delete group through `MuesliActionSection` and `MuesliActionRow`.
 
+#### Usage rules
+
 - **One order on every surface.** A meeting's actions go: the meeting itself
   (open, copy, ask), Recording with Stop first, then Pause, the capture mode,
   Mark this moment and Record screen, then Organize, then the destructive rows
