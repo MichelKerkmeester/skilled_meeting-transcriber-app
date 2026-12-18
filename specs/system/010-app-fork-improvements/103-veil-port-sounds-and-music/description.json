@@ -1,0 +1,19 @@
+{
+  "specFolder": "system/010-app-fork-improvements/103-veil-port-sounds-and-music",
+  "description": "Veil's sounds and music: a chime synthesizer, system sounds, custom sound files, now-playing from Spotify and Music, and an optional music pause when the overlay opens.",
+  "keywords": [
+    "veil port sounds and music",
+    "phase 103",
+    "veil port"
+  ],
+  "lastUpdated": "2026-12-18T12:00:00.000Z",
+  "specId": "103",
+  "folderSlug": "veil-port-sounds-and-music",
+  "parentChain": [
+    "system",
+    "010-app-fork-improvements"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "1"
+}
