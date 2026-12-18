@@ -171,8 +171,11 @@ if [ -n "$CODE" ]; then
   has "$CODE" "$SRC/muesli-empty-state.swift" "MuesliStoredIcon(symbol: symbol, size: MuesliTheme.glyphDisplay, weight: .display)" || leg=0
   has "$CODE" "$SRC/muesli-list-components.swift" "MuesliStoredIcon(symbol: action.symbol" || leg=0
   has "$CODE" "$SRC/muesli-list-components.swift" "MuesliStoredIcon(symbol: name, size: MuesliTheme.glyphSmall, label: label)" || leg=0
-  has "$CODE" "$SRC/design-system/tokens/muesli-theme.swift" "if let glyph = MuesliGlyphImage.image(forSFSymbol: name, size: glyphSmall)" || leg=0
-  has "$CODE" "$SRC/design-system/tokens/muesli-theme.swift" "MuesliGlyphImage.inked(glyph, NSColor.muesliHex(MuesliTheme.textSecondaryHex))" || leg=0
+  has "$CODE" "$SRC/design-system/tokens/muesli-theme.swift" "guard let glyph = MuesliGlyphImage.image(forSFSymbol: name, size: glyphSmall) else { return nil }" || leg=0
+  has "$CODE" "$SRC/design-system/tokens/muesli-theme.swift" "func menuLabelSymbol(_ name: String, ink: Color = MuesliTheme.textSecondary) -> Image" || leg=0
+  has "$CODE" "$SRC/design-system/tokens/muesli-theme.swift" "return MuesliGlyphImage.inked(glyph, NSColor(ink))" || leg=0
+  has "$CODE" "$SRC/meeting-now-overlay-view.swift" 'menuLabelSymbol("chevron.down", ink: MuesliTheme.onAccent)' || leg=0
+  has "$CODE" "$SRC/meeting-detail-view.swift" 'menuLabelSymbol("chevron.down", ink: MuesliTheme.onAccent)' || leg=0
   has "$CODE" "$SRC/sidebar-view.swift" "MuesliStoredIcon(symbol: icon" || leg=0
   has "$CODE" "$SRC/menu-bar-icon-renderer.swift" "MuesliGlyphImage.image(forSFSymbol: choice, size: 18, accessibilityDescription: name)" || leg=0
   has "$CODE" "$SRC/menu-bar-icon-renderer.swift" "MuesliGlyphImage.image(.waveform, size: displaySize.width," || leg=0
@@ -267,7 +270,7 @@ if [ -n "$CODE" ]; then
   done
   has "$CODE" "$TESTS/ui-polish-convention-tests.swift" "func glyphsUsePhosphorIcons" || leg=0
   has "$CODE" "$TESTS/ui-polish-convention-tests.swift" "func glyphLabelsGoThroughTheIcon" || leg=0
-  for want in "func labelledGlyphsAreRead" "func menuLabelGlyphIsInked" "func describedGlyphImageIsACopy"; do
+  for want in "func labelledGlyphsAreRead" "func menuLabelGlyphIsInked" "func menuLabelGlyphTakesItsLabelInk" "func describedGlyphImageIsACopy"; do
     has "$CODE" "$TESTS/phosphor-icon-tests.swift" "$want" || leg=0
   done
   has "$CODE" "$AI/tests/ai-elements-swift-tests/icon-geometry-tests.swift" "testBadgeKeepsAClearGapFromTheMainGlyph" || leg=0

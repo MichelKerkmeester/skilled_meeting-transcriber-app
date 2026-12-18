@@ -248,7 +248,8 @@ struct DictationsView: View {
                           }, kind: .radio)],
                           keepsSectionTitles: true, help: "Date range", variant: .list) {
             HStack(spacing: rem(4)) {
-                MuesliTheme.menuLabelSymbol("line.3.horizontal.decrease")
+                MuesliTheme.menuLabelSymbol("line.3.horizontal.decrease",
+                                            ink: selectedFilter != .all ? MuesliTheme.accentText : MuesliTheme.textSecondary)
                     .font(.system(size: rem(11)))
                 if selectedFilter != .all {
                     Text(selectedFilter.label)

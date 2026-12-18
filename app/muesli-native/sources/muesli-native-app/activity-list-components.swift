@@ -454,7 +454,8 @@ struct StatlineDateMenu<Filter: Hashable>: View {
         MuesliMenuTrigger(itemID: "statline.date-range", title: "Date range", sections: sections,
                           keepsSectionTitles: true, help: "Date range", variant: .list) {
             HStack(spacing: rem(4)) {
-                MuesliTheme.menuLabelSymbol("line.3.horizontal.decrease")
+                MuesliTheme.menuLabelSymbol("line.3.horizontal.decrease",
+                                            ink: narrowed ? MuesliTheme.accentText : MuesliTheme.textSecondary)
                     .font(.system(size: rem(11)))
                 if narrowed {
                     Text(label(current))

@@ -66,7 +66,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ### Pass/Fail Criteria
 
 - PASS when every shared icon surface draws Phosphor glyphs in the right weight and size, composed badges keep the weak matches meaningful, stored names translate on read with an SF fallback, the custom marks stay custom and About credits Phosphor Icons.
-- FAIL when an SF Symbol or a Lucide glyph appears on a shared surface, a state glyph is drawn in Bold or a line glyph in Fill, a weak match has lost its badge or its badge runs into the main glyph, a menu label glyph is near black, a stored template or menu bar name is rewritten, a custom mark is replaced, or the About notices are missing the Phosphor entry.
+- FAIL when an SF Symbol or a Lucide glyph appears on a shared surface, a state glyph is drawn in Bold or a line glyph in Fill, a weak match has lost its badge or its badge runs into the main glyph, a menu label glyph is near black, the chevron of an accent split button such as Join and transcribe is not in the dark on-accent ink, a stored template or menu bar name is rewritten, a custom mark is replaced, or the About notices are missing the Phosphor entry.
 
 ### Failure Triage
 

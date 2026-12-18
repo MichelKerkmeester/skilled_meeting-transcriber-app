@@ -295,7 +295,7 @@ struct MeetingNowOverlay: View {
                                                    symbol: action.symbolName) { onAction(action) }
                                   })],
                                   keepsSectionTitles: true, help: "More meeting actions", variant: .list) {
-                    MuesliTheme.menuLabelSymbol("chevron.down")
+                    MuesliTheme.menuLabelSymbol("chevron.down", ink: MuesliTheme.onAccent)
                         .foregroundStyle(MuesliTheme.onAccent)
                         .padding(.horizontal, MuesliTheme.spacing8)
                         .frame(minHeight: MuesliTheme.controlHeight)

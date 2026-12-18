@@ -125,7 +125,10 @@ heavier than the title below it. A glyph takes the colour of the text row it sit
 is decorative by default and an icon-only control carries its own accessibility label. A
 glyph that carries meaning on its own, such as a warning mark beside a title, passes its
 `label` to the icon, as Radix's Accessible Icon does, because a label chained after a hidden
-glyph is never read.
+glyph is never read. A glyph in the label of an AppKit-drawn menu goes through
+`MuesliTheme.menuLabelSymbol(_:ink:)`, which inks it in the label's colour role, because the
+menu button ignores the label's foreground style: `onAccent` on an accent split button,
+`accentText` beside accent text and secondary text otherwise.
 
 The twelve glyphs Phosphor has no single equivalent for compose a small badge at the lower
 trailing corner (a `plus`, `gear`, `warning`, question mark, arrow, microphone,

@@ -243,6 +243,42 @@ struct PhosphorIconTests {
         #expect(abs(brightest - 0xB4 / 255.0) < 0.03)
     }
 
+    @Test("A menu label glyph takes the ink of the label it sits in, so it reads on an accent fill")
+    func menuLabelGlyphTakesItsLabelInk() throws {
+        func inkOf(_ image: NSImage) throws -> (CGFloat, CGFloat, CGFloat) {
+            let bitmap = try #require(NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: 28, pixelsHigh: 28,
+                                                       bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true,
+                                                       isPlanar: false, colorSpaceName: .deviceRGB,
+                                                       bytesPerRow: 0, bitsPerPixel: 0))
+            NSGraphicsContext.saveGraphicsState()
+            NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: bitmap)
+            image.draw(in: NSRect(x: 0, y: 0, width: 28, height: 28))
+            NSGraphicsContext.restoreGraphicsState()
+            for x in 0..<28 {
+                for y in 0..<28 {
+                    if let color = bitmap.colorAt(x: x, y: y), color.alphaComponent > 0.95 {
+                        return (color.redComponent, color.greenComponent, color.blueComponent)
+                    }
+                }
+            }
+            Issue.record("the glyph drew no opaque pixel")
+            return (0, 0, 0)
+        }
+        func expected(_ color: Color) throws -> (CGFloat, CGFloat, CGFloat) {
+            let rgb = try #require(NSColor(color).usingColorSpace(.deviceRGB))
+            return (rgb.redComponent, rgb.greenComponent, rgb.blueComponent)
+        }
+        let metrics = MuesliMetrics.fixed
+        for ink in [MuesliTheme.onAccent, MuesliTheme.accentText, MuesliTheme.textTertiary] {
+            let drawn = try inkOf(try #require(metrics.menuLabelGlyph("chevron.down", ink: ink)))
+            let want = try expected(ink)
+            #expect(abs(drawn.0 - want.0) < 0.03 && abs(drawn.1 - want.1) < 0.03 && abs(drawn.2 - want.2) < 0.03)
+        }
+        // With no role named, the glyph keeps the secondary text ink.
+        let plain = try inkOf(try #require(metrics.menuLabelGlyph("chevron.down")))
+        #expect(abs(plain.0 - 0xB4 / 255.0) < 0.03)
+    }
+
     @Test("A described AppKit glyph is a copy, so the shared cached image never changes")
     func describedGlyphImageIsACopy() {
         let shared = MuesliGlyphImage.image(.waveform, size: 18)

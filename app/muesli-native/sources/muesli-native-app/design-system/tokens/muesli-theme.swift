@@ -62,12 +62,14 @@ struct MuesliMetrics: Equatable {
     /// size, which stops growing at the regular control size. The name is translated on read to
     /// its Phosphor glyph as a template image at the menu's scaled size. A name with no
     /// Phosphor counterpart keeps the system symbol and the old scaling rule. The menu button
-    /// tints a system symbol but draws any other image with its own ink, so a template glyph came
-    /// out black and all but vanished on the dark surfaces. The glyph is inked here instead, in
-    /// the secondary text role.
-    func menuLabelSymbol(_ name: String) -> Image {
-        if let glyph = MuesliGlyphImage.image(forSFSymbol: name, size: glyphSmall) {
-            return Image(nsImage: MuesliGlyphImage.inked(glyph, NSColor.muesliHex(MuesliTheme.textSecondaryHex)))
+    /// tints a system symbol but draws any other image with its own ink, and it ignores a SwiftUI
+    /// foreground style on the label, so a template glyph came out black and all but vanished on
+    /// the dark surfaces. The glyph is inked here instead. `ink` is the colour role of the label
+    /// it sits in, secondary text by default, so a glyph on an accent fill can take `onAccent`
+    /// and a glyph beside accent text can match it.
+    func menuLabelSymbol(_ name: String, ink: Color = MuesliTheme.textSecondary) -> Image {
+        if let glyph = menuLabelGlyph(name, ink: ink) {
+            return Image(nsImage: glyph)
         }
         guard factor != 1,
               let symbol = NSImage(systemSymbolName: name, accessibilityDescription: nil),
@@ -75,6 +77,13 @@ struct MuesliMetrics: Equatable {
                   NSImage.SymbolConfiguration(pointSize: NSFont.systemFontSize * factor, weight: .regular))
         else { return Image(systemName: name) }
         return Image(nsImage: sized)
+    }
+
+    /// The inked Phosphor image behind `menuLabelSymbol`, or nil for a name with no Phosphor
+    /// counterpart.
+    func menuLabelGlyph(_ name: String, ink: Color = MuesliTheme.textSecondary) -> NSImage? {
+        guard let glyph = MuesliGlyphImage.image(forSFSymbol: name, size: glyphSmall) else { return nil }
+        return MuesliGlyphImage.inked(glyph, NSColor(ink))
     }
 
     // Layout
@@ -371,7 +380,9 @@ enum MuesliTheme {
     /// A native control size that steps with the zoom.
     static func controlSize(_ base: ControlSize) -> ControlSize { metrics.controlSize(base) }
     /// An SF Symbol for an AppKit-drawn menu label that follows the zoom.
-    static func menuLabelSymbol(_ name: String) -> Image { metrics.menuLabelSymbol(name) }
+    static func menuLabelSymbol(_ name: String, ink: Color = MuesliTheme.textSecondary) -> Image {
+        metrics.menuLabelSymbol(name, ink: ink)
+    }
 
     static func font(_ style: Font.TextStyle) -> Font {
         switch style {
