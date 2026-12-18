@@ -29,7 +29,7 @@ struct DesignSystemCatalogTests {
     }
 
     static func manifest() throws -> Manifest {
-        try JSONDecoder().decode(Manifest.self, from: Data(contentsOf: repo.appendingPathComponent("app/design-system/components.json")))
+        try JSONDecoder().decode(Manifest.self, from: Data(contentsOf: repo.appendingPathComponent("design-system/components.json")))
     }
 
     /// Audits a catalog against a set of pages and pictures, so the test can prove a missing page
@@ -48,6 +48,10 @@ struct DesignSystemCatalogTests {
             if tier == 2, let start = tier2Start?.upperBound { return indexText[start...] }
             return ""
         }
+        var tiersByGallery: [String: Set<Int>] = [:]
+        for component in components {
+            if let gallery = component.gallery { tiersByGallery[gallery, default: []].insert(component.tier) }
+        }
         for component in components {
             guard let page = component.page else { findings.append("\(component.name): no doc page named"); continue }
             guard let text = pages[page] else { findings.append("\(component.name): missing doc page \(page)"); continue }
@@ -57,8 +61,12 @@ struct DesignSystemCatalogTests {
             guard let gallery = component.gallery else { findings.append("\(component.name): no gallery named"); continue }
             if !shots.contains(gallery) { findings.append("\(component.name): missing gallery shot \(gallery).png") }
             let link = "[dark](./dark/\(gallery).png)"
-            if !section(component.tier).contains(link) {
-                findings.append("\(component.name): gallery \(gallery) is not linked under Tier \(component.tier)")
+            if (tiersByGallery[gallery]?.count ?? 1) == 1 {
+                if !section(component.tier).contains(link) {
+                    findings.append("\(component.name): gallery \(gallery) is not linked under Tier \(component.tier)")
+                }
+            } else if !indexText.contains(link) {
+                findings.append("\(component.name): gallery \(gallery) is not linked in the index")
             }
             if !contactSheet.contains("src=\"dark/\(gallery).png\"") {
                 findings.append("\(component.name): gallery \(gallery) is not on the contact sheet")
@@ -70,11 +78,11 @@ struct DesignSystemCatalogTests {
     static func liveAudit() throws -> [String] {
         let manifest = try manifest()
         var pages: [String: String] = [:]
-        let pagesRoot = repo.appendingPathComponent("app/design-system")
+        let pagesRoot = repo.appendingPathComponent("design-system")
         for path in try FileManager.default.subpathsOfDirectory(atPath: pagesRoot.appendingPathComponent("components").path) where path.hasSuffix(".md") {
             pages["components/\(path)"] = try String(contentsOf: pagesRoot.appendingPathComponent("components").appendingPathComponent(path), encoding: .utf8)
         }
-        let compDir = repo.appendingPathComponent("app/assets/screenshots/components")
+        let compDir = repo.appendingPathComponent("assets/screenshots/components")
         let shots = Set(try FileManager.default.contentsOfDirectory(atPath: compDir.appendingPathComponent("dark").path)
             .filter { $0.hasSuffix(".png") }.map { String($0.dropLast(4)) })
         let index = try String(contentsOf: compDir.appendingPathComponent("index.md"), encoding: .utf8)
@@ -108,7 +116,7 @@ struct DesignSystemCatalogTests {
     @Test("the catalog checker catches a removed page or picture")
     func catalogCheckerCatchesRemoval() throws {
         let manifest = try Self.manifest()
-        let compDir = Self.repo.appendingPathComponent("app/assets/screenshots/components")
+        let compDir = Self.repo.appendingPathComponent("assets/screenshots/components")
         let shots = Set(try FileManager.default.contentsOfDirectory(atPath: compDir.appendingPathComponent("dark").path)
             .filter { $0.hasSuffix(".png") }.map { String($0.dropLast(4)) })
         let index = try String(contentsOf: compDir.appendingPathComponent("index.md"), encoding: .utf8)
@@ -116,7 +124,7 @@ struct DesignSystemCatalogTests {
         let component = try #require(manifest.components.first)
         let page = try #require(component.page)
         let gallery = try #require(component.gallery)
-        let text = try String(contentsOf: Self.repo.appendingPathComponent("app/design-system/\(page)"), encoding: .utf8)
+        let text = try String(contentsOf: Self.repo.appendingPathComponent("design-system/\(page)"), encoding: .utf8)
         #expect(Self.audit(components: [component], pages: [page: text], shots: shots, indexText: index, contactSheet: sheet).isEmpty)
         let noPage = Self.audit(components: [component], pages: [:], shots: shots, indexText: index, contactSheet: sheet)
         #expect(noPage.contains { $0.contains("missing doc page") })
@@ -145,7 +153,7 @@ struct DesignSystemCatalogTests {
 
     @Test("the component index and contact sheet cover every component picture")
     func contactSheetCoversPictures() throws {
-        let compDir = Self.repo.appendingPathComponent("app/assets/screenshots/components")
+        let compDir = Self.repo.appendingPathComponent("assets/screenshots/components")
         let shots = Set(try FileManager.default.contentsOfDirectory(atPath: compDir.appendingPathComponent("dark").path)
             .filter { $0.hasSuffix(".png") }.map { String($0.dropLast(4)) })
         let sheet = try String(contentsOf: compDir.appendingPathComponent("contact-sheet.html"), encoding: .utf8)

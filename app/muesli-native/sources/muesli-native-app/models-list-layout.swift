@@ -679,12 +679,12 @@ struct ModelsListRow: View {
             MuesliBadge(
                 text: entry.status.chipLabel,
                 tone: .neutral,
-                monospaced: true,
                 dot: (entry.status == .active || entry.status == .activeUpdate) ? MuesliTheme.success : nil,
                 drawsFill: entry.status.drawsPill,
+                tabularDigits: true,
+                minimumHeight: 18,
                 neutralInk: entry.status.ink
             )
-            .frame(minHeight: rem(18))
             .fixedSize()
                 .frame(width: rem(ModelsListRowLayout.statusColumnWidth), alignment: .leading)
                 .allowsHitTesting(false)

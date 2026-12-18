@@ -177,6 +177,15 @@ def main() -> int:
     if screen_index.is_file():
         text = screen_index.read_text()
         text = re.sub(r"(?m)^Head: .*$", f"Head: {head}" if head else "Head: current working tree", text, count=1)
+        linked = {m.group(1) for m in re.finditer(r"\]\(\./dark/([^)]+)\.png\)", text)}
+        states = {r[1]: r[7] if len(r) >= 8 else "" for r in screen_shots}
+        missing_rows = [name for name in screen_names if name not in linked]
+        if missing_rows:
+            rows = []
+            for name in missing_rows:
+                state = states.get(name, name).replace("|", "/")
+                rows.append(f"| {name} | {state} | see picture | - | [dark](./dark/{name}.png) |")
+            text = text.rstrip() + "\n" + "\n".join(rows) + "\n"
         screen_index.write_text(text)
     print(f"components={len(names)} screens={len(screen_names)} head={head}")
     return 0
