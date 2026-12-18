@@ -365,6 +365,7 @@ readonly TEST_FILTERS=(
   ActionCopyOrderTests
   ResponsiveSidebarTests
   OverlayDismissLayerTests
+  PasteShortcutTests
 )
 
 run_checkers() {
