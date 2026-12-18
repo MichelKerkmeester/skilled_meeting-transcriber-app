@@ -175,7 +175,8 @@ struct MuesliTableSortChip<Key: Hashable>: View {
 
     private var active: MuesliTableColumn<Key>? { columns.first { $0.key == activeKey } }
 
-    private var sections: [MuesliActionSection] {
+    /// The chip and the Command-K Sort page share these choices, including the current direction.
+    var sections: [MuesliActionSection] {
         var sections: [MuesliActionSection] = [MuesliActionSection(id: "sort-key", title: "Sort by", actions: columns.filter(\.isSortable).map { column in
             MuesliAction(id: "sort-\(column.key)", title: column.title, symbol: "arrow.up.arrow.down",
                          mark: column.key == activeKey ? .on : .off) {
