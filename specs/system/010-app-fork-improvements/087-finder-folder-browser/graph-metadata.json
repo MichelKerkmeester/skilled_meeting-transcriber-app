@@ -49,18 +49,20 @@
       "acceptance-criteria.md",
       "goal.md",
       "implementation-summary.md",
-      "research/research.md",
       "scratch/build.log",
       "scratch/gate1.log",
       "scratch/gate2.log",
       "scratch/render.log",
       "scratch/check-set.log",
       "scratch/manual.md",
-      "scripts/done-check.sh",
-      "round-2/decision.md",
-      "round-4/decision.md",
-      "round-4/scripts/generate.py",
-      "round-2/scripts/generate.py"
+      "app/muesli-native/sources/muesli-core/storage-models.swift",
+      "app/muesli-native/sources/muesli-core/dictation-store.swift",
+      "app/muesli-native/sources/muesli-native-app/meetings-list-layout.swift",
+      "app/muesli-native/sources/muesli-native-app/meetings-folder-browser.swift",
+      "app/muesli-native/sources/muesli-native-app/muesli-tile-grid.swift",
+      "app/muesli-native/sources/muesli-native-app/muesli-slider.swift",
+      "app/muesli-native/sources/muesli-native-app/muesli-stepped-slider.swift",
+      "app/muesli-native/sources/muesli-native-app/muesli-path-bar.swift"
     ],
     "entities": [
       {
@@ -100,12 +102,6 @@
         "source": "derived"
       },
       {
-        "name": "research.md",
-        "kind": "doc",
-        "path": "research/research.md",
-        "source": "derived"
-      },
-      {
         "name": "build.log",
         "kind": "file",
         "path": "scratch/build.log",
@@ -142,21 +138,51 @@
         "source": "derived"
       },
       {
-        "name": "done-check.sh",
-        "kind": "script",
-        "path": "scripts/done-check.sh",
-        "source": "derived"
-      },
-      {
-        "name": "decision.md",
-        "kind": "doc",
-        "path": "round-2/decision.md",
-        "source": "derived"
-      },
-      {
-        "name": "generate.py",
+        "name": "storage-models.swift",
         "kind": "file",
-        "path": "round-4/scripts/generate.py",
+        "path": "app/muesli-native/sources/muesli-core/storage-models.swift",
+        "source": "derived"
+      },
+      {
+        "name": "dictation-store.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-core/dictation-store.swift",
+        "source": "derived"
+      },
+      {
+        "name": "meetings-list-layout.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/meetings-list-layout.swift",
+        "source": "derived"
+      },
+      {
+        "name": "meetings-folder-browser.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/meetings-folder-browser.swift",
+        "source": "derived"
+      },
+      {
+        "name": "muesli-tile-grid.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/muesli-tile-grid.swift",
+        "source": "derived"
+      },
+      {
+        "name": "muesli-slider.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/muesli-slider.swift",
+        "source": "derived"
+      },
+      {
+        "name": "muesli-stepped-slider.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/muesli-stepped-slider.swift",
+        "source": "derived"
+      },
+      {
+        "name": "muesli-path-bar.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/muesli-path-bar.swift",
         "source": "derived"
       },
       {
@@ -182,35 +208,11 @@
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
-      },
-      {
-        "name": "Measured Behavior",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "In Scope",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Implementation Plan",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Technical Context",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "Folder mode drew one flat section per folder: a sidebar folder click filtered the page to that folder with no path, no siblings and no way back, folders spilled their meetings onto the page, every folder was a list header rather than something to open, and a folder with more than a few meetings pushed the rest of the library off screen",
     "created_at": "2026-12-17T22:30:00Z",
-    "last_save_at": "2026-12-17T23:59:18.486Z",
+    "last_save_at": "2026-12-18T08:11:42.237Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -219,17 +221,15 @@
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
-      "implementation-summary.md",
-      "research/research.md"
+      "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:83453ec3be185db0c2f1cb52d720525dd9f7f58feaebb7a614f3c91774734715",
+    "source_fingerprint": "sha256:a14a494ef158427e7f635e27ce672cbab54d4e8cf055be74d957aa8ab0a7b306",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "495c41777db1c034f3554ce43070af2cff8308dfffb71f633793a3b317ad60fb",
+      "spec.md": "866e7dee0d035db18af876dd40379ac0b417577f93a78416ffbadcea18c862dc",
       "plan.md": "1dfb0ab436e20edc493be6a288e88b0934aea989550e9cb3ba9c6d5f3dec3027",
       "tasks.md": "b61c2cb5db6d1eb9bc9f4f02b84b3e01b354fc85028805edf66052151886885a",
-      "implementation-summary.md": "711693dbf4d9cfc972fb9069fec84c61b4f92872992b1721238f45169aba962d",
-      "research/research.md": "3bfd6cd5bc0fde6dd94f2e1921bf4f77aec696eb4aced984d57bc1407dcb65c8"
+      "implementation-summary.md": "7f294fcadb9fabdda8b7ce2dae6898c87726fe774f0f01ff2f087dfce1a55237"
     },
     "last_active_at": null
   }
