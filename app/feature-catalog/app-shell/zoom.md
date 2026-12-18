@@ -79,7 +79,7 @@ A sheet or popover the main window opens is capped by `sheetContentSize` at 90 p
 | `muesli-native/sources/muesli-native-app/design-system/tokens/muesli-theme.swift` | Shared | controlSize steps a native control through the control sizes |
 | `muesli-native/sources/muesli-native-app/design-system/tokens/muesli-theme.swift` | Shared | rem scales a point literal of a view by the zoom factor |
 | `muesli-native/sources/muesli-native-app/recent-history-window-controller.swift` | Handler | line 168: applyZoom raises the main window minimum after a zoom and on a screen change |
-| `muesli-native/sources/muesli-native-app/agent-terminal-view.swift` | Handler | line 55: applyZoom resizes the terminal font and keeps the view and its shell |
+| `muesli-native/sources/muesli-native-app/agent-terminal-view.swift` | Handler | line 71: applyZoom resizes the terminal font and keeps the view and its shell |
 | `muesli-native/sources/muesli-native-app/markdown-rich-text-editor.swift` | Handler | line 217: applyZoom restyles the notes editor and keeps its text, selection and undo stack |
 | `muesli-native/sources/muesli-native-app/insights-share-view.swift` | Handler | line 281: InsightsShareCard draws the exported card at fixed sizes |
 | `muesli-native/sources/muesli-native-app/floating-meeting-transcript-panel.swift` | Handler | line 346: muesliZoomExempt keeps the floating transcript panel at 100 percent |

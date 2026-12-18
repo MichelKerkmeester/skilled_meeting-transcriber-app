@@ -181,6 +181,7 @@ readonly TEST_FILTERS=(
   SpeakerBackfillServiceTests
   AgentTerminalLaunchPlanTests
   AgentTerminalFolderPreparerTests
+  AgentTerminalGuardrailTests
   ChatPageModeTests
   ChatPopoverLayoutTests
   ChatPopoverKeyTests

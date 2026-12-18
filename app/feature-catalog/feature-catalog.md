@@ -4476,6 +4476,22 @@ See [`app-shell/zoom.md`](app-shell/zoom.md) for full implementation and test fi
 
 ---
 
+### Agent terminal
+
+#### Description
+
+The Terminal face of the separate chat window starts a login shell in the operator's agent folder only when the operator clicks Start, shows a permanent notice about where content goes and is off in private mode.
+
+#### Current Reality
+
+Added by the fork feature `agent-terminal`. It starts at `AgentTerminalStartPolicy` in `agent-terminal-start-policy.swift`.
+
+#### Source Files
+
+See [`app-shell/agent-terminal.md`](app-shell/agent-terminal.md) for full implementation and test file listings.
+
+---
+
 ### Item context menu
 
 #### Description
@@ -4639,6 +4655,7 @@ The entries below are the fork's. Each line names the fork feature, the entry an
 | `cli-dictionary` | [Export the dictionary](command-line/dictionary-export.md) | fork-added |
 | `cli-dictionary` | [Try the dictionary on a text](command-line/dictionary-apply.md) | fork-added |
 | `main-window-zoom` | [Main window zoom](app-shell/zoom.md) | fork-added |
+| `agent-terminal` | [Agent terminal](app-shell/agent-terminal.md) | fork-added |
 | `two-channel-recording` | [Recording file format](meeting-recording/recording-format.md) | fork-changed |
 | `two-channel-recording` | [Re-transcribe a recording](meetings-library/re-transcription.md) | fork-changed |
 | `automatic-full-pass` | [Automatic full pass after a meeting](meetings-library/automatic-full-pass.md) | fork-added |

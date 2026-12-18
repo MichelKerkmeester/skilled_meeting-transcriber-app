@@ -2026,6 +2026,15 @@ enum ScreenCatalog {
                 AnyView(ChatSkillsManagerView(appState: fixture.controller.appState, controller: fixture.controller, onClose: {},
                                               initialSelection: "template-one-to-one"))
             },
+            sheet("19l-chat-window-terminal", "The chat window in Terminal mode: the agent folder setup under the permanent notice about where an agent's content goes",
+                  width: 720, size: NSSize(width: 720, height: 760)) { fixture in
+                AnyView(ChatWindowContent(controller: fixture.controller, model: ChatWindowModel(mode: .terminal), onClose: {}, onToggle: {}))
+            },
+            sheet("19m-chat-window-terminal-private", "The chat window in Terminal mode with private mode on: the disabled message naming private mode first, under the same permanent notice",
+                  width: 720, size: NSSize(width: 720, height: 760)) { fixture in
+                fixture.appState.privateMode = true
+                return AnyView(ChatWindowContent(controller: fixture.controller, model: ChatWindowModel(mode: .terminal), onClose: {}, onToggle: {}))
+            },
             // Drawn at its fitting height, so a fixture that grows can never be cut off.
             sheet("19h-chat-answer-markdown", "A chat answer that uses every markdown block, drawn by the shared block parser", width: 640) { _ in
                 AnyView(MeetingChatAnswerView(answer: Fixture.fullMarkdownNotes, citations: []).padding(20)

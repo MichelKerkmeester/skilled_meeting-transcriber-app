@@ -4187,7 +4187,7 @@ Desired user-visible outcome: With inspection off the command exits 10 and the w
 
 ---
 
-## 22. APP SHELL (`MUE-204..MUE-229`, `MUE-263`, `MUE-276`, `MUE-279`, `MUE-281`)
+## 22. APP SHELL (`MUE-204..MUE-229`, `MUE-263`, `MUE-276`, `MUE-279`, `MUE-281`, `MUE-282`)
 
 ### MUE-204 | Menu bar menu
 
@@ -4653,6 +4653,22 @@ Desired user-visible outcome: The recording and its timer run through the zoom w
 > **Feature File:** [MUE-263](app-shell/zoom.md)
 > **Catalog:** [app-shell/zoom.md](../feature-catalog/app-shell/zoom.md)
 
+### MUE-282 | Agent terminal
+
+#### Description
+The Terminal page of the chat window shows a permanent notice about what the agent can and cannot read, starts a shell only on an explicit click, and ends the shell and hides its sidebar row while private mode is on.
+
+#### Scenario Contract
+Prompt: `I want a terminal in the chat window that tells me plainly what the agent can read, starts only when I ask, and stops when I turn private mode on.`
+
+Needs: none
+
+Desired user-visible outcome: The notice stays visible on the start face, the running face and the disabled face, no shell runs before Start, private mode ends a running shell and removes the Terminal row from the sidebar, and switching private mode off brings the row and the start face back.
+
+#### Test Execution
+> **Feature File:** [MUE-282](app-shell/agent-terminal.md)
+> **Catalog:** [app-shell/agent-terminal.md](../feature-catalog/app-shell/agent-terminal.md)
+
 ---
 
 ## 23. AUTOMATED TEST CROSS-REFERENCE
@@ -4946,3 +4962,4 @@ Each [feature catalog](../feature-catalog/feature-catalog.md) entry names the au
 | MUE-278 | Folder browser | Meetings library | [MUE-278](meetings-library/folder-browser.md) |
 | MUE-279 | Phosphor icons | App shell | [MUE-279](app-shell/phosphor-icons.md) |
 | MUE-281 | Responsive sidebar overlay | App shell | [MUE-281](app-shell/sidebar-overlay.md) |
+| MUE-282 | Agent terminal | App shell | [MUE-282](app-shell/agent-terminal.md) |

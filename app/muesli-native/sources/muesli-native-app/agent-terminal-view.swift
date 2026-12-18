@@ -3,6 +3,7 @@
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
 import AppKit
+import MuesliCore
 import Observation
 import SwiftTerm
 import SwiftUI
@@ -24,14 +25,29 @@ final class AgentTerminalSession: NSObject, LocalProcessTerminalViewDelegate {
     @ObservationIgnored private(set) var terminalView: LocalProcessTerminalView?
     /// The font SwiftTerm picked for the current view at 100%, the base every zoom scales from.
     @ObservationIgnored private var baseFont: NSFont?
+    /// The policy whose private mode ends this session. Passing one in keeps a test off the shared policy.
+    @ObservationIgnored private let privacyPolicy: ContentPrivacy
 
-    override init() {
+    init(privacyPolicy: ContentPrivacy = .shared) {
+        self.privacyPolicy = privacyPolicy
         super.init()
         // Quitting the app hangs the shell up, so an agent never outlives the window that showed it.
         NotificationCenter.default.addObserver(
             forName: NSApplication.willTerminateNotification, object: nil, queue: .main
         ) { [weak self] _ in
             MainActor.assumeIsolated { self?.hangUp() }
+        }
+        // Private mode turns the terminal off, so a running shell ends in the same turn the
+        // mode changes, wherever its window is. The session observes the policy itself, so
+        // the end does not depend on the terminal screen being visible.
+        NotificationCenter.default.addObserver(
+            forName: ContentPrivacy.didChangeNotification, object: nil, queue: .main
+        ) { [weak self] notification in
+            MainActor.assumeIsolated {
+                guard let policy = notification.object as? ContentPrivacy,
+                      let self, policy === self.privacyPolicy else { return }
+                self.endForPrivateMode(privateMode: policy.isEnabled)
+            }
         }
     }
 
@@ -67,6 +83,14 @@ final class AgentTerminalSession: NSObject, LocalProcessTerminalViewDelegate {
     func hangUp() {
         guard state == .running, let pid = terminalView?.process.shellPid, pid > 0 else { return }
         kill(pid, SIGHUP)
+    }
+
+    /// Ends a running shell when private mode turns on. The flag comes from the privacy
+    /// policy at the call site, so a turn-off notification never ends a shell by mistake
+    /// and a test passes the flag without touching the shared policy.
+    func endForPrivateMode(privateMode: Bool) {
+        guard privateMode else { return }
+        hangUp()
     }
 
     func sizeChanged(source: LocalProcessTerminalView, newCols: Int, newRows: Int) {}

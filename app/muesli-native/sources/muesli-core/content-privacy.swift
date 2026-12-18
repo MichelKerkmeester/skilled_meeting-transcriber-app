@@ -7,6 +7,9 @@ import Foundation
 /// Local content retention policy. Independent of anonymous event consent.
 public final class ContentPrivacy: @unchecked Sendable {
     public static let preferenceKey = "muesli.privateMode"
+    /// Posted on every real change of the mode, after the lock released, so a listener such
+    /// as the Agent terminal ends what the new mode turns off in the same turn.
+    public static let didChangeNotification = Notification.Name("muesli.contentPrivacy.didChange")
     public static let shared = ContentPrivacy(enabled: UserDefaults.standard.bool(forKey: preferenceKey))
     public struct Session: Sendable { let epoch: UUID; fileprivate let ephemeral: Bool }
     @TaskLocal public static var session: Session?
@@ -30,12 +33,17 @@ public final class ContentPrivacy: @unchecked Sendable {
         !enabled && session.map { !$0.ephemeral && $0.epoch == epoch } != false
     }
     public func setEnabled(_ value: Bool) {
+        var changed = false
         lock.withLock {
             guard enabled != value else { return }
             enabled = value
+            changed = true
             if value {
                 epoch = UUID(); redactsLogs = true
             }
+        }
+        if changed {
+            NotificationCenter.default.post(name: Self.didChangeNotification, object: self)
         }
     }
     /// Writers do not serialize against other writers or hold the policy lock

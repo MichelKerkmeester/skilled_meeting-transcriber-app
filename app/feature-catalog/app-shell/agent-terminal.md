@@ -1,0 +1,86 @@
+---
+title: "Agent terminal"
+description: "An embedded terminal in the separate chat window that starts a login shell in the operator's agent folder only when the operator clicks Start, shows a permanent notice about where content goes and is off in private mode."
+trigger_phrases:
+  - "agent terminal"
+  - "terminal guardrails"
+  - "terminal privacy"
+version: 1.0.0.0
+---
+
+# Agent terminal
+
+## 1. OVERVIEW
+
+The Agent terminal is the Terminal face of the separate chat window. It opens a login shell in an agent folder the operator chooses, so `claude`, `opencode` or `pi` runs beside the library with the Muesli skill linked in. Three guardrails surround it: the shell starts only when the operator clicks Start, a permanent notice says where the content an agent reads goes, and the terminal is off while private mode is on.
+
+A user meets it in the sidebar as the **Terminal** row under **Chat**, which opens the chat window in Terminal mode.
+
+---
+
+## 2. HOW IT WORKS
+
+### The start policy
+
+`AgentTerminalStartPolicy` is a pure type over two inputs, the trigger and the private-mode flag. It allows a start only for the trigger `operatorAction` and only while private mode is off. App launch, opening the tab, preparing the folder, changing the setting and a restored state each refuse, and an unknown trigger value refuses, because refusal is the default. The screen routes its Start and Restart buttons through the policy, so the rule lives in a type a test reaches and not only in button wiring.
+
+### The launch plan and the folder
+
+The allowed start builds an `AgentTerminalLaunchPlan`: a login shell (`-l -i`) in the configured folder, with the app folder first on `PATH` so `muesli-cli` resolves to the copy that belongs to this app, and no meeting text in the arguments or the environment. A missing folder refuses with the folder named. `AgentTerminalFolderPreparer` writes `AGENTS.md` and links the skill into the prepared folder, idempotently and without overwriting operator files. Preparing never starts a shell.
+
+### The permanent notice
+
+`AgentTerminalContentNotice.text` is one constant the screen draws at the top of every face, idle, running, exited and disabled alike, with no dismiss control. It says that an agent reads files and `muesli-cli` output and sends them to that agent's own model provider, not to the backend set for summaries, that the prepared folder links the whole meeting library folder, and that a process the app starts probably inherits the app's permissions. The word `probably` marks the inference, and the notice claims no enforcement: a shell can run anything.
+
+### Private mode
+
+`AgentTerminalScreenPolicy` decides what the screen and the sidebar draw. While private mode is on, the face is `disabledPrivateMode` whatever the session holds, and the screen shows a disabled message that names private mode first. The sidebar hides the Terminal row in the full sidebar and in the collapsed rail. The start policy refuses a start. `ContentPrivacy` posts `didChangeNotification` on every real change of the mode, and `AgentTerminalSession` observes it, so a running shell ends in the same turn private mode turns on, wherever its window is. The end does not depend on the terminal screen being visible.
+
+### The session
+
+`AgentTerminalSession` owns the one SwiftTerm view and its process. It holds no terminal and no process until `start` runs, quitting the app hangs the shell up, and the terminal font follows the main window zoom while the view and its shell stay.
+
+---
+
+## 3. SOURCE FILES
+
+### Implementation
+
+| File | Layer | Role |
+|---|---|---|
+| `muesli-native/sources/muesli-native-app/agent-terminal-start-policy.swift` | Shared | line 43: decide allows a start only for the operator's action and only while private mode is off |
+| `muesli-native/sources/muesli-native-app/agent-terminal-start-policy.swift` | Shared | line 67: text holds the one permanent notice about where content goes |
+| `muesli-native/sources/muesli-native-app/agent-terminal-start-policy.swift` | Shared | line 89: face turns the screen off in private mode whatever the session holds |
+| `muesli-native/sources/muesli-native-app/agent-terminal-start-policy.swift` | Shared | line 111: sidebarItemVisible hides the Terminal row while private mode is on |
+| `muesli-native/sources/muesli-native-app/agent-terminal-screen.swift` | Handler | line 35: face chooses what the screen draws from private mode and the session state |
+| `muesli-native/sources/muesli-native-app/agent-terminal-screen.swift` | Handler | line 76: decide routes the Start button through the policy before any shell starts |
+| `muesli-native/sources/muesli-native-app/agent-terminal-screen.swift` | Handler | line 486: AgentTerminalContentNoticeView draws the permanent notice at the top of every face |
+| `muesli-native/sources/muesli-native-app/agent-terminal-screen.swift` | Handler | line 516: AgentTerminalDisabledView shows the disabled message while private mode is on |
+| `muesli-native/sources/muesli-native-app/agent-terminal-view.swift` | Handler | line 91: endForPrivateMode ends a running shell when private mode turns on |
+| `muesli-native/sources/muesli-native-app/agent-terminal-launch-plan.swift` | Shared | line 52: make builds the login shell plan and refuses a missing folder |
+| `muesli-native/sources/muesli-core/content-privacy.swift` | Shared | line 12: didChangeNotification posts every real change of the private mode |
+| `muesli-native/sources/muesli-native-app/sidebar-view.swift` | Handler | line 861: sidebarItemVisible hides the Terminal row in the full sidebar while private mode is on |
+
+### Validation And Tests
+
+| File | Type | Role |
+|---|---|---|
+| `muesli-native/tests/muesli-tests/agent-terminal-guardrail-tests.swift` | Automated test | Checks the start policy per trigger, the unknown trigger, the notice in every face, the private-mode face, the sidebar rule, the end of a running shell and the wiring of every guardrail |
+| `muesli-native/tests/muesli-tests/agent-terminal-launch-plan-tests.swift` | Automated test | Checks the launch plan an allowed start builds and that it carries no meeting text |
+| `muesli-native/tests/muesli-tests/agent-terminal-folder-preparer-tests.swift` | Automated test | Checks that preparing the folder is idempotent and never starts a shell |
+| `muesli-native/tests/muesli-tests/chat-page-mode-tests.swift` | Automated test | Checks the window modes the Terminal face lives in |
+| `muesli-native/tests/muesli-tests/screenshot-reference-render-tests.swift` | Automated test | Draws the Terminal faces from fixture data, idle with the notice and disabled in private mode |
+
+---
+
+## 4. SOURCE METADATA
+
+- Group: App shell
+- Canonical catalog source: `feature-catalog.md`
+- Feature file path: `app-shell/agent-terminal.md`
+- Origin: fork-added (agent-terminal)
+
+Related references:
+- [privacy-mode.md](privacy-mode.md) - The private mode the terminal is off in
+- [sidebar.md](sidebar.md) - The sidebar that hides the Terminal row in private mode
+- [zoom.md](zoom.md) - The zoom that scales the terminal font and keeps its shell

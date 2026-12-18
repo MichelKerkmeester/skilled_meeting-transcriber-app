@@ -7,8 +7,10 @@ import AppKit
 import SwiftUI
 
 // MARK: - 2. AGENT TERMINAL SCREEN
-/// The Terminal mode of the Chat page. It starts a login shell in the operator's agent folder and nothing
-/// before the click on Start, so opening the page, in either mode, never launches a process.
+/// The Terminal face of the separate chat window. It starts a login shell in the operator's agent
+/// folder and nothing before the click on Start, so opening the window, in either mode, never
+/// launches a process. The start policy, the permanent notice and the private-mode face are
+/// pure values the screen consults, so a test reaches every rule without a window.
 struct AgentTerminalScreen: View {
     let appState: AppState
     let controller: MuesliController
@@ -18,34 +20,69 @@ struct AgentTerminalScreen: View {
     private var folder: String { appState.config.agentTerminalFolder }
     private var skillFolder: String { appState.config.agentTerminalSkillFolder }
 
+    /// The exit code of the finished shell, when the session holds one.
+    private var exitedCode: Int32? {
+        if case .exited(let code) = session.state { return code }
+        return nil
+    }
+
+    private var sessionExited: Bool {
+        if case .exited = session.state { return true }
+        return false
+    }
+
+    /// The face the screen draws, decided before any view builds, so the body stays a pure switch.
+    private var face: AgentTerminalScreenFace {
+        AgentTerminalScreenPolicy.face(
+            privateMode: appState.privateMode,
+            sessionRunning: session.state == .running,
+            sessionExited: sessionExited
+        )
+    }
+
     var body: some View {
-        switch session.state {
-        case .idle:
-            AgentTerminalSetupView(
-                agentFolder: folder,
-                skillFolder: skillFolder,
-                notice: notice,
-                onChooseAgentFolder: chooseAgentFolder,
-                onChooseSkillFolder: chooseSkillFolder,
-                onPrepare: prepare,
-                onStart: start
-            )
-        case .running:
-            AgentTerminalView(session: session)
-        case .exited(let code):
-            VStack(spacing: 0) {
+        let face = self.face
+        VStack(spacing: 0) {
+            if AgentTerminalScreenPolicy.noticeVisible(in: face) {
+                AgentTerminalContentNoticeView()
+            }
+            switch face {
+            case .setup:
+                AgentTerminalSetupView(
+                    agentFolder: folder,
+                    skillFolder: skillFolder,
+                    notice: notice,
+                    onChooseAgentFolder: chooseAgentFolder,
+                    onChooseSkillFolder: chooseSkillFolder,
+                    onPrepare: prepare,
+                    onStart: start
+                )
+            case .running:
                 AgentTerminalView(session: session)
-                AgentTerminalExitedBar(code: code, onRestart: start)
+            case .exited:
+                VStack(spacing: 0) {
+                    AgentTerminalView(session: session)
+                    AgentTerminalExitedBar(code: exitedCode, onRestart: start)
+                }
+            case .disabledPrivateMode:
+                AgentTerminalDisabledView()
             }
         }
     }
 
     private func start() {
-        do {
-            session.start(plan: try AgentTerminalLaunchPlan.make(config: appState.config))
-            notice = nil
-        } catch {
-            notice = AgentTerminalNotice(message: error.localizedDescription, isError: true)
+        // The Start and Restart buttons are the operator's action. The policy still refuses
+        // while private mode is on, so no path starts a shell the operator did not ask for.
+        switch AgentTerminalStartPolicy.decide(trigger: .operatorAction, privateMode: appState.privateMode) {
+        case .allowed:
+            do {
+                session.start(plan: try AgentTerminalLaunchPlan.make(config: appState.config))
+                notice = nil
+            } catch {
+                notice = AgentTerminalNotice(message: error.localizedDescription, isError: true)
+            }
+        case .refused(let refusal):
+            notice = AgentTerminalNotice(message: refusal.reason, isError: true)
         }
     }
 
@@ -439,5 +476,60 @@ struct AgentTerminalExitedBar: View {
                 .frame(height: 1)
                 .accessibilityHidden(true)
         }
+    }
+}
+
+// MARK: - 10. AGENT TERMINAL CONTENT NOTICE
+/// The permanent notice about where content goes, drawn at the top of every face of the
+/// screen. It carries no dismiss control, so no state can hide it, and its wording is the
+/// one constant the guardrail tests pin.
+struct AgentTerminalContentNoticeView: View {
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: MuesliTheme.spacing12) {
+            MuesliIcon(.warning, size: MuesliTheme.glyphSmall, weight: .state)
+                .foregroundStyle(MuesliTheme.warningText)
+                .accessibilityHidden(true)
+            Text(AgentTerminalContentNotice.text)
+                .font(MuesliTheme.caption())
+                .foregroundStyle(MuesliTheme.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(.horizontal, MuesliTheme.spacing16)
+        .padding(.vertical, MuesliTheme.spacing8)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(MuesliTheme.backgroundRaised)
+        .overlay(alignment: .bottom) {
+            Rectangle()
+                .fill(MuesliTheme.surfaceBorder)
+                .frame(height: 1)
+                .accessibilityHidden(true)
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(AgentTerminalContentNotice.text)
+    }
+}
+
+// MARK: - 11. AGENT TERMINAL DISABLED VIEW
+/// The face the screen shows while private mode is on. It names private mode first, and the
+/// screen draws the same permanent notice above it that every other face carries.
+struct AgentTerminalDisabledView: View {
+    var body: some View {
+        VStack(spacing: MuesliTheme.spacing16) {
+            Spacer(minLength: 0)
+            MuesliIcon(.eyeSlash, size: MuesliTheme.glyphDisplay, weight: .display)
+                .foregroundStyle(MuesliTheme.textTertiary)
+                .accessibilityHidden(true)
+            Text(AgentTerminalScreenPolicy.disabledMessage)
+                .font(MuesliTheme.body())
+                .foregroundStyle(MuesliTheme.textSecondary)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: rem(560))
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, MuesliTheme.pageInset)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(MuesliTheme.backgroundBase)
     }
 }

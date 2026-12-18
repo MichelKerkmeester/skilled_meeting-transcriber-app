@@ -426,7 +426,7 @@ final class AppState {
     }
 
     var selectedTab: DashboardTab = .meetings
-    // The face of the Chat page the operator left, so a trip to another page and back finds it again.
+    // The face of the separate chat window the operator left, so reopening the window finds it again.
     var chatPageMode: ChatPageMode = .chat
     var selectedVidshotID: String?
     var vidshotDetailReturnsToMeetings = false

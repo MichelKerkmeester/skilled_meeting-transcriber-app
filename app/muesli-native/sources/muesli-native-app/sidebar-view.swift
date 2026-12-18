@@ -667,11 +667,14 @@ struct SidebarView: View {
     }
 
     /// Chat and its Terminal face open the separate chat window rather than a page, so the
-    /// library stays where it was.
+    /// library stays where it was. Private mode hides the Terminal row, because the terminal
+    /// is off while it is on.
     @ViewBuilder
     private var chatWindowItems: some View {
         sidebarItem(tab: .meetingChat, icon: DashboardTab.meetingChat.sidebarIcon, label: DashboardTab.meetingChat.sidebarLabel)
-        sidebarWindowItem(mode: .terminal, icon: ChatPageMode.terminal.symbolName, label: ChatPageMode.terminal.label)
+        if AgentTerminalScreenPolicy.sidebarItemVisible(privateMode: appState.privateMode) {
+            sidebarWindowItem(mode: .terminal, icon: ChatPageMode.terminal.symbolName, label: ChatPageMode.terminal.label)
+        }
     }
 
     private func sidebarWindowItem(mode: ChatPageMode, icon: String, label: String) -> some View {
@@ -702,7 +705,9 @@ struct SidebarView: View {
     @ViewBuilder
     private var collapsedChatItems: some View {
         collapsedItem(tab: .meetingChat, icon: DashboardTab.meetingChat.sidebarIcon, label: DashboardTab.meetingChat.sidebarLabel)
-        collapsedWindowItem(mode: .terminal, icon: ChatPageMode.terminal.symbolName, label: ChatPageMode.terminal.label)
+        if AgentTerminalScreenPolicy.sidebarItemVisible(privateMode: appState.privateMode) {
+            collapsedWindowItem(mode: .terminal, icon: ChatPageMode.terminal.symbolName, label: ChatPageMode.terminal.label)
+        }
     }
 
     private func collapsedWindowItem(mode: ChatPageMode, icon: String, label: String) -> some View {
