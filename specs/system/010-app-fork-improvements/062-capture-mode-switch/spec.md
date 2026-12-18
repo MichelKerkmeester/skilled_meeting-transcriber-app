@@ -23,9 +23,9 @@ contextType: "general"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1 |
-| **Status** | In Progress |
+| **Status** | Done: closed on 2026-12-18 in the recC lane, manual checks in the running app deferred to the operator |
 | **Created** | 2026-12-14 |
-| **Branch** | `capture-mode` in the clone `~/muesli-recovery/cm`, on `db2ba09` |
+| **Branch** | main, built on branch `capture-mode` in the clone `~/muesli-recovery/cm` on `db2ba09` and landed in the fresh public history `6ebeae95` |
 | **Parent Spec** | ../spec.md |
 | **Phase** | 62 of 62 |
 | **Predecessor** | 061-component-library |
@@ -41,6 +41,8 @@ contextType: "general"
 **Scope Boundary**: this is the engine half of one feature. It adds the pure mode model and its ledger in `muesli-core`, the columns and store methods that carry it, `AppConfig.meetingCaptureModeDefault` and its settings definition, the capture lifecycle's system-tap gate, the session's mode switch, the controller's resolution and hook API, the CLI fields, and three test suites.
 
 It does **not** draw anything. No card control, no pill control, no settings screen work beyond the definition: a designer builds those on the hook API this packet documents in `plan.md` under "UI hook for the designer". It does not touch meeting detection, the auto-stop policy, the summary prompt or the meeting chat.
+
+**Closure note (recC lane, 2026-12-18):** the engine half landed first, and the UI step built on that hook landed later in the same packet (`tasks.md` T030-T039 and the UI section of `checklist.md`, all checked). At HEAD the control exists at `app/muesli-native/sources/muesli-native-app/meeting-capture-mode-control.swift:182` with its static copy helpers, the Today band uses it at `meetings-today-overview.swift:590`, Command-K and Command-L at `meeting-detail-chrome.swift:36,199-200`, the live header summary at `meeting-detail-view.swift:2402,2432`, the settings definition at `muesli-settings-definitions.swift:699`, and the catalog and playbook at `app/feature-catalog/meeting-recording/capture-mode.md` and `app/manual-testing-playbook/meeting-recording/capture-mode.md` (MUE-221).
 
 **Dependencies**:
 

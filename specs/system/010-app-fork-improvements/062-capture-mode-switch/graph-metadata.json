@@ -47,13 +47,7 @@
       "acceptance-criteria.md",
       "goal.md",
       "implementation-summary.md",
-      "research.md",
-      "scripts/fork.sh",
-      "muesli-app/native/muesli-native/Package.swift",
-      "scratch/capture-mode.patch",
-      "specs/system/010-app-fork-improvements/goal.md",
-      "specs/system/010-app-fork-improvements/062-capture-mode-switch/implementation-summary.md",
-      "specs/system/010-app-fork-improvements/wednesday-queue.md"
+      "research.md"
     ],
     "entities": [
       {
@@ -89,7 +83,7 @@
       {
         "name": "implementation-summary.md",
         "kind": "doc",
-        "path": "specs/system/010-app-fork-improvements/062-capture-mode-switch/implementation-summary.md",
+        "path": "implementation-summary.md",
         "source": "derived"
       },
       {
@@ -99,37 +93,7 @@
         "source": "derived"
       },
       {
-        "name": "fork.sh",
-        "kind": "script",
-        "path": "scripts/fork.sh",
-        "source": "derived"
-      },
-      {
-        "name": "Package.swift",
-        "kind": "file",
-        "path": "muesli-app/native/muesli-native/Package.swift",
-        "source": "derived"
-      },
-      {
-        "name": "capture-mode.patch",
-        "kind": "file",
-        "path": "scratch/capture-mode.patch",
-        "source": "derived"
-      },
-      {
-        "name": "wednesday-queue.md",
-        "kind": "doc",
-        "path": "specs/system/010-app-fork-improvements/wednesday-queue.md",
-        "source": "derived"
-      },
-      {
         "name": "Feature Specification",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "In Progress",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -154,6 +118,12 @@
       },
       {
         "name": "Scope Boundary",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement Every",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -199,11 +169,35 @@
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
+      },
+      {
+        "name": "Task Notation",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Verification Summary Every",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Completion Criteria",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Verification Checklist",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "Every meeting records the same way: the system audio tap plus the microphone",
     "created_at": "2026-12-14T09:48:12.718Z",
-    "last_save_at": "2026-12-16T05:02:45.266Z",
+    "last_save_at": "2026-12-18T19:59:19.799Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -215,13 +209,13 @@
       "implementation-summary.md",
       "research.md"
     ],
-    "source_fingerprint": "sha256:48cc0bdec5a8738cb41fe6a9fa3f389bb404205e270420fff2531e92aa4052b1",
+    "source_fingerprint": "sha256:2ea443421eefe4409eb053026bac5be817910d249d4706a30c7530d205436d81",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "3c4bd0229640b2892206deed327cc64a0a8344039f1f3f353bef05f8d61b3d35",
+      "spec.md": "447c6c582677d74a1b0c769afd69bf0daa8bbd6933480123f0e36051c69b4b45",
       "plan.md": "939b361583e6e279af301e2e910ce77b7592681759c6602f05aba0e45919adba",
       "tasks.md": "50b65a9a498b993c416bda2e79e7c0bd8334ab99ebe5c5c058b629940ff575ed",
-      "implementation-summary.md": "d160d5d5e18c20aac66aa2aa68e8583bc5758d8ba2aa90806121a69ddc7f26a6",
+      "implementation-summary.md": "ff9e968b9b22e70314b961f486569303f646743137e14e38b49e07fc540ad48b",
       "research.md": "cafdd0c6e1222b29682cf5492564ade621efc6e45c6ac3f49109a5fc7a33a5f5"
     },
     "last_active_child_id": null,

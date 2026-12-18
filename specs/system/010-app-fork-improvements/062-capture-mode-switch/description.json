@@ -1,25 +1,26 @@
 {
+  "level": "2",
   "specFolder": "system/010-app-fork-improvements/062-capture-mode-switch",
-  "description": "A per-meeting capture mode: Live meeting records the call plus the mic with speakers split, In person records the mic alone like a voice note, chosen per event before it starts, switchable while recording, stored on the meeting, with the engine API a designer builds the control on",
+  "description": "Every meeting records the same way: the system audio tap plus the microphone",
   "keywords": [
-    "capture mode",
-    "in person",
-    "live meeting",
-    "system audio tap",
-    "meeting recording",
-    "speaker split",
-    "mode switch",
-    "engine"
+    "every",
+    "meeting",
+    "records",
+    "same",
+    "way",
+    "system",
+    "audio",
+    "tap",
+    "plus",
+    "microphone"
   ],
-  "lastUpdated": "2026-12-14T11:30:00.000Z",
+  "lastUpdated": "2026-12-18T19:59:10.312Z",
   "specId": "062",
   "folderSlug": "capture-mode-switch",
   "parentChain": [
-    "personal",
-    "muesli",
+    "system",
     "010-app-fork-improvements"
   ],
   "memorySequence": 0,
-  "memoryNameHistory": [],
-  "level": "2"
+  "memoryNameHistory": []
 }

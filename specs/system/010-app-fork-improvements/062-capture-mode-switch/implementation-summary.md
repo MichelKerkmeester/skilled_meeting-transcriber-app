@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary"
-description: "The capture mode engine: a pure mode model and ledger in muesli-core, a gated system tap in the capture lifecycle, a live switch that keeps both halves on the meeting clock, the mode and ledger on the meeting row, the CLI fields and three test suites."
+description: "The capture mode switch: a pure mode model and ledger in muesli-core, a gated system tap in the capture lifecycle, a live switch that keeps both halves on the meeting clock, the mode and ledger on the meeting row, the CLI fields, the UI control step built on the hook and four test suites. Landed in the fresh public history 6ebeae95, closed on 2026-12-18 in the recC lane with manual checks in the running app deferred to the operator."
 trigger_phrases:
   - "capture mode switch implementation summary"
   - "in person meeting capture summary"
@@ -9,15 +9,16 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/062-capture-mode-switch"
-    last_updated_at: "2026-12-14T11:30:00Z"
-    last_updated_by: "claude-opus"
-    recent_action: "Engine built, both gates green and the release build ok on branch capture-mode"
-    next_safe_action: "Build the UI control on the hook in plan.md, then gate again"
+    last_updated_at: "2026-12-18T12:00:00Z"
+    last_updated_by: "worker"
+    recent_action: "Closed packet records in the recC lane on 2026-12-18"
+    next_safe_action: "Operator runs the manual app check and the closing alignment record"
     blockers: []
     key_files:
-      - "muesli-app/native/muesli-native/sources/muesli-core/meeting-capture-mode.swift"
-      - "muesli-app/native/muesli-native/sources/muesli-native-app/meeting-session.swift"
-      - "muesli-app/native/muesli-native/sources/muesli-native-app/muesli-controller.swift"
+      - "app/muesli-native/sources/muesli-core/meeting-capture-mode.swift"
+      - "app/muesli-native/sources/muesli-native-app/meeting-session.swift"
+      - "app/muesli-native/sources/muesli-native-app/meeting-capture-mode-control.swift"
+      - "app/muesli-native/sources/muesli-native-app/muesli-controller.swift"
 ---
 <!-- SPECKIT_TEMPLATE_SOURCE: implementation-summary | v2.4 -->
 # Implementation Summary: Phase 62: capture-mode-switch
@@ -33,9 +34,21 @@ _memory:
 |-------|-------|
 | **Packet** | system/010-app-fork-improvements/062-capture-mode-switch |
 | **Level** | 2 |
-| **Status** | In Progress |
-| **Branch** | `capture-mode` in `~/muesli-recovery/cm`, built on `db2ba09` |
-| **Scope** | The engine half; the UI control is the next step in the same clone |
+| **Status** | Closed on 2026-12-18 in the recC lane. Manual checks in the running app deferred to the operator |
+| **Branch** | main, built on branch `capture-mode` in `~/muesli-recovery/cm` on `db2ba09` and landed in the fresh public history `6ebeae95` |
+| **Scope** | The engine half and the UI step built on the hook (`tasks.md` T030-T039, `checklist.md` UI section), both landed |
+
+### Closure in the recC lane (2026-12-18)
+
+The engine and the UI step are at HEAD under `app/`. The model and ledger sit at `app/muesli-native/sources/muesli-core/meeting-capture-mode.swift:13-14,35-37,51-82,170-172`, the per-event memory at `app/muesli-native/sources/muesli-native-app/meeting-capture-mode-choices.swift:13-51`, the setting at `models.swift:2334` and `muesli-settings-definitions.swift:699`, the tap gate and live switch at `meeting-capture-lifecycle.swift:59,162-166,199` and `meeting-session.swift:403,555,562-589`, the controller hook at `muesli-controller.swift:10084,10104,10134` and the observables at `app-state.swift:254-256`, the CLI fields at `app/muesli-native/sources/muesli-cli/muesli-cli.swift:273,288,322-323,346-347`. The UI step built on that hook is present: `meeting-capture-mode-control.swift:182` with its static copy helpers, the Today band at `meetings-today-overview.swift:590`, Command-K and Command-L at `meeting-detail-chrome.swift:36,199-200`, the live header summary at `meeting-detail-view.swift:2402,2432`, the settings definition at `muesli-settings-definitions.swift:699`, the catalog at `app/feature-catalog/meeting-recording/capture-mode.md`, the playbook MUE-221 at `app/manual-testing-playbook/meeting-recording/capture-mode.md` and the changelog lines in `app/changelog/v0.1.0.0.md:429` and `app/changelog/v0.1.1.0.md:278`. The suites at `app/muesli-native/tests/muesli-tests/meeting-capture-mode-tests.swift` (26 tests, three suites at `:10,79,221`) and `meeting-capture-mode-control-tests.swift` (13 tests at `:15`) are all four listed at `scripts/fork.sh:142-145`.
+
+Operator items left unticked:
+
+1. Run `swift build`, both `gate.sh` runs and `bash scripts/fork.sh build` at current HEAD to prove SC5 here, the recorded evidence came from the clone, not this checkout, and this docs-only lane ran no build or gate.
+2. Manual in-app and VoiceOver checks of the control on the installed app, the checklist UI lines were proven by fixture screenshots only (`checklist.md` UI section checked from the hand-back record, not a live pass).
+3. Landing per goal D2: prove the push of the original commits to the public repo and the mirror, and the hidden install.
+4. Record or run the closing `/local-skilled-alignment` report-only run required by `goal.md`, no report path or P0/P1 outcome is recorded in the packet and whether it happened is UNKNOWN.
+5. The manual checks stay unticked in `scratch/user-check.txt`.
 <!-- /ANCHOR:metadata -->
 
 ---
@@ -157,5 +170,5 @@ stop, resumes a finished meeting in its stored mode, and exposes
 - A meeting that starts in person has no call audio before a switch to live; the tap did not exist yet.
 - A paused tap writes no frames, so the system file's clock is call-audio time and every consumer must map it; the two in this tree do.
 - Pause is not a mode change and is not in the ledger.
-- The UI control, the card and pill affordances and the settings row are not in this packet.
+- The UI control, the card and pill affordances and the settings row were built in the later UI step of this same packet on the hook in `plan.md` section 5 (`tasks.md` T030-T039, `checklist.md` UI section): `meeting-capture-mode-control.swift:182` draws the control, the Today band uses it at `meetings-today-overview.swift:590`, and the live header shows the ledger. The manual in-app and VoiceOver checks remain the operator's.
 <!-- /ANCHOR:limitations -->
