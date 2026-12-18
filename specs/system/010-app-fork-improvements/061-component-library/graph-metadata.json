@@ -26,10 +26,10 @@
       "durable directive",
       "completion criteria",
       "goal binding",
+      "component library implementation summary",
       "muesli component audit",
       "atomic design swiftui",
-      "design token tiers",
-      "component library proposal"
+      "design token tiers"
     ],
     "key_topics": [
       "muesli",
@@ -50,24 +50,16 @@
     "key_files": [
       "spec.md",
       "goal.md",
+      "implementation-summary.md",
       "research.md",
-      "scratch/proposal.html",
-      "muesli-app/design-system/styles/raycast/DESIGN.md",
-      "muesli-app/native/muesli-native/sources/muesli-native-app/muesli-theme.swift",
-      "muesli-app/native/muesli-native/sources/muesli-native-app/muesli-control-styles.swift",
-      "muesli-app/native/muesli-native/sources/muesli-native-app/muesli-list-components.swift",
-      "muesli-app/native/muesli-native/tests/muesli-tests/screenshot-reference-render-tests.swift",
-      "001-token-tiers/scratch/token-tiers.patch",
+      "006-enforcement-and-migration/decision-record.md",
       "specs/system/010-app-fork-improvements/059-ui-ux-improvement-loop/scripts/gate.sh",
       "001-token-tiers/goal.md",
       "002-atoms/goal.md",
       "003-molecules/goal.md",
       "004-organisms/goal.md",
       "005-catalog/goal.md",
-      "006-enforcement-and-migration/goal.md",
-      "muesli-app/assets/screenshots/components/index.md",
-      "scratch/audit.sh",
-      "muesli-app/design-system/styles/mapping.md"
+      "006-enforcement-and-migration/goal.md"
     ],
     "entities": [
       {
@@ -83,75 +75,21 @@
         "source": "derived"
       },
       {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
         "name": "research.md",
         "kind": "doc",
         "path": "research.md",
         "source": "derived"
       },
       {
-        "name": "proposal.html",
-        "kind": "file",
-        "path": "scratch/proposal.html",
-        "source": "derived"
-      },
-      {
-        "name": "DESIGN.md",
-        "kind": "doc",
-        "path": "muesli-app/design-system/styles/raycast/DESIGN.md",
-        "source": "derived"
-      },
-      {
-        "name": "muesli-theme.swift",
-        "kind": "file",
-        "path": "muesli-app/native/muesli-native/sources/muesli-native-app/muesli-theme.swift",
-        "source": "derived"
-      },
-      {
-        "name": "muesli-control-styles.swift",
-        "kind": "file",
-        "path": "muesli-app/native/muesli-native/sources/muesli-native-app/muesli-control-styles.swift",
-        "source": "derived"
-      },
-      {
-        "name": "muesli-list-components.swift",
-        "kind": "file",
-        "path": "muesli-app/native/muesli-native/sources/muesli-native-app/muesli-list-components.swift",
-        "source": "derived"
-      },
-      {
-        "name": "screenshot-reference-render-tests.swift",
-        "kind": "file",
-        "path": "muesli-app/native/muesli-native/tests/muesli-tests/screenshot-reference-render-tests.swift",
-        "source": "derived"
-      },
-      {
-        "name": "token-tiers.patch",
-        "kind": "file",
-        "path": "001-token-tiers/scratch/token-tiers.patch",
-        "source": "derived"
-      },
-      {
         "name": "gate.sh",
         "kind": "script",
         "path": "specs/system/010-app-fork-improvements/059-ui-ux-improvement-loop/scripts/gate.sh",
-        "source": "derived"
-      },
-      {
-        "name": "index.md",
-        "kind": "doc",
-        "path": "muesli-app/assets/screenshots/components/index.md",
-        "source": "derived"
-      },
-      {
-        "name": "audit.sh",
-        "kind": "script",
-        "path": "scratch/audit.sh",
-        "source": "derived"
-      },
-      {
-        "name": "mapping.md",
-        "kind": "doc",
-        "path": "muesli-app/design-system/styles/mapping.md",
         "source": "derived"
       },
       {
@@ -213,24 +151,81 @@
         "kind": "proper_noun",
         "path": "goal.md",
         "source": "derived"
+      },
+      {
+        "name": "1. DURABLE DIRECTIVE",
+        "kind": "heading",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "Decisions",
+        "kind": "heading",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Summary",
+        "kind": "proper_noun",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "Spec Folder",
+        "kind": "proper_noun",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "What Was Built The",
+        "kind": "proper_noun",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "How It Was Delivered Commits",
+        "kind": "proper_noun",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "Key Decisions",
+        "kind": "proper_noun",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "Verification See",
+        "kind": "proper_noun",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Research",
+        "kind": "proper_noun",
+        "path": "research.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "The Muesli fork already has a token file (`muesli-theme.swift`) and a shared style layer (`muesli-control-styles.swift`, `muesli-list-components.swift`, `muesli-search-bar.swift` and a few more), but most screens draw around it",
     "created_at": "2026-12-13T16:50:10Z",
-    "last_save_at": "2026-12-16T05:03:09.618Z",
+    "last_save_at": "2026-12-18T21:49:55.625Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "goal.md",
+      "implementation-summary.md",
       "research.md"
     ],
-    "source_fingerprint": "sha256:c9f6e467c5bce914bb47ea745b90de8b0420d23d6db1d490225ffa5b042f1842",
+    "source_fingerprint": "sha256:f6bcc2e4096db07b6366993646d2fe98a6372c1df5ee94085c5c62c1b49f1178",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "34f306b2b84e6c5ad0a205638a73f00d6d22e3b60dfc4204d232f7d7ef087a64",
+      "spec.md": "fd26909afc52c9421dc510590bbd9d9b93f2fed1b14f90b5c33767a50616f70b",
+      "implementation-summary.md": "c5b8c650d2fb0de7c9e8ffac37f8879a9b0640e4dd2f4373749805fe10e92ed5",
       "research.md": "da3bcd8929e32c478cd03cf6b2d311e12928b6e07feba27eb534900ecd6ed156"
     },
+    "last_active_child_id": null,
     "last_active_at": null
   }
 }

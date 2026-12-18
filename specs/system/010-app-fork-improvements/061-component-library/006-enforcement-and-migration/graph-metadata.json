@@ -18,7 +18,10 @@
       "packet goal",
       "durable directive",
       "completion criteria",
-      "goal binding"
+      "goal binding",
+      "component layer swiftpm target",
+      "design system target decision",
+      "006-enforcement-and-migration implementation summary"
     ],
     "key_topics": [
       "muesli",
@@ -35,16 +38,14 @@
       "packet"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "in_progress",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "goal.md",
-      "muesli-app/native/muesli-native/sources/muesli-native-app/insights-view.swift",
-      "muesli-app/native/muesli-native/sources/muesli-native-app/settings-view.swift",
-      "muesli-app/native/muesli-native/sources/muesli-native-app/onboarding-view.swift",
-      "muesli-app/native/muesli-native/tests/muesli-tests/screenshot-reference-render-tests.swift"
+      "decision-record.md",
+      "implementation-summary.md"
     ],
     "entities": [
       {
@@ -72,27 +73,15 @@
         "source": "derived"
       },
       {
-        "name": "insights-view.swift",
-        "kind": "file",
-        "path": "muesli-app/native/muesli-native/sources/muesli-native-app/insights-view.swift",
+        "name": "decision-record.md",
+        "kind": "doc",
+        "path": "decision-record.md",
         "source": "derived"
       },
       {
-        "name": "settings-view.swift",
-        "kind": "file",
-        "path": "muesli-app/native/muesli-native/sources/muesli-native-app/settings-view.swift",
-        "source": "derived"
-      },
-      {
-        "name": "onboarding-view.swift",
-        "kind": "file",
-        "path": "muesli-app/native/muesli-native/sources/muesli-native-app/onboarding-view.swift",
-        "source": "derived"
-      },
-      {
-        "name": "screenshot-reference-render-tests.swift",
-        "kind": "file",
-        "path": "muesli-app/native/muesli-native/tests/muesli-tests/screenshot-reference-render-tests.swift",
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
         "source": "derived"
       },
       {
@@ -190,26 +179,43 @@
         "kind": "key_phrase",
         "path": "tasks.md",
         "source": "derived"
+      },
+      {
+        "name": "Phase 1: Setup",
+        "kind": "heading",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase 2: Implementation",
+        "kind": "heading",
+        "path": "tasks.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "`UIPolishConventionTests` holds 13 rules, and they have kept raw colors in main-window views down to 30, but no rule covers font sizes, radii, padding, spacing or look-alike recipes",
     "created_at": "2026-12-13T16:50:15Z",
-    "last_save_at": "2026-12-16T05:02:20.668Z",
+    "last_save_at": "2026-12-18T21:49:55.826Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "plan.md",
       "tasks.md",
-      "goal.md"
+      "goal.md",
+      "decision-record.md",
+      "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:be7324cfceafa41f6ad9e5cbf18cd03dec7ad0f3e5a2320cd808c0703bcc0ea7",
+    "source_fingerprint": "sha256:e88b3530d4ab135c4b158ead3f049046104b63d05f946861e9c6fa1f0e4265a3",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "70856bc319c86f80a8cbd757c43c4bbfda3e14f2047db8a61db0787e03758d87",
+      "spec.md": "46098e5fecbb82e0bf0be9957466e60b3475d8eef3db57e944b31e062d0b04b8",
       "plan.md": "23be187b5ab5b76704385e3dee1ee4fbf4803b095b76255236f11cb2435a86b0",
-      "tasks.md": "8c424e2f75d1e85d2f61d788375efc21cd40721221e0b3846b938b500a0a64b4"
+      "tasks.md": "0c356ea6898c4bfef2993ae2cddc839c553b14c4257d35e773c6c62ee7d92c90",
+      "decision-record.md": "afd9904157191a70468e6e4f75b0e905a91bb120bd78fc4495c4bd70066bd400",
+      "implementation-summary.md": "ce36498e544e5f8117b2db7849bd15680de46ef90adf4a207dfc1e1a8cf6c289"
     },
+    "last_active_child_id": null,
     "last_active_at": null
   }
 }

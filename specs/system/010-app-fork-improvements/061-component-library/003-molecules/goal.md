@@ -54,11 +54,11 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `rg -n 'struct (ModelsPaneHeader|PeoplePaneHeader)' muesli-app/native/muesli-native/sources/muesli-native-app` prints nothing.
-- [ ] `rg -n 'struct (ActivityNoticeView|ModelsUpdateNotice|PeopleErrorNotice)' muesli-app/native/muesli-native/sources/muesli-native-app` prints nothing.
-- [ ] Each of the 14 custom row structs uses `MuesliListRow` or is listed in the row doc page with the reason it stays custom.
-- [ ] Every main-window `Menu` label uses the shared menu label modifier or is allowlisted, and the molecule look-alike ratchet counts reach zero.
-- [ ] Each molecule has a gallery in the render sheet and a doc page, `swift test` exits 0, and the screenshot diff is reviewed and approved.
+- [x] `rg -n 'struct (ModelsPaneHeader|PeoplePaneHeader)' muesli-app/native/muesli-native/sources/muesli-native-app` prints nothing.
+- [x] `rg -n 'struct (ActivityNoticeView|ModelsUpdateNotice|PeopleErrorNotice)' muesli-app/native/muesli-native/sources/muesli-native-app` prints nothing.
+- [x] Each of the 14 custom row structs uses `MuesliListRow` or is listed in the row doc page with the reason it stays custom.
+- [x] Every main-window `Menu` label uses the shared menu label modifier or is allowlisted, and the molecule look-alike ratchet counts reach zero.
+- [x] Each molecule has a gallery in the render sheet and a doc page, `swift test` exits 0, and the screenshot diff is reviewed and approved.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -75,6 +75,7 @@ and findings belong here.
 | Item | State | Evidence |
 |------|-------|----------|
 | Goal authored | Done | `/create:goal` `:auto`, operation `child`, from this phase's `spec.md`, `plan.md` and `tasks.md` |
+| Phase built and committed | Done | Commit `053ce296`, see `implementation-summary.md` |
 
 ### Deviations and findings
 

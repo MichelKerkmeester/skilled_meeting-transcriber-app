@@ -20,7 +20,7 @@ contextType: "planning"
 |-------|-------|
 | **Level** | 1 |
 | **Priority** | P1 |
-| **Status** | Draft |
+| **Status** | Done: closed on 2026-12-18 in the c061 lane, operator review of the snapped card radii deferred to the operator |
 | **Created** | 2026-12-13 |
 | **Branch** | `main` |
 | **Parent Spec** | ../spec.md |

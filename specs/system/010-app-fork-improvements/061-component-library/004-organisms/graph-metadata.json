@@ -18,7 +18,8 @@
       "packet goal",
       "durable directive",
       "completion criteria",
-      "goal binding"
+      "goal binding",
+      "004-organisms implementation summary"
     ],
     "key_topics": [
       "muesli",
@@ -35,18 +36,13 @@
       "durable"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "goal.md",
-      "muesli-app/native/muesli-native/sources/muesli-native-app/muesli-control-styles.swift",
-      "muesli-app/native/muesli-native/sources/muesli-native-app/insights-view.swift",
-      "muesli-app/native/muesli-native/sources/muesli-native-app/meeting-chat-view.swift",
-      "muesli-app/native/muesli-native/sources/muesli-native-app/meeting-recording-player-view.swift",
-      "muesli-app/native/muesli-native/sources/muesli-native-app/stats-header-view.swift",
-      "muesli-app/native/muesli-native/tests/muesli-tests/screenshot-reference-render-tests.swift"
+      "implementation-summary.md"
     ],
     "entities": [
       {
@@ -74,39 +70,9 @@
         "source": "derived"
       },
       {
-        "name": "muesli-control-styles.swift",
-        "kind": "file",
-        "path": "muesli-app/native/muesli-native/sources/muesli-native-app/muesli-control-styles.swift",
-        "source": "derived"
-      },
-      {
-        "name": "insights-view.swift",
-        "kind": "file",
-        "path": "muesli-app/native/muesli-native/sources/muesli-native-app/insights-view.swift",
-        "source": "derived"
-      },
-      {
-        "name": "meeting-chat-view.swift",
-        "kind": "file",
-        "path": "muesli-app/native/muesli-native/sources/muesli-native-app/meeting-chat-view.swift",
-        "source": "derived"
-      },
-      {
-        "name": "meeting-recording-player-view.swift",
-        "kind": "file",
-        "path": "muesli-app/native/muesli-native/sources/muesli-native-app/meeting-recording-player-view.swift",
-        "source": "derived"
-      },
-      {
-        "name": "stats-header-view.swift",
-        "kind": "file",
-        "path": "muesli-app/native/muesli-native/sources/muesli-native-app/stats-header-view.swift",
-        "source": "derived"
-      },
-      {
-        "name": "screenshot-reference-render-tests.swift",
-        "kind": "file",
-        "path": "muesli-app/native/muesli-native/tests/muesli-tests/screenshot-reference-render-tests.swift",
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
         "source": "derived"
       },
       {
@@ -192,26 +158,59 @@
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
+      },
+      {
+        "name": "Completion Criteria",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "an",
+        "kind": "key_phrase",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase 1: Setup",
+        "kind": "heading",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase 2: Implementation",
+        "kind": "heading",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Decisions Frozen",
+        "kind": "proper_noun",
+        "path": "goal.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "`muesliCard(inset:)` has one call site (`about-view.swift:206`) while 18 views in the main-window set paint a raised fill in a rounded rectangle themselves, at radii of 10, 12, 14 and 16, and six custom card or tile structs exist",
     "created_at": "2026-12-13T16:50:13Z",
-    "last_save_at": "2026-12-16T05:02:13.297Z",
+    "last_save_at": "2026-12-18T21:49:55.730Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "plan.md",
       "tasks.md",
-      "goal.md"
+      "goal.md",
+      "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:e3c8af0ae53c79220893782a695e9204d392a537194486e17853d6783302c236",
+    "source_fingerprint": "sha256:85ebec5235132306eafa4aec925f58d97b0ab89d66c5623024341f5b1215fefb",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "6be78e30061186476da9d42150b8b10892fecdef15e208692653a45cdf8207cf",
+      "spec.md": "bc6e3f98cbb10b7d23c871872e1deba40846b19647b357ea5e06070463dc4095",
       "plan.md": "476642865c6a8e55331035ecf2f4cb4ca30888ce27c230ecd7fe9398ec6c034c",
-      "tasks.md": "8e153ccfeb4a6ebd229456f121143edb0a14884f4e65712002ff487935fda9d4"
+      "tasks.md": "0363f441a98501fbe8b231b8d2023a3de9c465eaee8ae4a06a409e3e1feaf664",
+      "implementation-summary.md": "8af0d05e295fd8c13d512b6283f49548b5d25c86b730bf7268b1c46f94e7250b"
     },
+    "last_active_child_id": null,
     "last_active_at": null
   }
 }

@@ -14,7 +14,7 @@ _memory:
     last_updated_at: "2026-12-13T18:25:00Z"
     last_updated_by: "claude"
     recent_action: "Audit re-run with rg; research, proposal and phase plans completed"
-    next_safe_action: "Operator answers the open decisions, then plan phase 001"
+    next_safe_action: "Operator confirms the SwiftPM app-target default, reviews the re-taken screenshot diffs and decides the raw-literal zero sweep"
     blockers: []
     key_files:
       - "research.md"
@@ -46,7 +46,7 @@ _memory:
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1 |
-| **Status** | Draft |
+| **Status** | Partial: phases 002 to 005 closed and phase 006 partially closed on 2026-12-18 in the c061 lane, the raw-literal zero sweep and manual checks deferred to the operator |
 | **Created** | 2026-12-13 |
 | **Branch** | `main` |
 | **Parent Spec** | `../spec.md` |
@@ -112,12 +112,12 @@ Give the app one tiered component library (tokens, atoms, molecules, organisms) 
 
 | Phase | Folder | Focus | Status |
 |-------|--------|-------|--------|
-| 1 | 001-token-tiers/ | Primitive, semantic and component token tiers over `MuesliTheme`, the ratchet baseline captured, folder layout decided | Pending |
-| 2 | 002-atoms/ | Buttons and icon buttons, toggles (land `MuesliSwitchStyle`), fields, key caps, badges and pills, avatars, dividers | Pending |
-| 3 | 003-molecules/ | List rows, section and pane headers, search bar, scope chip, menus and pickers, notices and toasts, empty states, settings rows | Pending |
-| 4 | 004-organisms/ | Action bar, action panel, player, list screen shell, cards and card groups | Pending |
-| 5 | 005-catalog/ | Component render sheet with forced states, contact sheet section, optional debug Components screen | Pending |
-| 6 | 006-enforcement-and-migration/ | Design-system convention suite, ratchet to zero on the main window, remaining screen sweep | Pending |
+| 1 | 001-token-tiers/ | Primitive, semantic and component token tiers over `MuesliTheme`, the ratchet baseline captured, folder layout decided | Complete |
+| 2 | 002-atoms/ | Buttons and icon buttons, toggles (land `MuesliSwitchStyle`), fields, key caps, badges and pills, avatars, dividers | Done |
+| 3 | 003-molecules/ | List rows, section and pane headers, search bar, scope chip, menus and pickers, notices and toasts, empty states, settings rows | Done |
+| 4 | 004-organisms/ | Action bar, action panel, player, list screen shell, cards and card groups | Done |
+| 5 | 005-catalog/ | Component render sheet with forced states, contact sheet section, optional debug Components screen | Done |
+| 6 | 006-enforcement-and-migration/ | Design-system convention suite, ratchet to zero on the main window, remaining screen sweep | Partial |
 
 ### Phase Transition Rules
 

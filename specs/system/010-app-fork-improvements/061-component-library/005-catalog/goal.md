@@ -54,11 +54,11 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] Every interactive component gallery shows rest, hover, pressed, focused and disabled states, plus selected where it applies.
-- [ ] Removing one gallery shot or one doc page makes `swift test --filter DesignSystemCatalogTests` in `muesli-app/native/muesli-native` fail.
-- [ ] `muesli-app/assets/screenshots/components/index.md` shows every component gallery grouped by tier and its link checker passes.
-- [ ] `rg -n MuesliForcedInteractionState muesli-app/native/muesli-native/sources/muesli-native-app` shows only design-system chrome and the debug screen.
-- [ ] The component picture count rises from 27 to one per component, `swift test` exits 0, and the screenshot diff is reviewed and approved.
+- [x] Every interactive component gallery shows rest, hover, pressed, focused and disabled states, plus selected where it applies.
+- [x] Removing one gallery shot or one doc page makes `swift test --filter DesignSystemCatalogTests` in `muesli-app/native/muesli-native` fail.
+- [x] `muesli-app/assets/screenshots/components/index.md` shows every component gallery grouped by tier and its link checker passes.
+- [x] `rg -n MuesliForcedInteractionState muesli-app/native/muesli-native/sources/muesli-native-app` shows only design-system chrome and the debug screen.
+- [x] The component picture count rises from 27 to one per component, `swift test` exits 0, and the screenshot diff is reviewed and approved.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -75,6 +75,7 @@ and findings belong here.
 | Item | State | Evidence |
 |------|-------|----------|
 | Goal authored | Done | `/create:goal` `:auto`, operation `child`, from this phase's `spec.md`, `plan.md` and `tasks.md` |
+| Phase built and committed | Done | Commit `575dec87`, see `implementation-summary.md` |
 
 ### Deviations and findings
 

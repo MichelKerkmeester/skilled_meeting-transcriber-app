@@ -33,9 +33,9 @@ contextType: "planning"
 <!-- ANCHOR:phase-1 -->
 ## Phase 1: Setup
 
-- [ ] T001 Read the parent research and this spec (`../research.md`, `spec.md`). Verify: the operator decisions this phase needs are answered in `../spec.md`.
-- [ ] T002 Render the screenshot reference set before any change (`muesli-app/native/muesli-native/tests/muesli-tests/screenshot-reference-render-tests.swift`). Verify: the render run writes the manifest and exits 0.
-- [ ] T003 [P] Rerun the measured-behavior commands in `spec.md`. Verify: they print the recorded numbers or the difference is noted.
+- [x] T001 Read the parent research and this spec (`../research.md`, `spec.md`). Verify: the operator decisions this phase needs are answered in `../spec.md`.
+- [x] T002 Render the screenshot reference set before any change (`muesli-app/native/muesli-native/tests/muesli-tests/screenshot-reference-render-tests.swift`). Verify: the render run writes the manifest and exits 0.
+- [x] T003 [P] Rerun the measured-behavior commands in `spec.md`. Verify: they print the recorded numbers or the difference is noted.
 <!-- /ANCHOR:phase-1 -->
 
 ---
@@ -43,10 +43,10 @@ contextType: "planning"
 <!-- ANCHOR:phase-2 -->
 ## Phase 2: Implementation
 
-- [ ] T004 Build `MuesliCard` (`muesli-app/native/muesli-native/sources/muesli-native-app/design-system/organisms/muesli-card.swift`). Verify: card look-alike rule count falls to zero.
-- [ ] T005 Split action bar and panel (`muesli-app/native/muesli-native/sources/muesli-native-app/design-system/organisms/muesli-action-panel.swift`). Verify: `swift test` passes.
-- [ ] T006 Build player controls (`muesli-app/native/muesli-native/sources/muesli-native-app/design-system/organisms/muesli-player-controls.swift`). Verify: `MeetingPlayButtonStyle` is gone.
-- [ ] T007 Extract the list screen shell (`muesli-app/native/muesli-native/sources/muesli-native-app/design-system/organisms/muesli-list-screen.swift`). Verify: three screens adopt it with an empty render diff.
+- [x] T004 Build `MuesliCard` (`muesli-app/native/muesli-native/sources/muesli-native-app/design-system/organisms/muesli-card.swift`). Verify: card look-alike rule count falls to zero.
+- [x] T005 Split action bar and panel (`muesli-app/native/muesli-native/sources/muesli-native-app/design-system/organisms/muesli-action-panel.swift`). Verify: `swift test` passes.
+- [x] T006 Build player controls (`muesli-app/native/muesli-native/sources/muesli-native-app/design-system/organisms/muesli-player-controls.swift`). Verify: `MeetingPlayButtonStyle` is gone.
+- [x] T007 Extract the list screen shell (`muesli-app/native/muesli-native/sources/muesli-native-app/design-system/organisms/muesli-list-screen.swift`). Verify: three screens adopt it with an empty render diff.
 <!-- /ANCHOR:phase-2 -->
 
 ---
@@ -54,9 +54,9 @@ contextType: "planning"
 <!-- ANCHOR:phase-3 -->
 ## Phase 3: Verification
 
-- [ ] T008 Run the suite (`muesli-app/native/muesli-native`). Verify: `swift test` exits 0.
-- [ ] T009 Render the reference set again and compare (`muesli-app/assets/screenshots/`). Verify: no unapproved changed picture.
-- [ ] T010 Update component pages, catalogs, playbooks and the pending app changelog (`muesli-app/design-system/components/`, `muesli-app/changelog/`). Verify: `rg -n` finds each new component name in its doc page.
+- [x] T008 Run the suite (`muesli-app/native/muesli-native`). Verify: `swift test` exits 0.
+- [x] T009 Render the reference set again and compare (`muesli-app/assets/screenshots/`). Verify: no unapproved changed picture.
+- [x] T010 Update component pages, catalogs, playbooks and the pending app changelog (`muesli-app/design-system/components/`, `muesli-app/changelog/`). Verify: `rg -n` finds each new component name in its doc page.
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -64,9 +64,9 @@ contextType: "planning"
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]`
-- [ ] No `[B]` blocked tasks remaining
-- [ ] Every P0 requirement in `spec.md` passes its acceptance check
+- [x] All tasks marked `[x]`
+- [x] No `[B]` blocked tasks remaining
+- [x] Every P0 requirement in `spec.md` passes its acceptance check
 <!-- /ANCHOR:completion -->
 
 ---

@@ -55,12 +55,12 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] Adding one raw `cornerRadius: 9` to a main-window view makes `swift test --filter DesignSystemConventionTests` in `muesli-app/native/muesli-native` fail; removing it passes.
+- [x] Adding one raw `cornerRadius: 9` to a main-window view makes `swift test --filter DesignSystemConventionTests` in `muesli-app/native/muesli-native` fail; removing it passes.
 - [ ] Every raw-value rule reports zero main-window sites outside the allowlist, and the raw literal total reaches zero outside the allowlist.
-- [ ] A planted badge recipe and a planted card recipe each fail the suite.
-- [ ] Every allowlist entry carries a reason string and the suite prints the allowlist size.
-- [ ] `decision-record.md` names whether the layer moves to its own SwiftPM target, with reasons.
-- [ ] `swift test` in `muesli-app/native/muesli-native` passes with the new suite enabled.
+- [x] A planted badge recipe and a planted card recipe each fail the suite.
+- [x] Every allowlist entry carries a reason string and the suite prints the allowlist size.
+- [x] `decision-record.md` names whether the layer moves to its own SwiftPM target, with reasons.
+- [x] `swift test` in `muesli-app/native/muesli-native` passes with the new suite enabled.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -77,6 +77,8 @@ and findings belong here.
 | Item | State | Evidence |
 |------|-------|----------|
 | Goal authored | Done | `/create:goal` `:auto`, operation `child`, from this phase's `spec.md`, `plan.md` and `tasks.md` |
+| Convention suite, ratchet and decision record | Done | `design-system-convention-tests.swift`, `design-system-baseline.tsv`, `decision-record.md`, commit `d610f146` |
+| Raw-literal sweep to zero | Open | Fresh baseline holds 1190 raw font, radius, padding, spacing and color literals plus 73 allowlisted plain buttons and 24 dividers; the ratchet holds at the baseline and the worst-offender sweep is still open |
 
 ### Deviations and findings
 

@@ -18,7 +18,8 @@
       "packet goal",
       "durable directive",
       "completion criteria",
-      "goal binding"
+      "goal binding",
+      "005-catalog implementation summary"
     ],
     "key_topics": [
       "muesli",
@@ -35,14 +36,13 @@
       "durable"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "goal.md",
-      "muesli-app/native/muesli-native/tests/muesli-tests/screenshot-reference-render-tests.swift",
-      "muesli-app/assets/screenshots/components/index.md"
+      "implementation-summary.md"
     ],
     "entities": [
       {
@@ -70,15 +70,9 @@
         "source": "derived"
       },
       {
-        "name": "screenshot-reference-render-tests.swift",
-        "kind": "file",
-        "path": "muesli-app/native/muesli-native/tests/muesli-tests/screenshot-reference-render-tests.swift",
-        "source": "derived"
-      },
-      {
-        "name": "index.md",
+        "name": "implementation-summary.md",
         "kind": "doc",
-        "path": "muesli-app/assets/screenshots/components/index.md",
+        "path": "implementation-summary.md",
         "source": "derived"
       },
       {
@@ -188,26 +182,35 @@
         "kind": "heading",
         "path": "tasks.md",
         "source": "derived"
+      },
+      {
+        "name": "Decisions Frozen",
+        "kind": "proper_noun",
+        "path": "goal.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "The screenshot reference suite draws 27 component galleries, and the contact sheet shows them, but hover, press and keyboard focus are state each control keeps to itself, so no picture shows them, and nothing fails when a new component ships without a gallery or a doc page",
     "created_at": "2026-12-13T16:50:14Z",
-    "last_save_at": "2026-12-16T05:02:16.929Z",
+    "last_save_at": "2026-12-18T21:49:55.799Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "plan.md",
       "tasks.md",
-      "goal.md"
+      "goal.md",
+      "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:5f7caabe5f1368d620e140cc93891d05f4812b80a51630e5d97d8b08ce64ea15",
+    "source_fingerprint": "sha256:1d97d037c6bf3a9a230e1e8d112a6514c4afe2a75ac262522da503909b17d2ff",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "b54e91ebc0cc8697994aee6caff50046c84f99fd1d07f314fa54a212afae0552",
+      "spec.md": "291224e2941a995a62c87d21aac615cbf2ae7cf3bffd01815c0f72a882d35335",
       "plan.md": "20a900c5db6ba6179780816689fe7aa6c85b6d258a9284b087e2efc789807936",
-      "tasks.md": "572f8363ca12d26dee9c2f0efa45bb047d283e19e2b52bbb43e21fce587e726f"
+      "tasks.md": "6c2aaa24e96a8ea74a8338f4865710f120dbdea185abfcbac22c59d71a95282c",
+      "implementation-summary.md": "c47b3ca8735fcd3de2c1c9334f7c81f626ed3d4f73a6337c6d6e6a37768e4dc4"
     },
+    "last_active_child_id": null,
     "last_active_at": null
   }
 }

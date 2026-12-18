@@ -54,11 +54,11 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] The card look-alike rule reports zero main-window sites for raised fill plus `strokeBorder` in a large rounded rectangle, and card radius literals in main-window views reach zero.
-- [ ] `rg -n MeetingPlayButtonStyle muesli-app/native/muesli-native/sources/muesli-native-app` prints nothing.
-- [ ] `ActivityActionPanelOverlay` is gone or is a thin use of the panel API, and no screen wraps or re-implements the action panel.
-- [ ] At least the meetings, dictations and people screens use `MuesliListScreen`.
-- [ ] Each organism has a gallery in the render sheet and a doc page, `swift test` exits 0, and the screenshot diff is reviewed and approved.
+- [x] The card look-alike rule reports zero main-window sites for raised fill plus `strokeBorder` in a large rounded rectangle, and card radius literals in main-window views reach zero.
+- [x] `rg -n MeetingPlayButtonStyle muesli-app/native/muesli-native/sources/muesli-native-app` prints nothing.
+- [x] `ActivityActionPanelOverlay` is gone or is a thin use of the panel API, and no screen wraps or re-implements the action panel.
+- [x] At least the meetings, dictations and people screens use `MuesliListScreen`.
+- [x] Each organism has a gallery in the render sheet and a doc page, `swift test` exits 0, and the screenshot diff is reviewed and approved.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -75,6 +75,7 @@ and findings belong here.
 | Item | State | Evidence |
 |------|-------|----------|
 | Goal authored | Done | `/create:goal` `:auto`, operation `child`, from this phase's `spec.md`, `plan.md` and `tasks.md` |
+| Phase built and committed | Done | Commit `d407bcea`, see `implementation-summary.md` |
 
 ### Deviations and findings
 

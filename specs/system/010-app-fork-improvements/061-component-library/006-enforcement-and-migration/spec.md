@@ -20,7 +20,7 @@ contextType: "planning"
 |-------|-------|
 | **Level** | 1 |
 | **Priority** | P1 |
-| **Status** | Draft |
+| **Status** | Partial: convention suite, ratchet and SwiftPM target decision closed on 2026-12-18 in the c061 lane, the raw-literal zero sweep remains open with a fresh baseline and manual checks deferred to the operator |
 | **Created** | 2026-12-13 |
 | **Branch** | `main` |
 | **Parent Spec** | ../spec.md |

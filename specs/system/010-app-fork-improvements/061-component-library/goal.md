@@ -101,7 +101,9 @@ and findings belong here.
 | Item | State | Evidence |
 |------|-------|----------|
 | Goal authored | Done | `/create:goal` `:auto`, operation `phase-parent`, from the parent `spec.md`, `research.md` and six phase folders |
-| Phase 001 patch | Pending land | `001-token-tiers/scratch/token-tiers.patch` ready for the queue |
+| Phase 001 | Complete | Landed as `5056175`, verified in 001 implementation summary |
+| Phases 002 to 005 | Done | Commits `55cb2cb9`, `053ce296`, `d407bcea`, `575dec87`, see each phase summary |
+| Phase 006 | Partial | Convention suite, fresh ratchet baseline and `decision-record.md` in `d610f146`; raw-literal zero sweep remains open |
 
 ### Deviations and findings
 

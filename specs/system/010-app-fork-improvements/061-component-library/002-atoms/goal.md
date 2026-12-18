@@ -55,10 +55,10 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `rg -n ': (Primitive)?ButtonStyle|: ToggleStyle' muesli-app/native/muesli-native/sources/muesli-native-app` lists only design-system files.
-- [ ] `.buttonStyle(.plain)` ratchet count falls from 76 and every remaining site is allowlisted with a reason.
-- [ ] Every atom has `Kind` or `Size` enums where it has more than one look, a gallery in the render sheet and a doc page in `muesli-app/design-system/components/`.
-- [ ] `MuesliSwitchStyle`'s on track reads `MuesliTheme.toggleAccent` and its doc comment names Ash, not Success Green.
+- [x] `rg -n ': (Primitive)?ButtonStyle|: ToggleStyle' muesli-app/native/muesli-native/sources/muesli-native-app` lists only design-system files.
+- [x] `.buttonStyle(.plain)` ratchet count falls from 76 and every remaining site is allowlisted with a reason.
+- [x] Every atom has `Kind` or `Size` enums where it has more than one look, a gallery in the render sheet and a doc page in `muesli-app/design-system/components/`.
+- [x] `MuesliSwitchStyle`'s on track reads `MuesliTheme.toggleAccent` and its doc comment names Ash, not Success Green.
 - [ ] `swift test` in `muesli-app/native/muesli-native` exits 0 and the screenshot reference comparison shows only operator-approved changes.
 <!-- /ANCHOR:completion -->
 
@@ -76,6 +76,7 @@ and findings belong here.
 | Item | State | Evidence |
 |------|-------|----------|
 | Goal authored | Done | `/create:goal` `:auto`, operation `child`, from this phase's `spec.md`, `plan.md` and `tasks.md` |
+| Phase built and committed | Done | Commit `55cb2cb9`, see `implementation-summary.md` |
 
 ### Deviations and findings
 
