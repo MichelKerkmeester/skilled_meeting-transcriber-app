@@ -2951,18 +2951,26 @@ extension MeetingDetailView {
 
     private func exportPage(_ meeting: MeetingRecord) -> [MuesliActionSection] {
         let current: MeetingExportContent = documentMode == .transcript ? .transcript : .notes
-        return [MuesliActionSection(id: "export-options", actions: [
-            MuesliAction(id: "export-current", title: documentMode == .transcript ? "Export transcript" : "Export notes",
-                         symbol: documentMode == .transcript ? "text.quote" : "doc.text") {
-                MeetingExporter.export(meeting: meeting, content: current,
+        let choices = MeetingExporter.exportChoices(currentContent: current)
+        let currentRows = choices.filter { $0.content == current }.map { choice in
+            MuesliAction(id: "export-\(choice.content.rawValue)-\(choice.format.rawValue)", title: choice.title,
+                         symbol: choice.format == .pdf ? "doc.richtext" : "doc.text") {
+                MeetingExporter.export(meeting: meeting, content: choice.content, format: choice.format,
                     notesOverride: Self.notesExportOverride(for: meeting, citation: citationTarget(for: meeting)?.citation, showsMyNotes: showsMyNotes),
                     speakerNames: controller.speakerDisplayNames(meetingID: meeting.id))
-            },
-            MuesliAction(id: "export-full", title: "Export full meeting", symbol: "doc.on.doc") {
-                MeetingExporter.export(meeting: meeting, content: .fullMeeting,
+            }
+        }
+        let fullRows = choices.filter { $0.content == .fullMeeting }.map { choice in
+            MuesliAction(id: "export-full-\(choice.format.rawValue)", title: choice.title,
+                         symbol: choice.format == .pdf ? "doc.richtext" : "doc.text") {
+                MeetingExporter.export(meeting: meeting, content: .fullMeeting, format: choice.format,
                     speakerNames: controller.speakerDisplayNames(meetingID: meeting.id))
-            },
-        ])]
+            }
+        }
+        return [
+            MuesliActionSection(id: "export-current", title: current == .transcript ? "Transcript" : "Notes", actions: currentRows),
+            MuesliActionSection(id: "export-full", title: "Full meeting", actions: fullRows),
+        ]
     }
 
     private func regeneratePage(_ meeting: MeetingRecord) -> [MuesliActionSection] {

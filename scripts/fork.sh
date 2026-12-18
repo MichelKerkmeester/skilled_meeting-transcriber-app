@@ -359,6 +359,7 @@ readonly TEST_FILTERS=(
   StatusPanelMenuTests
   NotificationChevronMenuTests
   SettingsDefinitionOrderTests
+  ExportFormatTests
 )
 
 run_checkers() {

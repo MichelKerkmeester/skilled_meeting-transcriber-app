@@ -41,7 +41,7 @@ struct NativeDropdownGuardTests {
     /// own entries, and the test fails on a new one and on a stale entry alike.
     static let allowlist: [Pattern: [String: Int]] = [
         .appKitMenu: ["app-delegate.swift": 7],
-        .popUpButton: ["meeting-exporter.swift": 2],
+        .popUpButton: [:],
         .swiftUIMenu: [
             "activity-list-components.swift": 1, "dictations-view.swift": 1, "dictionary-view.swift": 2,
             "global-search-panel.swift": 1, "meeting-chat-view.swift": 1, "meeting-detail-view.swift": 10,

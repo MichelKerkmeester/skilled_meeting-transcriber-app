@@ -50,28 +50,73 @@ enum MeetingAutoExportFileFormat: String, CaseIterable {
     }
 }
 
+/// The two file formats a meeting exports in. The format is chosen on the meeting panel's
+/// Export page before the save panel opens, because the panel belongs to the system and no
+/// custom pop-up can float over it.
+enum MeetingExportFormat: String, CaseIterable, Sendable {
+    case pdf, markdown
+
+    var label: String {
+        switch self {
+        case .pdf: return "PDF"
+        case .markdown: return "Markdown"
+        }
+    }
+
+    var fileExtension: String {
+        switch self {
+        case .pdf: return "pdf"
+        case .markdown: return "md"
+        }
+    }
+
+    var contentType: UTType {
+        switch self {
+        case .pdf: return MeetingExporter.pdfType
+        case .markdown: return MeetingExporter.mdType
+        }
+    }
+}
+
+/// One row of the Export page: what to export and in which format.
+struct MeetingExportChoice: Equatable {
+    let content: MeetingExportContent
+    let format: MeetingExportFormat
+    let title: String
+}
+
 struct MeetingExporter {
 
     static let mdType = UTType(filenameExtension: "md") ?? .plainText
     static let pdfType = UTType.pdf
 
-    static func export(meeting: MeetingRecord, content: MeetingExportContent, notesOverride: String? = nil,
-                       speakerNames: [String: String] = [:]) {
+    /// The Export page rows: the current document first, then the full meeting, each as PDF and
+    /// Markdown so the format is settled before the save panel opens.
+    static func exportChoices(currentContent: MeetingExportContent) -> [MeetingExportChoice] {
+        let currentName = currentContent == .transcript ? "transcript" : "notes"
+        return [
+            MeetingExportChoice(content: currentContent, format: .pdf, title: "Export \(currentName) as PDF"),
+            MeetingExportChoice(content: currentContent, format: .markdown, title: "Export \(currentName) as Markdown"),
+            MeetingExportChoice(content: .fullMeeting, format: .pdf, title: "Export full meeting as PDF"),
+            MeetingExportChoice(content: .fullMeeting, format: .markdown, title: "Export full meeting as Markdown"),
+        ]
+    }
+
+    static func export(meeting: MeetingRecord, content: MeetingExportContent, format: MeetingExportFormat = .pdf,
+                       notesOverride: String? = nil, speakerNames: [String: String] = [:]) {
         DispatchQueue.main.async {
             let markdown = buildMarkdown(meeting: meeting, content: content, notesOverride: notesOverride,
                                          speakerNames: speakerNames)
-            let filename = suggestedFilename(meeting: meeting, content: content)
+            let filename = suggestedFilename(meeting: meeting, content: content, fileExtension: format.fileExtension)
 
             let panel = NSSavePanel()
             panel.nameFieldStringValue = filename
-            panel.allowedContentTypes = [pdfType]
+            panel.allowedContentTypes = [format.contentType]
             panel.canCreateDirectories = true
 
-            let formatPicker = ExportFormatAccessory(panel: panel)
-            panel.accessoryView = formatPicker.view
-
             presentSavePanel(panel) { url in
-                if formatPicker.selectedFormat == .pdf {
+                switch format {
+                case .pdf:
                     do {
                         try writePDF(attributed: buildAttributedString(from: markdown), to: url)
                         ProductAnalytics.event(.workflow, .completed, outcome: .success, fields: [.feature: .export])
@@ -79,7 +124,7 @@ struct MeetingExporter {
                     } catch {
                         showError("Export Failed", error.localizedDescription)
                     }
-                } else {
+                case .markdown:
                     writeMarkdown(markdown, to: url)
                 }
             }
@@ -467,58 +512,5 @@ struct MeetingExporter {
         alert.informativeText = message
         alert.alertStyle = .warning
         alert.runModal()
-    }
-}
-
-// MARK: - 7. SAVE PANEL FORMAT PICKER ACCESSORY
-
-class ExportFormatAccessory: NSObject {
-    let view: NSView
-    private let popup: NSPopUpButton
-    private weak var panel: NSSavePanel?
-
-    enum Format { case pdf, markdown }
-
-    var selectedFormat: Format {
-        popup.indexOfSelectedItem == 0 ? .pdf : .markdown
-    }
-
-    init(panel: NSSavePanel) {
-        self.panel = panel
-
-        let container = NSView(frame: NSRect(x: 0, y: 0, width: 260, height: 32))
-
-        let label = NSTextField(labelWithString: "Format:")
-        label.font = AppFonts.font(size: 13)
-        label.frame = NSRect(x: 0, y: 6, width: 55, height: 20)
-
-        let button = NSPopUpButton(frame: NSRect(x: 60, y: 2, width: 190, height: 28), pullsDown: false)
-        button.addItems(withTitles: ["PDF", "Markdown"])
-        button.selectItem(at: 0)
-
-        container.addSubview(label)
-        container.addSubview(button)
-
-        self.popup = button
-        self.view = container
-
-        super.init()
-
-        button.target = self
-        button.action = #selector(formatChanged)
-    }
-
-    @objc private func formatChanged() {
-        guard let panel else { return }
-        let currentName = panel.nameFieldStringValue
-        let stem = (currentName as NSString).deletingPathExtension
-
-        if selectedFormat == .pdf {
-            panel.allowedContentTypes = [MeetingExporter.pdfType]
-            panel.nameFieldStringValue = "\(stem).pdf"
-        } else {
-            panel.allowedContentTypes = [MeetingExporter.mdType]
-            panel.nameFieldStringValue = "\(stem).md"
-        }
     }
 }
