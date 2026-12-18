@@ -655,17 +655,18 @@ When a page edits one item through several blocks of text, such as a meeting tem
 
 ### Folder browser
 
-Folder mode of the Meetings page is a Finder-style browser rather than a list grouped by folder. It was the first user of the round-four timeline folder tile and of the shared tile grid and slider. The visual reference is the **Folder Browser** entry in `muesli-design-system.html`. The rules behind it are the pure `FolderSummaryLogic` and `FolderBrowserLogic` in `meetings-list-layout.swift`, and the views are `FolderTile`, `FolderSummaryDetail`, `FolderBrowserLocationRow`, `FolderBrowserPathBar`, `FolderBrowserTodayLine`, `FolderBrowserListRowView` and `FolderBrowserColumnView` in `meetings-folder-browser.swift`, over the shared `MuesliTileGrid`, `MuesliSlider`, `MuesliSortChip`, `MuesliSegmentedSwitch` and `MuesliPathBar`. Each shared part names the open-source component it follows in its entry below: the grid follows [React Aria's GridList](https://react-spectrum.adobe.com/react-aria/GridList.html), the sort chip [Untitled UI's Dropdown](https://www.untitledui.com/react/components/dropdowns) over [React Aria's Menu](https://react-spectrum.adobe.com/react-aria/Menu.html), the slider [Untitled UI's Slider](https://www.untitledui.com/react/components/sliders) over [React Aria's Slider](https://react-spectrum.adobe.com/react-aria/Slider.html), the view switch [Untitled UI's Button group](https://www.untitledui.com/react/components/button-groups) over [React Aria's ToggleButtonGroup](https://react-spectrum.adobe.com/react-aria/ToggleButtonGroup.html), and the path bar [Untitled UI's Breadcrumbs](https://www.untitledui.com/react/components/breadcrumbs) over [React Aria's Breadcrumbs](https://react-spectrum.adobe.com/react-aria/Breadcrumbs.html). Nothing from those libraries' styling crosses over: every value is a theme role or a `rem` step.
+The Meetings page is one Finder-style browser that merges the old Date and Folder modes. Column 1 always lists All meetings, Unfiled and the top level of the folder tree, and the place chosen there opens as the next column: All meetings and Unfiled as day-grouped meeting rows, a folder as its subfolders followed by its own meetings in week and month groups. It was the first user of the round-four timeline folder tile and of the shared tile grid and slider. The visual reference is the **Folder Browser** entry in `muesli-design-system.html`, and the approved artboards are in the merged meetings browser packet's `mockups/`. The rules behind it are the pure `FolderSummaryLogic` and `FolderBrowserLogic` in `meetings-list-layout.swift`, and the views are `FolderTile`, `FolderSummaryDetail`, `MuesliPathBar`, `FolderBrowserTodayLine`, `FolderBrowserListRowView`, `FolderBrowserColumnRow` and `MuesliBrowserColumns` in `meetings-folder-browser.swift`, with the people parts in `muesli-person-card.swift`, over the shared `MuesliTileGrid`, `MuesliSlider` and `MuesliSortChip`. The grid keys follow React Aria's GridList, the sort chip follows Untitled UI's Dropdown trigger over React Aria's MenuTrigger, the slider follows Untitled UI's Slider, and the tile plate borrows the app's own card anatomy. Nothing from those libraries' styling crosses over: every value is a theme role or a `rem` step.
 
-- **Three views.** Icons, list and columns, switched from the toolbar segmented control or with Control-Command-1, 2 and 3 (Command-1, 2 and 3 already jump to sidebar rows). The view, the sort and the icon size are remembered per folder, with the library root and Unfiled as their own places, and "Use as defaults" in the action panel makes the current place's choices the default for every folder and clears the overrides.
-- **Keyboard path.** The arrows walk what the view shows: the tiles in icon view, where the meetings start a new row under the folders and Up and Down cross between the two, the visible outline rows in list view and the browsed column in column view. The chosen item scrolls into view. While the icon-size slider holds the keyboard, the arrows and Return go to it.
-- **Icon view.** Folders are the timeline tile, `FolderTile(summary:width:state:)`, in three tiers chosen from the unzoomed width: small under 64 points, medium 64 to 119, large 120 and up, drawn at 48, 96 and 144. The tier fixes the corner radius (`cornerSmall`, `cornerMedium`, `cornerLarge`). The plate is `backgroundRaised` with a white hairline at `opacitySubtle`. Hover lifts it to `backgroundHover` with the `surfaceBorder` edge, and selection to `surfaceSelected` with the `borderStrong` edge and a `listIron` name pill. A `Canvas` draws the lower half as a faint eight-week axis (white at `opacitySubtle`) with one bar per meeting in the window (white at `opacityMedium`, height the meeting's length capped at an hour), the newest bar in `accent`. Medium adds the newest date top left, large adds its length top right and two month marks under the axis. Empty is an unfilled plate with a dashed edge and "Empty" from medium up. Unfiled keeps the filled plate with a dashed edge and ends the grid. There are no tag colours. Inside a folder, meetings draw as `MeetingThumbnail` pages, never as a second kind of folder card. The icon-size slider sits at the right of the path bar in icon view and has no key. Command-Plus and Command-Minus zoom the window.
-- **List view.** The shared sortable header, `MuesliTableHeader`, over the columns Name, Latest, Last meeting, Meetings, Recorded and People. Latest shows the newest meeting by title and date and does not sort. The other five share the sort with the toolbar chip. A folder that holds subfolders has a `MuesliTableDisclosure` triangle that folds its subfolders out below it, each level stepped in by one disclosure width, and Unfiled stays last. A folded-out subfolder can be selected, previewed and walked with the arrows like any other row, and folding its parent away moves the selection up to the parent. Rows keep the plain folder glyph. Meetings inside a folder follow as rows after the folders.
-- **Column view.** One column per folder level from the top level down to the browsed folder, whose contents close the row, with the selected row on the selection plate and the preview pane on the right. The columns share the room evenly between 220 and 330 points, so a short path fills the page and a deep one scrolls to its newest column. A folder row is 38 points: the name over its Latest line (the newest meeting and its date in `textTertiary`), with the count and a chevron. A meeting row is 26 points with its date and length. Clicking a folder opens its column. Clicking a meeting selects it for the preview.
-- **Preview pane.** The existing 330 point detail pane. A selected meeting shows its notes. A selected folder shows `FolderSummaryDetail`: the large tile above the folder name, Last meeting, Recorded and People facts, and its newest three meetings. A folder with no meetings of its own previews its subfolders' newest meetings.
-- **Location row and path bar.** The location row carries back and forward, the current place's glyph and name, and a quiet meta line ("3 folders, 5 meetings, 24 in all"). The foot path bar is the shared `MuesliPathBar`. It lists the browsed path and the selected item, with every folder between them when the list outline selects a subfolder. Every folder part opens the shared Menu panel anchored under it with the folders at that level and the current one checked, never a native menu. Type-to-select, arrows, Return or Command-Down to open, Command-Up for the enclosing folder, Command-[ and Command-] for back and forward.
-- **Today line.** The stats strip leaves Folder mode and the Today band folds to one 34 point line: the day, its counts, the next meeting, "join next" with Command-T and "show today" with Option-Command-T, which returns to Date mode. Inside a folder or Unfiled with nothing today the line hides.
-- **No native dropdowns.** The view switch is the segmented switch with icon-only segments and their `accessibilityTitle`. The sort chip and every path-bar part open the Menu panel through the shared anchored presenter.
+- **Three views and the default.** Icons, List and Columns, switched from the header's segmented control or with Control-Command-1, 2 and 3 (Command-1, 2 and 3 already jump to sidebar rows). A place with no picked view follows the width: Columns when the browser's content can hold two 220 point columns at the current zoom, List when it cannot, from `FolderBrowserLogic.defaultView(width:zoom:)`, and it is worked out again on every resize and zoom. A view the person picks for a place, and "Use as defaults" in the action panel, still win. The sort and the icon size are remembered per place as before. A one-time migration of `meetings.folderBrowser.v1` dropped the stored view choices and kept the sorts and icon sizes, and the old grouping preference is removed.
+- **Icon view.** Folders are the timeline tile, `FolderTile(summary:width:state:)`, in three tiers chosen from the unzoomed width: small under 64 points, medium 64 to 119, large 120 and up, drawn at 48, 96 and 144. The tier fixes the corner radius (`cornerSmall`, `cornerMedium`, `cornerLarge`). The plate is `backgroundRaised` with a white hairline at `opacitySubtle`. Hover lifts it to `backgroundHover` with the `surfaceBorder` edge, and selection to `surfaceSelected` with the `borderStrong` edge and a `listIron` name pill. A `Canvas` draws the lower half as a faint eight-week axis (white at `opacitySubtle`) with one bar per meeting in the window (white at `opacityMedium`, height the meeting's length capped at an hour), the newest bar in `accent`. Medium adds the newest date top left, large adds its length top right and two month marks under the axis. Empty is an unfilled plate with a dashed edge and "Empty" from medium up. There are no tag colours. All meetings and Unfiled sit above the Folders section as 36 point place rows. Meetings never draw as tiles: inside a folder they follow the tiles as meeting rows in week groups. The icon-size slider sits in the header in icon view and has no key. Command-Plus and Command-Minus zoom the window.
+- **List view.** The shared sortable header, `MuesliTableHeader`, over the columns Name, Latest, Last meeting, Meetings, Recorded and People. Latest shows the newest meeting by title and date and does not sort. The other five share the sort with the sort chip. All meetings and Unfiled lead, then the folders. A folder that holds subfolders has a `MuesliTableDisclosure` triangle that folds its subfolders out below it. Rows keep the plain folder glyph. A place's meetings follow as meeting rows in date groups. List shows one level at a time.
+- **Column view.** See [Columns browser](#columns-browser).
+- **Meeting rows.** Every meeting in every view is the 44 point `MuesliListRow` with the meeting glyph, the title, a short folder chip in All meetings and Unfiled only, the [Avatar stack](#avatar-stack), the time (or weekday and day inside a folder) and the length. A row in a column that is not the last keeps only the title and the date, since 220 points cannot also hold faces.
+- **Preview pane.** 344 points on a wide page and 284 on a compact page that still fits it, hidden below that. A selected meeting shows its notes with its people as [Person card](#person-card) chips, two to a line. A selected folder shows `FolderSummaryDetail`: the large tile above the folder name, Last meeting, Recorded and People facts, and its newest three meetings. All meetings shows the same summary over the whole library, named Library.
+- **Header.** One 40 point row, the [Path bar](#path-bar): back, forward, the full path, the count and recorded time, the icon-size slider in icon view and the view switch. Nothing is drawn at the foot of the browser except the action hint bar. Type-to-select, arrows, Return or Command-Down to open, Command-Up for the enclosing place, Command-[ and Command-] for back and forward.
+- **Up next line.** At All meetings with no search and no person filter, the Today band folds to one 56 point line above the day groups: the next event, how many more are on today, and its Join or Add to meetings action with Command-T. Its context menu holds the event's capture mode and the rest of its actions.
+- **Person filter.** Meetings with a person filters the browser in place and shows a removable chip with the person's name beside the search field. Clearing the filters removes it.
+- **No native dropdowns.** The view switch is the segmented switch with icon-only segments and their `accessibilityTitle`. The sort chip, the scope chip, every path-bar part and the person card open the Menu panel through the shared anchored presenter.
 
 ### Limited Liquid Glass prototype
 
@@ -789,31 +790,11 @@ A row of two or three mutually exclusive choices, such as the folder browser's I
 
 Swift: `MuesliSegmentedSwitch(options:selection:accessibilityLabel:selectedKind:size:title:symbol:accessibilityTitle:)` in `muesli-segmented-switch.swift`.
 
-#### Path bar
-
-A foot bar that shows where the reader is, as Finder's path bar does, and lets each level open the places beside it. Tier 2, a Root with named parts whose menus run on the Menu panel's model, `MuesliActionPanelState` and `MuesliActionPanelLogic`. Follows [Untitled UI's Breadcrumbs](https://www.untitledui.com/react/components/breadcrumbs) for the anatomy (an icon and text per item, a chevron divider, the current item in the strongest ink) and [React Aria's Breadcrumbs](https://react-spectrum.adobe.com/react-aria/Breadcrumbs.html) for the split into a list Root and its items, the last item marked current and the dividers left out of the spoken path.
-
-**Anatomy.** Four slots in drawing order: `item` is one part of the path, `MuesliPathBarLink`, with an 11 point glyph and 12 point medium text, `textPrimary` for the current part and `textSecondary` behind it. `separator` is `MuesliPathBarSeparator`, an 8 point `chevron.right` in `textTertiary`. `menu` is the shared Menu panel a part opens through `MuesliMenuTrigger`, anchored under it. `trailing` is the accessory at the right, such as a count or the icon-size slider. The bar is 26 points high on `backgroundBase` with a `listHairline` along its top.
-
-**Variants and sizes.** One size and no axis. An item opens a menu or does not, set per item by `hasMenu`.
-
-**States.** A part that opens a menu shows a `surfaceSelected` plate at `cornerSmall` and a small `chevron.down` while the pointer is over it, and draws the Menu panel's open state. A plain part has no hover state, because a click does nothing. The current part draws in the strongest ink.
-
-**Keyboard and accessibility.** No WAI-ARIA widget of its own: a list of items inside an element named "Path". A part that opens a menu is a menu button, reached with Tab and opened with Space or Return, as React Aria's `MenuTrigger` does. VoiceOver reads each part's title, "Current" on the last one, and never the chevrons.
-
-**Usage.**
-
-- Use it at the foot of a browser that walks a tree, such as the folder browser.
-- Use `FolderBrowserLocationRow` above the browser for back, forward and the current place's name.
-- Pass each menu part the places at its level, with the current one checked.
-
-Swift: `MuesliPathBar(items:menuSections:menuWidth:menuIDPrefix:trailing:)` with `MuesliPathBarItem` in `muesli-path-bar.swift`.
-
 #### Tile grid
 
 The icon view's grid of selectable tiles, as Finder's icon view draws one: a media picture over a name and one line of metadata, with hover and selected states. Tier 2, a behaviour model and a Root with named slots. Untitled UI has no grid list, so it follows [React Aria's GridList](https://react-spectrum.adobe.com/react-aria/GridList.html) with `layout="grid"`. From it come the split into a Root and an item part (`GridList` and `GridListItem` here are `MuesliTileGrid` and `MuesliTileGridCell`), single selection held in one place (`selectedKeys` with `onSelectionChange`, here the `selection` binding that a click and the page's arrows both write), arrow keys in two dimensions, type-to-select, a default action on double click or Return (`onAction`, here `onOpen`) and one spoken text per item. Translated into theme roles and `rem` steps.
 
-**Anatomy.** Three slots in drawing order, the same names as the `slots` list: `media` is the item's picture (a Folder tile or a meeting thumbnail), `label` is the name under it and draws the selected pill, and `meta` is one quiet line in `textTertiary`. The Root lays the cells out in a fixed column count of `itemWidth`-wide cells with `spacing` between columns and `rowSpacing` between rows.
+**Anatomy.** Three slots in drawing order, the same names as the `slots` list: `media` is the item's picture (a Folder tile), `label` is the name under it and draws the selected pill, and `meta` is one quiet line in `textTertiary`. The Root lays the cells out in a fixed column count of `itemWidth`-wide cells with `spacing` between columns and `rowSpacing` between rows.
 
 **Variants and sizes.** One axis, `state`, with three values: `rest`, `hover` and `selected`. The cell size is not an axis: the page passes `itemWidth`, and the folder browser takes it from `FolderIconSize` (48, 96 or 144 points at 100 percent). Every length is a `rem` step.
 
@@ -823,7 +804,7 @@ The icon view's grid of selectable tiles, as Finder's icon view draws one: a med
 
 **Usage.**
 
-- Use it for a grid of folders or meetings in the folder browser's icon view.
+- Use it for a grid of folders in the folder browser's icon view.
 - Use `MuesliListRow` for a one-dimensional list of meetings or people.
 - Use `MuesliTableHeader` and a table layout for sortable columns.
 - A new tile type plugs into the `media`, `label` and `meta` slots instead of drawing its own grid, and draws its media on `MuesliTileState.plateFill` and `plateEdge`, so every tile lifts and selects the same way.
@@ -874,7 +855,7 @@ Swift: `MuesliSortChip(itemID:title:ascending:sections:width:)` in `muesli-sort-
 
 #### Folder tile
 
-The timeline folder tile of Folder mode: a flat dark plate whose lower half previews the folder's last eight weeks as thin bars. Tier 1, a single component. Untitled UI, shadcn/ui, Radix, React Aria and Base UI have no timeline tile, so the drawing is the app's own round-four design. Its behaviour is the item of [React Aria's GridList](https://react-spectrum.adobe.com/react-aria/GridList.html): the tile is the item's decorative media, and the grid cell owns hover, selection, the keys, the default action and the one spoken summary. Its plate is the shared tile plate, `MuesliTileState.plateFill` and `plateEdge`, which the meeting thumbnail draws too.
+The timeline folder tile of the meetings browser: a flat dark plate whose lower half previews the folder's last eight weeks as thin bars. Tier 1, a single component. Untitled UI, shadcn/ui, Radix, React Aria and Base UI have no timeline tile, so the drawing is the app's own round-four design. Its behaviour is the item of [React Aria's GridList](https://react-spectrum.adobe.com/react-aria/GridList.html): the tile is the item's decorative media, and the grid cell owns hover, selection, the keys, the default action and the one spoken summary. Its plate is the shared tile plate, `MuesliTileState.plateFill` and `plateEdge`.
 
 **Anatomy.** Six parts in drawing order: the `plate` (`RoundedRectangle` at the tier's radius), the `timeline` canvas, the newest `date` top left, the newest `length` top right at the large tier, two `month marks` under the axis at the large tier, each centred under the part of its month the window shows and held inside the padding, and the centred `empty label`. The canvas draws a white axis at `opacitySubtle` across the lower half and one rounded bar per meeting in the eight-week window at its date, its height the meeting's length capped at one hour, white at `opacityMedium`, the newest bar by date in `accent`. The tile is 1 to 0.78 wide to high, and the label and info line under it are the page's `label` and `meta` slots.
 
@@ -887,11 +868,93 @@ The timeline folder tile of Folder mode: a flat dark plate whose lower half prev
 **Usage.**
 
 - Use it for folders in the icon view of the folder browser.
-- Use `MeetingThumbnail` for meetings inside a folder in icon view, never this tile.
-- Use a plain folder glyph in list rows, column rows, the sidebar and menus, where a preview cannot read at that size.
+- Use the meeting row for meetings inside a folder in every view, never this tile.
+- Use a plain folder glyph in list rows, column rows and menus, where a preview cannot read at that size.
 - A category tag colour is not part of this tile. The operator's default is no tag colours.
 
 Swift: `FolderTile(summary:width:state:)` in `meetings-folder-browser.swift`. The summary comes from `FolderSummaryLogic.summaries(meetings:folders:participants:now:calendar:)`.
+
+#### Columns browser
+
+The meetings browser's column view: one level per column, from the fixed first column of places down to the place being browsed. Tier 2, a behaviour model and a Root with named slots. Follows the Finder column view for the layout, with the place and folder row anatomy of [Untitled UI sidebar navigations](https://www.untitledui.com/react/components/sidebar-navigations) (an icon, a label, a trailing count and a chevron for a level that opens) and React Aria's [GridList](https://react-spectrum.adobe.com/react-aria/GridList.html) for one selection walked by the arrow keys. Colours, type and spacing stay the app's own.
+
+**Anatomy.** Slots in drawing order. The `place column` is always first and holds two `place row`s, All meetings and Unfiled, a hairline, then the `folders header` (Folders in 11 point `textTertiary` with a plus button that makes a folder) and the top-level folders as place rows. A place row is 36 points high: a 14 point stored icon in `textTertiary`, the name in 13 point `textPrimary`, the count in 12 point medium monospaced `textTertiary` and a `caretRight` chevron. Each later column is a `level column`: a folder's header with its own plus button, its subfolders as place rows, then its meetings as `meeting row`s under `section header`s. All meetings opens the `next event` line above its day groups. A 1 point `listHairline` separates the columns.
+
+**Variants and sizes.** One axis, `view`, from `FolderBrowserViewMode`: `icons`, `list` and `columns`, of which this component draws `columns`. Every column shares the width evenly through `FolderBrowserLogic.columnWidth(available:count:minimum:maximum:)`, between `MuesliBrowserMetrics.column` at 220 points and the 330 point ceiling of the preview pane, so two or three levels fill the page and a short path does not stretch a column past the pane beside it. A folder row is 38 points with its name over the Latest line, the newest meeting and its date. A meeting row in the last column is 44 points with its folder chip, faces, time and length. In an earlier column it is the compact row with the title and the date only. The browser opens on this view while the content holds two columns at the current zoom, and on List below that.
+
+**States.** A place row takes the selection plate (`surfaceSelected`) when it is the place the next column shows, and `surfaceSelected` under the pointer. A meeting row takes the `MuesliSelectionPlate` when selected and the hover plate under the pointer. A folder being renamed swaps its row for the inline text cell. A folder row that a meeting is dragged over accepts the drop. Columns never take a disabled state.
+
+**Keyboard and accessibility.** Maps to the WAI-ARIA grid list. Up and Down walk the last column's order, Return or Command-Down opens a folder or a meeting, Command-Up goes to the enclosing place, typing selects by title, and Command-[ and Command-] step back and forward. Return commits an inline folder name and Escape reverts it. VoiceOver reads a folder row's spoken summary ("Workshops folder, 10 meetings, last meeting Today"), a place row's name and count, and a meeting row's title, folder, people, time and length, with the selected trait on the chosen row.
+
+**Usage.**
+
+- Use it for the Meetings page's column view.
+- Use the List view's `FolderBrowserListRowView` rows for one level at a time in a narrow window.
+- Use `MuesliTileGrid` with `FolderTile` for folders in icon view.
+- Never put meeting tiles in a column. Meetings are always meeting rows.
+
+Swift: `MuesliBrowserColumns(columns:width:content:)` with `FolderBrowserColumnRow` in `meetings-folder-browser.swift`, over the model `FolderBrowserLogic.columns(location:folders:summaries:meetings:query:sort:)`.
+
+#### Path bar
+
+The browser's one header row: back and forward, the full path from Meetings to the selection, a quiet figure and the page's controls. Tier 1, a single component with a controls slot. Follows [Untitled UI breadcrumbs](https://www.untitledui.com/react/components/breadcrumbs) for the trail of icon and text parts with chevron separators and the current part in a stronger weight, and React Aria's [Breadcrumbs](https://react-spectrum.adobe.com/react-aria/Breadcrumbs.html) for the current part marked as the page. Each part's folder list is the Menu panel, as Untitled UI's breadcrumb dropdown does it.
+
+**Anatomy.** Slots in drawing order: `back` and `forward`, two 24 point chevron buttons, then the scrolling `trail` of `crumb`s with a `caretRight` `separator` at `glyphSmall` in `textTertiary` between them. A crumb is the place's stored icon at `glyphSmall` and its name in 12 point medium `textSecondary`, the last one in `textPrimary`, on a 20 point hit area with a 5 point inset. Then the `meta` figure in `metadata` `textSecondary` ("10 meetings · 5h 26m") and the `controls` slot, where the meetings page puts the icon-size slider in icon view and the view switch. The row is 40 points high with a 12 point inset and a 1 point `listHairline` along its foot.
+
+**Variants and sizes.** One size, 40 points high. There is no variant axis: what changes is the trail. The meetings browser's trail is Meetings, then All meetings or Unfiled or each folder from the top down to the place, then the selected item.
+
+**States.** Back and forward dim to `textTertiary` and turn off at the ends of the history. A crumb takes the `surfaceSelected` fill under the pointer, and a crumb with a menu adds a `caretDown` while hovered. When the trail is longer than the row it scrolls and keeps its last part in view.
+
+**Keyboard and accessibility.** Maps to the WAI-ARIA breadcrumb pattern inside a navigation group, with each folder crumb a menu button. Command-[ and Command-] run back and forward from anywhere on the page. A click, Return or Space on a folder crumb opens the Menu panel anchored under the bar with the places at that level, the current one checked. VoiceOver reads Back and Forward with their keys as hints, each crumb's name, with a hint that a folder crumb opens the folders at its level, and the meta figure as plain text.
+
+**Usage.**
+
+- Use it as the single header of a browsing page that has a history and a path.
+- Do not add a second path or location row at the foot of the page.
+- Use `MuesliToolbarTabs` for flat sections that have no hierarchy.
+
+Swift: `MuesliPathBar(crumbs:meta:history:onBack:onForward:menuSections:controls:)` in `meetings-folder-browser.swift`, with the crumbs from `FolderBrowserLogic.crumbs(location:selection:folders:summaries:meetings:)`.
+
+#### Avatar stack
+
+The faces of a meeting's people on its row: up to three overlapping initials avatars and a +N count. Tier 1, a single component. Follows [Untitled UI avatar groups](https://www.untitledui.com/react/components/avatars) for the overlap, the ring that separates the faces and the trailing count, [shadcn/ui Avatar](https://ui.shadcn.com/docs/components/avatar) for the initials fallback, and React Aria's label rules so the group reads as names rather than letters.
+
+**Anatomy.** Two slots: up to three `avatar`s, each a [Person card](#person-card) trigger in its `avatar` style (a 24 point `listIron` circle with the initials in 9 point `textPrimary`, ringed by a 1 point `backgroundBase` edge), drawn 4 points over the one before, and the optional `overflow` count, a 24 point `backgroundRaised` circle with "+2" in `metadata` `textSecondary`. The stack sits between a row's folder chip and its time.
+
+**Variants and sizes.** One size, 24 points, through `MuesliBrowserMetrics.avatar`. The limit is three faces (`MuesliBrowserMetrics.avatarLimit`). The overflow shows only when a meeting has more than three people, from `MuesliAvatarStack.overflow(_:)`.
+
+**States.** An avatar's ring turns `borderStrong` under the pointer and while its card is open. The count has no hover state of its own and shows the hidden names as a tooltip. The stack never takes a selected or disabled state.
+
+**Keyboard and accessibility.** No widget pattern of its own: each avatar is a button that VoiceOver names "Open Avatar Quinn in People", with a "Show person card" action. The count reads "2 more people". Control-Command-P on a focused row opens the first avatar's card. A person is never told apart by the avatar colour, which is the same neutral for everyone.
+
+**Usage.**
+
+- Use it on a meeting row with room for faces, in the last column, List and Icons views.
+- Leave it off a compact row in an earlier column.
+- Use the Person card chip style where the names should read, such as the preview pane.
+
+Swift: `MuesliAvatarStack(links:meetingID:)` in `muesli-person-card.swift`.
+
+#### Person card
+
+A hover card for one person: who they are, what they share with the library and three ways on. Tier 2, a behaviour model and a Root with named slots. Follows [shadcn/ui HoverCard](https://ui.shadcn.com/docs/components/hover-card) and [Radix Primitives HoverCard](https://www.radix-ui.com/primitives/docs/components/hover-card) for the trigger and content split, the open delay and the rule that a click on the trigger still follows its link, [Untitled UI avatars](https://www.untitledui.com/react/components/avatars) for the avatar with a name and a supporting line, and React Aria's [Popover](https://react-spectrum.adobe.com/react-aria/Popover.html) for dismissal and focus. The card itself is the Menu panel with a header, so it anchors, dismisses and walks its actions like every other menu.
+
+**Anatomy.** Slots in drawing order. The `trigger` is the avatar or chip the person hovers. The panel's `header` holds the `avatar` (36 points, initials in 12 point), the `name` in `headline` `textPrimary`, the `meeting count` ("28 meetings together") and `last meeting` lines in `caption` `textSecondary`, and `shared folders` under its label in `metadata` `textTertiary`, up to three folder paths with their counts and a "+2 more" line. A `listHairline` closes the header. The `actions` are three Menu panel rows: Open in People with the Return key cap, Meetings with the person and Rename speaker. The panel is 300 points wide (`MuesliBrowserMetrics.card`), the List variant.
+
+**Variants and sizes.** One axis, `trigger`, from `MuesliPersonTriggerStyle`: `avatar` is the bare 24 point face in a row's stack, `chip` is a 20 point face with the name in a `backgroundRaised` capsule, two to a line in the preview pane. The card has one size.
+
+**States.** Closed and open. A hover that rests on a trigger for 500 ms (`MuesliBrowserMetrics.hoverDelay`) opens the card, unless another panel is already open. The trigger's ring turns `borderStrong` while hovered or open. The action rows take the Menu panel's highlighted state. The card never takes a disabled state.
+
+**Keyboard and accessibility.** Maps to the WAI-ARIA menu button with a menu, since every action is a menu row. Control-Command-P opens the card for the selected row's first person, the arrows move between the actions, Return runs one and Escape or a click outside closes the card. VoiceOver reaches the card through the trigger's "Show person card" action, reads the header as one element and then the actions. A plain click on a trigger opens the person on the People page without the card.
+
+**Usage.**
+
+- Use it wherever a meeting's people show: row avatars and preview chips.
+- Meetings with the person filters the browser in place and shows a removable chip beside the search field.
+- Rename speaker opens the People page's inline rename for that person, the same speaker rename path. Never fork a second rename.
+- Use `MuesliMenuButton` for a menu that does not describe a person.
+
+Swift: `MuesliPersonTrigger(link:triggerID:style:)` presents `MuesliPersonCard(name:count:last:folders:)` in `muesli-person-card.swift`, from a `MuesliPersonLink` built over the shared people model.
 
 ---
 
@@ -1011,13 +1074,13 @@ Swift: `MuesliCalendarPanelView(model:)` in `muesli-date-field.swift`, with the 
 
 The dashboard navigation sidebar, drawn as the full 196 point column beside the detail in regular mode, as the 68 point icon rail, or as the expanded overlay in compact mode. Tier 2, a behaviour model and a data-driven Root with named slots. Follows [shadcn/ui Sidebar](https://ui.shadcn.com/docs/components/sidebar) for the state split (one `SidebarProvider` model read through `useSidebar`, with separate desktop `open` and mobile `openMobile` states), its `icon` collapsible mode, its one `SIDEBAR_KEYBOARD_SHORTCUT` constant that every trigger routes through `toggleSidebar`, and its trigger named Toggle Sidebar. Follows [Untitled UI sidebar navigation](https://www.untitledui.com/react/components/sidebar-navigations) for the anatomy (logo, search field, a nav list with section subheadings, footer items), the slim 68 point rail (`MAIN_SIDEBAR_WIDTH = 68`), the current row marked as the page (`aria-current`) and the same content rendered in a mobile drawer host. The row density is the app's own Raycast list density.
 
-**Anatomy.** Slots in drawing order: the `brand mark` (the coral diamond, 10 points turned 45 degrees in a 16 point square), the `title` "Transcriber" in 15 semibold `textPrimary`, the `toggle` (`SidebarToggleButton`, the `sidebarSimple` glyph at `glyphMedium` in `textTertiary`, a 26 point square target that reads Hide sidebar or Show sidebar, with a tooltip that adds the Control-Command-S key, such as "Hide sidebar ⌃⌘S"), the `search` row (magnifier at `glyphMedium`, Search, the Command-F `shortcut hint`), the scrolling sections of `section header` (11 medium `textTertiary`, sentence case), `row` and `folder row` lines 28 points high one point apart, with a `folder disclosure` caret on a folder with children, a trailing `count` in 11 monospaced `textTertiary` that swaps to the row's `shortcut hint` under the pointer, the 7 point `recording dot` on the Meetings row with its timer, the `update badge` capsule on Models or Settings, and the `settings row` at the foot behind a hairline. The surface is `backgroundBase` inline and `backgroundRaised` when drawn in the overlay. The expanded column is 196 points (`DashboardWindowLayout.sidebarWidth`), the rail 68 (`DashboardWindowLayout.collapsedSidebarWidth`), both through `rem`.
+**Anatomy.** Slots in drawing order: the `brand mark` (the coral diamond, 10 points turned 45 degrees in a 16 point square), the `title` "Transcriber" in 15 semibold `textPrimary`, the `toggle` (`SidebarToggleButton`, the `sidebarSimple` glyph at `glyphMedium` in `textTertiary`, a 26 point square target that reads Hide sidebar or Show sidebar, with a tooltip that adds the Control-Command-S key, such as "Hide sidebar ⌃⌘S"), the `search` row (magnifier at `glyphMedium`, Search, the Command-F `shortcut hint`), the scrolling sections of `section header` (11 medium `textTertiary`, sentence case), `row` lines 28 points high one point apart (Meetings lists no folder rows under it, since the meetings browser's first column holds the folder tree), a trailing `count` in 11 monospaced `textTertiary` that swaps to the row's `shortcut hint` under the pointer, the 7 point `recording dot` on the Meetings row with its timer, the `update badge` capsule on Models or Settings, and the `settings row` at the foot behind a hairline. The surface is `backgroundBase` inline and `backgroundRaised` when drawn in the overlay. The expanded column is 196 points (`DashboardWindowLayout.sidebarWidth`), the rail 68 (`DashboardWindowLayout.collapsedSidebarWidth`), both through `rem`.
 
 **Variants and sizes.** One axis, `presentation`, with three values that come from `DashboardSidebarPresentation.style`. `inline` is the full 196 point column beside the detail in regular mode. `rail` is the 68 point icon rail, used for the regular collapsed choice and for the compact closed state, and keeps the section order with its icons and tooltips. `overlay` is the full 196 point sidebar drawn in `DashboardSidebarOverlay` above the detail in compact mode. Below `DashboardWindowLayout.sidebarOverlayBreakpoint` (760 points at actual size, compared in unzoomed points through `rem(760)`) the sidebar starts as the rail whatever the regular collapse choice is. The regular choice is remembered in `DashboardSidebarPresentation.isWideCollapsed` and restored when the window grows past the breakpoint. There is one size of each presentation.
 
 **States.** Expanded and collapsed follow the model's `presentation`. A selected row sits on `surfaceSelected`, or `backgroundHover` under the pointer, with its glyph in `accentText` and its label in `textPrimary`, and its selected trait for VoiceOver. A hovered or pressed row takes `backgroundHover` and a faint `textPrimary` overlay. Keyboard focus draws a 2 point `accentText` ring. The rail shows the recording dot on the Meetings icon because it has no room for the timer. The overlay's open state and its motion belong to Sidebar overlay. A sidebar row never takes a disabled state in this use.
 
-**Keyboard and accessibility.** Maps to the navigation landmark pattern with the WAI-ARIA menu button row actions of the underlying app. Tab reaches the rows and the toggle in drawing order, Return or Space activates a row, and the View menu's Command-1 to Command-9 shortcuts follow the same saved order the rows draw. Control-Command-S, the macOS key for a sidebar, toggles it from anywhere in the dashboard window: in regular mode it switches the column between expanded and the rail, and in compact mode it opens and closes the overlay. It is shown in four places that all read `DashboardSidebarCommand`: the View menu item Show Sidebar or Hide Sidebar with its key equivalent, the toggle's tooltip, the overlay's own collapse button tooltip, and the last row of each dashboard page's Command-K panel with its key cap. The menu item owns the key, so the panel row draws the cap and never takes the key press. While a layout hides the whole sidebar, as compact quick notes does, the menu item is disabled and the panel row is absent. The toggle is named Hide sidebar or Show sidebar in its label, the same words the menu uses. The rail keeps each icon's tab name and tooltip. Folder rows combine their children into one element with a keyboard activation action, and their disclosure caret is a separate button named for the folder. VoiceOver reads each row's label, its count or shortcut and the recording state. In the overlay the region is labelled Sidebar, the scrim is not a stop, and focus returns to the rail toggle when the overlay closes. Meaning never rests on the coral or amber dot alone: the row label and accessibility value say Recording or Recording paused.
+**Keyboard and accessibility.** Maps to the navigation landmark pattern with the WAI-ARIA menu button row actions of the underlying app. Tab reaches the rows and the toggle in drawing order, Return or Space activates a row, and the View menu's Command-1 to Command-9 shortcuts follow the same saved order the rows draw. Control-Command-S, the macOS key for a sidebar, toggles it from anywhere in the dashboard window: in regular mode it switches the column between expanded and the rail, and in compact mode it opens and closes the overlay. It is shown in four places that all read `DashboardSidebarCommand`: the View menu item Show Sidebar or Hide Sidebar with its key equivalent, the toggle's tooltip, the overlay's own collapse button tooltip, and the last row of each dashboard page's Command-K panel with its key cap. The menu item owns the key, so the panel row draws the cap and never takes the key press. While a layout hides the whole sidebar, as compact quick notes does, the menu item is disabled and the panel row is absent. The toggle is named Hide sidebar or Show sidebar in its label, the same words the menu uses. The rail keeps each icon's tab name and tooltip. VoiceOver reads each row's label, its count or shortcut and the recording state. In the overlay the region is labelled Sidebar, the scrim is not a stop, and focus returns to the rail toggle when the overlay closes. Meaning never rests on the coral or amber dot alone: the row label and accessibility value say Recording or Recording paused.
 
 **Usage.**
 
@@ -1060,7 +1123,7 @@ The reusable interaction layer that closes an in-window overlay when the person 
 
 **States.** Inactive and active. Inactive installs no monitor and returns nil from hit testing. Active with `outsideClick` hit-tests only outside the protected frame. Active with `escape` watches only its own host window. A trigger that is switched off is simply absent. The layer draws nothing and has no visual states.
 
-**Keyboard and accessibility.** The layer is decorative and hidden from VoiceOver. It never becomes a focus stop. An Escape key in another window, such as the Settings window or a floating Menu panel, or while a sheet hangs from the host window, is left alone. A text input takes Escape first while it composes marked text, and while a text field inside the protected frame is being edited, such as a folder rename in the overlay, as the innermost layer owns Escape. A text field outside the protected frame never holds Escape back. A click inside the protected frame passes through to the overlay content. A click outside is consumed so the detail under a scrim never receives it.
+**Keyboard and accessibility.** The layer is decorative and hidden from VoiceOver. It never becomes a focus stop. An Escape key in another window, such as the Settings window or a floating Menu panel, or while a sheet hangs from the host window, is left alone. A text input takes Escape first while it composes marked text, and while a text field inside the protected frame is being edited, such as a rename field in the overlay, as the innermost layer owns Escape. A text field outside the protected frame never holds Escape back. A click inside the protected frame passes through to the overlay content. A click outside is consumed so the detail under a scrim never receives it.
 
 **Usage.**
 
@@ -1282,7 +1345,7 @@ layouts, each within its own section: a drag shows no insertion line over a row 
 the other section, and Move up / Move down step within the section. Chat,
 Terminal and the Settings row stay fixed at the bottom. Drag a row
 to the upper or lower half of another row; an accent-colored insertion line marks
-the exact boundary before or after it. Meetings moves with its entire folder tree,
+the exact boundary before or after it. Meetings moves as one destination,
 and the line stays outside that group. Folder drags remain a separate interaction.
 Only a completed drop changes the locally saved order. Right-click Move up / Move
 down and VoiceOver actions offer alternatives; Reset sidebar order restores defaults.
@@ -1396,20 +1459,8 @@ typography for this row.
 
 ### Meeting people
 
-The Meetings browser is a keyboard list. A bare 48pt search bar is the top of
-the page, with a small scope chip on its right, and the Today band spans the page
-under it, above the rows and the detail pane: one row of cards when the day fits.
-Rows are one line at 36pt: a 15pt icon, a 13pt title, then tags, folder, start
-time and length ("25m") as 11pt gray accessories on the right. The first row is
-selected and takes the Mist selection plate. A 38pt action bar holds the bottom
-edge with the count or a short toast on the left, and Move ⇧⌘M, the primary
-action, Ask and Actions on the right, one key cap per shortcut. Command-K opens
-the action panel above the bar: 330pt, a 12pt radius and a deep shadow, the filter
-field at the top, groups split by hairlines, a shortcut hint on each row, the
-Return key cap on the highlighted row and destructive rows in coral. A
-new meeting is Command-N or the panel's New meeting row; there is no floating
-button. The chat composer folds away on this page and opens above the bar with
-Command-J.
+The Meetings browser uses the header, columns and people controls described under [Folder browser](#folder-browser). The bottom bar offers Move, Open meeting, Ask and Actions. Command-K opens the action panel and Command-J opens chat.
+
 Meetings includes a People tab for browsing people and reviewing possible
 duplicates. Duplicate review uses the adaptive warning color for a subtle amber
 surface, border, and evidence label. Global search also offers People alongside

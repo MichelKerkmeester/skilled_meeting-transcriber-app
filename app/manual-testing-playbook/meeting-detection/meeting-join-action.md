@@ -1,6 +1,6 @@
 ---
 title: "MUE-075 -- Default join action"
-description: "This scenario checks Default join action for MUE-075: the chosen action becomes the join action on the calendar event card in the Today band, while the other two stay in the action panel."
+description: "This scenario checks Default join action for MUE-075: the chosen action becomes the join action on the Up next line of the Meetings page, while the other two stay in the action panel."
 version: 1.0.0.0
 ---
 
@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks that the **Default action** setting decides which of the three meeting actions the calendar event card in the **Today** band shows and that the other two stay in the action panel behind Command-K. A person who joins calls in another client needs **Transcribe only** to record without opening a browser, so an action that still joins is a wasted click and a stray browser window.
+This scenario checks that the **Default action** setting decides which of the three meeting actions the **Up next** line of the Meetings page shows and that the other two stay in the line's menu. A person who joins calls in another client needs **Transcribe only** to record without opening a browser, so an action that still joins is a wasted click and a stray browser window.
 
 ---
 
@@ -27,7 +27,7 @@ Preconditions:
 
 - Feature ID: MUE-075
 - Feature Name: Default join action
-- Scenario Objective: After **Default action** is set to **Transcribe only**, the calendar event card in the **Today** band shows **Transcribe only** as its action, the action panel keeps the other two actions, and Return on the selected card starts a recording without opening a browser.
+- Scenario Objective: After **Default action** is set to **Transcribe only**, the **Up next** line shows **Transcribe only** as its action, its menu keeps the other two actions, and Command-T starts a recording without opening a browser.
 - Exact Prompt: `I join my calls in another app and I want the join button in muesli to record without opening a browser.`
 
 ### Exact Command Sequence
@@ -36,17 +36,17 @@ Preconditions:
 2. Under **Meeting notifications**, read **Default action** and note its value. It reads **Join & transcribe**.
 3. Set **Default action** to **Transcribe only**.
 4. In Calendar, create the fixture calendar event with a start five minutes from now, a length of 15 minutes and the link in the location field.
-5. Click **Meetings** in the sidebar and click the event card in the **Today** band to select it.
-6. Read the action shown on that card.
-7. Press Command-K and read the actions the panel offers for that card.
-8. Press Escape, then press Return.
+5. Click **Meetings** in the sidebar and click **All meetings** in column 1.
+6. Read the action shown on the **Up next** line.
+7. Right-click the **Up next** line and read the actions the menu offers.
+8. Press Escape, then press Command-T.
 
 ### Expected Signals
 
 - Step 2: the caption under the row reads **Used in notifications and on Today's upcoming meetings.** followed by the hint to choose **Transcribe only** when joining in another browser.
 - Step 3: **Default action** now reads **Transcribe only**, and the caption keeps only its first sentence.
-- Step 6: the card shows **Transcribe only** as its action.
-- Step 7: the panel lists **Join & transcribe**, **Join only** and **Transcribe only** for that card, next to **Add to meetings**, **Add to folder…** and **Hide from Today**.
+- Step 6: the line shows **Transcribe only** as its action with the Command-T key cap.
+- Step 7: the menu lists **Join & transcribe**, **Join only** and **Transcribe only** for that event, next to **Add to meetings**, **Add to folder…** and **Hide from Today**.
 - Step 8: a muesli window opens on the new meeting and no browser window appears, and the muesli menu then offers **Stop Meeting Recording**.
 
 ### Evidence
@@ -55,13 +55,13 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Pass/Fail Criteria
 
-- PASS when the card shows **Transcribe only**, the action panel keeps the other two actions and Return starts a recording without opening a browser.
-- FAIL when the card does not show **Transcribe only** or the action panel is missing one of the other actions, or Return opens a browser instead of starting a recording.
+- PASS when the line shows **Transcribe only**, its menu keeps the other two actions and Command-T starts a recording without opening a browser.
+- FAIL when the line does not show **Transcribe only** or its menu is missing one of the other actions, or Command-T opens a browser instead of starting a recording.
 
 ### Failure Triage
 
-1. Check the fixture event in Calendar. Without a link in its location field the event does not show in the **Today** band at all while **Only show events with a meeting link** is on, which is the default.
-2. Check that no meeting recording is running. While a recording runs no second one can start, so the calendar event card keeps only the part of the default that does not record: **Add to meetings** with **Transcribe only** set, **Join only** with a join default.
+1. Check the fixture event in Calendar. Without a link in its location field the event does not show on the **Up next** line at all while **Only show events with a meeting link** is on, which is the default.
+2. Check that no meeting recording is running. While a recording runs no second one can start, so the Up next line keeps only the part of the default that does not record: **Add to meetings** with **Transcribe only** set, **Join only** with a join default.
 3. Check the **Transcription** section on the **Meetings** pane. When no model is ready, the click shows an alert titled **Meeting failed to start** instead of a recording.
 
 ---

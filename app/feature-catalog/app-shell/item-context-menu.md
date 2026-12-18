@@ -33,7 +33,7 @@ Shift-F10 and the context-menu key map to the item menu command, the panel owns 
 
 ### Surfaces
 
-Meetings rows and Today cards, the Activity, Dictations and Vidshot rows, People rows, Dictionary, Models, Shortcuts, the Chat index, history and composer skill rows, sidebar folders and tabs, the meeting page, transcript bubbles, the speaker chip, search results and template rows adopt the modifier with their existing item-action builders. Insights, Time Turner and voice samples have no item actions: Insights uses page buttons, Time Turner is off by design, and a voice sample plays from its person's row, whose menu deletes it.
+Meetings rows and Today cards, the Activity, Dictations and Vidshot rows, People rows, Dictionary, Models, Shortcuts, the Chat index, history and composer skill rows, browser folder rows, sidebar tabs, the meeting page, transcript bubbles, the speaker chip, search results and template rows adopt the modifier with their existing item-action builders. Insights, Time Turner and voice samples have no item actions: Insights uses page buttons, Time Turner is off by design, and a voice sample plays from its person's row, whose menu deletes it.
 
 ---
 
@@ -51,10 +51,10 @@ Meetings rows and Today cards, the Activity, Dictations and Vidshot rows, People
 | `muesli-native/sources/muesli-native-app/muesli-item-context-menu.swift` | Handler | line 603: MuesliItemContextMenuPresenter draws the catcher and the anchored action panel |
 | `muesli-native/sources/muesli-native-app/muesli-item-context-menu.swift` | Shared | line 705: muesliItemContextMenu attaches the anchored menu to an item view |
 | `muesli-native/sources/muesli-native-app/muesli-list-components.swift` | Shared | line 201: actionPanelWidth holds the panel width in MuesliListMetrics |
-| `muesli-native/sources/muesli-native-app/muesli-list-components.swift` | Shared | line 1033: MuesliActionPanel draws the shared panel and its section headers |
+| `muesli-native/sources/muesli-native-app/muesli-list-components.swift` | Shared | line 1038: MuesliActionPanel draws the shared panel and its section headers |
 | `muesli-native/sources/muesli-native-app/muesli-list-keyboard.swift` | Handler | line 39: MuesliListCommand carries the context menu command |
 | `muesli-native/sources/muesli-native-app/dashboard-root-view.swift` | Handler | line 482: MuesliItemContextMenuPresenter mounts once over the window |
-| `muesli-native/sources/muesli-native-app/meetings-view.swift` | Handler | line 1255: muesliItemContextMenu attaches the meeting item actions to a row |
+| `muesli-native/sources/muesli-native-app/meetings-view.swift` | Handler | line 2550: muesliItemContextMenu attaches the meeting item actions to a row |
 
 ### Validation And Tests
 

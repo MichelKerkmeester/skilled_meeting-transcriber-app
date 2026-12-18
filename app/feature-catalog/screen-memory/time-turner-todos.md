@@ -39,8 +39,8 @@ A follow-up becomes a to-do when the recap is saved, and `TimeTurnerTaskReconcil
 | `muesli-native/sources/muesli-native-app/time-turner-recap-store.swift` | Shared | line 337: Todo holds one to-do with its recap key and reminder fields |
 | `muesli-native/sources/muesli-native-app/time-turner-recap-store.swift` | Shared | line 66: TimeTurnerRecapStore reads and writes the to-do rows |
 | `muesli-native/sources/muesli-native-app/time-turner-task-reconciliation.swift` | Shared | line 11: TimeTurnerTaskReconciliation matches a follow-up to an existing task |
-| `muesli-native/sources/muesli-native-app/app-state.swift` | Shared | line 392: timeTurnerFocusedTodo marks the to-do the current navigation highlights |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 12170: checkTodoReminders posts the reminder when one comes due |
+| `muesli-native/sources/muesli-native-app/app-state.swift` | Shared | line 398: timeTurnerFocusedTodo marks the to-do the current navigation highlights |
+| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 12171: checkTodoReminders posts the reminder when one comes due |
 
 ### Validation And Tests
 

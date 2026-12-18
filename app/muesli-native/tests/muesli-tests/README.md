@@ -211,7 +211,7 @@ No test puts a window or panel on the real screen. `HeadlessPresentationTestSupp
 | `meeting-vocabulary-corpus-tests.swift` | Vocabulary corpus apply and live rows. |
 | `meeting-vocabulary-tests.swift` | Meeting vocabulary hints and traces. |
 | `meetings-activity-tests.swift` | The Meetings activity scope (`MeetingsActivityScopeTests`: the scopes, their store names, the app's first page), the Command-K entries moved from the Timeline (`MeetingsActivityActionTests`: Ask, Show activity, Date range, Open insights) and the Timeline redirects (`TimelineRedirectTests`: a stored or typed name, a saved sidebar order, the View menu, the Insights return). |
-| `meetings-list-layout-tests.swift` | The Meetings keyboard list: selection, key routing, menu shortcut collisions, the action panel filter, the Today band grouping, the bottom edge and the preview copy (`MeetingsPreviewCopyTests`: the summary section, its fallback, the button title and Shift-Command-C). |
+| `meetings-list-layout-tests.swift` | The Meetings keyboard list: selection, key routing, menu shortcut collisions, the action panel filter, the Today overview, the bottom edge and the preview copy (`MeetingsPreviewCopyTests`: the summary section, its fallback, the button title and Shift-Command-C). |
 | `meetings-navigation-tests.swift` | Meetings navigation, browser logic, participant suggestions and OpenRouter probes. |
 | `mic-turn-normalizer-tests.swift` | Microphone turn normalization. |
 | `microphone-activity-monitor-tests.swift` | Microphone activity monitoring with a fake observer. |

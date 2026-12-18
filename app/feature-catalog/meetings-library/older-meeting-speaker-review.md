@@ -49,13 +49,13 @@ With voice memory off the sheet shows "Voice memory is off. Turn it on to review
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/people-view.swift` | Handler | line 895: reviewSection draws the "Older meetings" row with its description and the button that opens the sheet |
-| `muesli-native/sources/muesli-native-app/people-view.swift` | Handler | line 923: lastReviewRow draws "Undo last review" with the button "Undo", reads the entry of the last review for this database and shows the caption of a failed undo |
+| `muesli-native/sources/muesli-native-app/people-view.swift` | Handler | line 907: reviewSection draws the "Older meetings" row with its description and the button that opens the sheet |
+| `muesli-native/sources/muesli-native-app/people-view.swift` | Handler | line 935: lastReviewRow draws "Undo last review" with the button "Undo", reads the entry of the last review for this database and shows the caption of a failed undo |
 | `muesli-native/sources/muesli-native-app/speaker-backfill-review-view.swift` | Handler | line 44: SpeakerBackfillLastReviews keeps the newest finished review and its decisions per database, so the page can undo it after the sheet closes |
 | `muesli-native/sources/muesli-native-app/speaker-backfill-review-view.swift` | Handler | line 110: SpeakerBackfillReviewModel counts the candidates, runs the pass and records each choice |
 | `muesli-native/sources/muesli-core/speaker-backfill-service.swift` | Shared | line 134: candidates lists the finished meetings that kept a recording and carry no voice print |
 | `muesli-native/sources/muesli-core/speaker-backfill-service.swift` | Shared | line 450: undo drops every row one pass wrote and the rejections named with it |
-| `muesli-native/sources/muesli-core/speaker-identity-store.swift` | Shared | line 1311: deleteSpeakerRows removes the prints and the names of one batch |
+| `muesli-native/sources/muesli-core/speaker-identity-store.swift` | Shared | line 1332: deleteSpeakerRows removes the prints and the names of one batch |
 | `muesli-native/sources/muesli-core/speaker-backfill-alignment.swift` | Shared | line 16: SpeakerBackfillAlignment relates a fresh diarization to the labels a saved transcript shows |
 | `muesli-native/sources/muesli-core/speaker-assignment-service.swift` | Shared | line 60: accept keeps the batch of the suggestion, so an undo of the review also removes that name |
 

@@ -29,7 +29,7 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Click **Meetings** in the sidebar.
+1. Click **Meetings** in the sidebar, then click **All meetings** in column 1.
 2. Read the top of the page, the pane on the right and the bar along the bottom edge, then scroll the pane's notes to their end.
 3. Press the down arrow until the row of `Lantern Orchard check-in` is highlighted, then press Return.
 4. Press Escape.
@@ -44,14 +44,14 @@ Preconditions:
 
 ### Expected Signals
 
-- Step 1: the page has no title. The search field sits at the top with **All meetings** on its right, the **Today** band sits under it, and the list holds a one-line row for `Lantern Orchard check-in` with its start time and its length.
-- Step 2: the pane keeps the title, **Date**, **People**, **Folder** and **Template** in place while the notes under a small **Notes** label scroll to their last line with nothing cut, headings, bullets, checkboxes, quotes, tables and code drawn as on the meeting page. A table narrows its columns to fit the pane as far as its words allow. A table still too wide, and a code line too long for the pane, scroll sideways inside their box with a fade at the right edge. A meeting with more than two people shows two names and a **+N** button that lists everyone. The bottom bar reads **Meetings** and the meeting count on the left, and **Open meeting** with a Return key cap, **Ask** with Command-J and **Actions** with Command-K on the right.
+- Step 1: the page has no title. One header row with back, forward, the path and the view switch sits at the top, the search field under it with the sort chip and **All meetings** on its right, the **Up next** line when an event is coming up, and the list holds a row for `Lantern Orchard check-in` with its folder chip, its people, its start time and its length.
+- Step 2: the pane keeps the title, **Date**, **People**, **Folder** and **Template** in place while the notes under a small **Notes** label scroll to their last line with nothing cut, headings, bullets, checkboxes, quotes, tables and code drawn as on the meeting page. A table narrows its columns to fit the pane as far as its words allow. A table still too wide, and a code line too long for the pane, scroll sideways inside their box with a fade at the right edge. The **People** row shows each person as a chip with initials and name, two to a line. The bottom bar reads the place name on the left, and **Open meeting** with a Return key cap, **Ask** with Command-J and **Actions** with Command-K on the right.
 - Step 3: the highlight moves one row per press and Return replaces the list with the meeting page, with a **Meetings ›** crumb and the title at the top.
 - Step 4: the meeting list is back on screen with the same row highlighted.
 - Step 5: the rows give way to a search field that reads **Search people…**.
 - Step 6: the meeting rows and the bottom bar are back.
 - Step 7: the rows sit under an uppercased header that reads **Today**, **Yesterday** or a weekday with its day and month, and each older day has a header of its own.
-- Step 8: the list keeps the fixture row and drops every other meeting; the **Today** band steps aside.
+- Step 8: the list keeps the fixture row and drops every other meeting; the **Up next** line steps aside.
 - Step 9: the empty state appears with a **Clear filters** button and a second line that asks for another title, source, time range or folder.
 - Step 10: the field is empty and the full list is back under its day headers.
 - Step 11: hovering the button shows **Copy summary (⇧⌘C)** when the notes have a summary heading, else **Copy notes (⇧⌘C)**. After the click it shows a check for a moment and the bar shows **Copied the summary** for about three seconds when the notes have a summary heading, else **Copied the notes**, **Copied the agenda** or **Copied the transcript**. TextEdit receives the summary's markdown without its heading, or the whole text the pane shows.

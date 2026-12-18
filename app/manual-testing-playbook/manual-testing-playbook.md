@@ -876,14 +876,14 @@ Desired user-visible outcome: The panel entry swaps between **Pause recording** 
 ### MUE-221 | Live meeting or In person
 
 #### Description
-The upcoming card switches between Live meeting and In person by click and by Command-L, the meeting starts in the chosen mode, a live switch moves the control and the recording tag, and the finished meeting names both modes in its header line.
+The Up next line's menu switches an upcoming event between Live meeting and In person, the meeting starts in the chosen mode, a live switch moves the control and the recording tag, and the finished meeting names both modes in its header line.
 
 #### Scenario Contract
 Prompt: `I'm in the room for this one, so record only my mic, and switch to the call if someone dials in.`
 
 Needs: recording, model-download, permission, calendar-event
 
-Desired user-visible outcome: The card switches by click and by Command-L, the meeting starts In person, a live switch moves the control and the tag together or reads the old mode back with a bar notice, and the finished header names both modes.
+Desired user-visible outcome: The Up next line's menu switches the event both ways, the meeting starts In person, a live switch moves the control and the tag together or reads the old mode back with a bar notice, and the finished header names both modes.
 
 #### Test Execution
 > **Feature File:** [MUE-221](meeting-recording/capture-mode.md)
@@ -1572,14 +1572,14 @@ Desired user-visible outcome: Return opens the meeting page, Escape returns to t
 ### MUE-080 | Meeting folders
 
 #### Description
-A new folder shows an empty page and a count of `0`. Moving the meeting into it raises the count to `1` and deleting the folder leaves the meeting in the library.
+A new folder made in column 1 of the meetings browser shows an empty column and a count of `0`. Moving the meeting into it raises the count to `1` and lists it in the folder's date groups, and deleting the folder leaves the meeting in Unfiled.
 
 #### Scenario Contract
 Prompt: `I want to put a meeting into a new folder and then remove the folder again.`
 
 Needs: recording
 
-Desired user-visible outcome: The folder count goes from `0` to `1` as the meeting moves in and deleting the folder leaves the meeting listed without a folder badge.
+Desired user-visible outcome: The folder count goes from `0` to `1` as the meeting moves in, the meeting shows as a row in the folder's column, and deleting the folder leaves the meeting in Unfiled.
 
 #### Test Execution
 > **Feature File:** [MUE-080](meetings-library/meeting-folders.md)
@@ -1972,14 +1972,14 @@ Desired user-visible outcome: The **Calibration** card shows the sample and meet
 ### MUE-268 | Today overview
 
 #### Description
-The band lists today's fixture recording and the fixture event in time order with the right count line, and the event card runs its join action from the keyboard.
+The Up next line at All meetings names the fixture event with its armed action on Command-T, steps aside for a search and other places, and a live meeting row keeps Stop behind its warning.
 
 #### Scenario Contract
-Prompt: `I want to see everything on my day at the top of my meeting list.`
+Prompt: `I want to see what is coming up next at the top of my meetings.`
 
 Needs: recording, calendar-event
 
-Desired user-visible outcome: The **Today** band shows a recorded card and an upcoming card in time order, the count line matches them, a folder without a meeting of today hides the band, and the deleted event leaves the band within a minute.
+Desired user-visible outcome: The **Up next** line names the fixture event, its count and its armed action, Unfiled and a search hide it, a live meeting row stops only after its warning, and the deleted event leaves the line within a minute.
 
 #### Test Execution
 > **Feature File:** [MUE-268](meetings-library/today-overview.md)

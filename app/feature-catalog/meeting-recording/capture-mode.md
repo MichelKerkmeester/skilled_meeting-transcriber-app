@@ -16,7 +16,7 @@ version: 1.0.0.0
 
 Each meeting records as a Live meeting, the call audio plus your mic with the speakers split, or In person, the mic alone, like a voice note.
 
-An event with a meeting link starts as a Live meeting and an event without one as In person, unless **Settings > Meetings > Recording > Capture mode** says otherwise. Every upcoming card in the Today band carries a two-segment control at the end of its time line, so one click picks the mode before the meeting starts. Command-L does the same on the selected card, and Command-K lists it as "Switch to In person" or "Switch to Live meeting". While a meeting records, the same control sits beside Stop on its page, on the live Today card and in the floating live transcript, so the mode can switch on the spot. The meeting page names the mode on its recording tag, and a finished meeting names it in the header line, such as "Live meeting, then In person".
+An event with a meeting link starts as a Live meeting and an event without one as In person, unless **Settings > Meetings > Recording > Capture mode** says otherwise. The Up next line's context menu and the Command-K panel list it as "Switch to In person" or "Switch to Live meeting" for an upcoming event, so the mode is picked before the meeting starts. While a meeting records, the same control sits beside Stop on its page, in the live meeting row's actions with Command-L and in the floating live transcript, so the mode can switch on the spot. The meeting page names the mode on its recording tag, and a finished meeting names it in the header line, such as "Live meeting, then In person".
 
 ---
 
@@ -38,7 +38,7 @@ A live switch calls `setActiveMeetingCaptureMode`. `MeetingCaptureModeSwitchStat
 |---|---|---|
 | `muesli-native/sources/muesli-native-app/meeting-capture-mode-control.swift` | Handler | line 104: MeetingCaptureModeSwitchState keeps a switch in flight and a refusal; line 158: MeetingCaptureModeSwitch draws the control |
 | `muesli-native/sources/muesli-native-app/meetings-today-overview.swift` | Handler | line 633: timeLine puts the control at the end of a card's time line |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 10090: setCaptureMode keeps an event's choice; line 9626: setActiveMeetingCaptureMode switches the live meeting |
+| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 10091: setCaptureMode keeps an event's choice; line 9626: setActiveMeetingCaptureMode switches the live meeting |
 | `muesli-native/sources/muesli-native-app/meeting-detail-view.swift` | Handler | line 2392: liveCaptureMode feeds the header control and the recording tag |
 | `muesli-native/sources/muesli-native-app/floating-meeting-transcript-panel.swift` | Handler | line 55: action returns the panel's hit zones for the two segments of the capture mode control |
 | `muesli-native/sources/muesli-native-app/meeting-notification-controller.swift` | Handler | line 67: captureModeMenuEntries builds the Record as section |

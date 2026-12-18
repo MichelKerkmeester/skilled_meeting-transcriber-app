@@ -37,7 +37,7 @@ Preconditions:
 4. In About, scroll the third-party notices list to the Phosphor Icons row.
 5. Click the menu bar icon and pick Microphone in the menu bar icon setting, then look at the status bar mark.
 6. Open a meeting template in Templates and read its icon in the list and the editor.
-7. Open an empty page, for example Search with no query result or the Today band with no meetings.
+7. Open an empty page, for example Search with no query result or an empty folder in the meetings browser.
 8. Start a dictation from the menu bar and read the recording control, then stop it.
 9. Open the Meetings list and click the folder action, then look at the new-folder row.
 10. Look at the Time Turner sidebar row and the Vidshot sidebar row, then open Quill from Settings and read the Quill header.

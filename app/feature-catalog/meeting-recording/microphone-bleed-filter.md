@@ -46,7 +46,7 @@ The reconciler logs `[meeting] bleed filter dropped N mic sentences (M words)` w
 | `muesli-native/sources/muesli-native-app/muesli-settings-definitions.swift` | Handler | line 670: microphone_bleed_filter toggle and microphone_bleed_filter_threshold menu in the settings catalog |
 | `muesli-native/sources/muesli-native-app/settings-view.swift` | Handler | line 1193: settingsControl renders the microphone_bleed_filter row in the Meetings pane |
 | `muesli-native/sources/muesli-native-app/meeting-detail-view.swift` | Handler | line 1275: repairSummary formats the kept-versus-dropped result |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 7915: repairMeetingTranscript runs the repair from the meeting page and stores progress |
+| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 7916: repairMeetingTranscript runs the repair from the meeting page and stores progress |
 | `muesli-native/sources/muesli-cli/muesli-cli.swift` | Handler | line 779: MeetingsRepairTranscriptCommand declares repair-transcript and its flags |
 | `muesli-native/sources/muesli-core/dictation-store.swift` | Shared | line 4299: updateRawTranscript writes one compare-and-swap transcript change after a backup |
 

@@ -73,7 +73,7 @@ A sheet or popover the main window opens is capped by `sheetContentSize` at 90 p
 | `muesli-native/sources/muesli-native-app/feedback-capture-window-controller.swift` | Handler | line 18: initialContentSize opens the Vidshot captures window at its zoomed design size |
 | `muesli-native/sources/muesli-native-app/granola-import-view.swift` | Handler | line 153: guideLayout widens the Granola guide with the level and scrolls it when the sheet is narrower |
 | `muesli-native/sources/muesli-native-app/time-turner-focus-presenter.swift` | Handler | line 132: reflow resizes an open focus viewer after a zoom without rebuilding it |
-| `muesli-native/sources/muesli-native-app/sidebar-view.swift` | Handler | line 347: pinnedFooterMinimumHeight is the column height below which the sidebar scrolls as one |
+| `muesli-native/sources/muesli-native-app/sidebar-view.swift` | Handler | line 289: pinnedFooterMinimumHeight is the column height below which the sidebar scrolls as one |
 | `ai-elements-swift/sources/ai-elements-swift/ai-elements-theme.swift` | Shared | line 26: metric maps a design size of the message bubble to the host's zoomed size |
 | `muesli-native/sources/muesli-native-app/design-system/tokens/muesli-theme.swift` | Shared | MuesliMetrics scales the type, spacing, corner, control-height and icon tokens by the zoom factor |
 | `muesli-native/sources/muesli-native-app/design-system/tokens/muesli-theme.swift` | Shared | controlSize steps a native control through the control sizes |

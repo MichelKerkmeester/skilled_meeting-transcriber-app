@@ -1,6 +1,6 @@
 ---
 title: "MUE-080 -- Meeting folders"
-description: "This scenario checks Meeting folders for MUE-080: a new folder starts empty, takes a moved meeting, groups the Meetings list by folder and gives the meeting back to Unfiled when it is deleted."
+description: "This scenario checks Meeting folders for MUE-080: a new folder starts empty in column 1, takes a moved meeting, lists it in the folder's date groups and gives the meeting back to Unfiled when it is deleted."
 version: 1.0.0.0
 ---
 
@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks a new folder in the Meetings section of the sidebar, the **Move to folder…** action that puts a meeting into it, and the **Group by Folder** view of the Meetings list. The folder count and the folder page are how a long library stays sorted. Grouping by folder keeps the folder filter, combines with a search, drops a deleted folder's section and leaves its meetings under Unfiled. Deleting a folder must never take the meetings with it.
+This scenario checks a new folder in column 1 of the meetings browser, the **Move to folder…** action that puts a meeting into it, and how the folder's meetings show inside it. The folder count and the folder's column are how a long library stays sorted. A search narrows the folder's meetings, and deleting a folder must never take the meetings with it: they return to Unfiled.
 
 ---
 
@@ -22,43 +22,42 @@ Preconditions:
 - Muesli is open.
 - The fixture recording is in the library with the title `Lantern Orchard check-in` and sits in no folder. Record the fixture script through the app if no such recording is there yet and set that title on the meeting.
 - No meeting folder named `Lantern Orchard` exists.
-- The Meetings list grouping is **Group by Date**; if it is not, pick **Group by Date** in the scope menu before step 1.
+- The browser shows the Columns view. Press Control-Command-3 if it does not.
 
 - Feature ID: MUE-080
 - Feature Name: Meeting folders
-- Scenario Objective: A new folder shows an empty page and a count of `0`. Moving the meeting into it raises the count to `1`, Folder grouping and the folder filter work together, a search keeps the grouping, deleting the folder while grouped leaves the meeting under Unfiled, and the narrow window and VoiceOver checks pass.
-- Exact Prompt: `I want to put a meeting into a new folder, group my meetings by folder and then remove the folder again.`
+- Scenario Objective: A new folder shows an empty column and a count of `0`. Moving the meeting into it raises the count to `1` and lists the meeting in the folder's week groups, a search narrows the folder, deleting the folder leaves the meeting in Unfiled, and the narrow window and VoiceOver checks pass.
+- Exact Prompt: `I want to put a meeting into a new folder, see it there and then remove the folder again.`
 
 ### Exact Command Sequence
 
-1. Click **Meetings** in the sidebar.
-2. Click the **New Meeting Folder** button in the Meetings sidebar row.
-3. Click the sidebar field that shows `New Folder`, type `Lantern Orchard` to replace it and press Return.
-4. Read the page under the sidebar.
-5. Click **Meetings** in the sidebar.
-6. Click the `Lantern Orchard check-in` row, press Command-K and choose **Move to folder…**, then choose `Lantern Orchard`.
-7. Click the `Lantern Orchard` row in the sidebar.
-8. Click **Meetings** in the sidebar, click the scope menu right of the search field and choose **Group by Folder**.
-9. Click the `Lantern Orchard` row in the sidebar again, so the folder filter and Folder grouping are both active.
-10. Type `lantern` into the field whose placeholder reads **Search Lantern Orchard…**, read the list, then clear the field with Escape.
-11. Open the scope menu and choose **All meetings**, then right-click the `Lantern Orchard` row in the sidebar, choose **Delete** and confirm with **Delete**.
-12. Drag the window edge to make the window narrower than about 820 points and read the grouped list.
-13. Turn VoiceOver on with Command-F5, move through the section headers and the Group by choices, then turn VoiceOver off.
-14. Open the scope menu and choose **Group by Date**.
+1. Click **Meetings** in the sidebar and read the sidebar and column 1.
+2. Click the plus button beside **Folders** in column 1.
+3. Type `Lantern Orchard` in the name field that shows `New Folder` and press Return.
+4. Click the `Lantern Orchard` row in column 1 and read the next column.
+5. Click **All meetings** in column 1.
+6. Select the `Lantern Orchard check-in` row, press Shift-Command-M and choose `Lantern Orchard`.
+7. Click the `Lantern Orchard` row in column 1 again and read its count and its column.
+8. Type `lantern` in the search field, read the column, then press Escape.
+9. Right-click the `Lantern Orchard` row, choose **Rename**, type `Lantern Grove`, press Escape and read the name.
+10. Right-click the `Lantern Orchard` row, choose **Delete folder…** and confirm with **Delete**.
+11. Click **Unfiled** in column 1 and read the list.
+12. Drag the window edge until it is narrower than about 700 points and read the browser, then widen it again.
+13. Turn VoiceOver on with Command-F5, move through the Folders header, a folder row and its plus button, then turn VoiceOver off.
 
 ### Expected Signals
 
-- Step 3: a folder row named `Lantern Orchard` appears under **Meetings** in the sidebar with a count of `0`.
-- Step 4: the scope menu at the right of the search field reads `Lantern Orchard` and the page shows **No meetings in this folder**.
-- Step 6: the meeting row keeps its place in the list and gains the folder name `Lantern Orchard` after its title.
-- Step 7: the count beside the folder row reads `1` and the page lists the `Lantern Orchard check-in` row.
-- Step 8: the grouped list shows the `Lantern Orchard check-in` row under a small gray header that reads `Lantern Orchard`, while the scope chip reads **All meetings**; the action panel View section lists **Group by Date** and **Group by Folder** with Folder checked, and the scope menu marks Group by Folder checked.
-- Step 9: the scope chip reads `Lantern Orchard`, the folder filter stays active, and the list keeps the `Lantern Orchard` header with the row under it.
-- Step 10: while `lantern` is typed the row stays under the `Lantern Orchard` header with its match count, no day header replaces the folder header, and the **Today** band steps aside; after Escape the full grouped list is back.
-- Step 11: the `Lantern Orchard` folder leaves the sidebar and its section header; the `Lantern Orchard check-in` row moves under a header that reads **Unfiled**, last in the list.
-- Step 12: the detail pane is hidden, the folder or Unfiled header and the row stay readable, and the folder path accessory is not repeated on the row inside its own section.
-- Step 13: VoiceOver reads each section header as a heading and reads the current Group by choice as selected.
-- Step 14: the list returns to its day headers with the **Today** band above them.
+- Step 1: the sidebar shows one **Meetings** row with no folders under it. Column 1 lists All meetings, Unfiled, a hairline, a **Folders** header with a plus button and the top-level folders.
+- Step 3: a folder row named `Lantern Orchard` appears in column 1 with a count of `0`.
+- Step 4: the next column reads `Lantern Orchard` with its own plus button and the empty state **Empty folder**. The header path reads Meetings, Lantern Orchard.
+- Step 6: the action bar shows "Moved to Lantern Orchard" for a few seconds and the row's folder chip reads `Lantern Orchard`.
+- Step 7: the count beside the folder row reads `1` and the folder's column lists the `Lantern Orchard check-in` row under a week or month header such as This week, as a row and never as a tile.
+- Step 8: while `lantern` is typed the folder's column keeps the row with its match count, and after Escape the full column is back.
+- Step 9: Escape reverts the name field and the folder keeps the name `Lantern Orchard`.
+- Step 10: the `Lantern Orchard` row leaves column 1 and the header path returns to a place that still exists.
+- Step 11: Unfiled lists the `Lantern Orchard check-in` row in its day group.
+- Step 12: the browser switches to the List view with one level at a time, the preview pane hides, and widening returns to Columns.
+- Step 13: VoiceOver reads the folder row's name and count, and the plus button as New folder in the place it sits in.
 
 ### Evidence
 
@@ -68,23 +67,23 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 | Check | Expected | Verdict |
 |---|---|---|
-| Folder filter plus Folder mode | Scope chip names the folder, its own section stays first, its meetings are listed under it | SKIP: the worker does not run the installed app; the operator records the manual pass |
-| Search plus Folder mode | Matches stay under their folder headers and the Today band steps aside | SKIP: the worker does not run the installed app; the operator records the manual pass |
-| Deleted folder while grouped | The folder section drops and its meetings appear under Unfiled last | SKIP: the worker does not run the installed app; the operator records the manual pass |
-| Narrow window | The detail pane hides and the grouped rows keep their accessories readable | SKIP: the worker does not run the installed app; the operator records the manual pass |
-| VoiceOver | Section headers read as headings and the Group by choice reads as selected | SKIP: the worker does not run the installed app; the operator records the manual pass |
+| Folder column | The folder's meetings show as rows in week or month groups after its subfolders | SKIP: the worker does not run the installed app; the operator records the manual pass |
+| Search inside a folder | The folder's column narrows to the matches with their counts | SKIP: the worker does not run the installed app; the operator records the manual pass |
+| Deleted folder | The folder row drops and its meetings appear in Unfiled | SKIP: the worker does not run the installed app; the operator records the manual pass |
+| Narrow window | The browser switches to List and the rows keep their accessories readable | SKIP: the worker does not run the installed app; the operator records the manual pass |
+| VoiceOver | Folder rows read their name and count, the plus button reads New folder | SKIP: the worker does not run the installed app; the operator records the manual pass |
 
 ### Pass/Fail Criteria
 
-- PASS when the folder count goes from `0` to `1` as the meeting moves in, Folder grouping shows the folder path header with the folder filter and with a search, deleting the folder leaves the meeting under Unfiled, the narrow window stays readable and VoiceOver reads the headers and the current choice.
-- FAIL when the count never changes, the folder page does not list the moved meeting, Folder grouping drops the folder filter or the grouped rows, deleting a folder takes the meeting out of the library, or the narrow window or VoiceOver check misses its expected signal.
+- PASS when the folder count goes from `0` to `1` as the meeting moves in, the folder's column lists the meeting as a row in a date group, a search narrows the folder, Escape reverts a rename, deleting the folder leaves the meeting in Unfiled, the sidebar lists no folders, the narrow window switches to List and VoiceOver reads the rows and the plus button.
+- FAIL when the count never changes, the folder's column does not list the moved meeting, a meeting draws as a tile, a folder row appears in the sidebar, deleting a folder takes the meeting out of the library, or the narrow window or VoiceOver check misses its expected signal.
 
 ### Failure Triage
 
-1. Look for a second `New Folder` row in the sidebar, since each click on **New Meeting Folder** creates another folder.
-2. Click **Meetings** in the sidebar, or pick **All meetings** in the scope menu, and read the folder name on the meeting row, since a row hides its folder while its own folder is the scope you are on or grouped under its own section.
-3. Reopen the folder row after a moment, since the sidebar count follows the meeting list.
-4. Pick **Group by Date** or **Group by Folder** in the scope menu, since the choice is remembered between launches and Folder is disabled when no folder exists.
+1. Look for a second `New Folder` row in column 1, since each click on the plus button creates another folder.
+2. Click **All meetings** and read the folder chip on the meeting row to see where the meeting is filed.
+3. Reopen the folder row after a moment, since the counts follow the meeting list.
+4. Check whether a view was picked for the place, since a picked List or Icons view replaces the columns.
 
 ---
 
@@ -92,7 +91,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
 - Skip: record `SKIP` when a precondition is missing and name that blocker, for example the fixture recording is missing from the library.
-- Undo: Nothing to undo when every step finishes, because the last step sets Group by Date and the delete step removes the folder. If a step stops earlier, right-click the `Lantern Orchard` row in the sidebar, choose **Delete** and confirm with **Delete**, then check the meeting is back under **Meetings** with no folder name on its row, and pick **Group by Date** in the scope menu.
+- Undo: Nothing to undo when every step finishes, because the delete step removes the folder. If a step stops earlier, right-click the `Lantern Orchard` row in column 1, choose **Delete folder…** and confirm with **Delete**, then check the meeting is back in **Unfiled**.
 
 ---
 

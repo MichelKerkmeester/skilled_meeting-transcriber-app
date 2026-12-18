@@ -992,33 +992,128 @@
       "html": "muesli-design-system.html#folder-tile"
     },
     {
-      "name": "Path bar",
+      "name": "Columns browser",
       "tier": 2,
-      "swiftType": "MuesliPathBar",
-      "file": "muesli-path-bar.swift",
-      "axes": [],
+      "swiftType": "MuesliBrowserColumns",
+      "file": "meetings-folder-browser.swift",
+      "axes": [
+        {
+          "property": "view",
+          "swiftEnum": "FolderBrowserViewMode",
+          "values": [
+            "icons",
+            "list",
+            "columns"
+          ]
+        }
+      ],
       "slots": [
-        "item",
-        "separator",
-        "menu",
-        "trailing"
+        "place column",
+        "place row",
+        "folders header",
+        "level column",
+        "meeting row",
+        "section header",
+        "next event"
       ],
       "parts": [
         {
-          "slot": "item",
-          "swiftType": "MuesliPathBarLink"
+          "slot": "place row",
+          "swiftType": "FolderBrowserColumnRow"
         },
         {
-          "slot": "separator",
-          "swiftType": "MuesliPathBarSeparator"
+          "slot": "next event",
+          "swiftType": "FolderBrowserTodayLine"
         }
       ],
       "model": [
-        "MuesliActionPanelState",
-        "MuesliActionPanelLogic"
+        "FolderBrowserLogic"
+      ],
+      "readme": "README.md#columns-browser",
+      "html": "muesli-design-system.html#columns-browser"
+    },
+    {
+      "name": "Path bar",
+      "tier": 1,
+      "swiftType": "MuesliPathBar",
+      "file": "meetings-folder-browser.swift",
+      "axes": [],
+      "slots": [
+        "back",
+        "forward",
+        "trail",
+        "crumb",
+        "separator",
+        "meta",
+        "controls"
+      ],
+      "parts": [
+        {
+          "slot": "crumb",
+          "swiftType": "FolderBrowserCrumbLabel"
+        }
+      ],
+      "model": [
+        "FolderBrowserHistory"
       ],
       "readme": "README.md#path-bar",
       "html": "muesli-design-system.html#path-bar"
+    },
+    {
+      "name": "Avatar stack",
+      "tier": 1,
+      "swiftType": "MuesliAvatarStack",
+      "file": "muesli-person-card.swift",
+      "axes": [],
+      "slots": [
+        "avatar",
+        "overflow"
+      ],
+      "parts": [
+        {
+          "slot": "avatar",
+          "swiftType": "MuesliPersonTrigger"
+        }
+      ],
+      "model": [],
+      "readme": "README.md#avatar-stack",
+      "html": "muesli-design-system.html#avatar-stack"
+    },
+    {
+      "name": "Person card",
+      "tier": 2,
+      "swiftType": "MuesliPersonCard",
+      "file": "muesli-person-card.swift",
+      "axes": [
+        {
+          "property": "trigger",
+          "swiftEnum": "MuesliPersonTriggerStyle",
+          "values": [
+            "avatar",
+            "chip"
+          ]
+        }
+      ],
+      "slots": [
+        "trigger",
+        "avatar",
+        "name",
+        "meeting count",
+        "last meeting",
+        "shared folders",
+        "actions"
+      ],
+      "parts": [
+        {
+          "slot": "trigger",
+          "swiftType": "MuesliPersonTrigger"
+        }
+      ],
+      "model": [
+        "MuesliPersonLink"
+      ],
+      "readme": "README.md#person-card",
+      "html": "muesli-design-system.html#person-card"
     },
     {
       "name": "Pop-up button",
@@ -1120,8 +1215,6 @@
         "search",
         "section header",
         "row",
-        "folder row",
-        "folder disclosure",
         "count",
         "shortcut hint",
         "recording dot",

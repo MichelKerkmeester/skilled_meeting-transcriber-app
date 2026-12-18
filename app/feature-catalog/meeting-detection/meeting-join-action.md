@@ -1,6 +1,6 @@
 ---
 title: "Default join action"
-description: "The default join action sets which of the three meeting actions is armed on the primary button of the meeting panel and on an upcoming card of the Today band."
+description: "The default join action sets which of the three meeting actions is armed on the primary button of the meeting panel and on the Meetings page's Up next line."
 trigger_phrases:
   - "default join action"
   - "default meeting join action"
@@ -13,9 +13,9 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-The default join action sets which of the three meeting actions is armed on the primary button of the meeting panel and on an upcoming card of the Today band.
+The default join action sets which of the three meeting actions is armed on the primary button of the meeting panel and on the Meetings page's Up next line.
 
-A person sets it in Settings, on the "Meetings" pane under "Meeting notifications", in the "Default action" row. The stored action is used by the calendar notification panel and by the upcoming cards of the Today band on the Meetings list.
+A person sets it in Settings, on the "Meetings" pane under "Meeting notifications", in the "Default action" row. The stored action is used by the calendar notification panel and by the Up next line at All meetings on the Meetings page.
 
 ---
 
@@ -37,7 +37,7 @@ A person sets it in Settings, on the "Meetings" pane under "Meeting notification
 |---|---|---|
 | `muesli-native/sources/muesli-native-app/meeting-join-default-action.swift` | Shared | line 10: MeetingJoinDefaultAction declares the three actions, their labels and the fallbacks |
 | `muesli-native/sources/muesli-native-app/meeting-notification-controller.swift` | Handler | line 139: show arms the primary button and fills the chevron dropdown |
-| `muesli-native/sources/muesli-native-app/meetings-view.swift` | Handler | line 1299: primaryAction arms an upcoming Today card with the resolved action |
+| `muesli-native/sources/muesli-native-app/meetings-view.swift` | Handler | line 848: eventPrimary arms the Up next line and an upcoming event with the resolved action |
 | `muesli-native/sources/muesli-native-app/meetings-today-overview.swift` | Shared | line 206: TodayEventPrimary picks the card's action from the default and the recording state |
 | `muesli-native/sources/muesli-native-app/models.swift` | Shared | line 2330: meetingJoinDefaultAction stores the chosen action |
 | `muesli-native/sources/muesli-native-app/muesli-settings-definitions.swift` | Shared | Declares the `meeting_join_action` menu labelled "Default meeting join action" |

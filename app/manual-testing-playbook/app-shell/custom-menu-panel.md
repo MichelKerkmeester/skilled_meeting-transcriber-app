@@ -33,7 +33,7 @@ Preconditions:
 
 1. Click the menu bar status icon.
 2. Press Down three times, then Right on the Cleanup model row, then Left and Escape.
-3. On the Meetings page click the scope chip, press Down and type two letters of a folder name, then pick a grouping row with Return.
+3. On the Meetings page click the scope chip, press Down and type two letters of a folder name, then pick that folder's row with Return.
 4. Right-click a meeting row and move the pointer over a row.
 5. Open Settings and click a finite setting pop-up, then press Down and Return.
 6. Open a meeting, open the Export page and read its rows, then open Edit people and click the date field or Time Turner day button.
@@ -47,7 +47,7 @@ Preconditions:
 
 - Step 1: a custom dark panel opens under the status icon on the clicked screen, with the status item shown pressed. The rows are in sentence case and no native macOS menu is drawn.
 - Step 2: the highlight wraps at the ends, the Cleanup model page opens with its back row, Left returns and Escape closes the panel.
-- Step 3: the scope chip opens a List panel below it with left edges aligned and a mark column, the typed prefix moves the highlight, and Return chooses the grouping row and closes the panel.
+- Step 3: the scope chip opens a List panel with a mark column, the typed prefix moves the highlight, and Return chooses the folder, closes the panel and opens the folder in the browser.
 - Step 4: the context menu opens at the pointer, the meeting row keeps a one point Mist outline while open, and an outside click closes it.
 - Step 5: the setting pop-ups share the column's right and left edges, the setting pop-up shows its current value, the opened list places the chosen row over the trigger with its title aligned and reaches the trigger's right edge, and the new choice is saved.
 - Step 6: the Export page lists the current document and the full meeting as PDF and Markdown before the save panel opens. The speaker picker and the calendar draw on the same custom floating surface, and no native popover is drawn.
@@ -78,7 +78,7 @@ The verdict and one line of reason. Copy no meeting content, name or key.
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
 - Skip: record `SKIP` when a precondition is missing and name that blocker, for example no meeting exists.
-- Undo: set any changed setting or grouping back to the value it had before the run.
+- Undo: set any changed setting or scope back to the value it had before the run.
 
 ---
 

@@ -1,6 +1,6 @@
 ---
 title: "Today overview"
-description: "The Today band at the top of the Meetings list shows live, upcoming, processing and failed meetings of the current local day as cards in time order, with finished meetings behind one quiet Finished disclosure, a count line and a day line. Each card's action row is a button: Stop on a live card and the armed join or Add to meetings action on an upcoming card, with a warning before Stop finalizes the recording."
+description: "The day overview behind the Meetings page's Up next line. Its Today band shows live, upcoming, processing and failed meetings of the current local day as cards in time order, with finished meetings behind one quiet Finished disclosure, a count line and a day line. Each card's action row is a button: Stop on a live card and the armed join or Add to meetings action on an upcoming card, with a warning before Stop finalizes the recording."
 trigger_phrases:
   - "today overview"
   - "today band"
@@ -16,7 +16,7 @@ version: 1.0.0.0
 
 The Today band at the top of the Meetings list shows the current local day: live, upcoming, processing and failed meetings as full cards in time order, and finished meetings behind one quiet full-width `Finished (N)` disclosure, with a count line and a day line. Each card's action row is a button: Stop on a live card and the armed join or Add to meetings action on an upcoming card, with a warning before Stop finalizes the recording.
 
-It spans the page under the search field, above the list and the detail pane, on the whole library and in a folder that has a meeting today, and takes the place of the "Coming Up" card.
+The merged meetings browser, described in [folder-browser.md](folder-browser.md), no longer draws the full band. At All meetings, with no search and no person filter, it reads the same overview and draws one 56 point Up next line above the day groups: the next event's times and title, how many more are coming up today, and its armed Join or Add to meetings action with Command-T. Its context menu carries the event's capture mode and the rest of its actions. Live, processing and failed meetings show as ordinary rows with their status tags, and Stop, Stop and discard and the live capture mode stay in the selected row's actions with their keys. The band component and its rules below are kept for that line and for the reference renders of the band.
 
 ---
 
@@ -54,8 +54,8 @@ The band is the first section of the keyboard selection: active cards in time or
 | `muesli-native/sources/muesli-native-app/meetings-today-overview.swift` | Handler | line 276: TodayOverviewBand draws the header, the active cards, the finished disclosure and rows, and the day line |
 | `muesli-native/sources/muesli-native-app/today-card-action.swift` | Handler | line 60: TodayCardActionLogic resolves the footer row action and hit routing of a Today card |
 | `muesli-native/sources/muesli-native-app/today-card-action.swift` | Handler | line 152: StopRecordingWarning names the meeting and says the recording will be finalized before a stop |
-| `muesli-native/sources/muesli-native-app/meetings-view.swift` | Handler | line 1127: todayBand feeds the band from the meeting rows and the calendar events and handles its selection and finished expansion |
-| `muesli-native/sources/muesli-native-app/meetings-view.swift` | Handler | line 1867: runTodayAction runs Stop through the warning or the armed join or Add to meetings for a Today card row |
+| `muesli-native/sources/muesli-native-app/meetings-view.swift` | Handler | line 2542: historyRows draws the Up next line from the same overview above the All meetings day groups |
+| `muesli-native/sources/muesli-native-app/meetings-view.swift` | Handler | line 2014: folderJoinNext runs the armed join or Add to meetings for the next event on Command-T |
 | `muesli-native/sources/muesli-native-app/today-finished-group.swift` | Handler | line 31: TodayFinishedGroupLogic splits active and finished cards, caps the expanded rows and resolves the Command-T target |
 | `muesli-native/sources/muesli-native-app/meetings-list-layout.swift` | Handler | line 52: MeetingsListLogic orders active cards, the finished disclosure, expanded finished rows and the list rows and resolves Command-T |
 | `muesli-native/sources/muesli-native-app/app-state.swift` | Shared | `visibleUpcomingCalendarEvents` holds the calendar events the band reads |

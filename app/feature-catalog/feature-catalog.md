@@ -1352,7 +1352,7 @@ See [`meeting-detection/calendar-auto-record.md`](meeting-detection/calendar-aut
 
 #### Description
 
-The default join action sets which of the three meeting actions is armed on the primary button of the meeting panel and on an upcoming card of the Today band.
+The default join action sets which of the three meeting actions is armed on the primary button of the meeting panel and on the Meetings page's Up next line.
 
 #### Current Reality
 
@@ -1434,7 +1434,7 @@ See [`meeting-detection/meeting-now-overlay.md`](meeting-detection/meeting-now-o
 
 #### Description
 
-The Meetings screen is a keyboard list of meetings with a search field on top, a gray line of figures with Privacy and the date range, the Today band, one-line rows, a detail pane and an action bar.
+The Meetings screen is a keyboard browser of meetings with one path header, a search field, a gray line of figures with Privacy and the date range, the Up next line, date-grouped rows with people, a detail pane and an action bar.
 
 #### Current Reality
 
@@ -1450,7 +1450,7 @@ See [`meetings-library/meetings-screen.md`](meetings-library/meetings-screen.md)
 
 #### Description
 
-The Today band at the top of the Meetings list shows live, upcoming, processing and failed meetings of the current local day as cards in time order, with finished meetings folded behind one quiet Finished disclosure, a count line and a day line. Each card's action row is a button: Stop on a live card and the armed join or Add to meetings action on an upcoming card, with a warning before Stop finalizes the recording.
+The day overview behind the Meetings page's Up next line. Its Today band shows live, upcoming, processing and failed meetings of the current local day as cards in time order, with finished meetings behind one quiet Finished disclosure, a count line and a day line. Each card's action row is a button: Stop on a live card and the armed join or Add to meetings action on an upcoming card, with a warning before Stop finalizes the recording.
 
 #### Current Reality
 
@@ -1498,7 +1498,7 @@ See [`meetings-library/meetings-activity.md`](meetings-library/meetings-activity
 
 #### Description
 
-Meeting folders group meetings into a tree of named folders that the sidebar shows.
+Meeting folders group meetings into a tree of named folders that the first column of the meetings browser shows.
 
 #### Current Reality
 
@@ -1514,11 +1514,11 @@ See [`meetings-library/meeting-folders.md`](meetings-library/meeting-folders.md)
 
 #### Description
 
-Folder mode of the Meetings page draws a Finder-style browser: timeline folder tiles, a sortable list or Miller columns, a preview pane with the folder summary, a foot path bar whose folder parts open the folders at each level, and back and forward.
+The Meetings page is one Finder-style browser: column 1 lists All meetings, Unfiled and the folders, the chosen place opens as date-grouped meeting rows or a folder's subfolders and meetings, one header row carries the full path, and meeting rows link their people to a hover person card.
 
 #### Current Reality
 
-Upstream feature that the fork feature `meetings-list-review` changed. Folder mode starts at `folderBrowserPage` in `meetings-view.swift`. Its rules start at `FolderSummaryLogic` and `FolderBrowserLogic` in `meetings-list-layout.swift`, and its views start at `FolderTile` in `meetings-folder-browser.swift`.
+Upstream feature that the fork feature `meetings-list-review` changed. The browser starts at `folderBrowserPage` in `meetings-view.swift`. Its rules start at `FolderSummaryLogic` and `FolderBrowserLogic` in `meetings-list-layout.swift`, its views start at `MuesliPathBar` and `MuesliBrowserColumns` in `meetings-folder-browser.swift`, and its people parts start at `MuesliPersonTrigger` in `muesli-person-card.swift`.
 
 #### Source Files
 

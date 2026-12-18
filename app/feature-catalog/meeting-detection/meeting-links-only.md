@@ -23,7 +23,7 @@ A person sets it in Settings, on the "Meetings" pane under "Calendars", with the
 
 `updateCalendarMeetingLinkFilter` writes `calendarMeetingLinksOnly` through `updateConfig`, then refreshes the status bar menu and the meeting monitor with the `calendarChanged` trigger. `visibleUpcomingCalendarEvents` on `AppState` reads the cached `upcomingCalendarEvents` and drops the all-day events and the events in `hiddenCalendarEventIDs`. While the setting is on it also drops the events that carry no `meetingURL`. The cached list itself is not changed.
 
-The menu bar section built by `upcomingSections` and the Today band of the Meetings list both work from the filtered list. Scheduled prompts and auto-record read the unfiltered cache and call `isJoinableMeeting`, which needs a link, so turning the filter off does not widen them.
+The menu bar section built by `upcomingSections` and the Up next line of the Meetings page both work from the filtered list. Scheduled prompts and auto-record read the unfiltered cache and call `isJoinableMeeting`, which needs a link, so turning the filter off does not widen them.
 
 ---
 
@@ -33,8 +33,8 @@ The menu bar section built by `upcomingSections` and the Today band of the Meeti
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 3609: updateCalendarMeetingLinkFilter saves the switch and refreshes the calendar surfaces |
-| `muesli-native/sources/muesli-native-app/app-state.swift` | Shared | line 293: visibleUpcomingCalendarEvents applies the link filter to the cached events |
+| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 3610: updateCalendarMeetingLinkFilter saves the switch and refreshes the calendar surfaces |
+| `muesli-native/sources/muesli-native-app/app-state.swift` | Shared | line 299: visibleUpcomingCalendarEvents applies the link filter to the cached events |
 | `muesli-native/sources/muesli-native-app/models.swift` | Shared | line 2459: calendarMeetingLinksOnly stores the switch |
 | `muesli-native/sources/muesli-native-app/scheduled-meeting-notification-policy.swift` | Shared | line 158: isJoinableMeeting keeps the link requirement for prompts and auto-record |
 | `muesli-native/sources/muesli-native-app/status-bar-controller.swift` | Handler | line 520: upcomingSections builds the status panel event sections from the filtered list |
