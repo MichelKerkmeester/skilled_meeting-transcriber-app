@@ -30,7 +30,7 @@ Preconditions:
 ### Exact Command Sequence
 
 1. Click **Settings** in the sidebar.
-2. Choose **General** in the section list on the left of the settings page.
+2. Choose the **General** tab in the Settings window's toolbar.
 3. Scroll down to the Local storage section, wait until the size stops reading `Calculating…`, then click the **muesli data and downloaded models** row.
 4. Count the category rows that sit under the colored bar.
 5. Click the **Downloaded models** row.
@@ -38,7 +38,7 @@ Preconditions:
 
 ### Expected Signals
 
-- Step 1: the settings page opens with its section list on the left.
+- Step 1: the Settings window opens on the tab it showed last, with its toolbar of tabs.
 - Step 2: the pane shows the Local storage section between the Permissions section and the Data section.
 - Step 3: the **muesli data and downloaded models** row shows a size such as `2.4 GB` on its right. Once the row is open, a colored bar and the category rows show under it.
 - Step 4: seven rows show, each with its own size. The line under them reads **Includes shared model caches**.

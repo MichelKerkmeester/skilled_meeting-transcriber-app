@@ -32,7 +32,7 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Open **Settings…** from the muesli menu and click **Meetings** in the section list on the left of Settings.
+1. Open **Settings…** from the muesli menu and click the **Meetings** tab in the Settings window's toolbar.
 2. Under **Meeting notifications**, read **Default action** and note its value. It reads **Join & transcribe**.
 3. Set **Default action** to **Transcribe only**.
 4. In Calendar, create the fixture calendar event with a start five minutes from now, a length of 15 minutes and the link in the location field.

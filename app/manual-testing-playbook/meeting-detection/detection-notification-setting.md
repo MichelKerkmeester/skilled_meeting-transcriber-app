@@ -34,7 +34,7 @@ Preconditions:
 ### Exact Command Sequence
 
 1. Click the muesli icon in the menu bar and choose **Settings…**.
-2. Click **Meetings** in the section list on the left of Settings.
+2. Click the **Meetings** tab in the Settings window's toolbar.
 3. Click the **Auto-detected meetings** switch off.
 4. In Safari, open `https://meet.google.com/abc-defg-hij`.
 5. Watch the top right corner of the screen for 30 seconds.

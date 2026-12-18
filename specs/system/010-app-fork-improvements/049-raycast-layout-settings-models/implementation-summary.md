@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary"
-description: "Settings and Models move to the Raycast form: a search bar over a 190 point section list with Models as its own group, gray headings over 46 point one-line rows with a hairline between, and models as groups instead of cards, handed back as a patch on 4391285."
+description: "Settings and Models moved to the Raycast form and landed through later packets. 093-settings-modal, 056-raycast-models-list and 054-raycast-shared-search replaced the section list, the model groups and the search recipe on purpose. Records closed on 2026-12-18 in the recB lane as superseded."
 trigger_phrases:
   - "raycast layout settings models implementation summary"
   - "settings form rows summary"
@@ -9,10 +9,10 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/049-raycast-layout-settings-models"
-    last_updated_at: "2026-12-12T21:30:00Z"
-    last_updated_by: "claude-opus"
-    recent_action: "Rebased onto 4391285 with review fixes; gates passed"
-    next_safe_action: "Design review of the comparison images, then the coordinator lands the patch"
+    last_updated_at: "2026-12-18T20:00:00Z"
+    last_updated_by: "recb-lane"
+    recent_action: "Closed the 049 records in the recB lane on 2026-12-18"
+    next_safe_action: "Operator runs the Settings window manual and VoiceOver checks (093)"
     blockers: []
     key_files:
       - "muesli-app/native/muesli-native/sources/muesli-native-app/settings-section-list.swift"
@@ -20,9 +20,9 @@ _memory:
       - "muesli-app/native/muesli-native/sources/muesli-native-app/settings-view.swift"
       - "muesli-app/native/muesli-native/sources/muesli-native-app/models-view.swift"
     completion_pct: 95
-    open_questions:
-      - "Should Settings open in its own window on Command-comma?"
-    answered_questions: []
+    open_questions: []
+    answered_questions:
+      - "Should Settings open in its own window on Command-comma? Answered by 093-settings-modal: Settings is its own window with toolbar tabs"
 ---
 <!-- SPECKIT_TEMPLATE_SOURCE: impl-summary-core | v2.4 -->
 # Implementation Summary
@@ -38,7 +38,8 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 049-raycast-layout-settings-models |
-| **Completed** | 2026-12-12, for the hand-back; review and landing are the coordinator's |
+| **Completed** | 2026-12-12 for the hand-back, landed through later packets, records closed on 2026-12-18 in the recB lane as superseded |
+| **Status** | Superseded: replaced by 093-settings-modal, 056-raycast-models-list and 054-raycast-shared-search, closed on 2026-12-18 |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -62,6 +63,8 @@ No new menu shortcut. In the search bar, Return opens the first result and Escap
 
 ### Shared files touched (additive)
 `settings-row-layout.swift` (form style environment, metrics, group, divider; `SettingsRow`, `SettingsSectionHeading` and `SettingsNote` read the style, card stays the default), `muesli-setting-control.swift` (mini switch in the form only), `app-state.swift` (one property, `settingsSearchAnchor`, and the "Live meetings" title), `calendar-monitor.swift` and `muesli-controller.swift` (a `CalendarReader` seam so the harness can inject fixture calendars), `scripts/fork.sh` (three suites added at the end of `TEST_FILTERS`), the render harness (fixture calendars, pinned locale, three narrow shots), `design-system/styles/mapping.md` (mini switch row). People, About, Dictionary and the Time Turner page render as before.
+
+Superseded on purpose: 093-settings-modal replaced the section list and the section menu with a Settings window of toolbar tabs and one toolbar search, 056-raycast-models-list replaced the model groups with one searchable list and a detail pane, and 054-raycast-shared-search replaced the per-screen search recipe with `MuesliSearchBar`. The recB lane removed the dead section-list API the audit named on 2026-12-18 (`SettingsSearchPage`, `SettingsSearchIndex.pages`, the compact placeholder and scope, the unused `SettingsPageLayout` properties, `SettingsFormMetrics.resultChevronSize` and `SettingsDestination.symbol`, with their call sites, the stale comments in `models-view.swift` and the dead test assertions) and reworded the 23 playbook files and the catalog entry that still described the retired list.
 <!-- /ANCHOR:what-built -->
 
 ---
@@ -88,6 +91,7 @@ Built in the clone `~/muesli-recovery/049`, rebased onto `4391285`, verified the
 | Checkers | anchors 42 with the same findings as 4391285, playbook 0, convention 21 and 0 |
 | Patch | `git apply --check` on a clean 4391285 clone: exit 0 |
 | Render | `wrote 108 pictures` (`render-after12.log`); 20 Settings and Models pictures differ from a clean 4391285 render and were copied, each viewed for fixture data only |
+| RecB lane 2026-12-18 | The dead section-list API is removed and the playbook steps that described the retired list are reworded. Gate run on the current tree: 3179 tests in 290 suites passed. The validator on this folder prints RESULT: PASSED |
 <!-- /ANCHOR:verification -->
 
 ---
@@ -127,4 +131,10 @@ Built in the clone `~/muesli-recovery/049`, rebased onto `4391285`, verified the
 - Model groups keep their lines (description, variant, language, button) rather than one line; the primary button is not on the title line.
 - No single search bar component exists: Meetings, Dictations, Timeline, People and now Settings each compose `muesliField` (`muesli-control-styles.swift`), `muesliListSearchBar()` and `MuesliScopeChipLabel` with `.muesliScopeChip()` (`muesli-list-components.swift`). A follow-up can wrap them in one view.
 - `23-about-full.png` differs between any two renders in one small area and was not copied.
+- The search result scroll (`settings-view.swift:506-516`) is untested: the tests assert the anchor state only, and no honest logic test can drive a `ScrollViewProxy` scroll. It is an operator manual check, listed below.
+
+### Operator items
+
+1. Manual check of the Settings window search result scroll in the running app (`settings-view.swift:506-516`): open a search result and confirm the pane scrolls to its heading. Never ticked here.
+2. The Settings window manual and VoiceOver checks are deferred to the operator by 093-settings-modal (its tasks.md T020 and acceptance-criteria.md AC-013). Never ticked here.
 <!-- /ANCHOR:limitations -->

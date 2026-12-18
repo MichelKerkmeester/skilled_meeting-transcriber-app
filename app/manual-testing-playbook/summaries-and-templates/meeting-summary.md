@@ -39,7 +39,7 @@ Preconditions:
 5. Wait until the amber **Processing** tag is gone and the **Notes** and **Transcript** tabs appear.
 6. Read the notes in the **Notes** segment.
 7. Click **Settings** in the sidebar.
-8. Click **Meetings** in the section list on the left of Settings, open **Advanced** under **Meeting summaries** and read **Output token limit**.
+8. Click the **Meetings** tab in the Settings window's toolbar, open **Advanced** under **Meeting summaries** and read **Output token limit**.
 
 ### Expected Signals
 

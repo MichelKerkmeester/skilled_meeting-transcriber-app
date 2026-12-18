@@ -23,7 +23,7 @@ contextType: "general"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1 |
-| **Status** | In Progress |
+| **Status** | Superseded: replaced by 093-settings-modal, 056-raycast-models-list and 054-raycast-shared-search, closed on 2026-12-18 |
 | **Created** | 2026-12-12 |
 | **Branch** | none; built in the clone `~/muesli-recovery/049` at `4391285` and handed back as `scratch/049.patch` |
 | **Parent Spec** | ../spec.md |
@@ -140,6 +140,6 @@ anchors: violations=42   playbook: violations=0   convention sources: violations
 <!-- ANCHOR:questions -->
 ## 10. OPEN QUESTIONS
 
-- Should Settings become its own window on Command-comma? Not decided; the current behavior stays.
+- Should Settings become its own window on Command-comma? Answered by 093-settings-modal: Settings is its own window with toolbar tabs and one toolbar search, and the section list this packet built is gone. Recorded in decision-record.md ADR-001.
 - What still differs from the mockup is listed in `implementation-summary.md` and `audit.md`.
 <!-- /ANCHOR:questions -->

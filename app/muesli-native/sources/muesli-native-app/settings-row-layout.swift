@@ -75,7 +75,6 @@ enum SettingsFormMetrics {
     static let resultRowVerticalInset: CGFloat = 8
     static let resultColumnSpacing: CGFloat = 12
     static let resultLineSpacing: CGFloat = 2
-    static let resultChevronSize: CGFloat = 11
     /// The results list's own inset: the form's, less the row's.
     static var resultListInset: CGFloat { formHorizontalInset - resultRowInset }
 

@@ -18,7 +18,6 @@ struct SettingsSectionListTests {
         #expect(SettingsDestination.pane(.dictation).title == "Dictation")
         #expect(SettingsDestination.models(.quill).title == "Models")
         #expect(SettingsDestination.shortcuts.title == "Shortcuts")
-        #expect(SettingsDestination.about.symbol == "info.circle")
     }
 
     @Test("A search finds rows by label in page order, and a heading or page match shows its whole section")
@@ -68,15 +67,6 @@ struct SettingsSectionListTests {
         let airpods = SettingsSearchIndex.sections("airpods")
         #expect(airpods.map(\.entry.destination) == [.pane(.dictation)])
         #expect(airpods.first?.rows.map(\.settingID) == ["dictation_microphone"])
-
-        // Each page in the left column counts its hits: rows, or one for a section without rows.
-        let pages = SettingsSearchIndex.pages(SettingsSearchIndex.sections("microphone"))
-        #expect(Array(pages.prefix(3).map(\.destination)) == [.pane(.general), .pane(.dictation), .pane(.meetings)])
-        #expect(pages.first { $0.destination == .pane(.general) }?.hits == 1)
-        #expect(pages.first { $0.destination == .pane(.meetings) }.map(\.hits) ?? 0 >= 2)
-        let recording = SettingsSearchIndex.pages(SettingsSearchIndex.sections("recording"))
-        #expect(recording.first { $0.destination == .pane(.meetings) }.map(\.hits) ?? 0 > 1)
-        #expect(recording.first { $0.destination == .pane(.meetings) }?.anchor != nil)
     }
 
     @Test("An empty or unmatched query lists nothing, and a hidden heading never matches")
@@ -85,13 +75,6 @@ struct SettingsSectionListTests {
         #expect(SettingsSearchIndex.sections("zzzz").isEmpty)
         #expect(SettingsSearchIndex.sections("cotypist").count == 2)
         #expect(SettingsSearchIndex.sections("cotypist", hiding: ["Cotypist"]).isEmpty)
-        #expect(SettingsSearchIndex.pages([]).isEmpty)
-        // The Models categories share one page, so their hits add up on one "Models" row.
-        let models = SettingsSearchIndex.entries.filter { if case .models = $0.destination { true } else { false } }
-        let modelPages = SettingsSearchIndex.pages(models.prefix(2).map { SettingsSearchSection(entry: $0, rows: $0.rows) })
-        #expect(modelPages.count == 1)
-        #expect(modelPages.first?.destination.title == "Models")
-        #expect(modelPages.first?.destination == models.first?.destination)
     }
 
     @Test("Every setting id in the index names a definition the app offers")

@@ -32,7 +32,7 @@ Preconditions:
 ### Exact Command Sequence
 
 1. Click **Settings** in the sidebar.
-2. Click **Meetings** in the section list on the left of Settings.
+2. Click the **Meetings** tab in the Settings window's toolbar.
 3. Click the **Summary backend** pop-up and choose **ChatGPT**.
 4. Click **Sign in with ChatGPT** in the **Account** row.
 5. Sign in on the browser page and approve the request.

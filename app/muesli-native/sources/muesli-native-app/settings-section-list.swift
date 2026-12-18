@@ -15,8 +15,6 @@ enum SettingsDestination: Hashable {
     case about
 
     var title: String { SettingsTab(self).title }
-
-    var symbol: String { SettingsTab(self).symbol }
 }
 
 // MARK: - 2. SEARCH INDEX
@@ -63,16 +61,6 @@ struct SettingsSearchSection: Hashable, Identifiable {
     /// How many hits the section adds to its page's count: its rows, or one for a section
     /// without rows.
     var hitCount: Int { max(rows.count, 1) }
-}
-
-/// A page in the left column while a search runs, with how many hits it holds.
-struct SettingsSearchPage: Hashable, Identifiable {
-    let destination: SettingsDestination
-    let hits: Int
-    /// Where opening the page scrolls: its first matching section.
-    let anchor: String?
-
-    var id: SettingsDestination { destination }
 }
 
 /// Row descriptions shared by the Settings page and its search index, so the two always read the same.
@@ -306,26 +294,6 @@ enum SettingsSearchIndex {
         return row.detail
     }
 
-    /// The pages the sections sit on, in page order, each with its hit count. The Models
-    /// categories share one page, so their hits add up on one "Models" row that opens the first
-    /// matching category.
-    static func pages(_ sections: [SettingsSearchSection]) -> [SettingsSearchPage] {
-        var order: [String] = []
-        var first: [String: SettingsSearchSection] = [:]
-        var hits: [String: Int] = [:]
-        for section in sections {
-            let page = section.entry.destination.title
-            if first[page] == nil {
-                order.append(page)
-                first[page] = section
-            }
-            hits[page, default: 0] += section.hitCount
-        }
-        return order.compactMap { page in
-            first[page].map { SettingsSearchPage(destination: $0.entry.destination, hits: hits[page] ?? 0, anchor: $0.entry.anchor) }
-        }
-    }
-
     /// Opens a destination in the Settings window: selects its tab, the pane or the Models
     /// category it names, and the heading to scroll to when one is given. The main window's page
     /// never changes, and the window comes forward through the presenter the controller installs.
@@ -361,21 +329,14 @@ struct SettingsPageSearch {
     let text: Binding<String>
     /// A scope menu drawn as the chip on the right of the field.
     var scope: AnyView? = nil
-    /// The shorter placeholder and chip a narrow page draws, so the field keeps room to read.
-    var compactPlaceholder: String? = nil
-    var compactScope: AnyView? = nil
 }
 
 /// A tab of the Settings window: the form, under the page's own search bar when the page has
 /// one. The window's toolbar holds the tabs and the search over every setting, so the page draws
 /// no section list and no settings search of its own. Rows inside draw as the form style.
 struct SettingsPageLayout<Content: View>: View {
-    let appState: AppState
-    let current: SettingsDestination
     /// The page's own search, such as the Models page's. Without one the page is the form alone.
     var search: SettingsPageSearch? = nil
-    /// Kept for callers that draw a found setting's control. The window search reads it there.
-    var controller: MuesliController?
     @ViewBuilder let content: Content
     @FocusState private var searchFocused: Bool
 

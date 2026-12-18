@@ -33,7 +33,7 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Open **Settings…** from the Skilled Transcriber menu and click **Meetings** in the section list on the left of Settings.
+1. Open **Settings…** from the Skilled Transcriber menu and click the **Meetings** tab in the Settings window's toolbar.
 2. Under **Meeting notifications**, read **Meeting overlay** and **Overlay lead time** and note their values.
 3. In Calendar, create the fixture calendar event with a start about one minute from now, a length of 15 minutes and the link in the location field.
 4. Leave Skilled Transcriber in the background and watch the Skilled Transcriber window for the minute before the start.

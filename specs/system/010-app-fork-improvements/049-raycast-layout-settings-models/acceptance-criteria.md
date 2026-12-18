@@ -22,7 +22,7 @@ contextType: "implementation"
 
 **Packet:** system/010-app-fork-improvements/049-raycast-layout-settings-models
 **Level:** 2
-**Status:** In Progress
+**Status:** Closed on 2026-12-18 in the recB lane as superseded by 093-settings-modal, 056-raycast-models-list and 054-raycast-shared-search
 **Date:** 2026-12-12
 <!-- /ANCHOR:metadata -->
 
@@ -63,5 +63,7 @@ Write `-` when the row is `Met` or `Unmet`. Write `ADR-NNN` when the row is
 <!-- ANCHOR:closure -->
 ## 3. CLOSURE STATEMENT
 
-**Closeable:** Yes, for the hand-back. The design review and landing on main stay with the coordinator.
+**Closeable:** Yes. Closed on 2026-12-18 in the recB lane as superseded.
+
+All six rows are Met with evidence observed in the clone at 4391285 on 2026-12-12 (the gate passed twice at 2089 tests in 194 suites and the build printed its `ok` line). The rows stay Met because they record what was observed at landing. The packet is superseded on purpose: 093-settings-modal replaced the section list and the section menu with a Settings window of toolbar tabs and one toolbar search, 056-raycast-models-list (restated by 071) replaced the model groups with one searchable Models list and a detail pane, and 054-raycast-shared-search replaced the per-screen search recipe with `MuesliSearchBar`. The supersession is recorded in decision-record.md ADR-001. The recB lane implemented the still-live items the audit named on 2026-12-18: the dead section-list API is removed and the playbook steps that described the retired list are reworded. `scratch/049.patch` is gitignored (`.gitignore:41`) and absent, so the patch check cannot re-run. The code landed through later packets and the current tree carries it.
 <!-- /ANCHOR:closure -->

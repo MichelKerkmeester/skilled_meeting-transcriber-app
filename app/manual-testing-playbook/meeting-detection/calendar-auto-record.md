@@ -33,7 +33,7 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. Open **Settings…** from the muesli menu and click **Meetings** in the section list on the left of Settings.
+1. Open **Settings…** from the muesli menu and click the **Meetings** tab in the Settings window's toolbar.
 2. Read the **Auto-record calendar meetings** switch under **Recording** and note the value. It is off on a fresh install.
 3. In Calendar, create the fixture calendar event with a start three minutes ago, a length of 15 minutes and the link in the location field.
 4. Turn **Auto-record calendar meetings** on.

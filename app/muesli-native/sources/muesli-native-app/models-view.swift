@@ -153,15 +153,12 @@ struct ModelsView: View {
         settingsContent.environment(\.muesliSettingDefinitions, presentationCatalog.definitions(for: controller))
     }
 
-    /// The Models page keeps Settings' section list, with Models as one row of it, and puts its
-    /// own search over the list: "Search models…" with the category menu as its scope chip.
+    /// The Models page puts its own search over the list: "Search models…" with the category
+    /// menu as its scope chip.
     private var settingsContent: some View {
         SettingsPageLayout(
-            appState: appState,
-            current: .models(appState.selectedModelsCategory),
             search: SettingsPageSearch(placeholder: "Search models…", accessibilityLabel: "Search models",
-                                       identifier: "models.search", text: $query, scope: AnyView(scopeMenu()),
-                                       compactPlaceholder: "Search…", compactScope: AnyView(scopeMenu(compact: true)))
+                                       identifier: "models.search", text: $query, scope: AnyView(scopeMenu()))
         ) {
             modelsPage
         }
@@ -238,8 +235,8 @@ struct ModelsView: View {
         .onChange(of: query) { _, _ in list.selection = nil }
         .onChange(of: scope) { _, _ in list.selection = nil }
         .onChange(of: state.selection) { _, selection in
-            // The section list and a Settings search open Models on a category; the selected
-            // row keeps that category in step, so returning to the page shows the same model.
+            // A Settings search opens Models on a category. The selected row keeps that category
+            // in step, so returning to the page shows the same model.
             guard let entry = ModelsListLogic.entry(selection, in: state.sections),
                   appState.selectedModelsCategory != entry.category else { return }
             appState.selectedModelsCategory = entry.category
@@ -295,8 +292,8 @@ struct ModelsView: View {
         pendingCenteredScroll = id
     }
 
-    /// The category chip. A narrow page names the scope in one word, "All" or the category.
-    private func scopeMenu(compact: Bool = false) -> some View {
+    /// The category chip on the page's own search field.
+    private func scopeMenu() -> some View {
         var rows: [MuesliAction] = [
             MuesliAction(id: "category-all", title: "All categories", symbol: "square.grid.2x2",
                          mark: scope == nil ? .on : .off) { scope = nil },
@@ -309,7 +306,7 @@ struct ModelsView: View {
         return MuesliMenuTrigger(itemID: "models.scope", title: "Category, \(scope?.title ?? "All categories")",
                                  sections: sections, keepsSectionTitles: true,
                                  help: "Show every category or one", variant: .list) {
-            MuesliScopeChipLabel(title: scope?.title ?? (compact ? "All" : "All categories"))
+            MuesliScopeChipLabel(title: scope?.title ?? "All categories")
                 .muesliScopeChip()
         }
         .accessibilityLabel("Category, \(scope?.title ?? "All categories")")

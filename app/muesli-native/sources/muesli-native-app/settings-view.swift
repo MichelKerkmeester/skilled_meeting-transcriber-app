@@ -423,7 +423,7 @@ struct SettingsView: View {
     }
 
     private var settingsContent: some View {
-        SettingsPageLayout(appState: appState, current: .pane(selectedPane), controller: controller) {
+        SettingsPageLayout {
             settingsForm
         }
     }

@@ -30,7 +30,7 @@ Preconditions:
 ### Exact Command Sequence
 
 1. Click **Settings** in the sidebar.
-2. Click **Meetings** in the section list on the left of Settings.
+2. Click the **Meetings** tab in the Settings window's toolbar.
 3. Read the service named in the **Summary backend** pop-up and write it down for Undo.
 4. Click the **Summary backend** pop-up and choose **Ollama**.
 5. Read the rows below the pop-up.

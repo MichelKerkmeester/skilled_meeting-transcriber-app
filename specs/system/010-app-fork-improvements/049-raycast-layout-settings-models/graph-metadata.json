@@ -19,6 +19,7 @@
       "raycast layout settings models plan",
       "raycast layout settings models tasks",
       "raycast layout settings models acceptance criteria",
+      "049-raycast-layout-settings-models operator decisions",
       "raycast layout settings models implementation summary",
       "settings form rows summary"
     ],
@@ -37,16 +38,15 @@
       "tasks"
     ],
     "importance_tier": "normal",
-    "status": "in_progress",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
+      "decision-record.md",
       "implementation-summary.md",
-      "scripts/fork.sh",
-      "scratch/049.patch",
-      "scratch/049.patch.files.txt"
+      "scripts/fork.sh"
     ],
     "entities": [
       {
@@ -74,6 +74,12 @@
         "source": "derived"
       },
       {
+        "name": "decision-record.md",
+        "kind": "doc",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
         "name": "implementation-summary.md",
         "kind": "doc",
         "path": "implementation-summary.md",
@@ -86,25 +92,7 @@
         "source": "derived"
       },
       {
-        "name": "049.patch",
-        "kind": "file",
-        "path": "scratch/049.patch",
-        "source": "derived"
-      },
-      {
-        "name": "049.patch.files.txt",
-        "kind": "file",
-        "path": "scratch/049.patch.files.txt",
-        "source": "derived"
-      },
-      {
         "name": "Feature Specification",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "In Progress",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -129,6 +117,12 @@
       },
       {
         "name": "Scope Boundary",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement Settings",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -192,11 +186,17 @@
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
+      },
+      {
+        "name": "Verification Protocol",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "Settings and Models still drew a page title, a centered segmented strip and rounded cards with uppercase headings",
     "created_at": "2026-12-12T14:07:28.767Z",
-    "last_save_at": "2026-12-14T19:59:22.377Z",
+    "last_save_at": "2026-12-18T20:09:52.468Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -204,15 +204,17 @@
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
+      "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:24628bc3dd1d93f7e28e6b5402f374721052e6644074e3c6a70fb0338c91a708",
+    "source_fingerprint": "sha256:ce800d515086731d5071061e188aa53bc346bfd11f2998da365a606d6c6f1974",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "d603fa16a77f4b64a278937907ec077f60f1524c54a58879a5dd5c1360f6c6f7",
+      "spec.md": "881bd708a976ce2281cbc5f7f62357f06af5b69a9a554df4be72a8e50a90b717",
       "plan.md": "be935191c953980f962954212b6c939a5906e01c734b4e93f8808cb1bb0ba51b",
       "tasks.md": "83e281aeaf960a82a627e84792387669db6d9318ad5b25441992c50c43ddb22a",
-      "implementation-summary.md": "f0e798daf338bfe9058f526123d3731b81aa49ce2de9b105fdbb3426c87caaa4"
+      "decision-record.md": "73f0ba52220a300a811c18fefa969dd7d26fd3961d49c6f17ba6244fc3a6abfc",
+      "implementation-summary.md": "8509adee0789b94349f81d8f537b68e4bc537885ecf96b4b7eb0dd1f1509d9e1"
     },
     "last_active_child_id": null,
     "last_active_at": null
