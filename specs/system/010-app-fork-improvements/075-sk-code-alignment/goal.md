@@ -11,18 +11,24 @@ contextType: "planning"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/075-sk-code-alignment"
-    last_updated_at: "2026-12-16T06:10:00Z"
-    last_updated_by: "create-goal-auto"
-    recent_action: "Authored the durable directive"
-    next_safe_action: "Execute against the completion criteria"
+    last_updated_at: "2026-12-18T23:45:00Z"
+    last_updated_by: "worker"
+    recent_action: "Closed both tracks in the s075 lane"
+    next_safe_action: "Push and hand off operator items"
     blockers: []
-    key_files: []
+    key_files:
+      - "specs/system/010-app-fork-improvements/075-sk-code-alignment/scratch/decisions.md"
+      - "specs/system/010-app-fork-improvements/075-sk-code-alignment/records/baseline.tsv"
+      - "references/code-conventions.md"
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "create-goal-2026-12-16"
       parent_session_id: null
-    completion_pct: 0
-    open_questions: []
+    completion_pct: 100
+    open_questions:
+      - "Operator confirmation of the Q1 to Q6 defaults"
+      - "Push and shared-checkout landing of the Skilled commit"
+      - "Private surface-map S1 row and hub release version"
     answered_questions: []
 ---
 # Goal: Phase 75: sk-code-alignment
@@ -81,6 +87,9 @@ and findings belong here.
 | Item | State | Evidence |
 |------|-------|----------|
 | Goal authored | Done | `create-goal-auto.yaml` run 2026-12-16 with operation `child` from this packet's `spec.md`, `plan.md`, `tasks.md`, `checklist.md`, `acceptance-criteria.md` and the operator runbook `specs/system/010-app-fork-improvements/wednesday-queue.md` |
+| Track A built | Done | Skilled scratch clone on branch `s075` at `91c0c177a6a14e357b2661f9b056c6a140d80692`, 32 files. `records/guards.log` has four PASS lines, `test_verify_swift_conventions.py` runs 20 tests OK, and Skilled packet `008-sk-code-swift` prints `RESULT: PASSED` |
+| Track B built | Done | This clone on branch `s075`, code commit `aa81644a3587e82e13def751b17b619af1175184`. `records/build.log` prints its `ok` line with `build exit=0`, `records/gate1.log` and `records/gate2.log` each print `Test run with 3179 tests in 290 suites passed` and `gate exit=0`, and `records/validate.log` holds both `RESULT: PASSED` lines |
+| Records closed | Done | `scratch/decisions.md` holds Q1 to Q6 defaults taken pending operator, `records/baseline.tsv`, `vendored.md`, `python-shell.md`, `ratchet-proof.txt` and `scratch/order.txt` exist, and `acceptance-criteria.md` is Closeable Yes with every row Met |
 
 ### Deviations and findings
 
@@ -88,4 +97,6 @@ and findings belong here.
 |------|------|
 | Source difference | `spec.md` metadata reads planning and scaffold only while `tasks.md` and `checklist.md` carry the Wednesday Swift support task as P0; the goal carries that task beside the acceptance criteria |
 | Operator runbook | Loop context, open-question defaults, one-way decision stop list and landing rules read from `specs/system/010-app-fork-improvements/wednesday-queue.md`; this packet holds no one-way decision |
+| s075 lane closure | Both tracks closed on 2026-12-18. Q1 to Q6 take the named defaults and are recorded as pending the operator in `scratch/decisions.md`. The release uses patch version steps `2.3.2.0`, `1.0.13.0`, `1.0.6.0` and `1.2.6.0` per the lane brief. Push, the shared-checkout landing, the private surface-map S1 row and the hub release version remain operator items, so the push clause of completion is not claimed here. |
+| Extra build unblock | Both screenshot indexes were updated from the rewritten-history hash `9885d791` to this branch's UI commit `8ee92889` so `fork.sh build` could pass its README image check. No screen or picture changed. |
 <!-- /ANCHOR:log -->

@@ -1,0 +1,27 @@
+# root=app files=1091 skipped=12 violations=55 comment-history=112 (advice)
+root	folder	files	header-missing	spdx-missing	comment-lowercase	comment-trailing	comment-issue-id	violations	comment-history_advice	skipped
+app	ai-elements-swift	25	0	0	0	0	0	0	0	1
+app	cotypist-input-method	2	0	0	0	0	0	0	3	0
+app	muesli-native	1	0	0	0	0	0	0	0	0
+app	muesli-native/sources/audio-graph-exception-bridge	2	0	0	0	0	0	0	0	0
+app	muesli-native/sources/gemma-audio-evaluation	3	0	0	0	0	0	0	0	3
+app	muesli-native/sources/local-vqe-bridge	2	0	0	0	0	0	0	0	0
+app	muesli-native/sources/muesli-cli	11	0	0	0	0	0	0	2	0
+app	muesli-native/sources/muesli-core	80	0	0	0	0	0	0	30	6
+app	muesli-native/sources/muesli-llm	1	0	0	0	0	0	0	0	1
+app	muesli-native/sources/muesli-native-app	471	0	31	0	0	0	31	65	1
+app	muesli-native/sources/muesli-native-app-shell	11	0	0	0	0	0	0	0	0
+app	muesli-native/tests/audio-graph-test-support	2	0	0	0	0	0	0	0	0
+app	muesli-native/tests/gemma-audio-evaluation-tests	1	0	0	0	0	0	0	0	0
+app	muesli-native/tests/headless-presentation-test-support	2	0	0	0	0	0	0	1	0
+app	muesli-native/tests/muesli-tests	421	0	24	0	0	0	24	11	0
+app	scripts	56	0	0	0	0	0	0	0	0
+app	TOTAL	1091	0	55	0	0	0	55	112	12
+# check: violations sum=55 reported=55 advice sum=112 reported=112 files sum=1091 reported=1091
+
+# root=scripts files=10 skipped=0 violations=0 comment-history=0 (advice)
+root	folder	files	header-missing	spdx-missing	comment-lowercase	comment-trailing	comment-issue-id	violations	comment-history_advice	skipped
+scripts	.	10	0	0	0	0	0	0	0	0
+scripts	TOTAL	10	0	0	0	0	0	0	0	0
+# check: violations sum=0 reported=0 advice sum=0 reported=0 files sum=10 reported=10
+

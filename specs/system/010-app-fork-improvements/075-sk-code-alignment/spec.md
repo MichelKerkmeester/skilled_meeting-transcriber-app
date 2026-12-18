@@ -24,20 +24,24 @@ contextType: "implementation"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1, the operator asked for it on 2026-12-14 |
-| **Status** | Planned, planning and scaffold only |
+| **Status** | Done: closed on 2026-12-18 in the s075 lane, manual checks in the running app deferred to the operator |
 | **Created** | 2026-12-14 |
-| **Branch** | none; this packet writes its own docs and nothing else |
+| **Branch** | `s075` in the lane clone at `~/muesli-recovery/lanes/s075/src`; commits are local and not pushed |
 | **Parent Spec** | ../spec.md |
 | **Phase** | 75 |
 | **Predecessor** | 073-prerelease-version-renumber; 074-flatten-app-layout is planned on disk as of 2026-12-14, and Track B waits for it |
 | **Successor** | None |
-| **Handoff Criteria** | This packet validates with `RESULT: PASSED`, the operator answers Q1 to Q6, and Track A's own packet exists in the Skilled repo naming every file it adds or edits, both repositories' gates and both version bumps. |
+| **Handoff Criteria** | This packet validates with `RESULT: PASSED`, Q1 to Q6 defaults are recorded in `scratch/decisions.md` pending the operator, and Track A's own packet `specs/sk-code/code-surfaces/008-sk-code-swift` exists in the s075 Skilled clone naming every file it adds or edits. Push and the shared-checkout landing stay with the operator. |
 <!-- /ANCHOR:metadata -->
 
 ---
 
 <!-- ANCHOR:phase-context -->
 ## Phase Context
+
+### Scope Boundary
+
+> The s075 lane built both tracks on 2026-12-18. Track A lives in the Skilled scratch clone at `~/muesli-recovery/lanes/s075/skilled` on branch `s075`, commit `91c0c177a6a14e357b2661f9b056c6a140d80692`. Track B changes are in this clone on branch `s075`. The planning scope below is the record of 2026-12-14 and is superseded by the lane brief for delivery.
 
 **Scope Boundary**: two tracks and nothing else. Track A is a change in the shared Skilled repository: a Swift language surface inside `.skilled/skills/sk-code/sk-code-skilled/`, its routing entries, its checklist, its playbook scenario and its release. Track B is this repository's own code aligned to the result, with an inventory, a fix order and a ratchet. This packet documents both, names the files and the checks, and changes no code.
 

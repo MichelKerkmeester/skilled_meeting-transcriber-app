@@ -1,0 +1,17 @@
+# Ratchet proof recorded 2026-12-18 from the final Track B tree.
+# Harness: node-check.sh with its path variables bound to this checkout and main removed, so the real functions run.
+# ANCHOR_MAX and PLAYBOOK_MAX are raised in the harness only because the catalog and playbook prechecks
+# fail at this head for reasons outside the convention ratchet (catalog anchors entries=281 anchors=1122
+# violations=148 versus its recorded baseline 7). The convention lines are unchanged.
+
+$ check_doc_checkers   # baseline tree
+GATE_PASS
+exit=0
+
+$ # one temporary Swift fixture with one lowercase comment added at app/muesli-native/sources/muesli-core/zz-s075-lowercase-fixture.swift
+FAIL: convention comment-lowercase is 1, ceiling 0
+exit=1
+
+$ # temporary fixture removed
+GATE_PASS
+exit=0
