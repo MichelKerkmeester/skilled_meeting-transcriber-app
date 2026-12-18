@@ -40,23 +40,7 @@
       "spec.md",
       "plan.md",
       "tasks.md",
-      "implementation-summary.md",
-      "scratch/report.md",
-      "scratch/run-compile-fail.out",
-      "scratch/tree-equivalence.txt",
-      "scripts/fork.sh",
-      "scratch/worker-report.md",
-      "scratch/review.md",
-      "scratch/run.out",
-      "scratch/gate1.log",
-      "scratch/gate2.log",
-      "muesli-app/fork/README.md",
-      "muesli-app/native/muesli-native/sources/muesli-native-app/dictionary-external-change-relay.swift",
-      "muesli-app/native/muesli-native/sources/muesli-cli/dictionary-command.swift",
-      "muesli-app/native/muesli-native/sources/muesli-native-app/meeting-hook-runner.swift",
-      "muesli-app/native/muesli-native/sources/muesli-native-app/streaming-vad-controller.swift",
-      "muesli-app/native/muesli-native/tests/muesli-tests/dictionary-cli-write-tests.swift",
-      "muesli-app/native/muesli-native/tests/muesli-tests/dictionary-external-change-tests.swift"
+      "implementation-summary.md"
     ],
     "entities": [
       {
@@ -84,102 +68,6 @@
         "source": "derived"
       },
       {
-        "name": "report.md",
-        "kind": "doc",
-        "path": "scratch/report.md",
-        "source": "derived"
-      },
-      {
-        "name": "run-compile-fail.out",
-        "kind": "file",
-        "path": "scratch/run-compile-fail.out",
-        "source": "derived"
-      },
-      {
-        "name": "tree-equivalence.txt",
-        "kind": "file",
-        "path": "scratch/tree-equivalence.txt",
-        "source": "derived"
-      },
-      {
-        "name": "fork.sh",
-        "kind": "script",
-        "path": "scripts/fork.sh",
-        "source": "derived"
-      },
-      {
-        "name": "worker-report.md",
-        "kind": "doc",
-        "path": "scratch/worker-report.md",
-        "source": "derived"
-      },
-      {
-        "name": "review.md",
-        "kind": "doc",
-        "path": "scratch/review.md",
-        "source": "derived"
-      },
-      {
-        "name": "run.out",
-        "kind": "file",
-        "path": "scratch/run.out",
-        "source": "derived"
-      },
-      {
-        "name": "gate1.log",
-        "kind": "file",
-        "path": "scratch/gate1.log",
-        "source": "derived"
-      },
-      {
-        "name": "gate2.log",
-        "kind": "file",
-        "path": "scratch/gate2.log",
-        "source": "derived"
-      },
-      {
-        "name": "README.md",
-        "kind": "doc",
-        "path": "muesli-app/fork/README.md",
-        "source": "derived"
-      },
-      {
-        "name": "dictionary-external-change-relay.swift",
-        "kind": "file",
-        "path": "muesli-app/native/muesli-native/sources/muesli-native-app/dictionary-external-change-relay.swift",
-        "source": "derived"
-      },
-      {
-        "name": "dictionary-command.swift",
-        "kind": "file",
-        "path": "muesli-app/native/muesli-native/sources/muesli-cli/dictionary-command.swift",
-        "source": "derived"
-      },
-      {
-        "name": "meeting-hook-runner.swift",
-        "kind": "file",
-        "path": "muesli-app/native/muesli-native/sources/muesli-native-app/meeting-hook-runner.swift",
-        "source": "derived"
-      },
-      {
-        "name": "streaming-vad-controller.swift",
-        "kind": "file",
-        "path": "muesli-app/native/muesli-native/sources/muesli-native-app/streaming-vad-controller.swift",
-        "source": "derived"
-      },
-      {
-        "name": "dictionary-cli-write-tests.swift",
-        "kind": "file",
-        "path": "muesli-app/native/muesli-native/tests/muesli-tests/dictionary-cli-write-tests.swift",
-        "source": "derived"
-      },
-      {
-        "name": "dictionary-external-change-tests.swift",
-        "kind": "file",
-        "path": "muesli-app/native/muesli-native/tests/muesli-tests/dictionary-external-change-tests.swift",
-        "source": "derived"
-      },
-      {
         "name": "Feature Specification",
         "kind": "proper_noun",
         "path": "spec.md",
@@ -202,11 +90,107 @@
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
+      },
+      {
+        "name": "Scope Boundary",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement Operator",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Swift Testing",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Overview The",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "This Level",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Pattern Deterministic",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Format",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Notation",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Key Decisions",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Completion Criteria",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "cli-opencode",
+        "kind": "key_phrase",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "no",
+        "kind": "key_phrase",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Summary",
+        "kind": "proper_noun",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "Spec Folder",
+        "kind": "proper_noun",
+        "path": "implementation-summary.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "Operator answer, 2026-12-16, to the question which gate fixes become this phase: \"All proposals 1 to 8\"",
     "created_at": "2026-12-16T16:41:03Z",
-    "last_save_at": "2026-12-16T21:28:03.189Z",
+    "last_save_at": "2026-12-18T20:02:32.832Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -215,14 +199,15 @@
       "tasks.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:320321aa8af84c544bf2c1091de63e819c98c8495d0007d0eb1e669b4b973f43",
+    "source_fingerprint": "sha256:20fb839317eb69c172b58fc0ab79731fed3d8384bf68ad4bdc65c316680f9786",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "919e1ad8ecb7d197637d93b5fb32d551c506c5dd0c32064d8026e71f092e2d06",
-      "plan.md": "d6a55ffb62e66b632f63a60d4cc47556fb397dae6dcc73d44204b80e0ead318b",
-      "tasks.md": "97ecc2ab922dfb55207e869593835999dbdf7604213b6c7e4cf1bb92d5e3c8b9",
-      "implementation-summary.md": "2de00ba41de5bc419d5a93c1310dff4e08231f09e66f41adef629160eaad8d2a"
+      "spec.md": "06f077727bf345754f7f39a3946ef260f4f67820476f6b8f6462e41280a3a19c",
+      "plan.md": "6ed43715e5a1449f534a7d0bbc1d1f18a86413736c8019f59236492f4c868424",
+      "tasks.md": "5ba77a084212c620886e2fe9d21bce8d0ebf6bdccfb2c3c9b355ddb0c604a541",
+      "implementation-summary.md": "eaec20758d42de19047a29e60a72ad3ea4f95fa914694ee19a9b35f3fef8f5c7"
     },
+    "last_active_child_id": null,
     "last_active_at": null
   }
 }

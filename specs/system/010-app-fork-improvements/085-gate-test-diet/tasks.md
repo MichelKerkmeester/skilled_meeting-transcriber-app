@@ -61,8 +61,8 @@ contextType: "implementation"
 - [x] T012 Run the four flaky suites together. Verify: `swift test --filter 'DictionaryCLIWriteTests|DictionaryExternalChangeTests|MeetingHookRunnerTests|StreamingVadControllerTests'` passes. Evidence: `scratch/run-compile-fail.out` records the first compile failure at 21:36; `scratch/tree-equivalence.txt` records the message-only amendment; `scratch/run.out` records 21:41 focused rc=0, and `scratch/focused.log` shows 91 tests in 5 suites passed, including all four suites plus Speaker cross process.
 - [x] T013 Build the app (`scripts/fork.sh build`). Verify: the last line reads `ok`. Evidence: `scratch/run.out` records 21:49 build ok; `scratch/build.log` ends with the ok line and `build exit=0`.
 - [x] T014 Run the full gate twice at normal priority (`specs/system/010-app-fork-improvements/059-ui-ux-improvement-loop/scripts/gate.sh`). Verify: both logs end `gate exit=0` with no priority tweak, and `implementation-summary.md` states the test count delta against the baseline. Evidence: `scratch/gate1.log` and `scratch/gate2.log` each show `Test run with 2320 tests in 213 suites passed` and `gate exit=0`; `scratch/run.out` records first-try passes at load=10.72 and load=7.08; `implementation-summary.md` states the delta.
-- [x] T015 Install hidden after the no-recording check, because proposal 3 changes the app. Verify: the no-recording check passes first, the install prints the dated backup and undo line, and the installed app check passes. Evidence: `scratch/no-recording.txt` (watchdog `idle`, latest meeting 190 `completed`) ran before `scratch/install.log`, which records backups stamped `2026-12-16-2215`, the undo line, `codesign-ok`, `binary-matches-stage` and `muesli-cli info`.
-- [x] T016 Record the result in `implementation-summary.md`, including the test count delta, the proposal 5 keep or drop decision, each raw value decision and the per-tree cache evidence. Run `validate.sh --strict` on `085-gate-test-diet`. Verify: `validate.sh --strict` prints `RESULT: PASSED`. Evidence: after `repair-derived --folder` re-derived the generated metadata, `validate.sh --strict` printed `RESULT: PASSED` (Errors 0, Warnings 1). The per-tree cache gap stays recorded in the summary.
+- [ ] T015 Install hidden after the no-recording check, because proposal 3 changes the app. Verify: the no-recording check passes first, the install prints the dated backup and undo line, and the installed app check passes. Operator item: `scratch/install.log` records backups stamped `2026-12-16-2215`, the undo line, `codesign-ok`, `binary-matches-stage` and a `muesli-cli info` answer, but the separate no-recording check output is not present in this checkout (scratch is git-ignored and absent), so the human install step stays unticked and is listed in `implementation-summary.md`.
+- [x] T016 Record the result in `implementation-summary.md`, including the test count delta, the proposal 5 keep or drop decision, each raw value decision and the per-tree cache evidence. Run `validate.sh --strict` on `085-gate-test-diet`. Verify: `validate.sh --strict` prints `RESULT: PASSED`. Evidence: on 2026-12-18 in the recC lane the generated `graph-metadata.json` and `description.json` were regenerated from the current packet docs with the graph migration tool and `validate.sh --strict` printed `Summary: Errors: 0  Warnings: 0` and `RESULT: PASSED`. The earlier FAILED was stale generated metadata only, and the per-tree cache evidence gap stays recorded in the summary.
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -70,9 +70,9 @@ contextType: "implementation"
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]` Left open: T002 and T007 stay open with reasons above.
+- [ ] All tasks marked `[x]` Left open: T002 and T007 stay open for the missing historical baseline-versus-head cache-path logs, and T015 stays open as an operator item for the unkept install check output.
 - [x] No `[B]` blocked tasks remaining Evidence: no task in this file carries `[B]`.
-- [ ] Manual verification passed Left open: no manual verification step is defined for this packet; all proof is the automated focused, build, gate and install logs.
+- [ ] Manual verification passed Left open: no manual verification step is defined for this packet, all proof is the automated focused, build, gate and install logs, and the operator items are listed in `implementation-summary.md`.
 <!-- /ANCHOR:completion -->
 
 ---

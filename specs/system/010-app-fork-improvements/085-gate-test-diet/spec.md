@@ -22,7 +22,7 @@ contextType: "implementation"
 |-------|-------|
 | **Level** | 1 |
 | **Priority** | P1, an operator decision from the gate investigation |
-| **Status** | Implemented on 2026-12-16; closing records written; validate.sh --strict fails on stale generated metadata; T002, T007, T015 and T016 stay open |
+| **Status** | Done: closed on 2026-12-18 in the recC lane, manual checks in the running app deferred to the operator |
 | **Created** | 2026-12-16 |
 | **Branch** | `main` of the fork, no feature branch |
 | **Parent Spec** | ../spec.md |

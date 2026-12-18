@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary"
-description: "The fork gate's four flaky tests get deterministic seams, real wall-clock waits and system bus posts leave the test suites, overengineered checks are removed with named surviving coverage, each source tree gets its own build cache and the hook stdin writer runs at normal priority. Both full gates passed on the first try with 2320 tests in 213 suites."
+description: "The fork gate's four flaky tests get deterministic seams, real wall-clock waits and system bus posts leave the test suites, overengineered checks are removed with named surviving coverage, each source tree gets its own build cache and the hook stdin writer runs at normal priority. Both full gates passed on the first try with 2320 tests in 213 suites. Closed on 2026-12-18 in the recC lane with regenerated metadata and strict validation passing."
 trigger_phrases:
   - "gate test diet implementation summary"
   - "phase 85 implementation summary"
@@ -9,15 +9,14 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/085-gate-test-diet"
-    last_updated_at: "2026-12-16T22:20:00Z"
+    last_updated_at: "2026-12-18T12:00:00Z"
     last_updated_by: "worker"
-    recent_action: "Wrote closing records from the landed commits and scratch logs"
-    next_safe_action: "Refresh generated metadata with the repair tool and collect missing logs if T002, T007, T015 or T016 must close"
+    recent_action: "Closed packet records in the recC lane on 2026-12-18"
+    next_safe_action: "Operator checks the two-tree cache logs and a fresh gate at HEAD"
     blockers:
-      - "T002 has no base-versus-head cache path logs; first gate log prints 2320 after the change, not the 2321 baseline"
-      - "T007 has build ok and code review, but no base/head cache path logs or warm second-run log in scratch"
-      - "T015 install log has no no-recording check log in scratch"
-      - "T016 validate.sh --strict prints RESULT: FAILED on stale generated metadata after the closing-record edits"
+      - "T002 and T007 lack historical baseline-versus-head cache path logs"
+      - "T015 install check output is not kept, so the human install stays unticked"
+      - "Fresh gate and build at current HEAD are operator items"
     key_files:
       - "scratch/worker-report.md"
       - "scratch/review.md"
@@ -34,7 +33,7 @@ _memory:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "q085-closing-records-2026-12-16"
       parent_session_id: null
-    completion_pct: 85
+    completion_pct: 95
     open_questions: []
     answered_questions: []
 ---
@@ -52,9 +51,21 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 085-gate-test-diet |
+| **Status** | Closed on 2026-12-18 in the recC lane. Manual checks in the running app and the cache-path evidence gaps are recorded as operator items |
 | **Completed** | 2026-12-16 |
 | **Level** | 1 |
 <!-- /ANCHOR:metadata -->
+
+### Closure in the recC lane (2026-12-18)
+
+All eight proposals are at HEAD under `app/`: the non-timeout hook test configs use 60 s at `app/muesli-native/tests/muesli-tests/meeting-hook-runner-tests.swift` with `meetingHookTimeoutSeconds = 5` gone. The dictionary relay seam sits in `app/muesli-native/sources/muesli-native-app/dictionary-external-change-relay.swift` with the `Poster` seam at `app/muesli-native/sources/muesli-cli/dictionary-command.swift:396-397`. The stdin writer in `app/muesli-native/sources/muesli-native-app/meeting-hook-runner.swift:176` uses `.userInitiated`, with the new test at `meeting-hook-runner-tests.swift:371`. The per-tree cache sits at `scripts/fork.sh:44-46` with the same default in `specs/system/010-app-fork-improvements/059-ui-ux-improvement-loop/scripts/gate.sh:26-37`. The injected VAD clock and timer sit at `app/muesli-native/sources/muesli-native-app/streaming-vad-controller.swift:12,22,109,141,151-152` and the speaker tests use `CapturingDistributedCenter` at `app/muesli-native/tests/muesli-tests/speaker-cross-process-tests.swift:113`. The count check at `app/muesli-native/tests/muesli-tests/feedback-capture-transcript-tests.swift:783-787` is now a non-empty `allSatisfy` guard, and `app/muesli-native/tests/muesli-tests/update-failure-guidance-tests.swift:317` holds the single `source(_ file:)` helper. The generated graph metadata and description were regenerated from the current packet docs on 2026-12-18 and `validate.sh --strict` printed `Summary: Errors: 0  Warnings: 0` and `RESULT: PASSED`. The records now agree: T016 is ticked with the passing validator evidence, T015 is unticked as an operator item, and the baseline count is reconciled as 2321 before the change to 2320 after it, a net minus one from two tests added and three deleted.
+
+Operator items left unticked:
+
+1. T015: the hidden install of 2026-12-16-2215 is recorded in `scratch/install.log`, but the separate no-recording check output is not kept in this checkout (scratch is git-ignored and absent), so the human install step stays unticked and its record is the operator's.
+2. T002 and T007 evidence: the historical baseline-versus-head cache path logs and warm second-run log were never kept. The code formula is verified at `scripts/fork.sh:44-46` and `gate.sh:26-37` with the `MUESLI_FORK_CACHE` override, and a fresh two-tree cache check remains the operator's evidence item.
+3. Run the full gate twice and `bash scripts/fork.sh build` at current HEAD. The recorded results are historical at head `57b00d0`, and this docs-only lane ran no build or gate.
+4. No manual app check is defined for this packet, and the level 1 packet has no `checklist.md` or `acceptance-criteria.md`.
 
 ---
 
@@ -150,7 +161,7 @@ The review in `scratch/review.md` returned LAND with P0 none and P1 none. Its th
 | Review (`scratch/review.md`) | LAND, P0 0, P1 0, three P2. Item 1 closing records written in this edit; item 2 cache docs and `node-check.sh` updated in this edit; item 3 accepted |
 | Closing alignment (`scratch/alignment-report.md`) | Target `3672ef0`, base `943ee16`, findings P0 0, P1 0, P2 1 (`S13-env-tokens`, no `.env.example`), report-only run |
 | Static greps and syntax (this closing edit) | `meetingHookTimeoutSeconds = 5`, `qos: .utility`, `liveEnvironmentPostsTheRelayNotice`, `resultLogs.count == 8` and the round-counting names return no matches; one `func source(` helper remains; `bash -n` passes on `node-check.sh` |
-| `validate.sh --strict` on this packet | `RESULT: FAILED`, Errors 2, Warnings 1 after the closing-record edits: `GENERATED_METADATA_INTEGRITY` (`graph-metadata.json` `SOURCE_FINGERPRINT_MISMATCH`) and `GENERATED_METADATA_DRIFT` (description drifted from fresh 'Operator answer, 2026-12-16, to the question which gate fixes become this phase: "All proposals 1 to 8"'). A read-only run before the closing edits printed `RESULT: PASSED`, Errors 0, Warnings 0. The repair tool was not run |
+| `validate.sh --strict` on this packet | `Summary: Errors: 0  Warnings: 0` and `RESULT: PASSED` on 2026-12-18 after the recC lane regenerated `graph-metadata.json` and `description.json` from the current packet docs. The earlier `RESULT: FAILED` with Errors 2, Warnings 1 was stale generated metadata only: `SOURCE_FINGERPRINT_MISMATCH` and description drift from the doc edits |
 <!-- /ANCHOR:verification -->
 
 ---
@@ -182,8 +193,8 @@ The review in `scratch/review.md` returned LAND with P0 none and P1 none. Its th
 3. **The first focused run failed compile.** `scratch/run-compile-fail.out` records the SwiftCompile escaping error. `3672ef0` fixed it and the later focused, build and gate runs passed at the amended tree recorded in `scratch/tree-equivalence.txt`.
 4. **The new hook test keeps wall-clock deadlines.** At `meeting-hook-runner-tests.swift:408,414,415` it uses a 1 s hook timeout, 5 s semaphore and 2 s PID poll. Review P2 item 3 accepted this as matching the existing timeout-test pattern; it is not fully deterministic under heavy load.
 5. **Closing alignment has one P2 tool failure.** `S13-env-tokens` fails with exit 2 because the fork has no `.env.example`. It is a tooling and docs gap, not a finding against this change.
-6. **Packet validation fails on stale generated metadata after the closing edits.** `validate.sh --strict` prints `RESULT: FAILED` with `SOURCE_FINGERPRINT_MISMATCH` in `graph-metadata.json` and description drift in `description.json`, which the repair tool would rewrite. The repair tool was not run for this edit, so T016 stays open.
-7. **Open boxes.** T002, T007, T015 and T016 stay open in `tasks.md`, each with its reason. The level 1 packet has no `checklist.md` or `acceptance-criteria.md` file.
+6. **Packet validation is green after the recC closure.** On 2026-12-18 the generated graph metadata and description were regenerated from the current packet docs with the graph migration tool and `validate.sh --strict` printed `Summary: Errors: 0  Warnings: 0` and `RESULT: PASSED`. The earlier `RESULT: FAILED` was stale generated metadata only. T016 is ticked with this evidence.
+7. **Open boxes.** T002 and T007 stay open in `tasks.md` for the missing historical cache-path logs, and T015 stays open as an operator item for the unkept install check output. The level 1 packet has no `checklist.md` or `acceptance-criteria.md` file.
 <!-- /ANCHOR:limitations -->
 
 ---

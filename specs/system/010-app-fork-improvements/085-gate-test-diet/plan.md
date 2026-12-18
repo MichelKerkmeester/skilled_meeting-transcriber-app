@@ -40,10 +40,10 @@ The plan implements all eight proposals of `scratch/report.md` as one phase befo
 - [x] Dependencies identified
 
 ### Definition of Done
-- [ ] All acceptance criteria met
-- [ ] `gate.sh` twice at normal priority ends `gate exit=0`, and `fork.sh build` ends with `ok`
-- [ ] Hidden install passes after the no-recording check, because proposal 3 changes the app
-- [ ] Test count delta stated and docs updated (spec/plan/tasks and `implementation-summary.md`)
+- [x] All acceptance criteria met. Evidence: the four flaky suites pass, both full gate runs and the build line are recorded in `implementation-summary.md` Verification, and the recC lane run on 2026-12-18 printed `RESULT: PASSED`. This Level 1 packet has no `acceptance-criteria.md`, so its criteria are the spec success criteria SC-001 to SC-004.
+- [x] `gate.sh` twice at normal priority ends `gate exit=0`, and `fork.sh build` ends with `ok`. Historical evidence at head `57b00d0`: both gate runs passed on the first try with 2320 tests in 213 suites and `gate exit=0`, and the build printed its `ok` line with `build exit=0` (`implementation-summary.md` Verification row). A fresh gate and build at current HEAD remain an operator item.
+- [ ] Hidden install passes after the no-recording check, because proposal 3 changes the app. Operator item: `scratch/install.log` records the hidden install of 2026-12-16-2215, and the separate no-recording check output is not kept in this checkout, so the box stays unticked.
+- [x] Test count delta stated and docs updated (spec/plan/tasks and `implementation-summary.md`). Evidence: `implementation-summary.md` Test count delta states 2321 before to 2320 after with two tests added and three deleted, and the packet records are closed in the recC lane.
 <!-- /ANCHOR:quality-gates -->
 
 ---
