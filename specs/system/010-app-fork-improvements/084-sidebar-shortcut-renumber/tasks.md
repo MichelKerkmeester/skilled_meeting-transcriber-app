@@ -56,7 +56,7 @@ contextType: "implementation"
 
 - [x] T008 Build the app (`scripts/fork.sh build`). Verify: the last line reads `ok`.
 - [x] T009 Run the gate twice (`059-ui-ux-improvement-loop/scripts/gate.sh`). Verify: both logs end `gate exit=0`. Run 5 passed; run 6 passed after `--rerun` of the dictionary relay flake.
-- [x] T010 Install hidden and check in the app. Verify: dragging Dictionary to the top shows Command-1 on its hover hint. Installed hidden 2026-12-16 19:07 local after meeting 190 ended: codesign passed, the installed binary matches the staged build, `muesli-cli` answers. The drag check is the operator's.
+- [x] T010 Install hidden and check in the app. Verify: dragging Dictionary to the top shows Command-1 on its hover hint. Installed hidden 2026-12-16 19:07 local after meeting 190 ended: codesign passed, the installed binary matches the staged build, `muesli-cli` answers. The drag check is the operator's. Operator item: the drag check in the installed app stays unticked in the scratch record and is listed in `implementation-summary.md`.
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -64,9 +64,9 @@ contextType: "implementation"
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]`
-- [ ] No `[B]` blocked tasks remaining
-- [ ] Manual verification passed
+- [x] All tasks marked `[x]` Evidence: T001 to T010 are checked, with the install and drag check recorded in T010 and the drag check left as an operator item in `implementation-summary.md`
+- [x] No `[B]` blocked tasks remaining Evidence: no task in this file carries `[B]`
+- [ ] Manual verification passed. Operator item: the drag check in the running app stays unticked in the scratch record and is listed in `implementation-summary.md`
 <!-- /ANCHOR:completion -->
 
 ---

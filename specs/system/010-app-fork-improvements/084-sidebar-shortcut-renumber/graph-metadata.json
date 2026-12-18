@@ -39,15 +39,7 @@
       "spec.md",
       "plan.md",
       "tasks.md",
-      "implementation-summary.md",
-      "muesli-app/native/muesli-native/sources/muesli-native-app/sidebar-order.swift",
-      "muesli-app/native/muesli-native/sources/muesli-native-app/sidebar-view.swift",
-      "muesli-app/native/muesli-native/sources/muesli-native-app/app-delegate.swift",
-      "muesli-app/native/muesli-native/tests/muesli-tests/sidebar-layout-tests.swift",
-      "muesli-app/native/muesli-native/tests/muesli-tests/meetings-activity-tests.swift",
-      "muesli-app/native/muesli-native/tests/muesli-tests/zoom-menu-tests.swift",
-      "muesli-app/design-system/README.md",
-      "muesli-app/changelog/v0.8.6-fork.1.md"
+      "implementation-summary.md"
     ],
     "entities": [
       {
@@ -72,54 +64,6 @@
         "name": "implementation-summary.md",
         "kind": "doc",
         "path": "implementation-summary.md",
-        "source": "derived"
-      },
-      {
-        "name": "sidebar-order.swift",
-        "kind": "file",
-        "path": "muesli-app/native/muesli-native/sources/muesli-native-app/sidebar-order.swift",
-        "source": "derived"
-      },
-      {
-        "name": "sidebar-view.swift",
-        "kind": "file",
-        "path": "muesli-app/native/muesli-native/sources/muesli-native-app/sidebar-view.swift",
-        "source": "derived"
-      },
-      {
-        "name": "app-delegate.swift",
-        "kind": "file",
-        "path": "muesli-app/native/muesli-native/sources/muesli-native-app/app-delegate.swift",
-        "source": "derived"
-      },
-      {
-        "name": "sidebar-layout-tests.swift",
-        "kind": "file",
-        "path": "muesli-app/native/muesli-native/tests/muesli-tests/sidebar-layout-tests.swift",
-        "source": "derived"
-      },
-      {
-        "name": "meetings-activity-tests.swift",
-        "kind": "file",
-        "path": "muesli-app/native/muesli-native/tests/muesli-tests/meetings-activity-tests.swift",
-        "source": "derived"
-      },
-      {
-        "name": "zoom-menu-tests.swift",
-        "kind": "file",
-        "path": "muesli-app/native/muesli-native/tests/muesli-tests/zoom-menu-tests.swift",
-        "source": "derived"
-      },
-      {
-        "name": "README.md",
-        "kind": "doc",
-        "path": "muesli-app/design-system/README.md",
-        "source": "derived"
-      },
-      {
-        "name": "v0.8.6-fork.1.md",
-        "kind": "doc",
-        "path": "muesli-app/changelog/v0.8.6-fork.1.md",
         "source": "derived"
       },
       {
@@ -177,6 +121,12 @@
         "source": "derived"
       },
       {
+        "name": "This Level",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
         "name": "Pattern Derived",
         "kind": "proper_noun",
         "path": "plan.md",
@@ -189,15 +139,57 @@
         "source": "derived"
       },
       {
-        "name": "Data Flow",
+        "name": "Task Format",
         "kind": "proper_noun",
-        "path": "plan.md",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Notation",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Completion Criteria",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "the",
+        "kind": "key_phrase",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase 1: Setup",
+        "kind": "heading",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase 2: Implementation",
+        "kind": "heading",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Summary",
+        "kind": "proper_noun",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "Spec Folder",
+        "kind": "proper_noun",
+        "path": "implementation-summary.md",
         "source": "derived"
       }
     ],
     "causal_summary": "Operator, 2026-12-16 (verbatim): \"numbered shortcuts dont make sense",
     "created_at": "2026-12-16T16:41:03Z",
-    "last_save_at": "2026-12-16T18:08:10.523Z",
+    "last_save_at": "2026-12-18T20:00:45.289Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -206,14 +198,15 @@
       "tasks.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:ba8a7f1dcd877afdda218b2dd0a93de5ea3fef7426dec96923a3dc67385b8b90",
+    "source_fingerprint": "sha256:009808a75a17d623df4dd79e4e46243b453fd6db5a133e9732c05a0b17c612b6",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "fc97b4ed63d886871149a38737eae4ad7b179e48e4f8dd9bc1aafc9b0c5b58c0",
-      "plan.md": "166bdcef3404a7aa755b88bdd3424b26bfb1f0e596920247abd85aa33e619c09",
-      "tasks.md": "3cbfc8c39af90ca6139b83a61b829ac60340311f0f9c44ab1906f163d7adc937",
-      "implementation-summary.md": "e15c174a9fb0373a11275310b3cec7fd06fadff172167c1f57099b3393c51148"
+      "spec.md": "d4f7a99b949e43d7931aea8fe85328c558efc95ef6d72baf656a461af9cc48c0",
+      "plan.md": "a26e075d72e2f24cc5a7521c3bbc568f3d2d2375ebeda658fbe656299b16a977",
+      "tasks.md": "0c0b31887d40737f3a328fb84471381347c91abb1c945130557126149c5b5eed",
+      "implementation-summary.md": "dac690d49f4e673225baba75d406f31e89365d39b07094037a2cc23068102897"
     },
+    "last_active_child_id": null,
     "last_active_at": null
   }
 }

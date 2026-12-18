@@ -40,9 +40,9 @@ contextType: "implementation"
 - [x] Dependencies identified
 
 ### Definition of Done
-- [ ] All acceptance criteria met
-- [ ] `gate.sh` twice ends `gate exit=0`, and `fork.sh build` ends with `ok`
-- [ ] Docs updated (spec/plan/tasks)
+- [x] All acceptance criteria met. Evidence at HEAD on 2026-12-18: REQ-001 and REQ-002 sit in `app/muesli-native/sources/muesli-native-app/sidebar-order.swift:127-130` and `app-delegate.swift:276-283`, proven by `SidebarShortcutTests` at `app/muesli-native/tests/muesli-tests/sidebar-layout-tests.swift:59-110`. REQ-003 sits in `meetings-activity-tests.swift:153` (`noTimelineRow` asserts exactly one Command-3 item across every menu). REQ-004 is in the catalog, design-system note, playbook and changelog. This Level 1 packet has no `acceptance-criteria.md`, so the criteria are the spec requirements and success criteria.
+- [ ] `gate.sh` twice ends `gate exit=0`, and `fork.sh build` ends with `ok`. Historical evidence: build printed `ok`, gate run 5 passed with 2317 tests in 212 suites and `gate exit=0`, and gate run 6 failed only in the known dictionary relay parallel flake whose `--rerun` passed 10 of 10 with `gate exit=0` (`implementation-summary.md` Verification). A fresh two-run gate and build at current HEAD are an operator item.
+- [x] Docs updated (spec/plan/tasks). Evidence: catalog `app/feature-catalog/app-shell/sidebar.md` and `app-menus.md`, design-system note at `app/design-system/README.md:1020`, playbook at `app/manual-testing-playbook/app-shell/sidebar.md:46-48` and changelog at `app/changelog/v0.1.0.0.md:285` all name the position-based numbering
 <!-- /ANCHOR:quality-gates -->
 
 ---

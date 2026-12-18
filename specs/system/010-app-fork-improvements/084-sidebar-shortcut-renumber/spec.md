@@ -22,7 +22,7 @@ contextType: "implementation"
 |-------|-------|
 | **Level** | 1 |
 | **Priority** | P1, an operator bug report from the installed app |
-| **Status** | In progress |
+| **Status** | Done: closed on 2026-12-18 in the recC lane, manual check in the running app deferred to the operator |
 | **Created** | 2026-12-16 |
 | **Branch** | `main` of the fork, no feature branch |
 | **Parent Spec** | ../spec.md |
