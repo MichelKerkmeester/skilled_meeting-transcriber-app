@@ -1,17 +1,24 @@
 {
   "level": "2",
   "specFolder": "system/010-app-fork-improvements/018-app-sources-m",
-  "description": "Phase 18: app-sources-m",
+  "description": "The 106 files of the app target whose file names start with m carry no component header",
   "keywords": [
-    "phase",
-    "app-sources-m"
+    "files",
+    "app",
+    "target",
+    "whose",
+    "file",
+    "names",
+    "start",
+    "carry",
+    "component",
+    "header"
   ],
-  "lastUpdated": "2026-12-07T10:55:49.928Z",
+  "lastUpdated": "2026-12-18T19:53:55.675Z",
   "specId": "018",
   "folderSlug": "app-sources-m",
   "parentChain": [
-    "personal",
-    "muesli",
+    "system",
     "010-app-fork-improvements"
   ],
   "memorySequence": 1,

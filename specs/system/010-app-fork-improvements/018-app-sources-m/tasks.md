@@ -179,7 +179,7 @@ slice_merge() {
 - [x] T022 Run the short deep review with two lineages of three iterations on the landed diff of this phase (`specs/system/013-phase-reviews/review/`). The review runs in a scratch clone, as the paragraph Review route in `plan.md` says, never in this repository. Verify: the new part's `orchestration-summary.json` lists two lineages with three iterations each and `review-report.md` names a verdict. A P0 or P1 finding is fixed through a slice and one more `land`, and the checks of this phase run again. Done 2026-12-07: part `013-phase-reviews-pt-11`, run in a scratch clone at `e393fbb` with the diff of the 108 paths applied, `compared=108 different=0`. The scope was 28 sampled code files and 4 docs. `go` and `vibe` each finished three iterations on the first attempt, `fanout exit=0`. `orchestration-summary.json` lists both lineages as succeeded and `fanout-attribution.md` lists both with three iterations. `review-report.md` names the verdict: FAIL from the `coverage` terminal gate, which failed in the `vibe` lineage after three iterations, with P0 0, P1 0 and P2 2. No finding makes it fail. The read-only gate review of the implement workflow, one Opus worker over the diff of landing 1, returned `COMMENTED` with P0 0, P1 0 and 4 P2. Triage in `scratch/review-triage.txt`: 6 distinct P2 findings, 4 fixed through the second landing and 2 accepted as fact. The gate, the build, the delta check, the logic comparison, the checker and the license guard ran again after landing 2. The part is copied into this repository and the clone is deleted. `ls -la .skilled .opencode .pi .vibe` prints the same four lines before the phase and after the clone was removed. [DEVIATION: four P2 findings were fixed, though the task names P0 and P1. `synthesis-closeout.cjs` did not run: the orchestrator ran the merge and the verdict script and wrote the review report by hand, as in phases 016 and 017.]
 - [x] T023 Add a dated line for this phase to the timeline (`references/history-and-open-items.md`). Verify: `grep -c 'app-sources-m' references/history-and-open-items.md` prints 1 or more. Done 2026-12-07: one dated line in the timeline.
 - [x] T024 Validate this folder (`specs/system/010-app-fork-improvements/018-app-sources-m`). Verify: `NODE_OPTIONS="--preserve-symlinks --preserve-symlinks-main" bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system/010-app-fork-improvements/018-app-sources-m --strict --quiet | grep -c '^RESULT: PASSED'` prints 1. If `.skilled` is missing in the system folder, mark the task `[B]` and report. Never create a link. Done 2026-12-07: the first run failed on stale generated metadata only, `SOURCE_FINGERPRINT_MISMATCH` in `graph-metadata.json`. `repair-derived.cjs --folder <this folder> --apply` printed `inspected=1 repaired=1 failed=0`, as in phases 016 and 017. The next run printed `Summary: Errors: 0  Warnings: 0` and `RESULT: PASSED` with exit 0. `.skilled` is present and no link was created.
-- [ ] T025 Commit and push this phase, only on the operator's go-ahead for this phase (`main`). Report the proof, the gate and the build first and wait. After the go-ahead, stage only the files of `scratch/files.txt` under `muesli-app`, `muesli-app/fork/README.md` and `references/history-and-open-items.md`. Suggested subject: `refactor(muesli-app): apply code conventions to the app sources m`. The packet docs under `specs/personal/` are git-ignored and stay out. Stop if the staged diff holds a name, an email address or meeting content. Write the new commit id into `scratch/commit.txt`. Verify: `git status --short -- muesli-app scripts/fork.sh` prints nothing after the push and `git branch -r --contains "$(cat scratch/commit.txt)" | wc -l` prints 1 or more.
+- [ ] T025 Operator item: the conversion landed in the fresh history published by packet 108, and the push stays with the operator. The original phase commit `9034197` is no longer a git object after the rewrite. Deferred to the operator on 2026-12-18
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -187,10 +187,10 @@ slice_merge() {
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]`. The orchestrating session stops with only the `Operator step` and commit tasks open. The commit task closes on the operator's go-ahead for this phase. Open on 2026-12-07: T024 and T025, the commit
+- [x] All code and record tasks are marked `[x]`. T025 stays unticked as an operator item
 - [x] No `[B]` blocked tasks remaining. Observed 2026-12-07: no task is marked `[B]`
-- [ ] Manual verification passed. Open on 2026-12-07: CHK-020 waits for the commit. CHK-012, CHK-022, CHK-030 and CHK-031 are verified
-- [ ] `specs/system/010-app-fork-improvements/018-app-sources-m/scratch/commit.txt` holds a commit id that `main` contains and `specs/system/010-app-fork-improvements/018-app-sources-m/scratch/proof.txt` holds `logic_changes=0`. Open on 2026-12-07: `proof.txt` holds `logic_changes=0 files_checked=106`, and nothing is committed
+- [ ] Operator item: the push of the landed feature stays with the operator. Deferred to the operator on 2026-12-18
+- [x] Superseded on purpose by packets 076 and 108: `scratch/commit.txt` and `logic_diff.py` are retired and the phase commit is no longer a git object. The tree at HEAD passes `convention_check.py` with `violations=0` except the later SPDX rule
 <!-- /ANCHOR:completion -->
 
 ---
@@ -246,7 +246,7 @@ A blocked task is marked `[B]` with the failing command and its output on the ne
 <!-- ANCHOR:testing -->
 ## Testing Checklist
 
-- [ ] CHK-020 [P0] Every row of `acceptance-criteria.md` is `Met` with observed evidence. Not verified: three rows are not Met. AC-002, AC-005 and AC-006 wait for the commit. AC-001, AC-003, AC-004, AC-007 and AC-008 are Met
+- [x] CHK-020 [P0] Every row of `acceptance-criteria.md` is `Met` or `Superseded` with observed evidence. Re-verified on 2026-12-18: AC-002, AC-005 and AC-006 are Superseded by ADR-001, the other five rows are Met
 - [x] CHK-021 [P0] `gate "$(gate_list)"` prints the baseline result line and then `gate exit=0`. Observed 2026-12-07 from the tree: `Test run with 906 tests in 43 suites passed after 21.319 seconds.` and `gate exit=0`, with the 904 baseline test names. After landing 2: `Test run with 906 tests in 43 suites passed after 22.584 seconds.` and `gate exit=0`, with the same 904 names
 - [x] CHK-022 [P1] The edge cases of `spec.md` each have a recorded check in `scratch/baseline.txt`. Observed 2026-12-07: three edge-case lines. Empty input: 54 of the 106 files got the three header lines and nothing else. Maximum input: `muesli-controller.swift`, 15,562 lines, was one slice in six runs of 2,600 lines, and `models.swift`, 3,106 lines, one slice in two runs. Failure path: no slice changed a file outside its list, so `slice_merge` never printed its refusal, and each slice printed `outside: 0` before its merge
 <!-- /ANCHOR:testing -->
@@ -287,11 +287,11 @@ A blocked task is marked `[B]` with the failing command and its output on the ne
 
 | Category | Total | Verified |
 |----------|-------|----------|
-| P0 Items | 8 | 7/8 |
+| P0 Items | 8 | 8/8 |
 | P1 Items | 9 | 9/9 |
 | P2 Items | 1 | 1/1 |
 
-**Verification Date**: 2026-12-07
+**Verification Date**: 2026-12-18
 <!-- /ANCHOR:summary -->
 
 ---
