@@ -267,18 +267,18 @@ struct MeetingDiscardOrderTests {
         let rows = StatusBarRecordingRow.rows(isRecording: true, isPaused: false, isCallEndCountdownActive: false,
                                               screen: .idle(preparing: false), canDiscardProcessing: false)
         #expect(rows == [.separator, .stop, .pause, .recordScreen, .separator, .discard, .separator])
-        #expect(rows.map(\.title).contains("Stop and Discard Recording…"))
+        #expect(rows.map(\.title).contains("Stop and discard recording…"))
         let countdown = StatusBarRecordingRow.rows(isRecording: true, isPaused: true, isCallEndCountdownActive: true,
                                                    screen: .recording(paused: false), canDiscardProcessing: false)
         #expect(countdown == [.separator, .keepRecording, .stop, .resume, .pauseScreen, .stopScreen, .separator, .discard, .separator])
-        #expect(StatusBarRecordingRow.keepRecording.title == "Keep Recording")
+        #expect(StatusBarRecordingRow.keepRecording.title == "Keep recording")
         let idle = StatusBarRecordingRow.rows(isRecording: false, isPaused: false, isCallEndCountdownActive: false,
                                               screen: .idle(preparing: false), canDiscardProcessing: false)
         #expect(idle == [.separator, .start, .separator])
         let processing = StatusBarRecordingRow.rows(isRecording: false, isPaused: false, isCallEndCountdownActive: false,
                                                     screen: .idle(preparing: false), canDiscardProcessing: true)
         #expect(processing == [.separator, .start, .separator, .discardProcessing, .separator])
-        #expect(StatusBarRecordingRow.discardProcessing.title == "Discard and Stop Processing…")
+        #expect(StatusBarRecordingRow.discardProcessing.title == "Discard and stop processing…")
     }
 
     @Test("Every surface uses one name for discard, and no shortcut is listed twice")

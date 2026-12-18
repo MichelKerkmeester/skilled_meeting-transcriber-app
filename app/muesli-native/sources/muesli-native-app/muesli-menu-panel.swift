@@ -632,6 +632,37 @@ final class MuesliMenuPanelModel {
         }
     }
 
+    /// Replaces the root sections while the panel stays open, as a live status panel does when
+    /// the recording state changes.
+    func replaceRootSections(_ sections: [MuesliActionSection]) {
+        request.sections = sections
+        onTreeChange()
+    }
+
+    /// Replaces the page on top, or the root when no page is open.
+    func replaceCurrentSections(_ sections: [MuesliActionSection]) {
+        if state.pages.isEmpty {
+            request.sections = sections
+        } else {
+            state.pages[state.pages.count - 1].sections = sections
+            state.query = ""
+            state.selection = nil
+        }
+        onTreeChange()
+    }
+
+    /// Shows a page by title: replaces the page when it is already on top, opens it otherwise.
+    func showPage(title: String, sections: [MuesliActionSection]) {
+        if state.pages.isEmpty {
+            request.sections = sections
+        } else if state.pageTitle == title {
+            state.pages[state.pages.count - 1].sections = sections
+        } else {
+            state.openPage(title: title, sections: sections)
+        }
+        onTreeChange()
+    }
+
     /// The accessibility tree of the current page, with the title of the page above it.
     func accessibilityTree() -> MuesliMenuAccessibilityBuilder.Node {
         let parent = state.pages.dropLast().last?.title ?? request.title
@@ -810,6 +841,43 @@ final class MuesliMenuPanelHost {
                 if panelWindow.isVisible { host.close(notify: true) }
             }
         })
+    }
+
+    /// Replaces the open panel's root sections, keeping its page and selection when possible.
+    func replaceRootSections(_ sections: [MuesliActionSection]) {
+        guard let model, let window else { return }
+        model.replaceRootSections(sections)
+        resize(window: window)
+    }
+
+    /// Replaces the open panel's current page sections.
+    func replaceCurrentSections(_ sections: [MuesliActionSection]) {
+        guard let model, let window else { return }
+        model.replaceCurrentSections(sections)
+        resize(window: window)
+    }
+
+    /// Shows a page in the open panel, replacing it when it is already on top.
+    func showPage(title: String, sections: [MuesliActionSection]) {
+        guard let model, let window else { return }
+        model.showPage(title: title, sections: sections)
+        resize(window: window)
+    }
+
+    /// The title of the page the open panel shows, or nil on its root page.
+    var currentPageTitle: String? { model?.pageTitle }
+
+    private func resize(window: NSWindow) {
+        guard let hostingView else { return }
+        hostingView.layoutSubtreeIfNeeded()
+        let fitted = hostingView.fittingSize
+        guard fitted.height.isFinite, fitted.height > 0 else { return }
+        var frame = window.frame
+        let newHeight = fitted.height
+        let top = frame.maxY
+        frame.size.height = newHeight
+        frame.origin.y = top - newHeight
+        window.setFrame(frame, display: true)
     }
 
     /// Routes one key press in the panel window. Tab is swallowed so focus never leaves.

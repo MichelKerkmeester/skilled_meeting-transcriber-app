@@ -40,7 +40,7 @@ struct NativeDropdownGuardTests {
     /// The offenders still to convert, by pattern and file. Each conversion commit removes its
     /// own entries, and the test fails on a new one and on a stale entry alike.
     static let allowlist: [Pattern: [String: Int]] = [
-        .appKitMenu: ["app-delegate.swift": 6, "meeting-notification-controller.swift": 1, "status-bar-controller.swift": 8],
+        .appKitMenu: ["app-delegate.swift": 6, "meeting-notification-controller.swift": 1],
         .popUpButton: ["meeting-exporter.swift": 2, "settings-view.swift": 5],
         .swiftUIMenu: [
             "activity-list-components.swift": 1, "dictations-view.swift": 1, "dictionary-view.swift": 2,
@@ -64,7 +64,7 @@ struct NativeDropdownGuardTests {
             "time-turner-page.swift": 1, "time-turner-recap-view.swift": 2, "time-turner-view.swift": 1,
         ],
         .datePicker: ["meeting-chat-scope-picker.swift": 2, "time-turner-page.swift": 1, "time-turner-view.swift": 2],
-        .statusItemMenu: ["status-bar-controller.swift": 1],
+        .statusItemMenu: [:],
     ]
 
     static func sources() throws -> [String: String] {

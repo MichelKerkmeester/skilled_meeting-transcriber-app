@@ -944,7 +944,7 @@ struct MuesliTypeToSelect: Equatable {
 struct MuesliActionPanelState {
     struct Page {
         let title: String
-        let sections: [MuesliActionSection]
+        var sections: [MuesliActionSection]
         var parentSelection: String? = nil
     }
 

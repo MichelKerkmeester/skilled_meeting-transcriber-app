@@ -41,14 +41,14 @@ final class CleanupMenuSelection: NSObject {
 
 // MARK: - 4. STATUS BAR CONTROLLER
 @MainActor
-final class StatusBarController: NSObject, NSMenuDelegate {
+final class StatusBarController: NSObject {
     private let controller: MuesliController
     private let runtime: RuntimePaths
     private let statusItem: NSStatusItem
-    private let menu = NSMenu()
     private var countdownOverride: String?
     private let captureDot = NSView(frame: .zero)
     private var captureIndicatorTimer: Timer?
+    private var panelRequestID: UUID?
 
     deinit { captureIndicatorTimer?.invalidate() }
 
@@ -57,7 +57,6 @@ final class StatusBarController: NSObject, NSMenuDelegate {
         self.runtime = runtime
         self.statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         super.init()
-        menu.delegate = self
         build()
         installCaptureIndicator()
     }
@@ -65,12 +64,12 @@ final class StatusBarController: NSObject, NSMenuDelegate {
     func setStatus(_ text: String) {}
 
     func refresh() {
-        rebuildMenu()
+        let sections = makeRootSections()
+        if let id = panelRequestID, MuesliMenuPanelHost.shared.isOpen,
+           MuesliMenuPanelHost.shared.currentRequestID == id {
+            MuesliMenuPanelHost.shared.replaceRootSections(sections)
+        }
         updateMenuBarTitle()
-    }
-
-    func menuNeedsUpdate(_ menu: NSMenu) {
-        rebuildMenu()
     }
 
     func setCountdownOverride(_ text: String?) {
@@ -121,10 +120,11 @@ final class StatusBarController: NSObject, NSMenuDelegate {
             button.image = MenuBarIconRenderer.make(choice: controller.config.menuBarIcon)
             button.imageScaling = .scaleProportionallyDown
             button.toolTip = AppIdentity.displayName
+            button.target = self
+            button.action = #selector(toggleStatusPanel(_:))
+            button.sendAction(on: [.leftMouseDown])
         }
-        rebuildMenu()
         updateMenuBarTitle()
-        statusItem.menu = menu
     }
 
     private func installCaptureIndicator() {
@@ -168,17 +168,41 @@ final class StatusBarController: NSObject, NSMenuDelegate {
         if !active { captureDot.layer?.removeAnimation(forKey: "capturePulse") }
     }
 
-    private func rebuildMenu() {
-        menu.removeAllItems()
-
-        // Upcoming calendar events
-        let upcomingEvents = controller.appState.visibleUpcomingCalendarEvents
-        if !upcomingEvents.isEmpty {
-            addUpcomingEventsSection(upcomingEvents)
-            menu.addItem(.separator())
+    // MARK: - 5. STATUS PANEL
+    @objc private func toggleStatusPanel(_ sender: Any?) {
+        if let id = panelRequestID, MuesliMenuPanelHost.shared.isOpen,
+           MuesliMenuPanelHost.shared.currentRequestID == id {
+            MuesliMenuPanelHost.shared.close(notify: true)
+            return
         }
+        openStatusPanel()
+    }
 
-        menu.addItem(actionItem(title: "Open \(AppIdentity.displayName)", action: #selector(MuesliController.openHistoryWindow as (MuesliController) -> () -> Void)))
+    private func openStatusPanel() {
+        guard let button = statusItem.button, let window = button.window else { return }
+        let sections = makeRootSections()
+        let buttonRect = window.convertToScreen(button.convert(button.bounds, to: nil))
+        let anchorRect = CGRect(x: buttonRect.minX, y: window.frame.minY, width: buttonRect.width, height: buttonRect.height)
+        var request = MuesliMenuPanelRequest(title: AppIdentity.displayName, sections: sections, variant: .list,
+                                             keepsSectionTitles: true)
+        request.onClose = { [weak self] in self?.statusPanelDidClose() }
+        panelRequestID = request.id
+        button.highlight(true)
+        MuesliMenuPanelHost.shared.present(request, anchor: .statusButton(button: anchorRect), parent: nil)
+    }
+
+    private func statusPanelDidClose() {
+        panelRequestID = nil
+        statusItem.button?.highlight(false)
+    }
+
+    /// Whether the status panel is the open Menu panel.
+    private var isStatusPanelOpen: Bool {
+        guard let id = panelRequestID else { return false }
+        return MuesliMenuPanelHost.shared.isOpen && MuesliMenuPanelHost.shared.currentRequestID == id
+    }
+
+    private func makeRootSections() -> [MuesliActionSection] {
         let rows = StatusBarRecordingRow.rows(
             isRecording: controller.isMeetingRecording(),
             isPaused: controller.isMeetingRecordingPaused(),
@@ -187,240 +211,240 @@ final class StatusBarController: NSObject, NSMenuDelegate {
                 : .recording(paused: controller.visualMemory.pauseState.userPaused),
             canDiscardProcessing: controller.latestDiscardableStopMeetingID != nil
         )
-        for row in rows {
-            guard let action = row.action else {
-                menu.addItem(.separator())
-                continue
-            }
-            let item = actionItem(title: row.title, action: action)
+        let vidshotActive = controller.feedbackCaptureOwnsMicrophone
+        var content = StatusPanelMenuContent()
+        content.upcomingSections = upcomingSections(controller.appState.visibleUpcomingCalendarEvents)
+        content.recordingRows = rows
+        content.isRecordingRowEnabled = { [weak self] row in
+            guard let self else { return true }
             if row == .recordScreen || row == .preparingScreen {
-                item.isEnabled = !controller.isMeetingRecordingPaused() && !controller.visualMemory.isPreparing
-                    && !controller.visualMemory.isFinalizing
+                return !self.controller.isMeetingRecordingPaused() && !self.controller.visualMemory.isPreparing
+                    && !self.controller.visualMemory.isFinalizing
             }
-            menu.addItem(item)
+            return true
         }
+        content.performRecordingRow = { [weak self] row in
+            guard let self, let selector = row.action else { return }
+            self.performMenuItem(selector)
+        }
+        content.open = { [weak self] in
+            guard let self else { return }
+            self.performMenuItem(#selector(MuesliController.openHistoryWindow as (MuesliController) -> () -> Void))
+        }
+        content.recentActions = recentActions()
+        content.dictationModelSections = dictationModelSections()
+        content.cleanupModelSections = makeCleanupModelSections()
+        content.meetingBackendSections = meetingBackendSections()
+        content.timeTurnerSections = timeTurnerSections()
+        content.vidshotTitle = controller.config.enableFeedbackCapture
+            ? (vidshotActive ? "Finish Vidshot" : "Start Vidshot") : nil
+        content.vidshot = { [weak self] in
+            guard let self else { return }
+            self.performMenuItem(vidshotActive ? #selector(MuesliController.finishFeedbackCapture)
+                                               : #selector(MuesliController.toggleFeedbackCapture))
+        }
+        content.settings = { [weak self] in
+            self?.performMenuItem(#selector(MuesliController.openSettingsTab))
+        }
+        content.whatsNew = { [weak self] in
+            self?.performMenuItem(#selector(MuesliController.showWhatsNew))
+        }
+        content.checkForUpdates = controller.updaterController == nil ? nil : { [weak self] in
+            self?.performMenuItem(#selector(MuesliController.checkForUpdates))
+        }
+        content.quit = { [weak self] in
+            self?.performMenuItem(#selector(MuesliController.quitApp))
+        }
+        return StatusPanelMenu.sections(content)
+    }
 
-        let recentItem = NSMenuItem(title: "Recent Dictations", action: nil, keyEquivalent: "")
-        let recentMenu = NSMenu()
-        let recentRows = controller.recentDictations()
-        if recentRows.isEmpty {
-            let empty = NSMenuItem(title: "No dictations yet", action: nil, keyEquivalent: "")
-            empty.isEnabled = false
-            recentMenu.addItem(empty)
-        } else {
-            for row in recentRows {
-                let item = NSMenuItem(title: controller.truncate(row.rawText, limit: 54), action: #selector(MuesliController.copyRecentDictation(_:)), keyEquivalent: "")
-                item.target = controller
-                item.representedObject = row.rawText
-                recentMenu.addItem(item)
+    private func performMenuItem(_ selector: Selector, represented: Any? = nil) {
+        let item = NSMenuItem(title: "", action: selector, keyEquivalent: "")
+        item.target = controller
+        item.representedObject = represented
+        NSApp.sendAction(selector, to: controller, from: item)
+    }
+
+    private func recentActions() -> [MuesliAction] {
+        controller.recentDictations().enumerated().map { index, row in
+            MuesliAction(id: "recent-\(index)", title: controller.truncate(row.rawText, limit: 54),
+                         symbol: "doc.on.doc") { [weak self] in
+                self?.performMenuItem(#selector(MuesliController.copyRecentDictation(_:)), represented: row.rawText)
             }
         }
-        menu.setSubmenu(recentMenu, for: recentItem)
-        menu.addItem(recentItem)
+    }
 
-        let dictationModelItem = NSMenuItem(title: "Dictation Model", action: nil, keyEquivalent: "")
-        let dictationModelMenu = NSMenu()
-        dictationModelMenu.addItem(.sectionHeader(title: "Local"))
-        for option in BackendOption.downloaded {
-            let isSelected = controller.selectedDictationProvider == .local
-                && controller.selectedBackend == option
-            let prefix = isSelected ? "✓ " : ""
-            let item = NSMenuItem(
-                title: "\(prefix)\(option.label)",
-                action: #selector(MuesliController.selectLocalDictationModelFromMenu(_:)),
-                keyEquivalent: ""
-            )
-            item.target = controller
-            item.representedObject = option.label
-            dictationModelMenu.addItem(item)
+    private func dictationModelSections() -> [MuesliActionSection] {
+        var sections: [MuesliActionSection] = []
+        let local = BackendOption.downloaded.sorted {
+            $0.label.localizedCaseInsensitiveCompare($1.label) == .orderedAscending
         }
+        sections.append(MuesliActionSection(id: "dictation-local", title: "On This Mac", actions: local.map { option in
+            let isSelected = controller.selectedDictationProvider == .local && controller.selectedBackend == option
+            return MuesliAction(id: "dictation-local-\(option.label)", title: option.label, symbol: "cpu",
+                                mark: isSelected ? .on : .off) { [weak self] in
+                self?.performMenuItem(#selector(MuesliController.selectLocalDictationModelFromMenu(_:)),
+                                      represented: option.label)
+            }
+        }, kind: .radio))
 
         let hostedVisibility = controller.hostedDictationModelVisibility
         if hostedVisibility.shows(.openAI) {
-            dictationModelMenu.addItem(.separator())
-            dictationModelMenu.addItem(.sectionHeader(title: "OpenAI"))
             var openAIModels = OpenAITranscriptionClient.modelPresets
             let configuredOpenAIModel = controller.config.openaiDictationModel
-            if !openAIModels.contains(configuredOpenAIModel) {
-                openAIModels.append(configuredOpenAIModel)
-            }
-            for model in openAIModels {
-                let isSelected = controller.selectedDictationProvider == .openAI
-                    && configuredOpenAIModel == model
-                let prefix = isSelected ? "✓ " : ""
-                let item = NSMenuItem(
-                    title: "\(prefix)\(model)",
-                    action: #selector(MuesliController.selectOpenAIDictationModelFromMenu(_:)),
-                    keyEquivalent: ""
-                )
-                item.target = controller
-                item.representedObject = model
-                dictationModelMenu.addItem(item)
-            }
+            if !openAIModels.contains(configuredOpenAIModel) { openAIModels.append(configuredOpenAIModel) }
+            openAIModels.sort { $0.localizedCaseInsensitiveCompare($1) == .orderedAscending }
+            sections.append(MuesliActionSection(id: "dictation-openai", title: "OpenAI", actions: openAIModels.map { model in
+                let isSelected = controller.selectedDictationProvider == .openAI && configuredOpenAIModel == model
+                return MuesliAction(id: "dictation-openai-\(model)", title: model, symbol: "cloud",
+                                    mark: isSelected ? .on : .off) { [weak self] in
+                    self?.performMenuItem(#selector(MuesliController.selectOpenAIDictationModelFromMenu(_:)),
+                                          represented: model)
+                }
+            }, kind: .radio))
         }
-
         if hostedVisibility.shows(.openRouter) {
             controller.loadOpenRouterModels(.transcription)
-            dictationModelMenu.addItem(.separator())
-            dictationModelMenu.addItem(.sectionHeader(title: "OpenRouter"))
-            let openRouterModels = OpenRouterModelSelection.presetsIncludingConfiguredModel(
+            let presets = OpenRouterModelSelection.presetsIncludingConfiguredModel(
                 controller.appState.openRouterTranscriptionModels,
                 configuredModel: controller.config.openRouterDictationModel
-            )
-            if openRouterModels.isEmpty {
-                let item = NSMenuItem(title: "Choose a model in Settings…", action: nil, keyEquivalent: "")
-                item.isEnabled = false
-                dictationModelMenu.addItem(item)
+            ).sorted { $0.label.localizedCaseInsensitiveCompare($1.label) == .orderedAscending }
+            let rows: [MuesliAction]
+            if presets.isEmpty {
+                rows = [MuesliAction(id: "dictation-openrouter-empty", title: "Choose a model in Settings…",
+                                     symbol: "cloud", isEnabled: false)]
             } else {
-                for preset in openRouterModels {
+                rows = presets.map { preset in
                     let isSelected = controller.selectedDictationProvider == .openRouter
                         && controller.config.openRouterDictationModel == preset.id
-                    let prefix = isSelected ? "✓ " : ""
-                    let item = NSMenuItem(
-                        title: "\(prefix)\(preset.label)",
-                        action: #selector(MuesliController.selectOpenRouterDictationModelFromMenu(_:)),
-                        keyEquivalent: ""
-                    )
-                    item.target = controller
-                    item.representedObject = preset.id
-                    dictationModelMenu.addItem(item)
+                    return MuesliAction(id: "dictation-openrouter-\(preset.id)", title: preset.label, symbol: "cloud",
+                                        mark: isSelected ? .on : .off) { [weak self] in
+                        self?.performMenuItem(#selector(MuesliController.selectOpenRouterDictationModelFromMenu(_:)),
+                                              represented: preset.id)
+                    }
                 }
             }
+            sections.append(MuesliActionSection(id: "dictation-openrouter", title: "OpenRouter", actions: rows, kind: .radio))
         }
-        menu.setSubmenu(dictationModelMenu, for: dictationModelItem)
-        menu.addItem(dictationModelItem)
-
-        menu.addItem(cleanupModelMenuItem())
-
-        let meetingBackendItem = NSMenuItem(title: "Meetings Backend", action: nil, keyEquivalent: "")
-        let meetingBackendMenu = NSMenu()
-        for option in MeetingSummaryBackendOption.selectable(
-            config: controller.config,
-            selected: controller.selectedMeetingSummaryBackend
-        ) {
-            let prefix = controller.selectedMeetingSummaryBackend == option ? "✓ " : ""
-            let item = NSMenuItem(
-                title: "\(prefix)\(option.label)",
-                action: #selector(MuesliController.selectMeetingSummaryBackendFromMenu(_:)),
-                keyEquivalent: ""
-            )
-            item.target = controller
-            item.representedObject = option.label
-            meetingBackendMenu.addItem(item)
-        }
-        menu.setSubmenu(meetingBackendMenu, for: meetingBackendItem)
-        menu.addItem(meetingBackendItem)
-
-        menu.addItem(.separator())
-        menu.addItem(timeTurnerMenuItem())
-        if controller.config.enableFeedbackCapture {
-            let active = controller.feedbackCaptureOwnsMicrophone
-            let vidshot = actionItem(title: active ? "Finish Vidshot" : "Start Vidshot",
-                action: active ? #selector(MuesliController.finishFeedbackCapture) : #selector(MuesliController.toggleFeedbackCapture))
-            vidshot.image = VidshotIcon.image()
-            menu.addItem(vidshot)
-        }
-        menu.addItem(actionItem(title: "Settings…", action: #selector(MuesliController.openSettingsTab)))
-        menu.addItem(actionItem(title: "What's New in \(AppIdentity.displayName)", action: #selector(MuesliController.showWhatsNew)))
-        menu.addItem(checkForUpdatesItem())
-        menu.addItem(.separator())
-        menu.addItem(actionItem(title: "Quit", action: #selector(MuesliController.quitApp)))
+        sections.append(MuesliActionSection(id: "dictation-configure", actions: [
+            MuesliAction(id: "dictation-configure-row", title: "Configure in Settings…", symbol: "gearshape") { [weak self] in
+                self?.performMenuItem(#selector(MuesliController.openSettingsTab))
+            },
+        ]))
+        return sections
     }
 
-    private func cleanupModelMenuItem() -> NSMenuItem {
-        let root = NSMenuItem(title: controller.config.enablePostProcessor ? "Cleanup Model" : "Cleanup: Off", action: nil, keyEquivalent: "")
-        let submenu = NSMenu()
-        submenu.autoenablesItems = false
+    private func makeCleanupModelSections() -> [MuesliActionSection] {
         let config = controller.config
-
-        func item(_ title: String, selection: CleanupMenuSelection, selected: Bool = false, reason: String? = nil) -> NSMenuItem {
-            let result = NSMenuItem(title: title, action: #selector(MuesliController.selectCleanupModelFromMenu(_:)), keyEquivalent: "")
-            result.target = controller
-            result.representedObject = selection
-            result.state = selected ? .on : .off
-            result.isEnabled = reason == nil
-            result.toolTip = reason
-            return result
+        if !config.enablePostProcessor {
+            return [
+                MuesliActionSection(id: "cleanup-enable", actions: [
+                    MuesliAction(id: "cleanup-toggle-on", title: "Turn on cleanup", symbol: "sparkles") { [weak self] in
+                        self?.toggleCleanup(turnOn: true)
+                    },
+                ]),
+                MuesliActionSection(id: "cleanup-settings-off", actions: [
+                    MuesliAction(id: "cleanup-settings-row-off", title: "Cleanup settings…", symbol: "gearshape") { [weak self] in
+                        self?.performMenuItem(#selector(MuesliController.openSettingsTab))
+                    },
+                ]),
+            ]
         }
-        let toggle = item(config.enablePostProcessor ? "Turn Off Cleanup" : "Turn On Cleanup",
-            selection: .init(setting: "transcript_cleanup", value: config.enablePostProcessor ? "off" : "on"))
-        toggle.target = self
-        toggle.action = #selector(toggleCleanupFromMenu(_:))
-        submenu.addItem(toggle)
-        submenu.addItem(.separator())
-        guard config.enablePostProcessor else {
-            submenu.addItem(actionItem(title: "Cleanup Settings…", action: #selector(MuesliController.openSettingsTab)))
-            root.submenu = submenu
-            return root
-        }
+        var sections: [MuesliActionSection] = []
         let definitions = controller.cleanupModelDefinitions()
         let selectedBackend = TranscriptCleanupBackendOption.resolved(config.postProcessorBackend)
         let downloadedLocalIDs = PostProcessorOption.downloadedIDs.union(
             Gemma4LiteRTModel.allCases.filter { Gemma4LiteRTModelStore.isAvailableLocally(model: $0) }.map(\.repoID)
         )
         if let local = definitions.first(where: { $0.id == "cleanup_on_device_model" }) {
-            let choices = local.choices.filter { downloadedLocalIDs.contains($0.id) }
-            if !choices.isEmpty { submenu.addItem(.sectionHeader(title: "Local Models")) }
-            for choice in choices {
-                submenu.addItem(item(choice.label,
-                    selection: .init(setting: local.id, value: choice.id),
-                    selected: selectedBackend.isOnDevice && local.read(config) == choice.id,
-                    reason: local.availability(choice.id, source: .manualUI)))
+            let choices = local.choices.filter { downloadedLocalIDs.contains($0.id) }.sorted {
+                $0.label.localizedCaseInsensitiveCompare($1.label) == .orderedAscending
             }
-            if !choices.isEmpty { submenu.addItem(.separator()) }
+            if !choices.isEmpty {
+                sections.append(MuesliActionSection(id: "cleanup-local", title: "On This Mac", actions: choices.map { choice in
+                    let reason = local.availability(choice.id, source: .manualUI)
+                    let selected = selectedBackend.isOnDevice && local.read(config) == choice.id
+                    return MuesliAction(id: "cleanup-local-\(choice.id)", title: choice.label, symbol: "cpu",
+                                        isEnabled: reason == nil, subtitle: reason,
+                                        mark: selected ? .on : .off) { [weak self] in
+                        self?.performMenuItem(#selector(MuesliController.selectCleanupModelFromMenu(_:)),
+                                              represented: CleanupMenuSelection(setting: local.id, value: choice.id))
+                    }
+                }, kind: .radio))
+            }
         }
-        submenu.addItem(.sectionHeader(title: "Hosted & Server Models"))
-        for backend in TranscriptCleanupBackendOption.all where !backend.isOnDevice {
-            let provider = NSMenuItem(title: backend.label, action: nil, keyEquivalent: "")
-            let models = NSMenu()
-            models.autoenablesItems = false
+        let hosted = TranscriptCleanupBackendOption.all.filter { !$0.isOnDevice }
+            .sorted { $0.label.localizedCaseInsensitiveCompare($1.label) == .orderedAscending }
+        sections.append(MuesliActionSection(id: "cleanup-hosted", title: "Hosted and server models", actions: hosted.map { backend in
             let settingID = "cleanup_\(backend.backend)_model"
             let definition = definitions.first { $0.id == settingID }
             let configured = TranscriptCleanupClient.configuredModel(for: backend, config: config)
             let current = definition?.read(config) ?? configured
-            var choices = definition?.choices ?? []
-            // Custom/server model IDs remain editable in Settings. Here, selecting
-            // their saved value only switches the source, without creating a new value.
+            var choices = (definition?.choices ?? []).sorted {
+                $0.label.localizedCaseInsensitiveCompare($1.label) == .orderedAscending
+            }
             if !current.isEmpty && !choices.contains(where: { $0.id == current }) {
                 choices.append(.init(id: current, label: current))
+                choices.sort { $0.label.localizedCaseInsensitiveCompare($1.label) == .orderedAscending }
             }
-            for choice in choices {
+            var modelRows: [MuesliAction] = choices.map { choice in
                 let isPreset = definition?.choices.contains(where: { $0.id == choice.id }) == true
                 let ready = TranscriptCleanupClient.hasRequiredSettings(for: backend, config: config,
                     isChatGPTAuthenticated: controller.appState.isChatGPTAuthenticated, modelOverride: choice.id)
-                models.addItem(item(choice.label,
-                    selection: .init(setting: isPreset ? settingID : "cleanup_source", value: isPreset ? choice.id : backend.backend, backend: backend),
-                    selected: selectedBackend == backend && current == choice.id,
-                    reason: ready ? definition?.availability(choice.id, source: .manualUI) : "Configure \(backend.label) in Settings first."))
+                let reason = ready ? definition?.availability(choice.id, source: .manualUI) : "Configure \(backend.label) in Settings first."
+                let selection = CleanupMenuSelection(setting: isPreset ? settingID : "cleanup_source",
+                                                     value: isPreset ? choice.id : backend.backend, backend: backend)
+                return MuesliAction(id: "cleanup-model-\(backend.backend)-\(choice.id)", title: choice.label, symbol: "sparkles",
+                                    isEnabled: reason == nil, subtitle: reason,
+                                    mark: selectedBackend == backend && current == choice.id ? .on : .off) { [weak self] in
+                    self?.performMenuItem(#selector(MuesliController.selectCleanupModelFromMenu(_:)), represented: selection)
+                }
             }
-            if choices.isEmpty {
-                let empty = NSMenuItem(title: "Choose a model in Settings…", action: nil, keyEquivalent: "")
-                empty.isEnabled = false
-                models.addItem(empty)
+            if modelRows.isEmpty {
+                modelRows = [MuesliAction(id: "cleanup-empty-\(backend.backend)", title: "Choose a model in Settings…",
+                                          symbol: "sparkles", isEnabled: false)]
             }
-            models.addItem(.separator())
-            models.addItem(actionItem(title: "Configure in Settings…", action: #selector(MuesliController.openSettingsTab)))
-            provider.state = selectedBackend == backend ? .on : .off
-            provider.submenu = models
-            submenu.addItem(provider)
-        }
-        submenu.addItem(.separator())
-        submenu.addItem(actionItem(title: "Cleanup Settings…", action: #selector(MuesliController.openSettingsTab)))
-        root.submenu = submenu
-        return root
+            let configure = MuesliAction(id: "cleanup-configure-\(backend.backend)", title: "Configure in Settings…",
+                                         symbol: "gearshape") { [weak self] in
+                self?.performMenuItem(#selector(MuesliController.openSettingsTab))
+            }
+            return MuesliAction(id: "cleanup-provider-\(backend.backend)", title: backend.label, symbol: "cloud",
+                                children: [
+                                    MuesliActionSection(id: "cleanup-provider-models-\(backend.backend)", actions: modelRows, kind: .radio),
+                                    MuesliActionSection(id: "cleanup-provider-configure-\(backend.backend)", actions: [configure]),
+                                ],
+                                mark: selectedBackend == backend ? .on : .off,
+                                valueText: current.isEmpty ? nil : current)
+        }))
+        sections.append(MuesliActionSection(id: "cleanup-settings", actions: [
+            MuesliAction(id: "cleanup-settings-row", title: "Cleanup settings…", symbol: "gearshape") { [weak self] in
+                self?.performMenuItem(#selector(MuesliController.openSettingsTab))
+            },
+        ]))
+        sections.append(MuesliActionSection(id: "cleanup-disable", actions: [
+            MuesliAction(id: "cleanup-toggle-off", title: "Turn off cleanup", symbol: "power") { [weak self] in
+                self?.toggleCleanup(turnOn: false)
+            },
+        ]))
+        return sections
     }
 
-    @objc private func toggleCleanupFromMenu(_ sender: NSMenuItem) {
-        guard let selection = sender.representedObject as? CleanupMenuSelection else { return }
+    private func toggleCleanup(turnOn: Bool) {
+        let value = turnOn ? "on" : "off"
         Task { @MainActor in
             do {
-                try await controller.applySetting(selection.setting, value: selection.value)
-                // AppKit dismisses action menus. After enabling succeeds, open the
-                // model picker directly so choosing a model needs no second trip.
-                guard selection.value == "on", controller.config.enablePostProcessor,
-                      let button = statusItem.button,
-                      let picker = cleanupModelMenuItem().submenu else { return }
-                picker.popUp(positioning: nil, at: NSPoint(x: 0, y: button.bounds.minY), in: button)
+                try await controller.applySetting("transcript_cleanup", value: value)
+                if turnOn, controller.config.enablePostProcessor {
+                    if isStatusPanelOpen {
+                        MuesliMenuPanelHost.shared.showPage(title: StatusPanelMenu.cleanupModelTitle,
+                                                            sections: makeCleanupModelSections())
+                    }
+                } else {
+                    refresh()
+                    if isStatusPanelOpen, MuesliMenuPanelHost.shared.currentPageTitle == StatusPanelMenu.cleanupModelTitle {
+                        MuesliMenuPanelHost.shared.replaceCurrentSections(makeCleanupModelSections())
+                    }
+                }
             } catch {
                 let alert = NSAlert()
                 alert.messageText = "Cleanup could not be changed"
@@ -430,186 +454,158 @@ final class StatusBarController: NSObject, NSMenuDelegate {
         }
     }
 
-    private func addUpcomingEventsSection(_ events: [UnifiedCalendarEvent]) {
+    private func meetingBackendSections() -> [MuesliActionSection] {
+        let options = MeetingSummaryBackendOption.selectable(config: controller.config,
+                                                             selected: controller.selectedMeetingSummaryBackend)
+        let localFirst = options.filter { $0.backend == MeetingSummaryBackendOption.gemmaMLX.backend }
+        let rest = options.filter { $0.backend != MeetingSummaryBackendOption.gemmaMLX.backend }
+            .sorted { $0.label.localizedCaseInsensitiveCompare($1.label) == .orderedAscending }
+        let ordered = localFirst + rest
+        return [MuesliActionSection(id: "meeting-backend", actions: ordered.map { option in
+            let isSelected = controller.selectedMeetingSummaryBackend == option
+            return MuesliAction(id: "meeting-backend-\(option.backend)", title: option.label, symbol: "cloud",
+                                mark: isSelected ? .on : .off) { [weak self] in
+                self?.performMenuItem(#selector(MuesliController.selectMeetingSummaryBackendFromMenu(_:)),
+                                      represented: option.label)
+            }
+        }, kind: .radio)]
+    }
+
+    private func timeTurnerSections() -> [MuesliActionSection] {
+        var sections: [MuesliActionSection] = []
+        if controller.config.timeTurnerEnabled {
+            let paused = controller.visualMemory.ambientPaused
+            var recording = [MuesliAction(id: "tt-pause", title: paused ? "Resume capture" : "Pause capture",
+                                          symbol: paused ? "play.fill" : "pause.fill") { [weak self] in
+                self?.toggleTimeTurnerPause()
+            }]
+            if let app = NSWorkspace.shared.frontmostApplication,
+               let bundle = app.bundleIdentifier, bundle != Bundle.main.bundleIdentifier {
+                let excluded = controller.config.timeTurnerExcludedApps.split(separator: ",").contains {
+                    $0.trimmingCharacters(in: .whitespacesAndNewlines) == bundle
+                }
+                if !excluded {
+                    recording.append(MuesliAction(id: "tt-exclude", title: "Exclude “\(app.localizedName ?? bundle)”",
+                                                  symbol: "minus.circle") { [weak self] in
+                        self?.excludeTimeTurnerApp(bundle)
+                    })
+                }
+            }
+            sections.append(MuesliActionSection(id: "tt-recording", actions: recording))
+            sections.append(MuesliActionSection(id: "tt-settings", actions: [
+                MuesliAction(id: "tt-settings-row", title: "Time Turner settings…", symbol: "gearshape") { [weak self] in
+                    self?.openTimeTurnerSettings()
+                },
+            ]))
+            sections.append(MuesliActionSection(id: "tt-off", actions: [
+                MuesliAction(id: "tt-off-row", title: "Turn off Time Turner", symbol: "power") { [weak self] in
+                    self?.disableTimeTurner()
+                },
+            ]))
+        } else {
+            sections.append(MuesliActionSection(id: "tt-enable", actions: [
+                MuesliAction(id: "tt-enable-row", title: "Enable Time Turner…", symbol: "play.circle") { [weak self] in
+                    self?.setupTimeTurner()
+                },
+            ]))
+            sections.append(MuesliActionSection(id: "tt-settings", actions: [
+                MuesliAction(id: "tt-settings-row", title: "Time Turner settings…", symbol: "gearshape") { [weak self] in
+                    self?.openTimeTurnerSettings()
+                },
+            ]))
+        }
+        return sections
+    }
+
+    private func upcomingSections(_ events: [UnifiedCalendarEvent]) -> [MuesliActionSection] {
         let now = Date()
         let calendar = Calendar.current
         let timeFormatter = DateFormatter()
         timeFormatter.dateFormat = "HH:mm"
-
-        let futureEvents = events
-            .filter { $0.startDate > now }
-            .sorted { $0.startDate < $1.startDate }
+        let futureEvents = events.filter { $0.startDate > now }.sorted { $0.startDate < $1.startDate }
         let nextUpEvents = futureEvents.filter { $0.startDate.timeIntervalSince(now) <= 3600 }
         let laterEvents = futureEvents.filter { $0.startDate.timeIntervalSince(now) > 3600 }
+        var sections: [MuesliActionSection] = []
+        var groupIndex = 0
+
+        func addGroup(title: String, events: [UnifiedCalendarEvent], limit: Int? = nil) {
+            guard !events.isEmpty else { return }
+            let shown = limit.map { Array(events.prefix($0)) } ?? events
+            let rows = shown.enumerated().map { index, event in
+                let timeStr = "\(timeFormatter.string(from: event.startDate)) – \(timeFormatter.string(from: event.endDate))"
+                let payload = CalendarMenuMeetingPayload(event: event)
+                let record = MuesliAction(id: "event-record-\(groupIndex)-\(index)", title: "Record meeting",
+                                          symbol: "record.circle") { [weak self] in
+                    self?.performMenuItem(#selector(MuesliController.startMeetingFromCalendarMenuItem(_:)), represented: payload)
+                }
+                let hide = MuesliAction(id: "event-hide-\(groupIndex)-\(index)", title: "Hide from Today",
+                                        symbol: "eye.slash") { [weak self] in
+                    self?.performMenuItem(#selector(MuesliController.hideCalendarEventFromMenuItem(_:)), represented: payload)
+                }
+                return MuesliAction(id: "event-\(groupIndex)-\(index)", title: event.title, symbol: "calendar",
+                                    children: [
+                                        MuesliActionSection(id: "event-record-section-\(groupIndex)-\(index)", actions: [record]),
+                                        MuesliActionSection(id: "event-hide-section-\(groupIndex)-\(index)", actions: [hide]),
+                                    ],
+                                    subtitle: timeStr)
+            }
+            groupIndex += 1
+            sections.append(MuesliActionSection(id: "upcoming-\(groupIndex)", title: title, actions: rows))
+        }
 
         if !nextUpEvents.isEmpty {
-            let firstEvent = nextUpEvents[0]
-            let minutesUntil = Int(ceil(firstEvent.startDate.timeIntervalSince(now) / 60))
-            addUpcomingEventGroup(
-                title: "Starts in \(formatTimeUntil(minutesUntil))",
-                events: nextUpEvents,
-                timeFormatter: timeFormatter
-            )
+            let minutesUntil = Int(ceil(nextUpEvents[0].startDate.timeIntervalSince(now) / 60))
+            addGroup(title: "Starts in \(formatTimeUntil(minutesUntil))", events: nextUpEvents)
         }
-
-        let groupedEvents = Dictionary(grouping: laterEvents) { event in
-            calendar.startOfDay(for: event.startDate)
-        }
+        let groupedEvents = Dictionary(grouping: laterEvents) { calendar.startOfDay(for: $0.startDate) }
         for day in groupedEvents.keys.sorted() {
             let dayEvents = (groupedEvents[day] ?? []).sorted { $0.startDate < $1.startDate }
-            addUpcomingEventGroup(
-                title: upcomingMenuHeader(for: day, calendar: calendar),
-                events: dayEvents,
-                timeFormatter: timeFormatter,
-                limit: 5
-            )
+            addGroup(title: upcomingMenuHeader(for: day, calendar: calendar), events: dayEvents, limit: 5)
         }
-    }
-
-    private func addUpcomingEventGroup(
-        title: String,
-        events: [UnifiedCalendarEvent],
-        timeFormatter: DateFormatter,
-        limit: Int? = nil
-    ) {
-        let header = NSMenuItem(title: title, action: nil, keyEquivalent: "")
-        header.isEnabled = false
-        let headerAttrs: [NSAttributedString.Key: Any] = [
-            .font: NSFont.systemFont(ofSize: 11, weight: .medium),
-            .foregroundColor: NSColor.secondaryLabelColor,
-        ]
-        header.attributedTitle = NSAttributedString(string: title, attributes: headerAttrs)
-        menu.addItem(header)
-
-        let displayedEvents = limit.map { Array(events.prefix($0)) } ?? events
-        for event in displayedEvents {
-            let timeStr = "\(timeFormatter.string(from: event.startDate)) – \(timeFormatter.string(from: event.endDate))"
-            let item = NSMenuItem(
-                title: "\(event.title)\n\(timeStr)",
-                action: nil,
-                keyEquivalent: ""
-            )
-            let payload = CalendarMenuMeetingPayload(event: event)
-            let actions = NSMenu()
-            let record = actionItem(title: "Record Meeting", action: #selector(MuesliController.startMeetingFromCalendarMenuItem(_:)))
-            record.representedObject = payload
-            actions.addItem(record)
-            let hide = actionItem(title: "Hide from \(AppIdentity.displayName)", action: #selector(MuesliController.hideCalendarEventFromMenuItem(_:)))
-            hide.representedObject = payload
-            hide.toolTip = "Hide this occurrence from the Today band, this menu and reminders. The calendar event is not deleted."
-            actions.addItem(hide)
-            item.submenu = actions
-
-            let titleAttrs: [NSAttributedString.Key: Any] = [
-                .font: NSFont.systemFont(ofSize: 13, weight: .medium),
-                .foregroundColor: NSColor.labelColor,
-            ]
-            let timeAttrs: [NSAttributedString.Key: Any] = [
-                .font: NSFont.systemFont(ofSize: 11),
-                .foregroundColor: NSColor.secondaryLabelColor,
-            ]
-            let attributed = NSMutableAttributedString(string: event.title, attributes: titleAttrs)
-            attributed.append(NSAttributedString(string: "\n\(timeStr)", attributes: timeAttrs))
-            item.attributedTitle = attributed
-            menu.addItem(item)
-        }
+        return sections
     }
 
     private func upcomingMenuHeader(for day: Date, calendar: Calendar) -> String {
-        if calendar.isDateInToday(day) {
-            return "Today"
-        }
-        if calendar.isDateInTomorrow(day) {
-            return "Tomorrow"
-        }
+        if calendar.isDateInToday(day) { return "Today" }
+        if calendar.isDateInTomorrow(day) { return "Tomorrow" }
         let formatter = DateFormatter()
         formatter.dateFormat = "EEE, MMM d"
         return formatter.string(from: day)
     }
 
     private func formatTimeUntil(_ minutes: Int) -> String {
-        if minutes < 60 {
-            return "\(minutes)m"
-        }
+        if minutes < 60 { return "\(minutes)m" }
         let hours = minutes / 60
         let remainingMinutes = minutes % 60
-        if remainingMinutes == 0 {
-            return "\(hours)h"
-        }
+        if remainingMinutes == 0 { return "\(hours)h" }
         return "\(hours)h \(remainingMinutes)m"
     }
 
-    private func timeTurnerMenuItem() -> NSMenuItem {
-        let parent = NSMenuItem(title: "Time Turner", action: nil, keyEquivalent: "")
-        parent.image = TimeTurnerIcon.image()
-        let submenu = NSMenu(title: "Time Turner")
-        @discardableResult func add(_ title: String, _ action: Selector) -> NSMenuItem {
-            let item = NSMenuItem(title: title, action: action, keyEquivalent: "")
-            item.target = self
-            submenu.addItem(item)
-            return item
-        }
-        if controller.config.timeTurnerEnabled {
-            add(controller.visualMemory.ambientPaused ? "Resume Capture" : "Pause Capture", #selector(toggleTimeTurnerPause))
-            add("Turn Off Time Turner", #selector(disableTimeTurner))
-            if let app = NSWorkspace.shared.frontmostApplication,
-               let bundle = app.bundleIdentifier, bundle != Bundle.main.bundleIdentifier {
-                let excluded = controller.config.timeTurnerExcludedApps.split(separator: ",").contains { $0.trimmingCharacters(in: .whitespacesAndNewlines) == bundle }
-                if !excluded {
-                    let item = add("Exclude “\(app.localizedName ?? bundle)”", #selector(excludeTimeTurnerApp(_:)))
-                    item.representedObject = bundle
-                }
-            }
-        } else {
-            add("Enable Time Turner…", #selector(setupTimeTurner))
-        }
-        submenu.addItem(.separator())
-        add("Time Turner Settings…", #selector(openTimeTurnerSettings))
-        parent.submenu = submenu
-        return parent
-    }
-
-    @objc private func toggleTimeTurnerPause() { controller.visualMemory.toggleAmbientPause(); refresh() }
-    @objc private func disableTimeTurner() { controller.setSettingFromUI("time_turner_enabled", value: "off") }
-    @objc private func setupTimeTurner() {
+    private func toggleTimeTurnerPause() { controller.visualMemory.toggleAmbientPause(); refresh() }
+    private func disableTimeTurner() { controller.setSettingFromUI("time_turner_enabled", value: "off") }
+    private func setupTimeTurner() {
         controller.appState.requestsTimeTurnerSetup = true
         openTimeTurnerSettings()
     }
-    @objc private func openTimeTurnerSettings() {
+    private func openTimeTurnerSettings() {
         controller.openSettings(.pane(.experimental), anchor: SettingsSearchIndex.anchor("Time Turner"))
     }
-    @objc private func excludeTimeTurnerApp(_ sender: NSMenuItem) {
-        guard let bundle = sender.representedObject as? String else { return }
+    private func excludeTimeTurnerApp(_ bundle: String) {
         controller.updateConfig { config in
             var bundles = Set(config.timeTurnerExcludedApps.split(separator: ",").map { $0.trimmingCharacters(in: .whitespacesAndNewlines) })
             bundles.insert(bundle)
             config.timeTurnerExcludedApps = bundles.sorted().joined(separator: ",")
         }
-    }
-
-    private func actionItem(title: String, action: Selector) -> NSMenuItem {
-        let item = NSMenuItem(title: title, action: action, keyEquivalent: "")
-        item.target = controller
-        return item
-    }
-
-    private func checkForUpdatesItem() -> NSMenuItem {
-        let item = NSMenuItem(
-            title: "Check for Updates…",
-            action: #selector(MuesliController.checkForUpdates),
-            keyEquivalent: ""
-        )
-        item.target = controller
-        item.isEnabled = controller.updaterController != nil
-        return item
+        refresh()
     }
 }
 
 // MARK: - RECORDING BLOCK
-/// The status menu's recording rows in order, apart from the AppKit items that draw them, so a
-/// test can pin the order. Stop leads because it ends every recording. Discard sits alone after
-/// a separator, two rows or more below Stop, so a slip from Stop never lands on it, and it is
+/// The status panel's recording rows in order, apart from the rows that draw them, so a test can
+/// pin the order. Stop leads because it ends every recording. Discard sits alone after a
+/// separator, two rows or more below Stop, so a slip from Stop never lands on it, and it is
 /// never an Option alternate of Stop. The rows carry no key: the keys belong to the Meeting menu.
+/// The status panel is the app's own surface, so its titles are sentence case.
 enum StatusBarRecordingRow: Equatable {
     enum Screen: Equatable {
         case idle(preparing: Bool)
@@ -626,18 +622,18 @@ enum StatusBarRecordingRow: Equatable {
     var title: String {
         switch self {
         case .separator: return ""
-        case .keepRecording: return "Keep Recording"
-        case .stop: return "Stop Meeting Recording"
-        case .pause: return "Pause Meeting Recording"
-        case .resume: return "Resume Meeting Recording"
-        case .recordScreen: return "Record Screen…"
-        case .preparingScreen: return "Preparing Screen Recording…"
-        case .pauseScreen: return "Pause Screen Recording"
-        case .resumeScreen: return "Resume Screen Recording"
-        case .stopScreen: return "Stop Screen Recording"
-        case .discard: return MeetingDiscardCopy.menuTitle
-        case .start: return "Start Meeting Recording"
-        case .discardProcessing: return MeetingDiscardCopy.processingMenuTitle
+        case .keepRecording: return "Keep recording"
+        case .stop: return "Stop meeting recording"
+        case .pause: return "Pause meeting recording"
+        case .resume: return "Resume meeting recording"
+        case .recordScreen: return "Record screen…"
+        case .preparingScreen: return "Preparing screen recording…"
+        case .pauseScreen: return "Pause screen recording"
+        case .resumeScreen: return "Resume screen recording"
+        case .stopScreen: return "Stop screen recording"
+        case .discard: return "Stop and discard recording…"
+        case .start: return "Start meeting recording"
+        case .discardProcessing: return "Discard and stop processing…"
         }
     }
 
