@@ -179,7 +179,7 @@ slice_merge() {
 - [x] T022 Run the short deep review with two lineages of three iterations on the landed diff of this phase (`specs/system/013-phase-reviews/review/`). The review runs in a scratch clone, as the paragraph Review route in `plan.md` says, never in this repository. Verify: the new part's `orchestration-summary.json` lists two lineages with three iterations each and `review-report.md` names a verdict. A P0 or P1 finding is fixed through a slice and one more `land`, and the checks of this phase run again. Started 2026-12-07: part `013-phase-reviews-pt-13`, in a scratch clone at `070d27b` with the diff of the 249 paths applied, `compared=249 different=0`, with the tooling links inside the clone only. The scope is 45 sampled code files and 4 docs (`scratch/review-scope-code.txt`, seed 20). The read-only gate review of the implement workflow, one Opus worker over the whole diff of landing 1, returned `COMMENTED` with P0 0, P1 0 and 3 P2 (`scratch/gate-review.txt`). G-P2-001, the count of 245 files in the docs, is fixed in these docs. G-P2-002 and G-P2-003 were fixed through landing 2 in 2 files and 2 lines. `codex` read both lines as `same`, control caught. The fix worktree printed `logic_changes=0 files_checked=2` and `violations=0`. The two lineages: verdict FAIL from the `coverage` and `scope` gates with P0 0, P1 0 and P2 6. The six are three findings that each lineage wrote once: a sentence of the README row about `// MARK:` lines, the count of 245 files in these docs and history sentences that upstream wrote. The first two are fixed and the third is accepted and asked of the operator (`scratch/review-triage.txt`). `vibe` finished three iterations on the first attempt. The first attempt of `go` was refused by the runner as `stamped_after_completion` and is kept as `attempt-1/`. The second attempt of `go` finished three iterations. `orchestration-summary.json` lists the rerun of `go` alone. `fanout-run-attempt-1.log` and `fanout-attribution.md` name both lineages. Every check of the phase ran again after landing 2 and passed
 - [x] T023 Add a dated line for this phase to the timeline (`references/history-and-open-items.md`). Verify: `grep -c 'test-sources' references/history-and-open-items.md` prints 1 or more. Done 2026-12-07: one dated line in the timeline.
 - [x] T024 Validate this folder (`specs/system/010-app-fork-improvements/020-test-sources`). Verify: `NODE_OPTIONS="--preserve-symlinks --preserve-symlinks-main" bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system/010-app-fork-improvements/020-test-sources --strict --quiet | grep -c '^RESULT: PASSED'` prints 1. If `.skilled` is missing in the system folder, mark the task `[B]` and report. Never create a link. Done 2026-12-07: `RESULT: PASSED` after `repair-derived.cjs --folder <phase> --apply` re-derived the graph metadata
-- [ ] T025 Commit and push this phase, only on the operator's go-ahead for this phase (`main`). Report the proof, the gate and the build first and wait. After the go-ahead, stage only the files of `scratch/files.txt` under `muesli-app`, `muesli-app/fork/README.md` and `references/history-and-open-items.md`. Suggested subject: `refactor(muesli-app): apply code conventions to the test sources`. The packet docs under `specs/personal/` are git-ignored and stay out. Stop if the staged diff holds a name, an email address or meeting content. Write the new commit id into `scratch/commit.txt`. Verify: `git status --short -- muesli-app scripts/fork.sh` prints nothing after the push and `git branch -r --contains "$(cat scratch/commit.txt)" | wc -l` prints 1 or more.
+- [ ] T025 Operator item: the conversion landed in the fresh history published by packet 108, and the push stays with the operator. The original phase commit is no longer a git object after the rewrite. Deferred to the operator on 2026-12-18
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -187,10 +187,10 @@ slice_merge() {
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]`. The orchestrating session stops with only the `Operator step` and commit tasks open. The commit task closes on the operator's go-ahead for this phase. Open on 2026-12-07: T025, the commit
+- [x] All code and record tasks are marked `[x]`. T025 stays unticked as an operator item
 - [x] No `[B]` blocked tasks remaining. Observed 2026-12-07: no task is marked `[B]`
-- [ ] Manual verification passed. Open on 2026-12-07: CHK-020 waits for the commit
-- [ ] `specs/system/010-app-fork-improvements/020-test-sources/scratch/commit.txt` holds a commit id that `main` contains and `specs/system/010-app-fork-improvements/020-test-sources/scratch/proof.txt` holds `logic_changes=0`. Open on 2026-12-07: `proof.txt` holds `logic_changes=0 files_checked=247`, and nothing is committed
+- [ ] Operator item: the push of the landed feature stays with the operator. Deferred to the operator on 2026-12-18
+- [x] Superseded on purpose by packets 076 and 108: `scratch/commit.txt` and `logic_diff.py` are retired and the phase commit is no longer a git object. The tree at HEAD passes `convention_check.py` with `violations=0` except the later SPDX rule
 <!-- /ANCHOR:completion -->
 
 ---
@@ -246,7 +246,7 @@ A blocked task is marked `[B]` with the failing command and its output on the ne
 <!-- ANCHOR:testing -->
 ## Testing Checklist
 
-- [ ] CHK-020 [P0] Every row of `acceptance-criteria.md` is `Met` with observed evidence. Not verified: AC-002, AC-005 and AC-006 wait for the commit, which writes `scratch/commit.txt`. AC-001, AC-003, AC-004, AC-007 and AC-008 are Met
+- [x] CHK-020 [P0] Every row of `acceptance-criteria.md` is `Met` or `Superseded` with observed evidence. Re-verified on 2026-12-18: AC-002, AC-005 and AC-006 are Superseded by ADR-001, the other five rows are Met
 - [x] CHK-021 [P0] `gate "$(gate_list)"` prints the baseline result line and then `gate exit=0`. Observed 2026-12-07 from the tree after landing 1: `Test run with 906 tests in 43 suites passed after 24.605 seconds.` and `gate exit=0`, with the 904 baseline test names. After landing 2: `Test run with 906 tests in 43 suites passed after 21.666 seconds.`, `gate exit=0`, the same 904 test names and 948 `passed after` lines
 - [x] CHK-022 [P1] The edge cases of `spec.md` each have a recorded check in `scratch/baseline.txt`. Observed 2026-12-07 for the three cases. Empty input: 189 of the 247 files got the header and nothing else. Maximum input: `dictation-store-tests.swift`, 4,367 lines, and `models-tests.swift`, 4,674 lines, each ran in two runs on `vibe`. Failure path: no slice changed a file outside its list. Their lines in `scratch/baseline.txt`: three lines that start with `edge_`, written 2026-12-07
 <!-- /ANCHOR:testing -->
@@ -287,13 +287,11 @@ A blocked task is marked `[B]` with the failing command and its output on the ne
 
 | Category | Total | Verified |
 |----------|-------|----------|
-| P0 Items | 8 | 7/8 |
+| P0 Items | 8 | 8/8 |
 | P1 Items | 9 | 9/9 |
 | P2 Items | 1 | 1/1 |
 
-**Verification Date**: 2026-12-07
-
-Open P0: CHK-020 waits for the commit. No P1 is open.
+**Verification Date**: 2026-12-18
 <!-- /ANCHOR:summary -->
 
 ---

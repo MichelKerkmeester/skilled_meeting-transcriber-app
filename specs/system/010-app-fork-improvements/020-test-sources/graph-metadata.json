@@ -3,6 +3,7 @@
   "packet_id": "system/010-app-fork-improvements/020-test-sources",
   "spec_folder": "system/010-app-fork-improvements/020-test-sources",
   "parent_id": "system/010-app-fork-improvements",
+  "status_review_required": true,
   "children_ids": [],
   "manual": {
     "depends_on": [],
@@ -20,7 +21,9 @@
       "durable directive",
       "completion criteria",
       "goal binding",
-      "test sources implementation summary"
+      "decision record",
+      "architecture decision",
+      "decision rationale"
     ],
     "key_topics": [
       "test",
@@ -37,28 +40,22 @@
       "completion"
     ],
     "importance_tier": "normal",
-    "status": "in_progress",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
+      "decision-record.md",
       "implementation-summary.md",
-      "scratch/files.txt",
-      "muesli-app/fork/README.md",
       "references/history-and-open-items.md",
-      "scratch/reader.tsv",
-      "scratch/gate-names-before.txt",
-      "scratch/gate-names-diff.txt",
-      "scratch/commit-paths.txt",
-      "scratch/dispatch.tsv",
-      "scratch/baseline.txt",
-      "scratch/carried.txt",
-      "scratch/capitalized-check.txt",
-      "scratch/capitalized.tsv",
-      "scratch/moved.txt",
-      "scratch/deleted-check.txt"
+      "scripts/fork.sh",
+      ".skilled/skills/sk-code/shared/references/universal/code-quality-standards.md",
+      ".skilled/skills/sk-code/sk-code-skilled/assets/checklists/universal-checklist.md",
+      ".skilled/skills/sk-code/sk-code-skilled/references/shared/universal-patterns/organization-security-and-examples.md",
+      ".skilled/skills/sk-code/sk-code-quality/references/code-style-guide.md",
+      ".skilled/skills/sk-code/sk-code-skilled/references/shared/universal-patterns/naming-and-commenting.md"
     ],
     "entities": [
       {
@@ -92,21 +89,15 @@
         "source": "derived"
       },
       {
+        "name": "decision-record.md",
+        "kind": "doc",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
         "name": "implementation-summary.md",
         "kind": "doc",
         "path": "implementation-summary.md",
-        "source": "derived"
-      },
-      {
-        "name": "files.txt",
-        "kind": "file",
-        "path": "scratch/files.txt",
-        "source": "derived"
-      },
-      {
-        "name": "README.md",
-        "kind": "doc",
-        "path": "muesli-app/fork/README.md",
         "source": "derived"
       },
       {
@@ -116,79 +107,43 @@
         "source": "derived"
       },
       {
-        "name": "reader.tsv",
-        "kind": "file",
-        "path": "scratch/reader.tsv",
+        "name": "fork.sh",
+        "kind": "script",
+        "path": "scripts/fork.sh",
         "source": "derived"
       },
       {
-        "name": "gate-names-before.txt",
-        "kind": "file",
-        "path": "scratch/gate-names-before.txt",
+        "name": "code-quality-standards.md",
+        "kind": "doc",
+        "path": ".skilled/skills/sk-code/shared/references/universal/code-quality-standards.md",
         "source": "derived"
       },
       {
-        "name": "gate-names-diff.txt",
-        "kind": "file",
-        "path": "scratch/gate-names-diff.txt",
+        "name": "universal-checklist.md",
+        "kind": "doc",
+        "path": ".skilled/skills/sk-code/sk-code-skilled/assets/checklists/universal-checklist.md",
         "source": "derived"
       },
       {
-        "name": "commit-paths.txt",
-        "kind": "file",
-        "path": "scratch/commit-paths.txt",
+        "name": "organization-security-and-examples.md",
+        "kind": "doc",
+        "path": ".skilled/skills/sk-code/sk-code-skilled/references/shared/universal-patterns/organization-security-and-examples.md",
         "source": "derived"
       },
       {
-        "name": "dispatch.tsv",
-        "kind": "file",
-        "path": "scratch/dispatch.tsv",
+        "name": "code-style-guide.md",
+        "kind": "doc",
+        "path": ".skilled/skills/sk-code/sk-code-quality/references/code-style-guide.md",
         "source": "derived"
       },
       {
-        "name": "baseline.txt",
-        "kind": "file",
-        "path": "scratch/baseline.txt",
-        "source": "derived"
-      },
-      {
-        "name": "carried.txt",
-        "kind": "file",
-        "path": "scratch/carried.txt",
-        "source": "derived"
-      },
-      {
-        "name": "capitalized-check.txt",
-        "kind": "file",
-        "path": "scratch/capitalized-check.txt",
-        "source": "derived"
-      },
-      {
-        "name": "capitalized.tsv",
-        "kind": "file",
-        "path": "scratch/capitalized.tsv",
-        "source": "derived"
-      },
-      {
-        "name": "moved.txt",
-        "kind": "file",
-        "path": "scratch/moved.txt",
-        "source": "derived"
-      },
-      {
-        "name": "deleted-check.txt",
-        "kind": "file",
-        "path": "scratch/deleted-check.txt",
+        "name": "naming-and-commenting.md",
+        "kind": "doc",
+        "path": ".skilled/skills/sk-code/sk-code-skilled/references/shared/universal-patterns/naming-and-commenting.md",
         "source": "derived"
       },
       {
         "name": "Feature Specification",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "In Progress",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -204,11 +159,53 @@
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
+      },
+      {
+        "name": "Phase Context This",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Scope Boundary",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement The",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Swift Testing",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Overview The",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "The 247 files of the test targets, 245 in the planning count, carry no component header, mix comment styles and name upstream issue numbers in comments",
     "created_at": "2026-12-06T15:19:30Z",
-    "last_save_at": "2026-12-14T19:59:18.585Z",
+    "last_save_at": "2026-12-18T19:55:23.865Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -217,16 +214,19 @@
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
+      "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:b86b8e21759d38f95fefe6909671c43b21e33af641de82e8f3fa0e6c545e1e21",
+    "source_fingerprint": "sha256:1fcb31c4899adf571d726e5d763fdcd2e571d9f85393e75c128ea9d3801e76cb",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "747c36a5f9aa411b776ad02c80749a9a4aed29c3ba791fbace43cdc222fa31b7",
+      "spec.md": "0661223a162b5a734f708ecb933e16532249773d45e8a2b8b86d65435163e18d",
       "plan.md": "fa154705907bfe8d46a9072c003f68e0d1fccbf4117468922c096f547439dd08",
-      "tasks.md": "18f07e91c097255673f22ed410b63099a68ef381a774f6b6d682b5436ec1ed5f",
-      "implementation-summary.md": "42942370795c1c027f2cbfac2faadb6dacea166fadcc60a54a9d8a9272a9b0d0"
+      "tasks.md": "c5e5a702cb2890e35f9204b5707581f23370ae1a3f8c4d707bc3bf3097a28c27",
+      "decision-record.md": "6080b6fa7a740681912766a6791f3e047f0a645771ddbe6e0903f7548a8077c7",
+      "implementation-summary.md": "a1e5077fb1b1ecec5eb11feffa5a8dcad0c93a93885c635d7473b850db9fb081"
     },
+    "last_active_child_id": null,
     "last_active_at": null
   }
 }

@@ -1,17 +1,22 @@
 {
   "level": "2",
   "specFolder": "system/010-app-fork-improvements/020-test-sources",
-  "description": "Phase 20: test-sources",
+  "description": "The 247 files of the test targets, 245 in the planning count, carry no component header",
   "keywords": [
-    "phase",
-    "test-sources"
+    "files",
+    "test",
+    "targets",
+    "planning",
+    "count",
+    "carry",
+    "component",
+    "header"
   ],
-  "lastUpdated": "2026-12-07T14:58:51.450Z",
+  "lastUpdated": "2026-12-18T19:55:03.297Z",
   "specId": "020",
   "folderSlug": "test-sources",
   "parentChain": [
-    "personal",
-    "muesli",
+    "system",
     "010-app-fork-improvements"
   ],
   "memorySequence": 1,
