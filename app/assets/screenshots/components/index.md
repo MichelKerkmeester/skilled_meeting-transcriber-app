@@ -12,7 +12,7 @@ version: 1.0.0.0
 
 # Component reference
 
-Head: a49ebfb404e05bdc5f12a336305ea733558e3bef
+Head: cf80a09371d8a71f1f4f84fd29639bdf93235348
 tree: that commit as committed, built in the test host, with nothing uncommitted beside these pictures
 app: Skilled Transcriber 0.1.1.0 (the fork), drawn in the test host at 100 percent zoom, 1x pixels
 installed: not this tree: Skilled Transcriber is not installed yet, and /Applications/Muesli.app is the old upstream-named build
