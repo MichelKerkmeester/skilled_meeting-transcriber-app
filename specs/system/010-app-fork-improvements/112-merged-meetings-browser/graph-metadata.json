@@ -212,7 +212,7 @@
     ],
     "causal_summary": "The Meetings page had two modes behind a Date and Folder switch: a day-grouped list with the Today band, and a Finder-style folder browser that opened in Icons and drew meetings inside folders as page thumbnails",
     "created_at": "2026-12-18T15:00:00Z",
-    "last_save_at": "2026-12-18T17:40:19.855Z",
+    "last_save_at": "2026-12-18T17:41:32.979Z",
     "save_lineage": "description_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -223,13 +223,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:ac6e1840cef643a5bc2f8e3461e25cc333ce2d46c4e6ab5c867b0bad541a051a",
+    "source_fingerprint": "sha256:d466853f01f388f1148eabfa6fbf8d49d35b685562ad3cb4da33030f38904b43",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "d7758708ce7a75affc0132c494f2c047340a1c5ab4648b8a72f2aa29e9f5be18",
       "plan.md": "427a480a629f1d41102fc60ce331de431bf4bcc26e35c18ec4c71b5cd88c53f1",
       "tasks.md": "57d4e5e5501e7d968cc456159acf8f4451b5288be8e1212bece5c0f9e9b533eb",
-      "implementation-summary.md": "46daf16ff09e958b6d41cfb06f951a93440c06f30fd5f991513d72dfd84988fe"
+      "implementation-summary.md": "9ab36686da5adbe7031485f5831b04927703e0c7641671fb8a5dddd2d798eb3b"
     },
     "last_active_child_id": null,
     "last_active_at": null
