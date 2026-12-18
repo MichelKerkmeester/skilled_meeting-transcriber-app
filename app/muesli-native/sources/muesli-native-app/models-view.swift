@@ -295,30 +295,23 @@ struct ModelsView: View {
 
     /// The category chip. A narrow page names the scope in one word, "All" or the category.
     private func scopeMenu(compact: Bool = false) -> some View {
-        Menu {
-            scopeButton(nil, "All categories")
-            ForEach(visibleCategories) { category in
-                scopeButton(category, category.title)
-            }
-        } label: {
-            MuesliScopeChipLabel(title: scope?.title ?? (compact ? "All" : "All categories"))
+        var rows: [MuesliAction] = [
+            MuesliAction(id: "category-all", title: "All categories", symbol: "square.grid.2x2",
+                         mark: scope == nil ? .on : .off) { scope = nil },
+        ]
+        for category in visibleCategories {
+            rows.append(MuesliAction(id: "category-\(category.rawValue)", title: category.title, symbol: "square.grid.2x2",
+                                     mark: scope == category ? .on : .off) { scope = category })
         }
-        .muesliScopeChip()
-        .help("Show every category or one")
+        let sections = [MuesliActionSection(id: "models-categories", actions: rows, kind: .radio)]
+        return MuesliMenuTrigger(itemID: "models.scope", title: "Category, \(scope?.title ?? "All categories")",
+                                 sections: sections, keepsSectionTitles: true,
+                                 help: "Show every category or one", variant: .list) {
+            MuesliScopeChipLabel(title: scope?.title ?? (compact ? "All" : "All categories"))
+                .muesliScopeChip()
+        }
         .accessibilityLabel("Category, \(scope?.title ?? "All categories")")
         .accessibilityIdentifier("models.scope")
-    }
-
-    private func scopeButton(_ category: ModelsCategory?, _ title: String) -> some View {
-        Button {
-            scope = category
-        } label: {
-            if scope == category {
-                Label { Text(title) } icon: { MuesliIcon(.check, size: MuesliTheme.glyphMedium) }
-            } else {
-                Text(title)
-            }
-        }
     }
 
     /// Cotypist shows only in builds that bundle it, from the availability the Settings check

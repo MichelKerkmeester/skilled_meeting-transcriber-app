@@ -535,13 +535,10 @@ extension View {
         .clipShape(RoundedRectangle(cornerRadius: radius))
     }
 
-    /// A menu drawn as the small scope chip on the right of a search bar: a raised fill, a Slate
-    /// edge, a 6 point radius and a small down chevron. A borderless menu draws only its label,
-    /// so the chip is drawn around it.
+    /// A pull-down trigger drawn as the small scope chip on the right of a search bar: a raised
+    /// fill, a Slate edge, a 6 point radius and a small down chevron.
     func muesliScopeChip() -> some View {
         self
-            .menuStyle(.borderlessButton)
-            .menuIndicator(.hidden)
             .fixedSize()
             .padding(.leading, rem(8))
             .padding(.trailing, rem(20))

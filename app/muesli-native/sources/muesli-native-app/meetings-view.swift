@@ -991,77 +991,77 @@ struct MeetingsView: View {
     /// The scope chip: the whole library or a folder, a source, an activity feed, or People.
     private var scopeMenu: some View {
         let showsMeetings = !appState.meetingsActivity.showsFeed
-        return Menu {
-            Button {
+        let title = showsMeetings
+            ? (appState.selectedFolderID == nil ? "All meetings" : currentScopeName)
+            : appState.meetingsActivity.label
+        return MuesliMenuTrigger(itemID: "meetings.scope", title: "Meetings scope",
+                                 sections: scopeSections(showsMeetings: showsMeetings),
+                                 keepsSectionTitles: true,
+                                 help: "Choose which meetings or activity to show, and how to group them",
+                                 variant: .list) {
+            MuesliScopeChipLabel(title: title)
+                .muesliScopeChip()
+        }
+        .accessibilityLabel("Meetings scope")
+    }
+
+    /// The scope chip's sections: meetings and folders, Activity, Sources when shown, Group by
+    /// while the list shows meetings, then People. What to show comes before how to arrange it.
+    private func scopeSections(showsMeetings: Bool) -> [MuesliActionSection] {
+        var sections: [MuesliActionSection] = []
+        var meetingRows: [MuesliAction] = [
+            MuesliAction(id: "scope-all", title: "All meetings", symbol: "tray",
+                         mark: (showsMeetings && appState.selectedFolderID == nil) ? .on : .off) {
                 appState.meetingsActivity = .meetings
                 controller.showMeetingsHome(folderID: nil)
-            } label: {
-                Label { Text("All meetings") } icon: { MuesliIcon((showsMeetings && appState.selectedFolderID == nil) ? .check : .tray, size: MuesliTheme.glyphMedium, weight: (showsMeetings && appState.selectedFolderID == nil) ? .line : .state) }
-            }
-            if !appState.folders.isEmpty {
-                Divider()
-                ForEach(appState.folders) { folder in
-                    Button {
-                        appState.meetingsActivity = .meetings
-                        controller.showMeetingsHome(folderID: folder.id)
-                    } label: {
-                        Label { Text(MeetingsListLogic.folderPath(folder.id, folders: appState.folders) ?? folder.name) } icon: { MuesliIcon((showsMeetings && appState.selectedFolderID == folder.id) ? .check : .folderSimple, size: MuesliTheme.glyphMedium) }
-                    }
-                }
-            }
-            if showsMeetings {
-                Divider()
-                Section("Group by") {
-                    ForEach(MeetingsGrouping.allCases, id: \.self) { option in
-                        Button {
-                            grouping = option
-                        } label: {
-                            Label { Text("Group by \(option.label)") } icon: { MuesliStoredIcon(symbol: effectiveGrouping == option ? "checkmark" : option.symbol, size: MuesliTheme.glyphMedium) }
-                        }
-                        .disabled(option == .folder && MeetingsListLogic.groupingUnavailable(folders: appState.folders))
-                        .muesliChosenValue(effectiveGrouping == option)
-                    }
-                }
-            }
-            if appState.showsDeviceOriginFilter {
-                Divider()
-                ForEach(RecordOriginFilter.allCases, id: \.self) { origin in
-                    Button {
-                        appState.meetingsActivity = .meetings
-                        controller.filterMeetings(origin: origin)
-                    } label: {
-                        Label { Text(origin == .all ? "All sources" : origin.label) } icon: {
-                            MuesliStoredIcon(symbol: MeetingsListLogic.marksSource(origin, current: appState.meetingOriginFilter,
-                                                                                   showsMeetings: showsMeetings) ? "checkmark" : "iphone.and.arrow.forward",
-                                             size: MuesliTheme.glyphMedium)
-                        }
-                    }
-                }
-            }
-            Divider()
-            Section("Activity") {
-                ForEach(MeetingsActivityScope.activities, id: \.self) { activity in
-                    Button {
-                        appState.meetingsActivity = activity
-                    } label: {
-                        Label { Text(activity.label) } icon: { MuesliStoredIcon(symbol: appState.meetingsActivity == activity ? "checkmark" : activity.symbol, size: MuesliTheme.glyphMedium) }
-                    }
-                }
-            }
-            Divider()
-            Button {
-                chrome.showsPeople = true
-            } label: {
-                Label { Text("People") } icon: { MuesliIcon(.users, size: MuesliTheme.glyphMedium) }
-            }
-        } label: {
-            MuesliScopeChipLabel(title: showsMeetings
-                                 ? (appState.selectedFolderID == nil ? "All meetings" : currentScopeName)
-                                 : appState.meetingsActivity.label)
+            },
+        ]
+        for folder in appState.folders {
+            let title = MeetingsListLogic.folderPath(folder.id, folders: appState.folders) ?? folder.name
+            let chosen = showsMeetings && appState.selectedFolderID == folder.id
+            meetingRows.append(MuesliAction(id: "scope-folder-\(folder.id)", title: title, symbol: "folder",
+                                            mark: chosen ? .on : .off) {
+                appState.meetingsActivity = .meetings
+                controller.showMeetingsHome(folderID: folder.id)
+            })
         }
-        .muesliScopeChip()
-        .help("Choose which meetings or activity to show, and how to group them")
-        .accessibilityLabel("Meetings scope")
+        sections.append(MuesliActionSection(id: "meetings-scope", actions: meetingRows, kind: .radio))
+        sections.append(MuesliActionSection(id: "activity-scope", title: "Activity",
+                                            actions: MeetingsActivityScope.activities.map { activity in
+            MuesliAction(id: "activity-\(activity.rawValue)", title: activity.label, symbol: activity.symbol,
+                         mark: appState.meetingsActivity == activity ? .on : .off) {
+                appState.meetingsActivity = activity
+            }
+        }, kind: .radio))
+        if appState.showsDeviceOriginFilter {
+            sections.append(MuesliActionSection(id: "sources-scope", title: "Sources",
+                                                actions: RecordOriginFilter.allCases.map { origin in
+                let chosen = MeetingsListLogic.marksSource(origin, current: appState.meetingOriginFilter,
+                                                           showsMeetings: showsMeetings)
+                return MuesliAction(id: "source-\(origin.rawValue)",
+                                    title: origin == .all ? "All sources" : origin.label,
+                                    symbol: "iphone.and.arrow.forward", mark: chosen ? .on : .off) {
+                    appState.meetingsActivity = .meetings
+                    controller.filterMeetings(origin: origin)
+                }
+            }, kind: .radio))
+        }
+        if showsMeetings {
+            sections.append(MuesliActionSection(id: "grouping-scope", title: "Group by",
+                                                actions: MeetingsGrouping.allCases.map { option in
+                let disabled = option == .folder && MeetingsListLogic.groupingUnavailable(folders: appState.folders)
+                return MuesliAction(id: "group-\(option.rawValue)", title: option.label, symbol: option.symbol,
+                                    isEnabled: !disabled, mark: effectiveGrouping == option ? .on : .off) {
+                    grouping = option
+                }
+            }, kind: .radio))
+        }
+        sections.append(MuesliActionSection(id: "people-scope", actions: [
+            MuesliAction(id: "scope-people", title: "People", symbol: "users") {
+                chrome.showsPeople = true
+            },
+        ]))
+        return sections
     }
 
     // MARK: - 3. LIST

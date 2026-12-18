@@ -175,35 +175,32 @@ struct MuesliTableSortChip<Key: Hashable>: View {
 
     private var active: MuesliTableColumn<Key>? { columns.first { $0.key == activeKey } }
 
-    var body: some View {
-        MuesliPanelButton(title: label, sections: sections) {
-            MuesliScopeChipLabel(title: compact ? compactLabel : label)
-                .muesliPanelChip()
+    private var sections: [MuesliActionSection] {
+        var sections: [MuesliActionSection] = [MuesliActionSection(id: "sort-key", title: "Sort by", actions: columns.filter(\.isSortable).map { column in
+            MuesliAction(id: "sort-\(column.key)", title: column.title, symbol: "arrow.up.arrow.down",
+                         mark: column.key == activeKey ? .on : .off) {
+                // A new column starts in its own first direction, as a header click does.
+                onSelect(column.key, column.key == activeKey ? ascending : column.defaultAscending)
+            }
+        }, kind: .radio)]
+        if let active, let style = active.sortStyle {
+            sections.append(MuesliActionSection(id: "sort-order", title: "Order", actions: [
+                MuesliAction(id: "sort-ascending", title: style.title(ascending: true), symbol: "arrow.up",
+                             mark: ascending ? .on : .off) { onSelect(activeKey, true) },
+                MuesliAction(id: "sort-descending", title: style.title(ascending: false), symbol: "arrow.down",
+                             mark: !ascending ? .on : .off) { onSelect(activeKey, false) },
+            ], kind: .radio))
         }
-        .help("Sort the table. \(label)")
+        return sections
     }
 
-    /// The chip and the keyboard panel share choices, including the current direction.
-    var sections: [MuesliActionSection] {
-        let options = columns.filter(\.isSortable).enumerated().map { index, column in
-            let current = column.key == activeKey
-            return MuesliAction(id: "sort-\(index)", title: column.title,
-                                symbol: current ? "checkmark" : "circle", isChosen: current) {
-                onSelect(column.key, current ? ascending : column.defaultAscending)
-            }
+    var body: some View {
+        MuesliMenuTrigger(itemID: "table-sort-" + label, title: label, sections: sections,
+                          keepsSectionTitles: true, help: "Sort the table. \(label)", variant: .list) {
+            MuesliScopeChipLabel(title: compact ? compactLabel : label)
+                .muesliScopeChip()
         }
-        var result = [MuesliActionSection(id: "sort-options", title: "Sort by", actions: options)]
-        if let style = active?.sortStyle {
-            let orders = [true, false].map { direction in
-                let current = direction == ascending
-                return MuesliAction(id: "sort-order-\(direction)", title: style.title(ascending: direction),
-                                    symbol: current ? "checkmark" : "circle", isChosen: current) {
-                    onSelect(activeKey, direction)
-                }
-            }
-            result.append(MuesliActionSection(id: "sort-order", title: "Order", actions: orders))
-        }
-        return result
+        .accessibilityLabel(label)
     }
 
     private var compactLabel: String {

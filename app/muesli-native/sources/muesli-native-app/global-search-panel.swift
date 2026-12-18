@@ -641,36 +641,39 @@ struct GlobalSearchPanel: View {
 
     // MARK: - Scope menu
 
-    /// The scope as a dropdown accessory of the search field, drawn like the Meetings scope menu,
-    /// with the order of the results under it. The People list has no order to choose.
+    /// The scope as a pull-down accessory of the search field, drawn like the Meetings scope
+    /// chip, with the order of the results under it. The People list has no order to choose.
     private var scopeMenu: some View {
         let current = GlobalSearchScope(request)
         let scopeTitle = current == .all ? "All kinds" : current.label
-        return Menu {
-            ForEach(GlobalSearchScope.options, id: \.self) { scope in
-                Button {
-                    request = scope.applied(to: request)
-                } label: {
-                    Label { Text(scope.label) } icon: { MuesliStoredIcon(symbol: scope == current ? "checkmark" : scope.symbol, size: MuesliTheme.glyphMedium) }
-                }
-                if scope == .all { Divider() }
+        var sections: [MuesliActionSection] = [
+            MuesliActionSection(id: "search-scope-all", actions: [
+                MuesliAction(id: "search-scope-all-row", title: GlobalSearchScope.all.label, symbol: GlobalSearchScope.all.symbol,
+                             mark: current == .all ? .on : .off) {
+                    request = GlobalSearchScope.all.applied(to: request)
+                },
+            ], kind: .radio),
+        ]
+        let kinds = GlobalSearchScope.options.filter { $0 != .all }
+        sections.append(MuesliActionSection(id: "search-scope-kinds", actions: kinds.map { scope in
+            MuesliAction(id: "search-scope-\(scope.label)", title: scope.label, symbol: scope.symbol,
+                         mark: scope == current ? .on : .off) {
+                request = scope.applied(to: request)
             }
-            if !showsPeopleList {
-                Section("Sort by") {
-                    ForEach(GlobalSearchSort.allCases, id: \.self) { sort in
-                        Button {
-                            model.sort = sort
-                        } label: {
-                            Label { Text(sort.rawValue) } icon: { MuesliStoredIcon(symbol: model.sort == sort ? "checkmark" : sort.symbol, size: MuesliTheme.glyphMedium) }
-                        }
-                    }
+        }, kind: .radio))
+        if !showsPeopleList {
+            sections.append(MuesliActionSection(id: "search-sort", title: "Sort by", actions: GlobalSearchSort.allCases.map { sort in
+                MuesliAction(id: "search-sort-\(sort.rawValue)", title: sort.rawValue, symbol: sort.symbol,
+                             mark: model.sort == sort ? .on : .off) {
+                    model.sort = sort
                 }
-            }
-        } label: {
-            MuesliScopeChipLabel(title: showsPeopleList ? scopeTitle : GlobalSearchSort.chipTitle(scope: scopeTitle, sort: model.sort))
+            }, kind: .radio))
         }
-        .muesliScopeChip()
-        .help("Choose what to search")
+        return MuesliMenuTrigger(itemID: "global-search.scope", title: "Search scope", sections: sections,
+                                 keepsSectionTitles: true, help: "Choose what to search", variant: .list) {
+            MuesliScopeChipLabel(title: showsPeopleList ? scopeTitle : GlobalSearchSort.chipTitle(scope: scopeTitle, sort: model.sort))
+                .muesliScopeChip()
+        }
         .accessibilityLabel("Search scope")
         .accessibilityValue(current.label)
     }

@@ -229,23 +229,16 @@ struct PeopleView: View {
         MuesliSearchBar(compactLayout ? "Search" : "Search people or emails…", text: $search, isFocused: $searchFocused,
                         accessibilityLabel: "Search people", accessibilityIdentifier: "people.search") {
             HStack(spacing: rem(6)) {
-                Menu {
-                    ForEach(PeopleScope.allCases) { option in
-                        Button {
-                            scope = option
-                        } label: {
-                            if scope == option {
-                                Label { Text(option.label) } icon: { MuesliIcon(.check, size: MuesliTheme.glyphMedium) }
-                            } else {
-                                Text(option.label)
-                            }
-                        }
-                    }
-                } label: {
+                MuesliMenuTrigger(itemID: "people.scope", title: "People scope",
+                                  sections: [MuesliActionSection(id: "people-scope", actions: PeopleScope.allCases.map { option in
+                                      MuesliAction(id: "people-scope-\(option.rawValue)", title: option.label, symbol: "person.2",
+                                                   mark: scope == option ? .on : .off) { scope = option }
+                                  }, kind: .radio)],
+                                  keepsSectionTitles: true,
+                                  help: "Show everyone, named voices or unnamed voices", variant: .list) {
                     MuesliScopeChipLabel(title: scope.label)
+                        .muesliScopeChip()
                 }
-                .muesliScopeChip()
-                .help("Show everyone, named voices or unnamed voices")
                 MuesliTableSortChip(columns: PeopleTable.columns, activeKey: sort.key,
                                     ascending: sort.ascending, compact: compactLayout) { key, ascending in
                     sort = PeopleSort(key: key, ascending: ascending)

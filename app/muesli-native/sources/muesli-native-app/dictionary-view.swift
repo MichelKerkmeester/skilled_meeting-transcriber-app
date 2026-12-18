@@ -198,23 +198,19 @@ struct DictionaryView: View {
 
     private func searchRow(_ state: ListState, compact: Bool) -> some View {
         let scope = DictionaryListLogic.scopeLabel(browser.query, tagCounts: state.tagCounts)
-        let filters = filterActions(tagCounts: state.tagCounts).filter { $0.id != "sort" }
-        var sections = filters.flatMap { $0.children ?? [] }
-        if DictionaryListLogic.hasFilters(browser.query) {
-            sections.append(MuesliActionSection(id: "clear", actions: [clearFiltersAction]))
-        }
         return MuesliSearchBar(DictionaryListLogic.searchPlaceholder(total: state.words.count), text: $browser.query.search,
                         isFocused: $searchFocused, accessibilityLabel: "Search words and replacements",
                         accessibilityIdentifier: "dictionary.search") {
-            MuesliPanelButton(title: "Filter words, \(scope)", sections: sections) {
+            MuesliMenuTrigger(itemID: "dictionary.scope", title: "Filter words, \(scope)",
+                              sections: scopedSections(state), keepsSectionTitles: true,
+                              help: "Filter by replacement, threshold or tag", variant: .list) {
                 ViewThatFits(in: .horizontal) {
-                    if !compact { MuesliScopeChipLabel(title: scope).muesliPanelChip() }
+                    if !compact { MuesliScopeChipLabel(title: scope).muesliScopeChip() }
                     MuesliIcon(.funnelSimple, size: MuesliTheme.glyphSmall)
                         .foregroundStyle(MuesliTheme.textSecondary)
-                        .muesliPanelChip()
+                        .muesliScopeChip()
                 }
             }
-            .help("Filter by replacement, threshold or tag")
             if DictionaryListLogic.hasFilters(browser.query) {
                 // One click back to every word, as the chip's own menu needs two.
                 Button {
@@ -242,6 +238,49 @@ struct DictionaryView: View {
                             ascending: browser.query.sort.ascending, compact: compact) { key, ascending in
             browser.query.sort = DictionarySort(key: key, ascending: ascending)
         }
+    }
+
+    /// The filter chip's sections: Show, Tag, Threshold, then Clear filters when a filter is on.
+    private func scopedSections(_ state: ListState) -> [MuesliActionSection] {
+        var sections: [MuesliActionSection] = [
+            MuesliActionSection(id: "dictionary-show", title: "Show", actions: DictionaryReplacementFilter.allCases.map { filter in
+                MuesliAction(id: "show-\(filter.rawValue)", title: filter.title, symbol: "line.3.horizontal.decrease",
+                             mark: browser.query.replacement == filter ? .on : .off) {
+                    browser.query.replacement = filter
+                }
+            }, kind: .radio),
+        ]
+        let shownTag = DictionaryBrowser.displayedTagFilter(browser.query.tag, tagCounts: state.tagCounts)
+        var tagRows: [MuesliAction] = [
+            MuesliAction(id: "tag-all", title: "All tags", symbol: "tag", mark: shownTag == .all ? .on : .off) {
+                browser.query.tag = .all
+            },
+            MuesliAction(id: "tag-untagged", title: "Untagged", symbol: "tag", mark: shownTag == .untagged ? .on : .off) {
+                browser.query.tag = .untagged
+            },
+        ]
+        for entry in state.tagCounts {
+            tagRows.append(MuesliAction(id: "tag-\(entry.tag)", title: "\(entry.tag) (\(entry.count))", symbol: "tag",
+                                        mark: shownTag == .tag(entry.tag) ? .on : .off) {
+                browser.query.tag = .tag(entry.tag)
+            })
+        }
+        sections.append(MuesliActionSection(id: "dictionary-tag", title: "Tag", actions: tagRows, kind: .radio))
+        sections.append(MuesliActionSection(id: "dictionary-threshold", title: "Threshold",
+                                            actions: DictionaryThresholdFilter.allCases.map { filter in
+            MuesliAction(id: "threshold-\(filter.rawValue)", title: filter.title, symbol: "slider.horizontal.3",
+                         mark: browser.query.threshold == filter ? .on : .off) {
+                browser.query.threshold = filter
+            }
+        }, kind: .radio))
+        if DictionaryListLogic.hasFilters(browser.query) {
+            sections.append(MuesliActionSection(id: "dictionary-clear", actions: [
+                MuesliAction(id: "clear-filters", title: "Clear filters", symbol: "x") {
+                    browser.query.clearFilters()
+                },
+            ]))
+        }
+        return sections
     }
 
     // MARK: - 5. TABLE
