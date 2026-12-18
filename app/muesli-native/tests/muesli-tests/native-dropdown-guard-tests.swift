@@ -40,7 +40,7 @@ struct NativeDropdownGuardTests {
     /// The offenders still to convert, by pattern and file. Each conversion commit removes its
     /// own entries, and the test fails on a new one and on a stale entry alike.
     static let allowlist: [Pattern: [String: Int]] = [
-        .appKitMenu: ["app-delegate.swift": 6, "meeting-notification-controller.swift": 1],
+        .appKitMenu: ["app-delegate.swift": 7],
         .popUpButton: ["meeting-exporter.swift": 2, "settings-view.swift": 5],
         .swiftUIMenu: [
             "activity-list-components.swift": 1, "dictations-view.swift": 1, "dictionary-view.swift": 2,

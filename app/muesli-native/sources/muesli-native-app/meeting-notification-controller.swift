@@ -563,37 +563,59 @@ final class MeetingNotificationController {
         }
     }
 
-    @objc private func handleChevronClick(_ sender: NSButton) {
-        let menu = NSMenu()
-        for action in splitButtonAlternatives {
-            let item = NSMenuItem(title: splitButtonActionLabels[action] ?? action.buttonLabel, action: Self.selector(for: action), keyEquivalent: "")
-            item.target = self
-            menu.addItem(item)
-        }
-        let modes = Self.captureModeMenuEntries(current: captureMode)
-        if !modes.isEmpty {
-            menu.addItem(.separator())
-            let heading = NSMenuItem(title: "Record as", action: nil, keyEquivalent: "")
-            heading.isEnabled = false
-            menu.addItem(heading)
-            for entry in modes {
-                let item = NSMenuItem(title: entry.title, action: #selector(handleCaptureModeChoice(_:)), keyEquivalent: "")
-                item.target = self
-                item.state = entry.isChecked ? .on : .off
-                item.representedObject = entry.mode.rawValue
-                item.image = MuesliGlyphImage.image(symbol: MeetingCaptureModeControl.symbol(for: entry.mode), size: 16)
-                item.toolTip = entry.mode.detail
-                menu.addItem(item)
+    /// The chevron's pull-down sections: the other join actions, then a Record as header with the
+    /// capture modes as a radio group. The prompt stays open when only the capture mode changes.
+    static func chevronMenuSections(alternatives: [MeetingJoinDefaultAction],
+                                    labels: [MeetingJoinDefaultAction: String],
+                                    current: MeetingCaptureMode?,
+                                    onAction: @escaping (MeetingJoinDefaultAction) -> Void,
+                                    onMode: @escaping (MeetingCaptureMode) -> Void) -> [MuesliActionSection] {
+        var sections: [MuesliActionSection] = []
+        let joinRows = alternatives.enumerated().map { index, action in
+            MuesliAction(id: "join-\(index)", title: labels[action] ?? action.buttonLabel, symbol: "video") {
+                onAction(action)
             }
         }
+        sections.append(MuesliActionSection(id: "join-actions", actions: joinRows))
+        let modes = captureModeMenuEntries(current: current)
+        if !modes.isEmpty {
+            sections.append(MuesliActionSection(id: "record-as", title: "Record as", actions: modes.map { entry in
+                MuesliAction(id: "mode-\(entry.mode.rawValue)", title: entry.title,
+                             symbol: MeetingCaptureModeControl.symbol(for: entry.mode),
+                             subtitle: entry.mode.detail,
+                             mark: entry.isChecked ? .on : .off) {
+                    onMode(entry.mode)
+                }
+            }, kind: .radio))
+        }
+        return sections
+    }
 
-        menu.popUp(positioning: nil, at: NSPoint(x: 0, y: sender.bounds.height + 4), in: sender)
+    @objc private func handleChevronClick(_ sender: NSButton) {
+        let sections = Self.chevronMenuSections(
+            alternatives: splitButtonAlternatives, labels: splitButtonActionLabels, current: captureMode,
+            onAction: { [weak self] action in self?.performJoinAction(action) },
+            onMode: { [weak self] mode in self?.applyCaptureMode(mode) }
+        )
+        guard !sections.isEmpty else { return }
+        let triggerRect = sender.window?.convertToScreen(sender.convert(sender.bounds, to: nil))
+            ?? sender.convert(sender.bounds, to: nil)
+        let request = MuesliMenuPanelRequest(title: "More join options", sections: sections, variant: .list,
+                                             width: 220, keepsSectionTitles: true)
+        MuesliMenuPanelHost.shared.present(request, anchor: .list(trigger: triggerRect), parent: sender.window)
+    }
+
+    private func performJoinAction(_ action: MeetingJoinDefaultAction) {
+        switch action {
+        case .joinAndRecord: handleJoinAndRecord()
+        case .joinOnly: handleJoinOnly()
+        case .recordOnly: handleStartRecording()
+        }
     }
 
     /// Keeps the prompt open: the choice only changes how its join action records.
-    @objc private func handleCaptureModeChoice(_ sender: NSMenuItem) {
-        guard let raw = sender.representedObject as? String,
-              let mode = MeetingCaptureMode(rawValue: raw), mode != captureMode else { return }
+    private func applyCaptureMode(_ mode: MeetingCaptureMode) {
+        guard mode != captureMode else { return }
         captureMode = mode
         onCaptureModeChange?(mode)
         chevronButton?.toolTip = Self.chevronToolTip(

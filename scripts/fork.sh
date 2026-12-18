@@ -357,6 +357,7 @@ readonly TEST_FILTERS=(
   MenuPanelTriggerTests
   MenuContextV2Tests
   StatusPanelMenuTests
+  NotificationChevronMenuTests
 )
 
 run_checkers() {
