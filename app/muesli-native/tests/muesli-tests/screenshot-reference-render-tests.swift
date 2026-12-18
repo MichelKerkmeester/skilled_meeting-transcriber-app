@@ -213,146 +213,23 @@ final class Fixture {
 
     var appState: AppState { controller.appState }
 
-    /// Fixed dates in the past, so no row reads as upcoming and grouping is stable within a day.
-    static let base = Date(timeIntervalSince1970: 1_760_000_000)
-
-    static let meetingTitles = [
-        "Zorvane quarterly planning", "Quillet design review", "Brennix Labs onboarding",
-        "Telodo roadmap sync", "Fen-Karu launch retro", "Silparth hiring loop",
-    ]
-
-    static let people = ["Avery Quinn", "Jordan Vale", "Sam Ortega"]
-
-    /// A long invented attendee list, as a calendar invite with bare addresses gives it.
-    static let manyPeople = [
-        "Avery Quinn", "jordan.vale@example.com", "sam_ortega@example.com", "riley.park@example.com",
-        "Casey Moreno", "drew.lindqvist@example.com", "morgan.tate@example.com", "Harper Ines",
-    ]
-
-    /// Notes long enough to run past the pane, with every block the meeting page draws.
-    static let longNotes = """
-    ## Summary
-    The team agreed to ship the **Quillet beta** on Friday and to collect feedback for *two weeks*.
-
-    > Ship to the design partners first, then widen once the export path is settled.
-
-    ## Decisions
-    - Ship the beta to the design partners first.
-    - Keep the old export path until the migration finishes.
-      - Revisit after the second feedback round.
-    - Hold the pricing page until legal signs off.
-
-    ## Action items
-    - [ ] Avery drafts the release note.
-    - [x] Jordan checks the dictionary import on a clean install.
-    - [ ] Sam books the partner calls for next week.
-    - [ ] Riley updates the onboarding checklist.
-
-    ## Open questions
-    1. Does the export path need a deprecation notice?
-    2. Who owns the partner feedback board?
-
-    ## Next steps
-    The next review is on Thursday. **Bring the partner list** and the first crash numbers.
-    The store page copy is final; the screenshots are still in review and need one more pass.
-    """
-
-    /// Notes that use every block and inline form a model summary emits, so one picture shows
-    /// how each reads: setext and all six heading levels, rules, the three bullet markers and
-    /// their checkboxes, nested ordered and unordered lists, a table with aligned columns, an
-    /// escaped pipe, a line break and a long cell, fenced code that stays verbatim, a quote that
-    /// holds a list and a checkbox, a hard break, and a loose list item whose paragraph and code
-    /// sit under its text.
-    static let fullMarkdownNotes = """
-    Launch plan
-    ===========
-    The team agreed to ship the **Quillet beta** on Friday, keep the *old export path* for ***two weeks*** and drop ~~the pricing page~~ for now.
-    See [the rollout doc](https://example.com/rollout), run `muesli-cli meetings list` and check ![the launch chart](https://example.com/chart.png).
-    The first line ends with a hard break\\
-    and this line follows it directly.
-
-    Partner rollout
-    ---------------
-    ### Scope
-    #### Platforms
-    ##### Builds
-    ###### Notes on builds
-
-    ---
-
-    ## Decisions
-    * Ship the beta to the design partners first.
-      * Keep the old export path until the migration finishes.
-        1. Revisit after the second feedback round.
-        2. Close the path once the numbers hold.
-    + Hold the pricing page until legal signs off.
-
-    ## Action items
-    * [ ] Avery drafts the release note.
-    + [x] Jordan checks the dictionary import on a clean install.
-    - [ ] Sam books the partner calls for next week.
-      - [ ] Riley updates the onboarding checklist.
-
-    1. Freeze the build.
-
-       Hold every merge until the partners sign off.
-    1. Send it to the partners.
-       ```
-       muesli-cli meetings list --limit 5
-       ```
-    1. Collect the crash numbers.
-
-    ***
-
-    ## Numbers
-    | Area | Owner | Status | Crash rate |
-    | :--- | :---: | :--- | ---: |
-    | Export | Avery | **On track** | 0.4% |
-    | Import | Jordan | Needs the `a|b` fix<br>then a rerun | 1.2% |
-    | Sync \\| Backup | Sam | ~~Blocked~~ Ready | 0.0% |
-    | Onboarding | Riley | A long cell that wraps, because the checklist has many steps and the partner list is still growing | 2.1% |
-
-    ```swift
-    let beta = Release<Build>(name: "Quillet", day: .friday)
-    beta.ship(to: partners) // stays **verbatim**, no markdown here
-    ```
-
-    ~~~
-    | not | a | table |
-    - not a list
-    ~~~
-
-    > Ship to the design partners first, then widen once the export path is settled.
-    > - Do the partners still need the old export path?
-    > - [ ] Confirm the crash budget before the second round.
-
-    ___
-
-    ## Next steps
-    The next review is on Thursday. **Bring the partner list** and the first crash numbers.
-    """
+    /// Invented calendar reader shared with the preview sample library.
+    static var calendarReader: CalendarReader { SampleLibrary.calendarReader }
 
     /// The open meeting with the full markdown notes, as the pane is given it.
     var fullMarkdownMeeting: MeetingRecord? {
         guard let meeting = meeting(openMeetingID) else { return nil }
         return MeetingRecord(id: meeting.id, title: meeting.title, startTime: meeting.startTime,
                              durationSeconds: meeting.durationSeconds, rawTranscript: meeting.rawTranscript,
-                             formattedNotes: Self.fullMarkdownNotes, wordCount: meeting.wordCount, folderID: nil,
+                             formattedNotes: SampleLibrary.fullMarkdownNotes, wordCount: meeting.wordCount, folderID: nil,
                              status: .completed, selectedTemplateName: "Product sync")
     }
 
     /// Opens the open meeting's page with the full markdown notes in place of its own.
     func openFullMarkdown() {
-        try? store.updateMeetingNotes(id: openMeetingID, formattedNotes: Self.fullMarkdownNotes)
+        try? store.updateMeetingNotes(id: openMeetingID, formattedNotes: SampleLibrary.fullMarkdownNotes)
         showsFullMarkdown = true
         open(meeting: openMeetingID)
-    }
-
-    /// A steady swell for a waveform picture, the same shape the synthetic recording has.
-    static let waveformPeaks: [UInt8] = (0..<240).map { index in
-        let time = Double(index) / 8
-        let envelope = 0.15 + 0.6 * abs(sin(time * 0.9)) * (0.5 + 0.5 * sin(time * 3.1))
-        return UInt8(min(255, envelope * 290))
     }
 
     /// The open meeting with the long notes, as the pane is given it.
@@ -360,295 +237,31 @@ final class Fixture {
         guard let meeting = meeting(openMeetingID) else { return nil }
         return MeetingRecord(id: meeting.id, title: meeting.title, startTime: meeting.startTime,
                              durationSeconds: meeting.durationSeconds, rawTranscript: meeting.rawTranscript,
-                             formattedNotes: Self.longNotes, wordCount: meeting.wordCount, folderID: nil,
+                             formattedNotes: SampleLibrary.longNotes, wordCount: meeting.wordCount, folderID: nil,
                              status: .completed, selectedTemplateName: "Product sync")
     }
 
-    static let dictationTexts = [
-        "Send the Quillet review notes to the design channel before the afternoon sync.",
-        "Remind the Telodo team that the roadmap draft is ready for comments.",
-        "Book a room for the Fen-Karu retro and add the launch metrics to the agenda.",
-        "Draft a short reply to Brennix Labs about the onboarding timeline.",
-        "Move the Silparth interview to Thursday and share the scorecard.",
-        "Write down the three open questions from the Zorvane planning call.",
-        "Check whether the vendor contract renews at the end of the quarter.",
-        "Summarize the dictionary import results for the weekly update.",
-    ]
-
-    /// Calendars under invented accounts, in the colors of the calendar app's defaults.
-    static let calendars: [AvailableCalendar] = [
-        AvailableCalendar(id: "fixture-work", title: "Work", sourceTitle: "Fixture account",
-                          colorHex: "#2B7DE9", typeLabel: "CalDAV"),
-        AvailableCalendar(id: "fixture-team", title: "Team", sourceTitle: "Fixture account",
-                          colorHex: "#59D499", typeLabel: "CalDAV"),
-        AvailableCalendar(id: "fixture-holidays", title: "Holidays", sourceTitle: "Subscribed Calendars",
-                          colorHex: "#FF9500", typeLabel: "Subscription"),
-    ]
-
-    static let calendarReader = CalendarReader(
-        availableCalendars: { calendars },
-        upcomingEvents: { _, _, _, _ in [] }
-    )
-
-    static func fixedID(_ index: Int) -> UUID {
-        UUID(uuidString: String(format: "00000000-0000-0000-0000-%012d", index))!
-    }
-
-    static let promptOnlyTemplateID = "fixture-template-follow-up"
-    static let structuredTemplateID = "fixture-template-structured"
-
-    static let promptOnlyTemplate = CustomMeetingTemplate(
-        id: promptOnlyTemplateID,
-        name: "Fixture Follow-up",
-        prompt: "Write a short follow-up with a brief summary and the next steps.",
-        icon: "message.fill"
-    )
-
-    /// Invented instructions in the shape of a real instruction-only template: one level-two
-    /// heading, then level-three headings, of which only three have a model placeholder.
-    static let headedTemplatePrompt = """
-    Use this structure exactly:
-
-    ## Fixture Summary
-    A short overview of the fixture meeting.
-
-    ### In Short
-    - Three short bullets.
-
-    ### Action Items
-    - [ ] Owner and task.
-
-    ### Discussion Points
-    - What was discussed.
-
-    ### Decisions Made
-    - What was decided.
-
-    ### Notable Quotes
-    - One or two lines.
-    """
-
-    static let structuredTemplate = CustomMeetingTemplate(
-        id: structuredTemplateID,
-        name: "Fixture Structured Review",
-        prompt: "Summarise the meeting using the structured skeleton below.",
-        icon: "checklist",
-        skeleton: "# {{title}}\n\nDate: {{date}}\nAttendees: {{attendees}}\n\n## Summary\n{{summary}}\n\n## Action Items\n{{action_items}}\n\n## Decisions\n{{decisions}}\n"
-    )
-
-    static let dictionaryWords: [CustomWord] = [
-        CustomWord(id: fixedID(1), word: "Zorvane", replacement: nil, addedAt: base, tags: ["Clients"]),
-        CustomWord(id: fixedID(2), word: "quillet", replacement: "Quillet", matchingThreshold: 0.92, addedAt: base.addingTimeInterval(10), tags: ["Product", "Clients"]),
-        CustomWord(id: fixedID(3), word: "brenix labs", replacement: "Brennix Labs", addedAt: base.addingTimeInterval(20)),
-        CustomWord(id: fixedID(4), word: "Telodo", replacement: nil, matchingThreshold: 0.78, addedAt: base.addingTimeInterval(30), tags: ["Team"]),
-        CustomWord(id: fixedID(5), word: "fenkaru", replacement: "Fen-Karu", addedAt: base.addingTimeInterval(40), tags: ["Product", "Team", "Clients"]),
-        CustomWord(id: fixedID(6), word: "Silparth", replacement: nil, addedAt: base.addingTimeInterval(50)),
-    ]
-
-    static let notes = """
-    ## Summary
-    The team agreed to ship the Quillet beta on Friday and to collect feedback for two weeks.
-
-    ## Decisions
-    - Ship the beta to the design partners first.
-    - Keep the old export path until the migration finishes.
-
-    ## Action items
-    - [ ] Avery drafts the release note.
-    - [x] Jordan checks the dictionary import on a clean install.
-    """
-
-    static let transcript = """
-    [00:00:05] You: Thanks for joining, the goal today is to agree on the beta date.
-    [00:00:14] Speaker 1: Friday works if the export path stays as it is.
-    [00:00:31] You: Then we keep it until the migration finishes.
-    [00:00:48] Speaker 1: I will draft the release note and send it around.
-    [00:01:02] You: Great, and someone checks the dictionary import on a clean install.
-    [00:01:15] Speaker 2: I can take that one, I still have a clean machine from last week.
-    [00:01:29] You: Perfect. Anything else before we close?
-    [00:01:36] Speaker 1: Only that the partner list needs a final check.
-    """
-
-    /// A saved transcript as an import or a hand edit can leave it: written names as labels,
-    /// two turns run together in one line, and a line with no speaker at all.
-    static let mixedTranscript = """
-    [00:00:05] You: Thanks for joining, the goal today is to agree on the beta date.
-    [00:00:14] Speaker 1: Friday works if the export path stays as it is.
-    [00:00:31] Avery Lund: Then we keep it until the migration finishes. Jordan Vale: Agreed, I will note it.
-    [00:00:48] Jordan Vale: The release note goes out on Thursday.
-    the partner list still needs a final check
-    """
-
-    static let liveTranscript = """
-    [00:00:04] You: Let us start with the launch checklist.
-    [00:00:11] Others: The store page copy is final, the screenshots are still in review.
-    [00:00:23] You: Then the screenshots are the one open item.
-    """
-
-    private init(controller: MuesliController, store: DictationStore, support: URL) {
-        self.controller = controller
-        self.store = store
-        self.support = support
+    private init(library: SampleLibrary) {
+        self.controller = library.controller
+        self.store = library.store
+        self.support = library.support
+        self.openMeetingID = library.openMeetingID
+        self.transcriptMeetingID = library.transcriptMeetingID
+        self.playerMeetingID = library.playerMeetingID
+        self.recordingMeetingID = library.recordingMeetingID
+        self.processingMeetingID = library.processingMeetingID
+        self.recordingPath = library.recordingPath
     }
 
     static func make(empty: Bool = false) throws -> Fixture {
-        _ = NSApplication.shared
         let support = FileManager.default.temporaryDirectory
             .appendingPathComponent("muesli-screenshot-render-\(UUID().uuidString)", isDirectory: true)
-        try FileManager.default.createDirectory(at: support, withIntermediateDirectories: true)
-        let store = DictationStore(databaseURL: support.appendingPathComponent("muesli.db"))
-        try store.migrateIfNeeded()
-        let configStore = makeTestConfigStore(supportDirectory: support)
-        configStore.save(AppConfig())
-        let controller = MuesliController(
-            runtime: RuntimePaths(repoRoot: support, menuIcon: nil, appIcon: nil, bundlePath: nil),
-            dictationStore: store,
-            configStore: configStore
+        let library = try SampleLibrary.make(
+            support: support,
+            vault: TestCredentialVault.forDirectory(support),
+            empty: empty
         )
-        // Invented calendars and no events, so no picture reads this Mac's calendars or accounts.
-        controller.calendarReader = Self.calendarReader
-        let fixture = Fixture(controller: controller, store: store, support: support)
-        if !empty { try fixture.seed() }
-        controller.updateConfig {
-            $0.customWords = empty ? [] : Self.dictionaryWords
-            $0.dictionarySuggestions = []
-            $0.agentTerminalFolder = "/private/tmp/synthetic-agent-folder"
-            $0.agentTerminalSkillFolder = "/private/tmp/synthetic-skill-folder"
-        }
-        DictionaryBrowserState.shared.query = DictionaryQuery()
-        return fixture
-    }
-
-    private func seed() throws {
-        let folderID = try store.createFolder(name: "Client projects")
-        var ids: [Int64] = []
-        for (index, title) in Self.meetingTitles.enumerated() {
-            let start = Self.base.addingTimeInterval(Double(index) * -86_400 - 3_600)
-            let id = try store.insertMeeting(
-                title: title,
-                calendarEventID: nil,
-                startTime: start,
-                endTime: start.addingTimeInterval(Double(25 + index * 5) * 60),
-                rawTranscript: Self.transcript,
-                // The fourth meeting has no notes, so it opens on its transcript.
-                formattedNotes: index == 3 ? "" : Self.notes,
-                micAudioPath: nil,
-                systemAudioPath: nil,
-                savedRecordingPath: nil,
-                folderID: index % 3 == 2 ? folderID : nil
-            )
-            ids.append(id)
-        }
-        openMeetingID = ids[0]
-        transcriptMeetingID = ids[3]
-
-        recordingPath = try Self.writeSyntheticRecording(in: support)
-        let playerStart = Self.base.addingTimeInterval(-7 * 86_400)
-        playerMeetingID = try store.insertMeeting(
-            title: "Orvel partner check-in",
-            calendarEventID: nil,
-            startTime: playerStart,
-            endTime: playerStart.addingTimeInterval(1_800),
-            rawTranscript: Self.transcript,
-            formattedNotes: Self.notes,
-            micAudioPath: nil,
-            systemAudioPath: nil,
-            savedRecordingPath: recordingPath
-        )
-
-        let recordingStart = Self.base.addingTimeInterval(600)
-        recordingMeetingID = try store.insertMeeting(
-            title: "Halvik launch standup",
-            calendarEventID: nil,
-            startTime: recordingStart,
-            endTime: recordingStart,
-            rawTranscript: "",
-            formattedNotes: "",
-            micAudioPath: nil,
-            systemAudioPath: nil
-        )
-        try store.updateMeetingStatus(id: recordingMeetingID, status: .recording)
-        try store.updateMeetingManualNotes(id: recordingMeetingID, manualNotes: "Launch checklist\n- Store page copy\n- Screenshots")
-
-        let processingStart = Self.base.addingTimeInterval(-2 * 3_600)
-        processingMeetingID = try store.insertMeeting(
-            title: "Vantor budget review",
-            calendarEventID: nil,
-            startTime: processingStart,
-            endTime: processingStart.addingTimeInterval(1_500),
-            rawTranscript: Self.transcript,
-            formattedNotes: "",
-            micAudioPath: nil,
-            systemAudioPath: nil
-        )
-        try store.updateMeetingStatus(id: processingMeetingID, status: .processing)
-
-        try seedPeople(meetingID: openMeetingID)
-
-        for (index, text) in Self.dictationTexts.enumerated() {
-            let start = Self.base.addingTimeInterval(Double(index) * -5_400)
-            _ = try store.insertDictation(
-                text: text,
-                durationSeconds: Double(6 + index),
-                targetAppName: ["Notes", "Mail", "Slack"][index % 3],
-                targetAppBundleID: ["com.example.notes", "com.example.mail", "com.example.chat"][index % 3],
-                startedAt: start,
-                endedAt: start.addingTimeInterval(Double(6 + index))
-            )
-        }
-    }
-
-    /// Invented people attached to the open meeting, each with one confirmed synthetic voice. The
-    /// second comes from a calendar invitation with an address, so the People table shows a name
-    /// it can edit beside one Contacts owns.
-    private func seedPeople(meetingID: Int64) throws {
-        for (index, name) in Self.people.enumerated() {
-            let email = index == 1 ? "jordan.vale@example.com" : nil
-            try store.attachMeetingParticipant(
-                meetingID: meetingID,
-                participant: MeetingParticipantDraft(
-                    participantIdentifier: email.map { "email:\($0)" } ?? "contact:fixture-\(index)",
-                    displayName: name,
-                    emailAddress: email
-                )
-            )
-            let personID = try #require(try store.searchMeetingPeople(query: name).first?.personID)
-            let label = "Speaker \(index + 1)"
-            _ = try store.insertSpeakerVoiceprints([
-                SpeakerVoiceprint(
-                    meetingID: meetingID,
-                    route: .system,
-                    speakerLabel: label,
-                    speakerKey: "system:\(index + 1)",
-                    embedding: [Float](repeating: 0.1 + Float(index) * 0.05, count: SpeakerVoiceprintModel.dimension),
-                    modelKey: SpeakerVoiceprintModel.currentKey,
-                    speechSeconds: 12 + Double(index) * 4,
-                    sampleStart: 5,
-                    sampleEnd: 17
-                )
-            ])
-            if index < 2 {
-                try store.confirmSpeaker(meetingID: meetingID, route: .system, label: label, personID: personID)
-            }
-        }
-    }
-
-    /// Thirty seconds of a swelling and fading tone, so the player has a waveform to draw.
-    static func writeSyntheticRecording(in folder: URL) throws -> String {
-        let url = folder.appendingPathComponent("synthetic-recording.wav")
-        let format = try #require(AVAudioFormat(standardFormatWithSampleRate: 16_000, channels: 1))
-        let file = try AVAudioFile(forWriting: url, settings: format.settings)
-        let frames = AVAudioFrameCount(16_000 * 30)
-        let buffer = try #require(AVAudioPCMBuffer(pcmFormat: format, frameCapacity: frames))
-        buffer.frameLength = frames
-        let samples = try #require(buffer.floatChannelData?[0])
-        for index in 0..<Int(frames) {
-            let time = Double(index) / 16_000
-            let envelope = 0.15 + 0.6 * abs(sin(time * 0.9)) * (0.5 + 0.5 * sin(time * 3.1))
-            samples[index] = Float(envelope * sin(2 * .pi * 220 * time))
-        }
-        try file.write(from: buffer)
-        return url.path
+        return Fixture(library: library)
     }
 
     /// Which registered item a reference picture right-clicks: the nth from the top, or the lowest.
@@ -711,7 +324,7 @@ final class Fixture {
         state.selectedSettingsTab = .general
         state.selectedModelsCategory = .dictation
         if showsFullMarkdown {
-            try? store.updateMeetingNotes(id: openMeetingID, formattedNotes: Self.notes)
+            try? store.updateMeetingNotes(id: openMeetingID, formattedNotes: SampleLibrary.notes)
             showsFullMarkdown = false
         }
         // The skills pictures' templates and hidden list would otherwise show on every later page.
@@ -846,8 +459,8 @@ final class Fixture {
     func seedTemplates() {
         seededTemplates = true
         _ = controller.updateConfig {
-            $0.customMeetingTemplates = [Self.promptOnlyTemplate, Self.structuredTemplate]
-            $0.defaultMeetingTemplateID = Self.structuredTemplateID
+            $0.customMeetingTemplates = [SampleLibrary.promptOnlyTemplate, SampleLibrary.structuredTemplate]
+            $0.defaultMeetingTemplateID = SampleLibrary.structuredTemplateID
         }
     }
 
@@ -935,13 +548,8 @@ final class Fixture {
     func addChatSkills() {
         addedChatSkills = true
         _ = controller.updateConfig {
-            $0.customMeetingTemplates = [
-                CustomMeetingTemplate(id: "fixture-meeting", name: "Meeting", prompt: "## Summary\n## Decisions\n## Action Items",
-                                      icon: "doc.text", summary: "Your general meeting summary layout.", origin: .made),
-                CustomMeetingTemplate(id: "fixture-daily", name: "Daily", prompt: "## Yesterday\n## Today\n## Blockers",
-                                      icon: "sun.max", summary: "Your daily stand-up summary layout.", origin: .imported),
-            ]
-            $0.chatHiddenSkillIDs = ["template-hiring"]
+            $0.customMeetingTemplates = SampleLibrary.chatSkillTemplates
+            $0.chatHiddenSkillIDs = SampleLibrary.chatHiddenSkillIDs
         }
     }
 
@@ -960,21 +568,11 @@ final class Fixture {
         }
     }
 
-    /// Invented questions for the saved chats of the Chat list pictures.
-    static let chatQuestions = [
-        "What is still open after the planning meeting?", "Who owns the onboarding checklist?",
-        "Summarise this week's decisions", "Draft the follow-up for the Quillet design review",
-        "Which risks came up in the Telodo roadmap sync?", "What did the Brennix Labs team ask for?",
-        "List the hiring loop feedback for Silparth", "When is the Fen-Karu launch retro due?",
-        "What changed in the quarterly planning budget?", "Who presents at the next design review?",
-        "Compare the two planning sessions", "Which action items are overdue?",
-    ]
-
     /// Saves one answered chat per question, each `daysApart` days older than the one before, and
     /// leaves the Chat page on its list. The list's now is the fixture's fixed day, so the
     /// pictures read the same on every run.
     func saveChats<Questions: Sequence<String>>(_ questions: Questions, daysApart: Double) {
-        let now = Self.base
+        let now = SampleLibrary.base
         todayNow = now
         do {
             for (index, question) in questions.enumerated() {
@@ -1011,7 +609,7 @@ final class Fixture {
     /// Opens one meeting's page.
     func open(meeting id: Int64) {
         // The fixture day, so the meetings column beside the page groups by Today and Yesterday.
-        todayNow = Self.base.addingTimeInterval(1_800)
+        todayNow = SampleLibrary.base.addingTimeInterval(1_800)
         appState.selectedTab = .meetings
         appState.selectedMeetingID = id
         appState.meetingsNavigationState = .document(id)
@@ -1056,23 +654,23 @@ final class Fixture {
     /// The fixture day as the Meetings list sees it: half an hour after the base moment, with
     /// the morning's two meetings done and the launch standup recording.
     func showToday() {
-        todayNow = Self.base.addingTimeInterval(1_800)
+        todayNow = SampleLibrary.base.addingTimeInterval(1_800)
         show(.meetings)
     }
 
     /// The Meeting Now overlay states from invented fixtures: before its start, after its start
     /// and an event without a link, each with a frozen moment so the countdown reads the same.
     func showMeetingNowOverlay(started: Bool, noLink: Bool = false) {
-        let now = Self.base
+        let now = SampleLibrary.base
         todayNow = now
         show(.meetings)
         let start = started ? now.addingTimeInterval(-120) : now.addingTimeInterval(42)
-        let attendees = Self.people.compactMap { name in
+        let attendees = SampleLibrary.people.compactMap { name in
             CalendarAttendee(identifier: "fixture-\(name)", displayName: name, emailAddress: nil)
         }
         let event = UnifiedCalendarEvent(
             id: "fixture-meeting-now",
-            title: "Quillet design review",
+            title: SampleLibrary.meetingTitles[1],
             startDate: start,
             endDate: start.addingTimeInterval(1_800),
             isAllDay: false,
@@ -1093,7 +691,7 @@ final class Fixture {
 
     /// Calendar events later on the drawn day, counted from the fixture's now.
     func seedTodayEvents() {
-        let now = todayNow ?? Self.base
+        let now = todayNow ?? SampleLibrary.base
         let titles = ["Quillet weekly sync", "Brennix Labs intro call", "Telodo planning review"]
         appState.upcomingCalendarEvents = titles.enumerated().map { index, title in
             let start = now.addingTimeInterval(Double(index) * 4_500 + 2_700)
@@ -1119,7 +717,7 @@ final class Fixture {
             startTime: start,
             endTime: start.addingTimeInterval(minutes * 60),
             rawTranscript: "",
-            formattedNotes: status == .noteOnly ? "" : Self.notes,
+            formattedNotes: status == .noteOnly ? "" : SampleLibrary.notes,
             micAudioPath: nil,
             systemAudioPath: nil,
             savedRecordingPath: nil,
@@ -1138,7 +736,7 @@ final class Fixture {
     /// line.
     func showFinishedDay(_ meetings: [(title: String, minutesAgo: Double, minutes: Double, status: MeetingStatus)]) {
         let calendar = Calendar.current
-        let day = calendar.startOfDay(for: Self.base.addingTimeInterval(2 * 86_400))
+        let day = calendar.startOfDay(for: SampleLibrary.base.addingTimeInterval(2 * 86_400))
         let now = day.addingTimeInterval(15 * 3_600)
         todayNow = now
         show(.meetings)
@@ -1163,7 +761,7 @@ final class Fixture {
 
     /// A day with nothing on it, three days after the fixture meetings, and one event the next morning.
     func showQuietDay() {
-        let now = Self.base.addingTimeInterval(3 * 86_400)
+        let now = SampleLibrary.base.addingTimeInterval(3 * 86_400)
         todayNow = now
         show(.meetings)
         let tomorrow = Calendar.current.startOfDay(for: now).addingTimeInterval(86_400 + 9.5 * 3_600)
@@ -1192,20 +790,20 @@ final class Fixture {
     /// day: recent meetings across the last eight weeks in every folder, an empty folder and a
     /// subfolder, with invented participants. Removed again by reset.
     func seedFolderBrowser() {
-        let now = Self.base.addingTimeInterval(1_800)
+        let now = SampleLibrary.base.addingTimeInterval(1_800)
         let top = ["Product launch", "Design reviews", "Hiring", "Archive"]
         for name in top where !appState.folders.contains(where: { $0.name == name && $0.parentID == nil }) {
             if let id = try? store.createFolder(name: name) { browserSeededFolderIDs.append(id) }
         }
         controller.syncAppState()
-        let clientID = appState.folders.first { $0.name == "Client projects" }?.id
+        let clientID = appState.folders.first { $0.name == SampleLibrary.clientFolderName }?.id
         var workshopID: Int64? = appState.folders.first { $0.name == "Workshops" }?.id
         if workshopID == nil, let clientID, let id = try? store.createFolder(name: "Workshops", parentID: clientID) {
             browserSeededFolderIDs.append(id)
             workshopID = id
         }
         let folder = { (name: String) -> Int64? in self.appState.folders.first { $0.name == name }?.id }
-        let people = ["Avery Quinn", "Jordan Vale", "Sam Ortega", "Riley Park", "Casey Moreno", "Harper Ines"]
+        let people = SampleLibrary.folderBrowserPeople
         func seed(_ title: String, minutesAgo: Double, minutes: Double, folderID: Int64?, with peopleCount: Int) {
             let start = now.addingTimeInterval(-minutesAgo * 60)
             guard let id = try? store.insertMeeting(
@@ -1260,7 +858,7 @@ final class Fixture {
     func showFolderBrowser(_ mode: FolderBrowserViewMode? = nil, folder: String? = nil,
                            selection: FolderBrowserItem? = nil, expanded: Set<Int64>? = nil,
                            query: String? = nil) {
-        todayNow = Self.base.addingTimeInterval(1_800)
+        todayNow = SampleLibrary.base.addingTimeInterval(1_800)
         seedFolderBrowser()
         browserRender = MeetingsFolderBrowserRenderState(view: mode, selection: selection, expanded: expanded, query: query)
         if let folder {
@@ -1314,7 +912,7 @@ final class Fixture {
         open(meeting: recordingMeetingID)
         appState.isMeetingRecording = true
         appState.liveMeetingTranscriptOwnerID = recordingMeetingID
-        appState.liveMeetingTranscript = Self.liveTranscript
+        appState.liveMeetingTranscript = SampleLibrary.liveTranscript
         appState.liveMeetingPartialOthers = "And the release note goes out"
         // Every live meeting records in a mode; the call is what a linked event starts in.
         liveCaptureMode(.call)
@@ -1333,7 +931,7 @@ final class Fixture {
     /// Opens the fifth seeded meeting, which no other shot opens, with a stored ledger of one
     /// switch from the call to the room.
     func openStoredCaptureModeMeeting() {
-        guard let id = appState.meetingRows.first(where: { $0.title == Self.meetingTitles[4] })?.id else { return }
+        guard let id = appState.meetingRows.first(where: { $0.title == SampleLibrary.meetingTitles[4] })?.id else { return }
         let segments = [MeetingCaptureModeSegment(mode: .call, start: 0, end: 720),
                         MeetingCaptureModeSegment(mode: .inPerson, start: 720, end: 2_700)]
         try? store.updateMeetingCaptureTrace(id: id, captureMode: .call,
@@ -1347,7 +945,7 @@ final class Fixture {
         let model = FloatingMeetingTranscriptModel()
         model.isPresented = true
         model.captureMode = MeetingCaptureModePresentation(mode: mode, notice: notice)
-        model.update(transcript: liveTranscript, partialYou: "", partialOthers: "And the release note goes out")
+        model.update(transcript: SampleLibrary.liveTranscript, partialYou: "", partialOthers: "And the release note goes out")
         return FloatingMeetingTranscriptPanelView(model: model, usesNotchBackground: false, onHoverChanged: { _ in },
                                                   onOpenNotes: {}, onDismiss: {}, onTogglePause: {},
                                                   onSetCaptureMode: { _ in })
@@ -1356,7 +954,7 @@ final class Fixture {
     /// Marks the second seeded meeting failed, so the column beside the open meeting shows a
     /// failed row next to the live and processing ones.
     func failSecondMeeting() {
-        guard let id = appState.meetingRows.first(where: { $0.title == Self.meetingTitles[1] })?.id else { return }
+        guard let id = appState.meetingRows.first(where: { $0.title == SampleLibrary.meetingTitles[1] })?.id else { return }
         try? store.updateMeetingStatus(id: id, status: .failed)
         failedMeetingID = id
         controller.syncAppState()
@@ -1573,6 +1171,30 @@ enum ScreenCatalog {
         "shortcuts", "about",
     ]
 
+    private static func processingTranscriptView() -> AnyView {
+        let options: [MeetingDocumentMode] = [.notes, .transcript]
+        let selection: Binding<MeetingDocumentMode> = .constant(.transcript)
+        let tabs = MuesliUnderlineTabs(
+            options: options,
+            selection: selection,
+            accessibilityLabel: "Notes or transcript",
+            title: { (mode: MeetingDocumentMode) -> String in mode == .notes ? "Notes" : "Transcript" },
+            shortcut: { (mode: MeetingDocumentMode) -> MuesliShortcut? in
+                mode == .notes ? MeetingDetailShortcuts.notes : MeetingDetailShortcuts.transcript
+            }
+        )
+        return AnyView(
+            VStack(alignment: .leading, spacing: MuesliTheme.spacing12) {
+                tabs
+                TranscriptPendingView(title: TranscriptPaneState.pendingTitle,
+                                      detail: TranscriptPaneState.processingDetail, fraction: nil)
+                    .frame(height: 300)
+            }
+            .padding(28)
+            .background(MuesliTheme.backgroundBase)
+        )
+    }
+
     static func shots(empty: Fixture) -> [ScreenshotReferenceRenderTests.Shot] {
         var shots: [ScreenshotReferenceRenderTests.Shot] = [
             page("01-meetings-list", "Meetings opening on its default Columns view at All meetings: column 1 with All meetings, Unfiled and the folders, the Up next row, day-grouped meeting rows with a folder chip, an avatar stack, the time and the length, the one-row header with the full path, the meta figure and the view switch, and the preview pane") { $0.showToday() },
@@ -1621,7 +1243,7 @@ enum ScreenCatalog {
             },
             page("01l-meetings-grouped-collapsed", "Meetings root in List view: the sortable header over Name, Latest, Last meeting, Meetings, Recorded and People, All meetings and Unfiled first, Client projects folded open to show Workshops, and the folder summary in the preview pane") { fixture in
                 fixture.showFolderBrowser(.list)
-                if let client = fixture.folderID("Client projects"), let workshops = fixture.folderID("Workshops") {
+                if let client = fixture.folderID(SampleLibrary.clientFolderName), let workshops = fixture.folderID("Workshops") {
                     fixture.browserRender?.selection = .folder(workshops)
                     fixture.browserRender?.expanded = [client]
                 }
@@ -1684,13 +1306,13 @@ enum ScreenCatalog {
             sheet("01e-meetings-pane-long-notes", "Meetings list detail pane: the Copy summary button beside the title, long notes drawn as markdown and scrolling under the pinned facts, a long people list folded to two names and a count",
                   width: 330, size: NSSize(width: 330, height: 760)) { fixture in
                 AnyView(MeetingsDetailPane(meeting: fixture.longNotesMeeting, event: nil, folders: [],
-                                           controller: fixture.controller, presetPeople: Fixture.manyPeople,
+                                           controller: fixture.controller, presetPeople: SampleLibrary.manyPeople,
                                            onCopySummary: { _ in true }))
             },
             sheet("01g-meetings-pane-markdown", "Meetings list detail pane: notes with every markdown block, headings of all six levels, rules, nested lists, checkboxes, a table and code",
                   width: 330) { fixture in
                 AnyView(MeetingsDetailPane(meeting: fixture.fullMarkdownMeeting, event: nil, folders: [],
-                                           controller: fixture.controller, presetPeople: Fixture.people,
+                                           controller: fixture.controller, presetPeople: SampleLibrary.people,
                                            onCopySummary: { _ in true }))
             },
             page("02-meetings-today", "All meetings with a recording, a processing meeting and three events coming up: the Up next row with its Join key and the live meeting as a Recording row") { fixture in
@@ -1737,18 +1359,18 @@ enum ScreenCatalog {
             page("02e-meetings-today-finished", "All meetings with two finished meetings today among the recording and processing rows") { fixture in
                 fixture.showToday()
                 fixture.seedTodayEvents()
-                fixture.seedTodayMeeting("Marrow intake review", start: Fixture.base.addingTimeInterval(-5_400),
+                fixture.seedTodayMeeting("Marrow intake review", start: SampleLibrary.base.addingTimeInterval(-5_400),
                                          minutes: 20, status: .noteOnly)
                 fixture.appState.isMeetingRecording = true
             },
             page("02f-meetings-today-finished-expanded", "All meetings with a finished meeting from today selected: its row on the selection plate in the Today group and its notes in the preview pane") { fixture in
                 fixture.showToday()
                 fixture.seedTodayEvents()
-                fixture.seedTodayMeeting("Marrow intake review", start: Fixture.base.addingTimeInterval(-5_400),
+                fixture.seedTodayMeeting("Marrow intake review", start: SampleLibrary.base.addingTimeInterval(-5_400),
                                          minutes: 20, status: .noteOnly)
                 fixture.appState.isMeetingRecording = true
                 fixture.finishedExpanded = true
-                if let id = fixture.appState.meetingRows.first(where: { $0.title == Fixture.meetingTitles[0] })?.id {
+                if let id = fixture.appState.meetingRows.first(where: { $0.title == SampleLibrary.meetingTitles[0] })?.id {
                     fixture.renderSelection = .today(.meeting(id))
                 }
             },
@@ -1774,7 +1396,7 @@ enum ScreenCatalog {
                 fixture.showToday()
                 fixture.seedTodayEvents()
                 fixture.seedTodayMeeting("Marrow quarterly planning and partner intake review across the product, design, research, sales and support teams",
-                                         start: Fixture.base.addingTimeInterval(-5_400), minutes: 20, status: .noteOnly)
+                                         start: SampleLibrary.base.addingTimeInterval(-5_400), minutes: 20, status: .noteOnly)
                 fixture.appState.isMeetingRecording = true
                 fixture.finishedExpanded = true
             },
@@ -1812,7 +1434,7 @@ enum ScreenCatalog {
             },
             sheet("04i-meeting-notes-reading-markdown", "Notes with every markdown block in the reading type, as quick notes and imported manual notes draw them off the page edge",
                   width: 640) { _ in
-                AnyView(MeetingNotesView(markdown: Fixture.fullMarkdownNotes).background(MuesliTheme.backgroundBase))
+                AnyView(MeetingNotesView(markdown: SampleLibrary.fullMarkdownNotes).background(MuesliTheme.backgroundBase))
             },
             page("04j-meeting-markdown", "A finished meeting whose notes use every markdown block: headings of all six levels, rules, nested lists, checkboxes, a table and code",
                  size: NSSize(width: window.width, height: 1500)) { $0.openFullMarkdown() },
@@ -1820,7 +1442,7 @@ enum ScreenCatalog {
             page("06-meeting-player", "A finished meeting with a saved recording and its player") { $0.open(meeting: $0.playerMeetingID) },
             sheet("06b-meeting-player-scrub", "The player waveform part way through, with the pointer scrubbing ahead and its time", width: 640) { _ in
                 AnyView(
-                    RecordingWaveformView(peaks: Fixture.waveformPeaks, progress: 0.4, duration: 1_800, presetHover: 0.62, onSeek: { _ in })
+                    RecordingWaveformView(peaks: SampleLibrary.waveformPeaks, progress: 0.4, duration: 1_800, presetHover: 0.62, onSeek: { _ in })
                         .frame(height: 44)
                         .padding(.horizontal, 12)
                         .padding(.top, 22)
@@ -1859,21 +1481,7 @@ enum ScreenCatalog {
                 fixture.openPanel = .actions
             },
             sheet("10b-meeting-processing-transcript", "The Transcript tab of a meeting being processed: the tabs and the waiting state, with no placeholder lines", width: 760) { _ in
-                AnyView(
-                    VStack(alignment: .leading, spacing: MuesliTheme.spacing12) {
-                        MuesliUnderlineTabs(
-                            options: [MeetingDocumentMode.notes, .transcript],
-                            selection: .constant(.transcript),
-                            accessibilityLabel: "Notes or transcript",
-                            title: { $0 == .notes ? "Notes" : "Transcript" },
-                            shortcut: { $0 == .notes ? MeetingDetailShortcuts.notes : MeetingDetailShortcuts.transcript }
-                        )
-                        TranscriptPendingView(title: TranscriptPaneState.pendingTitle, detail: TranscriptPaneState.processingDetail, fraction: nil)
-                            .frame(height: 300)
-                    }
-                    .padding(28)
-                    .background(MuesliTheme.backgroundBase)
-                )
+                processingTranscriptView()
             },
             page("11-search-results", "Search typed in the main window, the meetings and dictations that match") { fixture in
                 fixture.show(.meetings)
@@ -1888,19 +1496,19 @@ enum ScreenCatalog {
             page("12-people", "People as a Finder list: the scope and sort chips, the sortable header, the unnamed voice pinned in its amber group above the people, a Contacts name with its lock beside a calendar name with its email, and the action bar with Play on Space and Edit name on Return") { $0.show(.people) },
             page("12c-people-editing", "People with a name being edited in place and the first person's meetings folded out under the row: the field well with the caret, the bar offering Save on Return") { fixture in
                 fixture.show(.people)
-                let first = (try? fixture.store.searchMeetingPeople(query: Fixture.people[0]).first?.personID).flatMap { $0 }
-                let second = (try? fixture.store.searchMeetingPeople(query: Fixture.people[1]).first?.personID).flatMap { $0 }
+                let first = (try? fixture.store.searchMeetingPeople(query: SampleLibrary.people[0]).first?.personID).flatMap { $0 }
+                let second = (try? fixture.store.searchMeetingPeople(query: SampleLibrary.people[1]).first?.personID).flatMap { $0 }
                 fixture.peopleExpanded = first
                 fixture.peopleSelection = second.map(PeopleListLogic.personItemID)
                 // The edit opens on the stored name, so closing the shot renames nobody.
-                fixture.peopleEdit = second.map { PeopleInitialEdit(personID: $0, original: Fixture.people[1], text: Fixture.people[1]) }
+                fixture.peopleEdit = second.map { PeopleInitialEdit(personID: $0, original: SampleLibrary.people[1], text: SampleLibrary.people[1]) }
             },
             page("12d-people-200", "People at 200 percent zoom: Source, Email and Last met give way in that order, and Name, Meetings and Voice stay", zoom: .percent200) { $0.show(.people) },
             page("12e-people-min", "People at the 520 point minimum window: Source, Email, Last met and Meetings give way, and the name that edits and the voice that plays stay",
                  size: NSSize(width: 520, height: 760)) { $0.show(.people) },
             page("12b-people-action-panel", "People with the action panel open for the selected person: edit name, play, show meetings, merge, meetings, samples and forget") { fixture in
                 fixture.show(.people)
-                fixture.peopleSelection = (try? fixture.store.searchMeetingPeople(query: Fixture.people[0]).first?.personID)
+                fixture.peopleSelection = (try? fixture.store.searchMeetingPeople(query: SampleLibrary.people[0]).first?.personID)
                     .flatMap { $0 }.map(PeopleListLogic.personItemID)
                 fixture.openPanel = .actions
             },
@@ -1942,7 +1550,7 @@ enum ScreenCatalog {
                 // The edit opens on the stored text, so closing the shot saves nothing into the
                 // fixture the later Dictionary shots draw.
                 DictionaryBrowserState.shared.openState = .editing(
-                    DictionaryCell(row: Fixture.fixedID(3), column: .replacement), text: nil)
+                    DictionaryCell(row: SampleLibrary.fixedID(3), column: .replacement), text: nil)
                 fixture.show(.dictionary)
             },
             page("17c-dictionary-action-panel", "Dictionary with the action panel open for the selected word: edit, threshold, tags, duplicate, select and delete") { fixture in
@@ -1951,7 +1559,7 @@ enum ScreenCatalog {
                 fixture.openPanel = .actions
             },
             page("17d-dictionary-bulk", "Dictionary with three words marked and the bulk bar: threshold, tag and delete for all of them") { fixture in
-                DictionaryBrowserState.shared.openState = .marked([Fixture.fixedID(2), Fixture.fixedID(3), Fixture.fixedID(5)])
+                DictionaryBrowserState.shared.openState = .marked([SampleLibrary.fixedID(2), SampleLibrary.fixedID(3), SampleLibrary.fixedID(5)])
                 fixture.show(.dictionary)
             },
             page("17e-dictionary-search", "Dictionary searched for \"en\": the shared search bar with its clear button, and the match tinted in each word and replacement cell") { fixture in
@@ -1981,7 +1589,7 @@ enum ScreenCatalog {
                 AnyView(ChatWindowContent(controller: fixture.controller, model: ChatWindowModel(), onClose: {}, onToggle: {}))
             },
             sheet("19c-chat-window-sidebar", "The separate chat window with three saved chats in its sidebar", width: 720,
-                  prepare: { fixture in fixture.saveChats(Fixture.chatQuestions.prefix(3), daysApart: 1) }) { fixture in
+                  prepare: { fixture in fixture.saveChats(SampleLibrary.chatQuestions.prefix(3), daysApart: 1) }) { fixture in
                 AnyView(ChatWindowContent(controller: fixture.controller, model: ChatWindowModel(), onClose: {}, onToggle: {}))
             },
             sheet("19d-chat-window-answering", "The separate chat window while an answer streams: the square Stop in place of Send", width: 720,
@@ -2037,7 +1645,7 @@ enum ScreenCatalog {
             },
             // Drawn at its fitting height, so a fixture that grows can never be cut off.
             sheet("19h-chat-answer-markdown", "A chat answer that uses every markdown block, drawn by the shared block parser", width: 640) { _ in
-                AnyView(MeetingChatAnswerView(answer: Fixture.fullMarkdownNotes, citations: []).padding(20)
+                AnyView(MeetingChatAnswerView(answer: SampleLibrary.fullMarkdownNotes, citations: []).padding(20)
                     .aiElementsTheme(MuesliTheme.metrics.chatElements))
             },
             page("21-insights", "Insights page") { $0.show(.insights) },
@@ -2179,7 +1787,7 @@ enum ScreenCatalog {
             },
             page("context-menu-people", "People list with a person row's anchored item menu on its merge page") { fixture in
                 fixture.show(.people)
-                fixture.peopleSelection = (try? fixture.store.searchMeetingPeople(query: Fixture.people[0]).first?.personID)
+                fixture.peopleSelection = (try? fixture.store.searchMeetingPeople(query: SampleLibrary.people[0]).first?.personID)
                     .flatMap { $0 }.map(PeopleListLogic.personItemID)
             }.opening { fixture, window in
                 fixture.openItemContextMenu(in: window, where: { $0.hasPrefix("person:") }, pushing: "merge")
@@ -2192,7 +1800,7 @@ enum ScreenCatalog {
             },
             sheet("context-menu-chat", "The chat window with a saved chat's anchored item menu open below its history row", width: 720,
                   size: NSSize(width: 720, height: 600),
-                  prepare: { fixture in fixture.saveChats(Fixture.chatQuestions.prefix(3), daysApart: 1) }) { fixture in
+                  prepare: { fixture in fixture.saveChats(SampleLibrary.chatQuestions.prefix(3), daysApart: 1) }) { fixture in
                 AnyView(ChatWindowContent(controller: fixture.controller, model: ChatWindowModel(), onClose: {}, onToggle: {}))
             }.opening { fixture, window in
                 fixture.openItemContextMenu(in: window, where: { $0.hasPrefix("chat:") })
@@ -2265,11 +1873,11 @@ enum ScreenCatalog {
             // The panel is a fixed 780 by 580 sheet at 100 percent, so its shots are drawn at that size.
             sheet("46-panel-global-search", "Global search panel, nothing typed", width: 620) { fixture in
                 AnyView(GlobalSearchPanel(controller: fixture.controller, appState: fixture.appState)
-                    .environment(\.meetingsTodayNow, Fixture.base))
+                    .environment(\.meetingsTodayNow, SampleLibrary.base))
             },
             sheet("46b-panel-global-search-results", "Global search panel, one-line results for a typed word", width: 620) { fixture in
                 AnyView(GlobalSearchPanel(controller: fixture.controller, appState: fixture.appState, initialText: "review")
-                    .environment(\.meetingsTodayNow, Fixture.base))
+                    .environment(\.meetingsTodayNow, SampleLibrary.base))
             },
             // The panel opens its action panel on appear, after a fitted picture would be measured,
             // so this shot takes the height the panel grows to: the search line, the panel and the bar.
@@ -2277,20 +1885,20 @@ enum ScreenCatalog {
                   size: NSSize(width: 620, height: 283)) { fixture in
                 AnyView(GlobalSearchPanel(controller: fixture.controller, appState: fixture.appState, initialText: "review")
                     .environment(\.meetingsListOpenPanel, .actions)
-                    .environment(\.meetingsTodayNow, Fixture.base))
+                    .environment(\.meetingsTodayNow, SampleLibrary.base))
             },
             sheet("46d-panel-global-search-counts", "Global search panel: each result's match count and the sentence that holds the match", width: 620) { fixture in
                 AnyView(GlobalSearchPanel(controller: fixture.controller, appState: fixture.appState, initialText: "beta")
-                    .environment(\.meetingsTodayNow, Fixture.base))
+                    .environment(\.meetingsTodayNow, SampleLibrary.base))
             },
             sheet("46e-panel-global-search-sort-matches", "Global search panel sorted by matches from the scope chip, the most matches first", width: 620) { fixture in
                 AnyView(GlobalSearchPanel(controller: fixture.controller, appState: fixture.appState, initialText: "beta",
                                           initialSort: .matches)
-                    .environment(\.meetingsTodayNow, Fixture.base))
+                    .environment(\.meetingsTodayNow, SampleLibrary.base))
             },
             sheet("46f-panel-global-search-no-matches", "Global search panel, a word nothing holds", width: 620) { fixture in
                 AnyView(GlobalSearchPanel(controller: fixture.controller, appState: fixture.appState, initialText: "zeppelin")
-                    .environment(\.meetingsTodayNow, Fixture.base))
+                    .environment(\.meetingsTodayNow, SampleLibrary.base))
             },
             sheet("47-sheet-speaker-backfill", "Review older meetings sheet, one meeting to review", width: 0) { fixture in
                 AnyView(SpeakerBackfillReviewView(controller: fixture.controller).padding(20))
@@ -2299,14 +1907,14 @@ enum ScreenCatalog {
         shots += [
             page("57-templates-structured", "Templates page with two invented custom templates above the starters, the structured one selected in the guided editor: icon button, status line, Use for new meetings switch, Instructions, Output layout with the placeholder chips") { fixture in
                 fixture.seedTemplates()
-                fixture.templatesRenderState = TemplatesPageRenderState(selection: Fixture.structuredTemplateID)
+                fixture.templatesRenderState = TemplatesPageRenderState(selection: SampleLibrary.structuredTemplateID)
                 fixture.show(.templates)
             },
             page("57b-templates-validation-error", "Templates page editing the structured template with an unknown placeholder: the output layout validation error blocks saving and disables Save") { fixture in
                 fixture.seedTemplates()
-                var draft = MeetingTemplatesPageLogic.Draft(template: Fixture.structuredTemplate)
+                var draft = MeetingTemplatesPageLogic.Draft(template: SampleLibrary.structuredTemplate)
                 draft.skeleton += "\n## Follow-up owner\n{{owner}}\n"
-                fixture.templatesRenderState = TemplatesPageRenderState(selection: Fixture.structuredTemplateID, draft: draft)
+                fixture.templatesRenderState = TemplatesPageRenderState(selection: SampleLibrary.structuredTemplateID, draft: draft)
                 fixture.show(.templates)
             },
             // Drawn tall so the output skeleton, prompt and preview panel with its expanded instruction tail fit in one picture.
@@ -2314,7 +1922,7 @@ enum ScreenCatalog {
                  size: NSSize(width: window.width, height: 1800)) { fixture in
                 fixture.seedTemplates()
                 fixture.templatesRenderState = TemplatesPageRenderState(
-                    selection: Fixture.structuredTemplateID,
+                    selection: SampleLibrary.structuredTemplateID,
                     previewFixtureID: "fixture-customer-call",
                     showInstructionTail: true
                 )
@@ -2325,7 +1933,7 @@ enum ScreenCatalog {
             },
             page("57e-templates-narrow", "Templates page in a narrow window: one column, the selected structured template detail with its Back control above the action bar", size: narrow) { fixture in
                 fixture.seedTemplates()
-                fixture.templatesRenderState = TemplatesPageRenderState(selection: Fixture.structuredTemplateID)
+                fixture.templatesRenderState = TemplatesPageRenderState(selection: SampleLibrary.structuredTemplateID)
                 fixture.show(.templates)
             },
             page("57f-templates-starter", "Templates page with the first built-in starter selected: the read-only detail with the starter callout, Duplicate to edit and Set as default, and its instructions and output layout under the editor's block headers, in the editor's text area and type") { fixture in
@@ -2337,9 +1945,9 @@ enum ScreenCatalog {
             page("57g-templates-instructions-only", "Templates page editing the instruction-only template whose instructions hold level-two and level-three headings: the empty Output layout, the heading helper callout with its section count and the preview listing the sections",
                  size: NSSize(width: window.width, height: 1300)) { fixture in
                 fixture.seedTemplates()
-                var draft = MeetingTemplatesPageLogic.Draft(template: Fixture.promptOnlyTemplate)
-                draft.prompt = Fixture.headedTemplatePrompt
-                fixture.templatesRenderState = TemplatesPageRenderState(selection: Fixture.promptOnlyTemplateID, draft: draft)
+                var draft = MeetingTemplatesPageLogic.Draft(template: SampleLibrary.promptOnlyTemplate)
+                draft.prompt = SampleLibrary.headedTemplatePrompt
+                fixture.templatesRenderState = TemplatesPageRenderState(selection: SampleLibrary.promptOnlyTemplateID, draft: draft)
                 fixture.show(.templates)
             },
         ]
@@ -2798,8 +2406,8 @@ enum ComponentCatalog {
                     row("people card") {
                         PeopleCard {
                             HStack(spacing: 10) {
-                                PeopleMonogram(name: "Avery Quinn")
-                                Text("Avery Quinn").font(MuesliTheme.body()).foregroundStyle(MuesliTheme.textPrimary)
+                                PeopleMonogram(name: SampleLibrary.people[0])
+                                Text(SampleLibrary.people[0]).font(MuesliTheme.body()).foregroundStyle(MuesliTheme.textPrimary)
                             }
                         }
                     }
@@ -2857,7 +2465,7 @@ enum ComponentCatalog {
                             MuesliListRow(
                                 icon: MeetingsListLogic.icon(for: record),
                                 title: record.title,
-                                accessories: MeetingsListLogic.accessories(for: record, folderName: index == 1 ? "Client projects" : nil),
+                                accessories: MeetingsListLogic.accessories(for: record, folderName: index == 1 ? SampleLibrary.clientFolderName : nil),
                                 isSelected: index == 1,
                                 onSelect: {},
                                 onActivate: {}
@@ -2872,7 +2480,7 @@ enum ComponentCatalog {
                         MuesliActionBar(title: "Meetings", detail: "8 meetings", primaryLabel: "Open meeting", onAsk: {}, onActions: {})
                     }
                     row("toast") {
-                        MuesliActionBar(title: "Meetings", toast: "Moved to Client projects", primaryLabel: "Join & transcribe", onAsk: {}, onActions: {})
+                        MuesliActionBar(title: "Meetings", toast: "Moved to \(SampleLibrary.clientFolderName)", primaryLabel: "Join & transcribe", onAsk: {}, onActions: {})
                     }
                     row("notice") {
                         MuesliActionBar(title: "Dictations",
@@ -2934,7 +2542,7 @@ enum ComponentCatalog {
                 AnyView(MeetingRecordingPlayerView(recordingPath: fixture.recordingPath))
             },
             gallery("transcript-bubbles", "Finished transcript turns as bubbles: yours on the right, an unassigned Speaker 1 chip that opens the picker, two written names split into their own turns and an Unknown speaker line", width: 760) { fixture in
-                let turns = TranscriptTurns.turns(from: Fixture.mixedTranscript)
+                let turns = TranscriptTurns.turns(from: SampleLibrary.mixedTranscript)
                 let names = MeetingSpeakerNamesModel(meetingID: fixture.transcriptMeetingID, databaseURL: fixture.support.appendingPathComponent("muesli.db"))
                 return AnyView(VStack(alignment: .leading, spacing: 0) {
                     ForEach(Array(turns.enumerated()), id: \.element.id) { index, turn in
@@ -2978,16 +2586,16 @@ enum ComponentCatalog {
                 AnyView(VStack(alignment: .leading, spacing: 10) {
                     row("monograms") {
                         HStack(spacing: 8) {
-                            ForEach(Fixture.people, id: \.self) { PeopleMonogram(name: $0) }
-                            PeopleMonogram(name: "Avery Quinn", size: PeopleMonogram.headerSize)
+                            ForEach(SampleLibrary.people, id: \.self) { PeopleMonogram(name: $0) }
+                            PeopleMonogram(name: SampleLibrary.people[0], size: PeopleMonogram.headerSize)
                         }
                     }
                     row("action label") { Button {} label: { PeopleActionLabel("Name voice") }.buttonStyle(.muesli(.secondary)) }
                     row("voice cell") {
                         HStack(spacing: 16) {
-                            PeopleVoiceCell(samples: 3, isPlaying: false, label: "Avery Quinn") {}
-                            PeopleVoiceCell(samples: 1, isPlaying: true, label: "Jordan Vale") {}
-                            PeopleVoiceCell(samples: 0, isPlaying: false, label: "Sam Ortega") {}
+                            PeopleVoiceCell(samples: 3, isPlaying: false, label: SampleLibrary.people[0]) {}
+                            PeopleVoiceCell(samples: 1, isPlaying: true, label: SampleLibrary.people[1]) {}
+                            PeopleVoiceCell(samples: 0, isPlaying: false, label: SampleLibrary.people[2]) {}
                         }
                     }
                     row("source badges") {
@@ -3028,7 +2636,7 @@ enum ComponentCatalog {
                     row("disclosure, folded and open") {
                         HStack { MuesliTableDisclosure(isExpanded: false, label: "meetings") {}; MuesliTableDisclosure(isExpanded: true, label: "meetings") {} }
                     }
-                    row("child row") { MuesliTableChildRow(title: "Quillet design review", detail: "11 Dec", indent: 24) {}.frame(width: 420) }
+                    row("child row") { MuesliTableChildRow(title: SampleLibrary.meetingTitles[1], detail: "11 Dec", indent: 24) {}.frame(width: 420) }
                 })
             },
             gallery("form-parts", "Guided form parts: the section header with its tag, caption and help line, the info and suggestion callouts with actions, the two insert tag groups, the popover title, the Menu panel trigger and the text area at rest, focused and invalid", width: 720) { _ in
@@ -3102,7 +2710,7 @@ enum ComponentCatalog {
                     let newest = empty ? nil : FolderLatestMeeting(id: 1, title: "Roadmap review", date: end.addingTimeInterval(-2 * 86_400), duration: 55 * 60)
                     return FolderSummary(id: id, name: name, directCount: count, count: count, subfolderCount: 0,
                                          newestDate: newest?.date, totalDuration: Double(count) * 1_800,
-                                         people: empty ? [] : ["Avery Quinn", "Jordan Vale"], newestMeetings: newest.map { [$0] } ?? [],
+                                         people: empty ? [] : Array(SampleLibrary.people.prefix(2)), newestMeetings: newest.map { [$0] } ?? [],
                                          recentMeetings: spans, timelineWindow: window)
                 }
                 let launch = summary("Launch planning", id: 1, count: 38)
