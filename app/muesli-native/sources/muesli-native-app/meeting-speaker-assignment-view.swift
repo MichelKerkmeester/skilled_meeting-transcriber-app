@@ -781,7 +781,7 @@ struct MeetingSpeakerChip: View {
             .onHover { isHovered = $0 }
             .help(model.assignedPersonID(for: label) == nil ? "Who is this?" : "Change who this is")
             .accessibilityLabel("Speaker \(model.displayName(for: label)), change name")
-            .background(MuesliMenuAnchorReader(model: pickerAnchor).frame(width: 0, height: 0).accessibilityHidden(true))
+            .muesliMenuAnchor(pickerAnchor)
             .muesliItemContextMenu(
                 itemID: "speaker-\(label)",
                 title: model.displayName(for: label),

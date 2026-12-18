@@ -585,7 +585,7 @@ struct MuesliDateField: View {
                 .padding(.horizontal, 1)
                 .allowsHitTesting(false)
         }
-        .background(MuesliMenuAnchorReader(model: anchorModel).frame(width: 0, height: 0).accessibilityHidden(true))
+        .muesliMenuAnchor(anchorModel)
         .onHover { isHovering = $0 }
         .onAppear { text = displayed(selection) }
         .onChange(of: selection) { _, date in

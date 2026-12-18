@@ -1182,7 +1182,7 @@ struct TemplatesPage: View {
                 .frame(width: rem(36), height: rem(36))
         }
         .buttonStyle(.muesli(.raised))
-        .background(MuesliMenuAnchorReader(model: iconAnchor).frame(width: 0, height: 0).accessibilityHidden(true))
+        .muesliMenuAnchor(iconAnchor)
         .help("Choose an icon")
         .accessibilityLabel("Icon, \(selectedIconLabel(current.icon))")
         .accessibilityHint("Opens the icon picker")

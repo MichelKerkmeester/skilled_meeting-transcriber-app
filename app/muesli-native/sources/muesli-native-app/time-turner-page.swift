@@ -112,7 +112,7 @@ struct TimeTurnerPage: View {
                     MuesliIcon(.calendarBlank, size: MuesliTheme.glyphMedium)
                 }.font(MuesliTheme.body()).frame(width: rem(160), alignment: .center)
             }
-            .background(MuesliMenuAnchorReader(model: dateAnchorModel).frame(width: 0, height: 0).accessibilityHidden(true))
+            .muesliMenuAnchor(dateAnchorModel)
             .accessibilityLabel("Choose history date")
             Button { moveDay(1) } label: { MuesliIcon(.caretRight, size: MuesliTheme.glyphMedium) }
                 .accessibilityLabel("Next day").disabled(Calendar.current.isDateInToday(browsingDay))

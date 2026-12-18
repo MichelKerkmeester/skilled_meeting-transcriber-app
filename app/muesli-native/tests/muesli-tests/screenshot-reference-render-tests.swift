@@ -2071,11 +2071,13 @@ enum ScreenCatalog {
                 fixture.show(.settings)
             })
         }
-        shots.append(settings("27b-settings-dictation-microphone-menu", "Settings window, Dictations tab, with the Microphone pop-up button opened as the app's own Menu panel: the chosen row over the trigger with its title lined up, the mark column on the chosen row, and the pop-ups of the column sharing one width") { fixture in
+        // The Provider pop-up lists fixed choices. The Microphone pop-up would list the input
+        // devices of the Mac that draws the picture, which must not appear in a published render.
+        shots.append(settings("27b-settings-dictation-provider-menu", "Settings window, Dictations tab, with the Provider pop-up button opened as the app's own Menu panel: the chosen row over the trigger with its title lined up, the mark column on the chosen row, and the pop-ups of the column sharing one width") { fixture in
             fixture.appState.selectedSettingsPane = .dictation
             fixture.show(.settings)
         }.opening { fixture, window in
-            fixture.openItemContextMenu(in: window, where: { $0 == "setting-dictation_microphone" })
+            fixture.openItemContextMenu(in: window, where: { $0 == "setting-dictation_provider" })
         })
         shots.append(settings("26d-settings-search-floating", "Settings window searched for \"floating\": the hit count on the Appearance tab, the other tabs dimmed, the matching rows under their heading with the word tinted") { fixture in
             fixture.appState.selectedSettingsPane = .general

@@ -291,7 +291,7 @@ extension View {
                          allTags: [String], onAdd: @escaping (String) -> Void,
                          onRemove: @escaping (String) -> Void) -> some View {
         self
-            .background(MuesliMenuAnchorReader(model: anchor).frame(width: 0, height: 0).accessibilityHidden(true))
+            .muesliMenuAnchor(anchor)
             .onChange(of: isPresented.wrappedValue) { _, show in
                 if show {
                     MuesliCustomPanelHost.shared.present(width: 260, anchor: .list(trigger: anchor.screenFrame),

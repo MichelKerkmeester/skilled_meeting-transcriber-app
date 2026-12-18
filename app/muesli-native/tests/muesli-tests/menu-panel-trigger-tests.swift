@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: MIT
 import AppKit
 import Foundation
+import SwiftUI
 import Testing
 @testable import MuesliNativeApp
 
@@ -141,5 +142,22 @@ struct MenuPanelTriggerTests {
         // Distinct symbols mean something about each choice, so they stay.
         let kept = MuesliMenuTriggerLogic.popUpActions(choices: choices(), selectedIndex: 1) { _ in }
         #expect(kept.map(\.symbol) == choices().map(\.symbol))
+    }
+
+    @Test("A trigger's anchor reports the trigger's whole frame, not a point at its centre")
+    @MainActor
+    func anchorReportsWholeTriggerFrame() throws {
+        let model = MuesliMenuAnchorModel()
+        let host = NSHostingView(rootView: Color.clear.frame(width: 200, height: 28).muesliMenuAnchor(model)
+            .frame(width: 300, height: 100, alignment: .topLeading))
+        let window = NSWindow(contentRect: NSRect(x: 100, y: 100, width: 300, height: 100),
+                              styleMask: [.borderless], backing: .buffered, defer: false)
+        window.contentView = host
+        host.layoutSubtreeIfNeeded()
+        host.subviews.forEach { $0.layoutSubtreeIfNeeded() }
+        let frame = model.screenFrame
+        #expect(frame.width == 200)
+        #expect(frame.height == 28)
+        #expect(frame.minX == window.frame.minX)
     }
 }
