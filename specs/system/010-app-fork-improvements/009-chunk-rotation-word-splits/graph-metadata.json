@@ -37,21 +37,14 @@
       "durable"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "in_progress",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
-      "implementation-summary.md",
-      "muesli-app/fork/markers.json",
-      "muesli-app/fork/README.md",
-      "scripts/fork.sh",
-      "references/history-and-open-items.md",
-      "scratch/baseline.txt",
-      "scripts/file_new_meeting.py",
-      "specs/system/010-app-fork-improvements/010-meeting-chat-cap-stop-words/scratch/install-C.txt"
+      "implementation-summary.md"
     ],
     "entities": [
       {
@@ -88,48 +81,6 @@
         "name": "implementation-summary.md",
         "kind": "doc",
         "path": "implementation-summary.md",
-        "source": "derived"
-      },
-      {
-        "name": "markers.json",
-        "kind": "config",
-        "path": "muesli-app/fork/markers.json",
-        "source": "derived"
-      },
-      {
-        "name": "README.md",
-        "kind": "doc",
-        "path": "muesli-app/fork/README.md",
-        "source": "derived"
-      },
-      {
-        "name": "fork.sh",
-        "kind": "script",
-        "path": "scripts/fork.sh",
-        "source": "derived"
-      },
-      {
-        "name": "history-and-open-items.md",
-        "kind": "doc",
-        "path": "references/history-and-open-items.md",
-        "source": "derived"
-      },
-      {
-        "name": "baseline.txt",
-        "kind": "file",
-        "path": "scratch/baseline.txt",
-        "source": "derived"
-      },
-      {
-        "name": "file_new_meeting.py",
-        "kind": "file",
-        "path": "scripts/file_new_meeting.py",
-        "source": "derived"
-      },
-      {
-        "name": "install-C.txt",
-        "kind": "file",
-        "path": "specs/system/010-app-fork-improvements/010-meeting-chat-cap-stop-words/scratch/install-C.txt",
         "source": "derived"
       },
       {
@@ -197,11 +148,53 @@
         "kind": "proper_noun",
         "path": "plan.md",
         "source": "derived"
+      },
+      {
+        "name": "Key Components",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Format",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Notation",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Design Contract",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "The Setup",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Application Support",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Completion Criteria",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "`StreamingVadController` rotates the audio chunk when speech ends, and also every 5 seconds whatever is being said (`StreamingVadController.swift:38-47,139-153`)",
     "created_at": "2026-12-05T11:11:25Z",
-    "last_save_at": "2026-12-14T19:59:14.261Z",
+    "last_save_at": "2026-12-18T19:59:19.419Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -212,14 +205,15 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:f28df583e55b4e892a346103b76e6016bae008004706580a3dbdf6f4bf8073af",
+    "source_fingerprint": "sha256:9ee9e6afc6a7c73c93600b4465b02c2555e5a0a2ee483bf0efab530b8a313e26",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "a9bce1a2a27b797428197cd551b0538ce384b314f471fbb4ebb253e80e9f65fc",
+      "spec.md": "a12a4c6dda970c0809b9e7c972d61c55bf7b0c68ee561a635eb9d619c39f07ab",
       "plan.md": "044683ed62bb328a27d88f4b7690b224736e8826083f1b3819f67ad105041841",
-      "tasks.md": "b41f2146e08737b35560797c59d1b43c6f710049b1b9cbd728213b9bed95254a",
-      "implementation-summary.md": "525f6d4be996a739d4c7796fbf3af5910cd684a00bd541c8721b9eb579cfbb5e"
+      "tasks.md": "3e6fcaf00c8a87d42b03f9d85efb5a3ea3f35acfd957ea60bacdc3b0b7bdc377",
+      "implementation-summary.md": "c6297e348877a3c4fd6e0f8ea3ed1f955600d0a6efd0f81a1a16d0e4aaa47601"
     },
+    "last_active_child_id": null,
     "last_active_at": null
   }
 }

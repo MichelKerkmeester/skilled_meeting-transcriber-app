@@ -1,17 +1,25 @@
 {
   "level": "2",
   "specFolder": "system/010-app-fork-improvements/009-chunk-rotation-word-splits",
-  "description": "Phase 9: chunk-rotation-word-splits",
+  "description": "`StreamingVadController` rotates the audio chunk when speech ends, and also every 5 seconds whatever is being said",
   "keywords": [
-    "phase",
-    "chunk-rotation-word-splits"
+    "streamingvadcontroller",
+    "rotates",
+    "audio",
+    "chunk",
+    "speech",
+    "ends",
+    "also",
+    "every",
+    "seconds",
+    "whatever",
+    "said"
   ],
-  "lastUpdated": "2026-12-05T11:31:28.654Z",
+  "lastUpdated": "2026-12-18T19:59:10.182Z",
   "specId": "009",
   "folderSlug": "chunk-rotation-word-splits",
   "parentChain": [
-    "personal",
-    "muesli",
+    "system",
     "010-app-fork-improvements"
   ],
   "memorySequence": 1,

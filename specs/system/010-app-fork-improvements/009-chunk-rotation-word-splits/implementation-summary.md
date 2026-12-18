@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary"
-description: "Patch 0011 is saved, tested and staged. Install, the user check and the commit are the operator's."
+description: "A forced chunk cut at the 5 second maximum waits for the next end of speech when speech is active and is forced at most 3 seconds later, while silence cuts at once. Patch 0011 was saved, tested and staged, then retired with the patch workflow by 014-fork-model-switch, the feature lives in app/fork/features.tsv:12. Closed on 2026-12-18 in the recC lane with manual checks in the running app deferred to the operator."
 trigger_phrases:
   - "chunk rotation word splits implementation summary"
 importance_tier: "normal"
@@ -8,10 +8,10 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/009-chunk-rotation-word-splits"
-    last_updated_at: "2026-12-05T11:31:28Z"
-    last_updated_by: "generate-context"
-    recent_action: "Implemented patch 0011, deep review fixed in the patch, gates green"
-    next_safe_action: "Operator go-ahead to commit and push patch 0011, then install point C after phase 010"
+    last_updated_at: "2026-12-18T12:00:00Z"
+    last_updated_by: "worker"
+    recent_action: "Closed packet records in the recC lane on 2026-12-18"
+    next_safe_action: "Operator runs the installed app check and proves the original push"
     packet_purpose: "Purpose: A forced chunk cut waits for the next end of speech, within a hard limit, so a word is transcribed whole."
     blockers: []
     key_files:
@@ -30,7 +30,7 @@ _memory:
       savedAt: "2026-12-05T11:31:28Z"
       locatorKind: "transcript_path"
       version: 1
-    completion_pct: 90
+    completion_pct: 95
     open_questions: []
     answered_questions: []
 ---
@@ -48,8 +48,20 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 009-chunk-rotation-word-splits |
-| **Completed** | 2026-12-06, except install point C, the user check and the commit |
+| **Status** | Closed on 2026-12-18 in the recC lane. Manual checks in the running app deferred to the operator |
+| **Completed** | 2026-12-18, closed in the recC lane. Implemented 2026-12-06, manual check in the running app deferred to the operator |
 | **Level** | 2 |
+
+### Closure in the recC lane (2026-12-18)
+
+Code, tests and feature records are at HEAD: `hardLimitExtension` is 3.0 seconds at `app/muesli-native/sources/muesli-native-app/streaming-vad-controller.swift:136,147`, the deferral during speech at `:237-243`, the forced second fire and timer reset at `:237-241,254-260`, the silence cut at `:237-241`, the flag resets at `:164-165,192-193,220` and the cut at speech end at `:319-323`. The suite at `app/muesli-native/tests/muesli-tests/streaming-vad-controller-tests.swift` holds 11 `@Test` cases including the five existing tests and the six later tests (`:162,195,234,271,319,359,405,451,482,531,580`), and is listed at `scripts/fork.sh:119`. The feature record is `app/fork/features.tsv:12`, `app/fork/markers.json:9` and `app/fork/README.md:60`. The saved patch `muesli-app/fork/patches/0011-defer-forced-chunk-rotation-to-speech-end.patch` was retired on purpose by `014-fork-model-switch` (`specs/system/010-app-fork-improvements/014-fork-model-switch/spec.md:38,40`), the rest of the repin tooling by `076-retire-upstream-repin`, and the paths moved by 015, 074 and 078. The parent phase map records Done, 8888d38, ac95720 (`specs/system/010-app-fork-improvements/spec.md:238`).
+
+Operator items left unticked:
+
+1. Record a meeting of five minutes or more with long stretches of continuous speech in the installed app, confirm no word is split by a space at a chunk boundary in the transcript, and record it in the git-ignored `scratch/user-check.txt` (T020, SC-002, CHK-023, goal criterion 6). The playbook proxy is MUE-052 (`app/manual-testing-playbook/meeting-recording/forced-chunk-rotation.md`), a roughly seven second reading.
+2. Record the install point C undo line in the git-ignored `scratch/install-C.txt` (T019), phase 010 recorded install point C reached under the operator's answer Q101, "Install now".
+3. Prove the push of the original phase commit from the operator's public remote and finish the T023 commit-and-push go-ahead (the code is in the fresh public history and this lane does not push).
+4. Optionally re-run the build and both gate runs at current HEAD.
 <!-- /ANCHOR:metadata -->
 
 ---
@@ -120,7 +132,7 @@ The source change went to cli-pi on `deepseek-v4.1-flash-1017` at max and the te
 1. **Lost speech end** If the VAD never reports an end of speech, every cut waits the full hard limit, so chunks are 8 seconds. The result stays bounded.
 2. **Shipped values** The 5 second maximum and 3 second extension are not asserted by a test, because the convenience initializer needs a real VAD manager.
 3. **Timer tests** The new timer tests use 1.0 second timers and waits of 1.5 seconds or more, after 0.2 second timers failed on a loaded Mac. Their suite takes about 15 seconds instead of 7. Under load a test that asserts that nothing happened by a wall-clock time can still pass for the wrong reason, but it can no longer fail for it.
-4. **Open for the operator** Install point C after phase 010, the five minute user check and the commit.
+4. **Operator items** Install point C after phase 010, the five minute user check in the installed app and the original push are operator items left unticked in `scratch/install-C.txt` and `scratch/user-check.txt`.
 <!-- /ANCHOR:limitations -->
 
 ---

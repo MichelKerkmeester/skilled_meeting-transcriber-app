@@ -143,11 +143,11 @@ resave_patch() {
 - [x] T016 Run the phase suites from the tree (`$T`). Verify: `gate 'StreamingVadControllerTests'` prints `Test run with 11 tests in 1 suite passed` and then `gate exit=0`.
 - [x] T017 Run the whole gate list from the tree, read from `scripts/fork.sh` so a missing suite shows (`scripts/fork.sh`). Verify: `gate "$(gate_list)"` prints a result line that ends in `passed` and then `gate exit=0`. The planned count is 505 tests in 22 suites. A lower count means a suite is missing from `TEST_FILTERS`.
 - [x] T018 Build and check the staged app, which needs no quit of Muesli (`scripts/fork.sh`). Verify: `bash scripts/fork.sh build > "$C/build-last.log" 2>&1 && tail -n 1 "$C/build-last.log"` prints a line that starts with `ok` and names `fork settings`. The build log is long, so never print it whole.
-- [ ] T019 Wait for install point C, which phase 010 performs after the operator has quit Muesli (`/Applications/Muesli.app`). Verify: `bash scripts/fork.sh status` prints an `installed` line that holds `fork build`, and `specs/system/010-app-fork-improvements/010-meeting-chat-cap-stop-words/scratch/install-C.txt` holds the undo line.
-- [ ] T020 Operator step: run the user-visible check in the installed app (`/Applications/Muesli.app`). Verify: Record a meeting of five minutes or more with long stretches of continuous speech. Read the transcript for words broken by a space, such as a long word split in two. None should appear at chunk boundaries. The live transcript may lag up to three seconds more than before. The operator reports what was seen and the session that closes the phase writes it into `scratch/user-check.txt`.
+- [ ] T019 Wait for install point C, which phase 010 performs after the operator has quit Muesli (`/Applications/Muesli.app`). Verify: `bash scripts/fork.sh status` prints an `installed` line that holds `fork build`, and `specs/system/010-app-fork-improvements/010-meeting-chat-cap-stop-words/scratch/install-C.txt` holds the undo line. Operator item: phase 010 recorded install point C reached (parent decision record Q101, "Install now") and the undo line lives in git-ignored scratch, so the box stays unticked.
+- [ ] T020 Operator step: run the user-visible check in the installed app (`/Applications/Muesli.app`). Verify: Record a meeting of five minutes or more with long stretches of continuous speech. Read the transcript for words broken by a space, such as a long word split in two. None should appear at chunk boundaries. The live transcript may lag up to three seconds more than before. The operator reports what was seen and the session that closes the phase writes it into `scratch/user-check.txt`. Operator item: the running-app check stays unticked in `scratch/user-check.txt` and is listed in `implementation-summary.md`.
 - [x] T021 Add a dated line for this patch to the timeline (`references/history-and-open-items.md`). Verify: `grep -c '0011' references/history-and-open-items.md` prints 1 or more.
 - [x] T022 Validate this folder (`specs/system/010-app-fork-improvements/009-chunk-rotation-word-splits`). Verify: `NODE_OPTIONS="--preserve-symlinks --preserve-symlinks-main" bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system/010-app-fork-improvements/009-chunk-rotation-word-splits --strict --quiet | grep -c '^RESULT: PASSED'` prints 1. The validator may print a derived metadata repair line first. If `.skilled` is missing in the system folder, mark the task `[B]` and report. Never create a link.
-- [ ] T023 Commit and push this phase, only on the operator's go-ahead for this phase (`muesli-app/`, `scripts/fork.sh`, `references/`). Report the gate and build results first and wait. After the go-ahead, stage only what this phase changed: `muesli-app/fork/patches/0011-defer-forced-chunk-rotation-to-speech-end.patch`, the files that patch changed under `muesli-app/native`, `muesli-app/fork/README.md`, `scripts/fork.sh` and `references/history-and-open-items.md`. The packet docs under `specs/personal/` are git-ignored and stay out. Stop if the staged diff holds a name, an email address or meeting content. Commit by the repository's commit rules and push. Verify: `git status --short -- muesli-app scripts/fork.sh | wc -l` prints 0, `git log -1 --name-only --format=%s | grep -c '0011-defer-forced-chunk-rotation-to-speech-end.patch'` prints 1 and `git status -sb | head -n 1 | grep -c ahead` prints 0.
+- [ ] T023 Operator item: the commit and push of this phase, only on the operator's go-ahead for this phase (`muesli-app/`, `scripts/fork.sh`, `references/`). The code is in the fresh public history (parent phase map `spec.md:238`, Done 8888d38, ac95720) and this lane does not push, so the box stays unticked. Report the gate and build results first and wait. After the go-ahead, stage only what this phase changed: `muesli-app/fork/patches/0011-defer-forced-chunk-rotation-to-speech-end.patch`, the files that patch changed under `muesli-app/native`, `muesli-app/fork/README.md`, `scripts/fork.sh` and `references/history-and-open-items.md`. The packet docs under `specs/personal/` are git-ignored and stay out. Stop if the staged diff holds a name, an email address or meeting content. Commit by the repository's commit rules and push. Verify: `git status --short -- muesli-app scripts/fork.sh | wc -l` prints 0, `git log -1 --name-only --format=%s | grep -c '0011-defer-forced-chunk-rotation-to-speech-end.patch'` prints 1 and `git status -sb | head -n 1 | grep -c ahead` prints 0.
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -155,10 +155,10 @@ resave_patch() {
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]`. The implementing agent stops with only the `Wait for install point`, `Operator step` and commit tasks open. The commit task closes on the operator's go-ahead for this phase, and the phase closes at its install point
-- [ ] No `[B]` blocked tasks remaining
-- [ ] Manual verification passed
-- [ ] `muesli-app/fork/patches/0011-defer-forced-chunk-rotation-to-speech-end.patch` exists and `git apply --directory=muesli-app --reverse --check muesli-app/fork/patches/0011-defer-forced-chunk-rotation-to-speech-end.patch` exits 0
+- [ ] All tasks marked `[x]`. The implementing agent stops with only the `Wait for install point`, `Operator step` and commit tasks open. The commit task closes on the operator's go-ahead for this phase, and the phase closes at its install point. Left open at recC closure on 2026-12-18: T019, T020 and T023 remain operator items and are listed in `implementation-summary.md`
+- [x] No `[B]` blocked tasks remaining Evidence: no task in this file carries `[B]`.
+- [ ] Manual verification passed. Operator item: the running-app check stays unticked in `scratch/user-check.txt`
+- [x] `muesli-app/fork/patches/0011-defer-forced-chunk-rotation-to-speech-end.patch` exists and `git apply --directory=muesli-app --reverse --check muesli-app/fork/patches/0011-defer-forced-chunk-rotation-to-speech-end.patch` exits 0. Historical evidence at the phase hand-back. Note: `014-fork-model-switch` retired the patch folder on purpose (`specs/system/010-app-fork-improvements/014-fork-model-switch/spec.md:38,40`) and the feature lives at `app/fork/features.tsv:12`
 <!-- /ANCHOR:completion -->
 
 ---
@@ -216,8 +216,8 @@ A blocked task is marked `[B]` with the failing command and its output on the ne
 
 - [x] CHK-020 [P0] Every row of `acceptance-criteria.md` is `Met` with observed evidence
 - [x] CHK-021 [P0] `gate 'StreamingVadControllerTests'` prints a result line that ends in `passed` and then `gate exit=0`
-- [ ] CHK-022 [P1] The edge cases of `spec.md` each have a test or a recorded manual check in `scratch/user-check.txt`
-- [ ] CHK-023 [P1] The user-visible check after install point C is recorded in `scratch/user-check.txt`
+- [x] CHK-022 [P1] The edge cases of `spec.md` each have a test or a recorded manual check in `scratch/user-check.txt` Evidence: no audio and silence rotate at once (`forcedRotationDuringSilenceIsImmediate`, `streaming-vad-controller-tests.swift:451`), speech that never ends forces one cut at the hard limit (`pendingRotationIsForcedAtHardLimit`, `:405`), and a stop during a pending cut clears it (`pendingRotationDoesNotSurviveRestart`, `:482`).
+- [ ] CHK-023 [P1] The user-visible check after install point C is recorded in `scratch/user-check.txt`. Operator item: the running-app check stays unticked and is listed in `implementation-summary.md`
 <!-- /ANCHOR:testing -->
 
 ---
@@ -256,11 +256,11 @@ A blocked task is marked `[B]` with the failing command and its output on the ne
 
 | Category | Total | Verified |
 |----------|-------|----------|
-| P0 Items | 8 | 0/8 |
-| P1 Items | 10 | 0/10 |
-| P2 Items | 1 | 0/1 |
+| P0 Items | 8 | 8/8 |
+| P1 Items | 10 | 9/10 |
+| P2 Items | 1 | 1/1 |
 
-**Verification Date**: 2026-12-05
+**Verification Date**: 2026-12-18. CHK-023 is the one open P1 box and is an operator item.
 <!-- /ANCHOR:summary -->
 
 ---
