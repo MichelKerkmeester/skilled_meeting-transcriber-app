@@ -153,6 +153,28 @@ struct FolderSummaryTests {
         #expect(FolderSummaryLogic.timelineDays == 56)
     }
 
+    @Test("The newest bar is the latest meeting in any order, and the month marks centre on their visible part")
+    func newestBarAndMonthMarks() throws {
+        let spans = [
+            FolderMeetingSpan(start: FolderFixture.date(day: 15), duration: 600),
+            FolderMeetingSpan(start: FolderFixture.date(day: 2), duration: 600),
+            FolderMeetingSpan(start: FolderFixture.date(day: 9), duration: 600),
+        ]
+        #expect(FolderSummaryLogic.newestSpanIndex(spans) == 0)
+        #expect(FolderSummaryLogic.newestSpanIndex([]) == nil)
+
+        let window = DateInterval(start: FolderFixture.now.addingTimeInterval(-56 * 86_400), end: FolderFixture.now)
+        let marks = FolderSummaryLogic.monthMarks(window: window, calendar: FolderFixture.calendar,
+                                                  locale: Locale(identifier: "en_US_POSIX"))
+        #expect(marks.map(\.label) == ["Nov", "Dec"])
+        // November lies wholly inside the window and December runs to the window's end.
+        let november = try #require(marks.first?.fraction)
+        let december = try #require(marks.last?.fraction)
+        #expect(abs(november - 24.5 / 56) < 0.001)
+        #expect(abs(december - 47.75 / 56) < 0.001)
+        #expect(december < 1)
+    }
+
     @Test("A meeting whose folder is gone counts as Unfiled, and people are counted once each")
     func orphanedMeetingAndDistinctPeople() throws {
         let folders = [FolderFixture.folder(1, "Clients")]
@@ -316,6 +338,43 @@ struct FolderBrowserTests {
         let archiveMenu = FolderBrowserLogic.menuChoices(for: archiveCrumb, location: .folder(6),
                                                          folders: FolderFixture.folders, summaries: summaries)
         #expect(archiveMenu.isEmpty)
+    }
+
+    @Test("A subfolder selected in the outline brings every folder between it and the browsed level onto the path")
+    func nestedSelectionPath() {
+        let summaries = FolderFixture.summaries()
+        let nested = FolderBrowserLogic.crumbs(location: .library, selection: .folder(5),
+                                               folders: FolderFixture.folders, summaries: summaries,
+                                               meetings: FolderFixture.rows)
+        #expect(nested.map(\.title) == ["Meetings", "Clients", "Northwind"])
+        #expect(nested.map(\.isLocation) == [true, false, false])
+        #expect(nested[1].hasMenu)
+        #expect(!nested[2].hasMenu)
+    }
+
+    @Test("The list view walks its visible outline rows, the other views the level's own items")
+    func visibleItemsFollowView() {
+        let summaries = FolderFixture.summaries()
+        let entries = FolderBrowserLogic.entries(location: .library, folders: FolderFixture.folders,
+                                                 summaries: summaries, meetings: FolderFixture.rows,
+                                                 sort: FolderSort(key: .name, ascending: true))
+        let rows = FolderBrowserLogic.listRows(entries: entries, folders: FolderFixture.folders,
+                                               summaries: summaries, expanded: [4],
+                                               sort: FolderSort(key: .name, ascending: true))
+        let list = FolderBrowserLogic.visibleItems(view: .list, entries: entries, rows: rows)
+        #expect(list.contains(.folder(5)))
+        #expect(list.firstIndex(of: .folder(5)) == list.firstIndex(of: .folder(4)).map { $0 + 1 })
+        #expect(FolderBrowserLogic.visibleItems(view: .icons, entries: entries, rows: rows) == entries.items)
+        #expect(FolderBrowserLogic.visibleItems(view: .columns, entries: entries, rows: rows) == entries.items)
+        #expect(!entries.items.contains(.folder(5)))
+    }
+
+    @Test("Miller columns share the room evenly between a floor and a ceiling")
+    func millerColumnWidth() {
+        #expect(FolderBrowserLogic.columnWidth(available: 701, count: 2, minimum: 220, maximum: 330) == 330)
+        #expect(FolderBrowserLogic.columnWidth(available: 692, count: 3, minimum: 220, maximum: 330) == 230)
+        #expect(FolderBrowserLogic.columnWidth(available: 500, count: 4, minimum: 220, maximum: 330) == 220)
+        #expect(FolderBrowserLogic.columnWidth(available: 0, count: 0, minimum: 220, maximum: 330) == 220)
     }
 
     @Test("Column view shows one column per level from the top down to the browsed folder")
@@ -516,6 +575,27 @@ struct MuesliTileGridTests {
         #expect(MuesliTileGridLayout.moved(4, count: 7, columns: 3, direction: .down) == 4)
         #expect(MuesliTileGridLayout.moved(1, count: 7, columns: 3, direction: .up) == 1)
         #expect(MuesliTileGridLayout.moved(0, count: 0, columns: 3, direction: .right) == nil)
+    }
+
+    @Test("Meetings start a new row after the folders, and Up and Down cross between the two")
+    func sectionMoves() {
+        func move(_ from: Int?, _ direction: MuesliTileGridDirection, count: Int = 6, start: Int = 1) -> Int? {
+            MuesliTileGridLayout.moved(from, count: count, columns: 4, sectionStart: start, direction: direction)
+        }
+        // One folder, then five meetings in rows of four and one.
+        #expect(move(0, .right) == 0)
+        #expect(move(0, .down) == 1)
+        #expect(move(1, .left) == 1)
+        #expect(move(1, .down) == 5)
+        #expect(move(4, .up) == 0)
+        #expect(move(4, .right) == 4)
+        #expect(move(5, .up) == 1)
+        // Four folders over two meetings: Down from the fourth lands on the nearest meeting.
+        #expect(move(3, .down, start: 4) == 5)
+        #expect(move(5, .up, start: 4) == 1)
+        // No second section behaves as one grid.
+        #expect(move(0, .down, count: 7, start: 0) == MuesliTileGridLayout.moved(0, count: 7, columns: 4, direction: .down))
+        #expect(move(nil, .down) == 0)
     }
 
     @Test("Type-to-select finds the next title with the typed prefix and wraps round")

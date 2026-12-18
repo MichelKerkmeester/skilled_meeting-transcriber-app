@@ -439,8 +439,8 @@
       ],
       "parts": [],
       "model": [],
-      "readme": null,
-      "html": null,
+      "readme": "README.md#segmented-switch",
+      "html": "muesli-design-system.html#segmented-switch",
       "note": "Icon-only segments carry an accessibilityTitle, so a view switch made of glyphs reads its names to VoiceOver. Merges with Keyed segments into one Segmented control with a switch and a keyed style, by the operator's decision."
     },
     {
@@ -523,7 +523,12 @@
         "marks",
         "thumb"
       ],
-      "parts": [],
+      "parts": [
+        {
+          "slot": "track",
+          "swiftType": "MuesliSliderTrack"
+        }
+      ],
       "model": [
         "MuesliSteppedSliderLogic"
       ],
@@ -870,7 +875,12 @@
         "mark",
         "thumb"
       ],
-      "parts": [],
+      "parts": [
+        {
+          "slot": "track",
+          "swiftType": "MuesliSliderTrack"
+        }
+      ],
       "model": [],
       "readme": "README.md#slider",
       "html": "muesli-design-system.html#slider"
@@ -929,6 +939,35 @@
       "model": [],
       "readme": "README.md#folder-tile",
       "html": "muesli-design-system.html#folder-tile"
+    },
+    {
+      "name": "Path bar",
+      "tier": 2,
+      "swiftType": "MuesliPathBar",
+      "file": "muesli-path-bar.swift",
+      "axes": [],
+      "slots": [
+        "item",
+        "separator",
+        "menu",
+        "trailing"
+      ],
+      "parts": [
+        {
+          "slot": "item",
+          "swiftType": "MuesliPathBarLink"
+        },
+        {
+          "slot": "separator",
+          "swiftType": "MuesliPathBarSeparator"
+        }
+      ],
+      "model": [
+        "MuesliActionPanelState",
+        "MuesliActionPanelLogic"
+      ],
+      "readme": "README.md#path-bar",
+      "html": "muesli-design-system.html#path-bar"
     }
   ],
   "internals": [

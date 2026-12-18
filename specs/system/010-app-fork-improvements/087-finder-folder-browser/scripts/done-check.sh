@@ -3,8 +3,9 @@
 # sortable list with a Latest column, the Miller columns, the folder summary pane, the
 # foot path bar whose folder parts open the shared Menu panel, the folded Today line,
 # the icon-size slider and per-folder view memory, with the Tile grid, Slider, Sort chip
-# and Folder tile registered in the design system. Code, test, doc and render legs read
-# the code commit that carries the packet Spec trailer, not the working tree. Every build
+# and Folder tile registered in the design system, with the Segmented switch and Path bar
+# entries and the shared slider track. Code, test, doc and render legs read the newest app
+# code commit that carries the packet Spec trailer, not the working tree. Every build
 # and gate log must carry a head line whose app tree matches HEAD, so a log cannot be
 # invented or reused from another tree. Read-only and fast: no builds, no test suites
 # and no network. The manual and VoiceOver rows stay FAIL until the operator ticks them
@@ -37,6 +38,8 @@ VIEW="$SRC/meetings-view.swift"
 GRID="$SRC/muesli-tile-grid.swift"
 SLIDER="$SRC/muesli-slider.swift"
 SORTCHIP="$SRC/muesli-sort-chip.swift"
+PATHBAR="$SRC/muesli-path-bar.swift"
+STEPPED="$SRC/muesli-stepped-slider.swift"
 CONTROLLER="$SRC/muesli-controller.swift"
 NEW_TESTS="$TESTS/meetings-folder-browser-tests.swift"
 RENDER_TESTS="$TESTS/screenshot-reference-render-tests.swift"
@@ -47,14 +50,15 @@ blob() { git show "$1:$2" 2>/dev/null; }
 # writer's SIGPIPE as a miss.
 has() { grep -Fq -- "$3" <<< "$(blob "$1" "$2")"; }
 
-# 0. Code commit: the feature commit with the packet Spec trailer on this branch.
-CODE="$(git log HEAD --format=%H --grep='^Spec: system/010-app-fork-improvements/087-finder-folder-browser$' \
-  --grep='^feat(app): ' --all-match -n 1 2>/dev/null | sed -n '1p')"
+# 0. Code commit: the newest feature, fix or style commit of the app with the packet Spec
+# trailer on this branch, so a refinement after the first build is the one the legs read.
+CODE="$(git log HEAD --format=%H -E --grep='^Spec: system/010-app-fork-improvements/087-finder-folder-browser$' \
+  --grep='^(feat|fix|style)\(app\): ' --all-match -n 1 2>/dev/null | sed -n '1p')"
 if [ -n "$CODE" ] && git merge-base --is-ancestor "$BASE_COMMIT" "$CODE" 2>/dev/null; then
   say OK "code commit ${CODE:0:8} carries the packet Spec trailer and builds on $BASE_COMMIT"
 else
   CODE=""
-  say FAIL "no feat(app) commit on this branch carries the packet Spec trailer"
+  say FAIL "no feat, fix or style app commit on this branch carries the packet Spec trailer"
 fi
 
 # 1. Light store rows and the rolled-up summaries and browser rules.
@@ -88,9 +92,21 @@ if [ -n "$CODE" ]; then
   for want in "struct FolderTile: View {" "let summary: FolderSummary" "let width: CGFloat" "var state: MuesliTileState = .rest" "Canvas { context, _ in" \
               "struct FolderSummaryDetail: View {" "struct FolderBrowserLocationRow: View {" "struct FolderBrowserPathBar: View {" \
               "struct FolderBrowserTodayLine: View {" "struct FolderBrowserListRowView: View {" "struct FolderBrowserColumnView: View {" \
-              "MuesliMenuTrigger(" "MuesliSlider(" "MuesliTableDisclosure("; do
+              "MuesliPathBar(" "MuesliSlider(" "MuesliTableDisclosure(" "latest: FolderBrowserLogic.latestLabel(" \
+              "FolderSummaryLogic.newestSpanIndex(" "FolderSummaryLogic.monthMarks(" "FolderBrowserLogic.columnWidth(" \
+              "CGFloat(row.depth) * MuesliTableDisclosure.width"; do
     has "$CODE" "$BROWSER" "$want" || leg=0
   done
+  for want in "struct MuesliPathBar<Trailing: View>: View {" "struct MuesliPathBarItem: Identifiable, Equatable {" \
+              "struct MuesliPathBarLink: View {" "struct MuesliPathBarSeparator: View {" "MuesliMenuTrigger("; do
+    has "$CODE" "$PATHBAR" "$want" || leg=0
+  done
+  has "$CODE" "$STEPPED" "struct MuesliSliderTrack: View {" || leg=0
+  has "$CODE" "$STEPPED" "MuesliSliderTrack(count: steps.count" || leg=0
+  has "$CODE" "$SLIDER" "MuesliSliderTrack(count: values.count" || leg=0
+  has "$CODE" "$SLIDER" ".onKeyPress(.upArrow)" || leg=0
+  has "$CODE" "$GRID" "sectionStart: Int," || leg=0
+  has "$CODE" "$GRID" "onSelect: { selection = item.id }" || leg=0
   for want in "struct MuesliTileGrid<" "struct MuesliTileGridCell<" "enum MuesliTileGridLayout {"; do
     has "$CODE" "$GRID" "$want" || leg=0
   done
@@ -100,7 +116,8 @@ if [ -n "$CODE" ]; then
               "private func folderListView(context: FolderContext, mainWidth: CGFloat) -> some View {" \
               "private func folderActionSections(context: FolderContext) -> [MuesliActionSection] {" \
               "private func handleFolderKey(" "folderViewSwitch" "folderSortChip" "Use as defaults" "FolderBrowserPathBar(" \
-              "FolderBrowserTodayLine(" "FolderBrowserColumnView(" "MuesliTableHeader(" "MuesliSegmentedSwitch(" "if effectiveGrouping == .folder {"; do
+              "FolderBrowserTodayLine(" "FolderBrowserColumnView(" "MuesliTableHeader(" "MuesliSegmentedSwitch(" "if effectiveGrouping == .folder {" \
+              "let visibleItems: [FolderBrowserItem]" "private func folderGridMove(" "if folderSliderFocused {" "proxy.scrollTo(folderGridID(selected))"; do
     has "$CODE" "$VIEW" "$want" || leg=0
   done
   for want in "func openFolderBrowser(_ location: MeetingsFolderLocation) {" "func folderBrowserBack() {" "func folderBrowserForward() {" \
@@ -112,7 +129,7 @@ if [ -n "$CODE" ]; then
   has "$CODE" "$SRC/app-state.swift" "var folderBrowserHistory = FolderBrowserHistory()" || leg=0
   has "$CODE" "$SRC/sidebar-view.swift" "appState.folderBrowserLocation != .unfiled" || leg=0
   # No native dropdown or raw colour in the new and changed browser and component files.
-  for f in "$BROWSER" "$GRID" "$SLIDER" "$SORTCHIP"; do
+  for f in "$BROWSER" "$GRID" "$SLIDER" "$SORTCHIP" "$PATHBAR" "$STEPPED"; do
     text="$(blob "$CODE" "$f" || true)"
     grep -Eq '(^|[^A-Za-z])(Menu \{|Picker\(|NSMenu|NSPopUpButton)|\.contextMenu' <<< "$text" && leg=0
     grep -Eq 'Color\(red:|Color\(hex:|#[0-9A-Fa-f]{6}|NSColor\(' <<< "$text" && leg=0
@@ -121,7 +138,7 @@ if [ -n "$CODE" ]; then
   browser_region="$(blob "$CODE" "$VIEW" | sed -n '/MARK: - 10. FOLDER BROWSER/,$p')"
   grep -Eq '(^|[^A-Za-z])(Menu \{|Picker\(|NSMenu|NSPopUpButton)|\.contextMenu' <<< "$browser_region" && leg=0
 fi
-report "$leg" "the timeline tile, folder pane, location row, path bar, Today line, list rows, columns, tile grid, slider and sort chip exist; Folder mode is wired into the page, controller and sidebar; and no native dropdown or raw colour is added"
+report "$leg" "the timeline tile, folder pane, location row, path bar, Today line, list rows, columns, tile grid, slider and sort chip exist over the shared path bar and slider track; Folder mode is wired into the page, controller and sidebar with section-aware arrows and the visible-row selection; and no native dropdown or raw colour is added"
 
 # 3. Design system: manifest entries, README entries and HTML catalogue.
 leg=0
@@ -150,18 +167,47 @@ if [a["values"] for a in by_name["Folder tile"]["axes"] if a["property"] == "tie
     sys.exit(1)
 if [a["values"] for a in by_name["Tile grid"]["axes"] if a["property"] == "state"] != [["rest", "hover", "selected"]]:
     sys.exit(1)
+path = by_name.get("Path bar")
+if not path or (path["swiftType"], path["file"], path["tier"], path["slots"]) != (
+        "MuesliPathBar", "muesli-path-bar.swift", 2, ["item", "separator", "menu", "trailing"]):
+    sys.exit(1)
+if [p["swiftType"] for p in path["parts"]] != ["MuesliPathBarLink", "MuesliPathBarSeparator"]:
+    sys.exit(1)
+if (by_name["Segmented switch"]["readme"], by_name["Segmented switch"]["html"]) != (
+        "README.md#segmented-switch", "muesli-design-system.html#segmented-switch"):
+    sys.exit(1)
+for name in ["Slider", "Stepped slider"]:
+    if [p["swiftType"] for p in by_name[name]["parts"]] != ["MuesliSliderTrack"]:
+        sys.exit(1)
 readme = blob("app/design-system/README.md")
-for head in ["### Folder browser", "#### Tile grid", "#### Slider", "#### Sort chip", "#### Folder tile"]:
+for head in ["### Folder browser", "#### Tile grid", "#### Slider", "#### Sort chip", "#### Folder tile",
+             "#### Segmented switch", "#### Path bar"]:
     if head not in readme:
         sys.exit(1)
 for word in ["**Anatomy.**", "**Variants and sizes.**", "**States.**", "**Keyboard and accessibility.**", "**Usage.**"]:
-    if readme.count(word) < 5:
+    if readme.count(word) < 7:
         sys.exit(1)
 if "Untitled UI" not in readme or "React Aria" not in readme:
     sys.exit(1)
+# Every entry this packet adds or changes links the open-source component it follows.
+def entry(text, head):
+    start = text.index(head)
+    end = text.find("\n#### ", start + len(head))
+    return text[start:end if end > 0 else len(text)]
+for head in ["#### Segmented switch", "#### Path bar", "#### Tile grid", "#### Slider", "#### Sort chip", "#### Folder tile"]:
+    body = entry(readme, head)
+    if "](https://www.untitledui.com/react/components/" not in body and "](https://react-spectrum.adobe.com/react-aria/" not in body:
+        sys.exit(1)
 html = blob("app/design-system/muesli-design-system.html")
-for anchor in ['id="folder-browser"', 'id="folder-tile"', 'id="tile-grid"', 'id="slider"', 'id="sort-chip"']:
+for anchor in ['id="folder-browser"', 'id="folder-tile"', 'id="tile-grid"', 'id="slider"', 'id="sort-chip"',
+               'id="segmented-switch"', 'id="path-bar"']:
     if anchor not in html:
+        sys.exit(1)
+for anchor in ["folder-tile", "tile-grid", "slider", "sort-chip", "segmented-switch", "path-bar"]:
+    start = html.index(f'id="{anchor}"')
+    end = html.find("<h4 ", start + 1)
+    section = html[start:end if end > 0 else len(html)]
+    if 'href="https://' not in section:
         sys.exit(1)
 if "Folder Browser" not in html or "React Aria" not in html:
     sys.exit(1)
@@ -170,7 +216,7 @@ if "Edge-highlight card, as a folder tile" not in mapping or "Slider, as the ico
     sys.exit(1)
 PY
 fi
-report "$leg" "components.json registers Tile grid, Slider, Sort chip and Folder tile with their tiers, axes, slots and models; README has the Folder browser section and five-heading entries; the HTML has the Folder Browser entry and anchors; mapping has the two ledger rows"
+report "$leg" "components.json registers Tile grid, Slider, Sort chip, Folder tile and Path bar with their tiers, axes, slots, parts and models and points Segmented switch at its entries; README has the Folder browser section and seven five-heading entries that link their reference; the HTML has the Folder Browser entry, anchors and reference links; mapping has the two ledger rows"
 
 # 4. Named tests, registered in the gate filters.
 leg=0
@@ -180,7 +226,9 @@ if [ -n "$CODE" ]; then
               "func rollsUpSubfolders" "func folderWithoutOwnMeetingsTakesSubfolderPreviews" "func timelineWindowIsEightWeeksAndRollsUp" \
               "func sortsAllKeysBothWays" "func headerClicks" "func rootEntries" "func folderEntries" "func pathBarAndMenus" \
               "func millerColumns" "func history" "func enclosing" "func perFolderMemory" "func viewModes" "func iconSizesAndTiers" \
-              "func listRows" "func arrowMoves" "func typeSelect" "func rowsAndParticipants"; do
+              "func listRows" "func arrowMoves" "func typeSelect" "func rowsAndParticipants" \
+              "func sectionMoves" "func nestedSelectionPath" "func visibleItemsFollowView" "func millerColumnWidth" \
+              "func newestBarAndMonthMarks"; do
     has "$CODE" "$NEW_TESTS" "$want" || leg=0
   done
   filters="$(blob "$CODE" scripts/fork.sh | awk '/^readonly TEST_FILTERS=\(/{f=1;next} f&&/^\)/{f=0} f{gsub(/ /,"");print}')"

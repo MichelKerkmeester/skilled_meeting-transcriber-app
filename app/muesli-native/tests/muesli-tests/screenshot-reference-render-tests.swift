@@ -1557,10 +1557,10 @@ enum ScreenCatalog {
                 fixture.showFolderBrowser(.icons)
                 fixture.seedTodayEvents()
             },
-            page("01l-meetings-grouped-collapsed", "Folder browser in list view at the landing: the sortable header over Name, Latest, Last meeting, Meetings, Recorded and People with Last meeting active, folders first and Unfiled last, Client projects folded open to show its Workshops subfolder indented under it, the selected folder on the selection plate, and the folder summary in the preview pane") { fixture in
+            page("01l-meetings-grouped-collapsed", "Folder browser in list view at the landing: the sortable header over Name, Latest, Last meeting, Meetings, Recorded and People with Last meeting active, folders first and Unfiled last, Client projects folded open with its Workshops subfolder stepped in under it and selected on the selection plate, the Workshops summary in the preview pane, and the path bar reading Meetings, Client projects, Workshops") { fixture in
                 fixture.showFolderBrowser(.list)
-                if let client = fixture.folderID("Client projects") {
-                    fixture.browserRender?.selection = .folder(client)
+                if let client = fixture.folderID("Client projects"), let workshops = fixture.folderID("Workshops") {
+                    fixture.browserRender?.selection = .folder(workshops)
                     fixture.browserRender?.expanded = [client]
                 }
             },
@@ -1579,7 +1579,7 @@ enum ScreenCatalog {
                     fixture.browserRender?.selection = .meeting(id)
                 }
             },
-            page("01o-folder-browser-columns", "Folder browser in column view inside Client projects with Brennix Labs onboarding selected: the Meetings column of top-level folders and Unfiled, the Client projects column of its subfolder and meetings with the selected meeting on the selection plate, its date and length trailing, and the meeting notes in the preview pane") { fixture in
+            page("01o-folder-browser-columns", "Folder browser in column view inside Client projects with Brennix Labs onboarding selected: the Meetings column of top-level folders and Unfiled, each folder with its newest meeting and date under its name, the Client projects column of its subfolder and meetings with the selected meeting on the selection plate and its date and length trailing, the two columns sharing the width, and the meeting notes in the preview pane") { fixture in
                 fixture.showFolderBrowser(.columns, folder: "Client projects")
                 if let id = fixture.browserMeetingID("Brennix Labs onboarding") {
                     fixture.browserRender?.selection = .meeting(id)

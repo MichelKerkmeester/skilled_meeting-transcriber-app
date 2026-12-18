@@ -51,24 +51,13 @@ struct FolderTile: View {
     private var drawnWidth: CGFloat { rem(width) }
     private var drawnHeight: CGFloat { drawnWidth * 0.78 }
 
-    private var plateFill: Color {
-        guard !isEmpty else { return .clear }
-        switch state {
-        case .rest: return MuesliTheme.backgroundRaised
-        case .hover: return MuesliTheme.backgroundHover
-        case .selected: return MuesliTheme.surfaceSelected
-        }
-    }
+    private var plateFill: Color { isEmpty ? .clear : state.plateFill }
 
     private var plateEdge: Color {
         if isEmpty {
             return state == .selected ? MuesliTheme.borderStrong : MuesliTheme.surfaceBorder
         }
-        switch state {
-        case .rest: return Color.white.opacity(MuesliTheme.opacitySubtle)
-        case .hover: return MuesliTheme.surfaceBorder
-        case .selected: return MuesliTheme.borderStrong
-        }
+        return state.plateEdge
     }
 
     var body: some View {
@@ -120,12 +109,13 @@ struct FolderTile: View {
             context.stroke(axis, with: .color(.white.opacity(MuesliTheme.opacitySubtle)), lineWidth: 1)
             let span = max(w - 2 * padding, 1)
             let maxHeight = max(axisBase - top, 0)
+            let newest = FolderSummaryLogic.newestSpanIndex(spans)
             for (index, meeting) in spans.enumerated() {
                 let fraction = min(max(meeting.start.timeIntervalSince(windowStart) / windowDuration, 0), 1)
                 let x = padding + span * fraction
                 let height = max(rem(2), maxHeight * min(1, meeting.duration / 3_600))
                 let rect = CGRect(x: x - bar / 2, y: axisBase - height, width: bar, height: height)
-                let color = index == spans.count - 1
+                let color = index == newest
                     ? MuesliTheme.accent
                     : Color.white.opacity(MuesliTheme.opacityMedium)
                 context.fill(Path(roundedRect: rect, cornerRadius: bar / 2), with: .color(color))
@@ -163,24 +153,17 @@ struct FolderTile: View {
     }
 
     private func monthLabels(w: CGFloat, h: CGFloat) -> some View {
-        let end = summary.timelineWindow.end
-        let start = summary.timelineWindow.start
-        let duration = max(summary.timelineWindow.duration, 1)
         let span = max(w - 2 * pad, 1)
-        let dates = [end.addingTimeInterval(-30 * 86_400), end.addingTimeInterval(-86_400)]
-        var marks: [(label: String, x: CGFloat)] = []
-        for date in dates {
-            let label = date.formatted(Date.FormatStyle().month(.abbreviated))
-            if marks.contains(where: { $0.label == label }) { continue }
-            let fraction = min(max(date.timeIntervalSince(start) / duration, 0), 1)
-            marks.append((label, pad + span * fraction))
-        }
+        // Each name sits under the middle of its month, held a short name's half width inside
+        // the padding so the current month never runs into the plate's rounded edge.
+        let inset = pad + rem(11)
+        let marks = FolderSummaryLogic.monthMarks(window: summary.timelineWindow)
         return ZStack(alignment: .topLeading) {
             ForEach(Array(marks.enumerated()), id: \.offset) { pair in
                 Text(pair.element.label)
                     .font(MuesliTheme.metadata())
                     .foregroundStyle(MuesliTheme.textTertiary)
-                    .position(x: pair.element.x, y: baseY + rem(7))
+                    .position(x: min(max(pad + span * pair.element.fraction, inset), w - inset), y: baseY + rem(7))
             }
         }
         .frame(width: w, height: h)
@@ -233,25 +216,11 @@ struct MeetingThumbnail: View {
     private var pageWidth: CGFloat { rem(width) }
     private var pageHeight: CGFloat { pageWidth * 1.26 }
     private var radius: CGFloat { width < 56 ? MuesliTheme.cornerSmall : MuesliTheme.cornerMedium }
-    private var fill: Color {
-        switch state {
-        case .rest: return MuesliTheme.backgroundRaised
-        case .hover: return MuesliTheme.backgroundHover
-        case .selected: return MuesliTheme.surfaceSelected
-        }
-    }
-    private var edge: Color {
-        switch state {
-        case .rest: return Color.white.opacity(MuesliTheme.opacitySubtle)
-        case .hover: return MuesliTheme.surfaceBorder
-        case .selected: return MuesliTheme.borderStrong
-        }
-    }
 
     var body: some View {
         ZStack(alignment: .topLeading) {
-            RoundedRectangle(cornerRadius: radius).fill(fill)
-            RoundedRectangle(cornerRadius: radius).strokeBorder(edge, lineWidth: 1)
+            RoundedRectangle(cornerRadius: radius).fill(state.plateFill)
+            RoundedRectangle(cornerRadius: radius).strokeBorder(state.plateEdge, lineWidth: 1)
             VStack(alignment: .leading, spacing: rem(4)) {
                 Capsule().fill(Color.white.opacity(MuesliTheme.opacityStrong))
                     .frame(width: pageWidth * 0.42, height: rem(3))
@@ -480,43 +449,9 @@ struct FolderBrowserLocationRow: View {
 }
 
 // MARK: - 6. PATH BAR
-/// One crumb of the path bar. A folder crumb with subfolders opens the shared Menu panel; the
-/// chevron appears while the pointer is over it so the bar reads as Finder's.
-struct FolderBrowserCrumbLabel: View {
-    let crumb: FolderBrowserCrumb
-    let isCurrent: Bool
-    let isMenuTrigger: Bool
-    @State private var isHovered = false
-
-    var body: some View {
-        HStack(spacing: rem(5)) {
-            MuesliStoredIcon(symbol: crumb.symbol, size: MuesliTheme.glyphSmall)
-                .foregroundStyle(isCurrent ? MuesliTheme.textSecondary : MuesliTheme.textTertiary)
-                .accessibilityHidden(true)
-            Text(crumb.title)
-                .font(MuesliTheme.font(size: 12, weight: .medium))
-                .foregroundStyle(isCurrent ? MuesliTheme.textPrimary : MuesliTheme.textSecondary)
-                .lineLimit(1)
-            if isMenuTrigger, isHovered {
-                MuesliIcon(.caretDown, size: MuesliTheme.glyphSmall)
-                    .foregroundStyle(MuesliTheme.textTertiary)
-                    .accessibilityHidden(true)
-            }
-        }
-        .padding(.horizontal, rem(5))
-        .frame(height: rem(20))
-        .background {
-            if isHovered {
-                RoundedRectangle(cornerRadius: rem(5)).fill(MuesliTheme.surfaceSelected)
-            }
-        }
-        .contentShape(Rectangle())
-        .onHover { isHovered = $0 }
-    }
-}
-
-/// The foot of the browser: the path from the root down, each folder part opening the folders at
-/// its level, the quiet figure on the right and the icon-size slider in icon view.
+/// The foot of the browser: the shared path bar over the browsed path, each folder part opening
+/// the folders at its level, with the quiet figure and, in icon view, the icon-size slider as
+/// its trailing accessory.
 struct FolderBrowserPathBar: View {
     let crumbs: [FolderBrowserCrumb]
     let meta: String
@@ -525,18 +460,20 @@ struct FolderBrowserPathBar: View {
     @Binding var iconSize: FolderIconSize
     var onSliderFocusChange: ((Bool) -> Void)? = nil
 
+    private var items: [MuesliPathBarItem] {
+        crumbs.enumerated().map { offset, crumb in
+            MuesliPathBarItem(id: crumb.id, title: crumb.title, symbol: crumb.symbol,
+                              isCurrent: offset == crumbs.count - 1, hasMenu: crumb.hasMenu,
+                              help: crumb.hasMenu ? "\(crumb.title), opens the folders at this level" : nil)
+        }
+    }
+
     var body: some View {
-        HStack(spacing: rem(3)) {
-            ForEach(Array(crumbs.enumerated()), id: \.element.id) { pair in
-                if pair.offset > 0 {
-                    MuesliIcon(.caretRight, size: MuesliTheme.glyphSmall)
-                        .foregroundStyle(MuesliTheme.textTertiary)
-                        .accessibilityHidden(true)
-                        .padding(.horizontal, rem(1))
-                }
-                crumbView(pair.element, isCurrent: pair.offset == crumbs.count - 1)
-            }
-            Spacer(minLength: rem(8))
+        MuesliPathBar(
+            items: items,
+            menuSections: { item in crumbs.first { $0.id == item.id }.map(menuSections) ?? [] },
+            menuIDPrefix: "folder-path"
+        ) {
             Text(meta)
                 .font(MuesliTheme.metadata())
                 .foregroundStyle(MuesliTheme.textTertiary)
@@ -547,30 +484,6 @@ struct FolderBrowserPathBar: View {
                              onFocusChange: onSliderFocusChange)
                     .padding(.leading, rem(6))
             }
-        }
-        .padding(.horizontal, rem(12))
-        .frame(height: rem(26))
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(MuesliTheme.backgroundBase)
-        .overlay(alignment: .top) {
-            Rectangle().fill(MuesliTheme.listHairline).frame(height: 1).allowsHitTesting(false)
-        }
-    }
-
-    @ViewBuilder
-    private func crumbView(_ crumb: FolderBrowserCrumb, isCurrent: Bool) -> some View {
-        if crumb.hasMenu {
-            MuesliMenuTrigger(
-                itemID: "folder-path-\(crumb.id)",
-                title: crumb.title,
-                sections: menuSections(crumb),
-                keepsSectionTitles: true,
-                width: 280,
-                help: "\(crumb.title), opens the folders at this level",
-                label: { FolderBrowserCrumbLabel(crumb: crumb, isCurrent: isCurrent, isMenuTrigger: true) }
-            )
-        } else {
-            FolderBrowserCrumbLabel(crumb: crumb, isCurrent: isCurrent, isMenuTrigger: false)
         }
     }
 }
@@ -697,7 +610,7 @@ struct FolderBrowserListRowView: View {
     private func cell(_ column: FolderListColumn) -> some View {
         switch column {
         case .name: nameCell
-        case .latest: secondaryText(latestText)
+        case .latest: secondaryText(latestText).help(latestText)
         case .lastMeeting: secondaryText(dateText)
         case .meetings: numberText(folder.map { "\($0.count)" } ?? "")
         case .recorded: numberText(durationText)
@@ -757,8 +670,12 @@ struct FolderBrowserListRowView: View {
                 .lineLimit(1)
                 .truncationMode(.tail)
         }
+        // A subfolder folded out under its parent steps in by one disclosure width per level,
+        // as Finder's list view does, so the outline reads without the triangles.
+        .padding(.leading, CGFloat(row.depth) * MuesliTableDisclosure.width)
         .padding(.horizontal, rem(MuesliInlineTableMetrics.cellInset))
         .frame(minHeight: rem(MuesliInlineTableMetrics.cellHeight), alignment: .leading)
+        .help(displayName)
     }
 
     private func secondaryText(_ text: String) -> some View {
@@ -787,6 +704,8 @@ struct FolderBrowserColumnRow: View {
     let symbol: String
     let title: String
     let trailing: String
+    /// The newest meeting under a folder, as the list view's Latest column shows it.
+    var latest: String? = nil
     var showsChevron = false
     var isSelected = false
     var accessibilityLabel: String? = nil
@@ -800,11 +719,19 @@ struct FolderBrowserColumnRow: View {
                 .foregroundStyle(MuesliTheme.textTertiary)
                 .frame(width: rem(14))
                 .accessibilityHidden(true)
-            Text(title)
-                .font(MuesliTheme.font(size: 13))
-                .foregroundStyle(MuesliTheme.textPrimary)
-                .lineLimit(1)
-                .truncationMode(.tail)
+            VStack(alignment: .leading, spacing: rem(1)) {
+                Text(title)
+                    .font(MuesliTheme.font(size: 13))
+                    .foregroundStyle(MuesliTheme.textPrimary)
+                if let latest {
+                    Text(latest)
+                        .font(MuesliTheme.metadata())
+                        .foregroundStyle(MuesliTheme.textTertiary)
+                }
+            }
+            .lineLimit(1)
+            .truncationMode(.tail)
+            .help([title, latest].compactMap { $0 }.joined(separator: "\n"))
             Spacer(minLength: rem(6))
             if !trailing.isEmpty {
                 Text(trailing)
@@ -820,14 +747,15 @@ struct FolderBrowserColumnRow: View {
             }
         }
         .padding(.horizontal, rem(8))
-        .frame(height: rem(26))
-        .background(MuesliSelectionPlate(isSelected: isSelected, isHovering: isHovered, radius: rem(6)))
+        .frame(height: rem(latest == nil ? 26 : 38))
+        .background(MuesliSelectionPlate(isSelected: isSelected, isHovering: isHovered, radius: MuesliTheme.cornerSmall))
         .contentShape(Rectangle())
         .onTapGesture(count: 2, perform: onOpen)
         .simultaneousGesture(TapGesture().onEnded { onSelect() })
         .onHover { isHovered = $0 }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(accessibilityLabel ?? title)
+        .accessibilityValue(latest.map { "Latest, \($0)" } ?? "")
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
         .accessibilityAction(.default, onOpen)
     }
@@ -842,27 +770,49 @@ struct FolderBrowserColumnView: View {
     let onNavigate: (MeetingsFolderLocation) -> Void
     let onSelect: (FolderBrowserItem) -> Void
     let onOpenMeeting: (Int64) -> Void
+    /// The width the browser gives the columns, so a short path fills it.
+    var availableWidth: CGFloat = 0
 
+    /// The narrowest and widest a column draws, in unzoomed points. The widest is the preview
+    /// pane's width, so a column never outgrows the pane beside it.
     static let columnWidth: CGFloat = 220
+    static let maximumColumnWidth: CGFloat = MeetingsListLogic.detailPaneWidth
 
     var body: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(alignment: .top, spacing: 0) {
-                ForEach(Array(columns.enumerated()), id: \.element.id) { pair in
-                    columnView(pair.element, index: pair.offset)
-                        .frame(width: rem(Self.columnWidth))
-                    if pair.offset < columns.count - 1 {
-                        Rectangle()
-                            .fill(MuesliTheme.listHairline)
-                            .frame(width: 1)
-                            .frame(maxHeight: .infinity)
-                            .allowsHitTesting(false)
+        let width = FolderBrowserLogic.columnWidth(available: availableWidth, count: columns.count,
+                                                   minimum: rem(Self.columnWidth), maximum: rem(Self.maximumColumnWidth))
+        ScrollViewReader { proxy in
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(alignment: .top, spacing: 0) {
+                    ForEach(Array(columns.enumerated()), id: \.element.id) { pair in
+                        columnView(pair.element, index: pair.offset)
+                            .frame(width: width)
+                            .id(pair.element.id)
+                        if pair.offset < columns.count - 1 {
+                            Rectangle()
+                                .fill(MuesliTheme.listHairline)
+                                .frame(width: 1)
+                                .frame(maxHeight: .infinity)
+                                .allowsHitTesting(false)
+                        }
                     }
                 }
+                .frame(maxHeight: .infinity, alignment: .top)
             }
-            .frame(maxHeight: .infinity, alignment: .top)
+            // A deep path opens on its newest column, as Finder scrolls to the browsed level.
+            .onChange(of: columns.last?.id, initial: true) { _, id in
+                if let id { proxy.scrollTo(id, anchor: .trailing) }
+            }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    }
+
+    private func rowID(_ item: FolderBrowserItem) -> String {
+        switch item {
+        case .folder(let id): return "folder-\(id)"
+        case .unfiled: return "unfiled"
+        case .meeting(let id): return "meeting-\(id)"
+        }
     }
 
     private func highlightedItem(in column: FolderBrowserColumn, index: Int) -> FolderBrowserItem? {
@@ -884,59 +834,69 @@ struct FolderBrowserColumnView: View {
                 .padding(.horizontal, rem(8))
                 .padding(.top, rem(8))
                 .padding(.bottom, rem(2))
-            ScrollView {
-                LazyVStack(alignment: .leading, spacing: rem(1)) {
-                    ForEach(column.entries.folders) { folder in
-                        if let id = folder.id {
+            ScrollViewReader { proxy in
+                ScrollView {
+                    LazyVStack(alignment: .leading, spacing: rem(1)) {
+                        ForEach(column.entries.folders) { folder in
+                            if let id = folder.id {
+                                FolderBrowserColumnRow(
+                                    symbol: "folder",
+                                    title: folder.name,
+                                    trailing: "\(folder.count)",
+                                    latest: FolderBrowserLogic.latestLabel(folder, now: now),
+                                    showsChevron: true,
+                                    isSelected: highlighted == .folder(id),
+                                    accessibilityLabel: FolderBrowserLogic.tileAccessibilityLabel(folder, now: now),
+                                    onSelect: { onNavigate(.folder(id)) },
+                                    onOpen: { onNavigate(.folder(id)) }
+                                )
+                                .id(rowID(.folder(id)))
+                            }
+                        }
+                        if let unfiled = column.entries.unfiled {
                             FolderBrowserColumnRow(
-                                symbol: "folder",
-                                title: folder.name,
-                                trailing: "\(folder.count)",
+                                symbol: "tray",
+                                title: "Unfiled",
+                                trailing: "\(unfiled.count)",
+                                latest: FolderBrowserLogic.latestLabel(unfiled, now: now),
                                 showsChevron: true,
-                                isSelected: highlighted == .folder(id),
-                                accessibilityLabel: FolderBrowserLogic.tileAccessibilityLabel(folder, now: now),
-                                onSelect: { onNavigate(.folder(id)) },
-                                onOpen: { onNavigate(.folder(id)) }
+                                isSelected: highlighted == .unfiled,
+                                accessibilityLabel: FolderBrowserLogic.tileAccessibilityLabel(unfiled, now: now),
+                                onSelect: { onNavigate(.unfiled) },
+                                onOpen: { onNavigate(.unfiled) }
                             )
+                            .id(rowID(.unfiled))
+                        }
+                        if column.entries.folders.isEmpty && column.entries.unfiled == nil && column.entries.meetings.isEmpty {
+                            Text("No subfolders or meetings")
+                                .font(MuesliTheme.metadata())
+                                .foregroundStyle(MuesliTheme.textTertiary)
+                                .padding(.horizontal, rem(8))
+                                .padding(.vertical, rem(6))
+                        }
+                        ForEach(column.entries.meetings) { meeting in
+                            let date = MeetingBrowserLogic.parseDate(meeting.startTime)
+                            let facts = [date.map { FolderBrowserLogic.tileDateLabel($0, now: now) },
+                                         MeetingsListFormatting.shortDuration(meeting.durationSeconds)]
+                                .compactMap { $0 }
+                            FolderBrowserColumnRow(
+                                symbol: "waveform",
+                                title: meeting.title,
+                                trailing: facts.joined(separator: " · "),
+                                isSelected: highlighted == .meeting(meeting.id),
+                                accessibilityLabel: ([meeting.title] + facts).joined(separator: ", "),
+                                onSelect: { onSelect(.meeting(meeting.id)) },
+                                onOpen: { onOpenMeeting(meeting.id) }
+                            )
+                            .id(rowID(.meeting(meeting.id)))
                         }
                     }
-                    if let unfiled = column.entries.unfiled {
-                        FolderBrowserColumnRow(
-                            symbol: "tray",
-                            title: "Unfiled",
-                            trailing: "\(unfiled.count)",
-                            showsChevron: true,
-                            isSelected: highlighted == .unfiled,
-                            accessibilityLabel: FolderBrowserLogic.tileAccessibilityLabel(unfiled, now: now),
-                            onSelect: { onNavigate(.unfiled) },
-                            onOpen: { onNavigate(.unfiled) }
-                        )
-                    }
-                    if column.entries.folders.isEmpty && column.entries.unfiled == nil && column.entries.meetings.isEmpty {
-                        Text("No subfolders or meetings")
-                            .font(MuesliTheme.metadata())
-                            .foregroundStyle(MuesliTheme.textTertiary)
-                            .padding(.horizontal, rem(8))
-                            .padding(.vertical, rem(6))
-                    }
-                    ForEach(column.entries.meetings) { meeting in
-                        let date = MeetingBrowserLogic.parseDate(meeting.startTime)
-                        let trailing = [date.map { FolderBrowserLogic.tileDateLabel($0, now: now) },
-                                        MeetingsListFormatting.shortDuration(meeting.durationSeconds)]
-                            .compactMap { $0 }.joined(separator: " ")
-                        FolderBrowserColumnRow(
-                            symbol: "waveform",
-                            title: meeting.title,
-                            trailing: trailing,
-                            isSelected: highlighted == .meeting(meeting.id),
-                            accessibilityLabel: "\(meeting.title), \(trailing)",
-                            onSelect: { onSelect(.meeting(meeting.id)) },
-                            onOpen: { onOpenMeeting(meeting.id) }
-                        )
-                    }
+                    .padding(.horizontal, rem(4))
+                    .padding(.bottom, rem(8))
                 }
-                .padding(.horizontal, rem(4))
-                .padding(.bottom, rem(8))
+                .onChange(of: highlighted) { _, item in
+                    if let item { proxy.scrollTo(rowID(item)) }
+                }
             }
         }
         .frame(maxHeight: .infinity, alignment: .topLeading)

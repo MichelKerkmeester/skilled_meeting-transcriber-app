@@ -1152,6 +1152,12 @@ struct FolderMeetingSpan: Equatable, Hashable, Sendable {
     let duration: TimeInterval
 }
 
+/// A month name under the large tile's timeline and where it sits along the axis.
+struct FolderTimelineMonthMark: Equatable, Sendable {
+    let label: String
+    let fraction: Double
+}
+
 /// One of a folder's newest meetings, as the preview pane lists it.
 struct FolderLatestMeeting: Equatable, Hashable, Sendable {
     let id: Int64
@@ -1193,6 +1199,37 @@ enum FolderSummaryLogic {
     /// The timeline window and `recentMeetings` cover eight weeks.
     static let timelineDays = 56
     static let newestLimit = 3
+
+    /// The bar the tile draws in Mist: the newest meeting in the window, whatever order the
+    /// spans arrive in. Nil when the window is empty.
+    static func newestSpanIndex(_ spans: [FolderMeetingSpan]) -> Int? {
+        spans.indices.max { left, right in
+            spans[left].start != spans[right].start
+                ? spans[left].start < spans[right].start
+                : left < right
+        }
+    }
+
+    /// The month marks under a large tile's axis: the current month and the one before it, each
+    /// centred on the part of its month the window shows, as a fraction of the window from 0 at
+    /// its start to 1 at its end.
+    static func monthMarks(window: DateInterval, calendar: Calendar = .current,
+                           locale: Locale = .current) -> [FolderTimelineMonthMark] {
+        let duration = max(window.duration, 1)
+        let end = window.end.addingTimeInterval(-1)
+        let months = [calendar.date(byAdding: .month, value: -1, to: end), end].compactMap { $0 }
+        var style = Date.FormatStyle().month(.abbreviated)
+        style.locale = locale
+        style.timeZone = calendar.timeZone
+        return months.compactMap { date in
+            guard let month = calendar.dateInterval(of: .month, for: date) else { return nil }
+            let left = max(window.start, month.start)
+            let right = min(window.end, month.end)
+            guard right > left else { return nil }
+            let middle = (left.timeIntervalSince(window.start) + right.timeIntervalSince(window.start)) / 2
+            return FolderTimelineMonthMark(label: date.formatted(style), fraction: middle / duration)
+        }
+    }
 
     /// One summary per folder in the order the folders are given, then Unfiled last. A meeting
     /// whose folder is gone counts as Unfiled, so nothing in the library disappears from the grid.
@@ -1880,9 +1917,11 @@ enum FolderBrowserLogic {
         guard !alreadyListed else { return crumbs }
         switch selection {
         case .folder(let id):
-            if let folder = folders.first(where: { $0.id == id }) {
-                crumbs.append(FolderBrowserCrumb(kind: .folder(id), title: folder.name, symbol: "folder",
-                                                 isLocation: false, hasMenu: hasChildFolders(id)))
+            // The list outline can select a subfolder several levels down, so the path carries
+            // every folder between the browsed level and the selection.
+            for folder in ancestorChain(of: id, in: folders) where !crumbs.contains(where: { $0.kind == .folder(folder.id) }) {
+                crumbs.append(FolderBrowserCrumb(kind: .folder(folder.id), title: folder.name, symbol: "folder",
+                                                 isLocation: false, hasMenu: hasChildFolders(folder.id)))
             }
         case .unfiled:
             crumbs.append(FolderBrowserCrumb(kind: .unfiled, title: "Unfiled", symbol: "tray",
@@ -1954,6 +1993,15 @@ enum FolderBrowserLogic {
         return columns
     }
 
+    /// The width each Miller column takes: an even share of the room the browser has, never
+    /// narrower than `minimum` and never wider than `maximum`, so two or three levels fill the
+    /// page instead of leaving most of it empty, and a deep path scrolls.
+    static func columnWidth(available: CGFloat, count: Int, minimum: CGFloat, maximum: CGFloat) -> CGFloat {
+        let columns = CGFloat(max(count, 1))
+        let share = (available - (columns - 1)) / columns
+        return min(maximum, max(minimum, share))
+    }
+
     // MARK: GRID KEYBOARD
 
     /// How many tiles fit across a width at an unzoomed icon size.
@@ -1966,6 +2014,20 @@ enum FolderBrowserLogic {
     /// The tile index one arrow move lands on in a grid of `columns`.
     static func movedIndex(_ index: Int?, count: Int, columns: Int, direction: MuesliTileGridDirection) -> Int? {
         MuesliTileGridLayout.moved(index, count: count, columns: columns, direction: direction)
+    }
+
+    /// The same move in icon view, where the meetings start a new row after the folders.
+    static func movedIndex(_ index: Int?, count: Int, columns: Int, sectionStart: Int,
+                           direction: MuesliTileGridDirection) -> Int? {
+        MuesliTileGridLayout.moved(index, count: count, columns: columns, sectionStart: sectionStart, direction: direction)
+    }
+
+    /// The items a view shows in order, which the selection, the arrow keys and type-to-select
+    /// walk: the outline's visible rows in list view, with expanded subfolders, and the level's
+    /// own folders, Unfiled and meetings in icon and column view.
+    static func visibleItems(view: FolderBrowserViewMode, entries: FolderBrowserEntries,
+                             rows: [ListRow]) -> [FolderBrowserItem] {
+        view == .list ? rows.map(\.item) : entries.items
     }
 
     /// Type-to-select: the next item whose title starts with the typed prefix, searching on from
@@ -2041,8 +2103,8 @@ enum FolderBrowserLogic {
     /// The list view's columns: Name first, then Latest, then the four sortable facts. Latest
     /// and Recorded give way first in a narrow window.
     static let listColumns: [MuesliTableColumn<FolderListColumn>] = [
-        MuesliTableColumn(key: .name, title: FolderListColumn.name.title, fraction: 2.2, minWidth: 195, sortStyle: .text),
-        MuesliTableColumn(key: .latest, title: FolderListColumn.latest.title, fraction: 1.5, minWidth: 110, dropOrder: 3, sortStyle: nil),
+        MuesliTableColumn(key: .name, title: FolderListColumn.name.title, fraction: 1.8, minWidth: 195, sortStyle: .text),
+        MuesliTableColumn(key: .latest, title: FolderListColumn.latest.title, fraction: 1.9, minWidth: 110, dropOrder: 3, sortStyle: nil),
         MuesliTableColumn(key: .lastMeeting, title: FolderListColumn.lastMeeting.title, fraction: 1.0, minWidth: 96, dropOrder: 2, sortStyle: .date),
         MuesliTableColumn(key: .meetings, title: FolderListColumn.meetings.title, fraction: 0.5, minWidth: 66, sortStyle: .number),
         MuesliTableColumn(key: .recorded, title: FolderListColumn.recorded.title, fraction: 0.6, minWidth: 68, dropOrder: 1, sortStyle: .number),

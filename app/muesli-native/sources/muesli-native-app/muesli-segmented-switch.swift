@@ -110,6 +110,8 @@ struct MuesliSegmentedSwitch<Option: Hashable>: View {
             .muesliSelectionOutline(isSelected && selectedKind == .tinted, radius: m.cornerSmall)
         }
         .buttonStyle(.muesli(isSelected ? selectedKind : .quiet, shape: .rounded(m.cornerSmall)))
+        // An icon-only segment names itself on hover, as a macOS toolbar glyph button does.
+        .help(title(option).isEmpty ? (accessibilityTitle(option) ?? "") : "")
         .accessibilityLabel(accessibilityTitle(option) ?? title(option))
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }

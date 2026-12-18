@@ -65,7 +65,10 @@ struct MuesliSteppedSlider<Value: Hashable>: View {
                     .foregroundStyle(MuesliTheme.textSecondary)
             }
             .accessibilityHidden(true)
-            track
+            MuesliSliderTrack(count: steps.count, index: index, isFocused: focused, isEnabled: isEnabled) { picked in
+                focused = true
+                if picked != index { selection = steps[picked].value }
+            }
                 .frame(height: MuesliTheme.spacing24)
                 .opacity(isEnabled ? 1 : MuesliSwitchStyle.disabledOpacity)
             HStack {
@@ -103,59 +106,6 @@ struct MuesliSteppedSlider<Value: Hashable>: View {
         }
     }
 
-    private var track: some View {
-        GeometryReader { proxy in
-            let thumb = rem(14)
-            let usable = max(0, proxy.size.width - thumb)
-            ZStack(alignment: .leading) {
-                Capsule()
-                    .fill(MuesliTheme.surfacePrimary)
-                    .frame(height: rem(4))
-                    .padding(.horizontal, thumb / 2)
-                if let index {
-                    indicator(width: offset(index, usable: usable))
-                        .padding(.leading, thumb / 2)
-                }
-                ForEach(steps.indices, id: \.self) { mark in
-                    Circle()
-                        .fill(index.map { mark <= $0 } == true ? MuesliTheme.textSecondary : MuesliTheme.borderStrong)
-                        .frame(width: MuesliTheme.spacing4, height: MuesliTheme.spacing4)
-                        .offset(x: thumb / 2 + offset(mark, usable: usable) - MuesliTheme.spacing4 / 2)
-                }
-                if !steps.isEmpty {
-                    handle
-                        .frame(width: thumb, height: thumb)
-                        .offset(x: offset(index ?? steps.count / 2, usable: usable))
-                }
-            }
-            .frame(maxHeight: .infinity)
-            .contentShape(Rectangle())
-            .gesture(DragGesture(minimumDistance: 0).onChanged { drag in
-                guard isEnabled else { return }
-                focused = true
-                let picked = MuesliSteppedSliderLogic.index(at: drag.location.x - thumb / 2, width: usable, count: steps.count)
-                if picked != index, steps.indices.contains(picked) { selection = steps[picked].value }
-            })
-        }
-    }
-
-    private func offset(_ step: Int, usable: CGFloat) -> CGFloat {
-        MuesliSteppedSliderLogic.offset(of: step, width: usable, count: steps.count)
-    }
-
-    private func indicator(width: CGFloat) -> some View {
-        Capsule().fill(MuesliTheme.textSecondary).frame(width: width, height: MuesliTheme.spacing4)
-    }
-
-    private var handle: some View {
-        Circle()
-            .fill(index == nil ? MuesliTheme.backgroundBase : MuesliTheme.textPrimary)
-            .overlay {
-                Circle().strokeBorder(focused ? MuesliTheme.accentText : MuesliTheme.borderStrong,
-                                      lineWidth: focused || index == nil ? rem(2) : MuesliTheme.hairline)
-            }
-    }
-
     private func step(by offset: Int) -> KeyPress.Result {
         guard isEnabled, let next = MuesliSteppedSliderLogic.stepped(index, by: offset, count: steps.count) else { return .ignored }
         selection = steps[next].value
@@ -166,5 +116,72 @@ struct MuesliSteppedSlider<Value: Hashable>: View {
         guard isEnabled, steps.indices.contains(target) else { return .ignored }
         selection = steps[target].value
         return .handled
+    }
+}
+
+// MARK: - 4. TRACK PART
+/// The track both sliders draw, so the form slider and the toolbar slider read as one
+/// component: a 4 point `surfacePrimary` capsule inset by half the thumb, a `textSecondary`
+/// fill from the first step to the thumb, a mark per step that fills as the thumb passes it,
+/// and a 14 point `textPrimary` thumb with an `accentText` ring while the slider holds the
+/// keyboard. With no step chosen it draws a hollow thumb at the middle step. A drag or a click
+/// anywhere on it picks the nearest step. The parts follow React Aria's SliderTrack and
+/// SliderThumb, which Untitled UI's slider styles.
+struct MuesliSliderTrack: View {
+    let count: Int
+    let index: Int?
+    var isFocused = false
+    var isEnabled = true
+    let onPick: (Int) -> Void
+
+    var body: some View {
+        GeometryReader { proxy in
+            let thumb = rem(14)
+            let usable = max(0, proxy.size.width - thumb)
+            ZStack(alignment: .leading) {
+                Capsule()
+                    .fill(MuesliTheme.surfacePrimary)
+                    .frame(height: MuesliTheme.spacing4)
+                    .padding(.horizontal, thumb / 2)
+                if let index {
+                    Capsule()
+                        .fill(MuesliTheme.textSecondary)
+                        .frame(width: offset(index, usable: usable), height: MuesliTheme.spacing4)
+                        .padding(.leading, thumb / 2)
+                }
+                ForEach(0..<max(count, 0), id: \.self) { mark in
+                    Circle()
+                        .fill(index.map { mark <= $0 } == true ? MuesliTheme.textSecondary : MuesliTheme.borderStrong)
+                        .frame(width: MuesliTheme.spacing4, height: MuesliTheme.spacing4)
+                        .offset(x: thumb / 2 + offset(mark, usable: usable) - MuesliTheme.spacing4 / 2)
+                }
+                if count > 0 {
+                    // Unset reads as a hollow thumb at the middle step, the fallback's value.
+                    handle
+                        .frame(width: thumb, height: thumb)
+                        .offset(x: offset(index ?? count / 2, usable: usable))
+                }
+            }
+            .frame(maxHeight: .infinity)
+            .contentShape(Rectangle())
+            .gesture(DragGesture(minimumDistance: 0).onChanged { drag in
+                guard isEnabled else { return }
+                let picked = MuesliSteppedSliderLogic.index(at: drag.location.x - thumb / 2, width: usable, count: count)
+                if (0..<count).contains(picked) { onPick(picked) }
+            })
+        }
+    }
+
+    private func offset(_ step: Int, usable: CGFloat) -> CGFloat {
+        MuesliSteppedSliderLogic.offset(of: step, width: usable, count: count)
+    }
+
+    private var handle: some View {
+        Circle()
+            .fill(index == nil ? MuesliTheme.backgroundBase : MuesliTheme.textPrimary)
+            .overlay {
+                Circle().strokeBorder(isFocused ? MuesliTheme.accentText : MuesliTheme.borderStrong,
+                                      lineWidth: isFocused || index == nil ? rem(2) : MuesliTheme.hairline)
+            }
     }
 }
