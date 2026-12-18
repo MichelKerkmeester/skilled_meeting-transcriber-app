@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary"
-description: "Patch 0009 is built, reviewed and fixed. Install point B, the operator check and the commit are open."
+description: "A repeated export of the same meeting replaces its earlier file through the typed export index and the export log rotates past 1 MiB. Patch 0009 was built, reviewed and fixed, then retired with the patch workflow by 014-fork-model-switch, the feature lives in app/fork/features.tsv:10. Closed on 2026-12-18 in the recC lane with manual checks in the running app deferred to the operator."
 trigger_phrases:
   - "auto export overwrite log rotation implementation summary"
 importance_tier: "normal"
@@ -8,10 +8,10 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/007-auto-export-overwrite-log-rotation"
-    last_updated_at: "2026-12-05T21:00:00Z"
-    last_updated_by: "generate-context"
-    recent_action: "Fixed the deep review findings in patch 0009"
-    next_safe_action: "Operator installs at point B and runs the resume check"
+    last_updated_at: "2026-12-18T12:00:00Z"
+    last_updated_by: "worker"
+    recent_action: "Closed packet records in the recC lane on 2026-12-18"
+    next_safe_action: "Operator runs the installed app check and proves the original push"
     packet_purpose: "Purpose: A meeting has one export file per format in the export folder, and the export log stays under a fixed size."
     blockers: []
     key_files:
@@ -30,7 +30,7 @@ _memory:
       savedAt: "2026-12-05T11:31:26Z"
       locatorKind: "transcript_path"
       version: 1
-    completion_pct: 80
+    completion_pct: 95
     open_questions: []
     answered_questions: []
 ---
@@ -48,8 +48,20 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 007-auto-export-overwrite-log-rotation |
-| **Completed** | Not completed. Implemented and built 2026-12-05. Install point B, the operator check and the commit are open |
+| **Status** | Closed on 2026-12-18 in the recC lane. Manual checks in the running app deferred to the operator |
+| **Completed** | 2026-12-18, closed in the recC lane. Implemented and built 2026-12-05, manual check in the running app deferred to the operator |
 | **Level** | 2 |
+
+### Closure in the recC lane (2026-12-18)
+
+Code, tests and feature records are at HEAD: the index read and write sit at `app/muesli-native/sources/muesli-native-app/meeting-markdown-auto-exporter.swift:15-51,89-95,424-444`, `place` and its guards at `:217-337`, `claim` and `record` at `:341-422`, the bounded sweep at `:448-469`, the hidden PDF temporary at `:190-196`, log rotation at `:71,503-557`, the suite at `app/muesli-native/tests/muesli-tests/meeting-markdown-auto-exporter-tests.swift` holds 57 `@Test` cases including the rewritten `collisionAppendsSuffix` and `concurrentExportsReserveDistinctDestinations` at `:114,143`, and is listed at `scripts/fork.sh:113` and `app/scripts/ci_unsharded_test_suites.txt:28`, the feature record is `app/fork/features.tsv:10`, `app/fork/markers.json:7` and `app/fork/README.md:58`. The patch file `muesli-app/fork/patches/0009-auto-export-overwrite-and-log-rotation.patch` was retired on purpose by `014-fork-model-switch` (`specs/system/010-app-fork-improvements/014-fork-model-switch/spec.md:38,40`), the paths moved by 015, 074 and 078, and the old history commit `163ddd5` was replaced by the fresh publish `6ebeae95`. The parent phase map records Done, 163ddd5 (`specs/system/010-app-fork-improvements/spec.md:236`).
+
+Operator items left unticked:
+
+1. Record install point B in the git-ignored `scratch/install-B.txt` (T019): with the app quit, `bash scripts/fork.sh install`, keeping the undo line.
+2. In the installed app record a short meeting, stop it, resume the same finished meeting and stop again, confirm the export folder holds one notes file holding the second stop, and record it in the git-ignored `scratch/user-check.txt` (T020, SC-002, CHK-023).
+3. Prove the push of the original phase commit from the operator's public remote and finish the T023 commit-and-push go-ahead (the code is in the fresh public history and this lane does not push, the old patch-path verification no longer applies after 014).
+4. Optionally re-run the build and both gate runs at current HEAD.
 <!-- /ANCHOR:metadata -->
 
 ---
@@ -132,7 +144,7 @@ The first build of the patch was written by DeepSeek V4.1 Flash at max thinking 
 5. **Failed replace repeats** While a replace keeps failing, each export adds one numbered copy and one log line, as every export did before this patch.
 6. **Rotation blocked** When `.log.1` cannot be replaced, each log write retries the rotation and adds one failure line, so the log grows until the cause is fixed.
 7. **Interrupted PDF render** An app killed during a PDF render can leave a hidden `.muesli-export-<id>.pdf.partial` file in the export folder. The exporter never reads or deletes files it did not create.
-8. **Open for the operator** Install point B, the user check of resuming one meeting and the commit.
+8. **Operator items** Install point B, the user check of resuming one meeting and the original push are operator items left unticked in `scratch/install-B.txt` and `scratch/user-check.txt`.
 <!-- /ANCHOR:limitations -->
 
 ---

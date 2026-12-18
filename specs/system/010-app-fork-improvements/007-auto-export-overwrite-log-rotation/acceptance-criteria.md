@@ -38,8 +38,8 @@ _memory:
 
 **Packet:** system/010-app-fork-improvements/007-auto-export-overwrite-log-rotation
 **Level:** 2
-**Status:** Implemented, install and commit open
-**Date:** 2026-12-05
+**Status:** Closed on 2026-12-18 in the recC lane, manual check in the running app deferred to the operator
+**Date:** 2026-12-18
 <!-- /ANCHOR:metadata -->
 
 ---
@@ -59,7 +59,7 @@ One row per criterion. `AC-ID` is stable once written: supersede a criterion, ne
 | AC-004 | REQ-004 | Given an index entry whose file was moved away, When the meeting is exported again, Then a new file is written and the index points to it | Tests `movedFileFallsBackToNewFile` and `unreadableIndexIsTreatedAsEmpty` | Met | - |
 | AC-005 | REQ-005 | Given an export log of 1,048,577 bytes, When one line is written, Then `.log.1` holds the old bytes and the log holds one line | Test `exportLogRotatesPastOneMegabyte` | Met | - |
 | AC-006 | REQ-006 | Given one export, When the index is read, Then it is a JSON object with one key of the form `<id>.<ext>` and an entry of path, kind, size and modified | Test `indexRecordsIDAndPathOnly` | Met | - |
-| AC-007 | REQ-007 | Given the saved patch, When the test file and the fork README are searched, Then the old display name is gone and the README row names the divergence | `grep -c 'repeated exports do not overwrite' $T/MeetingMarkdownAutoExporterTests.swift` prints 0 and `grep '0009-auto-export-overwrite-and-log-rotation.patch' muesli-app/fork/README.md \| grep -c 'diverges from upstream'` prints 1 | Met | - |
+| AC-007 | REQ-007 | Given the saved patch, When the test file and the fork README are searched, Then the old display name is gone and the README row names the divergence | `grep -c 'repeated exports do not overwrite' app/muesli-native/tests/muesli-tests/meeting-markdown-auto-exporter-tests.swift` prints 0 (observed 2026-12-18) and `app/fork/README.md:58` holds the `0009` feature row that reads `diverges from upstream on purpose`. The patch row was retired with the patch workflow by `014-fork-model-switch` and the feature survives at `app/fork/features.tsv:10` | Met | - |
 
 ### Status values
 
@@ -84,7 +84,7 @@ waiver is treated as an unmet criterion rather than as a pass.
 <!-- ANCHOR:closure -->
 ## 3. CLOSURE STATEMENT
 
-**Closeable:** No
+**Closeable:** Yes
 
-Every criterion is Met in the tree: `gate 'MeetingMarkdownAutoExporterTests'` printed `Test run with 31 tests in 1 suite passed`, the whole list printed 487 tests in 19 suites passed and the build printed its `ok` line. The phase stays open for install point B, the operator check and the commit, which are the operator's.
+Closed on 2026-12-18 in the recC lane. Every criterion AC-001 to AC-007 is Met in the tree: `gate 'MeetingMarkdownAutoExporterTests'` printed `Test run with 31 tests in 1 suite passed` at hand-back, 57 tests in the suite after the review fixes, the whole list printed 487 then 513 tests in 19 suites passed and the build printed its `ok` line. At HEAD the suite sits at `app/muesli-native/tests/muesli-tests/meeting-markdown-auto-exporter-tests.swift` with 57 `@Test` cases and is listed at `scripts/fork.sh:113` and `app/scripts/ci_unsharded_test_suites.txt:28`. Install point B, the user check of resuming one meeting and the original push remain operator items and are listed in `implementation-summary.md`, the patch file was retired by `014-fork-model-switch` (`app/fork/README.md:20`).
 <!-- /ANCHOR:closure -->

@@ -152,12 +152,12 @@ resave_patch() {
   Evidence: `Test run with 487 tests in 19 suites passed`, `gate exit=0`. 487 and not 460, see `scratch/baseline.txt`. After the review fixes of T024 to T032: `Test run with 513 tests in 19 suites passed`, `gate exit=0`.
 - [x] T018 Build and check the staged app, which needs no quit of Muesli (`scripts/fork.sh`). Verify: `bash scripts/fork.sh build > "$C/build-last.log" 2>&1 && tail -n 1 "$C/build-last.log"` prints a line that starts with `ok` and names `fork settings`. The build log is long, so never print it whole.
   Evidence: exit 0, last line `ok    ~/Library/Caches/muesli-fork/stage/Muesli.app: signature, com.muesli.app, no update feed, LocalVQE, fork settings`. Again after the review fixes: exit 0 in 3 minutes 15 seconds, same `ok` line.
-- [ ] T019 Operator step: install at install point B (`/Applications/Muesli.app`). The operator quits Muesli and runs `bash scripts/fork.sh install`. No agent runs it. Verify: the command prints `Installed. Backups:` and a `To undo:` line. The operator hands over the undo line and the session that closes the phase writes it into `scratch/install-B.txt`.
-- [ ] T020 Operator step: run the user-visible check in the installed app (`/Applications/Muesli.app`). Verify: Record a short meeting, stop it, resume the same finished meeting and stop again. The export folder holds one notes file for that meeting, with the content of the second stop. This only shows when the filing hook has not yet moved the first file. The operator reports what was seen and the session that closes the phase writes it into `scratch/user-check.txt`.
+- [ ] T019 Operator step: install at install point B (`/Applications/Muesli.app`). The operator quits Muesli and runs `bash scripts/fork.sh install`. No agent runs it. Verify: the command prints `Installed. Backups:` and a `To undo:` line. The operator hands over the undo line and the session that closes the phase writes it into `scratch/install-B.txt`. Operator item: the install and its git-ignored record are the operator's and the box stays unticked.
+- [ ] T020 Operator step: run the user-visible check in the installed app (`/Applications/Muesli.app`). Verify: Record a short meeting, stop it, resume the same finished meeting and stop again. The export folder holds one notes file for that meeting, with the content of the second stop. This only shows when the filing hook has not yet moved the first file. The operator reports what was seen and the session that closes the phase writes it into `scratch/user-check.txt`. Operator item: the running-app check stays unticked in `scratch/user-check.txt` and is listed in `implementation-summary.md`.
 - [x] T021 Add a dated line for this patch to the timeline (`references/history-and-open-items.md`). Verify: `grep -c '0009' references/history-and-open-items.md` prints 1 or more.
 - [x] T022 Validate this folder (`specs/system/010-app-fork-improvements/007-auto-export-overwrite-log-rotation`). Verify: `NODE_OPTIONS="--preserve-symlinks --preserve-symlinks-main" bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system/010-app-fork-improvements/007-auto-export-overwrite-log-rotation --strict --quiet | grep -c '^RESULT: PASSED'` prints 1. The validator may print a derived metadata repair line first. If `.skilled` is missing in the system folder, mark the task `[B]` and report. Never create a link.
   Evidence: `RESULT: PASSED`, Errors: 0, Warnings: 0, after `repair-derived.cjs --folder ... --apply` (inspected=1 repaired=1 failed=0).
-- [ ] T023 Commit and push this phase, only on the operator's go-ahead for this phase (`muesli-app/`, `scripts/fork.sh`, `references/`). Report the gate and build results first and wait. After the go-ahead, stage only what this phase changed: `muesli-app/fork/patches/0009-auto-export-overwrite-and-log-rotation.patch`, the files that patch changed under `muesli-app/native`, `muesli-app/fork/README.md`, `scripts/fork.sh` and `references/history-and-open-items.md`. The packet docs under `specs/personal/` are git-ignored and stay out. Stop if the staged diff holds a name, an email address or meeting content. Commit by the repository's commit rules and push. Verify: `git status --short -- muesli-app scripts/fork.sh | wc -l` prints 0, `git log -1 --name-only --format=%s | grep -c '0009-auto-export-overwrite-and-log-rotation.patch'` prints 1 and `git status -sb | head -n 1 | grep -c ahead` prints 0.
+- [ ] T023 Operator item: the commit and push of this phase, only on the operator's go-ahead for this phase (`muesli-app/`, `scripts/fork.sh`, `references/`). The code is in the fresh public history (parent phase map `spec.md:236`, Done 163ddd5 recorded before the history rewrite and carried into the publish 6ebeae95) and this lane does not push, so the box stays unticked. Report the gate and build results first and wait. After the go-ahead, stage only what this phase changed: `muesli-app/fork/patches/0009-auto-export-overwrite-and-log-rotation.patch`, the files that patch changed under `muesli-app/native`, `muesli-app/fork/README.md`, `scripts/fork.sh` and `references/history-and-open-items.md`. The packet docs under `specs/personal/` are git-ignored and stay out. Stop if the staged diff holds a name, an email address or meeting content. Commit by the repository's commit rules and push. Verify: `git status --short -- muesli-app scripts/fork.sh | wc -l` prints 0, `git log -1 --name-only --format=%s | grep -c '0009-auto-export-overwrite-and-log-rotation.patch'` prints 1 and `git status -sb | head -n 1 | grep -c ahead` prints 0.
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -183,10 +183,10 @@ The deep review of 2026-12-05 (1 P1, 19 P2) found gaps in the saved patch. Two e
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]`. The implementing agent stops with only the `Wait for install point`, `Operator step` and commit tasks open. The commit task closes on the operator's go-ahead for this phase, and the phase closes at its install point
+- [ ] All tasks marked `[x]`. The implementing agent stops with only the `Wait for install point`, `Operator step` and commit tasks open. The commit task closes on the operator's go-ahead for this phase, and the phase closes at its install point. Left open at recC closure on 2026-12-18: T019, T020 and T023 remain operator items and are listed in `implementation-summary.md`
 - [x] No `[B]` blocked tasks remaining
-- [ ] Manual verification passed
-- [x] `muesli-app/fork/patches/0009-auto-export-overwrite-and-log-rotation.patch` exists and `git apply --directory=muesli-app --reverse --check muesli-app/fork/patches/0009-auto-export-overwrite-and-log-rotation.patch` exits 0
+- [ ] Manual verification passed. Operator item: the running-app check stays unticked in `scratch/user-check.txt`
+- [x] `muesli-app/fork/patches/0009-auto-export-overwrite-and-log-rotation.patch` exists and `git apply --directory=muesli-app --reverse --check muesli-app/fork/patches/0009-auto-export-overwrite-and-log-rotation.patch` exits 0. Historical evidence at the phase hand-back. Note: `014-fork-model-switch` retired the patch folder on purpose (`specs/system/010-app-fork-improvements/014-fork-model-switch/spec.md:38,40`) and the feature lives at `app/fork/features.tsv:10`
 <!-- /ANCHOR:completion -->
 
 ---
@@ -245,7 +245,7 @@ A blocked task is marked `[B]` with the failing command and its output on the ne
 - [x] CHK-020 [P0] Every row of `acceptance-criteria.md` is `Met` with observed evidence
 - [x] CHK-021 [P0] `gate 'MeetingMarkdownAutoExporterTests'` prints a result line that ends in `passed` and then `gate exit=0`
 - [x] CHK-022 [P1] The edge cases of `spec.md` each have a test or a recorded manual check in `scratch/user-check.txt`
-- [ ] CHK-023 [P1] The user-visible check after install point B is recorded in `scratch/user-check.txt`
+- [ ] CHK-023 [P1] The user-visible check after install point B is recorded in `scratch/user-check.txt`. Operator item: the running-app check stays unticked and is listed in `implementation-summary.md`
 <!-- /ANCHOR:testing -->
 
 ---
@@ -284,11 +284,11 @@ A blocked task is marked `[B]` with the failing command and its output on the ne
 
 | Category | Total | Verified |
 |----------|-------|----------|
-| P0 Items | 8 | 0/8 |
-| P1 Items | 10 | 0/10 |
-| P2 Items | 1 | 0/1 |
+| P0 Items | 8 | 8/8 |
+| P1 Items | 10 | 9/10 |
+| P2 Items | 1 | 1/1 |
 
-**Verification Date**: 2026-12-05
+**Verification Date**: 2026-12-18. CHK-023 is the one open P1 box and is an operator item.
 <!-- /ANCHOR:summary -->
 
 ---
