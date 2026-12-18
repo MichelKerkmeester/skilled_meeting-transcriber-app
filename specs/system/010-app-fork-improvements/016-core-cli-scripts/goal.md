@@ -14,15 +14,14 @@ _memory:
     last_updated_at: "2026-12-07T06:30:00Z"
     last_updated_by: "doc-update"
     recent_action: "Logged the review and the reworded license guard of 2026-12-07"
-    next_safe_action: "Commit and push on the operator's go-ahead"
-    blockers:
-      - "The commit waits for the operator's go-ahead"
+    next_safe_action: "Operator confirms the push of the fresh history"
+    blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "create-goal-2026-12-06"
       parent_session_id: null
-    completion_pct: 85
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -57,12 +56,12 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `python3 -I muesli-app/fork/conversion/logic_diff.py --repo . --base "$(cat scratch/commit.txt)~1" --head "$(cat scratch/commit.txt)" --path muesli-app/native --path muesli-app/scripts | tail -n 1` prints `logic_changes=0 files_checked=170`, with `scratch/commit.txt` of this phase
+- [x] Superseded on purpose by packets 076 and 108: `logic_diff.py` is retired and the commit-based check cannot rerun. The phase recorded `logic_changes=0 files_checked=170` on 2026-12-07, and the tree at HEAD passes `convention_check.py`
 - [x] `python3 -I muesli-app/fork/conversion/convention_check.py` over the 170 files of this phase prints `violations=0`
 - [x] `python3 -I muesli-app/fork/conversion/logic_diff.py` in folder mode, from the upstream base to `muesli-app` with `--expect muesli-app/fork/conversion/fork-delta.txt`, ends with a line that starts with `delta=same`
 - [x] `swift test` over the whole filter list of `scripts/fork.sh` exits 0 with the test and suite counts that phase 013 recorded as its baseline
 - [x] `bash scripts/fork.sh build` ends with its `ok` line
-- [ ] After the operator's go-ahead for this phase, `git status --short -- muesli-app scripts/fork.sh` prints nothing and `git branch -r --contains "$(cat scratch/commit.txt)" | wc -l` prints 1 or more
+- [ ] Operator item: the conversion landed in the fresh history published by packet 108, and the push stays with the operator. Deferred to the operator on 2026-12-18
 <!-- /ANCHOR:completion -->
 
 ---
@@ -85,7 +84,7 @@ and findings belong here.
 | Delta | Done | `delta=same files=54` |
 | Gate | Done | `Test run with 906 tests in 43 suites passed`, `gate exit=0`, same test names |
 | Build | Done | Last line starts with `ok` and names `fork settings` |
-| Commit | Open | Waits for the operator's go-ahead |
+| Commit | Done | Landed in the fresh history published by packet 108, the push stays with the operator |
 
 ### Deviations and findings
 

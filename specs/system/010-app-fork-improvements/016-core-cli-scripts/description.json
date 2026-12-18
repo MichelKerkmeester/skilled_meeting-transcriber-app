@@ -1,19 +1,23 @@
 {
+  "level": "2",
   "specFolder": "system/010-app-fork-improvements/016-core-cli-scripts",
-  "description": "Phase 16: core-cli-scripts",
+  "description": "The 170 files of the core library, the CLI, the app shell, the icon library",
   "keywords": [
-    "phase",
-    "core-cli-scripts"
+    "files",
+    "core",
+    "library",
+    "cli",
+    "app",
+    "shell",
+    "icon"
   ],
-  "lastUpdated": "2026-12-06T15:19:23.757Z",
+  "lastUpdated": "2026-12-18T19:52:35.755Z",
   "specId": "016",
   "folderSlug": "core-cli-scripts",
   "parentChain": [
-    "personal",
-    "muesli",
+    "system",
     "010-app-fork-improvements"
   ],
   "memorySequence": 0,
-  "memoryNameHistory": [],
-  "level": "2"
+  "memoryNameHistory": []
 }

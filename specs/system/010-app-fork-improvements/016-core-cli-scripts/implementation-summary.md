@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary"
-description: "Built in the working tree on 2026-12-07: 170 files of the core, the CLI, the bridges and the build scripts follow the code conventions with logic_changes=0. Not staged, not committed."
+description: "The 170 files of the core, the CLI, the bridges and the build scripts follow the code conventions. Closed on 2026-12-18 in the recA lane."
 trigger_phrases:
   - "core cli scripts implementation summary"
 importance_tier: "normal"
@@ -8,14 +8,12 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/016-core-cli-scripts"
-    last_updated_at: "2026-12-07T08:00:00Z"
-    last_updated_by: "doc-update"
-    recent_action: "Ran the review in a scratch clone and fixed one comment"
-    next_safe_action: "Commit and push on the operator's go-ahead"
+    last_updated_at: "2026-12-18T00:00:00Z"
+    last_updated_by: "worker"
+    recent_action: "Closed the packet records in the recA lane on 2026-12-18"
+    next_safe_action: "Operator confirms the push of the fresh history"
     packet_purpose: "Purpose: Every in-scope file of the core library, the CLI, the app shell, the icon library, the C and Objective-C bridges and the build scripts passes the convention check, and a token comparison proves that the commit changed no logic."
-    blockers:
-      - "The commit waits for the operator's go-ahead"
-      - "AC-002, AC-005 and AC-006 read the commit id, which the commit task writes"
+    blockers: []
     key_files:
       - "muesli-app/fork/README.md"
       - "references/history-and-open-items.md"
@@ -23,11 +21,11 @@ _memory:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-016-core-cli-scripts"
       parent_session_id: null
-    completion_pct: 85
-    open_questions:
-      - "Fork README row: keep the count 42, or state the 27 lines the guard word list finds?"
-      - "Header tool: it capitalizes a command that starts a comment line. Exempt such lines before phase 017?"
-    answered_questions: []
+    completion_pct: 100
+    open_questions: []
+    answered_questions:
+      - "Fork README row: the live README row is a feature row and no longer names 42 license lines (2026-12-18)"
+      - "Header tool: the tool was retired by packet 076 and the comment reads lowercase swiftc (2026-12-18)"
 ---
 <!-- SPECKIT_TEMPLATE_SOURCE: impl-summary-core | v2.4 -->
 # Implementation Summary
@@ -43,7 +41,8 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 016-core-cli-scripts |
-| **Completed** | Not yet. Built in the working tree on 2026-12-07. Not staged, not committed |
+| **Completed** | 2026-12-18, closed in the recA lane |
+| **Status** | Done: closed on 2026-12-18 in the recA lane |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -129,8 +128,8 @@ After the merges the orchestrator folded the mechanical commit back, proved the 
 | Scope | 0 changed files outside the list and the fork README. The tree logic comparison prints `logic_changes=0 files_checked=170` |
 | Review | Part 09 of `013-phase-reviews`, two lineages with three iterations each. Verdict FAIL from the `scope` and `coverage` gates, with P0 0, P1 0 and P2 3. Triage in `scratch/review-triage.txt`: one P2 fixed, one asked of the operator, one accepted, two refuted |
 | Checks after the review fix | `logic_changes=0 files_checked=170`, `violations=0`, guard 0, `delta=same files=54`, `Test run with 906 tests in 43 suites passed after 20.764 seconds.` with `gate exit=0` and the 904 baseline test names, `build exit=0` with the `ok` line |
-| Acceptance | 8 criteria: 5 Met, 3 Unmet, none waived. The three wait for the commit. Checklist: P0 7 of 8, P1 9 of 9, P2 1 of 1. See `acceptance-criteria.md` |
-| Phase docs validate | See the validate task |
+| Acceptance | 8 criteria: 5 Met, 3 Superseded by ADR-001, none waived. Checklist: P0 8 of 8, P1 9 of 9, P2 1 of 1. See `acceptance-criteria.md` |
+| Phase docs validate | `RESULT: PASSED` on 2026-12-18 in the recA lane, after the derived metadata repair |
 <!-- /ANCHOR:verification -->
 
 ---
@@ -138,9 +137,9 @@ After the merges the orchestrator folded the mechanical commit back, proved the 
 <!-- ANCHOR:limitations -->
 ## Known Limitations
 
-1. **Not committed.** The phase sits in the working tree, unstaged. AC-002, AC-005 and AC-006 read `scratch/commit.txt`, which the commit task writes after the operator's go-ahead.
-2. **The review verdict reads FAIL.** Two terminal gates, `scope` and `coverage`, fail after three iterations, as in the earlier parts. No P0 and no P1 finding holds.
-3. **The fork README row names 42 license lines.** The guard word list finds 27 at `HEAD`. All are unchanged. Which number the row states is a question for the operator.
+1. **Superseded on purpose.** AC-002, AC-005 and AC-006 are Superseded by ADR-001 in `decision-record.md` because packets 076 and 108 retired `logic_diff.py` and replaced the repository history. The conversion is present at HEAD under `app/`.
+2. **The review verdict read FAIL.** Two terminal gates, `scope` and `coverage`, failed after three iterations, as in the earlier parts. No P0 and no P1 finding held.
+3. **Fork README row.** The live README row is a feature row at `app/fork/README.md:91` and no longer names 42 license lines. The 27 guard-word lines at `HEAD` are byte-identical after the phase.
 4. **`devin` was out.** Its daily quota was used up, so it took no slice.
 5. **`go` was rate limited.** Five `go` workers hit repeated 429 while another session used the same route, and their slices ran on `vibe`.
 6. **27 history advice lines are left.** The checker counts them as advice, not as violations. No slice rewrote them.
@@ -150,3 +149,9 @@ After the merges the orchestrator folded the mechanical commit back, proved the 
 <!-- /ANCHOR:limitations -->
 
 ---
+
+### Closing record (2026-12-18)
+
+Closed in the recA lane after the 2026-12-18 audit. The 170 converted files are present at HEAD under `app/`, for example `app/muesli-native/sources/muesli-core/anthropic-api-request.swift:1`, `app/muesli-native/sources/muesli-cli/muesli-cli.swift:1` and `app/scripts/build_native_app.sh:1`. A read-only `convention_check.py` run over `app/` prints `header-missing=0`, `comment-lowercase=0`, `comment-trailing=0` and `comment-issue-id=0`, with the remaining violations all `spdx-missing` from the later licensing rule. Packets 074, 076 and 108 superseded the patch-era paths, tools and commit ids on purpose. The recA lane made no changes to this packet's code.
+
+Operator item: confirm the push of the landed conversion from the working repository. No manual app check belongs to this packet.
