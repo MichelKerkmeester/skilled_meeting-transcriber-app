@@ -68,6 +68,17 @@ At `35f430ca` the 093 gates passed with 3012 tests in 264 suites. The checkers r
 - **Detection** stays quiet for the rest of the calendar event, two minutes at least.
 - **The dead menu.** The participants view's "More recording actions" menu and its parameter are gone.
 - **Design system.** A README section, an HTML Stop and Discard entry, the status bar table rows and a mapping row, after Untitled UI's destructive modal, Radix's AlertDialog and React Aria's Dialog. No new color role and no raw color.
+### Recording confirmation refinement
+
+On `r094a`, `c368f51f` shares the warning header, notes accessory and buttons
+through `MuesliRecordingConfirmation`. Cancel takes initial focus even when notes
+are present. Both discard variants warn that unchecked notes will be deleted.
+A live response only acts on the session that prompted it. The two warnings
+cannot queue behind one another. The Stop warning hands off after closing.
+
+The reference run at `c368f51f` drew 207 images. Commit `f3ae171b` updates the
+live sheet and the processing panel. The processing fixture uses the same
+filter as the live examples to show the entire row, default, pending operator.
 <!-- /ANCHOR:what-built -->
 
 ---
@@ -97,6 +108,13 @@ The code reuses the existing discard engine and puts the new rules in pure value
 
 <!-- ANCHOR:verification -->
 ## Verification
+
+The refinement build at `c368f51f` passed the staged app checks. Both gates
+passed 3034 tests in 268 suites with zero failures. The new sheet test covers
+Cancel focus and the notes warning in both modes. All 207 renders were linked
+and none were blank. The installed app and VoiceOver checks remain manual.
+
+The following table records the original build.
 
 | Check | Result |
 |-------|--------|

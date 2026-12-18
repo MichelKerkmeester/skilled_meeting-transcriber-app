@@ -1,6 +1,6 @@
 {
   "specFolder": "system/010-app-fork-improvements/094-stop-and-discard-recording",
-  "description": "Stop and discard, Step A of the approved decision: a live recording ends with no processing after one sheet where Cancel takes Return and the destructive button comes last on Command-Delete, a stop still processing can be discarded before its notes are saved through four session gates and a persist gate, the five recording surfaces list a meeting's actions in one order with discard first in the Delete group and apart from Stop, one name for discard everywhere, and the dead participants menu removed",
+  "description": "Stop and discard lets people end a recording without processing it or cancel processing before notes are saved",
   "keywords": [
     "stop and discard",
     "discard recording",
@@ -13,8 +13,7 @@
   "specId": "094",
   "folderSlug": "stop-and-discard-recording",
   "parentChain": [
-    "personal",
-    "muesli",
+    "system",
     "010-app-fork-improvements"
   ],
   "memorySequence": 0,

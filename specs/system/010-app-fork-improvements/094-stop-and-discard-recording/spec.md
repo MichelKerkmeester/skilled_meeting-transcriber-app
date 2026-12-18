@@ -24,9 +24,9 @@ contextType: "implementation"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1, operator request, Option A approved, Step A of round three |
-| **Status** | Built on branch `q094a` in the clone `~/muesli-recovery/land/q094a/src`, not pushed and not installed |
+| **Status** | Refined on branch `r094a` in the clone `~/muesli-recovery/land/r094a/src`, not pushed and not installed |
 | **Created** | 2026-12-17 |
-| **Branch** | `q094a`, started from the 093 head `35f430ca` |
+| **Branch** | `r094a`, started from `q094a` at `9cbcaefb` |
 | **Parent** | `specs/system/010-app-fork-improvements` |
 | **Design** | `decision.md` sections 4.3, 5.4 and 6.3 Step A, `research/research.md`, `mockups/`, `round-2/`, `round-3/` |
 <!-- /ANCHOR:metadata -->
@@ -42,7 +42,7 @@ The operator asked: "also we want feature to discard meeting thats being recorde
 
 ### Problem Statement
 
-The app had a working live discard, but the Meetings actions panel the operator uses had no discard row and no surface had a key. Its alert put the destructive button first, so a stray Return discarded. Once a plain Stop was confirmed, the meeting ran the full pipeline, the summary call to the backend and the filing hook included, before Delete meeting could remove it. Each surface named the action differently, the status bar menu put discard right under the recording rows, and a sixth "Discard meeting" menu in the participants view had no caller.
+Stop and discard lets people end a recording without processing it or cancel processing before notes are saved. The app had a working live discard, but the Meetings actions panel the operator uses had no discard row and no surface had a key. Its alert put the destructive button first, so a stray Return discarded. Once a plain Stop was confirmed, the meeting ran the full pipeline, the summary call to the backend and the filing hook included, before Delete meeting could remove it. Each surface named the action differently, the status bar menu put discard right under the recording rows, and a sixth "Discard meeting" menu in the participants view had no caller.
 
 ### Purpose
 
@@ -89,6 +89,7 @@ At the base the discard alert adds "Discard" before "Cancel", so the first butto
 
 | File | Change |
 |------|--------|
+| `app/muesli-native/sources/muesli-native-app/muesli-recording-confirmation.swift` | Shared AppKit warning, notes accessory, initial focus and action keys |
 | `app/muesli-native/sources/muesli-native-app/meeting-discard.swift` | New: `MeetingDiscardCopy`, `MeetingDiscardSheet`, `MeetingDiscardAnswer`, `MeetingStopPhase`, `MeetingsMeetingActionLayout` |
 | `app/muesli-native/sources/muesli-native-app/muesli-controller.swift` | The discard sheet, the processing discard, the stop in flight, the persist gate, the cleanup after a processing discard, the Stop warning's third button, the detection quiet period |
 | `app/muesli-native/sources/muesli-native-app/meeting-session.swift` | `shouldAbandonStop` and four gates in `stop` |
