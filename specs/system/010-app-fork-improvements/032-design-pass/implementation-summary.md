@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary"
-description: "The People page, the Dictionary page and the segmented switches of the forked app now have the redesign in the main tree, gated, built and reversible by one patch."
+description: "The People page, the Dictionary page, the segmented switches and the main-window zoom of the forked app have the redesign in the main tree, gated and built. The README zoom rows were added and the records closed on 2026-12-18 in the fixA lane. The install and the manual scenarios in the running app stay with the operator."
 trigger_phrases:
   - "design pass implementation summary"
 importance_tier: "normal"
@@ -8,10 +8,10 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/032-design-pass"
-    last_updated_at: "2026-12-10T17:24:57Z"
-    last_updated_by: "generate-context"
-    recent_action: "Applied the Add-person row patch to the main tree; follow-up lanes running"
-    next_safe_action: "Verify each follow-up lane result, then merge the follow-ups into the main tree"
+    last_updated_at: "2026-12-18T20:00:00Z"
+    last_updated_by: "fixa-lane"
+    recent_action: "Closed in the fixA lane on 2026-12-18"
+    next_safe_action: "Operator: install, manual scenarios, commit go-ahead"
     packet_purpose: "Purpose: The main tree holds the whole design pass, its gate and build pass, and the catalog and playbook describe the pages as they now look."
     blockers:
       - "Zoom follow-ups in progress"
@@ -47,7 +47,8 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 032-design-pass |
-| **Completed** | 2026-12-10 (design pass); zoom in review |
+| **Status** | Closed for implementation on 2026-12-18 in the fixA lane. The install and the manual scenarios in the running app deferred to the operator |
+| **Completed** | 2026-12-10 (design pass), the README zoom rows added and the records closed on 2026-12-18 in the fixA lane |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -143,15 +144,21 @@ The zoom work was built on the main tree by a headless worker, which died in a r
 
 ---
 
+## Closed in the fixA lane (2026-12-18)
+
+The one open doc item from the audit of this packet was closed in the fixA lane. `app/fork/README.md` had no `main-window-zoom` row in its Fork features table or its Change phases table, the packet's own known limitation 6. Both rows were added: the feature row between `cli-dictionary` and `two-channel-recording`, and the change-phase row after the `cli-dictionary` row. The strict validation of this folder prints `RESULT: PASSED` after `repair-derived.cjs --apply` refreshed the derived metadata. The stale limitations were updated at the same time: the six review P2 findings are fixed in code (limitation 4), `fork-delta.txt` was retired on purpose by 076-retire-upstream-repin (limitation 2), and the README rows exist (limitation 6).
+
+---
+
 <!-- ANCHOR:limitations -->
 ## Known Limitations
 
 1. **The redesign has not been seen in the installed app with the switch change.** The installed build has the People and Dictionary redesign without the 11 switches. The operator installs with `bash scripts/fork.sh install` when they choose to.
-2. **`fork-delta.txt` is still behind for earlier phases.** `logic_diff.py` lists 111 lines the file lacks. Regenerating the file belongs to the phases that own those files.
+2. **`fork-delta.txt` was retired on purpose.** The file and `logic_diff.py` were deleted by 076-retire-upstream-repin, so the delta the limitation tracked no longer exists and nothing regenerates it
 3. **`features.tsv` names no catalog entry for `agent-terminal`.** The catalog anchor checker reports it until the agent terminal phase adds that entry.
-4. **Six P2 findings from the review stay open.** Fixed-pixel thumbnail decode budgets, the message bubble padding in `ai-elements-swift`, the feedback window default size at high zoom, sheet minimums against the presenting window (inferred), the Granola guide bitmap size, and the Time Turner focus panel when zoom changes while it is open (inferred). `scratch/review-032.md` gives the reason for each. The second review lens was the reviewer's own read, not an Opus run, as the brief directed.
+4. **The six P2 findings from the review were fixed after this packet.** Verified in the fixA lane on 2026-12-18: the fixed-pixel thumbnail decode budget and the sheet minimums against the presenting window in `app/muesli-native/sources/muesli-native-app/muesli-zoom.swift:70-90`, the feedback window default size at high zoom in `feedback-capture-window-controller.swift:19-37`, the Granola guide bitmap size in `granola-import-view.swift:22-30` (rem-based), the message bubble padding in `transcript-bubble.swift:45-46` (rem-based), and the Time Turner focus panel on a zoom change in `time-turner-focus-presenter.swift:66,106-108`. The onboarding scroll fix and the Q013 timing-test fix landed with them. The second review lens was the reviewer's own read, not an Opus run, as the brief directed
 5. **Four weaker forms of zoom are accepted.** Native AppKit controls step through control sizes, the window minimum stops at 90 percent of the screen, a zoom change clears an Agent terminal selection, and scroll offsets stay while the top row shifts (ADR-002).
-6. **`muesli-app/fork/README.md` has no zoom rows yet.** Its feature table and change phase table need a row, and its counts were already off before zoom.
+6. **`app/fork/README.md` had no zoom rows.** Fixed in the fixA lane on 2026-12-18: the `main-window-zoom` row was added to the Fork features table and to the Change phases table. The table still lags for later features, which is not this packet's alone
 <!-- /ANCHOR:limitations -->
 
 ---

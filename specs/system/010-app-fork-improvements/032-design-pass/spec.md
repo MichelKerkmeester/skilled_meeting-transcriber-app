@@ -25,14 +25,14 @@ contextType: "general"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1 |
-| **Status** | In Progress |
+| **Status** | Done: closed on 2026-12-18 in the fixA lane, the install and the manual checks in the running app deferred to the operator |
 | **Created** | 2026-12-10 |
 | **Branch** | `main` (uncommitted working tree, no branch made) |
 | **Parent Spec** | ../spec.md |
 | **Phase** | 32 of 32 |
 | **Predecessor** | 031-cli-dictionary |
 | **Successor** | None |
-| **Handoff Criteria** | The design-pass code matches the design clone byte for byte, the 100% renders of the zoomed tree equal the pre-zoom renders, the gate and `fork.sh build` pass, the review leg is triaged, and `scratch/032.patch` reverses cleanly |
+| **Handoff Criteria** | The design-pass code matches the design clone byte for byte, the 100% renders of the zoomed tree equal the pre-zoom renders, the gate and `fork.sh build` pass, the review leg is triaged, and `scratch/032.patch` reverses cleanly. Superseded in part: the patch deliverable was retired by 014-fork-model-switch, which deleted the patch folder and made the tree the source (`specs/system/010-app-fork-improvements/014-fork-model-switch/spec.md:38-40`, `app/fork/README.md:18-20`) |
 <!-- /ANCHOR:metadata -->
 
 ---

@@ -8,10 +8,10 @@ contextType: "implementation"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/032-design-pass"
-    last_updated_at: "2026-12-10T04:52:29Z"
-    last_updated_by: "implementer"
-    recent_action: "Closed the zoom review leg and re-ran the proofs"
-    next_safe_action: "The operator reads the six open P2 findings and decides on the packet status"
+    last_updated_at: "2026-12-18T20:00:00Z"
+    last_updated_by: "fixa-lane"
+    recent_action: "Closed in the fixA lane on 2026-12-18"
+    next_safe_action: "Operator: install, manual scenarios, commit go-ahead"
     blockers: []
     key_files: []
     session_dedup:
@@ -39,7 +39,7 @@ _memory:
 
 **Packet:** `032-design-pass`
 **Level:** 2
-**Status:** In Progress
+**Status:** Closed on 2026-12-18 in the fixA lane: every row is Met, the install and the manual checks in the running app deferred to the operator
 **Date:** 2026-12-10
 <!-- /ANCHOR:metadata -->
 
@@ -92,5 +92,5 @@ waiver is treated as an unmet criterion rather than as a pass.
 ## 3. CLOSURE STATEMENT
 <!-- FILL: Write Yes or No and one sentence. Name a criterion by its id only when it blocks closure. Never write a count of criteria or an id range, because every added row makes it wrong. GOOD: No. AC-002 is unmet. WEAK: All eight criteria AC-001 to AC-008 are met. -->
 
-**Closeable:** Yes. Every criterion is met. Six held P2 findings stay open by decision of the review (see `scratch/review-032.md`) and need no change to close.
+**Closeable:** Yes. Every criterion is met. The six P2 findings that stayed open at the 2026-12-10 review were all fixed in code afterwards, verified in the fixA lane on 2026-12-18 against `app/muesli-native/sources` (the zoom decode budget and sheet clamping in `muesli-zoom.swift:70-90`, the feedback window sizing in `feedback-capture-window-controller.swift:19-37`, the rem-based guide and bubble padding in `granola-import-view.swift:22-30` and `transcript-bubble.swift:45-46`, and the zoom observer in `time-turner-focus-presenter.swift:66,106-108`). The README zoom rows that limitation 6 asked for were added in the fixA lane. The install and the manual scenarios in the running app are deferred to the operator
 <!-- /ANCHOR:closure -->

@@ -39,7 +39,7 @@
       "window"
     ],
     "importance_tier": "normal",
-    "status": "in_progress",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -47,20 +47,9 @@
       "acceptance-criteria.md",
       "decision-record.md",
       "implementation-summary.md",
-      "muesli-app/native/muesli-native/sources/muesli-native-app/muesli-segmented-switch.swift",
-      "muesli-app/native/muesli-native/tests/muesli-tests/feedback-capture-lifecycle-tests.swift",
-      "muesli-app/fork/conversion/fork-delta.txt",
       "references/history-and-open-items.md",
-      "scratch/032.files",
-      "scratch/review-032.md",
-      "muesli-app/native/muesli-native/sources/muesli-native-app/muesli-zoom.swift",
       "scripts/fork.sh",
-      "muesli-app/scripts/run_ci_test_shard.sh",
-      "scratch/state.md",
-      "scratch/032.patch",
-      "muesli-app/fork/README.md",
-      "muesli-app/feature-catalog/app-shell/zoom.md",
-      "muesli-app/manual-testing-playbook/app-shell/zoom.md"
+      "app/fork/README.md"
     ],
     "entities": [
       {
@@ -100,45 +89,9 @@
         "source": "derived"
       },
       {
-        "name": "muesli-segmented-switch.swift",
-        "kind": "file",
-        "path": "muesli-app/native/muesli-native/sources/muesli-native-app/muesli-segmented-switch.swift",
-        "source": "derived"
-      },
-      {
-        "name": "feedback-capture-lifecycle-tests.swift",
-        "kind": "file",
-        "path": "muesli-app/native/muesli-native/tests/muesli-tests/feedback-capture-lifecycle-tests.swift",
-        "source": "derived"
-      },
-      {
-        "name": "fork-delta.txt",
-        "kind": "file",
-        "path": "muesli-app/fork/conversion/fork-delta.txt",
-        "source": "derived"
-      },
-      {
         "name": "history-and-open-items.md",
         "kind": "doc",
         "path": "references/history-and-open-items.md",
-        "source": "derived"
-      },
-      {
-        "name": "032.files",
-        "kind": "file",
-        "path": "scratch/032.files",
-        "source": "derived"
-      },
-      {
-        "name": "review-032.md",
-        "kind": "doc",
-        "path": "scratch/review-032.md",
-        "source": "derived"
-      },
-      {
-        "name": "muesli-zoom.swift",
-        "kind": "file",
-        "path": "muesli-app/native/muesli-native/sources/muesli-native-app/muesli-zoom.swift",
         "source": "derived"
       },
       {
@@ -148,33 +101,9 @@
         "source": "derived"
       },
       {
-        "name": "run_ci_test_shard.sh",
-        "kind": "script",
-        "path": "muesli-app/scripts/run_ci_test_shard.sh",
-        "source": "derived"
-      },
-      {
-        "name": "state.md",
-        "kind": "doc",
-        "path": "scratch/state.md",
-        "source": "derived"
-      },
-      {
-        "name": "032.patch",
-        "kind": "file",
-        "path": "scratch/032.patch",
-        "source": "derived"
-      },
-      {
         "name": "README.md",
         "kind": "doc",
-        "path": "muesli-app/fork/README.md",
-        "source": "derived"
-      },
-      {
-        "name": "zoom.md",
-        "kind": "doc",
-        "path": "muesli-app/feature-catalog/app-shell/zoom.md",
+        "path": "app/fork/README.md",
         "source": "derived"
       },
       {
@@ -190,12 +119,6 @@
         "source": "derived"
       },
       {
-        "name": "In Progress",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
         "name": "Parent Spec",
         "kind": "proper_noun",
         "path": "spec.md",
@@ -206,11 +129,77 @@
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
+      },
+      {
+        "name": "Phase Context This",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Scope Boundary",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Swift Testing",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Overview The",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Key Components",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Data Flow Unchanged",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Format",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Notation",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Completion Criteria",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "The People page, the Dictionary page and eleven stock segmented pickers were redesigned and gated in clones, but the main tree still holds the old views",
     "created_at": "2026-12-10T04:52:29Z",
-    "last_save_at": "2026-12-14T19:59:20.496Z",
+    "last_save_at": "2026-12-18T20:04:46.652Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -221,15 +210,16 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:214a2cf6c8b6433cc989c862bf349a13e61719e2bd72dba8f01c6199d2763c66",
+    "source_fingerprint": "sha256:45203a6bdb29ade62ac6970d07fe4d063383e8cc80239547f44ff4319d164301",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "8c97246fb693732893f0648f7bb030116989985c41c59b22b9237a7e085382f4",
+      "spec.md": "69d1385ffcf38f8a7cc0a4a66624cccccf7d66f66d3865c46e8466720d5f5ff1",
       "plan.md": "776ccad82c4e9189dfbf001b0eb94e39aba3d6f37c647e97575eb288600170d8",
       "tasks.md": "d1374af9734ba4d9d25c7c5f3d4c0307a068e22fabddaa1ddeb3c894abb33274",
       "decision-record.md": "bf8b4a18cfb4c14fafb78326569afbca6ea4036b6d9bbef6bd0e30d24f189b86",
-      "implementation-summary.md": "abd76b7e79c6c578792f92c19b1b3818252989a959e71c847a32571cad5833cf"
+      "implementation-summary.md": "fd0eadfd04e3ce05a3d99a88c8ebbc032b49bebf961e7574f536eadae61d32e6"
     },
+    "last_active_child_id": null,
     "last_active_at": null
   }
 }
