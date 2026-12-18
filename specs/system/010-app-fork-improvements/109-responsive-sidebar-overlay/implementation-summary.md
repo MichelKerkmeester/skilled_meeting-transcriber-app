@@ -45,7 +45,7 @@ _memory:
 |-------|-------|
 | **Branch** | `q109` in `~/muesli-recovery/land/q109/src`, from the q094b head `53f49548` |
 | **Commits** | `120bb649`, `1f2a13b4`, `0eeb5f94`, `41160d34`, `2c898f61` and `1e36f8a0` for the decision, code, tests, design-system and product docs, the zoomed width test fix and the screenshot re-take, then this record |
-| **Status** | Built on branch `q109` and refined on branch `r109` in the clone `~/muesli-recovery/land/r109/src`, not pushed and not installed |
+| **Status** | Built on branch `q109`, refined on branch `r109` and refined again on branch `o109` in the clone `~/muesli-recovery/land/o109/src`, not pushed and not installed |
 <!-- /ANCHOR:metadata -->
 
 ---
