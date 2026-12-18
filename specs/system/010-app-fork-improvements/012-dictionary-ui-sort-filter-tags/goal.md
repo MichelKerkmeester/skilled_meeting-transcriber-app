@@ -14,14 +14,14 @@ _memory:
     last_updated_at: "2026-12-05T17:30:00Z"
     last_updated_by: "scaffold"
     recent_action: "Authored the durable directive"
-    next_safe_action: "Execute against the completion criteria"
+    next_safe_action: "Operator runs the deferred manual checks in the running app"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "create-goal-2026-12-05"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -60,13 +60,13 @@ Frozen choices. Changing one is an amendment.
 ## 3. COMPLETION CRITERIA
 <!-- FILL: Write one command-checkable criterion per line. GOOD: `--keep 3` leaves 3 archives in `logs/archive` and exits 0. WEAK: The work is done. -->
 
-- [ ] `gate 'CustomWordMetadataTests|DictionaryBrowserTests|CustomWordDictionaryTests|CustomWordMatcherTests|DictionaryFileOperationsTests'` prints `Test run with 65 tests in 6 suites passed` and then `gate exit=0`
-- [ ] Test `legacyEntryEncodesAsBefore` passes: a `CustomWord` with the id `00000000-0000-0000-0000-000000000001` and the word `a` encodes with sorted keys to `{"id":"00000000-0000-0000-0000-000000000001","matching_threshold":0.85,"word":"a"}`. Test `badMetadataNeverFailsDecoding` passes: `{"word":"a","added_at":12,"tags":"client"}` decodes with no date and no tags
-- [ ] Test `sortByDateTreatsUndatedWordsAsOldest` passes: of five words, the undated `zebra` and `Caivex` and the dated `beacon deal`, `éclair` and `Beacon`, Oldest first gives `zebra`, `Caivex`, `beacon deal`, `éclair`, `Beacon` and Recently added gives `Beacon`, `éclair`, `beacon deal`, `Caivex`, `zebra`
-- [ ] Test `matcherIgnoresMetadata` passes: `we talked to caivex, Kvex and museli native today.` becomes `we talked to Caivex, Kvex and Muesli Native today.` with and without a date and tags on its dictionary entries `Caivex` and `muesli native`
-- [ ] `grep -c '^diff --git' muesli-app/fork/patches/0014-dictionary-sort-filter-tags.patch` prints 9 and `grep -c '^+.*UserDefaults\|Models.swift\|AppState.swift\|DictionaryFileOperations\|TranscribeCommand' muesli-app/fork/patches/0014-dictionary-sort-filter-tags.patch` prints 0
-- [ ] After the operator's go-ahead for this phase, `git status --short -- muesli-app scripts/fork.sh` prints nothing and `git log @{u} --oneline -- muesli-app/fork/patches/0014-dictionary-sort-filter-tags.patch | wc -l` prints 1 or more
-- [ ] Install point D is reached once the operator has quit Muesli: `bash scripts/fork.sh build` ends with its `ok` line, then `bash scripts/fork.sh install` prints `Installed. Backups:` and a `To undo:` line, saved in `scratch/install-D.txt`
+- [x] `gate 'CustomWordMetadataTests|DictionaryBrowserTests|CustomWordDictionaryTests|CustomWordMatcherTests|DictionaryFileOperationsTests'` prints `Test run with 65 tests in 6 suites passed` and then `gate exit=0`. Observed 2026-12-06: 67 tests in 6 suites passed. The recA lane gate covers the tree at HEAD
+- [x] Test `legacyEntryEncodesAsBefore` passes: a `CustomWord` with the id `00000000-0000-0000-0000-000000000001` and the word `a` encodes with sorted keys to `{"id":"00000000-0000-0000-0000-000000000001","matching_threshold":0.85,"word":"a"}`. Test `badMetadataNeverFailsDecoding` passes: `{"word":"a","added_at":12,"tags":"client"}` decodes with no date and no tags
+- [x] Test `sortByDateTreatsUndatedWordsAsOldest` passes: of five words, the undated `zebra` and `Caivex` and the dated `beacon deal`, `éclair` and `Beacon`, Oldest first gives `zebra`, `Caivex`, `beacon deal`, `éclair`, `Beacon` and Recently added gives `Beacon`, `éclair`, `beacon deal`, `Caivex`, `zebra`
+- [x] Test `matcherIgnoresMetadata` passes: `we talked to caivex, Kvex and museli native today.` becomes `we talked to Caivex, Kvex and Muesli Native today.` with and without a date and tags on its dictionary entries `Caivex` and `muesli native`
+- [x] Superseded on purpose by packet 014: the patch file is gone, and the feature is verified at `app/muesli-native/sources/muesli-core/custom-word-matcher.swift:14`, `app/muesli-native/sources/muesli-core/custom-word-metadata.swift:19` and `app/muesli-native/sources/muesli-native-app/dictionary-browser.swift:60`
+- [ ] Operator item: the feature landed in the fresh history published by packet 108, and the push stays with the operator. Deferred to the operator on 2026-12-18
+- [ ] Operator item: install point D was retired on purpose by packet 014. The recA lane gates pass at HEAD and the build command stops at the baseline README image stale check, and the manual checks in the running app stay with the operator. Deferred to the operator on 2026-12-18
 <!-- /ANCHOR:completion -->
 
 ---

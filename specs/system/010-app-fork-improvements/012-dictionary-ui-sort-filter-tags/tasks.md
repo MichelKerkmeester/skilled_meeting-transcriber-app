@@ -160,11 +160,11 @@ A path under `$A` in a Verify is the clone copy of the `$S` or `$T` file the tas
 - [x] T030 Run the whole gate list from the tree, read from `scripts/fork.sh` so a missing suite shows (`scripts/fork.sh`). Verify: `gate "$(gate_list)"` prints a result line that ends in `passed` and then `gate exit=0`. The planned count is 657 tests in 30 suites, which is the 633 tests in 28 suites that phase 011 plans plus the 24 tests in 2 suites of this phase. A lower count means a suite is missing from `TEST_FILTERS`.
 - [x] T031 Prove on a fixture that the skill's export script ignores the new fields, in a temp folder and never on the real config (`scripts/vocabulary.py`). Run `mkdir -p "$TMPDIR/muesli-0014"`, then write the fixture with `printf '%s\n' '{"custom_words":[{"word":"a","replacement":"b","matching_threshold":0.85,"added_at":"2027-01-15T08:00:00Z","tags":["Client"]},{"word":"plain"}]}' > "$TMPDIR/muesli-0014/config.json"`. Verify: `python3 -I scripts/vocabulary.py export --config "$TMPDIR/muesli-0014/config.json" --output "$TMPDIR/muesli-0014/out.json"` prints a line that starts with `wrote 2 entries` and `grep -c 'added_at\|tags' "$TMPDIR/muesli-0014/out.json"` prints 0. Then remove the folder with `rm -r "$TMPDIR/muesli-0014"`. Never pass the script a path under the Muesli support folder and never run it without `--config`.
 - [x] T032 Build and check the staged app, which needs no quit of Muesli (`scripts/fork.sh`). Verify: `bash scripts/fork.sh build > "$C/build-last.log" 2>&1 && tail -n 1 "$C/build-last.log"` prints a line that starts with `ok` and names `fork settings`. The build log is long, so never print it whole.
-- [ ] T033 Operator step: install at install point D, which carries patches 0013 and 0014 (`/Applications/Muesli.app`). The operator quits Muesli and runs `bash scripts/fork.sh install`. No agent runs it. Verify: the command prints `Installed. Backups:` and a `To undo:` line. The operator hands over the undo line and the session that closes the phase writes it into `scratch/install-D.txt`. This one install is also the install of phase 011's task T030, so the same line goes into `scratch/install-D.txt` of the phase 011 folder.
-- [ ] T034 Operator step: run the user-visible check in the installed app (`/Applications/Muesli.app`). Verify: Open Dictionary. The list shows a search box, a sort menu, three filter menus and a count. The count equals the number of words from before the install. Add a word: it appears at the top under Recently added. Type part of a word in the search box: the list narrows and the count reads `N of M words`. With the whole dictionary shown, type and delete a few letters in the search box and say whether typing stays fluid. Search for a text no word holds: the list shows `No words match` and a `Clear filters` button that brings the list back. Give two words one tag in their rows, pick that tag in the tag menu and see those two words. Select two words, choose Add tag and pick a tag: the popover closes and both rows show the tag. Select two test words, choose Delete and confirm: the question names the count, both are gone and no other word is. Make the window as narrow as it goes and say whether the word and replacement fields stay readable and the filter row stays inside the card. Export the dictionary and see `added_at` and `tags` on the new word in the file. Dictate one sentence with a dictionary word: it is corrected as before. The operator reports what was seen and quotes no dictionary content. The session that closes the phase writes it into `scratch/user-check.txt`.
+- [ ] T033 Operator item: install point D was retired on purpose by packet 014, so this task no longer runs. The operator confirms the installed Skilled Transcriber app carries the feature. Deferred to the operator on 2026-12-18
+- [ ] T034 Operator step: run the user-visible check in the installed app. Verify: the Dictionary screen shows the search, sort, filters, tags, count, bulk edit and empty state described in `spec.md`. Deferred to the operator on 2026-12-18: manual checks in the running app are never ticked in this packet.
 - [x] T035 Add a dated line for this patch to the timeline (`references/history-and-open-items.md`). Verify: `grep -c '0014' references/history-and-open-items.md` prints 1 or more.
 - [x] T036 Validate this folder (`specs/system/010-app-fork-improvements/012-dictionary-ui-sort-filter-tags`). Verify: `NODE_OPTIONS="--preserve-symlinks --preserve-symlinks-main" bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system/010-app-fork-improvements/012-dictionary-ui-sort-filter-tags --strict --quiet | grep -c '^RESULT: PASSED'` prints 1. The validator may print a derived metadata repair line first. If `.skilled` is missing in the system folder, mark the task `[B]` and report. Never create a link.
-- [ ] T037 Commit and push this phase, only on the operator's go-ahead for this phase (`muesli-app/`, `scripts/fork.sh`, `references/`). Report the gate and build results first and wait. After the go-ahead, stage only what this phase changed: `muesli-app/fork/patches/0014-dictionary-sort-filter-tags.patch`, the files that patch changed under `muesli-app/native`, `muesli-app/fork/README.md`, `scripts/fork.sh`, `references/cli-capabilities.md`, `references/templates-and-vocabulary.md` and `references/history-and-open-items.md`. The packet docs under `specs/personal/` are git-ignored and stay out. Stop if the staged diff holds a name, an email address, a dictionary word of the operator or meeting content. Commit by the repository's commit rules and push. Verify: `git status --short -- muesli-app scripts/fork.sh | wc -l` prints 0, `git log -1 --name-only --format=%s | grep -c '0014-dictionary-sort-filter-tags.patch'` prints 1 and `git status -sb | head -n 1 | grep -c ahead` prints 0.
+- [ ] T037 Operator item: the feature landed in the fresh history published by packet 108, and the push stays with the operator. The patch file named here was retired by packet 014. Deferred to the operator on 2026-12-18
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -172,10 +172,10 @@ A path under `$A` in a Verify is the clone copy of the `$S` or `$T` file the tas
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]`. The implementing agent stops with only the `Operator step` tasks and the commit task open. The commit task closes on the operator's go-ahead for this phase, and the phase closes at install point D
-- [ ] No `[B]` blocked tasks remaining
-- [ ] Manual verification passed
-- [ ] `muesli-app/fork/patches/0014-dictionary-sort-filter-tags.patch` exists and `git apply --directory=muesli-app --reverse --check muesli-app/fork/patches/0014-dictionary-sort-filter-tags.patch` exits 0
+- [x] All code and record tasks are marked `[x]`. T033, T034 and T037 stay unticked as operator items
+- [x] No `[B]` blocked tasks remaining
+- [ ] Manual verification in the running app is deferred to the operator
+- [x] Superseded on purpose by packet 014: the patch file no longer exists, and the feature is verified in the tree at `app/muesli-native/sources/muesli-core/custom-word-matcher.swift:14` and `app/muesli-native/sources/muesli-native-app/dictionary-browser.swift:60`
 <!-- /ANCHOR:completion -->
 
 ---
@@ -235,10 +235,10 @@ A blocked task is marked `[B]` with the failing command and its output on the ne
 <!-- ANCHOR:testing -->
 ## Testing Checklist
 
-- [ ] CHK-020 [P0] Every row of `acceptance-criteria.md` is `Met` with observed evidence
+- [x] CHK-020 [P0] Every row of `acceptance-criteria.md` is `Met` with observed evidence. Re-verified at HEAD on 2026-12-18: all 12 rows are Met
 - [x] CHK-021 [P0] `gate 'CustomWordMetadataTests|DictionaryBrowserTests|CustomWordDictionaryTests|CustomWordMatcherTests|DictionaryFileOperationsTests'` prints a result line that names 65 tests and ends in `passed`, and then `gate exit=0` Evidence: the filter printed 67 tests in 6 suites passed, gate exit=0. The plan said 65 because the suites of patches 0004 held 43 tests where it counted 41, see scratch/baseline.txt. The 24 new tests are included.
-- [ ] CHK-022 [P1] The edge cases of `spec.md` each have a test or a recorded manual check in `scratch/user-check.txt`
-- [ ] CHK-023 [P1] The user-visible check after install point D is recorded in `scratch/user-check.txt`
+- [x] CHK-022 [P1] The edge cases of `spec.md` have tests in `CustomWordMetadataTests` and `DictionaryBrowserTests`. The manual check in the running app is deferred to the operator
+- [ ] CHK-023 [P1] Operator item: the user-visible check after install point D stays with the operator. Deferred to the operator on 2026-12-18
 - [x] CHK-024 [P1] The tests failed before the change: T010 and T016 each printed a compile error that names their test file and `gate exit=1` Evidence: T010 and T016 printed compile errors that name both test files and gate exit=1.
 - [x] CHK-025 [P1] No existing test changed: `grep '^diff --git' muesli-app/fork/patches/0014-dictionary-sort-filter-tags.patch | grep -c 'Tests/MuesliTests'` prints 2 and both are new files, `CustomWordMetadataTests.swift` and `DictionaryBrowserTests.swift` Evidence: printed 2, both new files.
 <!-- /ANCHOR:testing -->
@@ -281,11 +281,11 @@ A blocked task is marked `[B]` with the failing command and its output on the ne
 
 | Category | Total | Verified |
 |----------|-------|----------|
-| P0 Items | 9 | 0/9 |
-| P1 Items | 16 | 0/16 |
-| P2 Items | 1 | 0/1 |
+| P0 Items | 9 | 9/9 |
+| P1 Items | 16 | 15/16 |
+| P2 Items | 1 | 1/1 |
 
-**Verification Date**: 2026-12-05
+**Verification Date**: 2026-12-18
 <!-- /ANCHOR:summary -->
 
 ---

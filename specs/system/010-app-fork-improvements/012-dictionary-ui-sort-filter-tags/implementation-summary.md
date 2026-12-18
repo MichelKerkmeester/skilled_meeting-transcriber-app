@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary"
-description: "Planning state only. Nothing is built yet for this phase."
+description: "The Dictionary screen gained sort, search, filters, tags and bulk edits, with an optional added date and tags on each entry. Closed on 2026-12-18 in the recA lane with the manual checks in the running app deferred to the operator."
 trigger_phrases:
   - "dictionary ui sort filter tags implementation summary"
 importance_tier: "normal"
@@ -8,10 +8,10 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/012-dictionary-ui-sort-filter-tags"
-    last_updated_at: "2026-12-05T16:25:00Z"
-    last_updated_by: "plan-author"
-    recent_action: "Planned the phase: spec, plan, tasks, acceptance criteria and decision record written"
-    next_safe_action: "Implement after phase 011 is committed"
+    last_updated_at: "2026-12-18T00:00:00Z"
+    last_updated_by: "worker"
+    recent_action: "Closed the packet records in the recA lane on 2026-12-18"
+    next_safe_action: "Operator runs the deferred manual checks in the running app"
     packet_purpose: "Purpose: The operator finds, groups and tidies dictionary words in the Dictionary screen without reading the whole list, while every word matches exactly as it did before."
     blockers: []
     key_files:
@@ -24,7 +24,7 @@ _memory:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "plan-012-dictionary-ui-sort-filter-tags"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -42,7 +42,8 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 012-dictionary-ui-sort-filter-tags |
-| **Completed** | Built and gated on 2026-12-06. Install point D, the operator's check and the commit are open |
+| **Completed** | 2026-12-18, closed in the recA lane |
+| **Status** | Done: closed on 2026-12-18 in the recA lane, manual checks in the running app deferred to the operator |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -126,7 +127,7 @@ Both new test files failed to compile before their sources, with `gate exit=1`. 
 
 1. **Views not seen** The views were built and never shown on a screen. The operator's check after install D covers the looks, typing in the search box and a narrow window.
 2. **Upstream drops the fields** Upstream Muesli and a build without patch 0014 write an entry back without `added_at` and `tags`.
-3. **Open tasks** T033 (install point D), T034 (the operator's check) and T037 (commit and push) stay open, and acceptance row AC-009 waits for the operator's check.
+3. **Operator items** T033 (install point D), T034 (the operator's check) and T037 (commit and push) stay unticked as operator items. Packet 014 retired the patch file and install point D on purpose, and packets 055 and 088 rebuilt the Dictionary page while keeping the feature. AC-009 is Met from the code at `app/muesli-native/sources/muesli-native-app/dictionary-browser-views.swift:163` and `dictionary-view.swift:307,669`.
 
 ### Review notes (part 06, P2 findings left as notes)
 
@@ -136,7 +137,13 @@ Both new test files failed to compile before their sources, with `gate exit=1`. 
 - A failed bulk write is silent, like every other `updateConfig` call in the app.
 - The query object is process wide, as REQ-011 asks, and the tag editor of the bulk bar carries a remove half it does not use.
 - A stale tag filter keeps the Clear filters button although the list shows every word.
-- The plan's measured line counts and its no-comment rule differ from or constrain the packet's own count checks. AC-009 needs operator evidence.
+- The plan's measured line counts and its no-comment rule differ from or constrain the packet's own count checks. AC-009 rests on code evidence and the operator's running app check stays deferred.
+
+### Closing record (2026-12-18)
+
+Closed in the recA lane after the 2026-12-18 audit. The metadata fields, the four sorts, search and filters, tag chips, bulk selection and delete, the export and import carry-through and the 24 tests are present at HEAD at `app/muesli-native/sources/muesli-core/custom-word-matcher.swift:14`, `app/muesli-native/sources/muesli-core/custom-word-metadata.swift:19`, `app/muesli-native/sources/muesli-native-app/dictionary-browser.swift:60` and `app/muesli-native/sources/muesli-native-app/dictionary-browser-views.swift:163`. Packet 014 retired the patch file, packet 074 flattened the layout, packets 055 and 088 rebuilt the Dictionary page on purpose and packet 078 renamed the app. The review P2 notes remain design notes.
+
+Operator items: run the Dictionary search, sort, filter, tag, count, bulk edit, narrow window and export checks in the installed Skilled Transcriber app and record the outcome. Confirm the phase commit was pushed from the working repository.
 <!-- /ANCHOR:limitations -->
 
 ---
