@@ -1,25 +1,27 @@
 {
+  "level": "2",
   "specFolder": "system/010-app-fork-improvements/056-raycast-models-list",
-  "description": "Models as one searchable Raycast list grouped by category, a status chip per row and the selected model in a detail pane, with Return and Command-K actions",
+  "description": "Models is one searchable list grouped by category, with a status pill in a fixed 100 point column before the glyph",
   "keywords": [
-    "raycast",
-    "muesli",
     "models",
+    "one",
+    "searchable",
     "list",
-    "detail pane",
-    "status chip",
-    "download",
-    "layout"
+    "grouped",
+    "category",
+    "status",
+    "pill",
+    "point",
+    "column",
+    "glyph"
   ],
-  "lastUpdated": "2026-12-12T18:00:00.000Z",
+  "lastUpdated": "2026-12-18T22:57:04.484Z",
   "specId": "056",
   "folderSlug": "raycast-models-list",
   "parentChain": [
-    "personal",
-    "muesli",
+    "system",
     "010-app-fork-improvements"
   ],
   "memorySequence": 0,
-  "memoryNameHistory": [],
-  "level": "2"
+  "memoryNameHistory": []
 }

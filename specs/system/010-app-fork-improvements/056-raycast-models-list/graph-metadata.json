@@ -35,17 +35,13 @@
       "criteria"
     ],
     "importance_tier": "normal",
-    "status": "in_progress",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
-      "implementation-summary.md",
-      "scripts/fork.sh",
-      "scratch/056.patch",
-      "scratch/056.patch.files.txt",
-      "specs/system/context/screenshots/decision-pages/next-wave-decisions/index.html"
+      "implementation-summary.md"
     ],
     "entities": [
       {
@@ -79,30 +75,6 @@
         "source": "derived"
       },
       {
-        "name": "fork.sh",
-        "kind": "script",
-        "path": "scripts/fork.sh",
-        "source": "derived"
-      },
-      {
-        "name": "056.patch",
-        "kind": "file",
-        "path": "scratch/056.patch",
-        "source": "derived"
-      },
-      {
-        "name": "056.patch.files.txt",
-        "kind": "file",
-        "path": "scratch/056.patch.files.txt",
-        "source": "derived"
-      },
-      {
-        "name": "index.html",
-        "kind": "file",
-        "path": "specs/system/context/screenshots/decision-pages/next-wave-decisions/index.html",
-        "source": "derived"
-      },
-      {
         "name": "Feature Specification",
         "kind": "proper_noun",
         "path": "spec.md",
@@ -110,12 +82,6 @@
       },
       {
         "name": "The Models",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "In Progress",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -134,6 +100,12 @@
       },
       {
         "name": "Phase Context",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Scope Boundary",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -169,7 +141,7 @@
         "source": "derived"
       },
       {
-        "name": "no",
+        "name": "the",
         "kind": "key_phrase",
         "path": "plan.md",
         "source": "derived"
@@ -187,15 +159,39 @@
         "source": "derived"
       },
       {
-        "name": "One Models",
+        "name": "Info Blue",
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
+      },
+      {
+        "name": "Apple Speech",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Select Download",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parakeet Family",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Acceptance Criteria",
+        "kind": "proper_noun",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
       }
     ],
-    "causal_summary": "Models showed one category at a time as a long form of model groups, each with its own header, badge and buttons, and took five rows of the section list",
+    "causal_summary": "Models is one searchable list grouped by category, with a status pill in a fixed 100 point column before the glyph, setting chips after the name and the selected model in a detail pane",
     "created_at": "2026-12-12T16:40:00.000Z",
-    "last_save_at": "2026-12-14T19:59:24.291Z",
+    "last_save_at": "2026-12-18T22:57:04.569Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -205,13 +201,13 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:3e0c4a68c943e98a7278b22e04fbe304903ef1082ca2640a4fd1027586b732c6",
+    "source_fingerprint": "sha256:274095da5e60a84c762a083c8828a937cd0a93705e0bf1d26774832edcb6b3f7",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "e220f21755a8538f73b577d01fe0737d9211609e8eae92ca2d2bc49dd7937194",
-      "plan.md": "2264bdcfd5eade8301a9f1cbf902995701256d08636eb524fddd422d3539e05c",
-      "tasks.md": "3603ade2f544ab22d599776a6c4e641525b60259ead5614761e455d3a471bebd",
-      "implementation-summary.md": "7682f1b87c1ae0cb5b032dc878f5237728f24d972c3b7c952df67bcb028e33da"
+      "spec.md": "bbcc909890dd2fafc40cb1d45f04b99997b9c4c3660e38aa8b0e07e6088ce65b",
+      "plan.md": "e09eda8f3fdeeb416abc79ac2f2d415e5cad0252f71dbd622d229e514c19f83e",
+      "tasks.md": "a24f3534e07b3edde3df4b291e46a070fc7e58a30a7891604c64ec331aab3ab7",
+      "implementation-summary.md": "96f774f606a328c2886c0d775417df9351a4ddb8d0b609e75a19b70d5da329f0"
     },
     "last_active_child_id": null,
     "last_active_at": null

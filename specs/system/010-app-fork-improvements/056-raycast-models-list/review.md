@@ -1,6 +1,6 @@
 ---
 title: "Design review: Phase 56: raycast-models-list"
-description: "The Opus high review of the Models list: one must-fix on the unconfirmed Nemotron update, eight should-fix items and the claims it could not confirm."
+description: "The Opus high review of the Models list: one must-fix on the unconfirmed Nemotron update, eight should-fix items, the claims it could not confirm, and the fixB resolution at HEAD."
 trigger_phrases:
   - "raycast models list review"
 importance_tier: "normal"
@@ -8,11 +8,15 @@ contextType: "general"
 ---
 # Design review: Phase 56, raycast-models-list
 
-Reviewer: Opus, read only. Inputs: `scratch/056.patch` (base 40385e5), the applied tree in `~/muesli-recovery/056`, the comparison images in `~/muesli-recovery/056-work/sbs/`, decision 3A (section 3 of `specs/system/context/screenshots/decision-pages/next-wave-decisions/index.html`), `muesli-app/design-system/styles/raycast/DESIGN.md`, `styles/mapping.md` and `muesli-app/AGENTS.md`. Nothing was built, run, tested or launched. Line numbers point at the applied tree under `muesli-app/native/muesli-native/sources/muesli-native-app/`.
+Reviewer: Opus, read only. Inputs: the hand-off patch (base 40385e5), the applied tree in the hand-off clone, the comparison images in the hand-off work folder outside this repository, decision 3A (section 3 of `specs/system/context/screenshots/decision-pages/next-wave-decisions/index.html`), `muesli-app/design-system/styles/raycast/DESIGN.md`, `styles/mapping.md` and `muesli-app/AGENTS.md`. Nothing was built, run, tested or launched. Line numbers point at the applied tree under `muesli-app/native/muesli-native/sources/muesli-native-app/` at review time.
 
 ## Verdict
 
-**Changes requested: one must-fix.** The list, the pane, the chips, the bar, Command-K, the narrow layout and the single Models row follow 3A closely, and the Finite Settings contract holds. One flow got less safe. Return, a double-click and Command-K can now start the Nemotron 3.5 update. That update deletes the installed model before it downloads the new build, and no confirmation runs first. The docs say every update asks first, which is not true for this model.
+**Changes requested: one must-fix. Resolved at HEAD in the fixB lane on 2026-12-18.** The list, the pane, the chips, the bar, Command-K, the narrow layout and the single Models row follow 3A closely, and the Finite Settings contract holds. One flow got less safe. Return, a double-click and Command-K can now start the Nemotron 3.5 update. That update deletes the installed model before it downloads the new build, and no confirmation runs first. The docs say every update asks first, which is not true for this model.
+
+## Resolution at HEAD
+
+The must-fix is fixed at HEAD. `app/muesli-native/sources/muesli-native-app/models-view.swift:925-955` routes the Nemotron update action through `nemotronToUpdate`, the alert at `:1119-1136` confirms before `updateNemotron35`, and the pane's Update button at `:1789` sets the same state. The review's should-fix items are in the landed tree: family rows name the active variant, Apple Speech reads Available, the Nemotron notice uses `ModelsUpdateNotice` with a single filled action, Info Blue is recorded in both ledgers, the minimum renders were retired by 093 and the pause wording and narrow truncation were settled in the landed tree. Packet 071 restated the row into the fixed 100 point status column before the glyph with setting chips after the name. Packet 093 moved Models into the separate Settings window as a toolbar tab and retired the narrow and minimum Models shots 31d and 31f. The original gate conflict in `tasks.md` and `acceptance-criteria.md` was superseded by the fixB lane build and two clean gates at head `c2dbdb47`. The two operator items that remain, the manual and VoiceOver pass in a signed build and whether the external 3A comparison images stay, are listed in `implementation-summary.md`. This review record stays as the original read-only review.
 
 ## Must-fix
 

@@ -20,9 +20,9 @@ contextType: "general"
 | Aspect | Value |
 |--------|-------|
 | **Language/Stack** | Swift, SwiftUI and AppKit on macOS, Swift Testing |
-| **Clone** | `~/muesli-recovery/056` at `40385e5`; `~/muesli-recovery/056-base` is a clean checkout for before renders and the patch check |
-| **Cache** | `~/Library/Caches/muesli-fork-recovery-056`, seeded from the 052 SwiftPM cache (matching `Package.resolved`) |
-| **Work folder** | `~/muesli-recovery/056-work`: scripts, gate, build and render logs, the 3A mockup renders, before and after renders, comparison images |
+| **Clone** | The original hand-off clone at `40385e5` is historical and outside this repository. The fixB lane closed the packet in this clone at HEAD. |
+| **Cache** | The fixB lane built with `~/Library/Caches/muesli-fork-fixB`, seeded with the validated LocalVQE runtime from an existing cache |
+| **Work folder** | Original hand-off logs and renders live outside this repository. The fixB lane verification counts are recorded in `implementation-summary.md` |
 | **Testing** | The gate (`TEST_FILTERS` of `scripts/fork.sh`), `fork.sh build`, the catalog, playbook and convention checkers, the screenshot render |
 
 ### Overview
@@ -40,11 +40,11 @@ The model cards keep every flow, so the page is rebuilt around them: the list re
 - [x] Before render of the clean tree
 
 ### Definition of Done
-- [x] The gate runs twice from the final tree with no new failures
+- [x] Both gates pass from the final tree in the fixB lane, 3179 tests in 290 suites each
 - [x] `fork.sh build` prints `ok`
-- [x] Checkers at the baseline
-- [x] Changed screens redrawn and set beside the mockup
-- [x] `scratch/056.patch` applies on `d81a564`
+- [x] Checkers hold the clone baseline with no new finding
+- [x] The row and navigation docs match HEAD and the 219-picture set passes check_set
+- [x] The original hand-off patch applied on `d81a564` and the packet validates with `RESULT: PASSED`
 <!-- /ANCHOR:quality-gates -->
 
 ---
@@ -54,7 +54,7 @@ The model cards keep every flow, so the page is rebuilt around them: the list re
 
 - `models-list-layout.swift` (new): `ModelsShortcuts`, `ModelsListStatus`, `ModelsListEntry`, `ModelsListLogic` (status, grouping, search, scope, tour rows, labels), `ModelsListRow`, `ModelsStatusChip`, `ModelsGlyph`, `ModelsPaneHeader`, `ModelsUpdateNotice` and the harness-only first selection environment value.
 - `models-view.swift`: the list, pane and action bar, entries from the model library, the action builders, the dialogs; the cards lose their headers and take the entry.
-- `settings-section-list.swift`: `SettingsPageSearch` for a page's own search, one Models row in the section list.
+- `settings-section-list.swift`: `SettingsPageSearch` for a page's own search after the fixB lane removed its dead compact fields (`:357-364`). Packet 093 later removed the section list and its rows and made Models a Settings window tab.
 - `ActivityListModel`, `MuesliActionPanel` and `MuesliActionBar` reused unchanged for selection, Command-K and the bar.
 <!-- /ANCHOR:architecture -->
 
@@ -79,7 +79,7 @@ Gate twice, build, checkers, render and review, packet docs, patch with `git app
 ## 5. TESTING STRATEGY
 
 - `ModelsListLayoutTests`: chip priority and percent clamping, grouping with experimental and unavailable headings, search and scope, first rows for a category and a tour step, labels and initials, list keys free of the menu bar.
-- `SettingsSectionListTests`: the list order now ends in one Models row.
+- `SettingsSectionListTests`: the original handoff list order ended in one Models row. Packet 093 superseded that list with the Settings window toolbar tabs.
 - The full gate twice with a delta against the baseline.
 <!-- /ANCHOR:testing -->
 
@@ -96,5 +96,5 @@ Gate twice, build, checkers, render and review, packet docs, patch with `git app
 <!-- ANCHOR:rollback -->
 ## 7. ROLLBACK PLAN
 
-Nothing is applied to main. If the patch is applied and must be undone, `git apply -R scratch/056.patch` restores `d81a564`. No config key or stored data changes.
+The original handoff landed through its patch on `d81a564`. At HEAD the change belongs to the repository history and rollback belongs to git history. No config key or stored data changes.
 <!-- /ANCHOR:rollback -->

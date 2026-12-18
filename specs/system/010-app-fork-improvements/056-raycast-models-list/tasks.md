@@ -25,7 +25,7 @@ contextType: "general"
 
 **Task Format**: `T### [P?] Description (file path). Verify: <command> prints <expected output>`
 
-`C` is the clone `~/muesli-recovery/056`. `W` is the work folder `~/muesli-recovery/056-work`.
+`C` and `W` are the original hand-off clone and work folder labels, both outside this repository. At HEAD the source lives under `app/`.
 <!-- /ANCHOR:notation -->
 
 ---
@@ -34,7 +34,7 @@ contextType: "general"
 ## Phase 1: Setup
 
 - [x] T001 Clone at `40385e5` into C and seed the cache from the 052 SwiftPM cache (matching `Package.resolved`). Verify: the first compile prints `compile exit=0`.
-- [x] T002 Render the clean tree from `~/muesli-recovery/056-base`. Verify: `W/render-before.log` ends in `render exit=0`.
+- [x] T002 Render the clean tree from the clean checkout. Verify: `W/render-before.log` ends in `render exit=0`.
 - [x] T003 Take the checker baseline on the clean checkout. Verify: `W/anchors-base.txt` ends in `violations=42`.
 - [x] T004 Draw the two 3A figures with headless Chrome. Verify: `W/mock/3a-update.png` and `W/mock/3a-downloading.png` exist.
 <!-- /ANCHOR:phase-1 -->
@@ -47,7 +47,7 @@ contextType: "general"
 - [x] T010 List logic, rows, chip, glyph and pane pieces (`models-list-layout.swift`).
 - [x] T011 Page as list, pane and action bar; entries from the model library; actions for Return, Command-K and the context menu; dialogs (`models-view.swift`).
 - [x] T012 Cards into the pane: headers removed, description and facts added, Mist, bordered and coral buttons, live caption pause as one function (`models-view.swift`).
-- [x] T013 One Models row and a page search in the section list (`settings-section-list.swift`).
+- [x] T013 Original handoff: one Models row and a page search in the section list (`settings-section-list.swift`). Superseded by 093, which replaced the section list with the separate Settings window and its Models tab (`specs/system/010-app-fork-improvements/093-settings-modal/spec.md:45` and `implementation-summary.md:71`).
 - [x] T014 Tests (`models-list-layout-tests.swift`, `settings-section-list-tests.swift`) and the suite in `scripts/fork.sh`.
 - [x] T015 Render harness: invented model library, first selection, five new Models shots, the two Models full-height shots dropped (`screenshot-reference-render-tests.swift`).
 - [x] T016 User guide, catalog, playbook and the Info Blue ledger row; three shifted anchors moved.
@@ -62,12 +62,23 @@ contextType: "general"
 <!-- ANCHOR:phase-3 -->
 ## Phase 3: Verification
 
-- [x] T030 Gate twice from the final tree. Verify: `W/loop/r1-gate1.log` and `W/loop/r1-gate2.log` print `Test run with 2106 tests in 195 suites passed`.
-- [x] T031 `fork.sh build` from the final tree. Verify: `W/build3.log` prints the `ok` line.
-- [x] T032 Checkers. Verify: anchors 42 with the same findings as `d81a564`, playbook 0, convention 21 and 0.
-- [x] T033 Redraw and review. Verify: `W/render-r5.log` prints `wrote 117 pictures`.
-- [x] T034 Write `scratch/056.patch`. Verify: `git apply --check` on a clean `d81a564` exits 0.
+- [x] T030 Gate twice from the final tree. The original hand-off records conflicted: `W/loop/r1-gate1.log` and `r1-gate2.log` reported 2106 tests in 195 suites twice while the summary noted neither run was clean. FixB lane at head `c2dbdb47`: both runs printed `Test run with 3179 tests in 290 suites passed`, `gate exit=0`.
+- [x] T031 `fork.sh build` from the final tree. The original `W/build3.log` printed the `ok` line. FixB lane at head `c2dbdb47`: build printed `ok` and `build exit=0`.
+- [x] T032 Checkers. FixB lane: catalog 147 before and after, playbook 0, convention 55 before and after in this clone, README images `RESULT: PASS`.
+- [x] T033 Redraw and review. Original handoff `W/render-r5.log` wrote 117 pictures. FixB lane wrote 219 pictures, copied four pictures changed by the 053 closure and `check_set.py` printed `RESULT: PASS`.
+- [x] T034 Write `scratch/056.patch`. Verify: original `git apply --check` on a clean `d81a564` exited 0.
 <!-- /ANCHOR:phase-3 -->
+
+---
+
+<!-- ANCHOR:phase-4 -->
+## Phase 4: fixB closure
+
+- [x] T040 Update `references/user-guide.md:65` and `app/manual-testing-playbook/transcription-models/models-page.md:34-67` to the HEAD row and Settings window Models tab. Verify: playbook checker printed `scenarios=281 entries=281 violations=0`.
+- [x] T041 Remove the dead `compactPlaceholder` and `compactScope` fields from `SettingsPageSearch` (`settings-section-list.swift:357-364`) and the compact scope branch from `ModelsView` (`models-view.swift:158-166,298-315`). Verify: grep finds no reference and both gates pass.
+- [x] T042 Reconcile the packet records with HEAD, including the four retaken 053 pictures in the shared screenshot library and the external comparison images left as an operator item. Verify: `check_set.py` printed `RESULT: PASS` with 219 linked pictures and `validate.sh --strict` printed `RESULT: PASSED`.
+- [x] T043 Build and gate twice at head `c2dbdb47`. Verify: build `ok` with `build exit=0` and both gates printed `Test run with 3179 tests in 290 suites passed`.
+<!-- /ANCHOR:phase-4 -->
 
 ---
 
@@ -115,10 +126,10 @@ contextType: "general"
 <!-- ANCHOR:code-quality -->
 ## Code Quality
 
-- [x] CHK-010 [P0] Sources and tests compile; the convention checker reports 21 and 0, as at baseline
-- [x] CHK-011 [P0] The changed suites pass in both final gates
-- [x] CHK-012 [P1] No packet or task id in a code comment; the one em dash on an added line is an existing user-facing string moved into a function
-- [x] CHK-013 [P1] Comments say why
+- [x] CHK-010 [P0] Sources and tests compile. The convention checker holds its clone baseline of 55 with no new violation from this lane. Met: fixB lane build `ok` and convention `violations=55` before and after.
+- [x] CHK-011 [P0] The changed suites pass in both final gates. Met: both fixB lane gates passed 3179 tests in 290 suites.
+- [x] CHK-012 [P1] No packet or task id in a code comment. Met: the fixB lane Swift edits add no code comment with an id.
+- [x] CHK-013 [P1] Comments say why. Met: the fixB lane comments describe the Models search as the Settings tab search and keep the existing code comments.
 <!-- /ANCHOR:code-quality -->
 
 ---
@@ -127,7 +138,7 @@ contextType: "general"
 ## Testing Checklist
 
 - [x] CHK-020 [P0] All acceptance criteria met (`acceptance-criteria.md`)
-- [x] CHK-021 [P0] The gate ran twice from the final tree; its only failures are known load flakes that pass alone
+- [x] CHK-021 [P0] The gate ran twice from the final tree and both runs passed. Met: fixB lane gates each printed `Test run with 3179 tests in 290 suites passed` with `gate exit=0` at head `c2dbdb47`.
 - [x] CHK-022 [P1] Edge cases: an active model with no files, clamped percents, an empty scope, an unmatched search, a tour step with no row, a model shown in two categories
 - [x] CHK-023 [P1] Pictures reviewed beside the mockup for every Models state
 <!-- /ANCHOR:testing -->
@@ -147,9 +158,9 @@ contextType: "general"
 <!-- ANCHOR:docs -->
 ## Documentation
 
-- [x] CHK-040 [P1] Spec, plan, tasks and the summary agree on the counts
-- [x] CHK-041 [P1] User guide, catalog and playbook follow the change
-- [x] CHK-042 [P2] What does not match yet is listed in the summary and the audit
+- [x] CHK-040 [P1] Spec, plan, tasks and the summary agree on the counts. Met: the fixB lane records the clean 3179-test gates and the 219-picture set across the packet and `implementation-summary.md`.
+- [x] CHK-041 [P1] User guide, catalog and playbook follow the change. Met: `references/user-guide.md:65` and `app/manual-testing-playbook/transcription-models/models-page.md:34-67` match the HEAD row and Settings tab, and the catalog already describes them.
+- [x] CHK-042 [P2] What does not match yet is listed in the summary and the audit. Met: the operator items and remaining differences are in `implementation-summary.md` and `audit.md`.
 <!-- /ANCHOR:docs -->
 
 ---
@@ -157,8 +168,8 @@ contextType: "general"
 <!-- ANCHOR:file-org -->
 ## File Organization
 
-- [x] CHK-050 [P1] Work files in W and this folder's `scratch/`
-- [x] CHK-051 [P1] The main tree is untouched apart from this ignored packet folder
+- [x] CHK-050 [P1] Work files in W and this folder's `scratch/`. Met: original logs stay outside the repository and the fixB lane wrote its logs to the lane temp folder.
+- [x] CHK-051 [P1] The tracked changes stay inside the named app source, docs, screenshot and packet paths. Met: the fixB lane changed the Models docs, removed the dead search fields and recorded the shared 053 screenshots.
 <!-- /ANCHOR:file-org -->
 
 ---
@@ -172,5 +183,5 @@ contextType: "general"
 | P1 Items | 10 | 10/10 |
 | P2 Items | 1 | 1/1 |
 
-**Verification Date**: 2026-12-12
+**Verification Date**: 2026-12-18
 <!-- /ANCHOR:summary -->

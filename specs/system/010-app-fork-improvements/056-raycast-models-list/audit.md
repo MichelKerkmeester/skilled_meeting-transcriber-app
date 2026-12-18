@@ -30,7 +30,7 @@ Mockup, before and after at one height, in `~/muesli-recovery/056-work/sbs/`: `m
 | Buttons | primary Mist fill, secondary bordered, Delete coral bordered | `.primary`, `.secondary`, `.destructive`, 28 high |
 | Progress | bar in the pane, percent in the row | bar and status line in the pane, percent chip in the row |
 | Action bar | count left, Update ↵, Set active ⌘↵, Actions ⌘K | 38 high, count left, Set Active ⌘↵, Update… ↵, Actions ⌘K |
-| Sidebar | one Models row under a Models heading | one Models row under the Models heading of the section list |
+| Sidebar | one Models row under a Models heading | one Models row under the Models heading of the section list at the hand-off. Packet 093 later moved it into the separate Settings window as the Models tab and retired the narrow and minimum Models renders 31d and 31f |
 
 ## Remaining differences and reasons
 
@@ -41,4 +41,8 @@ Mockup, before and after at one height, in `~/muesli-recovery/056-work/sbs/`: `m
 - Models families (Parakeet, Whisper, Bodhan Core and Flex) are one row each with the variant menu in the pane, rather than one row per variant: the pane carries the variant choice the brief names.
 - The sketch moves Experimental below Models and adds Shortcuts to the section list; the repo rule fixes the Settings order and Shortcuts is decision 4.
 - While downloading, the sketch's "Cancel ⌘." is Pause on Return: Command-period belongs to the Meeting menu's Stop, and the transfer resumes rather than restarts.
-- At the 520 point minimum the search field is short beside two chips (scope and sections).
+- At the 520 point minimum the search field is short beside two chips (scope and sections) in the hand-off state. Packet 093 retired the narrow and minimum settings and Models renders along with that layout.
+
+## Closure update
+
+Closed in the fixB lane on 2026-12-18 at head `c2dbdb47`. Packet 071 restated the Models row into the fixed 100 point status column before the glyph with setting chips after the name, and packet 093 made Models the Models tab of the separate Settings window, retiring 31d and 31f. The fixB lane aligned `references/user-guide.md` and the Models playbook to that row and navigation, removed the dead compact-search fields and recorded clean build and gate runs. The comparison images named above sit in `~/muesli-recovery/056-work/sbs/` outside this repository and are left as an operator item in `implementation-summary.md`.

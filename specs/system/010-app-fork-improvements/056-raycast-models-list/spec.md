@@ -1,6 +1,6 @@
 ---
 title: "Feature Specification: Phase 56: raycast-models-list"
-description: "The Models page as decision 3A: one searchable list grouped by category with a status chip per row, the selected model in a detail pane, Return for its main action and every action in Command-K."
+description: "The Models page as decision 3A: one searchable list grouped by category with a status chip per row, the selected model in a detail pane, Return for its main action and every action in Command-K. Closed in the fixB lane on 2026-12-18, with the row restated by 071, the Settings window and Models tab rebuilt by 093, the guide and playbook aligned to HEAD and the dead compact-search fields removed."
 trigger_phrases:
   - "raycast models list"
   - "phase 56 raycast"
@@ -22,14 +22,14 @@ contextType: "general"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1 |
-| **Status** | In Progress |
+| **Status** | Done: closed on 2026-12-18 in the fixB lane, row and Settings navigation superseded by 071 and 093, manual checks in the running app deferred to the operator |
 | **Created** | 2026-12-12 |
-| **Branch** | none; built in the clone `~/muesli-recovery/056` at `40385e5`, rebased onto `d81a564`, and handed back as `scratch/056.patch` |
+| **Branch** | main, built in the hand-off clone at 40385e5, rebased onto d81a564 and handed back as scratch/056.patch, then landed on main |
 | **Parent Spec** | ../spec.md |
 | **Phase** | 56 of 56 |
 | **Predecessor** | 049-raycast-layout-settings-models |
 | **Successor** | None |
-| **Handoff Criteria** | The patch applies with `git apply --check` to a fresh `d81a564`, the gate runs twice with no new failures, `fork.sh build` prints its `ok` line, the checkers hold the baseline and the changed screens sit beside the 3A mockup in `audit.md` |
+| **Handoff Criteria** | Closed: the packet validates with RESULT: PASSED, the Models list and pane at HEAD follow 071 and 093, and the manual check in the running app stays with the operator |
 <!-- /ANCHOR:metadata -->
 
 ---
@@ -37,7 +37,7 @@ contextType: "general"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-**Scope Boundary**: the Models page (screens 31 to 35 and five new Models shots), the Models row of the Settings section list, their tests, screenshots and records. The tint (053) and the search bars (054) are built in parallel by other designers and are not touched. Nothing is committed, pushed or installed, and Muesli is not quit or launched.
+**Scope Boundary**: the Models page (screens 31 to 35 and five new Models shots), the Models row of the Settings section list, their tests, screenshots and records. The tint (053) and the search bars (054) were owned in parallel. This packet landed on main. Packet 071 restated its row fields, packet 093 moved Settings, Models, Shortcuts and About into the Settings window and retired the narrow and minimum Models renders, and the fixB lane closed the remaining docs and dead compact-search fields in this clone without pushing or installing.
 
 **Dependencies**:
 - Main of the nested repo at `40385e5`, with the Settings and Models section list and form rows of 049.
@@ -50,7 +50,7 @@ contextType: "general"
 ## 2. PROBLEM AND PURPOSE
 
 ### Problem Statement
-Models showed one category at a time as a long form of model groups, each with its own header, badge and buttons, and took five rows of the section list. Finding a model meant knowing its category, and a model's state was read from a badge inside a tall group.
+Models is one searchable list grouped by category, with a status pill in a fixed 100 point column before the glyph, setting chips after the name and the selected model in a detail pane. Before packet 056 it showed one category at a time as a long form of model groups, each with its own header, badge and buttons, and took five rows of the section list, so finding a model meant knowing its category.
 
 ### Purpose
 Draw every model in one searchable list grouped by category, as Raycast's AI and Extensions settings do: 36 point rows with a glyph, name, size and a status chip, the selected model in a pane with its description, options, progress and buttons, Return for its main action and Command-K for every action, while every model flow and the Finite Settings contract stay as they are.
@@ -74,11 +74,11 @@ anchors: violations=42   playbook: violations=0   convention sources: violations
 ### In Scope
 - One list grouped by Dictation, Live meetings, Cleanup, Quill and Cotypist (only when available), with experimental and unavailable models under their own headings.
 - A "Search models…" bar with an "All categories" scope chip, built from the shared search pieces.
-- 36 point rows with a model glyph, name, size and a status chip: Active, Update, Download, Downloaded, the percent while downloading.
-- A 330 point detail pane: description, size and state, variant and language menus, progress, update notice, Download, Pause, Update, Set Active and a coral Delete that confirms first. In a narrow window the pane sits under the list.
+- 36 point rows with the status pill in a fixed 100 point column before the glyph, then the model glyph, name, Language, Precision and Output setting chips after the name where exposed, and the size at the right edge. Statuses read Active, Update, Downloaded, Available, Not downloaded, Incompatible, Unavailable or the percent while downloading.
+- A 330 point detail pane: description, size and state, variant, language and precision menus, progress, update notice, Download, Pause, Update, Set Active and a coral Delete that confirms first. In a narrow window the pane sits under the list.
 - Return runs the main action, Command Return sets active when Return updates, Control X deletes, Command-K lists every action.
-- One "Models" row in the Settings section list in place of five category rows.
-- Tests for the list logic and the list keys; renders of the list, detail, downloading, update, narrow, minimum and action panel states.
+- The Models page as the Models tab of the Settings window. The original 056 handoff had one Models row in the Settings section list, which 093 replaced with that window and tab.
+- Tests for the list logic and the list keys. Renders of the list, detail, downloading, update and action panel states. The narrow and minimum Models states 31d and 31f were retired by 093.
 
 ### Out of Scope
 - The background tint and the search bar components, owned by 053 and 054.
@@ -116,8 +116,8 @@ anchors: violations=42   playbook: violations=0   convention sources: violations
 <!-- ANCHOR:success-criteria -->
 ## 5. SUCCESS CRITERIA
 
-- **SC-001**: The comparison images in `~/muesli-recovery/056-work/sbs/` show each Models state next to the 3A mockup.
-- **SC-002**: `git apply --check` of `scratch/056.patch` exits 0 on a fresh `d81a564`.
+- **SC-001**: The Models pages at HEAD are covered by the Dark renders listed in `app/assets/screenshots/screens/index.md`, and the differences from 3A stay recorded in `audit.md`. The comparison images sit outside this repository and the operator decides whether to keep them.
+- **SC-002**: The packet validates with `RESULT: PASSED` and the fixB lane build and both gate runs pass at HEAD.
 <!-- /ANCHOR:success-criteria -->
 
 ---
@@ -137,6 +137,6 @@ anchors: violations=42   playbook: violations=0   convention sources: violations
 <!-- ANCHOR:questions -->
 ## 10. OPEN QUESTIONS
 
-- Should Experimental move below Models in the section list, as the 3A sketch draws it? Not done; the repo rule fixes the Settings order.
+- Should Experimental move below Models? Packet 093 rebuilt Settings as a separate window with the fixed toolbar tab order General, Dictation, Meetings, Appearance, Experimental, Models, Shortcuts and About, so the 3A sketch's reordering is not taken.
 - What still differs from the mockup is listed in `implementation-summary.md` and `audit.md`.
 <!-- /ANCHOR:questions -->
