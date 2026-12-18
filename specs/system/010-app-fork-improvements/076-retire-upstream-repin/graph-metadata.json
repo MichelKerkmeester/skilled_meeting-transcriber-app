@@ -199,7 +199,7 @@
     ],
     "causal_summary": "The fork still carries the machinery of a source it no longer merges",
     "created_at": "2026-12-14T20:30:00.000Z",
-    "last_save_at": "2026-12-18T19:59:20.054Z",
+    "last_save_at": "2026-12-18T20:04:41.754Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -210,13 +210,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:ffac3a8524e607b944beb088ca1ceb6c87bde989c3e8e345e829c4e71e70b32f",
+    "source_fingerprint": "sha256:b3af273d658d17d16be09e075a4441b93f4bd8988df99930d396d0bd7a6b50c1",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "a8e161a44ef04fe28081d49e3b80a0226ddd56488ea6b7b18a8ee34f3956ae4f",
       "plan.md": "9c4bdb32b16081e9357daf0fc62c3f5088ea82873ce743369c018a9f95d5c5d2",
       "tasks.md": "0ae29c5e10f45687b674c4faf29070888ab470f2716c72812c038c8ef66a7356",
-      "implementation-summary.md": "87850c61da2ad6fc107b19e95796f51fb9132411d67d5986c3e54c1ccda838bf"
+      "implementation-summary.md": "9a60ac8b5aa1a34706ab7546434b4b3db70843145ef20fbc2da36fbaa8313bc8"
     },
     "last_active_child_id": null,
     "last_active_at": null
