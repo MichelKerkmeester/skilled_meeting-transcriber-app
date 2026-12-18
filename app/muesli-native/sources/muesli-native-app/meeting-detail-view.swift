@@ -503,8 +503,7 @@ struct MeetingDetailView: View {
     }
 
     private func compactQuickNotesHeader(_ meeting: MeetingRecord) -> some View {
-        let appliedTemplate = controller.meetingTemplateSnapshot(for: meeting)
-        return VStack(alignment: .leading, spacing: MuesliTheme.spacing12) {
+        VStack(alignment: .leading, spacing: MuesliTheme.spacing12) {
             HStack(alignment: .center, spacing: MuesliTheme.spacing8) {
                 if let onBack {
                     Button(action: onBack) {
@@ -544,10 +543,9 @@ struct MeetingDetailView: View {
                 .layoutPriority(1)
 
                 if showsManualNotesEditor(for: meeting) {
-                    recordingRecoveryHeaderAction(for: meeting)
                     compactRecordingControls(for: meeting)
                 } else {
-                    compactHeaderActions(for: meeting, appliedTemplate: appliedTemplate)
+                    compactHeaderActions(for: meeting)
                 }
             }
 
@@ -1095,23 +1093,32 @@ struct MeetingDetailView: View {
             && !appState.isMeetingRecording
     }
 
+    /// The narrow header's only menu control: the Actions button that opens the Command-K
+    /// panel, as the wide header's keys do. Editing keeps its Done button beside it.
     @ViewBuilder
-    private func compactHeaderActions(for meeting: MeetingRecord, appliedTemplate: MeetingTemplateSnapshot) -> some View {
+    private func compactHeaderActions(for meeting: MeetingRecord) -> some View {
         HStack(spacing: MuesliTheme.spacing8) {
-            recordingRecoveryHeaderAction(for: meeting)
-            resumeChooserIfAvailable(for: meeting)
-            exportMenu(for: meeting)
-
             if isSummarizing {
                 ProgressView()
                     .controlSize(MuesliTheme.controlSize(.small))
                     .help("Summarizing meeting")
             }
-
             if isEditingNotes || isEditingTranscript {
                 editButton(for: meeting)
             } else {
-                compactMoreActionsMenu(for: meeting, appliedTemplate: appliedTemplate)
+                Button(action: togglePanel) {
+                    HStack(spacing: rem(6)) {
+                        Text("Actions")
+                            .font(MuesliTheme.font(size: 12, weight: .semibold))
+                        MuesliShortcutHint(shortcut: MeetingsBottomEdge.actionsShortcut)
+                    }
+                    .padding(.horizontal, MuesliTheme.spacing12)
+                    .frame(minHeight: rem(28))
+                }
+                .buttonStyle(.muesli(.secondary))
+                .help("Actions (\(MeetingsBottomEdge.actionsShortcut.label))")
+                .accessibilityLabel("Actions, \(MeetingsBottomEdge.actionsShortcut.label)")
+                .accessibilityIdentifier("meeting.actions.button")
             }
         }
     }
@@ -1194,15 +1201,22 @@ struct MeetingDetailView: View {
     private func retranscribeAction(for meeting: MeetingRecord, accessibilityIdentifier: String) -> some View {
         if meeting.savedRecordingPath?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false,
            meeting.status != .recording, meeting.status != .noteOnly {
-            Menu {
-                let models = BackendOption.downloadedMeetingTranscription
-                if models.isEmpty { Text("Download a meeting model in Settings") }
-                ForEach(models, id: \.model) { model in
-                    Button(model.label) {
+            let models = BackendOption.downloadedMeetingTranscription.sorted {
+                $0.label.localizedCaseInsensitiveCompare($1.label) == .orderedAscending
+            }
+            let sections: [MuesliActionSection] = models.isEmpty
+                ? [MuesliActionSection(id: "retranscribe-none", actions: [
+                    MuesliAction(id: "retranscribe-download", title: "Download a meeting model in Settings",
+                                 symbol: "arrow.down.circle", isEnabled: false),
+                ])]
+                : [MuesliActionSection(id: "retranscribe-models", actions: models.map { model in
+                    MuesliAction(id: "retranscribe-\(model.model)", title: model.label, symbol: "waveform") {
                         pendingRetranscriptionBackend = model
                     }
-                }
-            } label: {
+                })]
+            MuesliMenuTrigger(itemID: "meeting.retranscribe." + accessibilityIdentifier,
+                              title: "Re-transcribe", sections: sections, keepsSectionTitles: true,
+                              help: "Re-transcribe this meeting", variant: .list) {
                 Label { Text("Re-transcribe") } icon: { MuesliIcon(.waveform, size: MuesliTheme.glyphMedium) }
             }
             .disabled(!controller.canRetranscribeMeeting(meeting) || isSummarizing || isEditingNotes || isEditingTranscript)
@@ -1383,56 +1397,6 @@ struct MeetingDetailView: View {
         return sections
     }
 
-    @ViewBuilder
-    private func templateMenuItems(for meeting: MeetingRecord, appliedTemplate: MeetingTemplateSnapshot) -> some View {
-            Button {
-                selectTemplate(MeetingTemplates.autoID, for: meeting)
-            } label: {
-                templateMenuItem(
-                    title: MeetingTemplates.auto.title,
-                    systemImage: MeetingTemplates.auto.icon,
-                    isSelected: pendingTemplateID == MeetingTemplates.autoID
-                )
-            }
-
-            Section("Built-in Templates") {
-                ForEach(controller.builtInMeetingTemplates()) { template in
-                    Button {
-                        selectTemplate(template.id, for: meeting)
-                    } label: {
-                        templateMenuItem(
-                            title: template.title,
-                            systemImage: template.icon,
-                            isSelected: pendingTemplateID == template.id
-                        )
-                    }
-                }
-            }
-
-            if !controller.customMeetingTemplates().isEmpty {
-                Section("Custom Templates") {
-                    ForEach(controller.customMeetingTemplates()) { template in
-                        Button {
-                            selectTemplate(template.id, for: meeting)
-                        } label: {
-                            let resolved = MeetingTemplates.customDefinition(from: template)
-                            templateMenuItem(
-                                title: template.name,
-                                systemImage: resolved.icon,
-                                isSelected: pendingTemplateID == template.id
-                            )
-                        }
-                    }
-                }
-            }
-
-            Divider()
-
-            Button("Manage templates…") {
-                controller.showMeetingTemplatesManager()
-            }
-    }
-
     /// The one row above the document that stays: the AI notes and My notes switch when the
     /// meeting has both, and Done while an edit is open. Copy, the template and Regenerate live
     /// in the bar and the action panel.
@@ -1553,21 +1517,6 @@ struct MeetingDetailView: View {
         }
     }
 
-    /// The resume control only makes sense on a finished meeting when no other
-    /// recording/editing workflow is active.
-    @ViewBuilder
-    private func resumeChooserIfAvailable(for meeting: MeetingRecord) -> some View {
-        if controller.canResumeFinishedMeeting(meeting),
-           !appState.isMeetingRecording,
-           !appState.isMeetingStarting,
-           !isEditingNotes,
-           !isEditingTranscript,
-           !isSummarizing,
-           !isRetranscribing {
-            resumeRecordingButton(for: meeting)
-        }
-    }
-
     @ViewBuilder
     private func meetingPreparationControlGroup(for meeting: MeetingRecord) -> some View {
         ViewThatFits(in: .horizontal) {
@@ -1598,154 +1547,6 @@ struct MeetingDetailView: View {
         .buttonStyle(.muesli(.quiet))
         .help(label)
         .accessibilityLabel(label)
-    }
-
-    @ViewBuilder
-    private func exportMenu(for meeting: MeetingRecord) -> some View {
-        let currentContent: MeetingExportContent = documentMode == .transcript ? .transcript : .notes
-        let currentLabel = documentMode == .transcript ? "Export Transcript" : "Export Notes"
-        Menu {
-            Button {
-                MeetingExporter.export(meeting: meeting, content: currentContent,
-                    notesOverride: Self.notesExportOverride(for: meeting, citation: citationTarget(for: meeting)?.citation, showsMyNotes: showsMyNotes),
-                    speakerNames: controller.speakerDisplayNames(meetingID: meeting.id))
-            } label: {
-                Label { Text(currentLabel) } icon: { MuesliIcon((documentMode == .transcript) ? .quotes : .fileText, size: MuesliTheme.glyphMedium) }
-            }
-            Button {
-                MeetingExporter.export(meeting: meeting, content: .fullMeeting,
-                    speakerNames: controller.speakerDisplayNames(meetingID: meeting.id))
-            } label: {
-                Label { Text("Export Full Meeting") } icon: { MuesliIcon(.copy, size: MuesliTheme.glyphMedium) }
-            }
-        } label: {
-            HStack(spacing: rem(6)) {
-                MuesliTheme.menuLabelSymbol("square.and.arrow.up")
-                    .font(.system(size: rem(10), weight: .semibold))
-                Text("Export")
-                    .font(MuesliTheme.font(size: 12, weight: .semibold))
-            }
-            .foregroundStyle(MuesliTheme.accentText)
-            .padding(.horizontal, MuesliTheme.spacing12)
-            .frame(minHeight: rem(28))
-            .background(
-                MuesliTheme.accentSubtle,
-                in: RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall)
-            )
-        }
-        .menuStyle(.borderlessButton)
-        .fixedSize()
-        .disabled(isEditingNotes || isEditingTranscript)
-    }
-
-    private func compactMoreActionsMenu(
-        for meeting: MeetingRecord,
-        appliedTemplate: MeetingTemplateSnapshot
-    ) -> some View {
-        Menu {
-            Menu {
-                templateMenuItems(for: meeting, appliedTemplate: appliedTemplate)
-            } label: {
-                Label { Text("Template: \(labelForSelection(on: meeting, appliedTemplate: appliedTemplate))") } icon: { MuesliStoredIcon(symbol: iconName(forSelectionOn: meeting, appliedTemplate: appliedTemplate), size: MuesliTheme.glyphMedium) }
-            }
-            .disabled(meeting.status == .processing || isSummarizing)
-
-            Menu {
-                if controller.canUseSummaryProvider(appState.selectedMeetingSummaryBackend) {
-                    Button("Use Settings (\(appState.selectedMeetingSummaryBackend.label))") {
-                        beginSummary(for: meeting)
-                    }
-                } else {
-                    Button("Configure \(appState.selectedMeetingSummaryBackend.label) in Settings…") {
-                        controller.openSettings(.pane(.meetings), anchor: SettingsSearchIndex.anchor("Meeting summaries"), source: "Meeting")
-                    }
-                }
-                Divider()
-                ForEach(MeetingSummaryBackendOption.all, id: \.backend) { provider in
-                    if controller.canUseSummaryProvider(provider) {
-                        Menu(provider.label) {
-                            ForEach(provider.summaryModels(config: appState.config,
-                                openRouterModels: appState.openRouterSummaryModels
-                            ), id: \.id) { model in
-                                Button(model.label) {
-                                    beginSummary(for: meeting, summaryConfig: provider.summaryConfiguration(from: appState.config, model: model.id))
-                                }
-                            }
-                            if provider == .openRouter {
-                                if case .failed = appState.openRouterSummaryCatalogState {
-                                    Divider()
-                                    Button("Retry Loading Models") {
-                                        controller.loadOpenRouterModels(.text, force: true)
-                                    }
-                                } else if appState.openRouterSummaryCatalogState == .loading {
-                                    Text("Loading models…")
-                                }
-                            }
-                        }
-                    }
-                }
-            } label: {
-                Label { Text(primarySummaryActionLabel(for: meeting)) } icon: { MuesliIcon(.sparkle, size: MuesliTheme.glyphMedium) }
-            }
-            .disabled(isSummarizing || isRetranscribing)
-
-            retranscribeAction(for: meeting, accessibilityIdentifier: "meeting.retranscription.menu.models")
-
-            Button {
-                toggleEditing(for: meeting)
-            } label: {
-                Label { Text(editButtonLabel) } icon: { MuesliIcon(.pencilSimple, size: MuesliTheme.glyphMedium) }
-            }
-            .disabled(isRetranscribing)
-
-            if meeting.savedRecordingPath != nil || controller.canDeleteMeeting(meeting) {
-                Divider()
-
-                if let savedRecordingPath = meeting.savedRecordingPath {
-                    Button {
-                        controller.revealMeetingRecordingInFinder(path: savedRecordingPath)
-                    } label: {
-                        Label { Text("Show Recording") } icon: { MuesliIcon(.folderSimple, size: MuesliTheme.glyphMedium) }
-                    }
-                }
-
-                if controller.canDeleteMeeting(meeting) {
-                    Button(role: .destructive) {
-                        showDeleteConfirmation = true
-                    } label: {
-                        Label { Text("Delete Meeting") } icon: { MuesliIcon(.trash, size: MuesliTheme.glyphMedium) }
-                    }
-                }
-            }
-        } label: {
-            MuesliTheme.menuLabelSymbol("ellipsis")
-                .font(.system(size: rem(12), weight: .semibold))
-                .foregroundStyle(MuesliTheme.textSecondary)
-                .frame(width: rem(30), height: rem(28))
-                .background(MuesliTheme.surfacePrimary)
-                .clipShape(RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall))
-                .overlay(
-                    RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall)
-                        .strokeBorder(MuesliTheme.surfaceBorder, lineWidth: 1)
-                )
-        }
-        .menuStyle(.borderlessButton)
-        .fixedSize()
-        .help("More actions")
-    }
-
-    private func templateMenuItem(title: String, systemImage: String, isSelected: Bool) -> some View {
-        HStack(spacing: rem(8)) {
-            Group {
-                if isSelected {
-                    MuesliIcon(.check, size: MuesliTheme.glyphSmall)
-                } else {
-                    MuesliStoredIcon(symbol: systemImage, size: MuesliTheme.glyphSmall)
-                }
-            }
-                .frame(width: rem(12))
-            Text(title)
-        }
     }
 
     @ViewBuilder
@@ -1827,61 +1628,6 @@ struct MeetingDetailView: View {
         }
         .disabled(!appState.isMeetingRecording)
         .help(isPaused ? "Resume recording" : "Pause recording")
-    }
-
-    /// Shown on a finished meeting when no recording is active. A split control:
-    /// the left segment resumes recording into this meeting artifact; the right
-    /// chevron opens a menu that also offers starting a linked follow-up meeting.
-    /// (Not `Menu(primaryAction:)` — with a plain custom label on macOS the
-    /// chevron segment doesn't render, leaving the menu unreachable.)
-    @ViewBuilder
-    private func resumeRecordingButton(for meeting: MeetingRecord) -> some View {
-        HStack(spacing: 1) {
-            Button {
-                controller.resumeFinishedMeeting(meetingID: meeting.id)
-            } label: {
-                HStack(spacing: rem(6)) {
-                    MuesliIcon(.record, size: MuesliTheme.glyphSmall)
-                    Text("Resume")
-                        .font(MuesliTheme.font(size: 12, weight: .semibold))
-                }
-                .padding(.horizontal, MuesliTheme.spacing12)
-                .frame(minHeight: rem(28))
-            }
-            .buttonStyle(.muesli(.primary))
-            .help("Resume recording")
-
-            Menu {
-                Button {
-                    controller.resumeFinishedMeeting(meetingID: meeting.id)
-                } label: {
-                    Label { Text("Resume recording") } icon: { MuesliIcon(.record, size: MuesliTheme.glyphMedium) }
-                }
-                Button {
-                    controller.startFollowUpMeeting(fromMeetingID: meeting.id)
-                } label: {
-                    Label { Text("Start a follow-up") } icon: { MuesliIcon(.arrowElbowDownRight, size: MuesliTheme.glyphMedium) }
-                }
-            } label: {
-                MuesliTheme.menuLabelSymbol("chevron.down")
-                    .font(.system(size: rem(9), weight: .semibold))
-                    .foregroundStyle(MuesliTheme.onAccent)
-                    .padding(.horizontal, rem(8))
-                    .frame(maxHeight: .infinity)
-                    .background(MuesliTheme.accent)
-            }
-            .menuStyle(.borderlessButton)
-            .menuIndicator(.hidden)
-            .fixedSize(horizontal: true, vertical: false)
-            .help("Resume recording, or start a follow-up meeting")
-            .accessibilityLabel("More resume options")
-        }
-        .fixedSize()
-        .clipShape(RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall))
-        .overlay(
-            RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall)
-                .strokeBorder(MuesliTheme.accent.opacity(MuesliTheme.opacityMedium), lineWidth: 1)
-        )
     }
 
     private var stopRecordingButton: some View {

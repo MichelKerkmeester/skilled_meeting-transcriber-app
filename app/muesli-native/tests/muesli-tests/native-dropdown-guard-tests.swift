@@ -42,7 +42,7 @@ struct NativeDropdownGuardTests {
     static let allowlist: [Pattern: [String: Int]] = [
         .appKitMenu: ["app-delegate.swift": 7],
         .popUpButton: [:],
-        .swiftUIMenu: ["meeting-detail-view.swift": 7],
+        .swiftUIMenu: [:],
         .picker: [:],
         .pickerStyleMenu: [:],
         .popover: [
