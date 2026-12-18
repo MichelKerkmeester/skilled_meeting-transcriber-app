@@ -49,8 +49,8 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Packet** | `092-chat-skills-menu` |
-| **Branch** | `q092` in its own clone, from the 091 head `11c23777` |
-| **Commits** | `ddc647d0` code, `2bb1fc58` screenshots, then this records commit |
+| **Branch** | `q092` in its own clone, from the 091 head `11c23777`. Refined on `r092`, cloned from the `q092` head `418aa70b` |
+| **Commits** | `ddc647d0` code, `2bb1fc58` screenshots, `418aa70b` records. Refinement: `55ca31fb` code, `cae35c9c` screenshots, `d401e432` reference wording, `f4223ed6` screenshots at that commit, then this records commit |
 | **State** | Local only. Not pushed and not installed |
 <!-- /ANCHOR:metadata -->
 
@@ -85,6 +85,8 @@ _memory:
 ## How Was Delivered
 
 The session wrote and reviewed everything itself, with no worker. Focused test runs, renders, the build and the gates took the shared slot and released it on exit. The first full gate on the working tree failed one convention test, because a sheet row changed its font weight when selected, so the weight was fixed. Preview renders showed descriptions cut off at 380 points, so the described width became 440, and cramped header buttons in the sheet, so its buttons carry the label padding. The first full render was stopped by the tool's ten-minute limit and run again. The second full render showed two problems before anything was committed: the skills fixture leaked its invented templates into later pictures, and every panel's group title had turned brighter. The fixture now takes its templates out again, and only a title with a note reads brighter. Both fixes were folded into the unpushed code commit and the full set was drawn again. That set showed the "/" list, at a fixed 440 points, running past the edge of the default 720 point chat window. The list now takes the described width only when the column has it. The screenshot commit was undone with a soft reset, the fix folded into the code commit, the one moved catalog anchor put back on its line, and the full set drawn a fourth time before the build and the gates.
+
+A refinement pass then reviewed the renders and the code as a product designer and design engineer would. It fixed what the renders showed and the code confirmed. The return key on a highlighted described row took width from its description, so the key now sits on the title line and every description keeps the row's full width. The sheet's Shown in menu sentence never showed, because the app's switch draws no label, so the mini switch now has the sentence beside it. The "/" list footer buttons had no padding, its rows overrode the shared VoiceOver label with a wrong verb, and Escape did nothing while the list said nothing matched. The sheet failed silently when a skill could not be opened or imported, cut long instructions at nine lines with no way to read on, and showed a drop line and accepted a drop in another group. The empty search line, the sheet's row and its handle became shared parts, `MuesliActionPanelEmpty` and `MuesliReorderableRow`, and every new or changed part now names its open-source reference with a link in the design-system README and HTML. Fifteen catalog anchors moved by the edits were pointed back at the same symbols. The first gate attempts stopped on stale prebuilt C modules in the shared test cache, which newer header timestamps in the clone fixed without any content change.
 <!-- /ANCHOR:how-delivered -->
 
 ---
@@ -102,6 +104,10 @@ The session wrote and reviewed everything itself, with no worker. Focused test r
 | Edit and Duplicate open the existing skill editor over the sheet | It reuses the editor Chat already has. Default, pending operator |
 | Delete confirms with Cancel as the default | A template delete also affects summaries, so the destructive choice takes Command-Backspace |
 | A plain group title keeps the panel's quiet ink | The note needs the title one step brighter, but every other panel should draw as before |
+| A described row keeps its return key, shortcut or chevron on the title line | The description then keeps one width whichever row is highlighted. A row without a description keeps the key at its trailing edge |
+| Escape closes the "/" list even when nothing matches | The visible list is the top layer, so Escape closes it before it reaches the panel or a running answer. Default, pending operator |
+| A drop outside the dragged skill's group is refused | The row springs back instead of a drop that silently changes nothing, as the sidebar's reorder does |
+| Only the three skills pictures were re-taken | The full run's other differences were clock text and antialiasing, not this work |
 <!-- /ANCHOR:decisions -->
 
 ---
@@ -122,6 +128,10 @@ The session wrote and reviewed everything itself, with no worker. Focused test r
 | `check_set.py` | 205 pictures, all linked, 205 on the contact sheet, none blank, PASS |
 | `scripts/done-check.sh` | 12 legs OK. The packet docs leg passes once `graph-metadata.json` is written. The five FAILs are the four manual rows and the VoiceOver row in `scratch/manual.md`, left for the operator |
 | `validate.sh --strict` | RESULT: PASSED, 0 errors and 0 warnings |
+| Refinement build | `ok` line with signature, fork settings and fork markers, build exit 0, at head `cae35c9c`, in `scratch/build.log` |
+| Refinement gates | 3000 tests in 260 suites passed in each of two runs, gate exit 0, the three skills suites and the chat layout suite passed |
+| Refinement focused run | 95 tests in 11 suites passed, with the new drop and Escape tests |
+| Refinement checkers | catalog entries 277, anchors 1014, the one known finding. Playbook 0, convention 0, README images PASS, `check_set.py` PASS on 205 pictures |
 <!-- /ANCHOR:verification -->
 
 ---
