@@ -200,7 +200,6 @@ final class Fixture {
     /// The model the Models page selects as it appears.
     var modelsSelection: ModelsListEntry.Kind?
     /// A chip menu the Models page draws open, for the row picture.
-    var modelsRenderPreview: ModelsListRenderPreview?
     /// Set while a Models shot draws the invented model library, so reset puts the scan back.
     var seededModels = false
     /// Set while the open meeting carries the full markdown notes, so reset puts its own notes back.
@@ -810,7 +809,6 @@ final class Fixture {
         peopleExpanded = nil
         UserDefaults.standard.removeObject(forKey: MeetingsColumnLogic.widthKey)
         modelsSelection = nil
-        modelsRenderPreview = nil
         if seededModels {
             seededModels = false
             let library = state.modelLibrary
@@ -1026,7 +1024,6 @@ final class Fixture {
         AnyView(
             SettingsWindowContent(appState: appState, controller: controller)
                 .environment(\.modelsListInitialSelection, modelsSelection)
-                .environment(\.modelsListRenderPreview, modelsRenderPreview)
                 .environment(\.shortcutsRenderPreview, shortcutsPreview)
                 .environment(\.muesliPresetSearch, listSearch)
         )
@@ -1050,7 +1047,6 @@ final class Fixture {
                 .environment(\.peopleInitialExpanded, peopleExpanded)
                 .environment(\.chatIndexPresetSearch, chatSearch)
                 .environment(\.modelsListInitialSelection, modelsSelection)
-                .environment(\.modelsListRenderPreview, modelsRenderPreview)
                 .environment(\.shortcutsRenderPreview, shortcutsPreview)
                 .environment(\.templatesPageRenderState, templatesRenderState)
                 .environment(\.muesliPresetSearch, listSearch)
@@ -2075,6 +2071,12 @@ enum ScreenCatalog {
                 fixture.show(.settings)
             })
         }
+        shots.append(settings("27b-settings-dictation-microphone-menu", "Settings window, Dictations tab, with the Microphone pop-up button opened as the app's own Menu panel: the chosen row over the trigger with its title lined up, the mark column on the chosen row, and the pop-ups of the column sharing one width") { fixture in
+            fixture.appState.selectedSettingsPane = .dictation
+            fixture.show(.settings)
+        }.opening { fixture, window in
+            fixture.openItemContextMenu(in: window, where: { $0 == "setting-dictation_microphone" })
+        })
         shots.append(settings("26d-settings-search-floating", "Settings window searched for \"floating\": the hit count on the Appearance tab, the other tabs dimmed, the matching rows under their heading with the word tinted") { fixture in
             fixture.appState.selectedSettingsPane = .general
             fixture.listSearch = "floating"
@@ -2119,9 +2121,10 @@ enum ScreenCatalog {
             settings("31g-models-status-column", "Models list with the fixed status column before the glyph: status, logo and name on one line in every section, each name whole, setting values as borderless chips and the size at the right") { fixture in
                 fixture.showModels(.dictation, selecting: .family(.bodhanCore))
             },
-            settings("31h-models-language-chip-menu", "Models row with the Language chip's one-level menu drawn open under the chip, the current value checked; the live chip opens the same list as a native menu") { fixture in
+            settings("31h-models-language-chip-menu", "Models row with the Language chip opened as the app's own Menu panel anchored under it: one radio list of the languages with the current value checked in the mark column") { fixture in
                 fixture.showModels(.dictation, selecting: .family(.bodhanCore))
-                fixture.modelsRenderPreview = ModelsListRenderPreview(openChipID: "language")
+            }.opening { fixture, window in
+                fixture.openItemContextMenu(in: window, where: { $0.hasPrefix("models.chip.") && $0.contains("bodhanCore") && $0.hasSuffix(".language") })
             },
             settings("31i-models-precision-download-pane", "Models detail pane for Bodhan Flex: Language, Precision and Output each on their own line in one label column, the Language picker showing its value") { fixture in
                 fixture.showModels(.dictation, selecting: .family(.bodhanFlex))

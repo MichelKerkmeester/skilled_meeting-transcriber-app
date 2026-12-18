@@ -253,8 +253,6 @@ enum ModelsListRowLayout {
     /// A chip's height and its widest value; a longer value truncates so the name keeps its room.
     static let chipHeight: CGFloat = 18
     static let chipMaxWidth: CGFloat = 110
-    /// The one width of a chip's menu as the screenshot reference draws it open.
-    static let chipMenuWidth: CGFloat = 180
 }
 
 /// A row's VoiceOver label. The chips are read as their own buttons inside the row, so the row
@@ -504,26 +502,26 @@ enum ModelsRowChipResolver {
 }
 
 /// One setting chip on a Models row: the model's value and a chevron, drawn inline without a
-/// border so it does not read as the search bar's filter chip. It is a native menu, as the scope
-/// chip is, so one click lists the choices with the current one checked. A disabled chip keeps
-/// its value and explains why it cannot open.
+/// border so it does not read as the search bar's filter chip. It is a Menu panel pull-down, as
+/// the scope chip is, so one click lists the choices with the current one checked. A disabled
+/// chip keeps its value and explains why it cannot open.
 struct ModelsListChip: View {
     let chip: ModelsRowChipResolver.Chip
     let controller: MuesliController?
     let onChooseBodhanVariant: (String) -> Void
-    /// Whether this row's chip menu is drawn open by the screenshot preview.
-    var showsPreview = false
-    @Environment(\.modelsListRenderPreview) private var renderPreview
+    /// The row's id. Every row can carry a chip of the same kind, and the trigger registry needs
+    /// one id per trigger in the window to open the chip that was meant.
+    var rowID = ""
 
     private var sections: [MuesliActionSection] {
         [MuesliActionSection(id: "models-chip-\(chip.id)", actions: chip.choices.map { choice in
-            MuesliAction(id: choice.id, title: choice.label, symbol: "circle", isEnabled: choice.isAvailable,
+            MuesliAction(id: choice.id, title: choice.label, symbol: "", isEnabled: choice.isAvailable,
                          mark: choice.id == chip.selectedID ? .on : .off) { choose(choice.id) }
         }, kind: .radio)]
     }
 
     var body: some View {
-        MuesliMenuTrigger(itemID: "models.chip." + chip.id, title: chip.title, sections: sections,
+        MuesliMenuTrigger(itemID: ModelsListChip.triggerID(rowID: rowID, chipID: chip.id), title: chip.title, sections: sections,
                           keepsSectionTitles: true, help: chip.disabledReason ?? "\(chip.title): \(chip.value)",
                           variant: .list) {
             Text(chip.value)
@@ -545,13 +543,10 @@ struct ModelsListChip: View {
         .accessibilityLabel(chip.title)
         .accessibilityValue(chip.value)
         .accessibilityHint(chip.disabledReason ?? "")
-        .overlay(alignment: .topLeading) {
-            if showsPreview, renderPreview?.openChipID == chip.id {
-                previewMenu
-                    .offset(y: rem(ModelsListRowLayout.chipHeight) + MuesliTheme.spacing4)
-                    .allowsHitTesting(false)
-            }
-        }
+    }
+
+    static func triggerID(rowID: String, chipID: String) -> String {
+        rowID.isEmpty ? "models.chip." + chipID : "models.chip.\(rowID).\(chipID)"
     }
 
     /// A choice writes through the existing setter for a setting, or the variant path for
@@ -563,45 +558,6 @@ struct ModelsListChip: View {
             controller?.setSettingFromUI(controlID, value: id)
         case .bodhanPrecision:
             onChooseBodhanVariant(id)
-        }
-    }
-
-    /// The menu as the screenshot reference draws it: the native menu cannot be captured off
-    /// screen, so the same choices and checkmark are drawn in its place.
-    private var previewChoices: [ModelsRowChipResolver.Choice] {
-        let choices = chip.choices
-        guard choices.count > 6 else { return choices }
-        var visible = Array(choices.prefix(6))
-        if let selectedID = chip.selectedID, !visible.contains(where: { $0.id == selectedID }),
-           let selected = choices.first(where: { $0.id == selectedID }) {
-            visible = [selected] + Array(visible.prefix(5))
-        }
-        return visible
-    }
-
-    private var previewMenu: some View {
-        VStack(alignment: .leading, spacing: rem(2)) {
-            ForEach(previewChoices) { choice in
-                HStack(spacing: rem(6)) {
-                    MuesliIcon(.check, size: MuesliTheme.glyphSmall)
-                        .frame(width: rem(10))
-                        .opacity(choice.id == chip.selectedID ? 1 : 0)
-                    Text(choice.label)
-                        .font(MuesliTheme.font(size: 13))
-                        .foregroundStyle(choice.isAvailable ? MuesliTheme.textPrimary : MuesliTheme.textTertiary)
-                        .lineLimit(1)
-                }
-                .padding(.horizontal, rem(8))
-                .frame(minHeight: rem(22))
-                .frame(maxWidth: .infinity, alignment: .leading)
-            }
-        }
-        .padding(.vertical, rem(4))
-        .frame(width: rem(ModelsListRowLayout.chipMenuWidth), alignment: .leading)
-        .background(MuesliTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium))
-        .overlay {
-            RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium)
-                .strokeBorder(MuesliTheme.surfaceBorder, lineWidth: 1)
         }
     }
 }
@@ -815,7 +771,7 @@ struct ModelsListRow: View {
             ForEach(chips) { chip in
                 ModelsListChip(chip: chip, controller: controller,
                                onChooseBodhanVariant: onChooseBodhanVariant,
-                               showsPreview: isSelected)
+                               rowID: entry.id)
             }
         }
     }
@@ -894,24 +850,7 @@ struct ModelsUpdateNotice: View {
     }
 }
 
-// MARK: - 9. SCREENSHOT PREVIEW
-/// A state the screenshot reference draws a Models row in, with one chip's menu shown open.
-struct ModelsListRenderPreview: Equatable {
-    var openChipID: String? = nil
-}
-
-private struct ModelsListRenderPreviewKey: EnvironmentKey {
-    static let defaultValue: ModelsListRenderPreview? = nil
-}
-
-extension EnvironmentValues {
-    var modelsListRenderPreview: ModelsListRenderPreview? {
-        get { self[ModelsListRenderPreviewKey.self] }
-        set { self[ModelsListRenderPreviewKey.self] = newValue }
-    }
-}
-
-// MARK: - 10. FIRST SELECTION
+// MARK: - 9. FIRST SELECTION
 /// A model the Models page selects as it appears. The app never sets one; the screenshot reference
 /// sets one to draw a given model's pane.
 private struct ModelsListInitialSelectionKey: EnvironmentKey {
