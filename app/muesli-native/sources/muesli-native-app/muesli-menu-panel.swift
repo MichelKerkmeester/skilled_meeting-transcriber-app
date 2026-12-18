@@ -1149,6 +1149,13 @@ enum MuesliMenuTriggerLayout {
         return screenFrame.width / max(zoom, 0.01)
     }
 
+    /// The narrowest a pop-up's list may be. The list shifts left so its row title lands on the
+    /// trigger title, so it also grows by that shift, and its right edge reaches the trigger's
+    /// right edge instead of leaving a sliver of the trigger beside it.
+    static func popUpListFloor(triggerWidth: CGFloat, titleInset: CGFloat) -> CGFloat {
+        triggerWidth + max(0, titleInset - MuesliMenuPanelLayout.popUpTriggerTitleInset)
+    }
+
     /// The frame width the closed pop-up takes. Without a fixed width it fills the width its
     /// row offers, as the native pop-up it replaces did, so every pop-up in a settings column
     /// shares the column's edge instead of hugging its own label.
@@ -1362,7 +1369,10 @@ struct MuesliPopUpButton: View {
         // The list fits its rows between the List minimum and maximum and is never narrower than
         // the trigger as drawn, which a filling pop-up only knows once it is laid out.
         let measured = MuesliMenuTriggerLayout.unzoomedWidth(of: anchorModel.screenFrame)
-        let triggerWidth = measured > 0 ? measured : MuesliMenuTriggerLayout.popUpWidth(choices: choices, width: width)
+        let drawn = measured > 0 ? measured : MuesliMenuTriggerLayout.popUpWidth(choices: choices, width: width)
+        let titleInset = MuesliMenuPanelLayout.popUpTitleOffset(showsMarkColumn: true,
+                                                                showsIcons: MuesliMenuPanelLayout.showsIcons(sections))
+        let triggerWidth = MuesliMenuTriggerLayout.popUpListFloor(triggerWidth: drawn, titleInset: titleInset)
         let request = MuesliMenuPanelRequest(
             title: label ?? currentTitle, sections: sections, variant: .list, selectedID: selectedID,
             triggerWidth: triggerWidth, keepsSectionTitles: true,
@@ -1373,8 +1383,7 @@ struct MuesliPopUpButton: View {
         let offset = MuesliMenuPanelLayout.chosenRowOffsetFromTop(rowIndex: max(selectedIndex ?? 0, 0),
                                                                  showsMarkColumn: true, extraHeight: extra)
         let anchor = MuesliMenuPanelAnchor.popUp(trigger: anchorModel.screenFrame, chosenRowOffsetFromTop: offset,
-                                                 titleInset: MuesliMenuPanelLayout.popUpTitleOffset(
-                                                    showsMarkColumn: true, showsIcons: MuesliMenuPanelLayout.showsIcons(sections)))
+                                                 titleInset: titleInset)
         isOpen = true
         MuesliMenuPanelHost.shared.present(request, anchor: anchor, parent: anchorModel.window)
     }
