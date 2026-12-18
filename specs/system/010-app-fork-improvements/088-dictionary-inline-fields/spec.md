@@ -24,7 +24,7 @@ contextType: "implementation"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1, operator request, design approved as Option A |
-| **Status** | Built on `q088`, refined on `r088` at `dd0758ef` and again on `o088` at `9dd19c18`, not pushed and not installed |
+| **Status** | Done: closed on 2026-12-18, landed on the integration branch from its refined head; manual and VoiceOver checks in the running app deferred to the operator |
 | **Created** | 2026-12-17 |
 | **Branch** | `o088`, started from `r088` at `e2e92cb3` |
 | **Parent** | `specs/system/010-app-fork-improvements` |

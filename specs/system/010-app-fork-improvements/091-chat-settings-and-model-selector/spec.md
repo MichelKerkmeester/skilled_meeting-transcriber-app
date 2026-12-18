@@ -24,7 +24,7 @@ contextType: "implementation"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1, operator request, design approved as Option A |
-| **Status** | Refined again on branch `o091` in `~/muesli-recovery/land/o091/src`, manual checks pending |
+| **Status** | Done: closed on 2026-12-18, landed on the integration branch from its refined head; manual and VoiceOver checks in the running app deferred to the operator |
 | **Created** | 2026-12-17 |
 | **Branch** | `o091`, started from the r091 head `1f94a0df` |
 | **Parent** | `specs/system/010-app-fork-improvements` |

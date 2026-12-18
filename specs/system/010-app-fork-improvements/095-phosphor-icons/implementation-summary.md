@@ -44,7 +44,7 @@ _memory:
 |-------|-------|
 | **Branch** | `q095` in `~/muesli-recovery/land/q095/src`, from `7cdc8ff2`, refined on `r095` in `~/muesli-recovery/land/r095/src` and again on `o095` in `~/muesli-recovery/land/o095/src` |
 | **Commits** | `272042a2` code and docs, `d8668616` screenshots, then this record |
-| **Status** | Built on branch `q095`, refined on branch `r095` and refined again on branch `o095` in the clone `~/muesli-recovery/land/o095/src`, not pushed and not installed |
+| **Status** | Done: closed on 2026-12-18, landed on the integration branch from its refined head; manual and VoiceOver checks in the running app deferred to the operator |
 <!-- /ANCHOR:metadata -->
 
 ---

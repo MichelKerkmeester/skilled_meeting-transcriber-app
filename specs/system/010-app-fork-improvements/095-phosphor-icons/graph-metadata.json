@@ -49,20 +49,20 @@
       "acceptance-criteria.md",
       "goal.md",
       "implementation-summary.md",
-      "research/inventory.md",
       "app/design-system/tokens/tokens.json",
       "scripts/generate_translation.py",
       "scripts/render_design_system_icons.py",
       "app/fork/features.tsv",
-      "scratch/build.log",
-      "scratch/gate1.log",
-      "scratch/gate2.log",
-      "scratch/render.log",
-      "scratch/check-set.log",
-      "scratch/manual.md",
-      "research/phosphor.md",
       "app/design-system/components.json",
-      "app/ai-elements-swift/scripts/generate_icons.py"
+      "app/ai-elements-swift/scripts/generate_icons.py",
+      "app/ai-elements-swift/sources/ai-elements-swift/ai-icon.swift",
+      "app/ai-elements-swift/sources/ai-elements-swift/ai-icon-image.swift",
+      "app/ai-elements-swift/licenses/Phosphor-Icons-MIT.txt",
+      "app/muesli-native/sources/muesli-native-app/resources/licenses/Phosphor-Icons-MIT.txt",
+      "app/muesli-native/sources/muesli-native-app/muesli-icon.swift",
+      "app/muesli-native/sources/muesli-native-app/muesli-glyph-translation.swift",
+      "app/muesli-native/sources/muesli-native-app/design-system/tokens/muesli-theme.swift",
+      "app/muesli-native/sources/muesli-native-app/about-acknowledgements.swift"
     ],
     "entities": [
       {
@@ -102,12 +102,6 @@
         "source": "derived"
       },
       {
-        "name": "inventory.md",
-        "kind": "doc",
-        "path": "research/inventory.md",
-        "source": "derived"
-      },
-      {
         "name": "tokens.json",
         "kind": "config",
         "path": "app/design-system/tokens/tokens.json",
@@ -132,48 +126,6 @@
         "source": "derived"
       },
       {
-        "name": "build.log",
-        "kind": "file",
-        "path": "scratch/build.log",
-        "source": "derived"
-      },
-      {
-        "name": "gate1.log",
-        "kind": "file",
-        "path": "scratch/gate1.log",
-        "source": "derived"
-      },
-      {
-        "name": "gate2.log",
-        "kind": "file",
-        "path": "scratch/gate2.log",
-        "source": "derived"
-      },
-      {
-        "name": "render.log",
-        "kind": "file",
-        "path": "scratch/render.log",
-        "source": "derived"
-      },
-      {
-        "name": "check-set.log",
-        "kind": "file",
-        "path": "scratch/check-set.log",
-        "source": "derived"
-      },
-      {
-        "name": "manual.md",
-        "kind": "doc",
-        "path": "scratch/manual.md",
-        "source": "derived"
-      },
-      {
-        "name": "phosphor.md",
-        "kind": "doc",
-        "path": "research/phosphor.md",
-        "source": "derived"
-      },
-      {
         "name": "components.json",
         "kind": "config",
         "path": "app/design-system/components.json",
@@ -183,6 +135,48 @@
         "name": "generate_icons.py",
         "kind": "file",
         "path": "app/ai-elements-swift/scripts/generate_icons.py",
+        "source": "derived"
+      },
+      {
+        "name": "ai-icon.swift",
+        "kind": "file",
+        "path": "app/ai-elements-swift/sources/ai-elements-swift/ai-icon.swift",
+        "source": "derived"
+      },
+      {
+        "name": "ai-icon-image.swift",
+        "kind": "file",
+        "path": "app/ai-elements-swift/sources/ai-elements-swift/ai-icon-image.swift",
+        "source": "derived"
+      },
+      {
+        "name": "Phosphor-Icons-MIT.txt",
+        "kind": "file",
+        "path": "app/ai-elements-swift/licenses/Phosphor-Icons-MIT.txt",
+        "source": "derived"
+      },
+      {
+        "name": "muesli-icon.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/muesli-icon.swift",
+        "source": "derived"
+      },
+      {
+        "name": "muesli-glyph-translation.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/muesli-glyph-translation.swift",
+        "source": "derived"
+      },
+      {
+        "name": "muesli-theme.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/design-system/tokens/muesli-theme.swift",
+        "source": "derived"
+      },
+      {
+        "name": "about-acknowledgements.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/about-acknowledgements.swift",
         "source": "derived"
       },
       {
@@ -208,11 +202,17 @@
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
+      },
+      {
+        "name": "Purpose One",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "The app drew 1003 SF Symbol uses of 256 names across 104 Swift files plus 49 Lucide vectors of 24 drawn names",
     "created_at": "2026-12-18T02:45:00Z",
-    "last_save_at": "2026-12-18T10:16:44.179Z",
+    "last_save_at": "2026-12-18T21:36:02.696Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -223,14 +223,15 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:fe1669987cd57702a2f77d28938caa6d799223ffd0d553116dd6ce6da7739b5d",
+    "source_fingerprint": "sha256:aa5a268d3d888a18f265cf95adcd340070c2325f3daa4fbb9e3ce33b8343449f",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "d93438f8e9032a5cfee113f545e48331384c8bf17889f87e917c5f4186383acb",
+      "spec.md": "9214f6951b9795a7ca9af19d3afd125ff6ceba966d728b041cc740c35355ba9f",
       "plan.md": "787e61393db6d55ee93829560d006e043f7afb73664df0329eb2a325fceb8389",
       "tasks.md": "05c8d4817ca40bafdc0658beb83cba85b0a1289ad14f9763541cd5a09df1ff54",
-      "implementation-summary.md": "3998198c8b85bdf0a3246f4913ad20d12fe1349aa367cbcacddbacc102a5b185"
+      "implementation-summary.md": "b74a6c5675840d9bed0e31abb7ab74da1c8297c7ed5743b831c6191d0e2eebce"
     },
+    "last_active_child_id": null,
     "last_active_at": null
   }
 }

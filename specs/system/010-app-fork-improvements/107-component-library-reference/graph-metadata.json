@@ -58,20 +58,18 @@
       "acceptance-criteria.md",
       "goal.md",
       "implementation-summary.md",
-      "research/libraries.md",
-      "research/component-reference.md",
-      "research/architecture-analysis.md",
       "app/design-system/components.json",
       "app/design-system/tokens/tokens.json",
       "app/design-system/component-entry-template.md",
-      "scratch/build.log",
-      "scratch/gate1.log",
-      "scratch/gate2.log",
-      "scratch/parity-findings.txt",
-      "scratch/check-set.log",
       "app/design-system/README.md",
       "app/design-system/muesli-design-system.html",
-      "app/muesli-native/tests/muesli-tests/design-token-export-tests.swift"
+      "app/muesli-native/tests/muesli-tests/design-token-export-tests.swift",
+      "app/muesli-native/tests/muesli-tests/design-system-manifest-tests.swift",
+      "scripts/fork.sh",
+      "app/feature-catalog/app-shell/theme.md",
+      "app/changelog/v0.1.1.0.md",
+      "app/ARCHITECTURE.md",
+      "scripts/done-check.sh"
     ],
     "entities": [
       {
@@ -111,24 +109,6 @@
         "source": "derived"
       },
       {
-        "name": "libraries.md",
-        "kind": "doc",
-        "path": "research/libraries.md",
-        "source": "derived"
-      },
-      {
-        "name": "component-reference.md",
-        "kind": "doc",
-        "path": "research/component-reference.md",
-        "source": "derived"
-      },
-      {
-        "name": "architecture-analysis.md",
-        "kind": "doc",
-        "path": "research/architecture-analysis.md",
-        "source": "derived"
-      },
-      {
         "name": "components.json",
         "kind": "config",
         "path": "app/design-system/components.json",
@@ -147,36 +127,6 @@
         "source": "derived"
       },
       {
-        "name": "build.log",
-        "kind": "file",
-        "path": "scratch/build.log",
-        "source": "derived"
-      },
-      {
-        "name": "gate1.log",
-        "kind": "file",
-        "path": "scratch/gate1.log",
-        "source": "derived"
-      },
-      {
-        "name": "gate2.log",
-        "kind": "file",
-        "path": "scratch/gate2.log",
-        "source": "derived"
-      },
-      {
-        "name": "parity-findings.txt",
-        "kind": "file",
-        "path": "scratch/parity-findings.txt",
-        "source": "derived"
-      },
-      {
-        "name": "check-set.log",
-        "kind": "file",
-        "path": "scratch/check-set.log",
-        "source": "derived"
-      },
-      {
         "name": "README.md",
         "kind": "doc",
         "path": "app/design-system/README.md",
@@ -192,6 +142,42 @@
         "name": "design-token-export-tests.swift",
         "kind": "file",
         "path": "app/muesli-native/tests/muesli-tests/design-token-export-tests.swift",
+        "source": "derived"
+      },
+      {
+        "name": "design-system-manifest-tests.swift",
+        "kind": "file",
+        "path": "app/muesli-native/tests/muesli-tests/design-system-manifest-tests.swift",
+        "source": "derived"
+      },
+      {
+        "name": "fork.sh",
+        "kind": "script",
+        "path": "scripts/fork.sh",
+        "source": "derived"
+      },
+      {
+        "name": "theme.md",
+        "kind": "doc",
+        "path": "app/feature-catalog/app-shell/theme.md",
+        "source": "derived"
+      },
+      {
+        "name": "v0.1.1.0.md",
+        "kind": "doc",
+        "path": "app/changelog/v0.1.1.0.md",
+        "source": "derived"
+      },
+      {
+        "name": "ARCHITECTURE.md",
+        "kind": "doc",
+        "path": "app/ARCHITECTURE.md",
+        "source": "derived"
+      },
+      {
+        "name": "done-check.sh",
+        "kind": "script",
+        "path": "scripts/done-check.sh",
         "source": "derived"
       },
       {
@@ -217,11 +203,23 @@
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
+      },
+      {
+        "name": "Problem Statement The",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Purpose Give",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "The app's shared components had no list, no record of their variants and no token export, so a designer had nothing to import and a new shared view could appear without a spec",
     "created_at": "2026-12-17T13:03:00Z",
-    "last_save_at": "2026-12-17T21:07:58.641Z",
+    "last_save_at": "2026-12-18T21:36:08.845Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -232,14 +230,15 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:8c64b88f9803c34e7dde1669af0548a561f16f3ed603f3d11135d46f103e6d51",
+    "source_fingerprint": "sha256:93ff624e7f675a71d27e9d0ac29a4e58a1ecdc6fa82a8a63dddc8328f8825631",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "0a315c5ff569d4ebc1768fde1633f9d4fc092ddebf9950c592995122b1b581cc",
+      "spec.md": "3e54e0d7182fc5a2264c32c351593f850137f6b433fea11900d80203deb92842",
       "plan.md": "39b3f67e4365dba980bb6f1a63693cc0a2be06d30c4cedcd041171194cc60c03",
       "tasks.md": "b11c84aa320bdb53499ae846bd55f79434076c70c1453007448fd5125be517dd",
       "implementation-summary.md": "d8d14f35d350a9da56fc40576aa4e0e2480979d6fa002ccc2875ee02fec51475"
     },
+    "last_active_child_id": null,
     "last_active_at": null
   }
 }

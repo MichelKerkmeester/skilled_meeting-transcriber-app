@@ -45,7 +45,7 @@ _memory:
 |-------|-------|
 | **Branch** | `q087` in `~/muesli-recovery/land/q087/src`, from `bc920348`. Refined on `r087` in `~/muesli-recovery/land/r087/src`, from `7cdc8ff2` |
 | **Commits** | `f236384b` code and docs, `b74e9d43` screenshots, `7cdc8ff2` record. Then on `r087`: `b0ec8eff` refinement, the screenshot commit after it, then this record |
-| **Status** | Built on branch `q087` and refined on branch `r087`, not pushed and not installed |
+| **Status** | Done: closed on 2026-12-18, landed on the integration branch from its refined head; manual and VoiceOver checks in the running app deferred to the operator |
 <!-- /ANCHOR:metadata -->
 
 ---

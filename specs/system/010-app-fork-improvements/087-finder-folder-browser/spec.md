@@ -25,7 +25,7 @@ contextType: "implementation"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1, operator request, Option A approved, round-four tile B chosen |
-| **Status** | Built on branch `q087` in the clone `~/muesli-recovery/land/q087/src` and refined on branch `r087` in `~/muesli-recovery/land/r087/src`, not pushed and not installed |
+| **Status** | Done: closed on 2026-12-18, landed on the integration branch from its refined head; manual and VoiceOver checks in the running app deferred to the operator |
 | **Created** | 2026-12-17 |
 | **Branch** | `q087`, started from the q107s head `bc920348`, then `r087` from the q087 head `7cdc8ff2` |
 | **Parent** | `specs/system/010-app-fork-improvements` |

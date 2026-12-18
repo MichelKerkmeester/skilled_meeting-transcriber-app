@@ -47,10 +47,7 @@
       "acceptance-criteria.md",
       "goal.md",
       "implementation-summary.md",
-      "research/research.md",
-      "scratch/build.log",
       "scripts/done-check.sh",
-      "scratch/manual.md",
       "mockups/option-a-grouped-menu.html",
       "app/muesli-native/sources/muesli-core/muesli-history-skill.swift",
       "app/muesli-native/sources/muesli-core/meeting-templates.swift",
@@ -60,7 +57,10 @@
       "app/muesli-native/sources/muesli-native-app/chat-skills-manager-view.swift",
       "app/muesli-native/sources/muesli-native-app/muesli-list-components.swift",
       "app/muesli-native/sources/muesli-native-app/meeting-chat-view.swift",
-      "app/muesli-native/sources/muesli-native-app/meeting-templates-manager-view.swift"
+      "app/muesli-native/sources/muesli-native-app/meeting-templates-manager-view.swift",
+      "app/muesli-native/tests/muesli-tests/chat-skills-menu-tests.swift",
+      "app/muesli-native/tests/muesli-tests/screenshot-reference-render-tests.swift",
+      "scripts/fork.sh"
     ],
     "entities": [
       {
@@ -100,27 +100,9 @@
         "source": "derived"
       },
       {
-        "name": "research.md",
-        "kind": "doc",
-        "path": "research/research.md",
-        "source": "derived"
-      },
-      {
-        "name": "build.log",
-        "kind": "file",
-        "path": "scratch/build.log",
-        "source": "derived"
-      },
-      {
         "name": "done-check.sh",
         "kind": "script",
         "path": "scripts/done-check.sh",
-        "source": "derived"
-      },
-      {
-        "name": "manual.md",
-        "kind": "doc",
-        "path": "scratch/manual.md",
         "source": "derived"
       },
       {
@@ -184,6 +166,24 @@
         "source": "derived"
       },
       {
+        "name": "chat-skills-menu-tests.swift",
+        "kind": "file",
+        "path": "app/muesli-native/tests/muesli-tests/chat-skills-menu-tests.swift",
+        "source": "derived"
+      },
+      {
+        "name": "screenshot-reference-render-tests.swift",
+        "kind": "file",
+        "path": "app/muesli-native/tests/muesli-tests/screenshot-reference-render-tests.swift",
+        "source": "derived"
+      },
+      {
+        "name": "fork.sh",
+        "kind": "script",
+        "path": "scripts/fork.sh",
+        "source": "derived"
+      },
+      {
         "name": "Feature Specification",
         "kind": "proper_noun",
         "path": "spec.md",
@@ -192,7 +192,7 @@
       {
         "name": "The Chat",
         "kind": "proper_noun",
-        "path": "research/research.md",
+        "path": "spec.md",
         "source": "derived"
       },
       {
@@ -210,7 +210,7 @@
     ],
     "causal_summary": "The sparkle drew a native borderless menu of bare titles",
     "created_at": "2026-12-17T17:44:26.646Z",
-    "last_save_at": "2026-12-18T04:27:04.532Z",
+    "last_save_at": "2026-12-18T21:35:48.784Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -219,17 +219,15 @@
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
-      "implementation-summary.md",
-      "research/research.md"
+      "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:7aed02e0887e4c0e6109671800ef7f0c7a81a47bac2d9412f351cef89fa9fe15",
+    "source_fingerprint": "sha256:6659282bd7a89e1fcecbc34f06e1057c5eed6e0cb9ea3629861f3382957b4294",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "9b8c2a2a1a0a4cac52f02f8e08a6605f5dc14d37ad55fdcbed98eb00826c8fba",
+      "spec.md": "88e10a5958035b3c47a3302c4895981d57bb4a6be95aab78eb4f5e110f8b63c7",
       "plan.md": "5364db1d8365d08f024a71e29b9ad54f2d8e69ee5432b6dc405d1d9598b338b4",
       "tasks.md": "147a9333df4910bc4e647dfd6cb680fdb19349ae75964b13eccff1bf077e1019",
-      "implementation-summary.md": "23b54300ca2d513ad1a65cb70efc2ed23bdd4945ce9e663dd879fed285eeabbd",
-      "research/research.md": "89dc56172667b93d8873bbf2fc0d84347de44b5924b6276d7db6fc4e4b0fbdbd"
+      "implementation-summary.md": "23b54300ca2d513ad1a65cb70efc2ed23bdd4945ce9e663dd879fed285eeabbd"
     },
     "last_active_child_id": null,
     "last_active_at": null

@@ -24,7 +24,7 @@ contextType: "implementation"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1, operator request, design approved as Option A |
-| **Status** | Built on branch `q093` in the clone `~/muesli-recovery/land/q093/src`, not pushed and not installed |
+| **Status** | Done: closed on 2026-12-18, landed on the integration branch from its refined head; manual and VoiceOver checks in the running app deferred to the operator |
 | **Created** | 2026-12-17 |
 | **Branch** | `q093`, started from the 092 head `418aa70b` |
 | **Parent** | `specs/system/010-app-fork-improvements` |

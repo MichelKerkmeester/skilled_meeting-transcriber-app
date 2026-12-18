@@ -24,7 +24,7 @@ contextType: "implementation"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1, operator request for a collapsed-by-default responsive sidebar that opens over the detail |
-| **Status** | Built on branch `q109`, refined on branch `r109` and refined again on branch `o109` in the clone `~/muesli-recovery/land/o109/src`, not pushed and not installed |
+| **Status** | Done: closed on 2026-12-18, landed on the integration branch from its refined head; manual and VoiceOver checks in the running app deferred to the operator |
 | **Created** | 2026-12-18 |
 | **Branch** | `q109`, started from the q094b head `53f49548` |
 | **Parent** | `specs/system/010-app-fork-improvements` |

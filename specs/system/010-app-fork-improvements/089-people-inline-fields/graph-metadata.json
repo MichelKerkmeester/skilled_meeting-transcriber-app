@@ -49,10 +49,7 @@
       "acceptance-criteria.md",
       "goal.md",
       "implementation-summary.md",
-      "research/research.md",
-      "scratch/build.log",
       "scripts/done-check.sh",
-      "scratch/manual.md",
       "mockups/option-a-finder-list.html",
       "app/muesli-native/sources/muesli-core/speaker-identity-store.swift",
       "app/muesli-native/sources/muesli-native-app/people-table-layout.swift",
@@ -62,7 +59,10 @@
       "app/muesli-native/sources/muesli-native-app/people-list-layout.swift",
       "app/muesli-native/sources/muesli-native-app/person-voice-detail-view.swift",
       "app/muesli-native/sources/muesli-native-app/muesli-inline-table.swift",
-      "app/muesli-native/sources/muesli-native-app/muesli-list-keyboard.swift"
+      "app/muesli-native/sources/muesli-native-app/muesli-list-keyboard.swift",
+      "app/muesli-native/sources/muesli-native-app/shortcuts-table-layout.swift",
+      "app/muesli-native/tests/muesli-tests/people-table-tests.swift",
+      "scripts/fork.sh"
     ],
     "entities": [
       {
@@ -102,27 +102,9 @@
         "source": "derived"
       },
       {
-        "name": "research.md",
-        "kind": "doc",
-        "path": "research/research.md",
-        "source": "derived"
-      },
-      {
-        "name": "build.log",
-        "kind": "file",
-        "path": "scratch/build.log",
-        "source": "derived"
-      },
-      {
         "name": "done-check.sh",
         "kind": "script",
         "path": "scripts/done-check.sh",
-        "source": "derived"
-      },
-      {
-        "name": "manual.md",
-        "kind": "doc",
-        "path": "scratch/manual.md",
         "source": "derived"
       },
       {
@@ -186,6 +168,24 @@
         "source": "derived"
       },
       {
+        "name": "shortcuts-table-layout.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/shortcuts-table-layout.swift",
+        "source": "derived"
+      },
+      {
+        "name": "people-table-tests.swift",
+        "kind": "file",
+        "path": "app/muesli-native/tests/muesli-tests/people-table-tests.swift",
+        "source": "derived"
+      },
+      {
+        "name": "fork.sh",
+        "kind": "script",
+        "path": "scripts/fork.sh",
+        "source": "derived"
+      },
+      {
         "name": "Feature Specification",
         "kind": "proper_noun",
         "path": "spec.md",
@@ -212,7 +212,7 @@
     ],
     "causal_summary": "The shipped People page was a keyboard list of a name and two gray counts",
     "created_at": "2026-12-17T13:35:00Z",
-    "last_save_at": "2026-12-18T00:12:50.877Z",
+    "last_save_at": "2026-12-18T21:35:37.193Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -221,18 +221,17 @@
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
-      "implementation-summary.md",
-      "research/research.md"
+      "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:683ea90dfd4d21cb0f3bdff97cb1b766410d927bd533fff75839c76e17842a88",
+    "source_fingerprint": "sha256:1e7ca521d49dcf013db5415cd8909808709612c67f44d10db4cfd302836f79f6",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "8da036bfe630701afe807a708de5b542ed40ebb1671bd2d55e419f2d7cef775e",
+      "spec.md": "0344880ab843f6ce2d076638add76cf44acaadf24f0d3f32a7d25ec69f6348ec",
       "plan.md": "97d9f979b12217f1a6092416295ea574010d12bf07f7c2af06843ec4c1427bd8",
       "tasks.md": "492deca2070e3c142a76b9d3874f09f26d35879a93058c764f76ae4239b43107",
-      "implementation-summary.md": "1cb6554cf166a4dbcda76f6e6dd11f80e6b5485c05f32bdef01aa3051ed2ab8a",
-      "research/research.md": "6defd4011684a35a3c691d9c8c7f9f7e14d4d29016f458c9e26f3550c3053aaf"
+      "implementation-summary.md": "1cb6554cf166a4dbcda76f6e6dd11f80e6b5485c05f32bdef01aa3051ed2ab8a"
     },
+    "last_active_child_id": null,
     "last_active_at": null
   }
 }
