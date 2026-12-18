@@ -8,10 +8,10 @@ contextType: "planning"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/059-ui-ux-improvement-loop"
-    last_updated_at: "2026-12-12T17:40:00Z"
-    last_updated_by: "loop-prepare"
-    recent_action: "Drafted the graph loop, its child loops and the verify helper; loop not started"
-    next_safe_action: "Start with /deep:loop:auto after the current in-session wave lands"
+    last_updated_at: "2026-12-18T21:00:00Z"
+    last_updated_by: "recd-lane"
+    recent_action: "Closed the packet as superseded, the loop never started"
+    next_safe_action: "None in this packet"
     blockers: []
     key_files:
       - "loop.md"
@@ -20,7 +20,7 @@ _memory:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "loop-prepare-2026-12-12"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -64,6 +64,8 @@ Frozen choices. Changing one is an amendment.
 - [ ] `node .skilled/skills/system-deep-loop/deep-loop/scripts/loop.cjs status --packet specs/system/010-app-fork-improvements/059-ui-ux-improvement-loop` prints `"stop":"done"` with 20 of 20 items done.
 - [ ] `bash specs/system/010-app-fork-improvements/059-ui-ux-improvement-loop/scripts/node-check.sh land NNN` exits 0 for 050, 052, 053, 054, 055, 056, 057, 058 and 060.
 - [ ] The final audit child loop status prints `"stop":"done"` and its last audit note reads `GAPS blocker=0 major=0`.
+
+Closure note, 2026-12-18 (recD lane): the packet closes as superseded by operator decision (Q001 in `decision-record.md`). These criteria are moot, not met, and stay unticked: the loop never started, the runner and the `nodes/` folders are absent at HEAD (ADR-004), and the vehicle was replaced by the parent Wednesday-queue loop and then by the 2026-12-17 UI wave lane convention (ADR-001), which produced the packets this loop planned. The frozen decisions above stand as the record of the draft; D4 is outranked by parent goal D10 (ADR-002).
 <!-- /ANCHOR:completion -->
 
 ---
@@ -79,8 +81,8 @@ and findings belong here.
 
 | Item | State | Evidence |
 |------|-------|----------|
-| Loop contract drafted | Done | `loop.cjs check` on the packet and on each nodes/ child prints ok true |
-| Loop run | Pending | Not started; the operator starts it |
+| Loop contract drafted | Done | `loop.cjs check` on the packet and on each nodes/ child prints ok true, observed 2026-12-12 in the old checkout. Not reproducible at HEAD: the runner and the nodes/ folders are absent (decision-record.md ADR-004) |
+| Loop run | Superseded, never started | Closed as superseded 2026-12-18 in the recD lane, decision-record.md ADR-001. The lane convention of parent goal D10 produced the packets this loop planned |
 
 ### Deviations and findings
 

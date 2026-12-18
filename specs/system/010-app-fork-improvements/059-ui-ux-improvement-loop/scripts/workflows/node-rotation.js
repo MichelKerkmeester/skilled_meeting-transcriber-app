@@ -1,3 +1,6 @@
+// RETIRED 2026-12-18. The rotation loop this drove was replaced by the
+// lane convention before it ran, and the mirror folder and worker models
+// it names are gone. Kept as a record, not maintained.
 export const meta = {
   name: 'muesli-loop-node-rotation',
   description: 'Drive graph loop child rotations (Opus high review, Opus medium fixes) for the given Muesli nodes until land as is',

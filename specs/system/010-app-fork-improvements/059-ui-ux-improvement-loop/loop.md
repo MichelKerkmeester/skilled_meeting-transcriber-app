@@ -7,6 +7,8 @@ importance_tier: "normal"
 contextType: "general"
 ---
 
+Retired on 2026-12-18 in the recD lane (decision-record.md ADR-001 and ADR-003). This graph never ran. The table below is the record of the draft, not a runnable plan: its verify commands name a runner under `.skilled/` and `nodes/` folders that are absent at HEAD, and the helper scripts are marked retired in their headers. The convention that replaced this loop produced the packets it planned.
+
 | id | after | executor | mutates | evidence bar | verify |
 |---|---|---|---|---|---|
 | 050-design | | main session runs the nodes/050 child loop (Opus medium designer, Opus medium design reviewer) | no | Did the Chat index child loop stop done on land as is, or had 050 landed before the loop took it over? | bash specs/system/010-app-fork-improvements/059-ui-ux-improvement-loop/scripts/node-check.sh design-done 050 |

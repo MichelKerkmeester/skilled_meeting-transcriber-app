@@ -8,10 +8,10 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/059-ui-ux-improvement-loop"
-    last_updated_at: "2026-12-12T17:40:00Z"
-    last_updated_by: "loop-prepare"
-    recent_action: "Drafted and checked the loop contract"
-    next_safe_action: "Start with /deep:loop:auto after the current in-session wave lands"
+    last_updated_at: "2026-12-18T21:00:00Z"
+    last_updated_by: "recd-lane"
+    recent_action: "Closed the packet as superseded, the loop never started"
+    next_safe_action: "None in this packet"
     blockers: []
     key_files:
       - "goal.md"
@@ -21,7 +21,7 @@ _memory:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "loop-prepare-2026-12-12"
       parent_session_id: null
-    completion_pct: 10
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -39,9 +39,19 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 059-ui-ux-improvement-loop |
-| **Status** | Draft |
-| **Completed** | Not yet; loop not started |
+| **Status** | Closed as superseded on 2026-12-18 in the recD lane. The loop never started and will not be restarted. Manual steps stay operator items |
+| **Completed** | Drafted 2026-12-12. Closed as superseded 2026-12-18 in the recD lane |
 | **Level** | 2 |
+
+### Closure in the recD lane (2026-12-18)
+
+Closed as superseded by operator decision (Q001 and ADR-001 to ADR-004 in `decision-record.md`). The loop never started. What replaced it and what it produced, with evidence at HEAD: the parent goal records the lane convention at `specs/system/010-app-fork-improvements/goal.md:54`, its 2026-12-16 amendment at `:132` and the 2026-12-17 UI wave amendment at `:133` that retired the finished loop and bound packets 087 to 108, and the worker rule at `specs/system/010-app-fork-improvements/wednesday-queue.md:54`. The packets this loop planned exist under `specs/system/010-app-fork-improvements/`: 050-raycast-layout-chat, 052-raycast-layout-user-feedback-1, 053-raycast-background-tint, 054-raycast-shared-search, 055-raycast-dictionary-list, 056-raycast-models-list, 057-raycast-shortcuts-table, 058-muesli-cli-ui-inspection and 060-changelog-tracking, and the node areas were later rebuilt on purpose by 088-dictionary-inline-fields, 089-people-inline-fields and 093-settings-modal. The helper scripts `scripts/node-check.sh`, `scripts/next-meeting-done-check.sh` and `scripts/workflows/node-rotation.js` are marked retired in their headers (ADR-003). The `nodes/` folders, the `.skilled` runner and the `scratch/` evidence are absent at HEAD and recorded as unverifiable from this clone, not restored (ADR-004). The next-meeting patch this packet also carried landed on 2026-12-16 as recorded below and is unaffected by this closure.
+
+Operator items left:
+
+1. None to run in this packet: the loop start (T009) is moot and stays unticked.
+2. The real-window checks and installs the loop planned were only ever manual steps. Any live-window verification of the landed screens stays with the operator in the running app.
+3. Nothing to restore: the `nodes/` folders and the runner are not recreated.
 <!-- /ANCHOR:metadata -->
 
 ---

@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# RETIRED 2026-12-18. The change this script checked landed long ago and
+# the tree paths it reads were moved by the app layout flatten. Kept as a
+# record, not maintained.
 # Done check for the prepared next-meeting change. It proves the live, else
 # next-not-ended, else last Command-T target, wording and tests are in the
 # landed commit on origin/main, that the build and two filtered gate runs

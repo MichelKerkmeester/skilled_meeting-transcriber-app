@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# RETIRED 2026-12-18. The loop this script verified was replaced by the
+# lane convention before it ever ran, and the runner and node folders it
+# reads are absent from this repository. Kept as a record, not maintained.
 # ───────────────────────────────────────────────────────────────
 # COMPONENT: UI LOOP NODE CHECK
 # ───────────────────────────────────────────────────────────────

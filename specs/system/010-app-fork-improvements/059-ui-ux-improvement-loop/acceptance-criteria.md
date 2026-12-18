@@ -38,7 +38,7 @@ _memory:
 
 **Packet:** 059-ui-ux-improvement-loop
 **Level:** 2
-**Status:** Draft
+**Status:** Closed as superseded on 2026-12-18 in the recD lane
 **Date:** 2026-12-12
 <!-- /ANCHOR:metadata -->
 
@@ -51,10 +51,10 @@ One row per criterion. `AC-ID` is stable once written: supersede a criterion, ne
 
 | AC-ID | REQ | Given / When / Then | Verification | Status | Waiver |
 |-------|-----|---------------------|--------------|--------|--------|
-| AC-001 | REQ-001 | Given the drafted packet, When `loop.cjs check` runs on it and on each `nodes/` folder, Then each prints ok true with shape graph or rotation | `loop.cjs check` output, 2026-12-12 | Met | - |
-| AC-002 | REQ-002 | Given no round notes, When the verifies run, Then each unfinished node's verify exits 1 | `node-check.sh design-done 052`, `review 052`, `real-window-checks`, `audit` each exited 1 | Met | - |
-| AC-003 | REQ-003, REQ-004 | Given the loop runs, When each node iterates, Then a review after each design round decides, at most 4 rotations per node, and a rotation that fixes nothing while findings remain stops with its findings kept as follow-ups | child `loop.cjs status` per node prints `"stop":"done"` | Unmet | - |
-| AC-004 | REQ-003 | Given every node landed, When the final audit runs, at most 3 rotations and a rotation that fixes nothing stops with its gaps kept as follow-ups, Then its last note reads `GAPS blocker=0 major=0` | `loop.cjs status --packet <packet>` prints `"stop":"done"` | Unmet | - |
+| AC-001 | REQ-001 | Given the drafted packet, When `loop.cjs check` runs on it and on each `nodes/` folder, Then each prints ok true with shape graph or rotation | Historical: the `loop.cjs check` output of 2026-12-12, observed then. At HEAD the runner and the `nodes/` folders are absent and the check is not reproducible from this clone (ADR-004), and the vehicle is superseded (ADR-001) | Superseded | ADR-004 |
+| AC-002 | REQ-002 | Given no round notes, When the verifies run, Then each unfinished node's verify exits 1 | Historical: `node-check.sh design-done 052`, `review 052`, `real-window-checks` and `audit` each exited 1 on 2026-12-12. The helper is retired in place at HEAD (ADR-003) and cannot run as specified because the runner it reads is absent (ADR-004) | Superseded | ADR-003 |
+| AC-003 | REQ-003, REQ-004 | Given the loop runs, When each node iterates, Then a review after each design round decides, at most 4 rotations per node, and a rotation that fixes nothing while findings remain stops with its findings kept as follow-ups | Never ran: the loop was never started (T009) and the vehicle that replaced it produced the packets it planned (ADR-001), so the rotation criterion is moot. The model rule REQ-004 is superseded by ADR-002 | Superseded | ADR-001 |
+| AC-004 | REQ-003 | Given every node landed, When the final audit runs, at most 3 rotations and a rotation that fixes nothing stops with its gaps kept as follow-ups, Then its last note reads `GAPS blocker=0 major=0` | Never ran: no final audit exists and the vehicle is superseded (ADR-001), so the audit criterion is moot | Superseded | ADR-001 |
 
 ### Status values
 
@@ -77,7 +77,7 @@ Write `-` when the row is `Met` or `Unmet`. Write `ADR-NNN` when the row is
 <!-- ANCHOR:closure -->
 ## 3. CLOSURE STATEMENT
 
-**Closeable:** No
+**Closeable:** Yes
 
-The loop has not started, so AC-003 and AC-004 are unmet.
+Closed on 2026-12-18 in the recD lane as superseded, by operator decision (Q001 in `decision-record.md`). All four rows are Superseded: AC-001 by ADR-004 and AC-002 by ADR-003 because their 2026-12-12 evidence is historical and not reproducible at HEAD, and AC-003 and AC-004 by ADR-001 because the loop never started and the convention that replaced it produced the packets it planned. The model rule REQ-004 is superseded by ADR-002. The helper scripts are retired in place (ADR-003), and the absent `nodes/` folders and runner are recorded as unverifiable from this clone and not restored (ADR-004). The steps that were only ever manual, the loop start, the real-window checks and the installs, stay operator items and are listed in `implementation-summary.md`. The loop start is moot and will not be restarted.
 <!-- /ANCHOR:closure -->

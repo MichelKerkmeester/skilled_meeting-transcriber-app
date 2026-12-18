@@ -55,7 +55,7 @@ contextType: "general"
 
 - [x] T007 Smoke-test the verify helper. Verify: `C design-done 050` exits 0, `C design-done 052` and `C review 052` exit 1.
 - [x] T008 Validate the packet. Verify: `validate.sh <packet> --strict` prints `RESULT: PASSED`.
-- [ ] T009 Start the loop (operator). Verify: `L status --packet <packet>` prints a round line after the pin.
+- [ ] T009 Start the loop (operator). Verify: `L status --packet <packet>` prints a round line after the pin. Moot as of 2026-12-18: the loop was never started and will not be, the vehicle is superseded (decision-record.md ADR-001). Stays unticked as an operator item closed as moot.
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -66,6 +66,8 @@ contextType: "general"
 - [ ] All tasks marked `[x]`
 - [ ] No `[B]` blocked tasks remaining
 - [ ] `L status --packet <packet>` prints `"stop":"done"`
+
+Closure note, 2026-12-18 (recD lane): the packet closes as superseded by operator decision (Q001 in `decision-record.md`). These criteria are moot, not met: the loop never started, the runner it names is absent at HEAD and the `nodes/` folders are absent and unverifiable from this clone (ADR-004). They stay unticked. The vehicle was replaced by the parent Wednesday-queue loop and then by the 2026-12-17 UI wave lane convention (parent `goal.md:132,133`), which produced the packets this loop planned (ADR-001). The helper scripts are retired in place (ADR-003).
 <!-- /ANCHOR:completion -->
 
 ---
@@ -117,7 +119,7 @@ contextType: "general"
 <!-- ANCHOR:testing -->
 ## Testing Checklist
 
-- [ ] CHK-020 [P0] All acceptance criteria met
+- [ ] CHK-020 [P0] All acceptance criteria met. Superseded 2026-12-18: every row is dispositioned Superseded in `acceptance-criteria.md` (ADR-001 to ADR-004 in `decision-record.md`), so this stays unticked as written
 - [x] CHK-021 [P0] Smoke runs of `design-done`, `land`, `review`, `design`, `seed`, `real-window-checks` and `audit`
 - [x] CHK-022 [P1] Verdict and counts that disagree fail the review verify
 - [x] CHK-023 [P1] A missing note fails with its path named

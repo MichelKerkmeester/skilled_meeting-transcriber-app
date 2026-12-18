@@ -42,6 +42,8 @@ The parent graph holds a design item and a land item per node, then the real-win
 - [x] `loop.cjs check` prints ok true for the packet and all ten child folders
 - [x] `shellcheck scripts/node-check.sh` exits 0
 - [x] `validate.sh <packet> --strict` prints `RESULT: PASSED`
+
+Closure note, 2026-12-18 (recD lane): the packet closes as superseded (decision-record.md ADR-001). The checks above were observed on 2026-12-12 in the old checkout. At HEAD the runner under `.skilled/` and the `nodes/` folders are absent, so they are not reproducible from this clone and stay recorded as historical, not re-run (ADR-004). The rollback plan below speaks of a git-ignored packet folder, which was true when written; the packet is tracked in the fresh public history since `6ebeae95`.
 <!-- /ANCHOR:quality-gates -->
 
 ---

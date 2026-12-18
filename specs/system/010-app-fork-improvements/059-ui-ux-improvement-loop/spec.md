@@ -20,9 +20,10 @@ contextType: "general"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1 |
-| **Status** | Draft |
+| **Status** | Superseded: closed on 2026-12-18 in the recD lane, the build, refine and review lane convention of the parent goal replaced the node-rotation loop and produced the packets it planned, the helper scripts are retired, nothing is restarted |
 | **Created** | 2026-12-12 |
-| **Branch** | `main` (nested Muesli repo; this packet is git-ignored) |
+| **Branch** | Built against the nested repo main of 2026-12-12. Tracked in the fresh public history since `6ebeae95` |
+| **Closure** | 2026-12-18, recD lane, operator decision: close as superseded. The loop never started. The vehicle was replaced first by the parent Wednesday-queue loop and then by the 2026-12-17 UI wave amendment, which retired the loop and bound packets 087 to 108 (`specs/system/010-app-fork-improvements/goal.md:133`), under the lane convention of parent decision D10 (`specs/system/010-app-fork-improvements/goal.md:54`, amended at `:132`) and the worker rule at `specs/system/010-app-fork-improvements/wednesday-queue.md:54`. The convention produced the packets this loop planned: 050-raycast-layout-chat, 052-raycast-layout-user-feedback-1, 053-raycast-background-tint, 054-raycast-shared-search, 055-raycast-dictionary-list, 056-raycast-models-list, 057-raycast-shortcuts-table, 058-muesli-cli-ui-inspection and 060-changelog-tracking all exist under `specs/system/010-app-fork-improvements/`, and the node areas were later rebuilt on purpose by 088-dictionary-inline-fields, 089-people-inline-fields and 093-settings-modal. The helper scripts `scripts/node-check.sh`, `scripts/next-meeting-done-check.sh` and `scripts/workflows/node-rotation.js` are marked retired in their headers (ADR-003). The `nodes/` folders and the `.skilled` runner are absent at HEAD and are not restored (ADR-004). The ADRs sit in `decision-record.md` and the operator items in `implementation-summary.md` |
 <!-- /ANCHOR:metadata -->
 
 ---
