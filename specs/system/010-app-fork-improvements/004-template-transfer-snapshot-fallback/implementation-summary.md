@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary"
-description: "Patch 0006 is saved, applied to the tree and tested. The install point, the operator check and the commit are still open."
+description: "Custom templates export and import as versioned JSON and a stored template prompt survives a missing name. Closed on 2026-12-18 in the recA lane with the manual checks in the running app deferred to the operator."
 trigger_phrases:
   - "template transfer snapshot fallback implementation summary"
 importance_tier: "normal"
@@ -8,10 +8,10 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/004-template-transfer-snapshot-fallback"
-    last_updated_at: "2026-12-05T11:31:23Z"
-    last_updated_by: "generate-context"
-    recent_action: "Implemented patch 0006 through vibe, gates green, build ok"
-    next_safe_action: "Wait for install point B (phase 007), then the operator check, then the commit go-ahead"
+    last_updated_at: "2026-12-18T00:00:00Z"
+    last_updated_by: "worker"
+    recent_action: "Closed the packet records in the recA lane on 2026-12-18"
+    next_safe_action: "Operator runs the deferred export and import manual check in the running app"
     packet_purpose: "Purpose: Custom templates can be exported to a JSON file and imported from one, and a stored template prompt is used whenever it exists."
     blockers: []
     key_files:
@@ -30,7 +30,7 @@ _memory:
       savedAt: "2026-12-05T11:31:23Z"
       locatorKind: "transcript_path"
       version: 1
-    completion_pct: 80
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -48,7 +48,8 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 004-template-transfer-snapshot-fallback |
-| **Completed** | Not completed. Implemented and built 2026-12-05. Install point B, the operator check and the commit are open |
+| **Completed** | 2026-12-18, closed in the recA lane |
+| **Status** | Done: closed on 2026-12-18 in the recA lane, manual checks in the running app deferred to the operator |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -128,7 +129,13 @@ The build ran after the gates and staged the app. Install point B is not part of
 3. **A name repeated in one file keeps its first entry.** The later entries count as skipped and their prompts are not imported.
 4. **Two imports can overlap.** The buttons carry no in-flight state, so a slow first import can replace the message of a later one. The merges run on the main actor one after the other, so no template is lost.
 5. **One template is reported as `1 templates`.** The export and import wording is fixed by the plan.
-6. **The user-visible check waits.** Install point B (phase 007) and the operator's check in the app are open, and so is the commit on the operator's go-ahead.
+6. **The user-visible check is deferred to the operator.** Install point B (phase 007) was retired by packet 076, and the manual check in the running app stays unticked with the operator. The feature landed in the fresh history published by packet 108.
+
+### Closing record (2026-12-18)
+
+Closed in the recA lane after the 2026-12-18 audit. The codec, the controller import and export operations, the Templates manager and page wiring, the snapshot fallback and the three suites in `scripts/fork.sh` `TEST_FILTERS` are present at HEAD. The bare-array export named by REQ-001 was replaced on purpose by the version 2 envelope of packet 083, and the patch-file deliverable and install point B were retired on purpose by packet 076. Re-verified in code at `app/muesli-native/sources/muesli-core/custom-meeting-template-codec.swift:56`, `app/muesli-native/sources/muesli-core/meeting-templates.swift:539`, `app/muesli-native/sources/muesli-native-app/meeting-template-file-operations.swift:17` and `app/muesli-native/sources/muesli-native-app/meeting-templates-view.swift:682`.
+
+Operator item: run the export and import check on the current Templates page in the installed Skilled Transcriber app and record the result. The push of the landed feature also stays with the operator.
 <!-- /ANCHOR:limitations -->
 
 ---

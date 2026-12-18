@@ -145,11 +145,11 @@ resave_patch() {
 - [x] T018 Run the phase suites from the tree (`$T`). Verify: `gate 'CustomMeetingTemplateCodecTests|MeetingTemplateFileOperationsTests|MeetingTemplatesDefaultFallbackTests'` prints `Test run with 16 tests in 3 suites passed` and then `gate exit=0`. Observed: `Test run with 20 tests in 3 suites passed`, `gate exit=0`, 20 and not 16 for the reason under T014.
 - [x] T019 Run the whole gate list from the tree, read from `scripts/fork.sh` so a missing suite shows (`scripts/fork.sh`). Verify: `gate "$(gate_list)"` prints a result line that ends in `passed` and then `gate exit=0`. The planned count is 214 tests in 14 suites. A lower count means a suite is missing from `TEST_FILTERS`. Observed: `Test run with 222 tests in 14 suites passed`, `gate exit=0`. The plan said 214. The ten earlier filters measure 202 tests in 11 suites and the fallback suite held 8, so the starting count was 210. This phase adds 12, which gives 222. No suite is missing.
 - [x] T020 Build and check the staged app, which needs no quit of Muesli (`scripts/fork.sh`). Verify: `bash scripts/fork.sh build > "$C/build-last.log" 2>&1 && tail -n 1 "$C/build-last.log"` prints a line that starts with `ok` and names `fork settings`. The build log is long, so never print it whole. Observed: exit 0 and the last line `ok    .../stage/Muesli.app: signature, com.muesli.app, no update feed, LocalVQE, fork settings`.
-- [ ] T021 Wait for install point B, which phase 007 performs after the operator has quit Muesli (`/Applications/Muesli.app`). Verify: `bash scripts/fork.sh status` prints an `installed` line that holds `fork build`, and `specs/system/010-app-fork-improvements/007-auto-export-overwrite-log-rotation/scratch/install-B.txt` holds the undo line.
-- [ ] T022 Operator step: run the user-visible check in the installed app (`/Applications/Muesli.app`). Verify: Open the templates manager and choose Export: a JSON file is written. Delete one custom template and choose Import with that file: the message reads `Imported 1 new` and the template is back. The operator reports what was seen and the session that closes the phase writes it into `scratch/user-check.txt`.
+- [ ] T021 Operator item: install point B was retired on purpose by packet 076, so this task no longer runs. The operator confirms the installed Skilled Transcriber app carries the feature. Deferred to the operator on 2026-12-18
+- [ ] T022 Operator step: run the user-visible check in the installed app. Verify: Open the Templates page and choose Export: a JSON file is written. Delete one custom template and choose Import with that file: the message reports it and the template is back. Deferred to the operator on 2026-12-18: manual checks in the running app are never ticked in this packet.
 - [x] T023 Add a dated line for this patch to the timeline (`references/history-and-open-items.md`). Verify: `grep -c '0006' references/history-and-open-items.md` prints 1 or more.
 - [x] T024 Validate this folder (`specs/system/010-app-fork-improvements/004-template-transfer-snapshot-fallback`). Verify: `NODE_OPTIONS="--preserve-symlinks --preserve-symlinks-main" bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system/010-app-fork-improvements/004-template-transfer-snapshot-fallback --strict --quiet | grep -c '^RESULT: PASSED'` prints 1. The validator may print a derived metadata repair line first. If `.skilled` is missing in the system folder, mark the task `[B]` and report. Never create a link. Observed at the close of this pass: `RESULT: PASSED` with 0 errors and 0 warnings after `repair-derived.cjs --folder ... --apply`.
-- [ ] T025 Commit and push this phase, only on the operator's go-ahead for this phase (`muesli-app/`, `scripts/fork.sh`, `references/`). Report the gate and build results first and wait. After the go-ahead, stage only what this phase changed: `muesli-app/fork/patches/0006-template-transfer-and-snapshot-fallback.patch`, the files that patch changed under `muesli-app/native`, `muesli-app/fork/README.md`, `scripts/fork.sh` and `references/history-and-open-items.md`. The packet docs under `specs/personal/` are git-ignored and stay out. Stop if the staged diff holds a name, an email address or meeting content. Commit by the repository's commit rules and push. Verify: `git status --short -- muesli-app scripts/fork.sh | wc -l` prints 0, `git log -1 --name-only --format=%s | grep -c '0006-template-transfer-and-snapshot-fallback.patch'` prints 1 and `git status -sb | head -n 1 | grep -c ahead` prints 0.
+- [ ] T025 Operator item: the feature landed in the fresh history that packet 108 published at `6ebeae95`, and the push stays with the operator. The patch file named here was retired by packet 076. Deferred to the operator on 2026-12-18
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -157,10 +157,10 @@ resave_patch() {
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]`. The implementing agent stops with only the `Wait for install point`, `Operator step` and commit tasks open. The commit task closes on the operator's go-ahead for this phase, and the phase closes at its install point
+- [x] All code and record tasks are marked `[x]`. T021, T022 and T025 stay unticked as operator items
 - [x] No `[B]` blocked tasks remaining
-- [ ] Manual verification passed
-- [x] `muesli-app/fork/patches/0006-template-transfer-and-snapshot-fallback.patch` exists and `git apply --directory=muesli-app --reverse --check muesli-app/fork/patches/0006-template-transfer-and-snapshot-fallback.patch` exits 0
+- [ ] Manual verification in the running app is deferred to the operator
+- [x] Superseded by packet 076 on purpose: the patch file no longer exists, and the feature is verified in the tree at `app/muesli-native/sources/muesli-core/custom-meeting-template-codec.swift:56`
 <!-- /ANCHOR:completion -->
 
 ---
@@ -219,7 +219,7 @@ A blocked task is marked `[B]` with the failing command and its output on the ne
 - [x] CHK-020 [P0] Every row of `acceptance-criteria.md` is `Met` with observed evidence
 - [x] CHK-021 [P0] `gate 'CustomMeetingTemplateCodecTests|MeetingTemplateFileOperationsTests|MeetingTemplatesDefaultFallbackTests'` prints a result line that ends in `passed` and then `gate exit=0`
 - [x] CHK-022 [P1] The edge cases of `spec.md` each have a test or a recorded manual check in `scratch/user-check.txt`
-- [ ] CHK-023 [P1] The user-visible check after install point B is recorded in `scratch/user-check.txt`
+- [ ] CHK-023 [P1] Operator item: the user-visible check after install point B stays with the operator. Deferred to the operator on 2026-12-18
 <!-- /ANCHOR:testing -->
 
 ---
@@ -262,7 +262,7 @@ A blocked task is marked `[B]` with the failing command and its output on the ne
 | P1 Items | 10 | 9/10 |
 | P2 Items | 1 | 1/1 |
 
-**Verification Date**: 2026-12-05
+**Verification Date**: 2026-12-18
 <!-- /ANCHOR:summary -->
 
 ---

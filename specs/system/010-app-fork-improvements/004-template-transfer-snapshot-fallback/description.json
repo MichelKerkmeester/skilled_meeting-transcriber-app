@@ -1,17 +1,24 @@
 {
   "level": "2",
   "specFolder": "system/010-app-fork-improvements/004-template-transfer-snapshot-fallback",
-  "description": "Phase 4: template-transfer-snapshot-fallback",
+  "description": "A custom template lives only in the app config of one Mac (`Models.swift:2386`)",
   "keywords": [
-    "phase",
-    "template-transfer-snapshot-fallback"
+    "custom",
+    "template",
+    "lives",
+    "only",
+    "app",
+    "config",
+    "one",
+    "mac",
+    "models",
+    "swift"
   ],
-  "lastUpdated": "2026-12-05T11:31:23.697Z",
+  "lastUpdated": "2026-12-18T19:48:02.317Z",
   "specId": "004",
   "folderSlug": "template-transfer-snapshot-fallback",
   "parentChain": [
-    "personal",
-    "muesli",
+    "system",
     "010-app-fork-improvements"
   ],
   "memorySequence": 1,

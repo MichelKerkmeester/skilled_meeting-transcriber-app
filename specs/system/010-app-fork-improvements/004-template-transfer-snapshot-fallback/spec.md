@@ -20,7 +20,7 @@ contextType: "general"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1 |
-| **Status** | Draft |
+| **Status** | Done: closed on 2026-12-18 in the recA lane, manual checks in the running app deferred to the operator |
 | **Created** | 2026-12-05 |
 | **Branch** | `main` |
 | **Parent Spec** | ../spec.md |

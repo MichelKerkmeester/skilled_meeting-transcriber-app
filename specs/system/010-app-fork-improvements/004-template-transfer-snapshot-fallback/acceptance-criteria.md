@@ -8,17 +8,17 @@ contextType: "implementation"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/004-template-transfer-snapshot-fallback"
-    last_updated_at: "2026-12-05T11:11:21Z"
-    last_updated_by: "scaffold"
-    recent_action: "Authored the acceptance criteria for this packet"
-    next_safe_action: "Meet, waive or supersede the open criteria"
+    last_updated_at: "2026-12-18T00:00:00Z"
+    last_updated_by: "worker"
+    recent_action: "Closed the acceptance criteria in the recA lane"
+    next_safe_action: "Operator runs the deferred manual checks in the running app"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-004-template-transfer-snapshot-fallback"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -38,7 +38,7 @@ _memory:
 
 **Packet:** system/010-app-fork-improvements/004-template-transfer-snapshot-fallback
 **Level:** 2
-**Status:** Implemented, install point B open
+**Status:** Closed on 2026-12-18 in the recA lane, manual checks in the running app deferred to the operator
 **Date:** 2026-12-05
 <!-- /ANCHOR:metadata -->
 
@@ -56,7 +56,7 @@ One row per criterion. `AC-ID` is stable once written: supersede a criterion, ne
 | AC-001 | REQ-001 | Given two custom templates, When they are exported, Then the file is a JSON array of 2 objects without `id` | Test `encodeWritesPortableArrayWithoutIDs` in `$T/CustomMeetingTemplateCodecTests.swift` (Observed 2026-12-05: test passed in the 20-test run, and a mutant that writes the id failed it and `exportTemplatesWritesFile`) | Met | - |
 | AC-002 | REQ-002 | Given an exported file, When it is decoded, Then names, prompts and icons equal the originals | Tests `roundTripKeepsNamePromptIcon` and `decodeAcceptsConfigShape` (Observed 2026-12-05: both tests passed, and a mutant that ignores the config shape failed `decodeAcceptsConfigShape`) | Met | - |
 | AC-003 | REQ-003 | Given one existing template and a file with that template changed plus one new template, When the file is imported, Then the counts are 1 new and 1 updated and the existing id is unchanged | Test `mergeAddsUpdatesAndSkips` in `$T/CustomMeetingTemplateCodecTests.swift` (Observed 2026-12-05: test passed, a mutant that gives an updated template a fresh id failed it and `importTemplatesReportsCounts`) | Met | - |
-| AC-004 | REQ-004 | Given the templates manager, When Import finishes, Then an alert states the new, updated and skipped counts | Test `importTemplatesReportsCounts` in `$T/MeetingTemplateFileOperationsTests.swift` and the manual check after install point B (Observed 2026-12-05: test passed with `Imported 1 new, updated 1, skipped 0 templates.`. The manual check after install point B is still open) | Met | - |
+| AC-004 | REQ-004 | Given the templates manager, When Import finishes, Then an alert states the new, updated and skipped counts | Test `importTemplatesReportsCounts` in `$T/MeetingTemplateFileOperationsTests.swift` (Observed 2026-12-05: test passed with `Imported 1 new, updated 1, skipped 0 templates.`. The manual check in the running app is deferred to the operator) | Met | - |
 | AC-005 | REQ-005 | Given a meeting with a stored id and prompt and no stored name, whose template was deleted, When the snapshot is taken, Then its prompt is the stored prompt | Test `storedPromptSurvivesMissingName` in `$T/MeetingTemplatesDefaultFallbackTests.swift` (Observed 2026-12-05: test passed, and a mutant with the branch removed failed it) | Met | - |
 | AC-006 | REQ-006 | Given the existing default fallback tests, When the gate runs, Then all pass | `gate 'MeetingTemplatesDefaultFallbackTests'` exits 0 with a `passed` line (Observed 2026-12-05: the 8 existing tests passed unchanged inside the 9-test suite) | Met | - |
 
@@ -83,7 +83,7 @@ waiver is treated as an unmet criterion rather than as a pass.
 <!-- ANCHOR:closure -->
 ## 3. CLOSURE STATEMENT
 
-**Closeable:** Yes for the criteria
+**Closeable:** Yes
 
-All six criteria are Met. The phase itself closes at install point B, the operator's user-visible check and the commit on the operator's go-ahead.
+All six criteria are Met on 2026-12-05 as recorded in the rows. Closed on 2026-12-18 in the recA lane: the codec, the controller operations, the snapshot fallback and the tests are present at HEAD, the bare-array export gave way to the version 2 envelope of packet 083, and packet 076 retired the patch file and install point B. Manual checks in the running app are deferred to the operator.
 <!-- /ANCHOR:closure -->
