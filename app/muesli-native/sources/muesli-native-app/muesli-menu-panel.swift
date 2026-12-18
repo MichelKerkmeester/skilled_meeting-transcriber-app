@@ -1243,39 +1243,6 @@ enum MuesliMenuTriggerLogic {
     }
 }
 
-private struct MuesliTriggerButtonStyle: ButtonStyle {
-    var isOpen: Bool
-    var isFocused: Bool
-    var isHovering: Bool
-    var height: CGFloat
-    var corner: CGFloat
-    var isEnabled: Bool
-
-    func makeBody(configuration: Configuration) -> some View {
-        let raised = configuration.isPressed || isOpen || isFocused
-        return configuration.label
-            .background {
-                // The hover fill replaces the rest fill rather than sitting behind it, because the
-                // rest fill is opaque and would hide it.
-                RoundedRectangle(cornerRadius: rem(corner))
-                    .fill(backgroundColor(raised: raised))
-            }
-            .overlay {
-                if raised {
-                    RoundedRectangle(cornerRadius: rem(corner))
-                        .fill(MuesliTheme.surfaceSelected)
-                        .allowsHitTesting(false)
-                }
-            }
-            .frame(minHeight: rem(height))
-    }
-
-    private func backgroundColor(raised: Bool) -> Color {
-        if raised { return .clear }
-        return isHovering && isEnabled ? MuesliTheme.backgroundHover : MuesliTheme.surfacePrimary
-    }
-}
-
 /// The closed pop-up button: shows the current value with the up-down indicator and opens the
 /// List variant with the chosen row over the trigger. It replaces every native pop-up button
 /// and every menu-style picker.

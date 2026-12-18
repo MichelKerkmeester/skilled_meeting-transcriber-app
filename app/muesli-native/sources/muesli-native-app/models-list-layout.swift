@@ -589,33 +589,6 @@ private struct ModelsChipWidthLayout: Layout {
 }
 
 // MARK: - 7. ROW
-/// The status pill: gray with the status ink, a dot before Active, left-aligned in its column. The
-/// pill's padding stays on plain text too, so every label starts at one x.
-struct ModelsStatusChip: View {
-    let status: ModelsListStatus
-
-    var body: some View {
-        HStack(spacing: rem(4)) {
-            if status == .active || status == .activeUpdate {
-                Circle()
-                    .fill(MuesliTheme.success)
-                    .frame(width: rem(6), height: rem(6))
-                    .accessibilityHidden(true)
-            }
-            Text(status.chipLabel)
-                .font(MuesliTheme.font(size: 11, weight: .medium))
-                .monospacedDigit()
-                .lineLimit(1)
-        }
-        .foregroundStyle(status.ink)
-        .padding(.horizontal, rem(6))
-        .frame(minHeight: rem(18))
-        .background(status.drawsPill ? MuesliTheme.surfacePrimary : Color.clear,
-                    in: RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall))
-        .fixedSize()
-    }
-}
-
 /// A model's glyph: its maker's logo on white, or its initials on the chip gray when the logo is
 /// not in the bundle.
 struct ModelsGlyph: View {
@@ -703,7 +676,16 @@ struct ModelsListRow: View {
 
     var body: some View {
         HStack(spacing: rem(10)) {
-            ModelsStatusChip(status: entry.status)
+            MuesliBadge(
+                text: entry.status.chipLabel,
+                tone: .neutral,
+                monospaced: true,
+                dot: (entry.status == .active || entry.status == .activeUpdate) ? MuesliTheme.success : nil,
+                drawsFill: entry.status.drawsPill,
+                neutralInk: entry.status.ink
+            )
+            .frame(minHeight: rem(18))
+            .fixedSize()
                 .frame(width: rem(ModelsListRowLayout.statusColumnWidth), alignment: .leading)
                 .allowsHitTesting(false)
                 .accessibilityElement(children: .ignore)

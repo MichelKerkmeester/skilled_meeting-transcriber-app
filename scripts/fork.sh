@@ -253,6 +253,7 @@ readonly TEST_FILTERS=(
   DesignTokenExportTests
   DesignSystemManifestTests
   DesignSystemComponentsTests
+  DesignSystemAtomTests
   MuesliDarkOnlyAppearanceTests
   MuesliNeutralAccentTests
   MarkdownEditorZoomTests

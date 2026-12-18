@@ -116,29 +116,3 @@ private struct StatCard: View {
     }
 }
 
-private struct InsightsStatButtonStyle: ButtonStyle {
-    let reduceMotion: Bool
-
-    func makeBody(configuration: Configuration) -> some View {
-        InsightsStatTile(configuration: configuration, reduceMotion: reduceMotion)
-    }
-}
-
-private struct InsightsStatTile: View {
-    let configuration: ButtonStyleConfiguration
-    let reduceMotion: Bool
-    @Environment(\.isFocused) private var isFocused
-
-    var body: some View {
-        configuration.label
-            .scaleEffect(configuration.isPressed && !reduceMotion ? 0.98 : 1)
-            .animation(reduceMotion ? nil : .easeOut(duration: 0.1), value: configuration.isPressed)
-            .overlay {
-                if isFocused {
-                    RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium)
-                        .strokeBorder(MuesliTheme.accentText, lineWidth: rem(2))
-                        .allowsHitTesting(false)
-                }
-            }
-    }
-}

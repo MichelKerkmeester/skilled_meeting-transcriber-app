@@ -366,7 +366,7 @@ private struct MeetingRecordingPlayerContent: View {
                         .frame(width: rem(MeetingPlayerLayout.playSize), height: rem(MeetingPlayerLayout.playSize))
                 }
                 // The one filled control of the row, in the media hue the played bars share.
-                .buttonStyle(MeetingPlayButtonStyle())
+                .buttonStyle(MuesliPlayerButtonStyle())
                 .disabled(!playback.isLoaded)
                 .help(playback.isPlaying ? "Pause recording" : "Play recording")
                 .accessibilityLabel(playback.isPlaying ? "Pause recording" : "Play recording")
@@ -677,29 +677,5 @@ struct RecordingWaveformView: View {
         let end = max(start + 1, (index + 1) * sourceCount / visibleCount)
         let maxPeak = peaks[start..<min(end, sourceCount)].max() ?? 10
         return CGFloat(maxPeak) / 255
-    }
-}
-
-// MARK: - 9. PLAY BUTTON STYLE
-/// The filled play circle in the primary button treatment: a Mist fill with an Iron glyph, shaded
-/// under the pointer and more while pressed, gray when there is nothing to play.
-struct MeetingPlayButtonStyle: ButtonStyle {
-    @Environment(\.isEnabled) private var isEnabled
-    @State private var isHovering = false
-
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .foregroundStyle(isEnabled ? MeetingPlayerLayout.playGlyphInk : MuesliTheme.textTertiary)
-            .background {
-                Circle().fill(isEnabled ? MeetingPlayerLayout.playedInk : MuesliTheme.surfacePrimary)
-                    .overlay {
-                        if isEnabled {
-                            Circle().fill(MuesliTheme.accentStateShade.opacity(configuration.isPressed
-                                ? MuesliTheme.accentShadePressed : (isHovering ? MuesliTheme.accentShadeHover : 0)))
-                        }
-                    }
-            }
-            .contentShape(Circle())
-            .onHover { isHovering = $0 }
     }
 }

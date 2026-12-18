@@ -9,7 +9,7 @@
       "name": "Button",
       "tier": 1,
       "swiftType": "MuesliButtonStyle",
-      "file": "muesli-control-styles.swift",
+      "file": "design-system/atoms/muesli-button-style.swift",
       "axes": [
         {
           "property": "kind",
@@ -43,6 +43,15 @@
             "pressed",
             "disabled"
           ]
+        },
+        {
+          "property": "size",
+          "swiftEnum": "MuesliButtonStyle.Size",
+          "values": [
+            "compact",
+            "regular",
+            "large"
+          ]
         }
       ],
       "slots": [
@@ -52,13 +61,15 @@
       "parts": [],
       "model": [],
       "readme": "README.md#button",
-      "html": "muesli-design-system.html#button"
+      "html": "muesli-design-system.html#button",
+      "page": "components/button.md",
+      "gallery": "buttons"
     },
     {
       "name": "Floating glass button",
       "tier": 1,
       "swiftType": "MuesliFloatingGlassButtonStyle",
-      "file": "muesli-control-styles.swift",
+      "file": "design-system/atoms/muesli-floating-glass-button-style.swift",
       "axes": [
         {
           "property": "shape",
@@ -76,13 +87,15 @@
       "parts": [],
       "model": [],
       "readme": "README.md#floating-glass-button",
-      "html": "muesli-design-system.html#floating-glass"
+      "html": "muesli-design-system.html#floating-glass",
+      "page": "components/floating-glass-button.md",
+      "gallery": "floating-glass-button"
     },
     {
       "name": "Text button",
       "tier": 1,
       "swiftType": "MuesliTextButton",
-      "file": "muesli-control-styles.swift",
+      "file": "design-system/atoms/muesli-text-button.swift",
       "axes": [],
       "slots": [
         "label"
@@ -90,13 +103,15 @@
       "parts": [],
       "model": [],
       "readme": "README.md#text-button",
-      "html": "muesli-design-system.html#text-button"
+      "html": "muesli-design-system.html#text-button",
+      "page": "components/text-button.md",
+      "gallery": "text-button"
     },
     {
       "name": "Badge",
       "tier": 1,
       "swiftType": "MuesliBadge",
-      "file": "muesli-control-styles.swift",
+      "file": "design-system/atoms/muesli-badge.swift",
       "axes": [
         {
           "property": "tone",
@@ -117,7 +132,9 @@
       "parts": [],
       "model": [],
       "readme": "README.md#badge",
-      "html": "muesli-design-system.html#badge"
+      "html": "muesli-design-system.html#badge",
+      "page": "components/badge.md",
+      "gallery": "badge"
     },
     {
       "name": "Icon",
@@ -161,7 +178,9 @@
       "parts": [],
       "model": [],
       "readme": "README.md#icon",
-      "html": "muesli-design-system.html#icon"
+      "html": "muesli-design-system.html#icon",
+      "page": "components/icon.md",
+      "gallery": "phosphor-icons"
     },
     {
       "name": "Stored icon",
@@ -175,13 +194,15 @@
       "parts": [],
       "model": [],
       "readme": "README.md#stored-icon",
-      "html": "muesli-design-system.html#stored-icon"
+      "html": "muesli-design-system.html#stored-icon",
+      "page": "components/stored-icon.md",
+      "gallery": "stored-icon"
     },
     {
       "name": "Key cap",
       "tier": 1,
       "swiftType": "MuesliKeyCap",
-      "file": "muesli-list-components.swift",
+      "file": "design-system/atoms/muesli-key-cap.swift",
       "axes": [],
       "slots": [
         "glyph"
@@ -189,13 +210,15 @@
       "parts": [],
       "model": [],
       "readme": "README.md#key-cap",
-      "html": "muesli-design-system.html#key-cap"
+      "html": "muesli-design-system.html#key-cap",
+      "page": "components/key-cap.md",
+      "gallery": "key-cap"
     },
     {
       "name": "Shortcut hint",
       "tier": 1,
       "swiftType": "MuesliShortcutHint",
-      "file": "muesli-list-components.swift",
+      "file": "design-system/atoms/muesli-key-cap.swift",
       "axes": [],
       "slots": [
         "key caps"
@@ -203,7 +226,9 @@
       "parts": [],
       "model": [],
       "readme": "README.md#shortcut-hint",
-      "html": "muesli-design-system.html#shortcut-hint"
+      "html": "muesli-design-system.html#shortcut-hint",
+      "page": "components/shortcut-hint.md",
+      "gallery": "shortcut-hint"
     },
     {
       "name": "Selection plate",
@@ -261,8 +286,8 @@
     {
       "name": "Avatar",
       "tier": 1,
-      "swiftType": "MuesliListAvatar",
-      "file": "muesli-list-components.swift",
+      "swiftType": "MuesliAvatar",
+      "file": "design-system/atoms/muesli-avatar.swift",
       "axes": [],
       "slots": [
         "initials"
@@ -270,7 +295,9 @@
       "parts": [],
       "model": [],
       "readme": "README.md#avatar",
-      "html": "muesli-design-system.html#avatar"
+      "html": "muesli-design-system.html#avatar",
+      "page": "components/avatar.md",
+      "gallery": "avatar"
     },
     {
       "name": "List section header",
@@ -603,7 +630,7 @@
       "name": "Switch",
       "tier": 1,
       "swiftType": "MuesliSwitchStyle",
-      "file": "muesli-switch-style.swift",
+      "file": "design-system/atoms/muesli-switch-style.swift",
       "axes": [
         {
           "property": "size",
@@ -622,7 +649,9 @@
       "parts": [],
       "model": [],
       "readme": "README.md#switch",
-      "html": "muesli-design-system.html#switch"
+      "html": "muesli-design-system.html#switch",
+      "page": "components/switch.md",
+      "gallery": "switch"
     },
     {
       "name": "Setting control",
@@ -1382,6 +1411,137 @@
       "model": [],
       "readme": "README.md#side-panel",
       "html": "muesli-design-system.html#side-panel"
+    },
+    {
+      "name": "Icon button",
+      "tier": 1,
+      "swiftType": "MuesliIconButtonStyle",
+      "file": "design-system/atoms/muesli-icon-button.swift",
+      "axes": [
+        {
+          "property": "size",
+          "swiftEnum": "MuesliIconButtonStyle.Size",
+          "values": [
+            "compact",
+            "regular",
+            "large"
+          ]
+        },
+        {
+          "property": "tone",
+          "swiftEnum": "MuesliIconButtonStyle.Tone",
+          "values": [
+            "quiet",
+            "raised",
+            "secondary",
+            "primary"
+          ]
+        },
+        {
+          "property": "shape",
+          "swiftEnum": "MuesliControlShape.Form",
+          "values": [
+            "rounded",
+            "capsule",
+            "circle"
+          ]
+        }
+      ],
+      "slots": [
+        "icon label"
+      ],
+      "parts": [],
+      "model": [],
+      "readme": "README.md#component-pages",
+      "html": "muesli-design-system.html#icon-button",
+      "page": "components/icon-button.md",
+      "gallery": "icon-button"
+    },
+    {
+      "name": "Icon label",
+      "tier": 1,
+      "swiftType": "MuesliIconLabelStyle",
+      "file": "design-system/atoms/muesli-icon-button.swift",
+      "axes": [
+        {
+          "property": "size",
+          "swiftEnum": "MuesliIconButtonStyle.Size",
+          "values": [
+            "compact",
+            "regular",
+            "large"
+          ]
+        }
+      ],
+      "slots": [
+        "icon",
+        "title"
+      ],
+      "parts": [],
+      "model": [],
+      "readme": "README.md#component-pages",
+      "html": "muesli-design-system.html#icon-label",
+      "page": "components/icon-label.md",
+      "gallery": "icon-label"
+    },
+    {
+      "name": "Field",
+      "tier": 1,
+      "swiftType": "MuesliFieldStyle",
+      "file": "design-system/atoms/muesli-field-style.swift",
+      "axes": [
+        {
+          "property": "chrome",
+          "swiftEnum": "MuesliFieldStyle.Chrome",
+          "values": [
+            "boxed",
+            "bare",
+            "search"
+          ]
+        }
+      ],
+      "slots": [
+        "leading symbol",
+        "text surface",
+        "trailing overlay"
+      ],
+      "parts": [],
+      "model": [],
+      "readme": "README.md#component-pages",
+      "html": "muesli-design-system.html#field",
+      "page": "components/field.md",
+      "gallery": "field"
+    },
+    {
+      "name": "Divider",
+      "tier": 1,
+      "swiftType": "MuesliDivider",
+      "file": "design-system/atoms/muesli-divider.swift",
+      "axes": [
+        {
+          "property": "orientation",
+          "swiftEnum": "MuesliDivider.Orientation",
+          "values": [
+            "horizontal",
+            "vertical"
+          ]
+        },
+        {
+          "property": "tone",
+          "swiftEnum": "MuesliDivider.Tone",
+          "values": [
+            "surface",
+            "list"
+          ]
+        }
+      ],
+      "slots": [],
+      "parts": [],
+      "model": [],
+      "readme": "README.md#component-pages",
+      "html": "muesli-design-system.html#divider",
+      "page": "components/divider.md",
+      "gallery": "divider"
     }
   ],
   "internals": [
@@ -1459,6 +1619,26 @@
       "swiftType": "MuesliFolderSections",
       "file": "muesli-folder-sections.swift",
       "reason": "The shared folder list builder used by every folder picker, a value builder not a view."
+    },
+    {
+      "swiftType": "MuesliButtonChrome",
+      "file": "design-system/atoms/muesli-button-style.swift",
+      "reason": "the shared button chrome view behind the button styles"
+    },
+    {
+      "swiftType": "MuesliPlayerButtonStyle",
+      "file": "design-system/atoms/muesli-icon-button.swift",
+      "reason": "the circular media play button used by player controls"
+    },
+    {
+      "swiftType": "MuesliUnderlineTabButtonStyle",
+      "file": "design-system/atoms/muesli-screen-control-styles.swift",
+      "reason": "screen chrome style for underline tabs"
+    },
+    {
+      "swiftType": "MuesliTriggerButtonStyle",
+      "file": "design-system/atoms/muesli-screen-control-styles.swift",
+      "reason": "screen chrome style for menu panel triggers"
     }
   ]
 }

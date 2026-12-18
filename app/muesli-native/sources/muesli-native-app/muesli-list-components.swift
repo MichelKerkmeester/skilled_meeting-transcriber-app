@@ -146,47 +146,6 @@ struct MuesliShortcut: Hashable, Sendable {
     }
 }
 
-// MARK: - 3. KEY CAP
-/// The Raycast key cap: one cap per shortcut, its glyphs set together ("⌘⇧M"), a Graphite fill,
-/// a hairline edge, a 4 point radius and the inset top highlight the secondary buttons carry.
-struct MuesliKeyCap: View {
-    let glyph: String
-
-    var body: some View {
-        Text(glyph)
-            .font(MuesliTheme.font(size: 11, weight: .medium))
-            .foregroundStyle(MuesliTheme.textPrimary)
-            .lineLimit(1)
-            .padding(.horizontal, rem(5))
-            .frame(minWidth: rem(18), minHeight: rem(17))
-            .background {
-                ZStack {
-                    RoundedRectangle(cornerRadius: rem(4))
-                        .fill(Color.white.opacity(MuesliControlDepth.highlightOpacity(.edge, increasedContrast: false)))
-                    RoundedRectangle(cornerRadius: rem(4))
-                        .fill(MuesliTheme.surfacePrimary)
-                        .padding(.top, MuesliControlDepth.lipHeight)
-                }
-            }
-            .overlay {
-                RoundedRectangle(cornerRadius: rem(4))
-                    .strokeBorder(MuesliTheme.listBorder, lineWidth: 1)
-            }
-            .fixedSize()
-    }
-}
-
-/// One key cap for one shortcut, read to VoiceOver as the shortcut's text.
-struct MuesliShortcutHint: View {
-    let shortcut: MuesliShortcut
-
-    var body: some View {
-        MuesliKeyCap(glyph: shortcut.label)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(shortcut.label)
-    }
-}
-
 // MARK: - 4. LIST ROW
 /// The numbers of a Raycast list: one 36 point line per item, a 13 point title and a 56 point
 /// time column.
@@ -351,7 +310,7 @@ struct MuesliListRow: View {
                 .frame(width: rem(15), height: rem(15))
                 .accessibilityHidden(true)
         case .avatar(let name):
-            MuesliListAvatar(name: name)
+            MuesliAvatar(name: name)
         case .swatch:
             RoundedRectangle(cornerRadius: rem(4))
                 .fill(MuesliTheme.listIron)
@@ -408,23 +367,6 @@ struct MuesliListRow: View {
     static func initials(_ name: String) -> String {
         let letters = name.split(separator: " ").prefix(2).compactMap(\.first)
         return letters.isEmpty ? "?" : String(letters).uppercased()
-    }
-}
-
-/// A person's initials in an Iron circle: 22 points with 9 point type in a row, larger in a
-/// detail header.
-struct MuesliListAvatar: View {
-    let name: String
-    var size: CGFloat = 22
-    var fontSize: CGFloat = 9
-
-    var body: some View {
-        Text(MuesliListRow.initials(name))
-            .font(MuesliTheme.font(size: fontSize))
-            .foregroundStyle(MuesliTheme.textPrimary)
-            .frame(width: rem(size), height: rem(size))
-            .background(MuesliTheme.listIron, in: Circle())
-            .accessibilityHidden(true)
     }
 }
 

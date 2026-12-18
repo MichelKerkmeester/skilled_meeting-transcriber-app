@@ -308,7 +308,7 @@ struct FolderSummaryDetail: View {
             let extra = summary.people.count - shown.count
             HStack(spacing: rem(4)) {
                 ForEach(shown, id: \.self) { person in
-                    MuesliListAvatar(name: person, size: 22, fontSize: 9)
+                    MuesliAvatar(name: person, size: 22, fontSize: 9)
                 }
                 if extra > 0 {
                     Text("+\(extra)")

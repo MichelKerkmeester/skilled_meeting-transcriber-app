@@ -854,47 +854,6 @@ struct FolderDropDelegate: DropDelegate {
 }
 
 
-// MARK: - 6. SIDEBAR ROW BUTTON STYLE
-/// Navigation uses fills for selection and pointer feedback. Only keyboard focus gets a ring.
-private struct SidebarRowButtonStyle: ButtonStyle {
-    var isSelected = false
-
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .modifier(SidebarRowFeedback(isSelected: isSelected, isPressed: configuration.isPressed))
-    }
-}
-
-// MARK: - 7. SIDEBAR HEADER BUTTON STYLE
-/// For a row's primary button when the row also hosts sibling actions: the row draws one
-/// shared fill (`SidebarRowFeedback`), so this style only reports the press and focus.
-private struct SidebarHeaderButtonStyle: ButtonStyle {
-    @Binding var isPressed: Bool
-
-    func makeBody(configuration: Configuration) -> some View {
-        SidebarHeaderButtonBody(configuration: configuration, isPressed: $isPressed)
-    }
-}
-
-// MARK: - 8. SIDEBAR HEADER BUTTON BODY
-private struct SidebarHeaderButtonBody: View {
-    let configuration: ButtonStyleConfiguration
-    @Binding var isPressed: Bool
-    @Environment(\.isFocused) private var isFocused
-
-    var body: some View {
-        configuration.label
-            .overlay {
-                if isFocused {
-                    RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall)
-                        .strokeBorder(MuesliTheme.accentText, lineWidth: rem(2))
-                        .allowsHitTesting(false)
-                }
-            }
-            .onChange(of: configuration.isPressed) { _, pressed in isPressed = pressed }
-    }
-}
-
 // MARK: - 9. SIDEBAR TOGGLE FOCUS
 /// Binds the sidebar toggle to the layout's focus state when it is drawn in a focusable slot.
 private struct SidebarToggleFocus: ViewModifier {
@@ -908,43 +867,6 @@ private struct SidebarToggleFocus: ViewModifier {
         } else {
             content
         }
-    }
-}
-
-// MARK: - 10. SIDEBAR ROW FEEDBACK
-/// Flat by design: navigation rows acknowledge a press with an immediate fill, not a scale.
-private struct SidebarRowFeedback: ViewModifier {
-    var isSelected: Bool
-    var isPressed = false
-    @Environment(\.isFocused) private var isFocused
-    @Environment(\.isEnabled) private var isEnabled
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var isHovered = false
-
-    func body(content: Content) -> some View {
-        content
-            .background {
-                RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall)
-                    .fill(isSelected ? MuesliTheme.surfaceSelected :
-                          (isEnabled && (isHovered || isPressed) ? MuesliTheme.backgroundHover : .clear))
-                    .overlay {
-                        if isEnabled && isPressed {
-                            RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall)
-                                .fill(MuesliTheme.textPrimary.opacity(MuesliTheme.opacityFaint))
-                        }
-                    }
-                    .allowsHitTesting(false)
-                    .animation(MuesliMotion.animation(MuesliMotion.feedback, reduceMotion: reduceMotion), value: isHovered)
-            }
-            .overlay {
-                if isFocused && isEnabled {
-                    RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall)
-                        .strokeBorder(MuesliTheme.accentText, lineWidth: rem(2))
-                        .allowsHitTesting(false)
-                }
-            }
-            .contentShape(Rectangle())
-            .onHover { isHovered = $0 }
     }
 }
 

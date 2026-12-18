@@ -5,8 +5,8 @@
 import SwiftUI
 
 /// The one switch style of the app. A switch that is on fills its track with
-/// `MuesliTheme.toggleAccent`, Success Green, so an enabled setting reads as a state; a switch
-/// that is off keeps a gray Slate track.
+/// `MuesliTheme.toggleAccent`, the success green the theme gives the role, so an enabled setting
+/// reads as a state; a switch that is off keeps a gray Slate track.
 ///
 /// The switch is drawn here rather than by the system: the native switch ignores the tint while
 /// its window is not key and draws every switch gray, so an enabled setting looked off. It draws

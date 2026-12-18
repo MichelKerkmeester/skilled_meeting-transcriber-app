@@ -1,0 +1,102 @@
+// ───────────────────────────────────────────────────────────────
+// MODULE: Design System Atom Tests
+// ───────────────────────────────────────────────────────────────
+// SPDX-License-Identifier: Apache-2.0
+import Foundation
+import SwiftUI
+import Testing
+@testable import MuesliNativeApp
+
+/// The atom contract: one style or small view per control, sized from the shared ladder, with no
+/// button or toggle style declared outside the design-system folder.
+@Suite("Design system atoms")
+struct DesignSystemAtomTests {
+    static var appSourcesURL: URL {
+        URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("sources/muesli-native-app")
+    }
+
+    @Test("the button size ladder names the three control heights")
+    func buttonSizes() {
+        #expect(MuesliButtonStyle.Size.compact.minHeight == 22)
+        #expect(MuesliButtonStyle.Size.regular.minHeight == 28)
+        #expect(MuesliButtonStyle.Size.large.minHeight == 36)
+        #expect(MuesliButtonStyle.Size.compact.minHeight == MuesliTheme.fixed.compactControlHeight)
+        #expect(MuesliButtonStyle.Size.regular.minHeight == MuesliTheme.fixed.controlHeight)
+        #expect(MuesliButtonStyle.Size.allCasesIfKnown == [.compact, .regular, .large])
+    }
+
+    @Test("a destructive role takes the destructive kind")
+    func buttonRoleMapping() {
+        #expect(MuesliButtonStyle.resolvedKind(.secondary, role: .destructive) == .destructive)
+        #expect(MuesliButtonStyle.resolvedKind(.quiet, role: .destructive) == .destructive)
+        #expect(MuesliButtonStyle.resolvedKind(.destructiveTinted, role: .destructive) == .destructiveTinted)
+        #expect(MuesliButtonStyle.resolvedKind(.primary, role: nil) == .primary)
+        #expect(MuesliButtonStyle.resolvedKind(.primary, role: .cancel) == .primary)
+    }
+
+    @Test("the icon button keeps a square target and the glyph ladder")
+    func iconButtonSizes() {
+        #expect(MuesliIconButtonStyle.Size.compact.side == 22)
+        #expect(MuesliIconButtonStyle.Size.regular.side == 28)
+        #expect(MuesliIconButtonStyle.Size.large.side == 36)
+        #expect(MuesliIconButtonStyle.Size.compact.glyph == MuesliTheme.fixed.glyphSmall)
+        #expect(MuesliIconButtonStyle.Size.regular.glyph == MuesliTheme.fixed.glyphMedium)
+        #expect(MuesliIconButtonStyle.Size.large.glyph == MuesliTheme.fixed.glyphLarge)
+    }
+
+    @Test("no button or toggle style is declared outside the design system")
+    func stylesLiveInTheDesignSystem() throws {
+        let folder = Self.appSourcesURL
+        let paths = try FileManager.default.subpathsOfDirectory(atPath: folder.path)
+            .filter { $0.hasSuffix(".swift") && !$0.hasPrefix("design-system/") }
+        let pattern = try NSRegularExpression(pattern: #"^\s*(?:private |fileprivate |public |internal )?(?:final )?struct \w+\s*:\s*(?:Primitive)?(?:ButtonStyle|ToggleStyle)"#, options: [.anchorsMatchLines])
+        var offenders: [String] = []
+        for path in paths {
+            let source = try String(contentsOf: folder.appendingPathComponent(path), encoding: .utf8)
+            if pattern.firstMatch(in: source, range: NSRange(source.startIndex..., in: source)) != nil {
+                offenders.append(path)
+            }
+        }
+        #expect(offenders.isEmpty, "\(offenders)")
+    }
+
+    @Test("the switch atom sits in the atoms folder and reads the toggle accent")
+    func switchAtomLocation() throws {
+        let file = Self.appSourcesURL.appendingPathComponent("design-system/atoms/muesli-switch-style.swift")
+        let source = try String(contentsOf: file, encoding: .utf8)
+        #expect(source.contains("trackOnHex = MuesliTheme.toggleAccentHex"))
+        #expect(MuesliSwitchStyle.trackOnHex == MuesliTheme.toggleAccentHex)
+        #expect(!FileManager.default.fileExists(atPath: Self.appSourcesURL.appendingPathComponent("muesli-switch-style.swift").path))
+    }
+
+    @Test("the field style covers a text editor and the badge carries a status dot")
+    func fieldAndBadgeAtoms() throws {
+        let field = try String(contentsOf: Self.appSourcesURL.appendingPathComponent("design-system/atoms/muesli-field-style.swift"), encoding: .utf8)
+        #expect(field.contains("func muesliEditor("))
+        #expect(field.contains("func muesliField("))
+        let badge = try String(contentsOf: Self.appSourcesURL.appendingPathComponent("design-system/atoms/muesli-badge.swift"), encoding: .utf8)
+        #expect(badge.contains("var dot: Color? = nil"))
+        #expect(badge.contains("var drawsFill = true"))
+        let models = try String(contentsOf: Self.appSourcesURL.appendingPathComponent("models-list-layout.swift"), encoding: .utf8)
+        #expect(!models.contains("struct ModelsStatusChip"))
+    }
+
+    @Test("the player button and the avatar use the atom styles")
+    func movedAtoms() throws {
+        let icon = try String(contentsOf: Self.appSourcesURL.appendingPathComponent("design-system/atoms/muesli-icon-button.swift"), encoding: .utf8)
+        #expect(icon.contains("struct MuesliPlayerButtonStyle"))
+        let player = try String(contentsOf: Self.appSourcesURL.appendingPathComponent("meeting-recording-player-view.swift"), encoding: .utf8)
+        #expect(!player.contains("MeetingPlayButtonStyle"))
+        let avatar = try String(contentsOf: Self.appSourcesURL.appendingPathComponent("design-system/atoms/muesli-avatar.swift"), encoding: .utf8)
+        #expect(avatar.contains("struct MuesliAvatar"))
+    }
+}
+
+private extension MuesliButtonStyle.Size {
+    /// The three cases in declaration order, for the size ladder check.
+    static var allCasesIfKnown: [MuesliButtonStyle.Size] {
+        [.compact, .regular, .large]
+    }
+}

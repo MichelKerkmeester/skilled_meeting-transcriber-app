@@ -2795,6 +2795,64 @@ enum ComponentCatalog {
                 AnyView(alertPreview(MuesliController.discardAlert(for: MeetingDiscardSheet(
                     kind: .processing, meetingTitle: "Fixture standup")).alert))
             },
+            gallery("icon-button", "Icon buttons: every size and tone, quiet enabled and disabled") { _ in
+                AnyView(VStack(alignment: .leading, spacing: 10) {
+                    ForEach([MuesliIconButtonStyle.Size.compact, .regular, .large], id: \.self) { size in
+                        row("size \(size)") {
+                            HStack(spacing: 8) {
+                                Button {} label: { MuesliIcon(.plus, size: size.glyph) }.buttonStyle(.muesliIcon(size: size))
+                                Button {} label: { MuesliIcon(.pencilSimple, size: size.glyph) }.buttonStyle(.muesliIcon(size: size, tone: .raised))
+                                Button {} label: { MuesliIcon(.gearSix, size: size.glyph) }.buttonStyle(.muesliIcon(size: size, tone: .secondary))
+                                Button {} label: { MuesliIcon(.play, size: size.glyph, weight: .state) }.buttonStyle(.muesliIcon(size: size, tone: .primary, shape: .circle))
+                                Button {} label: { MuesliIcon(.x, size: size.glyph) }.buttonStyle(.muesliIcon(size: size)).disabled(true)
+                            }
+                        }
+                    }
+                })
+            },
+            gallery("icon-label", "Icon labels at the three control sizes") { _ in
+                AnyView(VStack(alignment: .leading, spacing: 10) {
+                    ForEach([MuesliIconButtonStyle.Size.compact, .regular, .large], id: \.self) { size in
+                        row("size \(size)") {
+                            Label { Text("Summarize") } icon: { MuesliIcon(.sparkle, size: size.glyph) }
+                                .labelStyle(.muesliIconLabel(size: size))
+                        }
+                    }
+                })
+            },
+            gallery("avatar", "Avatars at row and header sizes") { _ in
+                AnyView(VStack(alignment: .leading, spacing: 10) {
+                    row("row") { HStack(spacing: 8) { ForEach(["Avery Quinn", "Jordan Vale", "Sam Ortega"], id: \.self) { MuesliAvatar(name: $0) } } }
+                    row("header") { MuesliAvatar(name: "Avery Quinn", size: 32, fontSize: 12) }
+                })
+            },
+            gallery("divider", "Dividers: surface and list tone, horizontal and vertical", width: 420) { _ in
+                AnyView(VStack(alignment: .leading, spacing: 10) {
+                    row("surface horizontal") { MuesliDivider().frame(width: 240) }
+                    row("list horizontal") { MuesliDivider(tone: .list).frame(width: 240) }
+                    row("vertical") { HStack(spacing: 12) { Text("One"); MuesliDivider(orientation: .vertical).frame(height: 18); Text("Two") } }
+                })
+            },
+            gallery("key-cap", "Key caps and shortcut hints") { _ in
+                AnyView(VStack(alignment: .leading, spacing: 10) {
+                    row("key cap") { MuesliKeyCap(glyph: "\u{2318}\u{21E7}M") }
+                    row("shortcut hint") { MuesliShortcutHint(shortcut: MuesliShortcut("k", .command)) }
+                })
+            },
+            gallery("shortcut-hint", "Shortcut hints for the Return, Escape and Command-K keys") { _ in
+                AnyView(HStack(spacing: 12) {
+                    MuesliShortcutHint(shortcut: .returnKey)
+                    MuesliShortcutHint(shortcut: .escape)
+                    MuesliShortcutHint(shortcut: MuesliShortcut("k", .command))
+                })
+            },
+            gallery("editor", "Multiline editor chrome: rest, focused and invalid") { _ in
+                AnyView(VStack(alignment: .leading, spacing: 10) {
+                    row("rest") { TextEditor(text: .constant("Draft notes")).frame(height: 44).muesliEditor(isFocused: false) }
+                    row("focused") { TextEditor(text: .constant("Draft notes")).frame(height: 44).muesliEditor(isFocused: true) }
+                    row("invalid") { TextEditor(text: .constant("")).frame(height: 44).muesliEditor(isFocused: false, isInvalid: true) }
+                })
+            },
         ]
     }
 }

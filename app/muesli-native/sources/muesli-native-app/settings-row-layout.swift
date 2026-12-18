@@ -92,7 +92,7 @@ struct SettingsDivider: View {
         if style == .form {
             Rectangle().fill(MuesliTheme.listHairline).frame(height: 1)
         } else {
-            Divider().background(MuesliTheme.surfaceBorder)
+            MuesliDivider()
         }
     }
 }
