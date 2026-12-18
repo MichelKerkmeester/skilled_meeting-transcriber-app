@@ -762,6 +762,9 @@ final class MuesliMenuPanelHost {
         panelWindow.setFrame(windowFrame, display: false)
         let accessibility = MuesliMenuPanelAccessibilityView(frame: NSRect(origin: .zero, size: windowFrame.size))
         accessibility.autoresizingMask = [.width, .height]
+        if request.variant == .context {
+            accessibility.setAccessibilityIdentifier("muesli.itemContextMenu.panel")
+        }
         hosting.frame = NSRect(origin: .zero, size: windowFrame.size)
         hosting.autoresizingMask = [.width, .height]
         hosting.setAccessibilityHidden(true)
