@@ -34,7 +34,7 @@ Preconditions:
 1. Press Command-comma, then click the **Models** tab in the Settings window's toolbar.
 2. Read the list, then type `whisper` in **Search models…**.
 3. Clear the search, open **All categories** and choose **Cleanup**, then choose **All categories** again.
-4. Read the **Dictation** rows: the status pill column before each logo, the model name, the language value chip after the name and the size at the right edge.
+4. Read the **Dictation** rows: the status pill column before each logo, the model name, the Language, Precision or Output value chips after the name where the model exposes them and the size at the right edge.
 5. Click the **Language** chip on the **Whisper** row without selecting the row, and choose **English** in the native menu that opens at the chip.
 6. Click the same **Language** chip and choose **Auto-detect**.
 7. Click the **Parakeet** row, open the **Variant** menu in the pane, read its entries, then choose **Parakeet v3**.
@@ -48,14 +48,14 @@ Preconditions:
 - Step 1: the Settings window shows the **Models** tab, and the list shows **Dictation**, **Live meetings**, **Cleanup** and **Quill** headings. The **Parakeet** row reads **Active** in green and the **Whisper** row reads **Downloaded**.
 - Step 2: only rows with Whisper in their name or description remain.
 - Step 3: only the **Cleanup** group shows, then every group again.
-- Step 4: every status pill shares one column before the logo, every logo and name starts at one x, the **Language** chip follows the name where the model exposes one and the size sits at the right edge.
+- Step 4: every status pill shares one column before the logo, every logo and name starts at one x, the **Language**, **Precision** or **Output** chip follows the name where the model exposes one and the size sits at the right edge.
 - Step 5: the menu opens at the chip with **Auto-detect** checked. The **Whisper** row's **Language** chip reads **English**, the pane still shows **Parakeet** because the chip click did not select or open the row, and the row keeps its place.
 - Step 6: the **Whisper** row's **Language** chip reads **Auto-detect** again.
 - Step 7: the menu lists **Parakeet Unified**, **Parakeet v3**, **Parakeet Redux** and **Parakeet v2**. The pane changes to the **Parakeet v3** size and reads **Not downloaded**, and the action bar names **Download** with the Return key. The row still reads **Active**, because it names the variant in use.
 - Step 8: the pane reads **Active** again.
 - Step 9: the pane shows **Whisper** with **Set Active** and **Delete**, and the panel lists **Set Active**, **Delete…**, **Choose variant…**, **Show category…** and **Check for model updates**.
 - Step 10: an alert appears with **Delete** and **Cancel**. **Cancel** closes it and the **Whisper** row still reads **Downloaded**.
-- Step 11: **Precision** stays on one line beside **Language**, and **Download** is the same height as the pane's other controls.
+- Step 11: **Precision** sits on its own line under **Language**, in the same label column, and **Download** is the same height as the pane's other controls.
 
 ### Evidence
 
@@ -63,8 +63,8 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Pass/Fail Criteria
 
-- PASS when the search and the category menu narrow the list, the status column and chips line up, the **Language** chip changes the setting from the row and reads it back, the **Parakeet** variant menu lists its four variants, the **Precision** label stays on one line with a matching **Download** button, the panel offers the **Whisper** actions and cancelling the delete confirmation leaves the row unchanged.
-- FAIL when a category shows no rows, a chip click selects or opens the model, the Language chip does not read back, a selected model offers no action at all or the precision label wraps. It also fails when **Cancel** removes the model.
+- PASS when the search and the category menu narrow the list, the status column and chips line up, the **Language** chip changes the setting from the row and reads it back, the **Parakeet** variant menu lists its four variants, the **Precision** label sits on its own line under **Language** with a matching **Download** button, the panel offers the **Whisper** actions and cancelling the delete confirmation leaves the row unchanged.
+- FAIL when a category shows no rows, a chip click selects or opens the model, the Language chip does not read back, a selected model offers no action at all or the precision label wraps or leaves its row. It also fails when **Cancel** removes the model.
 
 ### Failure Triage
 
