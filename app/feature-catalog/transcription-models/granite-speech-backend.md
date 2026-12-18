@@ -50,7 +50,7 @@ Measured on this Mac with the Homebrew MLX shader library: Granite transcribed a
 | `muesli-native/sources/muesli-native-app/models.swift` | Shared | line 242: BackendOption.graniteSpeech41 declares the "Granite Speech 4.1" row in the `experimental` list, shown under the "Dictation · Experimental" heading |
 | `muesli-native/sources/muesli-native-app/models.swift` | Shared | line 389: supportsMeetingTranscription accepts the `mlx-speech` backend |
 | `muesli-native/sources/muesli-native-app/transcription-runtime.swift` | Shared | line 2237: transcribeWithMLXSpeech sends the model and a nil language to MLXSpeechTranscriber |
-| `muesli-native/sources/muesli-native-app/models-view.swift` | Handler | line 2530: deleteModelFiles removes the Granite Speech 4.1 cache folder |
+| `muesli-native/sources/muesli-native-app/models-view.swift` | Handler | line 2528: deleteModelFiles removes the Granite Speech 4.1 cache folder |
 | `muesli-native/sources/muesli-native-app/native-file-transcriber.swift` | Shared | line 21: graniteSpeech41 maps `granite-speech-4.1` to the MLX speech backend |
 | `muesli-native/sources/muesli-cli/transcribe-command.swift` | Handler | line 31: graniteSpeech41 accepts `--model granite-speech-4.1` |
 | `muesli-native/Package.swift` | Shared | line 29: mlx pins the mlx-audio-swift package at 0.1.7, the last release that accepts mlx-swift 0.32.3 |

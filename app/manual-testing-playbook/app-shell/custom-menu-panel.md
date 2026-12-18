@@ -47,9 +47,9 @@ Preconditions:
 
 - Step 1: a custom dark panel opens under the status icon on the clicked screen, with the status item shown pressed. The rows are in sentence case and no native macOS menu is drawn.
 - Step 2: the highlight wraps at the ends, the Cleanup model page opens with its back row, Left returns and Escape closes the panel.
-- Step 3: the scope chip opens a List panel with a mark column, the typed prefix moves the highlight, and Return chooses the grouping row and closes the panel.
+- Step 3: the scope chip opens a List panel below it with left edges aligned and a mark column, the typed prefix moves the highlight, and Return chooses the grouping row and closes the panel.
 - Step 4: the context menu opens at the pointer, the meeting row keeps a one point Mist outline while open, and an outside click closes it.
-- Step 5: the setting pop-up shows its current value, the opened list places the chosen row over the trigger with its title aligned, and the new choice is saved.
+- Step 5: the setting pop-ups share the column's right and left edges, the setting pop-up shows its current value, the opened list places the chosen row over the trigger with its title aligned and reaches the trigger's right edge, and the new choice is saved.
 - Step 6: the Export page lists the current document and the full meeting as PDF and Markdown before the save panel opens. The speaker picker and the calendar draw on the same custom floating surface, and no native popover is drawn.
 - Step 7: the calendar highlight moves one day and one month inside the allowed range, Return commits the day and closes the panel.
 - Step 8: the narrow header shows an Actions button with a Command-K key cap and no Export or More actions menu. It opens the same panel as Command-K.
