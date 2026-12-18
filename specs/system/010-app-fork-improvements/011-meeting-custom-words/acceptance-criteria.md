@@ -8,17 +8,17 @@ contextType: "implementation"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/011-meeting-custom-words"
-    last_updated_at: "2026-12-05T13:33:24Z"
-    last_updated_by: "scaffold"
-    recent_action: "Authored the acceptance criteria for this packet"
-    next_safe_action: "Meet, waive or supersede the open criteria"
+    last_updated_at: "2026-12-18T20:00:00Z"
+    last_updated_by: "fixa-lane"
+    recent_action: "Closed in the fixA lane on 2026-12-18"
+    next_safe_action: "Operator: install, in-app check, commit go-ahead"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-011-meeting-custom-words"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 90
     open_questions: []
     answered_questions: []
 ---
@@ -38,7 +38,7 @@ _memory:
 
 **Packet:** system/010-app-fork-improvements/011-meeting-custom-words
 **Level:** 2
-**Status:** Draft
+**Status:** Closed on 2026-12-18 in the fixA lane: every row is Met, the install and the manual checks in the running app deferred to the operator
 **Date:** 2026-12-05
 <!-- /ANCHOR:metadata -->
 
@@ -86,7 +86,7 @@ waiver is treated as an unmet criterion rather than as a pass.
 <!-- ANCHOR:closure -->
 ## 3. CLOSURE STATEMENT
 
-**Closeable:** Yes for the implementation. The install and the user check at install point D and the commit stay with the operator.
+**Closeable:** Yes
 
-All nine rows are Met with observed evidence from 2026-12-06. The whole list printed 740 tests in 33 suites passed and `bash scripts/fork.sh build` ended with its ok line.
+All nine rows are `Met` with observed evidence from 2026-12-06, and the fixA lane closed the one open code item on 2026-12-18: a dictionary replacement that holds an inner line break no longer adds a line to the saved transcript. `applyReporting` now flattens the line breaks in the replacement text to spaces through `transcriptEntry(_:)` (`app/muesli-native/sources/muesli-core/meeting-transcript-dictionary.swift:115,133`), the word itself is untouched so matching is unchanged, and the test `replacementWithInnerLineBreakKeepsTheLineCount` plus the corpus row `line-break-inside-replacement` prove the line count stays equal. The install at point D, the user check in the running app and the commit stay with the operator and stay unticked in `tasks.md`
 <!-- /ANCHOR:closure -->

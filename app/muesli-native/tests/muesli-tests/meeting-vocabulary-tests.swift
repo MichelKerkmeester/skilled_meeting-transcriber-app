@@ -31,6 +31,26 @@ struct MeetingVocabularyTests {
         ))
     }
 
+    @Test("a replacement with an inner line break keeps the line count")
+    func replacementWithInnerLineBreakKeepsTheLineCount() {
+        let text = "[10:00:05] You: we talked to caivex\n[10:00:09] You: yes"
+        for replacement in ["Caivex\nLabs", "Caivex\r\nLabs", "Caivex\rLabs"] {
+            let entries = [CustomWord(word: "caivex", replacement: replacement)]
+            let result = MeetingVocabulary.apply(to: text, customWords: entries)
+            #expect(result.text == "[10:00:05] You: we talked to Caivex Labs\n[10:00:09] You: yes")
+            #expect(result.changedLineCount == 1)
+            #expect(result.text.components(separatedBy: "\n").count == text.components(separatedBy: "\n").count)
+        }
+
+        let live = MeetingVocabulary.liveLine(
+            timestampLabel: "10:00:05",
+            speaker: "You",
+            text: "we talked to caivex",
+            customWords: [CustomWord(word: "caivex", replacement: "Caivex\nLabs")]
+        )
+        #expect(live == "[10:00:05] You: we talked to Caivex Labs")
+    }
+
     @Test("speaker label is never replaced")
     func speakerLabelIsNeverReplaced() {
         let text = "[10:00:05] Speaker 1: the speaker said you\n[10:00:09] You: fine"

@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary"
-description: "Planning state only. Nothing is built yet for this phase."
+description: "The meeting custom-words feature is implemented and wired: saved transcripts, live captions, re-transcription and audio import apply the dictionary line by line. The inner-line-break defect was fixed and the records closed on 2026-12-18 in the fixA lane. Install point D, the user check and the commit go-ahead stay with the operator."
 trigger_phrases:
   - "meeting custom words implementation summary"
 importance_tier: "normal"
@@ -8,10 +8,10 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/011-meeting-custom-words"
-    last_updated_at: "2026-12-05T13:45:00Z"
-    last_updated_by: "plan-author"
-    recent_action: "Planned the phase: spec, plan, tasks, acceptance criteria and decision record written"
-    next_safe_action: "Run /speckit:implement on this phase after phase 010 is committed"
+    last_updated_at: "2026-12-18T20:00:00Z"
+    last_updated_by: "fixa-lane"
+    recent_action: "Closed in the fixA lane on 2026-12-18"
+    next_safe_action: "Operator: install, in-app check, commit go-ahead"
     packet_purpose: "Purpose: A meeting transcript and its live captions show the operator's dictionary spellings, while every step that stitches chunks still reads the engine's own text."
     blockers: []
     key_files:
@@ -24,7 +24,7 @@ _memory:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-011-meeting-custom-words"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 90
     open_questions: []
     answered_questions: []
 ---
@@ -42,7 +42,8 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 011-meeting-custom-words |
-| **Completed** | Implemented on 2026-12-06. Install point D, the user check and the commit are open |
+| **Status** | Closed for implementation on 2026-12-18 in the fixA lane. Install point D, the user check in the running app and the commit and push go-ahead deferred to the operator |
+| **Completed** | Implemented on 2026-12-06, the inner-line-break defect fixed and the records closed on 2026-12-18 in the fixA lane. T030, T031 and T034 stay open with the operator |
 | **Level** | 2 |
 
 <!-- /ANCHOR:metadata -->
@@ -120,12 +121,18 @@ The test file was added first and failed to compile with `cannot find 'MeetingVo
 
 ---
 
+## Closed in the fixA lane (2026-12-18)
+
+The one open code item from the audit of this packet was closed in the fixA lane. REQ-002 and decision D2 say a replacement never changes a line break and the line count stays equal, but a replacement holding an inner newline produced an extra untimestamped line. `applyReporting` in `app/muesli-native/sources/muesli-core/meeting-transcript-dictionary.swift:107` now maps the dictionary through the new private `transcriptEntry(_:)` (`:133`), which flattens `\r\n`, `\n` and `\r` in the replacement text to spaces before matching. The heard word is untouched, so matching is unchanged, and pre-existing line breaks in the transcript body pass through untouched. The test `replacementWithInnerLineBreakKeepsTheLineCount` in `app/muesli-native/tests/muesli-tests/meeting-vocabulary-tests.swift` covers the three newline variants and the live caption line, and the corpus row `line-break-inside-replacement` in `meeting-vocabulary-corpus-tests.swift` now baselines the fixed output. Both suites passed in the fixA gate runs of 2026-12-18, and the strict validation of this folder prints `RESULT: PASSED` after `repair-derived.cjs --apply` refreshed the derived metadata. The later research packet's fix task for this defect (`specs/system/015-dictionary-meeting-vocabulary-research/tasks.md:55`) belongs to that packet and was not edited here.
+
+---
+
 <!-- ANCHOR:limitations -->
 ## Known Limitations
 
 1. **Whisper effect not measured** The prompt is built and bound in tests. Its effect on recognition was not measured, and the operator's meeting model is `parakeet-v3`.
 2. **Install and user check open** Install point D, the user check and the commit wait for the operator.
-3. **Review notes, not fixed** The live caption reads the current dictionary while the saved transcript reads the dictionary taken at the meeting start. Captions replace per segment and the saved text per consolidated line. A replacement with an inner line break adds a line to the saved transcript, as it does in dictation. Only the live path writes the changed line count. The hint trims whitespace only. The line format lives in three places and no test ties them together.
+3. **Review notes, not fixed** The live caption reads the current dictionary while the saved transcript reads the dictionary taken at the meeting start. Captions replace per segment and the saved text per consolidated line. Only the live path writes the changed line count. The hint trims whitespace only. The line format lives in three places and no test ties them together. The inner-line-break note that used to sit in this list is fixed, see the fixA section below
 4. **Review lineage** The planned `cli-pi` lineage on the LLM Gateway failed with a daily usage cap error, so the review ran with two Vibe lineages on the same model.
 
 <!-- /ANCHOR:limitations -->

@@ -112,9 +112,10 @@ public enum MeetingTranscriptDictionary {
         var changedLineCount = 0
         var replacements: [LineReplacement] = []
         let lines = text.split(separator: "\n", omittingEmptySubsequences: false)
+        let entries = customWords.map(transcriptEntry)
         let replacedLines: [String] = lines.enumerated().map { offset, line in
             let (prefix, body) = splitSpeakerPrefix(line)
-            let report = CustomWordMatcher.applyReporting(text: String(body), customWords: customWords)
+            let report = CustomWordMatcher.applyReporting(text: String(body), customWords: entries)
             if report.text != body {
                 changedLineCount += 1
             }
@@ -123,5 +124,21 @@ public enum MeetingTranscriptDictionary {
         }
 
         return Report(text: replacedLines.joined(separator: "\n"), changedLineCount: changedLineCount, replacements: replacements)
+    }
+
+    /// A dictionary entry as the transcript writes it. A replacement that holds a
+    /// line break is flattened to spaces first, because the replacement is written
+    /// into one transcript line and may not add a line of its own. The heard word
+    /// stays as it is, so matching is unchanged.
+    private static func transcriptEntry(_ entry: CustomWord) -> CustomWord {
+        guard let replacement = entry.replacement else { return entry }
+        let flattened = replacement
+            .replacingOccurrences(of: "\r\n", with: " ")
+            .replacingOccurrences(of: "\n", with: " ")
+            .replacingOccurrences(of: "\r", with: " ")
+        guard flattened != replacement else { return entry }
+        var copy = entry
+        copy.replacement = flattened
+        return copy
     }
 }

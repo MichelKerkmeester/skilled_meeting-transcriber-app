@@ -38,7 +38,7 @@
       "directive"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "in_progress",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -48,13 +48,11 @@
       "decision-record.md",
       "implementation-summary.md",
       "scripts/fork.sh",
-      "muesli-app/fork/README.md",
-      "muesli-app/fork/markers.json",
       "references/history-and-open-items.md",
-      "scratch/mutants.txt",
+      "app/muesli-native/tests/muesli-tests/meeting-vocabulary-tests.swift",
       "specs/system/014-competitor-research/research/research.md",
-      "scratch/baseline.txt",
-      "scripts/file_new_meeting.py"
+      "scripts/file_new_meeting.py",
+      "app/muesli-native/sources/muesli-native-app/transcription-runtime.swift"
     ],
     "entities": [
       {
@@ -106,39 +104,27 @@
         "source": "derived"
       },
       {
-        "name": "README.md",
-        "kind": "doc",
-        "path": "muesli-app/fork/README.md",
-        "source": "derived"
-      },
-      {
-        "name": "markers.json",
-        "kind": "config",
-        "path": "muesli-app/fork/markers.json",
-        "source": "derived"
-      },
-      {
         "name": "history-and-open-items.md",
         "kind": "doc",
         "path": "references/history-and-open-items.md",
         "source": "derived"
       },
       {
-        "name": "mutants.txt",
+        "name": "meeting-vocabulary-tests.swift",
         "kind": "file",
-        "path": "scratch/mutants.txt",
-        "source": "derived"
-      },
-      {
-        "name": "baseline.txt",
-        "kind": "file",
-        "path": "scratch/baseline.txt",
+        "path": "app/muesli-native/tests/muesli-tests/meeting-vocabulary-tests.swift",
         "source": "derived"
       },
       {
         "name": "file_new_meeting.py",
         "kind": "file",
         "path": "scripts/file_new_meeting.py",
+        "source": "derived"
+      },
+      {
+        "name": "transcription-runtime.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/transcription-runtime.swift",
         "source": "derived"
       },
       {
@@ -200,11 +186,23 @@
         "kind": "proper_noun",
         "path": "plan.md",
         "source": "derived"
+      },
+      {
+        "name": "Pattern Post",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Key Components",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "Dictation applies the personal dictionary (`TranscriptionRuntime.swift:1539`)",
     "created_at": "2026-12-05T13:33:23Z",
-    "last_save_at": "2026-12-14T19:59:14.215Z",
+    "last_save_at": "2026-12-18T20:02:32.523Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -216,15 +214,16 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:9b8bc1934d918075f3eb85552f121a872409016b02b367f39e346c86a50bb5d6",
+    "source_fingerprint": "sha256:899c30ddeab7f4b796c93b2c900f1b88fdb77a109dcb2cb6e2fe0b58d6cdfc87",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "a7260594031db6401ad82bd7d7c54aa56f8abf658b05a17f44973cac64967278",
+      "spec.md": "8e7f4889cdcd229c9939732a9016846938986ee4560d2e02a40e859100e3464b",
       "plan.md": "9a7d42554877cc9e09580d537fa65ec70932cd127dfd355c59366b26ae0d9148",
-      "tasks.md": "c693bc4dc7ccfd5218dcba5153c62e5cec8698ad5f1e908c2a58181004965d16",
+      "tasks.md": "8b8df66ba204312b7cbd6af19b0686f2cf5e716868e1e388e8647d2c600a45ac",
       "decision-record.md": "d88d3305219cac5fc8439a51dc536d497adb74f32af5ccaacc58579a1241c7e6",
-      "implementation-summary.md": "9239826d96162aece8423a60b7095548a461be2306943b9e1fd5aa0e698493b7"
+      "implementation-summary.md": "f8475616803a45dcd30d14453b8942c438ea6d4825cbf2c0f57073f89448b8d2"
     },
+    "last_active_child_id": null,
     "last_active_at": null
   }
 }
