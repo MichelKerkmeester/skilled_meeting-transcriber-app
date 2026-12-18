@@ -567,28 +567,19 @@ struct FolderBrowserListRowView: View {
     private var meeting: FolderMeetingRow? { row.meeting }
 
     private var displayName: String {
-        if row.item == .all { return "All meetings" }
-        if let folder { return folder.name }
-        if let meeting { return meeting.title }
-        return ""
+        FolderBrowserLogic.listDisplayName(row)
     }
 
     private var latestText: String {
-        guard let folder else { return "" }
-        return FolderBrowserLogic.latestLabel(folder, now: now)
+        FolderBrowserLogic.listLatestText(row, now: now)
     }
 
     private var dateText: String {
-        if let folder {
-            return folder.newestDate.map { FolderBrowserLogic.shortDate($0, now: now) } ?? "None"
-        }
-        guard let meeting, let date = MeetingBrowserLogic.parseDate(meeting.startTime) else { return "" }
-        return FolderBrowserLogic.shortDate(date, now: now)
+        FolderBrowserLogic.listDateText(row, now: now)
     }
 
     private var durationText: String {
-        if let folder { return FolderBrowserLogic.recordedLabel(folder.totalDuration) ?? "" }
-        return MeetingsListFormatting.shortDuration(meeting?.durationSeconds ?? 0) ?? ""
+        FolderBrowserLogic.listDurationText(row)
     }
 
     private var nameCell: some View {

@@ -116,7 +116,7 @@ struct FeedbackCaptureView: View {
                         // Tinted and compact: a media view option below the copy buttons.
                         HStack(spacing: MuesliTheme.spacing8) {
                             Text("Media").accessibilityHidden(true)
-                            MuesliSegmentedSwitch(
+                            MuesliSegmentedControl(
                                 options: ["Screen", "Audio"],
                                 selection: $mode,
                                 accessibilityLabel: "Media",

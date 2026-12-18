@@ -251,6 +251,7 @@ readonly TEST_FILTERS=(
   MuesliTokenTierTests
   DesignTokenExportTests
   DesignSystemManifestTests
+  DesignSystemComponentsTests
   MuesliDarkOnlyAppearanceTests
   MuesliNeutralAccentTests
   MarkdownEditorZoomTests

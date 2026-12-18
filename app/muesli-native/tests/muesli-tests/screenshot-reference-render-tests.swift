@@ -2317,13 +2317,14 @@ enum ComponentCatalog {
                     row("compact off") { Toggle("Compact", isOn: .constant(false)).labelsHidden().toggleStyle(.muesliCompactSwitch) }
                 })
             },
-            gallery("segmented-switch", "Segmented switch: regular, compact, with symbols, tinted, disabled") { _ in
+            gallery("segmented-switch", "Segmented control: regular, compact, with symbols, tinted, disabled, keyed") { _ in
                 AnyView(VStack(alignment: .leading, spacing: 10) {
-                    row("regular") { MuesliSegmentedSwitch(options: ["Notes", "Transcript"], selection: .constant("Notes"), accessibilityLabel: "View", title: { $0 }) }
-                    row("compact") { MuesliSegmentedSwitch(options: ["Day", "Week", "Month"], selection: .constant("Week"), accessibilityLabel: "Range", size: .compact, title: { $0 }) }
-                    row("symbols") { MuesliSegmentedSwitch(options: ["chat", "terminal"], selection: .constant("chat"), accessibilityLabel: "Face", title: { $0.capitalized }, symbol: { $0 == "chat" ? "bubble.left" : "terminal" }) }
-                    row("tinted selection") { MuesliSegmentedSwitch(options: ["Notes", "Live"], selection: .constant("Live"), accessibilityLabel: "Pane", selectedKind: .tinted, title: { $0 }) }
-                    row("disabled") { MuesliSegmentedSwitch(options: ["Notes", "Transcript"], selection: .constant("Notes"), accessibilityLabel: "View", title: { $0 }).disabled(true) }
+                    row("regular") { MuesliSegmentedControl(options: ["Notes", "Transcript"], selection: .constant("Notes"), accessibilityLabel: "View", title: { $0 }) }
+                    row("compact") { MuesliSegmentedControl(options: ["Day", "Week", "Month"], selection: .constant("Week"), accessibilityLabel: "Range", size: .compact, title: { $0 }) }
+                    row("symbols") { MuesliSegmentedControl(options: ["chat", "terminal"], selection: .constant("chat"), accessibilityLabel: "Face", title: { $0.capitalized }, symbol: { $0 == "chat" ? "bubble.left" : "terminal" }) }
+                    row("tinted selection") { MuesliSegmentedControl(options: ["Notes", "Live"], selection: .constant("Live"), accessibilityLabel: "Pane", selectedKind: .tinted, title: { $0 }) }
+                    row("disabled") { MuesliSegmentedControl(options: ["Notes", "Transcript"], selection: .constant("Notes"), accessibilityLabel: "View", title: { $0 }).disabled(true) }
+                    row("keyed") { MuesliSegmentedControl(options: ["Notes", "Transcript"], selection: .constant("Notes"), accessibilityLabel: "Document", style: .keyed, title: { $0 }) }
                 })
             },
             gallery("badge", "Badges in every tone, with a symbol and monospaced") { _ in

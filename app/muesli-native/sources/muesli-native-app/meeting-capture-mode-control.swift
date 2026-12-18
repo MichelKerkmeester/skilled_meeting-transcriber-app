@@ -154,7 +154,7 @@ struct MeetingCaptureModePresentation: Equatable {
 
 // MARK: - 4. VIEW
 /// Two icon segments in a track, the selected one on the tinted plate with its outline, as the
-/// tinted `MuesliSegmentedSwitch` beside it draws. Clicking the other segment switches; clicking
+/// tinted `MuesliSegmentedControl` beside it draws. Clicking the other segment switches, while clicking
 /// the selected one does nothing.
 struct MeetingCaptureModeSwitch: View {
     enum Size {

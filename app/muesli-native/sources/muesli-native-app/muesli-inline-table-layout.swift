@@ -7,6 +7,7 @@
 // header sorting, the sort chip's words, one cell's edit from its first key to save or revert,
 // and the order Tab walks the cells. The views that draw them are in muesli-inline-table.swift.
 // MARK: - 1. IMPORTS
+import AppKit
 import Foundation
 
 // MARK: - 2. METRICS
@@ -40,14 +41,14 @@ enum MuesliSortDirectionStyle: Equatable {
     }
 }
 
-/// One column of an editable table. `fraction` shares out the width the minimums leave, and
-/// `dropOrder` names when the column gives way on a narrow window: the lowest goes first, and a
-/// column without one always shows.
+/// One column of an editable table. Its preferred width comes from the text it shows, not a
+/// tuning fraction, and `dropOrder` names when the column gives way on a narrow window: the
+/// lowest goes first, and a column without one always shows.
 struct MuesliTableColumn<Key: Hashable>: Identifiable, Equatable {
     let key: Key
     let title: String
-    var fraction: CGFloat = 1
-    /// The narrowest the column draws, in points at 100 percent zoom.
+    /// The narrowest the column draws, in points at 100 percent zoom, so a short value stays
+    /// readable. The measured content width wins when it is larger.
     var minWidth: CGFloat = 64
     var dropOrder: Int? = nil
     /// Nil for a column that does not sort.
@@ -70,15 +71,66 @@ struct MuesliTableColumnLayout<Key: Hashable>: Equatable {
     func shows(_ key: Key) -> Bool { widths[key] != nil }
 }
 
-// MARK: - 4. LAYOUT
+// MARK: - 4. MEASUREMENT
+/// Measures the text a table shows at the current zoom. The layout itself stays a pure value:
+/// the view measures the header and every row it draws, then passes the widths in, so the rules
+/// can be tested without a window. The cell font is the Inter face the rows draw with, at the
+/// zoomed point size, so a measurement matches what appears on screen.
+enum MuesliTableMeasurement {
+    /// The width of one run of text in points at the current zoom, for a size in unzoomed points
+    /// on the Raycast scale.
+    static func textWidth(_ text: String, size: CGFloat, weight: NSFont.Weight = .regular) -> CGFloat {
+        guard !text.isEmpty else { return 0 }
+        let font = AppFonts.font(size: size * MuesliTheme.zoom.factor, weight: weight)
+        return ceil((text as NSString).size(withAttributes: [.font: font]).width)
+    }
+
+    /// A column's preferred width in points at the current zoom: the wider of its header label
+    /// and its widest cell, each with the cell inset on both sides, plus any fixed chrome the
+    /// cell draws, such as a disclosure triangle, an icon or a play button. `extra` and the
+    /// depth step are in unzoomed points and follow the zoom. A sortable column leaves room for
+    /// its direction arrow beside the header label.
+    static func preferredWidth(
+        header: String,
+        values: [String],
+        cellSize: CGFloat = MuesliListMetrics.titleSize,
+        cellWeight: NSFont.Weight = .regular,
+        sortable: Bool = false,
+        extra: CGFloat = 0,
+        maxDepth: Int = 0,
+        depthStep: CGFloat = 0
+    ) -> CGFloat {
+        let zoom = MuesliTheme.zoom.factor
+        let inset = 2 * MuesliInlineTableMetrics.cellInset * zoom
+        let arrow = sortable ? (rem(MuesliInlineTableMetrics.columnGap / 2) + MuesliTheme.glyphSmall) : 0
+        let headerWidth = textWidth(header, size: MuesliInlineTableMetrics.headerLabelSize, weight: .medium)
+            + inset + arrow
+        let widest = values.map { textWidth($0, size: cellSize, weight: cellWeight) }.max() ?? 0
+        let cellWidth = widest + inset + extra * zoom + CGFloat(maxDepth) * depthStep * zoom
+        return ceil(max(headerWidth, cellWidth))
+    }
+}
+
+// MARK: - 5. LAYOUT
 enum MuesliInlineTableLayout {
-    /// The columns that fit `tableWidth` and their widths. `scale` is the zoom factor, `rem(1)`,
-    /// so a column gives way at the same unzoomed width at every zoom. Columns drop in their
-    /// `dropOrder` until the rest fit their minimums, and the width left over is shared by fraction.
+    /// The columns that fit `tableWidth` and their widths, laid out from the widths their text
+    /// needs rather than a fixed fraction.
+    ///
+    /// `scale` is the zoom factor, `rem(1)`, so a column gives way at the same unzoomed width at
+    /// every zoom. `measuredWidths` holds each column's preferred content width in points at the
+    /// current zoom, measured from the header and the widest row in the current list. A column
+    /// without a measurement falls back to its minimum.
+    ///
+    /// Columns drop in their `dropOrder` until the rest fit their minimums. Number and date
+    /// columns take their measured width, because a shortened number or date is useless, and the
+    /// rest of the room is shared among the text columns in proportion to their measured need.
+    /// When the total need exceeds the room, width is taken first from the column with the most
+    /// excess over its equal fair share, never below its minimum, so only then does text truncate.
     static func layout<Key: Hashable>(
         _ columns: [MuesliTableColumn<Key>],
         tableWidth: CGFloat,
-        scale: CGFloat = 1
+        scale: CGFloat = 1,
+        measuredWidths: [Key: CGFloat] = [:]
     ) -> MuesliTableColumnLayout<Key> {
         var shown = columns
         let droppable = columns.filter { $0.dropOrder != nil }.sorted { ($0.dropOrder ?? 0) < ($1.dropOrder ?? 0) }
@@ -86,22 +138,104 @@ enum MuesliInlineTableLayout {
             shown.removeAll { $0.key == column.key }
         }
         let inner = max(tableWidth - fixedWidth(shown, scale: scale), 0)
-        let minimums = shown.reduce(0) { $0 + $1.minWidth * scale }
-        let spare = max(inner - minimums, 0)
-        let totalFraction = shown.reduce(0) { $0 + $1.fraction }
-        // Below the narrowest width every column keeps its share of the minimums, so the row
-        // shrinks evenly instead of running off the page.
-        let squeeze = minimums > 0 ? min(inner / minimums, 1) : 1
-        var widths: [Key: CGFloat] = [:]
+        guard !shown.isEmpty else { return MuesliTableColumnLayout(columns: [], widths: [:]) }
+
+        var floors: [Key: CGFloat] = [:]
+        var preferred: [Key: CGFloat] = [:]
         for column in shown {
-            let share = totalFraction > 0 ? spare * column.fraction / totalFraction : 0
-            widths[column.key] = (column.minWidth * scale * squeeze + share).rounded(.down)
+            let floor = column.minWidth * scale
+            floors[column.key] = floor
+            preferred[column.key] = max(measuredWidths[column.key] ?? 0, floor)
         }
-        return MuesliTableColumnLayout(columns: shown, widths: widths)
+        let totalPreferred = preferred.values.reduce(0, +)
+        var widths: [Key: CGFloat] = [:]
+
+        if totalPreferred <= inner {
+            // Everything fits. Number and date columns take their measured width, and the room left
+            // is shared among the text columns in proportion to the width their text needs.
+            let fixedColumns = shown.filter { isFixedWidth($0) }
+            let textColumns = shown.filter { !isFixedWidth($0) }
+            for column in fixedColumns {
+                widths[column.key] = preferred[column.key] ?? 0
+            }
+            let rest = max(inner - fixedColumns.reduce(0) { $0 + (preferred[$1.key] ?? 0) }, 0)
+            let textNeed = textColumns.reduce(0) { $0 + (preferred[$1.key] ?? 0) }
+            if textColumns.isEmpty {
+                // Only number and date columns: they keep their measured width and leave the spare.
+            } else if textNeed <= 0 {
+                for column in textColumns {
+                    widths[column.key] = rest / CGFloat(textColumns.count)
+                }
+            } else {
+                for column in textColumns {
+                    widths[column.key] = rest * (preferred[column.key] ?? 0) / textNeed
+                }
+            }
+        } else {
+            // The need exceeds the room. Take width from the column with the most excess over its
+            // equal fair share first, then from the other columns above their floor, so the
+            // greediest column is the one that truncates.
+            widths = preferred
+            var deficit = totalPreferred - inner
+            let fairShare = inner / CGFloat(shown.count)
+            while deficit > 0.0001 {
+                var pick: Key?
+                var pickExcess: CGFloat = 0
+                for column in shown {
+                    let target = max(fairShare, floors[column.key] ?? 0)
+                    let excess = (widths[column.key] ?? 0) - target
+                    if excess > pickExcess + 0.0001 {
+                        pickExcess = excess
+                        pick = column.key
+                    }
+                }
+                guard let key = pick else { break }
+                let take = min(deficit, pickExcess)
+                widths[key] = (widths[key] ?? 0) - take
+                deficit -= take
+            }
+            while deficit > 0.0001 {
+                var pick: Key?
+                var pickSlack: CGFloat = 0
+                for column in shown {
+                    let slack = (widths[column.key] ?? 0) - (floors[column.key] ?? 0)
+                    if slack > pickSlack + 0.0001 {
+                        pickSlack = slack
+                        pick = column.key
+                    }
+                }
+                guard let key = pick else { break }
+                let take = min(deficit, pickSlack)
+                widths[key] = (widths[key] ?? 0) - take
+                deficit -= take
+            }
+            if deficit > 0.0001 {
+                // The minimums alone exceed the room: every column shrinks in proportion, so the
+                // row stays inside the table instead of running off the page.
+                let total = widths.values.reduce(0, +)
+                if total > 0 {
+                    let squeeze = inner / total
+                    for column in shown {
+                        widths[column.key] = (widths[column.key] ?? 0) * squeeze
+                    }
+                }
+            }
+        }
+
+        var rounded: [Key: CGFloat] = [:]
+        for column in shown {
+            rounded[column.key] = max((widths[column.key] ?? 0).rounded(.down), 0)
+        }
+        return MuesliTableColumnLayout(columns: shown, widths: rounded)
+    }
+
+    /// Number and date columns keep their measured width, while text columns share the remaining room.
+    static func isFixedWidth<Key: Hashable>(_ column: MuesliTableColumn<Key>) -> Bool {
+        column.sortStyle == .number || column.sortStyle == .date
     }
 
     /// The width the insets and the gaps take from a row of `columns`.
-    private static func fixedWidth<Key: Hashable>(_ columns: [MuesliTableColumn<Key>], scale: CGFloat) -> CGFloat {
+    static func fixedWidth<Key: Hashable>(_ columns: [MuesliTableColumn<Key>], scale: CGFloat) -> CGFloat {
         2 * MuesliInlineTableMetrics.horizontalInset * scale
             + CGFloat(max(columns.count - 1, 0)) * MuesliInlineTableMetrics.columnGap * scale
     }

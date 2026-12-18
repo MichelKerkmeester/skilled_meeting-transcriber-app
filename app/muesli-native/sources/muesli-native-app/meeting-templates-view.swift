@@ -1426,7 +1426,7 @@ struct TemplatesPage: View {
         VStack(alignment: .leading, spacing: MuesliTheme.spacing8) {
             MuesliFormSectionHeader("Preview", caption: "No model call, invented sample meeting") {
                 if validLayout != nil {
-                    MuesliSegmentedSwitch(
+                    MuesliSegmentedControl(
                         options: MeetingTemplateSkeleton.fixtures.map(\.id),
                         selection: $previewFixtureID,
                         accessibilityLabel: "Preview fixture",

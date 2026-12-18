@@ -153,7 +153,7 @@ struct InsightsView: View {
 
     private var rangePicker: some View {
         // Tinted: a filter beside the page's primary Share button.
-        MuesliSegmentedSwitch(
+        MuesliSegmentedControl(
             selection: Binding(
                 get: { range },
                 set: { newValue in range = newValue; loadGeneration += 1 }
@@ -261,7 +261,7 @@ struct InsightsView: View {
                 panelTitle("DAILY ACTIVITY", subtitle: metric == .words ? "Words dictated each day" : "Meetings recorded each day")
                 Spacer()
                 // Tinted and compact: a view option in a panel header.
-                MuesliSegmentedSwitch(
+                MuesliSegmentedControl(
                     selection: $metric,
                     accessibilityLabel: "Activity metric",
                     selectedKind: .tinted,

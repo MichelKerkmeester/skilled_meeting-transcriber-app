@@ -30,7 +30,7 @@ struct MeetingChatScopePicker: View {
             // Tinted and compact: a scope filter in a sheet whose Apply button is the primary action.
             HStack(spacing: MuesliTheme.spacing8) {
                 Text("Search").accessibilityHidden(true)
-                MuesliSegmentedSwitch(
+                MuesliSegmentedControl(
                     options: [0, 1, 2],
                     selection: $mode,
                     accessibilityLabel: "Search",

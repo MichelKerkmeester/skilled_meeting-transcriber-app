@@ -100,6 +100,35 @@ struct MuesliInlineTextCell<Focus: Hashable>: View {
     }
 }
 
+// MARK: - 3b. ROOT
+/// The data-driven Root of an editable table: the shared sortable header over the rows a page
+/// supplies, in the order the page gives. The named slots are the header with its sort target
+/// and direction arrow, each row, and the cells the row builder draws from the shared cell
+/// parts (`MuesliInlineTextCell`, `MuesliInlineMeter`, `MuesliTableDisclosure` and
+/// `MuesliTableChildRow`). It sits over the behaviour models in `muesli-inline-table-layout.swift`
+/// and the same column layout every page measures through `MuesliInlineTableLayout.layout`.
+struct MuesliEditableTable<Key: Hashable, Row: Identifiable, RowContent: View>: View {
+    let columns: [MuesliTableColumn<Key>]
+    let layout: MuesliTableColumnLayout<Key>
+    let rows: [Row]
+    /// Room before the first column, such as for the check boxes of marked rows.
+    var leadingInset: CGFloat = 0
+    let activeKey: Key?
+    var ascending: Bool = true
+    var onSort: (Key) -> Void = { _ in }
+    @ViewBuilder let row: (Row) -> RowContent
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            MuesliTableHeader(layout: layout, leadingInset: leadingInset, activeKey: activeKey,
+                              ascending: ascending, onSort: onSort)
+            ForEach(rows) { item in
+                row(item)
+            }
+        }
+    }
+}
+
 // MARK: - 4. HEADER
 /// The column names over a table, 28 points tall on the page surface with the list hairline under
 /// it. A sortable name is a button: a click sorts by it, a second click reverses, and the active

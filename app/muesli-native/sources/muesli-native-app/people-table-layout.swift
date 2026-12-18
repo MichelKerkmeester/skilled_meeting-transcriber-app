@@ -6,6 +6,7 @@
 // the named voices while the unnamed ones stay pinned on top, the rows the table draws with the
 // meetings a person folds out, and what each key does on it.
 // MARK: - 1. IMPORTS
+import AppKit
 import Foundation
 import MuesliCore
 
@@ -61,19 +62,71 @@ enum PeopleTable {
     /// narrow window, as the Dictionary's Tags and Added do, so the name that edits and the voice
     /// that plays stay at every width.
     static let columns: [MuesliTableColumn<PeopleSortKey>] = [
-        MuesliTableColumn(key: .name, title: PeopleSortKey.name.title, fraction: 1.4, minWidth: 170),
-        MuesliTableColumn(key: .email, title: PeopleSortKey.email.title, fraction: 1.3, minWidth: 120, dropOrder: 2),
-        MuesliTableColumn(key: .source, title: PeopleSortKey.source.title, fraction: 0.2, minWidth: 76, dropOrder: 1),
-        MuesliTableColumn(key: .meetings, title: PeopleSortKey.meetings.title, fraction: 0.1, minWidth: 72,
+        MuesliTableColumn(key: .name, title: PeopleSortKey.name.title, minWidth: 170),
+        MuesliTableColumn(key: .email, title: PeopleSortKey.email.title, minWidth: 120, dropOrder: 2),
+        MuesliTableColumn(key: .source, title: PeopleSortKey.source.title, minWidth: 76, dropOrder: 1),
+        MuesliTableColumn(key: .meetings, title: PeopleSortKey.meetings.title, minWidth: 72,
                           dropOrder: 4, sortStyle: .number),
-        MuesliTableColumn(key: .lastMet, title: PeopleSortKey.lastMet.title, fraction: 0.2, minWidth: 88,
+        MuesliTableColumn(key: .lastMet, title: PeopleSortKey.lastMet.title, minWidth: 88,
                           dropOrder: 3, sortStyle: .date),
-        MuesliTableColumn(key: .voice, title: PeopleSortKey.voice.title, fraction: 0.5, minWidth: 104,
+        MuesliTableColumn(key: .voice, title: PeopleSortKey.voice.title, minWidth: 104,
                           sortStyle: .number),
     ]
 
     /// The cells Tab walks: a person has one, the name.
     static let editableColumns: [PeopleSortKey] = [.name]
+
+    /// The preferred width of each column in points at the current zoom, measured from the
+    /// header and every row in the current sections, not only the rows a lazy stack has drawn.
+    static func measuredWidths(for items: [PeopleListItem]) -> [PeopleSortKey: CGFloat] {
+        let sortable: (PeopleSortKey) -> Bool = { key in
+            columns.first { $0.key == key }?.isSortable ?? false
+        }
+        var names: [String] = []
+        var emails: [String] = []
+        var sources: [String] = []
+        var meetings: [String] = []
+        var lastMets: [String] = []
+        var voices: [String] = []
+        for item in items {
+            switch item {
+            case .person(let person):
+                names.append(person.displayName)
+                emails.append(person.email?.isEmpty == false ? (person.email ?? "") : "No email")
+                sources.append(sourceLabel(person.source))
+                meetings.append("\(person.meetingCount)")
+                lastMets.append(lastMetLabel(person.lastHeardAt))
+                voices.append(voiceLabel(person.sampleCount))
+            case .voice(let voice):
+                names.append(unnamedTitle(voice))
+                emails.append(voice.meetingTitle)
+                meetings.append("1")
+                lastMets.append(lastMetLabel(voice.createdAt))
+                voices.append(voiceLabel(1))
+            }
+        }
+        return [
+            .name: MuesliTableMeasurement.preferredWidth(
+                header: PeopleSortKey.name.title, values: names,
+                cellSize: MuesliListMetrics.titleSize, cellWeight: .medium,
+                sortable: sortable(.name), extra: 48),
+            .email: MuesliTableMeasurement.preferredWidth(
+                header: PeopleSortKey.email.title, values: emails,
+                cellSize: MuesliListMetrics.titleSize, sortable: sortable(.email)),
+            .source: MuesliTableMeasurement.preferredWidth(
+                header: PeopleSortKey.source.title, values: sources,
+                cellSize: 11, cellWeight: .medium, sortable: sortable(.source), extra: 12),
+            .meetings: MuesliTableMeasurement.preferredWidth(
+                header: PeopleSortKey.meetings.title, values: meetings,
+                cellSize: MuesliListMetrics.titleSize, sortable: sortable(.meetings)),
+            .lastMet: MuesliTableMeasurement.preferredWidth(
+                header: PeopleSortKey.lastMet.title, values: lastMets,
+                cellSize: MuesliListMetrics.titleSize, sortable: sortable(.lastMet)),
+            .voice: MuesliTableMeasurement.preferredWidth(
+                header: PeopleSortKey.voice.title, values: voices,
+                cellSize: 11, cellWeight: .medium, sortable: sortable(.voice), extra: 64),
+        ]
+    }
 
     /// The rows of people in the chosen order. Names compare without case or accents, an empty
     /// email sorts last in both directions, and a tie falls back to the name and then the id, so

@@ -629,7 +629,7 @@ struct MeetingsView: View {
     private var peopleView: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: MuesliTheme.spacing24) {
-                MuesliSegmentedSwitch(
+                MuesliSegmentedControl(
                     options: [false, true],
                     selection: Binding(get: { chrome.showsPeople }, set: { chrome.showsPeople = $0 }),
                     accessibilityLabel: "Meetings view",
@@ -1734,11 +1734,12 @@ struct MeetingsView: View {
 
     @ViewBuilder
     private func folderListView(context: FolderContext, mainWidth: CGFloat) -> some View {
+        let rows = context.listRows
         let layout = MuesliInlineTableLayout.layout(
             FolderBrowserLogic.listColumns,
             tableWidth: max(mainWidth - rem(16), rem(240)),
-            scale: MuesliTheme.zoom.factor)
-        let rows = context.listRows
+            scale: MuesliTheme.zoom.factor,
+            measuredWidths: FolderBrowserLogic.measuredListWidths(rows: rows, now: context.now))
         let activeColumn = FolderListColumn.allCases.first { $0.sortKey == context.settings.sort.key }
         VStack(spacing: 0) {
             if !context.entries.folders.isEmpty {
@@ -1879,7 +1880,7 @@ struct MeetingsView: View {
     }
 
     private func folderViewSwitch(_ settings: FolderBrowserSettings) -> some View {
-        return MuesliSegmentedSwitch(
+        return MuesliSegmentedControl(
             options: FolderBrowserViewMode.allCases,
             selection: Binding(get: { settings.view }, set: { setFolderView($0) }),
             accessibilityLabel: "View",

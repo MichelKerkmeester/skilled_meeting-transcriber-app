@@ -139,7 +139,11 @@ enum SettingsWindowEscape {
     enum Action: Equatable { case clearQuery, closeWindow }
 
     static func action(query: String) -> Action {
-        query.isEmpty ? .closeWindow : .clearQuery
+        // The clear-then-close rule is the shared search field's own, so it is written once.
+        switch MuesliSearchFieldLogic.escape(text: query) {
+        case .clear: return .clearQuery
+        case .release: return .closeWindow
+        }
     }
 }
 

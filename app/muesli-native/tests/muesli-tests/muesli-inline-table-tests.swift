@@ -12,11 +12,14 @@ struct MuesliInlineTableTests {
     private enum Column: Hashable { case name, note, score, date }
 
     private static let columns: [MuesliTableColumn<Column>] = [
-        MuesliTableColumn(key: .name, title: "Name", fraction: 2, minWidth: 100),
-        MuesliTableColumn(key: .note, title: "Note", fraction: 1, minWidth: 80, dropOrder: 2),
-        MuesliTableColumn(key: .score, title: "Score", fraction: 1, minWidth: 60, sortStyle: .number),
-        MuesliTableColumn(key: .date, title: "Date", fraction: 0, minWidth: 80, dropOrder: 1, sortStyle: .date),
+        MuesliTableColumn(key: .name, title: "Name", minWidth: 100),
+        MuesliTableColumn(key: .note, title: "Note", minWidth: 80, dropOrder: 2),
+        MuesliTableColumn(key: .score, title: "Score", minWidth: 60, sortStyle: .number),
+        MuesliTableColumn(key: .date, title: "Date", minWidth: 80, dropOrder: 1, sortStyle: .date),
     ]
+
+    /// The preferred widths a view would measure at 100 percent, all above their floors.
+    private static let measured: [Column: CGFloat] = [.name: 160, .note: 100, .score: 70, .date: 90]
 
     @Test("Sort choices expose the current column and order and preserve an explicit direction")
     @MainActor
@@ -37,28 +40,28 @@ struct MuesliInlineTableTests {
         #expect(selection == .date && !ascending)
     }
 
-    @Test("A wide table shows every column and shares the spare width by fraction")
-    func wideTableSharesTheSpareWidth() {
-        let layout = MuesliInlineTableLayout.layout(Self.columns, tableWidth: 600)
+    @Test("A wide table gives number and date columns their measured width and shares the rest among text columns by need")
+    func wideTableSharesSpareByNeed() {
+        let layout = MuesliInlineTableLayout.layout(Self.columns, tableWidth: 600, measuredWidths: Self.measured)
         #expect(layout.columns.map(\.key) == [.name, .note, .score, .date])
-        // 600 less two 8 point insets and three 8 point gaps leaves 560, of which the minimums
-        // take 320 and the rest goes 2 : 1 : 1 : 0.
-        #expect(layout.width(.name) == 220)
-        #expect(layout.width(.note) == 140)
-        #expect(layout.width(.score) == 120)
-        #expect(layout.width(.date) == 80)
+        // 600 less two 8 point insets and three 8 point gaps leaves 560. Score and Date keep
+        // their measured 70 and 90, leaving 400 shared between Name and Note by need 160 : 100.
+        #expect(layout.width(.score) == 70)
+        #expect(layout.width(.date) == 90)
+        #expect(layout.width(.name) == 246)
+        #expect(layout.width(.note) == 153)
     }
 
     @Test("A narrow table drops columns in their drop order and never drops one without it")
     func narrowTableDropsInOrder() {
-        let noDate = MuesliInlineTableLayout.layout(Self.columns, tableWidth: 300)
+        let noDate = MuesliInlineTableLayout.layout(Self.columns, tableWidth: 300, measuredWidths: Self.measured)
         #expect(noDate.columns.map(\.key) == [.name, .note, .score])
         #expect(!noDate.shows(.date))
-        let essentials = MuesliInlineTableLayout.layout(Self.columns, tableWidth: 200)
+        let essentials = MuesliInlineTableLayout.layout(Self.columns, tableWidth: 200, measuredWidths: Self.measured)
         #expect(essentials.columns.map(\.key) == [.name, .score])
         // Below the minimums the last columns still show, squeezed evenly, so a cell never
         // runs off the page.
-        let squeezed = MuesliInlineTableLayout.layout(Self.columns, tableWidth: 120)
+        let squeezed = MuesliInlineTableLayout.layout(Self.columns, tableWidth: 120, measuredWidths: Self.measured)
         #expect(squeezed.columns.map(\.key) == [.name, .score])
         let total = (squeezed.width(.name) ?? 0) + (squeezed.width(.score) ?? 0)
         #expect(total <= 120 - 2 * 8 - 8)
@@ -66,10 +69,83 @@ struct MuesliInlineTableTests {
 
     @Test("Columns give way at the same unzoomed width at every zoom")
     func zoomScalesTheBreakpoints() {
-        let atDouble = MuesliInlineTableLayout.layout(Self.columns, tableWidth: 600, scale: 2)
-        let atNormal = MuesliInlineTableLayout.layout(Self.columns, tableWidth: 300, scale: 1)
+        let doubled = Self.measured.mapValues { $0 * 2 }
+        let atDouble = MuesliInlineTableLayout.layout(Self.columns, tableWidth: 600, scale: 2, measuredWidths: doubled)
+        let atNormal = MuesliInlineTableLayout.layout(Self.columns, tableWidth: 300, scale: 1, measuredWidths: Self.measured)
         #expect(atDouble.columns.map(\.key) == atNormal.columns.map(\.key))
         #expect(atDouble.width(.name) == (atNormal.width(.name) ?? 0) * 2)
+        #expect(atDouble.width(.note) == (atNormal.width(.note) ?? 0) * 2)
+    }
+
+    @Test("A short-name folder list gives Latest the spare room")
+    func shortFolderNamesGiveLatestTheRoom() {
+        let measured: [FolderListColumn: CGFloat] = [
+            .name: 195, .latest: 230, .lastMeeting: 96, .meetings: 66, .recorded: 68, .people: 52,
+        ]
+        let layout = MuesliInlineTableLayout.layout(FolderBrowserLogic.listColumns, tableWidth: 1000,
+                                                    measuredWidths: measured)
+        #expect(layout.shows(.name) && layout.shows(.latest))
+        #expect((layout.width(.latest) ?? 0) > (layout.width(.name) ?? 0))
+        #expect((layout.width(.latest) ?? 0) >= 230)
+        #expect((layout.width(.name) ?? 0) >= 195)
+    }
+
+    @Test("A long-title meeting list keeps Name readable")
+    func longTitleMeetingListKeepsNameReadable() {
+        let measured: [FolderListColumn: CGFloat] = [
+            .name: 520, .latest: 200, .lastMeeting: 96, .meetings: 66, .recorded: 68, .people: 52,
+        ]
+        let layout = MuesliInlineTableLayout.layout(FolderBrowserLogic.listColumns, tableWidth: 1000,
+                                                    measuredWidths: measured)
+        #expect(layout.columns.map(\.key) == FolderListColumn.allCases)
+        #expect((layout.width(.name) ?? 0) >= 400)
+        #expect((layout.width(.name) ?? 0) > (layout.width(.latest) ?? 0))
+        #expect((layout.width(.latest) ?? 0) == 200)
+    }
+
+    @Test("Columns never exceed the table width at any width or zoom")
+    func columnsNeverExceedTableWidth() {
+        for width in [120.0, 300.0, 480.0, 680.0, 900.0, 1225.0] as [CGFloat] {
+            for scale in [1.0, 2.0] as [CGFloat] {
+                let measured = Self.measured.mapValues { $0 * scale }
+                let layout = MuesliInlineTableLayout.layout(Self.columns, tableWidth: width, scale: scale,
+                                                            measuredWidths: measured)
+                let total = layout.columns.reduce(0) { $0 + (layout.width($1.key) ?? 0) }
+                let fixed = MuesliInlineTableLayout.fixedWidth(layout.columns, scale: scale)
+                #expect(total + fixed <= width + 0.001, "width \(width) scale \(scale)")
+            }
+        }
+    }
+
+    @Test("Drop order holds at narrow widths and at two zoom factors")
+    func dropOrderHoldsAtTwoZoomFactors() {
+        let atNormal = MuesliInlineTableLayout.layout(FolderBrowserLogic.listColumns, tableWidth: 560,
+                                                      measuredWidths: [.name: 400, .latest: 320, .lastMeeting: 120,
+                                                                        .meetings: 70, .recorded: 72, .people: 60])
+        let doubled: [FolderListColumn: CGFloat] = [.name: 800, .latest: 640, .lastMeeting: 240,
+                                                    .meetings: 140, .recorded: 144, .people: 120]
+        let atDouble = MuesliInlineTableLayout.layout(FolderBrowserLogic.listColumns, tableWidth: 1120, scale: 2,
+                                                      measuredWidths: doubled)
+        #expect(atNormal.columns.map(\.key) == atDouble.columns.map(\.key))
+        #expect(!atNormal.shows(.recorded))
+        #expect(atNormal.shows(.name) && atNormal.shows(.latest))
+        let total = atNormal.columns.reduce(0) { $0 + (atNormal.width($1.key) ?? 0) }
+        #expect(total + MuesliInlineTableLayout.fixedWidth(atNormal.columns, scale: 1) <= 560)
+    }
+
+    @Test("When the need exceeds the room the column most over its fair share gives way first")
+    func truncationTakesFromTheWidestFirst() {
+        let columns: [MuesliTableColumn<Column>] = [
+            MuesliTableColumn(key: .name, title: "Name", minWidth: 50),
+            MuesliTableColumn(key: .note, title: "Note", minWidth: 60),
+            MuesliTableColumn(key: .score, title: "Score", minWidth: 60),
+        ]
+        // 332 less two 8 point insets and two 8 point gaps leaves 300, and the need is 420.
+        let layout = MuesliInlineTableLayout.layout(columns, tableWidth: 332,
+                                                    measuredWidths: [.name: 300, .note: 60, .score: 60])
+        #expect(layout.width(.name) == 180)
+        #expect(layout.width(.note) == 60)
+        #expect(layout.width(.score) == 60)
     }
 
     @Test("A header click sorts by its column; a second click reverses; a new column starts its own way")

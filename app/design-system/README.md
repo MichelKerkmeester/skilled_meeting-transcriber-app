@@ -617,7 +617,7 @@ When every field of an item should show and change where it sits, a page draws a
 - **Cells.** Plain text at rest. On a hovered row each editable cell draws a 1pt `listBorder` hairline, and the cell holding the keyboard draws the field well: `backgroundRaised` with a 1pt `borderStrong` edge at `cornerMedium`. The 8pt inner inset is the same in all three states, so text never moves. Every cell is a native field, so dictation, paste, input methods and undo work in it.
 - **Sort chip.** The search bar's scope chip look, reading "Sort: Heard as, A to Z", with the sortable columns and the two directions, for the keyboard and for anyone who does not see the arrow.
 - **Meter.** A 36 by 4pt capsule, a `surfacePrimary` track and a `textSecondary` fill. It carries no hue.
-- **Widths.** Columns are fractions of the width over a minimum in unzoomed points. A column with a drop order gives way first in a narrow window, at the same unzoomed width at every zoom, and the editable cells always show.
+- **Widths.** Columns are content-aware, as CSS automatic table layout and NSTableView content-fit sizing are: each column is measured from its header label and the widest visible cell at the current zoom, number and date columns keep their measured width, and the remaining room is shared among the text columns in proportion to their measured need. Truncation happens only when the total need exceeds the room, and then width is taken first from the column with the most excess over its fair share. A column keeps `minWidth` as a floor for readability, and a column with a `dropOrder` gives way first in a narrow window at the same unzoomed width at every zoom, so the editable cells always show. Reference: [MDN's CSS table layout](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_table/Table_layout) and Apple's [NSTableView](https://developer.apple.com/documentation/appkit/nstableview).
 - **Keys.** Tab and Shift-Tab walk the editable cells, then the next row. Return or leaving a cell saves it, Escape reverts typed text and a second Escape leaves the cell. With no cell focused the arrows move rows and Return focuses the selected row's first cell. A table may also take Space and the side arrows while its search is empty, as People does to play a voice and to fold a row: `muesliKeyMonitor(fieldTakesSpace:takesSideArrows:)` hands them over only then, so a query keeps its caret keys.
 - **Pinned group.** `MuesliTableGroupHeader`: a 28pt line with the title in 11 semibold capitals, the count and an optional note, on the `listHairline` rule. A group that waits on the reader stays above the sort and takes `warningText` with a 6pt dot, so the state never rests on the hue alone (People: "Needs a name"). Any other group reads `textTertiary`. Reference: React Aria `TreeSection` and `TreeHeader` (`react-aria-components/src/Tree.tsx`) and `ListBoxSection` (`ListBox.tsx`), a titled section inside one collection that keyboard and VoiceOver walk as a header.
 - **Disclosure and child rows.** `MuesliTableDisclosure`: a 9pt bold chevron in `textTertiary` in a 16pt slot, turned down while open. `MuesliTableChildRow`: a 36pt row indented past the parent's triangle and leading mark, its title in `textSecondary`, a trailing value in the metadata ink, and the hover plate. People folds a person's meetings out this way, as Finder opens a folder in list view. Reference: React Aria Table's expandable rows (`expandedKeys` in `react-aria-components/src/Table.tsx`) for the parent and child rows, and React Aria `Disclosure` (`Disclosure.tsx`) with Radix `Collapsible` for the trigger's expanded state and label. Untitled UI Table has no nested rows, so its anatomy covers only the row and cell.
@@ -666,7 +666,7 @@ The Meetings page is one Finder-style browser that merges the old Date and Folde
 - **Header.** One 40 point row, the [Path bar](#path-bar): back, forward, the full path, the count and recorded time, the icon-size slider in icon view and the view switch. Nothing is drawn at the foot of the browser except the action hint bar. Type-to-select, arrows, Return or Command-Down to open, Command-Up for the enclosing place, Command-[ and Command-] for back and forward.
 - **Up next line.** At All meetings with no search and no person filter, the Today band folds to one 56 point line above the day groups: the next event, how many more are on today, and its Join or Add to meetings action with Command-T. Its context menu holds the event's capture mode and the rest of its actions.
 - **Person filter.** Meetings with a person filters the browser in place and shows a removable chip with the person's name beside the search field. Clearing the filters removes it.
-- **No native dropdowns.** The view switch is the segmented switch with icon-only segments and their `accessibilityTitle`. The sort chip, the scope chip, every path-bar part and the person card open the Menu panel through the shared anchored presenter.
+- **No native dropdowns.** The view switch is the segmented control with icon-only segments and their `accessibilityTitle`. The sort chip, the scope chip, every path-bar part and the person card open the Menu panel through the shared anchored presenter.
 
 ### Limited Liquid Glass prototype
 
@@ -695,7 +695,7 @@ identity. Older configurations continue to use their existing local data.
 
 [`components.json`](./components.json) is the one list of shared components. Each entry names the component as a designer would, its tier, its Swift type and file, its variant axes, its slots and parts, its behaviour model and its README and HTML entries. A component is one of two tiers. Tier 1 is a single configurable component whose enums are its variants, such as Button and Badge. Tier 2 is a collection or an overlay: a tested behaviour model plus a data-driven Root with named slots, such as the Menu panel and the editable table. An axis's values are the Figma variant property values, its property name is the Swift parameter name, and a slot name is the Figma layer name. Read the manifest before building a view: reuse a listed component, and add a new shared one to the manifest with its entry.
 
-`DesignSystemManifestTests` checks the manifest against the code and these docs. Parity checks that each Swift type, part and model exists, that each axis lists exactly its enum's cases, and that each README and HTML anchor resolves. The unlisted check finds a shared `Muesli` view that the manifest does not name. Both run in report mode for now: they print their findings and pass, because many components have no entry yet. A later change turns them into failures once the entries are written.
+`DesignSystemManifestTests` checks the manifest against the code and these docs. Parity checks that each Swift type, part and model exists, that each axis lists exactly its enum's cases, and that each README and HTML anchor resolves. The unlisted check finds a shared `Muesli` view that the manifest does not name. Both are enforced: any finding fails the gate, so a new shared view, a missing entry or a drifted axis cannot ship unnoticed.
 
 Each entry follows [`component-entry-template.md`](./component-entry-template.md): Anatomy, Variants and sizes, States, Keyboard and accessibility, and Usage. The designer owns the first four. Badge below is the worked example.
 
@@ -770,25 +770,25 @@ A Phosphor glyph for an SF Symbol name that comes from stored data, an imported 
 
 Swift: `MuesliStoredIcon(symbol:size:weight:label:)` in `muesli-icon.swift`, with `MuesliGlyphTranslation.descriptor(for:)` in `muesli-glyph-translation.swift` and `MuesliGlyphImage` for AppKit.
 
-#### Segmented switch
+#### Segmented control
 
-A row of two or three mutually exclusive choices, such as the folder browser's Icons, List and Columns. Tier 1, a single component. Follows [Untitled UI's Button group](https://www.untitledui.com/react/components/button-groups) for the anatomy (a track holding the items, each with an optional leading icon and a label, icon-only items padded square) and [React Aria's ToggleButtonGroup](https://react-spectrum.adobe.com/react-aria/ToggleButtonGroup.html), which Untitled UI builds on, for single selection that cannot be emptied and the rule that an icon-only item carries its own accessible name.
+A row of two or three mutually exclusive choices, such as the folder browser's Icons, List and Columns or the settings window's toolbar. Tier 1, a single configurable component with two styles. Follows [Untitled UI's Button group](https://www.untitledui.com/react/components/button-groups) for the anatomy (a track holding the items, each with an optional leading icon and a label, icon-only items padded square), [React Aria's ToggleButtonGroup](https://react-spectrum.adobe.com/react-aria/ToggleButtonGroup.html) for single selection that cannot be emptied and the rule that an icon-only item carries its own accessible name, [Ark UI's Segment Group](https://ark-ui.com/react/docs/components/segment-group) for the radio group part model (Root, Item, Label, Indicator), and [Mantine's SegmentedControl](https://mantine.dev/core/segmented-control/) for the data-driven segments and the indicator that slides between them.
 
-**Anatomy.** Three slots, the same names as the `slots` list: `segments` is the track that groups the buttons, `segment icon` is an optional 12 point glyph and `segment label` is the 12 point semibold title. An icon-only segment draws no label and names itself through `accessibilityTitle`, which VoiceOver reads and the hover tooltip shows.
+**Anatomy.** Five slots, the same names as the `slots` list: `segments` is the track that groups the buttons, `segment icon` is an optional 12 point glyph, `segment label` is the 12 point label, `key cap` is the optional shortcut hint in the keyed style, and `indicator` is the sliding chosen plate. An icon-only segment draws no label and names itself through `accessibilityTitle`, which VoiceOver reads and the hover tooltip shows. In the switch style the track is `surfacePrimary` at `cornerSmall`, and the chosen segment draws its button kind. In the keyed style the track is `backgroundRaised` at corner 7 with a `listBorder` edge, and the chosen segment sits on an `accent` plate with `onAccent` ink.
 
-**Variants and sizes.** Two axes. `size` has `regular` and `compact`, 30 and 24 points high. `selectedKind` is the button kind the chosen segment takes: `primary`, `recording`, `secondary`, `raised`, `tinted`, `destructive`, `destructiveTinted` or `quiet`. The folder browser uses `compact` and `tinted`. The other segments rest on the `quiet` kind.
+**Variants and sizes.** Three axes. `style` has `switch` (forms and toolbars) and `keyed` (page headers with key caps). `size` has `regular` and `compact`, 30 and 24 points high in the switch style. `selectedKind` is the button kind the chosen switch segment takes: `primary`, `recording`, `secondary`, `raised`, `tinted`, `destructive`, `destructiveTinted` or `quiet`. The keyed style draws its own accent plate. The folder browser uses `compact` and `tinted`. The other segments rest on the `quiet` kind.
 
-**States.** Rest, hover, pressed, focused and disabled come from the shared button style. The chosen segment takes its kind, and a `tinted` choice adds the selection outline so the state never rests on the tint alone. One label weight serves both states, so choosing never shifts a segment's width.
+**States.** Rest, hover, pressed, focused, selected and disabled come from the shared button style in the switch style. The chosen segment takes its kind, and a `tinted` choice adds the selection outline so the state never rests on the tint alone. One label weight serves both states, so choosing never shifts a segment's width. The keyed style slides its indicator between segments and honours Reduce Motion. Disabled segments draw in `textTertiary`.
 
-**Keyboard and accessibility.** Maps to the WAI-ARIA radio group in single selection. Each segment is a native button, so Tab reaches it and Space or Return chooses it, where React Aria moves between items with the arrows. VoiceOver reads the group label, then each segment's name with the selected trait on the chosen one. A page may add keys, as the folder browser does with Control-Command-1, 2 and 3.
+**Keyboard and accessibility.** Maps to the WAI-ARIA radio group in single selection. The arrows move to the adjacent segment and choose it, wrapping at the ends, and Home and End jump to the first and last. Each segment is a Button, so Tab reaches it and Space or Return chooses it, as React Aria's radio group and Ark's segment group behave. VoiceOver reads the group label, then each segment's name with the selected trait on the chosen one. A page may add keys, as the folder browser does with Control-Command-1, 2 and 3.
 
 **Usage.**
 
 - Use it for two or three views or modes that switch in place.
-- Use `MuesliKeyedSegments` where each segment shows its own key cap.
+- Use the `keyed` style where each segment shows its own key cap on a page header.
 - Use the Menu panel through `MuesliMenuButton` for four or more choices.
 
-Swift: `MuesliSegmentedSwitch(options:selection:accessibilityLabel:selectedKind:size:title:symbol:accessibilityTitle:)` in `muesli-segmented-switch.swift`.
+Swift: `MuesliSegmentedControl(options:selection:accessibilityLabel:selectedKind:size:style:title:symbol:shortcut:accessibilityTitle:)` in `muesli-segmented-control.swift`, with the radio group model `MuesliSegmentedControlLogic`.
 
 #### Tile grid
 
@@ -814,24 +814,25 @@ Swift: `MuesliTileGrid(items:selection:columns:itemWidth:spacing:rowSpacing:acce
 
 #### Slider
 
-The folder browser's icon-size control: a short track whose thumb snaps to a small ordered set of steps. Tier 1, a single component. Follows [Untitled UI's Slider](https://www.untitledui.com/react/components/sliders) for the track, fill and thumb anatomy, and [React Aria's Slider](https://react-spectrum.adobe.com/react-aria/Slider.html), which Untitled UI builds on, for the part split (`SliderTrack` and `SliderThumb`, here the shared `MuesliSliderTrack`), the four arrow keys with Home and End, and a value read in words, in the app's own tokens.
+The shared slider, in a step form and a range form. The step form is the folder browser's icon-size control: a short track whose thumb snaps to a small ordered set of steps. The range form is the Dictionary's matching threshold: a continuous value between bounds, with optional named marks at the presets. Tier 1, a single component. Follows [Untitled UI's Slider](https://www.untitledui.com/react/components/sliders) for the track, fill and thumb anatomy, [React Aria's Slider](https://react-spectrum.adobe.com/react-aria/Slider.html), which Untitled UI builds on, for the part split (`SliderTrack` and `SliderThumb`, here the shared `MuesliSliderTrack`), the arrow keys with Home and End, and a value read in words, and [Mantine's Slider](https://mantine.dev/core/slider/) for marks at the preset points, in the app's own tokens.
 
-**Anatomy.** The track part, `MuesliSliderTrack`, is the same one the stepped slider draws: a 4 point `surfacePrimary` track capsule, a `textSecondary` fill from the start to the thumb, a 4 point mark at each step in `textSecondary` once the thumb has passed it and `borderStrong` beyond it, and a 14 point `textPrimary` thumb with a `borderStrong` hairline that turns into a 2 point `accentText` ring while the slider holds the keyboard. Small 4 and 8 point `textTertiary` dots at the ends show the range.
+**Anatomy.** The track part, `MuesliSliderTrack` in the step form and the continuous track in the range form, is a 4 point `surfacePrimary` capsule, a `textSecondary` fill from the start to the thumb, a 4 point mark at each step or named preset in `textSecondary` once passed and `borderStrong` beyond it, and a 14 point thumb with a `borderStrong` hairline that turns into a 2 point `accentText` ring while the slider holds the keyboard. Small 4 and 8 point `textTertiary` dots at the ends show the range.
 
-**Variants and sizes.** One axis-less control in one size, with the track 96 points wide at 100 percent zoom. The steps come from the page's value list, such as the three `FolderIconSize` cases.
+**Variants and sizes.** One axis-less control in one size, with the track 96 points wide in the step form and the caller's width in the range form, 228 points by default. The steps come from the page's value list, such as the three `FolderIconSize` cases. The range form takes bounds, a step of 0.01 by default, and optional `MuesliSliderMark` values such as the Loose, Default and Strict threshold presets.
 
-**States.** Rest, dragging, where the thumb follows the pointer to the nearest step, and keyboard focus, which draws the ring. It never takes a selected, disabled or invalid state here.
+**States.** Rest, dragging, where the thumb follows the pointer to the nearest step or value, and keyboard focus, which draws the ring. It never takes a selected, disabled or invalid state.
 
-**Keyboard and accessibility.** Maps to the WAI-ARIA slider pattern with discrete stops: Left and Down step down, Right and Up step up, Home and End jump to the ends, and a drag or click anywhere on the track picks the nearest step. VoiceOver reads the label and the current step value, such as "Icon size, Medium", and adjusts it with increment and decrement. The app gives it no keyboard shortcut, because Command-Plus and Command-Minus zoom the window.
+**Keyboard and accessibility.** Maps to the WAI-ARIA slider pattern with discrete stops or a continuous range. Left and Down step down, Right and Up step up, Home and End jump to the ends, and a drag or click anywhere on the track picks the nearest step or value. VoiceOver reads the label and the current step or the value with its band, such as "Icon size, Medium" or "Matching threshold, 85%, Default", and adjusts it with increment and decrement. The app gives it no keyboard shortcut, because Command-Plus and Command-Minus zoom the window.
 
 **Usage.**
 
-- Use it for a small ordered choice beside a toolbar or status bar, such as the icon size.
-- Use `MuesliSteppedSlider` in a settings form where a label and a named value sit beside the track. Both draw `MuesliSliderTrack`, so a change to the track reaches both.
+- Use the step form for a small ordered choice beside a toolbar or status bar, such as the icon size.
+- Use the range form with marks for a bounded value with presets, such as the Dictionary matching threshold.
+- Use `MuesliSteppedSlider` in a settings form where a label and a named value sit beside the track. It draws the same `MuesliSliderTrack`, so a change to the track reaches every slider.
 - A page that also routes arrows, such as the folder browser, gives them to the slider while `onFocusChange` reports it holds the keyboard. A slider that leaves the screen reports losing it.
 - Use a filter chip for an on-or-off choice.
 
-Swift: `MuesliSlider(values:selection:label:valueLabel:trackWidth:)` in `muesli-slider.swift`.
+Swift: `MuesliSlider(values:selection:label:valueLabel:trackWidth:)` and `MuesliSlider(value:in:marks:label:valueLabel:step:trackWidth:)` in `muesli-slider.swift`.
 
 #### Sort chip
 
@@ -984,7 +985,7 @@ Swift: `MuesliActionPanel(pageTitle:sections:selectedID:query:...)` in `muesli-l
 
 #### Pop-up button
 
-The closed choice control that shows its current value and opens a radio list with the chosen row over the trigger. Tier 1, a single configurable component. Follows Untitled UI's Select trigger and React Aria's Select with a button trigger, with Base UI's Select placement logic.
+The closed choice control that shows its current value and opens a radio list with the chosen row over the trigger. Tier 2, a behaviour model and a Root with named slots. Follows Untitled UI's Select trigger and React Aria's Select with a button trigger, with Base UI's Select placement logic.
 
 **Anatomy.** Four slots: `label` (the current choice, Inter 13 regular `textPrimary`, tail truncation, 10 point leading padding), `indicator` (`caretUpDown` at 9 points in `textTertiary`, trailing padding 8), `mark column` and `row` inside the opened List variant. The closed control is 28 points high at corner 7, `surfacePrimary` `#201C19` fill, 1 point `listBorder` edge and the 7 percent top highlight. It fills the width its row offers, so every pop-up in a settings column shares the column's edge, or takes the caller's fixed width.
 
@@ -1006,7 +1007,7 @@ Swift: `MuesliPopUpButton(itemID:label:choices:selectedIndex:width:isEnabled:div
 
 #### Pull-down button
 
-The trigger that opens a List variant below itself and shows its action or filter. Tier 1, a single configurable component. Follows Untitled UI's Dropdown trigger (Button, Dropdown, Menu, Section, SectionHeader, Item, Separator) and React Aria's MenuTrigger.
+The trigger that opens a List variant below itself and shows its action or filter. Tier 2, a behaviour model and a Root with named slots. Follows Untitled UI's Dropdown trigger (Button, Dropdown, Menu, Section, SectionHeader, Item, Separator) and React Aria's MenuTrigger.
 
 **Anatomy.** `label` (the caller's text, chip or icon only button) and an optional `indicator` (`caretDown` at 8 points in `textTertiary`, only when the label has no glyph of its own). The `muesliMenuButton` modifier wraps any custom label, `MuesliMenuTrigger` is the generic form and `MuesliMenuButton` is the plain text label in a Muesli button kind.
 
@@ -1133,6 +1134,589 @@ The reusable interaction layer that closes an in-window overlay when the person 
 - Do not add a second outside-click gesture on the scrim. The layer owns dismissal.
 
 Swift: `MuesliOverlayDismissLayer(isActive:triggers:protectedFrame:onDismiss:)` in `muesli-overlay-dismiss-layer.swift`, with `MuesliOverlayDismissTrigger` and `MuesliOverlayDismissGeometry`.
+
+#### Button
+
+The action control every page and sheet uses, from the one main action of a dialog to a quiet bar action. Tier 1, a single configurable button style. Follows [Untitled UI's Buttons](https://www.untitledui.com/react/components/buttons) for the kind list, the leading icon slot and the rule that one surface has one primary action, and [shadcn/ui's Button](https://ui.shadcn.com/docs/components/button) for the variant and size split kept as one kind axis in the app's own tokens.
+
+**Anatomy.** Two slots in drawing order: an optional leading icon (a Phosphor glyph at `glyphSmall` inside the label) and the label. The label keeps its own padding and typography, and the style owns the fill, border, foreground and full-shape hit area, so the visible padding is clickable. Every kind draws at the shared control height, 28 points at 100 percent, with at least a 28 point hit region.
+
+**Variants and sizes.** Three axes. `kind` has `primary`, `recording`, `secondary`, `raised`, `tinted`, `destructive`, `destructiveTinted` and `quiet`. `shape` has `rounded`, `capsule` and `circle` through `MuesliControlShape.Form`. `state` has `rest`, `highlighted`, `pressed` and `disabled`. Primary, recording and success are lifted with a lower lip and an inset rim, secondary and raised carry a neutral edge, tinted carries a softer accent rim, and quiet, destructive and destructiveTinted stay flat. There is one size, so two actions beside each other always weigh the same.
+
+**States.** Rest, hover, pressed, keyboard focus and disabled are all read from one state record. Hover and keyboard focus raise one flat color step and press a second. Quiet controls show hover and press as neutral fills, never outlines, and only keyboard focus draws a 2 point ring. Disabled controls render once, flat, as `surfacePrimary` with `textTertiary` and no extra opacity. A label's weight never changes with selection.
+
+**Keyboard and accessibility.** Maps to the native button role, with Space or Return running the action and the platform focus ring replaced by the shared 2 point `accentText` ring. VoiceOver reads the label, the button trait and the disabled state. An icon-only control carries its own accessibility label and help text, because a decorative glyph is hidden from VoiceOver. The action never waits for the press animation, and Reduce Motion removes the scale and color fades while keeping the instant state change.
+
+**Usage.**
+
+- Use `.muesli(.primary)` for the one main action of a surface, and `.secondary` or `.quiet` for the others.
+- Use `.tinted` with `shape: .capsule` for an on filter chip, and `.quiet` when it is off.
+- Use `MuesliTextButton` for a text-only action with no chrome of its own.
+- Use `MuesliMenuButton` or `MuesliPopUpButton` for anything that opens a menu, never a native dropdown.
+
+Swift: `MuesliButtonStyle(kind:shape:)` through `.muesli(_:shape:)` in `muesli-control-styles.swift`.
+
+#### Floating glass button
+
+The sidebar collapse and expand control on macOS 26 and later, the one place the app adopts native Liquid Glass. Tier 1, a single button style. Follows [Untitled UI's Buttons](https://www.untitledui.com/react/components/buttons) for the button label slot and reserved hit area, with the glass treatment coming from the platform rather than from web styling.
+
+**Anatomy.** One slot, the `label`, a single Phosphor glyph at `glyphMedium` in `textTertiary` inside a 26 point square target. The sidebar toggle is its only caller.
+
+**Variants and sizes.** One axis, `shape`, with the same `rounded`, `capsule` and `circle` forms as Button, drawn at the native regular glass size. One size on purpose, so the sidebar toggle keeps its exact dimensions and focus ring.
+
+**States.** Rest, hover and pressed use native glass reactions. Disabled, Reduce Transparency, Increase Contrast and macOS before 26 fall back to the solid raised style with the shared button states. It never uses a custom bevel, blur or layered shadow behind native glass.
+
+**Keyboard and accessibility.** The native button role with Space or Return activation and the shared focus ring, exactly as Button. VoiceOver reads the sidebar toggle's own label, "Hide sidebar" or "Show sidebar", and its tooltip adds the Control-Command-S key. The glyph is hidden and the label names the action.
+
+**Usage.**
+
+- Use it only for the sidebar collapse and expand toggle on macOS 26 and later.
+- Use `.raised` Button where the glass is unavailable or the surface is not a navigation affordance.
+- Do not place it on reading surfaces, list rows or the chat editor.
+
+Swift: `MuesliFloatingGlassButtonStyle` through `.muesliFloatingGlass()` in `muesli-control-styles.swift`.
+
+#### Text button
+
+The shared text-only action, used where a plain word or phrase is the whole control. Tier 1, a single component with no axes. Follows [Untitled UI's Buttons](https://www.untitledui.com/react/components/buttons) in its link and tertiary button roles for a low-emphasis action, and [shadcn/ui's Button](https://ui.shadcn.com/docs/components/button) for keeping the label as the only slot.
+
+**Anatomy.** One slot, the `label`, in the callout size and the caller's ink. Padding sits inside the label, so its actual bounds are the drawn control and its hit region, at least 28 points high. It draws no fill, border or icon of its own.
+
+**Variants and sizes.** One size and one tone, the surrounding text or bar supplying the ink. A destructive or accent label takes the matching text role from the caller rather than a new variant. It never carries a badge or a leading icon, because those make it a Button or a Menu trigger.
+
+**States.** Rest, hover, pressed, focused and disabled. Hover and press show the shared quiet neutral fill, keyboard focus draws the 2 point ring, and disabled takes `textTertiary`. It never selects.
+
+**Keyboard and accessibility.** The native button role with Space or Return activation. VoiceOver reads the label and button trait, and a shortcut key cap beside it is read as part of the surrounding row rather than inside the label. An icon-only action uses `MuesliTextButton` with its own label or a Button with an accessibility label.
+
+**Usage.**
+
+- Use it for a quiet inline action in a bar, a sheet footer or a row that needs no chrome.
+- Use `.muesli(.quiet)` Button when the action needs a fixed height, icon or shared pressed compression.
+- Use a filter chip for an on or off state.
+
+Swift: `MuesliTextButton` in `muesli-control-styles.swift`.
+
+#### Key cap
+
+The small drawn key that names a keyboard shortcut beside a label. Tier 1, a single static component. Follows [Untitled UI's Dropdowns](https://www.untitledui.com/react/components/dropdowns), whose item carries a shortcut addon at the trailing edge, and [React Aria's Menu](https://react-spectrum.adobe.com/react-aria/Menu.html), which reads the shortcut as part of the item.
+
+**Anatomy.** One slot, the `glyph` text of the key or key combination, in the metadata monospaced face on a `surfacePrimary` capsule with a `listBorder` hairline, inset a few points and never taller than the row line. It is drawn from a `MuesliShortcut` so the modifier glyphs match the menu and the tooltip.
+
+**Variants and sizes.** One size, the metadata size, so every key cap in a list column, a sort chip or a menu row lines up. The glyph varies between a letter, a named key and a modifier combination such as Command-F, and there is no tone axis. Key caps inherit the row's dimming when the row is disabled.
+
+**States.** Rest only. A key cap is static decoration attached to its action, never a control, so it never hovers, presses or takes focus. Its action carries the disabled state.
+
+**Keyboard and accessibility.** None, decorative content. The key cap is hidden from VoiceOver, because the action's own accessibility label names its shortcut or the surrounding control reads the shortcut value. A button's tooltip and the menu row's shortcut field carry the same words for anyone who does not see the glyph.
+
+**Usage.**
+
+- Use it beside a control or menu row that owns a keyboard shortcut.
+- Use `MuesliShortcutHint` for a row of one or more caps, such as a toolbar hint.
+- Never use it as a clickable button. Wrap the action in a Button and let the cap draw inside its label.
+
+Swift: `MuesliKeyCap` in `muesli-list-components.swift`.
+
+#### Shortcut hint
+
+A row of key caps naming a shortcut, used in tooltips, bar hints and the settings search rows. Tier 1, a single static component. Follows [Untitled UI's Dropdowns](https://www.untitledui.com/react/components/dropdowns) for the trailing shortcut addon and [React Aria's Menu](https://react-spectrum.adobe.com/react-aria/Menu.html) for reading the shortcut with its action.
+
+**Anatomy.** One slot, the `key caps`, a horizontal row with tight spacing around one or more Key caps for the modifiers and the key, in reading order. It sits inline on the text baseline of its row and inherits the row's ink and dimming.
+
+**Variants and sizes.** One size and one tone. The caller passes a `MuesliShortcut` and the hint decides whether the combination needs one cap or several. There is no variant axis.
+
+**States.** Rest only, static decoration. It follows the enabled state of the control or menu item it describes and never takes hover, press or focus.
+
+**Keyboard and accessibility.** None, decorative content hidden from VoiceOver. The owning button's accessibility label and help text carry the shortcut in words, and a menu item reads its shortcut through its accessibility value. The caps never intercept the key presses they name.
+
+**Usage.**
+
+- Use it inside a button label or a help line when a shortcut is worth showing.
+- Use a single `MuesliKeyCap` where only the key itself shows.
+- Never make the caps the only way to discover an action.
+
+Swift: `MuesliShortcutHint(shortcut:)` in `muesli-list-components.swift`.
+
+#### Selection plate
+
+The rounded fill behind a selected, hovered or highlighted row, menu item or tile label. Tier 1, a single static background component. Follows [Untitled UI's Dropdowns](https://www.untitledui.com/react/components/dropdowns) for the highlighted item plate and [React Aria's Menu](https://react-spectrum.adobe.com/react-aria/Menu.html) for one highlight shared by pointer and keyboard.
+
+**Anatomy.** No content slots. It is a rounded rectangle filled with `surfaceSelected` when selected, the hover fill when only hovered, and clear otherwise, drawn behind the row content at the caller's row radius, normally corner 7. It never draws a border, shadow or icon of its own.
+
+**Variants and sizes.** One component with no axis. The page supplies the radius and frame, so table rows, menu rows and sidebar rows share the same plate at their own density. It fills the row's full width and sits exactly under the content inset.
+
+**States.** Rest, hovered and selected, driven by the caller's flags. `backgroundHover` marks the pointer, `surfaceSelected` marks the selection, and a row that is both selected and hovered keeps the selected fill. Under Increase Contrast the plate stays and only the surrounding edge changes. It never takes focus or a pressed state of its own.
+
+**Keyboard and accessibility.** None, decorative background hidden from VoiceOver and never a hit target. The row or button around it owns the selected trait, the click and the keyboard. A selected row always carries the selected trait to VoiceOver, so the plate is never the only signal.
+
+**Usage.**
+
+- Use it behind a row, menu item or sidebar row that has a hover or selected state.
+- Use `MuesliInlineCellState` for an editable table cell's own hover and focus chrome.
+- Do not use it as a board or card fill. A card takes `muesliCard(inset:)`.
+
+Swift: `MuesliSelectionPlate(isSelected:isHovering:radius:)` in `muesli-list-components.swift`.
+
+#### List row
+
+The Raycast-density row that lists meetings, people, folders and sidebar destinations. Tier 1, a single configurable row component. Follows [Untitled UI's Sidebar navigations](https://www.untitledui.com/react/components/sidebar-navigations) for the icon, title, subtitle and trailing accessory anatomy and [shadcn/ui's Sidebar](https://ui.shadcn.com/docs/components/sidebar) for one row component serving menu, list and rail placements.
+
+**Anatomy.** Slots in drawing order: the optional `leading text` (a section eyebrow), the `icon` (a symbol glyph, an initials avatar or a color swatch), the `title` in body weight, an optional `subtitle` in the metadata ink, and the `accessories` on the trailing edge. The row is 28 points high in density lists and 36 points where a meeting row holds a title and a second line, with the shared selection plate behind it.
+
+**Variants and sizes.** Two axes. `icon` has `symbol`, `avatar` and `swatch`. `accessory` has `tag`, `folder`, `text`, `symbol`, `shortcut`, `dot` and `ring`. A row may omit both slots for a plain text line. The same row serves the sidebar, a meeting list and a people list at their own heights.
+
+**States.** Rest, hovered, pressed, selected, focused and disabled. Hover and press use the shared plates, a selected row takes `surfaceSelected` with `accentText` on its glyph, keyboard focus draws the 2 point ring and disabled rows draw in `textTertiary`. A row that hosts drag, a context menu or nested buttons stays a gesture with the shared row activation traits.
+
+**Keyboard and accessibility.** Maps to the surrounding list's widget pattern, normally the WAI-ARIA listbox or grid list owned by the page. Space or Return activates the row through the page's key container, the arrows move the list selection, and the page supplies one spoken label naming the row and its accessories. The decorative icon and selection plate are hidden from VoiceOver, and a trailing count or shortcut is read as part of the row's value.
+
+**Usage.**
+
+- Use it for a one-dimensional list of meetings, people, folders or sidebar destinations.
+- Use `MuesliTileGrid` for a two-dimensional grid of folder tiles.
+- Use `MuesliListSectionHeader` above a group of rows, never a plain bold text line.
+
+Swift: `MuesliListRow` with `MuesliListIcon` and `MuesliListAccessory` in `muesli-list-components.swift`.
+
+#### Avatar
+
+A person's initials in a neutral circle, used in list rows and meeting rows where the name is already printed beside it. Tier 1, a single static component. Follows [Untitled UI's Avatars](https://www.untitledui.com/react/components/avatars) for the initials fallback and [shadcn/ui's Avatar](https://ui.shadcn.com/docs/components/avatar) and [Base UI's Avatar](https://base-ui.com/react/components/avatar) for the Root and Fallback split.
+
+**Anatomy.** One slot, the `initials`, up to two letters in the caption medium face on a neutral `surfacePrimary` circle with a 1 point `surfaceBorder` ring. The circle is 22 points beside a name in a list row and can take another size where a larger badge or person card needs it.
+
+**Variants and sizes.** One axis-less component with the default 22 point list size. A name made only of an address or a number falls back to its first letter or digit, and an empty name shows a question mark. The app stores no contact photo, so the initials fallback is the only step today. Colour is never varied by person.
+
+**States.** Rest only. An avatar is static decoration beside the name, with no hover, selected or disabled state. Its circle shares the row's hover fill only through the selection plate behind the row.
+
+**Keyboard and accessibility.** None, decorative content hidden from VoiceOver, because the name sits in the same row or card and is read from there. A person card trigger that wraps an avatar carries its own label, "Open <name> in People". Because colour never varies, the initials never carry a second meaning.
+
+**Usage.**
+
+- Use it in the Name column of the People table and beside a person's name in a row or card.
+- Use `MuesliAvatarStack` when several meeting participants need faces in one row.
+- Use a Person card chip when the person is named and clickable in reading text.
+
+Swift: `MuesliListAvatar(name:size:)` in `muesli-list-components.swift`.
+
+#### List section header
+
+The quiet label over a group of list rows, with an optional count and fold control. Tier 1, a single static header component. Follows [Untitled UI's Sidebar navigations](https://www.untitledui.com/react/components/sidebar-navigations) for section subheadings inside a navigation list and [shadcn/ui's Sidebar](https://ui.shadcn.com/docs/components/sidebar) for a group label that names the rows below it.
+
+**Anatomy.** Three slots: the `title` in the metadata medium ink in sentence case, the optional `count` in tabular figures beside it, and the optional `disclosure` control on the trailing edge that folds the group. The header is 24 points high with the page inset, and a hairline or spacing separates it from the rows below.
+
+**Variants and sizes.** One size and one tone, the section ink from the theme ramp. The header may show a title alone, a title with a count or a title with a disclosure. There is no axis.
+
+**States.** Rest, hovered when the disclosure is interactive, and collapsed or expanded when it hosts a fold. The disclosure rotates and carries its expanded value, while the header text itself takes no state. It never disables.
+
+**Keyboard and accessibility.** None on the header text, which VoiceOver reads as plain text. The optional disclosure is a button that names what it folds and reports Expanded or Collapsed. The title carries the heading trait so the rotor walks the list section by section, and the count stays in the same element.
+
+**Usage.**
+
+- Use it above a group of list rows, such as Starters and Custom on the Templates page.
+- Use `MuesliFormSectionHeader` inside a guided form block, where a help line and trailing control belong.
+- Use `MuesliTableGroupHeader` inside an editable table.
+
+Swift: `MuesliListSectionHeader(title:count:disclosure:)` in `muesli-list-components.swift`.
+
+#### Scope chip
+
+The compact chip that names a filter scope or opens a small choice list from a toolbar or search bar. Tier 1, a single label component with a shared modifier. Follows [Untitled UI's Dropdowns](https://www.untitledui.com/react/components/dropdowns) for the trailing chevron and the quiet surface and [React Aria's MenuTrigger](https://react-spectrum.adobe.com/react-aria/Menu.html) for the menu button behaviour.
+
+**Anatomy.** Two slots, the `label` in the metadata medium ink and an optional `chevron` at the trailing edge. It draws on `surfacePrimary` at `cornerSmall` with a `surfaceBorder` hairline, and `muesliScopeChip()` adds the chip inset that lines its text up with a Menu panel chip. The parent button or `MuesliPanelButton` provides the hit region.
+
+**Variants and sizes.** One size. The same chip serves the search bar's filter scope, the sort trigger and the path bar's place controls. A compact form may drop the words for an icon while keeping the accessibility label.
+
+**States.** Rest, hover, pressed, open and selected. Hover lifts to `backgroundHover` and open takes `surfaceSelected`, with the chevron in `textSecondary`. A chip never changes its label weight.
+
+**Keyboard and accessibility.** The chip is the label of a button or menu button, so Space or Return opens its list and Escape closes back to it. VoiceOver reads the full scope name, such as "All words" or "Sort: Last meeting, descending", with a button role and the hint Opens a menu when it opens the Menu panel. The visible label may be short, but the spoken name is complete.
+
+**Usage.**
+
+- Use it for the filter scope, the sort trigger and a bar action that opens a menu.
+- Use `MuesliPanelButton` to wrap it so the panel opens anchored beneath it.
+- Use a plain Button for an action that runs at once, with no list.
+
+Swift: `MuesliScopeChipLabel` with `.muesliScopeChip()` in `muesli-list-components.swift`.
+
+#### Action bar
+
+The top bar of a library page, naming the page and its count and holding its primary, secondary and actions controls. Tier 1, a single configurable bar component. Follows [Untitled UI's Section headers](https://www.untitledui.com/react/components/section-headers) for the title, count and trailing actions and [React Aria's Toolbar](https://react-spectrum.adobe.com/react-aria/Toolbar.html) for one labelled group of actions with lower-priority controls that give way first.
+
+**Anatomy.** Slots in drawing order: the `title` in the headline ink, the optional `detail` count line, an optional `toast` message, an optional `notice`, an optional `hint`, the optional `secondary`, `primary`, `ask` and `actions` controls, and the optional `close` control. It is one row at regular widths and a compact row at narrow widths that keeps the primary action and Actions while moving the rest into the action panel.
+
+**Variants and sizes.** One height and one tone on the page surface. The page supplies which optional slots exist. With `allowsCompactActions`, a narrow bar drops the less important controls before the primary action, and a toast or notice line sits under the title line.
+
+**States.** Rest and disabled for its controls through the shared Button style. The toast line shows a transient confirmation, the notice line explains a lasting state, and a hint line names a gesture. The bar itself is never focusable as a whole.
+
+**Keyboard and accessibility.** Maps to the WAI-ARIA toolbar pattern when the page routes its own keys, while each control keeps its native button role and key. The Command-K action panel holds the remaining commands with their key caps. VoiceOver reads the title and count as the page heading, then each action in drawing order. The toast is announced once and never steals focus.
+
+**Usage.**
+
+- Use it as the header of a library page that has a primary action and an actions panel.
+- Use `MuesliPathBar` for a browsing page that owns a path and history.
+- Use `MuesliToolbarTabs` for a window toolbar's tab list.
+
+Swift: `MuesliActionBar(...)` in `muesli-list-components.swift`.
+
+#### Form section header
+
+The heading of one block in a guided editing form, with an optional tag, caption, help line and trailing control. Tier 1, a single component with a trailing slot. Follows [Untitled UI's Inputs](https://www.untitledui.com/react/components/inputs) for a label above a field with a persistent hint and a marker beside it, and [Untitled UI's Section headers](https://www.untitledui.com/react/components/section-headers) for the title above a group of controls.
+
+**Anatomy.** Slots in drawing order: the `title` in headline `textPrimary` with the heading trait, an optional neutral `tag` badge such as "Optional", an optional `caption` in the metadata ink, an optional `help` line in caption `textSecondary` under the title row, and an optional `trailing` control on the right of the title row.
+
+**Variants and sizes.** One size. The title row is always one line, with the caption tail truncating before the trailing control. The tag and caption are optional, and the help line wraps under the full width of the column, never shrunk into the caption.
+
+**States.** Rest only for the heading. A help line may change its words with the state it explains, such as the layout help once a skeleton is present. The trailing control owns its own states through Button or the shared switch.
+
+**Keyboard and accessibility.** None of its own for static content. The title carries the heading trait, so the rotor walks the form block by block, and the tag and caption are read in order. A trailing control is a normal focusable control in the tab order. The help line is read with the heading and is never hidden.
+
+**Usage.**
+
+- Use it for each block of a guided form, such as Instructions or Output layout.
+- Use `MuesliListSectionHeader` above a list of rows or cards.
+- Use `MuesliFormSectionHeader` with a trailing value label inside `MuesliSteppedSlider`.
+
+Swift: `MuesliFormSectionHeader(_:tag:caption:help:trailing:)` in `muesli-form-parts.swift`.
+
+#### Callout
+
+An inline note inside a form, detail pane or panel that explains a rule or offers a next step without blocking the form. Tier 1, a single component with an optional action row. Follows [Untitled UI's Alerts](https://www.untitledui.com/react/components/alerts) for the leading icon, title, supporting text and action row, with the icon tone carrying the kind and no state hue.
+
+**Anatomy.** Slots: an optional leading `icon` at `glyphSmall` in `textSecondary`, the `message` in caption `textSecondary` whose lead words may be semibold `textPrimary`, and up to two `actions` under the message. The container is `backgroundRaised` with a 1 point `surfaceBorder` hairline at `cornerMedium`.
+
+**Variants and sizes.** One axis, `tone`, with `info` and `suggestion`. The tone changes only the glyph (`info` or `lightbulb`). There is one size and no heading slot, because a callout explains a lasting rule rather than announcing a page.
+
+**States.** Rest only. A callout is static text with optional actions, so it has no hover, selected or disabled state. A dismiss button is deliberately left out, because a rule that can be dismissed stops explaining the form.
+
+**Keyboard and accessibility.** The message is read in place as static text and never posted as an announcement, as an inline alert would be. The glyph is hidden from VoiceOver. Each action is a separate focusable control with its own label. VoiceOver reads the message, then the actions in order.
+
+**Usage.**
+
+- Use it for a short rule or next step inside a form or panel.
+- Use a `MuesliFormSectionHeader` help line for one sentence tied to a field.
+- Use `NSAlert` or a sheet for a confirmation that needs an explicit choice.
+
+Swift: `MuesliCallout(_:tone:actions:)` with `MuesliCallout.lead` in `muesli-form-parts.swift`.
+
+#### Tag group
+
+A labelled set of tags in one of two styles: insert tags that put a token at the caret, such as the placeholders of an output layout, and removable tags that a reader walks with the arrow keys and removes with Delete, such as a word's tags in the Dictionary. Tier 2, a behaviour model and a Root with named slots. Follows [Untitled UI's Tags](https://www.untitledui.com/react/components/tags), which are React Aria's TagGroup, for the group label, the tag list and tags at the small size, and [React Aria's TagGroup](https://react-spectrum.adobe.com/react-aria/TagGroup.html) for the arrow-key focus walk and Delete to remove.
+
+**Anatomy.** Slots: the optional `title` in the metadata ink, the `tags` in reading order, the optional `overflow` count when more tags exist than the limit, and the optional trailing `add` button. A tag is one of two parts: `MuesliInsertTag`, a neutral chip in fixed pitch on `surfacePrimary` with a `surfaceBorder` hairline and an optional leading glyph that says who fills it, or `MuesliRemovableTag`, a neutral chip in the body medium face that takes the accent ring while focused.
+
+**Variants and sizes.** One axis, `style`, with `insert` and `removable`. In the insert style each tag is a button, so Tab reaches it and Space or Return runs the insert. In the removable style each tag is focusable, the arrows move between tags, Delete removes the focused tag, the optional add button opens the tag editor, and a `visibleLimit` collapses the rest into the overflow count. Tags are 22 points high at `compactControlHeight`.
+
+**States.** Rest, hovered, focused and disabled. Insert tags lift to `backgroundHover` under the pointer. Removable tags draw the `accentText` ring on the keyboard focus and their add button fades in on row hover or selection. A tag never shows a selected state, because it runs an action rather than holding a selection.
+
+**Keyboard and accessibility.** The insert style uses the Mac full keyboard access model: each tag is a button, Tab reaches it and Space runs it, and VoiceOver reads "Insert {{date}}". The removable style follows the React Aria TagGroup contract: focus moves within the tags with Left and Right clamped at the ends, Delete removes the focused tag and moves focus to the next or last remaining tag, and each tag has a VoiceOver remove action named "Remove <tag>". The group carries its label, so an empty cell reads "No tags" and a populated one reads "Tags ...". Never remove a tag with no keyboard or VoiceOver route.
+
+**Usage.**
+
+- Use the insert style for placeholder chips in the Templates layout editor.
+- Use the removable style for the Dictionary tags cell and any later tag set with an add button.
+- Use `MuesliBadge` for static status or metadata words, not for interactive tags.
+- Use `MuesliActionPanel` with checkbox groups for a long multi-select list.
+
+Swift: `MuesliTagGroup(title:tags:onInsert:style:onRemove:onAdd:showsAdd:visibleLimit:)` with `MuesliTagGroup.Tag`, `MuesliInsertTag`, `MuesliRemovableTag` and the model `MuesliTagGroupLogic` in `muesli-form-parts.swift`.
+
+#### Popover title
+
+The heading of a popover that holds a picker, such as the icon grid, so VoiceOver says what opened. Tier 1, a single component with an optional detail. React Aria's [Popover](https://react-spectrum.adobe.com/react-aria/Popover.html) holding a [Dialog](https://react-spectrum.adobe.com/react-aria/Dialog.html) whose heading names it is the reference, since Untitled UI has no popover.
+
+**Anatomy.** Two slots in drawing order: the `title` in `captionMedium` `textPrimary` and an optional `detail` in caption `textTertiary`, such as the chosen icon's name. It sits above the popover content with the popover's padding, and never draws a close button of its own.
+
+**Variants and sizes.** One size and one tone. The title is short and the detail is one line that tail truncates. There is no variant axis.
+
+**States.** Rest only. A title is static text and never takes hover, focus or disabled styling. The popover or floating host around it owns open and closed.
+
+**Keyboard and accessibility.** None of its own. The title carries the heading trait, so VoiceOver reads the heading when the popover opens and then walks the picker. The detail is read after the heading. Escape closes the popover through the shared floating host, and the control that opened it receives focus back.
+
+**Usage.**
+
+- Use it as the first line of a popover that holds a picker grid or list.
+- Use `MuesliMenuTrigger` for a menu panel, whose page title is built into the panel.
+- Do not use it as a page heading. Page titles use `PageTitle` or `MuesliActionBar`.
+
+Swift: `MuesliPopoverTitle(title:detail:)` in `muesli-form-parts.swift`.
+
+#### Underline tabs
+
+Tabs over a document, in the ghost link treatment: Notes and Transcript directly above a meeting's reading pane. Tier 2, a behaviour model and a Root with named slots. Follows [Untitled UI's Tabs](https://www.untitledui.com/react/components/tabs) in its `underline` type for the label row and the 2 point selected rule, [React Aria's Tabs](https://react-spectrum.adobe.com/react-aria/Tabs.html) for the automatic activation and wrapping keys, [Base UI's Tabs](https://base-ui.com/react/components/tabs) for the moving Indicator, and [Radix Primitives' Tabs](https://www.radix-ui.com/primitives/docs/components/tabs) for the Root, List, Trigger and Content split.
+
+**Anatomy.** Slots in drawing order: the `tabs` row, each `tab label` in 14 point medium, the optional `key cap` beside it, and the 2 point `indicator` rule under the chosen tab over the row's `listHairline`. The row is 36 points high with a 20 point gap between tabs, and the selected label reads `textPrimary` while the rest read `listAsh`.
+
+**Variants and sizes.** One size, one tone. A tab may carry a key cap, and the chosen tab's cap stays full strength while the others sit at reduced opacity. There is no axis. The Settings window's icon-over-label toolbar is a separate component, `MuesliToolbarTabs`.
+
+**States.** Rest, hovered, selected and disabled. Hover lifts the label to `textPrimary`, the chosen tab draws the accent rule, and keyboard focus draws the 2 point accent ring above the rule. Disabled tabs dim and keep their labels. Selection never changes a label's weight.
+
+**Keyboard and accessibility.** Maps to the WAI-ARIA tabs pattern with automatic activation, so the arrows open the tab they reach since both panes apply at once. Left and Right move and wrap, Home and End jump to the ends, and Tab reaches the list. VoiceOver reads the list's label, "Notes or transcript", and each tab's name with the selected trait. The key cap is hidden and the tooltip names the shortcut in words.
+
+**Usage.**
+
+- Use it for two flat panes over one document, such as a meeting's Notes and Transcript.
+- Use `MuesliToolbarTabs` for the Settings window's icon and label tabs.
+- Use `MuesliSegmentedControl` for a mode switch that changes the whole page.
+
+Swift: `MuesliUnderlineTabs(options:selection:accessibilityLabel:title:shortcut:)` in `muesli-underline-tabs.swift`, with the model `MuesliUnderlineTabsLogic`.
+
+#### Toolbar tabs
+
+The tab list a window toolbar draws, as the Settings window does: an icon over a short label per tab, the open tab on the selected fill and an optional count or dot badge. Tier 2, a behaviour model and a Root with named slots. Follows [Untitled UI's Tabs](https://www.untitledui.com/react/components/tabs) in its `button-gray` type for the anatomy and states, [React Aria's Tabs](https://react-spectrum.adobe.com/react-aria/Tabs.html) for the arrow and Home and End keys with wrapping, and [Radix Primitives' Tabs](https://www.radix-ui.com/primitives/docs/components/tabs) for the Root, List, Trigger and Content split.
+
+**Anatomy.** Slots in drawing order: the `tabs` row, each `tab icon` at `glyphMedium`, the `tab label` in 11 point medium, and the optional `badge` at the glyph's top trailing corner. Each tab is a `MuesliToolbarTabButton` at least 68 by 46 points, 2 points apart, on `surfaceSelected` when open and `backgroundHover` under the pointer at `cornerMedium`.
+
+**Variants and sizes.** One axis, `badge`, with `count` and `dot`. `count` is an 11 point semibold number on a `surfacePrimary` capsule with the `listBorder` edge, for search hits on that tab. `dot` is a 6 point `accent` dot for something waiting, read as its label. There is one tab size, with the icon over the label, laid out with 2 points between tabs.
+
+**States.** Rest, hovered, selected, focused and dimmed. The open tab reads `textPrimary` on `surfaceSelected`, hover takes `backgroundHover`, and a tab with no search hits draws in `textTertiary` while staying selectable. While the list holds the keyboard focus, the open tab draws a 2 point accent ring. One label weight serves every state.
+
+**Keyboard and accessibility.** Maps to the WAI-ARIA tabs pattern with automatic activation: Left and Right move and open the previous or next tab and wrap, Home and End jump to the first and last, and the open tab follows focus. VoiceOver reads the tab name, "Tab 3 of 8" and any badge value, with the selected trait on the open tab. Each tab carries an identifier for the window's UI checks.
+
+**Usage.**
+
+- Use it for the Settings window's tab list, with its search counts and update dot.
+- Use `MuesliUnderlineTabs` for tabs directly over a document.
+- Use `MuesliSegmentedControl` for an inline mode switch inside a page.
+
+Swift: `MuesliToolbarTabs(tabs:selection:accessibilityLabel:)` with `MuesliToolbarTab`, `MuesliToolbarTabButton` and the model `MuesliToolbarTabsKeys` in `muesli-toolbar-tabs.swift`.
+
+#### Stepped slider
+
+A slider over a few named steps, such as None, Low, Medium, High and Maximum for a chat's creativity, that may also be unset. Tier 1, a single configurable component with a shared track part. Follows [Untitled UI's Sliders](https://www.untitledui.com/react/components/sliders) for the label, value, track, fill and thumb, [React Aria's Slider](https://react-spectrum.adobe.com/react-aria/Slider.html) for the arrow steps, Home and End, focus and disabled states and a readable adjustable value, and [Base UI's Slider](https://base-ui.com/react/components/slider) for the part names.
+
+**Anatomy.** Slots: the `label` in the form section header with its `value` read on the title line, the `track` part `MuesliSliderTrack` with one Mark per step, and the 14 point `thumb` with the accent focus ring. Endpoint labels sit under the track in the metadata ink, and a disabled slider shows its reason under them. The shared track is a 4 point `surfacePrimary` capsule with a `textSecondary` fill and a thumb that turns hollow when the value is unset.
+
+**Variants and sizes.** One size. The steps come from the page's value list with a title per step, and the selection is optional so an unset slider reads its unset title, such as "Provider default". An optional disabled reason turns the slider off and explains why.
+
+**States.** Rest, focused, dragging and disabled. An unset value draws the hollow thumb at the middle step. Disabled dims the track with the shared disabled opacity, reads "Off" with its reason, and never takes keyboard focus or a drag.
+
+**Keyboard and accessibility.** Maps to the WAI-ARIA slider pattern with discrete stops. Left and Down step down, Right and Up step up, Home and End jump to the ends, and a drag or click picks the nearest step. A disabled slider ignores all keys. VoiceOver reads the label, the step's title or "Off" with the reason, and adjusts it with increment and decrement. The slider has no shortcut of its own.
+
+**Usage.**
+
+- Use it in a settings form where a label and a named value sit beside the track, such as creativity in the chat settings inspector.
+- Use `MuesliSlider` for a compact step or range control in a toolbar or a popover.
+- Use `MuesliSwitchStyle` for an on or off setting.
+
+Swift: `MuesliSteppedSlider(label:steps:selection:unsetTitle:disabledReason:)` in `muesli-stepped-slider.swift`, sharing `MuesliSliderTrack` with `MuesliSlider` and the model `MuesliSteppedSliderLogic`.
+
+#### Search field
+
+The bare one-line search field of every list screen, with its magnifier, optional clear button and shared Escape rule. Tier 1, a single configurable component. Follows [Untitled UI's Inputs](https://www.untitledui.com/react/components/inputs) for the leading search icon and clear action and [React Aria's SearchField](https://react-spectrum.adobe.com/react-aria/SearchField.html) for the searchbox role and Escape to clear.
+
+**Anatomy.** Slots: the `placeholder` in `textPlaceholder`, the typed `query`, and the clear `clear` button while text is present. The field draws bare at the list's 14 point size behind a `magnifyingglass` glyph with no border of any color, and focus shows only the caret. The clear button is a circled cross at the trailing edge.
+
+**Variants and sizes.** One size at the list's body size. The field takes a label, an identifier and optional submit, tab and empty-Escape callbacks. It is the field part of `MuesliSearchBar`, and a Menu panel or sheet may use it alone.
+
+**States.** Empty, typing, focused with a caret, and filled with the clear button. The clear button brightens under the pointer and never takes focus. There is no disabled or invalid state here, because a search field has no invalid query. Focus never draws a ring or border around a search field in a list.
+
+**Keyboard and accessibility.** Maps to the WAI-ARIA searchbox pattern. Typing edits the query, Return submits when a callback is set, Escape clears a non-empty field and a second Escape gives the keyboard back to the list or closes the window through `onEmptyEscape`. Tab is passed to the page when `onTab` is set, and an input method composing marked text keeps its candidate keys. VoiceOver reads the field label and the clear button's "Clear search" label. The clear button is not a tab stop.
+
+**Usage.**
+
+- Use it alone in a header, a sheet or a search results page.
+- Use `MuesliSearchBar` when the count and scope chip sit beside the field.
+- Use the Menu panel's filter field for a menu search, because the panel owns its keys.
+
+Swift: `MuesliSearchField(_:text:isFocused:accessibilityLabel:accessibilityIdentifier:onSubmit:onTab:onEmptyEscape:)` in `muesli-search-bar.swift`, with the model `MuesliSearchFieldLogic`.
+
+#### Search bar
+
+The one search bar of every list screen and global search panel: the search field, an optional match count and an optional scope accessory. Tier 1, a single component with slots. Follows [Untitled UI's Inputs](https://www.untitledui.com/react/components/inputs) for the field and clear action and [React Aria's SearchField](https://react-spectrum.adobe.com/react-aria/SearchField.html) for the searchbox behaviour, in the app's own row layout.
+
+**Anatomy.** Slots in drawing order: the `field` (a `MuesliSearchField`), the optional `count` in the metadata ink, such as "3 matches" or "5 of 18", and the `accessory`, normally a filter scope chip or the sort chip. The bar sits over the list with the list's horizontal inset and wraps its trailing controls at a narrow width.
+
+**Variants and sizes.** One height. The count and accessory are optional, and a page may pass a compact accessory when space runs short. There is no variant axis.
+
+**States.** Rest, focused, typing and filtered. The count reflects the current query and hides when nothing was counted. A scope chip side shows its own selected state. The bar itself never disables.
+
+**Keyboard and accessibility.** The field owns the WAI-ARIA searchbox keys, so typing edits, Escape clears then releases, and Tab moves to the accessory when the field passes it. VoiceOver reads the field label, the count as plain text, and the accessory as its own button or menu button. The search bar is a container and never a focus stop itself.
+
+**Usage.**
+
+- Use it at the top of a filterable list page, with the scope chip as its accessory.
+- Use `MuesliSearchField` alone in a smaller surface.
+- Use `MuesliTableSortChip` beside it for a sortable table's sort.
+
+Swift: `MuesliSearchBar` in `muesli-search-bar.swift`.
+
+#### Empty state
+
+The main window's empty and no-match state, centered in the content area with a display glyph, a title, one line of detail and at most one action group. Tier 1, a single component with an optional action slot. Follows [Untitled UI's Empty states](https://www.untitledui.com/react/components/empty-states) for the centered icon, title, description and action anatomy, in the app's own Inter hierarchy rather than the platform's default unavailable style.
+
+**Anatomy.** Slots in drawing order: the `icon`, a 32 point Phosphor Regular glyph in `textTertiary`, the `title` in `title3` `textPrimary`, one `detail` line in `callout` `textSecondary` at most 320 points wide, and the optional `action` slot holding one or two buttons. It centers in its container with generous top and bottom spacing, and never shows a card or border.
+
+**Variants and sizes.** One size and one tone. A page uses the same component for "nothing yet" and "no matches", with the no-match copy always offering a way back to the full list. The action slot takes any view the page builds from shared buttons.
+
+**States.** Rest only. An empty state is static content beside its actions, so it has no hover, selected or disabled state. The buttons in the action slot keep their own states.
+
+**Keyboard and accessibility.** None on its own text, which VoiceOver reads as static text in drawing order. The title is the heading of the empty region, and the action buttons are the only focus stops, with the primary action first. The glyph is hidden from VoiceOver. Copy states the state in words, so it never rests on the glyph alone.
+
+**Usage.**
+
+- Use it in a main window page when a list has no rows or no matching rows.
+- Use `MuesliActionPanelEmpty` inside a menu panel when a filter matches nothing.
+- Never use `ContentUnavailableView` in the main window.
+
+Swift: `MuesliEmptyState(symbol:title:detail:action:)` in `muesli-empty-state.swift`.
+
+#### Switch
+
+The one on and off control of the app, a native `Toggle` with the app's track and knob. Tier 1, a single toggle style. Follows [Untitled UI's Toggles](https://www.untitledui.com/react/components/toggles) for the label and hint pairing and two sizes, [React Aria's Switch](https://react-spectrum.adobe.com/react-aria/Switch.html) for the switch role and Space toggle, [shadcn/ui's Switch](https://ui.shadcn.com/docs/components/switch) for the minimal track and thumb split, and [Base UI's Switch](https://base-ui.com/react/components/switch) for the Root and Thumb part names.
+
+**Anatomy.** Three slots: the optional `label` supplied by the native Toggle, the `track`, and the `knob`. On the `success` green track the knob sits at the trailing edge, and off it stays grey with the knob at the leading edge. The app draws no label inside the track, so a sentence sits beside it when the state needs words.
+
+**Variants and sizes.** One axis, `size`, with `automatic` and `compact`. Automatic is the full form size and compact is the mini size for a tight row or a menu-adjacent setting. One tone, the success green required by the app's design rules, never a configurable hue.
+
+**States.** Off, on, hover, focused, disabled and Increase Contrast. Hover follows the platform switch, focus draws the native ring, and disabled dims with the shared disabled opacity. A switch never uses the accent mist, because every switch uses this style.
+
+**Keyboard and accessibility.** Maps to the WAI-ARIA switch pattern through the native Toggle: VoiceOver reads switch button with "on" or "off", Space toggles it and the label names the setting. A visible sentence beside the track carries the consequence when the label alone is ambiguous. The style changes only the drawing and never the role or key handling.
+
+**Usage.**
+
+- Use it for every boolean setting, through `.toggleStyle(.muesliSwitch)`.
+- Use a filter chip or a segmented control for a two-way choice that changes a view mode.
+- Use a Menu panel checkbox row for a boolean inside a menu list.
+
+Swift: `MuesliSwitchStyle` through `.toggleStyle(.muesliSwitch)` in `muesli-switch-style.swift`.
+
+#### Setting control
+
+The one renderer of a settings row's control, driven by the canonical setting definition rather than by a per-screen binding. Tier 1, a single component with slots. Follows [Untitled UI's Inputs](https://www.untitledui.com/react/components/inputs) for a labelled setting control and [Untitled UI's Toggles](https://www.untitledui.com/react/components/toggles) for a switch row that keeps its label and hint, applied to the app's shared settings definitions.
+
+**Anatomy.** Slots in drawing order: the `control`, which is a switch, a pop-up button, a text menu, a presets list or an add action chosen from the definition, the `unavailable reason` line shown when the setting cannot apply, and the `error` line shown when a save fails. The label, hint and availability come from `MuesliSettingControl`'s definition and are rendered with the shared Settings row layout.
+
+**Variants and sizes.** One component whose kind comes from the setting definition: toggle, menu, text menu, presets or add. It lays out in the 275 point trailing control column at regular width and stacks below the label below 540 points of content width. There is no visual axis beyond the kind.
+
+**States.** Rest, focused, disabled with its reason, unavailable with its reason and error after a failed mutation. A disabled control dims its child through the shared Button style and keeps the reason visible. A custom value that cannot be picked again keeps its tertiary title. The control reads its value back from the config after each mutation.
+
+**Keyboard and accessibility.** Each kind keeps its child's contract: Space toggles a switch, Space or Return opens a menu or pop-up, and the text menu takes normal typing. VoiceOver reads the setting's label, its current value and its hint, and an unavailable reason is read with the control. Voice-eligible settings are read through the same canonical definition, so a custom view never builds its own switch mapping.
+
+**Usage.**
+
+- Use it for every settings row in the Settings window and in a settings search result.
+- Use `MuesliPopUpButton` directly when a finite choice appears outside Settings.
+- Never build a per-screen switch or menu binding for a setting already in the definitions.
+
+Swift: `MuesliSettingControl(controller:id:)` in `muesli-setting-control.swift`.
+
+#### Menu trigger
+
+The Menu panel's generic pull-down trigger: any label that opens the List or List with field variant below itself, with the current value as its label. Tier 2, a behaviour model and a Root with named slots. Follows [Untitled UI's Dropdowns](https://www.untitledui.com/react/components/dropdowns) for the trigger and its chevron and [React Aria's Menu](https://react-spectrum.adobe.com/react-aria/Menu.html) for the menu button keyboard and accessibility contract.
+
+**Anatomy.** Slots: the `label`, any view the caller supplies such as a value chip, an icon button, a field label or a scope chip, and an optional `indicator` (`caretDown` in `textTertiary`) when the label has no glyph of its own. The trigger passes the same `MuesliActionSection` rows, width, footer, notice, placeholder and empty message to the shared `MuesliMenuPanelHost`.
+
+**Variants and sizes.** No visual axis. The trigger picks the `list` variant when it carries no field and the `listWithField` variant when it carries a placeholder, footer or tip. A caller may pass a wider width in unzoomed points. The label keeps its own chip, field or button styling, with an optional Muesli button kind applied through the modifier.
+
+**States.** The trigger keeps its label's own rest, hover, pressed, focused and disabled states. While its panel is open, the panel draws over the anchor and the surface keeps its trigger drawn. Disabled follows the label's own disabled drawing. The opened rows carry the Menu panel states.
+
+**Keyboard and accessibility.** Maps to the WAI-ARIA menu button. A click, Return, Space or Down opens the List variant below the trigger, left edges aligned with a 4 point gap and the trigger width as the floor, flipping above when there is no room. Inside, the panel owns arrows, type-to-select, Return and Escape. VoiceOver reads the trigger's title as a button with the hint Opens a menu. The opened panel is a real accessibility menu through `MuesliMenuPanelAccessibilityView`.
+
+**Usage.**
+
+- Use it for a value chip, an icon dropdown trigger, a settings row field or a skills popover trigger.
+- Use `MuesliMenuButton` for the plain text pull-down label.
+- Use `MuesliPopUpButton` when the closed control must show a current choice and open its list over the trigger.
+- Never use a native SwiftUI `Menu`, `Picker`, `NSPopUpButton` or `.popover` for a choice list.
+
+Swift: `MuesliMenuTrigger(itemID:title:sections:...)` and the `muesliMenuButton(...)` modifier in `muesli-item-context-menu.swift`, over the models `MuesliMenuPanelModel` and `MuesliMenuPanelLayout`.
+
+#### Context menu
+
+The right-click menu of a row, region or item, drawn on the Menu panel's Context variant from the shared action rows. Tier 2, a behaviour model and a Root with named slots. Follows [Untitled UI's Dropdowns](https://www.untitledui.com/react/components/dropdowns) for the grouped rows, separators, leading glyph and trailing shortcut, [Base UI's Context Menu](https://base-ui.com/react/components/context-menu) for the menu anatomy anchored at the pointer and [Radix Primitives' Context Menu](https://www.radix-ui.com/primitives/docs/components/context-menu) for the Trigger, Content and Item part names.
+
+**Anatomy.** Slots: the `region` that receives the secondary click (a `MuesliSecondaryClickRegion`) and the `panel` that opens at the pointer, with the `region`, `dismiss` and `window` parts (`MuesliSecondaryClickRegion`, `MuesliContextMenuDismissObserver`, `MuesliHostWindowReader`) around it. The panel renders the shared Menu panel sections and rows, including marks, icons, shortcuts, destructive roles and drill-in pages.
+
+**Variants and sizes.** One context variant, 330 points wide, drawn in the floating Menu panel window so it crosses window edges as a native menu does. Group kinds are plain, radio and checkbox, and a row takes a mark, an icon, a value, a key cap or a chevron. One panel size, because density carries the hierarchy.
+
+**States.** Closed draws nothing. Open shows the panel anchored at the pointer, or at the focused row when opened by keyboard, with the highlighted row on the selection plate and the pointer and keyboard sharing that highlight. Disabled rows draw in `textTertiary` and are skipped. A leaf row closes the panel, Escape and a click outside close it, and the panel closes when its host window moves, resizes or starts a sheet.
+
+**Keyboard and accessibility.** Maps to the WAI-ARIA menu pattern opened by secondary click, Control-click, Shift-F10 or the context-menu key, or by the page's own shortcut. When opened by keyboard it anchors at the focused item and returns focus there on close. VoiceOver sees the same real accessibility menu as the Menu panel, with menu item roles, marks, shortcuts and submenu children. A selectable text area keeps the system text menu on purpose.
+
+**Usage.**
+
+- Use it for a row's right-click actions, such as a dictionary word or a meeting, and for a region's actions.
+- Use `MuesliMenuTrigger` or `MuesliMenuButton` for a visible trigger button.
+- Use `NSAlert` or a sheet for a destructive confirmation that needs a full sentence.
+
+Swift: `muesliItemContextMenu(itemID:title:sections:onSelect:onClose:)` in `muesli-item-context-menu.swift`, with the models `MuesliContextMenuCoordinator`, `MuesliContextMenuLayout` and `MuesliMenuPanelModel`.
+
+#### Editable table
+
+A Finder-style table whose fields show and change in place, such as the Dictionary and the People directory. Tier 2, a behaviour model and a data-driven Root with named slots. Follows [Untitled UI's Table](https://www.untitledui.com/react/components/tables) for the header, row and cell structure and the sortable head, [React Aria's Table](https://react-spectrum.adobe.com/react-aria/Table.html) for the grid keyboard, sorting and column context, and [Ark UI's Editable](https://ark-ui.com/react/docs/components/editable) for the inline field and its submit and cancel flow.
+
+**Anatomy.** Slots in drawing order: the `header` (a `MuesliTableHeader` of sortable column labels with the direction arrow on the active column), the `sort chip` (`MuesliTableSortChip`) that names the order for the keyboard, the `row`, the `cell` (`MuesliInlineTextCell`), the `meter` (`MuesliInlineMeter`), the `group header` (`MuesliTableGroupHeader`), the `disclosure` (`MuesliTableDisclosure`) and the `child row` (`MuesliTableChildRow`). The Root, `MuesliEditableTable`, lays the shared header over the rows a page supplies. Rows are 36 points with an 8 point inset and 8 point gaps on the selection plate at corner 7.
+
+**Variants and sizes.** One axis, `cellState`, with `rest`, `hover` and `focus`. A cell draws plain text at rest, a 1 point `listBorder` hairline on a hovered row and the raised field well with the `borderStrong` edge and `cornerMedium` while focused, with the same 8 point inner inset in every state. Widths are content-aware: the layout measures each column's header and widest cell at the current zoom, gives number and date columns their measured width, shares the rest among the text columns in proportion to their measured need, truncates only when total need exceeds the room and then takes width from the column furthest over its fair share. `minWidth` is a readability floor and `dropOrder` gives way first in a narrow window at the same unzoomed width at every zoom. Reference: [MDN's CSS table layout](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_table/Table_layout) and Apple's [NSTableView](https://developer.apple.com/documentation/appkit/nstableview).
+
+**States.** Rows take rest, hovered, selected and marked states. Cells take the three cell states, a read-only value stays plain text with no hover hairline, and a value another app owns carries a lock glyph. A sorted header reads `textSecondary` with its arrow, and a group that needs action takes `warningText` with a dot so the state never rests on a hue alone.
+
+**Keyboard and accessibility.** Maps to the WAI-ARIA grid and sortable column header patterns. With no cell focused, the arrows move rows and Return focuses the selected row's first cell. Tab and Shift-Tab walk the editable cells and then the next row, Return saves a cell, Escape reverts typed text and a second Escape leaves the cell, and an input method keeps its candidate keys. A header click sorts and a second click reverses, with `aria-sort` semantics through the header's accessibility value and an announcement of the new order. Every cell names its column and row to VoiceOver, and each row reads its full summary. Group headers carry the heading trait with their count.
+
+**Usage.**
+
+- Use it when every field of an item should show and change where it sits, as the Dictionary and People do.
+- Use `MuesliListRow` for a read-only list or a navigation list.
+- Use the shared cell, header, sort chip, meter, group header, disclosure and child row parts rather than drawing page-local copies.
+
+Swift: `MuesliEditableTable(columns:layout:rows:...)` with the parts above in `muesli-inline-table.swift`, the behaviour models `MuesliInlineEdit`, `MuesliInlineTableFocus`, `MuesliInlineTableLayout`, `MuesliTableMeasurement` and `MuesliTableSortMemory` in `muesli-inline-table-layout.swift`.
+
+#### Text area
+
+The well of a multi-line field and of read-only text shown in its place, such as a template's instructions and output layout in the editor and in a starter's read-only detail. Tier 1, a view modifier. Follows [Untitled UI's Textareas](https://www.untitledui.com/react/components/textareas) for the label, hint and well states and [React Aria's TextField](https://react-spectrum.adobe.com/react-aria/TextField.html) for keeping the native editor and its typing, undo, dictation and input method behaviour.
+
+**Anatomy.** No content slots of its own. It wraps the content in the base surface at `cornerMedium` with the boxed `MuesliFieldStyle` edge, the same edge as a one-line field: `borderStrong` at rest, the accent focus ring while focused and the `destructiveText` edge when invalid. The native text view stays mounted inside the well.
+
+**Variants and sizes.** One size, filling the width its column offers. The three edge states are the rest edge, the focus ring and the invalid edge. The content decides the height, from a small preview box to a tall editor.
+
+**States.** Rest, focused and invalid, each drawn only through the shared field edge. A read-only starter text keeps the editor's well and type so a duplicated draft reads as the same kind of box. The writer never mutates the wrapped content.
+
+**Keyboard and accessibility.** The native editor owns typing, selection, undo, dictation and input method composition. The page labels the editor and its hint. A read-only text keeps its text in reading order for VoiceOver and relies on the section heading above it rather than replacing its text with a label.
+
+**Usage.**
+
+- Use it around a multi-line editor, its preview and read-only template copy.
+- Use `muesliField(_:value:isFocused:...)` for a one-line field.
+- Use `MuesliFormSectionHeader` for the label and help above the well.
+
+Swift: `MuesliTextAreaChrome` applied with `.muesliTextArea(isFocused:isInvalid:)` in `muesli-form-parts.swift`.
+
+#### Panel button
+
+The trigger button that opens a Menu panel from a chip, a filter or a bar action, without the visual chrome of a plain label. Tier 1, a single configurable component with a label slot. Follows [Untitled UI's Dropdowns](https://www.untitledui.com/react/components/dropdowns) for the trigger anatomy and [React Aria's MenuTrigger](https://react-spectrum.adobe.com/react-aria/Menu.html) for opening the menu on click, Return or Space and announcing that it opens a menu.
+
+**Anatomy.** One slot, the `label`. The label keeps its own look, such as a scope chip, a sort chip or a quiet bar action, and the button adds the hit region, the accessibility label and the Opens a menu hint. The panel opens anchored below the button with the shared Menu panel presentation.
+
+**Variants and sizes.** One axis, `kind`, with the eight `MuesliButtonStyle.Kind` values. Nil keeps the label's own chrome, such as a chip, and a bar action passes `.quiet` so it hovers and presses like the plain buttons beside it. The size follows the label and the shared control height.
+
+**States.** Rest, hover, pressed, focused, open and disabled come from the wrapped label and button style. While the panel is open the panel draws over the anchor. Disabled follows the label's own disabled drawing.
+
+**Keyboard and accessibility.** Maps to the WAI-ARIA menu button through React Aria's MenuTrigger contract. A click, Return or Space opens the Menu panel, and the panel owns its arrows, type-to-select, Return and Escape. VoiceOver reads the title as a button with the hint Opens a menu. The chip or bar label keeps its own text and is not hidden.
+
+**Usage.**
+
+- Use it for a filter chip, sort chip or bar action that opens the Menu panel.
+- Use `MuesliMenuButton` for a plain text pull-down with a chevron and `MuesliPopUpButton` for a closed choice control.
+- Render a scope chip inside it rather than using a bare chip label as a click target.
+
+Swift: `MuesliPanelButton(title:sections:kind:label:)` in `muesli-item-context-menu.swift`.
+
+#### Side panel
+
+The side panel of the chat window: a titled panel at the trailing edge with a close button, a scrolling form body and a footer action bar, docked beside a wide conversation or overlaid on a narrow one. Tier 1, a single container component with content and footer slots. Follows [Untitled UI's Drawers](https://www.untitledui.com/react/components/drawers) for the heading, close control, scrollable content and action footer, and [Radix Primitives' Dialog](https://www.radix-ui.com/primitives/docs/components/dialog) and [React Aria's Dialog](https://react-spectrum.adobe.com/react-aria/Dialog.html) for the accessible title, named close button and Escape behaviour.
+
+**Anatomy.** Slots in drawing order: the `title` in the header with the heading trait, the `close` button with its own accessibility label and Escape hint, the scrolling `content` body padded by the spacing steps, and the fixed `footer` bar. The panel is 300 points wide with 44 point header and footer bars at 100 percent zoom, measured in unzoomed points. Docked it paints `backgroundBase` with a hairline leading edge. Overlaid it paints `backgroundRaised` with a leading shadow.
+
+**Variants and sizes.** One size, 300 points wide and full height. The `docks` flag selects the docked base surface or the overlaid raised surface with shadow. There is no variant axis. The chat window docks above 720 points of width and overlays below that and in the floating panel.
+
+**States.** Rest, open in its docked or overlaid placement, and closed by the host. The header and footer remain fixed while the body scrolls. It never takes a disabled state. Focus returns to the control that opened it on close.
+
+**Keyboard and accessibility.** The panel is one contained accessibility region labelled by its title, the title is a heading and the close button is named. Escape ordering belongs to the host so a nested search or menu dismisses before the panel closes. Tab walks the body controls and footer actions in order, and the panel never traps focus away from the window.
+
+**Usage.**
+
+- Use it for the chat settings inspector and any later trailing settings panel.
+- Use `MuesliDialog` or a sheet for a scoped modal task.
+- Use `MuesliFormSectionHeader` inside the body for each setting block.
+
+Swift: `MuesliSidePanel(title:closeLabel:docks:onClose:content:footer:)` in `muesli-side-panel.swift`.
 
 ## 5. SOURCE OF TRUTH
 

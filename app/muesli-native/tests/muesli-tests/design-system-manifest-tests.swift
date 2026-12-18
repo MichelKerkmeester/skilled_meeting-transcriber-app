@@ -10,12 +10,12 @@ import Testing
 /// tier, its Swift type, the enum axes a designer sees as Figma variant properties and where its
 /// README and HTML entries are. These checks keep Swift, the manifest and the docs in step.
 ///
-/// Parity and the unlisted view check run in report mode: they print what they find and pass,
-/// because the docs do not yet hold an entry for every component. Setting `enforced` to true turns
-/// every finding into a failure once the backlog is written.
+/// Parity and the unlisted view check are enforced: every shared component carries its README
+/// entry and HTML anchor, every declared type, part, model and axis exists, and a new shared
+/// `Muesli` view that the manifest does not name fails the gate.
 @Suite("Design system manifest")
 struct DesignSystemManifestTests {
-    static let enforced = false
+    static let enforced = true
 
     // MARK: - Manifest model
 
@@ -110,7 +110,10 @@ struct DesignSystemManifestTests {
                 }
                 if let comment = list.range(of: "//") { list = String(list[..<comment.lowerBound]) }
                 for item in list.split(separator: ",") {
-                    let name = item.split(separator: "=").first.map { $0.trimmingCharacters(in: .whitespaces) } ?? ""
+                    let raw = item.split(separator: "=").first.map { $0.trimmingCharacters(in: .whitespaces) } ?? ""
+                    // A case named for a language keyword is written in backticks, and the axis lists
+                    // the plain name.
+                    let name = raw.trimmingCharacters(in: CharacterSet(charactersIn: "`"))
                     if !name.isEmpty { cases.append(name) }
                 }
             }
@@ -260,11 +263,9 @@ struct DesignSystemManifestTests {
     }
 
     static func report(_ title: String, _ findings: [String]) {
-        print("DESIGN-SYSTEM-MANIFEST \(title): \(findings.count) finding(s)\(Self.enforced ? "" : ", report mode")")
+        print("DESIGN-SYSTEM-MANIFEST \(title): \(findings.count) finding(s)")
         for finding in findings { print("  \(finding)") }
-        if Self.enforced {
-            #expect(findings.isEmpty, "\(title): \(findings.joined(separator: "; "))")
-        }
+        #expect(findings.isEmpty, "\(title): \(findings.joined(separator: ", "))")
     }
 
     // MARK: - Tests
@@ -291,12 +292,12 @@ struct DesignSystemManifestTests {
         }
     }
 
-    @Test("manifest parity, report mode")
+    @Test("manifest parity holds for every listed component")
     func manifestParity() throws {
         Self.report("parity", Self.parityFindings(try Self.manifest(), sources: try Self.sources(), docs: try Self.docs()))
     }
 
-    @Test("unlisted Muesli view, report mode")
+    @Test("no shared Muesli view is missing from the manifest")
     func unlistedViews() throws {
         Self.report("unlisted", Self.unlistedFindings(try Self.manifest(), sources: try Self.sources()))
     }

@@ -136,11 +136,42 @@ extension MuesliCallout where Actions == EmptyView {
     }
 }
 
-// MARK: - 4. INSERT TAG GROUP
-/// One labelled set of tags that each insert a token, such as the placeholders of a layout.
-/// The tags are not removable and not selectable: a click or Space runs the insert. Each tag
-/// is a button, so Tab reaches it and VoiceOver reads it as "Insert {{date}}".
+// MARK: - 4. TAG GROUP
+/// The pure rules of a tag group: which tag an arrow key moves focus to, which one takes the
+/// focus when the focused tag is removed, and how many tags show before the overflow count.
+enum MuesliTagGroupLogic {
+    /// The tag index an arrow key moves focus to, clamped at the ends of the list.
+    static func steppedIndex(from index: Int, by offset: Int, count: Int) -> Int? {
+        guard count > 0, index >= 0, index < count else { return nil }
+        return min(max(index + offset, 0), count - 1)
+    }
+
+    /// The index that takes the focus after the tag at `index` is removed, or nil when none
+    /// remains. The next tag slides into place, or the last one when the removed tag ended the
+    /// list.
+    static func indexAfterRemoving(_ index: Int, remaining count: Int) -> Int? {
+        guard count > 0 else { return nil }
+        return min(max(index, 0), count - 1)
+    }
+
+    /// The tags that show and how many are left over the limit, such as "Tags" in a table cell.
+    static func visible<T>(_ items: [T], limit: Int) -> (shown: [T], overflow: Int) {
+        guard limit > 0 else { return ([], items.count) }
+        return (Array(items.prefix(limit)), max(items.count - limit, 0))
+    }
+}
+
+/// One labelled set of tags. In the insert style the tags put a token at the caret, such as the
+/// placeholders of a layout: they are not removable and not selectable, and a click or Space
+/// runs the insert. In the removable style the tags are chips a reader walks with the arrow
+/// keys and removes with Delete, followed by an optional trailing add button, as a React Aria
+/// TagGroup does. Each tag is a button, so Tab reaches it and VoiceOver reads it as
+/// "Insert {{date}}" or as its tag name with a remove action.
 struct MuesliTagGroup: View {
+    enum Style: Equatable {
+        case insert, removable
+    }
+
     struct Tag: Identifiable, Equatable {
         let id: String
         let label: String
@@ -151,9 +182,53 @@ struct MuesliTagGroup: View {
 
     let title: String
     let tags: [Tag]
-    let onInsert: (Tag) -> Void
+    var onInsert: (Tag) -> Void = { _ in }
+    var style: Style = .insert
+    var onRemove: ((Tag) -> Void)? = nil
+    var onAdd: (() -> Void)? = nil
+    /// Whether the trailing add button shows, used to hide it until the pointer or selection
+    /// reaches the row. The button stays reachable by keyboard either way.
+    var showsAdd = true
+    /// How many tags show before the overflow count, or nil to show them all.
+    var visibleLimit: Int? = nil
+    @FocusState private var focusedTagID: String?
+
+    /// The insert group, where each tag runs an insert and the closure is the last argument so a
+    /// trailing closure keeps binding to the insert action.
+    init(title: String, tags: [Tag], onInsert: @escaping (Tag) -> Void) {
+        self.title = title
+        self.tags = tags
+        self.onInsert = onInsert
+    }
+
+    /// The removable group: tags walked with the arrow keys, removed with Delete, and an
+    /// optional trailing add button.
+    init(
+        title: String,
+        tags: [Tag],
+        style: Style,
+        onRemove: ((Tag) -> Void)? = nil,
+        onAdd: (() -> Void)? = nil,
+        showsAdd: Bool = true,
+        visibleLimit: Int? = nil
+    ) {
+        self.title = title
+        self.tags = tags
+        self.style = style
+        self.onRemove = onRemove
+        self.onAdd = onAdd
+        self.showsAdd = showsAdd
+        self.visibleLimit = visibleLimit
+    }
 
     var body: some View {
+        switch style {
+        case .insert: insertBody
+        case .removable: removableBody
+        }
+    }
+
+    private var insertBody: some View {
         HStack(alignment: .center, spacing: MuesliTheme.spacing6) {
             Text(title)
                 .font(MuesliTheme.metadata())
@@ -167,6 +242,102 @@ struct MuesliTagGroup: View {
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(title)
+    }
+
+    @ViewBuilder
+    private var removableBody: some View {
+        let visible = MuesliTagGroupLogic.visible(tags, limit: visibleLimit ?? tags.count)
+        HStack(alignment: .center, spacing: rem(4)) {
+            ForEach(Array(visible.shown.enumerated()), id: \.element.id) { index, tag in
+                MuesliRemovableTag(tag: tag, isFocused: focusedTagID == tag.id)
+                    .focusable()
+                    .focused($focusedTagID, equals: tag.id)
+                    .onKeyPress(.leftArrow) {
+                        moveFocus(from: index, by: -1, shown: visible.shown)
+                        return .handled
+                    }
+                    .onKeyPress(.rightArrow) {
+                        moveFocus(from: index, by: 1, shown: visible.shown)
+                        return .handled
+                    }
+                    .onKeyPress(.delete) {
+                        removeTag(tag, at: index, shown: visible.shown)
+                        return .handled
+                    }
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(tag.label)
+                    .accessibilityHint(tag.help ?? "Press Delete to remove this tag")
+                    .accessibilityAction(named: "Remove \(tag.label)") {
+                        removeTag(tag, at: index, shown: visible.shown)
+                    }
+            }
+            if visible.overflow > 0 {
+                Text("+\(visible.overflow)")
+                    .font(MuesliTheme.metadata())
+                    .foregroundStyle(MuesliTheme.listAsh)
+                    .accessibilityHidden(true)
+            }
+            if let onAdd {
+                Button(action: onAdd) {
+                    MuesliIcon(.plus, size: MuesliTheme.glyphSmall)
+                        .foregroundStyle(MuesliTheme.textSecondary)
+                        .frame(width: rem(18), height: rem(18))
+                        .background(MuesliTheme.surfacePrimary, in: RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall))
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .opacity(showsAdd ? 1 : 0)
+                .help("Edit tags")
+                .accessibilityLabel("Edit tags")
+            }
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(title)
+    }
+
+    private func moveFocus(from index: Int, by offset: Int, shown: [Tag]) {
+        guard let next = MuesliTagGroupLogic.steppedIndex(from: index, by: offset, count: shown.count) else { return }
+        focusedTagID = shown[next].id
+    }
+
+    private func removeTag(_ tag: Tag, at index: Int, shown: [Tag]) {
+        let remaining = shown.filter { $0.id != tag.id }
+        if let next = MuesliTagGroupLogic.indexAfterRemoving(index, remaining: remaining.count) {
+            focusedTagID = remaining[next].id
+        } else {
+            focusedTagID = nil
+        }
+        onRemove?(tag)
+    }
+}
+
+/// One removable tag: the neutral chip drawn like a badge, with the accent ring while the
+/// keyboard rests on it. It carries no click action of its own, because Delete or its VoiceOver remove
+/// action takes it out of the group.
+struct MuesliRemovableTag: View {
+    let tag: MuesliTagGroup.Tag
+    let isFocused: Bool
+
+    var body: some View {
+        HStack(spacing: rem(3)) {
+            if let symbol = tag.symbol {
+                MuesliStoredIcon(symbol: symbol, size: MuesliTheme.glyphSmall)
+                    .foregroundStyle(MuesliTheme.textTertiary)
+                    .accessibilityHidden(true)
+            }
+            Text(tag.label)
+                .font(MuesliTheme.font(size: 11, weight: .medium))
+                .foregroundStyle(MuesliTheme.textSecondary)
+                .lineLimit(1)
+        }
+        .padding(.horizontal, rem(6))
+        .frame(minHeight: MuesliTheme.compactControlHeight)
+        .background(MuesliTheme.surfacePrimary, in: RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall))
+        .overlay {
+            RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall)
+                .strokeBorder(isFocused ? MuesliTheme.accentText : MuesliTheme.surfaceBorder, lineWidth: MuesliTheme.hairline)
+                .allowsHitTesting(false)
+        }
     }
 }
 

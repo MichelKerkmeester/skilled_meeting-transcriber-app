@@ -41,7 +41,7 @@ struct RecordOriginPicker: View {
     var body: some View {
         // Tinted, not primary: this filter sits under a page's own primary action. The labels
         // already name the devices, so the segments carry no icons.
-        MuesliSegmentedSwitch(
+        MuesliSegmentedControl(
             selection: $selection,
             accessibilityLabel: "Record source",
             selectedKind: .tinted,

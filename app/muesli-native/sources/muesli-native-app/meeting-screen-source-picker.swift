@@ -34,7 +34,7 @@ struct MeetingScreenSourcePicker: View {
             // Tinted and compact: a list filter in a sheet whose Record Screen button is primary.
             HStack(spacing: MuesliTheme.spacing8) {
                 Text("Source").accessibilityHidden(true)
-                MuesliSegmentedSwitch(
+                MuesliSegmentedControl(
                     options: [false, true],
                     selection: $displays,
                     accessibilityLabel: "Source",

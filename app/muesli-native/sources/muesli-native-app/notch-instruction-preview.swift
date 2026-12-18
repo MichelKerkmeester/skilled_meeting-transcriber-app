@@ -48,7 +48,7 @@ struct NotchInstructionPreview: View {
                 // Tinted and compact: a preview option in a toolbar row beside a system menu.
                 HStack(spacing: MuesliTheme.fixed.spacing8) {
                     Text("Mode").accessibilityHidden(true)
-                    MuesliSegmentedSwitch(
+                    MuesliSegmentedControl(
                         options: ["Quill", "Computer use"],
                         selection: $mode,
                         accessibilityLabel: "Mode",

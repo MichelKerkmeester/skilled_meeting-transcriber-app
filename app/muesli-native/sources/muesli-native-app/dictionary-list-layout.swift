@@ -5,6 +5,7 @@
 // The rules of the Dictionary as an editable table: its keys, its columns, the threshold presets,
 // the filter chip label, click selection, the edit of one cell and what each key does.
 // MARK: - 1. IMPORTS
+import AppKit
 import Foundation
 import MuesliCore
 
@@ -247,17 +248,44 @@ typealias DictionaryCell = MuesliTableCell<UUID, DictionarySortKey>
 enum DictionaryTable {
     static let matchWidth: CGFloat = 128
     static let columns: [MuesliTableColumn<DictionarySortKey>] = [
-        MuesliTableColumn(key: .word, title: DictionarySortKey.word.title, fraction: 1.2, minWidth: 96),
-        MuesliTableColumn(key: .replacement, title: DictionarySortKey.replacement.title, fraction: 1.2, minWidth: 96),
-        MuesliTableColumn(key: .threshold, title: DictionarySortKey.threshold.title, fraction: 0.2, minWidth: matchWidth,
+        MuesliTableColumn(key: .word, title: DictionarySortKey.word.title, minWidth: 96),
+        MuesliTableColumn(key: .replacement, title: DictionarySortKey.replacement.title, minWidth: 96),
+        MuesliTableColumn(key: .threshold, title: DictionarySortKey.threshold.title, minWidth: matchWidth,
                           sortStyle: .number),
-        MuesliTableColumn(key: .tags, title: DictionarySortKey.tags.title, fraction: 0.9, minWidth: 96, dropOrder: 2),
-        MuesliTableColumn(key: .addedAt, title: DictionarySortKey.addedAt.title, fraction: 0.2, minWidth: 84,
+        MuesliTableColumn(key: .tags, title: DictionarySortKey.tags.title, minWidth: 96, dropOrder: 2),
+        MuesliTableColumn(key: .addedAt, title: DictionarySortKey.addedAt.title, minWidth: 84,
                           dropOrder: 1, sortStyle: .date),
     ]
 
     /// The cells Tab walks, in order. Tags open their editor from the row's plus or Command-T.
     static let editableColumns: [DictionarySortKey] = [.word, .replacement, .threshold]
+
+    /// The preferred width of each column in points at the current zoom, measured from the
+    /// header and every word in the current list, not only the rows a lazy stack has drawn.
+    static func measuredWidths(for words: [CustomWord]) -> [DictionarySortKey: CGFloat] {
+        let sortable: (DictionarySortKey) -> Bool = { key in
+            columns.first { $0.key == key }?.isSortable ?? false
+        }
+        return [
+            .word: MuesliTableMeasurement.preferredWidth(
+                header: DictionarySortKey.word.title, values: words.map(\.word),
+                cellSize: MuesliListMetrics.titleSize, cellWeight: .medium, sortable: sortable(.word)),
+            .replacement: MuesliTableMeasurement.preferredWidth(
+                header: DictionarySortKey.replacement.title, values: words.map { $0.replacement ?? "" },
+                cellSize: MuesliListMetrics.titleSize, sortable: sortable(.replacement), extra: 12),
+            .threshold: MuesliTableMeasurement.preferredWidth(
+                header: DictionarySortKey.threshold.title,
+                values: words.map { "\(DictionaryListLogic.percentLabel($0.matchingThreshold)) \(DictionaryListLogic.bandChip(for: $0.matchingThreshold))" },
+                cellSize: 12, cellWeight: .medium, sortable: sortable(.threshold), extra: 48),
+            .tags: MuesliTableMeasurement.preferredWidth(
+                header: DictionarySortKey.tags.title,
+                values: words.map { DictionaryListLogic.tagChips($0.tags).shown.joined(separator: " ") },
+                cellSize: 11, cellWeight: .medium, sortable: sortable(.tags), extra: 42),
+            .addedAt: MuesliTableMeasurement.preferredWidth(
+                header: DictionarySortKey.addedAt.title, values: words.map { addedLabel($0.addedAt) },
+                cellSize: 11, cellWeight: .medium, sortable: sortable(.addedAt)),
+        ]
+    }
 
     /// The row id of the new word row pinned above the first word.
     static let newRowID = UUID(uuidString: "00000000-0000-0000-0000-00000000FFFF")!

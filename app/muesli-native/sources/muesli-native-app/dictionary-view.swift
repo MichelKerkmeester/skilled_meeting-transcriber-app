@@ -292,9 +292,11 @@ struct DictionaryView: View {
     private func listArea(_ state: ListState) -> some View {
         GeometryReader { proxy in
             let marksWidth = state.marked.isEmpty ? 0 : DictionaryBrowserMetrics.selectionWidth + rem(MuesliInlineTableMetrics.columnGap)
-            let layout = MuesliInlineTableLayout.layout(DictionaryTable.columns,
-                                                        tableWidth: max(proxy.size.width - rem(12) - marksWidth, 0),
-                                                        scale: rem(1))
+            let layout = MuesliInlineTableLayout.layout(
+                DictionaryTable.columns,
+                tableWidth: max(proxy.size.width - rem(12) - marksWidth, 0),
+                scale: rem(1),
+                measuredWidths: DictionaryTable.measuredWidths(for: state.shown))
             ScrollViewReader { scroller in
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 0, pinnedViews: [.sectionHeaders]) {
@@ -1346,7 +1348,8 @@ struct DictionaryTableRow: View {
                 onTab: { onTab(cell(.threshold), $0) }
             )
         case .tags:
-            DictionaryTagsCell(tags: word.tags, showsAdd: isHovered || isSelected, onAdd: onTags)
+            DictionaryTagsCell(tags: word.tags, showsAdd: isHovered || isSelected, onAdd: onTags,
+                               onRemove: onRemoveTag)
                 .muesliTagPicker(isPresented: $isTagEditorPresented, anchor: tagAnchor, tags: word.tags,
                                  allTags: allTags, onAdd: onAddTag, onRemove: onRemoveTag)
         case .addedAt:
@@ -1440,42 +1443,28 @@ struct DictionaryMatchCell: View {
 }
 
 // MARK: - 12c. TAGS CELL
-/// Every tag of a word up to three as chips, then a count of the rest, and a plus that opens the
-/// tag editor while the pointer is on the row or the row is selected.
+/// Every tag of a word as a removable tag group: the tags up to three chips, the arrow keys walk
+/// them, Delete removes the focused tag, then a count of the rest, and a trailing plus that
+/// opens the tag editor while the pointer is on the row or the row is selected.
 struct DictionaryTagsCell: View {
     let tags: [String]
     let showsAdd: Bool
     let onAdd: () -> Void
+    var onRemove: (String) -> Void = { _ in }
 
     var body: some View {
-        let chips = DictionaryListLogic.tagChips(tags)
-        HStack(spacing: rem(4)) {
-            ForEach(chips.shown, id: \.self) { tag in
-                MuesliBadge(text: tag, tone: .neutral, neutralInk: MuesliTheme.textSecondary)
-            }
-            if chips.overflow > 0 {
-                Text("+\(chips.overflow)")
-                    .font(MuesliTheme.metadata())
-                    .foregroundStyle(MuesliTheme.listAsh)
-                    .help(tags.dropFirst(DictionaryListLogic.visibleTagLimit).joined(separator: ", "))
-            }
-            Button(action: onAdd) {
-                MuesliIcon(.plus, size: MuesliTheme.glyphSmall)
-                    .foregroundStyle(MuesliTheme.textSecondary)
-                    .frame(width: DictionaryRowMetrics.tagPlusSize, height: DictionaryRowMetrics.tagPlusSize)
-                    .background(MuesliTheme.surfacePrimary, in: RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall))
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .opacity(showsAdd ? 1 : 0)
-            .help("Edit tags")
-            .accessibilityLabel("Edit tags")
-        }
+        MuesliTagGroup(
+            title: tags.isEmpty ? "No tags" : "Tags \(tags.joined(separator: ", "))",
+            tags: tags.map { MuesliTagGroup.Tag(id: $0, label: $0) },
+            style: .removable,
+            onRemove: { onRemove($0.label) },
+            onAdd: onAdd,
+            showsAdd: showsAdd,
+            visibleLimit: DictionaryListLogic.visibleTagLimit
+        )
         .padding(.horizontal, rem(MuesliInlineTableMetrics.cellInset))
         .frame(maxWidth: .infinity, alignment: .leading)
         .clipped()
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel(tags.isEmpty ? "No tags" : "Tags \(tags.joined(separator: ", "))")
     }
 }
 
@@ -1634,7 +1623,6 @@ private struct DictionaryThresholdPopover: View {
     @FocusState private var percentFocused: Bool
 
     private static let bounds = CustomWord.thresholdRange
-    private static let sliderTint = Color.white
 
     init(initial: Double, onCommit: @escaping (Double) -> Void) {
         self.initial = initial
@@ -1673,7 +1661,7 @@ private struct DictionaryThresholdPopover: View {
                 }
             }
 
-            ThresholdSlider(
+            MuesliSlider(
                 value: Binding(
                     get: { Self.clamp(value) },
                     set: { newValue in
@@ -1681,8 +1669,12 @@ private struct DictionaryThresholdPopover: View {
                         draftPercent = Self.percentString(for: value)
                     }
                 ),
-                bounds: Self.bounds,
-                tint: Self.sliderTint
+                in: Self.bounds,
+                marks: DictionaryThresholdPreset.allCases.map { MuesliSliderMark(value: $0.value, title: $0.name) },
+                label: "Matching threshold",
+                valueLabel: { "\(DictionaryListLogic.percentLabel($0)), \(DictionaryListLogic.bandChip(for: $0))" },
+                step: 0.01,
+                trackWidth: 200
             )
 
             HStack(spacing: rem(6)) {
@@ -1728,77 +1720,6 @@ private struct DictionaryThresholdPopover: View {
         }
         value = Self.clamp(percent / 100)
         draftPercent = Self.percentString(for: value)
-    }
-}
-
-// MARK: - 16. THRESHOLD SLIDER
-private struct ThresholdSlider: View {
-    @Binding var value: Double
-
-    let bounds: ClosedRange<Double>
-    let tint: Color
-
-    private var trackHeight: CGFloat { rem(6) }
-    private var thumbSize: CGFloat { rem(18) }
-
-    var body: some View {
-        GeometryReader { proxy in
-            let width = max(proxy.size.width, 1)
-            let progress = progress(for: value)
-            let thumbX = progress * width
-
-            ZStack(alignment: .leading) {
-                Capsule()
-                    .fill(MuesliTheme.surfacePrimary)
-                    .frame(height: trackHeight)
-
-                Capsule()
-                    .fill(tint)
-                    .frame(width: max(thumbX, thumbSize / 2), height: trackHeight)
-
-                Circle()
-                    .fill(tint)
-                    .frame(width: thumbSize, height: thumbSize)
-                    .offset(x: min(max(thumbX - thumbSize / 2, 0), width - thumbSize))
-                    .shadow(color: .black.opacity(MuesliTheme.opacityLight), radius: rem(2), x: 0, y: rem(1))
-            }
-            .frame(height: thumbSize)
-            .contentShape(Rectangle())
-            .gesture(
-                DragGesture(minimumDistance: 0)
-                    .onChanged { gesture in
-                        updateValue(locationX: gesture.location.x, width: width)
-                    }
-            )
-        }
-        .frame(height: thumbSize)
-        .accessibilityElement()
-        .accessibilityLabel("Matching threshold")
-        .accessibilityValue("\(Int(round(value * 100)))%")
-        .accessibilityAdjustableAction { direction in
-            switch direction {
-            case .increment:
-                value = clamped(value + 0.01)
-            case .decrement:
-                value = clamped(value - 0.01)
-            @unknown default:
-                break
-            }
-        }
-    }
-
-    private func progress(for value: Double) -> CGFloat {
-        CGFloat((clamped(value) - bounds.lowerBound) / (bounds.upperBound - bounds.lowerBound))
-    }
-
-    private func updateValue(locationX: CGFloat, width: CGFloat) {
-        let progress = min(max(Double(locationX / width), 0), 1)
-        let rawValue = bounds.lowerBound + progress * (bounds.upperBound - bounds.lowerBound)
-        value = clamped((rawValue * 100).rounded() / 100)
-    }
-
-    private func clamped(_ value: Double) -> Double {
-        min(max(value, bounds.lowerBound), bounds.upperBound)
     }
 }
 

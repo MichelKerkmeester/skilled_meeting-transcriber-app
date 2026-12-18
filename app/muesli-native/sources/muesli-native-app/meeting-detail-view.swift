@@ -1017,7 +1017,7 @@ struct MeetingDetailView: View {
 
     private var documentModePicker: some View {
         // Tinted and compact: a view option inside the dense meeting context toolbar.
-        MuesliSegmentedSwitch(
+        MuesliSegmentedControl(
             options: [MeetingDocumentMode.notes, .transcript],
             selection: $documentMode,
             accessibilityLabel: "",
@@ -1065,7 +1065,7 @@ struct MeetingDetailView: View {
 
     private var recordingModePicker: some View {
         HStack {
-            MuesliSegmentedSwitch(
+            MuesliSegmentedControl(
                 options: [RecordingContentMode.notes, .live],
                 selection: $recordingMode,
                 accessibilityLabel: "",
@@ -1410,7 +1410,7 @@ struct MeetingDetailView: View {
         if offersSource || isEditing {
             HStack(spacing: MuesliTheme.spacing8) {
                 if offersSource {
-                    MuesliSegmentedSwitch(
+                    MuesliSegmentedControl(
                         options: [false, true],
                         selection: $showsMyNotes,
                         accessibilityLabel: "Notes shown",
@@ -2472,7 +2472,7 @@ extension MeetingDetailView {
                     .accessibilityIdentifier("meeting.recording.captureMode")
                 }
                 if showsManualNotesEditor(for: meeting), !recordingSideBySide {
-                    MuesliSegmentedSwitch(
+                    MuesliSegmentedControl(
                         options: [RecordingContentMode.notes, .live],
                         selection: $recordingMode,
                         accessibilityLabel: "",

@@ -299,9 +299,12 @@ struct PeopleView: View {
 
     private func table(_ state: ListState) -> some View {
         GeometryReader { proxy in
-            let layout = MuesliInlineTableLayout.layout(PeopleTable.columns,
-                                                        tableWidth: max(proxy.size.width - rem(12), 0),
-                                                        scale: rem(1))
+            let rows = state.sections.flatMap(\.items)
+            let layout = MuesliInlineTableLayout.layout(
+                PeopleTable.columns,
+                tableWidth: max(proxy.size.width - rem(12), 0),
+                scale: rem(1),
+                measuredWidths: PeopleTable.measuredWidths(for: rows))
             ScrollViewReader { scroller in
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 0) {

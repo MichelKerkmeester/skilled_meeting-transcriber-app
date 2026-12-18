@@ -73,14 +73,14 @@ Command K opens the action panel. For a person it lists "Edit name" (Command R),
 |---|---|---|
 | `muesli-native/sources/muesli-native-app/people-view.swift` | Handler | line 14: PeopleView draws the search bar with its scope and sort chips, the table, the panel and the dialogs, and publishes the action bar |
 | `muesli-native/sources/muesli-native-app/people-view.swift` | Handler | line 300: table draws the header, the pinned and the named groups, the rows and the folded meetings |
-| `muesli-native/sources/muesli-native-app/people-view.swift` | Handler | line 501: commit saves an edited name through the store or says why it cannot |
-| `muesli-native/sources/muesli-native-app/people-view.swift` | Handler | line 555: play plays or stops the selected row's voice on Space or its play button |
+| `muesli-native/sources/muesli-native-app/people-view.swift` | Handler | line 504: commit saves an edited name through the store or says why it cannot |
+| `muesli-native/sources/muesli-native-app/people-view.swift` | Handler | line 556: play plays or stops the selected row's voice on Space or its play button |
 | `muesli-native/sources/muesli-native-app/people-view.swift` | Handler | line 606: toggleFold folds a person's meetings out or in |
-| `muesli-native/sources/muesli-native-app/people-view.swift` | Handler | line 659: itemActions lists the panel actions of a person or an unnamed voice, which a right click offers too |
-| `muesli-native/sources/muesli-native-app/people-view.swift` | Handler | line 845: settingsSheet holds the row that opens the switches in Settings, the review, the calibration and the voice data |
-| `muesli-native/sources/muesli-native-app/people-view.swift` | Handler | line 955: lastReviewRow draws "Undo last review" once a review finished and shows the caption of an undo that failed |
-| `muesli-native/sources/muesli-native-app/people-table-layout.swift` | Shared | line 59: PeopleTable holds the columns and the order they give way in, the sort, the cell words and the keys |
-| `muesli-native/sources/muesli-native-app/people-table-layout.swift` | Shared | line 29: PeopleSort is the column and direction, kept per page in the user defaults |
+| `muesli-native/sources/muesli-native-app/people-view.swift` | Handler | line 662: itemActions lists the panel actions of a person or an unnamed voice, which a right click offers too |
+| `muesli-native/sources/muesli-native-app/people-view.swift` | Handler | line 848: settingsSheet holds the row that opens the switches in Settings, the review, the calibration and the voice data |
+| `muesli-native/sources/muesli-native-app/people-view.swift` | Handler | line 958: lastReviewRow draws "Undo last review" once a review finished and shows the caption of an undo that failed |
+| `muesli-native/sources/muesli-native-app/people-table-layout.swift` | Shared | line 60: PeopleTable holds the columns and the order they give way in, the sort, the cell words and the keys |
+| `muesli-native/sources/muesli-native-app/people-table-layout.swift` | Shared | line 30: PeopleSort is the column and direction, kept per page in the user defaults |
 | `muesli-native/sources/muesli-native-app/people-table.swift` | Handler | line 50: PeopleTableRow draws a person's row with the fold triangle, the name field or its Contacts lock, and every field |
 | `muesli-native/sources/muesli-native-app/people-table.swift` | Handler | line 172: PeopleVoiceCell draws the play button, the sample bars and the sample count |
 | `muesli-native/sources/muesli-native-app/people-table.swift` | Handler | line 219: PeopleVoiceTableRow draws an unnamed voice pinned above the people |

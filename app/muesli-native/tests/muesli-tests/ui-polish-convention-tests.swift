@@ -21,7 +21,7 @@ struct UIPolishConventionTests {
         "muesli-control-styles.swift",
         "muesli-theme.swift",
         "muesli-accent-palette.swift",
-        "muesli-segmented-switch.swift",
+        "muesli-segmented-control.swift",
         "floating-",
         "dictation-indicator",
         "recording-indicator",
