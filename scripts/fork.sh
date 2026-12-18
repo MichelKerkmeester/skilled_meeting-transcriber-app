@@ -363,6 +363,8 @@ readonly TEST_FILTERS=(
   DateFieldCalendarTests
   FolderSectionsTests
   ActionCopyOrderTests
+  ResponsiveSidebarTests
+  OverlayDismissLayerTests
 )
 
 run_checkers() {

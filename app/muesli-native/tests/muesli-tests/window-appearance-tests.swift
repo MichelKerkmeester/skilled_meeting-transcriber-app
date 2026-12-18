@@ -441,23 +441,25 @@ struct WindowAppearanceTests {
 
     @Test("the sidebar keeps its leading edge in the window as the window, the zoom and its content change")
     func sidebarLeadingEdgeStaysInWindow() async {
+        let sidebar = DashboardSidebarPresentation()
         let presentation = SidebarWidthPresentation()
         let recorder = SidebarEdgeRecorder()
-        let hostingView = NSHostingView(rootView: SidebarWidthHarness(presentation: presentation, recorder: recorder))
+        let hostingView = NSHostingView(rootView: SidebarWidthHarness(sidebar: sidebar, presentation: presentation, recorder: recorder))
         hostingView.frame = NSRect(origin: .zero, size: NSSize(width: 1516, height: 800))
         let window = NSWindow(contentRect: hostingView.frame, styleMask: [.borderless], backing: .buffered, defer: false)
         window.contentView = hostingView
         defer { window.contentView = nil }
 
-        // Window widths a person moves through, the column at actual size, a zoom step up and
-        // down, collapsed and expanded again, and content wider than the column: a row that
-        // will not shrink once pushed a centered column 72 points off the window's left edge.
-        let steps: [(window: CGFloat, sidebar: CGFloat, content: CGFloat)] = [
-            (1516, 240, 240), (1516, 240, 384), (1225, 240, 240), (1516, 300, 300), (1100, 300, 444),
-            (1516, 216, 216), (1516, 68, 68), (1516, 68, 120), (1516, 240, 240), (2200, 240, 384),
+        // Window widths a person moves through, the inline column and the rail, and content wider
+        // than the column: a row that will not shrink once pushed a centered column 72 points off
+        // the window's left edge.
+        let steps: [(window: CGFloat, style: DashboardSidebarPresentationStyle, content: CGFloat)] = [
+            (1516, .inline, 196), (1516, .inline, 384), (1225, .inline, 196), (1516, .rail, 68),
+            (1100, .rail, 68), (1516, .inline, 444), (1516, .rail, 120), (1516, .inline, 196),
+            (2200, .inline, 384),
         ]
         for step in steps {
-            presentation.width = step.sidebar
+            if (step.style == .rail) != sidebar.isCollapsed { sidebar.toggle() }
             presentation.contentWidth = step.content
             hostingView.setFrameSize(NSSize(width: step.window, height: 800))
             window.setContentSize(NSSize(width: step.window, height: 800))
@@ -466,10 +468,11 @@ struct WindowAppearanceTests {
                 await Task.yield()
                 try? await Task.sleep(for: .milliseconds(10))
             }
-            let label = "window \(step.window), column \(step.sidebar), content \(step.content)"
+            let sidebarWidth = DashboardWindowLayout.inlineWidth(for: step.style)
+            let label = "window \(step.window), style \(step.style), content \(step.content)"
             #expect(abs(recorder.frame.minX) < 0.5, "\(label): content starts at \(recorder.frame.minX)")
             // The detail starts after the column and its one point hairline, whatever the content asked for.
-            #expect(abs(recorder.detailMinX - (step.sidebar + 1)) < 0.5, "\(label): the detail starts at \(recorder.detailMinX)")
+            #expect(abs(recorder.detailMinX - (sidebarWidth + 1)) < 0.5, "\(label): the detail starts at \(recorder.detailMinX)")
         }
     }
 
@@ -695,7 +698,7 @@ private struct DashboardLayoutIdentityHarness: View {
     var body: some View {
         DashboardContentLayout(
             usesCompactQuickNotes: presentation.usesCompactQuickNotes
-        ) {
+        ) { _, _ in
             Color.clear
                 .frame(minWidth: 240, idealWidth: 260, maxWidth: 300)
         } detail: {
@@ -707,7 +710,6 @@ private struct DashboardLayoutIdentityHarness: View {
 @MainActor
 @Observable
 private final class SidebarWidthPresentation {
-    var width: CGFloat = 240
     var contentWidth: CGFloat = 240
 }
 
@@ -717,14 +719,15 @@ private final class SidebarEdgeRecorder {
     var detailMinX: CGFloat = 0
 }
 
-/// The production layout with a sidebar column of one width, reporting where its content lands
+/// The production layout with the inline column or the rail, reporting where its content lands
 /// in the window and where the detail begins.
 private struct SidebarWidthHarness: View {
+    let sidebar: DashboardSidebarPresentation
     let presentation: SidebarWidthPresentation
     let recorder: SidebarEdgeRecorder
 
     var body: some View {
-        DashboardContentLayout(usesCompactQuickNotes: false, sidebarWidth: presentation.width) {
+        DashboardContentLayout(presentation: sidebar, usesCompactQuickNotes: false) { _, _ in
             Color.clear
                 .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { recorder.frame = $0 }
                 .frame(width: presentation.contentWidth)
@@ -750,7 +753,7 @@ private struct TopEdgeHarness: View {
     let recorder: TopEdgeRecorder
 
     var body: some View {
-        DashboardContentLayout(usesCompactQuickNotes: compact) {
+        DashboardContentLayout(usesCompactQuickNotes: compact) { _, _ in
             Color.clear
                 .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: { recorder.sidebarMinY = $0 }
         } detail: {

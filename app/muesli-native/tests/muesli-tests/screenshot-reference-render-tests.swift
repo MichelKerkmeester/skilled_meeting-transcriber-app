@@ -209,6 +209,8 @@ final class Fixture {
     var templatesRenderState: TemplatesPageRenderState?
     /// Set while a Templates picture carries the invented custom templates, so reset clears them.
     var seededTemplates = false
+    /// The sidebar model a picture draws from. Reset replaces it so no compact state leaks.
+    var sidebarPresentation = DashboardSidebarPresentation()
 
     var appState: AppState { controller.appState }
 
@@ -825,6 +827,7 @@ final class Fixture {
         shortcutsPreview = nil
         state.sparkleUpdateStatus = .idle
         templatesRenderState = nil
+        sidebarPresentation = DashboardSidebarPresentation()
         if seededTemplates {
             seededTemplates = false
             _ = controller.updateConfig {
@@ -1032,7 +1035,7 @@ final class Fixture {
     /// The dashboard as the main window draws it.
     var dashboard: AnyView {
         AnyView(
-            DashboardRootView(appState: appState, controller: controller)
+            DashboardRootView(appState: appState, controller: controller, sidebarPresentation: sidebarPresentation)
                 .environment(\.meetingsTodayNow, todayNow)
                 .environment(\.meetingNowFrozenNow, todayNow)
                 .environment(\.meetingsTodayFinishedExpanded, finishedExpanded)
@@ -1605,6 +1608,17 @@ enum ScreenCatalog {
                 fixture.listSearch = "launch"
             },
             page("01d-meetings-narrow", "Meetings list in a narrow window, the detail pane hidden and the finished meeting folded into Finished (1)", size: narrow) { $0.showToday() },
+            page("01s-sidebar-compact-rail-600", "Meetings list at a 600 point compact width: the sidebar starts as the 68 point icon rail and the detail keeps its room beside it",
+                 size: NSSize(width: 600, height: 760)) { fixture in
+                fixture.showToday()
+                fixture.sidebarPresentation.update(isCompact: true)
+            },
+            page("01t-sidebar-compact-overlay-600", "Meetings list at a 600 point compact width with the sidebar opened as the overlay: the full 196 point sidebar on a raised surface with a shadow, a scrim over the detail and the detail width unchanged",
+                 size: NSSize(width: 600, height: 760)) { fixture in
+                fixture.showToday()
+                fixture.sidebarPresentation.update(isCompact: true)
+                fixture.sidebarPresentation.openOverlay()
+            },
             page("01h-meetings-grouped-by-folder", "Folder browser landing in icon view: the Date and Folder switch set to Folder, the location row naming Meetings with back and forward disabled, the folded one-line Today band, the timeline folder tiles in medium with the newest bar in Mist and the newest date top left, the selected tile on the selected plate with its name pill, an empty folder as a dashed plate reading Empty, Unfiled last with a dashed edge, the folder preview pane with its large tile, facts and newest three meetings, and the foot path bar with the icon-size slider") { fixture in
                 fixture.showFolderBrowser(.icons)
                 fixture.seedTodayEvents()
