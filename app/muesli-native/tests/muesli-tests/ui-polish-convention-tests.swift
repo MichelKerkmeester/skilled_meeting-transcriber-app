@@ -200,6 +200,29 @@ struct UIPolishConventionTests {
         }
     }
 
+    @Test("A glyph that carries meaning passes its label to the icon, never a trailing accessibility label")
+    func glyphLabelsGoThroughTheIcon() throws {
+        // The icon hides its glyph from VoiceOver, and a hidden element stays hidden whatever
+        // label is chained after it, so the meaning is lost. The icon's `label` exposes it.
+        // Floating and notch views are checked too: their status glyphs speak the same way.
+        for (name, lines) in try Self.sources(exempt: ["muesli-icon.swift"]) {
+            for (offset, text) in lines.enumerated() {
+                let trimmed = text.trimmingCharacters(in: .whitespaces)
+                guard trimmed.hasPrefix("MuesliIcon(") || trimmed.hasPrefix("MuesliStoredIcon(") else { continue }
+                let indent = text.prefix { $0 == " " }.count
+                var chain = [trimmed]
+                for next in lines.dropFirst(offset + 1) {
+                    let nextTrimmed = next.trimmingCharacters(in: .whitespaces)
+                    guard nextTrimmed.hasPrefix("."), next.prefix(while: { $0 == " " }).count > indent else { break }
+                    chain.append(nextTrimmed)
+                }
+                if chain.contains(where: { $0.contains(".accessibilityLabel(") }) {
+                    Issue.record("\(name):\(offset + 1): pass the label to the icon: \(trimmed)")
+                }
+            }
+        }
+    }
+
     @Test("A search field never draws a focus ring: one with a magnifying glass is bare or search chrome")
     func searchFieldsDrawNoFocusRing() throws {
         // A field that searches shows focus with its caret alone. The boxed chrome strokes a

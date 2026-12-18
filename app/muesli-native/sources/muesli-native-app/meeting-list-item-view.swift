@@ -170,11 +170,10 @@ struct MeetingListItemView: View {
     }
 
     private func relationshipIcon(_ systemName: String, help: String) -> some View {
-        MuesliStoredIcon(symbol: systemName, size: MuesliTheme.glyphSmall)
+        MuesliStoredIcon(symbol: systemName, size: MuesliTheme.glyphSmall, label: help)
             .foregroundStyle(MuesliTheme.accentText)
             .frame(width: rem(28), height: rem(28))
             .help(help)
-            .accessibilityLabel(help)
     }
 
     private func folderBreadcrumb(_ folder: MeetingFolder) -> String {

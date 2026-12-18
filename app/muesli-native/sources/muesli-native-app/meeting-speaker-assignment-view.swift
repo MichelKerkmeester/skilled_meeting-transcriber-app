@@ -871,10 +871,9 @@ struct MeetingSpeakerChipLabel: View {
                 .foregroundStyle(isNamed ? MuesliTheme.textPrimary : MuesliTheme.textSecondary)
                 .lineLimit(1)
             if isVoiceName {
-                MuesliIcon(.waveform, size: MuesliTheme.glyphSmall)
+                MuesliIcon(.waveform, size: MuesliTheme.glyphSmall, label: "Named from a stored voice")
                     .foregroundStyle(MuesliTheme.textTertiary)
                     .help("Named from a stored voice")
-                    .accessibilityLabel("Named from a stored voice")
             }
             if isAssignable {
                 MuesliIcon(.caretDown, size: MuesliTheme.glyphSmall)

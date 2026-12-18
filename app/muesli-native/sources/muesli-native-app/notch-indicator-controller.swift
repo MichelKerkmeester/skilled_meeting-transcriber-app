@@ -788,9 +788,9 @@ struct NotchLiveInstructionView: View {
             if !requiresReview && outcome == nil {
                 ForEach(toolResults.suffix(3)) { result in
                     HStack(alignment: .top, spacing: 6) {
-                        MuesliIcon(result.failed ? .warningCircle : .checkCircle, size: MuesliTheme.glyphSmall)
+                        MuesliIcon(result.failed ? .warningCircle : .checkCircle, size: MuesliTheme.glyphSmall,
+                                   label: result.failed ? "Tool did not complete" : "Tool response")
                             .foregroundStyle(result.failed ? MuesliTheme.warningText : accent)
-                            .accessibilityLabel(result.failed ? "Tool did not complete" : "Tool response")
                         Text(result.message)
                             .lineLimit(2)
                             .fixedSize(horizontal: false, vertical: true)

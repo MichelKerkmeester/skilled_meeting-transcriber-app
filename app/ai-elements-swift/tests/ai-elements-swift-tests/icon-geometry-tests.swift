@@ -40,6 +40,24 @@ final class IconGeometryTests: XCTestCase {
             }
         }
     }
+
+    func testBadgeKeepsAClearGapFromTheMainGlyph() {
+        let size: CGFloat = 14
+        let frame = CGRect(x: 0, y: 0, width: size, height: size)
+        let gap = size * AIIconBadgeLayout.gapScale
+        for name in [AIIconName.microphone, .folderSimple, .waveform, .clock, .scan] {
+            for badge in AIIconBadge.allCases {
+                let parts = AIIconBadgeLayout.paths(name, weight: .bold, badge: badge, in: frame)
+                XCTAssertFalse(parts.glyph.isEmpty, "\(name.rawValue) \(badge.rawValue)")
+                // Grow the badge by slightly less than the gap: nothing of the main glyph may
+                // remain inside it, or the two strokes touch.
+                let near = parts.badge.union(parts.badge.strokedPath(StrokeStyle(lineWidth: gap * 1.8, lineJoin: .round)))
+                let touching = parts.glyph.intersection(near).boundingRect
+                XCTAssertTrue(touching.isNull || touching.width * touching.height < 0.01,
+                              "\(name.rawValue) \(badge.rawValue): \(touching)")
+            }
+        }
+    }
 }
 
 extension IconGeometryTests {

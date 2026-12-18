@@ -61,10 +61,13 @@ struct MuesliMetrics: Equatable {
     /// AppKit ignores a SwiftUI font on that image and draws it at its control's system font
     /// size, which stops growing at the regular control size. The name is translated on read to
     /// its Phosphor glyph as a template image at the menu's scaled size. A name with no
-    /// Phosphor counterpart keeps the system symbol and the old scaling rule.
+    /// Phosphor counterpart keeps the system symbol and the old scaling rule. The menu button
+    /// tints a system symbol but draws any other image with its own ink, so a template glyph came
+    /// out black and all but vanished on the dark surfaces. The glyph is inked here instead, in
+    /// the secondary text role.
     func menuLabelSymbol(_ name: String) -> Image {
-        if let glyph = MuesliGlyphImage.image(forSFSymbol: name, size: rem(14)) {
-            return Image(nsImage: glyph)
+        if let glyph = MuesliGlyphImage.image(forSFSymbol: name, size: glyphSmall) {
+            return Image(nsImage: MuesliGlyphImage.inked(glyph, NSColor.muesliHex(MuesliTheme.textSecondaryHex)))
         }
         guard factor != 1,
               let symbol = NSImage(systemSymbolName: name, accessibilityDescription: nil),

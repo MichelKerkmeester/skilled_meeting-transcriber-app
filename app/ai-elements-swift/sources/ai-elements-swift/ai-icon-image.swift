@@ -28,21 +28,15 @@ public enum AIIconImage {
     }
 
     /// The paths one glyph draws, in a square of `size` points with its origin at the top left.
+    /// A badged glyph returns the main glyph with its gap cut out, then the badge.
     public static func paths(_ name: AIIconName, weight: AIIconWeight, size: CGFloat,
                              badge: AIIconBadge?) -> [CGPath] {
-        var result: [CGPath] = []
-        if let badge {
-            let main = size * 0.84
-            result.append(AIIconShape(name: name, weight: weight)
-                .path(in: CGRect(x: 0, y: 0, width: main, height: main)).cgPath)
-            let small = size * 0.54
-            result.append(AIIconShape(name: badge.name, weight: .bold)
-                .path(in: CGRect(x: size - small, y: size - small, width: small, height: small)).cgPath)
-        } else {
-            result.append(AIIconShape(name: name, weight: weight)
-                .path(in: CGRect(x: 0, y: 0, width: size, height: size)).cgPath)
+        let frame = CGRect(x: 0, y: 0, width: size, height: size)
+        guard let badge else {
+            return [AIIconShape(name: name, weight: weight).path(in: frame).cgPath]
         }
-        return result
+        let parts = AIIconBadgeLayout.paths(name, weight: weight, badge: badge, in: frame)
+        return [parts.glyph.cgPath, parts.badge.cgPath]
     }
 
     private static func render(name: AIIconName, weight: AIIconWeight, size: CGFloat,

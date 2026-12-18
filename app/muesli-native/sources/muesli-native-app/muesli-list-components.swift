@@ -359,10 +359,9 @@ struct MuesliListRow: View {
                 .foregroundStyle(MuesliTheme.listAsh)
                 .lineLimit(1)
         case .symbol(let name, let label):
-            MuesliStoredIcon(symbol: name, size: MuesliTheme.glyphSmall)
+            MuesliStoredIcon(symbol: name, size: MuesliTheme.glyphSmall, label: label)
                 .foregroundStyle(MuesliTheme.listAsh)
                 .help(label)
-                .accessibilityLabel(label)
         case .shortcut(let shortcut):
             MuesliShortcutHint(shortcut: shortcut)
         case .dot(let tone, let label):

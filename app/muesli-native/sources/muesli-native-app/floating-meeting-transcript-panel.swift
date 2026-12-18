@@ -431,10 +431,9 @@ struct FloatingMeetingTranscriptPanelView: View {
                     .lineLimit(1)
             }
             if let notice = model.captureMode.notice {
-                MuesliIcon(.warning, size: MuesliTheme.glyphSmall, weight: .state)
+                MuesliIcon(.warning, size: MuesliTheme.glyphSmall, weight: .state, label: notice)
                     .foregroundStyle(MuesliTheme.warningText)
                     .help(notice)
-                    .accessibilityLabel(notice)
             }
         }
         .fixedSize()

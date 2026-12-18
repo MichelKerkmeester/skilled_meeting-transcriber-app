@@ -347,7 +347,7 @@ private final class DictionarySuggestionPromptView: NSView {
 
         let iconSize: CGFloat = 24
         let iconView = NSImageView()
-        iconView.image = MuesliGlyphImage.image(.bookBookmark, size: 18)
+        iconView.image = MuesliGlyphImage.image(.bookBookmark, size: 18, accessibilityDescription: "Dictionary")
         iconView.contentTintColor = NSColor.white.withAlphaComponent(0.86)
         iconView.imageScaling = .scaleProportionallyUpOrDown
         iconView.frame = NSRect(x: 14, y: cardFrame.height - 42, width: iconSize, height: iconSize)

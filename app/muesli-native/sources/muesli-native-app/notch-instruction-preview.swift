@@ -122,8 +122,8 @@ struct NotchInstructionPreview: View {
         } else if phase == "Working" {
             ProgressView().controlSize(.small).tint(accent).accessibilityLabel("Processing")
         } else {
-            MuesliIcon(phase == "Complete" ? .record : .chatCircleDots, size: MuesliTheme.glyphSmall, weight: phase == "Complete" ? .state : .line, badge: phase == "Complete" ? .none : .warning)
-                .foregroundStyle(accent).accessibilityLabel(phase)
+            MuesliIcon(phase == "Complete" ? .record : .chatCircleDots, size: MuesliTheme.glyphSmall, weight: phase == "Complete" ? .state : .line, badge: phase == "Complete" ? .none : .warning, label: phase)
+                .foregroundStyle(accent)
         }
     }
 

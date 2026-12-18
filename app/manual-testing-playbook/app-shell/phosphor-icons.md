@@ -42,6 +42,7 @@ Preconditions:
 9. Open the Meetings list and click the folder action, then look at the new-folder row.
 10. Look at the Time Turner sidebar row and the Vidshot sidebar row, then open Quill from Settings and read the Quill header.
 11. Press Command-K and read the first row's icon on a row with a microphone action such as Attach a meeting.
+12. Close the panel and look at the date filter glyph at the right end of the gray line under the Meetings search.
 
 ### Expected Signals
 
@@ -53,9 +54,10 @@ Preconditions:
 - Step 6: a template icon stored as an SF Symbol name (for example sparkles) draws as its Phosphor glyph, and an imported template with an unknown SF Symbol name falls back to the system symbol without changing its stored name.
 - Step 7: the empty state glyph is 32 points in the Regular weight, lighter than the Bold line glyphs beside it.
 - Step 8: the recording control shows the filled play and pause state glyphs, and the stop control is the filled stop square.
-- Step 9: the new-folder action shows a folder with a small plus badge at its lower trailing corner.
+- Step 9: the new-folder action shows a folder with a small plus badge at its lower trailing corner, with a clear gap between the plus and the folder.
 - Step 10: the Time Turner, Vidshot and Quill marks are unchanged custom artwork, not Phosphor glyphs.
-- Step 11: a weak match such as the microphone with a plus badge draws the microphone with a small plus at its lower trailing corner.
+- Step 11: a weak match such as the microphone with a plus badge draws the microphone with a small plus at its lower trailing corner, set off by a clear gap so the plus does not cross the microphone.
+- Step 12: the filter glyph reads clearly in the gray line's ink, as bright as the chevron beside it, not as a near-black mark.
 
 ### Evidence
 
@@ -64,7 +66,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ### Pass/Fail Criteria
 
 - PASS when every shared icon surface draws Phosphor glyphs in the right weight and size, composed badges keep the weak matches meaningful, stored names translate on read with an SF fallback, the custom marks stay custom and About credits Phosphor Icons.
-- FAIL when an SF Symbol or a Lucide glyph appears on a shared surface, a state glyph is drawn in Bold or a line glyph in Fill, a weak match has lost its badge, a stored template or menu bar name is rewritten, a custom mark is replaced, or the About notices are missing the Phosphor entry.
+- FAIL when an SF Symbol or a Lucide glyph appears on a shared surface, a state glyph is drawn in Bold or a line glyph in Fill, a weak match has lost its badge or its badge runs into the main glyph, a menu label glyph is near black, a stored template or menu bar name is rewritten, a custom mark is replaced, or the About notices are missing the Phosphor entry.
 
 ### Failure Triage
 

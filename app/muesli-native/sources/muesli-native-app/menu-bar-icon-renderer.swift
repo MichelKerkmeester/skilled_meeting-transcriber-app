@@ -38,10 +38,11 @@ enum MenuBarIconRenderer {
         if choice == "muesli" {
             return makeMuesliMark()
         }
-        if let translated = MuesliGlyphImage.image(forSFSymbol: choice, size: 18) {
+        let name = AppIdentity.displayName
+        if let translated = MuesliGlyphImage.image(forSFSymbol: choice, size: 18, accessibilityDescription: name) {
             return translated
         }
-        let image = MuesliGlyphImage.image(symbol: choice, size: 18)
+        let image = MuesliGlyphImage.image(symbol: choice, size: 18, accessibilityDescription: name)
         image.isTemplate = true
         return image
     }
@@ -234,10 +235,8 @@ enum MenuBarIconRenderer {
             return image
         }
 
-        let image = MuesliGlyphImage.image(.waveform, size: 18)
-        image.size = displaySize
-        image.isTemplate = true
-        return image
+        return MuesliGlyphImage.image(.waveform, size: displaySize.width,
+                                      accessibilityDescription: AppIdentity.displayName)
     }
 
 }

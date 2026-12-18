@@ -122,11 +122,16 @@ Three weights are fixed roles: `glyphWeightLine` **Bold** is the default, `glyph
 display sizes of 24 points and up. Bold's 1.25 to 1.5 point stroke matches Inter Medium and
 the old SF medium glyphs. Regular is kept for the 32 point display glyph so it never draws
 heavier than the title below it. A glyph takes the colour of the text row it sits in. It
-is decorative by default and an icon-only control carries its own accessibility label.
+is decorative by default and an icon-only control carries its own accessibility label. A
+glyph that carries meaning on its own, such as a warning mark beside a title, passes its
+`label` to the icon, as Radix's Accessible Icon does, because a label chained after a hidden
+glyph is never read.
 
 The twelve glyphs Phosphor has no single equivalent for compose a small badge at the lower
 trailing corner (a `plus`, `gear`, `warning`, question mark, arrow, microphone,
-magnifier, check, record, waveform, text or chat glyph) so the meaning stays: a microphone
+magnifier, check, record, waveform, text or chat glyph). A clear gap, about one Bold stroke
+wide, is cut out of the main glyph around the badge's outline, as the SF Symbols badge
+variants they replace are drawn, so the two marks never run together. The meaning stays: a microphone
 with a plus for `mic.badge.plus`, a waveform with an exclamation mark for a failed
 transcription, and so on. Names that are stored as SF symbols in user data or shared
 string tables (meeting template icons, chat skill icons, the `menu_bar_icon` setting and
@@ -289,12 +294,12 @@ Reopen and the shared restart notice reach normal shutdown safeguards. If a quit
 is rejected before shutdown starts, clear the pending restart and allow retry.
 
 Time Turner empty states use the shared Inter hierarchy: a 20pt medium
-title, 14pt body detail and semantic primary/secondary text colors. SF Symbols
-retain their system symbol font. Do not use the platform's default empty-state
+title, 14pt body detail and semantic primary/secondary text colors. Glyphs draw
+through the Phosphor Icon like everywhere else. Do not use the platform's default empty-state
 text styling, which differs from the dashboard typography.
 
 Main window empty states use `MuesliEmptyState(symbol:title:detail:action:)`: a
-28pt regular glyph in `textTertiary`, the title in `title3` and `textPrimary`, one
+32pt Phosphor Regular glyph (`glyphDisplay`, display weight) in `textTertiary`, the title in `title3` and `textPrimary`, one
 `callout` line in `textSecondary` at most 320pt wide, and an optional action slot.
 `ContentUnavailableView` is not used in the main window.
 
@@ -721,28 +726,29 @@ Swift: `MuesliBadge(text:tone:monospaced:symbol:neutralInk:)` in `muesli-control
 
 #### Icon
 
-A Phosphor glyph drawn as a SwiftUI vector at one of the four design-system sizes. Tier 1, a single component. Follows Phosphor Icons 2.1.1 for its weight system (Bold, Fill, Regular) and Untitled UI's Button and Badge leading-icon slots for how a glyph composes inside a control.
+A Phosphor glyph drawn as a SwiftUI vector at one of the four design-system sizes. Tier 1, a single component. Follows Untitled UI's [Buttons](https://www.untitledui.com/react/components/buttons) for how a glyph sits in a control: it fills the `iconLeading` or `iconTrailing` slot of the control rather than being a control itself, and an icon-only control carries its own label because the icon does not speak. Follows Radix's [Accessible Icon](https://www.radix-ui.com/primitives/docs/utilities/accessible-icon), since Untitled UI has no icon primitive of its own, for the accessibility split: the glyph is hidden by default and one optional `label` turns it into an announced image with no visual change. The artwork and the three weights come from [Phosphor Icons](https://phosphoricons.com) 2.1.1 ([`@phosphor-icons/core`](https://github.com/phosphor-icons/core)).
 
-**Anatomy.** Two slots in drawing order: the `glyph`, a filled Phosphor path on a 256 unit grid scaled into the square frame, and the optional `badge`, a small second Phosphor glyph at the lower trailing corner. With a badge the main glyph takes 84 percent of the frame at the top leading corner and the badge takes 54 percent at the bottom trailing corner, so the pair stays inside the square. The frame is the size token the caller passes.
+**Anatomy.** Two slots in drawing order: the `glyph`, a filled Phosphor path on a 256 unit grid scaled into the square frame, and the optional `badge`, a small second Phosphor glyph at the lower trailing corner. With a badge the main glyph takes 84 percent of the frame at the top leading corner and the badge takes 54 percent at the bottom trailing corner, so the pair stays inside the square. A gap of 8 percent of the frame, close to one Bold stroke, is cut out of the main glyph around the badge's convex outline, so a badge with a hole, such as the gear, never shows the main glyph through its middle. The frame is the size token the caller passes.
 
 **Variants and sizes.** Two axes. `weight` has `line` (Bold, the default for every UI glyph), `state` (Fill, for play, pause, stop, record, check and other state glyphs) and `display` (Regular, for 24 points and up). `badge` has `none` plus the twelve composed badges: `plus`, `gear`, `warning`, `questionMark`, `arrowRight`, `microphone`, `magnifyingGlass`, `check`, `record`, `waveform`, `text` and `chat`. Four sizes: `glyphSmall` 14, `glyphMedium` 16 (the default), `glyphLarge` 20 and `glyphDisplay` 32, all `rem` tokens on `MuesliTheme`.
 
 **States.** No interaction states. The glyph takes the surrounding element's foreground role. A state glyph takes the `state` weight and a display glyph the `display` weight. The app never draws hover, pressed, focused or disabled variants of a glyph: the enclosing control or row supplies that change of ink.
 
-**Keyboard and accessibility.** None, decorative content. The glyph is hidden from VoiceOver by default. An icon-only button carries its own accessibility label and help text. A state is never carried by the glyph alone: a row or button names it in words or carries its accessibility value. The glyph follows Increase Contrast through its foreground role and does not mirror automatically in right-to-left layouts.
+**Keyboard and accessibility.** None, decorative content, never focusable. The glyph is hidden from VoiceOver by default. An icon-only button carries its own accessibility label and help text, as Untitled UI asks of an icon-only button. A glyph that carries meaning with no text beside it (a warning mark, a tool status, the arrow between a heard word and its replacement) passes `label`, and VoiceOver reads it once as an image with that label, as Radix's Accessible Icon does. A trailing accessibility label does not work: the glyph is already hidden, so the label is never read, and a convention test rejects it. A state is never carried by the glyph alone: a row or button names it in words or carries its accessibility value. The glyph follows Increase Contrast through its foreground role and does not mirror automatically in right-to-left layouts.
 
 **Usage.**
 
 - Use it for every new glyph in the app.
+- Pass `label` only when the glyph is the only carrier of its meaning. Inside a labelled button or a row with text, leave it unset.
 - Use `MuesliStoredIcon` for a symbol name that comes from stored data or a shared string table.
 - Use a custom mark (`VidshotIcon`, `TimeTurnerIcon`, `QuillIcon`) for the brand shapes that stay custom.
 - Never add `Image(systemName:)` or a native symbol image outside the allowlist: App Shortcuts, `apple.logo` and the translator fallback.
 
-Swift: `MuesliIcon(_:size:weight:badge:)` in `muesli-icon.swift`, backed by `AIIcon(_:size:weight:badge:isDecorative:)` in `ai-icon.swift` and `AIIconShape`.
+Swift: `MuesliIcon(_:size:weight:badge:label:)` in `muesli-icon.swift`, backed by `AIIcon(_:size:weight:badge:isDecorative:)`, `AIIconShape`, `AIIconBadgedShape` and `AIIconBadgeLayout` in `ai-icon.swift`.
 
 #### Stored icon
 
-A Phosphor glyph for an SF Symbol name that comes from stored data, an imported template, a chat skill or a shared string table. Tier 1, a single component. Follows the same Phosphor anatomy as Icon and Untitled UI's leading-icon slot.
+A Phosphor glyph for an SF Symbol name that comes from stored data, an imported template, a chat skill or a shared string table. Tier 1, a single component. Follows the same references as Icon: Untitled UI's [Buttons](https://www.untitledui.com/react/components/buttons) leading-icon slot and Radix's [Accessible Icon](https://www.radix-ui.com/primitives/docs/utilities/accessible-icon) for the optional `label`.
 
 **Anatomy.** One slot: the `glyph`, drawn by `AIIcon` at the given size and the translated weight and badge. A name with no Phosphor counterpart draws the system symbol at the same optical size instead, without changing the stored value.
 
@@ -750,15 +756,15 @@ A Phosphor glyph for an SF Symbol name that comes from stored data, an imported 
 
 **States.** No interaction states. The enclosing control supplies ink and state. The translation runs on read every time and is never written back to stored data.
 
-**Keyboard and accessibility.** None, decorative content, same as Icon. The stored name's translation is invisible to VoiceOver. The enclosing control's label names the action.
+**Keyboard and accessibility.** None, decorative content, same as Icon. The stored name's translation is invisible to VoiceOver, and so is the fallback system symbol, which would otherwise read its raw symbol name. The enclosing control's label names the action. A stored glyph that carries meaning on its own, such as a list row's trailing status mark, passes `label` as Icon does.
 
 **Usage.**
 
 - Use it for meeting template icons, chat skill icons, the `menu_bar_icon` choice, menu-label symbols and `MuesliAction.symbol` values.
 - Use `MuesliIcon` for a literal glyph name so the compiler checks the case.
-- Use `MuesliGlyphImage` on AppKit surfaces.
+- Use `MuesliGlyphImage` on AppKit surfaces. Pass `accessibilityDescription` when the image is the only thing that names its button or view, and never change a returned image in place: it is the shared cached copy.
 
-Swift: `MuesliStoredIcon(symbol:size:weight:)` in `muesli-icon.swift`, with `MuesliGlyphTranslation.descriptor(for:)` in `muesli-glyph-translation.swift` and `MuesliGlyphImage` for AppKit.
+Swift: `MuesliStoredIcon(symbol:size:weight:label:)` in `muesli-icon.swift`, with `MuesliGlyphTranslation.descriptor(for:)` in `muesli-glyph-translation.swift` and `MuesliGlyphImage` for AppKit.
 
 #### Segmented switch
 

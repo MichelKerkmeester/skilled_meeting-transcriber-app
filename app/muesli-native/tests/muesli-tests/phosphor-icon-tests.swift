@@ -3,7 +3,9 @@
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: MIT
 import AIElementsSwift
+import AppKit
 import Foundation
+import SwiftUI
 import Testing
 @testable import MuesliNativeApp
 
@@ -162,5 +164,96 @@ struct PhosphorIconTests {
                 #expect(AIIconName(rawValue: camel(phosphor)) != nil, "\(phosphor) does not resolve")
             }
         }
+    }
+
+    /// The labels VoiceOver can reach in a hosted view, walked through the accessibility tree.
+    /// SwiftUI builds that tree after layout, so the walk lets the run loop settle first.
+    @MainActor
+    static func spokenLabels<Content: View>(_ view: Content) async -> [String] {
+        _ = NSApplication.shared
+        // SwiftUI builds its accessibility tree for a hosted view only while this is on.
+        let attribute = NSAccessibility.Attribute(rawValue: "AXEnhancedUserInterface")
+        let previous = NSApp.accessibilityAttributeValue(attribute)
+        NSApp.accessibilitySetValue(true, forAttribute: attribute)
+        defer { NSApp.accessibilitySetValue(previous, forAttribute: attribute) }
+        let host = NSHostingView(rootView: view.frame(width: 120, height: 40))
+        // A window that is never ordered in still builds the accessibility tree, and is never
+        // on screen.
+        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 120, height: 40), styleMask: [.borderless],
+                              backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        window.contentView = host
+        for _ in 0..<5 {
+            host.layoutSubtreeIfNeeded()
+            await Task.yield()
+            try? await Task.sleep(for: .milliseconds(25))
+        }
+        func walk(_ node: Any) -> [String] {
+            guard let object = node as? NSObject else { return [] }
+            func text(_ name: String) -> String? {
+                let selector = NSSelectorFromString(name)
+                guard object.responds(to: selector) else { return nil }
+                return object.perform(selector)?.takeUnretainedValue() as? String
+            }
+            let spoken = [text("accessibilityLabel"), text("accessibilityValue")].compactMap { $0 }.filter { !$0.isEmpty }
+            let selector = NSSelectorFromString("accessibilityChildren")
+            let children = object.responds(to: selector)
+                ? object.perform(selector)?.takeUnretainedValue() as? [Any] ?? []
+                : []
+            return spoken + children.flatMap(walk)
+        }
+        defer { window.contentView = nil; window.close() }
+        return walk(host)
+    }
+
+    @Test("A glyph is hidden from VoiceOver unless it is given its own label")
+    @MainActor
+    func labelledGlyphsAreRead() async {
+        // The walk itself must reach a plain text, or an empty result proves nothing.
+        #expect(await Self.spokenLabels(Text("Control")).contains("Control"))
+        #expect(await Self.spokenLabels(MuesliIcon(.warning, label: "Capture refused")).contains("Capture refused"))
+        #expect(await Self.spokenLabels(MuesliStoredIcon(symbol: "link", label: "Has follow-up meetings"))
+            .contains("Has follow-up meetings"))
+        // An unlabelled glyph is silent, and so is the system-symbol fallback of a stored name
+        // with no Phosphor counterpart, which would otherwise read its raw symbol name.
+        #expect(await Self.spokenLabels(HStack { MuesliStoredIcon(symbol: "apple.logo"); MuesliIcon(.warning) }).isEmpty)
+    }
+
+    @Test("A menu label glyph is inked in the secondary text role, never left as black template ink")
+    func menuLabelGlyphIsInked() throws {
+        let template = MuesliGlyphImage.image(.funnelSimple, size: 14)
+        let inked = MuesliGlyphImage.inked(template, NSColor.muesliHex(MuesliTheme.textSecondaryHex))
+        #expect(!inked.isTemplate)
+        #expect(inked.size == template.size)
+        let bitmap = try #require(NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: 28, pixelsHigh: 28, bitsPerSample: 8,
+                                                   samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
+                                                   colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0))
+        NSGraphicsContext.saveGraphicsState()
+        NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: bitmap)
+        inked.draw(in: NSRect(x: 0, y: 0, width: 28, height: 28))
+        NSGraphicsContext.restoreGraphicsState()
+        var brightest: CGFloat = 0
+        for x in 0..<28 {
+            for y in 0..<28 {
+                guard let color = bitmap.colorAt(x: x, y: y), color.alphaComponent > 0.9 else { continue }
+                brightest = max(brightest, color.redComponent)
+            }
+        }
+        // 0xB4 is 0.71: the ink is the role's grey, not the template's black.
+        #expect(abs(brightest - 0xB4 / 255.0) < 0.03)
+    }
+
+    @Test("A described AppKit glyph is a copy, so the shared cached image never changes")
+    func describedGlyphImageIsACopy() {
+        let shared = MuesliGlyphImage.image(.waveform, size: 18)
+        let described = MuesliGlyphImage.image(.waveform, size: 18, accessibilityDescription: "Skilled Transcriber")
+        #expect(described !== shared)
+        #expect(described.accessibilityDescription == "Skilled Transcriber")
+        #expect(described.isTemplate)
+        #expect(described.size == NSSize(width: 18, height: 18))
+        #expect(MuesliGlyphImage.image(.waveform, size: 18) === shared)
+        #expect(shared.accessibilityDescription == nil)
+        #expect(MuesliGlyphImage.image(forSFSymbol: "waveform", size: 18, accessibilityDescription: "Mark")?
+            .accessibilityDescription == "Mark")
     }
 }

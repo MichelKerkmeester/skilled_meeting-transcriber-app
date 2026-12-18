@@ -1129,29 +1129,35 @@ enum MeetingPlatform: Equatable {
                let image = NSImage(contentsOf: url) {
                 return image
             }
-            return MuesliGlyphImage.image(.videoCamera, weight: .state, size: 16)
+            return MuesliGlyphImage.image(.videoCamera, weight: .state, size: 16,
+                                          accessibilityDescription: "Zoom")
         case .googleMeet:
             if let url = Bundle.main.url(forResource: "google-meet", withExtension: "png"),
                let image = NSImage(contentsOf: url) {
                 return image
             }
-            return MuesliGlyphImage.image(.videoCamera, weight: .state, size: 16)
+            return MuesliGlyphImage.image(.videoCamera, weight: .state, size: 16,
+                                          accessibilityDescription: "Google Meet")
         case .teams:
             if let url = Bundle.main.url(forResource: "teams", withExtension: "png"),
                let image = NSImage(contentsOf: url) {
                 return image
             }
-            return MuesliGlyphImage.image(.usersThree, weight: .state, size: 16)
+            return MuesliGlyphImage.image(.usersThree, weight: .state, size: 16,
+                                          accessibilityDescription: "Teams")
         case .slack:
             if let url = Bundle.main.url(forResource: "slack", withExtension: "png"),
                let image = NSImage(contentsOf: url) {
                 return image
             }
-            return MuesliGlyphImage.image(.chatCircle, weight: .state, size: 16)
+            return MuesliGlyphImage.image(.chatCircle, weight: .state, size: 16,
+                                          accessibilityDescription: "Slack")
         case .webex:
-            return MuesliGlyphImage.image(.videoCamera, weight: .state, size: 16)
+            return MuesliGlyphImage.image(.videoCamera, weight: .state, size: 16,
+                                          accessibilityDescription: "Webex")
         case .facetime:
-            return MuesliGlyphImage.image(.videoCamera, weight: .state, size: 16)
+            return MuesliGlyphImage.image(.videoCamera, weight: .state, size: 16,
+                                          accessibilityDescription: "FaceTime")
         }
     }
 }

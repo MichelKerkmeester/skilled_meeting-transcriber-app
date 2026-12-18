@@ -2458,10 +2458,9 @@ extension MeetingDetailView {
                     if let notice = live.notice {
                         // The bar names the refusal; the header keeps only a mark, so the title
                         // keeps its room.
-                        MuesliIcon(.warning, size: MuesliTheme.glyphSmall, weight: .state)
+                        MuesliIcon(.warning, size: MuesliTheme.glyphSmall, weight: .state, label: notice)
                             .foregroundStyle(MuesliTheme.warningText)
                             .help(notice)
-                            .accessibilityLabel(notice)
                     }
                     MeetingCaptureModeSwitch(mode: mode, size: .compact, notice: live.notice) {
                         controller.setActiveMeetingCaptureMode($0)

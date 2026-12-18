@@ -278,7 +278,8 @@ public enum AIIconBadge: String, CaseIterable, Sendable {
 
 /// Phosphor artwork rendered directly as SwiftUI vectors. Decorative by default; the enclosing
 /// control supplies its accessible label. `size` is the final frame, already at the design
-/// system's 1.2 times optical scale. A badge draws at the glyph's lower trailing corner.
+/// system's 1.2 times optical scale. A badge draws at the glyph's lower trailing corner with a
+/// clear gap around it, laid out by `AIIconBadgeLayout`.
 public struct AIIcon: View {
     public let name: AIIconName
     public let size: CGFloat
@@ -298,16 +299,9 @@ public struct AIIcon: View {
     public var body: some View {
         Group {
             if let badge {
-                ZStack(alignment: .bottomTrailing) {
-                    AIIconShape(name: name, weight: weight)
-                        .fill()
-                        .frame(width: size * 0.84, height: size * 0.84)
-                        .frame(width: size, height: size, alignment: .topLeading)
-                    AIIconShape(name: badge.name, weight: .bold)
-                        .fill()
-                        .frame(width: size * 0.54, height: size * 0.54)
-                }
-                .frame(width: size, height: size)
+                AIIconBadgedShape(name: name, weight: weight, badge: badge)
+                    .fill()
+                    .frame(width: size, height: size)
             } else {
                 AIIconShape(name: name, weight: weight)
                     .fill()
@@ -315,6 +309,96 @@ public struct AIIcon: View {
             }
         }
         .accessibilityHidden(isDecorative)
+    }
+}
+
+/// The one geometry of a badged glyph, shared by the SwiftUI view and the AppKit image so both
+/// draw the same shape. The main glyph shrinks into the top leading corner, the badge sits in
+/// the bottom trailing corner, and a clear gap around the badge's outline is cut out of the
+/// main glyph. Without the gap the two glyphs' strokes run together at 14 points and the badge
+/// stops reading as a separate mark, which is how SF Symbols draws its badge variants too.
+public enum AIIconBadgeLayout {
+    /// The main glyph's share of the frame.
+    public static let glyphScale: CGFloat = 0.84
+    /// The badge's share of the frame.
+    public static let badgeScale: CGFloat = 0.54
+    /// The clear gap around the badge, as a share of the frame. It is close to one Bold stroke
+    /// of the main glyph, so the gap reads as deliberate at every glyph size.
+    public static let gapScale: CGFloat = 0.08
+
+    /// The main glyph with the gap cut out, and the badge, inside the square `rect`.
+    public static func paths(_ name: AIIconName, weight: AIIconWeight, badge: AIIconBadge,
+                             in rect: CGRect) -> (glyph: Path, badge: Path) {
+        let size = min(rect.width, rect.height)
+        let main = size * glyphScale
+        let small = size * badgeScale
+        let glyph = AIIconShape(name: name, weight: weight)
+            .path(in: CGRect(x: rect.minX, y: rect.minY, width: main, height: main))
+        let mark = AIIconShape(name: badge.name, weight: .bold)
+            .path(in: CGRect(x: rect.minX + size - small, y: rect.minY + size - small, width: small, height: small))
+        return (glyph.subtracting(knockout(around: mark, gap: size * gapScale)), mark)
+    }
+
+    /// The badge's convex outline grown by `gap`. The outline, not the badge's own contours, so a
+    /// badge with a hole, such as the gear or the chat bubble, never lets the main glyph show
+    /// through its middle.
+    static func knockout(around mark: Path, gap: CGFloat) -> Path {
+        var points: [CGPoint] = []
+        mark.forEach { element in
+            switch element {
+            case .move(let a), .line(let a): points.append(a)
+            case .quadCurve(let a, let b): points += [a, b]
+            case .curve(let a, let b, let c): points += [a, b, c]
+            case .closeSubpath: break
+            }
+        }
+        let hull = convexHull(points)
+        guard hull.count > 2 else { return mark }
+        var outline = Path()
+        outline.addLines(hull)
+        outline.closeSubpath()
+        return outline.union(outline.strokedPath(StrokeStyle(lineWidth: gap * 2, lineJoin: .round)))
+    }
+
+    /// Andrew's monotone chain. Curve control points are included, and the hull of a curve's
+    /// control points always contains the curve, so the outline never cuts into the badge.
+    static func convexHull(_ input: [CGPoint]) -> [CGPoint] {
+        let points = input.sorted { $0.x == $1.x ? $0.y < $1.y : $0.x < $1.x }
+        guard points.count > 2 else { return points }
+        func cross(_ o: CGPoint, _ a: CGPoint, _ b: CGPoint) -> CGFloat {
+            (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x)
+        }
+        var lower: [CGPoint] = []
+        for point in points {
+            while lower.count >= 2 && cross(lower[lower.count - 2], lower[lower.count - 1], point) <= 0 { lower.removeLast() }
+            lower.append(point)
+        }
+        var upper: [CGPoint] = []
+        for point in points.reversed() {
+            while upper.count >= 2 && cross(upper[upper.count - 2], upper[upper.count - 1], point) <= 0 { upper.removeLast() }
+            upper.append(point)
+        }
+        return Array(lower.dropLast() + upper.dropLast())
+    }
+}
+
+/// A badged glyph as one shape: the main glyph with its gap, then the badge.
+public struct AIIconBadgedShape: Shape {
+    public let name: AIIconName
+    public let weight: AIIconWeight
+    public let badge: AIIconBadge
+
+    public init(name: AIIconName, weight: AIIconWeight = .bold, badge: AIIconBadge) {
+        self.name = name
+        self.weight = weight
+        self.badge = badge
+    }
+
+    public func path(in rect: CGRect) -> Path {
+        let parts = AIIconBadgeLayout.paths(name, weight: weight, badge: badge, in: rect)
+        var p = parts.glyph
+        p.addPath(parts.badge)
+        return p
     }
 }
 

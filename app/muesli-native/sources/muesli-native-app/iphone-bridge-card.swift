@@ -572,6 +572,8 @@ struct IPhoneBridgeQRCodeSheet: View {
                         .clipShape(RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall))
                 }
                 .buttonStyle(.plain)
+                .help("Close")
+                .accessibilityLabel("Close")
             }
 
             HStack(alignment: .center, spacing: MuesliTheme.spacing16) {

@@ -478,7 +478,7 @@ final class FloatingIndicatorController: NSObject {
         guard state == .idle, config.indicatorAnchor == .notch, let screen = NSScreen.main else { return false }
         notchIndicator.onReview = { [weak self] in self?.onReviewComputerUse?() }
         let icon = mode == .quill ? QuillIcon.image() :
-            MuesliGlyphImage.image(.cursor, size: 18)
+            MuesliGlyphImage.image(.cursor, size: 18, accessibilityDescription: "Computer use")
         let shown = notchIndicator.showOutcome(on: screen, outcome: outcome, instruction: instruction,
                                                message: message, icon: icon)
         if shown { prepareForNotchPresentation() }
@@ -1103,7 +1103,7 @@ final class FloatingIndicatorController: NSObject {
                 handsFree: isToggleDictation || isMeetingRecording,
                 active: state != .idle,
                 icon: instructionMode == .quill ? QuillIcon.image() :
-                    (instructionMode == .computerUse ? MuesliGlyphImage.image(.cursor, size: 18) : Self.idleIndicatorIcon(config: config)),
+                    (instructionMode == .computerUse ? MuesliGlyphImage.image(.cursor, size: 18, accessibilityDescription: "Computer use") : Self.idleIndicatorIcon(config: config)),
                 accent: RecordingIndicatorPalette.accent,
                 instruction: notchInstruction, instructionStatus: instructionMode == .quill && state == .recording
                     ? "Listening…" : (instructionTranscriptText == transcribingTitle ? "Working…" : transcribingTitle),
