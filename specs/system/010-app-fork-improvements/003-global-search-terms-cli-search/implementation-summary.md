@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary"
-description: "Patch 0005 is saved, applied to the tree and tested. The build, install point B and the commit are still open."
+description: "The multi-word search and the read-only CLI command are implemented, gated and built. The CLI reference now quotes the real messages at HEAD, and the records closed on 2026-12-18 in the fixA lane. Install point B, the in-app check and the commit go-ahead stay with the operator."
 trigger_phrases:
   - "global search terms cli search implementation summary"
 importance_tier: "normal"
@@ -8,10 +8,10 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/003-global-search-terms-cli-search"
-    last_updated_at: "2026-12-05T11:31:23Z"
-    last_updated_by: "generate-context"
-    recent_action: "Implemented patch 0005 through vibe, gates green, build waits for install point A"
-    next_safe_action: "Wait for install point B (phase 007), then the operator's check, then the commit go-ahead"
+    last_updated_at: "2026-12-18T20:00:00Z"
+    last_updated_by: "fixa-lane"
+    recent_action: "Closed in the fixA lane on 2026-12-18"
+    next_safe_action: "Operator: install, in-app check, commit go-ahead"
     packet_purpose: "Purpose: A multi-word query finds every document that holds all its words, in the app and through one read-only CLI command."
     blockers: []
     key_files:
@@ -30,7 +30,7 @@ _memory:
       savedAt: "2026-12-05T11:31:23Z"
       locatorKind: "transcript_path"
       version: 1
-    completion_pct: 80
+    completion_pct: 90
     open_questions: []
     answered_questions: []
 ---
@@ -48,7 +48,8 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 003-global-search-terms-cli-search |
-| **Completed** | Not completed. Implemented and built 2026-12-05. Install point B and the commit are open |
+| **Status** | Closed for implementation on 2026-12-18 in the fixA lane. Install point B, the in-app check and the commit and push go-ahead deferred to the operator |
+| **Completed** | Implemented and built 2026-12-05, the CLI reference synced to the real messages and the records closed on 2026-12-18 in the fixA lane. T024, T025 and T028 stay open with the operator |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -122,12 +123,18 @@ The build ran after install point A and staged the app. Install point B is not p
 
 ---
 
+## Closed in the fixA lane (2026-12-18)
+
+The one open doc item from the audit of this packet was closed in the fixA lane. The `meetings search` row of `references/cli-capabilities.md` quoted messages the CLI does not print (`Open Skilled Transcriber once...`, `No Skilled Transcriber database exists...`) and named the retired patch 0005. The row now quotes the messages at HEAD, verified against `app/muesli-native/sources/muesli-cli/muesli-cli.swift:641-664`: `The search index is not available.` with the fix `Open Muesli once so it builds the index, then retry.` for a missing index, and `No Muesli database exists at <path>.` with the fix `Check the --db path, or open Muesli once so it creates the library.` for a missing database, and it names the feature `global-search-terms-and-cli-search` as the other rows name their features. The strict validation of this folder prints `RESULT: PASSED` after `repair-derived.cjs --apply` refreshed the derived metadata.
+
+---
+
 <!-- ANCHOR:limitations -->
 ## Known Limitations
 
 1. **The 4096-byte limit returns no rows and no error.** The guard is upstream's, in the index. The CLI raises an error only for a blank query and a limit outside 1 to 50.
 2. **Screen history keeps phrase matching.** A query now matches meetings and other sources by terms, while screen captures still match the whole phrase. The plan scopes screen history out.
-3. **A missing database file or an inverted date range gives `ok` true with no rows.** The Design Contract fixes the missing-file case. The CLI does not warn about it, unlike `meetings list`.
+3. **An inverted date range gives `ok` true with no rows.** A missing database file no longer does: the CLI refuses it with `database_unavailable`, the message `No Muesli database exists at <path>.` and the fix `Check the --db path, or open Muesli once so it creates the library.` (`app/muesli-native/sources/muesli-cli/muesli-cli.swift:646-650`), amended after this phase in the deep review of patch 0005. The inverted-range case still returns no rows without a warning
 4. **Every search or open failure reads as a missing index.** The contract maps any error to the `not_found` error with the open-Muesli fix. A busy database after five seconds gets the same text.
 5. **The untouched-database test compares `muesli.db` only.** The no-index test is the one that catches a read-write open.
 6. **The user-visible check waits.** Install point B (phase 007) and the operator's check in the app are open, and so is the commit on the operator's go-ahead.

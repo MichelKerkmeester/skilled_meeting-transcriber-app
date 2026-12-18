@@ -160,10 +160,7 @@ resave_patch() {
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]`. The implementing agent stops with only the `Wait for install point`, `Operator step` and commit tasks open. The commit task closes on the operator's go-ahead for this phase, and the phase closes at its install point
-- [ ] No `[B]` blocked tasks remaining
-- [ ] Manual verification passed
-- [ ] `muesli-app/fork/patches/0005-global-search-terms-and-cli-search.patch` exists and `git apply --directory=muesli-app --reverse --check muesli-app/fork/patches/0005-global-search-terms-and-cli-search.patch` exits 0
+Every task above is `[x]` or parked with `Deferred to the operator`, and every row of `acceptance-criteria.md` is `Met`. Closed in the fixA lane on 2026-12-18. T024 (install point B), T025 and CHK-023 (the user-visible check in the running app) and T028 (the commit and push go-ahead) are deferred to the operator and stay unticked. The patch-existence check this section used to list is superseded: 014-fork-model-switch deleted the patch folder on purpose and made the tree the source (`specs/system/010-app-fork-improvements/014-fork-model-switch/spec.md:38-40`, `app/fork/README.md:18-20`). The manual verification in the running app remains the operator's
 <!-- /ANCHOR:completion -->
 
 ---
@@ -261,11 +258,11 @@ A blocked task is marked `[B]` with the failing command and its output on the ne
 
 | Category | Total | Verified |
 |----------|-------|----------|
-| P0 Items | 8 | 0/8 |
-| P1 Items | 10 | 0/10 |
-| P2 Items | 1 | 0/1 |
+| P0 Items | 8 | 8/8 |
+| P1 Items | 10 | 9/10 |
+| P2 Items | 1 | 1/1 |
 
-**Verification Date**: 2026-12-05
+**Verification Date**: 2026-12-18. Open: CHK-023 (P1, the user-visible check after install point B) is the operator's
 <!-- /ANCHOR:summary -->
 
 ---

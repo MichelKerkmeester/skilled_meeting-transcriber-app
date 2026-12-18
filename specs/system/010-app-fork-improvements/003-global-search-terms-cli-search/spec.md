@@ -20,14 +20,14 @@ contextType: "general"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1 |
-| **Status** | Draft |
+| **Status** | Done: closed on 2026-12-18 in the fixA lane, the install and the manual checks in the running app deferred to the operator |
 | **Created** | 2026-12-05 |
 | **Branch** | `main` |
 | **Parent Spec** | ../spec.md |
 | **Phase** | 3 of 10 |
 | **Predecessor** | 002-dictionary-threshold-import-diagnostics |
 | **Successor** | 004-template-transfer-snapshot-fallback |
-| **Handoff Criteria** | `muesli-app/fork/patches/0005-global-search-terms-and-cli-search.patch` is saved and applied to the tree, the gate filter `GlobalSearchTests|GlobalSearchWorkerTests|MuesliCLITests|ForkQueryPlanTests` passes and `bash scripts/fork.sh build` ends with its `ok` line |
+| **Handoff Criteria** | `muesli-app/fork/patches/0005-global-search-terms-and-cli-search.patch` is saved and applied to the tree, the gate filter `GlobalSearchTests|GlobalSearchWorkerTests|MuesliCLITests|ForkQueryPlanTests` passes and `bash scripts/fork.sh build` ends with its `ok` line. Superseded in part: the patch deliverable was retired by 014-fork-model-switch, which deleted the patch folder and made the tree the source (`specs/system/010-app-fork-improvements/014-fork-model-switch/spec.md:38-40`, `app/fork/README.md:18-20`) |
 <!-- /ANCHOR:metadata -->
 
 ---

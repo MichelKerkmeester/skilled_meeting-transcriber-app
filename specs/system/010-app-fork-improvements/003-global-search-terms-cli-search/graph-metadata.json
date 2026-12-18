@@ -37,7 +37,7 @@
       "durable"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "in_progress",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -47,11 +47,8 @@
       "implementation-summary.md",
       "references/cli-capabilities.md",
       "scripts/fork.sh",
-      "muesli-app/fork/README.md",
       "references/history-and-open-items.md",
-      "scratch/baseline.txt",
-      "scripts/file_new_meeting.py",
-      "specs/system/010-app-fork-improvements/007-auto-export-overwrite-log-rotation/scratch/install-B.txt"
+      "scripts/file_new_meeting.py"
     ],
     "entities": [
       {
@@ -103,33 +100,15 @@
         "source": "derived"
       },
       {
-        "name": "README.md",
-        "kind": "doc",
-        "path": "muesli-app/fork/README.md",
-        "source": "derived"
-      },
-      {
         "name": "history-and-open-items.md",
         "kind": "doc",
         "path": "references/history-and-open-items.md",
         "source": "derived"
       },
       {
-        "name": "baseline.txt",
-        "kind": "file",
-        "path": "scratch/baseline.txt",
-        "source": "derived"
-      },
-      {
         "name": "file_new_meeting.py",
         "kind": "file",
         "path": "scripts/file_new_meeting.py",
-        "source": "derived"
-      },
-      {
-        "name": "install-B.txt",
-        "kind": "file",
-        "path": "specs/system/010-app-fork-improvements/007-auto-export-overwrite-log-rotation/scratch/install-B.txt",
         "source": "derived"
       },
       {
@@ -197,11 +176,29 @@
         "kind": "proper_noun",
         "path": "plan.md",
         "source": "derived"
+      },
+      {
+        "name": "Key Components",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Format",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Notation",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "The global index wraps the whole query in one pair of quotes before it binds it (`GlobalSearchIndex.swift:226,285`), so two words match only when they stand next to each other",
     "created_at": "2026-12-05T11:11:20Z",
-    "last_save_at": "2026-12-14T19:59:14.251Z",
+    "last_save_at": "2026-12-18T20:01:38.598Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -212,14 +209,15 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:d5cc857cedfab7381e14d27ebbe5ac8349c9a6c8cc8ca25d23d1fec29cbe876d",
+    "source_fingerprint": "sha256:646bfb29365c05dfd7261157a2f23742a4dbbdb39bd1b12eb1d0f1a50b97ad33",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "f79d3eebf1209f7081bb14215752be2bd3361c77c3e354a2e5bdd36d6fb5ae09",
+      "spec.md": "ab9fdaa1a40c1c5e7a86173b8a6369a33aa7ad464ae401d74fe33edb8f9b85bc",
       "plan.md": "baf8298a43543ce2324061cea0b86766873563099c85ddac7f643974b6118a7e",
-      "tasks.md": "5c47e0988754df0d8fedd86bfa14d497ee195425ee7f2e13fc1a4ce9b9f9d41e",
-      "implementation-summary.md": "e7a39aa60f627b25eaa0693c5f39717942a4518d42721df5e617d5e81da4ea3c"
+      "tasks.md": "947be87ae5eaaf69e56d3e515ff6275324f353ee194ef87db94352d9b0fbf853",
+      "implementation-summary.md": "00d06c030a186985d02c42b0dd3e9460e8a6cba77c70eacaaf32c3a24f59f4c0"
     },
+    "last_active_child_id": null,
     "last_active_at": null
   }
 }

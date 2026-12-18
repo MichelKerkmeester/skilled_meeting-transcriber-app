@@ -11,17 +11,17 @@ contextType: "planning"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/003-global-search-terms-cli-search"
-    last_updated_at: "2026-12-05T15:30:00Z"
-    last_updated_by: "scaffold"
-    recent_action: "Amended the durable directive"
-    next_safe_action: "Execute against the completion criteria"
+    last_updated_at: "2026-12-18T20:00:00Z"
+    last_updated_by: "fixa-lane"
+    recent_action: "Closed in the fixA lane on 2026-12-18"
+    next_safe_action: "Operator: install, in-app check, commit go-ahead"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "create-goal-2026-12-05"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 90
     open_questions: []
     answered_questions: []
 ---
@@ -58,13 +58,13 @@ Frozen choices. Changing one is an amendment.
 ## 3. COMPLETION CRITERIA
 <!-- FILL: Write one command-checkable criterion per line. GOOD: `--keep 3` leaves 3 archives in `logs/archive` and exits 0. WEAK: The work is done. -->
 
-- [ ] `gate 'GlobalSearchTests|GlobalSearchWorkerTests|MuesliCLITests|ForkQueryPlanTests'` exits 0 with a `passed` line
-- [ ] Tests `multiWordQueryMatchesNonAdjacentTerms`, `quotedQueryKeepsPhraseMatch` and `operatorCharactersAreEscaped` pass: both words match in any order, a quoted phrase matches only when adjacent and operator characters raise no error
-- [ ] Test `titleTierUsesAllTerms` passes: a title holding every term sorts before a body-only match
-- [ ] Tests `meetingsSearchReturnsBoundedRows`, `meetingsSearchWithoutIndexReportsFix` and `meetingsSearchLeavesDatabaseUntouched` pass: `--limit 2` on three hits gives 2 rows with `ok` true, a missing index gives `ok` false with the fix text and the database file hash is identical before and after
-- [ ] Test `specListsMeetingsSearch` passes and `grep -c 'meetings search' references/cli-capabilities.md` prints 1 or more
-- [ ] Test `folderListUsesChronologicalIndex` passes in `ForkQueryPlanTests.swift` and `grep -c 'DictationStore.swift' muesli-app/fork/patches/0005-global-search-terms-and-cli-search.patch` prints 0
-- [ ] `bash scripts/fork.sh build` ends with its `ok` line, and after install point B a two-word query finds a meeting whose words are apart, in the app and through `muesli-cli meetings search`
+- [x] `gate 'GlobalSearchTests|GlobalSearchWorkerTests|MuesliCLITests|ForkQueryPlanTests'` exits 0 with a `passed` line. Observed 2026-12-05 and again in the fixA gate runs of 2026-12-18, where all four suites pass inside the full filter list
+- [x] Tests `multiWordQueryMatchesNonAdjacentTerms`, `quotedQueryKeepsPhraseMatch` and `operatorCharactersAreEscaped` pass: both words match in any order, a quoted phrase matches only when adjacent and operator characters raise no error. Observed 2026-12-05 and in the fixA gate runs of 2026-12-18
+- [x] Test `titleTierUsesAllTerms` passes: a title holding every term sorts before a body-only match. Observed 2026-12-05 and in the fixA gate runs of 2026-12-18
+- [x] Tests `meetingsSearchReturnsBoundedRows`, `meetingsSearchWithoutIndexReportsFix` and `meetingsSearchLeavesDatabaseUntouched` pass: `--limit 2` on three hits gives 2 rows with `ok` true, a missing index gives `ok` false with the fix text and the database file hash is identical before and after. Observed 2026-12-05 and in the fixA gate runs of 2026-12-18
+- [x] Test `specListsMeetingsSearch` passes and `grep -c 'meetings search' references/cli-capabilities.md` prints 1 or more. Observed 2026-12-18 in the fixA lane: the test passed in the fixA gate run and the grep printed 1
+- [x] Test `folderListUsesChronologicalIndex` passes in `ForkQueryPlanTests.swift` and `grep -c 'DictationStore.swift' muesli-app/fork/patches/0005-global-search-terms-and-cli-search.patch` prints 0. Observed 2026-12-18 in the fixA lane for the test, which passed in the fixA gate run. The patch grep is superseded: 014-fork-model-switch deleted the patch folder on purpose (`specs/system/010-app-fork-improvements/014-fork-model-switch/spec.md:38-40`)
+- [ ] `bash scripts/fork.sh build` ends with its `ok` line, and after install point B a two-word query finds a meeting whose words are apart, in the app and through `muesli-cli meetings search`. Deferred to the operator and blocked: the install and the in-app check are the operator's, and the build at this head stops at the README-images check on a stale screenshot index that predates the fixA lane, recorded in the fixA lane summary
 <!-- /ANCHOR:completion -->
 
 ---

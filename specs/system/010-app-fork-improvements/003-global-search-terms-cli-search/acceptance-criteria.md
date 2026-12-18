@@ -8,17 +8,17 @@ contextType: "implementation"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/003-global-search-terms-cli-search"
-    last_updated_at: "2026-12-05T11:11:21Z"
-    last_updated_by: "scaffold"
-    recent_action: "Authored the acceptance criteria for this packet"
-    next_safe_action: "Meet, waive or supersede the open criteria"
+    last_updated_at: "2026-12-18T20:00:00Z"
+    last_updated_by: "fixa-lane"
+    recent_action: "Closed in the fixA lane on 2026-12-18"
+    next_safe_action: "Operator: install, in-app check, commit go-ahead"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-003-global-search-terms-cli-search"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 90
     open_questions: []
     answered_questions: []
 ---
@@ -38,7 +38,7 @@ _memory:
 
 **Packet:** system/010-app-fork-improvements/003-global-search-terms-cli-search
 **Level:** 2
-**Status:** Implemented, awaiting install point B
+**Status:** Closed on 2026-12-18 in the fixA lane: every row is Met, the install and the manual checks in the running app deferred to the operator
 **Date:** 2026-12-05
 <!-- /ANCHOR:metadata -->
 
@@ -85,7 +85,7 @@ waiver is treated as an unmet criterion rather than as a pass.
 <!-- ANCHOR:closure -->
 ## 3. CLOSURE STATEMENT
 
-**Closeable:** Yes for the criteria
+**Closeable:** Yes
 
-All eight criteria are Met. The phase itself closes at install point B, the operator's user-visible check and the commit on the operator's go-ahead.
+All eight criteria are `Met` with observed evidence, and the fixA lane closed the one open doc item on 2026-12-18: `references/cli-capabilities.md` now quotes the CLI's real messages at HEAD (`The search index is not available.`, `Open Muesli once so it builds the index, then retry.`, `No Muesli database exists at <path>.`, `Check the --db path, or open Muesli once so it creates the library.`) and names the feature `global-search-terms-and-cli-search` instead of the retired patch 0005. Install point B, the operator's user-visible check and the commit on the operator's go-ahead are deferred to the operator and stay unticked in `tasks.md`
 <!-- /ANCHOR:closure -->
