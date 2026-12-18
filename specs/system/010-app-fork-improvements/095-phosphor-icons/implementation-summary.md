@@ -10,9 +10,9 @@ _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/095-phosphor-icons"
     last_updated_at: "2026-12-18T03:30:00Z"
-    last_updated_by: "r095-session"
-    recent_action: "Refined the Phosphor icons on branch r095"
-    next_safe_action: "Operator reviews q095 and r095, installs when idle, ticks scratch/manual.md"
+    last_updated_by: "o095-session"
+    recent_action: "Second refinement of the Phosphor icons on branch o095"
+    next_safe_action: "Operator reviews q095, r095 and o095, installs when idle, ticks scratch/manual.md"
     blockers:
       - "Manual and VoiceOver rows need the installed app"
     key_files:
@@ -42,9 +42,9 @@ _memory:
 
 | Field | Value |
 |-------|-------|
-| **Branch** | `q095` in `~/muesli-recovery/land/q095/src`, from `7cdc8ff2`, refined on `r095` in `~/muesli-recovery/land/r095/src` |
+| **Branch** | `q095` in `~/muesli-recovery/land/q095/src`, from `7cdc8ff2`, refined on `r095` in `~/muesli-recovery/land/r095/src` and again on `o095` in `~/muesli-recovery/land/o095/src` |
 | **Commits** | `272042a2` code and docs, `d8668616` screenshots, then this record |
-| **Status** | Built on branch `q095` and refined on branch `r095` in the clone `~/muesli-recovery/land/r095/src`, not pushed and not installed |
+| **Status** | Built on branch `q095`, refined on branch `r095` and refined again on branch `o095` in the clone `~/muesli-recovery/land/o095/src`, not pushed and not installed |
 <!-- /ANCHOR:metadata -->
 
 ---
@@ -104,6 +104,9 @@ A design review of the built result found five defects, fixed in `83dc5ed3` with
 - **AppKit descriptions.** The dictionary prompt, Computer use, meeting app and menu bar images lost their spoken names. `MuesliGlyphImage` takes `accessibilityDescription` and returns a copy, so the shared cached image is never changed in place, which `describedGlyphImageIsACopy` checks. The status bar fallback no longer resizes the cached waveform image.
 
 The Icon and Stored icon entries in `README.md` and `muesli-design-system.html` now link Untitled UI Buttons, Radix Accessible Icon and Phosphor Icons and say what each gave. Two stale passages that still described SF symbol sizes, the sidebar paragraph in the HTML and the empty-state lines in the README, now describe the Phosphor glyphs.
+### Second refinement on branch o095
+
+An independent review of the refinement found one more defect. The menu label glyphs were all inked in the `textSecondary` role, but two of them sit on an accent fill: the chevron of the Join and transcribe split button in the meeting now overlay and the chevron of the Resume split button in the meeting header. There the grey chevron all but vanished on the light accent (pixel value 185 on a 230 fill in `56-meeting-now-before-start`). `menuLabelSymbol` now takes an `ink` colour role, secondary text by default. The two split chevrons pass `onAccent`, and the Export menu and the narrowed date filters pass `accentText`, so each glyph matches the label it sits in. `menuLabelGlyphTakesItsLabelInk` checks the ink, and the catalog entry, the README Icons section, playbook MUE-279 and the pending changelog name the rule.
 <!-- /ANCHOR:what-built -->
 
 ---
@@ -114,6 +117,7 @@ The Icon and Stored icon entries in `README.md` and `muesli-design-system.html` 
 - The operator approved Option A: generated SwiftUI vectors from a pinned `@phosphor-icons/core` 2.1.1 subset, Bold by default, Fill for state glyphs, Regular only at 24 points and up, a frame 1.2 times the old SF size, glyph tokens 14, 16, 20 and 32, and Lucide removed.
 - Operator decisions: custom marks stay (`VidshotIcon`, `TimeTurnerIcon`, `Quill`). The 17 weak matches get the nearest Phosphor glyph plus a small composed badge. System-owned art stays. Stored SF names translate on read with an SF fallback and are never rewritten. Architecture follows the 107 tiered hybrid with `components.json` registration and five-heading README entries.
 - Refinement defaults, pending operator: the badge gap is 8 percent of the frame around the badge's convex outline, and menu label glyphs are inked in the `textSecondary` role.
+- Second refinement default, pending operator: a menu label glyph on an accent fill takes `onAccent` and one beside accent text takes `accentText`. Unnarrowed filters and plain menus keep `textSecondary`, the brightness the refinement measured, rather than the dimmer `textTertiary` their labels name.
 - Defaults taken, pending operator: the inventory was regenerated on the q095 clone at `7cdc8ff2`. The pinned subset holds all three weights for all 200 names. The badge is a 54 percent second glyph at the lower trailing corner of an 84 percent main glyph. Sizes map by old SF point size to the four glyph tokens with 20 to 22 at line weight and 24 and up at display weight. The 19 new SF names map to `tree-structure`, `pipe-wrench`, `gauge`, `trash` and the other nearest glyphs recorded in `mapping.tsv`. Menu bar choices use the translator at 18 points. The About notice path points at the bundled app resource licence and a second copy sits in the package licences. `MuesliGlyphImage` is an internal manifest helper. The `phosphor-icons` fork feature row uses `-` as its number. The `phosphor-icons` gallery is part of the full 215-picture render.
 <!-- /ANCHOR:decisions -->
 
@@ -140,6 +144,7 @@ The work followed the eight slices of `decision.md`. Code, tests, design system 
 - Renders: `scratch/render.log`, head `272042a2`, `SCREENSHOT-RENDER wrote 215 pictures`, `render exit=0` at the code commit. `check_set.py` with plain `python3`: `pngs=215 linked=215 missing_links=0 unlinked=0`, `contact_sheet_images=215 contact_sheet_missing=0`, `blank=0 floor=20.0 lowest=198.6 (screens/dark/16-dictations-empty.png)`, `RESULT: PASS` (`scratch/check-set.log`).
 - Done-check: `bash specs/system/010-app-fork-improvements/095-phosphor-icons/scripts/done-check.sh` at HEAD passes every automated leg and fails only the manual and VoiceOver rows in `scratch/manual.md`.
 - Refinement on `r095`: the build log at head `2c18496c` (app tree `83dc5ed3`, cache `muesli-fork-r095`) prints the `ok` line and `build exit=0`. Gate 1 and gate 2 each pass 3077 tests in 275 suites with `gate exit=0` and no recorded issue, 4 more than the 3073 above: `labelledGlyphsAreRead`, `menuLabelGlyphIsInked`, `describedGlyphImageIsACopy` and `glyphLabelsGoThroughTheIcon`. `IconGeometryTests` passes 26 tests with the new `testBadgeKeepsAClearGapFromTheMainGlyph`. One full render drew 215 pictures at `83dc5ed3`, 62 changed pictures are committed and `check_set.py` passes. The checkers keep their baselines. The done-check now binds to the newest feat, fix or style app commit and passes 15 legs, with only the 7 manual and VoiceOver rows failing.
+- Second refinement on `o095`: the build log at head `23c62dcb` (app tree `55d430c6`, cache `muesli-fork-o095`) prints the `ok` line and `build exit=0`. Gate 1 and gate 2 each pass 3078 tests in 275 suites with `gate exit=0` and no recorded issue, one more than r095: `menuLabelGlyphTakesItsLabelInk`. One full render drew 215 pictures at `55d430c6`. Only `56-meeting-now-before-start`, `56b-meeting-now-started` and `56d-meeting-now-narrow` changed, and `check_set.py` passes. Two catalog anchors into `muesli-theme.swift` moved to the shifted lines, so the catalog checker keeps its one known violation. The done-check binds to `55d430c6` and fails only the 7 manual and VoiceOver rows.
 <!-- /ANCHOR:verification -->
 
 ---
