@@ -28,7 +28,7 @@ struct MuesliInlineTableTests {
             ascending = $1
         }
         let sections = chip.sections
-        #expect(sections.flatMap(\.actions).filter(\.isChosen).map(\.title) == ["Score", "Low to high"])
+        #expect(sections.flatMap(\.actions).filter { MuesliActionPanelLogic.mark(of: $0) == .on }.map(\.title) == ["Score", "Low to high"])
         sections.first?.actions.first { $0.title == "Score" }?.perform()
         #expect(selection == .score && ascending)
         sections.last?.actions.last?.perform()
