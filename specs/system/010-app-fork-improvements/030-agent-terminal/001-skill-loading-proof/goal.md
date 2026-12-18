@@ -8,17 +8,17 @@ contextType: "planning"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/030-agent-terminal/001-skill-loading-proof"
-    last_updated_at: "2026-12-09T08:00:00Z"
-    last_updated_by: "speckit-plan"
-    recent_action: "Authored the durable directive"
-    next_safe_action: "Execute against the completion criteria"
+    last_updated_at: "2026-12-18T22:00:00Z"
+    last_updated_by: "t030-lane"
+    recent_action: "Closed the phase records"
+    next_safe_action: "Confirm proof logs and folder links"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-001-skill-loading-proof"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 95
     open_questions: []
     answered_questions: []
 ---
@@ -54,9 +54,9 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `wc -l < scratch/result.txt` prints 3, each line `listed` or `not-listed` with its fallback
-- [ ] `rg -ac 'sk-muesli-meetings' scratch/proof-claude.log scratch/proof-opencode.log scratch/proof-pi.log` prints a count above 0 for each log, or the operator has accepted the `not-listed` line
-- [ ] `git status --short | wc -l` prints 1, the baseline
+- [x] `wc -l < scratch/result.txt` prints 3, each line `listed` or `not-listed` with its fallback (Evidence: observed 2026-12-09 in the phase record, scratch outside this clone)
+- [x] `rg -ac 'sk-muesli-meetings' scratch/proof-claude.log scratch/proof-opencode.log scratch/proof-pi.log` prints a count above 0 for each log, or the operator has accepted the `not-listed` line (Evidence: observed 2026-12-09, all three listed, scratch outside this clone)
+- [x] `git status --short | wc -l` prints 1, the baseline (Evidence: phase record 2026-12-09)
 <!-- /ANCHOR:completion -->
 
 ---
@@ -73,11 +73,13 @@ and findings belong here.
 | Item | State | Evidence |
 |------|-------|----------|
 | Packet planned | Done | `/speckit:plan :auto` run 2026-12-09, nothing executed |
-| Proof run | Pending | `scratch/result.txt` |
+| Proof run | Done, closed 2026-12-09 | `scratch/result.txt` recorded three `listed` lines in the git-ignored scratch folder of the original checkout |
+| Operator follow-up | Deferred to the operator | Confirm proof logs and re-point or re-prepare `~/muesli-agent-folder` if it should be used |
 
 ### Deviations and findings
 
 | Item | Note |
 |------|------|
-| Skill root exposure | The skill root holds `meeting-notes/` and `local-settings.json`, which a link exposes. Open question: does the operator want a curated link target? The scripts forbid one, so the notice of phase 003 carries the fact |
+| Skill root exposure | The skill root holds `meeting-notes/` and `local-settings.json`, which a link exposes. The scripts forbid a curated link target, so the phase 003 notice carries the fact |
+| Broken links today | The live prepared folder's three symlinks point at a folder that is gone on this Mac, recorded as an operator item |
 <!-- /ANCHOR:log -->

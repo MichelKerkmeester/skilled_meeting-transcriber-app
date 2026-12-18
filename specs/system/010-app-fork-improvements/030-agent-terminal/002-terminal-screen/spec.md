@@ -20,9 +20,9 @@ contextType: "general"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1 |
-| **Status** | Draft |
+| **Status** | Done: closed on 2026-12-18 in the t030 lane, manual checks in the running app deferred to the operator |
 | **Created** | 2026-12-09 |
-| **Branch** | `main` |
+| **Branch** | `main`, closed in the `t030` lane |
 | **Parent Spec** | ../spec.md |
 | **Phase** | 2 of 3 |
 | **Predecessor** | 001-skill-loading-proof |
@@ -36,6 +36,8 @@ contextType: "general"
 ## Phase Context
 
 This is **Phase 2** of the Muesli Agent terminal. It is the only phase that writes Swift for the screen. Chat mode of the Chat page is the meeting chat exactly as before, and Terminal mode of the same page shows the agent shell.
+
+> **Later history.** Packet 070-chat-popover-redesign retired the Chat page and hosts the same screen as the Terminal face of the separate chat window (`app/muesli-native/sources/muesli-native-app/chat-window-controller.swift:153`), with the sidebar Terminal item at `app/muesli-native/sources/muesli-native-app/sidebar-view.swift:861`. The screen and its tests still hold.
 
 > **Amendment 2026-12-09.** The first build added the screen as its own sidebar tab. The operator saw that build and decided against it: "nah it needs to be part of chat page not seperate page", then chose a "Chat / Terminal switch", "similar to orca.dev" where "you can switch between chat and terminal mode". The tab case, its sidebar row and its route are removed. One compact segmented switch (Chat | Terminal) sits at the top of the Chat page. The shell keeps running while the page is in Chat mode, and switching back shows the same shell and its output. The decision-record of this packet carries the operator's answers, which the orchestrator saves. Text below that names the tab is amended in place and marked.
 

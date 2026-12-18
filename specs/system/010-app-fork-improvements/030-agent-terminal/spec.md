@@ -36,9 +36,9 @@ _memory:
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1 |
-| **Status** | Draft |
+| **Status** | Done: closed on 2026-12-18 in the t030 lane, manual checks in the running app deferred to the operator |
 | **Created** | 2026-12-09 |
-| **Branch** | `main` |
+| **Branch** | `t030` |
 | **Parent Spec** | `../spec.md` |
 | **Parent Packet** | system/010-app-fork-improvements |
 | **Predecessor** | 029-app-intents-build |
@@ -105,6 +105,8 @@ Source paths are under `muesli-app/native/muesli-native/sources`, written `$S`. 
 | `scripts/fork.sh`, `muesli-app/fork/features.tsv`, `muesli-app/fork/markers.json`, `muesli-app/fork/conversion/fork-delta.txt` | Modify | 002-terminal-screen | Test filters and the fork feature record |
 | `$S/muesli-native-app/` the new files of 002 | Modify | 003-privacy-guardrails | Start gate, notice and private-mode handling |
 | `muesli-app/feature-catalog/`, `muesli-app/manual-testing-playbook/` | Modify | 003-privacy-guardrails | One catalog entry and one scenario that pass both checkers |
+
+> **Path note:** packet 074-flatten-app-layout moved `muesli-app/` to `app/`, so every `muesli-app/` path above resolves under `app/` today. The rows are kept as the plan was written.
 <!-- /ANCHOR:scope -->
 
 ---
@@ -117,8 +119,8 @@ Source paths are under `muesli-app/native/muesli-native/sources`, written `$S`. 
 | Phase | Folder | Focus | Status |
 |-------|--------|-------|--------|
 | 1 | 001-skill-loading-proof/ | A prepared folder outside the repository, with `AGENTS.md`, a `CLAUDE.md` that imports it and the Muesli skill linked into `.claude/skills/`, `.opencode/skills/` and `.pi/skills/`. Each of claude, opencode and pi is launched there through Terminal.app and must list the skill. No Swift | Complete |
-| 2 | 002-terminal-screen/ | An Agent terminal that runs a login shell in the prepared folder, shown as the Terminal mode of the Chat page (amended 2026-12-09, was a sidebar tab), with a folder setting, a launch plan, a folder preparer and one pinned terminal dependency | Pending |
-| 3 | 003-privacy-guardrails/ | Start only on the operator's action, a permanent notice about where content goes and a screen that is off in private mode, plus the stated amendment to the root rule | Pending |
+| 2 | 002-terminal-screen/ | An Agent terminal that runs a login shell in the prepared folder, shown as the Terminal mode of the Chat page (amended 2026-12-09, was a sidebar tab) and since packet 070 the Terminal face of the separate chat window, with a folder setting, a launch plan, a folder preparer and one pinned terminal dependency | Done: closed on 2026-12-18 in the t030 lane, manual checks in the running app deferred to the operator |
+| 3 | 003-privacy-guardrails/ | Start only on the operator's action, a permanent notice about where content goes and a screen that is off in private mode, plus the stated amendment to the root rule | Done: closed on 2026-12-18 in the t030 lane, manual checks in the running app deferred to the operator |
 
 ### Phase Transition Rules
 

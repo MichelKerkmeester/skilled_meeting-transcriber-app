@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary: terminal-screen"
-description: "In progress: the Agent terminal is built as the Terminal mode of the Chat page, gated and staged, and waits for the operator's manual check in the built app."
+description: "Done: closed on 2026-12-18 in the t030 lane. The Agent terminal was built as the Terminal mode of the Chat page (since packet 070 the Terminal face of the separate chat window), gated and staged. The manual check in the running app stays deferred to the operator."
 trigger_phrases:
   - "terminal screen implementation summary"
 importance_tier: "normal"
@@ -8,13 +8,13 @@ contextType: "implementation"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/030-agent-terminal/002-terminal-screen"
-    last_updated_at: "2026-12-09T22:11:38Z"
-    last_updated_by: "generate-context"
-    recent_action: "Installed the redesigned terminal screen and switch"
-    next_safe_action: "Await the operator manual check, then regenerate phase2.patch"
-    packet_purpose: "Purpose: Terminal mode of the Chat page opens a login shell in the prepared folder, so one command starts any of the three agents with the Muesli skill already linked."
+    last_updated_at: "2026-12-18T22:00:00Z"
+    last_updated_by: "t030-lane"
+    recent_action: "Closed the phase records"
+    next_safe_action: "Run the operator manual check"
+    packet_purpose: "Purpose: Terminal mode of the Chat page (now the Terminal face of the separate chat window) opens a login shell in the prepared folder, so one command starts any of the three agents with the Muesli skill already linked."
     blockers:
-      - "Manual check pending"
+      - "Manual check in the running app deferred to the operator"
     key_files:
       - "specs/system/010-app-fork-improvements/030-agent-terminal/002-terminal-screen/tasks.md"
       - "specs/system/010-app-fork-improvements/030-agent-terminal/002-terminal-screen/scratch/manual-check.txt"
@@ -30,7 +30,7 @@ _memory:
       savedAt: "2026-12-09T22:11:38Z"
       locatorKind: "transcript_path"
       version: 1
-    completion_pct: 85
+    completion_pct: 95
     open_questions: []
     answered_questions: []
 ---
@@ -48,7 +48,7 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 002-terminal-screen |
-| **Completed** | Not yet, in progress since 2026-12-09. Built and gated, waiting on the operator's manual check (T013) |
+| **Completed** | Closed on 2026-12-18 in the t030 lane. Built and gated. The manual check in the running app (T013) is deferred to the operator |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -121,7 +121,8 @@ Tests first. Each new suite failed to build before its code existed, then passed
 | `convention_check.py` | `violations=0` |
 | Catalog anchors, playbook scenarios | `violations=0` and `violations=0`, after 43 anchors moved |
 | Checkpoint patch | Rebuilds the tree from 02883c7 in a scratch clone with 0 differing files over 60 files, clone removed |
-| Manual check | Not run. The operator fills `scratch/manual-check.txt`, seven lines with the new `mode:` line |
+| Manual check | Deferred to the operator: the operator fills `scratch/manual-check.txt`, seven lines with the `mode:` line. Not claimed done |
+| t030 lane close | Phase 003 landed the start policy, notice, private-mode behaviour, guardrail suite, catalog entry and MUE-282 scenario in this lane. The packet and its phases pass `validate.sh --strict` |
 <!-- /ANCHOR:verification -->
 
 ---
@@ -133,5 +134,15 @@ Tests first. Each new suite failed to build before its code existed, then passed
 2. **The app folder is not first on `PATH` inside the shell.** A login zsh runs path_helper and the profile, which moved a fake app folder to place 24 of 25 in a probe. `muesli-cli` still resolves while no earlier folder holds a copy, and none does on this Mac today.
 3. **SwiftTerm brings two more packages into `Package.resolved`,** swift-png and h. They are conditioned on non-Apple platforms.
 4. **`fork-delta.txt` was already stale.** `delta=changed` at 02883c7 and now with the same lines, because the speaker identification work never updated it. This phase added its own six lines only.
-5. **The link exposes the whole skill repository.** The notice, the private-mode rule and the amendment are phase 003.
+5. **The link exposes the whole skill repository.** Phase 003 added the permanent notice about where content goes, the start policy and the private-mode behaviour. The manual check of the notice, Start and private mode is the operator's.
 <!-- /ANCHOR:limitations -->
+
+---
+
+<!-- ANCHOR:operator-items -->
+## Operator Items Left
+
+- Run the manual check of T013 in the built app and fill `scratch/manual-check.txt` with the seven pass lines. It stays unticked and is not claimed done.
+- Apply or reject the amendment to line 13 of the root `AGENTS.md`, stated in `003-privacy-guardrails/spec.md` section 3. The root file is unchanged.
+- Record whether the installs of 2026-12-10 noted in `references/history-and-open-items.md` supersede the phase 002 manual check.
+<!-- /ANCHOR:operator-items -->

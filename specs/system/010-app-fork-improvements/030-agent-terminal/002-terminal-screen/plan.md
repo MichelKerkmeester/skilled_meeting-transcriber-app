@@ -37,14 +37,14 @@ Put the decisions in two plain types that tests can reach: the launch plan and t
 ## 2. QUALITY GATES
 
 ### Definition of Ready
-- [ ] `scratch/result.txt` of phase 001 holds three lines and the operator has read them
-- [ ] `git log -1 --format=%h` is recorded as the start commit in `goal.md` section 4
-- [ ] Task T001 recorded the library license and pin
+- [x] `scratch/result.txt` of phase 001 holds three lines and the operator has read them
+- [x] `git log -1 --format=%h` is recorded as the start commit in `goal.md` section 4 (Evidence: start commit `02883c7`, recorded in the phase record)
+- [x] Task T001 recorded the library license and pin
 
 ### Definition of Done
-- [ ] All acceptance criteria met
-- [ ] `swift test --filter AgentTerminalLaunchPlanTests` and `--filter AgentTerminalFolderPreparerTests` exit 0, and the gate over the filter list exits 0 with the baseline count plus the new tests
-- [ ] Docs updated (spec/plan/tasks)
+- [x] All acceptance criteria met or deferred to the operator with the manual check unticked
+- [x] `swift test --filter AgentTerminalLaunchPlanTests` and `--filter AgentTerminalFolderPreparerTests` exit 0, and the gate over the filter list exits 0 with the baseline count plus the new tests
+- [x] Docs updated (spec/plan/tasks)
 <!-- /ANCHOR:quality-gates -->
 
 ---

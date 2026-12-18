@@ -35,14 +35,14 @@ Change nothing in the repository. Prepare one folder with the skill linked three
 ## 2. QUALITY GATES
 
 ### Definition of Ready
-- [ ] `sed -n 2p SKILL.md` prints `name: sk-muesli-meetings`
-- [ ] `ls ~/.local/bin | grep -E '^(claude|opencode|pi)$'` prints all three names
-- [ ] The operator is at the Mac for trust and sign-in prompts
+- [x] `sed -n 2p SKILL.md` prints `name: sk-muesli-meetings`
+- [x] `ls ~/.local/bin | grep -E '^(claude|opencode|pi)$'` prints all three names
+- [x] The operator is at the Mac for trust and sign-in prompts
 
 ### Definition of Done
-- [ ] All acceptance criteria met
-- [ ] `cat scratch/result.txt` prints three lines, each `listed` or `not-listed`
-- [ ] Docs updated (spec/plan/tasks)
+- [x] All acceptance criteria met
+- [x] `cat scratch/result.txt` prints three lines, each `listed` or `not-listed`
+- [x] Docs updated (spec/plan/tasks)
 <!-- /ANCHOR:quality-gates -->
 
 ---

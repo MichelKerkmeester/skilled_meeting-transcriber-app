@@ -35,7 +35,7 @@
       "implementation"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "in_progress",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -45,18 +45,7 @@
       "decision-record.md",
       "implementation-summary.md",
       "scripts/fork.sh",
-      "references/history-and-open-items.md",
-      "scratch/runs.txt",
-      "scratch/manual-check.txt",
-      "muesli-app/native/muesli-native/Package.swift",
-      "muesli-app/fork/features.tsv",
-      "muesli-app/fork/markers.json",
-      "muesli-app/fork/conversion/fork-delta.txt",
-      "muesli-app/fork/code-conventions.md",
-      "scratch/dependency.txt",
-      "scratch/gate.txt",
-      "muesli-app/fork/conversion/convention_check.py",
-      "muesli-app/fork/README.md"
+      "references/history-and-open-items.md"
     ],
     "entities": [
       {
@@ -114,72 +103,6 @@
         "source": "derived"
       },
       {
-        "name": "runs.txt",
-        "kind": "file",
-        "path": "scratch/runs.txt",
-        "source": "derived"
-      },
-      {
-        "name": "manual-check.txt",
-        "kind": "file",
-        "path": "scratch/manual-check.txt",
-        "source": "derived"
-      },
-      {
-        "name": "Package.swift",
-        "kind": "file",
-        "path": "muesli-app/native/muesli-native/Package.swift",
-        "source": "derived"
-      },
-      {
-        "name": "features.tsv",
-        "kind": "file",
-        "path": "muesli-app/fork/features.tsv",
-        "source": "derived"
-      },
-      {
-        "name": "markers.json",
-        "kind": "config",
-        "path": "muesli-app/fork/markers.json",
-        "source": "derived"
-      },
-      {
-        "name": "fork-delta.txt",
-        "kind": "file",
-        "path": "muesli-app/fork/conversion/fork-delta.txt",
-        "source": "derived"
-      },
-      {
-        "name": "code-conventions.md",
-        "kind": "doc",
-        "path": "muesli-app/fork/code-conventions.md",
-        "source": "derived"
-      },
-      {
-        "name": "dependency.txt",
-        "kind": "file",
-        "path": "scratch/dependency.txt",
-        "source": "derived"
-      },
-      {
-        "name": "gate.txt",
-        "kind": "file",
-        "path": "scratch/gate.txt",
-        "source": "derived"
-      },
-      {
-        "name": "convention_check.py",
-        "kind": "file",
-        "path": "muesli-app/fork/conversion/convention_check.py",
-        "source": "derived"
-      },
-      {
-        "name": "README.md",
-        "kind": "doc",
-        "path": "muesli-app/fork/README.md",
-        "source": "derived"
-      },
-      {
         "name": "Feature Specification",
         "kind": "proper_noun",
         "path": "spec.md",
@@ -202,11 +125,77 @@
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
+      },
+      {
+        "name": "Muesli Agent",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Scope Boundary",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Swift Testing",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Overview Put",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Pattern Pure",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Key Components",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Format",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Notation",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Completion Criteria",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "The operator works with `claude`, `opencode` and `pi` in separate terminal windows, away from the meeting the question is about",
     "created_at": "2026-12-09T07:53:56Z",
-    "last_save_at": "2026-12-14T19:59:20.653Z",
+    "last_save_at": "2026-12-18T22:00:07.056Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -218,15 +207,16 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:eb6b642381f62d0ba08b3e0922af6e697c162fdbea92e63470e1e2184fb85560",
+    "source_fingerprint": "sha256:6a347f108868f8bfbb608ccd0b163568aa2ac1432a693aad13ca1b9221743fa3",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "e4db18ef30daf4c7ae8bdbc227033042fda87a71a6f8e4ece456c000375401ad",
-      "plan.md": "d1e4ace4b6937a11e2d506c49360f169fc0d407d3e38bfef77c04ffa69dd7ecc",
-      "tasks.md": "cdcb6cf3e062433affeb75ae033901059dcd7af8e40d27825111563d66fc0d83",
+      "spec.md": "d78b53c419cdcc91ad5b88e487092f50fd96e6df2795b64ad37b3a25c0644755",
+      "plan.md": "2b59d7d6047eccb1b44724805f577a3489409b97ab92268240ec3194dcb9aa91",
+      "tasks.md": "0b178f3c00dd9c82c9b66a51ce1f9fcc2722af659418becd4c8df6f06f84ddd5",
       "decision-record.md": "aa8b7d39c52a91d7dbb554c3378ff06dffd48c125e5456caffa31d8f87c048eb",
-      "implementation-summary.md": "366498961c012b53a09307f5d2842c2a44fee2b18227279f7dd3d7a38c754a87"
+      "implementation-summary.md": "27d908d6d5153e541b33731f599764be77480fcae4d8c4a7ee0a6ce569006549"
     },
+    "last_active_child_id": null,
     "last_active_at": null
   }
 }

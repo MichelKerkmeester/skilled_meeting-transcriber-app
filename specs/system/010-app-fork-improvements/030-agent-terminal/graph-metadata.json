@@ -38,13 +38,7 @@
     "key_files": [
       "spec.md",
       "decision-record.md",
-      "muesli-app/native/muesli-native/Package.swift",
-      "muesli-app/native/muesli-xcode/project.yml",
-      "scripts/fork.sh",
-      "muesli-app/fork/features.tsv",
-      "muesli-app/fork/markers.json",
-      "muesli-app/fork/conversion/fork-delta.txt",
-      "001-skill-loading-proof/scratch/result.txt"
+      "scripts/fork.sh"
     ],
     "entities": [
       {
@@ -60,45 +54,9 @@
         "source": "derived"
       },
       {
-        "name": "Package.swift",
-        "kind": "file",
-        "path": "muesli-app/native/muesli-native/Package.swift",
-        "source": "derived"
-      },
-      {
-        "name": "project.yml",
-        "kind": "config",
-        "path": "muesli-app/native/muesli-xcode/project.yml",
-        "source": "derived"
-      },
-      {
         "name": "fork.sh",
         "kind": "script",
         "path": "scripts/fork.sh",
-        "source": "derived"
-      },
-      {
-        "name": "features.tsv",
-        "kind": "file",
-        "path": "muesli-app/fork/features.tsv",
-        "source": "derived"
-      },
-      {
-        "name": "markers.json",
-        "kind": "config",
-        "path": "muesli-app/fork/markers.json",
-        "source": "derived"
-      },
-      {
-        "name": "fork-delta.txt",
-        "kind": "file",
-        "path": "muesli-app/fork/conversion/fork-delta.txt",
-        "source": "derived"
-      },
-      {
-        "name": "result.txt",
-        "kind": "file",
-        "path": "001-skill-loading-proof/scratch/result.txt",
         "source": "derived"
       },
       {
@@ -176,17 +134,17 @@
     ],
     "causal_summary": "The Muesli fork answers questions about meetings only through its chat, which uses the one summary backend the operator set in settings",
     "created_at": "2026-12-09T07:53:55Z",
-    "last_save_at": "2026-12-14T19:59:20.532Z",
+    "last_save_at": "2026-12-18T21:47:43.891Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "decision-record.md"
     ],
-    "source_fingerprint": "sha256:2e7c8f52fe2558b1549390624c02513226db8226ddb5b92bc04edc78dd092d05",
+    "source_fingerprint": "sha256:0532c2b4eb4d38a0ed41997a3fc37ec5ebda70a271b99edd54f3dad43cddde86",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "52186e0097f7ad02e445318b96a0add9dba138dca030d7b99dd845dd48e3414a",
+      "spec.md": "6972f6355075143f828eef74917ffca11acd2c6b5e0442248a6172e2867e39b6",
       "decision-record.md": "26c8531832f9ea7f0a700f6bfbbe142f8acbb193f1e60ad8b074da9b72f54807"
     },
     "last_active_child_id": "system/010-app-fork-improvements/030-agent-terminal/002-terminal-screen",

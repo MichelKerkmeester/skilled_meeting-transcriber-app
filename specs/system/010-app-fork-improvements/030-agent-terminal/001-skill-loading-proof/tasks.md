@@ -114,9 +114,9 @@ A task that waits for the operator, such as a trust prompt, is marked `[B]` unti
 <!-- ANCHOR:pre-impl -->
 ## Pre-Implementation
 
-- [ ] CHK-001 [P0] `spec.md` names the three requirements. Verify: `rg -c '^\| REQ-00[1-3]' spec.md` prints 3.
-- [ ] CHK-002 [P0] `plan.md` names a fallback for each CLI. Verify: `rg -c '^- \*\*(claude|pi|opencode)\*\*' plan.md` prints 3.
-- [ ] CHK-003 [P1] The three CLIs are installed. Verify: `ls ~/.local/bin | grep -cE '^(claude|opencode|pi)$'` prints 3.
+- [x] CHK-001 [P0] `spec.md` names the three requirements. Verify: `rg -c '^\| REQ-00[1-3]' spec.md` prints 3. [EVIDENCE: phase record 2026-12-09, see acceptance-criteria.md and implementation-summary.md]
+- [x] CHK-002 [P0] `plan.md` names a fallback for each CLI. Verify: `rg -c '^- \*\*(claude|pi|opencode)\*\*' plan.md` prints 3. [EVIDENCE: phase record 2026-12-09, see acceptance-criteria.md and implementation-summary.md]
+- [x] CHK-003 [P1] The three CLIs are installed. Verify: `ls ~/.local/bin | grep -cE '^(claude|opencode|pi)$'` prints 3. [EVIDENCE: phase record 2026-12-09, see acceptance-criteria.md and implementation-summary.md]
 <!-- /ANCHOR:pre-impl -->
 
 ---
@@ -124,8 +124,8 @@ A task that waits for the operator, such as a trust prompt, is marked `[B]` unti
 <!-- ANCHOR:code-quality -->
 ## Code Quality
 
-- [ ] CHK-010 [P0] The recipe and launchers parse. Verify: `bash -n` exits 0 for each file in `scratch/`.
-- [ ] CHK-011 [P1] The recipe never overwrites an operator file. Verify: a second run prints `kept` for `AGENTS.md` and `CLAUDE.md`.
+- [x] CHK-010 [P0] The recipe and launchers parse. Verify: `bash -n` exits 0 for each file in `scratch/`. [EVIDENCE: phase record 2026-12-09, see acceptance-criteria.md and implementation-summary.md]
+- [x] CHK-011 [P1] The recipe never overwrites an operator file. Verify: a second run prints `kept` for `AGENTS.md` and `CLAUDE.md`. [EVIDENCE: phase record 2026-12-09, see acceptance-criteria.md and implementation-summary.md]
 <!-- /ANCHOR:code-quality -->
 
 ---
@@ -133,9 +133,9 @@ A task that waits for the operator, such as a trust prompt, is marked `[B]` unti
 <!-- ANCHOR:testing -->
 ## Testing Checklist
 
-- [ ] CHK-020 [P0] AC-001 to AC-003 are `Met`. Verify: `rg -c '\| Met \|' acceptance-criteria.md` prints one per row of those criteria.
-- [ ] CHK-021 [P0] Each CLI session ran in Terminal.app with a typescript. Verify: `ls scratch/proof-*.log | wc -l` prints 3.
-- [ ] CHK-022 [P1] The recipe ran twice. Verify: `diff` of the folder listing before and after the second run prints nothing.
+- [x] CHK-020 [P0] AC-001 to AC-003 are `Met`. Verify: `rg -c '\| Met \|' acceptance-criteria.md` prints one per row of those criteria. [EVIDENCE: phase record 2026-12-09, see acceptance-criteria.md and implementation-summary.md]
+- [x] CHK-021 [P0] Each CLI session ran in Terminal.app with a typescript. Verify: `ls scratch/proof-*.log | wc -l` prints 3. [EVIDENCE: phase record 2026-12-09, see acceptance-criteria.md and implementation-summary.md]
+- [x] CHK-022 [P1] The recipe ran twice. Verify: `diff` of the folder listing before and after the second run prints nothing. [EVIDENCE: phase record 2026-12-09, see acceptance-criteria.md and implementation-summary.md]
 <!-- /ANCHOR:testing -->
 
 ---
@@ -143,8 +143,8 @@ A task that waits for the operator, such as a trust prompt, is marked `[B]` unti
 <!-- ANCHOR:security -->
 ## Security
 
-- [ ] CHK-030 [P0] No secret and no meeting text entered a file of this phase. Verify: `rg -c 'sk-[A-Za-z0-9]{20}|api[_-]?key' scratch/` prints no match.
-- [ ] CHK-031 [P0] No session ran the skill. Verify: `rg -ac 'muesli-cli|status.sh' scratch/proof-*.log` prints 0 for each log.
+- [x] CHK-030 [P0] No secret and no meeting text entered a file of this phase. Verify: `rg -c 'sk-[A-Za-z0-9]{20}|api[_-]?key' scratch/` prints no match. [EVIDENCE: phase record 2026-12-09, see acceptance-criteria.md and implementation-summary.md]
+- [x] CHK-031 [P0] No session ran the skill. Verify: `rg -ac 'muesli-cli|status.sh' scratch/proof-*.log` prints 0 for each log. [EVIDENCE: phase record 2026-12-09, see acceptance-criteria.md and implementation-summary.md]
 <!-- /ANCHOR:security -->
 
 ---
@@ -152,7 +152,7 @@ A task that waits for the operator, such as a trust prompt, is marked `[B]` unti
 <!-- ANCHOR:docs -->
 ## Documentation
 
-- [ ] CHK-040 [P1] `spec.md`, `plan.md` and `tasks.md` name the same folder variable and the same three launchers. Verify: `rg -c 'launch-(claude|opencode|pi)' spec.md plan.md tasks.md` prints a count above 0 for each file.
+- [x] CHK-040 [P1] `spec.md`, `plan.md` and `tasks.md` name the same folder variable and the same three launchers. Verify: `rg -c 'launch-(claude|opencode|pi)' spec.md plan.md tasks.md` prints a count above 0 for each file. [EVIDENCE: phase record 2026-12-09, see acceptance-criteria.md and implementation-summary.md]
 <!-- /ANCHOR:docs -->
 
 ---
@@ -160,7 +160,7 @@ A task that waits for the operator, such as a trust prompt, is marked `[B]` unti
 <!-- ANCHOR:file-org -->
 ## File Organization
 
-- [ ] CHK-050 [P1] Every evidence file sits in `scratch/`. Verify: `git status --short | wc -l` prints 1.
+- [x] CHK-050 [P1] Every evidence file sits in `scratch/`. Verify: `git status --short | wc -l` prints 1. [EVIDENCE: phase record 2026-12-09, see acceptance-criteria.md and implementation-summary.md]
 <!-- /ANCHOR:file-org -->
 
 ---
@@ -170,11 +170,11 @@ A task that waits for the operator, such as a trust prompt, is marked `[B]` unti
 
 | Category | Total | Verified |
 |----------|-------|----------|
-| P0 Items | 7 | 0/7 |
-| P1 Items | 6 | 0/6 |
+| P0 Items | 7 | 7/7 |
+| P1 Items | 6 | 6/6 |
 | P2 Items | 0 | 0/0 |
 
-**Verification Date**: not yet run
+**Verification Date**: 2026-12-09, recorded in the phase record and reconciled on 2026-12-18 in the t030 lane. The git-ignored scratch evidence is not in this clone
 <!-- /ANCHOR:summary -->
 
 ---

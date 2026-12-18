@@ -108,3 +108,12 @@ The help came first, then the recipe, the folder and the launchers. The operator
 1. **The link exposes the whole repository.** The skill root is the repository root, so an agent in the folder can reach `meeting-notes/` and `local-settings.json` through the link. Only `AGENTS.md` asks it not to. Phase 003's visible notice has to say so.
 2. **pi's default route is out of credit.** A pi session started without `--model` cannot answer until that plan renews. The terminal screen should let the operator pick the model, or default to a route that has quota.
 <!-- /ANCHOR:limitations -->
+
+---
+
+<!-- ANCHOR:operator-items -->
+## Operator Items Left
+
+- Confirm whether the phase 001 proof logs and `result.txt` still exist in the git-ignored scratch folder of the original checkout if that record needs to stand. They are outside this clone, and `.gitignore` excludes `specs/system/**/scratch/`.
+- Re-point or re-prepare `~/muesli-agent-folder` if the operator wants to use it: its three skill symlinks point at a folder that is gone on this Mac, so the linked `SKILL.md` does not resolve today.
+<!-- /ANCHOR:operator-items -->

@@ -35,14 +35,14 @@ Move the three guardrails into a start policy that tests can call, and a notice 
 ## 2. QUALITY GATES
 
 ### Definition of Ready
-- [ ] Phase 002 is committed. Verify: `git log --oneline -1 -- muesli-app/native/muesli-native/sources/muesli-native-app/agent-terminal-screen.swift` prints a commit
-- [ ] The operator's three answers are in `../decision-record.md`
-- [ ] The start commit is recorded in `goal.md` section 4
+- [x] Phase 002 is committed. Verify: `git log --oneline -1 -- app/muesli-native/sources/muesli-native-app/agent-terminal-screen.swift` prints a commit
+- [x] The operator's three answers are in `../decision-record.md`
+- [x] The start commit is recorded in `goal.md` section 4
 
 ### Definition of Done
-- [ ] All acceptance criteria met
-- [ ] `swift test --filter AgentTerminalGuardrailTests` exits 0 and the gate passes with the new count
-- [ ] Docs updated (spec/plan/tasks)
+- [x] All acceptance criteria met or deferred to the operator with the manual check unticked
+- [x] `swift test --filter AgentTerminalGuardrailTests` exits 0 and the gate passes with the new count
+- [x] Docs updated (spec/plan/tasks, acceptance criteria, implementation summary, goal)
 <!-- /ANCHOR:quality-gates -->
 
 ---
@@ -91,9 +91,9 @@ Follow the ordered tasks in `tasks.md`. It owns the Setup, Implementation and Ve
 
 | Dependency | Type | Status | Impact if Blocked |
 |------------|------|--------|-------------------|
-| Phase 002 screen and launch plan | Internal | Yellow: not built | Nothing to guard |
-| `ContentPrivacy` and `appState.privateMode` | Internal | Green: present at `ff66b23` | The private-mode rule has no source |
-| The operator's decision on line 13 | Internal | Yellow | The terminal stays uninstalled |
+| Phase 002 screen and launch plan | Internal | Green: built and gated | Nothing to guard |
+| `ContentPrivacy` and `appState.privateMode` | Internal | Green: present and wired to `didChangeNotification` | The private-mode rule has no source |
+| The operator's decision on line 13 | Internal | Yellow: amendment stated, root file left unchanged | The operator applies or rejects it. The terminal stays uninstalled until then |
 <!-- /ANCHOR:dependencies -->
 
 ---

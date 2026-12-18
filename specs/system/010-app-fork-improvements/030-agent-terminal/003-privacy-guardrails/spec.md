@@ -20,9 +20,9 @@ contextType: "general"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P0 |
-| **Status** | Draft |
+| **Status** | Done: closed on 2026-12-18 in the t030 lane, manual checks in the running app deferred to the operator |
 | **Created** | 2026-12-09 |
-| **Branch** | `main` |
+| **Branch** | `main`, closed in the `t030` lane |
 | **Parent Spec** | ../spec.md |
 | **Phase** | 3 of 3 |
 | **Predecessor** | 002-terminal-screen |
@@ -119,6 +119,8 @@ Source paths are relative to the system folder. `$S` is `muesli-app/native/muesl
 | `muesli-app/feature-catalog/app-shell/agent-terminal.md` and the catalog root | Create / Modify | One entry with source, test and anchor lines, marked as the fork's |
 | `muesli-app/manual-testing-playbook/` scenario for the entry and its root index | Create / Modify | One scenario for the guardrails |
 | `references/history-and-open-items.md` | Modify | One dated line after the phase lands |
+
+> **Path note:** packet 074-flatten-app-layout moved `muesli-app/` to `app/`. The files named here live under `app/muesli-native/...`, `app/feature-catalog/...` and `app/manual-testing-playbook/...` today. The terminal now lives in the separate chat window after packet 070, so the sidebar row and screen changes attach there (`chat-window-controller.swift:153`, `sidebar-view.swift:861`).
 <!-- /ANCHOR:scope -->
 
 ---

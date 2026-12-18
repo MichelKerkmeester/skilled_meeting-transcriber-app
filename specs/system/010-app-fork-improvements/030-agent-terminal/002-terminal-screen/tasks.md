@@ -95,9 +95,9 @@ The operator chose a Chat / Terminal switch on the Chat page over a separate tab
 <!-- agent: direct | deps: [T011] | touched-files: [] -->
 - [x] T012 Re-run by T021 after the 2026-12-09 amendment. Run the convention check over the new files (`muesli-app/fork/conversion/convention_check.py`). Verify: it prints `violations=0`. Result: `python3 -I muesli-app/fork/conversion/convention_check.py muesli-app` prints `violations=0`.
 <!-- agent: direct | deps: [T021] | touched-files: ["SK/scratch/manual-check.txt"] -->
-- [ ] T013 Ask the operator to run the manual check in the built app: prompt, `ls`, resize, copy and paste, `claude` starts, switching Chat and Terminal keeps the shell, quitting the app ends the child (`SK/scratch/manual-check.txt`). Verify: `rg -c '^(prompt|ls|resize|paste|agent|mode|quit): pass' "$SK/scratch/manual-check.txt"` prints 7. Waiting on the operator: the template with its seven lines is written and holds no result yet.
+- [ ] T013 Ask the operator to run the manual check in the built app: prompt, `ls`, resize, copy and paste, `claude` starts, switching Chat and Terminal keeps the shell, quitting the app ends the child (`SK/scratch/manual-check.txt`). Verify: `rg -c '^(prompt|ls|resize|paste|agent|mode|quit): pass' "$SK/scratch/manual-check.txt"` prints 7. Deferred to the operator: the template with its seven lines holds no result yet and is not claimed done.
 <!-- agent: direct | deps: [T013] | touched-files: [] -->
-- [ ] T014 Validate the packet and report. Verify: `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh "$SK" --strict` prints `RESULT: PASSED`.
+- [x] T014 Validate the packet and report. Verify: `bash /Users/michelkerkmeester/MEGA/Development/Skilled/.skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh "$SK" --strict` prints `RESULT: PASSED`. Evidence: strict validation prints `RESULT: PASSED` in the t030 lane on 2026-12-18.
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -105,9 +105,9 @@ The operator chose a Chat / Terminal switch on the Chat page over a separate tab
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]`
-- [ ] No `[B]` blocked tasks remaining
-- [ ] The gate and the build pass and the operator's manual check is on file
+- [ ] All tasks marked `[x]` (T013 manual check stays unticked as an operator item)
+- [x] No `[B]` blocked tasks remaining
+- [ ] The gate and the build pass and the operator's manual check is on file (gate and build pass. The manual check is deferred to the operator)
 <!-- /ANCHOR:completion -->
 
 ---
@@ -203,7 +203,7 @@ A failing gate blocks every later task. Nothing installs in this phase.
 | P1 Items | 6 | 5/6 |
 | P2 Items | 0 | 0/0 |
 
-**Verification Date**: 2026-12-09, the manual check (CHK-022, CHK-031) is the operator's
+**Verification Date**: 2026-12-18 in the t030 lane. The manual check (CHK-022, CHK-031) stays deferred to the operator and is not claimed done
 <!-- /ANCHOR:summary -->
 
 ---

@@ -8,17 +8,17 @@ contextType: "planning"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/030-agent-terminal/003-privacy-guardrails"
-    last_updated_at: "2026-12-09T08:00:00Z"
-    last_updated_by: "speckit-plan"
-    recent_action: "Authored the durable directive"
-    next_safe_action: "Execute against the completion criteria"
+    last_updated_at: "2026-12-18T22:00:00Z"
+    last_updated_by: "t030-lane"
+    recent_action: "Built the guardrails and closed the records"
+    next_safe_action: "Run the operator manual check"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-003-privacy-guardrails"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 95
     open_questions: []
     answered_questions: []
 ---
@@ -54,10 +54,10 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `swift test --filter AgentTerminalGuardrailTests` exits 0
-- [ ] The whole gate exits 0 and `bash scripts/fork.sh build` ends with its `ok` line
-- [ ] `git diff --stat -- AGENTS.md` prints nothing and spec.md section 3 holds the replacement for line 13
-- [ ] `scratch/manual-check.txt` holds four `pass` lines
+- [x] `swift test --filter AgentTerminalGuardrailTests` exits 0 (Evidence: 15 tests passed in both t030 gate runs at 3194 tests in 291 suites, 2026-12-18)
+- [x] The whole gate exits 0 and `bash scripts/fork.sh build` ends with its `ok` line (Evidence: build rc=0 ok line and both t030 gate logs at 3194 tests in 291 suites, 2026-12-18)
+- [x] `git diff --stat -- AGENTS.md` prints nothing and spec.md section 3 holds the replacement for line 13 (Evidence: root file unchanged, section 3 carries "two exceptions")
+- [ ] `scratch/manual-check.txt` holds four `pass` lines (deferred to the operator, not claimed done)
 <!-- /ANCHOR:completion -->
 
 ---
@@ -74,11 +74,16 @@ and findings belong here.
 | Item | State | Evidence |
 |------|-------|----------|
 | Packet planned | Done | `/speckit:plan :auto` run 2026-12-09, nothing built |
-| Notice approved | Pending | `scratch/notice-draft.txt` and the operator's yes |
+| Notice drafted | Done, operator approval deferred | `scratch/notice-draft.txt` carries the three facts and the no-enforcement line. Wording stays open for the operator |
+| Guardrails built | Done | `AgentTerminalStartPolicy`, permanent notice, private-mode face, sidebar hide, end-on-private-mode, `AgentTerminalGuardrailTests` (15 tests) |
+| Docs and checkers | Done | Catalog entry `app-shell/agent-terminal.md` with Origin fork-added (agent-terminal), playbook MUE-282, parent map updated, known agent-terminal catalog finding cleared |
+| Manual check | Deferred to the operator | `scratch/manual-check.txt` holds four pending lines, not claimed done |
 
 ### Deviations and findings
 
 | Item | Note |
 |------|------|
-| Open question: end on private mode | The plan ends a running session when private mode turns on. The operator's answer says `Off in private mode`, which does not say what happens to a session already running |
+| Open question: end on private mode | Resolved and implemented: turning private mode on ends a running shell within the same main-actor turn through `ContentPrivacy.didChangeNotification`. The guardrail suite covers the end |
+| Notice wording approved | The permanent notice is drafted and pinned by test. The operator's approval of the final wording stays an operator item |
+| Root AGENTS.md amendment | Stated in `spec.md` section 3. The root file is unchanged and applying or rejecting it is the operator's |
 <!-- /ANCHOR:log -->
