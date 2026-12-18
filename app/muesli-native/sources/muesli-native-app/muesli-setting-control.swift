@@ -107,13 +107,13 @@ struct MuesliSettingControl: View {
                               hasCurrent: Bool, placeholder: String) -> [MuesliAction] {
         var choices: [MuesliAction] = []
         if !hasCurrent {
-            choices.append(MuesliAction(id: "custom-current-" + id, title: placeholder, symbol: "pencil",
+            choices.append(MuesliAction(id: "custom-current-" + id, title: placeholder, symbol: "",
                                         isEnabled: false))
         }
         for choice in state.choices {
             let unavailable = state.unavailable[choice.id] != nil
                 && !(onShortcutCapture != nil && setting.shortcutCapturePreparation(choice.id) != nil)
-            choices.append(MuesliAction(id: choice.id, title: choice.label, symbol: "circle",
+            choices.append(MuesliAction(id: choice.id, title: choice.label, symbol: "",
                                         isEnabled: !unavailable))
         }
         return choices

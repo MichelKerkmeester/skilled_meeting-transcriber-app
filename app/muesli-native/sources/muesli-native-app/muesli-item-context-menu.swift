@@ -864,6 +864,8 @@ struct MuesliMenuButton: View {
         .fixedSize()
         .background(MuesliMenuAnchorReader(model: anchorModel, triggerItemID: itemID, onOpen: open)
             .frame(width: 0, height: 0).accessibilityHidden(true))
+        // Down opens a pull-down, as on the native control.
+        .onKeyPress(.downArrow) { open(); return .handled }
         .accessibilityLabel(title)
         .accessibilityHint("Opens a menu")
         .onAppear { anchorModel.update(frame: anchorModel.screenFrame, window: anchorModel.window) }
@@ -871,6 +873,7 @@ struct MuesliMenuButton: View {
 
     private func open() {
         let request = MuesliMenuPanelRequest(title: title, sections: sections, variant: .list,
+                                             triggerWidth: MuesliMenuTriggerLayout.unzoomedWidth(of: anchorModel.screenFrame),
                                              keepsSectionTitles: keepsSectionTitles)
         MuesliMenuPanelHost.shared.present(request, anchor: .list(trigger: anchorModel.screenFrame),
                                            parent: anchorModel.window)
@@ -924,6 +927,8 @@ struct MuesliMenuTrigger<Label: View>: View {
         }
         .background(MuesliMenuAnchorReader(model: anchorModel, triggerItemID: itemID, onOpen: open)
             .frame(width: 0, height: 0).accessibilityHidden(true))
+        // Down opens a pull-down, as on the native control.
+        .onKeyPress(.downArrow) { open(); return .handled }
         .help(help ?? title)
         .accessibilityLabel(title)
         .accessibilityHint("Opens a menu")
@@ -934,6 +939,7 @@ struct MuesliMenuTrigger<Label: View>: View {
         let variant = resolvedVariant
         var request = MuesliMenuPanelRequest(title: title, sections: sections, variant: variant,
                                              placeholder: placeholder, footer: footer, width: width,
+                                             triggerWidth: MuesliMenuTriggerLayout.unzoomedWidth(of: anchorModel.screenFrame),
                                              queryLabel: queryLabel, emptyMessage: emptyMessage,
                                              notice: notice,
                                              keepsSectionTitles: keepsSectionTitles,
