@@ -45,8 +45,8 @@ The search bar is the shared `MuesliSearchBar`: only the caret on focus, no focu
 |---|---|---|
 | `muesli-native/sources/muesli-native-app/activity-feed-view.swift` | Handler | line 16: ActivityFeedView declares the search row, the figure line, the day-grouped rows and the bar content |
 | `muesli-native/sources/muesli-native-app/meetings-view.swift` | Handler | line 735: scopeMenu lists the activity scopes beside the folders and sources |
-| `muesli-native/sources/muesli-native-app/meetings-list-layout.swift` | Shared | line 854: MeetingsActivityScope names the scopes and the activity each asks the store for |
-| `muesli-native/sources/muesli-native-app/meetings-list-layout.swift` | Shared | line 893: MeetingsActivityActions builds Ask, Show activity, Date range and Open insights for both faces |
+| `muesli-native/sources/muesli-native-app/meetings-list-layout.swift` | Shared | line 869: MeetingsActivityScope names the scopes and the activity each asks the store for |
+| `muesli-native/sources/muesli-native-app/meetings-list-layout.swift` | Shared | line 908: MeetingsActivityActions builds Ask, Show activity, Date range and Open insights for both faces |
 | `muesli-native/sources/muesli-native-app/app-state.swift` | Shared | line 28: DashboardTab.restored opens Meetings for a stored or typed Timeline name |
 | `muesli-native/sources/muesli-native-app/activity-list-layout.swift` | Shared | line 14: ActivityShortcuts names the list keys |
 | `muesli-native/sources/muesli-native-app/activity-list-layout.swift` | Shared | line 68: ActivityListLogic builds one row per activity and groups rows by day |

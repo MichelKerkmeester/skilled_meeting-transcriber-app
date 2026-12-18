@@ -3132,7 +3132,7 @@ enum ComponentCatalog {
                     }
                 })
             },
-            gallery("folder-browser-parts", "Folder browser parts: the sort chip for a descending date and an ascending name, the icon-size slider at its three steps and the one-row header path bar with back, forward, the meta figure and the icon-size slider", width: 760) { _ in
+            gallery("folder-browser-parts", "Folder browser parts: the sort chip for a descending date and an ascending name, the icon-size slider at its three steps and the one-row header path bar with back, forward, the meta figure and the icon-size slider", width: 900) { _ in
                 let root = FolderBrowserCrumb(kind: .root, title: "Meetings", symbol: "person.wave.2", isLocation: true, hasMenu: true)
                 let clients = FolderBrowserCrumb(kind: .folder(4), title: "Clients", symbol: "folder", isLocation: true, hasMenu: true)
                 let halvik = FolderBrowserCrumb(kind: .folder(5), title: "Halvik", symbol: "folder", isLocation: false, hasMenu: false)

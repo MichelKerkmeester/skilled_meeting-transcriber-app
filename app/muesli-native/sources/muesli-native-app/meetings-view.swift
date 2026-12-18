@@ -1635,7 +1635,13 @@ struct MeetingsView: View {
 
         ScrollView {
             VStack(alignment: .leading, spacing: rem(14)) {
-                pinnedScopes(context.entries, highlighted: context.selection, now: context.now)
+                // Rows keep the 44 point pitch they have in List and Columns, and the 14 point gap
+                // only parts the blocks of the icon view.
+                if context.entries.allCount != nil {
+                    VStack(alignment: .leading, spacing: 0) {
+                        pinnedScopes(context.entries, highlighted: context.selection, now: context.now)
+                    }
+                }
                 if context.entries.isEmpty {
                     folderEmptyState(context: context)
                 } else {
@@ -1676,7 +1682,9 @@ struct MeetingsView: View {
                             onOpen: { item in _ = folderOpen(item.item, context: context) }
                         )
                     }
-                    historyRows(context.entries, location: context.location, context: context)
+                    VStack(alignment: .leading, spacing: 0) {
+                        historyRows(context.entries, location: context.location, context: context)
+                    }
                 }
             }
             .padding(.horizontal, rem(16))

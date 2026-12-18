@@ -56,9 +56,9 @@ An empty library shows "No meetings yet" with no figures line above it. An empty
 | `muesli-native/sources/muesli-native-app/meetings-list-layout.swift` | Handler | line 585: MeetingsDetailPane draws the pane that follows the selection |
 | `muesli-native/sources/muesli-native-app/meetings-list-layout.swift` | Shared | line 484: MeetingsPreviewCopy picks the summary section, or the whole text, that Copy summary puts on the pasteboard |
 | `muesli-native/sources/muesli-native-app/meetings-view.swift` | Handler | line 932: copySummary puts the text on the pasteboard and names it in the action bar |
-| `muesli-native/sources/muesli-native-app/meetings-view.swift` | Handler | line 2557: MuesliListSectionHeader draws one section header per date group, with the Up next line above at All meetings |
-| `muesli-native/sources/muesli-native-app/meetings-view.swift` | Handler | line 1919: folderActionSections lists the view, sort, icon size and Use as defaults in the action panel |
-| `muesli-native/sources/muesli-native-app/meetings-list-layout.swift` | Shared | line 2084: sections groups the rows by day, or by week and month inside a folder |
+| `muesli-native/sources/muesli-native-app/meetings-view.swift` | Handler | line 2565: MuesliListSectionHeader draws one section header per date group, with the Up next line above at All meetings |
+| `muesli-native/sources/muesli-native-app/meetings-view.swift` | Handler | line 1927: folderActionSections lists the view, sort, icon size and Use as defaults in the action panel |
+| `muesli-native/sources/muesli-native-app/meetings-list-layout.swift` | Shared | line 2130: sections groups the rows by day, or by week and month inside a folder |
 | `muesli-native/sources/muesli-native-app/muesli-list-components.swift` | Shared | line 269: MuesliListRow draws the one-line row with its accessories and selection plate |
 | `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | `showMeetingsHome` sets the selected folder and the route, and `showMeetingDocument` sets the selected meeting and the route |
 

@@ -714,6 +714,23 @@ struct MergedMeetingsBrowserTests {
         #expect(groups.flatMap(\.rows) == rows)
     }
 
+    @Test func pathTrailsFoldTheMiddleFirst() {
+        func crumb(_ kind: FolderBrowserCrumb.Kind, _ title: String) -> FolderBrowserCrumb {
+            FolderBrowserCrumb(kind: kind, title: title, symbol: "folder", isLocation: true, hasMenu: true)
+        }
+        let root = crumb(.root, "Meetings"), clients = crumb(.folder(4), "Clients")
+        let workshops = crumb(.folder(5), "Workshops"), meeting = crumb(.meeting(9), "Review")
+        let trails = FolderBrowserLogic.trails([root, clients, workshops, meeting])
+        #expect(trails == [
+            [.crumb(root), .crumb(clients), .crumb(workshops), .crumb(meeting)],
+            [.crumb(root), .collapsed([clients]), .crumb(workshops), .crumb(meeting)],
+            [.crumb(root), .collapsed([clients, workshops]), .crumb(meeting)],
+            [.collapsed([root, clients, workshops]), .crumb(meeting)]
+        ])
+        #expect(FolderBrowserLogic.trails([root, clients]) == [[.crumb(root), .crumb(clients)], [.collapsed([root]), .crumb(clients)]])
+        #expect(FolderBrowserLogic.trails([root]) == [[.crumb(root)]])
+    }
+
     @Test func avatarOverflow() {
         #expect([0, 1, 3, 4, 8].map { MuesliAvatarStack.overflow($0) } == [0, 0, 0, 1, 5])
     }

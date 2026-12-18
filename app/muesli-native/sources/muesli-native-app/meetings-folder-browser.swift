@@ -388,7 +388,8 @@ struct FolderBrowserCrumbLabel: View {
 /// The browser's one header row: back and forward, the full path from Meetings down to the
 /// selection with each folder part opening the folders at its level in the Menu panel, the quiet
 /// count and length figure, then the caller's controls such as the slider and the view switch.
-/// The path scrolls on its own so a deep place keeps its last part in view.
+/// A path too long for the row folds its middle parts into an ellipsis, as Untitled UI's
+/// breadcrumbs collapse, so the place and the selection always read whole.
 struct MuesliPathBar<Controls: View>: View {
     let crumbs: [FolderBrowserCrumb]
     let meta: String
@@ -404,30 +405,46 @@ struct MuesliPathBar<Controls: View>: View {
                     enabled: history.canGoBack, action: onBack)
             chevron("chevron.right", label: "Forward", shortcut: FolderBrowserLogic.forwardShortcut,
                     enabled: history.canGoForward, action: onForward)
-            ScrollViewReader { reader in
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 0) {
-                        ForEach(crumbs) { crumb in
-                            if crumb.kind != .root {
-                                MuesliIcon(.caretRight, size: MuesliTheme.glyphSmall)
-                                    .foregroundStyle(MuesliTheme.textTertiary).accessibilityHidden(true)
-                            }
-                            crumbView(crumb, isCurrent: crumb.id == crumbs.last?.id).id(crumb.id)
-                        }
-                    }
-                }
-                .onChange(of: crumbs, initial: true) { _, path in
-                    if let id = path.last?.id { reader.scrollTo(id, anchor: .trailing) }
+            // The first trail that fits is drawn, so a deep place on a narrow row folds its middle
+            // into an ellipsis and still shows the place and the selection whole.
+            ViewThatFits(in: .horizontal) {
+                ForEach(Array(FolderBrowserLogic.trails(crumbs).enumerated()), id: \.offset) { _, trail in
+                    trailView(trail)
                 }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
             Text(meta).font(MuesliTheme.metadata()).foregroundStyle(MuesliTheme.textSecondary)
-                .lineLimit(1).help(meta)
+                .lineLimit(1).fixedSize()
             controls().fixedSize()
         }
         .padding(.horizontal, MuesliTheme.spacing12)
         .frame(height: rem(MuesliBrowserMetrics.header))
         .overlay(alignment: .bottom) {
             Rectangle().fill(MuesliTheme.listHairline).frame(height: MuesliListMetrics.actionPanelHairline)
+        }
+    }
+
+    private func trailView(_ trail: [FolderBrowserTrailPart]) -> some View {
+        HStack(spacing: 0) {
+            ForEach(Array(trail.enumerated()), id: \.element.id) { index, part in
+                if index > 0 {
+                    MuesliIcon(.caretRight, size: MuesliTheme.glyphSmall)
+                        .foregroundStyle(MuesliTheme.textTertiary).accessibilityHidden(true)
+                }
+                switch part {
+                case .crumb(let crumb):
+                    crumbView(crumb, isCurrent: crumb.id == crumbs.last?.id)
+                case .collapsed(let hidden):
+                    let names = hidden.map(\.title).joined(separator: " / ")
+                    Text("…")
+                        .font(MuesliTheme.font(size: 12, weight: .medium))
+                        .foregroundStyle(MuesliTheme.textTertiary)
+                        .padding(.horizontal, rem(5))
+                        .frame(height: rem(20))
+                        .help(names)
+                        .accessibilityLabel("Hidden path parts: \(names)")
+                }
+            }
         }
     }
 

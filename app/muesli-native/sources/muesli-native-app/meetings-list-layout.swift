@@ -699,6 +699,10 @@ struct MeetingsDetailPane: View {
         .accessibilityLabel(copied ? "Copied" : title)
     }
 
+    private func personChip(_ link: MuesliPersonLink) -> some View {
+        MuesliPersonTrigger(link: link, triggerID: "preview-\(link.person.participantIdentifier)", style: .chip)
+    }
+
     /// Two names and a count; the count opens the whole list, and a hover shows it too.
     private var peopleField: some View {
         let shown = Self.peopleNames(people)
@@ -709,12 +713,23 @@ struct MeetingsDetailPane: View {
                 .foregroundStyle(MuesliTheme.textTertiary)
                 .frame(width: rem(80), alignment: .leading)
             if !links.isEmpty {
-                // Two chips a line, as the preview's narrow column holds two short names side by side.
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: MuesliTheme.spacing8,
-                                                             alignment: .leading), count: 2),
-                          alignment: .leading, spacing: MuesliTheme.spacing8) {
-                    ForEach(links, id: \.person.participantIdentifier) { link in
-                        MuesliPersonTrigger(link: link, triggerID: "preview-\(link.person.participantIdentifier)", style: .chip)
+                // Two chips a line when both whole names fit, as the wide pane holds them, and one
+                // a line in the compact pane, so a name is never cut to a few letters.
+                ViewThatFits(in: .horizontal) {
+                    Grid(alignment: .leading, horizontalSpacing: MuesliTheme.spacing8,
+                         verticalSpacing: MuesliTheme.spacing8) {
+                        ForEach(Array(stride(from: 0, to: links.count, by: 2)), id: \.self) { start in
+                            GridRow {
+                                ForEach(links[start..<min(start + 2, links.count)], id: \.person.participantIdentifier) { link in
+                                    personChip(link)
+                                }
+                            }
+                        }
+                    }
+                    VStack(alignment: .leading, spacing: MuesliTheme.spacing8) {
+                        ForEach(links, id: \.person.participantIdentifier) { link in
+                            personChip(link)
+                        }
                     }
                 }
             } else if shown.isEmpty {
@@ -1490,6 +1505,20 @@ struct FolderBrowserCrumb: Identifiable, Equatable {
     }
 }
 
+/// One part of a drawn path: a crumb, or the ellipsis that stands for the crumbs a narrow row
+/// folds away, named so a hover and VoiceOver still say what it hides.
+enum FolderBrowserTrailPart: Equatable, Identifiable {
+    case crumb(FolderBrowserCrumb)
+    case collapsed([FolderBrowserCrumb])
+
+    var id: String {
+        switch self {
+        case .crumb(let crumb): return crumb.id
+        case .collapsed: return "collapsed"
+        }
+    }
+}
+
 /// One row of a folder part's menu: where it goes, what it reads and whether it is where the
 /// browser already is.
 struct FolderBrowserMenuChoice: Equatable {
@@ -2118,6 +2147,23 @@ extension EnvironmentValues {
 
 // MARK: - 10. MEETING SECTIONS
 extension FolderBrowserLogic {
+    /// The trails a path bar tries, longest first: the whole path, then the root and the last two
+    /// parts around an ellipsis, then the root and the last part, then the last part alone. The
+    /// bar draws the first that fits its row, so the end of the path, the place and the selection,
+    /// is the last thing to go, as Untitled UI's breadcrumbs fold their middle.
+    static func trails(_ crumbs: [FolderBrowserCrumb]) -> [[FolderBrowserTrailPart]] {
+        let count = crumbs.count
+        var result = [crumbs.map(FolderBrowserTrailPart.crumb)]
+        for kept in [2, 1] where count - 1 - kept >= 1 {
+            result.append([.crumb(crumbs[0]), .collapsed(Array(crumbs[1..<(count - kept)]))]
+                          + crumbs[(count - kept)...].map(FolderBrowserTrailPart.crumb))
+        }
+        if count >= 2 {
+            result.append([.collapsed(Array(crumbs[..<(count - 1)])), .crumb(crumbs[count - 1])])
+        }
+        return result
+    }
+
     /// Columns while the content can hold two columns at their minimum width at this zoom, so
     /// at least one level and its contents show side by side, and List when it cannot.
     static func defaultView(width: CGFloat, zoom: CGFloat) -> FolderBrowserViewMode {

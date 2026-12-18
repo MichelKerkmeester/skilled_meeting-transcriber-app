@@ -1299,7 +1299,7 @@
     <tr><td>List</td><td>30pt rows on the shared 28pt <code>MuesliTableHeader</code>: Name, Latest, Last meeting, Meetings, Recorded and People. All meetings and Unfiled lead, then the folders with <code>MuesliTableDisclosure</code> on a folder with subfolders. A place's meetings follow as 44pt meeting rows in date groups.</td></tr>
     <tr><td>Columns</td><td>See <a href="#columns-browser">Columns browser</a>.</td></tr>
     <tr><td>Meeting row</td><td>44pt <code>MuesliListRow</code>: meeting glyph, 13 semibold title, a short folder chip in All meetings and Unfiled, the <a href="#avatar-stack">Avatar stack</a>, then the time or weekday and the length in 11 medium. A compact row in an earlier column keeps the title and the date.</td></tr>
-    <tr><td>Preview pane</td><td>344pt on a wide page and 284pt on a compact page that fits it. A meeting shows its notes with <a href="#person-card">Person card</a> chips two to a line. A folder shows <code>FolderSummaryDetail</code>. All meetings shows the same summary over the library, named Library.</td></tr>
+    <tr><td>Preview pane</td><td>344pt on a wide page and 284pt on a compact page that fits it. A meeting shows its notes with <a href="#person-card">Person card</a> chips, two to a line when both whole names fit and one to a line otherwise. A folder shows <code>FolderSummaryDetail</code>. All meetings shows the same summary over the library, named Library.</td></tr>
     <tr><td>Sort</td><td>The five keys Name, Last meeting, Recorded time, Meetings and People, both directions, remembered per place with Use as defaults in the action panel.</td></tr>
   </table>
   <p class="pattern-note">Keys: arrows walk the grid, list or column. Typing letters selects by title. Return or Command-Down opens. Command-Up goes to the enclosing place. Command-[ and Command-] go back and forward. Control-Command-1, 2 and 3 switch views. Control-Command-P opens the person card of the selected row. Command-K opens the action panel. Command-T joins the next meeting. Command-1, 2 and 3 stay on the sidebar rows and Command-Plus and Command-Minus stay on the window zoom.</p>
@@ -1325,7 +1325,7 @@
   <table>
     <tr><th>Part</th><th>Tokens and values</th></tr>
     <tr><td>Back and forward</td><td>24pt chevrons at <code>glyphSmall</code>, <code>textPrimary</code> or <code>textTertiary</code> at the ends of the history, on Command-[ and Command-].</td></tr>
-    <tr><td>Trail</td><td>Crumbs of stored icon and 12 medium name in <code>textSecondary</code>, the last in <code>textPrimary</code>, 20pt high with a 5pt inset, <code>caretRight</code> separators in <code>textTertiary</code>. Hover fills <code>surfaceSelected</code>, and a folder crumb adds a <code>caretDown</code> and opens the Menu panel anchored under the bar. The trail scrolls to keep its last part in view.</td></tr>
+    <tr><td>Trail</td><td>Crumbs of stored icon and 12 medium name in <code>textSecondary</code>, the last in <code>textPrimary</code>, 20pt high with a 5pt inset, <code>caretRight</code> separators in <code>textTertiary</code>. Hover fills <code>surfaceSelected</code>, and a folder crumb adds a <code>caretDown</code> and opens the Menu panel anchored under the bar. A trail longer than the row folds its middle into an ellipsis part (root and last two, then root and last, then the last alone), so the place and the selection read whole, and the meta figure never shrinks.</td></tr>
     <tr><td>Meta and controls</td><td>The count and recorded time in <code>metadata</code> <code>textSecondary</code>, then the controls slot: the icon-size slider in icon view and the view switch.</td></tr>
   </table>
 
@@ -1355,7 +1355,7 @@
     <tr><td>Open and close</td><td>A 500 ms hover on an avatar or chip (<code>MuesliBrowserMetrics.hoverDelay</code>), Control-Command-P on the selected row, or the Show person card VoiceOver action. Escape or a click outside closes it. A plain click on the trigger opens People.</td></tr>
     <tr><td>Header</td><td>36pt avatar, the name in <code>headline</code>, the meetings together and last meeting in <code>caption</code> <code>textSecondary</code>, up to three shared folders with counts and a "+N more" line, closed by a <code>listHairline</code>.</td></tr>
     <tr><td>Actions</td><td>Menu panel rows in the 300pt List variant: Open in People with the Return cap, Meetings with the person (filters the browser and adds a removable chip beside search) and Rename speaker (the People page's inline rename).</td></tr>
-    <tr><td>Chip</td><td>The <code>chip</code> style in the preview pane: a 20pt avatar and the name in <code>metadata</code> on a <code>backgroundRaised</code> capsule, two to a line.</td></tr>
+    <tr><td>Chip</td><td>The <code>chip</code> style in the preview pane: a 20pt avatar and the name in <code>metadata</code> on a <code>backgroundRaised</code> capsule, two to a line when both whole names fit and one to a line otherwise.</td></tr>
   </table>
 
   <h4 id="folder-tile" style="margin-top:20px">Folder tile</h4>
