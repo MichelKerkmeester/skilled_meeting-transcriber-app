@@ -19,6 +19,7 @@
       "raycast dictionary list plan",
       "raycast dictionary list tasks",
       "raycast dictionary list acceptance criteria",
+      "055-raycast-dictionary-list operator decisions",
       "raycast dictionary list implementation summary",
       "dictionary one-line list summary"
     ],
@@ -37,17 +38,15 @@
       "acceptance"
     ],
     "importance_tier": "normal",
-    "status": "in_progress",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
+      "decision-record.md",
       "implementation-summary.md",
-      "scratch/055.patch",
-      "scratch/055.patch.files.txt",
-      "scripts/fork.sh",
-      "specs/system/context/screenshots/decision-pages/next-wave-decisions/index.html"
+      "scripts/fork.sh"
     ],
     "entities": [
       {
@@ -75,33 +74,21 @@
         "source": "derived"
       },
       {
+        "name": "decision-record.md",
+        "kind": "doc",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
         "name": "implementation-summary.md",
         "kind": "doc",
         "path": "implementation-summary.md",
         "source": "derived"
       },
       {
-        "name": "055.patch",
-        "kind": "file",
-        "path": "scratch/055.patch",
-        "source": "derived"
-      },
-      {
-        "name": "055.patch.files.txt",
-        "kind": "file",
-        "path": "scratch/055.patch.files.txt",
-        "source": "derived"
-      },
-      {
         "name": "fork.sh",
         "kind": "script",
         "path": "scripts/fork.sh",
-        "source": "derived"
-      },
-      {
-        "name": "index.html",
-        "kind": "file",
-        "path": "specs/system/context/screenshots/decision-pages/next-wave-decisions/index.html",
         "source": "derived"
       },
       {
@@ -112,12 +99,6 @@
       },
       {
         "name": "The Dictionary",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "In Progress",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -136,6 +117,12 @@
       },
       {
         "name": "Phase Context",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Scope Boundary",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -193,11 +180,23 @@
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
+      },
+      {
+        "name": "Verification Checklist",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Verification Protocol",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "Every Dictionary row showed two always-visible boxed inputs, a threshold dropdown, a tag button and a trash button, under a boxed search, a sort picker and three filter dropdowns, with a page title and a Suggestions card above",
     "created_at": "2026-12-12T16:00:00.000Z",
-    "last_save_at": "2026-12-14T19:59:24.270Z",
+    "last_save_at": "2026-12-18T20:10:02.318Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -205,15 +204,17 @@
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
+      "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:b815e3033c2c871672bf66e0720786152b620093ba68bbe035fa12c4409ae551",
+    "source_fingerprint": "sha256:848d6192e204186f26f8a173476872c0b98a0fc3c3640b6647873a3848d41e62",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "410bc955ad635adbe35976527c361d633cceb34cc332c34834715437c15a2a57",
+      "spec.md": "19d2b57983890044be226e76cec0dc294b441d55d808b62aa3c08a8411763b89",
       "plan.md": "1a36a5febeee9aa4b216033dfe79502bb4be84f097be710125286f78982a33fb",
       "tasks.md": "cb5036e814d300954a72dcd89044bd040c5df1724fdb3f7c834557e3cc06ed76",
-      "implementation-summary.md": "f2fe002d1a2dbed9d1823f26e44085ce22519f7ae8c16792ddb64fb0c8dcfab2"
+      "decision-record.md": "a0d0d887748a56240db4a9b81ff270fd1d49758ac53675d7efecf5b13830bf83",
+      "implementation-summary.md": "042698dd28807c1cf59f1d2128058d98bb06f78544199e8562349515804261e5"
     },
     "last_active_child_id": null,
     "last_active_at": null

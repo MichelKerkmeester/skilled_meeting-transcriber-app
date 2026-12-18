@@ -22,7 +22,7 @@ contextType: "implementation"
 
 **Packet:** system/010-app-fork-improvements/055-raycast-dictionary-list
 **Level:** 2
-**Status:** In Progress
+**Status:** Closed on 2026-12-18 in the recB lane as superseded by 088-dictionary-inline-fields
 **Date:** 2026-12-12
 <!-- /ANCHOR:metadata -->
 
@@ -63,5 +63,7 @@ Write `-` when the row is `Met` or `Unmet`. Write `ADR-NNN` when the row is
 <!-- ANCHOR:closure -->
 ## 3. CLOSURE STATEMENT
 
-**Closeable:** Yes, for the hand-back. One full gate run is clean and the other failed only in timing suites that pass on rerun. Review and landing stay with the coordinator.
+**Closeable:** Yes. Closed on 2026-12-18 in the recB lane as superseded.
+
+Every row is `Met` from evidence observed in the clone, rebased after review onto d81a564 on 2026-12-12 (one full gate run clean at 2107 tests in 194 suites, the other failing only in timing suites that pass on rerun, and the build printing its `ok` line). The rows stay Met because they record what was observed at landing. The packet is superseded on purpose by 088-dictionary-inline-fields, which rebuilt the page as an editable table on the operator's request that fields be visible by default: at HEAD `DictionaryEditRow` has zero hits and the four-case `DictionarySort` became `DictionarySortKey` with a key-and-direction sort. The capabilities this packet introduced stay reachable in 088's evolved form, which 088 required to keep working. The supersession is recorded in decision-record.md ADR-001. The patch artifact `scratch/055.patch` is gitignored and absent, so the patch check cannot re-run. The code is verified at HEAD instead. This packet's manual checks are moot for the replaced design. The live manual and VoiceOver checks belong to 088 and stay with the operator.
 <!-- /ANCHOR:closure -->

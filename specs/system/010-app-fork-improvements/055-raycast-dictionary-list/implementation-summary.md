@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary"
-description: "The Dictionary becomes the approved 2A Raycast list: plain search with one scope chip, 36 point word lines with chips, inline editing on Return, a Command-K panel per word and a bulk bar, handed back as a patch on 40385e5."
+description: "The Dictionary becomes the approved 2A Raycast list: plain search with one scope chip, 36 point word lines with chips, inline editing on Return, a Command-K panel per word and a bulk bar, handed back as a patch on 40385e5, and closed on 2026-12-18 in the recB lane as superseded by 088-dictionary-inline-fields, which rebuilt the page as an editable table."
 trigger_phrases:
   - "raycast dictionary list implementation summary"
   - "dictionary one-line list summary"
@@ -9,10 +9,10 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/055-raycast-dictionary-list"
-    last_updated_at: "2026-12-12T18:00:00Z"
-    last_updated_by: "claude-opus"
-    recent_action: "Loop round 1 fixes built, gated and handed back"
-    next_safe_action: "Loop review of round 1, then the coordinator lands"
+    last_updated_at: "2026-12-18T20:00:00Z"
+    last_updated_by: "recb-lane"
+    recent_action: "Closed the 055 records in the recB lane on 2026-12-18"
+    next_safe_action: "Operator runs the Dictionary manual and VoiceOver checks (088)"
     blockers: []
     key_files:
       - "muesli-app/native/muesli-native/sources/muesli-native-app/dictionary-view.swift"
@@ -36,7 +36,8 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 055-raycast-dictionary-list |
-| **Completed** | 2026-12-12, for the hand-back; review and landing are the coordinator's |
+| **Completed** | 2026-12-12 for the hand-back, landed, records closed on 2026-12-18 in the recB lane as superseded |
+| **Status** | Superseded: replaced by 088-dictionary-inline-fields, closed on 2026-12-18 |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -78,6 +79,8 @@ Return edit or save (with marks, the panel), Escape cancel, clear marks or clear
 
 ### Shared files touched (additive)
 `muesli-core/dictionary-browser.swift` (two new `DictionaryEdits` functions), `screenshot-reference-render-tests.swift` (three new pages, the Dictionary pages set the open state, the `dictionary-parts` gallery rows follow the new pieces). No shared list, search bar, theme or dashboard file changed. The list uses theme tokens and the shared search bar, scope chip, row metrics, selection plate, action panel and action bar, so the 053 tint and 054 search bar changes flow in.
+
+Superseded on purpose by 088-dictionary-inline-fields, which rebuilt the page as an editable table on the operator's request that fields be visible by default. At HEAD `DictionaryEditRow` has zero hits and the four-case `DictionarySort` became `DictionarySortKey` with a key-and-direction sort. The capabilities this packet introduced stay reachable in 088's evolved form, which 088 required to keep working: the Command-K panel, the bulk bar, suggestions, import and export, the shortcut set, the threshold presets, the filter chip, the counting search placeholder and the menu collision test.
 <!-- /ANCHOR:what-built -->
 
 ---
@@ -107,6 +110,7 @@ Built in the clone at `40385e5`, then rebased after review onto `d81a564` in `~/
 | Checkers | anchors 42 with the same findings as `85782c0`, playbook 0, convention 21 and 0 |
 | Patch | `git apply --check` on a clean `d81a564` clone: exit 0 (47 files) |
 | Render | `wrote 117 pictures`; 17, 17b, 17c, 17d, 18 and `dictionary-parts` copied; other pages differ from main's stale copies and were left alone |
+| RecB lane 2026-12-18 | The gate run on the current tree passed 3179 tests in 290 suites and the validator on this folder prints RESULT: PASSED |
 <!-- /ANCHOR:verification -->
 
 ---
@@ -151,4 +155,9 @@ Remaining differences:
 - The boxed chrome of the shared `muesliField` still draws a 2 point ring on focus; that file belongs to the search bar step, so the Dictionary draws its fields bare inside its own well instead.
 - Hover cannot be drawn by the harness, so the hover buttons are described, not rendered.
 - The bulk bar fill is `surfacePrimary`, close to the mock's chip color.
+- The patch artifact `scratch/055.patch` is gitignored and absent, so the patch check cannot re-run. The code is verified at HEAD instead.
+
+### Operator items
+
+1. This packet's review.md manual checks (hover, Tab order, live focus ring) are moot for the replaced design. The live manual and VoiceOver checks belong to 088-dictionary-inline-fields, whose done-check.sh has five manual rows awaiting the operator. Never ticked here.
 <!-- /ANCHOR:limitations -->
