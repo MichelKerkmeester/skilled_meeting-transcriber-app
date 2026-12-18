@@ -1,0 +1,212 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/109-responsive-sidebar-overlay",
+  "spec_folder": "system/010-app-fork-improvements/109-responsive-sidebar-overlay",
+  "parent_id": "system/010-app-fork-improvements",
+  "children_ids": [],
+  "migrated": true,
+  "migration_source": "legacy",
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "responsive sidebar",
+      "sidebar overlay",
+      "compact sidebar",
+      "sidebar rail",
+      "overlay dismiss layer",
+      "responsive sidebar plan",
+      "sidebar overlay plan",
+      "compact sidebar plan",
+      "responsive sidebar tasks",
+      "sidebar overlay tasks",
+      "responsive sidebar acceptance criteria",
+      "sidebar overlay acceptance criteria"
+    ],
+    "key_topics": [
+      "sidebar",
+      "overlay",
+      "responsive",
+      "compact",
+      "rail",
+      "presentation",
+      "dismiss",
+      "breakpoint"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      "decision.md",
+      "research/research.md",
+      "app/fork/features.tsv",
+      "scratch/build.log",
+      "scratch/gate1.log",
+      "scratch/gate2.log",
+      "scratch/render.log",
+      "scratch/check-set.log",
+      "scratch/manual.md",
+      "app/design-system/components.json"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "goal.md",
+        "kind": "doc",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "decision.md",
+        "kind": "doc",
+        "path": "decision.md",
+        "source": "derived"
+      },
+      {
+        "name": "research.md",
+        "kind": "doc",
+        "path": "research/research.md",
+        "source": "derived"
+      },
+      {
+        "name": "features.tsv",
+        "kind": "file",
+        "path": "app/fork/features.tsv",
+        "source": "derived"
+      },
+      {
+        "name": "build.log",
+        "kind": "file",
+        "path": "scratch/build.log",
+        "source": "derived"
+      },
+      {
+        "name": "gate1.log",
+        "kind": "file",
+        "path": "scratch/gate1.log",
+        "source": "derived"
+      },
+      {
+        "name": "gate2.log",
+        "kind": "file",
+        "path": "scratch/gate2.log",
+        "source": "derived"
+      },
+      {
+        "name": "render.log",
+        "kind": "file",
+        "path": "scratch/render.log",
+        "source": "derived"
+      },
+      {
+        "name": "check-set.log",
+        "kind": "file",
+        "path": "scratch/check-set.log",
+        "source": "derived"
+      },
+      {
+        "name": "manual.md",
+        "kind": "doc",
+        "path": "scratch/manual.md",
+        "source": "derived"
+      },
+      {
+        "name": "components.json",
+        "kind": "config",
+        "path": "app/design-system/components.json",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "shadcn/ui Sidebar",
+        "kind": "proper_noun",
+        "path": "research/research.md",
+        "source": "derived"
+      },
+      {
+        "name": "Untitled UI",
+        "kind": "proper_noun",
+        "path": "research/research.md",
+        "source": "derived"
+      },
+      {
+        "name": "React Aria",
+        "kind": "proper_noun",
+        "path": "research/research.md",
+        "source": "derived"
+      },
+      {
+        "name": "Radix Primitives",
+        "kind": "proper_noun",
+        "path": "research/research.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "The dashboard sidebar toggled one inline column between 196 points and the 68 point rail at every window width",
+    "created_at": "2026-12-18T09:00:00Z",
+    "last_save_at": "2026-12-18T08:43:16.453Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      "decision.md",
+      "research/research.md"
+    ],
+    "source_doc_hashes": {
+      "spec.md": "857e460e46723cfb8bb4b5d5513bc832a86e5c8f7b1d85c7cc57f223415a7ebe",
+      "plan.md": "c5c121c0cd4aedd3bd8961bf964c93168d11828ce85fcd88d7d5c19f363759c0",
+      "tasks.md": "2f47ebfdf945a045132eb391cfa45ed4915a9895fb40e9ac82227950b5fe1859",
+      "implementation-summary.md": "4b7e6ae05abbbcff4f94fd338592e49048d7c917cb45ea2f156c17d8c66a6508",
+      "research/research.md": "81da33aa02718a6d01ca0bc0625b1a7697f50b2bc29901b0a70eae4fea0ea05a"
+    },
+    "source_fingerprint": "sha256:55da28dbb3fa14873e40553a044d2df3d0ff3bed8aee316b1082857c90d3de92",
+    "source_fingerprint_docset": 3
+  }
+}
