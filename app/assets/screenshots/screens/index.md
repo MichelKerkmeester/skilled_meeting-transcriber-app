@@ -12,15 +12,15 @@ version: 1.0.0.0
 
 # Skilled Transcriber screen captures
 
-Head: ce00c42dbdc78fc719cdbf7b5de408fa7968bf5d
+Head: b1b3ba39e4806124c3f056197e2fd0523cd24b46
 tree: that commit as committed, built in the test host, with nothing uncommitted beside these pictures
 app: Skilled Transcriber 0.1.1.0 (the fork), drawn in the test host at 100 percent zoom, 1x pixels
 installed: not this tree: Skilled Transcriber is not installed yet, and /Applications/Muesli.app is the old upstream-named build
-taken: 2026-12-17, one run from 19:15 to 19:25 UTC
+taken: 2026-12-18, one run from 05:13 to 05:24 UTC, pictures re-taken only where the refinement changed them
 font: Inter, bundled with the app; SF Symbols for glyphs
 window: skipped
 
-This set shows the tree named above, with the one Dark appearance styled from the Raycast Style Reference in `app/design-system/styles/`. That tree is not installed yet. It holds 168 screen states, each drawn with the window in the dark appearance, the only one Skilled Transcriber has. The [contact sheet](./contact-sheet.html) shows every published picture on one page, the screens and the components.
+This set shows the tree named above, with the one Dark appearance styled from the Raycast Style Reference in `app/design-system/styles/`. That tree is not installed yet. It holds 169 screen states, each drawn with the window in the dark appearance, the only one Skilled Transcriber has. The [contact sheet](./contact-sheet.html) shows every published picture on one page, the screens and the components.
 
 Every picture is drawn from code by the render suite `ScreenshotReferenceRenderTests`, in `app/muesli-native/tests/muesli-tests/screenshot-reference-render-tests.swift`. It hosts each view in a borderless window with the theme's appearance, over a temporary store and config seeded with invented meetings, people, dictations and dictionary words, and keeps the first render that repeats pixel for pixel. No window of the running app was captured, so no real meeting, person or setting appears. The suite refuses to run while the home folder is the real one, so a view that scans the home folder reads an empty temporary home instead. It is off in the normal gate and runs only with `MUESLI_SCREENSHOT_RENDER=1`.
 
@@ -142,7 +142,8 @@ A picture marked moving in the table never drew the same pixels twice in a row, 
 | 25-vidshots | Vidshots page, experimental, none yet | 1225x800 | - | [dark](./dark/25-vidshots.png) |
 | 26-settings-general | Settings window, General tab | 940x640 | - | [dark](./dark/26-settings-general.png) |
 | 26-settings-general-full | Settings window, General tab, the whole page | 940x830 | - | [dark](./dark/26-settings-general-full.png) |
-| 26d-settings-search-floating | Settings window searched for "floating": the hit counts on the tabs, the matching rows under their heading with the word tinted, then the matching shortcuts | 940x640 | - | [dark](./dark/26d-settings-search-floating.png) |
+| 26d-settings-search-floating | Settings window searched for "floating": the hit count on the Appearance tab, the other tabs dimmed, the matching rows under their heading with the word tinted | 940x640 | - | [dark](./dark/26d-settings-search-floating.png) |
+| 26f-settings-search-shortcuts | Settings window searched for "quill": the matching settings, then the matching shortcuts with the Shortcuts table's key caps, and the counts on their tabs | 940x640 | - | [dark](./dark/26f-settings-search-shortcuts.png) |
 | 26e-settings-window-zoom | Settings window at 125 percent zoom, the window and its tabs grown with the main window's zoom | 1175x800 | - | [dark](./dark/26e-settings-window-zoom.png) |
 | 27-settings-dictation | Settings window, Dictations tab | 940x640 | - | [dark](./dark/27-settings-dictation.png) |
 | 27-settings-dictation-full | Settings window, Dictations tab, the whole page | 940x980 | - | [dark](./dark/27-settings-dictation-full.png) |
