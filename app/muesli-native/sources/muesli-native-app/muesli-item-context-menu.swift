@@ -825,28 +825,26 @@ struct MuesliPanelButton<Label: View>: View {
 }
 
 // MARK: - 9. MENU BUTTON
-/// A button that opens the Menu panel anchored under itself on a primary click, Return or
-/// Space: the app's own dropdown, used where a SwiftUI `Menu` would draw a native pop-up. It
-/// shares the anchored presenter and the keys of the item context menu, so the list, its
-/// filter, Escape and VoiceOver behave the same whichever way the panel opened. The trailing
-/// chevron says the button opens a list, as Untitled UI's dropdown trigger and React Aria's
-/// MenuTrigger do.
+/// A pull-down button that opens the Menu panel's List variant below itself on a primary click,
+/// Return or Space: the app's own dropdown, used where a SwiftUI `Menu` would draw a native
+/// pop-up. The trailing chevron says the button opens a list, as Untitled UI's dropdown trigger
+/// and React Aria's MenuTrigger do.
 struct MuesliMenuButton: View {
     /// The registry id the panel opens by. Unique in the window.
     let itemID: String
     let title: String
     let sections: [MuesliActionSection]
     var kind: MuesliButtonStyle.Kind = .quiet
+    var keepsSectionTitles = true
+    @State private var anchorModel = MuesliMenuAnchorModel()
 
     var body: some View {
-        Button {
-            _ = MuesliSecondaryClickRegistry.shared.trigger(itemID: itemID)
-        } label: {
+        Button(action: open) {
             HStack(spacing: MuesliTheme.spacing4) {
                 Text(title)
                     .font(MuesliTheme.font(size: 12, weight: .medium))
                     .lineLimit(1)
-                MuesliIcon(.caretDown, size: MuesliTheme.glyphSmall)
+                MuesliIcon(.caretDown, size: rem(MuesliMenuTriggerLayout.pullDownIndicatorSize))
                     .foregroundStyle(MuesliTheme.textTertiary)
                     .accessibilityHidden(true)
             }
@@ -855,18 +853,26 @@ struct MuesliMenuButton: View {
         }
         .buttonStyle(.muesli(kind))
         .fixedSize()
-        .muesliItemContextMenu(itemID: itemID, title: title, sections: sections)
+        .background(MuesliMenuAnchorReader(model: anchorModel).frame(width: 0, height: 0).accessibilityHidden(true))
         .accessibilityLabel(title)
         .accessibilityHint("Opens a menu")
+        .onAppear { anchorModel.update(frame: anchorModel.screenFrame, window: anchorModel.window) }
+    }
+
+    private func open() {
+        let request = MuesliMenuPanelRequest(title: title, sections: sections, variant: .list,
+                                             keepsSectionTitles: keepsSectionTitles)
+        MuesliMenuPanelHost.shared.present(request, anchor: .list(trigger: anchorModel.screenFrame),
+                                           parent: anchorModel.window)
     }
 }
 
 // MARK: - 10. MENU TRIGGER
-/// The Menu panel's trigger with any label: a value chip, a 24 point icon or a settings row.
-/// It is `MuesliMenuButton` without the fixed text label, for a trigger that shows the current
-/// value, as Untitled UI's select trigger and React Aria's MenuTrigger around any button do.
-/// A click, Return or Space opens the panel anchored under it, and `onOpen` runs first so the
-/// surface can keep itself drawn while the panel is open.
+/// The Menu panel's pull-down trigger with any label: a value chip, a 24 point icon or a settings
+/// row. It is `MuesliMenuButton` without the fixed text label, for a trigger that shows the
+/// current value, as Untitled UI's select trigger and React Aria's MenuTrigger around any button
+/// do. A click, Return or Space opens the panel below the trigger, and `onOpen` runs first so
+/// the surface can keep itself drawn while the panel is open.
 struct MuesliMenuTrigger<Label: View>: View {
     let itemID: String
     /// What VoiceOver names the trigger.
@@ -882,23 +888,60 @@ struct MuesliMenuTrigger<Label: View>: View {
     var queryLabel = "Search for actions"
     var emptyMessage = MuesliActionPanelEmpty.defaultMessage
     var help: String? = nil
+    /// The panel variant. Nil picks the List variant when the trigger has no field, and the
+    /// List with field variant when it carries a placeholder, footer or tip.
+    var variant: MuesliMenuPanelVariant? = nil
     var onOpen: (() -> Void)? = nil
     var onClose: (() -> Void)? = nil
     @ViewBuilder let label: () -> Label
+    @State private var anchorModel = MuesliMenuAnchorModel()
+
+    private var resolvedVariant: MuesliMenuPanelVariant {
+        variant ?? MuesliMenuPanelVariant.resolved(placeholder: placeholder, footer: footer, notice: notice != nil)
+    }
 
     var body: some View {
-        Button {
-            _ = MuesliSecondaryClickRegistry.shared.trigger(itemID: itemID)
-        } label: {
+        Button(action: open) {
             label()
         }
         .buttonStyle(.plain)
-        .muesliItemContextMenu(itemID: itemID, title: title, sections: sections, keepsSectionTitles: keepsSectionTitles,
-                               placeholder: placeholder, footer: footer, width: width, notice: notice,
-                               queryLabel: queryLabel, emptyMessage: emptyMessage, onSelect: onOpen, onClose: onClose)
+        .background(MuesliMenuAnchorReader(model: anchorModel).frame(width: 0, height: 0).accessibilityHidden(true))
         .help(help ?? title)
         .accessibilityLabel(title)
         .accessibilityHint("Opens a menu")
+    }
+
+    private func open() {
+        onOpen?()
+        let variant = resolvedVariant
+        var request = MuesliMenuPanelRequest(title: title, sections: sections, variant: variant,
+                                             placeholder: placeholder, footer: footer, width: width,
+                                             queryLabel: queryLabel, emptyMessage: emptyMessage,
+                                             notice: notice,
+                                             keepsSectionTitles: keepsSectionTitles,
+                                             onClose: onClose)
+        if let width { request.width = width }
+        MuesliMenuPanelHost.shared.present(request, anchor: .list(trigger: anchorModel.screenFrame),
+                                           parent: anchorModel.window)
+    }
+}
+
+extension View {
+    /// Opens the Menu panel's List variant from any custom label on a primary click, as the
+    /// round-three menu button modifier does for a chip or a folder pill.
+    func muesliMenuButton(itemID: String, title: String, sections: [MuesliActionSection],
+                          keepsSectionTitles: Bool = true, placeholder: String = "Search actions…",
+                          footer: String? = nil, width: CGFloat? = nil,
+                          notice: MuesliActionPanelNotice? = nil,
+                          queryLabel: String = "Search for actions",
+                          emptyMessage: String = MuesliActionPanelEmpty.defaultMessage,
+                          help: String? = nil,
+                          variant: MuesliMenuPanelVariant? = nil,
+                          onOpen: (() -> Void)? = nil, onClose: (() -> Void)? = nil) -> some View {
+        MuesliMenuTrigger(itemID: itemID, title: title, sections: sections, keepsSectionTitles: keepsSectionTitles,
+                          placeholder: placeholder, footer: footer, width: width, notice: notice,
+                          queryLabel: queryLabel, emptyMessage: emptyMessage, help: help, variant: variant,
+                          onOpen: onOpen, onClose: onClose) { self }
     }
 }
 

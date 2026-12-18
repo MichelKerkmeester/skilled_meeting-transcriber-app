@@ -354,6 +354,7 @@ readonly TEST_FILTERS=(
   PhosphorIconTests
   MenuPanelV2Tests
   NativeDropdownGuardTests
+  MenuPanelTriggerTests
 )
 
 run_checkers() {
