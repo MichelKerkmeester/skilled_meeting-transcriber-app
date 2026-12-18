@@ -9,10 +9,10 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/109-responsive-sidebar-overlay"
-    last_updated_at: "2026-12-18T08:58:47Z"
-    last_updated_by: "generate-context"
-    recent_action: "Landed q109 on the integration branch and recorded the operator's sidebar decision"
-    next_safe_action: "Build the sidebar shortcut in r109"
+    last_updated_at: "2026-12-18T09:50:00Z"
+    last_updated_by: "r109-session"
+    recent_action: "Added the Control-Command-S sidebar shortcut and refined the overlay on branch r109"
+    next_safe_action: "Operator reviews r109, installs when idle, ticks the eight rows in scratch/manual.md"
     packet_purpose: "Purpose: Below a compact breakpoint of 760 points at actual size, compared in unzoomed points through `rem(760)`, the sidebar starts as the 68 point icon rail whatever the wide-mode collapse choice is."
     blockers:
       - "Manual and VoiceOver rows wait for the installed app"
@@ -45,7 +45,7 @@ _memory:
 |-------|-------|
 | **Branch** | `q109` in `~/muesli-recovery/land/q109/src`, from the q094b head `53f49548` |
 | **Commits** | `120bb649`, `1f2a13b4`, `0eeb5f94`, `41160d34`, `2c898f61` and `1e36f8a0` for the decision, code, tests, design-system and product docs, the zoomed width test fix and the screenshot re-take, then this record |
-| **Status** | Built on branch `q109` in the clone `~/muesli-recovery/land/q109/src`, not pushed and not installed |
+| **Status** | Built on branch `q109` and refined on branch `r109` in the clone `~/muesli-recovery/land/r109/src`, not pushed and not installed |
 <!-- /ANCHOR:metadata -->
 
 ---
@@ -117,6 +117,25 @@ The work ran in the main session only with no subagents or CLIs. Research and de
 - Screenshots: 16 of the 217 pictures differ from the q094b set: 14 changed screens and the two new 600 point renders `01s-sidebar-compact-rail-600` and `01t-sidebar-compact-overlay-600`. The changed screens are the compact and zoomed shots `01c-meetings-chat-panel-min`, `01c-meetings-chat-panel-200`, `12e-people-min`, `12d-people-200`, `17g-dictionary-min`, `17f-dictionary-200` and `context-menu-flipped`, plus the small time-driven diffs in the chat window shots `19b-chat-window-conversation`, `19d-chat-window-answering` (moving), `19e-chat-model-picker`, `19f-chat-settings-docked`, `19g-chat-settings-overlay`, `19j-chat-skills-slash` and `23-about-full`. The 520 point Dictionary render now shows the rail. The 201 other pictures are byte-identical, including `56d-meeting-now-narrow` whose opaqued overlay covers the rail.
 - Done-check: `bash specs/system/010-app-fork-improvements/109-responsive-sidebar-overlay/scripts/done-check.sh` at HEAD passes every automated leg. Its only FAILs are the five operator rows in `scratch/manual.md`: three `Manual:` rows and two `VoiceOver:` rows, each needing the installed app when nothing is recording.
 <!-- /ANCHOR:verification -->
+
+---
+
+## Refinement on branch r109
+
+The r109 branch, cloned from the q109 head `757cdcdf`, adds the operator's Control-Command-S shortcut from 2026-12-18 and fixes what a design review of the q109 result found. The operator's accepted defaults are unchanged.
+
+- `DashboardSidebarCommand` holds the Control-Command-S shortcut, the Show and Hide words, the animated toggle and the Command-K row. The View menu item **Show Sidebar** or **Hide Sidebar**, the rail and overlay toggle tooltips and the last row of each dashboard page's Command-K panel read it. `RecentHistoryWindowController` owns the window's one model and `DashboardRootView` puts it in the environment for the panels.
+- The wide column's toggle used a raw 0.22 second curve that ignored Reduce Motion. It now uses `MuesliMotion.perform`.
+- The shortcut could open an invisible overlay while compact quick notes hid the sidebar. `update(isHidden:)` and `canToggle` now stop that.
+- Escape closed the overlay even while an IME composed text or a folder rename was being edited inside it. The dismiss layer now lets those inputs take Escape first, and the rename cancels on Escape.
+- The toggle read Collapse sidebar and Expand sidebar while the menu says Hide and Show. It now reads Hide sidebar and Show sidebar.
+- The design-system entries and specimens named their references without links. They now link each reference and say which rules came from it.
+- New suite `SidebarToggleShortcutTests` with six tests and one new `OverlayDismissLayerTests` case. Two `WindowAppearanceTests` expectations follow the new toggle words. No check was removed.
+- Build at `4b0eda0e` with cache `muesli-fork-r109`: the fork `ok` line and `build exit=0` (`scratch/build.log`).
+- Gate 1 and gate 2 at `4b0eda0e`: 3137 tests in 289 suites passed each, `gate exit=0`, no recorded issue. Against q109's 3130 tests in 288 suites: plus 7 tests and 1 suite.
+- Render at the code head `bde788ef`: `SCREENSHOT-RENDER wrote 217 pictures`, `render exit=0`. Six pictures changed and were committed: `14b-meetings-activity-action-panel`, `22-shortcuts-full`, `22-shortcuts`, `22b-shortcuts-recording`, `22c-shortcuts-conflict` and `22d-shortcuts-search`. The other 211 keep their q109 copies because the new run differed only by antialiasing, the clock in the chat and About shots, or a doubled backing scale on nine pictures. `check_set.py` with plain `python3`: `pngs=217 linked=217`, `contact_sheet_images=217`, `blank=0`, `RESULT: PASS`.
+- Checkers: catalog 281 entries, 1118 anchors, violations=1 (the known `agent-terminal` row). Playbook 281 scenarios, 0 violations. Conventions 0. README images PASS.
+- Done-check: every automated leg is OK. The eight FAILs are the five q109 operator rows and three new Manual rows in `scratch/manual.md`.
 
 ---
 

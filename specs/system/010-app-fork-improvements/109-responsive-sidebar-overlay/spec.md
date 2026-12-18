@@ -24,7 +24,7 @@ contextType: "implementation"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1, operator request for a collapsed-by-default responsive sidebar that opens over the detail |
-| **Status** | Built on branch `q109` in the clone `~/muesli-recovery/land/q109/src`, not pushed and not installed |
+| **Status** | Built on branch `q109` and refined on branch `r109` in the clone `~/muesli-recovery/land/r109/src`, not pushed and not installed |
 | **Created** | 2026-12-18 |
 | **Branch** | `q109`, started from the q094b head `53f49548` |
 | **Parent** | `specs/system/010-app-fork-improvements` |
@@ -90,12 +90,14 @@ Before the change the sidebar was one inline column of 196 or 68 points at every
 - Design-system registration of Sidebar, Sidebar overlay and Overlay dismiss layer in `components.json`, five-heading README entries naming the references, HTML specimens and the ledger row in `styles/mapping.md`.
 - Docs: catalog entry `app-shell/sidebar-overlay.md`, updated `app-shell/sidebar.md`, root catalog section and fork table row, `app/fork/features.tsv` row, playbook MUE-281 and the updated root playbook, the pending changelog section, `ARCHITECTURE.md`, the app target README and refreshed catalog anchors.
 - Tests: `ResponsiveSidebarTests` and `OverlayDismissLayerTests` in `TEST_FILTERS`, plus updated `WindowAppearanceTests` and screenshot render tests.
+- The operator's added sidebar shortcut (2026-12-18): Control-Command-S through one `DashboardSidebarCommand`, shown in the View menu's Show Sidebar or Hide Sidebar item, the rail and overlay toggle tooltips and the last row of each dashboard page's Command-K panel, with the window controller owning the one sidebar model.
+- Refinement: the toggle reads Hide sidebar or Show sidebar like the menu, the wide column toggle uses the theme motion token and Reduce Motion, a sidebar hidden by compact quick notes cannot be toggled, a text input composing or editing inside the overlay takes Escape first, a sidebar folder rename cancels on Escape, and the design-system entries and specimens link their references.
 - Reference renders at 600 points wide for the compact rail and the open overlay, and re-taken renders for the screens whose sidebar changed at the existing widths, checked with `check_set.py` under plain `python3`.
 
 ### Out of Scope
 
 - Pushing, installing or driving the installed app.
-- A sidebar keyboard shortcut or persistence of the wide collapse choice across launches.
+- Persistence of the wide collapse choice across launches.
 - Converting other overlays to the dismiss layer in this packet.
 - Changes to `usesCompactQuickNotes`, the top edge rule, folder drag and drop, sidebar reordering or the file and folder picker work of other packets.
 
@@ -138,6 +140,8 @@ Before the change the sidebar was one inline column of 196 or 68 points at every
 | REQ-010 | Swift Testing covers breakpoint maths at two zoom factors, the compact start state, overlay open and each close path as model transitions, wide memory across a compact round trip and detail width unchanged while the overlay is open. The suites are in `TEST_FILTERS` |
 | REQ-011 | Reference renders are added at 600 points for the rail and the open overlay, every screen whose sidebar changed is re-taken, the 520 point Dictionary render shows the rail, and the full set passes `check_set.py` with plain `python3` |
 | REQ-012 | Feature catalog entry, sidebar entry, root catalog, fork table, features row, playbook scenario for each close path, root playbook, pending changelog section, ARCHITECTURE and app target README are aligned, and the catalog, playbook, convention and README image checkers keep their baselines |
+| REQ-014 | Control-Command-S toggles the wide inline sidebar between expanded and the rail and opens and closes the compact overlay. One shortcut constant feeds the View menu Show Sidebar or Hide Sidebar item with its key equivalent, the toggle and overlay collapse button tooltips and a Command-K panel row with its key cap. Tests cover the constant, the menu item and the toggle in both modes, and the catalog, playbook and design-system Sidebar entry name the key |
+| REQ-015 | Every component this packet adds or changes names its open-source reference with a link in its design-system README entry and HTML specimen, and says which anatomy, state, keyboard and accessibility rules came from it |
 | REQ-013 | The build prints its `ok` line, two gate runs pass with zero failures at or above 2928 tests, the spec validator prints `RESULT: PASSED`, and `scripts/done-check.sh` fails only on the manual and VoiceOver rows |
 <!-- /ANCHOR:requirements -->
 
@@ -148,7 +152,8 @@ Before the change the sidebar was one inline column of 196 or 68 points at every
 
 - The compact sidebar starts as the rail below 760 unzoomed points and opens the full sidebar as an overlay above the detail without moving the detail.
 - Every close path returns the rail, and the remembered wide collapse choice survives a compact round trip untouched.
-- The three shared components are registered, documented and shown in the design system HTML.
+- The three shared components are registered, documented with linked references and shown in the design system HTML.
+- Control-Command-S toggles the sidebar in both modes and is shown in the View menu, the toggle tooltips and the Command-K panel.
 - The checkers keep their baselines, the renders are re-taken and checked, the build prints `ok`, both gates pass and `done-check.sh` fails only on the operator's manual and VoiceOver rows.
 <!-- /ANCHOR:success-criteria -->
 
@@ -164,6 +169,8 @@ Before the change the sidebar was one inline column of 196 or 68 points at every
 | The overlay leaks input or focus when closed | `MuesliOverlayDismissLayer` returns nil from hit testing and installs no key monitor while inactive, and the overlay view draws nothing when closed |
 | Escape steals keys from a sheet or another window | The dismiss layer's monitor requires the event window to be its host window with no attached sheet |
 | The wide collapse choice is overwritten by compact transitions | `isWideCollapsed` is private(set) and written only by `toggle()` in regular mode, with tests over every close path |
+| The shortcut toggles a sidebar the person cannot see | The View menu item acts only while the dashboard is the key window with no sheet, and a sidebar hidden by compact quick notes reports `canToggle` false, so the item is disabled and the panel row absent |
+| Escape closes the overlay while a field inside it is being edited | The dismiss layer lets a composing input or a field editor inside the protected frame take Escape first, and the folder rename cancels on Escape |
 | Source line changes break catalog anchors | The catalog anchor checker is rerun and every stale anchor is refreshed |
 <!-- /ANCHOR:risks -->
 
@@ -187,4 +194,6 @@ The design is `decision.md`. The model follows shadcn/ui's `useSidebar` split of
 5. The wide collapse choice is remembered for the window session only and not persisted across launches, matching today's behaviour. Default, pending operator.
 6. The overlay panel uses the floating shadow values (black at `opacityHeavy` 0.80, radius 25, y 18), a one point `listBorder` trailing edge and no rounded corners. Default, pending operator.
 7. Keyboard focus on open lands on the overlay's collapse button and VoiceOver focus lands on the labelled Sidebar region. Default, pending operator.
+
+On 2026-12-18 the operator accepted defaults 2 to 7 and added the Control-Command-S shortcut. The refinement on branch `r109` takes four defaults of its own, recorded in `decision.md` section 6, each pending operator.
 <!-- /ANCHOR:questions -->

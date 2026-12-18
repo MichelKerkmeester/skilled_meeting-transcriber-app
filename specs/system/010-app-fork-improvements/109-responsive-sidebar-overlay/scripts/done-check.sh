@@ -96,18 +96,18 @@ report "$leg_gate" "two bound gate runs passed with zero failures at or above 29
 # 4. Named suites exist and are registered in TEST_FILTERS.
 leg_tests=1
 filters="$(awk '/^readonly TEST_FILTERS=\(/{f=1;next} f&&/^\)/{f=0} f{gsub(/[[:space:]]/,"");print}' scripts/fork.sh)"
-for suite in ResponsiveSidebarTests OverlayDismissLayerTests; do
+for suite in ResponsiveSidebarTests OverlayDismissLayerTests SidebarToggleShortcutTests; do
   grep -qx "$suite" <<< "$filters" || leg_tests=0
 done
 [ -s "$TESTS/responsive-sidebar-tests.swift" ] || leg_tests=0
 [ -s "$TESTS/window-appearance-tests.swift" ] || leg_tests=0
-for term in '@Suite("Responsive sidebar")' '@Suite("Overlay dismiss layer")' 'breakpointComparesUnzoomedPoints' 'compactStartsWithRail' 'outsideInteractionClosesOverlay' 'collapseButtonClosesOverlay' 'escapeClosesOverlay' 'destinationChoiceClosesOverlay' 'leavingCompactClosesOverlay' 'wideModeMemoryAcrossCompactRoundTrip' 'detailWidthUnchangedWhileOverlayOpen' 'protectedFrameGeometry'; do
+for term in '@Suite("Responsive sidebar")' '@Suite("Overlay dismiss layer")' 'breakpointComparesUnzoomedPoints' 'compactStartsWithRail' 'outsideInteractionClosesOverlay' 'collapseButtonClosesOverlay' 'escapeClosesOverlay' 'destinationChoiceClosesOverlay' 'leavingCompactClosesOverlay' 'wideModeMemoryAcrossCompactRoundTrip' 'detailWidthUnchangedWhileOverlayOpen' 'protectedFrameGeometry' '@Suite("Sidebar toggle shortcut")' 'shortcutConstant' 'viewMenuOwnsTheShortcut' 'toggleInRegularMode' 'toggleInCompactMode' 'hiddenSidebarIgnoresTheToggle' 'panelRow' 'textInputTakesEscapeFirst'; do
   grep -Rq "$term" "$TESTS/responsive-sidebar-tests.swift" || leg_tests=0
 done
-for term in 'DashboardSidebarPresentation' 'DashboardSidebarOverlay' 'MuesliOverlayDismissLayer' 'MuesliOverlayDismissGeometry' 'usesCompactSidebar' 'sidebarOverlayBreakpoint'; do
+for term in 'DashboardSidebarPresentation' 'DashboardSidebarOverlay' 'MuesliOverlayDismissLayer' 'MuesliOverlayDismissGeometry' 'usesCompactSidebar' 'sidebarOverlayBreakpoint' 'DashboardSidebarCommand'; do
   grep -Rq "$term" "$SRC" || leg_tests=0
 done
-report "$leg_tests" "the two named suites exist and are registered, and the responsive sidebar components are present"
+report "$leg_tests" "the three named suites exist and are registered, and the responsive sidebar components and toggle command are present"
 
 # 5. Responsive behaviour wiring and native dropdown boundary.
 leg_wiring=1
@@ -124,6 +124,19 @@ grep -q 'accessibilityLabel("Sidebar")' "$SRC/dashboard-sidebar-overlay.swift" |
 grep -q 'reduceMotion' "$SRC/dashboard-sidebar-overlay.swift" || leg_wiring=0
 grep -q 'MuesliOverlayDismissLayer' "$SRC/dashboard-sidebar-overlay.swift" || leg_wiring=0
 grep -q 'MuesliOverlayDismissTrigger' "$SRC/muesli-overlay-dismiss-layer.swift" || leg_wiring=0
+grep -q 'textInputTakesEscape' "$SRC/muesli-overlay-dismiss-layer.swift" || leg_wiring=0
+grep -q 'static let shortcut = MuesliShortcut("s", \[.control, .command\])' "$SRC/dashboard-sidebar-presentation.swift" || leg_wiring=0
+grep -q 'MuesliMotion.perform' "$SRC/dashboard-sidebar-presentation.swift" || leg_wiring=0
+grep -q 'keyEquivalent: DashboardSidebarCommand.menuKeyEquivalent' "$SRC/app-delegate.swift" || leg_wiring=0
+grep -q 'AppDelegate.toggleDashboardSidebar' "$SRC/app-delegate.swift" || leg_wiring=0
+grep -q 'DashboardSidebarCommand.helpText' "$SRC/sidebar-view.swift" || leg_wiring=0
+grep -q 'onExitCommand' "$SRC/sidebar-view.swift" || leg_wiring=0
+grep -q 'sidebarPresentation: sidebarPresentation' "$SRC/recent-history-window-controller.swift" || leg_wiring=0
+grep -q 'update(isHidden:' "$SRC/dashboard-root-view.swift" || leg_wiring=0
+grep -q '\.environment(sidebarPresentation)' "$SRC/dashboard-root-view.swift" || leg_wiring=0
+grep -q 'withAnimation(.easeInOut(duration: 0.22))' "$SRC/dashboard-root-view.swift" && leg_wiring=0
+panel_sites="$(grep -c 'DashboardSidebarCommand.panelSections(dashboardSidebar)' "$SRC"/*.swift | awk -F: '{s+=$2} END {print s+0}')"
+[ "$panel_sites" -ge 10 ] || leg_wiring=0
 python3 - "$SRC" <<'PY' || leg_wiring=0
 import glob, os, re, sys
 src = sys.argv[1]
@@ -152,7 +165,7 @@ expected = {
 }
 sys.exit(0 if counts == expected else 1)
 PY
-report "$leg_wiring" "responsive sidebar wiring, overlay accessibility and motion, and the native dropdown boundary hold"
+report "$leg_wiring" "responsive sidebar wiring, overlay accessibility and motion, the Control-Command-S menu, tooltip and panel wiring, the text input Escape guard and the native dropdown boundary hold"
 
 # 6. Design system entries, README headings, HTML anchors and mapping ledger.
 leg_ds=1
@@ -179,7 +192,18 @@ if readme.count('**Anatomy.**') < 3 or readme.count('**Variants and sizes.**') <
 for ref in ['shadcn/ui Sidebar', 'Untitled UI', 'React Aria', 'Radix Primitives']:
     if ref not in readme:
         sys.exit(1)
+links = ['https://ui.shadcn.com/docs/components/sidebar', 'https://ui.shadcn.com/docs/components/sheet',
+         'https://www.untitledui.com/react/components/sidebar-navigations',
+         'https://react-spectrum.adobe.com/react-aria/useModalOverlay.html',
+         'https://github.com/radix-ui/primitives/blob/main/packages/react/dismissable-layer/src/dismissable-layer.tsx']
+if 'DashboardSidebarCommand' not in by_name['Sidebar']['model'] or 'Control-Command-S' not in readme:
+    sys.exit(1)
 html = open(os.path.join(ds, 'muesli-design-system.html')).read()
+for link in links:
+    if link not in readme or link not in html:
+        sys.exit(1)
+if 'Control-Command-S' not in html:
+    sys.exit(1)
 for anchor in ['id="sidebar"', 'id="sidebar-overlay"', 'id="overlay-dismiss-layer"']:
     if anchor not in html:
         sys.exit(1)
@@ -187,7 +211,7 @@ mapping = open(os.path.join(ds, 'styles/mapping.md')).read()
 if 'Sidebar, as a compact overlay' not in mapping:
     sys.exit(1)
 PY
-report "$leg_ds" "design system registers Sidebar, Sidebar overlay and Overlay dismiss layer, the README entries and Responsive sidebar subsection exist, the HTML anchors and mapping ledger row exist"
+report "$leg_ds" "design system registers Sidebar, Sidebar overlay and Overlay dismiss layer with the toggle command, the README entries and HTML specimens link their references and name Control-Command-S, and the mapping ledger row exists"
 
 # 7. Docs and checkers at baseline.
 leg_docs=1
@@ -198,12 +222,15 @@ grep -q 'Responsive Sidebar Overlay' "$APP/changelog/v0.1.1.0.md" || leg_docs=0
 grep -q 'Responsive dashboard sidebar' "$APP/ARCHITECTURE.md" || leg_docs=0
 grep -q 'MUE-281' "$APP/manual-testing-playbook/app-shell/sidebar-overlay.md" || leg_docs=0
 grep -q 'Responsive sidebar overlay' "$APP/feature-catalog/feature-catalog.md" || leg_docs=0
+for doc in "$APP/feature-catalog/app-shell/sidebar-overlay.md" "$APP/feature-catalog/app-shell/sidebar.md" "$APP/feature-catalog/app-shell/app-menus.md" "$APP/manual-testing-playbook/app-shell/sidebar-overlay.md" "$APP/manual-testing-playbook/app-shell/sidebar.md" "$APP/changelog/v0.1.1.0.md" "$APP/ARCHITECTURE.md"; do
+  grep -q 'Control-Command-S' "$doc" || leg_docs=0
+done
 for doc in spec.md plan.md tasks.md checklist.md acceptance-criteria.md implementation-summary.md description.json graph-metadata.json goal.md decision.md scripts/done-check.sh scripts/check_set.py research/research.md; do
   [ -s "$PKT/$doc" ] || leg_docs=0
 done
 python3 -c 'import json,sys; json.load(open(sys.argv[1])); json.load(open(sys.argv[2]))' "$PKT/description.json" "$PKT/graph-metadata.json" || leg_docs=0
 cat_out="$(python3 -I "$APP/fork/conversion/check_catalog_anchors.py" --catalog "$APP/feature-catalog" --root "$APP" --features "$APP/fork/features.tsv" 2>&1 || true)"
-echo "$cat_out" | grep -Eq 'entries=281 anchors=1115 violations=1$' || leg_docs=0
+echo "$cat_out" | grep -Eq 'entries=281 anchors=1118 violations=1$' || leg_docs=0
 play_out="$(python3 -I "$APP/fork/conversion/check_playbook_scenarios.py" --playbook "$APP/manual-testing-playbook" --catalog "$APP/feature-catalog" 2>&1 || true)"
 echo "$play_out" | grep -Eq 'scenarios=281 entries=281 violations=0$' || leg_docs=0
 conv_out="$(python3 -I "$APP/fork/conversion/convention_check.py" "$APP" 2>&1 || true)"

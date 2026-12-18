@@ -78,6 +78,7 @@ One line per thing that had to be true. A line is ticked only when the command o
 - [x] CHK-121 [P0] `UIPolishConventionTests`, `DesignSystemManifestTests` and `DesignTokenExportTests` pass
 - [x] CHK-122 [P0] Two gate runs pass with zero failures at or above 2928 tests
 - [x] CHK-123 [P1] `check_set.py` passes on the re-taken screenshot set
+- [x] CHK-124 [P0] `SidebarToggleShortcutTests` passes and is in `TEST_FILTERS`
 <!-- /ANCHOR:testing -->
 
 ---
@@ -96,6 +97,7 @@ One line per thing that had to be true. A line is ticked only when the command o
 
 - [x] CHK-140 [P0] Catalog, playbook, changelog, README and ARCHITECTURE aligned
 - [x] CHK-141 [P0] Design system manifest, README, HTML and mapping aligned
+- [x] CHK-143 [P0] Each component entry and specimen links its open-source reference and names Control-Command-S where it applies
 - [x] CHK-142 [P0] Spec validator reports `RESULT: PASSED`
 <!-- /ANCHOR:documentation -->
 

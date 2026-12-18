@@ -46,7 +46,9 @@ contextType: "implementation"
 | AC-011 | REQ-011 | Given the render set, When it is re-taken, Then the 600 point rail and overlay renders exist, the 520 point Dictionary render shows the rail, changed screens are refreshed and `check_set.py` passes with plain `python3` | done-check leg 9 | Met | - |
 | AC-012 | REQ-012 | Given the docs and checkers, When they are read and run, Then the catalog, playbook, changelog, architecture and README are aligned and the checkers keep their baselines | done-check leg 8 | Met | - |
 | AC-013 | REQ-013 | Given the final tree, When built, gated twice and checked, Then the build prints `ok`, both gates pass at or above 2928 tests, the validator passes and `done-check.sh` fails only on the manual and VoiceOver rows | done-check legs 2, 3 and 10 | Met | - |
-| AC-014 | REQ-005, REQ-006 | Given the installed app, When the operator runs the manual and VoiceOver rows | `scratch/manual.md` rows | Deferred to the operator | Needs the installed app when nothing is recording |
+| AC-015 | REQ-014 | Given the dashboard, When the person presses Control-Command-S or chooses the View menu item or the Command-K row, Then the wide sidebar switches between expanded and the rail or the compact overlay opens and closes, and the menu, tooltips and panel row all show ⌃⌘S from one constant | `SidebarToggleShortcutTests`, done-check legs 4 and 5 | Met | - |
+| AC-016 | REQ-015 | Given the design system, When the three entries and specimens are read, Then each links its reference and says which anatomy, state, keyboard and accessibility rules came from it | done-check leg 6 | Met | - |
+| AC-014 | REQ-005, REQ-006, REQ-014 | Given the installed app, When the operator runs the manual and VoiceOver rows | `scratch/manual.md` rows | Deferred to the operator | Needs the installed app when nothing is recording |
 <!-- /ANCHOR:criteria -->
 
 ---
@@ -54,5 +56,5 @@ contextType: "implementation"
 <!-- ANCHOR:closure -->
 ## 3. CLOSURE STATEMENT
 
-Rows AC-001 to AC-013 are met with the evidence named. AC-014 is the operator's after an install, when nothing is recording.
+Rows AC-001 to AC-013, AC-015 and AC-016 are met with the evidence named. AC-014 is the operator's after an install, when nothing is recording.
 <!-- /ANCHOR:closure -->

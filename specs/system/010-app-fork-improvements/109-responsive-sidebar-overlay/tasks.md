@@ -71,11 +71,22 @@ contextType: "implementation"
 
 ---
 
+## Phase 5: Operator shortcut and refinement (branch r109)
+
+- [x] T018 `DashboardSidebarCommand` with the Control-Command-S constant, the Show and Hide words, the animated toggle and the Command-K row, the View menu item and its validation, the tooltips, the window controller as the model owner and the environment for the pages' panels. Evidence: `dashboard-sidebar-presentation.swift`, `app-delegate.swift`, `recent-history-window-controller.swift`, `SidebarToggleShortcutTests`
+- [x] T019 Refinements: the motion token in place of the raw toggle curve, the hidden sidebar guard, Escape for a composing or editing text input inside the overlay and the folder rename cancel. Evidence: `dashboard-sidebar-presentation.swift`, `muesli-overlay-dismiss-layer.swift`, `sidebar-view.swift`, `OverlayDismissLayerTests`
+- [x] T020 `SidebarToggleShortcutTests` registered in `TEST_FILTERS`, and the toggle words in `WindowAppearanceTests` follow the new label. Evidence: `responsive-sidebar-tests.swift`, `scripts/fork.sh`
+- [x] T021 Design-system entries and specimens link their references and name the key, `components.json` lists the toggle command, and the catalog, playbook, changelog, ARCHITECTURE and app README name the key. Evidence: done-check legs 6 and 7
+- [x] T022 Build, two gates and the full render at the r109 code head, `check_set.py` with plain `python3`, and the done-check. Evidence: `scratch/build.log`, `scratch/gate1.log`, `scratch/gate2.log`, `scratch/render.log`, `scratch/check-set.log`, `scratch/done-check.log`
+- [O] T023 The three new manual rows in `scratch/manual.md` for the shortcut, the tooltips and panel row, and Escape inside a rename
+
+---
+
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
 - Every `[x]` line names its evidence.
-- T017 is the operator's.
+- T017 and T023 are the operator's.
 <!-- /ANCHOR:completion -->
 
 ---

@@ -123,9 +123,35 @@ The existing `WindowAppearanceTests` that host `DashboardContentLayout` move to 
 
 ## 5. Defaults pending the operator
 
+On 2026-12-18 the operator accepted the breakpoint, the scrim, closing on destination choice, session-only wide memory, the floating panel shadow and edge and the focus targets. They are settled and section 6 does not change them.
+
 1. **Breakpoint 760 points at actual size.** 560 point detail target plus 196 point full sidebar plus the one point hairline is 757, rounded up to 760. Compact when the window content width is under `rem(760)`. Default, pending operator.
 2. **Scrim strength `MuesliTheme.opacityStrong`, 0.60.** Uses the theme opacity token instead of a new colour role. Default, pending operator.
 3. **Closing on destination choice.** Choosing a tab, folder, Settings, Chat, Terminal or Search in the compact overlay closes it. Default, pending operator.
 4. **Wide collapse memory is session-only.** `isWideCollapsed` lives in the window's presentation object and is not persisted across launches, as today's `isCollapsed` is not. Default, pending operator.
 5. **Overlay shadow and edge use the floating panel metrics.** Shadow at `MuesliTheme.opacityHeavy` (0.80), radius 25, y 18, with a one point `listBorder` trailing edge and no rounded corners because the panel sits flush to the window edge. Default, pending operator.
 6. **Keyboard focus lands on the overlay's collapse button.** It is the first control of the expanded sidebar header, so it does not scroll away and it returns focus to the matching rail button on close. VoiceOver focus lands on the labelled Sidebar region. Default, pending operator.
+
+---
+
+## 6. Operator shortcut and refinement (2026-12-18)
+
+The operator added a visible keyboard shortcut. The refinement on branch `r109` builds it and fixes what a design review of the built result found.
+
+| Rule | Decision | Reference |
+| --- | --- | --- |
+| One shortcut constant | `DashboardSidebarCommand.shortcut` is Control-Command-S, the macOS key for a sidebar. The View menu key equivalent, the tooltip text and the panel key cap all read it. It was free in the app menus, the list keys and the global hotkey defaults | shadcn/ui Sidebar `SIDEBAR_KEYBOARD_SHORTCUT`, one constant routed through `toggleSidebar` |
+| One toggle in both modes | `DashboardSidebarCommand.perform` calls the model's `toggle()`: the wide column flips between expanded and the rail, the compact rail opens and closes the overlay. The wide column animates with `MuesliMotion.perform` (the navigation curve, none under Reduce Motion) in place of a raw 0.22 second curve | shadcn/ui `toggleSidebar` routes by `isMobile`. The app's `MuesliMotion` tokens |
+| Visible in every place | The View menu item reads Hide Sidebar or Show Sidebar with the key equivalent. The rail and overlay toggle tooltips read Hide sidebar ⌃⌘S or Show sidebar ⌃⌘S. Each dashboard page's Command-K panel ends with an untitled section holding the same row and its key cap, marked menu owned so the panel never takes the key | macOS View menu sidebar item. shadcn/ui `SidebarTrigger` with its Toggle Sidebar name |
+| One model owner | `RecentHistoryWindowController` owns the window's `DashboardSidebarPresentation` and passes it to `DashboardRootView`, which puts it in the environment for the pages' panels. The menu command reaches it through the controller only while the dashboard is the key window with no sheet attached | shadcn/ui `SidebarProvider` at the top of the tree |
+| Toggle words | The toggle's label reads Hide sidebar or Show sidebar, the same words as the menu, in place of Collapse sidebar and Expand sidebar | macOS View menu wording |
+| Hidden sidebar | `update(isHidden:)` records that compact quick notes hides the whole sidebar. `canToggle` is then false: the toggle does nothing, the menu item is disabled, the panel row is absent and an open overlay closes | React Aria overlay state never opens content that is not mounted |
+| Escape inside the overlay | The dismiss layer lets a text input composing marked text, or a field editor inside the protected frame, take Escape first. A field outside the panel never holds Escape back. The sidebar folder rename cancels on Escape | Radix DismissableLayer answers Escape on the highest layer only and skips composition. React Aria `useOverlay` hides only the topmost overlay |
+| Linked references | The Sidebar, Sidebar overlay and Overlay dismiss layer README entries and HTML specimens link their references and say which anatomy, state, keyboard and accessibility rules came from each. `components.json` lists `DashboardSidebarCommand` in the Sidebar model | The operator's reference and architecture check |
+
+Defaults this refinement took, pending the operator:
+
+1. The View menu item sits below the destinations behind a separator and above the zoom items. Default, pending operator.
+2. The Command-K row sits in an untitled last section of every dashboard page panel (Meetings list and folder browser, meeting page, People, Dictionary, Dictations, Activity, Templates, and Models and Shortcuts when the dashboard shows them). The Chat window and the Settings window have no sidebar, so their panels leave it out. Default, pending operator.
+3. The toggle's accessibility label changed from Collapse sidebar and Expand sidebar to Hide sidebar and Show sidebar to match the menu. Default, pending operator.
+4. The menu command acts only while the dashboard is the key window, so Control-Command-S in Settings does nothing. Default, pending operator.
