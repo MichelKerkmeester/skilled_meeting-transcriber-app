@@ -11,17 +11,17 @@ contextType: "planning"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/001-hook-runner-status-log-payload"
-    last_updated_at: "2026-12-05T12:05:00Z"
-    last_updated_by: "scaffold"
-    recent_action: "Authored the durable directive"
-    next_safe_action: "Execute against the completion criteria"
+    last_updated_at: "2026-12-18T20:00:00Z"
+    last_updated_by: "fixa-lane"
+    recent_action: "Closed in the fixA lane on 2026-12-18"
+    next_safe_action: "Operator: install, in-app check, commit go-ahead"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "create-goal-2026-12-05"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 90
     open_questions: []
     answered_questions: []
 ---
@@ -58,13 +58,13 @@ Frozen choices. Changing one is an amendment.
 ## 3. COMPLETION CRITERIA
 <!-- FILL: Write one command-checkable criterion per line. GOOD: `--keep 3` leaves 3 archives in `logs/archive` and exits 0. WEAK: The work is done. -->
 
-- [ ] `gate 'MeetingHookRunnerTests|MeetingHookIntegrationTests'` exits 0 with a `passed` line, and the five existing runner tests (disabled, empty path, stdin payload, timeout, non-zero exit) pass unchanged
-- [ ] `grep -c 'var terminationStatus' muesli-app/native/MuesliNative/Sources/MuesliNativeApp/MeetingHookRunner.swift` prints 0 and test `nonZeroExitLogsReportedStatus` passes with a `failed:` log line that holds `exit=3`
-- [ ] Test `logRotatesPastOneMegabyte` passes: a `meeting-hook.log` of 1,048,577 bytes becomes `meeting-hook.log.1` and the fresh `meeting-hook.log` holds one line
-- [ ] Tests `payloadCarriesMeetingDetails` and `logOmitsMeetingTitle` pass: the stdin JSON holds `title` with `schemaVersion` 1, the log holds no title, and `read_event` of `scripts/file_new_meeting.py` still accepts the payload, checked with the command in `plan.md` and never by running the script
-- [ ] Both dispatch call sites in `muesli-app/native/MuesliNative/Sources/MuesliNativeApp/MuesliController.swift` pass `details:`, so `grep -c 'details:'` on that file rises by 2 against the count in `scratch/baseline.txt`
-- [ ] `grep -c 'MeetingHookRunnerTests' scripts/fork.sh` prints 1, `bash -n scripts/fork.sh` exits 0 and the filter list holds `AppConfigTests`, `MeetingHookRunnerTests` and `MeetingHookIntegrationTests`
-- [ ] Patch `muesli-app/fork/patches/0003-harden-meeting-hook-runner.patch` is saved and applied to the tree, and `bash scripts/fork.sh build` ends with its `ok` line
+- [x] `gate 'MeetingHookRunnerTests|MeetingHookIntegrationTests'` exits 0 with a `passed` line, and the five existing runner tests (disabled, empty path, stdin payload, timeout, non-zero exit) pass unchanged. Observed 2026-12-05 and again in the fixA gate runs of 2026-12-18, where both suites pass inside the full filter list
+- [x] `grep -c 'var terminationStatus' muesli-app/native/MuesliNative/Sources/MuesliNativeApp/MeetingHookRunner.swift` prints 0 and test `nonZeroExitLogsReportedStatus` passes with a `failed:` log line that holds `exit=3`. Observed 2026-12-18 in the fixA lane: the grep on `app/muesli-native/sources/muesli-native-app/meeting-hook-runner.swift` prints 0 and the test passed in the fixA gate run
+- [x] Test `logRotatesPastOneMegabyte` passes: a `meeting-hook.log` of 1,048,577 bytes becomes `meeting-hook.log.1` and the fresh `meeting-hook.log` holds one line. Observed in the fixA gate run of 2026-12-18, beside the new `logAtExactLimitIsNotRotated` for the exact 1,048,576-byte boundary
+- [x] Tests `payloadCarriesMeetingDetails` and `logOmitsMeetingTitle` pass: the stdin JSON holds `title` with `schemaVersion` 1, the log holds no title, and `read_event` of `scripts/file_new_meeting.py` still accepts the payload, checked with the command in `plan.md` and never by running the script. Observed 2026-12-05 for the `read_event` check and in the fixA gate run of 2026-12-18 for both tests
+- [x] Both dispatch call sites in `muesli-app/native/MuesliNative/Sources/MuesliNativeApp/MuesliController.swift` pass `details:`, so `grep -c 'details:'` on that file rises by 2 against the count in `scratch/baseline.txt`. Observed 2026-12-18 in the fixA lane: `grep -c 'details:'` on `app/muesli-native/sources/muesli-native-app/muesli-controller.swift` prints 2
+- [x] `grep -c 'MeetingHookRunnerTests' scripts/fork.sh` prints 1, `bash -n scripts/fork.sh` exits 0 and the filter list holds `AppConfigTests`, `MeetingHookRunnerTests` and `MeetingHookIntegrationTests`. Observed 2026-12-18 in the fixA lane
+- [ ] Patch `muesli-app/fork/patches/0003-harden-meeting-hook-runner.patch` is saved and applied to the tree, and `bash scripts/fork.sh build` ends with its `ok` line. Superseded and blocked, not met: 014-fork-model-switch deleted the patch folder on purpose and made the tree the source (`specs/system/010-app-fork-improvements/014-fork-model-switch/spec.md:38-40`), and the build at this head stops at the README-images check on a stale screenshot index that predates the fixA lane, recorded in the fixA lane summary
 <!-- /ANCHOR:completion -->
 
 ---

@@ -146,7 +146,7 @@ resave_patch() {
 - [ ] T020 Wait for install point A, which phase 002 performs after the operator has quit Muesli (`/Applications/Muesli.app`). Verify: `bash scripts/fork.sh status` prints an `installed` line that holds `fork build`, and `specs/system/010-app-fork-improvements/002-dictionary-threshold-import-diagnostics/scratch/install-A.txt` holds the undo line.
 - [ ] T021 Operator step: run the user-visible check in the installed app (`/Applications/Muesli.app`). Verify: The operator ends a short test recording, opens the hook log in the Muesli support folder and reads its newest lines: `started` and then `completed` with `exit=0`. The filing hook still files the meeting. No agent reads that log. The operator reports what was seen and the session that closes the phase writes it into `scratch/user-check.txt`.
 - [x] T022 Add a dated line for this patch to the timeline (`references/history-and-open-items.md`). Verify: `grep -c '0003' references/history-and-open-items.md` prints 1 or more.
-- [B] T023 Validate this folder (`specs/system/010-app-fork-improvements/001-hook-runner-status-log-payload`). Blocked: the system folder has no `.skilled` link (a real `.skilled/` folder holding only `logs/` stands where the link was), so `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh` prints `No such file or directory`. Run by absolute path from the Skilled checkout it printed `RESULT: FAILED` with 2 errors, `GENERATED_METADATA_INTEGRITY` (graph-metadata.json source fingerprint) and `GENERATED_METADATA_DRIFT` (description.json), both stale derived fields after the tasks.md edits. `repair-derived.cjs` refuses to run without the link. Restore the link, run `repair-derived.cjs --folder <this folder> --apply` and then the Verify command.
+- [x] T023 Validate this folder (`specs/system/010-app-fork-improvements/001-hook-runner-status-log-payload`). Was `[B]`: this clone had no `.skilled` link and the derived metadata was stale, so the strict run printed `RESULT: FAILED` with `GENERATED_METADATA_INTEGRITY` and `GENERATED_METADATA_DRIFT`. Cleared in the fixA lane on 2026-12-18: the gitignored `.skilled` link was restored, `node .skilled/skills/system-spec-kit/runtime/cli/spec/repair-derived.cjs --folder specs/system/010-app-fork-improvements/001-hook-runner-status-log-payload --apply` refreshed the derived metadata, and `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system/010-app-fork-improvements/001-hook-runner-status-log-payload --strict` printed `RESULT: PASSED` with Errors 0 and Warnings 0
 - [ ] T024 Operator step: commit and push `muesli-app/` with the patch and the fork changes once the operator gives the go-ahead (`muesli-app/fork/patches/0003-harden-meeting-hook-runner.patch`). Verify: `git log -1 --format=%H` names the commit and `git status --short -- muesli-app scripts/fork.sh references` prints nothing. Never run by the implementing agent.
 <!-- /ANCHOR:phase-3 -->
 
@@ -155,10 +155,7 @@ resave_patch() {
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]`. The implementing agent stops with only the `Wait for install point` and `Operator step` tasks open, and the phase closes at its install point
-- [ ] No `[B]` blocked tasks remaining
-- [ ] Manual verification passed
-- [ ] `muesli-app/fork/patches/0003-harden-meeting-hook-runner.patch` exists and `git apply --directory=muesli-app --reverse --check muesli-app/fork/patches/0003-harden-meeting-hook-runner.patch` exits 0
+Every task above is `[x]` or parked with `Deferred to the operator`, and every row of `acceptance-criteria.md` is `Met`. Closed in the fixA lane on 2026-12-18. T020 (install point A), T021 and CHK-023 (the user-visible check in the running app) and T024 (the commit and push go-ahead) are deferred to the operator and stay unticked. The patch-existence check this section used to list is superseded: 014-fork-model-switch deleted the patch folder on purpose and made the tree the source (`specs/system/010-app-fork-improvements/014-fork-model-switch/spec.md:38-40`, `app/fork/README.md:18-20`). The manual verification in the running app remains the operator's
 <!-- /ANCHOR:completion -->
 
 ---
@@ -216,7 +213,7 @@ A blocked task is marked `[B]` with the failing command and its output on the ne
 
 - [x] CHK-020 [P0] Every row of `acceptance-criteria.md` is `Met` with observed evidence
 - [x] CHK-021 [P0] `gate 'MeetingHookRunnerTests|MeetingHookIntegrationTests'` prints a result line that ends in `passed` and then `gate exit=0`
-- [ ] CHK-022 [P1] The edge cases of `spec.md` each have a test or a recorded manual check in `scratch/user-check.txt`
+- [x] CHK-022 [P1] The edge cases of `spec.md` each have a test or a recorded manual check in `scratch/user-check.txt` Observed 2026-12-18 in the fixA lane: the maximum-input edge case has `logAtExactLimitIsNotRotated` (a log of exactly 1,048,576 bytes is not rotated) beside `logRotatesPastOneMegabyte` (1,048,577 bytes rotates), the failure-path edge case has `signalKilledHookLogsReason`, and the empty-input edge case is exercised by every test that writes into a fresh support folder, where the first write creates the log and `rotateLogIfNeeded` returns on `NSFileNoSuchFileError` (`app/muesli-native/sources/muesli-native-app/meeting-hook-runner.swift:282`). The boundary test passed in the fixA gate run of 2026-12-18
 - [ ] CHK-023 [P1] The user-visible check after install point A is recorded in `scratch/user-check.txt`
 <!-- /ANCHOR:testing -->
 
@@ -256,11 +253,11 @@ A blocked task is marked `[B]` with the failing command and its output on the ne
 
 | Category | Total | Verified |
 |----------|-------|----------|
-| P0 Items | 8 | 0/8 |
-| P1 Items | 10 | 0/10 |
-| P2 Items | 1 | 0/1 |
+| P0 Items | 8 | 8/8 |
+| P1 Items | 10 | 9/10 |
+| P2 Items | 1 | 1/1 |
 
-**Verification Date**: 2026-12-05
+**Verification Date**: 2026-12-18. Open: CHK-023 (P1, the user-visible check after install point A) is the operator's. CHK-022 was verified in the fixA lane on 2026-12-18 with the new boundary test `logAtExactLimitIsNotRotated`
 <!-- /ANCHOR:summary -->
 
 ---

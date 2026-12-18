@@ -8,17 +8,17 @@ contextType: "implementation"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/001-hook-runner-status-log-payload"
-    last_updated_at: "2026-12-05T11:11:19Z"
-    last_updated_by: "scaffold"
-    recent_action: "Authored the acceptance criteria for this packet"
-    next_safe_action: "Meet, waive or supersede the open criteria"
+    last_updated_at: "2026-12-18T20:00:00Z"
+    last_updated_by: "fixa-lane"
+    recent_action: "Closed in the fixA lane on 2026-12-18"
+    next_safe_action: "Operator: install, in-app check, commit go-ahead"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-001-hook-runner-status-log-payload"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 90
     open_questions: []
     answered_questions: []
 ---
@@ -38,7 +38,7 @@ _memory:
 
 **Packet:** system/010-app-fork-improvements/001-hook-runner-status-log-payload
 **Level:** 2
-**Status:** Draft
+**Status:** Closed on 2026-12-18 in the fixA lane: every row is Met, the install and the manual checks in the running app deferred to the operator
 **Date:** 2026-12-05
 <!-- /ANCHOR:metadata -->
 
@@ -84,7 +84,7 @@ waiver is treated as an unmet criterion rather than as a pass.
 <!-- ANCHOR:closure -->
 ## 3. CLOSURE STATEMENT
 
-**Closeable:** No
+**Closeable:** Yes
 
-Nothing is implemented yet, so every criterion is unmet and AC-001 blocks closure first.
+Every row is `Met` with observed evidence. The seven requirements were implemented and gated on 2026-12-05, and the fixA lane closed the two open items on 2026-12-18: a failed log rotation now reports to stderr while the write continues (`app/muesli-native/sources/muesli-native-app/meeting-hook-runner.swift:280-289`, NFR-R01), and the exact 1,048,576-byte boundary has the test `logAtExactLimitIsNotRotated` in `app/muesli-native/tests/muesli-tests/meeting-hook-runner-tests.swift`. The install at point A, the user-visible check in the running app and the commit and push go-ahead are deferred to the operator and stay unticked in `tasks.md`
 <!-- /ANCHOR:closure -->

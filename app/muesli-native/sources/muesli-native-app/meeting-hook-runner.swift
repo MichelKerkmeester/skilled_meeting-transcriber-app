@@ -278,7 +278,14 @@ final class MeetingHookRunner: MeetingHookDispatching {
             }
             try fileManager.moveItem(at: logURL, to: rotatedURL)
         } catch {
-            return
+            let nsError = error as NSError
+            if nsError.domain == NSCocoaErrorDomain && nsError.code == NSFileNoSuchFileError {
+                // The first write has no log file yet, so there is nothing to rotate.
+                return
+            }
+            // The append continues to the existing file, so a failed rotation
+            // is reported on stderr instead of being swallowed.
+            fputs("[meeting-hook] log rotation failed: \(error)\n", stderr)
         }
     }
 

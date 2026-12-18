@@ -195,6 +195,28 @@ struct MeetingHookRunnerTests {
         #expect(lines.first?.contains("skipped") == true)
     }
 
+    @Test("log of exactly one megabyte is not rotated")
+    func logAtExactLimitIsNotRotated() async throws {
+        let directory = makeTemporaryDirectory()
+        let runner = MeetingHookRunner(supportDirectory: directory)
+        try Data(repeating: 0x61, count: 1_048_576).write(to: runner.logURL)
+        var config = AppConfig()
+        config.meetingHookEnabled = true
+
+        await Task.detached {
+            runner.executeIfConfigured(event: makeEvent(id: 508), config: config)
+        }.value
+
+        let rotatedURL = directory.appendingPathComponent("meeting-hook.log.1")
+        #expect(FileManager.default.fileExists(atPath: rotatedURL.path) == false)
+
+        let attributes = try FileManager.default.attributesOfItem(atPath: runner.logURL.path)
+        let size = (attributes[.size] as? NSNumber)?.intValue ?? 0
+        #expect(size > 1_048_576)
+        let log = try String(contentsOf: runner.logURL, encoding: .utf8)
+        #expect(log.contains("skipped: hook enabled but no executable path configured"))
+    }
+
     @Test("payload carries meeting details")
     func payloadCarriesMeetingDetails() async throws {
         let directory = makeTemporaryDirectory()

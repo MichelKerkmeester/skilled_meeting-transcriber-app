@@ -37,7 +37,7 @@
       "goal"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "in_progress",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -45,12 +45,13 @@
       "acceptance-criteria.md",
       "goal.md",
       "implementation-summary.md",
-      "muesli-app/fork/README.md",
       "scripts/fork.sh",
       "references/history-and-open-items.md",
+      "app/muesli-native/tests/muesli-tests/meeting-hook-runner-tests.swift",
+      "app/assets/screenshots/screens/index.md",
       "scripts/file_new_meeting.py",
-      "scratch/baseline.txt",
-      "specs/system/010-app-fork-improvements/002-dictionary-threshold-import-diagnostics/scratch/install-A.txt"
+      "app/muesli-native/sources/muesli-native-app/meeting-hook-runner.swift",
+      "app/muesli-native/sources/muesli-native-app/muesli-controller.swift"
     ],
     "entities": [
       {
@@ -90,12 +91,6 @@
         "source": "derived"
       },
       {
-        "name": "README.md",
-        "kind": "doc",
-        "path": "muesli-app/fork/README.md",
-        "source": "derived"
-      },
-      {
         "name": "fork.sh",
         "kind": "script",
         "path": "scripts/fork.sh",
@@ -108,21 +103,33 @@
         "source": "derived"
       },
       {
+        "name": "meeting-hook-runner-tests.swift",
+        "kind": "file",
+        "path": "app/muesli-native/tests/muesli-tests/meeting-hook-runner-tests.swift",
+        "source": "derived"
+      },
+      {
+        "name": "index.md",
+        "kind": "doc",
+        "path": "app/assets/screenshots/screens/index.md",
+        "source": "derived"
+      },
+      {
         "name": "file_new_meeting.py",
         "kind": "file",
         "path": "scripts/file_new_meeting.py",
         "source": "derived"
       },
       {
-        "name": "baseline.txt",
+        "name": "meeting-hook-runner.swift",
         "kind": "file",
-        "path": "scratch/baseline.txt",
+        "path": "app/muesli-native/sources/muesli-native-app/meeting-hook-runner.swift",
         "source": "derived"
       },
       {
-        "name": "install-A.txt",
+        "name": "muesli-controller.swift",
         "kind": "file",
-        "path": "specs/system/010-app-fork-improvements/002-dictionary-threshold-import-diagnostics/scratch/install-A.txt",
+        "path": "app/muesli-native/sources/muesli-native-app/muesli-controller.swift",
         "source": "derived"
       },
       {
@@ -190,17 +197,11 @@
         "kind": "proper_noun",
         "path": "plan.md",
         "source": "derived"
-      },
-      {
-        "name": "Key Components",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "The hook runner copies the child's exit status into a local variable from a termination handler on another thread and reads it later (`MeetingHookRunner.swift:129-131,169`)",
     "created_at": "2026-12-05T11:11:18Z",
-    "last_save_at": "2026-12-14T19:59:14.243Z",
+    "last_save_at": "2026-12-18T20:00:07.066Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -211,14 +212,15 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:8a76b705172dcafcc55b9800238955bec6b5d13ff9aeb324686aba0bf0b29f20",
+    "source_fingerprint": "sha256:ec32178760b3124a938afcee7a64509546115b2cf439cd76dbd594ab4856ed65",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "7301ff41dd093de3b5ad7f058da639ecf3e39fd79d01d6997fc0102bca66a488",
+      "spec.md": "9ad082b86864c63cb19b7349b926f9f67600df9c0c29fc4470e41822b29a3832",
       "plan.md": "ccbc9cd913e016d3c5b62551684d6aa85274c5f8f88d85de9104f17c3d0dfd62",
-      "tasks.md": "ed7b0561ca40cfb87c26b8ce4cac89be26812d89fbc12205fe92203e5864737b",
-      "implementation-summary.md": "cde7dacca32565621ae1c3387593eafcb38b8c06fa58d0835b08ec4bc63e12e0"
+      "tasks.md": "87099872b869dec1ac03425f86c4ed033bd90900ce2b51e04e3c36faceca298c",
+      "implementation-summary.md": "c681b932a8344eec12b94ebdf75c739738a8a9c60ee672ec57177cea9564351b"
     },
+    "last_active_child_id": null,
     "last_active_at": null
   }
 }

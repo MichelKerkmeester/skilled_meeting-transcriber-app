@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary"
-description: "Planning state only. Nothing is built yet for this phase."
+description: "The hook runner reads the exit status from the process, rotates its log past 1 MiB with a failed rotation reported on stderr, and sends a payload with the meeting details. Implemented and gated on 2026-12-05, the rotation stderr report and the exact-boundary test added and the records closed on 2026-12-18 in the fixA lane, with the install and the manual checks in the running app deferred to the operator."
 trigger_phrases:
   - "hook runner status log payload implementation summary"
 importance_tier: "normal"
@@ -8,10 +8,10 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/001-hook-runner-status-log-payload"
-    last_updated_at: "2026-12-05T11:31:20Z"
-    last_updated_by: "generate-context"
-    recent_action: "Planned the phase: spec, plan, tasks and acceptance criteria written"
-    next_safe_action: "Run /speckit:implement on this phase after the earlier phases are done"
+    last_updated_at: "2026-12-18T20:00:00Z"
+    last_updated_by: "fixa-lane"
+    recent_action: "Closed in the fixA lane on 2026-12-18"
+    next_safe_action: "Operator: install, in-app check, commit go-ahead"
     packet_purpose: "Purpose: A hook run logs the exit status the process reports, keeps its log under a fixed size and hands the script the title, start time, duration and source of the meeting."
     blockers: []
     key_files:
@@ -30,7 +30,7 @@ _memory:
       savedAt: "2026-12-05T11:31:20Z"
       locatorKind: "transcript_path"
       version: 1
-    completion_pct: 0
+    completion_pct: 90
     open_questions: []
     answered_questions: []
 ---
@@ -48,7 +48,8 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 001-hook-runner-status-log-payload |
-| **Completed** | Code and gate done on 2026-12-05. T020, T021, T023 and T024 stay open |
+| **Status** | Closed for implementation on 2026-12-18 in the fixA lane. Install point A, the manual checks in the running app and the commit and push go-ahead deferred to the operator |
+| **Completed** | Code and gate done on 2026-12-05, the rotation stderr report and the boundary test added on 2026-12-18 in the fixA lane. T020, T021 and T024 stay open with the operator |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -107,8 +108,19 @@ Edited in the authoring clone, gated there, saved with `save_patch` and applied 
 | `bash scripts/fork.sh build` | `ok` line names signature, com.muesli.app, no update feed, LocalVQE and fork settings |
 | `bash -n scripts/fork.sh && shellcheck scripts/fork.sh` | Prints nothing, exit 0 |
 | Payload check with `read_event` | Prints 7 |
-| Strict validation of this folder | Blocked: no `.skilled` link in the system folder. See T023 |
+| Strict validation of this folder | `RESULT: PASSED`, Errors 0 and Warnings 0, on 2026-12-18 in the fixA lane after `repair-derived.cjs --apply` refreshed the derived metadata. See T023 |
 <!-- /ANCHOR:verification -->
+
+---
+
+## Closed in the fixA lane (2026-12-18)
+
+Two open items from the audit of this packet were closed in the fixA lane, both in `app/muesli-native`:
+
+1. **NFR-R01, a failed rotation reports to stderr.** The catch in `rotateLogIfNeeded` used to return silently for every error. It now returns silently only for `NSFileNoSuchFileError`, the first write that has no log file yet, and reports every real failure with `fputs("[meeting-hook] log rotation failed: ...", stderr)` while the append continues to the existing file (`app/muesli-native/sources/muesli-native-app/meeting-hook-runner.swift:280-289`).
+2. **The exact 1,048,576-byte boundary has a test.** `logAtExactLimitIsNotRotated` in `app/muesli-native/tests/muesli-tests/meeting-hook-runner-tests.swift` writes a log of exactly 1,048,576 bytes, runs one hook event and asserts that no `meeting-hook.log.1` appears and the write continues past the limit. Beside `logRotatesPastOneMegabyte` (1,048,577 bytes rotates) this covers the maximum-input edge case of `spec.md`.
+
+Both changes passed in the fixA gate runs of 2026-12-18, and the strict validation of this folder prints `RESULT: PASSED` after `repair-derived.cjs --apply` refreshed the derived metadata (T023).
 
 ---
 
@@ -116,7 +128,7 @@ Edited in the authoring clone, gated there, saved with `save_patch` and applied 
 ## Known Limitations
 
 1. **Not installed** The user-visible check (T021) waits for install point A, which the operator performs.
-2. **Strict validation open** T023 is blocked until the `.skilled` link is back and `repair-derived.cjs` has refreshed the derived metadata.
+2. **The fork build stops at the README-images check at this head** `bash scripts/fork.sh build` fails on a stale screenshot index (`app/assets/screenshots/screens/index.md` names a Head commit that is not an ancestor of this line), a condition that predates the fixA lane and sits outside this packet. The gate compiles the package and runs the tests, and the exact output is recorded in the fixA lane summary
 <!-- /ANCHOR:limitations -->
 
 ---
