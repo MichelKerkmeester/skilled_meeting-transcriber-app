@@ -22,10 +22,10 @@ contextType: "implementation"
 | Aspect | Value |
 |--------|-------|
 | **Language/Stack** | Git history, shell, Python checkers, gitleaks or trufflehog, `muesli-cli`, Markdown |
-| **Files** | This packet's seven documents; later scan reads every commit, branch, tag, remote ref and the current tracked tree; raw output lives outside the repository |
+| **Files** | The packet's documents, including `fresh-tree-scan.md` added at closure. The scan reads every commit, branch, tag, remote ref and the current tracked tree, and raw output lives outside the repository |
 | **Testing** | Before and after git state equality, tool exit status and counts, temp blocklist path outside repo, sanitized report read, post-change scan if option (b) or (c) is chosen |
 | **Owner** | DeepSeek for scanning, triage and report; the operator decides Q1 to Q9 and the option |
-| **Mode** | Planning and scaffold only for this packet; the scan and any change run later under operator approval |
+| **Mode** | Plan drafted 2026-12-14, scan ran 2026-12-16, packet closed on the fresh public history on 2026-12-18 (ADR-004 to ADR-006) |
 
 ### Overview
 
@@ -38,19 +38,21 @@ The repository is already PUBLIC and its earlier commits hold private content th
 ## 2. QUALITY GATES
 
 ### Definition of Ready
-- [ ] This packet validates with `RESULT: PASSED`
-- [ ] Operator answers Q1 to Q9, especially Q1 tool install choice and Q6 option
-- [ ] Temp output folder outside the repository exists and is writable
-- [ ] `muesli-cli` is present at `/Applications/Muesli.app/Contents/MacOS/muesli-cli` and answers `speakers people` and `meetings list` without reading forbidden paths
-- [ ] Before-state recorded: `git status --porcelain`, `git rev-parse HEAD`, `git branch -a`, `git tag -l`, remote refs
+- [x] This packet validates with `RESULT: PASSED`
+- [x] Operator answers Q1 to Q9, especially Q1 tool install choice and Q6 option
+- [x] Temp output folder outside the repository exists and is writable
+- [x] `muesli-cli` is present at the installed app path and answers `speakers people` and `meetings list` without reading forbidden paths
+- [x] Before-state recorded: `git status --porcelain`, `git rev-parse HEAD`, `git branch -a`, `git tag -l`, remote refs
 
 ### Definition of Done
-- [ ] Secret, email, person, meeting and path scans ran read-only over all refs and the current tree, with counts and commit ids recorded in temp output
-- [ ] The blocklist was built at run time from `muesli-cli` outside the repository and never appeared in a tracked file
-- [ ] Every finding has a triage class (private, harmless, operator review)
-- [ ] The sanitized report carries counts, commit ids, categories and role placeholders only
-- [ ] The operator's option (a), (b) or (c) is recorded in `spec.md` with a date, and any required backup, support request or fresh repository step is named
-- [ ] Before and after git state match for the read-only scan, and every row of `acceptance-criteria.md` is `Met`, `Waived` or `Superseded`
+- [x] Secret, email, person, meeting and path scans ran read-only over all refs and the current tree at the 2026-12-16 scan, with counts and commit ids recorded in temp output. At closure the tracked fresh-tree scan in `fresh-tree-scan.md` records the same classes over the tracked tree of the fresh history
+- [x] The blocklist was built at run time from `muesli-cli` outside the repository and never appeared in a tracked file
+- [x] Every finding has a triage class (private, harmless, operator review)
+- [x] The sanitized report carries counts, commit ids, categories and role placeholders only
+- [x] The operator's option (a), (b) or (c) is recorded in `spec.md` with a date, and any required backup, support request or fresh repository step is named. Q004 closed option (b) as moot on 2026-12-18 after the repository restart gave the public repo fresh history (ADR-004)
+- [x] Before and after git state match for the read-only scan, and every row of `acceptance-criteria.md` is `Met`, `Waived` or `Superseded`
+
+Closure note, 2026-12-18 (recD lane): the snapshot scan above was run on 2026-12-16 and its `W/` work products stayed in the git-ignored `scratch/` folder, which is not part of the fresh history. The packet closes on the fresh public history with operator decision Q004 in `decision-record.md`: the fresh-tree scan in `fresh-tree-scan.md` (ADR-006), the adapted `scripts/done-check.sh` (ADR-005) and the option (b) rewrite closed as moot (ADR-004). `validate.sh --strict` prints `RESULT: PASSED` on 2026-12-18.
 <!-- /ANCHOR:quality-gates -->
 
 ---

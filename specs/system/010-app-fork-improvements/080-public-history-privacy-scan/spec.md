@@ -1,6 +1,6 @@
 ---
 title: "Feature Specification: Phase 80: public-history-privacy-scan"
-description: "A read-only scan of the whole git history of this already public repository, all branches and tags, for secrets, email addresses, person names and meeting titles. The blocklist is built at run time from muesli-cli into temporary files outside the repository and never written to a tracked file. Findings are triaged as private or harmless, and the operator chooses accept, rewrite history or start a fresh public repository. Planning only."
+description: "A read-only scan of the whole git history of this already public repository, all branches and tags, for secrets, email addresses, person names and meeting titles. The blocklist is built at run time from muesli-cli into temporary files outside the repository and never written to a tracked file. Findings are triaged as private or harmless. Closed on 2026-12-18 after the repository restart gave the public repo fresh history, with the fresh-tree scan recorded in fresh-tree-scan.md."
 trigger_phrases:
   - "public history privacy scan"
   - "phase 80 privacy scan"
@@ -27,9 +27,10 @@ contextType: "implementation"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P0, HIGH urgency: the repository is already PUBLIC and earlier commits contain private content that was later redacted |
-| **Status** | Scan complete on 2026-12-16 and option (b) recorded; the rewrite waits for the operator's own go-ahead |
+| **Status** | Done: closed on 2026-12-18 in the recD lane, the option (b) rewrite moot after the repository restart created a fresh public history, the fresh-tree scan recorded and the done-check adapted |
 | **Created** | 2026-12-14 |
 | **Branch** | none; this packet writes its own seven documents and runs no scan, install, rewrite, push or repository change |
+| **Closure** | 2026-12-18, recD lane, operator decision Q004: close, the rewrite not needed. The repository restart deleted the old public repository and published a fresh public repository under the new name with fresh history (`specs/system/010-app-fork-improvements/108-public-repo-scrub-and-apache-license/spec.md:47`, parent goal D12 at `specs/system/010-app-fork-improvements/goal.md:55`), so the option (b) rewrite of the old history is moot and its go-aheads are closed as moot (ADR-004). What still matters is proven on the fresh history: the pre-restart commits `aa87809` and `fad49d6` are unreachable from every ref, the history root is `7a448893` with the publish commit `6ebeae95` on top of it, and one fresh private-term scan of the 4041 tracked files at the closure head `4e1192f5` is recorded in `fresh-tree-scan.md` with counts, file paths and triage classes only: 29 blocklist terms, 0 multi-word title or name matches, 19 address matches in 5 files, 17 home-path matches in 11 files, 1 secret-shaped fixture in 1 file and 0 gitleaks findings. The seven colleague first names from `aa87809` match 0 files for four of them and 40 files for the other three (18 text and 22 binary), and two tracked docs still carry the strategy person's first name as operator review (ADR-006). The done-check no longer looks up a Spec trailer on origin/main and recomputes that scan over the checked tree under subset semantics (ADR-005). Operator items remain in `implementation-summary.md` |
 | **Parent Spec** | ../spec.md |
 | **Phase** | 80 of 80 |
 | **Predecessor** | 079-public-release-and-licensing, by packet numbering |
@@ -161,6 +162,8 @@ The history holds 154 commits on `HEAD`, with a speaker-identification worktree 
 | `acceptance-criteria.md` | Create | The closure gate for this packet |
 | `description.json` | Create | Packet metadata |
 | `graph-metadata.json` | Create | Packet graph metadata, repaired by the spec tooling |
+
+Added after the draft: `goal.md`, `decision-record.md`, `implementation-summary.md` and `scripts/done-check.sh` record the scan and the closure, and `fresh-tree-scan.md` records the fresh-tree scan of 2026-12-18. The seven rows above were the planning writes only.
 <!-- /ANCHOR:scope -->
 
 ---
@@ -387,8 +390,8 @@ The operator may still choose (a) if triage finds only harmless items and no liv
 - Q3 recorded 2026-12-16 as the packet default under goal D8, with one change in ADR-003: the temp blocklist stays outside the repository until the option (b) post-change scan.
 - Q4 recorded 2026-12-16 as the packet default under goal D8: the sanitized report and work files live in the ignored `scratch/` folder, and raw hits stay in a temp folder outside the repository.
 - Q5 answered 2026-12-16 with the packet default under goal D8: personal emails outside GitHub noreply are private, public GitHub handles and the owner's public identity are harmless, and internal meeting titles, library first names used as fixtures and the owner's local home folder go to operator review.
-- Q6 answered 2026-12-16: option (b), rewrite history with git filter-repo or BFG. The operator chose it over the recommended fresh repository. The backup, rewrite, force push and GitHub support request each wait for the operator's explicit go-ahead.
-- Q7 answered 2026-12-16 by the operator: option (b) runs once, after all 078 commits have landed, so one rewrite and one commit id remap cover the rename. 079 phase 6 follows the rewrite. Each one-way step still waits for its own go-ahead.
+- Q6 answered 2026-12-16: option (b), rewrite history with git filter-repo or BFG. The operator chose it over the recommended fresh repository. The backup, rewrite, force push and GitHub support request each wait for the operator's explicit go-ahead. Closed as moot on 2026-12-18 by operator decision Q004: the repository restart gave the public repo fresh history, so the rewrite is not needed and its go-aheads are closed (ADR-004 in `decision-record.md`).
+- Q7 answered 2026-12-16 by the operator: option (b) runs once, after all 078 commits have landed, so one rewrite and one commit id remap cover the rename. 079 phase 6 follows the rewrite. Each one-way step still waits for its own go-ahead. Moot since 2026-12-18 because the rewrite is closed (ADR-004).
 - Q8 recorded 2026-12-16 as the packet default under goal D8: the AI Systems mirror gets its own decision and is not touched here.
 - Q9 recorded 2026-12-16: no live secret was found, so no rotation is needed.
 
@@ -399,7 +402,7 @@ The operator may still choose (a) if triage finds only harmless items and no liv
 <!-- ANCHOR:context -->
 ## 12. CONTEXT
 
-- This packet is planning and scaffold only; the seven files in `specs/system/010-app-fork-improvements/080-public-history-privacy-scan/` are its only writes.
+- The draft planned seven files. The scan stage added `goal.md`, `decision-record.md`, `implementation-summary.md` and `scripts/done-check.sh`, and the closure added `fresh-tree-scan.md` with the fresh-tree scan of 2026-12-18. The 2026-12-16 scan work products stayed in the git-ignored `scratch/` folder and are not part of the fresh history.
 - The earlier scan `specs/system/privacy-scan.md` covered 755 files under `specs/system/` in the current tree and reported zero hits; it is the method and report shape to reuse, not evidence that history is clean.
 - The live repository facts on 2026-12-14: `gh repo view` reports name `meeting-transcription_agent-skill` and visibility PUBLIC; `git rev-list --count HEAD` is 154; branches include `main`, the speaker-identification worktree and remote worktree refs; `git tag -l` is empty; gitleaks and trufflehog are not on PATH; `git-filter-repo` is present.
 - Known history leads: commit `aa87809` replaced colleague names, commit `fad49d6` imported upstream `.github/`, 152 screenshots and sample audio later removed, and older `references/history-and-open-items.md` held two real meeting titles later redacted. No real names or titles are copied here.

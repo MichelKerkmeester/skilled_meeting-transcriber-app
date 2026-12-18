@@ -1,15 +1,15 @@
 {
   "specFolder": "system/010-app-fork-improvements/080-public-history-privacy-scan",
-  "description": "Read-only scan of the whole git history of this already public repository for secrets, email addresses, person names and meeting titles, with a run-time muesli-cli blocklist kept outside the repository, triage of private versus harmless findings, and the operator's decision among accept, history rewrite or a fresh public repository",
+  "description": "Read-only privacy scan of the public history, closed on 2026-12-18 after the repository restart gave the public repo fresh history, with one fresh-tree scan recorded in fresh-tree-scan.md and the option (b) rewrite closed as moot",
   "keywords": [
     "public history",
     "privacy scan",
     "secret scan",
     "blocklist",
-    "history rewrite",
+    "fresh-tree scan",
     "fresh repository"
   ],
-  "lastUpdated": "2026-12-14T23:00:00.000Z",
+  "lastUpdated": "2026-12-18T21:35:00.000Z",
   "specId": "080",
   "folderSlug": "public-history-privacy-scan",
   "parentChain": [

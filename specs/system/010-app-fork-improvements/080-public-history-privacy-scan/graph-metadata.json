@@ -50,10 +50,15 @@
       "goal.md",
       "decision-record.md",
       "implementation-summary.md",
+      "feature-catalog/filing/filing-rules.md",
+      "scripts/done-check.sh",
+      "app/muesli-native/tests/muesli-tests/google-calendar-tests.swift",
+      "app/muesli-native/sources/muesli-native-app/calendar-monitor.swift",
+      "app/muesli-native/tests/muesli-tests/dictation-store-tests.swift",
+      "specs/system/010-app-fork-improvements/075-sk-code-alignment/scripts/done-check.sh",
+      "specs/system/010-app-fork-improvements/077-sk-code-muesli-local-mode/scripts/done-check.sh",
+      "specs/system/010-app-fork-improvements/scripts/loop-done.sh",
       "references/history-and-open-items.md",
-      "scratch/baseline.txt",
-      "scratch/after-state.txt",
-      "scratch/alignment-report.md",
       "specs/system/privacy-scan.md",
       "specs/system/010-app-fork-improvements/wednesday-queue.md"
     ],
@@ -101,27 +106,45 @@
         "source": "derived"
       },
       {
+        "name": "filing-rules.md",
+        "kind": "doc",
+        "path": "feature-catalog/filing/filing-rules.md",
+        "source": "derived"
+      },
+      {
+        "name": "done-check.sh",
+        "kind": "script",
+        "path": "scripts/done-check.sh",
+        "source": "derived"
+      },
+      {
+        "name": "google-calendar-tests.swift",
+        "kind": "file",
+        "path": "app/muesli-native/tests/muesli-tests/google-calendar-tests.swift",
+        "source": "derived"
+      },
+      {
+        "name": "calendar-monitor.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/calendar-monitor.swift",
+        "source": "derived"
+      },
+      {
+        "name": "dictation-store-tests.swift",
+        "kind": "file",
+        "path": "app/muesli-native/tests/muesli-tests/dictation-store-tests.swift",
+        "source": "derived"
+      },
+      {
+        "name": "loop-done.sh",
+        "kind": "script",
+        "path": "specs/system/010-app-fork-improvements/scripts/loop-done.sh",
+        "source": "derived"
+      },
+      {
         "name": "history-and-open-items.md",
         "kind": "doc",
         "path": "references/history-and-open-items.md",
-        "source": "derived"
-      },
-      {
-        "name": "baseline.txt",
-        "kind": "file",
-        "path": "scratch/baseline.txt",
-        "source": "derived"
-      },
-      {
-        "name": "after-state.txt",
-        "kind": "file",
-        "path": "scratch/after-state.txt",
-        "source": "derived"
-      },
-      {
-        "name": "alignment-report.md",
-        "kind": "doc",
-        "path": "scratch/alignment-report.md",
         "source": "derived"
       },
       {
@@ -183,29 +206,11 @@
         "kind": "proper_noun",
         "path": "plan.md",
         "source": "derived"
-      },
-      {
-        "name": "Overview The",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Only Boundary The",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Application Support",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "The current tree was scrubbed in places, including two real meeting titles in `references/history-and-open-items.md` and colleague names replaced in commit `aa87809`",
     "created_at": "2026-12-14T23:00:00.000Z",
-    "last_save_at": "2026-12-16T16:42:41.520Z",
+    "last_save_at": "2026-12-18T21:46:35.946Z",
     "save_lineage": "graph_only",
     "last_accessed_at": "2026-12-14T23:00:00.000Z",
     "source_docs": [
@@ -217,15 +222,16 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:4b9b30d5e560f92a09c4e4d27af5c777ca51dc4074fd049afbfc1caeab68f29d",
+    "source_fingerprint": "sha256:fe68b59b379b8808a8988b6fb6863cf7ed9048510ade3a4a79bd01cecd30eb06",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "b7178278024ad304da7df52dfd7827c302928eb372f0af5e05c76e652c80b525",
-      "plan.md": "2df101e08168e486588b7ab79216d63f959034775cbb5bda8f4eddb3870c0894",
-      "tasks.md": "de24fac4e1291f8ff293c269db93aa91e758f607fd4bd908c196513cee1d04c0",
-      "decision-record.md": "08e471a826ea08f01a28da6afaaea05a210a0e116347373ca303e49d2360cc7d",
-      "implementation-summary.md": "990d6c6e7b8bf790724010b29b4c92ad694936a35fded538e897ad5929cdbe73"
+      "spec.md": "8e111789905842f27739cc152a2b07ed0f461f17e9db619ec0434da7de66e9a8",
+      "plan.md": "ce212247cfadee2c91aab0891e8bedd3b77e382dcdaa55a1ecda2665741fd0c0",
+      "tasks.md": "926e8a51a5ee6f8dad5839269c8e1981d25ec4cad6bfdb153f78eeafdc6b98a9",
+      "decision-record.md": "7940910ce7a1f613b1f9a10bc7804dbd99fc4b4659692b10a1b84f47da9eae2b",
+      "implementation-summary.md": "ba90cf9b57096256fee108fe86060d106ac882d14803dabf0563cbd8379cd0ef"
     },
+    "last_active_child_id": null,
     "last_active_at": null
   }
 }

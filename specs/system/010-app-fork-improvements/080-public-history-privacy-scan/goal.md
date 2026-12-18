@@ -11,19 +11,22 @@ contextType: "planning"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/080-public-history-privacy-scan"
-    last_updated_at: "2026-12-16T05:10:00Z"
-    last_updated_by: "create-goal-auto"
-    recent_action: "Authored the durable directive"
-    next_safe_action: "Execute against the completion criteria"
+    last_updated_at: "2026-12-18T21:00:00Z"
+    last_updated_by: "recd-lane"
+    recent_action: "Closed on the fresh history, fresh-tree scan recorded"
+    next_safe_action: "None in this packet"
     blockers: []
-    key_files: []
+    key_files:
+      - "fresh-tree-scan.md"
+      - "scripts/done-check.sh"
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
-      session_id: "create-goal-2026-12-16"
+      session_id: "recd-lane-2026-12-18"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
-    answered_questions: []
+    answered_questions:
+      - "Q004 decided 2026-12-18: close on the fresh history, the rewrite not needed"
 ---
 # Goal: Public history privacy scan
 
@@ -57,13 +60,15 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `spec.md` records the repository as already PUBLIC since 2026-12-02 with earlier private content redacted and known leads named by commit id and role only, `W/sanitized-report.md` holds counts, commit ids, categories and role placeholders only for secret, email, person, meeting, path and asset hits in the shape of `specs/system/privacy-scan.md` sections 1 to 6 plus history columns, and `W/leak-check.txt` records zero matches for blocklist terms, email patterns, secret patterns and local home paths across the report and packet files
-- [ ] `W/baseline.txt` and `W/after-state.txt` record matching values for `git status --porcelain`, `git rev-parse HEAD`, `git branch -a`, `git tag -l` and remote refs, and all raw scan output and the run-time blocklist in `W/blocklist/` live outside the repository with no blocklist or raw hit file under it
-- [ ] `W/tool-check.txt` shows the chosen read-only gitleaks or trufflehog command finding a synthetic fake secret in a temporary clone, `W/secrets-summary.txt` records its exit status, rule ids, counts and commit ids with no secret value, and `W/rotation.txt` marks any live secret rotated through its provider first with no value copied
-- [ ] `W/email-summary.txt`, `W/name-summary.txt` and `W/path-summary.txt` record counts and commit ids from a blocklist built at run time from `/Applications/Muesli.app/Contents/MacOS/muesli-cli speakers people` and `muesli-cli meetings list` into temp files outside the repository, and account for known leads `aa87809`, `fad49d6` and the older `references/history-and-open-items.md` meeting titles with no raw names or titles
-- [ ] `W/triage.tsv` gives every finding one class of private, harmless or operator review, classes public GitHub handles and `example.com` fixtures harmless and personal email addresses outside GitHub noreply private, and borderline rows name the dated Q5 answer
-- [ ] `W/decision-brief.md` names options (a) accept, (b) rewrite with `git filter-repo` or BFG and (c) archive and start a fresh public repository under Skilled Transcriber with impact, force push, clone and fork effect, GitHub cached-view support request, rollback and verification, recommends (c) with reasons, names DeepSeek for scanning and the operator for the decision, notes the AI Systems mirror as a separate decision, and `spec.md` section 11 records Q1 to Q9 with dated Q5 and Q6 answers; no rewrite, archive, delete, visibility change or new repository runs before the operator's go-ahead
-- [ ] `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system/010-app-fork-improvements/080-public-history-privacy-scan --strict` prints `RESULT: PASSED`, every `acceptance-criteria.md` row is `Met`, `Waived` or `Superseded`, `W/handoff.txt` names 078 Q5, 079 release ordering and the chosen option with its date, and the closing `/local-skilled-alignment` report-only run is recorded with its report path in `implementation-summary.md`
+- [x] `spec.md` records the repository as already PUBLIC since 2026-12-02 with earlier private content redacted and known leads named by commit id and role only, `W/sanitized-report.md` holds counts, commit ids, categories and role placeholders only for secret, email, person, meeting, path and asset hits in the shape of `specs/system/privacy-scan.md` sections 1 to 6 plus history columns, and `W/leak-check.txt` records zero matches for blocklist terms, email patterns, secret patterns and local home paths across the report and packet files. At closure the tracked sanitized record is `fresh-tree-scan.md` and the 2026-12-16 `W/` work files are not in the fresh history (ADR-006)
+- [x] `W/baseline.txt` and `W/after-state.txt` record matching values for `git status --porcelain`, `git rev-parse HEAD`, `git branch -a`, `git tag -l` and remote refs, and all raw scan output and the run-time blocklist in `W/blocklist/` live outside the repository with no blocklist or raw hit file under it. At closure the read-only fresh-tree scan in `fresh-tree-scan.md` and the done-check prove the same boundary on the fresh history (ADR-005 and ADR-006)
+- [x] `W/tool-check.txt` shows the chosen read-only gitleaks or trufflehog command finding a synthetic fake secret in a temporary clone, `W/secrets-summary.txt` records its exit status, rule ids, counts and commit ids with no secret value, and `W/rotation.txt` marks any live secret rotated through its provider first with no value copied. At closure the fresh-tree scan records gitleaks 8.30.1 with `GITLEAKS_TOTAL 0` and no live secret
+- [x] `W/email-summary.txt`, `W/name-summary.txt` and `W/path-summary.txt` record counts and commit ids from a blocklist built at run time from the installed CLI `speakers people` and `meetings list` into temp files outside the repository, and account for known leads `aa87809`, `fad49d6` and the older `references/history-and-open-items.md` meeting titles with no raw names or titles. At closure `fresh-tree-scan.md` records the 29-term blocklist counts, 19 address matches in 5 files, 17 home-path matches in 11 files and the unreachable pre-restart commits
+- [x] `W/triage.tsv` gives every finding one class of private, harmless or operator review, classes public GitHub handles and `example.com` fixtures harmless and personal email addresses outside GitHub noreply private, and borderline rows name the dated Q5 answer. At closure the triage classes are recorded in `fresh-tree-scan.md` with operator items in `implementation-summary.md`
+- [x] `W/decision-brief.md` names options (a) accept, (b) rewrite with `git filter-repo` or BFG and (c) archive and start a fresh public repository under Skilled Transcriber with impact, force push, clone and fork effect, GitHub cached-view support request, rollback and verification, recommends (c) with reasons, names DeepSeek for scanning and the operator for the decision, notes the AI Systems mirror as a separate decision, and `spec.md` section 11 records Q1 to Q9 with dated Q5 and Q6 answers. No rewrite, archive, delete, visibility change or new repository runs before the operator's go-ahead. At closure Q004 closed the option (b) rewrite as moot after the repository restart gave the public repo fresh history (ADR-004)
+- [x] `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system/010-app-fork-improvements/080-public-history-privacy-scan --strict` prints `RESULT: PASSED`, every `acceptance-criteria.md` row is `Met`, `Waived` or `Superseded`, `W/handoff.txt` names 078 Q5, 079 release ordering and the chosen option with its date, and the closing `/local-skilled-alignment` report-only run is recorded with its report path in `implementation-summary.md`. At closure the strict validation passes, the acceptance rows are closed and the 2026-12-16 alignment path stays recorded as historical
+
+Closure note, 2026-12-18 (recD lane): the packet closes as Done on the fresh public history by operator decision Q004 in `decision-record.md`. The criteria above were met by the 2026-12-16 scan run and its work products in the git-ignored `scratch/` folder, which are not part of the fresh history. The tracked closure proof is `fresh-tree-scan.md` (ADR-006), including the seven colleague first names from `aa87809` (four match 0 files, three match 40 files in triage classes), the adapted `scripts/done-check.sh` (ADR-005) and the closure of the option (b) rewrite as moot after the repository restart gave the public repo fresh history (ADR-004). Operator items remain listed in `implementation-summary.md`.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -80,6 +85,7 @@ and findings belong here.
 | Item | State | Evidence |
 |------|-------|----------|
 | Goal authored | Done | `create-goal-auto.yaml` run 2026-12-16 with operation `child`, from this packet's `spec.md`, `plan.md`, `tasks.md`, `checklist.md`, `acceptance-criteria.md` and the operator runbook `../wednesday-queue.md` |
+| Closure on the fresh history | Done | Closed 2026-12-18 in the recD lane by operator decision Q004 (`decision-record.md` ADR-004 to ADR-006). The fresh-tree scan is in `fresh-tree-scan.md`, the done-check is adapted to the fresh history and `validate.sh --strict` prints `RESULT: PASSED` |
 
 ### Deviations and findings
 

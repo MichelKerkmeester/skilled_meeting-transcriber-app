@@ -9,7 +9,7 @@ contextType: "general"
 
 # Checklist: public-history-privacy-scan
 
-One line per thing that had to be true. A line is only ticked when the command or manual check beside it ran and its output was read. The scan of 2026-12-16 closed every line.
+One line per thing that had to be true. A line is only ticked when the command or manual check beside it ran and its output was read. The scan of 2026-12-16 closed every line below. Closed on 2026-12-18 in the recD lane on the fresh public history: the fresh-tree scan in `fresh-tree-scan.md` proves the tracked tree, the history root, the unreachable pre-restart commits and the public commit header forms, and the adapted `scripts/done-check.sh` recomputes it (`decision-record.md` ADR-004 to ADR-006). The 2026-12-16 work products stayed in the git-ignored `scratch/` folder and are not in the fresh history.
 
 ## Facts and urgency
 
@@ -43,3 +43,12 @@ One line per thing that had to be true. A line is only ticked when the command o
 - [x] DeepSeek is named scanning owner and the operator is named decision owner.
 - [x] `validate.sh <folder> --strict` prints `RESULT: PASSED` for this packet.
 - [x] No em dash appears in any file of this packet.
+
+## Closure on the fresh history (2026-12-18)
+
+- [x] Option (b) is closed as moot after the repository restart gave the public repo fresh history, and nothing is rewritten or pushed (ADR-004).
+- [x] One fresh private-term scan of the 4041 tracked files at the closure head `4e1192f5` is recorded in `fresh-tree-scan.md` with counts, paths and triage classes only and no raw matched value (ADR-006).
+- [x] The seven colleague first names from `aa87809` were re-derived privately and matched over the tracked tree: four names match 0 files, three names match 40 files (18 text and 22 binary), with the two tracked docs marked operator review.
+- [x] The pre-restart commits `aa87809` and `fad49d6` are unreachable from every ref, the root is `7a448893`, the publish commit is `6ebeae95` and `HISTORY_EMAIL_NONFIXTURE` is 0.
+- [x] `scripts/done-check.sh` is adapted to the fresh history with no `origin/main` Spec-trailer lookup and prints `RESULT: PASS` on the closure commit (ADR-005).
+- [x] `validate.sh <folder> --strict` prints `RESULT: PASSED` on 2026-12-18.
