@@ -1264,7 +1264,11 @@ struct MeetingsView: View {
             return meetingSections(meeting, title: card.title)
         }
         if let event = card.event {
-            return [MuesliActionSection(id: "event", title: card.title, actions: eventActions(event))]
+            var sections = eventSections(event)
+            if !sections.isEmpty {
+                sections[0] = MuesliActionSection(id: sections[0].id, title: card.title, actions: sections[0].actions)
+            }
+            return sections
         }
         return []
     }
@@ -1334,7 +1338,7 @@ struct MeetingsView: View {
         if let meeting = context.selectedMeeting {
             sections.append(contentsOf: meetingSections(meeting))
         } else if let event = context.selectedEvent {
-            sections.append(MuesliActionSection(id: "event", title: event.title, actions: eventActions(event)))
+            sections.append(contentsOf: eventSections(event))
         }
         sections.append(MuesliActionSection(id: "view", title: "View", actions: viewActions()))
         sections.append(MuesliActionSection(id: "screen", title: "Meetings", actions: screenActions()))
@@ -1428,7 +1432,7 @@ struct MeetingsView: View {
             renameText = meeting.title
             renameTarget = meeting
         })
-        actions.append(MuesliAction(id: "move", title: "Move to folder…", symbol: "folder",
+        actions.append(MuesliAction(id: "move", title: "Move to folder", symbol: "folder",
                                     shortcut: MeetingsBottomEdge.moveShortcut,
                                     children: folderSections(selected: meeting.folderID) { folderID, name in
             controller.moveMeeting(id: meeting.id, toFolder: folderID)
@@ -1437,6 +1441,10 @@ struct MeetingsView: View {
             newFolderName = ""
             newFolderTarget = meeting
         }))
+        actions.append(MuesliAction(id: "edit-people", title: "Edit people…", symbol: "person.2",
+                                    shortcut: MeetingDetailShortcuts.people) {
+            controller.showMeetingDocument(id: meeting.id)
+        })
         actions.append(MuesliAction(id: "delete", title: "Delete meeting…", symbol: "trash",
                                     shortcut: MeetingsBottomEdge.deleteShortcut, role: .destructive,
                                     isEnabled: controller.canDeleteMeeting(meeting)) { deleteTarget = meeting })
@@ -1454,47 +1462,57 @@ struct MeetingsView: View {
         return true
     }
 
-    private func eventActions(_ event: UnifiedCalendarEvent) -> [MuesliAction] {
-        var actions: [MuesliAction] = []
+    /// A calendar event's actions in sections: the join rows and capture mode under the event
+    /// title, Add to meetings and Add to folder, then Hide from Today apart.
+    private func eventSections(_ event: UnifiedCalendarEvent) -> [MuesliActionSection] {
+        var joinActions: [MuesliAction] = []
         let primary = eventPrimary(event)
         if let meetingURL = event.meetingURL {
             if case .join(let armed) = primary {
-                actions.append(MuesliAction(id: "join-armed", title: armed.buttonLabel, symbol: armed.symbolName,
-                                            shortcut: .returnKey) { performJoinAction(armed, for: event, meetingURL: meetingURL) })
+                joinActions.append(MuesliAction(id: "join-armed", title: armed.buttonLabel, symbol: armed.symbolName,
+                                                shortcut: .returnKey) { performJoinAction(armed, for: event, meetingURL: meetingURL) })
             }
             let alternatives = TodayEventPrimary.alternatives(hasMeetingURL: true,
                                                               joinDefault: appState.config.meetingJoinDefaultAction,
                                                               isRecordingBusy: isRecordingBusy)
             for alternative in alternatives {
-                actions.append(MuesliAction(id: "join-\(alternative.buttonLabel)", title: alternative.buttonLabel,
-                                            symbol: alternative.symbolName) {
+                joinActions.append(MuesliAction(id: "join-\(alternative.buttonLabel)", title: alternative.buttonLabel,
+                                                symbol: alternative.symbolName) {
                     performJoinAction(alternative, for: event, meetingURL: meetingURL)
                 })
             }
         }
         let mode = eventCaptureMode(event)
-        actions.append(MuesliAction(id: "capture-mode", title: MeetingCaptureModeControl.switchTitle(from: mode),
-                                    symbol: MeetingCaptureModeControl.symbol(for: mode.toggled),
-                                    shortcut: MeetingsBottomEdge.captureModeShortcut) {
+        joinActions.append(MuesliAction(id: "capture-mode", title: MeetingCaptureModeControl.switchTitle(from: mode),
+                                        symbol: MeetingCaptureModeControl.symbol(for: mode.toggled),
+                                        shortcut: MeetingsBottomEdge.captureModeShortcut) {
             setCaptureMode(mode.toggled, for: event)
         })
-        actions.append(MuesliAction(id: "add", title: "Add to meetings", symbol: "plus.square",
-                                    shortcut: primary == .addToMeetings ? .returnKey : nil) {
-            controller.createMeetingFromCalendarEvent(event, folderID: nil)
-            showToast("Added \(event.title)")
-        })
+        var addActions: [MuesliAction] = [
+            MuesliAction(id: "add", title: "Add to meetings", symbol: "plus.square",
+                         shortcut: primary == .addToMeetings ? .returnKey : nil) {
+                controller.createMeetingFromCalendarEvent(event, folderID: nil)
+                showToast("Added \(event.title)")
+            },
+        ]
         if !appState.folders.isEmpty {
-            actions.append(MuesliAction(id: "add-folder", title: "Add to folder…", symbol: "folder.badge.plus",
-                                        shortcut: MeetingsBottomEdge.moveShortcut,
-                                        children: folderSections(selected: nil, includesUnfiled: false) { folderID, name in
+            addActions.append(MuesliAction(id: "add-folder", title: "Add to folder", symbol: "folder.badge.plus",
+                                           shortcut: MeetingsBottomEdge.moveShortcut,
+                                           children: folderSections(selected: nil, includesUnfiled: false) { folderID, name in
                 controller.createMeetingFromCalendarEvent(event, folderID: folderID)
                 showToast("Added to \(name)")
             }))
         }
-        actions.append(MuesliAction(id: "hide", title: "Hide from Today", symbol: "eye.slash") {
-            MuesliMotion.perform(.easeOut(duration: 0.2)) { controller.hideCalendarEvent(event) }
-        })
-        return actions
+        let hideActions = [
+            MuesliAction(id: "hide", title: "Hide from Today", symbol: "eye.slash") {
+                MuesliMotion.perform(.easeOut(duration: 0.2)) { controller.hideCalendarEvent(event) }
+            },
+        ]
+        return [
+            MuesliActionSection(id: "event", title: event.title, actions: joinActions),
+            MuesliActionSection(id: "event-add", actions: addActions),
+            MuesliActionSection(id: "event-hide", actions: hideActions),
+        ]
     }
 
     private func screenActions() -> [MuesliAction] {

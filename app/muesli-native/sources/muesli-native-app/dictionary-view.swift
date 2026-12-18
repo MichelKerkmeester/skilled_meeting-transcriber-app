@@ -829,10 +829,15 @@ struct DictionaryView: View {
             sections.append(MuesliActionSection(id: "marked", title: "\(marked.count) selected",
                                                 actions: markedActions(marked, cursor: item, shown: shown)))
         } else if let item {
-            sections.append(MuesliActionSection(id: "word", title: item.word, actions: itemActions(item)))
+            let actions = itemActions(item)
+            sections.append(MuesliActionSection(id: "word", title: item.word,
+                                                actions: actions.filter { $0.role != .destructive }))
+            let destructive = actions.filter { $0.role == .destructive }
+            if !destructive.isEmpty {
+                sections.append(MuesliActionSection(id: "word-delete", actions: destructive))
+            }
         }
-        sections.append(MuesliActionSection(id: "screen", title: "Dictionary",
-                                            actions: screenActions(hasWords: !words.isEmpty, shown: shown, marked: marked)))
+        sections.append(contentsOf: screenSections(hasWords: !words.isEmpty, shown: shown, marked: marked))
         return sections
     }
 
@@ -840,11 +845,12 @@ struct DictionaryView: View {
         let selected = current.flatMap(DictionaryThresholdPreset.matches)
         return [MuesliActionSection(id: "threshold-presets", actions: DictionaryThresholdPreset.allCases.map { preset in
             MuesliAction(id: "threshold-\(preset.id)", title: preset.title,
-                         symbol: preset == selected ? "checkmark" : "gauge.with.dots.needle.50percent") {
+                         symbol: "gauge.with.dots.needle.50percent",
+                         mark: preset == selected ? .on : .off) {
                 apply(preset.value)
                 showToast("Threshold set to \(preset.name), \(DictionaryListLogic.percentLabel(preset.value))")
             }
-        })]
+        }, kind: .radio)]
     }
 
     /// The panel actions of one word, offered again on a right click.
@@ -857,13 +863,13 @@ struct DictionaryView: View {
             MuesliAction(id: "edit", title: "Edit word", symbol: "pencil") {
                 focusCell(DictionaryCell(row: word.id, column: .word))
             },
-            MuesliAction(id: "threshold", title: "Set threshold…", symbol: "gauge.with.dots.needle.50percent",
-                         shortcut: DictionaryShortcuts.threshold, children: threshold),
             MuesliAction(id: "tags", title: "Edit tags…", symbol: "tag", shortcut: DictionaryShortcuts.tags) {
                 selection = word.id
                 tagEditorTarget = word.id
             },
         ] + tagActions(for: word) + [
+            MuesliAction(id: "threshold", title: "Set threshold", symbol: "gauge.with.dots.needle.50percent",
+                         shortcut: DictionaryShortcuts.threshold, children: threshold),
             MuesliAction(id: "duplicate", title: "Duplicate", symbol: "plus.square.on.square", shortcut: DictionaryShortcuts.duplicate) {
                 guard let copyID = controller.duplicateCustomWord(id: word.id) else { return }
                 duplicateID = copyID
@@ -955,10 +961,11 @@ struct DictionaryView: View {
         return actions
     }
 
-    /// The scope chip's choices again, as panel pages, so filters and sort stay one key away.
+    /// The scope chip's choices again, as panel pages, so filters and sort stay one key away:
+    /// Show, Tag, Threshold, Sort, in that order.
     private func filterActions(tagCounts: [DictionaryTagCount]) -> [MuesliAction] {
         func option(_ id: String, _ title: String, on: Bool, set: @escaping () -> Void) -> MuesliAction {
-            MuesliAction(id: id, title: title, symbol: on ? "checkmark" : "circle", isChosen: on, perform: set)
+            MuesliAction(id: id, title: title, symbol: "circle", mark: on ? .on : .off, perform: set)
         }
         let shownTag = DictionaryBrowser.displayedTagFilter(browser.query.tag, tagCounts: tagCounts)
         var tags = [
@@ -970,28 +977,22 @@ struct DictionaryView: View {
                 browser.query.tag = .tag(entry.tag)
             }
         }
-        func filterSection(_ title: String, choices: () -> [MuesliAction]) -> MuesliActionSection {
-            MuesliActionSection(id: title, title: title, actions: choices())
-        }
-        let show = filterSection("Show") {
-            DictionaryReplacementFilter.allCases.map { filter in
-                option("show-\(filter.id)", filter.title, on: browser.query.replacement == filter) {
-                    browser.query.replacement = filter
-                }
-            }
-        }
-        let threshold = filterSection("Threshold") {
-            DictionaryThresholdFilter.allCases.map { filter in
-                option("filter-threshold-\(filter.id)", filter.title, on: browser.query.threshold == filter) {
-                    browser.query.threshold = filter
-                }
-            }
-        }
         return [
-            MuesliAction(id: "show", title: "Show", symbol: "line.3.horizontal.decrease", children: [show]),
-            MuesliAction(id: "filter-threshold", title: "Threshold", symbol: "gauge.with.dots.needle.50percent",
-                         children: [threshold]),
-            MuesliAction(id: "filter-tag", title: "Tag", symbol: "tag", children: [filterSection("Tag") { tags }]),
+            MuesliAction(id: "show", title: "Show", symbol: "line.3.horizontal.decrease", children: [
+                MuesliActionSection(id: "show-options", actions: DictionaryReplacementFilter.allCases.map { filter in
+                    option("show-\(filter.id)", filter.title, on: browser.query.replacement == filter) { browser.query.replacement = filter }
+                }, kind: .radio),
+            ]),
+            MuesliAction(id: "filter-tag", title: "Tag", symbol: "tag", children: [
+                MuesliActionSection(id: "tag-options", actions: tags, kind: .radio),
+            ]),
+            MuesliAction(id: "filter-threshold", title: "Threshold", symbol: "gauge.with.dots.needle.50percent", children: [
+                MuesliActionSection(id: "threshold-options", actions: DictionaryThresholdFilter.allCases.map { filter in
+                    option("filter-threshold-\(filter.id)", filter.title, on: browser.query.threshold == filter) {
+                        browser.query.threshold = filter
+                    }
+                }, kind: .radio),
+            ]),
             MuesliAction(id: "sort", title: "Sort", symbol: "arrow.up.arrow.down", children: sortChip(compact: false).sections),
         ]
     }
@@ -1005,11 +1006,21 @@ struct DictionaryView: View {
         }
     }
 
-    private func screenActions(hasWords: Bool, shown: [UUID], marked: Set<UUID>) -> [MuesliAction] {
+    private func screenSections(hasWords: Bool, shown: [UUID], marked: Set<UUID>) -> [MuesliActionSection] {
         let busy = appState.dictionaryFileOperation != nil
         let suggestionsOn = appState.config.enableDictionaryCorrectionPrompts
-        var actions = [
+        let tagCounts = DictionaryBrowser.tagCounts(in: appState.config.customWords)
+        var main: [MuesliAction] = [
             MuesliAction(id: "add", title: "Add word", symbol: "plus", shortcut: DictionaryShortcuts.add, perform: startAdding),
+        ]
+        main.append(contentsOf: filterActions(tagCounts: tagCounts))
+        if marked.isEmpty {
+            main.append(selectAllAction(shown))
+        }
+        if DictionaryListLogic.hasFilters(browser.query) {
+            main.append(clearFiltersAction)
+        }
+        let files: [MuesliAction] = [
             MuesliAction(id: "import", title: "Import dictionary…", symbol: "square.and.arrow.down",
                          shortcut: DictionaryShortcuts.importFile, isEnabled: !busy, perform: importDictionary),
             MuesliAction(id: "export", title: "Export dictionary…", symbol: "square.and.arrow.up",
@@ -1018,14 +1029,11 @@ struct DictionaryView: View {
                          symbol: "text.badge.checkmark") {
                 handleDictionaryCorrectionPromptsToggle(!suggestionsOn)
             },
-        ] + filterActions(tagCounts: DictionaryBrowser.tagCounts(in: appState.config.customWords))
-        if marked.isEmpty {
-            actions.insert(selectAllAction(shown), at: 1)
-        }
-        if DictionaryListLogic.hasFilters(browser.query) {
-            actions.append(clearFiltersAction)
-        }
-        return actions
+        ]
+        return [
+            MuesliActionSection(id: "screen", title: "Dictionary", actions: main),
+            MuesliActionSection(id: "dictionary-files", actions: files),
+        ]
     }
 
     private var clearFiltersAction: MuesliAction {

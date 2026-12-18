@@ -615,15 +615,27 @@ struct PeopleView: View {
 
     private func actionSections(_ item: PeopleListItem?) -> [MuesliActionSection] {
         var sections: [MuesliActionSection] = []
+        func appendRowSection(id: String, title: String, actions: [MuesliAction]) {
+            let normal = actions.filter { $0.role != .destructive }
+            let destructive = actions.filter { $0.role == .destructive }
+            if !normal.isEmpty { sections.append(MuesliActionSection(id: id, title: title, actions: normal)) }
+            if !destructive.isEmpty { sections.append(MuesliActionSection(id: id + "-delete", actions: destructive)) }
+        }
         switch item {
         case .person(let person):
-            sections.append(MuesliActionSection(id: "person", title: person.displayName, actions: itemActions(.person(person))))
+            appendRowSection(id: "person", title: person.displayName, actions: itemActions(.person(person)))
         case .voice(let voice):
-            sections.append(MuesliActionSection(id: "voice", title: voice.speakerLabel, actions: itemActions(.voice(voice))))
+            appendRowSection(id: "voice", title: voice.speakerLabel, actions: itemActions(.voice(voice)))
         case nil:
             break
         }
-        sections.append(MuesliActionSection(id: "screen", title: "People", actions: screenActions()))
+        let screen = screenActions()
+        let normalScreen = screen.filter { $0.role != .destructive }
+        let destructiveScreen = screen.filter { $0.role == .destructive }
+        sections.append(MuesliActionSection(id: "screen", title: "People", actions: normalScreen))
+        if !destructiveScreen.isEmpty {
+            sections.append(MuesliActionSection(id: "people-delete", actions: destructiveScreen))
+        }
         return sections
     }
 
@@ -648,7 +660,7 @@ struct PeopleView: View {
             let candidates = isSelected ? model.mergeCandidates : []
             let isPlaying = isPlaying(item)
             var actions = [
-                MuesliAction(id: "rename", title: "Edit name",
+                MuesliAction(id: "rename", title: "Rename…",
                              symbol: "pencil", shortcut: PeopleShortcuts.rename) {
                     beginRename(person)
                 },

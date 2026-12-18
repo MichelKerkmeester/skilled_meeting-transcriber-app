@@ -639,7 +639,7 @@ struct MeetingChatView: View {
                             .muesliItemContextMenu(
                                 itemID: "chat-history-\(session.id.uuidString)",
                                 title: session.title,
-                                sections: [MuesliActionSection(id: "chat", title: session.title, actions: historyActions(session))],
+                                sections: historyActions(session),
                                 isEnabled: pending == nil,
                                 onSelect: { coordinator.selectChat(id: session.id) }
                             )
@@ -649,16 +649,20 @@ struct MeetingChatView: View {
         }.frame(maxWidth: .infinity).background(MuesliTheme.backgroundDeep.opacity(MuesliTheme.opacityStrong))
     }
 
-    private func historyActions(_ session: MeetingChatSession) -> [MuesliAction] {
+    private func historyActions(_ session: MeetingChatSession) -> [MuesliActionSection] {
         let pending = coordinator.pendingChatMutations[session.id]
         return [
-            MuesliAction(id: "rename", title: "Rename", symbol: "pencil", isEnabled: pending == nil) {
-                renamingChat = session.id
-                newTitle = session.title
-            },
-            MuesliAction(id: "delete", title: "Delete", symbol: "trash", role: .destructive, isEnabled: pending == nil) {
-                deletingChat = session.id
-            },
+            MuesliActionSection(id: "chat", title: session.title, actions: [
+                MuesliAction(id: "rename", title: "Rename…", symbol: "pencil", isEnabled: pending == nil) {
+                    renamingChat = session.id
+                    newTitle = session.title
+                },
+            ]),
+            MuesliActionSection(id: "chat-delete", actions: [
+                MuesliAction(id: "delete", title: "Delete chat…", symbol: "trash", role: .destructive, isEnabled: pending == nil) {
+                    deletingChat = session.id
+                },
+            ]),
         ]
     }
 
@@ -815,16 +819,15 @@ struct MeetingChatView: View {
     }
 
     private func skillActions(_ skill: MuesliHistoryTask) -> [MuesliAction] {
-        var actions = [
-            MuesliAction(id: "duplicate", title: "Duplicate…", symbol: "plus.square.on.square") {
-                editSkill(skill, duplicate: true)
-            },
-        ]
+        var actions: [MuesliAction] = []
         if skill.personal {
             actions.append(MuesliAction(id: "edit", title: "Edit…", symbol: "pencil") {
                 editSkill(skill, duplicate: false)
             })
         }
+        actions.append(MuesliAction(id: "duplicate", title: "Duplicate…", symbol: "plus.square.on.square") {
+            editSkill(skill, duplicate: true)
+        })
         return actions
     }
 

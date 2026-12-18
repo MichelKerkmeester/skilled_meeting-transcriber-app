@@ -573,7 +573,7 @@ struct ChatHistorySidebar: View {
         .muesliItemContextMenu(
             itemID: ChatIndexLogic.itemID(chat.id),
             title: chat.title,
-            sections: [MuesliActionSection(id: "chat", title: chat.title, actions: chatActions(chat))],
+            sections: chatActionSections(chat),
             isEnabled: pending == nil,
             onSelect: { index.selection = ChatIndexLogic.itemID(chat.id) },
             onClose: { indexSearchFocused = true }
@@ -596,7 +596,7 @@ struct ChatHistorySidebar: View {
 
     private func indexActions(_ chat: MeetingChatSession?) -> [MuesliActionSection] {
         var sections: [MuesliActionSection] = []
-        if let chat { sections.append(MuesliActionSection(id: "chat", title: chat.title, actions: chatActions(chat))) }
+        if let chat { sections.append(contentsOf: chatActionSections(chat)) }
         sections.append(MuesliActionSection(id: "screen", title: "Chat", actions: [
             MuesliAction(id: "new-chat", title: "New chat", symbol: "square.and.pencil") {
                 startNewChat()
@@ -611,21 +611,26 @@ struct ChatHistorySidebar: View {
         return sections
     }
 
-    private func chatActions(_ chat: MeetingChatSession) -> [MuesliAction] {
+    /// One chat's actions: Open chat and Rename…, then Delete chat… alone in its own last group.
+    private func chatActionSections(_ chat: MeetingChatSession) -> [MuesliActionSection] {
         let idle = coordinator.pendingChatMutations[chat.id] == nil && !coordinator.isBusy
         return [
-            MuesliAction(id: "open", title: "Open chat", symbol: "bubble.left.and.bubble.right", shortcut: ChatIndexShortcuts.open,
-                         isEnabled: idle) { openIndexChat(chat) },
-            MuesliAction(id: "rename", title: "Rename…", symbol: "pencil", shortcut: ChatIndexShortcuts.rename, isEnabled: idle) {
-                index.panel.close()
-                newTitle = chat.title
-                renamingChat = chat.id
-            },
-            MuesliAction(id: "delete", title: "Delete chat…", symbol: "trash", shortcut: ChatIndexShortcuts.delete,
-                         role: .destructive, isEnabled: idle) {
-                index.panel.close()
-                deletingChat = chat.id
-            },
+            MuesliActionSection(id: "chat", title: chat.title, actions: [
+                MuesliAction(id: "open", title: "Open chat", symbol: "bubble.left.and.bubble.right", shortcut: ChatIndexShortcuts.open,
+                             isEnabled: idle) { openIndexChat(chat) },
+                MuesliAction(id: "rename", title: "Rename…", symbol: "pencil", shortcut: ChatIndexShortcuts.rename, isEnabled: idle) {
+                    index.panel.close()
+                    newTitle = chat.title
+                    renamingChat = chat.id
+                },
+            ]),
+            MuesliActionSection(id: "chat-delete", actions: [
+                MuesliAction(id: "delete", title: "Delete chat…", symbol: "trash", shortcut: ChatIndexShortcuts.delete,
+                             role: .destructive, isEnabled: idle) {
+                    index.panel.close()
+                    deletingChat = chat.id
+                },
+            ]),
         ]
     }
 

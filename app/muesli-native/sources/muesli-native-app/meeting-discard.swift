@@ -146,7 +146,7 @@ enum MeetingsMeetingActionLayout {
             sections.append(Section(id: "recording",
                                     actionIDs: ["stop", "pause"] + (hasCaptureMode ? ["capture-mode"] : [])))
         }
-        sections.append(Section(id: "organize", actionIDs: ["rename", "move"]))
+        sections.append(Section(id: "organize", actionIDs: ["rename", "move", "edit-people"]))
         var destructive: [String] = []
         if isLive {
             destructive.append("discard")

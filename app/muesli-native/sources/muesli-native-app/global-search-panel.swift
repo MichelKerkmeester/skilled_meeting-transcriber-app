@@ -789,18 +789,20 @@ struct GlobalSearchPanel: View {
         var filters = [
             MuesliAction(id: "scope", title: GlobalSearchActionLogic.scopeTitle,
                          symbol: "line.3.horizontal.decrease.circle",
-                         children: [MuesliActionSection(id: "scopes", actions: GlobalSearchActionLogic.scopes(context).map(action))]),
+                         children: [MuesliActionSection(id: "scopes", actions: GlobalSearchActionLogic.scopes(context).map(action),
+                                                        kind: .radio)]),
         ]
+        let periods = GlobalSearchActionLogic.periods(context)
+        if !periods.isEmpty {
+            filters.append(MuesliAction(id: "period", title: GlobalSearchActionLogic.periodTitle, symbol: "calendar",
+                                        children: [MuesliActionSection(id: "periods", actions: periods.map(action),
+                                                                       kind: .radio)]))
+        }
         if !context.showsPeopleList {
             filters.append(MuesliAction(id: "app-filter", title: GlobalSearchActionLogic.appFilterTitle, symbol: "app.badge") {
                 showsAppFilter = true
                 appFilterFocused = true
             })
-        }
-        let periods = GlobalSearchActionLogic.periods(context)
-        if !periods.isEmpty {
-            filters.append(MuesliAction(id: "period", title: GlobalSearchActionLogic.periodTitle, symbol: "calendar",
-                                        children: [MuesliActionSection(id: "periods", actions: periods.map(action))]))
         }
         return [
             MuesliActionSection(id: "primary", title: title,
@@ -811,7 +813,7 @@ struct GlobalSearchPanel: View {
 
     private func action(_ item: GlobalSearchActionItem) -> MuesliAction {
         MuesliAction(id: String(describing: item.id), title: item.title, symbol: item.symbol,
-                     shortcut: item.shortcut, isEnabled: item.isEnabled) { perform(item.id) }
+                     shortcut: item.shortcut, isEnabled: item.isEnabled, mark: item.mark) { perform(item.id) }
     }
 
     private func perform(_ id: GlobalSearchActionItem.ID) {

@@ -613,7 +613,7 @@ struct SidebarView: View {
 
     private func folderMenuSections(_ folder: MeetingFolder) -> [MuesliActionSection] {
         var actions = [
-            MuesliAction(id: "folder-new", title: "New Subfolder", symbol: "folder.badge.plus") {
+            MuesliAction(id: "folder-new", title: "New subfolder", symbol: "folder.badge.plus") {
                 createNewSubfolder(parentID: folder.id)
             },
             MuesliAction(id: "folder-rename", title: "Rename", symbol: "pencil") {
@@ -622,14 +622,14 @@ struct SidebarView: View {
             },
         ]
         if folder.parentID != nil {
-            actions.append(MuesliAction(id: "folder-top", title: "Move to Top Level", symbol: "arrow.up.to.line") {
+            actions.append(MuesliAction(id: "folder-top", title: "Move to top level", symbol: "arrow.up.to.line") {
                 controller.moveFolder(id: folder.id, toParent: nil)
             })
         }
         return [
             MuesliActionSection(id: "folder", title: folder.name, actions: actions),
             MuesliActionSection(id: "folder-delete", actions: [
-                MuesliAction(id: "folder-delete", title: "Delete", symbol: "trash", role: .destructive) {
+                MuesliAction(id: "folder-delete", title: "Delete folder…", symbol: "trash", role: .destructive) {
                     folderToDelete = folder
                     showDeleteConfirmation = true
                 },

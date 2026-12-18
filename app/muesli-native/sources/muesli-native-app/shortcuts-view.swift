@@ -607,18 +607,16 @@ struct ShortcutsView: View {
             }
             sections.append(MuesliActionSection(id: "shortcut", title: entry.title, actions: actions))
         }
-        var screen = [
-            MuesliAction(id: "reset-all", title: "Reset all to defaults", symbol: "arrow.counterclockwise.circle",
-                         isEnabled: !resetDisabled, perform: resetAll),
-        ]
         let config = appState.config
-        screen.append(contentsOf: optionActions(config: config, definitions: definitions))
+        var screen = optionActions(config: config, definitions: definitions)
         if let conflict = ShortcutAssignment.tableOrder.first(where: {
             ShortcutConflictLogic.note(for: $0, config: config, menu: menu) != nil
         }) {
             screen.append(MuesliAction(id: "show-conflict", title: "Show first conflict",
                                        symbol: "exclamationmark.triangle") { showRow(conflict) })
         }
+        screen.append(MuesliAction(id: "reset-all", title: "Reset all to defaults", symbol: "arrow.counterclockwise.circle",
+                                   isEnabled: !resetDisabled, perform: resetAll))
         sections.append(MuesliActionSection(id: "screen", title: "Shortcuts", actions: screen))
         return sections
     }
@@ -632,14 +630,14 @@ struct ShortcutsView: View {
             let current = config.dictationCombinationActivation.rawValue
             let choices = mode.snapshot(config: config, source: .manualUI).choices.map { choice in
                 MuesliAction(id: "recording-mode-\(choice.id)", title: choice.label,
-                             symbol: choice.id == current ? "checkmark" : "keyboard") {
+                             symbol: "keyboard", mark: choice.id == current ? .on : .off) {
                     pickRecordingMode(choice.id, setting: mode)
                 }
             }
             actions.append(MuesliAction(id: "recording-mode", title: "Recording mode", symbol: "record.circle",
                                         isEnabled: config.enablePushToTalk && idle,
                                         children: [MuesliActionSection(id: "recording-mode", title: "Recording mode",
-                                                                       actions: choices)]))
+                                                                       actions: choices, kind: .radio)]))
         }
         let handsFree = config.enableDoubleTapDictation
         actions.append(MuesliAction(id: "hands-free", title: handsFree ? "Turn off hands-free mode" : "Turn on hands-free mode",

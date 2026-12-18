@@ -258,14 +258,18 @@ struct MeetingTemplatesManagerView: View {
     }
 
     private func templateMenuSections(_ template: CustomMeetingTemplate) -> [MuesliActionSection] {
-        [MuesliActionSection(id: "template", title: template.name, actions: [
-            MuesliAction(id: "edit", title: "Edit", symbol: "pencil") {
-                beginEditingTemplate(template)
-            },
-            MuesliAction(id: "delete", title: "Delete", symbol: "trash", role: .destructive) {
-                templateToDelete = template
-            },
-        ])]
+        [
+            MuesliActionSection(id: "template", title: template.name, actions: [
+                MuesliAction(id: "edit", title: "Edit", symbol: "pencil") {
+                    beginEditingTemplate(template)
+                },
+            ]),
+            MuesliActionSection(id: "template-delete", actions: [
+                MuesliAction(id: "delete", title: "Delete…", symbol: "trash", role: .destructive) {
+                    templateToDelete = template
+                },
+            ]),
+        ]
     }
 
     @ViewBuilder

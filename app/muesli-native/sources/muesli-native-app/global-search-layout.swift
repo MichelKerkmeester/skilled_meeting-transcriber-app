@@ -224,6 +224,7 @@ struct GlobalSearchActionItem: Equatable {
     let symbol: String
     var shortcut: MuesliShortcut? = nil
     var isEnabled = true
+    var mark: MuesliActionMark = .none
 }
 
 /// Where the panel stands when the action panel opens.
@@ -239,18 +240,23 @@ struct GlobalSearchActionContext: Equatable {
 }
 
 enum GlobalSearchActionLogic {
-    static let scopeTitle = "Search in…"
-    static let periodTitle = "Date range…"
+    static let scopeTitle = "Search in"
+    static let periodTitle = "Date range"
     static let appFilterTitle = "Filter by app…"
 
-    /// The first section: what Return does, then the ways back. A preview offers its copy first.
+    /// The first section: what Return does, then copy, more meetings and the ways back. A
+    /// preview offers its copy first.
     static func primary(_ context: GlobalSearchActionContext) -> [GlobalSearchActionItem] {
         if context.isPreviewing {
-            return [
+            var items = [
                 GlobalSearchActionItem(id: .copyText, title: "Copy text", symbol: "doc.on.doc",
                                        isEnabled: context.canCopyPreview),
-                GlobalSearchActionItem(id: .backToResults, title: "Back to results", symbol: "chevron.left"),
             ]
+            if context.hasMore {
+                items.append(GlobalSearchActionItem(id: .showMore, title: "Show more meetings", symbol: "ellipsis"))
+            }
+            items.append(GlobalSearchActionItem(id: .backToResults, title: "Back to results", symbol: "chevron.left"))
+            return items
         }
         var items: [GlobalSearchActionItem] = []
         if context.showsPeopleList {
@@ -260,29 +266,32 @@ enum GlobalSearchActionLogic {
             items.append(GlobalSearchActionItem(id: .open, title: "Open", symbol: "arrow.up.right.square",
                                                 shortcut: GlobalSearchShortcuts.primary, isEnabled: context.hasSelection))
         }
-        if context.hasPerson {
-            items.append(GlobalSearchActionItem(id: .backToPeople, title: "Back to people", symbol: "chevron.left"))
+        if context.canCopyPreview {
+            items.append(GlobalSearchActionItem(id: .copyText, title: "Copy text", symbol: "doc.on.doc"))
         }
         if context.hasMore {
             items.append(GlobalSearchActionItem(id: .showMore, title: "Show more meetings", symbol: "ellipsis"))
         }
+        if context.hasPerson {
+            items.append(GlobalSearchActionItem(id: .backToPeople, title: "Back to people", symbol: "chevron.left"))
+        }
         return items
     }
 
-    /// The scope choices, the current one checked.
+    /// The scope choices with the mark column on the current one, so the row keeps its icon.
     static func scopes(_ context: GlobalSearchActionContext) -> [GlobalSearchActionItem] {
         GlobalSearchScope.options.map { scope in
-            GlobalSearchActionItem(id: .scope(scope), title: scope.label,
-                                   symbol: scope == context.scope ? "checkmark" : scope.symbol)
+            GlobalSearchActionItem(id: .scope(scope), title: scope.label, symbol: scope.symbol,
+                                   mark: scope == context.scope ? .on : .off)
         }
     }
 
-    /// The date ranges, the current one checked. The People list has none, as it had no picker.
+    /// The date ranges with the mark column on the current one. The People list has none.
     static func periods(_ context: GlobalSearchActionContext) -> [GlobalSearchActionItem] {
         guard !context.showsPeopleList || context.hasPerson else { return [] }
         return GlobalSearchPeriod.allCases.map { period in
-            GlobalSearchActionItem(id: .period(period), title: period.rawValue,
-                                   symbol: period == context.period ? "checkmark" : "calendar")
+            GlobalSearchActionItem(id: .period(period), title: period.rawValue, symbol: "calendar",
+                                   mark: period == context.period ? .on : .off)
         }
     }
 }

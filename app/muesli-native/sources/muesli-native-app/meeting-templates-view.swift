@@ -644,13 +644,13 @@ struct TemplatesPage: View {
             if isDirty {
                 actions.append(MuesliAction(id: "save", title: "Save", symbol: "checkmark") { persistDraft() })
             }
-            actions.append(MuesliAction(id: "duplicate", title: "Duplicate", symbol: "plus.square.on.square",
-                                        shortcut: TemplatesShortcuts.duplicate) { requestDuplicate(id) })
             if defaultID != id {
                 actions.append(MuesliAction(id: "set-default", title: "Set as default", symbol: "star") {
                     controller.updateDefaultMeetingTemplate(id: id)
                 })
             }
+            actions.append(MuesliAction(id: "duplicate", title: "Duplicate", symbol: "plus.square.on.square",
+                                        shortcut: TemplatesShortcuts.duplicate) { requestDuplicate(id) })
             actions.append(MuesliAction(id: "move-up", title: "Move up", symbol: "arrow.up",
                                         isEnabled: !isDirty && index != 0) {
                 moveTemplate(id: id, direction: .up)
@@ -659,12 +659,14 @@ struct TemplatesPage: View {
                                         isEnabled: !isDirty && index != customTemplates.count - 1) {
                 moveTemplate(id: id, direction: .down)
             })
-            actions.append(MuesliAction(id: "delete", title: "Delete", symbol: "trash",
-                                        shortcut: TemplatesShortcuts.delete, role: .destructive,
-                                        isEnabled: !isDirty) {
-                templateToDelete = template
-            })
             sections.append(MuesliActionSection(id: "template", title: template.name, actions: actions))
+            sections.append(MuesliActionSection(id: "template-delete", actions: [
+                MuesliAction(id: "delete", title: "Delete…", symbol: "trash",
+                             shortcut: TemplatesShortcuts.delete, role: .destructive,
+                             isEnabled: !isDirty) {
+                    templateToDelete = template
+                },
+            ]))
         } else if isNewDraft {
             sections.append(MuesliActionSection(id: "draft", title: "New template", actions: [
                 MuesliAction(id: "save", title: "Save", symbol: "checkmark") { persistDraft() },
@@ -889,7 +891,7 @@ struct TemplatesPage: View {
                 },
             ]),
             MuesliActionSection(id: "delete", actions: [
-                MuesliAction(id: "delete", title: "Delete", symbol: "trash", role: .destructive,
+                MuesliAction(id: "delete", title: "Delete…", symbol: "trash", role: .destructive,
                              isEnabled: !isDirty) {
                     templateToDelete = template
                 },

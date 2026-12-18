@@ -251,13 +251,13 @@ enum MeetingDetailActionLogic {
 
     private static func notesItems(_ state: MeetingDetailChromeState) -> [MeetingDetailActionItem] {
         guard !state.isLive else {
-            return [MeetingDetailActionItem(id: .template, title: "Change template…", symbol: "square.and.pencil",
+            return [MeetingDetailActionItem(id: .template, title: "Change template", symbol: "square.and.pencil",
                                             shortcut: MeetingDetailShortcuts.template, isEnabled: !state.isPreparing,
                                             opensPage: true)]
         }
         guard state.status != .processing else { return [] }
         var items: [MeetingDetailActionItem] = [
-            MeetingDetailActionItem(id: .export, title: "Export…", symbol: "square.and.arrow.up",
+            MeetingDetailActionItem(id: .export, title: "Export", symbol: "square.and.arrow.up",
                                     shortcut: MeetingDetailShortcuts.export, isEnabled: !state.isEditing, opensPage: true),
         ]
         if state.showsDocument && !state.isGranolaImport {
@@ -266,10 +266,10 @@ enum MeetingDetailActionLogic {
                                                  title: state.hasPendingTemplate ? "Apply template" : "Regenerate notes",
                                                  symbol: "arrow.clockwise", shortcut: MeetingDetailShortcuts.regenerate,
                                                  isEnabled: canRun))
-            items.append(MeetingDetailActionItem(id: .regenerateWith, title: "Regenerate with…", symbol: "sparkles",
+            items.append(MeetingDetailActionItem(id: .regenerateWith, title: "Regenerate with", symbol: "sparkles",
                                                  isEnabled: !state.isSummarizing && !state.isRetranscribing,
                                                  opensPage: true))
-            items.append(MeetingDetailActionItem(id: .template, title: "Change template…", symbol: "square.and.pencil",
+            items.append(MeetingDetailActionItem(id: .template, title: "Change template", symbol: "square.and.pencil",
                                                  shortcut: MeetingDetailShortcuts.template,
                                                  isEnabled: !state.isSummarizing, opensPage: true))
             if state.hasRestorableNotes && !state.isSummarizing {
@@ -278,7 +278,7 @@ enum MeetingDetailActionLogic {
             }
         }
         if state.canRetranscribe {
-            items.append(MeetingDetailActionItem(id: .retranscribe, title: "Re-transcribe…", symbol: "waveform",
+            items.append(MeetingDetailActionItem(id: .retranscribe, title: "Re-transcribe", symbol: "waveform",
                                                  isEnabled: !state.isBusy, opensPage: true))
         }
         if state.canRepairTranscript {
@@ -299,7 +299,7 @@ enum MeetingDetailActionLogic {
         // Mark holds Shift-Command-M while a recording takes notes, so Move shows no key there.
         var items = [
             MeetingDetailActionItem(id: .rename, title: "Rename…", symbol: "pencil.line"),
-            MeetingDetailActionItem(id: .move, title: "Move to folder…", symbol: "folder",
+            MeetingDetailActionItem(id: .move, title: "Move to folder", symbol: "folder",
                                     shortcut: state.isLive ? nil : MeetingDetailShortcuts.move, opensPage: true),
             MeetingDetailActionItem(id: .people, title: "Edit people…", symbol: "person.2",
                                     shortcut: MeetingDetailShortcuts.people),

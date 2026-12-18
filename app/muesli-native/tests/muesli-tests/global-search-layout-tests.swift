@@ -164,7 +164,7 @@ struct GlobalSearchActionTests {
         #expect(plain.first?.isEnabled == true)
 
         let person = GlobalSearchActionLogic.primary(.init(hasSelection: false, hasPerson: true, hasMore: true))
-        #expect(person.map(\.id) == [.open, .backToPeople, .showMore])
+        #expect(person.map(\.id) == [.open, .showMore, .backToPeople])
         #expect(person.first?.isEnabled == false)
 
         let people = GlobalSearchActionLogic.primary(.init(hasSelection: true, showsPeopleList: true))
@@ -183,12 +183,13 @@ struct GlobalSearchActionTests {
         let context = GlobalSearchActionContext(scope: .people, period: .week)
         let scopes = GlobalSearchActionLogic.scopes(context)
         #expect(scopes.count == GlobalSearchScope.options.count)
-        #expect(scopes.first { $0.id == .scope(.people) }?.symbol == "checkmark")
-        #expect(scopes.filter { $0.symbol == "checkmark" }.count == 1)
+        #expect(scopes.first { $0.id == .scope(.people) }?.mark == .on)
+        #expect(scopes.filter { $0.mark == .on }.count == 1)
+        #expect(scopes.first { $0.id == .scope(.people) }?.symbol == GlobalSearchScope.people.symbol)
 
         let periods = GlobalSearchActionLogic.periods(context)
         #expect(periods.count == GlobalSearchPeriod.allCases.count)
-        #expect(periods.first { $0.id == .period(.week) }?.symbol == "checkmark")
+        #expect(periods.first { $0.id == .period(.week) }?.mark == .on)
         #expect(GlobalSearchActionLogic.periods(.init(showsPeopleList: true)).isEmpty)
         #expect(GlobalSearchActionLogic.periods(.init(showsPeopleList: true, hasPerson: true)).count == 4)
     }

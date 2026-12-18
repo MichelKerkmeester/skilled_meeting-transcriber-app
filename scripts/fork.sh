@@ -362,6 +362,7 @@ readonly TEST_FILTERS=(
   ExportFormatTests
   DateFieldCalendarTests
   FolderSectionsTests
+  ActionCopyOrderTests
 )
 
 run_checkers() {

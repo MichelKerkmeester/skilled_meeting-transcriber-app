@@ -372,13 +372,7 @@ struct DictationsView: View {
     }
 
     private func screenActions() -> [MuesliAction] {
-        var actions = [
-            MuesliAction(id: "ask", title: "Ask about dictations", symbol: "bubble.left.and.text.bubble.right",
-                         shortcut: ActivityShortcuts.ask) {
-                list.panel.close()
-                controller.showMeetingChatWindow()
-            },
-        ]
+        var actions: [MuesliAction] = []
         if appState.config.resolvedOnboardingUseCase.includesVoiceNotes {
             let isRecording = appState.isVoiceNoteRecording
             actions.append(MuesliAction(id: "voice-note", title: isRecording ? "Stop voice note" : "Record voice note",
@@ -387,17 +381,22 @@ struct DictationsView: View {
                 controller.toggleVoiceNoteRecording()
             })
         }
+        actions.append(MuesliAction(id: "ask", title: "Ask about dictations", symbol: "bubble.left.and.text.bubble.right",
+                                    shortcut: ActivityShortcuts.ask) {
+            list.panel.close()
+            controller.showMeetingChatWindow()
+        })
         actions.append(MuesliAction(id: "range", title: "Date range", symbol: "line.3.horizontal.decrease", children: [
             MuesliActionSection(id: "range-options", actions: availableFilters.map { filter in
                 MuesliAction(id: "range-\(filter.label)", title: filter.label,
-                             symbol: selectedFilter == filter ? "checkmark" : "calendar") { applyFilter(filter) }
-            }),
+                             symbol: "calendar", mark: selectedFilter == filter ? .on : .off) { applyFilter(filter) }
+            }, kind: .radio),
         ]))
-        actions.append(MuesliAction(id: "formatting", title: "App formatting…", symbol: "textformat") {
-            controller.openDictationFormattingSettings()
-        })
         actions.append(MuesliAction(id: "insights", title: "Open insights", symbol: "chart.bar") {
             controller.openInsights(section: .words)
+        })
+        actions.append(MuesliAction(id: "formatting", title: "App formatting…", symbol: "textformat") {
+            controller.openDictationFormattingSettings()
         })
         actions.append(DashboardICloudSyncAction.make(appState: appState, controller: controller))
         return actions

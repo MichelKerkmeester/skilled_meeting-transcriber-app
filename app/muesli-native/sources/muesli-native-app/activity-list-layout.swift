@@ -250,7 +250,7 @@ enum ActivityActionLogic {
                                             isEnabled: !busy))
         }
         if case .dictation(let record) = entry, record.computerUseTrace != nil, record.source != "quil" {
-            items.append(ActivityActionItem(id: .copyTrace, title: "Copy CUA Trace", symbol: "list.bullet.clipboard"))
+            items.append(ActivityActionItem(id: .copyTrace, title: "Copy CUA trace", symbol: "list.bullet.clipboard"))
         }
         if let delete = deleteItem(for: entry) {
             items.append(delete)
