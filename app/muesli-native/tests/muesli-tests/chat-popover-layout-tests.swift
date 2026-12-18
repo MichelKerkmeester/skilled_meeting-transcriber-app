@@ -429,7 +429,7 @@ struct ChatPopoverNavigationTests {
         for needle in [
             "ChatIndexLogic.sections", "ChatIndexLogic.accessories", "ChatIndexLogic.effectiveSelection",
             "ChatIndexShortcuts.open", "ChatIndexShortcuts.rename", "ChatIndexShortcuts.delete", "ChatIndexShortcuts.ask",
-            "ActivityActionPanelOverlay", "Search chats…", "Recent", "Open chat", "Rename…", "Delete chat…", "New chat",
+            "MuesliActionPanelOverlay", "Search chats…", "Recent", "Open chat", "Rename…", "Delete chat…", "New chat",
         ] {
             #expect(sidebarSources.contains(needle), "sidebar is missing \(needle)")
         }
