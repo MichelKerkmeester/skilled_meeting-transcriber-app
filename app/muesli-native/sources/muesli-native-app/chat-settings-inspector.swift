@@ -88,7 +88,7 @@ struct ChatSettingsInspector: View {
             MuesliMenuTrigger(itemID: "chat.inspector.thinking." + surfaceID, title: "Thinking level, " + (effort?.label ?? "Default"),
                               sections: [MuesliActionSection(id: "thinking", actions: efforts.map { level in
                                   MuesliAction(id: level.rawValue, title: level.label,
-                                               symbol: level == effort ? "checkmark" : "brain", isChosen: level == effort) {
+                                               symbol: "brain", isChosen: level == effort) {
                                       update { $0.reasoningEffort = level.rawValue }
                                   }
                               })],

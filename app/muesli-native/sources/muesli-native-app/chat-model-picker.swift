@@ -72,7 +72,7 @@ enum ChatModelPickerSections {
         return MuesliAction(
             id: rowID(choice),
             title: choice.name,
-            symbol: chosen ? "checkmark" : ChatModelCatalog.glyph(for: choice.provider),
+            symbol: ChatModelCatalog.glyph(for: choice.provider),
             isChosen: chosen,
             badges: badges.prefix(2).map { MuesliActionBadge(text: $0.label, symbol: $0.symbol) },
             searchTerms: choice.searchTerms,
@@ -93,7 +93,7 @@ enum ChatModelPickerSections {
             let inForce = isCurrent ? ReasoningEffortPolicy.resolvedEffort(for: choice.modelID, preferred: context.effort) : nil
             sections.append(MuesliActionSection(id: "thinking", title: "Thinking", actions: efforts.map { effort in
                 MuesliAction(id: "thinking:" + effort.rawValue, title: effort.label,
-                             symbol: inForce == effort ? "checkmark" : "brain", isChosen: inForce == effort,
+                             symbol: "brain", isChosen: inForce == effort,
                              perform: { actions.setEffort(choice, effort) })
             }))
         }
@@ -106,7 +106,7 @@ enum ChatModelPickerSections {
             sections.append(MuesliActionSection(id: "creativity", title: "Creativity", actions: steps.map { title, value in
                 let chosen = isCurrent && context.creativity == value
                 return MuesliAction(id: "creativity:" + (value?.rawValue ?? "default"), title: title,
-                                    symbol: chosen ? "checkmark" : "dial.medium", isChosen: chosen,
+                                    symbol: "dial.medium", isChosen: chosen,
                                     perform: { actions.setCreativity(choice, value) })
             }))
         }

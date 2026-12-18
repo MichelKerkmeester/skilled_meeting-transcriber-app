@@ -721,7 +721,8 @@ struct MuesliAction: Identifiable {
 
     let id: String
     let title: String
-    let symbol: String
+    /// The row's icon. Empty leaves the icon slot out, for a list of plain values.
+    var symbol: String
     var shortcut: MuesliShortcut? = nil
     var role: Role = .normal
     var isEnabled = true
@@ -1266,13 +1267,8 @@ struct MuesliActionRow: View {
                         .padding(.trailing, -rem(4))
                         .padding(.top, action.subtitle == nil ? 0 : rem(6))
                 }
-                // A chosen row written before the mark column swapped its icon for a checkmark.
-                // The mark column now carries the choice, so that row keeps an empty icon slot.
-                if action.isChosen && action.symbol == "checkmark" {
-                    Color.clear
-                        .frame(width: rem(15), height: rem(15))
-                        .accessibilityHidden(true)
-                } else {
+                // The mark column carries the choice, so a chosen row keeps its own icon.
+                if !action.symbol.isEmpty {
                     MuesliStoredIcon(symbol: action.symbol, size: MuesliTheme.glyphSmall)
                         .foregroundStyle(iconInk)
                         .frame(width: rem(15))

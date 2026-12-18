@@ -1346,14 +1346,14 @@ struct MeetingsView: View {
     }
 
     /// The view choices of the Meetings list: how the rows group, in what order they sort and
-    /// which dates they cover. Each single-choice row marks its pick the way the scope chip does,
-    /// a checkmark in place of its own symbol. The grouping not in use carries the Group by key.
+    /// which dates they cover. Each single-choice row marks its pick in the mark column and keeps
+    /// its own symbol, as the scope chip does. The grouping not in use carries the Group by key.
     private func viewActions() -> [MuesliAction] {
         var actions = MeetingsGrouping.allCases.map { option in
             MuesliAction(
                 id: "group-by-\(option.rawValue)",
                 title: "Group by \(option.label)",
-                symbol: effectiveGrouping == option ? "checkmark" : option.symbol,
+                symbol: option.symbol,
                 shortcut: effectiveGrouping == option ? nil : MeetingsBottomEdge.groupingShortcut,
                 isEnabled: !(option == .folder && MeetingsListLogic.groupingUnavailable(folders: appState.folders)),
                 isChosen: effectiveGrouping == option
@@ -1364,7 +1364,7 @@ struct MeetingsView: View {
         actions.append(MuesliAction(id: "sort", title: "Sort order", symbol: "arrow.up.arrow.down", children: [
             MuesliActionSection(id: "sort-options", actions: [MeetingBrowserSort.newestFirst, .oldestFirst].map { option in
                 MuesliAction(id: "sort-\(option.label)", title: option.label,
-                             symbol: selectedSort == option ? "checkmark" : MeetingsListLogic.sortSymbol(option),
+                             symbol: MeetingsListLogic.sortSymbol(option),
                              isChosen: selectedSort == option) { selectedSort = option }
             }),
         ]))
@@ -2538,7 +2538,7 @@ struct MeetingsView: View {
             MuesliAction(
                 id: "crumb-\(folderGridID(folderItem(for: choice.location)))",
                 title: choice.title,
-                symbol: choice.isChosen ? "checkmark" : (choice.location == .unfiled ? "tray" : "folder"),
+                symbol: choice.location == .unfiled ? "tray" : "folder",
                 isChosen: choice.isChosen
             ) {
                 folderNavigate(to: choice.location)
@@ -2588,7 +2588,7 @@ struct MeetingsView: View {
             MuesliAction(
                 id: "folder-sort-\(key.rawValue)",
                 title: key.label,
-                symbol: sort.key == key ? "checkmark" : key.symbol,
+                symbol: key.symbol,
                 isChosen: sort.key == key
             ) {
                 setFolderSort(FolderSort(key: key, ascending: key == sort.key ? sort.ascending : key.defaultAscending))
@@ -2598,7 +2598,7 @@ struct MeetingsView: View {
             MuesliAction(
                 id: "folder-order-\(ascending ? "asc" : "desc")",
                 title: sort.key.directionLabel(ascending: ascending),
-                symbol: sort.ascending == ascending ? "checkmark" : (ascending ? "arrow.up" : "arrow.down"),
+                symbol: ascending ? "arrow.up" : "arrow.down",
                 isChosen: sort.ascending == ascending
             ) {
                 setFolderSort(FolderSort(key: sort.key, ascending: ascending))
@@ -2626,7 +2626,7 @@ struct MeetingsView: View {
             MuesliAction(
                 id: "folder-size-\(size.rawValue)",
                 title: size.label,
-                symbol: context.settings.iconSize == size ? "checkmark" : "square",
+                symbol: "square",
                 isChosen: context.settings.iconSize == size
             ) {
                 setFolderIconSize(size)
@@ -2647,7 +2647,7 @@ struct MeetingsView: View {
             MuesliAction(
                 id: "folder-view-\(mode.rawValue)",
                 title: mode.label,
-                symbol: mode == context.settings.view ? "checkmark" : mode.symbol,
+                symbol: mode.symbol,
                 shortcut: mode.shortcut,
                 isChosen: mode == context.settings.view
             ) {
@@ -2658,7 +2658,7 @@ struct MeetingsView: View {
                                     shortcut: MeetingsBottomEdge.groupingShortcut) {
             grouping = .date
         })
-        actions.append(MuesliAction(id: "group-by-folder", title: "Group by Folder", symbol: "checkmark",
+        actions.append(MuesliAction(id: "group-by-folder", title: "Group by Folder", symbol: MeetingsGrouping.folder.symbol,
                                     isChosen: true) {
             grouping = .folder
         })

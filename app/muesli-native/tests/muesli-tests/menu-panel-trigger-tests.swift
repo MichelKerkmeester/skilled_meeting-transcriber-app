@@ -103,4 +103,43 @@ struct MenuPanelTriggerTests {
         #expect(!MuesliMenuTriggerRegistry.shared.open(matching: { $0 == "folder-sort-chip" }, in: window))
         #expect(opened == 1)
     }
+
+    @Test("A list is measured against the trigger as drawn, in unzoomed points")
+    func unzoomedTriggerWidth() {
+        #expect(MuesliMenuTriggerLayout.unzoomedWidth(of: CGRect(x: 40, y: 0, width: 300, height: 28), zoom: 1.25) == 240)
+        #expect(MuesliMenuTriggerLayout.unzoomedWidth(of: .zero, zoom: 1) == 0)
+        let rows = [MuesliActionSection(id: "s", actions: [MuesliAction(id: "a", title: "Lite", symbol: "circle")], kind: .radio)]
+        #expect(MuesliMenuPanelLayout.listWidth(sections: rows, width: nil, triggerWidth: 300) == 300)
+    }
+
+    @Test("No menu row swaps its icon for a checkmark: the mark column carries the choice")
+    func chosenRowsKeepTheirIcon() throws {
+        let pattern = try NSRegularExpression(pattern: #"symbol:[^\n]*\?\s*"checkmark"\s*:"#)
+        var offenders: [String] = []
+        for (file, text) in try NativeDropdownGuardTests.sources() {
+            let range = NSRange(text.startIndex..., in: text)
+            if pattern.firstMatch(in: text, range: range) != nil { offenders.append(file) }
+        }
+        #expect(offenders.sorted() == [])
+    }
+
+    @Test("A pop-up whose choices share one symbol drops the icon slot and lines its title up without it")
+    func sharedSymbolDropsIconSlot() throws {
+        let plain = ["Automatic", "Built-in microphone", "AirPods"].map { MuesliAction(id: $0, title: $0, symbol: "circle") }
+        let rows = MuesliMenuTriggerLogic.popUpActions(choices: plain, selectedIndex: 0) { _ in }
+        #expect(rows.allSatisfy { $0.symbol.isEmpty })
+        let sections = [MuesliActionSection(id: "choices", actions: rows, kind: .radio)]
+        #expect(!MuesliMenuPanelLayout.showsIcons(sections))
+        let anchor = MuesliMenuTriggerLayout.popUpAnchor(trigger: CGRect(x: 0, y: 0, width: 200, height: 28),
+                                                         chosenRowIndex: 0, sections: sections)
+        guard case .popUp(_, _, let titleInset) = anchor else {
+            Issue.record("pop-up anchor expected")
+            return
+        }
+        #expect(titleInset == MuesliMenuPanelLayout.popUpTitleOffset(showsMarkColumn: true, showsIcons: false))
+        #expect(titleInset < MuesliMenuPanelLayout.popUpTitleOffset(showsMarkColumn: true))
+        // Distinct symbols mean something about each choice, so they stay.
+        let kept = MuesliMenuTriggerLogic.popUpActions(choices: choices(), selectedIndex: 1) { _ in }
+        #expect(kept.map(\.symbol) == choices().map(\.symbol))
+    }
 }

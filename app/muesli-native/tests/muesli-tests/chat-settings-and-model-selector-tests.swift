@@ -236,7 +236,7 @@ struct ChatModelPickerTests {
         let rows = sections[0].actions
         let opusRow = try #require(rows.first { $0.id == "model:" + opus })
         let sonnetRow = try #require(rows.first { $0.id == "model:" + sonnet })
-        #expect(opusRow.isChosen && opusRow.symbol == "checkmark")
+        #expect(opusRow.isChosen && opusRow.symbol == ChatModelCatalog.glyph(for: .anthropic))
         #expect(!sonnetRow.isChosen)
         #expect(sonnetRow.badges.first?.text == "Default")
         #expect(rows.allSatisfy { $0.badges.count <= 2 })

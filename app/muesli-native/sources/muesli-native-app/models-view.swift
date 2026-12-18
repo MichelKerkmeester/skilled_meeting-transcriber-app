@@ -131,7 +131,6 @@ struct ModelsView: View {
     @State private var pendingCenteredScroll: String?
     @Environment(\.modelsListInitialSelection) private var initialSelection
     @Environment(\.meetingsListOpenPanel) private var openPanelOnAppear
-    @Environment(\.modelsListRenderPreview) private var renderPreview
 
     init(appState: AppState, controller: MuesliController) {
         self.appState = appState
@@ -424,7 +423,6 @@ struct ModelsView: View {
                                         onSelect: { list.selection = entry.id }
                                     )
                                     .id(entry.id)
-                                    .zIndex(renderPreview?.openChipID != nil && state.selection == entry.id ? 1 : 0)
                                     .featureTourTarget(tourTarget(for: entry, in: state.entries))
                                 }
                             }
@@ -847,7 +845,7 @@ struct ModelsView: View {
                     isEnabled: !downloadingModels.contains(selected.model),
                     children: [MuesliActionSection(id: "variants", actions: options.map { option in
                         MuesliAction(id: "variant-\(option.model)", title: variantTitle(option, family: family),
-                                     symbol: option.model == selected.model ? "checkmark" : "circle") {
+                                     symbol: "circle", isChosen: option.model == selected.model) {
                             selection.wrappedValue = option.model
                         }
                     })]))
@@ -1021,10 +1019,10 @@ struct ModelsView: View {
         [
             MuesliAction(id: "scope", title: "Show category…", symbol: "line.3.horizontal.decrease.circle",
                          children: [MuesliActionSection(id: "scopes", actions:
-                            [MuesliAction(id: "scope-all", title: "All categories", symbol: scope == nil ? "checkmark" : "circle") { scope = nil }]
+                            [MuesliAction(id: "scope-all", title: "All categories", symbol: "circle", isChosen: scope == nil) { scope = nil }]
                             + visibleCategories.map { category in
                                 MuesliAction(id: "scope-\(category.rawValue)", title: category.title,
-                                             symbol: scope == category ? "checkmark" : "circle") { scope = category }
+                                             symbol: "circle", isChosen: scope == category) { scope = category }
                             })]),
             MuesliAction(id: "check-updates", title: "Check for model updates", symbol: "arrow.clockwise") {
                 controller.checkCleanupModelUpdates(force: true)

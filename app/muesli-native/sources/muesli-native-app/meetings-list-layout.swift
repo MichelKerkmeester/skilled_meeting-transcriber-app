@@ -894,7 +894,7 @@ enum MeetingsActivityActions {
         return MuesliAction(id: "activity", title: "Show activity", symbol: "line.3.horizontal.decrease.circle", children: [
             MuesliActionSection(id: "activity-options", actions: scopes.map { scope in
                 MuesliAction(id: "activity-\(scope.rawValue)", title: scope.label,
-                             symbol: scope == current ? "checkmark" : scope.symbol,
+                             symbol: scope.symbol,
                              isChosen: scope == current) { onPick(scope) }
             }),
         ])
@@ -905,7 +905,7 @@ enum MeetingsActivityActions {
         MuesliAction(id: "range", title: "Date range", symbol: "line.3.horizontal.decrease", children: [
             MuesliActionSection(id: "range-options", actions: filters.map { filter in
                 MuesliAction(id: "range-\(label(filter))", title: label(filter),
-                             symbol: filter == current ? "checkmark" : "calendar",
+                             symbol: "calendar",
                              isChosen: filter == current) { onPick(filter) }
             }),
         ])
