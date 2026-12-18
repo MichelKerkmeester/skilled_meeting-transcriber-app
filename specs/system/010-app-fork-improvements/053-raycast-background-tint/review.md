@@ -1,6 +1,6 @@
 ---
 title: "Design review: 053 raycast-background-tint"
-description: "Read-only design review of the warm surface ladder patch: verdict land after fixes, with must-fix and should-fix items, readability, contrast and coverage notes."
+description: "Read-only design review of the warm surface ladder patch: verdict land after fixes, with must-fix and should-fix items, readability, contrast and coverage notes, and the fixB closure resolution at HEAD."
 trigger_phrases:
   - "raycast background tint review"
 importance_tier: "normal"
@@ -8,13 +8,17 @@ contextType: "general"
 ---
 # Design review: 053 raycast-background-tint
 
-Reviewer: Opus design review, read only. Code read in `~/muesli-recovery/053` (HEAD `40385e5` plus the working tree). `git apply --check --reverse scratch/053.patch` on that tree exits 0, and both sides list 114 files, so the review covers exactly what the patch carries. File references below are relative to `~/muesli-recovery/053/muesli-app/`.
+Reviewer: Opus design review, read only. Code read in the original hand-off clone (HEAD `40385e5` plus the working tree). `git apply --check --reverse scratch/053.patch` on that tree exits 0, and both sides list 114 files, so the review covers exactly what the patch carries. File references below are relative to that clone's `muesli-app/` layout at review time.
 
 Routing note: `sk-design` was loaded as asked. Its `SKILL.md` section 1 says "Deciding a value or reviewing a screen ... belong to `sk-code`", so no `sk-design` mode applies to this review. The contrast numbers below come from my own script, which uses the same formula as `MuesliContrast` (`native/muesli-native/sources/muesli-native-app/muesli-accent-palette.swift:9`).
 
 ## Verdict
 
-**Land after fixes.** The ladder matches the brief exactly. The surfaces render at their exact hex values in all six after images. Every contrast number in `mapping.md` and `DESIGN.md` reproduces under the method the old ledger used. The ladder is the user's preview option A (`#141110` page) moved about three steps darker on every surface, which is what "slightly darker" asked for. Three items need fixing first. One floating panel still paints a neutral near-black, and the token's own doc comment and a `mapping.md` ledger row both state things that are no longer true.
+**Land after fixes. Resolved at HEAD in the fixB lane on 2026-12-18.** The ladder matches the brief exactly. The surfaces render at their exact hex values in all six after images. Every contrast number in `mapping.md` and `DESIGN.md` reproduces under the method the old ledger used. The ladder is the user's preview option A (`#141110` page) moved about three steps darker on every surface, which is what "slightly darker" asked for. Three items need fixing first. One floating panel still paints a neutral near-black, and the token's own doc comment and a `mapping.md` ledger row both state things that are no longer true.
+
+## Resolution at HEAD
+
+The must-fix items are fixed at HEAD. `computer-use-question.swift` switches its surface on `notch` and the floating card takes `MuesliTheme.backgroundRaised`, the `backgroundRaised` comment no longer claims popovers or sheets and the `mapping.md` ledger card row records the raised fill with `surfaceBorder`. The operator later asked for every surface step a tad darker and the ladder moved two levels per channel. The primitives now live in `app/muesli-native/sources/muesli-native-app/design-system/tokens/muesli-palette.swift:15-27` and `MuesliTheme` maps the roles in `app/muesli-native/sources/muesli-native-app/design-system/tokens/muesli-theme.swift:203-237`. The fixB lane closed the two remaining visual nits: the recording-indicator style preview at rest now paints `MuesliTheme.surfacePrimary` (`app/muesli-native/sources/muesli-native-app/recording-indicator-style-picker.swift:146`), and the onboarding name field now uses the design system `muesliField` instead of `.roundedBezel` (`app/muesli-native/sources/muesli-native-app/onboarding-view.swift:651`). The other should-fix items were resolved by the later landing, the headless evidence or the 071 and 093 rebuilds. This review record stays as the original read-only review.
 
 ## Must-fix
 

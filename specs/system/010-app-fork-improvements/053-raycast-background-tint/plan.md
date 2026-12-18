@@ -20,9 +20,9 @@ contextType: "general"
 | Aspect | Value |
 |--------|-------|
 | **Language/Stack** | Swift, SwiftUI and AppKit on macOS 14.2, Swift Testing |
-| **Clone** | `~/muesli-recovery/053` at `e04239f`; `~/muesli-recovery/053-base` is a clean worktree for the before render, the checker baseline and the patch check |
-| **Cache** | `~/Library/Caches/muesli-fork-recovery-053`, seeded from the 052 SwiftPM cache |
-| **Work folder** | `~/muesli-recovery/053-work`: scripts, the contrast tool, gate, render and build logs, before and after renders and the side-by-side images |
+| **Clone** | The original hand-off clone at `e04239f` is historical and outside this repository. The fixB lane closed the packet in this clone at HEAD. |
+| **Cache** | The fixB lane built with `~/Library/Caches/muesli-fork-fixB`, seeded with the validated LocalVQE runtime from an existing cache |
+| **Work folder** | Original hand-off logs and renders live outside this repository. The fixB lane verification counts are recorded in `implementation-summary.md` |
 | **Testing** | The gate (`TEST_FILTERS` of `scripts/fork.sh`), `fork.sh build`, the catalog, playbook and convention checkers, the screenshot render and set check |
 
 ### Overview
@@ -43,8 +43,8 @@ The theme already routes nearly every surface through seven tokens, so the chang
 - [x] The gate passes twice from the final tree
 - [x] `fork.sh build` prints `ok`
 - [x] Checkers at the baseline
-- [x] Six screens rendered before and after and viewed
-- [x] `scratch/053.patch` applies on `e04239f`
+- [x] The fixB lane retook the four pictures its closure changes touched and `check_set.py` printed `RESULT: PASS`
+- [x] The packet validates with `RESULT: PASSED` at HEAD, after the original handoff patch applied on `e04239f`
 <!-- /ANCHOR:quality-gates -->
 
 ---
@@ -52,7 +52,7 @@ The theme already routes nearly every surface through seven tokens, so the chang
 <!-- ANCHOR:architecture -->
 ## 3. ARCHITECTURE
 
-- `MuesliTheme`: new values for `backgroundDeepHex`, `backgroundBaseHex`, `backgroundRaisedHex`, `backgroundHoverHex`, `surfacePrimaryHex`, `surfaceSelectedHex`; `listHairlineHex` gets its own value instead of the chip fill; a new `backgroundRaisedNSColor` for AppKit windows and panels.
+- `MuesliPalette` holds the seven warm primitives (`app/muesli-native/sources/muesli-native-app/design-system/tokens/muesli-palette.swift:15-27`) and `MuesliTheme` maps `backgroundDeepHex`, `backgroundBaseHex`, `backgroundRaisedHex`, `backgroundHoverHex`, `surfacePrimaryHex`, `surfaceSelectedHex`, `listHairlineHex` and `backgroundRaisedNSColor` (`app/muesli-native/sources/muesli-native-app/design-system/tokens/muesli-theme.swift:203-237`).
 - AppKit and SwiftUI windows and panels that hard-coded a near-black now read the tokens: onboarding window, meeting notification card, dictionary suggestion card, Cotypist and accessibility guides, floating indicator tints.
 - Sheets already paint `backgroundBase` or `backgroundRaised`, and the floating composer paints `backgroundRaised`, so they follow without code changes.
 <!-- /ANCHOR:architecture -->
@@ -78,7 +78,7 @@ Gate twice, build, checkers, after render and side-by-side images, packet docs, 
 ## 5. TESTING STRATEGY
 
 - The existing `MuesliModeStyleTests` tie the theme to the role map and measure every text role, the field edge and accent text on the new surfaces.
-- New: the ladder steps up in luminance from the sidebar to the selected row with the hairline between chip fill and selection, and every step is warm (red over green over blue).
+- The ladder steps up in luminance from the window to the selected row with the hairline between chip fill and selection, and every step is warm (red over green over blue), pinned by `MuesliModeStyleTests.warmSurfaceLadder` at HEAD.
 - New: `backgroundRaisedNSColor` resolves to the raised hex under both system appearances.
 - The full gate twice with a delta against the baseline.
 <!-- /ANCHOR:testing -->
@@ -96,5 +96,5 @@ Gate twice, build, checkers, after render and side-by-side images, packet docs, 
 <!-- ANCHOR:rollback -->
 ## 7. ROLLBACK PLAN
 
-Nothing is applied to main. If the patch is applied and must be undone, `git apply -R scratch/053.patch` restores `e04239f`. No stored value changes.
+The original handoff landed through its patch on `e04239f`. At HEAD the change belongs to the repository history and rollback belongs to git history. No stored value changes.
 <!-- /ANCHOR:rollback -->

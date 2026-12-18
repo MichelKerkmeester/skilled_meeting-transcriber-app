@@ -1,6 +1,6 @@
 ---
 title: "Feature Specification: Phase 53: raycast-background-tint"
-description: "The user found the near-black backgrounds too deep and hard to read and chose a warm off-black a little darker than #141110. The whole surface ladder moves with it, every text role keeps 4.5:1, and hard-coded panel blacks follow the theme."
+description: "The surface ladder moved from Raycast's blue near-black to a warm off-black, then two levels darker per channel at the operator's later request. At HEAD the primitives live in MuesliPalette: window #0B0908, page and sidebar #0F0D0B, raised #181513, hover #1C1916, chip fill #201C19, selected row #26221F and list hairline #24201E. Every text role keeps 4.5:1, and hard-coded panel blacks follow the theme."
 trigger_phrases:
   - "raycast background tint"
   - "phase 53 raycast"
@@ -22,14 +22,14 @@ contextType: "general"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1 |
-| **Status** | In Progress |
+| **Status** | Done: closed on 2026-12-18 in the fixB lane, manual checks in the running app deferred to the operator |
 | **Created** | 2026-12-12 |
-| **Branch** | none; built in the clone `~/muesli-recovery/053` at `e04239f` and handed back as `scratch/053.patch` |
+| **Branch** | main, built in the hand-off clone at e04239f and handed back as scratch/053.patch, then landed on main |
 | **Parent Spec** | ../spec.md |
 | **Phase** | 53 of 53 |
 | **Predecessor** | 052-raycast-layout-user-feedback-1 |
 | **Successor** | None |
-| **Handoff Criteria** | The patch applies with `git apply --check` to a fresh `e04239f`, the gate passes twice, `fork.sh build` prints its `ok` line, the checkers hold the baseline and six screens have a before and after image |
+| **Handoff Criteria** | Closed: the packet validates with RESULT: PASSED, the ladder at HEAD is the warm palette below, and the manual check in the running app stays with the operator |
 <!-- /ANCHOR:metadata -->
 
 ---
@@ -37,7 +37,7 @@ contextType: "general"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-**Scope Boundary**: the color tokens of `muesli-theme.swift`, the hard-coded near-black panel and window colors that stand for those tokens, the role map and ledger in `design-system/styles/mapping.md`, the Muesli extension of `design-system/styles/raycast/DESIGN.md`, the token swatch page, the theme playbook wording, two tests and the redrawn screenshots. No layout, size or text color changes. This packet lands first in its wave. Nothing is committed, pushed or installed, and Muesli is not quit or launched.
+**Scope Boundary**: the color primitives in `app/muesli-native/sources/muesli-native-app/design-system/tokens/muesli-palette.swift` and their roles in `muesli-theme.swift`, the hard-coded near-black panel and window colors that stand for those tokens, the role map and ledger in `app/design-system/styles/mapping.md`, the Muesli extension of `app/design-system/styles/raycast/DESIGN.md`, the token swatch page, the theme playbook wording, two tests and the redrawn screenshots. No layout, size or text color changes. This packet landed on main. The fixB lane closed the remaining review nits in the clone and pushed and installed nothing.
 
 **Dependencies**:
 - Main of the nested repo at `e04239f` (Chat and 052 landed); the change was first built on `40385e5` and rebased.
@@ -50,7 +50,7 @@ contextType: "general"
 ## 2. PROBLEM AND PURPOSE
 
 ### Problem Statement
-The surfaces used Raycast's blue near-black ladder, from `#040506` under the sidebar to `#252628` under a selected row. The user found them too deep and hard to read.
+The surfaces are a warm off-black ladder at HEAD, from `#0B0908` under the window to `#26221F` under a selected row, with the list hairline at `#24201E`. The user found Raycast's blue near-black ladder from `#040506` to `#252628` too deep and hard to read, so the ladder moved warm and later two levels darker per channel at the operator's request.
 
 ### Purpose
 Move every surface to a warm off-black ladder in one change, keep each text role at 4.5:1 on every surface it sits on, and make windows, panels, sheets and the floating composer follow the same tokens.
@@ -72,7 +72,7 @@ anchors: violations=42   playbook: violations=0   convention sources: violations
 ## 3. SCOPE
 
 ### In Scope
-- Sidebar `#0D0B0A`, page `#110F0D`, raised `#1A1715`, hover `#1E1B18`, chip fill `#221E1B`, selected row `#282421`, list hairline `#262220`.
+- The warm ladder at HEAD is `#0B0908` for the window, `#0F0D0B` for the page and sidebar, `#181513` raised, `#1C1916` hover, `#201C19` chip fill, `#26221F` selected row and `#24201E` list hairline, held as `MuesliPalette` primitives and mapped by `MuesliTheme` (`app/muesli-native/sources/muesli-native-app/design-system/tokens/muesli-palette.swift:15-27`, `app/muesli-native/sources/muesli-native-app/design-system/tokens/muesli-theme.swift:203-237`). The original 053 ladder was two levels lighter per channel and the operator later asked for every step a tad darker.
 - A WCAG check of every text role on every surface, with a one-step lift only where a role falls under 4.5:1.
 - Hard-coded near-black window and panel colors routed to the tokens: onboarding window, meeting notification and dictionary suggestion cards, Cotypist and accessibility guides, the floating indicator tints, and the computer-use question card and Vidshot pill when they float.
 - Every sheet, the Vidshot captures window and the screen source picker window paint the page step at their root.
@@ -84,7 +84,7 @@ anchors: violations=42   playbook: violations=0   convention sources: violations
 - The notch and its previews, which stay black to merge with the hardware cutout.
 - The Insights share card and the feedback capture renderer, which draw exported images with their own palette.
 - System popover chrome, which draws the macOS popover material and never used a theme hex.
-- The public website under `muesli-app/docs/`.
+- The public website under `app/docs/`.
 <!-- /ANCHOR:scope -->
 
 ---
@@ -117,8 +117,8 @@ anchors: violations=42   playbook: violations=0   convention sources: violations
 <!-- ANCHOR:success-criteria -->
 ## 5. SUCCESS CRITERIA
 
-- **SC-001**: The images in `~/muesli-recovery/053-work/sbs/` show six screens before and after.
-- **SC-002**: `git apply --check` of `scratch/053.patch` exits 0 on a fresh `e04239f`.
+- **SC-001**: The warm ladder at HEAD is recorded in `app/design-system/styles/mapping.md` section 1 and `app/design-system/styles/raycast/DESIGN.md`, and `MuesliModeStyleTests.warmSurfaceLadder` pins its order and warmth.
+- **SC-002**: The packet validates with `RESULT: PASSED` and the fixB lane build and both gate runs pass at HEAD.
 <!-- /ANCHOR:success-criteria -->
 
 ---
@@ -130,7 +130,7 @@ anchors: violations=42   playbook: violations=0   convention sources: violations
 |------|------|--------|------------|
 | Risk | Every screenshot changes | Later patches of the wave conflict on pictures | This packet lands first; later patches redraw on top |
 | Risk | The main tree has an uncommitted two-line edit near the top of `DESIGN.md` | A merge conflict | This change only appends to the end of the file |
-| Risk | A lighter selected row lowers tertiary contrast | Text under 4.5:1 | Measured: tertiary reads 4.62:1 on the new selected row, above the old 4.55:1 |
+| Risk | A lighter selected row lowers tertiary contrast | Text under 4.5:1 | Measured at HEAD: tertiary reads 4.74:1 on the selected row, above the old 4.55:1 |
 | Dependency | Patch on `e04239f` | Applies only there | `git apply --check` on a fresh checkout |
 <!-- /ANCHOR:risks -->
 

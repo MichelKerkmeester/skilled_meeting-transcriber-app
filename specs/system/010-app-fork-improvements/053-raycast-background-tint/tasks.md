@@ -25,7 +25,7 @@ contextType: "general"
 
 **Task Format**: `T### [P?] Description (file path). Verify: <command> prints <expected output>`
 
-`C` is the clone `~/muesli-recovery/053`. `W` is the work folder `~/muesli-recovery/053-work`.
+`C` and `W` are the original hand-off clone and work folder labels, both outside this repository. At HEAD the source lives under `app/`.
 <!-- /ANCHOR:notation -->
 
 ---
@@ -33,7 +33,7 @@ contextType: "general"
 <!-- ANCHOR:phase-1 -->
 ## Phase 1: Setup
 
-- [x] T001 Clone at `40385e5` into C, later moved to `e04239f`, seed the cache from 052, a clean worktree at `~/muesli-recovery/053-base`. Verify: the before render prints `render exit=0`.
+- [x] T001 Clone at `40385e5` into C, later moved to `e04239f`, seed the cache from 052, a clean worktree for the before render. Verify: the before render prints `render exit=0`.
 - [x] T002 Take the checker baseline on the clean worktree. Verify: anchors `violations=42`, playbook 0, convention 21 and 0.
 - [x] T003 Load sk-design, read the Style Reference, the mapping and decision 1 of the decision page, render the before set. Verify: `W/before` holds 108 pictures.
 <!-- /ANCHOR:phase-1 -->
@@ -43,24 +43,36 @@ contextType: "general"
 <!-- ANCHOR:phase-2 -->
 ## Phase 2: Implementation
 
-- [x] T010 Seven surface tokens and `backgroundRaisedNSColor` (`muesli-theme.swift`). Verify: `01-meetings-list.png` samples `0D0B0A` sidebar, `110F0D` page, `282421` selected row, `1A1715` action bar.
-- [x] T011 Contrast of every text role on every surface (`W/tools/contrast.py`). Verify: lowest tertiary 4.62:1, no lift needed; the tool reproduces the old ledger numbers.
+- [x] T010 Seven warm primitives and `backgroundRaisedNSColor` (`muesli-palette.swift:15-27`, `muesli-theme.swift:203-237`). Verify at HEAD: `MuesliModeStyleTests.warmSurfaceLadder` pins the order and warmth of `#0B0908`, `#0F0D0B`, `#181513`, `#1C1916`, `#201C19`, `#26221F` and `#24201E`.
+- [x] T011 Contrast of every text role on every surface. Verify at HEAD: `app/design-system/styles/mapping.md:262-288` records tertiary lowest at 4.74:1, no lift needed, and `MuesliModeStyleTests.textContrastOnEverySurface` passes.
 - [x] T012 Hard-coded near-black windows and panels routed to tokens (onboarding window, notification and dictionary suggestion cards, Cotypist and accessibility guides, floating indicator). Verify: `grep` finds no `1B1C1E`, `0x111111` or `0.10, green: 0.1` literal in those files.
 - [x] T013 `mapping.md` role map, sources, ledger and contrast table; the warm ladder table in the Muesli extension of `DESIGN.md`; the swatch page; the theme playbook wording. Verify: `MuesliModeStyleTests` pass.
 - [x] T014 Tests: one new (`warmSurfaceLadder`), one extended (`themeDrawsItsDarkValues`). Verify: both pass in the gate.
-- [x] T015 Screenshots: 101 changed pictures copied, `23-about-full` left out as nondeterministic. Verify: `check_set.py` prints `RESULT: PASS`.
+- [x] T015 Screenshots: the original handoff copied 113 changed pictures and left `23-about-full` out as nondeterministic. Verify: `check_set.py` printed `RESULT: PASS`.
 <!-- /ANCHOR:phase-2 -->
+
+---
+
+<!-- ANCHOR:phase-4 -->
+## Phase 4: fixB closure
+
+- [x] T030 Paint the recording-indicator style preview at rest with `MuesliTheme.surfacePrimary`, matching the idle pill's chip-fill tint (`app/muesli-native/sources/muesli-native-app/recording-indicator-style-picker.swift:146`). Verify: `29-settings-appearance.png`, `29-settings-appearance-full.png` and `51-recording-indicator-styles.png` retaken with the capsule at `31,28,25`.
+- [x] T031 Replace the onboarding name field's system rounded bezel with the design system `muesliField` and remove `OnboardingTextField` (`app/muesli-native/sources/muesli-native-app/onboarding-view.swift:651-659`). Verify: `36-onboarding-welcome.png` shows the field fill at `23,21,19` with the design system edge.
+- [x] T032 Retake the four affected reference pictures at HEAD and update the screenshot indexes and contact sheet. Verify: `python3 check_set.py app/assets/screenshots` printed `pngs=219 linked=219 missing_links=0 unlinked=0`, `contact_sheet_images=219`, `blank=0`, `RESULT: PASS`.
+- [x] T033 Build and gate twice at head `c2dbdb47`. Verify: build `ok` with `build exit=0` and both gates printed `Test run with 3179 tests in 290 suites passed`, `gate exit=0`.
+- [x] T034 Update the packet docs to the palette tokens at HEAD and close the records. Verify: `validate.sh .../053-raycast-background-tint --strict` printed `RESULT: PASSED`.
+<!-- /ANCHOR:phase-4 -->
 
 ---
 
 <!-- ANCHOR:phase-3 -->
 ## Phase 3: Verification
 
-- [x] T020 Gate twice from the final tree. Verify: both runs of 2090 tests in 194 suites fail only the two dictionary relay suites under load 32, which pass alone (57 tests in 2 suites).
-- [x] T021 `scripts/fork.sh build` once from the final tree. Verify: the `ok` line.
-- [x] T022 Checkers. Verify: anchors 42, playbook 0, convention 21 and 0.
-- [x] T023 Six before and after images in `W/sbs/`, each viewed.
-- [x] T024 Patch against `e04239f` with `git apply --check` on the clean worktree. Verify: exit 0.
+- [x] T020 Gate twice from the final tree. Verify in the fixB lane at head `c2dbdb47`: both runs passed 3179 tests in 290 suites, `gate exit=0`, with no failures.
+- [x] T021 `scripts/fork.sh build` from the final tree. Verify in the fixB lane: the `ok` line for `muesli-fork-fixB` and `build exit=0`.
+- [x] T022 Checkers. Verify in the fixB lane: catalog 147 before and after, playbook 0, convention 55 before and after in this clone, README images `RESULT: PASS`.
+- [x] T023 Original hand-off: six before and after images in `W/sbs/`, each viewed.
+- [x] T024 Original hand-off: patch against `e04239f` with `git apply --check` on the clean worktree, exit 0.
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -102,10 +114,10 @@ contextType: "general"
 <!-- ANCHOR:code-quality -->
 ## Code Quality
 
-- [x] CHK-010 [P0] The convention checker holds 21 and 0 and the build compiles without new errors
-- [x] CHK-011 [P0] No new warnings in the touched files
-- [x] CHK-012 [P1] Error handling: not applicable, the change is color values
-- [x] CHK-013 [P1] Code follows project patterns: tokens through `MuesliTheme`, AppKit through `muesliHex`
+- [x] CHK-010 [P0] The convention checker holds its clone baseline of 55 with no new violation from this lane and the build compiles without new errors. Met: fixB lane run on `app` returned `violations=55` before and after, build `ok`.
+- [x] CHK-011 [P0] No new warnings in the touched files. Met: the fixB lane build printed `ok` after the two Swift edits.
+- [x] CHK-012 [P1] Error handling: not applicable, the change is color values and a text field style.
+- [x] CHK-013 [P1] Code follows project patterns: tokens through `MuesliTheme`, AppKit through `muesliHex`, the onboarding field through `muesliField`.
 <!-- /ANCHOR:code-quality -->
 
 ---
@@ -159,7 +171,7 @@ contextType: "general"
 | P1 Items | 9 | 9/9 |
 | P2 Items | 1 | 1/1 |
 
-**Verification Date**: 2026-12-12
+**Verification Date**: 2026-12-18
 <!-- /ANCHOR:summary -->
 
 ---

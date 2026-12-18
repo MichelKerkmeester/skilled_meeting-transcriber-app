@@ -37,17 +37,13 @@
       "criteria"
     ],
     "importance_tier": "normal",
-    "status": "in_progress",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
-      "implementation-summary.md",
-      "muesli-app/AGENTS.md",
-      "scratch/053.patch",
-      "specs/system/context/screenshots/decision-pages/next-wave-decisions/index.html",
-      "scripts/fork.sh"
+      "implementation-summary.md"
     ],
     "entities": [
       {
@@ -81,37 +77,7 @@
         "source": "derived"
       },
       {
-        "name": "AGENTS.md",
-        "kind": "doc",
-        "path": "muesli-app/AGENTS.md",
-        "source": "derived"
-      },
-      {
-        "name": "053.patch",
-        "kind": "file",
-        "path": "scratch/053.patch",
-        "source": "derived"
-      },
-      {
-        "name": "index.html",
-        "kind": "file",
-        "path": "specs/system/context/screenshots/decision-pages/next-wave-decisions/index.html",
-        "source": "derived"
-      },
-      {
-        "name": "fork.sh",
-        "kind": "script",
-        "path": "scripts/fork.sh",
-        "source": "derived"
-      },
-      {
         "name": "Feature Specification",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "In Progress",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -136,6 +102,12 @@
       },
       {
         "name": "Scope Boundary",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement The",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -193,11 +165,35 @@
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
+      },
+      {
+        "name": "Verification Checklist",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Verification Protocol",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Acceptance Criteria",
+        "kind": "proper_noun",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "The Verification",
+        "kind": "proper_noun",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
       }
     ],
-    "causal_summary": "The surfaces used Raycast's blue near-black ladder, from `#040506` under the sidebar to `#252628` under a selected row",
+    "causal_summary": "The surfaces are a warm off-black ladder at HEAD, from `#0B0908` under the window to `#26221F` under a selected row, with the list hairline at `#24201E`",
     "created_at": "2026-12-12T20:00:00.000Z",
-    "last_save_at": "2026-12-14T19:59:28.266Z",
+    "last_save_at": "2026-12-18T22:56:39.106Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -207,14 +203,15 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:7d49d2822b3b8887c00662d2de700addad24a651000d3a957922b2638dc6d2cf",
+    "source_fingerprint": "sha256:17ff7fcd53dbd0578a331111cab97e2ea3b55fe4898be63cd7c8d628db936a5a",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "fa29327d15ff8a32d6f36cb4ad3111913743e6de590be643ace37852f64d4837",
-      "plan.md": "2607ab4842bca605915ff9a0afdc2624e0695ed9260208b878fc20d852e3fc0c",
-      "tasks.md": "2d99f00b517c78c26b7324c056356d59464e907242ef43f46b78fa553d7f6f40",
-      "implementation-summary.md": "e74120eedad67fa79614b0258722b9ea08a91d4612a8024fa5c533f8cf201489"
+      "spec.md": "4e8f5bca973cae6b121650ba962548ca344f399f27662b946df43810a12f90ab",
+      "plan.md": "ce260999741f79a28cbaea4dfff99f29c8bcdb2b421e5bbc7f3ed34b353b5965",
+      "tasks.md": "0c78b1e16ac2978520fce3685db8807b4f5af05bb33f7bebc445e76904b21933",
+      "implementation-summary.md": "7b1a479b18bec598e08c732b1d59fcfa8d388904bbb898de99f1037930db939f"
     },
+    "last_active_child_id": null,
     "last_active_at": null
   }
 }
