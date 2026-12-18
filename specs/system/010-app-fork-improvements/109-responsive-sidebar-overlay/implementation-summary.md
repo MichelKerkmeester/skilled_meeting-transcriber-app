@@ -9,10 +9,10 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/109-responsive-sidebar-overlay"
-    last_updated_at: "2026-12-18T09:50:00Z"
-    last_updated_by: "r109-session"
-    recent_action: "Added the Control-Command-S sidebar shortcut and refined the overlay on branch r109"
-    next_safe_action: "Operator reviews r109, installs when idle, ticks the eight rows in scratch/manual.md"
+    last_updated_at: "2026-12-18T14:25:00Z"
+    last_updated_by: "o109-session"
+    recent_action: "Gave the Shortcuts table one stable name for the sidebar row on branch o109"
+    next_safe_action: "Operator reviews o109, installs when idle, ticks the eight rows in scratch/manual.md"
     packet_purpose: "Purpose: Below a compact breakpoint of 760 points at actual size, compared in unzoomed points through `rem(760)`, the sidebar starts as the 68 point icon rail whatever the wide-mode collapse choice is."
     blockers:
       - "Manual and VoiceOver rows wait for the installed app"
@@ -136,6 +136,16 @@ The r109 branch, cloned from the q109 head `757cdcdf`, adds the operator's Contr
 - Render at the code head `bde788ef`: `SCREENSHOT-RENDER wrote 217 pictures`, `render exit=0`. Six pictures changed and were committed: `14b-meetings-activity-action-panel`, `22-shortcuts-full`, `22-shortcuts`, `22b-shortcuts-recording`, `22c-shortcuts-conflict` and `22d-shortcuts-search`. The other 211 keep their q109 copies because the new run differed only by antialiasing, the clock in the chat and About shots, or a doubled backing scale on nine pictures. `check_set.py` with plain `python3`: `pngs=217 linked=217`, `contact_sheet_images=217`, `blank=0`, `RESULT: PASS`.
 - Checkers: catalog 281 entries, 1118 anchors, violations=1 (the known `agent-terminal` row). Playbook 281 scenarios, 0 violations. Conventions 0. README images PASS.
 - Done-check: every automated leg is OK. The eight FAILs are the five q109 operator rows and three new Manual rows in `scratch/manual.md`.
+
+## Second refinement on branch o109
+
+The o109 branch, cloned from the r109 head `58874252`, comes from an independent review of the r109 refinement. The review found one defect worth fixing and changed nothing else. Every operator decision and every r109 default stands.
+
+- The Shortcuts table and its conflict note named the sidebar row from the View menu item's live title. That title flips between Hide Sidebar and Show Sidebar and is refreshed only when the menu validates, so the row read Hide sidebar or Show sidebar by whatever the menu last showed, and its row id changed with it. The table now names the row once through `DashboardSidebarCommand.tableTitle`, Show or hide sidebar, like the table's other two-state rows such as Play or pause recording.
+- New test `shortcutsTableRowIsStable` in `SidebarToggleShortcutTests` covers the stable row title, the stable row id and the conflict note. No check was removed or weakened.
+- The catalog entry, the playbook step 17, the changelog and decision section 6 name the row. The done-check requires the new test.
+- Render at the code head `9885d791`: `SCREENSHOT-RENDER wrote 217 pictures`, `render exit=0`. Only `22-shortcuts-full` changed for a real reason and was committed. The other 216 kept their copies, because the new run differed there only by antialiasing or the clock.
+- Build at `9ac14293` with cache `muesli-fork-o109`: the fork `ok` line and `build exit=0`. Gate 1 and gate 2 at `9ac14293`: 3138 tests in 289 suites passed each, `gate exit=0`. Against r109's 3137 tests in 289 suites: plus 1 test.
 
 ---
 

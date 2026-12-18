@@ -101,7 +101,7 @@ for suite in ResponsiveSidebarTests OverlayDismissLayerTests SidebarToggleShortc
 done
 [ -s "$TESTS/responsive-sidebar-tests.swift" ] || leg_tests=0
 [ -s "$TESTS/window-appearance-tests.swift" ] || leg_tests=0
-for term in '@Suite("Responsive sidebar")' '@Suite("Overlay dismiss layer")' 'breakpointComparesUnzoomedPoints' 'compactStartsWithRail' 'outsideInteractionClosesOverlay' 'collapseButtonClosesOverlay' 'escapeClosesOverlay' 'destinationChoiceClosesOverlay' 'leavingCompactClosesOverlay' 'wideModeMemoryAcrossCompactRoundTrip' 'detailWidthUnchangedWhileOverlayOpen' 'protectedFrameGeometry' '@Suite("Sidebar toggle shortcut")' 'shortcutConstant' 'viewMenuOwnsTheShortcut' 'toggleInRegularMode' 'toggleInCompactMode' 'hiddenSidebarIgnoresTheToggle' 'panelRow' 'textInputTakesEscapeFirst'; do
+for term in '@Suite("Responsive sidebar")' '@Suite("Overlay dismiss layer")' 'breakpointComparesUnzoomedPoints' 'compactStartsWithRail' 'outsideInteractionClosesOverlay' 'collapseButtonClosesOverlay' 'escapeClosesOverlay' 'destinationChoiceClosesOverlay' 'leavingCompactClosesOverlay' 'wideModeMemoryAcrossCompactRoundTrip' 'detailWidthUnchangedWhileOverlayOpen' 'protectedFrameGeometry' '@Suite("Sidebar toggle shortcut")' 'shortcutConstant' 'viewMenuOwnsTheShortcut' 'toggleInRegularMode' 'toggleInCompactMode' 'hiddenSidebarIgnoresTheToggle' 'panelRow' 'shortcutsTableRowIsStable' 'textInputTakesEscapeFirst'; do
   grep -Rq "$term" "$TESTS/responsive-sidebar-tests.swift" || leg_tests=0
 done
 for term in 'DashboardSidebarPresentation' 'DashboardSidebarOverlay' 'MuesliOverlayDismissLayer' 'MuesliOverlayDismissGeometry' 'usesCompactSidebar' 'sidebarOverlayBreakpoint' 'DashboardSidebarCommand'; do

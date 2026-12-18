@@ -79,6 +79,7 @@ One line per thing that had to be true. A line is ticked only when the command o
 - [x] CHK-122 [P0] Two gate runs pass with zero failures at or above 2928 tests
 - [x] CHK-123 [P1] `check_set.py` passes on the re-taken screenshot set
 - [x] CHK-124 [P0] `SidebarToggleShortcutTests` passes and is in `TEST_FILTERS`
+- [x] CHK-125 [P1] The Shortcuts table names the sidebar row Show or hide sidebar in both states (`shortcutsTableRowIsStable`)
 <!-- /ANCHOR:testing -->
 
 ---
