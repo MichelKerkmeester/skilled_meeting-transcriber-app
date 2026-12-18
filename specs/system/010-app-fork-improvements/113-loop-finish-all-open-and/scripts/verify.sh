@@ -153,12 +153,15 @@ case "${1:-}" in
   land-recD)
     # The operator's 2026-12-18 decisions: 052 superseded by 089, 059 superseded, 080 closed
     # without a history rewrite.
-    grep -q 'operator: 052 close superseded by 089; 059 close superseded' "$LANDED_LOG" || fail "operator decision record missing from landed.log"
+    dl=$(grep -m1 'operator: 052 close superseded by 089' "$LANDED_LOG") || fail "operator decision record missing from landed.log"
+    echo "$dl" | grep -q '059 close superseded' || fail "059 decision missing from the operator record"
+    echo "$dl" | grep -q '080 close, rewrite not needed' || fail "080 decision missing from the operator record"
     echo "$(status_of "$(folder 052)")" | grep -qiE '^superseded.*089' || fail "052 not recorded as superseded by 089"
     echo "$(status_of "$(folder 059)")" | grep -qiE '^superseded' || fail "059 not recorded as superseded"
     s80=$(status_of "$(folder 080)")
     echo "$s80" | grep -qiE '^(closed|done|complete)' || fail "080 not closed"
-    echo "$s80" | grep -qiE 'rewrite (waits|pending|planned)' && fail "080 still waits on a rewrite"
+    echo "$s80" | grep -qiE 'no (history )?rewrite|rewrite (is )?not needed|without (a )?(history )?rewrite' || fail "080 status does not record that no history rewrite is needed"
+    echo "$s80" | grep -qiE 'after (the|a) (history )?rewrite|rewrite (waits|pending|planned|done)' && fail "080 status records a rewrite"
     land afterrecD 052 059 080 ;;
   land-fixA) land afterfixA 001 002 003 011 031 032 ;;
   land-fixB) land afterfixB 053 056 ;;
@@ -166,6 +169,11 @@ case "${1:-}" in
   land-p096) land afterp096 096 ;;
   land-records)
     # Packets built and landed before this loop whose Status lines still name their build branch.
+    for n in 087 088 089 090 091 092 093 094 095 107 108 109; do
+      st=$(status_of "$(folder "$n")")
+      echo "$st" | grep -qiE '`(q|r|o|rb|pub)[0-9a-z]*`|(^|[^a-z])(on branch|in the clone|refined on|built on)' && fail "packet $n status still names a build branch: ${st:0:80}"
+      c=$(code_commit "$n"); [ -n "$c" ] && git merge-base --is-ancestor "$c" "$BASE" || fail "packet $n code did not land before the loop base $BASE"
+    done
     land after112 087 088 089 090 091 092 093 094 095 107 108 109 ;;
   land-110)  land after110 110 ;;
   land-111)  land after111 111 ;;
@@ -189,11 +197,14 @@ case "${1:-}" in
     [ -s "$LANES/veil-summary.md" ] || fail "Veil port lane summary missing"
     for n in $VEIL; do grep -q "$n-" "$LANES/veil-summary.md" || fail "Veil summary does not report packet $n"; done ;;
   land-veil)
-    # A port packet the plan marks droppable may close as superseded and then needs no code commit.
+    # The plan marks only the cross-app panel droppable, so only 104 may close as superseded without code.
     built=""
     for n in $VEIL; do
       closed "$n"
-      echo "$(status_of "$(folder "$n")")" | grep -qiE '^superseded' && continue
+      if echo "$(status_of "$(folder "$n")")" | grep -qiE '^superseded'; then
+        [ "$n" = 104 ] && continue
+        fail "Veil port packet $n closed as superseded, only 104 is droppable in the plan"
+      fi
       landed "$n"; built="$built $n"
     done
     gated afterveil $built; echo "OK land-veil" ;;
