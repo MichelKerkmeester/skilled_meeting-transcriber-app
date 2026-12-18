@@ -7,6 +7,11 @@ import SwiftUI
 // MARK: - 1. SIDE PANEL
 /// The host owns Escape ordering so a nested search or menu can dismiss first.
 struct MuesliSidePanel<Content: View, Footer: View>: View {
+    /// The panel's width in unzoomed points, wide enough for a field row and a slider's labels.
+    static var widthPoints: CGFloat { 300 }
+    /// The header and footer bars in unzoomed points, matching the chat header so the two lines meet.
+    static var barHeightPoints: CGFloat { 44 }
+
     let title: String
     let closeLabel: String
     let docks: Bool
@@ -25,9 +30,9 @@ struct MuesliSidePanel<Content: View, Footer: View>: View {
             divider
             footer()
                 .padding(.horizontal, MuesliTheme.spacing16)
-                .frame(height: rem(44))
+                .frame(height: rem(Self.barHeightPoints))
         }
-        .frame(maxWidth: rem(300))
+        .frame(maxWidth: rem(Self.widthPoints))
         .frame(maxHeight: .infinity)
         .background {
             // Only the sheet casts a shadow. The fields must stay flat on the raised surface.
@@ -63,6 +68,6 @@ struct MuesliSidePanel<Content: View, Footer: View>: View {
         }
         .padding(.leading, MuesliTheme.spacing16)
         .padding(.trailing, MuesliTheme.spacing12)
-        .frame(height: rem(44))
+        .frame(height: rem(Self.barHeightPoints))
     }
 }

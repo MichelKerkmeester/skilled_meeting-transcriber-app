@@ -470,8 +470,18 @@ final class MeetingChatCoordinator {
     /// Opening a composer is not a persisted conversation. The first send registers it.
     /// Stores the open chat's own settings. A chat not yet saved keeps them until its first send.
     func setSettings(_ settings: MeetingChatSettings?) async {
+        await setSettings(settings, for: selectedSessionID)
+    }
+
+    /// Stores settings for the chat they were edited in, even after the selection moved on, so
+    /// an edit still pending when the user switches chats neither crosses over nor goes missing.
+    func setSettings(_ settings: MeetingChatSettings?, for sessionID: UUID?) async {
         let stored = settings?.isEmpty == true ? nil : settings
-        guard let id = selectedSessionID else { draftSettings = stored; return }
+        guard let id = sessionID else {
+            // A draft that is no longer open has no row left to keep its settings.
+            if selectedSessionID == nil { draftSettings = stored }
+            return
+        }
         writtenSettings.updateValue(stored, forKey: id)
         do { try await worker.setSettings(sessionID: id, settings: stored); await refreshHistory() }
         catch { errorMessage = error.localizedDescription }

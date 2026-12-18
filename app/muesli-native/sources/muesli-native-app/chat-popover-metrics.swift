@@ -177,6 +177,9 @@ struct ChatPopoverMetrics: Equatable {
 /// The copy and keys the chat chrome shares.
 enum ChatPopoverCopy {
     static let placeholder = "Ask about your meetings, @ a meeting, / for skills…"
+    /// Shorter prompts for a narrow composer, longest first, so the prompt shortens before it clips.
+    static let placeholderShort = "Ask a question, @ meeting, / skills…"
+    static let placeholderMinimal = "Ask a question…"
     static let newChat = "New chat"
     static let findPlaceholder = "Find in chat…"
     static let sendLabel = "Send question, Command Return"

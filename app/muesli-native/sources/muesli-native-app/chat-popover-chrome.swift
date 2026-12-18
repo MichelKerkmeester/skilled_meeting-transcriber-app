@@ -322,8 +322,8 @@ struct ChatComposerBar<Leading: View, Editor: View>: View {
                         if showsPlaceholder {
                             ViewThatFits(in: .horizontal) {
                                 Text(placeholder).fixedSize()
-                                Text("Ask a question, @ meeting, / skills…").fixedSize()
-                                Text("Ask a question…")
+                                Text(ChatPopoverCopy.placeholderShort).fixedSize()
+                                Text(ChatPopoverCopy.placeholderMinimal)
                             }
                             .font(MuesliTheme.body())
                             .foregroundStyle(MuesliTheme.textPlaceholder)

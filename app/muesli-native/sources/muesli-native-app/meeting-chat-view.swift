@@ -245,7 +245,7 @@ struct MeetingChatView: View {
             surfaceID: surfaceID,
             scopeLabel: scopeLabel,
             docks: inspectorDocks,
-            onChange: { if coordinator.selectedSessionID == session { setChatSettings($0) } },
+            onChange: { next in Task { await coordinator.setSettings(next, for: session) } },
             onSaveDefault: saveChatDefault,
             onChooseScope: { showScope = true },
             onPickerOpenChange: { menuOpen = $0 },

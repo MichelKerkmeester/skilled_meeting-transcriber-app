@@ -164,6 +164,31 @@ struct ChatModelSettingsTests {
         let summary = MeetingTextGenerationRequest(system: "Summary rules.", user: "T", config: AppConfig())
         #expect(summary.system == "Summary rules.")
     }
+
+    @MainActor @Test("an edit saved after the user switched chats lands on the chat it was made in")
+    func settingsFollowTheirChat() async throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let db = directory.appendingPathComponent("muesli.db")
+        try DictationStore(databaseURL: db).migrateIfNeeded()
+        let chats = MeetingChatStore(databaseURL: db)
+        let first = try chats.createSession(scope: .init(selection: .meetings([])), title: "First")
+        let second = try chats.createSession(scope: .init(selection: .meetings([])), title: "Second")
+        let coordinator = MeetingChatCoordinator(databaseURL: db)
+        coordinator.selectChat(id: second.id)
+
+        await coordinator.setSettings(MeetingChatSettings(instructions: "Brief"), for: first.id)
+        var stored = try chats.sessions()
+        #expect(stored.first { $0.id == first.id }?.settings?.instructions == "Brief")
+        #expect(stored.first { $0.id == second.id }?.settings == nil)
+        #expect(coordinator.currentSettings == nil)
+
+        // A draft closed before its edit saved has nowhere to keep it, and must not move the open chat.
+        await coordinator.setSettings(MeetingChatSettings(instructions: "Draft"), for: nil)
+        stored = try chats.sessions()
+        #expect(stored.first { $0.id == second.id }?.settings == nil)
+        #expect(coordinator.currentSettings == nil)
+    }
 }
 
 // MARK: - PICKER
