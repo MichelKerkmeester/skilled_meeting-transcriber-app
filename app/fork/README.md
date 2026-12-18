@@ -38,7 +38,8 @@ At commit `c5f9dd3a445c022dee38649e7e7ab648b611831b` the tree equalled upstream 
 | [`features.tsv`](./features.tsv) | One row per fork feature, tab separated: `name`, `number` and `kind`. `number` is the four digit number the feature had as a patch file, kept as a historical id. `kind` is `feature`, `docs` or `tests`. A change that lands after the switch adds its own row with `-` as number. Today there are 39 rows: 36 features, 2 test corpora and 1 docs change. |
 | [`markers.json`](./markers.json) | It maps a fork feature name from `features.tsv` to one string literal of 16 bytes or more that only that feature adds. The build check fails when a marker is in no file of `Contents/MacOS/` of the staged app, which proves each fork feature is still in the binary after every build. The check fails too when the file cannot be read, holds no entry or holds a marker under 16 bytes. A feature with no entry is skipped. Today 29 features have an entry, and nine have none: `auto-record-detected-meetings` is proven by the settings check instead, `drop-link-to-removed-agent-skill` changes a document only, `late-calendar-auto-record` adds constants and no literal, `matcher-corpus-tests` and `meeting-vocabulary-corpus-tests` add test files only, `mode-style-references` changes color values and adds no literal, `dark-only-raycast` removes code and adds no literal, `local-build-settings` changes build settings and adds no literal, and `raycast-full-look` removes presets and adds no new marker. |
 | [`settings.json`](./settings.json) | The settings the fork needs in Muesli's config, today `{"auto_record_detected_meeting_platforms": ["slack"], "meeting_recording_file_format": "wav"}`. `install` adds a key only when the config does not set it yet, and `build` and `install` check that the binary knows every key. |
-| [`code-conventions.md`](../../references/code-conventions.md) | The code conventions of the fork: the header, the comment rules, the section dividers, the kebab-case rule for Swift file names with its eight brand words and the same rule for the folders in the app tree. |
+| [`code-conventions.md`](../../references/code-conventions.md) | A pointer to the local mode's Swift, Objective-C, C, shell and Python conventions. |
+| [`local-skills/local-skilled-transcriber/SKILL.md`](../../local-skills/local-skilled-transcriber/SKILL.md) | The private `local-skilled-transcriber` sk-code surface that now owns the app code conventions, SwiftUI and design-system rules, testing, build and land, privacy, docs alignment, app internals, debugging and verification. |
 | [`conversion/`](./conversion/) | The four checkers: `convention_check.py` counts header and comment violations, `check_catalog_anchors.py` checks the feature catalog against the source, `check_playbook_scenarios.py` checks the manual testing playbook against the catalog, and `check_readme_images.py` checks the README screenshots against the screenshot library index and UI commits. `exclusions.txt` lists the paths `convention_check.py` leaves out. See [`conversion/README.md`](./conversion/README.md). |
 
 ### Fork features
@@ -109,7 +110,7 @@ Each later phase adds its row.
 
 ## 3. ENTRYPOINTS
 
-Run every command from the system folder. All three live in one script.
+Run every command from the system folder. All three live in one script. The app engineering rules live in the `local-skilled-transcriber` mode at `local-skills/local-skilled-transcriber/`, and [`../../local-skills/local-skilled-transcriber/references/build-and-land.md`](../../local-skills/local-skilled-transcriber/references/build-and-land.md) holds the build, install and land reference.
 
 ```bash
 bash scripts/fork.sh status

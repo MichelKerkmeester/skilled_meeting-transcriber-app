@@ -1,299 +1,34 @@
 # AGENTS.md
 
-## Build Artifacts and Worktrees
+This app folder is the source of Skilled Transcriber. The app engineering rules now live in the private local sk-code surface at [`../local-skills/local-skilled-transcriber/SKILL.md`](../local-skills/local-skilled-transcriber/SKILL.md).
 
-SwiftPM can write build artifacts to `muesli-native/.build` inside the active worktree. That can consume several GB per worktree when multiple feature worktrees are used.
+## App Rules Pointer
 
-Local build scripts resolve a shared SwiftPM scratch path through `scripts/muesli_spm_cache.sh`:
+Read the local mode before changing anything under `app/` or `scripts/`. Its reference map:
 
-- If `MUESLI_SWIFTPM_SCRATCH_PATH` is set, that explicit path wins.
-- If `MUESLI_SWIFTPM_SCRATCH_CHANNEL` is set, scripts use that channel under the resolved cache root.
-- If `MUESLI_EXTERNAL_SPM_CACHE_ROOT` is set, it opts into that explicitly provided cache root when the directory exists.
-- Otherwise, use `$HOME/Library/Caches/muesli-spm`; older resolver versions may still recognize a pre-existing legacy volume, but agents must not attach or create one.
-- Set `MUESLI_DISABLE_SWIFTPM_SCRATCH_PATH=1` to intentionally use SwiftPM's package-local `.build`; this takes precedence over all scratch path settings.
+| Topic | Reference |
+| --- | --- |
+| Swift, Objective-C, C, shell and Python conventions | [`local-skills/local-skilled-transcriber/references/swift/skilled-transcriber-swift.md`](../local-skills/local-skilled-transcriber/references/swift/skilled-transcriber-swift.md) |
+| Design system and tokens | [`local-skills/local-skilled-transcriber/references/swiftui/design-system.md`](../local-skills/local-skilled-transcriber/references/swiftui/design-system.md) |
+| Components and native UI | [`local-skills/local-skilled-transcriber/references/swiftui/components.md`](../local-skills/local-skilled-transcriber/references/swiftui/components.md) |
+| Settings and Finite Settings | [`local-skills/local-skilled-transcriber/references/swiftui/settings-and-finite.md`](../local-skills/local-skilled-transcriber/references/swiftui/settings-and-finite.md) |
+| Testing, gate and screenshots | [`local-skills/local-skilled-transcriber/references/testing/gate.md`](../local-skills/local-skilled-transcriber/references/testing/gate.md) |
+| Build, install and land | [`local-skills/local-skilled-transcriber/references/build-and-land.md`](../local-skills/local-skilled-transcriber/references/build-and-land.md) |
+| Privacy and public repo boundaries | [`local-skills/local-skilled-transcriber/references/privacy.md`](../local-skills/local-skilled-transcriber/references/privacy.md) |
+| Docs alignment | [`local-skills/local-skilled-transcriber/references/docs-alignment.md`](../local-skills/local-skilled-transcriber/references/docs-alignment.md) |
+| App internals | [`local-skills/local-skilled-transcriber/references/app-internals.md`](../local-skills/local-skilled-transcriber/references/app-internals.md) |
+| Debugging and verification | [`local-skills/local-skilled-transcriber/references/debugging.md`](../local-skills/local-skilled-transcriber/references/debugging.md) and [`verification.md`](../local-skills/local-skilled-transcriber/references/verification.md) |
 
-`$HOME/Library/Caches/muesli-spm` is the canonical maintainer cache. The retired eSSD sparse bundle and `/Volumes/MuesliBuildCache` are no longer part of the local workflow. Use `MUESLI_EXTERNAL_SPM_CACHE_ROOT` only when the user explicitly provides another cache root; do not discover or attach external volumes during ordinary builds.
+## App Identity and Pointers
 
-Default channels:
+- Skilled Transcriber is a fork of upstream Muesli `v0.8.6`. Upstream is an ideas reference only and is never merged or repinned.
+- `app/` is the source of the fork. The fork layer lives in `app/fork/`, and its feature record, marker map and checkers are described in [`fork/README.md`](fork/README.md).
+- Architecture and packages: [`ARCHITECTURE.md`](ARCHITECTURE.md).
+- Database schema and persistence: [`database-schema.md`](database-schema.md).
+- Visual reference: [`design-system/README.md`](design-system/README.md) and [`design-system/styles/mapping.md`](design-system/styles/mapping.md).
+- Contributor contract: [`CONTRIBUTING.md`](CONTRIBUTING.md).
+- App front page: [`README.md`](README.md).
 
-```bash
-./scripts/dev-test.sh                 # ~/Library/Caches/muesli-spm/worktrees/<worktree>/dev
-./scripts/build_native_app.sh release # ~/Library/Caches/muesli-spm/release
-./scripts/release-preprod.sh          # ~/Library/Caches/muesli-spm/preprod
-```
+## Legal Notices
 
-For direct or concurrent worktree builds, pass a specific path:
-
-```bash
-MUESLI_SWIFTPM_SCRATCH_PATH="$HOME/Library/Caches/muesli-spm/worktrees/pr182/dev" ./scripts/dev-test.sh
-swift test --package-path muesli-native --scratch-path "$HOME/Library/Caches/muesli-spm/worktrees/pr182/test"
-```
-
-Caveat: do not run concurrent builds from different worktrees into the same scratch path. Use separate paths per channel, agent, or simultaneous build, such as `worktrees/pr182/dev`, `worktrees/pr188/dev`, or `agent-1`.
-
-## App Intents / Shortcuts Build Path
-
-Shipped builds compile the app via xcodebuild against `muesli-xcode/project.yml` (generated by `xcodegen`) because App Intents metadata extraction (`Contents/Resources/Metadata.appintents`) only runs for genuine Xcode Application targets. `scripts/release.sh`, `scripts/release-preprod.sh`, `scripts/release-alpha.sh` pin `MUESLI_USE_XCODE_BUILD=1`; `scripts/dev-test.sh` defaults to it. Requirements on the build host: `brew install xcodegen` and full Xcode. `scripts/build_native_app.sh` restages the xcodebuild product into the canonical bundle it assembles and signs itself, so identity, entitlements, and notarization are unchanged. Frameworks stage under `Contents/Frameworks` on this path instead of SwiftPM's loose `Contents/MacOS` layout; signing, packaging, and `verify_update_flow.sh` accept both. `MUESLI_USE_XCODE_BUILD=0` is the emergency SwiftPM-only escape hatch (ships without Shortcuts metadata).
-
-## Documentation Conventions
-
-- Follow the [DCO contribution requirements](CONTRIBUTING.md#developer-certificate-of-origin): create commits with `git commit --signoff` and verify the author-matching `Signed-off-by` trailer before pushing. Preserve existing authorship; never add a sign-off on behalf of another contributor.
-- Never include `Context/` or any of its contents in commits or pull requests. It is local-only agent working material; do not use `git add -f` to bypass its ignore rule. Preserve local handoffs when removing accidentally tracked files with `git rm --cached`.
-- Do not commit agent working-note files (changelogs, file-move logs, tradeoff notes such as `CHANGES.md`/`FILEMOVES.md`/`TRADEOFFS.md`) to the repo root. Durable shared rationale belongs in commit messages, `AGENTS.md`, or maintained documentation under `docs/`; local session handoffs may remain in ignored `Context/`.
-- Before committing or opening a PR, verify that no `Context/` additions or modifications are staged or included in the branch diff. Deletions that remove previously tracked Context files are permitted. Do not link shared documentation to local-only handoffs.
-
-## Parallel Dev Lanes
-
-Use fixed lanes when testing multiple worktrees side by side:
-
-```bash
-./scripts/dev-test.sh --lane A
-./scripts/dev-test.sh --lane B
-./scripts/dev-test.sh --lane C
-```
-
-Named lanes install as `/Applications/MuesliDevA.app`, `/Applications/MuesliDevB.app`, and `/Applications/MuesliDevC.app`, with matching bundle IDs `com.muesli.dev.a`, `com.muesli.dev.b`, and `com.muesli.dev.c`. Each lane has its own support directory under `~/Library/Application Support/`.
-
-Named lanes default to local-only signing, which omits iCloud and APNs entitlements for feature work that does not test sync or push behavior. Use `--cloud-entitlements` only for lanes that have matching Apple Developer profiles and need iCloud/APNs behavior.
-
-Deleting a scratch path only removes rebuildable SwiftPM artifacts. It does not delete installed app bundles or app data under `~/Library/Application Support/`.
-
-For direct SwiftPM test runs, pass the scratch path yourself:
-
-```bash
-swift test --package-path muesli-native --scratch-path "$HOME/Library/Caches/muesli-spm/test"
-```
-
-## LocalVQE Runtime
-
-Every signed Muesli package, including `MuesliDev`, fixed dev lanes, preproduction, and stable builds, must include a complete LocalVQE runtime. The committed `.gguf` model is not sufficient by itself; packaging also requires `liblocalvqe`, the `libggml` umbrella library, `libggml-base`, and every referenced ggml backend library.
-
-The generated runtime under `muesli-native/local-vqe/lib/` is gitignored and is not part of the SwiftPM or Xcode cache. A fresh worktree can therefore have a warm build cache while still lacking LocalVQE. Before a signed build:
-
-```bash
-source scripts/localvqe_runtime.sh
-if ! muesli_localvqe_runtime_is_complete muesli-native/local-vqe/lib; then
-  ./scripts/build_localvqe.sh
-fi
-./scripts/dev-test.sh --lane B
-```
-
-`scripts/build_native_app.sh` fails closed when a signed package lacks the complete runtime. Do not use `MUESLI_ALLOW_MISSING_LOCALVQE=1` for normal dev, preproduction, or release builds; that override is only for explicitly requested unsigned diagnostic packaging.
-
-After packaging, verify the installed bundle rather than assuming the source directory was copied correctly:
-
-```bash
-source scripts/localvqe_runtime.sh
-muesli_localvqe_runtime_is_complete /Applications/MuesliDevB.app/Contents/MacOS
-```
-
-For cross-worktree reuse, prefer a pinned-ref- and architecture-specific runtime under `$HOME/Library/Caches/muesli-localvqe/` and pass it through `MUESLI_LOCALVQE_LIB_DIR`. Until the repository resolves that layout automatically, never copy an unvalidated partial dylib set between worktrees, and do not treat `/tmp/LocalVQE` as durable storage.
-
-## SQLite and Local Data
-
-Read [database-schema.md](database-schema.md) before changing persistence. Schema
-ownership spans `DictationStore`, `MeetingChatSQL`, and `MeetingVideoStore`, with
-lazy retrieval-index and import initialization. Update the guide alongside schema
-or serialization changes; JSON bodies require backward-compatible decoding just
-as SQL columns require migrations. Keep projected columns and relationship rows
-consistent with their serialized records through the store APIs.
-
-Inspect user databases read-only, using schema metadata and integrity checks;
-use synthetic fixtures for tests and provider requests. Never commit database
-files, private transcripts, or query results containing user content. Use SQLite's
-backup API for live snapshots rather than copying a database and WAL separately.
-Do not repair user data through ad hoc SQL writes: store APIs maintain tombstones,
-sync bookkeeping, source invalidation, derived indexes, and media cleanup.
-Chat history, memory, and retrieval indexes are local-only; a new field does not
-implicitly belong in CloudKit, telemetry, exports, or CLI output.
-
-## Ask Meetings
-
-The skill reference `references/app/meeting-chat-architecture.md` holds provider
-adapters, tool contracts, memory budgets, and source validation for meeting chat.
-
-- Let the model interpret prompts, choose applicable skills and tools, and supply structured arguments. Never match words or phrases in a user question to route intent, infer dates or silently change retrieval scope. The harness validates arguments and permissions, executes registered operations, and verifies evidence. Explicit UI selections and skill tags are structured user input.
-- For new analytical questions over existing history, expose a documented relation or reusable data primitive when needed and let the model compose its SQL. A new question alone does not warrant a new tool, mode, or keyword rule. Exercise the same query contract on both provider paths.
-- Keep thread identity, selected/anchor meetings, and evidence dependencies
-  separate. Follow-ups may use valid conversation context without new attachments;
-  new meeting-based claims require retrieval and current citations. An empty
-  explicit selection must never widen silently to all meetings.
-- Preserve context across provider/model switches using portable history and
-  rolling memory. Revalidate source revisions and inherited dependencies before
-  publishing answers, summaries, or generated titles. Removing an attachment and
-  deleting its source are different operations; deleted or stale evidence must
-  not re-enter prompts through history or memory.
-- Route tool calling by supported provider capability. Preserve native call IDs
-  and tool-result replay; do not silently downgrade native providers to prose/JSON
-  tool requests after errors. Keep retrieval bounded and scoped to the captured
-  turn; do not add general shell, file, or web access to the meeting harness.
-- Guard asynchronous writes and UI callbacks with request/attempt ownership.
-  Cancellation, retries, source mutations, and navigation must not let late
-  results overwrite a newer conversation. Keep database/retrieval work off the
-  main actor in navigation and rendering paths.
-- Distinguish transient composer drafts from persisted turns. Preserve draft
-  text, scope, and undo identity across navigation and panel collapse; only
-  explicit new-chat actions, accepted sends, or required source invalidation
-  should reset the relevant draft.
-  Busy-state recovery must not retarget a selected chat or a nonempty draft.
-  General new drafts start with no meetings selected. Only an unused implicit
-  draft follows the currently displayed meeting or meeting folder; explicit
-  selections (including empty), typed questions, files and existing chats retain
-  their scope. All saved meetings is opt-in. Date pickers and scope mutations
-  reject future ranges; empty individual selections never widen to the archive.
-
-## Typography and design system
-
-The established muesli visual language is the default for all new and revised UI.
-Read [the design system](design-system/README.md) and keep its visual reference in
-sync with token or pattern changes.
-
-- Use bundled Inter through `MuesliTheme` for SwiftUI text and `AppFonts`
-  for AppKit, including onboarding, settings, chat and auxiliary windows. Keep
-  SF Symbols in the system symbol font and code in a system monospaced font.
-  Reuse font registration and caches; do not load/register fonts per view render.
-- Use the shared type hierarchy, on the Raycast scale: page title 24 medium;
-  section titles 20/18 medium; headline 14 semibold; reading 16; body/row labels
-  14; callout 13; helper text 12; metadata 11. Settings group headings use 11
-  semibold. Never set text heavier than semibold.
-  Do not shrink instructions or warnings into metadata to make them fit.
-- Keep copy concise. Omit subtitles that repeat a label; keep necessary
-  consequences, prerequisites and privacy disclosures. Put optional setup detail
-  in disclosure rows. Use `SettingsRow`, `SettingsSectionHeading` and
-  `SettingsNote`; align control columns and stack them at narrow widths.
-- Favor restrained tactile depth: layered surfaces, subtle borders, rounded
-  controls and clear selection states. Avoid ornamental blur, gradients,
-  shadows or animation that add rendering cost or impair legibility. Preserve
-  native focus, hit testing, selection, IME and undo; honor Reduce Motion.
-- muesli has one appearance, Dark. Never add a light, system or alternate
-  theme branch, an appearance setting or a `colorScheme` check that picks
-  colors; use the shared semantic colors of `MuesliTheme`, which are fixed.
-  Windows and panels take `MuesliTheme.appKitAppearanceName`. The accent is
-  Raycast's neutral Mist with Iron labels and there are no accent presets:
-  every switch uses `.toggleStyle(.muesliSwitch)` (`MuesliSwitchStyle`), whose
-  on track is `MuesliTheme.toggleAccent` (Success Green), and filled buttons use
-  `onAccent`. Never give a plain control a hue; color marks meaning only
-  (recording, status, destructive, agent activity, a category tag), from the
-  color ledger in `design-system/styles/mapping.md`.
-- Dark takes its values from the Raycast Style Reference in
-  `design-system/styles/raycast/`. Read `design-system/styles/mapping.md`
-  before choosing a color, radius or depth: it holds the role map, the text
-  hierarchy and a ledger of every Raycast rule as applied, adapted or not
-  applied. A new role takes its value from Raycast, and a changed value changes
-  the mapping in the same commit, because `MuesliModeStyleTests` fails when the
-  theme and the map differ. Coral `#FF6363` marks live state and destructive
-  actions, never a plain action, link or selection.
-- Shapes follow Raycast: buttons and fields 8 (`cornerMedium`), badges 6
-  (`cornerSmall`), cards 16 (`cornerLarge`). Edges are hairlines
-  (`surfaceBorder`, white at 0.19: `#3D3B39` over the page), not shadows.
-- User-facing branding is `Skilled Transcriber`, with the short label
-  `Transcriber`. Never rename bundle identifiers, executable names, Application
-  Support directories, database paths or keychain identities as part of copy
-  cleanup.
-- Settings order is General, Dictations, Meetings, Appearance, Experimental.
-  iCloud Sync belongs in General; Computer Use, Quill and Cotypist belong in
-  Experimental. The meeting-chat sidebar destination is Chat.
-- Verify normal and narrow windows. Native text inserted
-  by presets, dictation or restoration must use the same adaptive typography as
-  typed text; plain text-storage replacement must not drop font/color attributes.
-
-## Native UI and Recording Lifecycle
-
-Reuse `ai-elements-swift` for chat presentation and icons; keep provider,
-settings, and persistence policy in Muesli. Preserve upstream credits/licenses
-and update the package's porting coverage when adding adapted components.
-Show actual tool operations and provider-designated reasoning summaries only;
-never label generic progress as model reasoning or expose encrypted/raw reasoning.
-Use one active thinking indicator, with Reduce Motion support.
-
-Native text inputs must accept Muesli dictation, paste, IME composition, selection,
-and undo. Test pointer clicks as well as accessibility actions: decorative
-borders and overlays must not intercept controls, and clipped content must not
-cover adjacent headers. Verify composer focus after mounting, collapse/reopen,
-New chat, and index navigation. Copy copies the answer with visible confirmation;
-full provenance and model metadata belong in export, not the ordinary clipboard.
-
-Keep notch and floating indicators consistent with the same recording/request
-state. Dismissing UI or pressing Escape must not stop an established meeting;
-meeting stop actions remain explicit. Quill's instruction transcription preview
-is best-effort display: it must not block edit generation/paste or delete audio
-still used by another task. Suppress late preview updates after cancellation.
-
-For affected behavior, run the relevant navigation, presentation, storage,
-transport, or recording lifecycle regressions and maintain CI shard registration.
-Use manual native checks for focus, hit testing, dictation, and undo; unit tests
-alone do not establish those interactions. Documentation-only changes do not
-require an app rebuild. Report validation against the actual tested commit and
-app lane, and distinguish pending/skipped review checks from approvals.
-
-## Finite Settings (UI and Voice)
-
-Settings rendering must use `AppState.settingsModelAvailability` and the surface-owned
-`SettingsPresentationCatalog`; do not probe model files or executable paths from view
-bodies or presentation availability closures. Refresh disk-backed facts off the main
-actor at launch, app activation, model-file mutation completion, and executable-path
-changes. Keep live validation in the shared mutation executor. Publish controller config
-through `publishConfig()` so equal values do not invalidate the observation graph.
-Tour scrolling must be cancellable and scoped to the active target and destination pane;
-do not enqueue animated scrolling from repeated appearance callbacks.
-
-Define persistent toggles and selection menus once in `muesli-settings-definitions.swift`.
-Use `toggle`, `menu`, `textMenu`, `presets`, or `add` with stable option IDs,
-readback, availability checks, and the existing controller setter. Render them
-with `MuesliSettingControl(controller:id:)` (or `settingsControl` in SettingsView).
-CUA automatically consumes every voice-eligible definition; do not add a separate voice mapping
-or command parser. Derive model choices from the model catalog/enum so new models
-are discovered automatically. Custom visual controls must use `setSettingFromUI`
-or `applySetting` for mutations. These share validation and save verification with
-voice commands. Freeform text, credentials, file pickers, and transient view
-filters are separate interactions and must not be exposed as arbitrary config writes.
-
-System/AI instruction prompt changes are manual-only, including cleanup prompt
-preset selection. Set `voiceRestriction` on the canonical definition for any
-prompt control. Voice catalogs exclude restricted definitions, and the shared
-executor defaults to `.voice` and rejects them even with forged snapshots.
-Only the actual Settings UI entry point supplies `.manualUI`; never take the
-mutation source from model arguments. A refused prompt request must terminate
-with the manual-only result, not request voice approval or fall back to desktop
-clicking. A router's settings classification is not permission to mutate it.
-
-The planner initially receives only public setting IDs and labels. Detailed choices
-and current values are supplied by `inspect_muesli_setting` only for the relevant
-setting. Dynamic settings with private names/IDs must declare a static
-`publicDiscovery` group (for example, calendars). Do not restore the full catalog
-to every CUA prompt. `ask_user_question` keeps the current command alive and must
-revalidate choices after the answer. Permission callbacks are manual UI affordances;
-voice mutations must pass their prerequisites before invoking the setter.
-Settings surfaces share definitions through `muesliSettingDefinitions`; individual
-controls must not construct the full catalog on each render.
-
-`ComputerUseSettingsTests` checks discovery of previously unknown settings and
-prevents independent toggle/menu bindings returning to the settings surfaces.
-
-CUA execution timeout excludes model thinking. Settings routing has a separate
-180-second cumulative planning deadline; clarification answer waits are excluded.
-Timeout/cancellation must not fall through to desktop execution or apply a late reply.
-Per-choice voice prerequisites belong on the canonical definition and are rechecked
-at mutation time. `activation` declares compatible model-setting dependencies and
-opens the shared scope/model questions before writes; `voiceUnavailable` declares
-other hard prerequisites. Only the local activation workflow may use
-`.confirmedPreference`, after an explicit activation or save-for-later answer;
-never derive the mutation source from model arguments. Manual model cards may
-configure inactive models. Voice must distinguish saved-for-later preferences
-from effective model activation, and report partial writes accurately.
-
-## Native Gemma evaluation builds
-
-`MUESLI_CLEANUP_EVALUATION_ONLY=1` narrows the application test target to the
-optimized runtime evaluation suites; it does not change runtime dependencies or
-package pins. Use it only for explicit local release-mode benchmarks with a
-worktree-specific cache. `run_ci_test_shard.sh` clears it so CI always builds the
-full test target. `GemmaAudioEvaluation` contains the shipping native encoder;
-its historical name and the `mlx-evaluation` cache directory are retained to avoid
-invalidating existing verified multi-GB artifacts. Reference/model tests need
-explicit fixture flags; ordinary CI exercises synthetic/frontend/guard tests.
-
-Packaged apps disable MLX TF32 process-wide to preserve the encoder's evaluated
-FP32 behavior. Bodhan uses FP16 activations and has regression coverage, but this
-is not evidence of unchanged throughput on every GPU; retain cross-backend
-performance validation as a release gate.
+Keep the legal notices byte-identical. They are `LICENSE`, `NOTICE`, the root [`../LICENSE`](../LICENSE), [`../NOTICE`](../NOTICE), [`../THIRD-PARTY-NOTICES`](../THIRD-PARTY-NOTICES) and [`DCO`](DCO). Upstream's MIT terms and the Apache-2.0 notice for the vendored FluidAudio code stay in `app/LICENSE` and `app/NOTICE`.
