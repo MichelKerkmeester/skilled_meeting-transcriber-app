@@ -106,7 +106,9 @@ report "$leg" "the Meetings panel, meeting page, Meeting menu, status bar, notch
 leg=0
 if [ -n "$CODE" ]; then
   leg=1
-  controller="$(blob "$CODE" "$CONTROLLER")"
+  has "$CODE" "$CONTROLLER" 'actions: .discard(sheet)' || leg=0
+  has "$CODE" "$CONTROLLER" 'actions: .stop' || leg=0
+  controller="$(blob "$CODE" "$CONTROLLER")$(blob "$CODE" "$SRC/muesli-recording-confirmation.swift")"
   for want in 'buttons.first?.keyEquivalent = "\r"' 'buttons.last?.keyEquivalent = "\u{8}"' \
               "buttons.last?.keyEquivalentModifierMask = [.command]" "buttons.last?.hasDestructiveAction = true" \
               "let discard = alert.addButton(withTitle: StopRecordingWarning.discardTitle)" \

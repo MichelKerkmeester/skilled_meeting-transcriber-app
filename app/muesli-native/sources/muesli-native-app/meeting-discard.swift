@@ -52,14 +52,16 @@ struct MeetingDiscardSheet: Equatable {
     }
 
     var message: String {
+        let consequence: String
         switch kind {
         case .live:
-            return "Recording stops now and nothing is processed: no transcript, no summary, no notes export "
-                + "and no meeting hook. The audio and live transcript are deleted. This cannot be undone."
+            consequence = "Recording stops and nothing is processed. The app skips the summary, notes export and meeting hook. "
+                + "The audio and live transcript are deleted."
         case .processing:
-            return "Processing stops before notes are saved. The audio and transcript are deleted. "
-                + "This cannot be undone."
+            consequence = "Processing stops before notes are saved. The audio and transcript are deleted."
         }
+        let notes = hasWrittenNotes ? " Written notes are deleted unless you keep them below." : ""
+        return consequence + notes + " This cannot be undone."
     }
 
     /// The buttons in the order the sheet adds them: Cancel first so it takes Return, the

@@ -10172,14 +10172,15 @@ public final class MuesliController: NSObject {
 
     /// Stops the live recording and processes nothing, after the person confirms on the sheet.
     @objc func discardMeetingWithConfirmation() {
-        guard isMeetingRecording(), !isPresentingDiscardWarning else { return }
+        guard let session = activeMeetingSession, session.isRecording,
+              !isPresentingDiscardWarning, !isPresentingStopRecordingWarning else { return }
         NSApp.activate(ignoringOtherApps: true)
         let hasManualNotes = activeMeetingID.map { id in
             !manualNotesForLiveMeeting(id: id).trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         } ?? false
         let sheet = MeetingDiscardSheet(kind: .live, meetingTitle: activeMeetingDisplayTitle(), hasWrittenNotes: hasManualNotes)
-        presentDiscardSheet(sheet) { [weak self] answer, keepWrittenNotes in
-            guard let self else { return }
+        presentDiscardSheet(sheet) { [weak self, weak session] answer, keepWrittenNotes in
+            guard let self, let session, self.activeMeetingSession === session else { return }
             switch answer {
             case .cancel: return
             case .processInstead: self.stopMeetingRecording()
@@ -10205,7 +10206,7 @@ public final class MuesliController: NSObject {
     /// Discards a meeting whose plain Stop is still processing, after the person confirms. Once
     /// the meeting is saved the sheet is never shown, and Delete meeting takes over.
     func discardProcessingMeetingWithConfirmation(id: Int64) {
-        guard meetingStopsInFlight[id]?.phase.acceptsDiscard == true, !isPresentingDiscardWarning else { return }
+        guard meetingStopsInFlight[id]?.phase.acceptsDiscard == true, !isPresentingDiscardWarning, !isPresentingStopRecordingWarning else { return }
         NSApp.activate(ignoringOtherApps: true)
         let title = meeting(id: id)?.title ?? "Meeting"
         let sheet = MeetingDiscardSheet(kind: .processing, meetingTitle: title,
@@ -10252,38 +10253,11 @@ public final class MuesliController: NSObject {
         return stop.phase == .discardRequested
     }
 
-    private static func makeDiscardKeepNotesCheckbox() -> NSButton {
-        let checkbox = NSButton(checkboxWithTitle: MeetingDiscardSheet.keepNotesTitle, target: nil, action: nil)
-        checkbox.font = AppFonts.font(size: NSFont.systemFontSize)
-        // Off by default: discarding deletes the draft unless the person keeps it.
-        checkbox.state = .off
-        checkbox.sizeToFit()
-        return checkbox
-    }
-
-    /// The discard sheet as an alert. Cancel comes first so it answers Return. AppKit fills that
-    /// default button with the system accent and ignores a bezel colour on alert buttons, so the
-    /// safe key wins over the app's surface colour. The destructive button comes last and needs
-    /// Command-Delete.
     static func discardAlert(for sheet: MeetingDiscardSheet) -> (alert: NSAlert, keepNotes: NSButton?) {
-        let alert = NSAlert()
-        alert.messageText = sheet.title
-        alert.informativeText = sheet.message
-        alert.alertStyle = .warning
-        let buttons = sheet.buttonTitles.map { alert.addButton(withTitle: $0) }
-        for button in buttons { button.keyEquivalent = "" }
-        buttons.first?.keyEquivalent = "\r"
-        buttons.first?.hasDestructiveAction = false
-        buttons.last?.keyEquivalent = "\u{8}"
-        buttons.last?.keyEquivalentModifierMask = [.command]
-        buttons.last?.hasDestructiveAction = true
-        var keepNotes: NSButton?
-        if sheet.hasWrittenNotes {
-            let checkbox = makeDiscardKeepNotesCheckbox()
-            alert.accessoryView = checkbox
-            keepNotes = checkbox
-        }
-        return (alert, keepNotes)
+        let alert = MuesliRecordingConfirmation.make(
+            header: .init(title: sheet.title, message: sheet.message), actions: .discard(sheet)
+        )
+        return (alert, alert.accessoryView as? NSButton)
     }
 
     private func presentDiscardSheet(_ sheet: MeetingDiscardSheet,
@@ -16654,7 +16628,8 @@ public final class MuesliController: NSObject {
     /// so one warning names the meeting and Cancel or Escape leaves the recording running until
     /// the person confirms. Cancel is the default button; Stop takes a click or Command-Delete.
     func requestStopMeetingRecording() {
-        guard isMeetingRecording(), !isPresentingStopRecordingWarning else { return }
+        guard let session = activeMeetingSession, session.isRecording,
+              !isPresentingDiscardWarning, !isPresentingStopRecordingWarning else { return }
         NSApp.activate(ignoringOtherApps: true)
         let warning = StopRecordingWarning(meetingTitle: activeMeetingDisplayTitle())
         let alert = Self.stopRecordingAlert(for: warning)
@@ -16662,27 +16637,14 @@ public final class MuesliController: NSObject {
         presentConfirmationAlert(alert, logContext: "stop recording", onUnavailable: { [weak self] in
             self?.isPresentingStopRecordingWarning = false
         }) { [weak self] alert, window in
-            self?.beginStopRecordingAlert(alert, for: window)
+            self?.beginStopRecordingAlert(alert, for: window, session: session)
         }
     }
 
     static func stopRecordingAlert(for warning: StopRecordingWarning) -> NSAlert {
-        let alert = NSAlert()
-        alert.messageText = StopRecordingWarning.title
-        alert.informativeText = warning.message
-        alert.alertStyle = .warning
-        let cancel = alert.addButton(withTitle: StopRecordingWarning.cancelTitle)
-        let stop = alert.addButton(withTitle: StopRecordingWarning.confirmTitle)
-        let discard = alert.addButton(withTitle: StopRecordingWarning.discardTitle)
-        cancel.keyEquivalent = "\r"
-        stop.keyEquivalent = "\u{8}"
-        stop.keyEquivalentModifierMask = [.command]
-        stop.hasDestructiveAction = true
-        cancel.hasDestructiveAction = false
-        // A plain button: it only opens the discard sheet, which asks again.
-        discard.keyEquivalent = ""
-        discard.hasDestructiveAction = false
-        return alert
+        MuesliRecordingConfirmation.make(
+            header: .init(title: StopRecordingWarning.title, message: warning.message), actions: .stop
+        )
     }
 
     static func stopWarningConfirmation(for response: NSApplication.ModalResponse) -> StopRecordingConfirmation {
@@ -16693,7 +16655,7 @@ public final class MuesliController: NSObject {
         }
     }
 
-    private func beginStopRecordingAlert(_ alert: NSAlert, for window: NSWindow) {
+    private func beginStopRecordingAlert(_ alert: NSAlert, for window: NSWindow, session: MeetingSession) {
         let escapeMonitor = Self.installSheetEscapeMonitor(for: alert, on: window)
         alert.beginSheetModal(for: window) { [weak self] response in
             if let escapeMonitor { NSEvent.removeMonitor(escapeMonitor) }
@@ -16701,12 +16663,16 @@ public final class MuesliController: NSObject {
             Task { @MainActor [weak self] in
                 guard let self else { return }
                 self.isPresentingStopRecordingWarning = false
+                guard self.activeMeetingSession === session else { return }
                 StopRecordingWarningPresenter(
                     stopMeetingRecording: { self.stopMeetingRecording() },
                     // The Stop sheet has ended; the discard sheet opens on the next turn so the
                     // two never stack.
                     discardMeetingRecording: {
-                        DispatchQueue.main.async { [weak self] in self?.discardMeetingWithConfirmation() }
+                        DispatchQueue.main.async { [weak self] in
+                            guard let self, self.activeMeetingSession === session else { return }
+                            self.discardMeetingWithConfirmation()
+                        }
                     }
                 ).respond(answer)
             }

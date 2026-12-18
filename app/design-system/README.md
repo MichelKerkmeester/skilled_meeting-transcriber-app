@@ -339,12 +339,42 @@ native menus, with Option-Command-period, the Stop key with Option. The names
 live in `MeetingDiscardCopy`, the sheet in `MeetingDiscardSheet` and the panel
 order in `MeetingsMeetingActionLayout` (`meeting-discard.swift`), and the visual
 references are the **Stop and Discard** entry in `muesli-design-system.html` and
-the `meeting-discard-sheet` component render. The sheet follows Untitled UI's
-destructive modal, a warning, a title that names the object, one line of
-consequence and a destructive action, with Radix's AlertDialog for the rule that
-Cancel takes the focus and Escape, and React Aria's Dialog for the title as its
-accessible name. Nothing from their CSS crosses over: the panels use theme roles
-and the sheet is AppKit's own `NSAlert`.
+the `meeting-discard-sheet` component render. Both warnings use the same component.
+
+#### Anatomy
+
+[Untitled UI modals](https://www.untitledui.com/react/components/modals) supply
+the destructive modal, a warning, a title that names the object, supporting
+text, optional body and footer. [Untitled UI dropdowns](https://www.untitledui.com/react/components/dropdowns)
+supply the grouped rows, separators, leading glyph and trailing shortcut.
+
+#### Variants and sizes
+
+AppKit sizes the Stop, live discard and processing discard sheets to their content.
+The trigger uses the standard action panel row and key cap sizes.
+
+#### States
+
+The unchecked box appears only for written notes. The message explains that
+discard deletes them unless checked. Once saved, a meeting loses its processing
+discard row. Disabled actions use tertiary ink and highlighted actions use the
+selection plate.
+
+#### Keyboard and accessibility
+
+[Radix AlertDialog](https://www.radix-ui.com/primitives/docs/components/alert-dialog)
+guides initial Cancel focus and Escape. [React Aria Dialog](https://react-aria.adobe.com/Dialog)
+guides naming from the title and focus containment. AppKit handles the sheet
+and focus return. [React Aria Menu](https://react-aria.adobe.com/Menu) guides
+named groups, arrow navigation, Return activation and spoken item labels with
+shortcuts. The destructive key is the Mac convention described below.
+
+#### Part API
+
+`MuesliRecordingConfirmation` assembles a `Header`, optional notes accessory
+and `Actions` footer on one `NSAlert`. Use `.stop` for the Stop warning or
+`.discard(sheet)` for either discard state. The existing `MuesliActionPanel`
+renders the Delete group through `MuesliActionSection` and `MuesliActionRow`.
 
 - **One order on every surface.** A meeting's actions go: the meeting itself
   (open, copy, ask), Recording with Stop first, then Pause, the capture mode,

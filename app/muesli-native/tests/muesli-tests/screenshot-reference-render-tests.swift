@@ -1775,9 +1775,10 @@ enum ScreenCatalog {
                 fixture.openPanel = .actions
                 fixture.openPanelQuery = "stop"
             },
-            page("10c-meeting-processing-discard", "A meeting still processing after a plain Stop: the action panel's Delete group offers Discard and stop processing in the slot Stop and discard held") { fixture in
+            page("10c-meeting-processing-discard", "A meeting still processing after a plain Stop: filtering actions by stop shows Discard and stop processing in the slot Stop and discard held") { fixture in
                 fixture.open(meeting: fixture.processingMeetingID)
                 fixture.appState.discardableStopMeetingIDs = [fixture.processingMeetingID]
+                fixture.openPanelQuery = "stop"
                 fixture.openPanel = .actions
             },
             sheet("10b-meeting-processing-transcript", "The Transcript tab of a meeting being processed: the tabs and the waiting state, with no placeholder lines", width: 760) { _ in

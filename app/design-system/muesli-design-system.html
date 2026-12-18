@@ -1242,30 +1242,30 @@
   </table>
 
   <h3 id="stop-and-discard">Stop and Discard</h3>
-  <p style="font-size:13px;color:var(--text-secondary);margin-bottom:12px">One action with one name stops a recording and processes nothing: "Stop and discard&hellip;" in the panels, "Stop and Discard Recording&hellip;" in the native menus, with &#x2325;&#x2318;. everywhere it shows a key. It leads the Delete group, apart from Stop, and one sheet asks first with Cancel on Return. Code: <code>MeetingDiscardCopy</code>, <code>MeetingDiscardSheet</code>, <code>MeetingStopPhase</code> and <code>MeetingsMeetingActionLayout</code> in <code>meeting-discard.swift</code>, <code>discardAlert(for:)</code> in <code>muesli-controller.swift</code>. Reference: Untitled UI's destructive modal for the anatomy, Radix AlertDialog for Cancel taking the focus and Escape, and React Aria's Dialog for the title as the accessible name.</p>
-  <div class="component-preview" style="padding:16px;display:flex;gap:24px;align-items:flex-start">
-    <div style="width:300px;background:var(--bg-raised);border:1px solid #2F3031;border-radius:12px;padding:6px;font-size:13px">
-      <div style="padding:6px 10px 3px;color:var(--text-tertiary);font-size:11px">Recording</div>
-      <div style="display:flex;padding:7px 10px;border-radius:8px;background:#26221F;color:var(--text-primary)">&#x25A0;&nbsp; Stop recording<span style="margin-left:auto;background:#201C19;border-radius:4px;padding:0 5px;font-size:11px">&#x2318;.</span></div>
-      <div style="display:flex;padding:7px 10px;color:var(--text-primary)">&#x2016;&nbsp; Pause recording</div>
-      <div style="display:flex;padding:7px 10px;color:var(--text-primary)">&#x1F465;&#xFE0E;&nbsp; Switch to In person<span style="margin-left:auto;background:#201C19;border-radius:4px;padding:0 5px;font-size:11px">&#x2318;L</span></div>
-      <div style="border-top:1px solid #24201E;margin:4px 0"></div>
-      <div style="padding:6px 10px 3px;color:var(--text-tertiary);font-size:11px">Organize</div>
-      <div style="display:flex;padding:7px 10px;color:var(--text-primary)">&#x270E;&nbsp; Rename&hellip;<span style="margin-left:auto;background:#201C19;border-radius:4px;padding:0 5px;font-size:11px">&#x2318;R</span></div>
-      <div style="border-top:1px solid #24201E;margin:4px 0"></div>
-      <div style="padding:6px 10px 3px;color:var(--text-tertiary);font-size:11px">Delete</div>
-      <div style="display:flex;padding:7px 10px;color:var(--destructive-text)">&#x2716;&nbsp; Stop and discard&hellip;<span style="margin-left:auto;background:#201C19;color:var(--text-primary);border-radius:4px;padding:0 5px;font-size:11px">&#x2325;&#x2318;.</span></div>
-      <div style="display:flex;padding:7px 10px;color:var(--destructive-text)">&#x1F5D1;&#xFE0E;&nbsp; Delete meeting&hellip;<span style="margin-left:auto;background:#201C19;color:var(--text-primary);border-radius:4px;padding:0 5px;font-size:11px">&#x2303;X</span></div>
-    </div>
-    <div style="width:280px;background:#2A2827;border-radius:12px;padding:16px;font-size:12px;color:var(--text-primary)">
-      <div style="font-weight:700;margin-bottom:6px">Stop and discard &ldquo;Fixture standup&rdquo;?</div>
-      <div style="color:var(--text-secondary);margin-bottom:10px">Recording stops now and nothing is processed. The audio and live transcript are deleted. This cannot be undone.</div>
-      <div style="margin-bottom:10px">&#x2610; Keep my written notes as a note-only meeting</div>
-      <div style="text-align:center;padding:5px;border-radius:6px;background:#3A3837;margin-bottom:6px">Cancel &#x21A9;</div>
-      <div style="text-align:center;padding:5px;border-radius:6px;background:#3A3837;margin-bottom:6px">Stop and process instead</div>
-      <div style="text-align:center;padding:5px;border-radius:6px;background:#3A3837;color:var(--destructive-text)">Stop and discard &#x2318;&#x232B;</div>
-    </div>
+  <p><code>MuesliRecordingConfirmation</code> uses the
+    <a href="https://www.untitledui.com/react/components/modals">Untitled UI modal</a>
+    header, supporting text, optional body and action footer. The Stop warning and both discard states
+    share one AppKit layout. Only drafts with written notes show the unchecked keep option.</p>
+  <p><a href="https://www.radix-ui.com/primitives/docs/components/alert-dialog">Radix AlertDialog</a>
+    guides Cancel focus and Escape. <a href="https://react-aria.adobe.com/Dialog">React Aria Dialog</a>
+    guides title labelling and contained focus. Return cancels and Command-Delete confirms.</p>
+  <div class="component-preview">
+    <figure><figcaption>Stop warning</figcaption>
+      <img style="max-width:100%" src="../assets/screenshots/components/dark/today-card-stop-warning.png" alt="Cancel, Stop recording and Discard instead">
+    </figure>
+    <figure><figcaption>Live discard with written notes</figcaption>
+      <img style="max-width:100%" src="../assets/screenshots/components/dark/meeting-discard-sheet.png" alt="Keep notes starts unchecked. Cancel comes first and Stop and discard comes last.">
+    </figure>
+    <figure><figcaption>Discard during processing</figcaption>
+      <img style="max-width:100%" src="../assets/screenshots/components/dark/meeting-discard-sheet-processing.png" alt="Cancel or discard and stop processing before notes are saved">
+    </figure>
   </div>
+  <p>The <code>MuesliActionPanel</code> Delete group follows
+    <a href="https://www.untitledui.com/react/components/dropdowns">Untitled UI dropdowns</a>
+    for sections, glyphs and shortcuts. <a href="https://react-aria.adobe.com/Menu">React Aria Menu</a>
+    guides named groups, disabled items, arrow navigation, Return activation and spoken labels.
+    Inspect the <a href="../assets/screenshots/screens/dark/07d-meeting-recording-action-panel.png">live rows</a>
+    and <a href="../assets/screenshots/screens/dark/10c-meeting-processing-discard.png">processing row</a>.</p>
   <table>
     <tr><th>Part</th><th>Tokens and values</th></tr>
     <tr><td>Order</td><td>The meeting (open, copy, ask), Recording with Stop first, Organize, then Delete last. Stop and discard leads Delete, a group header and two rows or more below Stop. A native menu never makes it an Option alternate of Stop.</td></tr>
