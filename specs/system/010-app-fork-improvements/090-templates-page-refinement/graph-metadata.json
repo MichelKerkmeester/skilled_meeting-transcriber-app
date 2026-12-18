@@ -212,7 +212,7 @@
     ],
     "causal_summary": "The page listed the six read-only starters above the operator's own templates",
     "created_at": "2026-12-17T13:36:00Z",
-    "last_save_at": "2026-12-18T01:00:31.568Z",
+    "last_save_at": "2026-12-18T02:11:38.836Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -224,13 +224,13 @@
       "implementation-summary.md",
       "research/research.md"
     ],
-    "source_fingerprint": "sha256:d77b041890b56b313ea3bcb624993706ded0b2d25dbb36d9bd481a9e61ba6c8c",
+    "source_fingerprint": "sha256:2720d65ce53959f754e461050b5fb8975508248fc9f42d7883491bdf6bc6b30c",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "177acbcbff2d5418ceea234a983d54e73ae3e20a7268570917934d1ad86947d9",
       "plan.md": "8410259a3477bf4260bf862d9ffdf77f853acff2a5673950864bb3a56fa7c6cb",
       "tasks.md": "a09454d0857858204b1e43491c6209d5988c29987d4a6f3ac1721f1d604f74cd",
-      "implementation-summary.md": "e1c6e6416e8286c7813418f3503f06cd5183a88da5ce8fb44d8a24a64addde2b",
+      "implementation-summary.md": "2822fd47cf1473779b2ca7ae50824582624011ddb1a57fcb8bd42443e39f43f5",
       "research/research.md": "1088fe2797f673fc8b0f5fd37d02889daf71778e2fa70be739b033bd5a4c360b"
     },
     "last_active_at": null

@@ -9,10 +9,10 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/090-templates-page-refinement"
-    last_updated_at: "2026-12-18T01:30:00Z"
-    last_updated_by: "r090-session"
-    recent_action: "Refined and gated the Templates page on branch r090"
-    next_safe_action: "Operator reviews r090, installs when idle, ticks scratch/manual.md"
+    last_updated_at: "2026-12-18T03:15:00Z"
+    last_updated_by: "o090-session"
+    recent_action: "Reviewed the r090 refinement, fixed starter VoiceOver text and gated on branch o090"
+    next_safe_action: "Operator reviews o090, installs when idle, ticks scratch/manual.md"
     blockers:
       - "Install and manual checks deferred to the operator, who may be recording"
     key_files:
@@ -49,7 +49,7 @@ _memory:
 |-------|-------|
 | **Packet** | `090-templates-page-refinement` |
 | **Branch** | `q090` in its own clone, from the 089 head `51f7b1a2` |
-| **Commits** | `32062b37` code, `d5370b8d` screenshots, `5d53b507` records. Refinement on branch `r090`: `fb845298` code, `576d7bfc` screenshots, `b18d6f33` catalog anchors, then this records commit |
+| **Commits** | `32062b37` code, `d5370b8d` screenshots, `5d53b507` records. Refinement on branch `r090`: `fb845298` code, `576d7bfc` screenshots, `b18d6f33` catalog anchors, `848bfaf0` records. Review on branch `o090`: `080fdf72` VoiceOver fix, `257c5d70` render restamp, then this records commit |
 | **State** | Local only. Not pushed and not installed |
 <!-- /ANCHOR:metadata -->
 
@@ -88,6 +88,10 @@ A design review of the built page against the approved design, the design system
 4. **References.** The design-system README and HTML name the open-source component each guided form part follows, with links and what came from it: Untitled UI's input label and hint text, section headers, Alert, Tags, Dropdown and Textarea, and React Aria's TagGroup, MenuTrigger, Popover and Dialog.
 
 The done-check now binds to the newest app code commit with the packet trailer, a `feat`, `fix` or `style` commit, and checks the text area part and a linked reference for every part.
+
+### Review on branch o090
+
+An independent review of the refinement kept all four changes and found one regression. The starter detail had put an accessibility label of its block name on each read-only text. A label on static text replaces what VoiceOver reads, so a VoiceOver user heard "Instructions" and "Output layout" but never the starter's text. `080fdf72` removes both labels. The section header above each block is already a VoiceOver heading that names it. No picture changed, so `257c5d70` only restamps the screen and component indexes with the new render run.
 <!-- /ANCHOR:what-built -->
 
 ---
@@ -137,6 +141,10 @@ The session wrote and reviewed everything itself, with no worker. Focused test r
 | Refinement gates | Gate 1 and gate 2 each 2967 tests in 254 suites passed, gate exit 0, both Templates suites passed. The first attempt of both failed to compile because the shared test cache held a `LocalVQEBridge` precompiled module built against another clone's header. The stale module files were removed and both gates passed |
 | Refinement render | One run of 199 pictures at `fb845298` under a synthetic home. `check_set.py` 199 linked, 0 blank, PASS. Only 57, 57b, 57c, 57d, 57f, 57g and `form-parts` were committed |
 | Refinement checkers | Catalog back to its one known finding after the shifted anchors were repointed, playbook 0, convention 0, README images PASS |
+| Review build | `ok` line with signature and fork markers, build exit 0, at `257c5d70`, in `scratch/build.log` |
+| Review gates | Gate 1 and gate 2 each 2967 tests in 254 suites passed, gate exit 0, both Templates suites passed |
+| Review render | One run of 199 pictures at `080fdf72` under a synthetic home, render exit 0. No Templates picture or `form-parts` changed beyond antialiasing noise, so none was committed. `check_set.py` 199 linked, 0 blank, PASS |
+| Review checkers | Catalog one known finding, playbook 0, convention 0, README images PASS |
 <!-- /ANCHOR:verification -->
 
 ---
