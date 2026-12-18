@@ -135,7 +135,11 @@ struct ChatPopoverLayoutTests {
         #expect(plusMenu.contains("ChatComposerPlusLabel(size: metrics.plusButtonSize)"))
         #expect(!plusMenu.contains("AIIcon(.plus"))
         let chrome = try ChatPopoverTestSources.source("chat-popover-chrome.swift")
-        #expect(chrome.contains("MuesliIcon(.plus, size: MuesliTheme.glyphSmall)"))
+        // The plus draws through the shared menu icon label, which renders its glyph with MuesliIcon.
+        #expect(chrome.contains("MuesliMenuIconLabel(size: size, icon: .plus)"))
+        let menu = try ChatPopoverTestSources.source("muesli-item-context-menu.swift")
+        let label = try #require(menu.range(of: "struct MuesliMenuIconLabel"))
+        #expect(String(menu[label.lowerBound...].prefix(600)).contains("MuesliIcon(icon, size: MuesliTheme.glyphSmall)"))
         #expect(chrome.contains("MuesliIcon(.arrowUp, size: MuesliTheme.glyphSmall)"))
         #expect(!chrome.contains(".opacity(canSend ? 1 : MuesliTheme.opacityMedium)"))
     }
