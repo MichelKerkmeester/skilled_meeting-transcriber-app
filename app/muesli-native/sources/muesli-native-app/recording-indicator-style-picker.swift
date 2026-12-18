@@ -143,7 +143,7 @@ struct RecordingIndicatorPreview: View {
                     }
                     .foregroundStyle(.white)
                     .frame(width: active ? rem(138) : rem(66), height: rem(34))
-                    .background(active ? accent.opacity(0.85) : Color(white: 0.07), in: Capsule())
+                    .background(active ? accent.opacity(0.85) : MuesliTheme.surfacePrimary, in: Capsule())
                     .overlay { Capsule().strokeBorder(.white.opacity(0.35), lineWidth: 0.75) }
                     .shadow(color: .black.opacity(0.22), radius: rem(5), y: rem(3))
                 }

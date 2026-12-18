@@ -15,6 +15,7 @@ struct OnboardingView: View {
     @State private var analytics: AnalyticsAttempt?
     @State private var currentStep: Int
     @State private var userName: String
+    @FocusState private var nameFieldFocused: Bool
     @State private var selectedUseCase: OnboardingUseCase
     @State private var selectedBackend: BackendOption
     @State private var selectedCohereLanguage: CohereTranscribeLanguage
@@ -647,12 +648,17 @@ struct OnboardingView: View {
                     .font(MuesliTheme.caption())
                     .foregroundStyle(MuesliTheme.textTertiary)
 
-                OnboardingTextField(text: $userName, placeholder: "Enter your name", onSubmit: {
-                    if !userName.trimmingCharacters(in: .whitespaces).isEmpty {
-                        goToNextStep()
+                TextField("", text: $userName)
+                    .textFieldStyle(.plain)
+                    .focused($nameFieldFocused)
+                    .muesliField("Enter your name", value: userName, isFocused: nameFieldFocused,
+                                 accessibilityLabel: "Your name")
+                    .onSubmit {
+                        if !userName.trimmingCharacters(in: .whitespaces).isEmpty {
+                            goToNextStep()
+                        }
                     }
-                })
-                    .frame(width: rem(280), height: rem(32))
+                    .frame(width: rem(280))
             }
 
             VStack(spacing: MuesliTheme.spacing8) {
@@ -2601,66 +2607,6 @@ class EditableNSTextField: NSTextField {
             }
         }
         return super.performKeyEquivalent(with: event)
-    }
-}
-
-struct OnboardingTextField: NSViewRepresentable {
-    @Binding var text: String
-    let placeholder: String
-    var onSubmit: (() -> Void)?
-    // A stored property, read when the parent builds this value, so Observation rebuilds it when
-    // the zoom changes. Reading the zoom only inside updateNSView would not be tracked.
-    var zoom: CGFloat = MuesliTheme.zoom.factor
-
-    func makeNSView(context: Context) -> EditableNSTextField {
-        let field = EditableNSTextField()
-        field.placeholderString = placeholder
-        field.font = AppFonts.font(size: 14 * zoom)
-        context.coordinator.appliedZoom = zoom
-        field.isBordered = true
-        field.isBezeled = true
-        field.bezelStyle = .roundedBezel
-        field.delegate = context.coordinator
-        field.stringValue = text
-        return field
-    }
-
-    func updateNSView(_ nsView: EditableNSTextField, context: Context) {
-        if context.coordinator.appliedZoom != zoom {
-            nsView.font = AppFonts.font(size: 14 * zoom)
-            context.coordinator.appliedZoom = zoom
-        }
-        if nsView.stringValue != text {
-            nsView.stringValue = text
-        }
-    }
-
-    func makeCoordinator() -> Coordinator {
-        Coordinator(text: $text, onSubmit: onSubmit)
-    }
-
-    class Coordinator: NSObject, NSTextFieldDelegate {
-        @Binding var text: String
-        let onSubmit: (() -> Void)?
-        var appliedZoom: CGFloat?
-
-        init(text: Binding<String>, onSubmit: (() -> Void)?) {
-            _text = text
-            self.onSubmit = onSubmit
-        }
-
-        func controlTextDidChange(_ obj: Notification) {
-            guard let field = obj.object as? NSTextField else { return }
-            text = field.stringValue
-        }
-
-        func control(_ control: NSControl, textView: NSTextView, doCommandBy commandSelector: Selector) -> Bool {
-            if commandSelector == #selector(NSResponder.insertNewline(_:)) {
-                onSubmit?()
-                return true
-            }
-            return false
-        }
     }
 }
 
