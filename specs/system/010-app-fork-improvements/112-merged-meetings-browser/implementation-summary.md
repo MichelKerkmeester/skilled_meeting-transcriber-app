@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary"
-description: "Merged meetings browser built on branch q112 from 40697b68: one browser in place of the Date and Folder modes, the width-driven Columns default with a one-time view migration, a one-row path bar header, a sidebar without folders, avatar stacks, preview chips and a person card, four design-system components, aligned docs and re-taken renders. Not pushed or installed. Manual and VoiceOver checks deferred to the operator."
+description: "Merged meetings browser built on branch q112 from 40697b68 and rebased onto the integration head 2a15bfa9 on branch rb112: one browser in place of the Date and Folder modes, the width-driven Columns default with a one-time view migration, a one-row path bar header, a sidebar without folders, avatar stacks, preview chips and a person card, four design-system components, aligned docs and re-taken renders. Not pushed or installed. Manual and VoiceOver checks deferred to the operator."
 trigger_phrases:
   - "merged meetings browser implementation summary"
 importance_tier: "normal"
@@ -8,10 +8,10 @@ contextType: "implementation"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/112-merged-meetings-browser"
-    last_updated_at: "2026-12-18T19:00:00Z"
-    last_updated_by: "o112-session"
-    recent_action: "Refined q112 on branch o112 after an independent review"
-    next_safe_action: "Operator lands o112, decides the pending defaults, installs when idle, ticks scratch/manual.md"
+    last_updated_at: "2026-12-18T21:00:00Z"
+    last_updated_by: "rb112-session"
+    recent_action: "Rebased onto the integration head on rb112"
+    next_safe_action: "Operator decides the pending defaults, installs when idle, ticks scratch/manual.md"
     blockers:
       - "Manual and VoiceOver rows need the installed app when nothing is recording"
     key_files:
@@ -41,9 +41,9 @@ _memory:
 
 | Field | Value |
 |-------|-------|
-| **Branch** | `q112` in `~/muesli-recovery/land/q112/src`, from the o109 head `40697b68`, then the review refinement on `o112` in `~/muesli-recovery/land/o112/src` from the q112 head `62d2c0eb` |
-| **Commits** | `0fc8b95a` code and tests, `30b4efba` docs and design system, `6a7e085e` the layout pilot marker and the remaining Today band docs, `a49ebfb4` the screenshot re-take, `840a8328` the index head, `422d800a` the marker length, then this record. On `o112`: `cf80a093` the path, chip and row fixes, `7e6b168d` their renders, `e3515778` this record, `07d953fc` two catalog anchors, then the final record |
-| **Status** | Built on branch `q112` and refined on `o112`, not pushed and not installed |
+| **Branch** | `q112` in `~/muesli-recovery/land/q112/src`, from the o109 head `40697b68`, refined on `o112` from the q112 head `62d2c0eb`, then replayed onto the integration head `2a15bfa9` on branch `rb112` in `~/muesli-recovery/land/rb112/src` |
+| **Commits** | Replayed on `rb112` as `cd0c014e` through `a688f1ca`, then `c674cfdf` for the integration refinements, the licence headers and the moved catalog anchors, and `23a75722` for the re-taken renders |
+| **Status** | Rebased onto the integration head, built, gated twice, re-rendered and verified on branch `rb112`, not pushed and not installed |
 <!-- /ANCHOR:metadata -->
 
 ---
@@ -79,6 +79,10 @@ An independent review of the whole build found four defects inside the approved 
 - The compact preview pane cut every person chip to a few letters (`01w-browser-rail`). The chips now sit two to a line only when both whole names fit, and one to a line otherwise.
 - Icons view spaced meeting rows 58 points apart, against 44 in List and Columns, because the rows inherited the icon view's 14 point block gap (`01n-folder-browser-inside`). The rows and the pinned places now keep their own pitch.
 - The `folder-browser-parts` gallery was 760 points wide and cut off the path bar specimen. It is 900 points wide now.
+
+### Rebase onto the integration head
+
+The fourteen commits on `o112` were replayed in order onto the integration head `2a15bfa9` on branch `rb112`. Conflicts kept both intents: the merged browser structure stayed, while the integration refinements survived inside it. The 40 point path bar keeps its folding trails and takes the Phosphor glyphs and colour roles. The shared foot path bar file retired beside it. The Columns view shares its width evenly between 220 and 330 points and shows each folder's newest meeting under its name. The list outline keeps the disclosure-width steps, the keyboard order walks the visible items across the folder and meeting sections, and the tile grid keeps one selection source. The custom Menu panel keeps its edge anchoring, pop-up width, keys and icons, the sort chip shares its choices with the Command-K Sort page, and the sidebar keeps its Control-Command-S shortcut and overlay. The documents and design-system entries carry the merged browser and the integration refinements together, the catalog anchors point at their current lines, and every licence header stays Apache-2.0.
 
 ### Design system and docs
 
@@ -123,6 +127,7 @@ The work ran in the main session with no subagents or CLIs. The interrupted run'
 - Checkers: catalog 281 entries, 1109 anchors, violations=1 (the known `agent-terminal` row). Playbook 281 scenarios, 0 violations. Conventions 0. README images PASS.
 - Done-check: every automated leg is OK. Its only FAILs are the operator rows in `scratch/manual.md`, ten from the build and one the refinement added for the folding path.
 - Review refinement on `o112`. Test `MergedMeetingsBrowserTests.pathTrailsFoldTheMiddleFirst` covers the trail rule. A full render at `cf80a093` reads `SCREENSHOT-RENDER wrote 221 pictures`, `render exit=0`, no recorded issue. Fourteen pictures changed for real and were taken: `01c-meetings-chat-panel-200`, `01c-meetings-chat-panel-min`, `01h`, `01j`, `01m`, `01n`, `01p`, `01q`, `01r`, `01s`, `01t`, `01w`, `context-menu-flipped` and the `folder-browser-parts` component, now 900 by 186. The rest differed only by antialiasing or the clock, and `19d-chat-window-answering` moves on every run. `check_set.py` with plain `python3`: `pngs=221 linked=221`, `contact_sheet_images=221`, `blank=0`, `RESULT: PASS`. Build at `07d953fc` in the `muesli-fork-o112` cache (`scratch/build.log`): the fork `ok` line and `build exit=0`. Gate 1 and gate 2 at `07d953fc`: 3132 tests in 289 suites passed, `gate exit=0` each, one test more than q112. A second full render at `07d953fc` became the bound `scratch/render.log`: 221 pictures, `render exit=0`, no recorded issue, and it matched the committed set except `19d-chat-window-answering` and the About page clock. Checkers: catalog violations=1 (the known `agent-terminal` row) after 27 anchors were re-pointed to their shifted lines, playbook 0, conventions 0, README images PASS.
+- Rebase onto the integration head on `rb112`. The fix commit `c674cfdf` carried the integration refinements into the merged browser, returned the licence headers to Apache-2.0 and re-pointed the moved catalog anchors. Build at `23a75722` with cache `muesli-fork-rb112` (`scratch/build.log`): the fork `ok` line and `build exit=0`. Gate 1 and gate 2 at `23a75722`: 3173 tests in 290 suites passed, `gate exit=0` each, zero failures and equal counts above 3132. A full render at `c674cfdf` (`scratch/render.log`) reads `SCREENSHOT-RENDER wrote 223 pictures`, `render exit=0`, no recorded issue: 184 screens and 39 components, 143 pictures redrawn, including the two custom menu screens `27b` and `26f` kept from the integration side. Both screenshot indexes and the contact sheet name the render head `c674cfdf`, and commit `23a75722` holds the pictures and indexes. `check_set.py` with plain `python3`: `pngs=223 linked=223`, `contact_sheet_images=223`, `blank=0`, `RESULT: PASS`. Checkers: catalog 281 entries, 1109 anchors, violations=1 (the known `agent-terminal` row), playbook 281 scenarios, 281 entries, violations=0, convention violations=0, README images PASS. Done-check on the packet: 8 OK legs and 11 FAILs, every FAIL a Manual or VoiceOver row in `scratch/manual.md`. Spec validator `--strict`: `Errors: 0  Warnings: 0`, `RESULT: PASSED`.
 <!-- /ANCHOR:verification -->
 
 ---

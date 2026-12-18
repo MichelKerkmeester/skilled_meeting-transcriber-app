@@ -222,7 +222,7 @@ report "$leg_docs" "packet docs exist, no image or email address is tracked in t
 leg_render=1
 RENDER_LOG="$SCRATCH/render.log"
 log_binds "$RENDER_LOG" || leg_render=0
-grep -Eq 'SCREENSHOT-RENDER wrote 221 pictures' "$RENDER_LOG" 2>/dev/null || leg_render=0
+grep -Eq 'SCREENSHOT-RENDER wrote 223 pictures' "$RENDER_LOG" 2>/dev/null || leg_render=0
 grep -q '^render exit=0$' "$RENDER_LOG" 2>/dev/null || leg_render=0
 grep -q 'recorded an issue' "$RENDER_LOG" 2>/dev/null && leg_render=0
 SHOTS="$APP/assets/screenshots/screens"
