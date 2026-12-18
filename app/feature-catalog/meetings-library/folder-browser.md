@@ -55,8 +55,8 @@ The views live in `meetings-folder-browser.swift` and `muesli-person-card.swift`
 | `muesli-native/sources/muesli-native-app/meetings-folder-browser.swift` | View | line 20: FolderTile draws the round-four timeline tile in three tiers and three states |
 | `muesli-native/sources/muesli-native-app/meetings-folder-browser.swift` | View | line 228: FolderSummaryDetail draws the folder or library preview with its facts and newest meetings |
 | `muesli-native/sources/muesli-native-app/meetings-folder-browser.swift` | View | line 410: MuesliPathBar draws the one header row and opens the Menu panel per folder part |
-| `muesli-native/sources/muesli-native-app/meetings-folder-browser.swift` | View | line 503: FolderBrowserTodayLine draws the Up next line |
-| `muesli-native/sources/muesli-native-app/meetings-folder-browser.swift` | View | line 719: MuesliBrowserColumns lays out the Miller columns |
+| `muesli-native/sources/muesli-native-app/meetings-folder-browser.swift` | View | line 501: FolderBrowserTodayLine draws the Up next line |
+| `muesli-native/sources/muesli-native-app/meetings-folder-browser.swift` | View | line 717: MuesliBrowserColumns lays out the Miller columns |
 | `muesli-native/sources/muesli-native-app/muesli-person-card.swift` | View | line 102: MuesliAvatarStack draws up to three faces and the overflow count |
 | `muesli-native/sources/muesli-native-app/muesli-person-card.swift` | View | line 141: MuesliPersonTrigger opens the person card on hover or key and People on a click |
 | `muesli-native/sources/muesli-native-app/meetings-view.swift` | Handler | line 1396: folderBrowserPage draws the header, search row, views and preview pane |
