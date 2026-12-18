@@ -38,10 +38,7 @@
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
-      "implementation-summary.md",
-      "scripts/fork.sh",
-      "references/cli-capabilities.md",
-      "scratch/058.patch"
+      "implementation-summary.md"
     ],
     "entities": [
       {
@@ -75,31 +72,7 @@
         "source": "derived"
       },
       {
-        "name": "fork.sh",
-        "kind": "script",
-        "path": "scripts/fork.sh",
-        "source": "derived"
-      },
-      {
-        "name": "cli-capabilities.md",
-        "kind": "doc",
-        "path": "references/cli-capabilities.md",
-        "source": "derived"
-      },
-      {
-        "name": "058.patch",
-        "kind": "file",
-        "path": "scratch/058.patch",
-        "source": "derived"
-      },
-      {
         "name": "Feature Specification",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "In Progress",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -124,6 +97,12 @@
       },
       {
         "name": "Scope Boundary",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement Agents",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -187,11 +166,29 @@
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
+      },
+      {
+        "name": "Verification Protocol",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Completion Impact",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Acceptance Criteria",
+        "kind": "proper_noun",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "Agents checked the real Muesli window with macOS computer-use tools",
     "created_at": "2026-12-12T18:45:12.473Z",
-    "last_save_at": "2026-12-14T19:59:24.257Z",
+    "last_save_at": "2026-12-18T19:59:19.669Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -201,13 +198,13 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:4c29777ea0a9fa78139841a4661f3bf7d8d1dc5d3b6c0c2df809f8cb4dd9bb51",
+    "source_fingerprint": "sha256:36b0e3b2c57e961fb7e518f449bb6772764b48be8054b67c73728127ad97f445",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "8711708266812063017e29fd9c3da10b5522f2055802626c3e3d61feb032b756",
-      "plan.md": "72e8ae98cecd30f1001aef17c8d42055893bbdb83d10f9395c6b7d1a03e69bbc",
-      "tasks.md": "389dfb91894e3809c590ad7dc9db35382bf0bb9ec796674be84e583777a5f7c4",
-      "implementation-summary.md": "d1c9848b6dbd0ebf364a4e81073601a479f95bac5b49dbc182e5bc5f7c42aa15"
+      "spec.md": "335989497a7f3da3419d229fadaa1e27212d9292e440d53f11259c2e87f997ef",
+      "plan.md": "215fef35820d65564d10eca6295c5ba30ea441b45de5c805c40a65af67fd366a",
+      "tasks.md": "2a7b2df25ae9b62cb9bb4250a0249a0a053cce62293b78a34c079033d8cbc3a7",
+      "implementation-summary.md": "c393f7c067eee6d26ebfcc9db7fa6d4f5b1ed263c786649e2c933a8e684dbd87"
     },
     "last_active_child_id": null,
     "last_active_at": null

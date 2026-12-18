@@ -76,7 +76,7 @@ Rebase to `d81a564`, gate twice, build, checkers, patch with `git apply --check`
 <!-- ANCHOR:testing -->
 ## 5. TESTING STRATEGY
 
-- `UIInspectionTests` (16 tests): gate, reply path rule, notice payload, server off and on, bundle filter and first reply, tree frames, snapshot size and refusals, focus encoding, key and mouse events, tree encoding, combo, point, window and screen parsing, CLI requests, client reply, refusal and timeout, spec entries.
+- `UIInspectionTests` (18 tests at HEAD): gate, reply path rule, notice payload, server off and on, bundle filter and first reply, tree frames, snapshot size and refusals, focus encoding, key and mouse events, tree encoding, combo, point, window and screen parsing, CLI requests, client reply, refusal and timeout, spec entries, plus the two review round 1 cases. The hand-back run printed 16 tests before review round 1 added two.
 - Two mutants (gate ignored, reply overwrite) each failed the suite.
 <!-- /ANCHOR:testing -->
 
@@ -93,5 +93,5 @@ Rebase to `d81a564`, gate twice, build, checkers, patch with `git apply --check`
 <!-- ANCHOR:rollback -->
 ## 7. ROLLBACK PLAN
 
-Nothing is applied to main. `git apply -R scratch/058.patch` restores `d81a564`. In the app, `defaults delete com.muesli.app MuesliUIInspection` and a relaunch switch the feature off.
+The patch `scratch/058.patch` was retired with the patch workflow by `014-fork-model-switch` and the code landed in the fresh public history `6ebeae95`, so rollback is a revert of the landed commit on the fork branch. In the app, `defaults delete com.muesli.app MuesliUIInspection` and a relaunch switch the feature off.
 <!-- /ANCHOR:rollback -->

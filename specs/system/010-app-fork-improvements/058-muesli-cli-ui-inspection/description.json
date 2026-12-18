@@ -1,24 +1,24 @@
 {
+  "level": "2",
   "specFolder": "system/010-app-fork-improvements/058-muesli-cli-ui-inspection",
-  "description": "A debug-gated muesli-cli ui command group: the running Muesli snapshots, describes and drives its own windows over the existing notice channel",
+  "description": "Agents checked the real Muesli window with macOS computer-use tools",
   "keywords": [
+    "agents",
+    "checked",
+    "real",
     "muesli",
-    "cli",
-    "ui",
-    "inspection",
-    "snapshot",
-    "accessibility",
-    "focus"
+    "window",
+    "macos",
+    "computer-use",
+    "tools"
   ],
-  "lastUpdated": "2026-12-12T20:00:00.000Z",
+  "lastUpdated": "2026-12-18T19:59:10.274Z",
   "specId": "058",
   "folderSlug": "muesli-cli-ui-inspection",
   "parentChain": [
-    "personal",
-    "muesli",
+    "system",
     "010-app-fork-improvements"
   ],
   "memorySequence": 0,
-  "memoryNameHistory": [],
-  "level": "2"
+  "memoryNameHistory": []
 }

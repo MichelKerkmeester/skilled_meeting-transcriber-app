@@ -45,7 +45,7 @@ contextType: "general"
 - [x] T010 Shared types, gate and parsing (`muesli-core/ui-inspection.swift`).
 - [x] T011 In-app server and inspector (`muesli-native-app/ui-inspection-server.swift`), started in `app-delegate.swift`.
 - [x] T012 Commands and client (`muesli-cli/ui-command.swift`), registered in `muesli-cli.swift`.
-- [x] T013 Tests (`ui-inspection-tests.swift`) and the suite in `scripts/fork.sh`. Verify: the suite alone prints `16 tests in 1 suite passed`.
+- [x] T013 Tests (`ui-inspection-tests.swift`) and the suite in `scripts/fork.sh`. Verify: the suite alone prints `16 tests in 1 suite passed`. Evidence: 16 tests at the hand-back, review round 1 added two more and the suite holds 18 `@Test` cases at HEAD (`app/muesli-native/tests/muesli-tests/ui-inspection-tests.swift:48-370`), listed at `scripts/fork.sh:334`.
 - [x] T014 Registries: `features.tsv`, `markers.json`, `fork-delta.txt`; five shifted app-delegate anchors moved.
 - [x] T015 App catalog entry and MUE-270 scenario; root catalog entry and IMP-005 scenario; `references/cli-capabilities.md`; CLI README, app README, ARCHITECTURE, root README counts, user guide; both changelogs.
 <!-- /ANCHOR:phase-2 -->
@@ -121,7 +121,7 @@ contextType: "general"
 - [x] CHK-020 [P0] All acceptance criteria met (`acceptance-criteria.md`)
 - [x] CHK-021 [P0] The gate ran twice from the final tree
 - [x] CHK-022 [P1] Edge cases: gate off, wrong bundle id, a second reply, a bad reply path, an existing snapshot file, no reply within the timeout
-- [ ] CHK-023 [P2] Live run against the installed app: not done, launching Muesli is barred; MUE-270 and IMP-005 describe it
+- [ ] CHK-023 [P2] Live run against the installed app: not done, launching Muesli is barred, MUE-270 and IMP-005 describe it. Operator item: run MUE-270 on a fixed dev lane (`MuesliDevB`, `com.muesli.dev.b`) and IMP-005 after switching UI inspection on with `defaults write` and relaunching, and record it unticked in `scratch/user-check.txt` (listed in `implementation-summary.md`)
 <!-- /ANCHOR:testing -->
 
 ---
@@ -163,5 +163,5 @@ contextType: "general"
 | P1 Items | 9 | 9/9 |
 | P2 Items | 1 | 0/1 |
 
-**Verification Date**: 2026-12-12
+**Verification Date**: 2026-12-18. CHK-023 is the one open P2 box and is an operator item.
 <!-- /ANCHOR:summary -->

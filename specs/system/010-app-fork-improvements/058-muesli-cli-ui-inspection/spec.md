@@ -19,9 +19,9 @@ contextType: "general"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1 |
-| **Status** | In Progress |
+| **Status** | Done: closed on 2026-12-18 in the recC lane, manual checks in the running app deferred to the operator |
 | **Created** | 2026-12-12 |
-| **Branch** | none; built in the clone `~/muesli-recovery/058`, rebased to `d81a564` and handed back as `scratch/058.patch` |
+| **Branch** | main, built in the clone `~/muesli-recovery/058`, rebased to `d81a564`, handed back as `scratch/058.patch`, and landed in the fresh public history `6ebeae95`, kept working by `093-settings-modal` in `7fc6926f` |
 | **Parent Spec** | ../spec.md |
 | **Phase** | 58 of 58 |
 | **Predecessor** | 056-raycast-models-list |
@@ -130,5 +130,5 @@ anchors: violations=41   playbook: violations=0   convention: violations=0
 <!-- ANCHOR:questions -->
 ## 10. OPEN QUESTIONS
 
-- Should a Settings > Experimental toggle replace the defaults key? Left out to keep the Settings screens untouched.
+- Open for the operator: should a Settings > Experimental toggle replace the `MuesliUIInspection` defaults key? Left out of scope to keep the Settings screens untouched (section 3), and no later packet added such a toggle.
 <!-- /ANCHOR:questions -->
