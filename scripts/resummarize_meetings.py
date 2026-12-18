@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # ───────────────────────────────────────────────────────────────
-# COMPONENT: BATCH MEETING RESUMMARIZATION HELPER
+# MODULE: BATCH MEETING RESUMMARIZATION HELPER
 # ───────────────────────────────────────────────────────────────
 # SPDX-License-Identifier: Apache-2.0
 

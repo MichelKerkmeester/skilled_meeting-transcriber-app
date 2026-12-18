@@ -34,8 +34,14 @@ MAIN_STAGE_BIN="${MAIN_CACHE}/stage/Muesli.app/Contents/MacOS/Muesli"
 # Checker counts on nested main 9d42410 (after the doc alignment fixes); a land may lower them, never raise them.
 ANCHOR_MAX=7
 PLAYBOOK_MAX=0
-CONV_SRC_MAX=21
-CONV_TESTS_MAX=0
+# Convention ceilings per rule, measured from the repository root on 2026-12-18, where
+# exclusions.txt matches the display paths. A rule at zero hard-fails: one new finding
+# fails the check. A land may lower a ceiling, never raise it.
+CONV_HEADER_MAX=0
+CONV_SPDX_MAX=55
+CONV_LOWERCASE_MAX=0
+CONV_TRAILING_MAX=0
+CONV_ISSUE_ID_MAX=0
 # The node that creates the app changelog and its catch-up entry.
 CHANGELOG_NODE="060"
 # Set by a land check so the changelog clause can accept a catch-up entry.
@@ -153,6 +159,15 @@ check_build_and_gates() {
     [[ "${gates}" -ge 2 ]] || fail "${note} names ${gates} GATE logs; two are required"
 }
 
+# One rule count of a convention checker run against its ceiling. A ceiling of
+# zero hard-fails the rule: any finding fails the check.
+check_convention_rule() {
+    local out="$1" rule="$2" max="$3" count
+    count="$(printf '%s\n' "${out}" | sed -n "s/^${rule}=\([0-9][0-9]*\)$/\1/p" | head -1)"
+    [[ -n "${count}" ]] || fail "convention checker printed no ${rule} count"
+    [[ "${count}" -le "${max}" ]] || fail "convention ${rule} is ${count}, ceiling ${max}"
+}
+
 # The catalog anchor, playbook and convention checkers stay at or under the
 # counts main had when this loop was drafted, so a node cannot add debt.
 check_doc_checkers() {
@@ -163,12 +178,21 @@ check_doc_checkers() {
     out="$(cd "${REPO}/app" && python3 -I fork/conversion/check_playbook_scenarios.py --playbook manual-testing-playbook --catalog feature-catalog | tail -1 || true)"
     count="$(printf '%s' "${out}" | grep -Eo 'violations=[0-9]+' | cut -d= -f2)"
     [[ -n "${count}" && "${count}" -le "${PLAYBOOK_MAX}" ]] || fail "playbook scenarios: ${out} (baseline ${PLAYBOOK_MAX})"
-    out="$(cd "${REPO}/app" && python3 -I fork/conversion/convention_check.py muesli-native/sources | tail -1 || true)"
-    count="$(printf '%s' "${out}" | grep -Eo 'violations=[0-9]+' | cut -d= -f2)"
-    [[ -n "${count}" && "${count}" -le "${CONV_SRC_MAX}" ]] || fail "sk-code conventions in Sources: ${out} (baseline ${CONV_SRC_MAX})"
-    out="$(cd "${REPO}/app" && python3 -I fork/conversion/convention_check.py muesli-native/tests | tail -1 || true)"
-    count="$(printf '%s' "${out}" | grep -Eo 'violations=[0-9]+' | cut -d= -f2)"
-    [[ -n "${count}" && "${count}" -le "${CONV_TESTS_MAX}" ]] || fail "sk-code conventions in Tests: ${out} (baseline ${CONV_TESTS_MAX})"
+    # The convention checker runs from the repository root so exclusions.txt matches
+    # the display paths; a run from app/ matches no exclusion and counts the vendored trees.
+    out="$(cd "${REPO}" && python3 -I app/fork/conversion/convention_check.py app || true)"
+    check_convention_rule "${out}" header-missing "${CONV_HEADER_MAX}"
+    check_convention_rule "${out}" spdx-missing "${CONV_SPDX_MAX}"
+    check_convention_rule "${out}" comment-lowercase "${CONV_LOWERCASE_MAX}"
+    check_convention_rule "${out}" comment-trailing "${CONV_TRAILING_MAX}"
+    check_convention_rule "${out}" comment-issue-id "${CONV_ISSUE_ID_MAX}"
+    # The repository-root scripts carry the same rules at zero since their headers were fixed.
+    out="$(cd "${REPO}" && python3 -I app/fork/conversion/convention_check.py scripts || true)"
+    check_convention_rule "${out}" header-missing 0
+    check_convention_rule "${out}" spdx-missing 0
+    check_convention_rule "${out}" comment-lowercase 0
+    check_convention_rule "${out}" comment-trailing 0
+    check_convention_rule "${out}" comment-issue-id 0
 }
 
 # A node that landed before the changelog existed is covered when its commit is

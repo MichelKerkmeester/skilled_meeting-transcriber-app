@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # ───────────────────────────────────────────────────────────────
-# COMPONENT: MUESLI MEETING COLLECTOR
+# MODULE: MUESLI MEETING COLLECTOR
 # ───────────────────────────────────────────────────────────────
 # SPDX-License-Identifier: Apache-2.0
 

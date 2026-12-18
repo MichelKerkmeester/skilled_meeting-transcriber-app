@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # ───────────────────────────────────────────────────────────────
-# COMPONENT: CANONICAL MEETING SUMMARY RENDERER
+# MODULE: CANONICAL MEETING SUMMARY RENDERER
 # ───────────────────────────────────────────────────────────────
 # SPDX-License-Identifier: Apache-2.0
 

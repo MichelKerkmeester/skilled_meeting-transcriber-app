@@ -37,7 +37,7 @@ Each file covers one part of running the library. `ROUTER.md` picks which ones a
 | [`upstream-ideas.md`](./upstream-ideas.md) | How to review upstream Muesli releases, issues and diffs for ideas worth porting by hand |
 | [`user-guide.md`](./user-guide.md) | The operator's own steps in Skilled Transcriber, the filing rules, what runs by itself and recovery |
 | [`review-standards.md`](./review-standards.md) | Advisory review priorities, severity levels, privacy and lifecycle checks and recurring failure patterns |
-| [`code-conventions.md`](./code-conventions.md) | The fork's code convention contract: headers, comments, section dividers, kebab-case names and the logic gate |
+| [`code-conventions.md`](./code-conventions.md) | The pointer at the shared sk-code Swift surface for the fork's code rules, plus the repo-local checker, exclusions and brand words |
 | [`app/`](./app/README.md) | Index of the app references: credentials, cleanup model updates, Chat architecture, history skills, screen recording, MedASR, Phonon and typography |
 
 ---

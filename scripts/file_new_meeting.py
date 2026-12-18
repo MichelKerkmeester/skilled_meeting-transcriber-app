@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # ───────────────────────────────────────────────────────────────
-# COMPONENT: MUESLI POST-MEETING FILING HOOK
+# MODULE: MUESLI POST-MEETING FILING HOOK
 # ───────────────────────────────────────────────────────────────
 # SPDX-License-Identifier: Apache-2.0
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # ───────────────────────────────────────────────────────────────
-# COMPONENT: MUESLI NOTES EXPORT INTO THE FOLDER TREE
+# MODULE: MUESLI NOTES EXPORT INTO THE FOLDER TREE
 # ───────────────────────────────────────────────────────────────
 # SPDX-License-Identifier: Apache-2.0
 
