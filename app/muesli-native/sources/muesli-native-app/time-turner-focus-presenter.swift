@@ -2,6 +2,7 @@
 // MODULE: Time Turner Focus Presenter
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
+// MARK: - 1. IMPORTS
 import AppKit
 import SwiftUI
 import MuesliCore
@@ -9,6 +10,7 @@ import Observation
 import OSLog
 import QuartzCore
 
+// MARK: - 2. TIME TURNER FOCUS SIZE
 /// The size an open focus viewer takes. The explorer is built once and reads this instead of a
 /// value copied at presentation, so a zoom change reaches it without rebuilding the root view and
 /// the reader keeps the moment they are on.
@@ -17,6 +19,7 @@ import QuartzCore
     init(_ value: CGSize) { self.value = value }
 }
 
+// MARK: - 3. TIME TURNER FOCUS PRESENTER
 /// Owns focus windows independently of SwiftUI layout and hit testing.
 @MainActor final class TimeTurnerFocusPresenter {
 
@@ -188,6 +191,7 @@ import QuartzCore
 
 }
 
+// MARK: - 4. FOCUS PANEL
 final class FocusPanel: NSWindow {
     var isViewer = false
     var onEscape: (() -> Void)?
@@ -196,6 +200,7 @@ final class FocusPanel: NSWindow {
     override func cancelOperation(_ sender: Any?) { onEscape?() }
 }
 
+// MARK: - 5. FOCUS BACKDROP VIEW
 /// AppKit owns backdrop hit testing; only clicks outside the hosting view dismiss.
 private final class FocusBackdropView: NSView {
     var onDismiss: (() -> Void)?

@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary"
-description: "Built in the working tree on 2026-12-07: 108 files of the app target whose file names start with n to w follow the code conventions with logic_changes=0. Not staged, not committed."
+description: "The 108 app source files n to w follow the code conventions. Closed on 2026-12-18 in the recA lane."
 trigger_phrases:
   - "app sources n w implementation summary"
 importance_tier: "normal"
@@ -8,10 +8,10 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/019-app-sources-n-w"
-    last_updated_at: "2026-12-07T13:04:12Z"
-    last_updated_by: "generate-context"
-    recent_action: "Built and verified phase 019 in the working tree, not committed"
-    next_safe_action: "Wait for the operator's go-ahead, then run the commit task T025"
+    last_updated_at: "2026-12-18T00:00:00Z"
+    last_updated_by: "worker"
+    recent_action: "Closed the packet records in the recA lane on 2026-12-18"
+    next_safe_action: "Operator confirms the push of the fresh history"
     packet_purpose: "Purpose: Every in-scope file of the app target whose file names start with n to w passes the convention check, and a token comparison proves that the commit changed no logic."
     blockers: []
     key_files:
@@ -29,7 +29,7 @@ _memory:
       savedAt: "2026-12-07T13:04:12Z"
       locatorKind: "transcript_path"
       version: 1
-    completion_pct: 96
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -47,7 +47,8 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 019-app-sources-n-w |
-| **Completed** | Not yet. Built in the working tree on 2026-12-07. Not staged, not committed, not pushed, not installed |
+| **Completed** | 2026-12-18, closed in the recA lane |
+| **Status** | Done: closed on 2026-12-18 in the recA lane |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -180,8 +181,8 @@ At most 7 writers ran at once in wave 1, then 6 in wave 2. Wave 2 started five m
 | Edge cases | Recorded in `scratch/baseline.txt`: empty input, maximum input and failure path |
 | Hygiene | 0 added lines hold a spec id, a spec path or a phase number. 0 changed lines hold a mail address. CHK-030 prints 0 |
 | Worktrees | `git worktree list` in this repository: 1 line before and after |
-| Acceptance | 8 criteria: 5 Met, 3 Unmet, none waived. AC-002, AC-005 and AC-006 wait for the commit. Checklist: P0 7 of 8, P1 9 of 9, P2 1 of 1. The open P0 is CHK-020, which waits for the same three rows. See `acceptance-criteria.md` |
-| Phase docs validate | `RESULT: PASSED`, 0 errors, 0 warnings, after `repair-derived.cjs --apply` re-derived the graph metadata. The recursive run on the packet printed 28 `RESULT: PASSED` lines and 0 failed, exit 0. `013-phase-reviews` prints `RESULT: PASSED` |
+| Acceptance | 8 criteria: 5 Met, 3 Superseded by ADR-001, none waived. Checklist: P0 8 of 8, P1 9 of 9, P2 1 of 1. See `acceptance-criteria.md` |
+| Phase docs validate | `RESULT: PASSED` on 2026-12-18 in the recA lane, after the derived metadata repair. The 2026-12-07 record also printed `RESULT: PASSED` with 0 errors and 0 warnings |
 
 Upstream text carried in changed lines was already at `HEAD`: a dash in the renumbered label of section 3 of `screen-context-capture.swift`, and a semicolon in the reworded line of `transcription-runtime.swift`. No new dash or semicolon was added.
 
@@ -222,7 +223,7 @@ Of the six gate review findings, three were fixed through landing 2 and three we
 <!-- ANCHOR:limitations -->
 ## Known Limitations
 
-1. **Not committed.** The phase sits in the working tree, unstaged. AC-002, AC-005 and AC-006 read `scratch/commit.txt`, which the commit task writes after the operator's go-ahead.
+1. **Superseded on purpose.** AC-002, AC-005 and AC-006 are Superseded by ADR-001 in `decision-record.md` because packets 076 and 108 retired `logic_diff.py` and replaced the repository history. The conversion is present at HEAD under `app/`.
 2. **The review is a sample and saw landing 1.** 22 of 108 code files were in the scope of the two lineages. The gate review read the whole diff of landing 1. Landing 2 was checked by the tools, by the orchestrator and by the second reader. No lineage saw it.
 3. **The second reader read reworded comments only.** It did not read the 8 deleted comments, the 7 capitalized lines or the 28 moved comments of the mechanical tool. The orchestrator read those in context.
 4. **The reader may be lenient on small word changes.** A small change in wording can pass as `same`.
@@ -230,3 +231,9 @@ Of the six gate review findings, three were fixed through landing 2 and three we
 <!-- /ANCHOR:limitations -->
 
 ---
+
+### Closing record (2026-12-18)
+
+Closed in the recA lane after the 2026-12-18 audit. The 108 converted app files are present at HEAD under `app/muesli-native/sources/muesli-native-app/`, and a read-only `convention_check.py` run over `app/` prints `header-missing=0`, `comment-lowercase=0`, `comment-trailing=0` and `comment-issue-id=0`, with the remaining violations all `spdx-missing` from the later licensing rule. Four files that had grown past 200 lines without numbered dividers, `settings-row-layout.swift`, `speaker-retranscription-naming.swift`, `time-turner-focus-presenter.swift` and `time-turner-todos-view.swift`, got numbered `// MARK:` dividers in comments only. Packets 074, 076, 079, 080 and 108 superseded the patch-era paths, tools and commit ids on purpose. The two earlier gate-review questions are moot: `transcription-engine-artifacts-filter.swift` carries dividers and the upstream `P3` comment is gone from `post-install-checker.swift`. The recA lane changed no logic in this packet.
+
+Operator items: confirm the push of the landed conversion from the working repository. No manual app check belongs to this packet.

@@ -2,8 +2,10 @@
 // MODULE: Settings Row Layout
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
+// MARK: - 1. IMPORTS
 import SwiftUI
 
+// MARK: - 2. SETTINGS LAYOUT
 /// Shared Settings layout. Roles and sizes follow the shared typography roles.
 enum SettingsLayout {
     /// Bounded column for menus, text fields and compound controls. Switches use their intrinsic width.
@@ -24,6 +26,7 @@ enum SettingsLayout {
     }
 }
 
+// MARK: - 3. SETTINGS ENVIRONMENT
 private struct SettingsStacksControlsKey: EnvironmentKey {
     static let defaultValue = false
 }
@@ -42,6 +45,7 @@ extension EnvironmentValues {
     }
 }
 
+// MARK: - 4. SETTINGS GROUP STYLE
 /// Cards on pages that hold a few settings; the Raycast form on the Settings and Models pages,
 /// where a group is a small gray heading over one-line rows with a hairline between them.
 enum SettingsGroupStyle {
@@ -53,6 +57,7 @@ private struct SettingsGroupStyleKey: EnvironmentKey {
     static let defaultValue = SettingsGroupStyle.card
 }
 
+// MARK: - 5. SETTINGS FORM METRICS
 /// The numbers of the Raycast settings form: a form inset 22 points, 46 point rows (hairline
 /// included) and a heading 18 points below the row above it. The rows sit a little looser than
 /// the mockup's 40, and labels and headings keep the repo type rule (14 point labels, 11 point
@@ -79,6 +84,7 @@ enum SettingsFormMetrics {
     static var rowVerticalPadding: CGFloat { (rem(rowHeight) - 1 - SettingsLayout.firstLineHeight) / 2 }
 }
 
+// MARK: - 6. SETTINGS DIVIDER
 /// The hairline between two settings rows.
 struct SettingsDivider: View {
     @Environment(\.settingsGroupStyle) private var style
@@ -92,6 +98,7 @@ struct SettingsDivider: View {
     }
 }
 
+// MARK: - 7. SETTINGS GROUP
 /// A heading over a group of settings rows: a card in the default style, a heading over
 /// hairline-separated rows ending in a hairline in the form style. `anchor` names the heading
 /// so a search result can scroll to it.
@@ -140,6 +147,7 @@ struct SettingsGroup<Content: View>: View {
     }
 }
 
+// MARK: - 8. SETTINGS SECTION HEADING
 /// Section heading above a Settings card or Models group.
 struct SettingsSectionHeading: View {
     let title: String
@@ -184,6 +192,7 @@ struct SettingsSectionHeading: View {
     }
 }
 
+// MARK: - 9. SETTINGS NOTE
 /// Helper or status text. Wraps instead of truncating.
 struct SettingsNote: View {
     enum Tone {
@@ -225,6 +234,7 @@ struct SettingsNote: View {
     }
 }
 
+// MARK: - 10. SETTINGS ROW
 /// Label on the leading edge, control on the trailing edge, both centred on the first line.
 /// Pass `controlWidth: nil` for switches and other compact controls; they keep their intrinsic
 /// width and never stack. Bounded controls move beneath the label in narrow windows.

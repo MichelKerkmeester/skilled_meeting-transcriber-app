@@ -2,9 +2,11 @@
 // MODULE: Time Turner Todos View
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
+// MARK: - 1. IMPORTS
 import SwiftUI
 import MuesliCore
 
+// MARK: - 2. TIME TURNER TODOS VIEW
 struct TimeTurnerTodosView: View {
     @Bindable var appState: AppState
     let controller: MuesliController
@@ -169,11 +171,13 @@ struct TimeTurnerTodosView: View {
     }
 }
 
+// MARK: - 3. NOTIFICATION NAME EXTENSION
 extension Notification.Name {
     static let timeTurnerRecapSaved = Notification.Name("muesli.timeTurnerRecapSaved")
     static let timeTurnerTodosChanged = Notification.Name("muesli.timeTurnerTodosChanged")
 }
 
+// MARK: - 4. RECAP SCHEDULE SETTINGS
 struct RecapScheduleSettings: View {
     let controller: MuesliController
     @State private var catalog = SettingsPresentationCatalog()

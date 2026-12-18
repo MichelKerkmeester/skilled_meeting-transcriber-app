@@ -2,11 +2,13 @@
 // MODULE: Speaker Retranscription Naming
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
+// MARK: - 1. IMPORTS
 import FluidAudio
 import Foundation
 import MuesliCore
 import os
 
+// MARK: - 2. SPEAKER RETRANSCRIPTION NAMING
 /// Rebuilds the speaker rows of a re-transcribed meeting, so a second pass over
 /// the same audio keeps every name the user had already confirmed.
 ///
@@ -204,6 +206,7 @@ enum SpeakerRetranscriptionNaming {
     }
 }
 
+// MARK: - 3. RECORDED TRANSCRIPT DIARIZATION EXTENSION
 extension RecordedTranscriptDiarization {
     /// The outcome plus the raw prints behind its labels, so the caller can keep
     /// the voice evidence the transcript was built from.

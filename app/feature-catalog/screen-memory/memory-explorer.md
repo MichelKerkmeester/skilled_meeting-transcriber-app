@@ -40,7 +40,7 @@ The scrub track draws a bar per capture and an app icon where the app changes, l
 | `muesli-native/sources/muesli-core/visual-memory-store.swift` | Shared | line 654: VisualMemoryDayTimeline picks the capture nearest to a playhead time |
 | `muesli-native/sources/muesli-core/visual-memory-store.swift` | Shared | line 684: VisualMemoryScrubScale maps times onto the track and compresses long gaps |
 | `muesli-native/sources/muesli-native-app/visual-memory-controller.swift` | Shared | line 26: VisualMemoryController loads the day and deletes a chunk |
-| `muesli-native/sources/muesli-native-app/time-turner-focus-presenter.swift` | Handler | line 21: TimeTurnerFocusPresenter opens the explorer in its own window |
+| `muesli-native/sources/muesli-native-app/time-turner-focus-presenter.swift` | Handler | line 24: TimeTurnerFocusPresenter opens the explorer in its own window |
 
 ### Validation And Tests
 

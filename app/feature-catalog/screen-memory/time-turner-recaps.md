@@ -40,7 +40,7 @@ The "Copy summary" button copies the prose without screenshot references or mode
 | `muesli-native/sources/muesli-native-app/time-turner-recap.swift` | Shared | line 226: TimeTurnerRecapModel loads, generates and revalidates a saved recap |
 | `muesli-native/sources/muesli-native-app/time-turner-recap-inputs.swift` | Shared | line 10: TimeTurnerRecapInput names the source classes a recap may include |
 | `muesli-native/sources/muesli-native-app/time-turner-recap-store.swift` | Shared | line 11: SavedTimeTurnerRecap is the recap record written to the local database |
-| `muesli-native/sources/muesli-native-app/time-turner-todos-view.swift` | Handler | line 177: RecapScheduleSettings holds the backend, the model and the schedule controls |
+| `muesli-native/sources/muesli-native-app/time-turner-todos-view.swift` | Handler | line 181: RecapScheduleSettings holds the backend, the model and the schedule controls |
 
 ### Validation And Tests
 

@@ -1,17 +1,24 @@
 {
   "level": "2",
   "specFolder": "system/010-app-fork-improvements/019-app-sources-n-w",
-  "description": "Phase 19: app-sources-n-w",
+  "description": "The 108 files of the app target whose file names start with n to w carry no component header",
   "keywords": [
-    "phase",
-    "app-sources-n-w"
+    "files",
+    "app",
+    "target",
+    "whose",
+    "file",
+    "names",
+    "start",
+    "carry",
+    "component",
+    "header"
   ],
-  "lastUpdated": "2026-12-07T13:04:12.413Z",
+  "lastUpdated": "2026-12-18T19:54:28.789Z",
   "specId": "019",
   "folderSlug": "app-sources-n-w",
   "parentChain": [
-    "personal",
-    "muesli",
+    "system",
     "010-app-fork-improvements"
   ],
   "memorySequence": 1,
