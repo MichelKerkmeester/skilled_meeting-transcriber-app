@@ -1,0 +1,890 @@
+// ───────────────────────────────────────────────────────────────
+// MODULE: Muesli Menu Panel
+// ───────────────────────────────────────────────────────────────
+// SPDX-License-Identifier: MIT
+// The Menu panel v2: one behaviour model, one placement rule, one accessibility tree and one
+// floating host for every list, pop-up, pull-down, context menu and status panel in the app.
+// MARK: - 1. IMPORTS
+import AppKit
+import Observation
+import SwiftUI
+
+// MARK: - 2. REQUEST AND VARIANT
+/// The four shapes of Menu panel. Command-K stays in its window; the other three are hosted by
+/// the floating panel so a menu can cross a window edge as a native one does.
+enum MuesliMenuPanelVariant: String, CaseIterable, Sendable {
+    case commandK
+    case context
+    case list
+    case listWithField
+
+    var hasFilterField: Bool { self != .list }
+    var width: CGFloat {
+        switch self {
+        case .commandK, .context: return MuesliListMetrics.actionPanelWidth
+        case .list: return MuesliListMetrics.menuListMaxWidth
+        case .listWithField: return MuesliListMetrics.menuListWithFieldWidth
+        }
+    }
+}
+
+/// One request to show a Menu panel: its sections, the variant, the initial row and the copy.
+struct MuesliMenuPanelRequest: Identifiable {
+    let id = UUID()
+    var title: String
+    var sections: [MuesliActionSection]
+    var variant: MuesliMenuPanelVariant
+    /// The row highlighted on open, such as the chosen row of a pop-up button.
+    var selectedID: String? = nil
+    var placeholder: String = "Search actions…"
+    var footer: String? = nil
+    /// A fixed width in unzoomed points. A list fits its content when nil.
+    var width: CGFloat? = nil
+    /// The trigger's width in unzoomed points, which a list is never narrower than.
+    var triggerWidth: CGFloat = 0
+    var queryLabel: String = "Search for actions"
+    var notice: MuesliActionPanelNotice? = nil
+    /// Whether the first section header is drawn. A pull-down keeps every header; a context
+    /// panel names the item with its first header and drops the later ones.
+    var keepsSectionTitles: Bool = true
+    var onClose: (() -> Void)? = nil
+}
+
+/// Where a hosted panel attaches.
+enum MuesliMenuPanelAnchor: Equatable {
+    /// A pull-down: below the trigger, left edges aligned, flipping above when there is no room.
+    case list(trigger: CGRect)
+    /// A pop-up: the chosen row sits over the trigger and its title lines up with the trigger's.
+    case popUp(trigger: CGRect, chosenRowOffsetFromTop: CGFloat, titleInset: CGFloat)
+    /// A context menu: top-left corner at the pointer, in screen coordinates.
+    case pointer(CGPoint)
+    /// The status panel: top edge 4 points under the menu bar, left aligned with the button.
+    case statusButton(button: CGRect)
+}
+
+/// Where a panel landed, and whether it flipped to stay inside the visible frame.
+struct MuesliMenuPanelFrame: Equatable {
+    let origin: CGPoint
+    let size: CGSize
+    let flippedAbove: Bool
+    let flippedLeft: Bool
+}
+
+// MARK: - 3. PLACEMENT
+/// The numbers a Menu panel places by: the list widths, the gap to a trigger and the screen
+/// margin, shared by every trigger and the floating host.
+enum MuesliMenuPanelLayout {
+    static let gap: CGFloat = 4
+    static let margin: CGFloat = 8
+    static let statusGap: CGFloat = 4
+    static let listMinWidth: CGFloat = 220
+    static let listMaxWidth: CGFloat = 330
+    static let listWithFieldWidth: CGFloat = 260
+
+    /// The fitted width of a list: content estimate clamped to 220 and 330, never narrower than
+    /// its trigger, or the caller's fixed width when it gives one.
+    static func listWidth(sections: [MuesliActionSection], width: CGFloat?, triggerWidth: CGFloat) -> CGFloat {
+        if let width, width > 0 { return width }
+        let showsMark = MuesliActionPanelLogic.showsMarkColumn(sections)
+        var widest: CGFloat = 0
+        for action in MuesliActionPanelLogic.flattened(sections) {
+            let title = CGFloat(action.title.count) * 7.2
+            let value = CGFloat(action.valueText?.count ?? 0) * 6.6
+            let trailing: CGFloat
+            if action.children != nil || action.detail != nil {
+                trailing = 22
+            } else if action.shortcut != nil {
+                trailing = 38
+            } else {
+                trailing = 0
+            }
+            let row = 10 + 10 + (showsMark ? 20 : 0) + 15 + 10 + title + (value > 0 ? value + 10 : 0) + trailing + 12
+            widest = max(widest, row)
+        }
+        for section in sections {
+            if let title = section.title, !title.isEmpty {
+                widest = max(widest, CGFloat(title.count) * 6.4 + 26)
+            }
+        }
+        let floor = max(listMinWidth, min(triggerWidth, listMaxWidth))
+        return min(max(widest, floor), listMaxWidth)
+    }
+
+    /// The estimated height of a panel before it is measured, so the first placement is right.
+    static func estimatedHeight(sections: [MuesliActionSection], variant: MuesliMenuPanelVariant,
+                                pageTitle: String? = nil, hasNotice: Bool = false) -> CGFloat {
+        let actions = MuesliActionPanelLogic.flattened(sections)
+        let described = CGFloat(actions.filter { $0.subtitle != nil }.count)
+        let plain = CGFloat(actions.count) - described
+        let headers = CGFloat(sections.filter { !($0.title ?? "").isEmpty }.count)
+        let dividers = CGFloat(max(sections.count - 1, 0))
+        let list = plain * MuesliListMetrics.actionPanelRowHeight
+            + described * MuesliListMetrics.actionPanelTwoLineRowHeight
+            + headers * MuesliContextMenuLayout.headerHeight
+            + dividers * (MuesliListMetrics.actionPanelHairline + 2 * MuesliContextMenuLayout.dividerPadding)
+            + 2 * MuesliListMetrics.actionPanelPadding
+        let scroll = min(list, MuesliListMetrics.actionPanelScrollCap)
+        let field = variant.hasFilterField ? MuesliListMetrics.actionPanelSearchHeight + MuesliListMetrics.actionPanelHairline : 0
+        let back = pageTitle == nil ? 0 : MuesliListMetrics.menuBackRowHeight
+        let extra = (hasNotice ? MuesliListMetrics.actionPanelNoticeHeight : 0)
+            + (actions.contains { $0.preview != nil } ? MuesliListMetrics.actionPanelPreviewHeight : 0)
+        return field + back + scroll + extra
+    }
+
+    /// Places a panel of `panelSize` against its anchor inside the screen's visible frame.
+    static func place(anchor: MuesliMenuPanelAnchor, panelSize: CGSize, visibleFrame: CGRect) -> MuesliMenuPanelFrame {
+        let width = panelSize.width
+        let height = panelSize.height
+        let minX = visibleFrame.minX + margin
+        let maxX = max(minX, visibleFrame.maxX - margin - width)
+        let minY = visibleFrame.minY + margin
+        let maxY = max(minY, visibleFrame.maxY - margin - height)
+        var origin = CGPoint.zero
+        var flippedAbove = false
+        var flippedLeft = false
+        switch anchor {
+        case .list(let trigger):
+            let below = trigger.minY - gap - height
+            if below >= minY {
+                origin.y = below
+            } else {
+                let above = trigger.maxY + gap
+                origin.y = min(above, maxY)
+                flippedAbove = true
+            }
+            origin.y = min(max(origin.y, minY), maxY)
+            origin.x = trigger.minX
+            if origin.x > maxX { origin.x = maxX; flippedLeft = true }
+            if origin.x < minX { origin.x = minX }
+        case .popUp(let trigger, let offset, let titleInset):
+            origin.y = trigger.midY + offset - height
+            if origin.y < minY { origin.y = minY; flippedAbove = true }
+            origin.y = min(origin.y, maxY)
+            // The trigger title opens 10 points inside the trigger. Shifting the panel so the
+            // row title lands on the same x lines the two titles up.
+            origin.x = trigger.minX + MuesliMenuPanelLayout.popUpTriggerTitleInset - titleInset
+            if origin.x < minX { origin.x = minX; flippedLeft = true }
+            if origin.x > maxX { origin.x = maxX; flippedLeft = true }
+        case .pointer(let point):
+            origin.x = point.x
+            origin.y = point.y - height
+            if origin.x > maxX { origin.x = maxX; flippedLeft = true }
+            if origin.x < minX { origin.x = minX }
+            if origin.y < minY { origin.y = minY; flippedAbove = true }
+            origin.y = min(origin.y, maxY)
+        case .statusButton(let button):
+            let top = button.minY - statusGap
+            origin.y = top - height
+            if origin.y < minY { origin.y = minY; flippedAbove = true }
+            origin.y = min(origin.y, maxY)
+            origin.x = button.minX - MuesliListMetrics.actionPanelPadding
+            if origin.x > maxX { origin.x = maxX; flippedLeft = true }
+            if origin.x < minX { origin.x = minX }
+        }
+        return MuesliMenuPanelFrame(origin: origin, size: panelSize, flippedAbove: flippedAbove, flippedLeft: flippedLeft)
+    }
+
+    /// The trigger's title inset, which a pop-up panel's row title lines up with.
+    static let popUpTriggerTitleInset: CGFloat = 10
+
+    /// The offset from the top of a panel to the middle of the chosen row, for a pop-up whose
+    /// chosen row sits over the trigger.
+    static func chosenRowOffsetFromTop(rowIndex: Int, showsMarkColumn: Bool, hasField: Bool = false,
+                                      hasHeader: Bool = false) -> CGFloat {
+        let field = hasField ? MuesliListMetrics.actionPanelSearchHeight + MuesliListMetrics.actionPanelHairline : 0
+        let header = hasHeader ? MuesliContextMenuLayout.headerHeight : 0
+        let top = field + MuesliListMetrics.actionPanelPadding + header
+        return top + CGFloat(max(rowIndex, 0)) * MuesliListMetrics.actionPanelRowHeight
+            + MuesliListMetrics.actionPanelRowHeight / 2
+    }
+
+    /// The distance from a pop-up panel's left edge to its row title: panel padding, row
+    /// padding, the optional mark column and gap, and the icon slot and gap.
+    static func popUpTitleOffset(showsMarkColumn: Bool) -> CGFloat {
+        6 + 10 + (showsMarkColumn ? 20 : 0) + 15 + 10
+    }
+}
+
+extension MuesliListMetrics {
+    /// The list variants' widths and the back row height.
+    static let menuListMinWidth: CGFloat = MuesliMenuPanelLayout.listMinWidth
+    static let menuListMaxWidth: CGFloat = MuesliMenuPanelLayout.listMaxWidth
+    static let menuListWithFieldWidth: CGFloat = MuesliMenuPanelLayout.listWithFieldWidth
+    static let menuBackRowHeight: CGFloat = 28
+}
+
+// MARK: - 4. KEYBOARD
+/// What a key press means to an open Menu panel.
+enum MuesliMenuPanelKey: Equatable {
+    case moveUp, moveDown, first, last, pageUp, pageDown
+    case activate, openPage, back
+    case keyEquivalent(MuesliShortcut)
+    case typeCharacter(String)
+    case ignored
+}
+
+/// The full keyboard table of the Menu panel: wrap at both ends, Option arrows, Home, End,
+/// Page Up and Page Down, Return, Enter, Space, Right and Left for pages, Escape and Command-.,
+/// Tab ignored, a row's shown key equivalent, and type-to-select on a list without a field.
+enum MuesliMenuPanelKeyboard {
+    static func interpret(shortcut: MuesliShortcut, variant: MuesliMenuPanelVariant,
+                          fieldFocused: Bool, queryIsEmpty: Bool) -> MuesliMenuPanelKey? {
+        if shortcut.key == .tab { return .ignored }
+        let plainModifiers = shortcut.modifiers.isEmpty
+        if shortcut.key == .upArrow {
+            if shortcut.modifiers == [.option] { return .first }
+            if plainModifiers { return .moveUp }
+            return nil
+        }
+        if shortcut.key == .downArrow {
+            if shortcut.modifiers == [.option] { return .last }
+            if plainModifiers { return .moveDown }
+            return nil
+        }
+        if shortcut.key == .home, plainModifiers { return .first }
+        if shortcut.key == .end, plainModifiers { return .last }
+        if shortcut.key == .pageUp, plainModifiers { return .pageUp }
+        if shortcut.key == .pageDown, plainModifiers { return .pageDown }
+        if shortcut.key == .escape, plainModifiers { return .back }
+        if shortcut.key == .character("."), shortcut.modifiers == [.command] { return .back }
+        if shortcut.key == .returnKey, plainModifiers { return .activate }
+        if shortcut.key == .character(" "), plainModifiers {
+            return fieldFocused ? nil : .activate
+        }
+        if shortcut.key == .rightArrow, plainModifiers {
+            return (!variant.hasFilterField || !fieldFocused || queryIsEmpty) ? .openPage : nil
+        }
+        if shortcut.key == .leftArrow, plainModifiers {
+            return (!variant.hasFilterField || !fieldFocused || queryIsEmpty) ? .back : nil
+        }
+        if shortcut.modifiers.intersection([.command, .control, .option]).isEmpty,
+           case .character(let character) = shortcut.key, character.count == 1,
+           character != " ", character != "." {
+            return fieldFocused ? nil : .typeCharacter(character)
+        }
+        if !shortcut.modifiers.isEmpty {
+            return .keyEquivalent(shortcut)
+        }
+        return nil
+    }
+}
+
+// MARK: - 5. ACCESSIBILITY
+/// The menu roles SwiftUI cannot express, built as a plain tree so a test can walk it and the
+/// AppKit host can mirror it into NSAccessibilityElement children.
+enum MuesliMenuAccessibilityBuilder {
+    struct Node: Equatable {
+        /// "menu", "menuItem" or "staticText".
+        let role: String
+        let label: String
+        let isEnabled: Bool
+        /// "✓" when on, "–" when mixed, nil otherwise.
+        let markChar: String?
+        let hasSubmenu: Bool
+        let shortcut: String?
+        let children: [Node]
+    }
+
+    static func markChar(_ mark: MuesliActionMark) -> String? {
+        switch mark {
+        case .on: return "✓"
+        case .mixed: return "–"
+        case .off, .none: return nil
+        }
+    }
+
+    static func rows(_ sections: [MuesliActionSection]) -> [Node] {
+        var nodes: [Node] = []
+        for section in sections {
+            if let title = section.title, !title.isEmpty {
+                nodes.append(Node(role: "staticText", label: title, isEnabled: true, markChar: nil,
+                                  hasSubmenu: false, shortcut: nil, children: []))
+            }
+            for action in section.actions {
+                let submenu = pageRows(for: action)
+                nodes.append(Node(role: "menuItem", label: action.title, isEnabled: action.isEnabled,
+                                  markChar: markChar(MuesliActionPanelLogic.mark(of: action)),
+                                  hasSubmenu: !submenu.isEmpty, shortcut: action.shortcut?.label,
+                                  children: submenu))
+            }
+        }
+        return nodes
+    }
+
+    /// The page rows under a row with children, as one submenu node so VoiceOver says "submenu".
+    static func pageRows(for action: MuesliAction) -> [Node] {
+        if let detail = action.detail {
+            return [Node(role: "menu", label: detail.title, isEnabled: true, markChar: nil,
+                         hasSubmenu: false, shortcut: nil, children: rows(detail.sections))]
+        }
+        if let children = action.children {
+            let pageTitle = action.title.replacingOccurrences(of: "…", with: "")
+            return [Node(role: "menu", label: pageTitle, isEnabled: true, markChar: nil,
+                         hasSubmenu: false, shortcut: nil, children: rows(children))]
+        }
+        return []
+    }
+
+    static func tree(title: String, sections: [MuesliActionSection], pageTitle: String? = nil,
+                     parentTitle: String? = nil) -> Node {
+        var nodes: [Node] = []
+        if let pageTitle {
+            nodes.append(Node(role: "menuItem", label: "Back to \(parentTitle ?? pageTitle)", isEnabled: true,
+                              markChar: nil, hasSubmenu: false, shortcut: nil, children: []))
+        }
+        nodes.append(contentsOf: rows(sections))
+        return Node(role: "menu", label: pageTitle ?? title, isEnabled: true, markChar: nil,
+                    hasSubmenu: false, shortcut: nil, children: nodes)
+    }
+}
+
+/// One focusable menu item of the accessibility tree. Press runs the app's own row handler.
+final class MuesliAccessibilityMenuItem: NSAccessibilityElement {
+    var onPress: (() -> Void)?
+    /// The AXMenuItemMarkChar and AXMenuItemCmdChar values. The current SDK no longer exposes
+    /// their setters, so the menu publishes the mark as its value and keeps these for VoiceOver
+    /// bridges that read them.
+    private(set) var menuItemMarkChar: String?
+    private(set) var menuItemCmdChar: String?
+    private var rowChildren: [NSAccessibilityElement] = []
+    private var rowEnabled = true
+
+    override func accessibilityPerformPress() -> Bool {
+        onPress?()
+        return onPress != nil
+    }
+
+    override func accessibilityChildren() -> [Any]? {
+        rowChildren.isEmpty ? nil : rowChildren
+    }
+
+    override func isAccessibilityEnabled() -> Bool {
+        rowEnabled
+    }
+
+    func configure(node: MuesliMenuAccessibilityBuilder.Node, parent: AnyObject?) {
+        setAccessibilityRole(node.role == "staticText" ? .staticText : .menuItem)
+        setAccessibilityLabel(node.label)
+        rowEnabled = node.isEnabled
+        setAccessibilityEnabled(node.isEnabled)
+        menuItemMarkChar = node.markChar
+        menuItemCmdChar = node.shortcut
+        if let mark = node.markChar { setAccessibilityValue(mark) }
+        if let shortcut = node.shortcut { setAccessibilityHelp(shortcut) }
+        setAccessibilityParent(parent)
+        rowChildren = node.children.map { child in
+            let element = MuesliAccessibilityMenuItem()
+            element.configure(node: child, parent: self)
+            return element
+        }
+    }
+}
+
+/// The AppKit accessibility layer over the hosted Menu panel: a real menu role, one menu item
+/// per row with its mark character, a submenu for a row with a page, and static section headers.
+final class MuesliMenuPanelAccessibilityView: NSView {
+    private var elements: [NSAccessibilityElement] = []
+    private var menuTitle = "Actions"
+
+    func apply(title: String, sections: [MuesliActionSection], pageTitle: String? = nil,
+               parentTitle: String? = nil, onRun: @escaping (MuesliAction) -> Void,
+               onBack: @escaping () -> Void) {
+        let tree = MuesliMenuAccessibilityBuilder.tree(title: title, sections: sections,
+                                                       pageTitle: pageTitle, parentTitle: parentTitle)
+        menuTitle = tree.label
+        var actionIterator = MuesliActionPanelLogic.flattened(sections).makeIterator()
+        elements = tree.children.map { node in
+            let element = MuesliAccessibilityMenuItem()
+            element.configure(node: node, parent: self)
+            if node.label.hasPrefix("Back to ") {
+                element.onPress = onBack
+            } else if node.role == "menuItem", let action = actionForLabel(node.label, from: &actionIterator) {
+                element.onPress = { onRun(action) }
+            }
+            return element
+        }
+    }
+
+    /// Pairs a tree row with its action in the flattened order the builder walked.
+    private func actionForLabel(_ label: String, from iterator: inout IndexingIterator<[MuesliAction]>) -> MuesliAction? {
+        while let next = iterator.next() {
+            if next.title == label { return next }
+        }
+        return nil
+    }
+
+    override func isAccessibilityElement() -> Bool { true }
+
+    override func accessibilityRole() -> NSAccessibility.Role? { .menu }
+
+    override func accessibilityLabel() -> String? { menuTitle }
+
+    override func accessibilityChildren() -> [Any]? { elements }
+}
+
+// MARK: - 6. MODEL
+/// The live state of one hosted Menu panel: the page stack, filter, selection, the typed
+/// prefix, and the checkbox marks a staying-open section flips in place.
+@MainActor
+@Observable
+final class MuesliMenuPanelModel {
+    var request: MuesliMenuPanelRequest
+    var state = MuesliActionPanelState()
+    var typeToSelect = MuesliTypeToSelect()
+    var contextFieldRevealed = false
+    var measuredHeight: CGFloat = 0
+    var onLeaf: (MuesliAction) -> Void = { _ in }
+    var onClose: () -> Void = {}
+    var onTreeChange: () -> Void = {}
+
+    init(request: MuesliMenuPanelRequest) {
+        self.request = request
+    }
+
+    var variant: MuesliMenuPanelVariant { request.variant }
+
+    var showsField: Bool {
+        switch request.variant {
+        case .list: return false
+        case .listWithField, .commandK: return true
+        case .context: return contextFieldRevealed || !state.query.isEmpty
+        }
+    }
+
+    var panelWidth: CGFloat {
+        if let width = request.width { return width }
+        switch request.variant {
+        case .list: return MuesliMenuPanelLayout.listWidth(sections: request.sections, width: nil, triggerWidth: request.triggerWidth)
+        case .listWithField: return MuesliMenuPanelLayout.listWithFieldWidth
+        case .context, .commandK: return MuesliListMetrics.actionPanelWidth
+        }
+    }
+
+    var pageTitle: String? { state.pageTitle }
+
+    var rootTitle: String {
+        if !request.keepsSectionTitles, let first = request.sections.first, let title = first.title, !title.isEmpty {
+            return title
+        }
+        return request.title
+    }
+
+    var currentSections: [MuesliActionSection] {
+        if state.pages.isEmpty, !request.keepsSectionTitles, let first = request.sections.first {
+            var sections = request.sections
+            sections[0] = MuesliActionSection(id: first.id, title: request.title, actions: first.actions,
+                                              note: first.note, kind: first.kind, staysOpen: first.staysOpen)
+            for index in sections.indices.dropFirst() { sections[index].title = nil }
+        }
+        return state.currentSections(root: request.sections)
+    }
+
+    var visibleSections: [MuesliActionSection] {
+        MuesliActionPanelLogic.filtered(currentSections, query: state.query)
+    }
+
+    var selectedID: String? {
+        let sections = visibleSections
+        if let selection = state.selection,
+           MuesliActionPanelLogic.flattened(sections).contains(where: { $0.id == selection && $0.isEnabled }) {
+            return selection
+        }
+        return MuesliActionPanelLogic.firstEnabledID(in: sections)
+    }
+
+    func open() {
+        state.open()
+        state.selection = request.selectedID ?? MuesliActionPanelLogic.firstEnabledID(in: request.sections)
+        onTreeChange()
+    }
+
+    func setQuery(_ query: String) {
+        guard state.query != query else { return }
+        state.query = query
+        state.selection = nil
+        onTreeChange()
+    }
+
+    func hover(_ id: String) {
+        let sections = visibleSections
+        guard MuesliActionPanelLogic.flattened(sections).contains(where: { $0.id == id && $0.isEnabled }) else { return }
+        state.selection = id
+    }
+
+    func move(by offset: Int) {
+        state.move(by: offset, root: request.sections)
+    }
+
+    func run(_ action: MuesliAction) {
+        guard action.isEnabled else { return }
+        let section = visibleSections.first { section in section.actions.contains { $0.id == action.id } }
+        if action.children != nil {
+            _ = state.run(action)
+            onTreeChange()
+            return
+        }
+        if let section, section.kind == .checkbox, section.staysOpen {
+            toggleMark(action.id)
+            action.perform()
+            onTreeChange()
+            return
+        }
+        onLeaf(action)
+    }
+
+    /// Flips one checkbox row in place, for a section that stays open while filters are toggled.
+    func toggleMark(_ id: String) {
+        for sectionIndex in request.sections.indices {
+            if let rowIndex = request.sections[sectionIndex].actions.firstIndex(where: { $0.id == id }) {
+                let current = MuesliActionPanelLogic.mark(of: request.sections[sectionIndex].actions[rowIndex])
+                request.sections[sectionIndex].actions[rowIndex].mark = current == .on ? .off : .on
+                request.sections[sectionIndex].actions[rowIndex].isChosen = false
+            }
+        }
+    }
+
+    func back() {
+        guard !state.pages.isEmpty else {
+            closePanel()
+            return
+        }
+        state.back()
+        onTreeChange()
+    }
+
+    func closePanel() {
+        onClose()
+    }
+
+    /// Runs one interpreted key. Answers whether the panel used the key.
+    @discardableResult
+    func handle(_ key: MuesliMenuPanelKey) -> Bool {
+        switch key {
+        case .moveUp:
+            move(by: -1)
+            return true
+        case .moveDown:
+            move(by: 1)
+            return true
+        case .first:
+            state.moveToFirst(root: request.sections)
+            return true
+        case .last:
+            state.moveToLast(root: request.sections)
+            return true
+        case .pageUp:
+            state.movePage(by: -1, root: request.sections)
+            return true
+        case .pageDown:
+            state.movePage(by: 1, root: request.sections)
+            return true
+        case .activate:
+            guard let selected = selectedID,
+                  let action = MuesliActionPanelLogic.flattened(visibleSections).first(where: { $0.id == selected }) else { return true }
+            run(action)
+            return true
+        case .openPage:
+            guard let selected = selectedID,
+                  let action = MuesliActionPanelLogic.flattened(visibleSections).first(where: { $0.id == selected }),
+                  action.isEnabled else { return true }
+            if let detail = action.detail {
+                state.openPage(title: detail.title, sections: detail.sections)
+            } else if let children = action.children {
+                state.openPage(title: action.title.replacingOccurrences(of: "…", with: ""), sections: children)
+            }
+            onTreeChange()
+            return true
+        case .back:
+            back()
+            return true
+        case .keyEquivalent(let shortcut):
+            if shortcut == MeetingsBottomEdge.actionsShortcut {
+                closePanel()
+                return true
+            }
+            if let action = MuesliActionPanelLogic.action(for: shortcut, in: currentSections) {
+                run(action)
+                return true
+            }
+            return false
+        case .typeCharacter(let character):
+            if request.variant == .context, !showsField {
+                contextFieldRevealed = true
+                setQuery(character)
+                return true
+            }
+            guard !showsField else { return false }
+            let prefix = typeToSelect.typed(character, at: ProcessInfo.processInfo.systemUptime)
+            if let match = MuesliActionPanelLogic.typeSelectMatch(prefix: prefix, in: visibleSections, from: selectedID) {
+                state.selection = match
+            }
+            return true
+        case .ignored:
+            return true
+        }
+    }
+
+    /// The accessibility tree of the current page, with the title of the page above it.
+    func accessibilityTree() -> MuesliMenuAccessibilityBuilder.Node {
+        let parent = state.pages.dropLast().last?.title ?? request.title
+        return MuesliMenuAccessibilityBuilder.tree(title: rootTitle, sections: visibleSections,
+                                                    pageTitle: state.pageTitle, parentTitle: parent)
+    }
+}
+
+// MARK: - 7. FLOATING WINDOW
+/// The one borderless, non-activating panel every hosted Menu panel draws in. It takes the
+/// keyboard without activating the app and sits above ordinary windows at the pop-up menu level.
+final class MuesliMenuPanelWindow: NSPanel {
+    override var canBecomeKey: Bool { true }
+    override var canBecomeMain: Bool { false }
+
+    init() {
+        super.init(contentRect: NSRect(x: 0, y: 0, width: 10, height: 10),
+                   styleMask: [.borderless, .nonactivatingPanel],
+                   backing: .buffered, defer: false)
+        isFloatingPanel = true
+        level = .popUpMenu
+        backgroundColor = .clear
+        isOpaque = false
+        hasShadow = false
+        hidesOnDeactivate = false
+        isReleasedWhenClosed = false
+        animationBehavior = .none
+        collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .transient, .ignoresCycle]
+    }
+}
+
+// MARK: - 8. HOST
+/// The one floating host: presents a request in a MuesliMenuPanelWindow, routes its keys,
+/// watches the close triggers and returns focus to the trigger when it closes.
+@MainActor
+final class MuesliMenuPanelHost {
+    static let shared = MuesliMenuPanelHost()
+    /// The transparent rim inside the window that leaves room for the panel's shadow.
+    static let shadowMargin: CGFloat = 32
+
+    private(set) var window: MuesliMenuPanelWindow?
+    private var model: MuesliMenuPanelModel?
+    private var hostingView: NSHostingView<MuesliMenuPanelHostedView>?
+    private var accessibilityView: MuesliMenuPanelAccessibilityView?
+    private var parentWindow: NSWindow?
+    private var parentWasKey = false
+    private var closeCallback: (() -> Void)?
+    private var localMonitor: Any?
+    private var globalMonitor: Any?
+    private var keyMonitor: Any?
+    private var observers: [NSObjectProtocol] = []
+    private var isClosing = false
+
+    var isOpen: Bool { window != nil }
+    var currentRequestID: UUID? { model?.request.id }
+
+    /// Shows a panel for `request` anchored at `anchor` in screen coordinates. Opens in a child
+    /// window of `parent` when given.
+    func present(_ request: MuesliMenuPanelRequest, anchor: MuesliMenuPanelAnchor, parent: NSWindow? = nil) {
+        close(notify: true)
+        let model = MuesliMenuPanelModel(request: request)
+        let host = self
+        model.onLeaf = { action in
+            host.close(notify: true)
+            action.perform()
+        }
+        model.onClose = {
+            host.close(notify: true)
+        }
+        model.onTreeChange = {
+            host.refreshAccessibility()
+        }
+        model.open()
+        self.model = model
+        self.parentWindow = parent
+        self.parentWasKey = parent?.isKeyWindow ?? false
+        self.closeCallback = request.onClose
+
+        let width = rem(model.panelWidth)
+        let root = MuesliMenuPanelHostedView(model: model)
+        let hosting = NSHostingView(rootView: root)
+        hosting.layoutSubtreeIfNeeded()
+        let fitted = hosting.fittingSize
+        let margin = Self.shadowMargin
+        let estimated = rem(MuesliMenuPanelLayout.estimatedHeight(
+            sections: model.visibleSections, variant: request.variant,
+            pageTitle: model.pageTitle, hasNotice: request.notice != nil))
+        let panelHeight = max((fitted.height.isFinite && fitted.height > 0 ? fitted.height : 0) - 2 * margin, estimated)
+        let panelSize = CGSize(width: width, height: panelHeight)
+        let screen = screen(for: anchor, parent: parent)
+        let visible = screen?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1440, height: 900)
+        let frame = MuesliMenuPanelLayout.place(anchor: anchor, panelSize: panelSize, visibleFrame: visible)
+
+        let panelWindow = MuesliMenuPanelWindow()
+        let windowFrame = NSRect(x: frame.origin.x - margin, y: frame.origin.y - margin,
+                                 width: panelSize.width + 2 * margin, height: panelSize.height + 2 * margin)
+        panelWindow.setFrame(windowFrame, display: false)
+        let accessibility = MuesliMenuPanelAccessibilityView(frame: NSRect(origin: .zero, size: windowFrame.size))
+        accessibility.autoresizingMask = [.width, .height]
+        hosting.frame = NSRect(origin: .zero, size: windowFrame.size)
+        hosting.autoresizingMask = [.width, .height]
+        hosting.setAccessibilityHidden(true)
+        accessibility.addSubview(hosting)
+        panelWindow.contentView = accessibility
+        self.window = panelWindow
+        self.hostingView = hosting
+        self.accessibilityView = accessibility
+        refreshAccessibility()
+        if let parent { parent.addChildWindow(panelWindow, ordered: .above) }
+        panelWindow.makeKeyAndOrderFront(nil)
+        if let accessibilityView {
+            NSAccessibility.post(element: accessibilityView, notification: NSAccessibility.Notification(rawValue: "AXMenuOpened"))
+        }
+        NotificationCenter.default.post(name: .muesliMenuPanelDidOpen, object: panelWindow)
+        installMonitors(for: panelWindow, parent: parent)
+    }
+
+    private func screen(for anchor: MuesliMenuPanelAnchor, parent: NSWindow?) -> NSScreen? {
+        switch anchor {
+        case .pointer(let point):
+            return NSScreen.screens.first { $0.frame.contains(point) } ?? parent?.screen ?? NSScreen.main
+        default:
+            return parent?.screen ?? NSScreen.main
+        }
+    }
+
+    func refreshAccessibility() {
+        guard let model, let accessibilityView else { return }
+        let tree = model.accessibilityTree()
+        accessibilityView.apply(title: tree.label, sections: model.visibleSections, pageTitle: model.pageTitle,
+                                parentTitle: model.rootTitle,
+                                onRun: { action in model.run(action) },
+                                onBack: { [weak model] in model?.back() })
+    }
+
+    private func installMonitors(for panelWindow: NSWindow, parent: NSWindow?) {
+        let host = self
+        localMonitor = NSEvent.addLocalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { event in
+            MainActor.assumeIsolated {
+                if event.window !== panelWindow { host.close(notify: true) }
+            }
+            return event
+        }
+        globalMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { _ in
+            Task { @MainActor in host.close(notify: true) }
+        }
+        keyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
+            MainActor.assumeIsolated {
+                guard event.window === panelWindow else { return event }
+                return host.handleKey(event, in: panelWindow) ? nil : event
+            }
+        }
+        var names: [Notification.Name] = [NSWorkspace.activeSpaceDidChangeNotification,
+                                          NSWorkspace.willSleepNotification,
+                                          NSApplication.didChangeScreenParametersNotification,
+                                          NSApplication.didHideNotification]
+        for name in names {
+            observers.append(NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { _ in
+                Task { @MainActor in host.close(notify: true) }
+            })
+        }
+        if let parent {
+            for name in [NSWindow.didMoveNotification, NSWindow.didResizeNotification, NSWindow.willBeginSheetNotification] {
+                observers.append(NotificationCenter.default.addObserver(forName: name, object: parent, queue: .main) { _ in
+                    Task { @MainActor in host.close(notify: true) }
+                })
+            }
+        }
+        names.removeAll()
+        observers.append(NotificationCenter.default.addObserver(forName: NSWindow.didResignKeyNotification,
+                                                                object: panelWindow, queue: .main) { [weak host] _ in
+            Task { @MainActor in
+                guard let host, host.window === panelWindow else { return }
+                // Losing key before the window ever became key is the open itself; only a real
+                // resign after it was key closes the panel.
+                if panelWindow.isVisible { host.close(notify: true) }
+            }
+        })
+    }
+
+    /// Routes one key press in the panel window. Tab is swallowed so focus never leaves.
+    private func handleKey(_ event: NSEvent, in panelWindow: NSWindow) -> Bool {
+        guard let model else { return false }
+        guard let shortcut = MuesliShortcut(keyCode: event.keyCode, characters: event.charactersIgnoringModifiers,
+                                            flags: event.modifierFlags) else { return false }
+        let focused = (panelWindow.firstResponder as? NSTextView)?.isFieldEditor == true
+        guard let key = MuesliMenuPanelKeyboard.interpret(shortcut: shortcut, variant: model.variant,
+                                                          fieldFocused: focused, queryIsEmpty: model.state.query.isEmpty) else {
+            return false
+        }
+        return model.handle(key)
+    }
+
+    /// Closes the panel. `notify` runs the request's close callback once.
+    func close(notify: Bool) {
+        guard let panelWindow = window, !isClosing else { return }
+        isClosing = true
+        defer { isClosing = false }
+        if let keyMonitor { NSEvent.removeMonitor(keyMonitor) }
+        if let localMonitor { NSEvent.removeMonitor(localMonitor) }
+        if let globalMonitor { NSEvent.removeMonitor(globalMonitor) }
+        keyMonitor = nil
+        localMonitor = nil
+        globalMonitor = nil
+        for observer in observers { NotificationCenter.default.removeObserver(observer) }
+        observers.removeAll()
+        if let accessibilityView {
+            NSAccessibility.post(element: accessibilityView, notification: NSAccessibility.Notification(rawValue: "AXMenuClosed"))
+        }
+        let callback = notify ? closeCallback : nil
+        if let parent = parentWindow, panelWindow.parent != nil {
+            parent.removeChildWindow(panelWindow)
+        }
+        panelWindow.orderOut(nil)
+        panelWindow.contentView = nil
+        NotificationCenter.default.post(name: .muesliMenuPanelDidClose, object: panelWindow)
+        let restoreParent = parentWindow
+        let shouldRestore = parentWasKey && restoreParent?.isVisible == true && !(restoreParent?.isKeyWindow ?? true)
+        window = nil
+        model = nil
+        hostingView = nil
+        accessibilityView = nil
+        parentWindow = nil
+        parentWasKey = false
+        closeCallback = nil
+        if shouldRestore { restoreParent?.makeKey() }
+        callback?()
+    }
+}
+
+extension Notification.Name {
+    /// Posted by the floating host when a hosted Menu panel opens or closes.
+    static let muesliMenuPanelDidOpen = Notification.Name("muesliMenuPanelDidOpen")
+    static let muesliMenuPanelDidClose = Notification.Name("muesliMenuPanelDidClose")
+}
+
+// MARK: - 9. HOSTED VIEW
+/// The SwiftUI content inside the floating host: one MuesliActionPanel with the panel's shadow
+/// room, drawn surface and the model's visible page.
+struct MuesliMenuPanelHostedView: View {
+    let model: MuesliMenuPanelModel
+
+    var body: some View {
+        let width = model.panelWidth
+        MuesliActionPanel(
+            pageTitle: model.pageTitle,
+            sections: model.visibleSections,
+            selectedID: model.selectedID,
+            query: Binding(get: { model.state.query }, set: { model.setQuery($0) }),
+            placeholder: model.request.placeholder,
+            footer: model.request.footer,
+            width: width,
+            notice: model.request.notice,
+            queryLabel: model.request.queryLabel,
+            showsFilterField: model.showsField,
+            onBack: { model.back() },
+            drawsSurface: true,
+            onHover: { model.hover($0) },
+            onRun: { model.run($0) }
+        )
+        .padding(MuesliMenuPanelHost.shadowMargin)
+        .frame(width: width + 2 * MuesliMenuPanelHost.shadowMargin, alignment: .topLeading)
+    }
+}

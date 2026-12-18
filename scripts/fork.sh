@@ -352,6 +352,8 @@ readonly TEST_FILTERS=(
   MeetingDiscardOrderTests
   MeetingStopAbandonGateTests
   PhosphorIconTests
+  MenuPanelV2Tests
+  NativeDropdownGuardTests
 )
 
 run_checkers() {

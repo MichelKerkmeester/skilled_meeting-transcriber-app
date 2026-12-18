@@ -16,6 +16,7 @@ struct MuesliShortcut: Hashable, Sendable {
         case character(String)
         case returnKey, escape, delete, upArrow, downArrow, leftArrow, rightArrow
         case f10, menuKey
+        case tab, home, end, pageUp, pageDown
     }
 
     struct Modifiers: OptionSet, Hashable, Sendable {
@@ -65,6 +66,11 @@ struct MuesliShortcut: Hashable, Sendable {
         case .rightArrow: glyphs.append("→")
         case .f10: glyphs.append("F10")
         case .menuKey: glyphs.append("Menu")
+        case .tab: glyphs.append("⇥")
+        case .home: glyphs.append("↖")
+        case .end: glyphs.append("↘")
+        case .pageUp: glyphs.append("⇞")
+        case .pageDown: glyphs.append("⇟")
         }
         return glyphs
     }
@@ -117,6 +123,11 @@ struct MuesliShortcut: Hashable, Sendable {
         case 124: self.init(key: .rightArrow, modifiers)
         case 109: self.init(key: .f10, modifiers)
         case 110: self.init(key: .menuKey, modifiers)
+        case 48: self.init(key: .tab, modifiers)
+        case 115: self.init(key: .home, modifiers)
+        case 119: self.init(key: .end, modifiers)
+        case 116: self.init(key: .pageUp, modifiers)
+        case 121: self.init(key: .pageDown, modifiers)
         default:
             guard let characters, let first = characters.first else { return nil }
             self.init(String(first), modifiers)
@@ -694,6 +705,20 @@ struct MuesliActionBar: View {
 }
 
 // MARK: - 6. ACTIONS
+/// The state mark a Menu panel row draws in its mark column, in front of the icon slot.
+enum MuesliActionMark: String, Equatable, Hashable, Sendable {
+    case none, on, off, mixed
+
+    var isMarked: Bool { self == .on || self == .mixed }
+}
+
+/// What choosing a row in a section does. A plain section runs its rows. A radio section keeps
+/// one row on. A checkbox section toggles each row independently and may stay open while a set
+/// of filters is flipped in a run.
+enum MuesliActionGroupKind: String, CaseIterable, Equatable, Hashable, Sendable {
+    case plain, radio, checkbox
+}
+
 /// One command of a list item or screen, as the action panel lists it.
 struct MuesliAction: Identifiable {
     enum Role { case normal, destructive }
@@ -731,6 +756,11 @@ struct MuesliAction: Identifiable {
     /// Listed only while the filter has text, such as a skill the person hid from the menu,
     /// so a search still finds it.
     var isSearchOnly = false
+    /// The row's mark in the panel's mark column. A plain check box or radio pick is `.on`,
+    /// a partly on set is `.mixed`, and an unchecked box is `.off`.
+    var mark: MuesliActionMark = .none
+    /// The current value shown on the right of a row that opens a choice page, before its chevron.
+    var valueText: String? = nil
     var perform: () -> Void = {}
 }
 
@@ -776,9 +806,13 @@ extension View {
 struct MuesliActionSection: Identifiable {
     let id: String
     var title: String? = nil
-    let actions: [MuesliAction]
+    var actions: [MuesliAction]
     /// A quieter word after the group title that says what the group is, such as "Built in".
     var note: String? = nil
+    /// How choosing a row in this section behaves, as radio or checkbox group.
+    var kind: MuesliActionGroupKind = .plain
+    /// Whether a checkbox section stays open while the person flips several of its rows.
+    var staysOpen: Bool = false
 }
 
 enum MuesliActionPanelLogic {
@@ -793,7 +827,8 @@ enum MuesliActionPanelLogic {
                 guard section.actions.contains(where: \.isSearchOnly) else { return section }
                 let listed = section.actions.filter { !$0.isSearchOnly }
                 guard !listed.isEmpty else { return nil }
-                return MuesliActionSection(id: section.id, title: section.title, actions: listed, note: section.note)
+                return MuesliActionSection(id: section.id, title: section.title, actions: listed, note: section.note,
+                                           kind: section.kind, staysOpen: section.staysOpen)
             }
         }
         return sections.compactMap { section in
@@ -802,7 +837,8 @@ enum MuesliActionPanelLogic {
                 return words.allSatisfy { text.range(of: $0, options: [.caseInsensitive, .diacriticInsensitive]) != nil }
             }
             guard !matching.isEmpty else { return nil }
-            return MuesliActionSection(id: section.id, title: section.title, actions: matching, note: section.note)
+            return MuesliActionSection(id: section.id, title: section.title, actions: matching, note: section.note,
+                                       kind: section.kind, staysOpen: section.staysOpen)
         }
     }
 
@@ -820,10 +856,86 @@ enum MuesliActionPanelLogic {
         flattened(sections).first(where: \.isEnabled)?.id
     }
 
+    /// The effective mark of a row: the explicit mark, or a chosen flag on panels written
+    /// before the mark column existed.
+    static func mark(of action: MuesliAction) -> MuesliActionMark {
+        action.mark == .none && action.isChosen ? .on : action.mark
+    }
+
+    /// Whether a panel draws its mark column: as soon as one row in it can carry a mark.
+    static func showsMarkColumn(_ sections: [MuesliActionSection]) -> Bool {
+        flattened(sections).contains { mark(of: $0) != .none }
+    }
+
     /// The next enabled action up or down from the current one, staying put at either end.
     static func moved(_ current: String?, in sections: [MuesliActionSection], by offset: Int) -> String? {
         let enabled = flattened(sections).filter(\.isEnabled).map(\.id)
         return MuesliListSelection.moved(current, in: enabled, by: offset)
+    }
+
+    /// The next enabled action up or down, wrapping at both ends as a native menu does.
+    static func movedWrapping(_ current: String?, in sections: [MuesliActionSection], by offset: Int) -> String? {
+        let enabled = flattened(sections).filter(\.isEnabled).map(\.id)
+        guard !enabled.isEmpty else { return nil }
+        guard let current, let index = enabled.firstIndex(of: current) else {
+            return offset >= 0 ? enabled.first : enabled.last
+        }
+        let count = enabled.count
+        return enabled[((index + offset) % count + count) % count]
+    }
+
+    /// The last enabled action, which End and Option-Down jump to.
+    static func lastEnabledID(in sections: [MuesliActionSection]) -> String? {
+        flattened(sections).last(where: \.isEnabled)?.id
+    }
+
+    /// The action a visible page of rows away, clamped to the ends. A page is the rows that fit
+    /// in the panel's scroll cap at the row height.
+    static func pageMoved(_ current: String?, in sections: [MuesliActionSection], by pages: Int,
+                          pageRows: Int = Int(MuesliListMetrics.actionPanelScrollCap / MuesliListMetrics.actionPanelRowHeight)) -> String? {
+        let enabled = flattened(sections).filter(\.isEnabled).map(\.id)
+        guard !enabled.isEmpty else { return nil }
+        let step = max(pageRows, 1) * pages
+        guard let current, let index = enabled.firstIndex(of: current) else {
+            return step >= 0 ? enabled.first : enabled.last
+        }
+        return enabled[min(max(index + step, 0), enabled.count - 1)]
+    }
+
+    /// The first enabled row whose title starts with the typed prefix, case and diacritic
+    /// insensitive, searching from the current row and wrapping. Matching uses the visible
+    /// title only, so type-to-select stays predictable.
+    static func typeSelectMatch(prefix: String, in sections: [MuesliActionSection], from current: String?) -> String? {
+        let enabled = flattened(sections).filter(\.isEnabled)
+        guard !prefix.isEmpty, !enabled.isEmpty else { return nil }
+        let needle = prefix.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
+        let start = current.flatMap { id in enabled.firstIndex(where: { $0.id == id }) } ?? 0
+        for offset in 0..<enabled.count {
+            let row = enabled[(start + offset) % enabled.count]
+            let title = row.title.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
+            if title.hasPrefix(needle) { return row.id }
+        }
+        return nil
+    }
+}
+
+/// Type-to-select for a menu list without a field: characters within one second of each other
+/// build a prefix, and a longer pause starts a new one.
+struct MuesliTypeToSelect: Equatable {
+    static let window: TimeInterval = 1.0
+    private(set) var prefix = ""
+    private(set) var lastTime: TimeInterval?
+
+    mutating func typed(_ characters: String, at time: TimeInterval) -> String {
+        if let lastTime, time - lastTime > Self.window { prefix = "" }
+        prefix += characters
+        lastTime = time
+        return prefix
+    }
+
+    mutating func reset() {
+        prefix = ""
+        lastTime = nil
     }
 }
 
@@ -875,7 +987,32 @@ struct MuesliActionPanelState {
     }
 
     mutating func move(by offset: Int, root: [MuesliActionSection]) {
-        selection = MuesliActionPanelLogic.moved(selectedID(root: root), in: visibleSections(root: root), by: offset)
+        selection = MuesliActionPanelLogic.movedWrapping(selectedID(root: root), in: visibleSections(root: root), by: offset)
+    }
+
+    mutating func moveToFirst(root: [MuesliActionSection]) {
+        selection = MuesliActionPanelLogic.firstEnabledID(in: visibleSections(root: root))
+    }
+
+    mutating func moveToLast(root: [MuesliActionSection]) {
+        selection = MuesliActionPanelLogic.lastEnabledID(in: visibleSections(root: root))
+    }
+
+    mutating func movePage(by pages: Int, root: [MuesliActionSection]) {
+        selection = MuesliActionPanelLogic.pageMoved(selectedID(root: root), in: visibleSections(root: root), by: pages)
+    }
+
+    /// Chooses a row inside its section. A row that opens a page keeps the panel open, a
+    /// checkbox row in a staying-open section flips and keeps the panel open, and any other
+    /// leaf row closes the panel and comes back for the screen to perform.
+    mutating func choose(_ action: MuesliAction, in section: MuesliActionSection?) -> MuesliAction? {
+        guard action.isEnabled else { return nil }
+        if action.children != nil { return run(action) }
+        if let section, section.kind == .checkbox, section.staysOpen {
+            action.perform()
+            return nil
+        }
+        return run(action)
     }
 
     /// Runs an action from the panel. One with choices opens them as a page and keeps the panel
@@ -932,6 +1069,15 @@ struct MuesliActionPanel: View {
     var queryLabel: String = "Search for actions"
     /// What the empty list says, naming what was searched, such as "No matching skills".
     var emptyMessage: String = MuesliActionPanelEmpty.defaultMessage
+    /// False for the List variant, which has no filter field, and for a context panel before
+    /// the first typed character reveals it.
+    var showsFilterField: Bool = true
+    /// Where the back row goes when a page is open.
+    var onBack: (() -> Void)? = nil
+    /// Drawn by the floating host, which supplies the AppKit menu roles itself.
+    var drawsSurface: Bool = true
+    /// Called when the pointer enters a row, so the pointer and the keyboard share one highlight.
+    var onHover: ((String) -> Void)? = nil
     let onRun: (MuesliAction) -> Void
     @FocusState private var queryFocused: Bool
     @State private var noticeDismissed = false
@@ -958,18 +1104,27 @@ struct MuesliActionPanel: View {
         return selected?.alternate.map { "↵ Choose   ⌘↵ " + $0.title } ?? "↵ Choose"
     }
 
+    private var showsMarkColumn: Bool {
+        MuesliActionPanelLogic.showsMarkColumn(sections)
+    }
+
     var body: some View {
         VStack(spacing: 0) {
-            TextField("", text: $query)
-                .textFieldStyle(.plain)
-                .focused($queryFocused)
-                .muesliField(pageTitle.map { "\($0)…" } ?? placeholder, value: query,
-                             isFocused: queryFocused, font: MuesliTheme.font(size: 13),
-                             accessibilityLabel: pageTitle ?? queryLabel, chrome: .bare)
-                .padding(.horizontal, rem(10))
-                .frame(height: rem(MuesliListMetrics.actionPanelSearchHeight))
-                .accessibilityIdentifier("actionPanel.query")
-            Rectangle().fill(MuesliTheme.listHairline).frame(height: MuesliListMetrics.actionPanelHairline)
+            if let pageTitle {
+                MuesliActionPanelBackRow(title: pageTitle) { onBack?() }
+            }
+            if showsFilterField {
+                TextField("", text: $query)
+                    .textFieldStyle(.plain)
+                    .focused($queryFocused)
+                    .muesliField(pageTitle.map { "\($0)…" } ?? placeholder, value: query,
+                                 isFocused: queryFocused, font: MuesliTheme.font(size: 13),
+                                 accessibilityLabel: pageTitle ?? queryLabel, chrome: .bare)
+                    .padding(.horizontal, rem(10))
+                    .frame(height: rem(MuesliListMetrics.actionPanelSearchHeight))
+                    .accessibilityIdentifier("actionPanel.query")
+                Rectangle().fill(MuesliTheme.listHairline).frame(height: MuesliListMetrics.actionPanelHairline)
+            }
             if let notice, !noticeDismissed, pageTitle == nil {
                 MuesliActionPanelNoticeView(notice: notice) {
                     noticeDismissed = true
@@ -992,7 +1147,9 @@ struct MuesliActionPanel: View {
                                 MuesliActionSectionHeader(title: title, note: section.note)
                             }
                             ForEach(section.actions) { action in
-                                MuesliActionRow(action: action, isSelected: action.id == selectedID) { onRun(action) }
+                                MuesliActionRow(action: action, isSelected: action.id == selectedID,
+                                                showsMarkColumn: showsMarkColumn,
+                                                onHover: onHover.map { hover in { hover(action.id) } }) { onRun(action) }
                                     .id(action.id)
                             }
                         }
@@ -1021,50 +1178,111 @@ struct MuesliActionPanel: View {
             }
         }
         .frame(width: rem(width))
-        .background(MuesliTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: rem(12)))
+        .background(drawsSurface ? AnyShapeStyle(MuesliTheme.backgroundRaised) : AnyShapeStyle(Color.clear),
+                    in: RoundedRectangle(cornerRadius: rem(12)))
         .overlay {
-            RoundedRectangle(cornerRadius: rem(12))
-                .strokeBorder(MuesliTheme.listBorder, lineWidth: 1)
-                .allowsHitTesting(false)
+            if drawsSurface {
+                RoundedRectangle(cornerRadius: rem(12))
+                    .strokeBorder(MuesliTheme.listBorder, lineWidth: 1)
+                    .allowsHitTesting(false)
+            }
         }
         .overlay(alignment: .top) {
-            // The inset highlight runs just inside the Slate edge, as on the mockup's panel.
-            Rectangle()
-                .fill(Color.white.opacity(MuesliListMetrics.topHighlightOpacity))
-                .frame(height: 1)
-                .padding(.top, 1)
-                .padding(.horizontal, rem(12))
-                .allowsHitTesting(false)
+            if drawsSurface {
+                // The inset highlight runs just inside the Slate edge, as on the mockup's panel.
+                Rectangle()
+                    .fill(Color.white.opacity(MuesliListMetrics.topHighlightOpacity))
+                    .frame(height: 1)
+                    .padding(.top, 1)
+                    .padding(.horizontal, rem(12))
+                    .allowsHitTesting(false)
+            }
         }
         .clipShape(RoundedRectangle(cornerRadius: rem(12)))
-        .shadow(color: .black.opacity(0.8), radius: rem(25), y: rem(18))
-        .onAppear { queryFocused = true }
+        .shadow(color: drawsSurface ? .black.opacity(0.8) : .clear, radius: rem(25), y: rem(18))
+        .onAppear { queryFocused = showsFilterField }
+        .onChange(of: showsFilterField) { _, show in
+            if show { queryFocused = true }
+        }
         .accessibilityElement(children: .contain)
-        .accessibilityLabel(pageTitle ?? "Actions")
+        .accessibilityLabel(pageTitle.map { "Back to \($0)" } ?? "Actions")
+    }
+}
+
+/// The top row of a page inside the Menu panel: a back chevron and the page title.
+struct MuesliActionPanelBackRow: View {
+    let title: String
+    let onBack: () -> Void
+    @State private var isHovering = false
+
+    var body: some View {
+        Button(action: onBack) {
+            HStack(spacing: rem(6)) {
+                MuesliIcon(.caretLeft, size: rem(10))
+                    .foregroundStyle(MuesliTheme.textTertiary)
+                    .accessibilityHidden(true)
+                Text(title)
+                    .font(MuesliTheme.metadata())
+                    .foregroundStyle(MuesliTheme.textSecondary)
+                    .lineLimit(1)
+                    .truncationMode(.tail)
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, rem(10))
+            .frame(maxWidth: .infinity, minHeight: rem(28), alignment: .leading)
+            .background(isHovering ? MuesliTheme.backgroundHover : Color.clear)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .onHover { isHovering = $0 }
+        .accessibilityLabel("Back to \(title)")
     }
 }
 
 // MARK: - 7a. MENU PANEL PARTS
-/// One row of the Menu panel: the icon slot, the title with its badges, an optional description
-/// line under it, and the trailing key, return key or chevron. Lists that show Menu panel rows
-/// outside the panel, such as the chat's "/" suggestions, draw this same row.
+/// One row of the Menu panel: the mark column, the icon slot, the title with its badges, an
+/// optional description line under it, the current value and the trailing key, return key or
+/// chevron. Lists that show Menu panel rows outside the panel, such as the chat's "/"
+/// suggestions, draw this same row.
 struct MuesliActionRow: View {
     let action: MuesliAction
     let isSelected: Bool
+    var showsMarkColumn: Bool = false
+    var onHover: (() -> Void)? = nil
     let onRun: () -> Void
+
+    private var effectiveMark: MuesliActionMark {
+        MuesliActionPanelLogic.mark(of: action)
+    }
 
     var body: some View {
         let ink: Color = !action.isEnabled
             ? MuesliTheme.textTertiary
             : (action.role == .destructive ? MuesliTheme.destructiveText : MuesliTheme.textPrimary)
+        let iconInk: Color = !action.isEnabled
+            ? MuesliTheme.textTertiary
+            : (action.role == .destructive ? MuesliTheme.destructiveText : MuesliTheme.textSecondary)
         return Button(action: onRun) {
             HStack(alignment: action.subtitle == nil ? .center : .top, spacing: rem(10)) {
-                MuesliStoredIcon(symbol: action.symbol, size: MuesliTheme.glyphSmall)
-                    .foregroundStyle(!action.isEnabled ? MuesliTheme.textTertiary
-                                     : (action.role == .destructive ? MuesliTheme.destructiveText : MuesliTheme.textSecondary))
-                    .frame(width: rem(15))
-                    .padding(.top, action.subtitle == nil ? 0 : rem(2))
-                    .accessibilityHidden(true)
+                if showsMarkColumn {
+                    markView
+                        .frame(width: rem(14))
+                        .padding(.trailing, -rem(4))
+                        .padding(.top, action.subtitle == nil ? 0 : rem(6))
+                }
+                // A chosen row written before the mark column swapped its icon for a checkmark.
+                // The mark column now carries the choice, so that row keeps an empty icon slot.
+                if action.isChosen && action.symbol == "checkmark" {
+                    Color.clear
+                        .frame(width: rem(15), height: rem(15))
+                        .accessibilityHidden(true)
+                } else {
+                    MuesliStoredIcon(symbol: action.symbol, size: MuesliTheme.glyphSmall)
+                        .foregroundStyle(iconInk)
+                        .frame(width: rem(15))
+                        .padding(.top, action.subtitle == nil ? 0 : rem(2))
+                        .accessibilityHidden(true)
+                }
                 VStack(alignment: .leading, spacing: rem(2)) {
                     HStack(spacing: rem(10)) {
                         Text(action.title)
@@ -1078,6 +1296,7 @@ struct MuesliActionRow: View {
                         }
                         if action.subtitle != nil {
                             Spacer(minLength: rem(8))
+                            valueLabel
                             accessory
                         }
                     }
@@ -1091,6 +1310,7 @@ struct MuesliActionRow: View {
                 }
                 if action.subtitle == nil {
                     Spacer(minLength: rem(8))
+                    valueLabel
                     accessory
                 }
             }
@@ -1104,8 +1324,11 @@ struct MuesliActionRow: View {
         }
         .buttonStyle(.plain)
         .disabled(!action.isEnabled)
+        .onHover { hovering in
+            if hovering { onHover?() }
+        }
         .accessibilityAddTraits(isSelected ? .isSelected : [])
-        .muesliChosenValue(action.isChosen)
+        .muesliChosenValue(effectiveMark == .on)
         .accessibilityHint(action.badges.map(\.text).joined(separator: ", "))
         .chatAccessibilityIdentifier(action.identifier)
     }
@@ -1122,6 +1345,39 @@ struct MuesliActionRow: View {
         } else if action.children != nil || action.detail != nil {
             MuesliIcon(.caretRight, size: MuesliTheme.glyphSmall)
                 .foregroundStyle(MuesliTheme.textTertiary)
+                .accessibilityHidden(true)
+        }
+    }
+
+    /// The row's current value, such as the chosen model, quieter than the title.
+    @ViewBuilder
+    private var valueLabel: some View {
+        if let valueText = action.valueText, !valueText.isEmpty {
+            Text(valueText)
+                .font(MuesliTheme.font(size: 13))
+                .foregroundStyle(MuesliTheme.textTertiary)
+                .lineLimit(1)
+                .truncationMode(.tail)
+                .layoutPriority(0)
+                .accessibilityHidden(true)
+        }
+    }
+
+    @ViewBuilder
+    private var markView: some View {
+        switch effectiveMark {
+        case .on:
+            MuesliIcon(.check, size: rem(10))
+                .foregroundStyle(MuesliTheme.accentText)
+                .accessibilityHidden(true)
+        case .mixed:
+            RoundedRectangle(cornerRadius: rem(1))
+                .fill(MuesliTheme.accentText)
+                .frame(width: rem(8), height: rem(2))
+                .accessibilityHidden(true)
+        case .off, .none:
+            Color.clear
+                .frame(width: rem(10), height: rem(10))
                 .accessibilityHidden(true)
         }
     }

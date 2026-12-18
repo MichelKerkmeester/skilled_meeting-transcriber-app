@@ -508,7 +508,7 @@ struct MuesliActionPanelStateTests {
         panel.move(by: 1, root: root)
         #expect(panel.selectedID(root: root) == "move")
         panel.move(by: 1, root: root)
-        #expect(panel.selectedID(root: root) == "move")
+        #expect(panel.selectedID(root: root) == "copy")
         panel.query = "zzz"
         #expect(panel.selectedID(root: root) == nil)
     }
