@@ -39,15 +39,13 @@
       "panel"
     ],
     "importance_tier": "normal",
-    "status": "in_progress",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
       "implementation-summary.md",
-      "scratch/051.patch.files.txt",
-      "scratch/051.patch",
       "scripts/fork.sh"
     ],
     "entities": [
@@ -82,18 +80,6 @@
         "source": "derived"
       },
       {
-        "name": "051.patch.files.txt",
-        "kind": "file",
-        "path": "scratch/051.patch.files.txt",
-        "source": "derived"
-      },
-      {
-        "name": "051.patch",
-        "kind": "file",
-        "path": "scratch/051.patch",
-        "source": "derived"
-      },
-      {
         "name": "fork.sh",
         "kind": "script",
         "path": "scripts/fork.sh",
@@ -101,12 +87,6 @@
       },
       {
         "name": "Feature Specification",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "In Progress",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -131,6 +111,12 @@
       },
       {
         "name": "Scope Boundary",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement The",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -194,11 +180,23 @@
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
+      },
+      {
+        "name": "Verification Checklist",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Verification Protocol",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "The fidelity pass came close but an Opus high review measured gaps a person sees: the live Today card wrapped \"Stop\" in every committed picture, a blank titlebar band sat above the search bar in the real window, an iCloud ring button was the brightest thing in the top row, the search panel was a fixed 780 by 580 window with mostly empty space, the sidebar was 240 points against 196, the selection plate was brighter than the mockup and dropped row accessories below 4.5:1, the notes kept the wrong rhythm, search dates were long and subtitles repeated titles, and Timeline rows carried two chips",
     "created_at": "2026-12-12T16:00:00.000Z",
-    "last_save_at": "2026-12-14T19:59:23.354Z",
+    "last_save_at": "2026-12-18T20:09:59.307Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -208,14 +206,15 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:8aecaad58ec31ecc11660f3d00c8f74730939c89ef98ef17f74c1d302db944c1",
+    "source_fingerprint": "sha256:6177597c3bf4e0377c71788d569eb48a5c05d5d3308271f8424fc9395af55fb0",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "87d40d854e1e10da4b04d33ab9176cc2085ddf23c0ad6751232119ad8dc560e5",
+      "spec.md": "c911fa21fe35c74f2ab2ae82d5c0b764d66cb37ed9bb116ccfdbaa9184d66484",
       "plan.md": "1b3c1a3e5b1887481833b7cfef631496835e81b2e9f4303528e5b619c0893084",
       "tasks.md": "73d8fff92dfa4a624f5a426151bfc1847f22434794a9b2332c612eb9c1e4de82",
-      "implementation-summary.md": "c3a4a723442df1882f21077e21ce6f686b7ae84121c735aed50bcf0e12c245fd"
+      "implementation-summary.md": "e07e90da04ebd6a97dfbc9b9f5271b78f49088628031ec1aa7bb9f648705d7b0"
     },
+    "last_active_child_id": null,
     "last_active_at": null
   }
 }

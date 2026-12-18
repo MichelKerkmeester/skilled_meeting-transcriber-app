@@ -22,7 +22,7 @@ contextType: "implementation"
 
 **Packet:** system/010-app-fork-improvements/051-raycast-layout-review-fixes
 **Level:** 2
-**Status:** In Progress
+**Status:** Closed on 2026-12-18 in the recB lane as done
 **Date:** 2026-12-12
 <!-- /ANCHOR:metadata -->
 
@@ -63,7 +63,7 @@ Write `-` when the row is `Met` or `Unmet`. Write `ADR-NNN` when the row is
 <!-- ANCHOR:closure -->
 ## 3. CLOSURE STATEMENT
 
-**Closeable:** Yes
+**Closeable:** Yes. Closed on 2026-12-18 in the recB lane as done.
 
-Every row is `Met` from evidence observed in the clone. Landing the patch and checking the real window, which no harness render shows, stay with the orchestrator and the operator.
+Every row is `Met` from evidence observed in the clone at 855f64e on 2026-12-12 (the gate passed twice at 2078 tests in 191 suites and the build printed its `ok` line). The rows stay Met because they record what was observed at landing. The work landed through later packets, and some areas were later replaced on purpose: 052-raycast-layout-user-feedback-1 replaced the plain-line pane agenda with markdown, 054-raycast-shared-search replaced the system-sheet search panel with a fading overlay, 061-component-library/002-atoms replaced `TimelineStatlineSwitchStyle` with shared `MuesliSwitchStyle`, and 053 plus the later palette moved surfaces to the warm ladder. The patch artifact `scratch/051.patch` is gitignored and absent and 855f64e is not an ancestor of HEAD, so the patch check cannot re-run. The code is verified at HEAD instead. The real-window titlebar strip check on macOS 14 and the side-by-side image review in `~/muesli-recovery/051-work/sbs/` stay with the operator.
 <!-- /ANCHOR:closure -->

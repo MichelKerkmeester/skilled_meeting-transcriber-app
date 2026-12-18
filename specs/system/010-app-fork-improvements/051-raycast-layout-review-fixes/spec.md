@@ -23,7 +23,7 @@ contextType: "general"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1 |
-| **Status** | In Progress |
+| **Status** | Done: closed on 2026-12-18 in the recB lane, the real-window titlebar strip check on macOS 14 and the side-by-side image review deferred to the operator |
 | **Created** | 2026-12-12 |
 | **Branch** | none; built in the clone `~/muesli-recovery/051`, first at the fidelity pass and then rebased onto People at `855f64e`, and handed back as `scratch/051.patch` |
 | **Parent Spec** | ../spec.md |

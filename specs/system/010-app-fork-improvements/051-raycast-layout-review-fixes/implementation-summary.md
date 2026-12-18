@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary"
-description: "The gaps an independent review found in the Raycast fidelity pass are closed at the mockup numbers: a one-line live card footer, content at the window's top edge, iCloud in Command-K, a 620 point fitted search panel, a 196 point sidebar, the mockup selection plate with Ash accessories, the notes rhythm, short search dates, the coral diamond and one tag per Timeline row, handed back as a patch on 855f64e."
+description: "The gaps an independent review found in the Raycast fidelity pass are closed at the mockup numbers: a one-line live card footer, content at the window's top edge, iCloud in Command-K, a 620 point fitted search panel, a 196 point sidebar, the mockup selection plate with Ash accessories, the notes rhythm, short search dates, the coral diamond and one tag per Timeline row, handed back as a patch on 855f64e, landed through later packets, and closed on 2026-12-18 in the recB lane as done."
 trigger_phrases:
   - "raycast layout review fixes implementation summary"
   - "muesli design review fixes summary"
@@ -9,10 +9,10 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/051-raycast-layout-review-fixes"
-    last_updated_at: "2026-12-12T16:00:00Z"
-    last_updated_by: "claude-opus"
-    recent_action: "Wrote scratch/051.patch, which applies to 855f64e; both final gates passed"
-    next_safe_action: "Orchestrator rebases parallel patches, then lands this one"
+    last_updated_at: "2026-12-18T20:00:00Z"
+    last_updated_by: "recb-lane"
+    recent_action: "Closed the 051 records in the recB lane on 2026-12-18 as done"
+    next_safe_action: "Operator runs the real-window titlebar strip check on macOS 14 and the side-by-side image review"
     blockers: []
     key_files:
       - "muesli-app/native/muesli-native/sources/muesli-native-app/dashboard-root-view.swift"
@@ -38,7 +38,8 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 051-raycast-layout-review-fixes |
-| **Completed** | 2026-12-12, in the clone; not landed |
+| **Completed** | 2026-12-12 in the clone, landed through later packets, records closed on 2026-12-18 in the recB lane as done |
+| **Status** | Done: closed on 2026-12-18 in the recB lane, the real-window titlebar strip check on macOS 14 and the side-by-side image review deferred to the operator |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -68,6 +69,8 @@ Timeline rows carry at most one gray tag; the leading glyph names the kind, with
 See `scratch/051.patch.files.txt`. Code: 16 sources and 7 test files. Docs: 29 catalog entries (most are anchor line moves), one playbook file, the screen index and contact sheet. Pictures: 30 screens and 4 components. 89 files in all, against `855f64e`. Pictures: 59 screens and 4 components.
 
 Shared files other designers also read: `muesli-list-components.swift`, `muesli-theme.swift`, `dashboard-root-view.swift`, `sidebar-view.swift`, `markdown-rich-text-editor.swift`, `dashboard-icloud-sync-button.swift`, `window-appearance-tests.swift`, `muesli-color-roles-tests.swift`, `screenshot-reference-render-tests.swift`, the screen index and contact sheet. The People, Settings, Models and Chat pictures changed only through the sidebar width and logo.
+
+Landed through later packets. Some areas were later replaced on purpose: 052-raycast-layout-user-feedback-1 replaced the plain-line pane agenda with markdown, 054-raycast-shared-search replaced the system-sheet search panel with a fading overlay, 061-component-library/002-atoms replaced `TimelineStatlineSwitchStyle` with shared `MuesliSwitchStyle`, and 053 plus the later palette moved surfaces to the warm ladder, which made the column-shade difference moot. 074 flattened the paths, 078 renamed the app and 076/108 retired the repin and rewrote history, so the 855f64e hand-back is stale.
 <!-- /ANCHOR:what-built -->
 
 ---
@@ -112,6 +115,7 @@ Each review item was taken with its file and line, checked against the mockup CS
 | Screenshot set | `check_set.py`: `RESULT: PASS`, 105 pictures, none blank |
 | Render | `wrote 105 pictures`; 34 copied |
 | Patch | `git apply --check` on a clean `855f64e`: exit 0 |
+| RecB lane 2026-12-18 | The gate run on the current tree passed 3179 tests in 290 suites and the validator on this folder prints RESULT: PASSED |
 <!-- /ANCHOR:verification -->
 
 ---
@@ -125,4 +129,10 @@ Each review item was taken with its file and line, checked against the mockup CS
 - The notes document sits 3 points higher than the mockup; every gap matches.
 - The search panel is a system sheet: no 14 point radius of its own and no dim behind it.
 - Still different, with reasons in Key Decisions and the spec's Out of Scope: column shades, the band column cap, the People count, 10.5 point key caps, zero-padded times, the meeting header meta wording.
+- The patch artifact `scratch/051.patch` and its file list are gitignored and absent, and 855f64e is not an ancestor of HEAD, so the patch check cannot re-run.
+
+### Operator items
+
+1. The real-window check on macOS 14 of clicks and drag or double-click in the transparent titlebar strip (review 4.4 must-fix). Never ticked here.
+2. The side-by-side image review in `~/muesli-recovery/051-work/sbs/` (SC-001, AC-001), which is outside the repo. Never ticked here.
 <!-- /ANCHOR:limitations -->
