@@ -197,6 +197,8 @@ enum MuesliListMetrics {
     static let actionPanelNoticeHeight: CGFloat = 76
     /// The preview part under the list before it is measured: two lines of text and padding.
     static let actionPanelPreviewHeight: CGFloat = 58
+    /// The drag handle's slot in a reorderable row, wide enough to grab with the pointer.
+    static let reorderHandleWidth: CGFloat = 20
 }
 
 enum MuesliListIcon: Hashable {
@@ -932,6 +934,8 @@ struct MuesliActionPanel: View {
     var notice: MuesliActionPanelNotice? = nil
     /// The field's VoiceOver name, such as "Search skills".
     var queryLabel: String = "Search for actions"
+    /// What the empty list says, naming what was searched, such as "No matching skills".
+    var emptyMessage: String = MuesliActionPanelEmpty.defaultMessage
     let onRun: (MuesliAction) -> Void
     @FocusState private var queryFocused: Bool
     @State private var noticeDismissed = false
@@ -980,10 +984,7 @@ struct MuesliActionPanel: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 0) {
                         if sections.isEmpty {
-                            Text("No matching actions")
-                                .font(MuesliTheme.callout())
-                                .foregroundStyle(MuesliTheme.textTertiary)
-                                .padding(rem(10))
+                            MuesliActionPanelEmpty(message: emptyMessage)
                         }
                         ForEach(Array(sections.enumerated()), id: \.element.id) { index, section in
                             if index > 0 {
@@ -1080,6 +1081,10 @@ struct MuesliActionRow: View {
                             MuesliBadge(text: badge.text, tone: .neutral, symbol: badge.symbol, neutralInk: MuesliTheme.textSecondary)
                                 .fixedSize()
                         }
+                        if action.subtitle != nil {
+                            Spacer(minLength: rem(8))
+                            accessory
+                        }
                     }
                     if let subtitle = action.subtitle {
                         Text(subtitle)
@@ -1089,17 +1094,9 @@ struct MuesliActionRow: View {
                             .truncationMode(.tail)
                     }
                 }
-                Spacer(minLength: rem(8))
-                // Return runs the highlighted row, so it shows the return key, as Raycast does.
-                if isSelected {
-                    MuesliShortcutHint(shortcut: .returnKey)
-                } else if let shortcut = action.shortcut {
-                    MuesliShortcutHint(shortcut: shortcut)
-                } else if action.children != nil || action.detail != nil {
-                    Image(systemName: "chevron.right")
-                        .font(.system(size: rem(10), weight: .semibold))
-                        .foregroundStyle(MuesliTheme.textTertiary)
-                        .accessibilityHidden(true)
+                if action.subtitle == nil {
+                    Spacer(minLength: rem(8))
+                    accessory
                 }
             }
             .padding(.horizontal, rem(10))
@@ -1116,6 +1113,39 @@ struct MuesliActionRow: View {
         .muesliChosenValue(action.isChosen)
         .accessibilityHint(action.badges.map(\.text).joined(separator: ", "))
         .chatAccessibilityIdentifier(action.identifier)
+    }
+
+    /// The trailing key, return key or chevron. A described row keeps it on the title line, so
+    /// the description keeps the row's full width and moving the highlight never cuts it shorter.
+    @ViewBuilder
+    private var accessory: some View {
+        // Return runs the highlighted row, so it shows the return key, as Raycast does.
+        if isSelected {
+            MuesliShortcutHint(shortcut: .returnKey)
+        } else if let shortcut = action.shortcut {
+            MuesliShortcutHint(shortcut: shortcut)
+        } else if action.children != nil || action.detail != nil {
+            Image(systemName: "chevron.right")
+                .font(.system(size: rem(10), weight: .semibold))
+                .foregroundStyle(MuesliTheme.textTertiary)
+                .accessibilityHidden(true)
+        }
+    }
+}
+
+/// The empty part: one line in place of the rows when nothing matches the filter. Every list
+/// that draws Menu panel rows uses it, so an empty search reads the same in each.
+struct MuesliActionPanelEmpty: View {
+    static let defaultMessage = "No matching actions"
+    var message: String = defaultMessage
+
+    var body: some View {
+        Text(message)
+            .font(MuesliTheme.callout())
+            .foregroundStyle(MuesliTheme.textTertiary)
+            .padding(rem(10))
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityIdentifier("actionPanel.empty")
     }
 }
 
@@ -1203,6 +1233,60 @@ struct MuesliActionPanelPreview: View {
         .accessibilityElement(children: .combine)
         .accessibilityLabel("Preview, " + title + ". " + text)
         .accessibilityIdentifier("actionPanel.preview")
+    }
+}
+
+// MARK: - 7b. REORDERABLE ROW
+/// One row of a list the person orders and switches on or off, such as the Manage skills
+/// sheet: a drag handle, a native checkbox, the title, the selection plate and a drop line. The
+/// surface owns the order, the drag source and the drop targets, so this part only draws the
+/// row's states. Every drag needs a keyboard and VoiceOver twin on the surface, such as
+/// Option-Command with an arrow and Move up and Move down actions.
+struct MuesliReorderableRow: View {
+    let title: String
+    let isSelected: Bool
+    /// True while a dragged row would land in front of this one.
+    let isDropTarget: Bool
+    @Binding var isChecked: Bool
+    /// What VoiceOver names the checkbox, such as "Show Daily recap in the menu".
+    let checkLabel: String
+    /// The handle's tooltip, which names the keyboard twin of the drag.
+    var handleHelp: String? = nil
+    @State private var hovering = false
+
+    var body: some View {
+        HStack(spacing: rem(6)) {
+            Image(systemName: "line.3.horizontal")
+                .font(.system(size: rem(10), weight: .medium))
+                .foregroundStyle(MuesliTheme.textTertiary)
+                .frame(width: rem(MuesliListMetrics.reorderHandleWidth), height: rem(MuesliListMetrics.actionPanelRowHeight))
+                .contentShape(Rectangle())
+                .help(handleHelp ?? "")
+                .accessibilityHidden(true)
+            Toggle(checkLabel, isOn: $isChecked)
+                .toggleStyle(.checkbox)
+                .labelsHidden()
+                .accessibilityLabel(checkLabel)
+            Text(title)
+                .font(MuesliTheme.font(size: MuesliListMetrics.titleSize))
+                // An unchecked row steps back one ink, so the box is never the only cue.
+                .foregroundStyle(isChecked ? MuesliTheme.textPrimary : MuesliTheme.textSecondary)
+                .lineLimit(1)
+                .truncationMode(.tail)
+                .padding(.leading, rem(2))
+            Spacer(minLength: 0)
+        }
+        .padding(.trailing, rem(8))
+        .frame(maxWidth: .infinity, minHeight: rem(MuesliListMetrics.actionPanelRowHeight), alignment: .leading)
+        .background(MuesliSelectionPlate(isSelected: isSelected, isHovering: hovering, radius: rem(7)))
+        .overlay(alignment: .top) {
+            // The drop indicator: a line above the row the dragged one would land in front of.
+            if isDropTarget {
+                Rectangle().fill(MuesliTheme.accentText).frame(height: rem(2)).allowsHitTesting(false)
+            }
+        }
+        .contentShape(Rectangle())
+        .onHover { hovering = $0 }
     }
 }
 

@@ -85,6 +85,21 @@ struct ChatSkillsCatalogTests {
         let across = ChatSkillsMenu.dropped("daily-recap", before: "template-hiring", catalog: catalog, order: [])
         #expect(ChatSkillsMenu.groups(catalog, order: across, hidden: []) == ChatSkillsMenu.groups(catalog, order: [], hidden: []))
     }
+
+    @Test("the sheet refuses a drop outside the dragged skill's group, so the row springs back")
+    func dropStaysInItsGroup() throws {
+        let groups = ChatSkillsMenu.groups(ChatSkillsTestSources.catalog, order: [], hidden: [])
+        let history = try #require(groups.first { $0.source == .history })
+        let templates = try #require(groups.first { $0.source == .template })
+        #expect(ChatSkillsMenu.acceptsDrop("follow-ups", before: "daily-recap", in: history))
+        #expect(ChatSkillsMenu.acceptsDrop("daily-recap", before: nil, in: history))
+        // Onto a row or the end gap of another group, or onto itself.
+        #expect(!ChatSkillsMenu.acceptsDrop("daily-recap", before: "template-hiring", in: templates))
+        #expect(!ChatSkillsMenu.acceptsDrop("daily-recap", before: nil, in: templates))
+        #expect(!ChatSkillsMenu.acceptsDrop("daily-recap", before: "daily-recap", in: history))
+        // Text dragged in from elsewhere is no skill id.
+        #expect(!ChatSkillsMenu.acceptsDrop("Some dragged text", before: nil, in: history))
+    }
 }
 
 // MARK: - HIDING AND THE "/" LIST
@@ -105,6 +120,16 @@ struct ChatSkillsSlashTests {
         // Hiding is a menu setting only: Chat's own skill list still offers every skill.
         let tools = try? ChatSkillsTestSources.source("chat-skill-tool-session.swift")
         #expect(tools?.contains("chatHiddenSkillIDs") == false)
+    }
+
+    @Test("Escape closes the / list even when nothing matches, and other keys stay with the editor")
+    func emptyListKeys() {
+        #expect(MeetingChatComposerKeys.handlesSkillList(.escape, hasMatches: false))
+        #expect(MeetingChatComposerKeys.handlesSkillList(.escape, hasMatches: true))
+        for key in [MeetingChatComposerKeys.Key.up, .down, .choose, .send, .tab] {
+            #expect(!MeetingChatComposerKeys.handlesSkillList(key, hasMatches: false))
+            #expect(MeetingChatComposerKeys.handlesSkillList(key, hasMatches: true))
+        }
     }
 
     @Test("/ matches on the description and keeps the groups, so the source is never lost")

@@ -44,7 +44,7 @@ Preconditions:
 - Step 2: the app's Menu panel opens under the sparkle with a **Search skills…** field, the tip "Skills are saved instructions." on a first open, the three groups with a quiet note after each title, a line under every skill and a preview under the list that starts with "Reads".
 - Step 3: the list narrows to **Hiring**, found by its line, and Escape closes the menu.
 - Step 4: the **Skills** sheet opens over the Chat window with the groups, a box and a drag handle per skill, and the detail of the selected skill.
-- Step 5: the detail of **Hiring** says **Built in**, **Shown in menu** turns off, and the actions offer **Duplicate to edit…** and **Open in Templates** with no **Delete…**.
+- Step 5: the detail of **Hiring** says **Built in**, **Shown in menu** turns off with the sentence "No. A search still finds it, and Chat may still choose it." beside the switch, and the actions offer **Duplicate to edit…** and **Open in Templates** with no **Delete…**.
 - Step 6: **Stand-Up** moves one place up inside **Meeting templates**, and Escape closes the sheet without closing the window.
 - Step 7: **Hiring** is not in **Meeting templates** and **Stand-Up** sits in its new place. Typing `candidate` shows **Hiring** marked **Hidden**.
 - Step 8: the "/" list shows **Hiring** under **Meeting templates** marked **Hidden**.

@@ -32,6 +32,16 @@ enum ChatSkillsMenu {
     /// never covers the conversation.
     static let slashListMaxHeight: CGFloat = 280
     static let manageTitle = "Manage skills…"
+    /// The "/" list footer's short label, beside New skill and Import.
+    static let manageShortTitle = "Manage…"
+    /// The empty part of the skills menu, the "/" list and the sheet's list.
+    static let emptyMessage = "No matching skills"
+    static let editorErrorTitle = "Couldn’t open the skill"
+
+    /// The sentence beside the sheet's Shown in menu switch.
+    static func shownState(isHidden: Bool) -> String {
+        isHidden ? "No. A search still finds it, and Chat may still choose it." : "Yes, in the sparkle menu and in /"
+    }
     static let sheetSubtitle = "Saved instructions you can tag in Chat. Built-in skills can be hidden or duplicated, yours can be edited."
     static let builtInNote = "Built-in skills can't be edited or deleted. Duplicate one to change the copy."
     static let yoursNote = "This is also a meeting template, so a change here also changes meeting summaries that use it."
@@ -118,6 +128,15 @@ enum ChatSkillsMenu {
         let group = sorted.filter { $0.source == skill.source }.map(\.id)
         if let target, !group.contains(target) { return sorted.map(\.id) }
         return placed(id, before: target, in: sorted, group: group)
+    }
+
+    /// Whether a drop of `id` in front of `target`, or at the end of the group when `target` is
+    /// nil, lands inside the dragged skill's own group. The sheet refuses any other drop, so the
+    /// dragged row springs back instead of a drop that silently changes nothing.
+    static func acceptsDrop(_ id: String, before target: String?, in group: ChatSkillGroup) -> Bool {
+        guard group.skills.contains(where: { $0.id == id }) else { return false }
+        guard let target else { return true }
+        return target != id && group.skills.contains { $0.id == target }
     }
 
     private static func placed(_ id: String, before target: String?, in sorted: [MuesliHistoryTask], group: [String]) -> [String] {

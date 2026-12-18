@@ -28,7 +28,7 @@ The sparkle is a `MuesliMenuTrigger` that opens the app's Menu panel with its fi
 
 Typing "/" at the start of a composer line shows the same groups and rows under the composer, filtered on the title, the description and the tag. An empty query lists the shown skills, and typed letters also find a hidden one, marked **Hidden**. The plus menu's Skills… page uses the same groups and order.
 
-**Manage skills…** opens a sheet in the Chat window. The list groups every skill by source with a **Show in menu** box and a drag handle. Option-Command-Up and Option-Command-Down move the selected skill inside its group, Space shows or hides it and Escape closes the sheet. The detail pane shows the source, the line, **Shown in menu**, what it **Reads**, what it is **Also used for**, its tag and its instructions. A built-in skill offers **Duplicate to edit…** and, for a template, **Open in Templates**. One of yours also offers **Edit…** and **Delete…**, with a note that a template change also changes meeting summaries.
+**Manage skills…** opens a sheet in the Chat window. The list groups every skill by source with a **Show in menu** box and a drag handle. Option-Command-Up and Option-Command-Down move the selected skill inside its group, Space shows or hides it and Escape closes the sheet. The detail pane shows the source, the line, **Shown in menu**, what it **Reads**, what it is **Also used for**, its tag and its instructions. A built-in skill offers **Duplicate to edit…** and, for a template, **Open in Templates**. One of yours also offers **Edit…** and **Delete…**, with a note that a template change also changes meeting summaries. A drag that would land in another group is refused and the row springs back. The instructions box scrolls, and a skill that cannot be opened or imported says why in an alert.
 
 Hiding a skill removes it from the menu, the "/" list and the plus menu only. Chat may still choose a hidden skill by itself, because its own skill list is unchanged. The hidden ids and the order are `chat_hidden_skill_ids` and `chat_skill_order` in the config. An id missing from the order keeps its catalog place after the ordered ones, so a new template appears at the end of its group. Importing a `SKILL.md` now keeps its `description:` line as the skill's line and marks it imported.
 
@@ -43,7 +43,9 @@ Hiding a skill removes it from the menu, the "/" list and the plus menu only. Ch
 | `muesli-native/sources/muesli-native-app/chat-skills-menu.swift` | Shared | line 23: ChatSkillsMenu groups, orders, hides and matches skills and writes the preview |
 | `muesli-native/sources/muesli-native-app/chat-skills-manager-view.swift` | Handler | line 42: ChatSkillsManagerView holds the Manage skills sheet |
 | `muesli-native/sources/muesli-native-app/meeting-chat-view.swift` | Handler | Opens the skills menu from the sparkle, shows the "/" list and presents the sheet |
-| `muesli-native/sources/muesli-native-app/muesli-list-components.swift` | Shared | line 1012: MuesliActionRow draws a Menu panel row with its description line |
+| `muesli-native/sources/muesli-native-app/muesli-list-components.swift` | Shared | line 1013: MuesliActionRow draws a Menu panel row with its description line |
+| `muesli-native/sources/muesli-native-app/muesli-list-components.swift` | Shared | line 1096: MuesliActionPanelEmpty says no skill matches in the menu, the "/" list and the sheet |
+| `muesli-native/sources/muesli-native-app/muesli-list-components.swift` | Shared | line 1203: MuesliReorderableRow draws a Manage skills row with its handle, box and drop line |
 | `muesli-native/sources/muesli-core/muesli-history-skill.swift` | Shared | line 51: catalog gives each skill its source, line and origin |
 | `muesli-native/sources/muesli-core/meeting-templates.swift` | Shared | Holds the built-in template lines and a custom template's description and origin |
 

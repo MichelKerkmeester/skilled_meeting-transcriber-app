@@ -475,7 +475,8 @@ struct MeetingChatView: View {
         MuesliMenuTrigger(itemID: "chat.skills." + surfaceID, title: ChatPopoverCopy.skillsLabel,
                           sections: skillsMenuSections, keepsSectionTitles: true,
                           placeholder: ChatSkillsMenu.placeholder, width: MuesliListMetrics.describedPanelWidth,
-                          notice: skillsTip, queryLabel: ChatSkillsMenu.queryLabel, help: ChatPopoverCopy.skillsLabel,
+                          notice: skillsTip, queryLabel: ChatSkillsMenu.queryLabel,
+                          emptyMessage: ChatSkillsMenu.emptyMessage, help: ChatPopoverCopy.skillsLabel,
                           onOpen: { menuOpen = true; skillsMenuOpen = true },
                           onClose: { menuOpen = false; skillsMenuOpen = false }) {
             ChatSkillsButtonLabel(isOpen: skillsMenuOpen)
@@ -820,10 +821,7 @@ struct MeetingChatView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 0) {
                         if matches.isEmpty {
-                            Text("No matching skills")
-                                .font(MuesliTheme.callout())
-                                .foregroundStyle(MuesliTheme.textTertiary)
-                                .padding(rem(10))
+                            MuesliActionPanelEmpty(message: ChatSkillsMenu.emptyMessage)
                         }
                         ForEach(groups) { group in
                             MuesliActionSectionHeader(title: group.title, note: group.note)
@@ -842,8 +840,6 @@ struct MeetingChatView: View {
                                     sections: [MuesliActionSection(id: "skill", title: skill.title, actions: skillActions(skill))]
                                 )
                                 .help(skill.summary)
-                                .accessibilityLabel("Open skill: " + skill.title)
-                                .accessibilityHint(skill.summary)
                             }
                         }
                     }
@@ -856,14 +852,21 @@ struct MeetingChatView: View {
             }
             Rectangle().fill(MuesliTheme.listHairline).frame(height: MuesliListMetrics.actionPanelHairline)
             HStack(spacing: rem(4)) {
-                Button(query.query.isEmpty ? "New skill…" : "New skill “\(query.query)”…") { skillEditor = SkillEditorDraft(name: query.query) }
-                Button("Import…") { importSkill() }
+                let create = { skillEditor = SkillEditorDraft(name: query.query) }
+                // A long search falls back to the plain label rather than squeezing Import and Manage.
+                ViewThatFits(in: .horizontal) {
+                    if !query.query.isEmpty {
+                        MuesliTextButton("New skill “\(query.query)”…", action: create)
+                    }
+                    MuesliTextButton("New skill…", action: create)
+                }
+                MuesliTextButton("Import…") { importSkill() }
                 Spacer(minLength: rem(4))
-                Button("Manage…") { showSkillsManager = true }
+                MuesliTextButton(ChatSkillsMenu.manageShortTitle) { showSkillsManager = true }
+                    .accessibilityLabel(ChatSkillsMenu.manageTitle)
             }
-            .buttonStyle(.muesli(.quiet))
-            .font(MuesliTheme.font(size: 12))
-            .padding(rem(6))
+            .padding(.horizontal, rem(4))
+            .padding(.vertical, rem(2))
         }
         // The described width when the column has it, narrower in the default chat window, so
         // the list never runs past the composer's edge.
@@ -999,7 +1002,8 @@ struct MeetingChatView: View {
     }
 
     private func handleComposerKey(_ key: MeetingChatComposerEditor.Key) -> Bool {
-        if let query = skillQuery, !slashMatches(query).isEmpty {
+        if let query = skillQuery,
+           MeetingChatComposerKeys.handlesSkillList(key, hasMatches: !slashMatches(query).isEmpty) {
             switch key {
             case .up: skillIndex = max(0, skillIndex - 1)
             case .down: skillIndex = min(max(0, slashMatches(query).count - 1), skillIndex + 1)
@@ -1494,6 +1498,13 @@ enum MeetingChatShortcuts {
 /// text view and the menu bar.
 enum MeetingChatComposerKeys {
     enum Key { case up, down, escape, choose, send, tab }
+
+    /// Whether the open "/" list takes a key. Escape always closes the list first, even when it
+    /// only says nothing matches, so it never reaches the panel or a running answer behind it.
+    /// Every other key stays with the editor until a row matches.
+    static func handlesSkillList(_ key: Key, hasMatches: Bool) -> Bool {
+        key == .escape || hasMatches
+    }
 
     static func key(keyCode: UInt16, flags: NSEvent.ModifierFlags) -> Key? {
         let modifiers = MuesliShortcut.modifiers(from: flags)
