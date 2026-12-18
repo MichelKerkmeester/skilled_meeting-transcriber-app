@@ -12,12 +12,12 @@ version: 1.0.0.0
 
 # Skilled Transcriber screen captures
 
-Head: b0ec8effc329e4f49c3247027c32bdecb9441a13
+Head: df07900a1a64c1c172f367a4ff13a59325ec5627
 tree: that commit as committed, built in the test host, with nothing uncommitted beside these pictures
 app: Skilled Transcriber 0.1.1.0 (the fork), drawn in the test host at 100 percent zoom, 1x pixels
 installed: not this tree: Skilled Transcriber is not installed yet, and /Applications/Muesli.app is the old upstream-named build
-taken: 2026-12-18, one run from 07:43 to 07:54 UTC
-font: Inter, bundled with the app; SF Symbols for glyphs
+taken: 2026-12-18, one run from 07:18 to 07:18 UTC
+font: Inter, bundled with the app; Phosphor icons for glyphs
 window: skipped
 
 This set shows the tree named above, with the one Dark appearance styled from the Raycast Style Reference in `app/design-system/styles/`. That tree is not installed yet. It holds 176 screen states, each drawn with the window in the dark appearance, the only one Skilled Transcriber has. The [contact sheet](./contact-sheet.html) shows every published picture on one page, the screens and the components.
@@ -57,10 +57,10 @@ A picture marked moving in the table never drew the same pixels twice in a row, 
 | 01i-meetings-unfiled | Folder browser at Unfiled in list view with a search for "Quillet": the location row naming Unfiled, the single matching meeting row under the header and the Unfiled summary in the preview pane | 1225x800 | - | [dark](./dark/01i-meetings-unfiled.png) |
 | 01j-meetings-grouped-narrow | Folder browser in a narrow window: the preview pane hidden, the timeline tiles across the narrower grid, the folded Today line, the location row and the path bar with its slider kept, and the action bar without the enclosing folder row | 860x760 | - | [dark](./dark/01j-meetings-grouped-narrow.png) |
 | 01k-meetings-group-by-toggle | Meetings list with the action panel open filtered to the View section and its Group by rows: Group by Date checked and Group by Folder offered with its Option-Command-G key | 1225x800 | - | [dark](./dark/01k-meetings-group-by-toggle.png) |
-| 01l-meetings-grouped-collapsed | Folder browser in list view at the landing: the sortable header over Name, Latest, Last meeting, Meetings, Recorded and People with Last meeting active, folders first and Unfiled last, Client projects folded open with its Workshops subfolder stepped in under it and selected on the selection plate, the Workshops summary in the preview pane, and the path bar reading Meetings, Client projects, Workshops | 1225x800 | - | [dark](./dark/01l-meetings-grouped-collapsed.png) |
+| 01l-meetings-grouped-collapsed | Folder browser in list view at the landing: the sortable header over Name, Latest, Last meeting, Meetings, Recorded and People with Last meeting active, folders first and Unfiled last, Client projects folded open to show its Workshops subfolder indented under it, the selected folder on the selection plate, and the folder summary in the preview pane | 1225x800 | - | [dark](./dark/01l-meetings-grouped-collapsed.png) |
 | 01m-meetings-folder-filter-grouped | Folder browser inside Client projects in icon view: the scope chip naming the folder, the location row with back and forward enabled, the Folders section holding the Workshops tile and the Meetings section holding page thumbnails with their dates, the Workshops folder summary in the preview pane and the path bar reading Meetings, Client projects, Workshops | 1225x800 | - | [dark](./dark/01m-meetings-folder-filter-grouped.png) |
 | 01n-folder-browser-inside | Folder browser inside Client projects in icon view with Brennix Labs onboarding selected: the meeting's page thumbnail on the selected plate, its row in the Meetings section, the meeting notes in the preview pane with the Copy summary button, and the path bar reading Meetings, Client projects, Brennix Labs onboarding | 1225x800 | - | [dark](./dark/01n-folder-browser-inside.png) |
-| 01o-folder-browser-columns | Folder browser in column view inside Client projects with Brennix Labs onboarding selected: the Meetings column of top-level folders and Unfiled, each folder with its newest meeting and date under its name, the Client projects column of its subfolder and meetings with the selected meeting on the selection plate and its date and length trailing, the two columns sharing the width, and the meeting notes in the preview pane | 1225x800 | - | [dark](./dark/01o-folder-browser-columns.png) |
+| 01o-folder-browser-columns | Folder browser in column view inside Client projects with Brennix Labs onboarding selected: the Meetings column of top-level folders and Unfiled, the Client projects column of its subfolder and meetings with the selected meeting on the selection plate, its date and length trailing, and the meeting notes in the preview pane | 1225x800 | - | [dark](./dark/01o-folder-browser-columns.png) |
 | 01p-folder-browser-action-panel | Folder browser with the action panel open over the action bar: the View rows Icons, List, Columns and Group by Date and Folder, the Sort by rows for the five keys, the Order rows, Icon size and Use as defaults | 1225x800 | - | [dark](./dark/01p-folder-browser-action-panel.png) |
 | 01q-folder-browser-path-menu | Folder browser with the Meetings part of the foot path bar opened as the app's own Menu panel anchored above it: the top-level folders with counts and Unfiled last, the current folder checked | 1225x800 | - | [dark](./dark/01q-folder-browser-path-menu.png) |
 | 01r-folder-browser-sort-menu | Folder browser with the toolbar sort chip opened as the app's own Menu panel anchored under it: the five sort keys under Sort by with the current key checked and the two directions under Order | 1225x800 | - | [dark](./dark/01r-folder-browser-sort-menu.png) |
@@ -121,7 +121,7 @@ A picture marked moving in the table never drew the same pixels twice in a row, 
 | 17f-dictionary-200 | Dictionary at 200 percent zoom: Added gives way first, the sort chip shows only its column and arrow, and the editable cells stay | 1225x800 | - | [dark](./dark/17f-dictionary-200.png) |
 | 17g-dictionary-min | Dictionary at the 520 point minimum window: Added and Tags give way and Heard as, Write as and Match stay, while the shared action bar runs past the right edge as it does on every list page at this width | 520x760 | - | [dark](./dark/17g-dictionary-min.png) |
 | 18-dictionary-empty | Dictionary with no words | 1225x800 | - | [dark](./dark/18-dictionary-empty.png) |
-| 19-chat-window | The separate chat window: one frame, the 44 point header over the history sidebar and the composer | 720x206 | - | [dark](./dark/19-chat-window.png) |
+| 19-chat-window | The separate chat window: one frame, the 44 point header over the history sidebar and the composer | 720x202 | - | [dark](./dark/19-chat-window.png) |
 | 19b-chat-window-conversation | The separate chat window in a saved conversation: gray question pill, plain answer and the sidebar | 720x472 | - | [dark](./dark/19b-chat-window-conversation.png) |
 | 19c-chat-window-sidebar | The separate chat window with three saved chats in its sidebar | 720x313 | - | [dark](./dark/19c-chat-window-sidebar.png) |
 | 19d-chat-window-answering | The separate chat window while an answer streams: the square Stop in place of Send | 720x298 | moving | [dark](./dark/19d-chat-window-answering.png) |
@@ -177,7 +177,7 @@ A picture marked moving in the table never drew the same pixels twice in a row, 
 | 38-onboarding-hotkey | Onboarding, step 3 of 7 (hotkey), for dictation and meetings | 640x520 | - | [dark](./dark/38-onboarding-hotkey.png) |
 | 39-onboarding-permissions | Onboarding, step 4 of 7 (permissions), for dictation and meetings | 640x520 | - | [dark](./dark/39-onboarding-permissions.png) |
 | 40-sheet-meeting-templates | Meeting templates sheet, no custom template yet | 760x520 | - | [dark](./dark/40-sheet-meeting-templates.png) |
-| 41-sheet-cleanup-prompts | Cleanup presets sheet, the built-in preset | 1058x560 | - | [dark](./dark/41-sheet-cleanup-prompts.png) |
+| 41-sheet-cleanup-prompts | Cleanup presets sheet, the built-in preset | 1060x560 | - | [dark](./dark/41-sheet-cleanup-prompts.png) |
 | 42-sheet-new-contact | New contact sheet, empty | 430x276 | - | [dark](./dark/42-sheet-new-contact.png) |
 | 43-sheet-speaker-assignment | Name a speaker sheet, three people to pick from | 300x300 | - | [dark](./dark/43-sheet-speaker-assignment.png) |
 | 44-sheet-granola-import | Granola import sheet, the export guide | 620x360 | - | [dark](./dark/44-sheet-granola-import.png) |
@@ -190,9 +190,9 @@ A picture marked moving in the table never drew the same pixels twice in a row, 
 | 46f-panel-global-search-no-matches | Global search panel, a word nothing holds | 620x229 | - | [dark](./dark/46f-panel-global-search-no-matches.png) |
 | 46g-panel-global-search-overlay | Global search floating over the dimmed Meetings list with "beta" typed, as it shows after its fade in | 1225x800 | - | [dark](./dark/46g-panel-global-search-overlay.png) |
 | 47-sheet-speaker-backfill | Review older meetings sheet, one meeting to review | 748x156 | - | [dark](./dark/47-sheet-speaker-backfill.png) |
-| 48-notch-quill-listening | Notch instruction preview from Settings, Quill listening | 732x555 | - | [dark](./dark/48-notch-quill-listening.png) |
-| 49-notch-live-instruction | Notch, a spoken instruction in progress | 420x128 | - | [dark](./dark/49-notch-live-instruction.png) |
-| 50-notch-live-instruction-review | Notch, an instruction done and waiting for review: the short attention line over the Review in app button | 420x179 | - | [dark](./dark/50-notch-live-instruction-review.png) |
+| 48-notch-quill-listening | Notch instruction preview from Settings, Quill listening | 732x559 | - | [dark](./dark/48-notch-quill-listening.png) |
+| 49-notch-live-instruction | Notch, a spoken instruction in progress | 420x133 | - | [dark](./dark/49-notch-live-instruction.png) |
+| 50-notch-live-instruction-review | Notch, an instruction done and waiting for review: the short attention line over the Review in app button | 420x184 | - | [dark](./dark/50-notch-live-instruction-review.png) |
 | 51-recording-indicator-styles | Recording indicator style picker, Classic selected | 560x638 | - | [dark](./dark/51-recording-indicator-styles.png) |
 | 52-quill-answer | Quill answer panel | 460x242 | - | [dark](./dark/52-quill-answer.png) |
 | 53-feedback-pill-recording | Feedback capture pill, recording | 420x74 | - | [dark](./dark/53-feedback-pill-recording.png) |
