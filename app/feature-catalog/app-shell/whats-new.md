@@ -37,7 +37,7 @@ The tour shows a step at a time and lets the user move through it or skip it. Be
 |---|---|---|
 | `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 1777: showWhatsNew starts the latest tour from the menu command |
 | `muesli-native/sources/muesli-native-app/feature-tour.swift` | Shared | line 172: FeatureTourCatalog declares the latest tour steps |
-| `muesli-native/sources/muesli-native-app/app-delegate.swift` | Handler | line 168: showWhatsNew forwards the application menu command |
+| `muesli-native/sources/muesli-native-app/app-delegate.swift` | Handler | line 172: showWhatsNew forwards the application menu command |
 | `muesli-native/sources/muesli-native-app/status-bar-controller.swift` | Handler | Adds the menu bar menu item that calls the controller |
 | `muesli-native/sources/muesli-native-app/feature-tour-view.swift` | Handler | Renders the tour steps and their controls |
 | `muesli-native/sources/muesli-native-app/app-state.swift` | Shared | line 456: activeFeatureTour stores the active tour, and `featureTourStepIndex` on the next line stores its step |

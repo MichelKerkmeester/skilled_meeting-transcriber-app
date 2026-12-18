@@ -38,13 +38,13 @@ The table sorts by any of its five columns: "Heard as", "Write as", "Match", "Ta
 | `muesli-native/sources/muesli-core/dictionary-browser.swift` | Shared | line 125: DictionaryQuery holds the search text, sort and filters |
 | `muesli-native/sources/muesli-core/dictionary-browser.swift` | Shared | line 47: DictionarySort holds the sorted column and its direction and reverses on a second header click |
 | `muesli-native/sources/muesli-core/dictionary-browser.swift` | Shared | line 157: DictionaryBrowser applies matching and sorting to the words |
-| `muesli-native/sources/muesli-native-app/dictionary-view.swift` | Handler | line 227: scopedSections builds the filter chip Show, Tag, Threshold and Clear filters sections |
-| `muesli-native/sources/muesli-native-app/dictionary-view.swift` | Handler | line 219: sortChip draws the sort chip, compact on a narrow page |
+| `muesli-native/sources/muesli-native-app/dictionary-view.swift` | Handler | line 230: scopedSections builds the filter chip Show, Tag, Threshold and Clear filters sections |
+| `muesli-native/sources/muesli-native-app/dictionary-view.swift` | Handler | line 222: sortChip draws the sort chip, compact on a narrow page |
 | `muesli-native/sources/muesli-native-app/muesli-inline-table.swift` | Shared | line 168: MuesliTableSortChip names the sort and offers every column and direction |
 | `muesli-native/sources/muesli-native-app/dictionary-list-layout.swift` | Handler | line 116: scopeLabel names the active filters on the chip |
 | `muesli-native/sources/muesli-native-app/dictionary-browser-views.swift` | Handler | line 16: DictionaryBrowserState keeps the query in shared state |
 | `muesli-native/sources/muesli-native-app/dictionary-browser-views.swift` | Handler | line 163: DictionaryFilterEmptyState shows "No words match" |
-| `muesli-native/sources/muesli-native-app/dictionary-view.swift` | Handler | line 71: listState applies the query to the word list |
+| `muesli-native/sources/muesli-native-app/dictionary-view.swift` | Handler | line 74: listState applies the query to the word list |
 
 ### Validation And Tests
 

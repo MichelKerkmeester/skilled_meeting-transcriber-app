@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks the compact sidebar in a narrow dashboard window. The sidebar must start as the icon rail, open the full sidebar as an overlay above the detail without moving the detail, and close it on an outside click, the collapse button, Escape, a destination choice and the window growing past the breakpoint. The wide collapse choice must survive the round trip.
+This scenario checks the compact sidebar in a narrow dashboard window. The sidebar must start as the icon rail, open the full sidebar as an overlay above the detail without moving the detail, and close it on an outside click, the collapse button, Escape, Control-Command-S, a destination choice and the window growing past the breakpoint. The wide collapse choice must survive the round trip.
 
 ---
 
@@ -28,18 +28,20 @@ Preconditions:
 - Feature Name: Responsive sidebar overlay
 - Scenario Title: Responsive sidebar overlay
 - Scenario Objective: Confirm that a narrow window shows the rail by default, opens the full sidebar above the detail as an overlay and closes it on every path while the wide choice is remembered.
-- Exact Prompt: `When it gets narrow the sidebar should start as the rail and open over the page, then close when I touch outside, press the collapse button or Escape, pick a destination or widen the window again.`
+- Exact Prompt: `When it gets narrow the sidebar should start as the rail and open over the page, then close when I touch outside, press the collapse button, Escape or Control-Command-S, pick a destination or widen the window again.`
 
 ### Exact Command Sequence
 
 1. Drag the window's right edge until the content width is about 600 points and read the left side and the page.
-2. Click the expand toggle at the top of the rail. Its help text reads **Expand sidebar**.
+2. Click the expand toggle at the top of the rail. Its help text reads **Show sidebar ⌃⌘S**.
 3. Click the dim detail beside the overlay. Then reopen the overlay from the rail.
-4. Click the collapse toggle at the top right of the opened overlay. Its help text reads **Collapse sidebar**.
+4. Click the collapse toggle at the top right of the opened overlay. Its help text reads **Hide sidebar ⌃⌘S**.
 5. Reopen the overlay from the rail and press Escape.
 6. Reopen the overlay from the rail and click **Dictionary** in it.
 7. Reopen the overlay from the rail and drag the window wider than 760 points.
 8. In the wide window click the sidebar collapse toggle, close the overlay round trip by dragging narrow and wide again, and read the sidebar.
+9. Drag the window narrow again. Press Control-Command-S, then press it again.
+10. Press Control-Command-S to open the overlay, right-click a folder in it, choose **Rename**, type a letter and press Escape. Then press Escape again.
 
 ### Expected Signals
 
@@ -51,6 +53,8 @@ Preconditions:
 - Step 6: the overlay closes and the Dictionary page opens.
 - Step 7: the overlay closes and the regular inline sidebar returns. The detail sits beside the full column again.
 - Step 8: the wide sidebar collapses to the rail, stays collapsed while the window is dragged narrow, stays collapsed across opening and closing the compact overlay, and comes back as the remembered rail when the window is dragged wide again.
+- Step 9: the first Control-Command-S opens the overlay from the rail with focus on its collapse button, and the second closes it and returns the rail. The wide collapse choice is unchanged.
+- Step 10: the first Escape cancels the rename, the folder keeps its old name and the overlay stays open. The second Escape closes the overlay.
 
 ### Evidence
 
@@ -58,7 +62,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Pass/Fail Criteria
 
-- PASS when the compact window starts as the rail, the overlay opens above the detail without moving it, every close path returns the rail and the wide collapse choice is remembered across the round trip.
+- PASS when the compact window starts as the rail, the overlay opens above the detail without moving it, every close path returns the rail including Control-Command-S, a rename in the overlay takes Escape first, and the wide collapse choice is remembered across the round trip.
 - FAIL when the compact sidebar starts expanded, the detail reflows when the overlay opens, any close path leaves the overlay open, the scrim is a VoiceOver stop or the wide choice changes after the round trip.
 
 ### Failure Triage

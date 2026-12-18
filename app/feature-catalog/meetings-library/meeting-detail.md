@@ -55,7 +55,7 @@ The transcript pane and the exports show the speaker names applied to the meetin
 |---|---|---|
 | `muesli-native/sources/muesli-native-app/muesli-underline-tabs.swift` | Shared | line 10: MuesliUnderlineTabs draws the document tabs with their Mist rule, key caps, tooltips and focus ring |
 | `muesli-native/sources/muesli-native-app/meeting-detail-view.swift` | Handler | line 186: MeetingDetailView builds the header, the content modes and the actions |
-| `muesli-native/sources/muesli-native-app/meeting-detail-view.swift` | Handler | line 2266: slimHeader draws the crumb, the title and the meta line, and documentTabs draws the Notes and Transcript tabs over the document |
+| `muesli-native/sources/muesli-native-app/meeting-detail-view.swift` | Handler | line 2269: slimHeader draws the crumb, the title and the meta line, and documentTabs draws the Notes and Transcript tabs over the document |
 | `muesli-native/sources/muesli-native-app/meeting-detail-chrome.swift` | Shared | line 91: MeetingDetailPrimaryAction picks what Return copies |
 | `muesli-native/sources/muesli-native-app/meeting-detail-chrome.swift` | Shared | line 143: MeetingDetailActionLogic lists the panel actions for each state |
 | `muesli-native/sources/muesli-native-app/meeting-detail-chrome.swift` | Shared | line 15: MeetingDetailShortcuts names every key of the page |

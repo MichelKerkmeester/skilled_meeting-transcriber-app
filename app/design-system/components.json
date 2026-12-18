@@ -1135,7 +1135,8 @@
         }
       ],
       "model": [
-        "DashboardSidebarPresentation"
+        "DashboardSidebarPresentation",
+        "DashboardSidebarCommand"
       ],
       "readme": "README.md#sidebar",
       "html": "muesli-design-system.html#sidebar"

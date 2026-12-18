@@ -34,8 +34,8 @@ Preconditions:
 3. Click **Meetings**.
 4. Hold the pointer over the **Meetings** row and click the chevron button that shows at its right. Its help text reads **Collapse meeting folders**.
 5. Click the same button again. Its help text now reads **Expand meeting folders**.
-6. Click the sidebar toggle at the top right of the sidebar. Its help text reads **Collapse sidebar**.
-7. Click the same toggle again. Its help text now reads **Expand sidebar**.
+6. Click the sidebar toggle at the top right of the sidebar. Its help text reads **Hide sidebar ⌃⌘S**.
+7. Click the same toggle again. Its help text now reads **Show sidebar ⌃⌘S**.
 8. Click **Search**.
 9. Close the search panel with Escape and start a meeting recording from the menu bar icon.
 10. Read the **Meetings** row.
@@ -45,6 +45,7 @@ Preconditions:
 14. Expand the sidebar again and hold the pointer over **Time Turner**, then over **Dictations**.
 15. Press Command-2.
 16. Drag **Dictionary** above **Meetings**, hold the pointer over **Dictionary**, then press Command-1.
+17. Open the **View** menu and read the sidebar item. Press Control-Command-S, then open the **View** menu again. Press Control-Command-S once more, then press Command-K and read the last row of the panel.
 
 ### Expected Signals
 
@@ -64,6 +65,7 @@ Preconditions:
 - Step 14: **Time Turner** shows **⌘** **4** key caps on its right, and **Dictations** shows **⌘** **5** in place of its count: the keys count the rows from the top.
 - Step 15: the **People** page opens and its row is highlighted.
 - Step 16: **Dictionary** shows **⌘** **1**, Command-1 opens the Dictionary page, and **Meetings** now shows **⌘** **2** under the pointer.
+- Step 17: the **View** menu lists **Hide Sidebar** with **⌃⌘S**. The first Control-Command-S narrows the sidebar to the rail and the menu item now reads **Show Sidebar**. The second brings the full sidebar back. The Command-K panel ends with a **Hide sidebar** row that shows the **⌃⌘S** key cap.
 
 ### Evidence
 
@@ -71,7 +73,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Pass/Fail Criteria
 
-- PASS when each row opens its screen, the tree folds and unfolds and the rail keeps the icons and returns the full sidebar.
+- PASS when each row opens its screen, the tree folds and unfolds, the rail keeps the icons and returns the full sidebar, and Control-Command-S toggles the sidebar with the key shown in the menu, the tooltips and the Command-K panel.
 - FAIL when a row does not change the screen, the tree does not fold or the collapsed sidebar keeps the labels.
 
 ### Failure Triage
