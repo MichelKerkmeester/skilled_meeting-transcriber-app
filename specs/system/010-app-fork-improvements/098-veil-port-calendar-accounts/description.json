@@ -1,0 +1,19 @@
+{
+  "specFolder": "system/010-app-fork-improvements/098-veil-port-calendar-accounts",
+  "description": "Calendar accounts beyond the one Google account: Microsoft Graph read, a multi-account model with dedupe, optional write scopes behind consent and the event editing popovers, on top of the EventKit read we already have.",
+  "keywords": [
+    "veil port calendar accounts",
+    "phase 098",
+    "veil port"
+  ],
+  "lastUpdated": "2026-12-18T12:00:00.000Z",
+  "specId": "098",
+  "folderSlug": "veil-port-calendar-accounts",
+  "parentChain": [
+    "system",
+    "010-app-fork-improvements"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "1"
+}
