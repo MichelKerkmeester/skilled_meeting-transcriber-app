@@ -37,21 +37,14 @@
       "durable"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "in_progress",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
-      "implementation-summary.md",
-      "scripts/fork.sh",
-      "muesli-app/fork/README.md",
-      "references/history-and-open-items.md",
-      "scratch/baseline.txt",
-      "muesli-app/fork/settings.json",
-      "scripts/file_new_meeting.py",
-      "specs/system/010-app-fork-improvements/007-auto-export-overwrite-log-rotation/scratch/install-B.txt"
+      "implementation-summary.md"
     ],
     "entities": [
       {
@@ -88,48 +81,6 @@
         "name": "implementation-summary.md",
         "kind": "doc",
         "path": "implementation-summary.md",
-        "source": "derived"
-      },
-      {
-        "name": "fork.sh",
-        "kind": "script",
-        "path": "scripts/fork.sh",
-        "source": "derived"
-      },
-      {
-        "name": "README.md",
-        "kind": "doc",
-        "path": "muesli-app/fork/README.md",
-        "source": "derived"
-      },
-      {
-        "name": "history-and-open-items.md",
-        "kind": "doc",
-        "path": "references/history-and-open-items.md",
-        "source": "derived"
-      },
-      {
-        "name": "baseline.txt",
-        "kind": "file",
-        "path": "scratch/baseline.txt",
-        "source": "derived"
-      },
-      {
-        "name": "settings.json",
-        "kind": "config",
-        "path": "muesli-app/fork/settings.json",
-        "source": "derived"
-      },
-      {
-        "name": "file_new_meeting.py",
-        "kind": "file",
-        "path": "scripts/file_new_meeting.py",
-        "source": "derived"
-      },
-      {
-        "name": "install-B.txt",
-        "kind": "file",
-        "path": "specs/system/010-app-fork-improvements/007-auto-export-overwrite-log-rotation/scratch/install-B.txt",
         "source": "derived"
       },
       {
@@ -197,11 +148,53 @@
         "kind": "proper_noun",
         "path": "plan.md",
         "source": "derived"
+      },
+      {
+        "name": "Key Components",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Format",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Notation",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Design Contract",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "The Setup",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Application Support",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Completion Criteria",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "`summaryInstructions` builds the system prompt from fixed English text and the template (`MeetingSummaryClient.swift:618-641`) and nothing states a language, so the model picks one per meeting",
     "created_at": "2026-12-05T11:11:22Z",
-    "last_save_at": "2026-12-14T19:59:14.343Z",
+    "last_save_at": "2026-12-18T19:59:19.165Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -212,14 +205,15 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:43bdba14af6b2f48762f7edb8ae3bca08de91306359eab8166a1b957b2c62ed9",
+    "source_fingerprint": "sha256:2b6530d8a2da6d30964e9957c7730bb5fc53e8f2c4e9cc816bb16840c0dcab12",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "6ea78c881416731474e9e90e68301c902ebd39ab325d576db88e67db58216b9c",
+      "spec.md": "8228930de18f232f94da7ea2e3309c849807f75135bfa8b06cb1cded025e25bb",
       "plan.md": "00503ccf46a637a3f5c80c3b67b46cc852da7d3b5e9e2fb73df37b11eba4dc00",
-      "tasks.md": "b3672400eb4a14bce47c9564e393ba5626bb7f92f3dcc075bfc62a9bf03959dd",
-      "implementation-summary.md": "c45122611712b0fe2246be2a684cc202bd1be576d06a4e43f78345c14ce8d89c"
+      "tasks.md": "00130cc35d207d0ec32ab0d5dd61b1081b6bd703f8c53ef5c4c315c189c2e59f",
+      "implementation-summary.md": "9fcc94a5125889bfe5e880df17622da7d53c8b40c0b70bb8ddee83dd9f17b768"
     },
+    "last_active_child_id": null,
     "last_active_at": null
   }
 }

@@ -1,17 +1,24 @@
 {
   "level": "2",
   "specFolder": "system/010-app-fork-improvements/006-summary-language-length-guard",
-  "description": "Phase 6: summary-language-length-guard",
+  "description": "`summaryInstructions` builds the system prompt from fixed English text and the template (`MeetingSummaryClient.swift:618-641`) and nothing states a",
   "keywords": [
-    "phase",
-    "summary-language-length-guard"
+    "summaryinstructions",
+    "system",
+    "prompt",
+    "english",
+    "text",
+    "template",
+    "meetingsummaryclient",
+    "swift",
+    "nothing",
+    "states"
   ],
-  "lastUpdated": "2026-12-05T11:31:25.407Z",
+  "lastUpdated": "2026-12-18T19:59:10.103Z",
   "specId": "006",
   "folderSlug": "summary-language-length-guard",
   "parentChain": [
-    "personal",
-    "muesli",
+    "system",
     "010-app-fork-improvements"
   ],
   "memorySequence": 1,

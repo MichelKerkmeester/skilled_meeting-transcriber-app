@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary"
-description: "Patch 0008 is saved, applied to the tree and tested. The install point, the operator check and the commit are still open."
+description: "Two config keys steer meeting summaries: meeting_summary_output_language appends the language sentence to the template prompt and meeting_summary_max_transcript_characters caps the transcript, off by default. Patch 0008 was saved and applied, then retired with the patch workflow by 014-fork-model-switch, the feature lives in app/fork/features.tsv:9. Closed on 2026-12-18 in the recC lane with manual checks in the running app deferred to the operator."
 trigger_phrases:
   - "summary language length guard implementation summary"
 importance_tier: "normal"
@@ -8,10 +8,10 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/006-summary-language-length-guard"
-    last_updated_at: "2026-12-05T11:31:25Z"
-    last_updated_by: "generate-context"
-    recent_action: "Implemented patch 0008 through vibe, gates green, build ok"
-    next_safe_action: "Wait for install point B (phase 007), then the operator check, then the commit go-ahead"
+    last_updated_at: "2026-12-18T12:00:00Z"
+    last_updated_by: "worker"
+    recent_action: "Closed packet records in the recC lane on 2026-12-18"
+    next_safe_action: "Operator runs the installed app check and proves the original push"
     packet_purpose: "Purpose: One config key fixes the language of meeting notes and a second, off by default, caps the transcript characters sent to the summary model."
     blockers: []
     key_files:
@@ -30,7 +30,7 @@ _memory:
       savedAt: "2026-12-05T11:31:25Z"
       locatorKind: "transcript_path"
       version: 1
-    completion_pct: 80
+    completion_pct: 95
     open_questions: []
     answered_questions: []
 ---
@@ -48,8 +48,20 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 006-summary-language-length-guard |
-| **Completed** | Not completed. Implemented and built 2026-12-05. Install point B, the operator check and the commit are open |
+| **Status** | Closed on 2026-12-18 in the recC lane. Manual checks in the running app deferred to the operator |
+| **Completed** | 2026-12-18, closed in the recC lane. Implemented and built 2026-12-05, manual check in the running app deferred to the operator |
 | **Level** | 2 |
+
+### Closure in the recC lane (2026-12-18)
+
+Code, tests and feature records are at HEAD: both keys with defaults, coding keys and tolerant decode sit at `app/muesli-native/sources/muesli-native-app/models.swift:2433-2434,2660-2661,2981-2982`, `templateSnapshot` appends the language sentence at `app/muesli-native/sources/muesli-native-app/meeting-summary-client.swift:242-253` and the cap with the marker inside it sits at `:255-271`, wired once in `summarize` at `:307,313` and returned through `notesWithCapNotice` at `:341`, the six planned tests and the amended cap tests are at `app/muesli-native/tests/muesli-tests/meeting-summary-client-tests.swift:2062-2200` and `MeetingSummaryCapNoticeTests` at `:2273`, the gate lists `MeetingSummaryClientTests` at `scripts/fork.sh:112`, the feature record is `app/fork/features.tsv:9` and `app/fork/README.md:57`. The patch file `muesli-app/fork/patches/0008-summary-output-language-and-length-guard.patch` was retired on purpose by `014-fork-model-switch` (`specs/system/010-app-fork-improvements/014-fork-model-switch/spec.md:38,40`), and the paths moved by 015, 074 and 078. The cap wording follows the operator's approval D of 2026-12-06 (parent `decision-record.md` Q099): the marker counts inside the cap and capped notes end with one notice line. The parent phase map records Done, 99562c2 (`specs/system/010-app-fork-improvements/spec.md:235`).
+
+Operator items left unticked:
+
+1. Close the app, back up `config.json`, set `meeting_summary_output_language` to the language of choice, reopen, re-summarize one meeting and confirm the notes language, then record the result in the git-ignored `scratch/user-check.txt` (T020, CHK-023, SC-002). With the key empty the notes come out as before.
+2. Record install point B in the git-ignored `scratch/install-B.txt` (T019).
+3. Prove the push of the original phase commit from the operator's public remote and finish the T023 commit-and-push go-ahead (the code is in the fresh public history and this lane does not push).
+4. Optionally re-run the build and both gate runs at current HEAD.
 <!-- /ANCHOR:metadata -->
 
 ---
@@ -131,7 +143,7 @@ The build ran after the gates and staged the app. Install point B is not part of
 
 1. **The wiring in `summarize` has no unit test.** The function sends to real backends, so a test cannot call it without a network. Two mutants that removed the shadowing of `template` and of `transcript` passed every test. The logic of both keys sits in the two static functions, which have six tests. The grep of the diff and the operator check at install point B guard the wiring.
 2. **The stderr line repeats the effective cap.** The count in the line is computed again next to the call, `max(cap, 200)`, and not read from `cappedTranscript`. Both places sit in the same file and the tests pin the marker count. A later change to the minimum cap must touch both.
-3. **The user-visible check waits.** Install point B (phase 007), the operator's edit of `config.json` and a re-summarize with the key set are open, and so is the commit on the operator's go-ahead.
+3. **The user-visible check is the operator's.** Install point B (phase 007), the operator's edit of `config.json` and a re-summarize with the key set are operator items and stay unticked in `scratch/user-check.txt`. The phase commit is in the fresh public history and its push is an operator item.
 4. **Upstream overlap.** #644 and #648 change all three source files of this patch. This is the first patch to check at the next repin.
 <!-- /ANCHOR:limitations -->
 
