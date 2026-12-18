@@ -206,7 +206,7 @@ struct ResponsiveSidebarTests {
         let zoomedClosed = DashboardWindowLayout.detailWidth(windowWidth: 1200, style: .rail, hairline: 1, factor: 2)
         let zoomedOpen = DashboardWindowLayout.detailWidth(windowWidth: 1200, style: .overlay, hairline: 1, factor: 2)
         #expect(zoomedClosed == zoomedOpen)
-        #expect(zoomedClosed == 1200 - 136 - 1)
+        #expect(zoomedClosed == CGFloat(1063))
     }
 }
 
