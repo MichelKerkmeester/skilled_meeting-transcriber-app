@@ -110,8 +110,7 @@ private struct CotypistSetupGuideView: View {
                     .foregroundStyle(Color.white.opacity(0.94))
                 Spacer()
                 Button(action: onClose) {
-                    Image(systemName: "xmark")
-                        .font(.system(size: 10, weight: .bold))
+                    MuesliIcon(.x, size: MuesliTheme.glyphSmall)
                         .foregroundStyle(Color.white.opacity(0.55))
                         .frame(width: 28, height: 28)
                 }

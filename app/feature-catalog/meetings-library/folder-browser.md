@@ -43,29 +43,29 @@ A sidebar folder click calls `showMeetingsHome`, which moves the browser to that
 | `muesli-native/sources/muesli-core/dictation-store.swift` | Shared | line 1739: folderMeetingRows returns every live meeting as a light row for the summaries |
 | `muesli-native/sources/muesli-core/dictation-store.swift` | Shared | line 1778: meetingParticipantNames groups the non-suppressed display names by meeting |
 | `muesli-native/sources/muesli-core/storage-models.swift` | Shared | line 995: FolderMeetingRow holds the date, length and folder a summary reads |
-| `muesli-native/sources/muesli-native-app/meetings-list-layout.swift` | Shared | line 1131: MeetingsFolderLocation names the library root, a folder and Unfiled |
-| `muesli-native/sources/muesli-native-app/meetings-list-layout.swift` | Shared | line 1166: FolderSummary holds the rolled-up count, newest date, duration, people, newest three and recent timeline |
-| `muesli-native/sources/muesli-native-app/meetings-list-layout.swift` | Shared | line 1193: FolderSummaryLogic.summaries rolls the folders up and appends Unfiled last |
-| `muesli-native/sources/muesli-native-app/meetings-list-layout.swift` | Shared | line 1327: FolderSortKey names the five sort keys and their two directions |
-| `muesli-native/sources/muesli-native-app/meetings-list-layout.swift` | Shared | line 1509: MeetingsFolderBrowserMemory stores view, sort and icon size per folder with Use as defaults |
-| `muesli-native/sources/muesli-native-app/meetings-list-layout.swift` | Shared | line 1621: FolderBrowserHistory keeps the back and forward stacks |
-| `muesli-native/sources/muesli-native-app/meetings-list-layout.swift` | Shared | line 1689: FolderBrowserLogic sorts, builds entries, path crumbs, menus, columns and the grid keyboard |
+| `muesli-native/sources/muesli-native-app/meetings-list-layout.swift` | Shared | line 1130: MeetingsFolderLocation names the library root, a folder and Unfiled |
+| `muesli-native/sources/muesli-native-app/meetings-list-layout.swift` | Shared | line 1165: FolderSummary holds the rolled-up count, newest date, duration, people, newest three and recent timeline |
+| `muesli-native/sources/muesli-native-app/meetings-list-layout.swift` | Shared | line 1192: FolderSummaryLogic.summaries rolls the folders up and appends Unfiled last |
+| `muesli-native/sources/muesli-native-app/meetings-list-layout.swift` | Shared | line 1326: FolderSortKey names the five sort keys and their two directions |
+| `muesli-native/sources/muesli-native-app/meetings-list-layout.swift` | Shared | line 1508: MeetingsFolderBrowserMemory stores view, sort and icon size per folder with Use as defaults |
+| `muesli-native/sources/muesli-native-app/meetings-list-layout.swift` | Shared | line 1620: FolderBrowserHistory keeps the back and forward stacks |
+| `muesli-native/sources/muesli-native-app/meetings-list-layout.swift` | Shared | line 1688: FolderBrowserLogic sorts, builds entries, path crumbs, menus, columns and the grid keyboard |
 | `muesli-native/sources/muesli-native-app/meetings-folder-browser.swift` | View | line 20: FolderTile draws the round-four timeline tile in three tiers and three states |
-| `muesli-native/sources/muesli-native-app/meetings-folder-browser.swift` | View | line 283: FolderSummaryDetail draws the folder preview pane with its facts and newest meetings |
-| `muesli-native/sources/muesli-native-app/meetings-folder-browser.swift` | View | line 526: FolderBrowserPathBar draws the foot path bar and opens the Menu panel per folder part |
-| `muesli-native/sources/muesli-native-app/meetings-folder-browser.swift` | View | line 588: FolderBrowserTodayLine draws the folded one-line Today band |
-| `muesli-native/sources/muesli-native-app/meetings-folder-browser.swift` | View | line 672: FolderBrowserListRowView draws one list row across the sortable columns |
-| `muesli-native/sources/muesli-native-app/meetings-folder-browser.swift` | View | line 849: FolderBrowserColumnView draws the Miller columns |
+| `muesli-native/sources/muesli-native-app/meetings-folder-browser.swift` | View | line 282: FolderSummaryDetail draws the folder preview pane with its facts and newest meetings |
+| `muesli-native/sources/muesli-native-app/meetings-folder-browser.swift` | View | line 520: FolderBrowserPathBar draws the foot path bar and opens the Menu panel per folder part |
+| `muesli-native/sources/muesli-native-app/meetings-folder-browser.swift` | View | line 581: FolderBrowserTodayLine draws the folded one-line Today band |
+| `muesli-native/sources/muesli-native-app/meetings-folder-browser.swift` | View | line 665: FolderBrowserListRowView draws one list row across the sortable columns |
+| `muesli-native/sources/muesli-native-app/meetings-folder-browser.swift` | View | line 838: FolderBrowserColumnView draws the Miller columns |
 | `muesli-native/sources/muesli-native-app/muesli-tile-grid.swift` | Shared | line 18: MuesliTileGridLayout moves the grid selection in two dimensions and types to select |
 | `muesli-native/sources/muesli-native-app/muesli-tile-grid.swift` | Shared | line 107: MuesliTileGrid lays out media, label and meta cells with hover and selected states |
 | `muesli-native/sources/muesli-native-app/muesli-slider.swift` | Shared | line 12: MuesliSlider snaps a thumb to a small ordered list of steps with keyboard and VoiceOver |
 | `muesli-native/sources/muesli-native-app/muesli-sort-chip.swift` | Shared | line 12: MuesliSortChip names the sort key and opens the Menu panel anchored under itself |
-| `muesli-native/sources/muesli-native-app/meetings-view.swift` | Handler | line 2033: folderBrowserPage draws Folder mode over the search row, Today line, location row, views, preview pane and path bar |
-| `muesli-native/sources/muesli-native-app/meetings-view.swift` | Handler | line 2846: handleFolderKey routes the browser keys to navigation, views, opening and type-to-select |
+| `muesli-native/sources/muesli-native-app/meetings-view.swift` | Handler | line 2031: folderBrowserPage draws Folder mode over the search row, Today line, location row, views, preview pane and path bar |
+| `muesli-native/sources/muesli-native-app/meetings-view.swift` | Handler | line 2844: handleFolderKey routes the browser keys to navigation, views, opening and type-to-select |
 | `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 7126: openFolderBrowser moves the browser and keeps the sidebar's selected folder in step |
 | `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 7115: showMeetingsHome records the place left behind for Back |
 | `muesli-native/sources/muesli-native-app/app-state.swift` | Shared | line 211: folderBrowserHistory holds the browser's place and history |
-| `muesli-native/sources/muesli-native-app/sidebar-view.swift` | Handler | line 457: the Meetings sidebar row leaves the selection to Unfiled while the browser sits there |
+| `muesli-native/sources/muesli-native-app/sidebar-view.swift` | Handler | line 454: the Meetings sidebar row leaves the selection to Unfiled while the browser sits there |
 
 ### Validation And Tests
 

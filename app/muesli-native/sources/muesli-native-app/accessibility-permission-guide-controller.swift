@@ -605,8 +605,7 @@ private struct CompactAccessibilityPermissionGuideView: View {
         Group {
             if model.didAttemptDrop {
                 HStack(spacing: 10) {
-                    Image(systemName: "hand.tap.fill")
-                        .font(.system(size: 20, weight: .semibold))
+                    MuesliIcon(.handTap, size: MuesliTheme.glyphLarge, weight: .state)
                         .foregroundStyle(MuesliTheme.accent)
 
                     VStack(alignment: .leading, spacing: 1) {
@@ -624,8 +623,7 @@ private struct CompactAccessibilityPermissionGuideView: View {
             } else {
                 VStack(spacing: 0) {
                     HStack(spacing: 7) {
-                        Image(systemName: model.dragDirection.symbolName)
-                            .font(.system(size: 13, weight: .bold))
+                        MuesliStoredIcon(symbol: model.dragDirection.symbolName, size: MuesliTheme.glyphMedium)
                             .foregroundStyle(MuesliTheme.accent)
                             .offset(y: arrowOffset)
 

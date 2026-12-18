@@ -171,8 +171,7 @@ struct AgentTerminalSetupView: View {
     // MARK: - 5. HEADER
     private var header: some View {
         VStack(spacing: MuesliTheme.spacing16) {
-            Image(systemName: "terminal")
-                .font(.system(size: rem(24), weight: .regular))
+            MuesliIcon(.terminalWindow, size: MuesliTheme.glyphDisplay, weight: .display)
                 .foregroundStyle(MuesliTheme.accentText)
                 .frame(width: rem(56), height: rem(56))
                 .background(MuesliTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: MuesliTheme.cornerLarge))
@@ -286,8 +285,7 @@ struct AgentTerminalSetupView: View {
     /// The glyph stays neutral in every state: whether a step is done is said in words below it,
     /// so the words alone carry it even when accent and secondary text are close in lightness.
     private func rowIcon(_ symbol: String) -> some View {
-        Image(systemName: symbol)
-            .font(.system(size: rem(14), weight: .medium))
+        MuesliStoredIcon(symbol: symbol, size: MuesliTheme.glyphMedium)
             .foregroundStyle(MuesliTheme.textSecondary)
             .frame(width: Self.iconSize, height: Self.iconSize)
             .background(MuesliTheme.surfacePrimary, in: RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall))
@@ -349,8 +347,7 @@ struct AgentTerminalSetupView: View {
     // MARK: - 7. NOTICE
     private func noticeLine(_ notice: AgentTerminalNotice) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: MuesliTheme.spacing12) {
-            Image(systemName: notice.isError ? "exclamationmark.triangle.fill" : "checkmark.circle.fill")
-                .font(.system(size: rem(12), weight: .semibold))
+            MuesliIcon((notice.isError) ? .warning : .checkCircle, size: MuesliTheme.glyphSmall, weight: .state)
                 .frame(width: Self.iconSize)
                 .accessibilityHidden(true)
             Text(notice.message)
@@ -379,8 +376,7 @@ struct AgentTerminalSetupView: View {
         VStack(spacing: MuesliTheme.spacing8) {
             Button(action: onStart) {
                 HStack(spacing: rem(6)) {
-                    Image(systemName: "play.fill")
-                        .font(.system(size: rem(11), weight: .semibold))
+                    MuesliIcon(.play, size: MuesliTheme.glyphSmall, weight: .state)
                     Text("Start")
                         .font(MuesliTheme.font(size: 14, weight: .medium))
                 }
@@ -412,8 +408,7 @@ struct AgentTerminalExitedBar: View {
 
     var body: some View {
         HStack(spacing: MuesliTheme.spacing8) {
-            Image(systemName: "stop.circle")
-                .font(.system(size: rem(13), weight: .medium))
+            MuesliIcon(.stopCircle, size: MuesliTheme.glyphMedium)
                 .foregroundStyle(MuesliTheme.textTertiary)
                 .accessibilityHidden(true)
             Text(code.map { "The shell ended with exit code \($0)." } ?? "The shell ended.")
@@ -424,8 +419,7 @@ struct AgentTerminalExitedBar: View {
             Spacer(minLength: MuesliTheme.spacing12)
             Button(action: onRestart) {
                 HStack(spacing: rem(6)) {
-                    Image(systemName: "arrow.clockwise")
-                        .font(.system(size: rem(11), weight: .semibold))
+                    MuesliIcon(.arrowClockwise, size: MuesliTheme.glyphSmall)
                     Text("Restart")
                         .font(MuesliTheme.font(size: 12, weight: .medium))
                 }

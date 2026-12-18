@@ -495,7 +495,7 @@ struct GlobalSearchPanel: View {
                 }
                 if let person = request.person {
                     Button { backToPeople() } label: {
-                        Label(person.displayName, systemImage: "chevron.left")
+                        Label { Text(person.displayName) } icon: { MuesliIcon(.caretLeft, size: MuesliTheme.glyphMedium) }
                     }.buttonStyle(.muesli(.quiet)).help("Back to people")
                 }
                 Spacer()
@@ -651,7 +651,7 @@ struct GlobalSearchPanel: View {
                 Button {
                     request = scope.applied(to: request)
                 } label: {
-                    Label(scope.label, systemImage: scope == current ? "checkmark" : scope.symbol)
+                    Label { Text(scope.label) } icon: { MuesliStoredIcon(symbol: scope == current ? "checkmark" : scope.symbol, size: MuesliTheme.glyphMedium) }
                 }
                 if scope == .all { Divider() }
             }
@@ -661,7 +661,7 @@ struct GlobalSearchPanel: View {
                         Button {
                             model.sort = sort
                         } label: {
-                            Label(sort.rawValue, systemImage: model.sort == sort ? "checkmark" : sort.symbol)
+                            Label { Text(sort.rawValue) } icon: { MuesliStoredIcon(symbol: model.sort == sort ? "checkmark" : sort.symbol, size: MuesliTheme.glyphMedium) }
                         }
                     }
                 }

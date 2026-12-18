@@ -716,8 +716,7 @@ struct TemplatesPage: View {
     @ViewBuilder
     private func bannerView(_ banner: TemplatesBannerMessage) -> some View {
         HStack(alignment: .top, spacing: MuesliTheme.spacing8) {
-            Image(systemName: banner.isError ? "exclamationmark.triangle" : "info.circle")
-                .font(.system(size: rem(12), weight: .medium))
+            MuesliIcon((banner.isError) ? .warning : .info, size: MuesliTheme.glyphSmall)
                 .accessibilityHidden(true)
             Text(banner.message)
                 .font(MuesliTheme.callout())
@@ -726,8 +725,7 @@ struct TemplatesPage: View {
             Button {
                 self.banner = nil
             } label: {
-                Image(systemName: "xmark")
-                    .font(.system(size: rem(10), weight: .semibold))
+                MuesliIcon(.x, size: MuesliTheme.glyphSmall)
                     .frame(width: rem(28), height: rem(28))
             }
             .buttonStyle(.muesli(.quiet))
@@ -908,7 +906,7 @@ struct TemplatesPage: View {
                     narrowShowsDetail = false
                 } label: {
                     HStack(spacing: rem(6)) {
-                        Image(systemName: "chevron.left")
+                        MuesliIcon(.caretLeft, size: MuesliTheme.glyphMedium)
                         Text("Back")
                     }
                     .font(MuesliTheme.callout())
@@ -955,8 +953,7 @@ struct TemplatesPage: View {
         let hasLayout = !(definition.skeleton ?? "").isEmpty
         VStack(alignment: .leading, spacing: MuesliTheme.spacing20) {
             HStack(alignment: .top, spacing: MuesliTheme.spacing12) {
-                Image(systemName: definition.icon)
-                    .font(.system(size: MuesliTheme.iconLarge, weight: .medium))
+                MuesliStoredIcon(symbol: definition.icon, size: MuesliTheme.glyphLarge)
                     .foregroundStyle(MuesliTheme.accentText)
                     .frame(width: rem(36), height: rem(36))
                     .background(MuesliTheme.accentSubtle, in: RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall))
@@ -1177,8 +1174,7 @@ struct TemplatesPage: View {
         Button {
             showIconPicker.toggle()
         } label: {
-            Image(systemName: current.icon)
-                .font(.system(size: MuesliTheme.iconLarge, weight: .medium))
+            MuesliStoredIcon(symbol: current.icon, size: MuesliTheme.glyphLarge)
                 .foregroundStyle(MuesliTheme.accentText)
                 .frame(width: rem(36), height: rem(36))
         }
@@ -1479,8 +1475,7 @@ struct TemplatesPage: View {
                     Button {
                         selection.wrappedValue = icon.symbolName
                     } label: {
-                        Image(systemName: icon.symbolName)
-                            .font(.system(size: MuesliTheme.iconMedium, weight: .medium))
+                        MuesliStoredIcon(symbol: icon.symbolName, size: MuesliTheme.glyphMedium)
                             .foregroundStyle(
                                 currentIcon == icon.symbolName
                                     ? MuesliTheme.accentText

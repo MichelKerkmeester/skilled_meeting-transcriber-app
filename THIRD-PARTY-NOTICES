@@ -33,11 +33,12 @@ Apache-2.0 texts and the unique license and NOTICE texts that ship only in the p
   `6a9d5b1822ffb10bba4bd97175f01edd7d8651cd`. License: `app/ai-elements-swift/LICENSE`; notice:
   `app/ai-elements-swift/NOTICE` and `licenses/AI-Elements-LICENSE`. 4(b): rewritten as SwiftUI
   views and further fork edits; not affiliated with or endorsed by Vercel.
-- **Lucide icons inside AI Elements Swift** (`app/ai-elements-swift/sources` and `upstream/lucide/`):
-  ISC, Copyright (c) 2026 Lucide Icons and Contributors; Feather-derived artwork MIT, Copyright (c)
-  2013-present Cole Bemis, reference revision `70562c1ee1c4fdcf736fe97bc893fb8511927934`. Converted
-  from SVG to SwiftUI vectors by `app/ai-elements-swift/scripts/generate_icons.py`. Notices:
-  `app/ai-elements-swift/licenses/Lucide-LICENSE` and `app/ai-elements-swift/NOTICE`.
+- **Phosphor icons inside AI Elements Swift** (`app/ai-elements-swift/sources` and `upstream/phosphor/`):
+  MIT, Copyright (c) 2023 Phosphor Icons, `@phosphor-icons/core` 2.1.1. Converted from SVG to
+  SwiftUI vectors by `app/ai-elements-swift/scripts/generate_icons.py`. Notices:
+  `app/ai-elements-swift/licenses/Phosphor-Icons-MIT.txt`,
+  `app/muesli-native/sources/muesli-native-app/resources/licenses/Phosphor-Icons-MIT.txt` and
+  `app/ai-elements-swift/NOTICE`.
 - **Gemma audio evaluation port** (`app/muesli-native/sources/gemma-audio-evaluation/`, three Swift
   files): Apache-2.0, Copyright 2018- The Hugging Face team; port of Hugging Face Transformers Gemma4
   reference commit `50e35cc0ca18ec19b80653690de553e6decf74f5` (HuggingFace/Google 2026). License:

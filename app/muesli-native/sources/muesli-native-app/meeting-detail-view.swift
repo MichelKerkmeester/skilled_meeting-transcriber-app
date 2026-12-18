@@ -508,8 +508,7 @@ struct MeetingDetailView: View {
             HStack(alignment: .center, spacing: MuesliTheme.spacing8) {
                 if let onBack {
                     Button(action: onBack) {
-                        Image(systemName: "chevron.left")
-                            .font(.system(size: rem(12), weight: .semibold))
+                        MuesliIcon(.caretLeft, size: MuesliTheme.glyphSmall)
                             .frame(width: rem(30), height: rem(30))
                     }
                     .buttonStyle(.muesli(.secondary, shape: .circle))
@@ -612,8 +611,7 @@ struct MeetingDetailView: View {
 
     private func metadataItem(systemImage: String, text: String) -> some View {
         HStack(spacing: rem(6)) {
-            Image(systemName: systemImage)
-                .font(.system(size: rem(10), weight: .medium))
+            MuesliStoredIcon(symbol: systemImage, size: MuesliTheme.glyphSmall)
             Text(text)
                 .font(MuesliTheme.callout())
                 .monospacedDigit()
@@ -1196,7 +1194,7 @@ struct MeetingDetailView: View {
                     }
                 }
             } label: {
-                Label("Re-transcribe", systemImage: "waveform")
+                Label { Text("Re-transcribe") } icon: { MuesliIcon(.waveform, size: MuesliTheme.glyphMedium) }
             }
             .disabled(!controller.canRetranscribeMeeting(meeting) || isSummarizing || isEditingNotes || isEditingTranscript)
             .accessibilityIdentifier(accessibilityIdentifier)
@@ -1232,7 +1230,7 @@ struct MeetingDetailView: View {
                     }
                 }
                 if let warning = appState.meetingRetranscriptions[meeting.id]?.warning {
-                    Label(warning, systemImage: "exclamationmark.triangle")
+                    Label { Text(warning) } icon: { MuesliIcon(.warning, size: MuesliTheme.glyphMedium) }
                         .font(MuesliTheme.font(.callout))
                         .foregroundStyle(MuesliTheme.destructiveText)
                         .accessibilityIdentifier("meeting.retranscription.diarizationWarning")
@@ -1276,7 +1274,7 @@ struct MeetingDetailView: View {
             Button { showRecordingDetails.toggle() } label: {
                 HStack(spacing: rem(6)) {
                     Text("Details")
-                    Image(systemName: "chevron.down").font(.system(size: rem(9)))
+                    MuesliIcon(.caretDown, size: MuesliTheme.glyphSmall)
                 }
                 .foregroundStyle(MuesliTheme.textSecondary)
                 .padding(.horizontal, rem(6))
@@ -1294,7 +1292,7 @@ struct MeetingDetailView: View {
                             showRecordingDetails = false
                             controller.startMeetingScreenRecording()
                         } label: {
-                            Label("Record Screen…", systemImage: "record.circle")
+                            Label { Text("Record Screen…") } icon: { MuesliIcon(.record, size: MuesliTheme.glyphMedium) }
                         }
                         .disabled(controller.visualMemory.isPreparing || controller.visualMemory.isFinalizing
                                   || appState.isMeetingRecordingPaused || isPreparingThisMeeting(meeting))
@@ -1546,8 +1544,7 @@ struct MeetingDetailView: View {
     @ViewBuilder
     private func markdownToolbarButton(systemImage: String, label: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Image(systemName: systemImage)
-                .font(.system(size: rem(13), weight: .semibold))
+            MuesliStoredIcon(symbol: systemImage, size: MuesliTheme.glyphMedium)
                 .frame(width: rem(28), height: rem(28))
         }
         .buttonStyle(.muesli(.quiet))
@@ -1565,13 +1562,13 @@ struct MeetingDetailView: View {
                     notesOverride: Self.notesExportOverride(for: meeting, citation: citationTarget(for: meeting)?.citation, showsMyNotes: showsMyNotes),
                     speakerNames: controller.speakerDisplayNames(meetingID: meeting.id))
             } label: {
-                Label(currentLabel, systemImage: documentMode == .transcript ? "text.quote" : "doc.text")
+                Label { Text(currentLabel) } icon: { MuesliIcon((documentMode == .transcript) ? .quotes : .fileText, size: MuesliTheme.glyphMedium) }
             }
             Button {
                 MeetingExporter.export(meeting: meeting, content: .fullMeeting,
                     speakerNames: controller.speakerDisplayNames(meetingID: meeting.id))
             } label: {
-                Label("Export Full Meeting", systemImage: "doc.on.doc")
+                Label { Text("Export Full Meeting") } icon: { MuesliIcon(.copy, size: MuesliTheme.glyphMedium) }
             }
         } label: {
             HStack(spacing: rem(6)) {
@@ -1601,10 +1598,7 @@ struct MeetingDetailView: View {
             Menu {
                 templateMenuItems(for: meeting, appliedTemplate: appliedTemplate)
             } label: {
-                Label(
-                    "Template: \(labelForSelection(on: meeting, appliedTemplate: appliedTemplate))",
-                    systemImage: iconName(forSelectionOn: meeting, appliedTemplate: appliedTemplate)
-                )
+                Label { Text("Template: \(labelForSelection(on: meeting, appliedTemplate: appliedTemplate))") } icon: { MuesliStoredIcon(symbol: iconName(forSelectionOn: meeting, appliedTemplate: appliedTemplate), size: MuesliTheme.glyphMedium) }
             }
             .disabled(meeting.status == .processing || isSummarizing)
 
@@ -1643,7 +1637,7 @@ struct MeetingDetailView: View {
                     }
                 }
             } label: {
-                Label(primarySummaryActionLabel(for: meeting), systemImage: "sparkles")
+                Label { Text(primarySummaryActionLabel(for: meeting)) } icon: { MuesliIcon(.sparkle, size: MuesliTheme.glyphMedium) }
             }
             .disabled(isSummarizing || isRetranscribing)
 
@@ -1652,7 +1646,7 @@ struct MeetingDetailView: View {
             Button {
                 toggleEditing(for: meeting)
             } label: {
-                Label(editButtonLabel, systemImage: "pencil")
+                Label { Text(editButtonLabel) } icon: { MuesliIcon(.pencilSimple, size: MuesliTheme.glyphMedium) }
             }
             .disabled(isRetranscribing)
 
@@ -1663,7 +1657,7 @@ struct MeetingDetailView: View {
                     Button {
                         controller.revealMeetingRecordingInFinder(path: savedRecordingPath)
                     } label: {
-                        Label("Show Recording", systemImage: "folder")
+                        Label { Text("Show Recording") } icon: { MuesliIcon(.folderSimple, size: MuesliTheme.glyphMedium) }
                     }
                 }
 
@@ -1671,7 +1665,7 @@ struct MeetingDetailView: View {
                     Button(role: .destructive) {
                         showDeleteConfirmation = true
                     } label: {
-                        Label("Delete Meeting", systemImage: "trash")
+                        Label { Text("Delete Meeting") } icon: { MuesliIcon(.trash, size: MuesliTheme.glyphMedium) }
                     }
                 }
             }
@@ -1694,7 +1688,13 @@ struct MeetingDetailView: View {
 
     private func templateMenuItem(title: String, systemImage: String, isSelected: Bool) -> some View {
         HStack(spacing: rem(8)) {
-            Image(systemName: isSelected ? "checkmark" : systemImage)
+            Group {
+                if isSelected {
+                    MuesliIcon(.check, size: MuesliTheme.glyphSmall)
+                } else {
+                    MuesliStoredIcon(symbol: systemImage, size: MuesliTheme.glyphSmall)
+                }
+            }
                 .frame(width: rem(12))
             Text(title)
         }
@@ -1704,8 +1704,7 @@ struct MeetingDetailView: View {
     private func iconButton(_ systemImage: String, label: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: rem(4)) {
-                Image(systemName: systemImage)
-                    .font(.system(size: rem(11)))
+                MuesliStoredIcon(symbol: systemImage, size: MuesliTheme.glyphSmall)
                 Text(label)
                     .font(MuesliTheme.font(size: 12, weight: .medium))
                     .lineLimit(1)
@@ -1761,7 +1760,7 @@ struct MeetingDetailView: View {
                 manualEditorCommand = MarkdownEditorCommand(kind: .mark)
                 recordingMode = .notes
             } label: {
-                Label("Mark", systemImage: "bookmark")
+                Label { Text("Mark") } icon: { MuesliIcon(.bookmarkSimple, size: MuesliTheme.glyphMedium) }
                     .font(MuesliTheme.font(size: 12, weight: .semibold))
                     .padding(.horizontal, MuesliTheme.spacing12)
                     .frame(minHeight: rem(28))
@@ -1794,8 +1793,7 @@ struct MeetingDetailView: View {
                 controller.resumeFinishedMeeting(meetingID: meeting.id)
             } label: {
                 HStack(spacing: rem(6)) {
-                    Image(systemName: "record.circle")
-                        .font(.system(size: rem(10), weight: .semibold))
+                    MuesliIcon(.record, size: MuesliTheme.glyphSmall)
                     Text("Resume")
                         .font(MuesliTheme.font(size: 12, weight: .semibold))
                 }
@@ -1809,12 +1807,12 @@ struct MeetingDetailView: View {
                 Button {
                     controller.resumeFinishedMeeting(meetingID: meeting.id)
                 } label: {
-                    Label("Resume recording", systemImage: "record.circle")
+                    Label { Text("Resume recording") } icon: { MuesliIcon(.record, size: MuesliTheme.glyphMedium) }
                 }
                 Button {
                     controller.startFollowUpMeeting(fromMeetingID: meeting.id)
                 } label: {
-                    Label("Start a follow-up", systemImage: "arrow.turn.down.right")
+                    Label { Text("Start a follow-up") } icon: { MuesliIcon(.arrowElbowDownRight, size: MuesliTheme.glyphMedium) }
                 }
             } label: {
                 MuesliTheme.menuLabelSymbol("chevron.down")
@@ -1854,8 +1852,7 @@ struct MeetingDetailView: View {
 
     private var discardRecordingButton: some View {
         Button { controller.discardMeetingWithConfirmation() } label: {
-            Image(systemName: "xmark")
-                .font(.system(size: rem(13), weight: .medium))
+            MuesliIcon(.x, size: MuesliTheme.glyphMedium)
                 .foregroundStyle(MuesliTheme.textSecondary)
                 .frame(width: rem(32), height: rem(32))
                 .contentShape(Rectangle())
@@ -1918,8 +1915,7 @@ struct MeetingDetailView: View {
         } label: {
             // Stacked links sit 3pt apart, so only close the icon/text gap rather than grow them.
             HStack(spacing: rem(4)) {
-                Image(systemName: icon)
-                    .font(.system(size: rem(9), weight: .semibold))
+                MuesliStoredIcon(symbol: icon, size: MuesliTheme.glyphSmall)
                 Text(text)
                     .font(MuesliTheme.font(size: 11, weight: .medium))
                     .lineLimit(1)
@@ -1942,8 +1938,7 @@ struct MeetingDetailView: View {
             showFolderPopover.toggle()
         } label: {
             HStack(spacing: rem(6)) {
-                Image(systemName: hasFolder ? "folder.fill" : "folder.badge.plus")
-                    .font(.system(size: rem(10)))
+                MuesliIcon((hasFolder) ? .folderSimple : .folderSimplePlus, size: MuesliTheme.glyphSmall, weight: (hasFolder) ? .state : .line)
                 Text(currentFolder?.name ?? "Add to folder")
                     .font(MuesliTheme.font(size: 11, weight: .medium))
                     .lineLimit(1)
@@ -1992,15 +1987,13 @@ struct MeetingDetailView: View {
     private func folderPopoverRow(icon: String, label: String, isActive: Bool = false, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: rem(8)) {
-                Image(systemName: icon)
-                    .font(.system(size: rem(11)))
+                MuesliStoredIcon(symbol: icon, size: MuesliTheme.glyphSmall)
                     .frame(width: rem(16))
                 Text(label)
                     .font(MuesliTheme.callout())
                 Spacer()
                 if isActive {
-                    Image(systemName: "checkmark")
-                        .font(.system(size: rem(10), weight: .semibold))
+                    MuesliIcon(.check, size: MuesliTheme.glyphSmall)
                         .foregroundStyle(MuesliTheme.accentText)
                 }
             }
@@ -2014,13 +2007,13 @@ struct MeetingDetailView: View {
     private var transcriptCTA: some View {
         HStack(spacing: MuesliTheme.spacing8) {
             if hasApiKey {
-                Image(systemName: "sparkles")
+                MuesliIcon(.sparkle, size: MuesliTheme.glyphMedium)
                     .foregroundStyle(MuesliTheme.accentText)
                 Text("Use \(primarySummaryActionLabel) to turn this raw transcript into AI meeting notes and a cleaned-up title.")
                     .font(MuesliTheme.callout())
                     .foregroundStyle(MuesliTheme.textSecondary)
             } else {
-                Image(systemName: "key.fill")
+                MuesliIcon(.key, size: MuesliTheme.glyphMedium, weight: .state)
                     .foregroundStyle(MuesliTheme.accentText)
                 Text("Configure \(appState.selectedMeetingSummaryBackend.label) in Settings to generate meeting notes")
                     .font(MuesliTheme.callout())
@@ -2042,8 +2035,7 @@ struct MeetingDetailView: View {
            let warning = appState.activeMeetingAudioWarning,
            warning.meetingID == meeting.id {
             HStack(alignment: .top, spacing: MuesliTheme.spacing8) {
-                Image(systemName: "exclamationmark.triangle.fill")
-                    .font(.system(size: rem(13), weight: .semibold))
+                MuesliIcon(.warning, size: MuesliTheme.glyphMedium, weight: .state)
                     .foregroundStyle(MuesliTheme.warningText)
                 Text(warning.message)
                     .font(MuesliTheme.callout())
@@ -2703,8 +2695,7 @@ extension MeetingDetailView {
                     if let notice = live.notice {
                         // The bar names the refusal; the header keeps only a mark, so the title
                         // keeps its room.
-                        Image(systemName: "exclamationmark.triangle.fill")
-                            .font(.system(size: rem(11), weight: .semibold))
+                        MuesliIcon(.warning, size: MuesliTheme.glyphSmall, weight: .state)
                             .foregroundStyle(MuesliTheme.warningText)
                             .help(notice)
                             .accessibilityLabel(notice)
@@ -3850,7 +3841,7 @@ private struct MeetingTranscriptView: View {
             Button {
                 step(forward: false, proxy: proxy)
             } label: {
-                Image(systemName: "chevron.up")
+                MuesliIcon(.caretUp, size: MuesliTheme.glyphMedium)
                     .frame(width: rem(28), height: rem(28))
                     .contentShape(Rectangle())
             }
@@ -3861,7 +3852,7 @@ private struct MeetingTranscriptView: View {
             Button {
                 step(forward: true, proxy: proxy)
             } label: {
-                Image(systemName: "chevron.down")
+                MuesliIcon(.caretDown, size: MuesliTheme.glyphMedium)
                     .frame(width: rem(28), height: rem(28))
                     .contentShape(Rectangle())
             }

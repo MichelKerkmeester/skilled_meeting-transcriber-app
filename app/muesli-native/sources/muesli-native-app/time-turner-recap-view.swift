@@ -74,7 +74,7 @@ struct TimeTurnerRecapView: View {
                                         Button {
                                             controller.appState.timeTurnerFocusedTodo = nil
                                             controller.appState.timeTurnerSection = .todos
-                                        } label: { Image(systemName: "checklist") }
+                                        } label: { MuesliIcon(.listChecks, size: MuesliTheme.glyphSmall) }
                                         .controlSize(MuesliTheme.controlSize(.small)).help("View to-dos").accessibilityLabel("View to-dos")
                                     }
                                 }
@@ -161,7 +161,7 @@ struct TimeTurnerRecapView: View {
     private var heading: some View {
         VStack(alignment: .leading, spacing: rem(4)) {
             HStack(spacing: rem(8)) {
-                Image(systemName: "text.page").foregroundStyle(MuesliTheme.accent)
+                MuesliIcon(.fileText, size: MuesliTheme.glyphMedium).foregroundStyle(MuesliTheme.accent)
                 Text(template.title).font(MuesliTheme.headline())
             }
             if let selection, selection.timeZone != Calendar.current.timeZone.identifier {
@@ -178,12 +178,12 @@ struct TimeTurnerRecapView: View {
     private var actions: some View {
         HStack(spacing: rem(10)) {
             if template == .dailyRecap && invocation == nil {
-                Button { schedulePresented.toggle() } label: { Image(systemName: "gearshape") }
+                Button { schedulePresented.toggle() } label: { MuesliIcon(.gearSix, size: MuesliTheme.glyphMedium) }
                     .accessibilityLabel("Daily recap settings").help("Model and automatic recap schedule")
                     .popover(isPresented: $schedulePresented) { RecapScheduleSettings(controller: controller) }
             }
             Button { sourcesPresented.toggle() } label: {
-                Image(systemName: "square.stack")
+                MuesliIcon(.stack, size: MuesliTheme.glyphMedium)
             }
             .accessibilityLabel("Recap sources").help("Choose sources")
             .accessibilityIdentifier("recap.sources")
@@ -205,19 +205,19 @@ struct TimeTurnerRecapView: View {
                         if copied { ProductAnalytics.event(.recap, .result_action, fields: [.action: .copy]) }
                     }
                 } label: {
-                    Image(systemName: copied ? "checkmark" : "doc.on.doc")
+                    MuesliIcon(copied ? .check : .copy, size: MuesliTheme.glyphMedium)
                 }
                 .accessibilityLabel(copied ? "Copied" : "Copy summary")
                 .disabled(model.isGenerating || model.isLoading || model.insights.isEmpty)
                 .help("Copy summary text without screenshot references or model details")
             }
             if model.isGenerating {
-                Button { model.cancel() } label: { Image(systemName: "stop.fill") }
+                Button { model.cancel() } label: { MuesliIcon(.stop, size: MuesliTheme.glyphMedium, weight: .state) }
                     .accessibilityLabel("Cancel generation").help("Cancel generation")
             } else if !model.hasGenerated || model.providerLabel != provider.label || model.modelLabel != selectedModel
                         || Set(model.includedInputs) != Set(TimeTurnerRecapInput.selected(controller.config)) {
                 Button { expanded = true; generate() } label: {
-                    Label(model.hasGenerated ? "Update" : "Generate", systemImage: "sparkles")
+                    Label { Text(model.hasGenerated ? "Update" : "Generate") } icon: { MuesliIcon(.sparkle, size: MuesliTheme.glyphMedium) }
                         .font(MuesliTheme.font(size: 12, weight: .semibold))
                         .padding(.horizontal, MuesliTheme.spacing12)
                         .frame(minHeight: rem(28))
@@ -227,7 +227,7 @@ struct TimeTurnerRecapView: View {
             }
             if model.hasGenerated {
                 Menu {
-                    Button { generate() } label: { Label("Check for updates", systemImage: "arrow.clockwise") }
+                    Button { generate() } label: { Label { Text("Check for updates") } icon: { MuesliIcon(.arrowClockwise, size: MuesliTheme.glyphMedium) } }
                         .disabled(generationUnavailable)
                     if model.versions.count > 1 {
                         Menu("Versions") {
@@ -236,15 +236,14 @@ struct TimeTurnerRecapView: View {
                                     Task { await model.load(day: day, selection: TimeTurnerRecapSelection(version),
                                         root: memory.store?.root, databaseURL: controller.timeTurnerRecapDatabaseURL) }
                                 } label: {
-                                    Label(version.model + " · " + version.generatedAt.formatted(date: .abbreviated, time: .shortened),
-                                          systemImage: model.savedKey == version.key ? "checkmark" : "clock")
+                                    Label { Text(version.model + " · " + version.generatedAt.formatted(date: .abbreviated, time: .shortened)) } icon: { MuesliIcon((model.savedKey == version.key) ? .check : .clock, size: MuesliTheme.glyphMedium) }
                                 }
                             }
                         }
                     }
                     Divider()
                     Button("Generate again…") { confirmRerun = true }.disabled(generationUnavailable)
-                } label: { Image(systemName: "ellipsis") }
+                } label: { MuesliIcon(.dotsThree, size: MuesliTheme.glyphMedium) }
                 .menuStyle(.borderlessButton).fixedSize()
                 .accessibilityLabel("Recap options").help("Updates and saved versions")
                 .disabled(model.isGenerating || model.isLoading)
@@ -254,7 +253,7 @@ struct TimeTurnerRecapView: View {
                 } message: { Text("This runs the model again and may use paid credits. Your saved versions and to-do state are preserved.") }
             }
             if model.hasGenerated {
-                Button { expanded.toggle() } label: { Image(systemName: expanded ? "chevron.up" : "chevron.down") }
+                Button { expanded.toggle() } label: { MuesliIcon(expanded ? .caretUp : .caretDown, size: MuesliTheme.glyphMedium) }
                     .accessibilityLabel(expanded ? "Collapse recap" : "Expand recap")
             }
         }
@@ -291,7 +290,7 @@ struct TimeTurnerRecapView: View {
                     if let capture = source.capture {
                         RecapCaptureThumbnail(captureID: capture.id, date: source.date, memory: memory)
                     } else {
-                        Label(source.history.map { $0.kind.label + " · " + source.date.formatted(date: .omitted, time: .shortened) } ?? source.title, systemImage: source.history == nil ? "text.bubble" : "doc.text")
+                        Label { Text(source.history.map { $0.kind.label + " · " + source.date.formatted(date: .omitted, time: .shortened) } ?? source.title) } icon: { MuesliIcon((source.history == nil) ? .chatCenteredText : .fileText, size: MuesliTheme.glyphMedium) }
                             .font(MuesliTheme.caption()).lineLimit(1).padding(rem(8))
                             .background(MuesliTheme.backgroundDeep, in: RoundedRectangle(cornerRadius: rem(8)))
                     }
@@ -320,7 +319,7 @@ private struct RecapCaptureThumbnail: View {
                     // A pixel budget at actual size, so the thumbnail stays sharp as the window grows.
                     MemoryImageView(item: capture, memory: memory, maximumSize: 320, compact: true)
                 } else if loaded {
-                    Label("Preview unavailable", systemImage: "photo")
+                    Label { Text("Preview unavailable") } icon: { MuesliIcon(.image, size: MuesliTheme.glyphMedium) }
                         .font(MuesliTheme.caption()).foregroundStyle(.secondary)
                 } else {
                     ProgressView().controlSize(MuesliTheme.controlSize(.small))
@@ -358,7 +357,7 @@ private struct RecapSourceSettings: View {
         VStack(alignment: .leading, spacing: MuesliTheme.spacing12) {
             Text("Skill sources").font(MuesliTheme.font(size: 18, weight: .semibold))
             SettingsRow(label: "Time Turner", controlWidth: nil) {
-                Label("Always included", systemImage: "checkmark.circle.fill")
+                Label { Text("Always included") } icon: { MuesliIcon(.checkCircle, size: MuesliTheme.glyphMedium, weight: .state) }
                     .font(MuesliTheme.font(size: 12)).foregroundStyle(MuesliTheme.textSecondary)
             }
             Divider()

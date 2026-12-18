@@ -189,8 +189,7 @@ struct MeetingsColumn: View {
                             accessibilityIdentifier: "meetings.column.search") {
                 if let onHide {
                     Button(action: onHide) {
-                        Image(systemName: MeetingsColumnLogic.toggleSymbol)
-                            .font(.system(size: rem(12), weight: .medium))
+                        MuesliStoredIcon(symbol: MeetingsColumnLogic.toggleSymbol, size: MuesliTheme.glyphSmall)
                             .frame(width: rem(24), height: rem(24))
                     }
                     .buttonStyle(.muesli(.quiet))

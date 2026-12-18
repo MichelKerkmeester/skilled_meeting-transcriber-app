@@ -8,8 +8,7 @@ Reference revision: 6a9d5b1822ffb10bba4bd97175f01edd7d8651cd.
 The implementation is rewritten for SwiftUI; React/DOM code is not executed.
 This library is not affiliated with or endorsed by Vercel.
 
-Contains modified (SVG-to-SwiftUI converted) Lucide icon artwork.
-Copyright (c) 2026 Lucide Icons and Contributors, ISC License.
-Feather-derived artwork: Copyright (c) 2013-present Cole Bemis, MIT License.
-Full terms and original notices: licenses/Lucide-LICENSE.
-Reference revision: 70562c1ee1c4fdcf736fe97bc893fb8511927934.
+Contains modified (SVG-to-SwiftUI converted) Phosphor icon artwork from
+@phosphor-icons/core 2.1.1.
+Copyright (c) 2023 Phosphor Icons, MIT License.
+Full terms and original notice: licenses/Phosphor-Icons-MIT.txt.

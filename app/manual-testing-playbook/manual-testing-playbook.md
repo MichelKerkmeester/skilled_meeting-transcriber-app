@@ -4187,7 +4187,7 @@ Desired user-visible outcome: With inspection off the command exits 10 and the w
 
 ---
 
-## 22. APP SHELL (`MUE-204..MUE-229`, `MUE-263`, `MUE-276`)
+## 22. APP SHELL (`MUE-204..MUE-229`, `MUE-263`, `MUE-276`, `MUE-279`)
 
 ### MUE-204 | Menu bar menu
 
@@ -4605,6 +4605,22 @@ Desired user-visible outcome: The item's actions open below the row, flip above 
 > **Feature File:** [MUE-276](app-shell/item-context-menu.md)
 > **Catalog:** [app-shell/item-context-menu.md](../feature-catalog/app-shell/item-context-menu.md)
 
+### MUE-279 | Phosphor icons
+
+#### Description
+Every changeable glyph in the app is a generated Phosphor SwiftUI vector: Bold for line glyphs, Fill for state glyphs, Regular for display sizes of 24 points and up, with composed badges for the weak matches and a read-time translation for stored SF Symbol names.
+
+#### Scenario Contract
+Prompt: `I want all the icons in the app to come from the Phosphor library, with bold line icons, filled state icons and the same meaning for the old badge icons.`
+
+Needs: none
+
+Desired user-visible outcome: Every shared icon surface draws Phosphor glyphs in the right weight and size, composed badges keep the weak matches meaningful, stored template and menu bar names translate on read with an SF fallback, the custom marks stay custom, and About credits Phosphor Icons under MIT.
+
+#### Test Execution
+> **Feature File:** [MUE-279](app-shell/phosphor-icons.md)
+> **Catalog:** [app-shell/phosphor-icons.md](../feature-catalog/app-shell/phosphor-icons.md)
+
 ### MUE-263 | Main window zoom
 
 #### Description
@@ -4912,3 +4928,4 @@ Each [feature catalog](../feature-catalog/feature-catalog.md) entry names the au
 | MUE-276 | Item context menu | App shell | [MUE-276](app-shell/item-context-menu.md) |
 | MUE-277 | Chat skills | Meeting chat | [MUE-277](meeting-chat/chat-skills.md) |
 | MUE-278 | Folder browser | Meetings library | [MUE-278](meetings-library/folder-browser.md) |
+| MUE-279 | Phosphor icons | App shell | [MUE-279](app-shell/phosphor-icons.md) |

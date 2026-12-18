@@ -199,8 +199,7 @@ struct MeetingTemplatesManagerView: View {
     @ViewBuilder
     private var emptyState: some View {
         HStack(spacing: MuesliTheme.spacing8) {
-            Image(systemName: MeetingTemplates.customIconFallback)
-                .font(.system(size: rem(11)))
+            MuesliStoredIcon(symbol: MeetingTemplates.customIconFallback, size: MuesliTheme.glyphSmall)
                 .foregroundStyle(MuesliTheme.textTertiary)
             Text("No custom templates yet.")
                 .font(MuesliTheme.callout())
@@ -222,8 +221,7 @@ struct MeetingTemplatesManagerView: View {
             HStack(alignment: .top, spacing: MuesliTheme.spacing12) {
                 VStack(alignment: .leading, spacing: rem(4)) {
                     HStack(spacing: rem(6)) {
-                        Image(systemName: template.icon)
-                            .font(.system(size: rem(10)))
+                        MuesliStoredIcon(symbol: template.icon, size: MuesliTheme.glyphSmall)
                             .foregroundStyle(MuesliTheme.accentText)
                         Text(template.name)
                             .font(MuesliTheme.captionMedium())
@@ -440,8 +438,7 @@ struct MeetingTemplatesManagerView: View {
 
         VStack(alignment: .leading, spacing: MuesliTheme.spacing8) {
             HStack(spacing: MuesliTheme.spacing8) {
-                Image(systemName: draftTemplateIcon)
-                    .font(.system(size: rem(13), weight: .medium))
+                MuesliStoredIcon(symbol: draftTemplateIcon, size: MuesliTheme.glyphMedium)
                     .foregroundStyle(MuesliTheme.accentText)
                     .frame(width: rem(24), height: rem(24))
                     .background(MuesliTheme.accentSubtle)
@@ -456,8 +453,7 @@ struct MeetingTemplatesManagerView: View {
                     Button {
                         draftTemplateIcon = icon.symbolName
                     } label: {
-                        Image(systemName: icon.symbolName)
-                            .font(.system(size: rem(14), weight: .medium))
+                        MuesliStoredIcon(symbol: icon.symbolName, size: MuesliTheme.glyphMedium)
                             .foregroundStyle(
                                 draftTemplateIcon == icon.symbolName
                                     ? MuesliTheme.accentText
@@ -553,8 +549,7 @@ struct MeetingTemplatesManagerView: View {
         let isDestructive = role == .destructive
         Button(action: action) {
             HStack(spacing: rem(6)) {
-                Image(systemName: systemImage)
-                    .font(.system(size: rem(11), weight: .semibold))
+                MuesliStoredIcon(symbol: systemImage, size: MuesliTheme.glyphSmall)
                 Text(title)
                     .font(MuesliTheme.font(size: 13, weight: .medium))
                     .lineLimit(1)

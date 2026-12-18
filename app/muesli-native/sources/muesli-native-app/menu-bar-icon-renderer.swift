@@ -38,10 +38,11 @@ enum MenuBarIconRenderer {
         if choice == "muesli" {
             return makeMuesliMark()
         }
-        let config = NSImage.SymbolConfiguration(pointSize: 16, weight: .regular)
-        let image = NSImage(systemSymbolName: choice, accessibilityDescription: "\(AppIdentity.displayName)")?
-            .withSymbolConfiguration(config)
-        image?.isTemplate = true
+        if let translated = MuesliGlyphImage.image(forSFSymbol: choice, size: 18) {
+            return translated
+        }
+        let image = MuesliGlyphImage.image(symbol: choice, size: 18)
+        image.isTemplate = true
         return image
     }
 
@@ -233,10 +234,7 @@ enum MenuBarIconRenderer {
             return image
         }
 
-        let image = NSImage(
-            systemSymbolName: "waveform",
-            accessibilityDescription: "\(AppIdentity.displayName)"
-        ) ?? NSImage(size: displaySize)
+        let image = MuesliGlyphImage.image(.waveform, size: 18)
         image.size = displaySize
         image.isTemplate = true
         return image

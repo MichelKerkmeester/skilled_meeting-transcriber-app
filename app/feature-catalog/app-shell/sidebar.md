@@ -39,7 +39,7 @@ While a meeting records, the "Meetings" row carries a red dot and the time since
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/sidebar-view.swift` | Handler | line 36: SidebarView draws the expanded and collapsed sidebar and routes row selections |
+| `muesli-native/sources/muesli-native-app/sidebar-view.swift` | Handler | line 35: SidebarView draws the expanded and collapsed sidebar and routes row selections |
 | `muesli-native/sources/muesli-native-app/dashboard-root-view.swift` | Handler | Places the sidebar beside the detail content, shows the People page for the "People" row and toggles its collapsed state |
 | `muesli-native/sources/muesli-native-app/sidebar-order.swift` | Shared | Supplies the saved tab order, the drag and drop reorder modifiers, `SidebarSection` with the three headers, `SidebarShortcuts` with the View menu keys and `SidebarRowAccessory` with the count or key a row shows |
 | `muesli-native/sources/muesli-native-app/new-feature-badge.swift` | Shared | `NewFeatureBadge` draws the gray "New" tag |

@@ -28,7 +28,7 @@ struct MeetingPreparationBanner: View {
             Spacer(minLength: MuesliTheme.spacing12)
 
             Button(action: onCancel) {
-                Label("Cancel", systemImage: "xmark.circle")
+                Label { Text("Cancel") } icon: { MuesliIcon(.xCircle, size: MuesliTheme.glyphMedium) }
                     .font(MuesliTheme.caption())
                     .foregroundStyle(MuesliTheme.textSecondary)
                     .padding(.horizontal, rem(8))

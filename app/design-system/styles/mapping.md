@@ -225,7 +225,7 @@ Each rule of the Raycast `DESIGN.md` that could touch an app screen, with what m
 | Slightly positive letter spacing at large sizes | Not applied | The positive tracking is measured at 56 px hero sizes; app titles stop at 24 |
 | OpenType features `calt`, `kern`, `liga`, `ss03` | Adapted | Inter's defaults keep `calt`, `kern` and `liga`; muesli adds tabular figures for counters and leaves the `ss03` stylistic set off |
 | Geist Mono for technical micro-labels and version strings | Not applied | Code and identifiers keep the system monospaced font, as the design rules say |
-| SF Pro Text only for icon glyphs and numeric callouts | Applied as before | SF Symbols keep the system symbol font |
+| SF Pro Text only for icon glyphs and numeric callouts | Adapted | Text and numerics use Inter; glyphs are Phosphor vectors at 1.2 times the old SF frame, Bold line, Fill state and Regular display, so no SF Symbol font is drawn outside system-owned marks |
 | Icons in Mist on dark surfaces | Not applied | Icons follow the text step of the row they sit in, so a disabled or secondary row dims its icon too |
 
 ### Components
@@ -249,6 +249,7 @@ Each rule of the Raycast `DESIGN.md` that could touch an app screen, with what m
 | Settings window, as toolbar tabs | Adapted | Settings is a separate 940 by 640 point window, as Raycast's is, with a `backgroundDeep` toolbar of icon-over-label tabs on the `surfaceSelected` plate when open and the `backgroundHover` fill under the pointer, a search field on `surfacePrimary`, count badges on `surfacePrimary` with the tag chip's `listBorder` edge and an `accent` dot for a pending update. After Untitled UI Tabs (button-gray), React Aria Tabs and Radix Tabs. No new color |
 | Destructive confirmation, as stop and discard | Adapted | The discard sheet is AppKit's `NSAlert` with Cancel first on Return and the destructive button last on Command-Delete. In the panels the row leads a Delete group in `destructiveText`, apart from Stop. No new color |
 | Edge-highlight card, as a folder tile | Adapted | The folder browser's timeline tile (`FolderTile`) is the card's raised plate at the tier's radius (`cornerSmall`, `cornerMedium`, `cornerLarge`), with a white hairline at `opacitySubtle` at rest, `surfaceBorder` on hover and `borderStrong` when selected on `surfaceSelected`. Its timeline draws in white at `opacityMedium` with the newest bar in `accent`, over an axis at `opacitySubtle`. the selected name pill is `listIron`. Empty and Unfiled use a dashed edge. No new color: every value is an existing role |
+| Icons, as Phosphor glyphs | Adapted | Every changeable glyph draws a Phosphor vector at 1.2 times its old SF frame: Bold for line glyphs, Fill for state glyphs and Regular for display sizes of 24 points and up. A weak match composes a small badge glyph. Colour is the surrounding text role, never a new colour |
 | Slider, as the icon-size slider | Adapted | `MuesliSlider` keeps the stepped slider's 4 point `surfacePrimary` track, `textSecondary` fill, `textTertiary` marks and 14 point `textPrimary` thumb for a generic list of steps, with an `accentText` focus ring. No new color |
 | Inspector, as a side panel | Adapted | The shared `MuesliSidePanel` docks on `backgroundBase` behind a `surfaceBorder` hairline in a wide window and overlays on `backgroundRaised` with the panel shadow elsewhere, with a 44 point header that holds the title and a close button |
 | Selected row: a single coral highlight | Not applied | Coral means live here; a selected row sits on the `surfaceSelected` plate `#26221F`, one lighter step of the ladder, as in Raycast's list rows |
@@ -312,6 +313,7 @@ The roles the audit found missing are now named, and they carry the values the s
 | `controlHeight` | 28 | A field, a regular control and the hit target a dense row keeps |
 | `compactControlHeight` | 22 | The statline switch and other compact controls |
 | `hairline` | 1 | A one point rule; it does not follow the zoom |
-| `iconSmall`, `iconMedium`, `iconLarge` | 12, 14, 16 | Glyphs a control, row or header draws |
+| `glyphSmall`, `glyphMedium`, `glyphLarge`, `glyphDisplay` | 14, 16, 20, 32 | Phosphor glyph frames at 1.2 times the SF size they replace: rows and menus, sidebar and fields, headers, empty states |
+| `glyphWeightLine`, `glyphWeightState`, `glyphWeightDisplay` | Bold, Fill, Regular | The default line glyph, an active or selected state glyph, and the display weight for 24 points and up |
 
 Call sites move onto these roles screen by screen in later phases, where each move is a reviewed render diff. The off-scale radii and one-off sizes stay as they are until their screen's turn; that is the operator's "add few roles, snap rest" decision.

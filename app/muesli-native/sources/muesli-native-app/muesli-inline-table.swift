@@ -138,8 +138,7 @@ struct MuesliTableHeader<Key: Hashable>: View {
             Text(column.title)
                 .lineLimit(1)
             if isActive && column.isSortable {
-                Image(systemName: ascending ? "arrow.up" : "arrow.down")
-                    .font(.system(size: rem(8), weight: .bold))
+                MuesliIcon((ascending) ? .arrowUp : .arrowDown, size: MuesliTheme.glyphSmall)
                     .accessibilityHidden(true)
             }
         }
@@ -296,8 +295,7 @@ struct MuesliTableDisclosure: View {
 
     var body: some View {
         Button(action: onToggle) {
-            Image(systemName: "chevron.right")
-                .font(.system(size: rem(9), weight: .bold))
+            MuesliIcon(.caretRight, size: MuesliTheme.glyphSmall)
                 .foregroundStyle(MuesliTheme.textTertiary)
                 .rotationEffect(.degrees(isExpanded ? 90 : 0))
                 .frame(width: MuesliTableDisclosure.width, height: rem(MuesliInlineTableMetrics.cellHeight))

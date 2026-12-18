@@ -15,7 +15,7 @@ import SwiftUI
                 VStack(alignment: .leading, spacing: 12) {
                     Text("The team agreed to launch Friday after the final review. [1]")
                         .font(.system(size: 14))
-                    AIDisclosure(title: "Research activity", icon: .search, initiallyExpanded: true) {
+                    AIDisclosure(title: "Research activity", icon: .magnifyingGlass, initiallyExpanded: true) {
                         VStack(alignment: .leading, spacing: 10) {
                             AIActivityRow(title: "Search meetings", detail: "Launch planning", state: .completed)
                             AIActivityRow(title: "Check source references", state: .running)

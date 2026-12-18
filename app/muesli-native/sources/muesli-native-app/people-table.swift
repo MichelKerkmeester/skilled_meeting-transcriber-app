@@ -151,8 +151,7 @@ struct PeopleTableRow: View {
                     .foregroundStyle(MuesliTheme.textPrimary)
                     .lineLimit(1)
                     .truncationMode(.middle)
-                Image(systemName: "lock.fill")
-                    .font(.system(size: rem(9), weight: .semibold))
+                MuesliIcon(.lockSimple, size: MuesliTheme.glyphSmall, weight: .state)
                     .foregroundStyle(MuesliTheme.textTertiary)
                     .accessibilityHidden(true)
             }
@@ -180,8 +179,7 @@ struct PeopleVoiceCell: View {
         HStack(spacing: rem(6)) {
             if samples > 0 {
                 Button(action: onPlay) {
-                    Image(systemName: isPlaying ? "stop.fill" : "play.fill")
-                        .font(.system(size: rem(8), weight: .bold))
+                    MuesliIcon((isPlaying) ? .stop : .play, size: MuesliTheme.glyphSmall, weight: .state)
                         .foregroundStyle(MuesliTheme.textPrimary)
                         .frame(width: rem(20), height: rem(20))
                         .background(MuesliTheme.surfacePrimary, in: Circle())

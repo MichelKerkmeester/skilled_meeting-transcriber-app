@@ -200,8 +200,7 @@ struct ChatSkillsManagerView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: rem(14)) {
                     HStack(spacing: rem(10)) {
-                        Image(systemName: skill.icon)
-                            .font(.system(size: rem(14), weight: .medium))
+                        MuesliStoredIcon(symbol: skill.icon, size: MuesliTheme.glyphMedium)
                             .foregroundStyle(MuesliTheme.accentText)
                             .frame(width: rem(28), height: rem(28))
                             .background(MuesliTheme.surfacePrimary, in: RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall))

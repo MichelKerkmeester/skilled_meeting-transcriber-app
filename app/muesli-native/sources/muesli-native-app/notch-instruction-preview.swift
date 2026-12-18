@@ -70,7 +70,7 @@ struct NotchInstructionPreview: View {
                 VStack(spacing: 0) {
                     HStack(spacing: 0) {
                         Button { expanded.toggle() } label: {
-                            Image(systemName: modeIcon).font(.system(size: 17, weight: .medium))
+                            MuesliStoredIcon(symbol: modeIcon, size: MuesliTheme.glyphLarge)
                                 .frame(width: 110, height: 34)
                         }.help(expanded ? "Collapse instruction" : "Expand instruction")
                             .accessibilityLabel(expanded ? "Collapse instruction" : "Expand instruction")
@@ -78,7 +78,7 @@ struct NotchInstructionPreview: View {
                         HStack(spacing: 14) {
                             stateIcon
                             Button { expanded.toggle() } label: {
-                                Image(systemName: expanded ? "chevron.up" : "chevron.down")
+                                MuesliIcon(expanded ? .caretUp : .caretDown, size: MuesliTheme.glyphSmall)
                             }.accessibilityLabel(expanded ? "Collapse instruction" : "Expand instruction")
                         }.frame(width: 78, height: 34)
                     }
@@ -119,7 +119,7 @@ struct NotchInstructionPreview: View {
         } else if phase == "Working" {
             ProgressView().controlSize(.small).tint(accent).accessibilityLabel("Processing")
         } else {
-            Image(systemName: phase == "Complete" ? "circle.inset.filled" : "exclamationmark.bubble")
+            MuesliIcon(phase == "Complete" ? .record : .chatCircleDots, size: MuesliTheme.glyphSmall, weight: phase == "Complete" ? .state : .line, badge: phase == "Complete" ? .none : .warning)
                 .foregroundStyle(accent).accessibilityLabel(phase)
         }
     }
@@ -154,14 +154,14 @@ struct NotchInstructionPreview: View {
                     if let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.apple.iCal") {
                         Image(nsImage: NSWorkspace.shared.icon(forFile: url.path))
                             .resizable().frame(width: 24, height: 24)
-                    } else { Image(systemName: "calendar").foregroundStyle(accent) }
+                    } else { MuesliIcon(.calendarBlank, size: MuesliTheme.glyphMedium).foregroundStyle(accent) }
                     Text("Opening Calendar").font(MuesliTheme.fixed.callout())
                 }
             }
             if phase == "Needs approval" {
                 Divider().overlay(.white.opacity(0.1))
                 HStack {
-                    Image(systemName: "exclamationmark.bubble").foregroundStyle(accent)
+                    MuesliIcon(.chatCircleDots, size: MuesliTheme.glyphMedium, badge: .warning).foregroundStyle(accent)
                     Text(response ?? (mode == "Quill" ? "Replace selected text?" : "Create this event?"))
                         .font(MuesliTheme.fixed.callout())
                     Spacer()

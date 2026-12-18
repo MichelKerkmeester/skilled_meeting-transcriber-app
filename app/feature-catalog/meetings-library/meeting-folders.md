@@ -39,13 +39,13 @@ The Meetings page also has a Folder mode. A Date or Folder choice sits in the sc
 | `muesli-native/sources/muesli-core/dictation-store.swift` | Shared | line 5143: createFolder inserts a folder row with an optional parent |
 | `muesli-native/sources/muesli-native-app/sidebar-view.swift` | Handler | `createNewFolder` and `createNewSubfolder` create a folder and start its rename field |
 | `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | `createFolder`, `createSubfolder`, `moveMeeting` and `deleteFolder` call the store and refresh app state |
-| `muesli-native/sources/muesli-native-app/meetings-view.swift` | Handler | line 1532: folderSections lists the folders a meeting can move to and offers a new folder |
-| `muesli-native/sources/muesli-native-app/meetings-list-layout.swift` | Shared | line 922: MeetingsGrouping names the Date and Folder grouping choices and their labels |
-| `muesli-native/sources/muesli-native-app/meetings-list-layout.swift` | Shared | line 991: sections builds the day or folder sections and appends Unfiled last |
-| `muesli-native/sources/muesli-native-app/meetings-list-layout.swift` | Shared | line 1116: folderAccessoryHidden hides the folder path inside its own section and the browsed folder |
+| `muesli-native/sources/muesli-native-app/meetings-view.swift` | Handler | line 1530: folderSections lists the folders a meeting can move to and offers a new folder |
+| `muesli-native/sources/muesli-native-app/meetings-list-layout.swift` | Shared | line 921: MeetingsGrouping names the Date and Folder grouping choices and their labels |
+| `muesli-native/sources/muesli-native-app/meetings-list-layout.swift` | Shared | line 990: sections builds the day or folder sections and appends Unfiled last |
+| `muesli-native/sources/muesli-native-app/meetings-list-layout.swift` | Shared | line 1115: folderAccessoryHidden hides the folder path inside its own section and the browsed folder |
 | `muesli-native/sources/muesli-native-app/meetings-view.swift` | Handler | line 391: groupingStored remembers the Group by choice, Date by default |
-| `muesli-native/sources/muesli-native-app/meetings-view.swift` | Handler | line 1095: MuesliListSectionHeader draws one section header per folder or day section |
-| `muesli-native/sources/muesli-native-app/meetings-view.swift` | Handler | line 1349: viewActions offers Group by Date and Folder with the current choice checked |
+| `muesli-native/sources/muesli-native-app/meetings-view.swift` | Handler | line 1093: MuesliListSectionHeader draws one section header per folder or day section |
+| `muesli-native/sources/muesli-native-app/meetings-view.swift` | Handler | line 1347: viewActions offers Group by Date and Folder with the current choice checked |
 
 ### Validation And Tests
 

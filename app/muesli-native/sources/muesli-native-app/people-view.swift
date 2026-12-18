@@ -235,7 +235,7 @@ struct PeopleView: View {
                             scope = option
                         } label: {
                             if scope == option {
-                                Label(option.label, systemImage: "checkmark")
+                                Label { Text(option.label) } icon: { MuesliIcon(.check, size: MuesliTheme.glyphMedium) }
                             } else {
                                 Text(option.label)
                             }
@@ -276,8 +276,7 @@ struct PeopleView: View {
 
     private var noMatch: some View {
         VStack(spacing: MuesliTheme.spacing12) {
-            Image(systemName: "magnifyingglass")
-                .font(.system(size: rem(40), weight: .thin))
+            MuesliIcon(.magnifyingGlass, size: MuesliTheme.glyphDisplay, weight: .display)
                 .foregroundStyle(MuesliTheme.textTertiary)
             Text("No matching people")
                 .font(MuesliTheme.title3())
@@ -871,8 +870,7 @@ struct PeopleView: View {
 
     private var emptyVoices: some View {
         VStack(spacing: MuesliTheme.spacing16) {
-            Image(systemName: "person.wave.2")
-                .font(.system(size: rem(22), weight: .regular))
+            MuesliIcon(.userSound, size: MuesliTheme.glyphLarge)
                 .foregroundStyle(MuesliTheme.textSecondary)
                 .frame(width: rem(56), height: rem(56))
                 .background(MuesliTheme.backgroundBase, in: RoundedRectangle(cornerRadius: MuesliTheme.cornerLarge))
@@ -1225,8 +1223,7 @@ struct PeopleErrorLine: View {
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: MuesliTheme.spacing8) {
-            Image(systemName: "exclamationmark.triangle.fill")
-                .font(.system(size: rem(11), weight: .semibold))
+            MuesliIcon(.warning, size: MuesliTheme.glyphSmall, weight: .state)
                 .accessibilityHidden(true)
             Text(message)
                 .font(MuesliTheme.captionMedium())

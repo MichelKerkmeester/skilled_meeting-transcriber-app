@@ -24,7 +24,7 @@ struct MeetingChatScopePicker: View {
     private func bounded(_ date: Date) -> Date { min(max(Calendar.current.startOfDay(for: date), dateBounds.lowerBound), dateBounds.upperBound) }
     var body: some View {
         VStack(alignment: .leading, spacing: rem(16)) {
-            Label { Text("Meeting context") } icon: { AIIcon(.archive, size: rem(20)) }.font(MuesliTheme.title2())
+            Label { Text("Meeting context") } icon: { MuesliIcon(.archive, size: MuesliTheme.glyphLarge) }.font(MuesliTheme.title2())
             Text("Choose the meetings this conversation can search. Earlier answers keep their original sources.")
                 .font(MuesliTheme.font(.callout)).foregroundStyle(MuesliTheme.textSecondary)
             // Tinted and compact: a scope filter in a sheet whose Apply button is the primary action.

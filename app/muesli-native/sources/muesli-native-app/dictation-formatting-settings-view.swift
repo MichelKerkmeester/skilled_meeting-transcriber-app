@@ -109,8 +109,7 @@ struct DictationFormattingSettingsView: View {
                             suggestionPreferences.dismiss(suggestion.bundleID)
                             NewFeatureDiscovery.shared.markUsed(.appFormatting)
                         } label: {
-                            Image(systemName: "xmark")
-                                .font(.system(size: rem(11), weight: .medium))
+                            MuesliIcon(.x, size: MuesliTheme.glyphSmall)
                                 .foregroundStyle(MuesliTheme.textSecondary)
                                 .frame(width: rem(24), height: rem(24))
                                 .contentShape(Rectangle())

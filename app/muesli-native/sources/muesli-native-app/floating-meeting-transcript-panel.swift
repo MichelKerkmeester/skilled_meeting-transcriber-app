@@ -364,8 +364,7 @@ struct FloatingMeetingTranscriptPanelView: View {
                     .disabled(model.captureMode.isSwitching)
             }
             Button(action: onTogglePause) {
-                Image(systemName: model.isPaused ? "play.fill" : "pause.fill")
-                    .font(.system(size: 12, weight: .semibold))
+                MuesliIcon((model.isPaused) ? .play : .pause, size: MuesliTheme.glyphSmall, weight: .state)
                     .foregroundStyle(MuesliTheme.textPrimary)
                     .frame(width: 24, height: 24)
                     .contentShape(Rectangle())
@@ -374,8 +373,7 @@ struct FloatingMeetingTranscriptPanelView: View {
             .accessibilityLabel(model.isPaused ? "Resume meeting" : "Pause meeting")
             .help(model.isPaused ? "Resume meeting" : "Pause meeting")
             Button(action: onDismiss) {
-                Image(systemName: "chevron.down")
-                    .font(.system(size: 12, weight: .semibold))
+                MuesliIcon(.caretDown, size: MuesliTheme.glyphSmall)
                     .foregroundStyle(MuesliTheme.textSecondary)
                     .frame(width: 24, height: 24)
                     .contentShape(Rectangle())
@@ -383,8 +381,7 @@ struct FloatingMeetingTranscriptPanelView: View {
             .buttonStyle(.plain)
             .help("Hide live transcript")
             Button(action: copyTranscript) {
-                Image(systemName: model.didCopy ? "checkmark" : "doc.on.doc")
-                    .font(.system(size: 12, weight: .semibold))
+                MuesliIcon((model.didCopy) ? .check : .copy, size: MuesliTheme.glyphSmall)
                     .foregroundStyle(model.didCopy ? MuesliTheme.success : MuesliTheme.textSecondary)
                     .frame(width: 24, height: 24)
                     .contentShape(Rectangle())
@@ -434,8 +431,7 @@ struct FloatingMeetingTranscriptPanelView: View {
                     .lineLimit(1)
             }
             if let notice = model.captureMode.notice {
-                Image(systemName: "exclamationmark.triangle.fill")
-                    .font(.system(size: 11, weight: .semibold))
+                MuesliIcon(.warning, size: MuesliTheme.glyphSmall, weight: .state)
                     .foregroundStyle(MuesliTheme.warningText)
                     .help(notice)
                     .accessibilityLabel(notice)

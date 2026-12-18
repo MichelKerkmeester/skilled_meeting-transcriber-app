@@ -2633,6 +2633,37 @@ enum ComponentCatalog {
                     row("monospaced") { MuesliBadge(text: "MBP-14", monospaced: true) }
                 })
             },
+            gallery("phosphor-icons", "Phosphor glyphs at the four glyph sizes and three weights, with composed badges") { _ in
+                AnyView(VStack(alignment: .leading, spacing: 10) {
+                    row("sizes") {
+                        HStack(spacing: 16) {
+                            MuesliIcon(.magnifyingGlass, size: MuesliTheme.glyphSmall)
+                            MuesliIcon(.folderSimple, size: MuesliTheme.glyphMedium)
+                            MuesliIcon(.microphone, size: MuesliTheme.glyphLarge)
+                            MuesliIcon(.waveform, size: MuesliTheme.glyphDisplay, weight: .display)
+                        }
+                        .foregroundStyle(MuesliTheme.textSecondary)
+                    }
+                    row("weights") {
+                        HStack(spacing: 16) {
+                            MuesliIcon(.check, size: MuesliTheme.glyphLarge)
+                            MuesliIcon(.checkCircle, size: MuesliTheme.glyphLarge, weight: .state)
+                            MuesliIcon(.magnifyingGlass, size: MuesliTheme.glyphDisplay, weight: .display)
+                        }
+                        .foregroundStyle(MuesliTheme.textPrimary)
+                    }
+                    row("badges") {
+                        HStack(spacing: 16) {
+                            MuesliIcon(.microphone, size: MuesliTheme.glyphLarge, badge: .plus)
+                            MuesliIcon(.waveform, size: MuesliTheme.glyphLarge, badge: .warning)
+                            MuesliIcon(.folderSimple, size: MuesliTheme.glyphLarge, badge: .gear)
+                            MuesliIcon(.clock, size: MuesliTheme.glyphLarge, badge: .questionMark)
+                            MuesliIcon(.scan, size: MuesliTheme.glyphLarge, badge: .text)
+                        }
+                        .foregroundStyle(MuesliTheme.textPrimary)
+                    }
+                })
+            },
             gallery("chip", "Filter chips on and off") { _ in
                 AnyView(VStack(alignment: .leading, spacing: 10) {
                     row("on") { Button {} label: { Text("Clients").padding(.horizontal, 10).frame(minHeight: 26) }.buttonStyle(.muesli(.tinted, shape: .capsule)).muesliSelectionOutline(true, radius: 13) }

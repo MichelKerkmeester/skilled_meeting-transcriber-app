@@ -13,7 +13,7 @@ This is an initial SwiftUI adaptation, not full behavioral or API parity.
 | Sources / inline citations | AISourcePassage + AIDisclosure | Citation parsing, inline badges/popovers and grouped source container |
 | Tool / task activity | AIActivityRow + AIDisclosure | AITool now provides stateful input/output/error cards; typed rich results remain |
 | Reasoning / chain of thought | AIDisclosure + activity primitives | AIReasoning now provides request states, optional host duration and preserved manual expansion; controlled expansion remains |
-| Theme / icons | AIElementsTheme + 47 Lucide icons (33 verified Chatbot/dependency imports) | Other component categories and typography/density tokens |
+| Theme / icons | AIElementsTheme + 200 Phosphor icons in bold, fill and regular weights, with composed badges | Other component categories and typography/density tokens |
 
 Generic primitives support these patterns but do not constitute dedicated ports of each upstream component.
 
@@ -44,7 +44,7 @@ The existing message, prompt-input, and attachments adaptations are partial as d
 
 Existing conversations immediately use the current renderer: user bubbles, answer layout, copy/export icons, grouped citations and passage previews. No response regeneration or database migration is needed for those visual changes.
 
-The composer uses the new input surface and attachment chips. Type @ to open saved-meeting suggestions; the autocomplete itself remains Muesli-specific. Model/thinking selection also remains Muesli-specific with the shared Lucide icons.
+The composer uses the new input surface and attachment chips. Type @ to open saved-meeting suggestions; the autocomplete itself remains Muesli-specific. Model/thinking selection also remains Muesli-specific with the shared Phosphor icons.
 
 New requests can show reusable activity rows and summary disclosures when events are emitted. Historical conversations do not gain research traces or reasoning summaries retroactively: those events are transient in the current app. Summary content appears only if the provider returns it.
 
@@ -65,6 +65,6 @@ monospaced fonts. Font loading and licensing stay in the host app.
 
 The prompt input accepts a host-provided `focus` color (defaulting to the accent) and draws a non-hit-testing 2pt focused border. This keeps focus readable independently of action fill colors. It also accepts two additive host options: `cornerRadius` (default `24`) sets the rounded field corner and `showsFocusRing` (default `true`) turns the focused ring off for surfaces that mark focus with the caret alone. A host that passes neither keeps the original look.
 
-Attachment chips accept a host-selected Lucide icon (file text by default, image for photos). File picking, original-file bookmarks, provider preparation and persistence remain host-owned. Chips render names and removal controls without decoding image previews.
+Attachment chips accept a host-selected Phosphor icon (file text by default, image for photos). File picking, original-file bookmarks, provider preparation and persistence remain host-owned. Chips render names and removal controls without decoding image previews.
 
 `AIAttachmentPreview` supplies a vertical thumbnail/name/detail card with optional removal. The host provides bounded transient images; the component performs no loading, caching, original-file access or provider work. Sent message content is grouped vertically by the host to keep attachment cards above question text.

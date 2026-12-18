@@ -209,8 +209,7 @@ struct DictionaryView: View {
             MuesliPanelButton(title: "Filter words, \(scope)", sections: sections) {
                 ViewThatFits(in: .horizontal) {
                     if !compact { MuesliScopeChipLabel(title: scope).muesliPanelChip() }
-                    Image(systemName: "line.3.horizontal.decrease")
-                        .font(MuesliTheme.font(size: 12))
+                    MuesliIcon(.funnelSimple, size: MuesliTheme.glyphSmall)
                         .foregroundStyle(MuesliTheme.textSecondary)
                         .muesliPanelChip()
                 }
@@ -221,8 +220,7 @@ struct DictionaryView: View {
                 Button {
                     browser.query.clearFilters()
                 } label: {
-                    Image(systemName: "xmark")
-                        .font(.system(size: rem(9), weight: .bold))
+                    MuesliIcon(.x, size: MuesliTheme.glyphSmall)
                         .foregroundStyle(MuesliTheme.textSecondary)
                         .frame(width: rem(22), height: rem(22))
                         .contentShape(Rectangle())
@@ -424,8 +422,7 @@ struct DictionaryView: View {
             MuesliListSectionHeader(title: "Suggestions")
         }
         HStack(spacing: rem(10)) {
-            Image(systemName: "text.badge.checkmark")
-                .font(.system(size: rem(12), weight: .medium))
+            MuesliIcon(.listChecks, size: MuesliTheme.glyphSmall, badge: .check)
                 .foregroundStyle(MuesliTheme.textTertiary)
                 .frame(width: rem(15), height: rem(15))
                 .accessibilityHidden(true)
@@ -1269,8 +1266,7 @@ struct DictionaryTableRow: View {
             )
         case .replacement:
             HStack(spacing: 0) {
-                Image(systemName: "arrow.right")
-                    .font(.system(size: rem(9), weight: .semibold))
+                MuesliIcon(.arrowRight, size: MuesliTheme.glyphSmall)
                     .foregroundStyle(MuesliTheme.textTertiary)
                     .frame(width: DictionaryRowMetrics.arrowWidth, alignment: .leading)
                     .accessibilityHidden(true)
@@ -1416,8 +1412,7 @@ struct DictionaryTagsCell: View {
                     .help(tags.dropFirst(DictionaryListLogic.visibleTagLimit).joined(separator: ", "))
             }
             Button(action: onAdd) {
-                Image(systemName: "plus")
-                    .font(.system(size: rem(9), weight: .semibold))
+                MuesliIcon(.plus, size: MuesliTheme.glyphSmall)
                     .foregroundStyle(MuesliTheme.textSecondary)
                     .frame(width: DictionaryRowMetrics.tagPlusSize, height: DictionaryRowMetrics.tagPlusSize)
                     .background(MuesliTheme.surfacePrimary, in: RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall))
@@ -1479,8 +1474,7 @@ private struct DictionaryNewWordRow: View {
                                  onSubmit: onSubmit, onTab: { onTab(cell(.word), $0) })
         case .replacement:
             HStack(spacing: 0) {
-                Image(systemName: "arrow.right")
-                    .font(.system(size: rem(9), weight: .semibold))
+                MuesliIcon(.arrowRight, size: MuesliTheme.glyphSmall)
                     .foregroundStyle(MuesliTheme.textTertiary)
                     .frame(width: DictionaryRowMetrics.arrowWidth, alignment: .leading)
                     .accessibilityHidden(true)
@@ -1520,8 +1514,7 @@ private struct DictionarySuggestionRow: View {
 
     var body: some View {
         HStack(spacing: rem(10)) {
-            Image(systemName: "wand.and.stars")
-                .font(.system(size: rem(12), weight: .medium))
+            MuesliIcon(.magicWand, size: MuesliTheme.glyphSmall)
                 .foregroundStyle(MuesliTheme.textSecondary)
                 .frame(width: rem(15), height: rem(15))
                 .accessibilityHidden(true)
@@ -1530,8 +1523,7 @@ private struct DictionarySuggestionRow: View {
                     .font(MuesliTheme.font(size: MuesliListMetrics.titleSize))
                     .foregroundStyle(MuesliTheme.textSecondary)
                     .lineLimit(1)
-                Image(systemName: "arrow.right")
-                    .font(.system(size: rem(10), weight: .semibold))
+                MuesliIcon(.arrowRight, size: MuesliTheme.glyphSmall)
                     .foregroundStyle(MuesliTheme.textTertiary)
                     .accessibilityLabel("becomes")
                 Text(suggestion.replacement)

@@ -38,7 +38,7 @@ public struct AIDisclosure<Content: View>: View {
     }
 }
 
-/// Shared Lucide trigger matching the upstream trailing-chevron disclosures.
+/// Shared disclosure trigger matching the upstream trailing-chevron disclosures.
 struct AIElementsDisclosureStyle: DisclosureGroupStyle {
     @Environment(\.aiElementsTheme) private var theme
 
@@ -49,7 +49,7 @@ struct AIElementsDisclosureStyle: DisclosureGroupStyle {
             } label: {
                 HStack(spacing: 8) {
                     configuration.label
-                    AIIcon(.chevronDown, size: 14)
+                    AIIcon(.caretDown, size: 14)
                         .rotationEffect(.degrees(configuration.isExpanded ? 180 : 0))
                         .foregroundStyle(theme.muted)
                 }

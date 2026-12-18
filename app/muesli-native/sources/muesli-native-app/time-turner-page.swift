@@ -104,12 +104,12 @@ struct TimeTurnerPage: View {
     }
     private var dayControls: some View {
         HStack(spacing: rem(10)) {
-            Button { moveDay(-1) } label: { Image(systemName: "chevron.left") }.accessibilityLabel("Previous day")
+            Button { moveDay(-1) } label: { MuesliIcon(.caretLeft, size: MuesliTheme.glyphMedium) }.accessibilityLabel("Previous day")
                 .disabled(Calendar.current.startOfDay(for: browsingDay) <= earliestDay)
             Button { showsCalendar.toggle() } label: {
                 HStack(spacing: rem(8)) {
                     Text(appState.timeTurnerShowsRecap ? (appState.timeTurnerSelectedRecap?.dayLabel ?? dayLabel) : dayLabel)
-                    Image(systemName: "calendar")
+                    MuesliIcon(.calendarBlank, size: MuesliTheme.glyphMedium)
                 }.font(MuesliTheme.body()).frame(width: rem(160), alignment: .center)
             }
             .accessibilityLabel("Choose history date")
@@ -120,7 +120,7 @@ struct TimeTurnerPage: View {
                 }), in: earliestDay...Date(), displayedComponents: .date)
                     .datePickerStyle(.graphical).labelsHidden().padding()
             }
-            Button { moveDay(1) } label: { Image(systemName: "chevron.right") }
+            Button { moveDay(1) } label: { MuesliIcon(.caretRight, size: MuesliTheme.glyphMedium) }
                 .accessibilityLabel("Next day").disabled(Calendar.current.isDateInToday(browsingDay))
         }
         .onChange(of: appState.timeTurnerDay) { _, day in

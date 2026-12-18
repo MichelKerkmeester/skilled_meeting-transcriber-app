@@ -52,7 +52,7 @@ struct RecordingIndicatorStylePicker: View {
                             .clipShape(RoundedRectangle(cornerRadius: rem(8)))
                             .accessibilityHidden(true)
                         HStack(spacing: rem(8)) {
-                            Image(systemName: selection == style ? "largecircle.fill.circle" : "circle")
+                            MuesliIcon(selection == style ? .radioButton : .circle, size: MuesliTheme.glyphMedium, weight: selection == style ? .state : .line)
                                 .foregroundStyle(selection == style ? MuesliTheme.accentText : MuesliTheme.textSecondary)
                             Text(style.title).font(MuesliTheme.font(.headline))
                         }
@@ -136,9 +136,9 @@ struct RecordingIndicatorPreview: View {
                 } else {
                     HStack(spacing: rem(17)) {
                         if active {
-                            Image(systemName: "xmark").font(.system(size: rem(10)))
+                            MuesliIcon(.x, size: MuesliTheme.glyphSmall)
                             bars(.white)
-                            Image(systemName: "stop.fill").font(.system(size: rem(9)))
+                            MuesliIcon(.stop, size: MuesliTheme.glyphSmall, weight: .state)
                         } else { logo }
                     }
                     .foregroundStyle(.white)
@@ -163,7 +163,7 @@ struct RecordingIndicatorPreview: View {
             if active {
                 HStack(spacing: rem(8)) {
                     bars(accent).scaleEffect(0.75)
-                    Image(systemName: "xmark").font(.system(size: rem(8)))
+                    MuesliIcon(.x, size: MuesliTheme.glyphSmall)
                 }.frame(width: rem(76))
             }
         }

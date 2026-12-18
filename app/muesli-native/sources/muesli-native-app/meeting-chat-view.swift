@@ -458,12 +458,12 @@ struct MeetingChatView: View {
         if surface == .window {
             ChatHeaderIconButton(help: ChatPopoverCopy.sidebarLabel, accessibilityLabel: ChatPopoverCopy.sidebarLabel,
                                  action: { onWindowSidebarToggle?() }) {
-                AIIcon(.panelLeft, size: MuesliTheme.iconLarge)
+                MuesliIcon(.sidebarSimple, size: MuesliTheme.glyphMedium)
             }
         } else {
             ChatHeaderIconButton(help: ChatPopoverCopy.historyLabel, accessibilityLabel: ChatPopoverCopy.historyLabel,
                                  action: { showHistory.toggle() }) {
-                AIIcon(.clock, size: MuesliTheme.iconLarge)
+                MuesliIcon(.clock, size: MuesliTheme.glyphMedium)
             }
             .popover(isPresented: $showHistory) { history.frame(width: rem(280), height: rem(340)) }
         }
@@ -524,17 +524,17 @@ struct MeetingChatView: View {
         if surface == .panel {
             ChatHeaderIconButton(help: ChatPopoverCopy.openWindowLabel, accessibilityLabel: ChatPopoverCopy.openWindowLabel,
                                  action: { controller.showMeetingChatWindow() }) {
-                AIIcon(.arrowUpRight, size: MuesliTheme.iconLarge)
+                MuesliIcon(.arrowUpRight, size: MuesliTheme.glyphMedium)
             }
             if expanded {
                 ChatHeaderIconButton(help: ChatPopoverCopy.hideLabel, accessibilityLabel: ChatPopoverCopy.hideLabel,
                                      action: { expanded = false }) {
-                    AIIcon(.chevronDown, size: MuesliTheme.iconLarge)
+                    MuesliIcon(.caretDown, size: MuesliTheme.glyphMedium)
                 }
             } else if coordinator.selectedSessionID != nil {
                 ChatHeaderIconButton(help: ChatPopoverCopy.showLabel, accessibilityLabel: ChatPopoverCopy.showLabel,
                                      action: { expanded = true }) {
-                    AIIcon(.chevronUp, size: MuesliTheme.iconLarge)
+                    MuesliIcon(.caretUp, size: MuesliTheme.glyphMedium)
                 }
             }
         }
@@ -560,7 +560,7 @@ struct MeetingChatView: View {
             }
             ChatHeaderIconButton(help: ChatPopoverCopy.closeFindLabel, accessibilityLabel: ChatPopoverCopy.closeFindLabel,
                                  filled: false, action: { closeFind() }) {
-                AIIcon(.x, size: MuesliTheme.iconMedium)
+                MuesliIcon(.x, size: MuesliTheme.glyphSmall)
             }
         }
         .padding(.horizontal, metrics.headerHorizontalPadding)
@@ -925,7 +925,7 @@ struct MeetingChatView: View {
     private func mentionSuggestions(_ mention: MeetingChatMentionQuery) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack {
-                Label { Text("Attach a meeting") } icon: { AIIcon(.atSign, size: rem(16)) }.font(MuesliTheme.font(.caption).weight(.semibold))
+                Label { Text("Attach a meeting") } icon: { MuesliIcon(.at, size: MuesliTheme.glyphMedium) }.font(MuesliTheme.font(.caption).weight(.semibold))
                 Spacer()
                 Text("↑↓ Choose · ↵ Attach · Esc Close").font(MuesliTheme.font(size: 11)).foregroundStyle(MuesliTheme.textSecondary)
             }.padding(rem(12))
@@ -940,7 +940,7 @@ struct MeetingChatView: View {
                 ForEach(Array(mentionMatches.enumerated()), id: \.element.id) { index, meeting in
                     Button { attachMeeting(meeting, mention: mention) } label: {
                         HStack(spacing: rem(12)) {
-                            AIIcon(.fileText, size: rem(16)).foregroundStyle(MuesliTheme.textSecondary)
+                            MuesliIcon(.fileText, size: MuesliTheme.glyphMedium).foregroundStyle(MuesliTheme.textSecondary)
                             VStack(alignment: .leading, spacing: rem(4)) {
                                 Text(meeting.title).font(MuesliTheme.font(size: 13, weight: .medium)).lineLimit(1)
                                 Text(meeting.startDate, format: .dateTime.month(.abbreviated).day().year())
@@ -948,7 +948,7 @@ struct MeetingChatView: View {
                             }
                             Spacer()
                             if attachedMeetingIDs?.contains(meeting.id) == true {
-                                AIIcon(.check, size: rem(16)).foregroundStyle(MuesliTheme.textSecondary)
+                                MuesliIcon(.check, size: MuesliTheme.glyphMedium).foregroundStyle(MuesliTheme.textSecondary)
                             }
                         }.padding(.horizontal, rem(12)).padding(.vertical, rem(8)).contentShape(Rectangle())
                             .background(index == mentionIndex ? MuesliTheme.surfaceSelected : Color.clear)
@@ -1113,7 +1113,7 @@ struct MeetingChatView: View {
                                     }
                                 }
                                 if isActiveTurn && !coordinator.activities.isEmpty {
-                                    AIDisclosure(title: "\(coordinator.activities.count) research steps", icon: .search) {
+                                    AIDisclosure(title: "\(coordinator.activities.count) research steps", icon: .magnifyingGlass) {
                                         activityRows
                                     }
                                 }
@@ -1121,7 +1121,7 @@ struct MeetingChatView: View {
                         }
                         if isActivityTurn {
                             if !pending && !coordinator.activities.isEmpty {
-                                AIDisclosure(title: "Research · \(coordinator.activities.count) steps", icon: .search) {
+                                AIDisclosure(title: "Research · \(coordinator.activities.count) steps", icon: .magnifyingGlass) {
                                     activityRows
                                 }
                             }
@@ -1156,14 +1156,14 @@ struct MeetingChatView: View {
                                 }
                             }
                         } else if turn.state == .sourceDeleted {
-                            Label { Text(turn.error ?? "Answer removed because a source meeting was deleted") } icon: { AIIcon(.fileText, size: rem(16)) }
+                            Label { Text(turn.error ?? "Answer removed because a source meeting was deleted") } icon: { MuesliIcon(.fileText, size: MuesliTheme.glyphMedium) }
                                 .font(MuesliTheme.font(.callout)).foregroundStyle(MuesliTheme.textSecondary)
                         } else if !pending {
-                            Label { Text(turn.error ?? (turn.state == .stopped ? "Request stopped" : "Request interrupted")) } icon: { AIIcon(.circleAlert, size: rem(16)) }
+                            Label { Text(turn.error ?? (turn.state == .stopped ? "Request stopped" : "Request interrupted")) } icon: { MuesliIcon(.warningCircle, size: MuesliTheme.glyphMedium) }
                                 .font(MuesliTheme.font(.callout)).foregroundStyle(MuesliTheme.textSecondary)
                             Button {
                                 let config = requestConfig; Task { await coordinator.retry(turnID: turn.id, config: config, contextWindowTokens: modelContextWindow) }
-                            } label: { Label { Text("Try again") } icon: { AIIcon(.rotateCcw, size: rem(16)) } }.disabled(coordinator.isBusy || coordinator.isUpdatingChat)
+                            } label: { Label { Text("Try again") } icon: { MuesliIcon(.arrowCounterClockwise, size: MuesliTheme.glyphMedium) } }.disabled(coordinator.isBusy || coordinator.isUpdatingChat)
                         }
                     }
                 }
@@ -1219,8 +1219,8 @@ struct MeetingChatView: View {
                         }
                         Button("Export edited draft…") { MeetingChatExporter.export(turn: turn, session: session, useEditedDraft: true, databaseURL: coordinator.store.databaseURL) }
                     }
-                } label: { Label { Text("Export") } icon: { AIIcon(.download, size: rem(16)) } }.menuStyle(.borderlessButton).fixedSize()
-                if turn.editableDraft != nil { AIIcon(.check, size: rem(16)).help("Edited draft saved").accessibilityLabel("Edited draft saved") }
+                } label: { Label { Text("Export") } icon: { MuesliIcon(.downloadSimple, size: MuesliTheme.glyphMedium) } }.menuStyle(.borderlessButton).fixedSize()
+                if turn.editableDraft != nil { MuesliIcon(.check, size: MuesliTheme.glyphMedium).help("Edited draft saved").accessibilityLabel("Edited draft saved") }
             }.buttonStyle(.borderless).font(MuesliTheme.font(.caption)).foregroundStyle(MuesliTheme.textSecondary)
         }
     }
@@ -1580,7 +1580,7 @@ private struct MeetingChatCopyButton: View {
             Label {
                 Text(copyID == nil ? "Copy" : "Copied")
             } icon: {
-                AIIcon(copyID == nil ? .copy : .check, size: rem(16))
+                MuesliIcon(copyID == nil ? .copy : .check, size: MuesliTheme.glyphMedium)
                     .id(copyID == nil)
                     .transition(.opacity.combined(with: .scale(scale: 0.8)))
             }

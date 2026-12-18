@@ -68,7 +68,7 @@ struct InsightsShareSheet: View {
 
             if let saveErrorMessage {
                 HStack(alignment: .top, spacing: rem(10)) {
-                    Image(systemName: "exclamationmark.triangle.fill")
+                    MuesliIcon(.warning, size: MuesliTheme.glyphMedium, weight: .state)
                         .foregroundStyle(MuesliTheme.destructiveText)
                     VStack(alignment: .leading, spacing: rem(2)) {
                         Text("The image couldn’t be saved")
@@ -83,7 +83,7 @@ struct InsightsShareSheet: View {
                     Button {
                         self.saveErrorMessage = nil
                     } label: {
-                        Image(systemName: "xmark")
+                        MuesliIcon(.x, size: MuesliTheme.glyphMedium)
                             .frame(width: rem(28), height: rem(28))
                     }
                     .buttonStyle(.muesli(.quiet))
@@ -99,20 +99,20 @@ struct InsightsShareSheet: View {
                 Button {
                     copyImage()
                 } label: {
-                    Label("Copy Image", systemImage: "doc.on.doc")
+                    Label { Text("Copy Image") } icon: { MuesliIcon(.copy, size: MuesliTheme.glyphMedium) }
                 }
                 .keyboardShortcut("c", modifiers: [.command, .shift])
 
                 Button {
                     saveImage()
                 } label: {
-                    Label("Save PNG", systemImage: "arrow.down.to.line")
+                    Label { Text("Save PNG") } icon: { MuesliIcon(.arrowLineDown, size: MuesliTheme.glyphMedium) }
                 }
 
                 Button {
                     shareImage()
                 } label: {
-                    Label("Share…", systemImage: "square.and.arrow.up")
+                    Label { Text("Share…") } icon: { MuesliIcon(.export, size: MuesliTheme.glyphMedium) }
                         .font(MuesliTheme.font(size: 12, weight: .semibold))
                         .padding(.horizontal, MuesliTheme.spacing12)
                         .frame(minHeight: rem(28))
@@ -122,7 +122,7 @@ struct InsightsShareSheet: View {
                 Spacer()
 
                 if let confirmation {
-                    Label(confirmation, systemImage: "checkmark.circle.fill")
+                    Label { Text(confirmation) } icon: { MuesliIcon(.checkCircle, size: MuesliTheme.glyphMedium, weight: .state) }
                         .font(MuesliTheme.font(size: 12, weight: .medium))
                         .foregroundStyle(.secondary)
                         .transition(.opacity)

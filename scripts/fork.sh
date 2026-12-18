@@ -351,6 +351,7 @@ readonly TEST_FILTERS=(
   MeetingStopPhaseTests
   MeetingDiscardOrderTests
   MeetingStopAbandonGateTests
+  PhosphorIconTests
 )
 
 run_checkers() {

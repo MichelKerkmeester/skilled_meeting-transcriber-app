@@ -114,8 +114,7 @@ struct MeetingListItemView: View {
                         .font(MuesliTheme.caption())
                         .foregroundStyle(MuesliTheme.textTertiary)
                     HStack(spacing: rem(2)) {
-                        Image(systemName: "folder")
-                            .font(.system(size: rem(9)))
+                        MuesliIcon(.folderSimple, size: MuesliTheme.glyphSmall)
                         Text(name)
                             .font(MuesliTheme.caption())
                     }
@@ -171,8 +170,7 @@ struct MeetingListItemView: View {
     }
 
     private func relationshipIcon(_ systemName: String, help: String) -> some View {
-        Image(systemName: systemName)
-            .font(.system(size: rem(11), weight: .semibold))
+        MuesliStoredIcon(symbol: systemName, size: MuesliTheme.glyphSmall)
             .foregroundStyle(MuesliTheme.accentText)
             .frame(width: rem(28), height: rem(28))
             .help(help)
@@ -195,8 +193,7 @@ struct MeetingListItemView: View {
         Button {
             showFolderPopover.toggle()
         } label: {
-            Image(systemName: record.folderID != nil ? "folder.fill" : "folder.badge.plus")
-                .font(.system(size: rem(11)))
+            MuesliIcon((record.folderID != nil) ? .folderSimple : .folderSimplePlus, size: MuesliTheme.glyphSmall, weight: (record.folderID != nil) ? .state : .line)
                 .foregroundStyle(
                     record.folderID != nil
                         ? MuesliTheme.accentText
@@ -254,15 +251,13 @@ struct MeetingListItemView: View {
     private func folderPopoverRow(icon: String, label: String, isActive: Bool = false, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: rem(8)) {
-                Image(systemName: icon)
-                    .font(.system(size: rem(11)))
+                MuesliStoredIcon(symbol: icon, size: MuesliTheme.glyphSmall)
                     .frame(width: rem(16))
                 Text(label)
                     .font(MuesliTheme.callout())
                 Spacer()
                 if isActive {
-                    Image(systemName: "checkmark")
-                        .font(.system(size: rem(10), weight: .semibold))
+                    MuesliIcon(.check, size: MuesliTheme.glyphSmall)
                         .foregroundStyle(MuesliTheme.accentText)
                 }
             }
@@ -279,8 +274,7 @@ struct MeetingListItemView: View {
         Button {
             showDeleteConfirmation = true
         } label: {
-            Image(systemName: "trash")
-                .font(.system(size: rem(11)))
+            MuesliIcon(.trash, size: MuesliTheme.glyphSmall)
                 .foregroundStyle(isRevealed ? MuesliTheme.destructiveText : MuesliTheme.textTertiary)
                 .frame(width: rem(28), height: rem(28))
         }

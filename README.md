@@ -312,7 +312,7 @@ Based on Muesli by Pranav Hari, MIT. See [LICENSE](LICENSE), [NOTICE](NOTICE) an
 Skilled Transcriber is a fork of the open-source Muesli project by Pranav Hari, used under its MIT license. The app bundles and credits these third-party projects:
 
 - [FluidAudio](https://github.com/FluidInference/FluidAudio) by FluidInference: CoreML speech models and the vendored Qwen3 ASR code under Apache-2.0.
-- [AI Elements Swift](https://github.com/MichelKerkmeester/skilled_meeting-transcriber-app): an independent SwiftUI adaptation of Vercel AI Elements concepts under Apache-2.0, with Lucide icons under their own license.
+- [AI Elements Swift](https://github.com/MichelKerkmeester/skilled_meeting-transcriber-app): an independent SwiftUI adaptation of Vercel AI Elements concepts under Apache-2.0, with Phosphor icons under the MIT license.
 - [Hugging Face Transformers](https://github.com/huggingface/swift-transformers) and [XGrammar](https://github.com/mlc-ai/xgrammar): tokenization and constrained tool generation, with the Gemma audio evaluation port under Apache-2.0.
 - [LocalVQE](https://github.com/localai-org/LocalVQE) by localai-org: on-device acoustic echo cancellation.
 - [WhisperKit](https://github.com/argmaxinc/WhisperKit) by Argmax: Whisper inference on CoreML and the Apple Neural Engine.

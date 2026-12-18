@@ -12,9 +12,9 @@ distribution preserves that origin and license.
 
 Skilled Transcriber includes AI Elements Swift (app/ai-elements-swift), an independent
 SwiftUI adaptation of Vercel AI Elements concepts, licensed under Apache-2.0.
-It includes Lucide icons under ISC/MIT. Attribution, pinned revisions, and
-complete license notices are retained in app/ai-elements-swift/NOTICE and
-app/ai-elements-swift/licenses/.
+It includes Phosphor icons under MIT (Copyright (c) 2023 Phosphor Icons,
+@phosphor-icons/core 2.1.1). Attribution, pinned revisions, and complete license
+notices are retained in app/ai-elements-swift/NOTICE and app/ai-elements-swift/licenses/.
 
 Skilled Transcriber includes SwiftTerm v1.99.6 (https://github.com/migueldeicaza/SwiftTerm),
 the terminal view of the Agent terminal screen, licensed under the MIT License:

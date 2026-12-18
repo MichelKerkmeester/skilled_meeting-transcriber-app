@@ -53,11 +53,9 @@ struct TargetApplicationIconView: View {
                     .resizable()
                     .scaledToFit()
             } else {
-                Image(systemName: "app.dashed")
-                    .resizable()
-                    .scaledToFit()
-                    .padding(size * 0.13)
+                MuesliIcon(.selection, size: size * 0.74)
                     .foregroundStyle(MuesliTheme.textTertiary)
+                    .frame(width: size, height: size)
                     .background(MuesliTheme.surfacePrimary)
                     .clipShape(RoundedRectangle(cornerRadius: size * 0.22))
             }
@@ -97,7 +95,7 @@ struct TargetApplicationFilterMenu: View {
                 HStack {
                     Text("All apps")
                     if selection == nil {
-                        Image(systemName: "checkmark")
+                        MuesliIcon(.check, size: MuesliTheme.glyphSmall)
                     }
                 }
             }
@@ -110,7 +108,7 @@ struct TargetApplicationFilterMenu: View {
                         HStack {
                             Text(application.name)
                             if selection?.id == application.id {
-                                Image(systemName: "checkmark")
+                                MuesliIcon(.check, size: MuesliTheme.glyphSmall)
                             }
                         }
                     }
@@ -129,7 +127,7 @@ struct TargetApplicationFilterMenu: View {
                 HStack {
                     Text("All apps")
                     if selection == nil {
-                        Image(systemName: "checkmark")
+                        MuesliIcon(.check, size: MuesliTheme.glyphSmall)
                     }
                 }
             }
@@ -143,7 +141,7 @@ struct TargetApplicationFilterMenu: View {
                         HStack {
                             Text(application.name)
                             if selection?.id == application.id {
-                                Image(systemName: "checkmark")
+                                MuesliIcon(.check, size: MuesliTheme.glyphSmall)
                             }
                         }
                     }

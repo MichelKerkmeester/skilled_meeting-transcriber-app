@@ -93,8 +93,7 @@ struct MuesliSegmentedSwitch<Option: Hashable>: View {
         } label: {
             HStack(spacing: m.rem(6)) {
                 if let symbol = symbol(option) {
-                    Image(systemName: symbol)
-                        .font(.system(size: m.rem(12), weight: .semibold))
+                    MuesliStoredIcon(symbol: symbol, size: MuesliTheme.glyphSmall)
                         .accessibilityHidden(true)
                 }
                 // One weight in both states, so selecting a segment never shifts its width.

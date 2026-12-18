@@ -15,8 +15,7 @@ enum NotificationDismissButton {
         button.action = action
         button.title = ""
         // An image-only button centers the mark without a text baseline offset.
-        button.image = NSImage(systemSymbolName: "xmark", accessibilityDescription: nil)?
-            .withSymbolConfiguration(.init(pointSize: 10, weight: .medium))
+        button.image = MuesliGlyphImage.image(.x, size: 14)
         button.imagePosition = .imageOnly
         button.imageScaling = .scaleNone
         button.isBordered = false

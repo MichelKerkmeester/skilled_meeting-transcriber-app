@@ -110,9 +110,10 @@ struct MuesliTokenTierTests {
         #expect(fixed.controlHeight == 28)
         #expect(fixed.compactControlHeight == 22)
         #expect(fixed.hairline == 1)
-        #expect(fixed.iconSmall == 12)
-        #expect(fixed.iconMedium == 14)
-        #expect(fixed.iconLarge == 16)
+        #expect(fixed.glyphSmall == 14)
+        #expect(fixed.glyphMedium == 16)
+        #expect(fixed.glyphLarge == 20)
+        #expect(fixed.glyphDisplay == 32)
         #expect(MuesliTheme.fixed.controlHeight == 28)
         _ = MuesliTheme.paneTitle()
         #expect(Set(MuesliPalette.allHexes).count == MuesliPalette.allHexes.count,

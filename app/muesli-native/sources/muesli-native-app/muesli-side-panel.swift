@@ -60,7 +60,7 @@ struct MuesliSidePanel<Content: View, Footer: View>: View {
                 .accessibilityAddTraits(.isHeader)
             Spacer(minLength: 0)
             Button(action: onClose) {
-                MuesliMenuIconLabel(size: MuesliTheme.spacing32, image: Image(systemName: "xmark"))
+                MuesliMenuIconLabel(size: MuesliTheme.spacing32, icon: .x)
             }
             .buttonStyle(.plain)
             .help(closeLabel + " (esc)")

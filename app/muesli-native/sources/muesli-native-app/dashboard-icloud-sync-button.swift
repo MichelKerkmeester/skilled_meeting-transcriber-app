@@ -50,14 +50,12 @@ enum DashboardICloudSyncAction {
 struct RotatingSyncIcon: View {
     let systemName: String
     let isAnimating: Bool
-    let font: Font
+    let size: CGFloat
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var rotationDegrees = 0.0
 
     var body: some View {
-        Image(systemName: systemName)
-            .font(font)
-            .symbolRenderingMode(.hierarchical)
+        MuesliStoredIcon(symbol: systemName, size: size)
             .rotationEffect(.degrees(rotationDegrees))
             .onAppear { updateRotation(animated: false) }
             .onChange(of: isAnimating) { _, _ in updateRotation(animated: true) }

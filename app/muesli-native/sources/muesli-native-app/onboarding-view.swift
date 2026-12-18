@@ -719,8 +719,7 @@ struct OnboardingView: View {
     ) -> some View {
         Button(action: action) {
             VStack(spacing: rem(6)) {
-                Image(systemName: icon)
-                    .font(.system(size: rem(20), weight: .medium))
+                MuesliStoredIcon(symbol: icon, size: MuesliTheme.glyphLarge)
                 Text(title)
                     .font(MuesliTheme.font(size: 12, weight: .semibold))
                 Text(subtitle)
@@ -739,8 +738,7 @@ struct OnboardingView: View {
             )
             .overlay(alignment: .topLeading) {
                 if selected {
-                    Image(systemName: "checkmark.circle.fill")
-                        .font(.system(size: rem(14), weight: .semibold))
+                    MuesliIcon(.checkCircle, size: MuesliTheme.glyphMedium, weight: .state)
                         .foregroundStyle(MuesliTheme.onAccent)
                         .padding(rem(6))
                         .transition(.scale.combined(with: .opacity))
@@ -780,8 +778,7 @@ struct OnboardingView: View {
                         HStack(spacing: rem(4)) {
                             Text("Other models")
                                 .font(MuesliTheme.caption())
-                            Image(systemName: showMoreModels ? "chevron.up" : "chevron.down")
-                                .font(.system(size: rem(9), weight: .semibold))
+                            MuesliIcon((showMoreModels) ? .caretUp : .caretDown, size: MuesliTheme.glyphSmall)
                         }
                         .foregroundStyle(MuesliTheme.textTertiary)
                         .padding(.horizontal, rem(8))
@@ -883,7 +880,7 @@ struct OnboardingView: View {
                         .font(MuesliTheme.caption())
                         .foregroundStyle(incompatibilityReason == nil ? MuesliTheme.textSecondary : MuesliTheme.textTertiary)
                     if let incompatibilityReason {
-                        Label(incompatibilityReason, systemImage: "exclamationmark.triangle")
+                        Label { Text(incompatibilityReason) } icon: { MuesliIcon(.warning, size: MuesliTheme.glyphMedium) }
                             .font(MuesliTheme.caption())
                             .foregroundStyle(MuesliTheme.textTertiary)
                     }
@@ -1000,8 +997,7 @@ struct OnboardingView: View {
                         .multilineTextAlignment(.center)
                 }
 
-                Image(systemName: step.icon)
-                    .font(.system(size: rem(48), weight: .light))
+                MuesliStoredIcon(symbol: step.icon, size: MuesliTheme.glyphDisplay, weight: .display)
                     .foregroundStyle(isConfirmingGrant ? MuesliTheme.successText : MuesliTheme.accentText)
                     .frame(height: rem(64))
 
@@ -1018,8 +1014,7 @@ struct OnboardingView: View {
                 } label: {
                     HStack(spacing: rem(6)) {
                         if isConfirmingGrant {
-                            Image(systemName: "checkmark")
-                                .font(.system(size: rem(12), weight: .bold))
+                            MuesliIcon(.check, size: MuesliTheme.glyphSmall)
                         }
                         Text(permissionButtonTitle(for: step.name, isConfirmingGrant: isConfirmingGrant))
                             .font(MuesliTheme.font(size: 14, weight: .semibold))
@@ -1103,8 +1098,7 @@ struct OnboardingView: View {
                 }
             } else {
                 VStack(spacing: MuesliTheme.spacing8) {
-                    Image(systemName: "checkmark.circle.fill")
-                        .font(.system(size: rem(48)))
+                    MuesliIcon(.checkCircle, size: MuesliTheme.glyphDisplay, weight: .display)
                         .foregroundStyle(MuesliTheme.successText)
 
                     Text("All permissions granted")
@@ -1203,8 +1197,7 @@ struct OnboardingView: View {
 
     private func permissionRow(icon: String, name: String, description: String, granted: Bool, action: @escaping () -> Void) -> some View {
         HStack(spacing: MuesliTheme.spacing12) {
-            Image(systemName: icon)
-                .font(.system(size: rem(16), weight: .medium))
+            MuesliStoredIcon(symbol: icon, size: MuesliTheme.glyphLarge)
                 .foregroundStyle(MuesliTheme.accentText)
                 .frame(width: rem(28))
 
@@ -1220,8 +1213,7 @@ struct OnboardingView: View {
             Spacer()
 
             if granted {
-                Image(systemName: "checkmark.circle.fill")
-                    .font(.system(size: rem(18)))
+                MuesliIcon(.checkCircle, size: MuesliTheme.glyphLarge, weight: .state)
                     .foregroundStyle(MuesliTheme.successText)
                     .transition(.scale.combined(with: .opacity))
             } else {
@@ -1647,8 +1639,7 @@ struct OnboardingView: View {
                         }
                     } else if dictationTestResult == nil {
                         HStack(spacing: rem(6)) {
-                            Image(systemName: "keyboard")
-                                .font(.system(size: rem(14)))
+                            MuesliIcon(.keyboard, size: MuesliTheme.glyphMedium)
                             Text("\(isSelectedHotkeyToggle ? "Press" : "Hold") \(selectedHotkey.label) to start")
                                 .font(MuesliTheme.body())
                         }
@@ -1664,7 +1655,7 @@ struct OnboardingView: View {
 
                     if dictationTestResult != nil {
                         HStack(spacing: rem(6)) {
-                            Image(systemName: "checkmark.circle.fill")
+                            MuesliIcon(.checkCircle, size: MuesliTheme.glyphMedium, weight: .state)
                                 .foregroundStyle(MuesliTheme.successText)
                             Text("Dictation is working!")
                                 .font(MuesliTheme.body())
@@ -1842,7 +1833,7 @@ struct OnboardingView: View {
                     if let claudeCodeAuthStatus {
                         switch claudeCodeAuthStatus {
                         case .signedIn:
-                            Label("Claude Code is signed in and ready", systemImage: "checkmark.circle.fill")
+                            Label { Text("Claude Code is signed in and ready") } icon: { MuesliIcon(.checkCircle, size: MuesliTheme.glyphMedium, weight: .state) }
                                 .foregroundStyle(MuesliTheme.successText)
                         case .signedOut:
                             if isWaitingForClaudeCodeSignIn {
@@ -1916,8 +1907,7 @@ struct OnboardingView: View {
 
                 if appState.isOpenRouterAuthenticated || openRouterSignInDone {
                     HStack(spacing: rem(6)) {
-                        Image(systemName: "network")
-                            .font(.system(size: rem(13), weight: .semibold))
+                        MuesliIcon(.shareNetwork, size: MuesliTheme.glyphMedium)
                         Text("OpenRouter connected")
                             .font(MuesliTheme.font(size: 13, weight: .medium))
                     }
@@ -1950,8 +1940,7 @@ struct OnboardingView: View {
                         }
                     } label: {
                         HStack(spacing: rem(6)) {
-                            Image(systemName: "network")
-                                .font(.system(size: rem(13), weight: .semibold))
+                            MuesliIcon(.shareNetwork, size: MuesliTheme.glyphMedium)
                             Text("Connect OpenRouter")
                                 .font(MuesliTheme.font(size: 13, weight: .medium))
                         }

@@ -186,8 +186,7 @@ private struct SearchDictationRow: View {
             HStack(spacing: rem(2)) {
                 if record.computerUseTrace != nil, let onCopyTrace {
                     Button(action: onCopyTrace) {
-                        Image(systemName: "list.bullet.clipboard")
-                            .font(.system(size: rem(12)))
+                        MuesliIcon(.clipboardText, size: MuesliTheme.glyphSmall)
                             .foregroundStyle(MuesliTheme.textTertiary)
                             .frame(width: rem(28), height: rem(28))
                     }
@@ -196,8 +195,7 @@ private struct SearchDictationRow: View {
                 }
 
                 Button(action: onCopy) {
-                    Image(systemName: "doc.on.doc")
-                        .font(.system(size: rem(12)))
+                    MuesliIcon(.copy, size: MuesliTheme.glyphSmall)
                         .foregroundStyle(MuesliTheme.textTertiary)
                         .frame(width: rem(28), height: rem(28))
                 }

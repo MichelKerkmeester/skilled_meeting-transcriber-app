@@ -478,7 +478,7 @@ final class FloatingIndicatorController: NSObject {
         guard state == .idle, config.indicatorAnchor == .notch, let screen = NSScreen.main else { return false }
         notchIndicator.onReview = { [weak self] in self?.onReviewComputerUse?() }
         let icon = mode == .quill ? QuillIcon.image() :
-            NSImage(systemSymbolName: "cursorarrow", accessibilityDescription: "Computer use") ?? NSImage()
+            MuesliGlyphImage.image(.cursor, size: 18)
         let shown = notchIndicator.showOutcome(on: screen, outcome: outcome, instruction: instruction,
                                                message: message, icon: icon)
         if shown { prepareForNotchPresentation() }
@@ -1103,7 +1103,7 @@ final class FloatingIndicatorController: NSObject {
                 handsFree: isToggleDictation || isMeetingRecording,
                 active: state != .idle,
                 icon: instructionMode == .quill ? QuillIcon.image() :
-                    (instructionMode == .computerUse ? NSImage(systemSymbolName: "cursorarrow", accessibilityDescription: "Computer use") ?? Self.idleIndicatorIcon(config: config) : Self.idleIndicatorIcon(config: config)),
+                    (instructionMode == .computerUse ? MuesliGlyphImage.image(.cursor, size: 18) : Self.idleIndicatorIcon(config: config)),
                 accent: RecordingIndicatorPalette.accent,
                 instruction: notchInstruction, instructionStatus: instructionMode == .quill && state == .recording
                     ? "Listening…" : (instructionTranscriptText == transcribingTitle ? "Working…" : transcribingTitle),
@@ -1428,8 +1428,7 @@ final class FloatingIndicatorController: NSObject {
     }
 
     private static func idleIndicatorIcon(config: AppConfig) -> NSImage {
-        let fallback = NSImage(systemSymbolName: "waveform.badge.microphone", accessibilityDescription: nil)?
-            .withSymbolConfiguration(NSImage.SymbolConfiguration(pointSize: 15, weight: .regular)) ?? NSImage()
+        let fallback = MuesliGlyphImage.image(.waveform, size: 18, badge: .microphone)
         let newImage = MenuBarIconRenderer.make(choice: config.menuBarIcon) ?? fallback
         newImage.isTemplate = true
         return newImage
@@ -1901,8 +1900,7 @@ final class FloatingIndicatorController: NSObject {
                 button.title = ""
                 button.imagePosition = .imageOnly
             }
-            button.image = NSImage(systemSymbolName: symbol, accessibilityDescription: label)?
-                .withSymbolConfiguration(NSImage.SymbolConfiguration(pointSize: 8, weight: .semibold))
+            button.image = MuesliGlyphImage.image(symbol: symbol, size: 14)
             button.isBordered = false
             button.contentTintColor = .white
             button.toolTip = label
@@ -2696,9 +2694,7 @@ final class FloatingIndicatorController: NSObject {
         micIconView = micView
 
         // wand.and.sparkles — transcribing (animated).
-        let wandConfig = NSImage.SymbolConfiguration(pointSize: 15, weight: .regular)
-        let wandImage = NSImage(systemSymbolName: "wand.and.sparkles", accessibilityDescription: nil)?
-            .withSymbolConfiguration(wandConfig)
+        let wandImage = MuesliGlyphImage.image(.magicWand, size: 18)
         let wandView = NSImageView(image: wandImage ?? NSImage())
         wandView.contentTintColor = .white
         wandView.imageScaling = .scaleProportionallyDown

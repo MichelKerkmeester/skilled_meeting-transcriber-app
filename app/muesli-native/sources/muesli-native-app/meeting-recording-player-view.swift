@@ -360,8 +360,7 @@ private struct MeetingRecordingPlayerContent: View {
                 Button {
                     playback.toggle()
                 } label: {
-                    Image(systemName: playback.isPlaying ? "pause.fill" : "play.fill")
-                        .font(.system(size: rem(13), weight: .bold))
+                    MuesliIcon((playback.isPlaying) ? .pause : .play, size: MuesliTheme.glyphMedium, weight: .state)
                         // The play triangle sits optically centered a point to the right.
                         .offset(x: playback.isPlaying ? 0 : rem(1))
                         .frame(width: rem(MeetingPlayerLayout.playSize), height: rem(MeetingPlayerLayout.playSize))
@@ -455,8 +454,7 @@ private struct MeetingRecordingPlayerContent: View {
         Button {
             playback.skip(by: delta)
         } label: {
-            Image(systemName: name)
-                .font(.system(size: rem(13), weight: .semibold))
+            MuesliStoredIcon(symbol: name, size: MuesliTheme.glyphMedium)
                 .frame(width: rem(28), height: rem(28))
         }
         .buttonStyle(.muesli(.quiet))
@@ -472,7 +470,7 @@ private struct MeetingRecordingPlayerContent: View {
                     playback.setRate(value)
                 } label: {
                     if value == playback.rate {
-                        Label(MeetingPlaybackModel.rateLabel(value), systemImage: "checkmark")
+                        Label { Text(MeetingPlaybackModel.rateLabel(value)) } icon: { MuesliIcon(.check, size: MuesliTheme.glyphMedium) }
                     } else {
                         Text(MeetingPlaybackModel.rateLabel(value))
                     }

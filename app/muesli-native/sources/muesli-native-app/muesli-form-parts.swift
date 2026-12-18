@@ -95,10 +95,9 @@ struct MuesliCallout<Actions: View>: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: MuesliTheme.spacing8) {
-            Image(systemName: tone == .info ? "info.circle" : "lightbulb")
-                .font(.system(size: MuesliTheme.iconSmall, weight: .medium))
+            MuesliIcon((tone == .info) ? .info : .lightbulb, size: MuesliTheme.glyphSmall)
                 .foregroundStyle(MuesliTheme.textSecondary)
-                .frame(width: MuesliTheme.iconLarge, height: MuesliTheme.iconLarge)
+                .frame(width: MuesliTheme.glyphMedium, height: MuesliTheme.glyphMedium)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: MuesliTheme.spacing8) {
                 message
@@ -182,8 +181,7 @@ struct MuesliInsertTag: View {
         Button(action: onInsert) {
             HStack(spacing: rem(3)) {
                 if let symbol = tag.symbol {
-                    Image(systemName: symbol)
-                        .font(.system(size: rem(9), weight: .semibold))
+                    MuesliStoredIcon(symbol: symbol, size: MuesliTheme.glyphSmall)
                         .foregroundStyle(MuesliTheme.textTertiary)
                         .accessibilityHidden(true)
                 }

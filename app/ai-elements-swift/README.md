@@ -2,11 +2,11 @@
 
 Native SwiftUI components for AI chat interfaces, maintained by [Muesli-HQ](https://github.com/Muesli-HQ). Build conversations with Markdown answers, reasoning summaries, tool activity, model selection, attachments, and source previews.
 
-The library adapts component patterns from [Vercel AI Elements](https://github.com/vercel/ai-elements) and renders [Lucide](https://lucide.dev) artwork as SwiftUI vectors. It is an independent community project, with no affiliation with Vercel.
+The library adapts component patterns from [Vercel AI Elements](https://github.com/vercel/ai-elements) and renders [Phosphor](https://phosphoricons.com) artwork as SwiftUI vectors. It is an independent community project, with no affiliation with Vercel.
 
 - **Native UI:** SwiftUI views with no web view or JavaScript runtime.
 - **No package dependencies:** bring your own model provider, networking, and persistence.
-- **47 Lucide icons:** verified coverage of the upstream Chatbot component scope described below.
+- **200 Phosphor icons in three weights:** generated SwiftUI vectors from a pinned `@phosphor-icons/core` 2.1.1 subset.
 - **macOS 14.2+ and iOS 17+:** macOS is tested; iOS support is declared but has not been device-tested.
 
 ## Install
@@ -76,7 +76,7 @@ Your app supplies the content and state. Components do not call a model, retriev
 | Reasoning | `AIReasoning`, `AIShimmer` | Expandable provider summaries and animated status text |
 | Tools | `AITool`, `AIActivityRow` | Input/output/error disclosures and explicit execution states |
 | Sources | `AISourcePassage`, `AIDisclosure` | Passage previews and expandable content |
-| Styling | `AIElementsTheme`, `AIIcon` | Environment-based colors and native Lucide vectors |
+| Styling | `AIElementsTheme`, `AIIcon` | Environment-based colors and native Phosphor vectors |
 
 `AIPromptInput` accepts your own editor; keyboard shortcuts, sending, uploads, and mention autocomplete remain under your control. It also accepts a host `cornerRadius` and `showsFocusRing` option, defaulting to the original 24 point corner and focused ring, so a host can draw a square field with only its caret as the focus mark. Model controls use host-supplied choices and callbacks so your app can enforce provider capabilities and save preferences.
 
@@ -84,22 +84,15 @@ Your app supplies the content and state. Components do not call a model, retriev
 
 Markdown support is intentionally bounded: no full CommonMark parity, syntax highlighting, or math layout. Reasoning summaries render Markdown without active links. See [PORTING.md](PORTING.md) for component coverage and remaining work.
 
-## Icons and verified coverage
+## Icons
 
-There are **47 icons in `AIIconName`**. They include **all 33 distinct Lucide icons imported by 19 upstream Chatbot components and their recursive local component dependencies**, covering **40 source files**. The other 14 icons support additional Muesli UI.
-
-The audit covers these components:
-
-`attachments`, `chain-of-thought`, `checkpoint`, `confirmation`, `context`, `conversation`, `inline-citation`, `message`, `model-selector`, `plan`, `prompt-input`, `question`, `queue`, `reasoning`, `shimmer`, `sources`, `suggestion`, `task`, and `tool`.
-
-Local dependencies include `code-block` and imported shadcn UI primitives. The audit excludes external npm package internals, documentation examples, consumer-supplied icons, custom inline SVGs, and other component categories. Complete icon coverage for this scope does **not** mean every component has been ported.
-
-| Source | Pinned revision |
-| --- | --- |
-| [Vercel AI Elements](https://github.com/vercel/ai-elements/tree/6a9d5b1822ffb10bba4bd97175f01edd7d8651cd) | `6a9d5b1822ffb10bba4bd97175f01edd7d8651cd` |
-| [Lucide](https://github.com/lucide-icons/lucide/tree/70562c1ee1c4fdcf736fe97bc893fb8511927934) | `70562c1ee1c4fdcf736fe97bc893fb8511927934` |
-
-The [audit manifest](upstream/chat-icon-coverage.json) records inspected files, upstream import names, canonical SVG names, Swift cases, and SVG SHA-256 hashes. Aliases are resolved explicitly—for example, `CheckCircleIcon` → `.circleCheckBig`, `Loader2Icon` → `.loaderCircle`, and `XCircleIcon` → `.circleX`.
+`AIIconName` holds **200 Phosphor icons** generated from a pinned subset of
+[`@phosphor-icons/core`](https://github.com/phosphor-icons/core) 2.1.1. Every icon is
+drawn in three weights: `bold` (the default line weight), `fill` (state glyphs) and
+`regular` (display sizes of 24 points and up). `AIIconBadge` composes a small second
+glyph at the lower trailing corner for meanings Phosphor has no single glyph for.
+The artwork lives in `upstream/phosphor/{bold,fill,regular}`, with the SHA-256 of every
+file in `upstream/phosphor/manifest.json`.
 
 ### Use an icon
 
@@ -107,34 +100,27 @@ The [audit manifest](upstream/chat-icon-coverage.json) records inspected files, 
 Button {
     // Start a search.
 } label: {
-    AIIcon(.search, size: 18)
+    AIIcon(.magnifyingGlass, size: 18)
         .foregroundStyle(.secondary)
 }
 .accessibilityLabel("Search")
 ```
 
-Icons inherit foreground styling and scale from a 24-point grid. They are decorative to accessibility; label the enclosing control. Artwork is bundled as generated paths, with no runtime asset downloads or SF Symbols dependency.
+Icons are filled SwiftUI shapes on a 256 unit grid, scaled to the frame you give them,
+so they stay sharp at every zoom step. They are decorative to accessibility (pass
+`isDecorative: false` when the glyph carries meaning on its own); label the enclosing
+control. `AIIconImage.image(_:weight:size:badge:)` returns a cached template `NSImage`
+for AppKit surfaces.
 
-### Available cases
+To regenerate, edit the SVGs in `upstream/phosphor/`, update `manifest.json`, and run:
 
-| | | |
-| --- | --- | --- |
-| `archive` | `arrowDown` | `arrowLeft` |
-| `arrowRight` | `arrowUp` | `arrowUpRight` |
-| `atSign` | `book` | `bookOpen` |
-| `bookmark` | `brain` | `check` |
-| `chevronDown` | `chevronLeft` | `chevronRight` |
-| `chevronUp` | `chevronsUpDown` | `circle` |
-| `circleAlert` | `circleCheckBig` | `circleX` |
-| `clock` | `copy` | `cornerDownLeft` |
-| `cpu` | `dot` | `download` |
-| `ellipsis` | `fileText` | `globe` |
-| `image` | `loader` | `loaderCircle` |
-| `monitor` | `music2` | `panelLeft` |
-| `paperclip` | `plus` | `rotateCcw` |
-| `search` | `slidersHorizontal` | `square` |
-| `squarePen` | `trash` | `video` |
-| `wrench` | `x` | |
+```sh
+python3 scripts/generate_icons.py
+swift test
+```
+
+The generator fails on unsupported SVG elements, view boxes or commands. Keep the
+Phosphor notice intact and do not edit generated paths by hand.
 
 ## Develop and contribute
 
@@ -145,24 +131,7 @@ swift build
 swift test
 ```
 
-To add icons, place SVGs from the pinned Lucide revision in `upstream/lucide`, then regenerate and test:
-
-```sh
-python3 scripts/generate_icons.py
-swift test
-```
-
-The generator fails on unsupported SVG elements or commands. Keep upstream notices intact and avoid manually editing generated paths.
-
-To reproduce the source audit, use local checkouts at the pinned revisions:
-
-```sh
-python3 scripts/audit_chat_icons.py /path/to/ai-elements /path/to/lucide
-python3 scripts/generate_icons.py
-swift test
-```
-
-The audit updates the manifest, copies missing SVGs, and rejects existing SVGs that differ from upstream. Tests check icon geometry, audited icon availability, Markdown behavior, thinking-level selection, and reasoning-summary formatting.
+Tests check icon geometry in every weight, the composed badges, the pinned Phosphor manifest and SHA-256 hashes, Markdown behavior, thinking-level selection, and reasoning-summary formatting.
 
 Contributions should keep provider and application policy outside the UI package. For new components, document supported upstream behavior and any intentional differences, and check keyboard access and Reduce Motion behavior where applicable.
 
@@ -171,7 +140,7 @@ Contributions should keep provider and application policy outside the UI package
 Swift adaptations are licensed under [Apache-2.0](LICENSE). See [NOTICE](NOTICE) for attribution.
 
 - **Vercel AI Elements** supplies the original component patterns and interaction reference. Copyright 2023 Vercel, Inc.; [Apache-2.0 license](licenses/AI-Elements-LICENSE).
-- **Lucide Icons and Contributors** supply the icon artwork under ISC, including Feather-derived artwork under MIT, copyright Cole Bemis. See the complete [Lucide/Feather notices](licenses/Lucide-LICENSE).
+- **Phosphor Icons** (`@phosphor-icons/core` 2.1.1) supply the icon artwork under MIT, copyright (c) 2023 Phosphor Icons. See the [Phosphor notice](licenses/Phosphor-Icons-MIT.txt).
 
 Notices are also bundled in the package resources. This project is a SwiftUI adaptation with partial upstream behavior coverage, not an official Vercel release or an API-compatible replacement for the TypeScript library.
 

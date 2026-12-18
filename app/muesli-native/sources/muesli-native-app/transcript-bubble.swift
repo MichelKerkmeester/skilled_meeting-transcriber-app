@@ -75,8 +75,7 @@ struct TranscriptBubbleCopyButton: View {
 
     var body: some View {
         Button(action: copy) {
-            Image(systemName: didCopy ? "checkmark" : "doc.on.doc")
-                .font(.system(size: metrics.rem(11), weight: .semibold))
+            MuesliIcon((didCopy) ? .check : .copy, size: MuesliTheme.glyphSmall)
                 .foregroundStyle(didCopy ? MuesliTheme.successText : MuesliTheme.textSecondary)
                 .frame(width: metrics.rem(28), height: metrics.rem(28))
                 .contentShape(Rectangle())

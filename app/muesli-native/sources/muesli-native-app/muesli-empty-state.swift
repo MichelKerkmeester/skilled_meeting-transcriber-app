@@ -20,8 +20,7 @@ struct MuesliEmptyState<Action: View>: View {
 
     var body: some View {
         VStack(spacing: MuesliTheme.spacing12) {
-            Image(systemName: symbol)
-                .font(.system(size: rem(28), weight: .regular))
+            MuesliStoredIcon(symbol: symbol, size: MuesliTheme.glyphDisplay, weight: .display)
                 .foregroundStyle(MuesliTheme.textTertiary)
 
             Text(title)

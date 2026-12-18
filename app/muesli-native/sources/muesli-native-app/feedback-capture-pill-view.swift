@@ -23,7 +23,7 @@ struct FeedbackCapturePillView: View {
         HStack(spacing: 8) {
             if case .recording = state {
                 Button(action: discard) {
-                    Image(systemName: "xmark").font(.system(size: 9, weight: .semibold))
+                    MuesliIcon(.x, size: MuesliTheme.glyphSmall)
                         .frame(width: 22, height: 22).contentShape(Rectangle())
                 }
                 .accessibilityLabel("Cancel Vidshot")

@@ -114,7 +114,7 @@ struct CalendarAccessControl: View {
     var body: some View {
         VStack(spacing: rem(8)) {
             if permission.granted {
-                Label("Calendar access allowed", systemImage: "checkmark.circle.fill")
+                Label { Text("Calendar access allowed") } icon: { MuesliIcon(.checkCircle, size: MuesliTheme.glyphMedium, weight: .state) }
                     .foregroundStyle(MuesliTheme.successText)
             } else {
                 Button {

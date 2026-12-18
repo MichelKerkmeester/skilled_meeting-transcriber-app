@@ -581,8 +581,7 @@ final class MeetingNotificationController {
                 item.target = self
                 item.state = entry.isChecked ? .on : .off
                 item.representedObject = entry.mode.rawValue
-                item.image = NSImage(systemSymbolName: MeetingCaptureModeControl.symbol(for: entry.mode),
-                                     accessibilityDescription: nil)
+                item.image = MuesliGlyphImage.image(symbol: MeetingCaptureModeControl.symbol(for: entry.mode), size: 16)
                 item.toolTip = entry.mode.detail
                 menu.addItem(item)
             }
@@ -1108,29 +1107,29 @@ enum MeetingPlatform: Equatable {
                let image = NSImage(contentsOf: url) {
                 return image
             }
-            return NSImage(systemSymbolName: "video.fill", accessibilityDescription: "Zoom")
+            return MuesliGlyphImage.image(.videoCamera, weight: .state, size: 16)
         case .googleMeet:
             if let url = Bundle.main.url(forResource: "google-meet", withExtension: "png"),
                let image = NSImage(contentsOf: url) {
                 return image
             }
-            return NSImage(systemSymbolName: "video.fill", accessibilityDescription: "Google Meet")
+            return MuesliGlyphImage.image(.videoCamera, weight: .state, size: 16)
         case .teams:
             if let url = Bundle.main.url(forResource: "teams", withExtension: "png"),
                let image = NSImage(contentsOf: url) {
                 return image
             }
-            return NSImage(systemSymbolName: "person.3.fill", accessibilityDescription: "Teams")
+            return MuesliGlyphImage.image(.usersThree, weight: .state, size: 16)
         case .slack:
             if let url = Bundle.main.url(forResource: "slack", withExtension: "png"),
                let image = NSImage(contentsOf: url) {
                 return image
             }
-            return NSImage(systemSymbolName: "message.fill", accessibilityDescription: "Slack")
+            return MuesliGlyphImage.image(.chatCircle, weight: .state, size: 16)
         case .webex:
-            return NSImage(systemSymbolName: "video.fill", accessibilityDescription: "Webex")
+            return MuesliGlyphImage.image(.videoCamera, weight: .state, size: 16)
         case .facetime:
-            return NSImage(systemSymbolName: "video.fill", accessibilityDescription: "FaceTime")
+            return MuesliGlyphImage.image(.videoCamera, weight: .state, size: 16)
         }
     }
 }

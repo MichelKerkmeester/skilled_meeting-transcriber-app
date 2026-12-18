@@ -301,8 +301,7 @@ struct FeatureTourOverlay: View {
                 Spacer(minLength: MuesliTheme.spacing8)
 
                 Button(action: onDismiss) {
-                    Image(systemName: "xmark")
-                        .font(.system(size: rem(12), weight: .semibold))
+                    MuesliIcon(.x, size: MuesliTheme.glyphSmall)
                         .frame(width: rem(28), height: rem(28))
                 }
                 .buttonStyle(.muesli(.quiet))
@@ -331,7 +330,7 @@ struct FeatureTourOverlay: View {
 
                 if stepIndex > 0 {
                     Button(action: onBack) {
-                        Label("Back", systemImage: "chevron.left")
+                        Label { Text("Back") } icon: { MuesliIcon(.caretLeft, size: MuesliTheme.glyphMedium) }
                             .font(MuesliTheme.font(size: 12, weight: .semibold))
                             .padding(.horizontal, MuesliTheme.spacing12)
                             .frame(minHeight: rem(28))
@@ -340,10 +339,7 @@ struct FeatureTourOverlay: View {
                 }
 
                 Button(action: onNext) {
-                    Label(
-                        stepIndex == tour.steps.count - 1 ? "Done" : "Next",
-                        systemImage: stepIndex == tour.steps.count - 1 ? "checkmark" : "chevron.right"
-                    )
+                    Label { Text(stepIndex == tour.steps.count - 1 ? "Done" : "Next") } icon: { MuesliIcon((stepIndex == tour.steps.count - 1) ? .check : .caretRight, size: MuesliTheme.glyphMedium) }
                     .font(MuesliTheme.font(size: 12, weight: .semibold))
                     .padding(.horizontal, MuesliTheme.spacing12)
                     .frame(minHeight: rem(28))
@@ -382,7 +378,7 @@ private struct FeatureTourIconView: View {
     var body: some View {
         switch icon {
         case let .symbol(name):
-            Image(systemName: name)
+            MuesliStoredIcon(symbol: name, size: MuesliTheme.glyphLarge)
         case .quill:
             Image(nsImage: Self.quill).resizable().scaledToFit()
         case .timeTurner:
@@ -406,8 +402,7 @@ struct FeatureTourInvitationView: View {
 
             VStack(alignment: .leading, spacing: MuesliTheme.spacing20) {
                 HStack(alignment: .top, spacing: MuesliTheme.spacing12) {
-                    Image(systemName: "sparkles")
-                        .font(.system(size: rem(20), weight: .semibold))
+                    MuesliIcon(.sparkle, size: MuesliTheme.glyphLarge)
                         .foregroundStyle(MuesliTheme.accentText)
                         .frame(width: rem(26), height: rem(26))
 
@@ -423,8 +418,7 @@ struct FeatureTourInvitationView: View {
                     Spacer(minLength: MuesliTheme.spacing8)
 
                     Button(action: onSkip) {
-                        Image(systemName: "xmark")
-                            .font(.system(size: rem(12), weight: .semibold))
+                        MuesliIcon(.x, size: MuesliTheme.glyphSmall)
                             .frame(width: rem(24), height: rem(24))
                     }
                     .buttonStyle(.plain)
@@ -449,7 +443,7 @@ struct FeatureTourInvitationView: View {
                     }
                     .buttonStyle(.muesli(.secondary))
                     Button(action: onAccept) {
-                        Label("Take the Tour", systemImage: "arrow.right")
+                        Label { Text("Take the Tour") } icon: { MuesliIcon(.arrowRight, size: MuesliTheme.glyphMedium) }
                             .font(MuesliTheme.font(size: 12, weight: .semibold))
                             .padding(.horizontal, MuesliTheme.spacing12)
                             .frame(minHeight: rem(28))

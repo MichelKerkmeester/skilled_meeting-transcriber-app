@@ -103,11 +103,11 @@ struct ComputerUseQuestionView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Label("Your answer", systemImage: "questionmark.bubble")
+                Label { Text("Your answer") } icon: { MuesliIcon(.question, size: MuesliTheme.glyphSmall, badge: .chat) }
                     .font(MuesliTheme.fixed.caption()).foregroundStyle(.white.opacity(0.65))
                 Spacer()
                 if let onCollapse {
-                    Button(action: onCollapse) { Image(systemName: "chevron.up") }
+                    Button(action: onCollapse) { MuesliIcon(.caretUp, size: MuesliTheme.glyphSmall) }
                         .accessibilityLabel("Collapse question")
                 }
             }

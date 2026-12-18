@@ -489,8 +489,7 @@ struct SettingsSearchResults: View {
 /// The trailing mark of a search result that opens its page rather than carrying a control.
 struct SettingsResultChevron: View {
     var body: some View {
-        Image(systemName: "chevron.right")
-            .font(.system(size: rem(SettingsFormMetrics.resultChevronSize), weight: .semibold))
+        MuesliIcon(.caretRight, size: MuesliTheme.glyphSmall)
             .foregroundStyle(MuesliTheme.textTertiary)
             .accessibilityHidden(true)
     }

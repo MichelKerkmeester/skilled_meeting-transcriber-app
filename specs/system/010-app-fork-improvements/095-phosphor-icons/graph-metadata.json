@@ -1,0 +1,127 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/095-phosphor-icons",
+  "spec_folder": "system/010-app-fork-improvements/095-phosphor-icons",
+  "parent_id": "system/010-app-fork-improvements",
+  "children_ids": [],
+  "migrated": true,
+  "migration_source": "legacy",
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "phosphor icons",
+      "icon system",
+      "glyph tokens",
+      "composed badge",
+      "stored symbol translation",
+      "phosphor icons plan",
+      "phosphor icons tasks"
+    ],
+    "key_topics": [
+      "phosphor",
+      "icons",
+      "glyph",
+      "tokens",
+      "translation",
+      "badge",
+      "convention"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "checklist.md",
+      "goal.md",
+      "implementation-summary.md",
+      "decision.md",
+      "mapping.tsv",
+      "research/inventory.md",
+      "research/phosphor.md",
+      "scripts/done-check.sh"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "checklist.md",
+        "kind": "doc",
+        "path": "checklist.md",
+        "source": "derived"
+      },
+      {
+        "name": "goal.md",
+        "kind": "doc",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "decision.md",
+        "kind": "doc",
+        "path": "decision.md",
+        "source": "derived"
+      },
+      {
+        "name": "mapping.tsv",
+        "kind": "file",
+        "path": "mapping.tsv",
+        "source": "derived"
+      },
+      {
+        "name": "done-check.sh",
+        "kind": "script",
+        "path": "scripts/done-check.sh",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "The app drew 1003 SF Symbol uses of 256 names across 104 files plus 49 Lucide vectors of 24 drawn names. The SF glyphs were sized by font modifiers, Lucide lived in its own generator, and stored SF names in meeting templates, chat skill icons and the menu_bar_icon setting had no translation layer.",
+    "created_at": "2026-12-18T02:45:00Z",
+    "last_save_at": "2026-12-18T02:45:00Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      "research/inventory.md",
+      "research/phosphor.md"
+    ]
+  }
+}

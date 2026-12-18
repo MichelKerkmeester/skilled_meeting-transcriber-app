@@ -460,8 +460,7 @@ struct TodayOverviewBand: View {
     private var finishedDisclosure: some View {
         Button(action: onToggleFinished) {
             HStack(spacing: rem(10)) {
-                Image(systemName: "chevron.right")
-                    .font(.system(size: MuesliTheme.iconSmall, weight: .semibold))
+                MuesliIcon(.caretRight, size: MuesliTheme.glyphSmall)
                     .foregroundStyle(MuesliTheme.textTertiary)
                     .rotationEffect(.degrees(isFinishedExpanded ? 90 : 0))
                     .frame(width: rem(15), height: rem(15))

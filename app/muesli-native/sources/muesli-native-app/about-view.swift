@@ -304,10 +304,9 @@ struct AboutView: View {
     @ViewBuilder
     private func updateBannerView(_ banner: UpdateBanner) -> some View {
         HStack(alignment: .top, spacing: MuesliTheme.spacing12) {
-            Image(systemName: banner.icon)
-                .font(.system(size: MuesliTheme.iconLarge, weight: .semibold))
+            MuesliStoredIcon(symbol: banner.icon, size: MuesliTheme.glyphLarge)
                 .foregroundStyle(banner.tint)
-                .frame(width: MuesliTheme.iconLarge)
+                .frame(width: MuesliTheme.glyphLarge)
 
             VStack(alignment: .leading, spacing: MuesliTheme.spacing4) {
                 Text(banner.title)
@@ -408,8 +407,7 @@ struct AboutView: View {
         Button(action: action) {
             HStack(spacing: MuesliTheme.spacing6) {
                 if let icon {
-                    Image(systemName: icon)
-                        .font(.system(size: MuesliTheme.iconSmall))
+                    MuesliStoredIcon(symbol: icon, size: MuesliTheme.glyphSmall)
                 }
                 Text(title)
                     .font(MuesliTheme.font(size: 13, weight: .medium))

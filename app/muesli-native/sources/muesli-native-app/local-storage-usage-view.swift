@@ -35,8 +35,7 @@ struct LocalStorageUsageView: View {
                             .font(MuesliTheme.body())
                             .foregroundStyle(MuesliTheme.textPrimary)
                         if usage != nil {
-                            Image(systemName: showDetails ? "chevron.down" : "chevron.right")
-                                .font(.system(size: rem(9), weight: .semibold))
+                            MuesliIcon((showDetails) ? .caretDown : .caretRight, size: MuesliTheme.glyphSmall)
                                 .foregroundStyle(MuesliTheme.textTertiary)
                         }
                     }
@@ -53,7 +52,7 @@ struct LocalStorageUsageView: View {
                     .monospacedDigit()
                     .foregroundStyle(MuesliTheme.textSecondary)
                 Button { refreshID = UUID() } label: {
-                    Image(systemName: "arrow.clockwise").frame(width: rem(24), height: rem(24))
+                    MuesliIcon(.arrowClockwise, size: MuesliTheme.glyphMedium).frame(width: rem(24), height: rem(24))
                 }
                     .buttonStyle(.muesli(.quiet)).disabled(isScanning).help("Refresh storage usage")
                     .accessibilityLabel("Refresh storage usage")
@@ -76,13 +75,13 @@ struct LocalStorageUsageView: View {
                             if category == .feedbackCaptures {
                                 VidshotIcon().frame(width: rem(16), height: rem(16)).foregroundStyle(color).frame(width: rem(20))
                             } else {
-                                Image(systemName: icon).foregroundStyle(color).frame(width: rem(20))
+                                MuesliStoredIcon(symbol: icon, size: MuesliTheme.glyphMedium).foregroundStyle(color).frame(width: rem(20))
                             }
                             if category == .models && !usage.models.isEmpty {
                                 Button { showModels.toggle() } label: {
                                     HStack(spacing: rem(6)) {
                                         Text(title)
-                                        Image(systemName: showModels ? "chevron.down" : "chevron.right").font(MuesliTheme.textStyle(.caption2))
+                                        MuesliIcon(showModels ? .caretDown : .caretRight, size: MuesliTheme.glyphSmall)
                                     }
                                     .contentShape(Rectangle())
                                 }.buttonStyle(.plain)

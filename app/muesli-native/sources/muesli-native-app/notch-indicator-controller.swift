@@ -527,7 +527,7 @@ final class NotchIndicatorController {
         }
         guard show(on: screen, title: title, detail: message, recording: false,
                    paused: false, meeting: false, handsFree: false, active: true,
-                   icon: NSImage(systemSymbolName: "waveform", accessibilityDescription: nil) ?? NSImage(),
+                   icon: MuesliGlyphImage.image(.waveform, size: 18),
                    accent: color, instruction: message, status: kind) else { return false }
         if let duration {
             statusDismissAt = Date().addingTimeInterval(duration)
@@ -769,7 +769,7 @@ struct NotchLiveInstructionView: View {
                 if let appIcon { Image(nsImage: appIcon).resizable().frame(width: 18, height: 18) }
                 Text(appName.isEmpty ? "Instruction" : appName).font(MuesliTheme.fixed.caption()).foregroundStyle(.white.opacity(0.65))
                 Spacer()
-                Button(action: onCollapse) { Image(systemName: "chevron.up") }
+                Button(action: onCollapse) { MuesliIcon(.caretUp, size: MuesliTheme.glyphSmall) }
                     .accessibilityLabel("Collapse instruction")
             }
             ScrollView {
@@ -779,7 +779,7 @@ struct NotchLiveInstructionView: View {
             Divider()
             HStack {
                 if outcome != nil || requiresReview {
-                    Image(systemName: "exclamationmark.bubble").foregroundStyle(accent)
+                    MuesliIcon(.chatCircleDots, size: MuesliTheme.glyphSmall, badge: .warning).foregroundStyle(accent)
                 } else { ProgressView().controlSize(.small).tint(accent) }
                 Text(status).font(MuesliTheme.fixed.caption()).lineLimit(2)
                 Spacer()
@@ -788,7 +788,7 @@ struct NotchLiveInstructionView: View {
             if !requiresReview && outcome == nil {
                 ForEach(toolResults.suffix(3)) { result in
                     HStack(alignment: .top, spacing: 6) {
-                        Image(systemName: result.failed ? "exclamationmark.circle" : "checkmark.circle")
+                        MuesliIcon(result.failed ? .warningCircle : .checkCircle, size: MuesliTheme.glyphSmall)
                             .foregroundStyle(result.failed ? MuesliTheme.warningText : accent)
                             .accessibilityLabel(result.failed ? "Tool did not complete" : "Tool response")
                         Text(result.message)
@@ -872,8 +872,7 @@ private struct NotchIndicatorView: View {
             HStack(spacing: 4) {
                 if active && meeting {
                     Button(action: onCancel) {
-                        Image(systemName: "xmark")
-                            .font(.system(size: 9, weight: .semibold))
+                        MuesliIcon(.x, size: MuesliTheme.glyphSmall)
                             .frame(width: 22, height: 22)
                             .contentShape(Rectangle())
                     }
@@ -901,7 +900,7 @@ private struct NotchIndicatorView: View {
                 .help(cursorInsertionStopped ? detail : "Open \(AppIdentity.displayName) home")
                 if hasInstruction {
                     Button(action: onToggleInstruction) {
-                        Image(systemName: expanded ? "chevron.up" : "chevron.down")
+                        MuesliIcon(expanded ? .caretUp : .caretDown, size: MuesliTheme.glyphSmall)
                             .frame(width: 20, height: 22)
                     }.accessibilityLabel(expanded ? "Collapse instruction" : "Expand instruction")
                 }
@@ -920,11 +919,11 @@ private struct NotchIndicatorView: View {
                             .frame(width: waveformWidth,
                                    height: min(20, geometry.cutout.height - 8))
                     } else if paused {
-                        Image(systemName: "pause.fill")
+                        MuesliIcon(.pause, size: MuesliTheme.glyphSmall, weight: .state)
                     } else if let outcome {
-                        Image(systemName: outcome == .success ? "circle.fill" : "exclamationmark.triangle.fill")
+                        MuesliIcon(outcome == .success ? .circle : .warning, size: MuesliTheme.glyphSmall, weight: .state)
                     } else if isQuillAnswer {
-                        Image(systemName: "text.bubble")
+                        MuesliIcon(.chatCenteredText, size: MuesliTheme.glyphSmall)
                     } else if active {
                         ProgressView().controlSize(.mini).tint(Color(nsColor: accent))
                     } else {
@@ -935,16 +934,14 @@ private struct NotchIndicatorView: View {
                 .accessibilityHidden(true)
                 if active && meeting {
                     Button(action: onToggleMeetingPause) {
-                        Image(systemName: paused ? "play.fill" : "pause.fill")
-                            .font(.system(size: 10, weight: .semibold))
+                        MuesliIcon((paused) ? .play : .pause, size: MuesliTheme.glyphSmall, weight: .state)
                             .frame(width: 20, height: 22)
                             .contentShape(Rectangle())
                     }
                     .accessibilityLabel(paused ? "Resume meeting" : "Pause meeting")
                     .help(paused ? "Resume meeting" : "Pause meeting")
                     Button(action: onStopMeeting) {
-                        Image(systemName: "stop.fill")
-                            .font(.system(size: 10, weight: .semibold))
+                        MuesliIcon(.stop, size: MuesliTheme.glyphSmall, weight: .state)
                             .frame(width: 20, height: 22)
                             .contentShape(Rectangle())
                     }
@@ -953,12 +950,12 @@ private struct NotchIndicatorView: View {
                 } else if active {
                     if recording && handsFree {
                         Button(action: onStopRecording) {
-                            Image(systemName: "stop.fill").font(.system(size: 10))
+                            MuesliIcon(.stop, size: MuesliTheme.glyphSmall, weight: .state)
                                 .frame(width: 20, height: 22)
                         }.accessibilityLabel(meetingStatus == nil ? "Finish instruction recording" : "Finish dictation")
                     }
                     Button(action: onCancel) {
-                        Image(systemName: "xmark").font(.system(size: 9, weight: .semibold))
+                        MuesliIcon(.x, size: MuesliTheme.glyphSmall)
                             .frame(width: 22, height: 22)
                             .background {
                                 Circle().fill(LinearGradient(colors: [.white.opacity(0.16), .white.opacity(0.06)],

@@ -238,7 +238,7 @@ struct QuillConversationDetail: View {
                         if NSPasteboard.general.setString(turn.answer, forType: .string) { copiedTurn = turn.id }
                     } label: {
                         HStack(spacing: rem(4)) {
-                            AIIcon(copiedTurn == turn.id ? .check : .copy, size: rem(16))
+                            MuesliIcon(copiedTurn == turn.id ? .check : .copy, size: MuesliTheme.glyphMedium)
                             Text(copiedTurn == turn.id ? "Copied" : "Copy answer")
                         }
                         .font(MuesliTheme.caption())
@@ -409,7 +409,7 @@ struct PrivacyStatlineControl: View {
 
     var body: some View {
         HStack(spacing: rem(6)) {
-            Label("Privacy", systemImage: "eye.slash")
+            Label { Text("Privacy") } icon: { MuesliIcon(.eyeSlash, size: MuesliTheme.glyphMedium) }
                 .font(MuesliTheme.font(size: 12, weight: .medium))
                 .foregroundStyle(MuesliTheme.textSecondary)
             Toggle("Privacy mode", isOn: Binding(get: { appState.privateMode },
@@ -452,7 +452,7 @@ struct StatlineDateMenu<Filter: Hashable>: View {
                     HStack {
                         Text(label(filter))
                         if current == filter {
-                            Image(systemName: "checkmark")
+                            MuesliIcon(.check, size: MuesliTheme.glyphSmall)
                         }
                     }
                 }

@@ -83,7 +83,7 @@ struct AboutAcknowledgementsTests {
     private static let expectedNoticeComponents: [(row: String, acknowledgements: [String])] = [
         ("FluidAudio Qwen3 ASR", ["fluid-audio-qwen3-asr"]),
         ("AI Elements Swift", ["ai-elements-swift"]),
-        ("Lucide icons", ["lucide"]),
+        ("Phosphor icons", ["phosphor"]),
         ("Gemma audio evaluation port", ["gemma-audio-port"]),
         ("muesli-llm wrapper", ["muesli-llm-wrapper"]),
         ("WhisperKit SegmentSeeker adaptation", ["whisper-segment-seeker"]),
@@ -259,7 +259,7 @@ struct AboutAcknowledgementsTests {
             "Inter",
             "AI Elements",
             "Vercel",
-            "Lucide",
+            "Phosphor",
             "SwiftTerm",
             "LLM.swift",
             "eastriver",

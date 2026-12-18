@@ -228,8 +228,7 @@ struct DictationsView: View {
             controller.toggleVoiceNoteRecording()
         } label: {
             HStack(spacing: rem(6)) {
-                Image(systemName: isRecording ? "stop.fill" : "mic.fill")
-                    .font(.system(size: rem(11), weight: .semibold))
+                MuesliIcon((isRecording) ? .stop : .microphone, size: MuesliTheme.glyphSmall, weight: .state)
                 Text(isRecording ? "Stop Voice Note" : "Record Voice Note")
                     .font(MuesliTheme.font(size: 12, weight: .semibold))
             }
@@ -250,7 +249,7 @@ struct DictationsView: View {
                     HStack {
                         Text(filter.label)
                         if selectedFilter == filter {
-                            Image(systemName: "checkmark")
+                            MuesliIcon(.check, size: MuesliTheme.glyphSmall)
                         }
                     }
                 }
@@ -323,8 +322,7 @@ struct DictationsView: View {
     private var emptyState: some View {
         VStack(spacing: MuesliTheme.spacing12) {
             Spacer()
-            Image(systemName: isSearching ? "magnifyingglass" : "mic.badge.plus")
-                .font(.system(size: rem(40), weight: .thin))
+            MuesliIcon(isSearching ? .magnifyingGlass : .microphone, size: MuesliTheme.glyphDisplay, weight: .display, badge: isSearching ? .none : .plus)
                 .foregroundStyle(MuesliTheme.textTertiary)
             Text(isSearching ? "No matching dictations" : emptyStateTitle)
                 .font(MuesliTheme.title3())

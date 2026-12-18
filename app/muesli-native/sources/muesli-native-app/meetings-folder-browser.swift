@@ -259,8 +259,7 @@ struct MeetingThumbnail: View {
                     .frame(width: pageWidth * 0.28, height: rem(2))
                 Spacer(minLength: 0)
                 HStack(spacing: rem(4)) {
-                    Image(systemName: "waveform")
-                        .font(.system(size: rem(10), weight: .medium))
+                    MuesliIcon(.waveform, size: MuesliTheme.glyphSmall)
                         .foregroundStyle(MuesliTheme.textSecondary)
                     if width >= 52, let length = MeetingsListFormatting.shortDuration(duration) {
                         Text(length)
@@ -395,8 +394,7 @@ struct FolderSummaryDetail: View {
     @ViewBuilder
     private func newestRow(_ latest: FolderLatestMeeting) -> some View {
         let content = HStack(spacing: rem(8)) {
-            Image(systemName: "waveform")
-                .font(.system(size: rem(11), weight: .medium))
+            MuesliIcon(.waveform, size: MuesliTheme.glyphSmall)
                 .foregroundStyle(MuesliTheme.textTertiary)
                 .frame(width: rem(14))
                 .accessibilityHidden(true)
@@ -441,8 +439,7 @@ struct FolderBrowserLocationRow: View {
             chevron("chevron.right", label: "Forward", shortcut: FolderBrowserLogic.forwardShortcut,
                     enabled: canGoForward, action: onForward)
             HStack(spacing: rem(8)) {
-                Image(systemName: symbol)
-                    .font(.system(size: rem(13), weight: .medium))
+                MuesliStoredIcon(symbol: symbol, size: MuesliTheme.glyphMedium)
                     .foregroundStyle(MuesliTheme.textSecondary)
                     .frame(width: rem(16))
                     .accessibilityHidden(true)
@@ -469,8 +466,7 @@ struct FolderBrowserLocationRow: View {
     private func chevron(_ name: String, label: String, shortcut: MuesliShortcut, enabled: Bool,
                          action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Image(systemName: name)
-                .font(.system(size: rem(11), weight: .semibold))
+            MuesliStoredIcon(symbol: name, size: MuesliTheme.glyphSmall)
                 .foregroundStyle(enabled ? MuesliTheme.textPrimary : MuesliTheme.textTertiary)
                 .frame(width: rem(24), height: rem(24))
                 .contentShape(Rectangle())
@@ -494,8 +490,7 @@ struct FolderBrowserCrumbLabel: View {
 
     var body: some View {
         HStack(spacing: rem(5)) {
-            Image(systemName: crumb.symbol)
-                .font(.system(size: rem(11), weight: .medium))
+            MuesliStoredIcon(symbol: crumb.symbol, size: MuesliTheme.glyphSmall)
                 .foregroundStyle(isCurrent ? MuesliTheme.textSecondary : MuesliTheme.textTertiary)
                 .accessibilityHidden(true)
             Text(crumb.title)
@@ -503,8 +498,7 @@ struct FolderBrowserCrumbLabel: View {
                 .foregroundStyle(isCurrent ? MuesliTheme.textPrimary : MuesliTheme.textSecondary)
                 .lineLimit(1)
             if isMenuTrigger, isHovered {
-                Image(systemName: "chevron.down")
-                    .font(.system(size: rem(8), weight: .semibold))
+                MuesliIcon(.caretDown, size: MuesliTheme.glyphSmall)
                     .foregroundStyle(MuesliTheme.textTertiary)
                     .accessibilityHidden(true)
             }
@@ -535,8 +529,7 @@ struct FolderBrowserPathBar: View {
         HStack(spacing: rem(3)) {
             ForEach(Array(crumbs.enumerated()), id: \.element.id) { pair in
                 if pair.offset > 0 {
-                    Image(systemName: "chevron.right")
-                        .font(.system(size: rem(8), weight: .semibold))
+                    MuesliIcon(.caretRight, size: MuesliTheme.glyphSmall)
                         .foregroundStyle(MuesliTheme.textTertiary)
                         .accessibilityHidden(true)
                         .padding(.horizontal, rem(1))
@@ -747,14 +740,12 @@ struct FolderBrowserListRowView: View {
                 } else {
                     Color.clear.frame(width: MuesliTableDisclosure.width, height: 1)
                 }
-                Image(systemName: row.item == .unfiled ? "tray" : "folder")
-                    .font(.system(size: rem(12), weight: .medium))
+                MuesliIcon((row.item == .unfiled) ? .tray : .folderSimple, size: MuesliTheme.glyphSmall)
                     .foregroundStyle(MuesliTheme.textSecondary)
                     .frame(width: rem(16))
                     .accessibilityHidden(true)
             } else {
-                Image(systemName: "waveform")
-                    .font(.system(size: rem(11), weight: .medium))
+                MuesliIcon(.waveform, size: MuesliTheme.glyphSmall)
                     .foregroundStyle(MuesliTheme.textTertiary)
                     .frame(width: rem(16))
                     .padding(.leading, MuesliTableDisclosure.width)
@@ -805,8 +796,7 @@ struct FolderBrowserColumnRow: View {
 
     var body: some View {
         HStack(spacing: rem(8)) {
-            Image(systemName: symbol)
-                .font(.system(size: rem(12), weight: .medium))
+            MuesliStoredIcon(symbol: symbol, size: MuesliTheme.glyphSmall)
                 .foregroundStyle(MuesliTheme.textTertiary)
                 .frame(width: rem(14))
                 .accessibilityHidden(true)
@@ -824,8 +814,7 @@ struct FolderBrowserColumnRow: View {
                     .lineLimit(1)
             }
             if showsChevron {
-                Image(systemName: "chevron.right")
-                    .font(.system(size: rem(9), weight: .semibold))
+                MuesliIcon(.caretRight, size: MuesliTheme.glyphSmall)
                     .foregroundStyle(MuesliTheme.textTertiary)
                     .accessibilityHidden(true)
             }

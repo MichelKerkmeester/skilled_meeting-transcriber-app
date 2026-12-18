@@ -4492,6 +4492,22 @@ See [`app-shell/item-context-menu.md`](app-shell/item-context-menu.md) for full 
 
 ---
 
+### Phosphor icons
+
+#### Description
+
+Every changeable glyph in the app is a generated Phosphor SwiftUI vector: Bold for line glyphs, Fill for state glyphs, Regular for display sizes of 24 points and up, with composed badges for the weak matches and a read-time translation for stored SF Symbol names.
+
+#### Current Reality
+
+Added by the fork feature `phosphor-icons`. It starts at `MuesliIcon` in `muesli-icon.swift`, `AIIcon` in `ai-icon.swift` and `MuesliGlyphTranslation` in `muesli-glyph-translation.swift`.
+
+#### Source Files
+
+See [`app-shell/phosphor-icons.md`](app-shell/phosphor-icons.md) for full implementation and test file listings.
+
+---
+
 ## 18. FORK FEATURES
 
 The entries below are the fork's. Each line names the fork feature, the entry and whether the fork added or changed it.
@@ -4626,3 +4642,4 @@ The entries below are the fork's. Each line names the fork feature, the entry an
 | `chat-skills-menu` | [Chat skills](meeting-chat/chat-skills.md) | fork-added |
 | `settings-modal` | [Settings window and panes](app-shell/settings-window.md) | fork-changed |
 | `stop-and-discard` | [Discard a recording](meeting-recording/discard-recording.md) | fork-changed |
+| `phosphor-icons` | [Phosphor icons](app-shell/phosphor-icons.md) | fork-added |

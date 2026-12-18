@@ -126,17 +126,17 @@ struct ChatPopoverLayoutTests {
         #expect(view.contains("composerPlusMenu"))
     }
 
-    @Test("menu labels the borderless style bridges to AppKit draw SF Symbols, not stroked paths")
-    func borderlessMenuLabelsDrawSymbols() throws {
+    @Test("menu labels the borderless style draw Phosphor glyphs through the template image helper")
+    func borderlessMenuLabelsDrawGlyphs() throws {
         let view = try ChatPopoverTestSources.source("meeting-chat-view.swift")
         let plus = try #require(view.range(of: "private func composerPlusMenu"))
         let plusMenu = String(view[plus.lowerBound...].prefix(2_400))
-        // The plus is a 24 point button that opens the Menu panel, and its label is an SF Symbol.
+        // The plus is a 24 point button that opens the Menu panel, and its label is a Phosphor glyph.
         #expect(plusMenu.contains("ChatComposerPlusLabel(size: metrics.plusButtonSize)"))
         #expect(!plusMenu.contains("AIIcon(.plus"))
         let chrome = try ChatPopoverTestSources.source("chat-popover-chrome.swift")
-        #expect(chrome.contains("Image(systemName: \"plus\")"))
-        #expect(chrome.contains("Image(systemName: \"arrow.up\")"))
+        #expect(chrome.contains("MuesliIcon(.plus, size: MuesliTheme.glyphSmall)"))
+        #expect(chrome.contains("MuesliIcon(.arrowUp, size: MuesliTheme.glyphSmall)"))
         #expect(!chrome.contains(".opacity(canSend ? 1 : MuesliTheme.opacityMedium)"))
     }
 

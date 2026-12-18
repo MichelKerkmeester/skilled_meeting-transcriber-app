@@ -314,7 +314,7 @@ struct ModelsView: View {
             scope = category
         } label: {
             if scope == category {
-                Label(title, systemImage: "checkmark")
+                Label { Text(title) } icon: { MuesliIcon(.check, size: MuesliTheme.glyphMedium) }
             } else {
                 Text(title)
             }
@@ -395,8 +395,7 @@ struct ModelsView: View {
         return Group {
             if state.sections.isEmpty {
                 VStack(spacing: MuesliTheme.spacing12) {
-                    Image(systemName: "magnifyingglass")
-                        .font(.system(size: rem(40), weight: .thin))
+                    MuesliIcon(.magnifyingGlass, size: MuesliTheme.glyphDisplay, weight: .display)
                         .foregroundStyle(MuesliTheme.textTertiary)
                     Text("No matching models")
                         .font(MuesliTheme.title3())
@@ -1625,7 +1624,7 @@ struct ModelsView: View {
             }
 
             if let incompatibilityReason {
-                Label(incompatibilityReason, systemImage: "exclamationmark.triangle")
+                Label { Text(incompatibilityReason) } icon: { MuesliIcon(.warning, size: MuesliTheme.glyphMedium) }
                     .font(MuesliTheme.caption())
                     .foregroundStyle(MuesliTheme.textTertiary)
             }
@@ -1841,7 +1840,7 @@ struct ModelsView: View {
     @ViewBuilder
     private func modelOperationFailure(for modelID: String) -> some View {
         if let failure = appState.modelFileOperationErrors[modelID] {
-            Label(failure, systemImage: "exclamationmark.triangle")
+            Label { Text(failure) } icon: { MuesliIcon(.warning, size: MuesliTheme.glyphMedium) }
                 .font(MuesliTheme.caption())
                 .foregroundStyle(MuesliTheme.destructiveText)
                 .fixedSize(horizontal: false, vertical: true)
@@ -2058,11 +2057,11 @@ struct ModelsView: View {
             }
 
             if let incompatibilityReason {
-                Label(incompatibilityReason, systemImage: "exclamationmark.triangle")
+                Label { Text(incompatibilityReason) } icon: { MuesliIcon(.warning, size: MuesliTheme.glyphMedium) }
                     .font(MuesliTheme.caption())
                     .foregroundStyle(MuesliTheme.textTertiary)
             } else if let activationDisabledReason, isDownloaded, !isActive {
-                Label(activationDisabledReason, systemImage: "exclamationmark.lock")
+                Label { Text(activationDisabledReason) } icon: { MuesliIcon(.lockKey, size: MuesliTheme.glyphMedium, badge: .warning) }
                     .font(MuesliTheme.caption())
                     .foregroundStyle(MuesliTheme.textTertiary)
             }

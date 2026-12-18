@@ -187,6 +187,19 @@ struct UIPolishConventionTests {
         }
     }
 
+    @Test("Glyphs use the Phosphor icon components, never a new system symbol")
+    func glyphsUsePhosphorIcons() throws {
+        // System-owned glyphs stay: App Shortcuts (outside this folder), apple.logo and the
+        // translator fallback. Everything else draws a Phosphor glyph through MuesliIcon or
+        // MuesliStoredIcon, so a new SF Symbol call fails the gate.
+        let allowed: Set<String> = ["muesli-icon.swift", "muesli-theme.swift"]
+        for needle in [Needle.text("Image(systemName:"), Needle.text("NSImage(systemSymbolName:")] {
+            let hits = try Self.offenders(needle, exempt: allowed)
+                .filter { !$0.text.contains("apple.logo") }
+            report(hits)
+        }
+    }
+
     @Test("A search field never draws a focus ring: one with a magnifying glass is bare or search chrome")
     func searchFieldsDrawNoFocusRing() throws {
         // A field that searches shows focus with its caret alone. The boxed chrome strokes a

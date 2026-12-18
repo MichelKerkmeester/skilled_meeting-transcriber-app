@@ -49,7 +49,7 @@ struct InsightsView: View {
                     Group {
                         if let snapshot {
                             if let errorMessage {
-                                Label("Couldn’t refresh: \(errorMessage) Showing the previous results.", systemImage: "exclamationmark.triangle")
+                                Label { Text("Couldn’t refresh: \(errorMessage) Showing the previous results.") } icon: { MuesliIcon(.warning, size: MuesliTheme.glyphMedium) }
                                     .font(MuesliTheme.caption())
                                     .foregroundStyle(MuesliTheme.warningText)
                             }
@@ -108,7 +108,7 @@ struct InsightsView: View {
     private var headerIdentity: some View {
         HStack(spacing: rem(16)) {
             Button(action: onBack) {
-                Label(backLabel, systemImage: "chevron.left")
+                Label { Text(backLabel) } icon: { MuesliIcon(.caretLeft, size: MuesliTheme.glyphMedium) }
                     .padding(.horizontal, rem(8))
                     .frame(minHeight: rem(32))
                     .contentShape(Rectangle())
@@ -175,7 +175,7 @@ struct InsightsView: View {
                 if isRefreshing {
                     ProgressView().controlSize(MuesliTheme.controlSize(.small))
                 } else {
-                    Image(systemName: "arrow.clockwise")
+                    MuesliIcon(.arrowClockwise, size: MuesliTheme.glyphMedium)
                 }
             }
             .frame(width: rem(32), height: rem(32))
@@ -191,7 +191,7 @@ struct InsightsView: View {
         Button {
             isSharing = true
         } label: {
-            Label("Share", systemImage: "square.and.arrow.up")
+            Label { Text("Share") } icon: { MuesliIcon(.export, size: MuesliTheme.glyphMedium) }
                 .labelStyle(.titleAndIcon)
                 .font(MuesliTheme.font(size: 12, weight: .semibold))
                 .padding(.horizontal, MuesliTheme.spacing12)
@@ -555,8 +555,7 @@ struct InsightsView: View {
 
     private func errorState(_ message: String) -> some View {
         VStack(spacing: rem(16)) {
-            Image(systemName: "waveform.badge.exclamationmark")
-                .font(.system(size: rem(34), weight: .light))
+            MuesliIcon(.waveform, size: MuesliTheme.glyphDisplay, weight: .display, badge: .warning)
                 .foregroundStyle(MuesliTheme.accentText)
             Text("Insights could not be calculated")
                 .font(MuesliTheme.title3())
@@ -683,8 +682,7 @@ private struct InsightsLoadingStatus: View {
                 .foregroundStyle(InsightsPalette.secondaryText)
             }
             Spacer()
-            Image(systemName: "lock.shield.fill")
-                .font(.system(size: rem(17), weight: .medium))
+            MuesliIcon(.shieldCheck, size: MuesliTheme.glyphLarge, weight: .state)
                 .foregroundStyle(MuesliTheme.accentText)
         }
         .padding(.horizontal, rem(20))
@@ -957,7 +955,7 @@ private struct WordCloudPanel: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: rem(16)) {
-            Label(title, systemImage: icon)
+            Label { Text(title) } icon: { MuesliStoredIcon(symbol: icon, size: MuesliTheme.glyphMedium) }
                 .font(MuesliTheme.font(size: 11, weight: .medium))
                 .tracking(rem(1.5))
                 .foregroundStyle(InsightsPalette.tertiaryText)

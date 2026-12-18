@@ -42,7 +42,7 @@ struct MeetingChatCitationView: View {
     @State private var shownExcerpt: String?
     var body: some View {
         VStack(alignment: .leading, spacing: rem(12)) {
-            Label { Text(citation.kind.label) } icon: { AIIcon(.fileText, size: rem(14)) }
+            Label { Text(citation.kind.label) } icon: { MuesliIcon(.fileText, size: MuesliTheme.glyphSmall) }
                 .font(MuesliTheme.font(.caption).weight(.medium)).foregroundStyle(MuesliTheme.textSecondary)
             Text(citation.title).font(MuesliTheme.title3())
             Text("\(citation.startDate.formatted(date: .abbreviated, time: .shortened)) · \(citation.kind.label)\(citation.timestamp.map { " · \($0)" } ?? "")")
@@ -54,7 +54,7 @@ struct MeetingChatCitationView: View {
             if changed { Text("This source changed since the answer was written.").font(MuesliTheme.font(.caption)).foregroundStyle(MuesliTheme.warningText) }
             if checked && !available { Text("This source is no longer available.").font(MuesliTheme.font(.caption)) }
             Button(action: onOpen) {
-                Label { Text("Open in meeting") } icon: { AIIcon(.arrowUpRight, size: rem(14)) }
+                Label { Text("Open in meeting") } icon: { MuesliIcon(.arrowUpRight, size: MuesliTheme.glyphSmall) }
                     .font(MuesliTheme.font(size: 12, weight: .semibold))
                     .padding(.horizontal, MuesliTheme.spacing12)
                     .frame(minHeight: rem(28))
@@ -123,7 +123,7 @@ struct MeetingChatSourcesView: View {
                 ForEach(MeetingChatSourceGroup.grouped(citations)) { group in
                     VStack(alignment: .leading, spacing: rem(8)) {
                         HStack(alignment: .firstTextBaseline, spacing: rem(8)) {
-                            AIIcon(.fileText, size: rem(15)).foregroundStyle(MuesliTheme.textSecondary)
+                            MuesliIcon(.fileText, size: MuesliTheme.glyphMedium).foregroundStyle(MuesliTheme.textSecondary)
                             Text(group.title).font(MuesliTheme.font(.callout).weight(.medium)).lineLimit(2)
                             Spacer(minLength: 0)
                             Text(group.startDate, format: .dateTime.month(.abbreviated).day().year())

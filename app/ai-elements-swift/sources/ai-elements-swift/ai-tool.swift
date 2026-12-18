@@ -96,9 +96,9 @@ struct AIExecutionIndicator: View {
             switch state {
             case .pending: AIIcon(.circle, size: 14).foregroundStyle(theme.muted)
             case .running: AIIcon(.clock, size: 14).foregroundStyle(theme.accent)
-            case .completed: AIIcon(.circleCheckBig, size: 14).foregroundStyle(theme.muted)
-            case .failed: AIIcon(.circleX, size: 14).foregroundStyle(.red)
-            case .cancelled: AIIcon(.circleX, size: 14).foregroundStyle(theme.muted)
+            case .completed: AIIcon(.checkCircle, size: 14).foregroundStyle(theme.muted)
+            case .failed: AIIcon(.xCircle, size: 14).foregroundStyle(.red)
+            case .cancelled: AIIcon(.xCircle, size: 14).foregroundStyle(theme.muted)
             }
         }.frame(width: 16, height: 16)
     }

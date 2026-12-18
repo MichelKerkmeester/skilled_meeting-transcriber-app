@@ -120,7 +120,7 @@ struct ChatHeaderBar<Leading: View, ModelChip: View, Skills: View, Trailing: Vie
         HStack(spacing: metrics.headerSpacing) {
             leading
             ChatHeaderIconButton(help: "Start a new conversation", accessibilityLabel: ChatPopoverCopy.newChat, action: onNewChat) {
-                AIIcon(.squarePen, size: MuesliTheme.iconLarge)
+                MuesliIcon(.notePencil, size: MuesliTheme.glyphMedium)
             }
             .disabled(isBusy)
             VStack(alignment: .leading, spacing: metrics.titleSpacing) {
@@ -158,7 +158,7 @@ struct ChatHeaderBar<Leading: View, ModelChip: View, Skills: View, Trailing: Vie
             Spacer(minLength: metrics.rem(4))
             ChatHeaderIconButton(help: "Find in chat (⇧⌘F)", accessibilityLabel: ChatPopoverCopy.searchLabel,
                                  identifier: ChatPopoverIdentifiers.find, action: onSearch) {
-                AIIcon(.search, size: MuesliTheme.iconLarge)
+                MuesliIcon(.magnifyingGlass, size: MuesliTheme.glyphMedium)
             }
             HStack(spacing: 0) {
                 skills
@@ -169,7 +169,7 @@ struct ChatHeaderBar<Leading: View, ModelChip: View, Skills: View, Trailing: Vie
                     .accessibilityHidden(true)
                 ChatHeaderIconButton(help: ChatPopoverCopy.settingsHelp, accessibilityLabel: ChatPopoverCopy.settingsLabel,
                                      filled: settingsOpen, action: onSettings) {
-                    AIIcon(.slidersHorizontal, size: MuesliTheme.iconLarge)
+                    MuesliIcon(.slidersHorizontal, size: MuesliTheme.glyphMedium)
                 }
                 .accessibilityValue(settingsOpen ? "Open" : "Closed")
             }
@@ -193,8 +193,7 @@ struct ChatSkillsButtonLabel: View {
 
     var body: some View {
         let metrics = ChatPopoverMetrics.live
-        Image(systemName: "sparkles")
-            .font(.system(size: MuesliTheme.iconLarge))
+        MuesliIcon(.sparkle, size: MuesliTheme.glyphLarge)
             .foregroundStyle(isEnabled ? MuesliTheme.textSecondary : MuesliTheme.textTertiary)
             .frame(width: metrics.controlSize, height: metrics.controlSize)
             .background(isOpen ? MuesliTheme.surfaceSelected : (hovering && isEnabled ? MuesliTheme.backgroundHover : Color.clear),
@@ -379,8 +378,7 @@ struct ChatComposerBar<Leading: View, Editor: View>: View {
         // nothing to send keeps its arrow on the soft chip fill instead of fading the whole tile.
         if isBusy {
             Button(action: onStop) {
-                Image(systemName: "stop.fill")
-                    .font(.system(size: MuesliTheme.iconSmall, weight: .semibold))
+                MuesliIcon(.stop, size: MuesliTheme.glyphSmall, weight: .state)
                     .foregroundStyle(MuesliTheme.onAccent)
                     .frame(width: metrics.sendButtonSize, height: metrics.sendButtonSize)
                     .background(MuesliTheme.accent, in: RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium))
@@ -391,8 +389,7 @@ struct ChatComposerBar<Leading: View, Editor: View>: View {
             .accessibilityLabel(ChatPopoverCopy.stopLabel)
         } else {
             Button(action: onSend) {
-                Image(systemName: "arrow.up")
-                    .font(.system(size: MuesliTheme.iconSmall, weight: .semibold))
+                MuesliIcon(.arrowUp, size: MuesliTheme.glyphSmall)
                     .foregroundStyle(canSend ? MuesliTheme.onAccent : MuesliTheme.textTertiary)
                     .frame(width: metrics.sendButtonSize, height: metrics.sendButtonSize)
                     .background(canSend ? MuesliTheme.accent : MuesliTheme.surfacePrimary,
@@ -412,7 +409,7 @@ struct ChatComposerPlusLabel: View {
     let size: CGFloat
 
     var body: some View {
-        MuesliMenuIconLabel(size: size, image: Image(systemName: "plus"))
+        MuesliMenuIconLabel(size: size, icon: .plus)
     }
 }
 

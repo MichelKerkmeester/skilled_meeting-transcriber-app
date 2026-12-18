@@ -6,6 +6,7 @@
 // registry for right clicks and Control-clicks, one placement rule, one presenter and one
 // modifier that surfaces hand only their own item sections.
 // MARK: - 1. IMPORTS
+import AIElementsSwift
 import AppKit
 import Observation
 import SwiftUI
@@ -845,8 +846,7 @@ struct MuesliMenuButton: View {
                 Text(title)
                     .font(MuesliTheme.font(size: 12, weight: .medium))
                     .lineLimit(1)
-                Image(systemName: "chevron.down")
-                    .font(.system(size: rem(9), weight: .semibold))
+                MuesliIcon(.caretDown, size: MuesliTheme.glyphSmall)
                     .foregroundStyle(MuesliTheme.textTertiary)
                     .accessibilityHidden(true)
             }
@@ -910,8 +910,7 @@ struct MuesliMenuFieldLabel: View {
 
     var body: some View {
         HStack(spacing: MuesliTheme.spacing8) {
-            Image(systemName: glyph)
-                .font(.system(size: MuesliTheme.iconSmall, weight: .medium))
+            MuesliStoredIcon(symbol: glyph, size: MuesliTheme.glyphSmall)
                 .foregroundStyle(MuesliTheme.textSecondary)
                 .accessibilityHidden(true)
             Text(text)
@@ -920,8 +919,7 @@ struct MuesliMenuFieldLabel: View {
                 .lineLimit(1)
                 .truncationMode(.tail)
             Spacer(minLength: MuesliTheme.spacing4)
-            Image(systemName: "chevron.down")
-                .font(.system(size: rem(9), weight: .semibold))
+            MuesliIcon(.caretDown, size: MuesliTheme.glyphSmall)
                 .foregroundStyle(MuesliTheme.textTertiary)
                 .accessibilityHidden(true)
         }
@@ -947,15 +945,13 @@ struct MuesliMenuChipLabel: View {
 
     var body: some View {
         HStack(spacing: rem(3)) {
-            Image(systemName: glyph)
-                .font(.system(size: rem(9), weight: .semibold))
+            MuesliStoredIcon(symbol: glyph, size: MuesliTheme.glyphSmall)
                 .accessibilityHidden(true)
             Text(text)
                 .font(MuesliTheme.metadata())
                 .lineLimit(1)
                 .truncationMode(.tail)
-            Image(systemName: "chevron.down")
-                .font(.system(size: rem(8), weight: .semibold))
+            MuesliIcon(.caretDown, size: MuesliTheme.glyphSmall)
                 .foregroundStyle(MuesliTheme.textTertiary)
                 .accessibilityHidden(true)
         }
@@ -971,13 +967,12 @@ struct MuesliMenuChipLabel: View {
 
 struct MuesliMenuIconLabel: View {
     let size: CGFloat
-    let image: Image
+    let icon: AIIconName
     @State private var hovering = false
     @Environment(\.isEnabled) private var isEnabled
 
     var body: some View {
-        image
-            .font(.system(size: MuesliTheme.iconSmall, weight: .semibold))
+        MuesliIcon(icon, size: MuesliTheme.glyphSmall)
             .foregroundStyle(isEnabled ? MuesliTheme.textSecondary : MuesliTheme.textTertiary)
             .frame(width: size, height: size)
             .background(hovering && isEnabled ? MuesliTheme.backgroundHover : Color.clear,

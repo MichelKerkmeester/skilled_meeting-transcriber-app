@@ -585,8 +585,7 @@ struct MeetingsView: View {
     /// The quiet button at the start of the header that brings a hidden column back.
     private func columnRevealButton(width: CGFloat) -> some View {
         Button { toggleColumn(width: width) } label: {
-            Image(systemName: MeetingsColumnLogic.toggleSymbol)
-                .font(.system(size: rem(12), weight: .medium))
+            MuesliStoredIcon(symbol: MeetingsColumnLogic.toggleSymbol, size: MuesliTheme.glyphSmall)
                 .frame(width: rem(24), height: rem(24))
         }
         .buttonStyle(.muesli(.quiet))
@@ -997,7 +996,7 @@ struct MeetingsView: View {
                 appState.meetingsActivity = .meetings
                 controller.showMeetingsHome(folderID: nil)
             } label: {
-                Label("All meetings", systemImage: showsMeetings && appState.selectedFolderID == nil ? "checkmark" : "tray.full")
+                Label { Text("All meetings") } icon: { MuesliIcon((showsMeetings && appState.selectedFolderID == nil) ? .check : .tray, size: MuesliTheme.glyphMedium, weight: (showsMeetings && appState.selectedFolderID == nil) ? .line : .state) }
             }
             if !appState.folders.isEmpty {
                 Divider()
@@ -1006,8 +1005,7 @@ struct MeetingsView: View {
                         appState.meetingsActivity = .meetings
                         controller.showMeetingsHome(folderID: folder.id)
                     } label: {
-                        Label(MeetingsListLogic.folderPath(folder.id, folders: appState.folders) ?? folder.name,
-                              systemImage: showsMeetings && appState.selectedFolderID == folder.id ? "checkmark" : "folder")
+                        Label { Text(MeetingsListLogic.folderPath(folder.id, folders: appState.folders) ?? folder.name) } icon: { MuesliIcon((showsMeetings && appState.selectedFolderID == folder.id) ? .check : .folderSimple, size: MuesliTheme.glyphMedium) }
                     }
                 }
             }
@@ -1018,8 +1016,7 @@ struct MeetingsView: View {
                         Button {
                             grouping = option
                         } label: {
-                            Label("Group by \(option.label)",
-                                  systemImage: effectiveGrouping == option ? "checkmark" : option.symbol)
+                            Label { Text("Group by \(option.label)") } icon: { MuesliStoredIcon(symbol: effectiveGrouping == option ? "checkmark" : option.symbol, size: MuesliTheme.glyphMedium) }
                         }
                         .disabled(option == .folder && MeetingsListLogic.groupingUnavailable(folders: appState.folders))
                         .muesliChosenValue(effectiveGrouping == option)
@@ -1033,9 +1030,11 @@ struct MeetingsView: View {
                         appState.meetingsActivity = .meetings
                         controller.filterMeetings(origin: origin)
                     } label: {
-                        Label(origin == .all ? "All sources" : origin.label,
-                              systemImage: MeetingsListLogic.marksSource(origin, current: appState.meetingOriginFilter,
-                                                                         showsMeetings: showsMeetings) ? "checkmark" : "iphone.and.arrow.forward")
+                        Label { Text(origin == .all ? "All sources" : origin.label) } icon: {
+                            MuesliStoredIcon(symbol: MeetingsListLogic.marksSource(origin, current: appState.meetingOriginFilter,
+                                                                                   showsMeetings: showsMeetings) ? "checkmark" : "iphone.and.arrow.forward",
+                                             size: MuesliTheme.glyphMedium)
+                        }
                     }
                 }
             }
@@ -1045,8 +1044,7 @@ struct MeetingsView: View {
                     Button {
                         appState.meetingsActivity = activity
                     } label: {
-                        Label(activity.label,
-                              systemImage: appState.meetingsActivity == activity ? "checkmark" : activity.symbol)
+                        Label { Text(activity.label) } icon: { MuesliStoredIcon(symbol: appState.meetingsActivity == activity ? "checkmark" : activity.symbol, size: MuesliTheme.glyphMedium) }
                     }
                 }
             }
@@ -1054,7 +1052,7 @@ struct MeetingsView: View {
             Button {
                 chrome.showsPeople = true
             } label: {
-                Label("People", systemImage: "person.2")
+                Label { Text("People") } icon: { MuesliIcon(.users, size: MuesliTheme.glyphMedium) }
             }
         } label: {
             MuesliScopeChipLabel(title: showsMeetings
@@ -2911,7 +2909,7 @@ private struct MeetingPeopleDirectory: View {
         VStack(alignment: .leading, spacing: rem(16)) {
             if let selected {
                 Button { self.selected = nil; meetings = [] } label: {
-                    Label("People", systemImage: "chevron.left")
+                    Label { Text("People") } icon: { MuesliIcon(.caretLeft, size: MuesliTheme.glyphMedium) }
                 }.buttonStyle(.muesli(.quiet))
                 Text(selected.displayName).font(MuesliTheme.title2())
                 if let email = selected.emailAddress { Text(email).foregroundStyle(MuesliTheme.textSecondary) }
@@ -2927,7 +2925,7 @@ private struct MeetingPeopleDirectory: View {
                                     .font(MuesliTheme.caption()).foregroundStyle(MuesliTheme.textSecondary)
                             }
                             Spacer()
-                            Image(systemName: "chevron.right").foregroundStyle(MuesliTheme.textSecondary)
+                            MuesliIcon(.caretRight, size: MuesliTheme.glyphSmall).foregroundStyle(MuesliTheme.textSecondary)
                         }.padding(.horizontal, rem(12)).frame(minHeight: rem(28)).contentShape(Rectangle())
                     }.buttonStyle(.muesli(.quiet))
                 }
@@ -2941,7 +2939,7 @@ private struct MeetingPeopleDirectory: View {
                     .muesliListSearchBar(dragsWindow: false)
                 if !duplicates.isEmpty {
                     VStack(alignment: .leading, spacing: rem(8)) {
-                        Label("Possible duplicates", systemImage: "person.2.fill")
+                        Label { Text("Possible duplicates") } icon: { MuesliIcon(.users, size: MuesliTheme.glyphMedium, weight: .state) }
                             .font(MuesliTheme.headline())
                             .foregroundStyle(MuesliTheme.warningText)
                         if duplicates.count == 100 {
@@ -3012,7 +3010,7 @@ private struct MeetingPeopleDirectory: View {
                                         }
                                     }
                                     Spacer()
-                                    Image(systemName: "chevron.right").foregroundStyle(MuesliTheme.textSecondary)
+                                    MuesliIcon(.caretRight, size: MuesliTheme.glyphSmall).foregroundStyle(MuesliTheme.textSecondary)
                                 }.padding(.horizontal, rem(12)).frame(minHeight: rem(28)).contentShape(Rectangle())
                             }.buttonStyle(.muesli(.quiet))
                         }

@@ -125,7 +125,7 @@ struct MeetingParticipantsView: View {
             isPeoplePopoverPresented.toggle()
         } label: {
             HStack(spacing: rem(6)) {
-                Image(systemName: participants.isEmpty ? "person.2" : "person.2.fill")
+                MuesliIcon(.users, size: MuesliTheme.glyphMedium, weight: participants.isEmpty ? .line : .state)
 
                 if let firstParticipantName {
                     Text(firstParticipantName)
@@ -214,12 +214,12 @@ struct MeetingParticipantsView: View {
                     LazyVStack(alignment: .leading, spacing: MuesliTheme.spacing8) {
                         ForEach(suggestions) { suggestion in
                             HStack(spacing: MuesliTheme.spacing8) {
-                                    Image(systemName: "person.crop.circle")
+                                    MuesliIcon(.userCircle, size: MuesliTheme.glyphMedium)
                                         .foregroundStyle(MuesliTheme.textTertiary)
                                     Text(suggestion.name).font(MuesliTheme.callout()).lineLimit(2)
                                         .frame(maxWidth: .infinity, alignment: .leading)
                                     Button { evidenceSuggestionID = suggestion.id } label: {
-                                        Image(systemName: "info.circle")
+                                        MuesliIcon(.info, size: MuesliTheme.glyphMedium)
                                     }
                                     .buttonStyle(.plain)
                                     .help("Show supporting excerpt")
@@ -243,7 +243,7 @@ struct MeetingParticipantsView: View {
                                         }
                                     }
                                     Button { resolve(suggestion, add: false) } label: {
-                                        Image(systemName: "xmark").frame(width: rem(24), height: rem(24))
+                                        MuesliIcon(.x, size: MuesliTheme.glyphMedium).frame(width: rem(24), height: rem(24))
                                     }
                                     .buttonStyle(.plain)
                                     .help("Dismiss suggestion")
@@ -275,25 +275,24 @@ struct MeetingParticipantsView: View {
                     isManualPersonPresented = true
                 }
             } label: {
-                Label("Enter a name…", systemImage: "person.badge.plus")
+                Label { Text("Enter a name…") } icon: { MuesliIcon(.userPlus, size: MuesliTheme.glyphMedium) }
             }
             Button {
                 chooseExistingContact()
             } label: {
-                Label("Choose from Contacts…", systemImage: "person.crop.circle.badge.plus")
+                Label { Text("Choose from Contacts…") } icon: { MuesliIcon(.userCirclePlus, size: MuesliTheme.glyphMedium) }
             }
 
             Button {
                 createNewContact()
             } label: {
-                Label("Create New Contact…", systemImage: "person.badge.plus")
+                Label { Text("Create New Contact…") } icon: { MuesliIcon(.userPlus, size: MuesliTheme.glyphMedium) }
             }
         } label: {
             HStack(spacing: rem(6)) {
-                Image(systemName: "person.badge.plus")
+                MuesliIcon(.userPlus, size: MuesliTheme.glyphSmall)
                 Text("Add person")
-                Image(systemName: "chevron.down")
-                    .font(.system(size: rem(8), weight: .semibold))
+                MuesliIcon(.caretDown, size: MuesliTheme.glyphSmall)
             }
             .font(MuesliTheme.caption())
             .foregroundStyle(MuesliTheme.textSecondary)
@@ -317,8 +316,7 @@ struct MeetingParticipantsView: View {
             emailAddress: participant.emailAddress
         )
         return HStack(spacing: MuesliTheme.spacing8) {
-            Image(systemName: "person.crop.circle.fill")
-                .font(.system(size: rem(18)))
+            MuesliIcon(.userCircle, size: MuesliTheme.glyphLarge, weight: .state)
                 .foregroundStyle(MuesliTheme.textTertiary)
 
             VStack(alignment: .leading, spacing: rem(1)) {
@@ -336,8 +334,7 @@ struct MeetingParticipantsView: View {
             Button {
                 remove(participant)
             } label: {
-                Image(systemName: "xmark")
-                    .font(.system(size: rem(9), weight: .bold))
+                MuesliIcon(.x, size: MuesliTheme.glyphSmall)
                     .frame(width: rem(28), height: rem(28))
             }
             .buttonStyle(.muesli(.quiet))

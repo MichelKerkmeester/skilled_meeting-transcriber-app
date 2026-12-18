@@ -137,8 +137,7 @@ struct MuesliToolbarTabButton<ID: Hashable>: View {
     var body: some View {
         Button(action: action) {
             VStack(spacing: rem(MuesliToolbarTabsMetrics.iconLabelSpacing)) {
-                Image(systemName: tab.symbol)
-                    .font(.system(size: rem(MuesliToolbarTabsMetrics.iconSize), weight: .medium))
+                MuesliStoredIcon(symbol: tab.symbol, size: MuesliTheme.glyphMedium)
                     .frame(height: rem(MuesliToolbarTabsMetrics.iconSize + MuesliToolbarTabsMetrics.iconRowExtra))
                     .overlay(alignment: .topTrailing) { badge }
                     .accessibilityHidden(true)

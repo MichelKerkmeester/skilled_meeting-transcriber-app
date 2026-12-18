@@ -75,7 +75,7 @@ struct FeedbackCaptureView: View {
                 if let selected {
                     if let onBack {
                         Button(action: onBack) {
-                            Label(backLabel, systemImage: "chevron.left")
+                            Label { Text(backLabel) } icon: { MuesliIcon(.caretLeft, size: MuesliTheme.glyphMedium) }
                                 .padding(.horizontal, rem(8))
                                 .frame(minHeight: rem(32))
                                 .contentShape(Rectangle())
@@ -163,7 +163,7 @@ struct FeedbackCaptureView: View {
                                             if let image = frames[frame.file] {
                                                 Image(nsImage: image).resizable().scaledToFit().frame(width: rem(220))
                                                     .accessibilityLabel("Frame \(frame.index)")
-                                            } else { Label("Frame unavailable", systemImage: "photo").frame(width: rem(220)) }
+                                            } else { Label { Text("Frame unavailable") } icon: { MuesliIcon(.image, size: MuesliTheme.glyphMedium) }.frame(width: rem(220)) }
                                             VStack(alignment: .leading, spacing: rem(6)) {
                                                 Text(String(format: "#%d · %d:%02d", frame.index, frame.t / 60_000, (frame.t / 1000) % 60)).font(MuesliTheme.font(size: 15, weight: .semibold))
                                                 Text(frame.said.isEmpty ? "No narration for this frame" : frame.said)
@@ -255,16 +255,16 @@ struct FeedbackCaptureView: View {
         }
     }
     @ViewBuilder private func copyButtons(_ selected: FeedbackCaptureRecord) -> some View {
-        Button { copy(selected.id) } label: { Label("Context", systemImage: "doc.on.clipboard") }
+        Button { copy(selected.id) } label: { Label { Text("Context") } icon: { MuesliIcon(.clipboardText, size: MuesliTheme.glyphMedium) } }
             .accessibilityLabel("Copy context")
             .disabled(loading || activeWriter || !summaryAvailable)
-        Button { copy(selected.id, imageOnly: true) } label: { Label("Image", systemImage: "doc.on.clipboard") }
+        Button { copy(selected.id, imageOnly: true) } label: { Label { Text("Image") } icon: { MuesliIcon(.clipboardText, size: MuesliTheme.glyphMedium) } }
             .accessibilityLabel("Copy image")
             .disabled(loading || activeWriter || contactSheet == nil)
-        Button { copy(selected.id, video: true) } label: { Label("Video", systemImage: "doc.on.clipboard") }
+        Button { copy(selected.id, video: true) } label: { Label { Text("Video") } icon: { MuesliIcon(.clipboardText, size: MuesliTheme.glyphMedium) } }
             .accessibilityLabel("Copy video")
             .disabled(loading || activeWriter || !summaryAvailable || videoURL == nil)
-        Button { copy(selected.id, videoAndContextFiles: true) } label: { Label("Video + context files", systemImage: "doc.on.clipboard") }
+        Button { copy(selected.id, videoAndContextFiles: true) } label: { Label { Text("Video + context files") } icon: { MuesliIcon(.clipboardText, size: MuesliTheme.glyphMedium) } }
             .accessibilityLabel("Copy video and context files")
             .disabled(loading || activeWriter || !summaryAvailable || videoURL == nil)
     }

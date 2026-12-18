@@ -207,8 +207,7 @@ struct MeetingCaptureModeSwitch: View {
             guard option != mode else { return }
             onSelect(option)
         } label: {
-            Image(systemName: MeetingCaptureModeControl.symbol(for: option))
-                .font(.system(size: symbolSize, weight: .semibold))
+            MuesliStoredIcon(symbol: MeetingCaptureModeControl.symbol(for: option), size: MuesliTheme.glyphSmall)
                 .foregroundStyle(ink(selected: isSelected))
                 .frame(width: segmentSize.width, height: segmentSize.height)
                 .muesliSelectionOutline(isSelected, radius: radius)

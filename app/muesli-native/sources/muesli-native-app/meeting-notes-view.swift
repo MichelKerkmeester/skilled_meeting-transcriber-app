@@ -224,8 +224,7 @@ struct MeetingNotesView: View {
                     Button {
                         toggle(lineIndex)
                     } label: {
-                        Image(systemName: systemImage)
-                            .font(.system(size: rem(12)))
+                        MuesliStoredIcon(symbol: systemImage, size: MuesliTheme.glyphSmall)
                             .foregroundStyle(iconColor)
                             .frame(minWidth: rem(28), minHeight: rem(28))
                             .contentShape(Rectangle())
@@ -235,8 +234,7 @@ struct MeetingNotesView: View {
                     .help(checked ? "Mark as not done" : "Mark as done")
                     .accessibilityLabel(checked ? "Mark as not done" : "Mark as done")
                 } else {
-                    Image(systemName: systemImage)
-                        .font(.system(size: rem(12)))
+                    MuesliStoredIcon(symbol: systemImage, size: MuesliTheme.glyphSmall)
                         .foregroundStyle(iconColor)
                         .frame(width: rem(MeetingNotesRhythm.markerColumnWidth), alignment: .center)
                 }

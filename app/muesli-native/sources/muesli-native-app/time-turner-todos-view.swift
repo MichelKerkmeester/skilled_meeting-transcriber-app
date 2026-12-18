@@ -106,7 +106,7 @@ struct TimeTurnerTodosView: View {
                         NotificationCenter.default.post(name: .timeTurnerTodosChanged, object: nil)
                     } catch { self.error = error.localizedDescription }
                 }
-            } label: { Image(systemName: item.completed ? "checkmark.circle.fill" : "circle") }
+            } label: { MuesliIcon(item.completed ? .checkCircle : .circle, size: MuesliTheme.glyphMedium, weight: item.completed ? .state : .line) }
             .buttonStyle(.plain).accessibilityLabel(item.completed ? "Reopen to-do" : "Complete to-do")
             VStack(alignment: .leading, spacing: rem(4)) {
                 Text(item.title).font(MuesliTheme.body()).strikethrough(item.completed)
@@ -126,7 +126,7 @@ struct TimeTurnerTodosView: View {
                         Divider()
                         Button("Off") { snooze(item, hours: nil) }
                     }
-                } label: { Image(systemName: item.remindAt == nil ? "bell" : "bell.badge") }
+                } label: { MuesliIcon(item.remindAt == nil ? .bell : .bellRinging, size: MuesliTheme.glyphMedium) }
                 .fixedSize().accessibilityLabel("Remind me about " + item.title)
                 .help("Repeats while \(AppIdentity.displayName) is running until completed or turned off")
             }
@@ -139,14 +139,13 @@ struct TimeTurnerTodosView: View {
                         }).value { appState.openTimeTurnerRecap(saved) } else { revision = UUID() }
                     } catch { self.error = error.localizedDescription }
                 }
-            } label: { Image(systemName: "arrow.up.forward.square") }
+            } label: { MuesliIcon(.arrowSquareOut, size: MuesliTheme.glyphMedium) }
             .controlSize(MuesliTheme.controlSize(.small)).help("View recap").accessibilityLabel("View supporting recap")
             Button { pendingDeletion = item } label: {
                 if deletingIDs.contains(item.id) {
                     ProgressView().controlSize(MuesliTheme.controlSize(.small)).frame(width: rem(28), height: rem(28))
                 } else {
-                    Image(systemName: "trash")
-                        .font(.system(size: rem(12)))
+                    MuesliIcon(.trash, size: MuesliTheme.glyphSmall)
                         .foregroundStyle(MuesliTheme.destructiveText)
                         .frame(width: rem(28), height: rem(28))
                 }

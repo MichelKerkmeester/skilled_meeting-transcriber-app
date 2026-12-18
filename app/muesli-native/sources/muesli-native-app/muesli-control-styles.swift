@@ -583,8 +583,7 @@ extension View {
     ) -> some View {
         HStack(spacing: chrome == .bare ? rem(10) : MuesliTheme.spacing4) {
             if let leadingSymbol {
-                Image(systemName: leadingSymbol)
-                    .font(.system(size: rem(chrome == .bare ? 14 : 12), weight: chrome == .bare ? .medium : .regular))
+                MuesliStoredIcon(symbol: leadingSymbol, size: chrome == .bare ? MuesliTheme.glyphMedium : MuesliTheme.glyphSmall)
                     .foregroundStyle(MuesliTheme.textTertiary)
                     .accessibilityHidden(true)
             }
@@ -656,8 +655,7 @@ struct MuesliBadge: View {
     var body: some View {
         HStack(spacing: rem(3)) {
             if let symbol {
-                Image(systemName: symbol)
-                    .font(MuesliTheme.font(size: 11, weight: .semibold))
+                MuesliStoredIcon(symbol: symbol, size: MuesliTheme.glyphSmall)
                     .accessibilityHidden(true)
             }
             Text(text)

@@ -147,8 +147,7 @@ struct TranscriptCleanupPromptsManagerView: View {
 
     private var emptyState: some View {
         HStack(spacing: MuesliTheme.spacing8) {
-            Image(systemName: "text.badge.plus")
-                .font(.system(size: rem(11)))
+            MuesliIcon(.textAlignLeft, size: MuesliTheme.glyphSmall, badge: .plus)
                 .foregroundStyle(MuesliTheme.textTertiary)
             Text("No custom cleanup presets yet.")
                 .font(MuesliTheme.callout())
@@ -215,8 +214,7 @@ struct TranscriptCleanupPromptsManagerView: View {
             HStack(alignment: .top, spacing: MuesliTheme.spacing12) {
                 VStack(alignment: .leading, spacing: rem(4)) {
                     HStack(spacing: rem(6)) {
-                        Image(systemName: systemImage)
-                            .font(.system(size: rem(10)))
+                        MuesliStoredIcon(symbol: systemImage, size: MuesliTheme.glyphSmall)
                             .foregroundStyle(MuesliTheme.accentText)
                         Text(name)
                             .font(MuesliTheme.captionMedium())
@@ -437,8 +435,7 @@ struct TranscriptCleanupPromptsManagerView: View {
         return Button(role: role, action: action) {
             HStack(spacing: rem(6)) {
                 if let systemImage {
-                    Image(systemName: systemImage)
-                        .font(.system(size: rem(11), weight: .semibold))
+                    MuesliStoredIcon(symbol: systemImage, size: MuesliTheme.glyphSmall)
                 }
                 Text(title)
                     .font(MuesliTheme.font(size: 12, weight: .semibold))

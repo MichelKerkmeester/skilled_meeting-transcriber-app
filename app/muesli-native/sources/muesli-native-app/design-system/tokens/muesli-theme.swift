@@ -2,6 +2,7 @@
 // MODULE: Muesli Theme
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
+import AIElementsSwift
 import SwiftUI
 import MuesliCore
 import Observation
@@ -56,11 +57,15 @@ struct MuesliMetrics: Equatable {
         return ladder[min(max(index + shift, 0), ladder.count - 1)]
     }
 
-    /// An SF Symbol for the label of a menu that AppKit draws (`.menuStyle(.borderlessButton)`).
+    /// A glyph for the label of a menu that AppKit draws (`.menuStyle(.borderlessButton)`).
     /// AppKit ignores a SwiftUI font on that image and draws it at its control's system font
-    /// size, which stops growing at the regular control size. At actual size this is the plain
-    /// symbol, so AppKit draws it as before; at other sizes the symbol carries its own size.
+    /// size, which stops growing at the regular control size. The name is translated on read to
+    /// its Phosphor glyph as a template image at the menu's scaled size. A name with no
+    /// Phosphor counterpart keeps the system symbol and the old scaling rule.
     func menuLabelSymbol(_ name: String) -> Image {
+        if let glyph = MuesliGlyphImage.image(forSFSymbol: name, size: rem(14)) {
+            return Image(nsImage: glyph)
+        }
         guard factor != 1,
               let symbol = NSImage(systemSymbolName: name, accessibilityDescription: nil),
               let sized = symbol.withSymbolConfiguration(
@@ -97,9 +102,18 @@ struct MuesliMetrics: Equatable {
     var compactControlHeight: CGFloat { rem(22) }
     /// A one point rule. Hairlines stay one point at every zoom.
     var hairline: CGFloat { 1 }
-    var iconSmall: CGFloat { rem(12) }
-    var iconMedium: CGFloat { rem(14) }
-    var iconLarge: CGFloat { rem(16) }
+    /// Phosphor glyph frames are 1.2 times the SF point size they replace, so these four
+    /// roles carry the optical size directly: 14 for menus and rows, 16 for the sidebar and
+    /// fields, 20 for headers and sheet titles and 32 for empty states.
+    var glyphSmall: CGFloat { rem(14) }
+    var glyphMedium: CGFloat { rem(16) }
+    var glyphLarge: CGFloat { rem(20) }
+    var glyphDisplay: CGFloat { rem(32) }
+    /// Phosphor stroke weights: Bold for line glyphs, Fill for state glyphs and Regular for
+    /// display sizes of 24 points and up.
+    var glyphWeightLine: AIIconWeight { .bold }
+    var glyphWeightState: AIIconWeight { .fill }
+    var glyphWeightDisplay: AIIconWeight { .regular }
 
     private static func styleFont(_ style: Font.TextStyle) -> Font {
         switch style {
@@ -413,10 +427,14 @@ enum MuesliTheme {
     static var compactControlHeight: CGFloat { metrics.compactControlHeight }
     /// A one point rule. Hairlines do not follow the zoom.
     static var hairline: CGFloat { metrics.hairline }
-    /// The glyph sizes a control, row or header draws.
-    static var iconSmall: CGFloat { metrics.iconSmall }
-    static var iconMedium: CGFloat { metrics.iconMedium }
-    static var iconLarge: CGFloat { metrics.iconLarge }
+    /// Phosphor glyph sizes and weights.
+    static var glyphSmall: CGFloat { metrics.glyphSmall }
+    static var glyphMedium: CGFloat { metrics.glyphMedium }
+    static var glyphLarge: CGFloat { metrics.glyphLarge }
+    static var glyphDisplay: CGFloat { metrics.glyphDisplay }
+    static var glyphWeightLine: AIIconWeight { metrics.glyphWeightLine }
+    static var glyphWeightState: AIIconWeight { metrics.glyphWeightState }
+    static var glyphWeightDisplay: AIIconWeight { metrics.glyphWeightDisplay }
 
     // MARK: - 7. SPACING (4PT GRID)
 

@@ -504,8 +504,7 @@ struct VidshotsPage: View {
             controller.toggleFeedbackCapture()
         } label: {
             HStack(spacing: rem(6)) {
-                Image(systemName: isRecording ? "stop.fill" : "plus")
-                    .font(.system(size: rem(11), weight: .semibold))
+                MuesliIcon((isRecording) ? .stop : .plus, size: MuesliTheme.glyphSmall, weight: (isRecording) ? .state : .line)
                 Text(isRecording ? "Finish Vidshot" : "Start Vidshot")
                     .font(MuesliTheme.font(size: 12, weight: .semibold))
                     .lineLimit(1)
@@ -619,7 +618,7 @@ struct TimelineVidshotRow: View {
                             Button(action: onSelect) {
                                 Group {
                                     if let preview { Image(nsImage: preview).resizable().scaledToFill() }
-                                    else { Image(systemName: "video").foregroundStyle(MuesliTheme.textTertiary) }
+                                    else { MuesliIcon(.videoCamera, size: MuesliTheme.glyphLarge).foregroundStyle(MuesliTheme.textTertiary) }
                                 }
                                 .frame(width: rem(120), height: rem(68)).background(MuesliTheme.backgroundRaised)
                                 .clipShape(RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall))
@@ -634,7 +633,7 @@ struct TimelineVidshotRow: View {
                                     player = newPlayer
                                     newPlayer.play()
                                 } label: {
-                                    Image(systemName: "play.circle.fill").font(.system(size: rem(27)))
+                                    MuesliIcon(.playCircle, size: MuesliTheme.glyphDisplay, weight: .display)
                                         .foregroundStyle(.white).shadow(radius: rem(3))
                                 }
                                 .buttonStyle(.plain)

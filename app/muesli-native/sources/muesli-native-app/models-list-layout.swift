@@ -522,7 +522,7 @@ struct ModelsListChip: View {
                     choose(choice.id)
                 } label: {
                     if choice.id == chip.selectedID {
-                        Label(choice.label, systemImage: "checkmark")
+                        Label { Text(choice.label) } icon: { MuesliIcon(.check, size: MuesliTheme.glyphMedium) }
                     } else {
                         Text(choice.label)
                     }
@@ -541,8 +541,7 @@ struct ModelsListChip: View {
         .modifier(ModelsChipWidthCap(maxWidth: rem(ModelsListRowLayout.chipMaxWidth - 12)))
         .padding(.trailing, rem(12))
         .overlay(alignment: .trailing) {
-            Image(systemName: "chevron.down")
-                .font(.system(size: rem(8), weight: .semibold))
+            MuesliIcon(.caretDown, size: MuesliTheme.glyphSmall)
                 .foregroundStyle(MuesliTheme.textTertiary)
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
@@ -591,8 +590,7 @@ struct ModelsListChip: View {
         VStack(alignment: .leading, spacing: rem(2)) {
             ForEach(previewChoices) { choice in
                 HStack(spacing: rem(6)) {
-                    Image(systemName: "checkmark")
-                        .font(.system(size: rem(10), weight: .semibold))
+                    MuesliIcon(.check, size: MuesliTheme.glyphSmall)
                         .frame(width: rem(10))
                         .opacity(choice.id == chip.selectedID ? 1 : 0)
                     Text(choice.label)

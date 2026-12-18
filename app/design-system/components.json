@@ -120,6 +120,64 @@
       "html": "muesli-design-system.html#badge"
     },
     {
+      "name": "Icon",
+      "tier": 1,
+      "swiftType": "MuesliIcon",
+      "file": "muesli-icon.swift",
+      "axes": [
+        {
+          "property": "weight",
+          "swiftEnum": "MuesliGlyphWeight",
+          "values": [
+            "line",
+            "state",
+            "display"
+          ]
+        },
+        {
+          "property": "badge",
+          "swiftEnum": "MuesliIconBadge",
+          "values": [
+            "none",
+            "plus",
+            "gear",
+            "warning",
+            "questionMark",
+            "arrowRight",
+            "microphone",
+            "magnifyingGlass",
+            "check",
+            "record",
+            "waveform",
+            "text",
+            "chat"
+          ]
+        }
+      ],
+      "slots": [
+        "glyph",
+        "badge"
+      ],
+      "parts": [],
+      "model": [],
+      "readme": "README.md#icon",
+      "html": "muesli-design-system.html#icon"
+    },
+    {
+      "name": "Stored icon",
+      "tier": 1,
+      "swiftType": "MuesliStoredIcon",
+      "file": "muesli-icon.swift",
+      "axes": [],
+      "slots": [
+        "glyph"
+      ],
+      "parts": [],
+      "model": [],
+      "readme": "README.md#stored-icon",
+      "html": "muesli-design-system.html#stored-icon"
+    },
+    {
       "name": "Key cap",
       "tier": 1,
       "swiftType": "MuesliKeyCap",
@@ -888,6 +946,11 @@
       "swiftType": "MuesliKeyMonitor",
       "file": "muesli-list-keyboard.swift",
       "reason": "Keyboard routing under keyboard lists, with nothing drawn."
+    },
+    {
+      "swiftType": "MuesliGlyphImage",
+      "file": "muesli-icon.swift",
+      "reason": "Template NSImage helper for AppKit surfaces, not a drawn component."
     }
   ]
 }

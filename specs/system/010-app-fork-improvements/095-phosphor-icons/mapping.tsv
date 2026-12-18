@@ -1,0 +1,314 @@
+source	current_name	uses	phosphor_name	weight	changeable	notes
+sf-symbol	app.badge	1	app-window	bold	yes	badge dropped, pair with a dot if the badge matters
+sf-symbol	app.dashed	2	selection	bold	yes	placeholder for a missing app icon
+sf-symbol	apple.logo	1			no	Apple's own mark, keep the system symbol for an Apple silicon label
+sf-symbol	arrow.clockwise	8	arrow-clockwise	bold	yes	
+sf-symbol	arrow.counterclockwise	2	arrow-counter-clockwise	bold	yes	
+sf-symbol	arrow.counterclockwise.circle	1	arrow-counter-clockwise	bold	yes	no circled variant
+sf-symbol	arrow.counterclockwise.icloud	3	cloud-arrow-down	bold	yes	restore from iCloud, the arrow direction changes meaning slightly
+sf-symbol	arrow.down	10	arrow-down	bold	yes	
+sf-symbol	arrow.down.circle	6	arrow-circle-down	bold	yes	
+sf-symbol	arrow.down.circle.fill	1	arrow-circle-down	fill	yes	
+sf-symbol	arrow.down.doc	1	file-arrow-down	bold	yes	
+sf-symbol	arrow.down.to.line	1	arrow-line-down	bold	yes	
+sf-symbol	arrow.right	6	arrow-right	bold	yes	
+sf-symbol	arrow.triangle.2.circlepath	13	arrows-clockwise	bold	yes	
+sf-symbol	arrow.triangle.branch	1	git-branch	bold	yes	
+sf-symbol	arrow.turn.down.right	3	arrow-elbow-down-right	bold	yes	
+sf-symbol	arrow.turn.left.down	2	arrow-elbow-left-down	bold	yes	
+sf-symbol	arrow.turn.left.up	1	arrow-elbow-left-up	bold	yes	
+sf-symbol	arrow.up	10	arrow-up	bold	yes	
+sf-symbol	arrow.up.arrow.down	3	arrows-down-up	bold	yes	
+sf-symbol	arrow.up.forward.app.fill	1	arrow-square-out	fill	yes	
+sf-symbol	arrow.up.forward.square	3	arrow-square-out	bold	yes	
+sf-symbol	arrow.up.left.and.arrow.down.right	1	arrows-out-simple	bold	yes	
+sf-symbol	arrow.up.right	1	arrow-up-right	bold	yes	
+sf-symbol	arrow.up.right.square	4	arrow-square-out	bold	yes	
+sf-symbol	arrow.up.to.line	1	arrow-line-up	bold	yes	
+sf-symbol	arrow.uturn.backward	1	arrow-u-up-left	bold	yes	
+sf-symbol	at	1	at	bold	yes	
+sf-symbol	bandage	1	first-aid	bold	yes	no bandage glyph, first-aid reads as repair
+sf-symbol	bell	1	bell	bold	yes	
+sf-symbol	bell.badge	1	bell-ringing	bold	yes	no badge variant, ringing carries the alert
+sf-symbol	bold	2	text-b	bold	yes	
+sf-symbol	bolt.fill	1	lightning	fill	yes	
+sf-symbol	bookmark	2	bookmark-simple	bold	yes	
+sf-symbol	brain	3	brain	bold	yes	
+sf-symbol	brain.head.profile	1	brain	bold	yes	no head profile, brain alone
+sf-symbol	briefcase.fill	2	briefcase	fill	yes	
+sf-symbol	bubble.left.and.bubble.right	6	chats	bold	yes	
+sf-symbol	bubble.left.and.text.bubble.right	5	chats-teardrop	bold	yes	
+sf-symbol	bubble.left.fill	1	chat-teardrop	fill	yes	
+sf-symbol	building.2.fill	1	buildings	fill	yes	
+sf-symbol	calendar	13	calendar-blank	bold	yes	
+sf-symbol	camera.viewfinder	1	scan	bold	yes	
+sf-symbol	character.book.closed	2	book-bookmark	bold	yes	dictionary, no character book
+sf-symbol	character.bubble	1	chat-text	bold	yes	
+sf-symbol	character.cursor.ibeam	1	cursor-text	bold	yes	
+sf-symbol	chart.bar	2	chart-bar	bold	yes	
+sf-symbol	chart.bar.xaxis	1	chart-bar	bold	yes	
+sf-symbol	chart.line.uptrend.xyaxis	1	chart-line-up	bold	yes	
+sf-symbol	checklist	5	list-checks	bold	yes	
+sf-symbol	checkmark	68	check	bold	yes	
+sf-symbol	checkmark.circle	9	check-circle	bold	yes	
+sf-symbol	checkmark.circle.fill	19	check-circle	fill	yes	
+sf-symbol	checkmark.icloud	1	cloud-check	bold	yes	
+sf-symbol	checkmark.square	2	check-square	bold	yes	
+sf-symbol	checkmark.square.fill	3	check-square	fill	yes	
+sf-symbol	chevron.down	27	caret-down	bold	yes	
+sf-symbol	chevron.left	13	caret-left	bold	yes	
+sf-symbol	chevron.right	23	caret-right	bold	yes	
+sf-symbol	chevron.up	9	caret-up	bold	yes	
+sf-symbol	circle	8	circle	bold	yes	
+sf-symbol	circle.fill	1	circle	fill	yes	
+sf-symbol	circle.inset.filled	1	record	fill	yes	
+sf-symbol	clock	4	clock	bold	yes	
+sf-symbol	clock.arrow.circlepath	4	clock-counter-clockwise	bold	yes	
+sf-symbol	clock.badge.questionmark	1	clock	bold	yes	weak: composed with question-mark badge
+sf-symbol	clock.fill	1	clock	fill	yes	
+sf-symbol	command	2	command	bold	yes	
+sf-symbol	cpu	6	cpu	bold	yes	
+sf-symbol	cup.and.saucer	1	coffee	bold	yes	
+sf-symbol	cursorarrow	4	cursor	bold	yes	
+sf-symbol	cursorarrow.click	1	cursor-click	bold	yes	
+sf-symbol	dial.medium	1	gauge	bold	yes	no dial gauge, one gauge stands in
+sf-symbol	display	1	monitor	bold	yes	
+sf-symbol	doc.badge.gearshape	1	file-text	bold	yes	weak: composed with gear-six badge
+sf-symbol	doc.on.clipboard	4	clipboard-text	bold	yes	
+sf-symbol	doc.on.doc	18	copy	bold	yes	
+sf-symbol	doc.text	13	file-text	bold	partly	1 use(s) in App Shortcuts stay SF
+sf-symbol	doc.text.fill	1	file-text	fill	yes	
+sf-symbol	dollarsign.circle	1	currency-circle-dollar	bold	yes	
+sf-symbol	ellipsis	4	dots-three	bold	yes	
+sf-symbol	exclamationmark.bubble	4	chat-circle-dots	bold	yes	weak: composed with warning badge
+sf-symbol	exclamationmark.bubble.fill	1	chat-circle-dots	fill	yes	weak: composed with warning badge
+sf-symbol	exclamationmark.circle	2	warning-circle	bold	yes	
+sf-symbol	exclamationmark.circle.fill	1	warning-circle	fill	yes	
+sf-symbol	exclamationmark.icloud	1	cloud-warning	bold	yes	
+sf-symbol	exclamationmark.lock	1	lock-key	bold	yes	weak: composed with warning badge
+sf-symbol	exclamationmark.triangle	9	warning	bold	yes	
+sf-symbol	exclamationmark.triangle.fill	10	warning	fill	yes	
+sf-symbol	externaldrive	1	hard-drive	bold	yes	
+sf-symbol	eye	1	eye	bold	yes	
+sf-symbol	eye.slash	3	eye-slash	bold	yes	
+sf-symbol	figure.stand	2	person-simple	bold	yes	
+sf-symbol	flag.fill	1	flag	fill	yes	
+sf-symbol	flame.fill	1	fire	fill	yes	
+sf-symbol	flask	1	flask	bold	yes	
+sf-symbol	folder	25	folder-simple	bold	yes	
+sf-symbol	folder.badge.gearshape	2	folder-simple	bold	yes	weak: composed with gear-six badge
+sf-symbol	folder.badge.plus	10	folder-simple-plus	bold	yes	
+sf-symbol	folder.fill	4	folder-simple	fill	yes	
+sf-symbol	gauge.with.dots.needle.33percent	1	gauge	bold	yes	one gauge for both needle positions
+sf-symbol	gauge.with.dots.needle.50percent	4	gauge	bold	yes	
+sf-symbol	gearshape	5	gear-six	bold	yes	
+sf-symbol	gearshape.fill	1	gear-six	fill	yes	
+sf-symbol	globe	7	globe	bold	yes	
+sf-symbol	gobackward.15	1	clock-counter-clockwise	bold	yes	no 15 second glyph, draw the 15 as a text badge
+sf-symbol	goforward.15	1	clock-clockwise	bold	yes	no 15 second glyph, draw the 15 as a text badge
+sf-symbol	graduationcap.fill	1	graduation-cap	fill	yes	
+sf-symbol	hammer.fill	1	hammer	fill	yes	
+sf-symbol	hand.raised	1	hand-palm	bold	yes	
+sf-symbol	hand.raised.fill	1	hand-palm	fill	yes	
+sf-symbol	hand.tap	1	hand-tap	bold	yes	
+sf-symbol	hand.tap.fill	1	hand-tap	fill	yes	
+sf-symbol	headphones	1	headphones	bold	yes	
+sf-symbol	hourglass	1	hourglass-medium	bold	yes	
+sf-symbol	icloud	4	cloud	bold	yes	
+sf-symbol	icloud.slash	2	cloud-slash	bold	yes	
+sf-symbol	info.circle	5	info	bold	yes	
+sf-symbol	internaldrive	1	hard-drives	bold	yes	
+sf-symbol	ipad	1	device-tablet	bold	yes	
+sf-symbol	iphone.and.arrow.forward	1	device-mobile	bold	yes	weak: composed with arrow-right badge
+sf-symbol	iphone.gen3	3	device-mobile	bold	yes	
+sf-symbol	key.fill	1	key	fill	yes	
+sf-symbol	keyboard	3	keyboard	bold	yes	
+sf-symbol	keyboard.fill	2	keyboard	fill	yes	
+sf-symbol	laptopcomputer	2	laptop	bold	yes	
+sf-symbol	largecircle.fill.circle	1	radio-button	fill	yes	
+sf-symbol	lightbulb	1	lightbulb	bold	yes	
+sf-symbol	lightbulb.fill	1	lightbulb	fill	yes	
+sf-symbol	line.3.horizontal	1	list	bold	yes	
+sf-symbol	line.3.horizontal.decrease	7	funnel-simple	bold	yes	
+sf-symbol	line.3.horizontal.decrease.circle	3	funnel-simple	bold	yes	no circled variant
+sf-symbol	link	2	link-simple	bold	yes	
+sf-symbol	list.bullet	3	list-bullets	bold	yes	
+sf-symbol	list.bullet.clipboard	2	clipboard-text	bold	yes	
+sf-symbol	list.bullet.indent	1	tree-structure	bold	yes	folded list, tree-structure stands in
+sf-symbol	lock	2	lock-simple	bold	yes	
+sf-symbol	lock.fill	1	lock-simple	fill	yes	
+sf-symbol	lock.shield	1	shield-check	bold	yes	
+sf-symbol	lock.shield.fill	1	shield-check	fill	yes	
+sf-symbol	macwindow	2	app-window	bold	yes	
+sf-symbol	magnifyingglass	17	magnifying-glass	bold	yes	
+sf-symbol	megaphone.fill	1	megaphone	fill	yes	
+sf-symbol	message.fill	3	chat-circle	fill	yes	
+sf-symbol	mic	4	microphone	bold	partly	1 use(s) in App Shortcuts stay SF
+sf-symbol	mic.badge.plus	1	microphone	bold	yes	weak: composed with plus badge
+sf-symbol	mic.fill	4	microphone	fill	yes	
+sf-symbol	mic.slash	1	microphone-slash	bold	partly	1 use(s) in App Shortcuts stay SF
+sf-symbol	minus.circle	1	minus-circle	bold	yes	
+sf-symbol	minus.circle.fill	1	minus-circle	fill	yes	
+sf-symbol	network	3	share-network	bold	yes	
+sf-symbol	note.text	2	note	bold	yes	
+sf-symbol	number	2	hash	bold	yes	
+sf-symbol	paintbrush	1	paint-brush	bold	yes	
+sf-symbol	paperclip	1	paperclip	bold	yes	
+sf-symbol	paperplane.fill	2	paper-plane-tilt	fill	yes	
+sf-symbol	pause.circle	2	pause-circle	bold	yes	
+sf-symbol	pause.fill	7	pause	fill	yes	
+sf-symbol	pencil	14	pencil-simple	bold	yes	
+sf-symbol	pencil.line	3	pencil-line	bold	yes	
+sf-symbol	pencil.tip	1	pen-nib	bold	yes	
+sf-symbol	person.2	12	users	bold	yes	
+sf-symbol	person.2.fill	7	users	fill	yes	
+sf-symbol	person.2.wave.2	3	users-three	bold	yes	weak: composed with waveform badge
+sf-symbol	person.3.fill	2	users-three	fill	yes	
+sf-symbol	person.badge.plus	3	user-plus	bold	yes	
+sf-symbol	person.crop.circle	4	user-circle	bold	yes	
+sf-symbol	person.crop.circle.badge.plus	1	user-circle-plus	bold	yes	
+sf-symbol	person.crop.circle.badge.questionmark	4	user-circle-dashed	bold	yes	unknown speaker, dashed reads as unassigned
+sf-symbol	person.crop.circle.fill	1	user-circle	fill	yes	
+sf-symbol	person.fill	1	user	fill	yes	
+sf-symbol	person.fill.checkmark	1	user-check	fill	yes	
+sf-symbol	person.fill.questionmark	1	user-circle-dashed	fill	yes	
+sf-symbol	person.text.rectangle	1	identification-card	bold	yes	
+sf-symbol	person.wave.2	6	user-sound	bold	yes	
+sf-symbol	phone.fill	2	phone	fill	yes	
+sf-symbol	photo	3	image	bold	yes	
+sf-symbol	photo.badge.exclamationmark	1	image-broken	bold	yes	
+sf-symbol	pin	1	push-pin-simple	bold	yes	
+sf-symbol	play.circle	1	play-circle	bold	yes	
+sf-symbol	play.circle.fill	1	play-circle	fill	yes	
+sf-symbol	play.fill	11	play	fill	yes	
+sf-symbol	playpause.fill	1	play-pause	fill	yes	
+sf-symbol	plus	13	plus	bold	yes	
+sf-symbol	plus.circle	3	plus-circle	bold	yes	
+sf-symbol	plus.square	1	plus-square	bold	yes	
+sf-symbol	plus.square.on.square	5	copy-simple	bold	yes	duplicate, no plus badge
+sf-symbol	qrcode	4	qr-code	bold	yes	
+sf-symbol	questionmark.bubble	1	question	bold	yes	weak: composed with chat-circle-dots badge
+sf-symbol	quote.bubble	3	quotes	bold	yes	
+sf-symbol	record.circle	13	record	bold	partly	1 use(s) in App Shortcuts stay SF
+sf-symbol	recordingtape	1	cassette-tape	bold	yes	
+sf-symbol	rectangle.3.group.fill	1	squares-four	fill	yes	
+sf-symbol	rectangle.dashed.badge.record	1	selection-background	bold	yes	weak: composed with record badge
+sf-symbol	rectangle.leadinghalf.inset.filled	1	sidebar-simple	bold	yes	
+sf-symbol	rectangle.on.rectangle	1	cards	bold	yes	
+sf-symbol	rectangle.split.3x1	1	columns	bold	yes	
+sf-symbol	return	2	arrow-elbow-down-left	bold	yes	key cap return glyph
+sf-symbol	scissors	1	scissors	bold	yes	
+sf-symbol	server.rack	2	hard-drives	bold	yes	
+sf-symbol	shippingbox.fill	1	package	fill	yes	
+sf-symbol	sidebar.left	1	sidebar-simple	bold	yes	
+sf-symbol	slash.circle	1	prohibit	bold	yes	
+sf-symbol	slider.horizontal.3	7	sliders-horizontal	bold	yes	
+sf-symbol	sparkle	2	sparkle	bold	yes	
+sf-symbol	sparkles	14	sparkle	bold	yes	Phosphor has one star, not a cluster
+sf-symbol	speaker.wave.2	1	speaker-high	bold	yes	
+sf-symbol	speaker.wave.2.fill	1	speaker-high	fill	yes	
+sf-symbol	square	6	square	bold	yes	
+sf-symbol	square.and.arrow.down	11	download-simple	bold	yes	
+sf-symbol	square.and.arrow.up	7	export	bold	yes	
+sf-symbol	square.and.pencil	6	note-pencil	bold	yes	
+sf-symbol	square.grid.2x2	3	squares-four	bold	yes	
+sf-symbol	square.stack	2	stack	bold	yes	
+sf-symbol	square.stack.3d.up	3	stack-simple	bold	yes	
+sf-symbol	star	4	star	bold	yes	
+sf-symbol	stop.circle	2	stop-circle	bold	partly	1 use(s) in App Shortcuts stay SF
+sf-symbol	stop.fill	15	stop	fill	yes	
+sf-symbol	tag	4	tag	bold	yes	
+sf-symbol	target	1	target	bold	yes	
+sf-symbol	terminal	3	terminal-window	bold	yes	
+sf-symbol	text.alignleft	1	text-align-left	bold	yes	
+sf-symbol	text.badge.checkmark	4	list-checks	bold	yes	weak: composed with check badge
+sf-symbol	text.badge.plus	1	text-align-left	bold	yes	weak: composed with plus badge
+sf-symbol	text.book.closed	1	book	bold	yes	
+sf-symbol	text.bubble	5	chat-centered-text	bold	partly	1 use(s) in App Shortcuts stay SF
+sf-symbol	text.cursor	5	cursor-text	bold	yes	
+sf-symbol	text.page	2	file-text	bold	yes	
+sf-symbol	text.quote	4	quotes	bold	yes	
+sf-symbol	text.viewfinder	1	scan	bold	yes	weak: composed with text-aa badge
+sf-symbol	textformat	4	text-aa	bold	yes	
+sf-symbol	textformat.size	2	text-aa	bold	yes	
+sf-symbol	timer	1	timer	bold	yes	
+sf-symbol	trash	23	trash	bold	yes	
+sf-symbol	tray	10	tray	bold	yes	
+sf-symbol	tray.and.arrow.down	1	tray-arrow-down	bold	yes	
+sf-symbol	tray.full	1	tray	fill	yes	no full tray, fill weight stands in
+sf-symbol	video	6	video-camera	bold	yes	
+sf-symbol	video.fill	7	video-camera	fill	yes	
+sf-symbol	video.slash	1	video-camera-slash	bold	yes	
+sf-symbol	viewfinder	2	scan	bold	yes	corner brackets, like the SF glyph
+sf-symbol	wand.and.sparkles	1	magic-wand	bold	yes	
+sf-symbol	wand.and.stars	2	magic-wand	bold	yes	
+sf-symbol	waveform	23	waveform	bold	yes	
+sf-symbol	waveform.badge.exclamationmark	1	waveform	bold	yes	weak: composed with warning badge
+sf-symbol	waveform.badge.magnifyingglass	1	waveform	bold	yes	weak: composed with magnifying-glass badge
+sf-symbol	waveform.badge.microphone	1	waveform	bold	yes	weak: composed with microphone badge
+sf-symbol	waveform.path	1	waveform	bold	yes	
+sf-symbol	waveform.path.ecg	1	pulse	bold	yes	
+sf-symbol	wrench.adjustable	1	pipe-wrench	bold	yes	
+sf-symbol	wrench.and.screwdriver	1	wrench	bold	yes	no screwdriver variant, one wrench stands in
+sf-symbol	xmark	37	x	bold	yes	
+sf-symbol	xmark.bin	1	trash	bold	yes	no x badge, trash stands in for discard
+sf-symbol	xmark.circle	3	x-circle	bold	yes	
+sf-symbol	xmark.circle.fill	1	x-circle	fill	yes	
+sf-symbol	xmark.octagon.fill	1	prohibit	fill	yes	
+lucide-aiicon	archive	1	archive	bold	yes	
+lucide-aiicon	arrowDown	0	arrow-down	bold	yes	defined, no call site found
+lucide-aiicon	arrowLeft	0	arrow-left	bold	yes	defined, no call site found
+lucide-aiicon	arrowRight	0	arrow-right	bold	yes	defined, no call site found
+lucide-aiicon	arrowUp	1	arrow-up	bold	yes	
+lucide-aiicon	arrowUpRight	3	arrow-up-right	bold	yes	
+lucide-aiicon	atSign	1	at	bold	yes	
+lucide-aiicon	book	0	book	bold	yes	defined, no call site found
+lucide-aiicon	bookOpen	2	book-open	bold	yes	
+lucide-aiicon	bookmark	0	bookmark-simple	bold	yes	defined, no call site found
+lucide-aiicon	brain	1	brain	bold	yes	
+lucide-aiicon	check	6	check	bold	yes	
+lucide-aiicon	chevronDown	2	caret-down	bold	yes	
+lucide-aiicon	chevronLeft	0	caret-left	bold	yes	defined, no call site found
+lucide-aiicon	chevronRight	0	caret-right	bold	yes	defined, no call site found
+lucide-aiicon	chevronUp	1	caret-up	bold	yes	
+lucide-aiicon	chevronsUpDown	0	caret-up-down	bold	yes	defined, no call site found
+lucide-aiicon	circle	1	circle	bold	yes	
+lucide-aiicon	circleAlert	1	warning-circle	bold	yes	
+lucide-aiicon	circleCheckBig	1	check-circle	bold	yes	
+lucide-aiicon	circleX	2	x-circle	bold	yes	
+lucide-aiicon	clock	2	clock	bold	yes	
+lucide-aiicon	copy	3	copy	bold	yes	
+lucide-aiicon	cornerDownLeft	0	arrow-elbow-down-left	bold	yes	defined, no call site found
+lucide-aiicon	cpu	0	cpu	bold	yes	defined, no call site found
+lucide-aiicon	dot	0	dot-outline	bold	yes	defined, no call site found
+lucide-aiicon	download	1	download-simple	bold	yes	
+lucide-aiicon	ellipsis	0	dots-three	bold	yes	defined, no call site found
+lucide-aiicon	fileText	6	file-text	bold	yes	
+lucide-aiicon	globe	0	globe	bold	yes	defined, no call site found
+lucide-aiicon	image	0	image	bold	yes	defined, no call site found
+lucide-aiicon	loader	0	spinner	bold	yes	defined, no call site found
+lucide-aiicon	loaderCircle	0	circle-notch	bold	yes	defined, no call site found
+lucide-aiicon	monitor	0	monitor	bold	yes	defined, no call site found
+lucide-aiicon	music2	0	music-notes	bold	yes	defined, no call site found
+lucide-aiicon	panelLeft	1	sidebar-simple	bold	yes	
+lucide-aiicon	paperclip	0	paperclip	bold	yes	defined, no call site found
+lucide-aiicon	plus	0	plus	bold	yes	defined, no call site found
+lucide-aiicon	rotateCcw	1	arrow-counter-clockwise	bold	yes	
+lucide-aiicon	search	4	magnifying-glass	bold	yes	
+lucide-aiicon	slidersHorizontal	1	sliders-horizontal	bold	yes	
+lucide-aiicon	square	0	square	bold	yes	defined, no call site found
+lucide-aiicon	squarePen	3	note-pencil	bold	yes	
+lucide-aiicon	trash	0	trash	bold	yes	defined, no call site found
+lucide-aiicon	video	0	video-camera	bold	yes	defined, no call site found
+lucide-aiicon	wrench	1	wrench	bold	yes	
+lucide-aiicon	x	3	x	bold	yes	
+app-asset	muesli.icns and muesli_app_icon.png	app icon			no	the app icon and its Dock, Finder and About art stay brand-owned
+app-asset	menu_m_template.png and @2x	menu bar mark			no	the status bar brand mark, a template image macOS tints, also the Cotypist input method icon (TISIconIsTemplate)
+app-asset	MenuBarIconRenderer muesli mark	menu bar mark			no	drawn from the app icon as a template, brand-owned
+menu-bar-choice	MenuBarIconRenderer.options SF names	11 choices	see the sf-symbol rows	regular	yes	user setting menu_bar_icon persists the SF name: translate stored values on read, keep isTemplate true
+custom-drawn	VidshotIcon	sidebar	scan	bold	yes	custom vector today, Phosphor scan or keep custom
+custom-drawn	TimeTurnerIcon	sidebar	clock-counter-clockwise	bold	yes	custom NSImage today, keep custom if the brand shape matters
+custom-drawn	QuillIcon (quill-icon.svg)	Quill	pen-nib	bold	yes	feature mark, Phosphor feather or pen-nib, operator choice
+app-asset	platform and provider logos (zoom, google-meet, teams, slack, openai, nvidia, qwen, cohere, google, x, linkedin, superwhisper, bodhan, fermion)	logos			no	third-party brand marks, not icon-library glyphs
+system-icon	NSWorkspace.shared.icon(forFile:)	app icons of other apps			no	other apps' icons come from macOS
+system-control	AppKit and SwiftUI native controls	menus, toggles, pickers, window buttons			no	drawn by macOS, out of scope

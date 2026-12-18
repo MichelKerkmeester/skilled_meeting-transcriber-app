@@ -61,8 +61,7 @@ private struct ICloudLinkedDeviceRow: View {
 
     var body: some View {
         HStack(spacing: MuesliTheme.spacing8) {
-            Image(systemName: device.systemImage)
-                .font(.system(size: rem(16), weight: .medium))
+            MuesliStoredIcon(symbol: device.systemImage, size: MuesliTheme.glyphLarge)
                 .foregroundStyle(MuesliTheme.accentText)
                 .frame(width: rem(30), height: rem(30))
                 .background(MuesliTheme.accentSubtle)
@@ -78,8 +77,7 @@ private struct ICloudLinkedDeviceRow: View {
                     .foregroundStyle(MuesliTheme.textSecondary)
             }
 
-            Image(systemName: "checkmark.circle.fill")
-                .font(.system(size: rem(14), weight: .semibold))
+            MuesliIcon(.checkCircle, size: MuesliTheme.glyphMedium, weight: .state)
                 .foregroundStyle(MuesliTheme.successText)
                 .accessibilityHidden(true)
         }
@@ -756,8 +754,7 @@ struct SettingsView: View {
 
     private var launchAtLoginApprovalPrompt: some View {
         HStack(spacing: MuesliTheme.spacing8) {
-            Image(systemName: "exclamationmark.circle.fill")
-                .font(.system(size: rem(12), weight: .semibold))
+            MuesliIcon(.warningCircle, size: MuesliTheme.glyphSmall, weight: .state)
                 .foregroundStyle(MuesliTheme.destructiveText)
             SettingsNote("Requires approval in System Settings")
             Spacer(minLength: MuesliTheme.spacing12)
@@ -1938,8 +1935,7 @@ struct SettingsView: View {
                         Button {
                             removeCustomLLMHeader(id: header.id)
                         } label: {
-                            Image(systemName: "trash")
-                                .font(.system(size: rem(11), weight: .medium))
+                            MuesliIcon(.trash, size: MuesliTheme.glyphSmall)
                                 .foregroundStyle(MuesliTheme.textSecondary)
                                 .frame(width: rem(20), height: rem(22))
                         }
@@ -2128,8 +2124,7 @@ struct SettingsView: View {
     private var cotypistModelRow: some View {
         let model = appState.config.cotypistModel
         return HStack(spacing: MuesliTheme.spacing12) {
-            Image(systemName: "cpu")
-                .font(.system(size: rem(14)))
+            MuesliIcon(.cpu, size: MuesliTheme.glyphMedium)
                 .foregroundStyle(MuesliTheme.accentText)
             VStack(alignment: .leading, spacing: rem(4)) {
                 Text("Typeahead model: \(model.label)")
@@ -2248,8 +2243,7 @@ struct SettingsView: View {
 
     private var cotypistQuietAppsEmptyState: some View {
         HStack(spacing: MuesliTheme.spacing12) {
-            Image(systemName: "checkmark.circle.fill")
-                .font(.system(size: rem(18)))
+            MuesliIcon(.checkCircle, size: MuesliTheme.glyphLarge, weight: .state)
                 .foregroundStyle(MuesliTheme.accentText)
             VStack(alignment: .leading, spacing: rem(2)) {
                 Text("On in every app")
@@ -2281,8 +2275,7 @@ struct SettingsView: View {
             Button {
                 controller.setSettingFromUI(CotypistQuietApps.settingID(bundleID), value: "off")
             } label: {
-                Image(systemName: "xmark")
-                    .font(.system(size: rem(9), weight: .bold))
+                MuesliIcon(.x, size: MuesliTheme.glyphSmall)
                     .frame(width: rem(28), height: rem(28))
             }
             .buttonStyle(.muesli(.secondary, shape: .circle))
@@ -2305,7 +2298,7 @@ struct SettingsView: View {
             HStack(spacing: rem(5)) {
                 cotypistAppIcon(bundleID, size: rem(14))
                 Text(name).lineLimit(1)
-                Image(systemName: "plus").font(.system(size: rem(9), weight: .bold))
+                MuesliIcon(.plus, size: MuesliTheme.glyphSmall)
             }
             .font(MuesliTheme.font(size: 12, weight: .medium))
             .padding(.horizontal, rem(8))
@@ -2338,7 +2331,7 @@ struct SettingsView: View {
             Button("Choose from Applications…") { chooseCotypistQuietApp(excluding: quiet) }
         } label: {
             HStack(spacing: rem(6)) {
-                Image(systemName: "plus").font(.system(size: rem(11), weight: .semibold))
+                MuesliIcon(.plus, size: MuesliTheme.glyphSmall)
                 Text("Add app")
             }
             .font(MuesliTheme.font(size: 12, weight: .medium))
@@ -2371,8 +2364,7 @@ struct SettingsView: View {
         if let icon = CotypistQuietApps.icon(of: bundleID) {
             Image(nsImage: icon).resizable().scaledToFit().frame(width: size, height: size)
         } else {
-            Image(systemName: "app.dashed")
-                .resizable().scaledToFit().frame(width: size, height: size)
+            MuesliIcon(.selection, size: size)
                 .foregroundStyle(MuesliTheme.textTertiary)
         }
     }
@@ -2794,8 +2786,7 @@ struct SettingsView: View {
                                     .scaledToFit()
                                     .frame(width: rem(14), height: rem(14))
                             } else {
-                                Image(systemName: option.id)
-                                    .font(.system(size: rem(12)))
+                                MuesliStoredIcon(symbol: option.id, size: MuesliTheme.glyphSmall)
                             }
                         }
                         .foregroundStyle(isSelected ? MuesliTheme.accentText : MuesliTheme.textSecondary)
@@ -2821,10 +2812,10 @@ struct SettingsView: View {
         VStack(alignment: .center, spacing: rem(5)) {
             switch claudeCodeAuthStatus {
             case .signedIn:
-                Label("Connected to Claude Code", systemImage: "checkmark.circle.fill")
+                Label { Text("Connected to Claude Code") } icon: { MuesliIcon(.checkCircle, size: MuesliTheme.glyphMedium, weight: .state) }
                     .foregroundStyle(MuesliTheme.successText)
             case .unavailable:
-                Label("Claude Code unavailable", systemImage: "exclamationmark.circle")
+                Label { Text("Claude Code unavailable") } icon: { MuesliIcon(.warningCircle, size: MuesliTheme.glyphMedium) }
                     .foregroundStyle(MuesliTheme.textSecondary)
             case .signedOut, .unknown:
                 if isWaitingForClaudeCodeSignIn {
@@ -2894,7 +2885,7 @@ struct SettingsView: View {
     private func chatGPTAccountControl(selectMeetingSummaryBackend: Bool = true) -> some View {
         if appState.isChatGPTAuthenticated {
             HStack(spacing: rem(10)) {
-                Label("Signed in", systemImage: "checkmark.circle.fill")
+                Label { Text("Signed in") } icon: { MuesliIcon(.checkCircle, size: MuesliTheme.glyphMedium, weight: .state) }
                     .font(MuesliTheme.captionMedium())
                     .foregroundStyle(MuesliTheme.successText)
                 Spacer(minLength: rem(8))
@@ -2954,10 +2945,7 @@ struct SettingsView: View {
             // Same shape as the ChatGPT account control: status, then compact actions.
             VStack(alignment: .leading, spacing: rem(4)) {
                 HStack(spacing: MuesliTheme.spacing8) {
-                    Label(
-                        appState.isOpenRouterEnvironmentManaged ? "Environment key" : "Connected",
-                        systemImage: "checkmark.circle.fill"
-                    )
+                    Label { Text(appState.isOpenRouterEnvironmentManaged ? "Environment key" : "Connected") } icon: { MuesliIcon(.checkCircle, size: MuesliTheme.glyphMedium, weight: .state) }
                     .font(MuesliTheme.captionMedium())
                     .foregroundStyle(MuesliTheme.successText)
                     .fixedSize(horizontal: false, vertical: true)
@@ -3010,8 +2998,7 @@ struct SettingsView: View {
                     }
                 } label: {
                     HStack(spacing: rem(5)) {
-                        Image(systemName: "network")
-                            .font(.system(size: rem(10), weight: .semibold))
+                        MuesliIcon(.shareNetwork, size: MuesliTheme.glyphSmall)
                         Text("Connect OpenRouter")
                             .font(MuesliTheme.captionMedium())
                             .lineLimit(1)
@@ -3082,8 +3069,7 @@ struct SettingsView: View {
                     isPreviewingClip = true
                 }
             } label: {
-                Image(systemName: isPreviewingClip ? "stop.fill" : "play.fill")
-                    .font(.system(size: rem(11)))
+                MuesliIcon((isPreviewingClip) ? .stop : .play, size: MuesliTheme.glyphSmall, weight: .state)
                     .foregroundColor(MuesliTheme.textSecondary)
                     .frame(width: rem(28), height: rem(28))
             }
@@ -3301,8 +3287,7 @@ struct SettingsView: View {
                     Button {
                         openPrivacyPane(pane)
                     } label: {
-                        Image(systemName: "arrow.up.forward.square")
-                            .font(.system(size: rem(11)))
+                        MuesliIcon(.arrowSquareOut, size: MuesliTheme.glyphSmall)
                             .foregroundStyle(MuesliTheme.textSecondary)
                             .frame(width: rem(28), height: rem(28))
                             .contentShape(Rectangle())
@@ -3346,8 +3331,7 @@ struct SettingsView: View {
         Button(action: action) {
             HStack(spacing: rem(6)) {
                 if let systemImage {
-                    Image(systemName: systemImage)
-                        .font(.system(size: rem(11), weight: .semibold))
+                    MuesliStoredIcon(symbol: systemImage, size: MuesliTheme.glyphSmall)
                 }
                 Text(title)
                     .lineLimit(1)
@@ -3538,8 +3522,7 @@ struct SettingsView: View {
         Button(action: action) {
             HStack(spacing: rem(6)) {
                 if let systemImage {
-                    Image(systemName: systemImage)
-                        .font(.system(size: rem(11), weight: .semibold))
+                    MuesliStoredIcon(symbol: systemImage, size: MuesliTheme.glyphSmall)
                 }
                 Text(title)
                     .lineLimit(1)
@@ -3580,12 +3563,10 @@ struct SettingsView: View {
             updateMutedMeetingDetectionApp(app.bundleID, isMuted: !isMuted)
         } label: {
             HStack(spacing: rem(8)) {
-                Image(systemName: isMuted ? "checkmark.square.fill" : "square")
-                    .font(.system(size: rem(13), weight: .semibold))
+                MuesliIcon((isMuted) ? .checkSquare : .square, size: MuesliTheme.glyphMedium, weight: (isMuted) ? .state : .line)
                     .foregroundStyle(isMuted ? MuesliTheme.accentText : MuesliTheme.textTertiary)
                     .frame(width: rem(16))
-                Image(systemName: app.icon)
-                    .font(.system(size: rem(11), weight: .medium))
+                MuesliStoredIcon(symbol: app.icon, size: MuesliTheme.glyphSmall)
                     .foregroundStyle(MuesliTheme.textTertiary)
                     .frame(width: rem(14))
                 Text(app.name)
@@ -3739,8 +3720,7 @@ struct SettingsView: View {
             updateDisabledCalendar(item.id, isDisabled: item.isEnabled)
         } label: {
             HStack(spacing: rem(8)) {
-                Image(systemName: item.isEnabled ? "checkmark.square.fill" : "square")
-                    .font(.system(size: rem(13), weight: .semibold))
+                MuesliIcon((item.isEnabled) ? .checkSquare : .square, size: MuesliTheme.glyphMedium, weight: (item.isEnabled) ? .state : .line)
                     .foregroundStyle(item.isEnabled ? MuesliTheme.accentText : MuesliTheme.textTertiary)
                     .frame(width: rem(16))
                 Circle()
@@ -3785,8 +3765,7 @@ struct SettingsView: View {
     private var autoExportFolderPicker: some View {
         HStack(spacing: rem(8)) {
             HStack(spacing: rem(8)) {
-                Image(systemName: "folder")
-                    .font(.system(size: rem(11), weight: .medium))
+                MuesliIcon(.folderSimple, size: MuesliTheme.glyphSmall)
                     .foregroundStyle(MuesliTheme.textTertiary)
 
                 if appState.config.autoExportMarkdownFolderPath.isEmpty {
@@ -3818,8 +3797,7 @@ struct SettingsView: View {
                 Button {
                     controller.updateConfig { $0.autoExportMarkdownFolderPath = "" }
                 } label: {
-                    Image(systemName: "xmark")
-                        .font(.system(size: rem(11), weight: .semibold))
+                    MuesliIcon(.x, size: MuesliTheme.glyphSmall)
                         .frame(width: rem(28), height: rem(28))
                 }
                 .buttonStyle(.muesli(.secondary))
@@ -3830,8 +3808,7 @@ struct SettingsView: View {
             Button {
                 pickAutoExportFolder()
             } label: {
-                Image(systemName: "folder.badge.plus")
-                    .font(.system(size: rem(12), weight: .medium))
+                MuesliIcon(.folderSimplePlus, size: MuesliTheme.glyphSmall)
                     .frame(width: rem(28), height: rem(28))
             }
             .buttonStyle(.muesli(.secondary))
@@ -3844,8 +3821,7 @@ struct SettingsView: View {
     private var meetingHookPathPicker: some View {
         HStack(spacing: rem(8)) {
             HStack(spacing: rem(8)) {
-                Image(systemName: "doc.badge.gearshape")
-                    .font(.system(size: rem(11), weight: .medium))
+                MuesliIcon(.fileText, size: MuesliTheme.glyphSmall, badge: .gear)
                     .foregroundStyle(MuesliTheme.textTertiary)
 
                 if appState.config.meetingHookPath.isEmpty {
@@ -3878,8 +3854,7 @@ struct SettingsView: View {
                 Button {
                     controller.updateConfig { $0.meetingHookPath = "" }
                 } label: {
-                    Image(systemName: "xmark")
-                        .font(.system(size: rem(11), weight: .semibold))
+                    MuesliIcon(.x, size: MuesliTheme.glyphSmall)
                         .frame(width: rem(28), height: rem(28))
                 }
                 .buttonStyle(.muesli(.secondary))
@@ -3889,8 +3864,7 @@ struct SettingsView: View {
             Button {
                 pickMeetingHookFile()
             } label: {
-                Image(systemName: "folder")
-                    .font(.system(size: rem(12), weight: .medium))
+                MuesliIcon(.folderSimple, size: MuesliTheme.glyphSmall)
                     .frame(width: rem(28), height: rem(28))
             }
             .buttonStyle(.muesli(.secondary))

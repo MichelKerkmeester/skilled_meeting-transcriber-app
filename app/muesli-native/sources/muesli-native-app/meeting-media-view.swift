@@ -34,7 +34,7 @@ struct MeetingMediaView: View {
             if isActive {
                 HStack {
                     if memory.recordingMeetingID == meeting.id {
-                        Label(memory.pauseState.isPaused ? "Screen paused" : "Recording screen", systemImage: "record.circle")
+                        Label { Text(memory.pauseState.isPaused ? "Screen paused" : "Recording screen") } icon: { MuesliIcon(.record, size: MuesliTheme.glyphMedium) }
                             .foregroundStyle(memory.pauseState.isPaused ? Color.secondary : MuesliTheme.destructiveText)
                         Text(memory.sourceName).lineLimit(1).foregroundStyle(MuesliTheme.textSecondary)
                         Spacer()
@@ -42,7 +42,7 @@ struct MeetingMediaView: View {
                             .disabled(memory.isFinalizing || memory.isPreparing || appState.isMeetingRecordingPaused)
                         Button("Stop screen") { controller.stopMeetingScreenRecording() }.disabled(memory.isFinalizing)
                     } else if showsStartControl {
-                        Button { controller.startMeetingScreenRecording() } label: { Label("Record Screen…", systemImage: "record.circle") }
+                        Button { controller.startMeetingScreenRecording() } label: { Label { Text("Record Screen…") } icon: { MuesliIcon(.record, size: MuesliTheme.glyphMedium) } }
                             .disabled(memory.isPreparing || memory.isFinalizing || appState.isMeetingRecordingPaused)
                         Text("Screen capture starts only after confirmation").font(MuesliTheme.font(.caption)).foregroundStyle(MuesliTheme.textSecondary)
                     }

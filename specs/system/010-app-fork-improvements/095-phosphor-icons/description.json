@@ -1,0 +1,24 @@
+{
+  "specFolder": "system/010-app-fork-improvements/095-phosphor-icons",
+  "description": "Move every changeable app glyph to generated Phosphor SwiftUI vectors from a pinned @phosphor-icons/core 2.1.1 subset: Bold for line glyphs, Fill for state glyphs, Regular only at 24 points and up, a 1.2 times frame, the glyph tokens, composed badges for the 17 weak matches, read-time translation for stored SF Symbol names with an SF fallback, Phosphor licence notices, Lucide removal, and a convention test that bans new SF Symbol uses outside the allowlist, with the Icon and Stored icon components registered in the design system.",
+  "keywords": [
+    "phosphor icons",
+    "icon system",
+    "glyph tokens",
+    "composed badge",
+    "stored symbol translation",
+    "phosphor vectors",
+    "icon convention guard",
+    "design system icon"
+  ],
+  "lastUpdated": "2026-12-18T02:45:00.000Z",
+  "specId": "095",
+  "folderSlug": "phosphor-icons",
+  "parentChain": [
+    "system",
+    "010-app-fork-improvements"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

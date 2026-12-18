@@ -319,8 +319,7 @@ struct MuesliListRow: View {
     private func iconView(_ icon: MuesliListIcon) -> some View {
         switch icon {
         case .symbol(let name):
-            Image(systemName: name)
-                .font(.system(size: rem(12), weight: .medium))
+            MuesliStoredIcon(symbol: name, size: MuesliTheme.glyphSmall)
                 .foregroundStyle(MuesliTheme.textSecondary)
                 .frame(width: rem(15), height: rem(15))
                 .accessibilityHidden(true)
@@ -349,8 +348,7 @@ struct MuesliListRow: View {
                 .foregroundStyle(MuesliTheme.listAsh)
                 .lineLimit(1)
         case .symbol(let name, let label):
-            Image(systemName: name)
-                .font(.system(size: rem(11), weight: .medium))
+            MuesliStoredIcon(symbol: name, size: MuesliTheme.glyphSmall)
                 .foregroundStyle(MuesliTheme.listAsh)
                 .help(label)
                 .accessibilityLabel(label)
@@ -448,8 +446,7 @@ struct MuesliListSectionHeader: View {
     private func content(chevron: String?) -> some View {
         HStack(spacing: rem(6)) {
             if let chevron {
-                Image(systemName: chevron)
-                    .font(.system(size: rem(8), weight: .bold))
+                MuesliStoredIcon(symbol: chevron, size: MuesliTheme.glyphSmall)
                     .frame(width: rem(8))
             }
             Text(title)
@@ -539,8 +536,7 @@ extension View {
             .padding(.trailing, rem(20))
             .frame(minHeight: rem(22))
             .overlay(alignment: .trailing) {
-                Image(systemName: "chevron.down")
-                    .font(.system(size: rem(8), weight: .bold))
+                MuesliIcon(.caretDown, size: MuesliTheme.glyphSmall)
                     .foregroundStyle(MuesliTheme.textSecondary)
                     .padding(.trailing, rem(8))
                     .allowsHitTesting(false)
@@ -1063,8 +1059,7 @@ struct MuesliActionRow: View {
             : (action.role == .destructive ? MuesliTheme.destructiveText : MuesliTheme.textPrimary)
         return Button(action: onRun) {
             HStack(alignment: action.subtitle == nil ? .center : .top, spacing: rem(10)) {
-                Image(systemName: action.symbol)
-                    .font(.system(size: rem(12), weight: .medium))
+                MuesliStoredIcon(symbol: action.symbol, size: MuesliTheme.glyphSmall)
                     .foregroundStyle(!action.isEnabled ? MuesliTheme.textTertiary
                                      : (action.role == .destructive ? MuesliTheme.destructiveText : MuesliTheme.textSecondary))
                     .frame(width: rem(15))
@@ -1125,8 +1120,7 @@ struct MuesliActionRow: View {
         } else if let shortcut = action.shortcut {
             MuesliShortcutHint(shortcut: shortcut)
         } else if action.children != nil || action.detail != nil {
-            Image(systemName: "chevron.right")
-                .font(.system(size: rem(10), weight: .semibold))
+            MuesliIcon(.caretRight, size: MuesliTheme.glyphSmall)
                 .foregroundStyle(MuesliTheme.textTertiary)
                 .accessibilityHidden(true)
         }
@@ -1192,8 +1186,7 @@ struct MuesliActionPanelNoticeView: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
             Button(action: onDismiss) {
-                Image(systemName: "xmark")
-                    .font(.system(size: rem(10), weight: .semibold))
+                MuesliIcon(.x, size: MuesliTheme.glyphSmall)
                     .foregroundStyle(MuesliTheme.textTertiary)
                     .frame(width: rem(18), height: rem(18))
                     .contentShape(Rectangle())
@@ -1256,8 +1249,7 @@ struct MuesliReorderableRow: View {
 
     var body: some View {
         HStack(spacing: rem(6)) {
-            Image(systemName: "line.3.horizontal")
-                .font(.system(size: rem(10), weight: .medium))
+            MuesliIcon(.list, size: MuesliTheme.glyphSmall)
                 .foregroundStyle(MuesliTheme.textTertiary)
                 .frame(width: rem(MuesliListMetrics.reorderHandleWidth), height: rem(MuesliListMetrics.actionPanelRowHeight))
                 .contentShape(Rectangle())

@@ -274,8 +274,7 @@ struct MeetingNowOverlay: View {
                 onAction(primaryAction)
             } label: {
                 HStack(spacing: MuesliTheme.spacing6) {
-                    Image(systemName: primaryAction.symbolName)
-                        .font(.system(size: MuesliTheme.iconMedium, weight: .semibold))
+                    MuesliStoredIcon(symbol: primaryAction.symbolName, size: MuesliTheme.glyphMedium)
                     Text(primaryAction.buttonLabel)
                         .font(MuesliTheme.headline())
                 }
@@ -295,12 +294,11 @@ struct MeetingNowOverlay: View {
                         Button {
                             onAction(action)
                         } label: {
-                            Label(action.buttonLabel, systemImage: action.symbolName)
+                            Label { Text(action.buttonLabel) } icon: { MuesliStoredIcon(symbol: action.symbolName, size: MuesliTheme.glyphMedium) }
                         }
                     }
                 } label: {
                     MuesliTheme.menuLabelSymbol("chevron.down")
-                        .font(.system(size: MuesliTheme.iconSmall, weight: .semibold))
                         .foregroundStyle(MuesliTheme.onAccent)
                         .padding(.horizontal, MuesliTheme.spacing8)
                         .frame(minHeight: MuesliTheme.controlHeight)

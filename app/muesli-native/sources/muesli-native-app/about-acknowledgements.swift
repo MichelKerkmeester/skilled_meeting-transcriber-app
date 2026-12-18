@@ -262,13 +262,13 @@ enum AboutAcknowledgements {
             noticePath: "ai-elements-swift/NOTICE"
         ),
         AboutAcknowledgement(
-            id: "lucide",
+            id: "phosphor",
             group: .vendored,
-            name: "Lucide icons",
-            summary: "SVG-to-SwiftUI converted icon artwork inside AI Elements Swift, including Feather-derived icons.",
-            license: "ISC; Feather artwork MIT",
-            copyright: "Copyright (c) 2026 Lucide Icons and Contributors; Copyright (c) 2013-present Cole Bemis",
-            noticePath: "ai-elements-swift/licenses/Lucide-LICENSE"
+            name: "Phosphor Icons",
+            summary: "SVG-to-SwiftUI converted icon artwork inside AI Elements Swift.",
+            license: "MIT",
+            copyright: "Copyright (c) 2023 Phosphor Icons",
+            noticePath: "muesli-native/sources/muesli-native-app/resources/licenses/Phosphor-Icons-MIT.txt"
         ),
         AboutAcknowledgement(
             id: "gemma-audio-port",

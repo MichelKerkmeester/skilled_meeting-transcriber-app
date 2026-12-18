@@ -159,8 +159,7 @@ private struct MuesliSearchClearButton: View {
 
     var body: some View {
         Button(action: action) {
-            Image(systemName: "xmark.circle.fill")
-                .font(.system(size: rem(13), weight: .regular))
+            MuesliIcon(.xCircle, size: MuesliTheme.glyphMedium, weight: .state)
                 .foregroundStyle(isHovering ? MuesliTheme.textSecondary : MuesliTheme.listAsh)
                 .frame(width: rem(20), height: rem(20))
                 .contentShape(Rectangle())

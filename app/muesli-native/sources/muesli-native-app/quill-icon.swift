@@ -12,10 +12,7 @@ enum QuillIcon {
         if let url = iconURL(), let bundledImage = NSImage(contentsOf: url) {
             image = bundledImage
         } else {
-            image = NSImage(
-                systemSymbolName: "pencil.line",
-                accessibilityDescription: accessibilityDescription
-            ) ?? NSImage(size: NSSize(width: 18, height: 18))
+            image = MuesliGlyphImage.image(.pencilLine, size: 18)
         }
         image.isTemplate = true
         image.accessibilityDescription = accessibilityDescription

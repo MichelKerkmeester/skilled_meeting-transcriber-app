@@ -290,7 +290,7 @@ final class VisualMemoryController {
                     MeetingScreenSource(id: "display-\(display.displayID)", title: "Display \(index + 1)",
                         subtitle: "\(display.width) × \(display.height)",
                         filter: SCContentFilter(display: display, excludingWindows: []), isDisplay: true,
-                        icon: NSImage(systemSymbolName: "display", accessibilityDescription: nil))
+                        icon: MuesliGlyphImage.image(.monitor, size: 16))
                 }
                 guard !sources.isEmpty else { throw ScreenVideoRecorder.error("No screen source is available.") }
                 guard presentationWindow.isVisible, presentationWindow.attachedSheet == nil else {

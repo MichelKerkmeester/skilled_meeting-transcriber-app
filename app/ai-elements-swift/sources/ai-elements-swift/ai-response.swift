@@ -124,7 +124,7 @@ public struct AIResponse: View {
         case .ordered(let number):
             AIMarkdownNumberMark(number, widest: widestNumber, minWidth: Self.markerColumnWidth).foregroundStyle(.secondary)
         case .task(let checked):
-            Image(systemName: checked ? "checkmark.square" : "square")
+            AIIcon(checked ? .checkSquare : .square, size: 14, isDecorative: false)
                 .foregroundStyle(.secondary)
                 .frame(minWidth: Self.markerColumnWidth, alignment: .trailing)
                 .accessibilityLabel(checked ? "Done" : "Not done")

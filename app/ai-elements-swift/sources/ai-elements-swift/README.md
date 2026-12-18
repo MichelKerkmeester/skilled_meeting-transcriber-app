@@ -26,7 +26,8 @@ The package manifest names one target for this folder, copies `resources` as a b
 ```text
 ai-elements-swift/
 +-- ai-elements-theme.swift      # Tokens and the theme environment
-+-- ai-icon.swift                # Icon names and Lucide vectors
++-- ai-icon.swift                # Icon names and Phosphor vectors
++-- ai-icon-image.swift          # Cached template NSImage glyphs for AppKit
 +-- ai-message.swift             # Message layout by role
 +-- ai-disclosure.swift          # Disclosure view and style
 +-- ai-tool.swift                # Tool card and state indicator
@@ -54,7 +55,8 @@ ai-elements-swift/
 | File | Responsibility |
 |---|---|
 | `ai-elements-theme.swift` | Holds the `AIElementsTheme` tokens, among them a heading font and ink per level and a monospaced code font that follow the host zoom, the `aiElementsTheme` environment value and the `aiElementsTheme` view modifier. |
-| `ai-icon.swift` | Defines `AIIconName`, the `AIIcon` view and `LucideShape`, which draws a path for each name. |
+| `ai-icon.swift` | Generated from the pinned Phosphor subset. Defines `AIIconName`, `AIIconWeight`, `AIIconBadge`, the `AIIcon` view and `AIIconShape`, which draws a filled path for each name and weight. |
+| `ai-icon-image.swift` | Defines `AIIconImage`, the cached template `NSImage` copies of Phosphor glyphs for AppKit surfaces. |
 | `ai-message.swift` | Defines `AIMessageRole` and `AIMessage`, which aligns host content by role. |
 | `ai-disclosure.swift` | Defines `AIDisclosure` and `AIElementsDisclosureStyle`, the shared expand control. |
 | `ai-tool.swift` | Defines `AIToolState`, `AIExecutionIndicator` and the `AITool` card with input, output and error sections. |
@@ -80,7 +82,7 @@ ai-elements-swift/
 | Boundary | Rule |
 |---|---|
 | Imports | Each view file imports `SwiftUI`. `ai-markdown-block.swift` imports `Foundation` only. |
-| Public surface | Types marked `public` form the surface. `LucideShape`, `AIElementsDisclosureStyle`, `AIExecutionIndicator`, `AIThinkingDragState` and `AIThinkingScale` stay internal. |
+| Public surface | Types marked `public` form the surface. `AIIconShape`, `AIElementsDisclosureStyle`, `AIExecutionIndicator`, `AIThinkingDragState` and `AIThinkingScale` stay internal. |
 | State | Hosts pass text, selections, execution state and callbacks. The views keep local expansion and drag state only. |
 
 `AIResponse` parses its markdown string into `AIMarkdownBlock` values. Muesli's `MeetingNotesView` draws the same blocks from `parseLocated`. `AIReasoning` reuses `AIResponse` for the summary text and `AIShimmer` while the state is not completed. `AITool` and `AIActivityRow` share `AIExecutionIndicator`. `AIDisclosure`, `AITool` and `AIReasoning` share `AIElementsDisclosureStyle`.

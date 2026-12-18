@@ -50,9 +50,10 @@ The theme has three tiers. `MuesliPalette` holds the raw values, `MuesliTheme` n
 Inter is the app-wide text family, as the Raycast Style Reference sets it.
 Use `MuesliTheme.font` and semantic typography helpers in SwiftUI; use
 `AppFonts` in AppKit. This includes onboarding, chat, settings and auxiliary
-surfaces. SF Symbols retain the system symbol font; code retains a system
-monospaced font. The bundled regular, medium, semibold, bold, italic and bold italic faces
-use shared registration and caching, never per-render I/O.
+surfaces. Phosphor icons draw as SwiftUI vectors through `MuesliIcon` and its stored-name
+wrapper `MuesliStoredIcon`; code retains a system monospaced font. The bundled regular,
+medium, semibold, bold, italic and bold italic faces use shared registration and caching,
+never per-render I/O.
 
 | Role | Size / weight |
 | --- | --- |
@@ -106,6 +107,41 @@ token keeps its listed value bit for bit.
 - The main window minimum is 520 by 600 points at 100 percent and grows with
   the zoom up to 90 percent of the visible screen. Check new layouts at 200
   percent with the window at its minimum.
+
+### Icons
+
+The app draws its glyphs as **Phosphor** artwork (Phosphor Icons 2.1.1, `@phosphor-icons/core`
+subset) in the SwiftUI vector form generated in `ai-elements-swift`. A Phosphor frame is
+**1.2 times** the SF point size it replaces, so the four semantic roles carry the optical
+size directly: `glyphSmall` 14 (menus, actions panel, list rows, badges), `glyphMedium` 16
+(sidebar, toolbar buttons, fields), `glyphLarge` 20 (headers, chat header, sheet titles)
+and `glyphDisplay` 32 (empty states). All four go through `rem` like every other length.
+
+Three weights are fixed roles: `glyphWeightLine` **Bold** is the default, `glyphWeightState`
+**Fill** marks an active or selected state glyph and `glyphWeightDisplay` **Regular** is for
+display sizes of 24 points and up. Bold's 1.25 to 1.5 point stroke matches Inter Medium and
+the old SF medium glyphs. Regular is kept for the 32 point display glyph so it never draws
+heavier than the title below it. A glyph takes the colour of the text row it sits in. It
+is decorative by default and an icon-only control carries its own accessibility label.
+
+The twelve glyphs Phosphor has no single equivalent for compose a small badge at the lower
+trailing corner (a `plus`, `gear`, `warning`, question mark, arrow, microphone,
+magnifier, check, record, waveform, text or chat glyph) so the meaning stays: a microphone
+with a plus for `mic.badge.plus`, a waveform with an exclamation mark for a failed
+transcription, and so on. Names that are stored as SF symbols in user data or shared
+string tables (meeting template icons, chat skill icons, the `menu_bar_icon` setting and
+the menu-label helper) are translated on read through one table built from the icon
+mapping. An unknown name falls back to the system symbol and stored data is never
+rewritten. The menu bar choices stay template images at 18 points.
+
+Custom marks stay custom: `VidshotIcon`, `TimeTurnerIcon` and the Quill mark. System-owned
+art stays system-owned: the app icon, the status bar mark and Cotypist template, App
+Shortcuts symbols, `apple.logo`, other apps' icons, brand logos and native controls.
+
+Reference: Phosphor Icons 2.1.1 for the artwork and its Bold, Fill and Regular weight
+system, with Untitled UI's Button and Badge leading-icon slots for how a glyph composes
+inside a control. The generator, the pinned subset manifest and the translation table are
+described in `ai-elements-swift/scripts/README.md` and the icon mapping.
 
 ### Settings and copy
 
@@ -596,7 +632,7 @@ Each entry follows [`component-entry-template.md`](./component-entry-template.md
 
 A small label that names a status, a source or a tag beside the content it describes. Tier 1, a single component. Follows Untitled UI's Badge (`base/badges`) for its anatomy and its rule that status reads in words, and keeps the app's one size and rationed hues rather than Untitled UI's sizes and twelve colours.
 
-**Anatomy.** Three slots in drawing order. The container is a tag with the `cornerSmall` radius, 6pt of padding at the sides and 2pt above and below. The leading icon is optional: a glyph at 11pt semibold in the label's ink. The label is one line of Inter 11 medium, or the monospaced face for a short identifier read as a token, such as a device name. A long label truncates at its tail once its column runs out, and the badge never grows past the column.
+**Anatomy.** Three slots in drawing order. The container is a tag with the `cornerSmall` radius, 6pt of padding at the sides and 2pt above and below. The leading icon is optional: a Phosphor glyph at `glyphSmall` (14 points) in the label's ink through `MuesliStoredIcon`. The label is one line of Inter 11 medium, or the monospaced face for a short identifier read as a token, such as a device name. A long label truncates at its tail once its column runs out, and the badge never grows past the column.
 
 **Variants and sizes.** One axis, `tone`, with five values. Each tone draws its text role on a 12 percent tint of the same hue, so a badge keeps its contrast on its own fill:
 
@@ -620,6 +656,47 @@ There is one size on purpose, so two badges side by side always weigh the same, 
 - Use the toolbar tab's badge for a count on a tab.
 
 Swift: `MuesliBadge(text:tone:monospaced:symbol:neutralInk:)` in `muesli-control-styles.swift`.
+
+#### Icon
+
+A Phosphor glyph drawn as a SwiftUI vector at one of the four design-system sizes. Tier 1, a single component. Follows Phosphor Icons 2.1.1 for its weight system (Bold, Fill, Regular) and Untitled UI's Button and Badge leading-icon slots for how a glyph composes inside a control.
+
+**Anatomy.** Two slots in drawing order: the `glyph`, a filled Phosphor path on a 256 unit grid scaled into the square frame, and the optional `badge`, a small second Phosphor glyph at the lower trailing corner. With a badge the main glyph takes 84 percent of the frame at the top leading corner and the badge takes 54 percent at the bottom trailing corner, so the pair stays inside the square. The frame is the size token the caller passes.
+
+**Variants and sizes.** Two axes. `weight` has `line` (Bold, the default for every UI glyph), `state` (Fill, for play, pause, stop, record, check and other state glyphs) and `display` (Regular, for 24 points and up). `badge` has `none` plus the twelve composed badges: `plus`, `gear`, `warning`, `questionMark`, `arrowRight`, `microphone`, `magnifyingGlass`, `check`, `record`, `waveform`, `text` and `chat`. Four sizes: `glyphSmall` 14, `glyphMedium` 16 (the default), `glyphLarge` 20 and `glyphDisplay` 32, all `rem` tokens on `MuesliTheme`.
+
+**States.** No interaction states. The glyph takes the surrounding element's foreground role. A state glyph takes the `state` weight and a display glyph the `display` weight. The app never draws hover, pressed, focused or disabled variants of a glyph: the enclosing control or row supplies that change of ink.
+
+**Keyboard and accessibility.** None, decorative content. The glyph is hidden from VoiceOver by default. An icon-only button carries its own accessibility label and help text. A state is never carried by the glyph alone: a row or button names it in words or carries its accessibility value. The glyph follows Increase Contrast through its foreground role and does not mirror automatically in right-to-left layouts.
+
+**Usage.**
+
+- Use it for every new glyph in the app.
+- Use `MuesliStoredIcon` for a symbol name that comes from stored data or a shared string table.
+- Use a custom mark (`VidshotIcon`, `TimeTurnerIcon`, `QuillIcon`) for the brand shapes that stay custom.
+- Never add `Image(systemName:)` or a native symbol image outside the allowlist: App Shortcuts, `apple.logo` and the translator fallback.
+
+Swift: `MuesliIcon(_:size:weight:badge:)` in `muesli-icon.swift`, backed by `AIIcon(_:size:weight:badge:isDecorative:)` in `ai-icon.swift` and `AIIconShape`.
+
+#### Stored icon
+
+A Phosphor glyph for an SF Symbol name that comes from stored data, an imported template, a chat skill or a shared string table. Tier 1, a single component. Follows the same Phosphor anatomy as Icon and Untitled UI's leading-icon slot.
+
+**Anatomy.** One slot: the `glyph`, drawn by `AIIcon` at the given size and the translated weight and badge. A name with no Phosphor counterpart draws the system symbol at the same optical size instead, without changing the stored value.
+
+**Variants and sizes.** One axis-less component in the four sizes of Icon: `glyphSmall` 14 (default callers choose), `glyphMedium` 16, `glyphLarge` 20 and `glyphDisplay` 32. An optional `weight` override lets an empty state draw its display glyph with the Regular display weight. The translation table holds 255 SF names and composes a badge for the 17 weak matches.
+
+**States.** No interaction states. The enclosing control supplies ink and state. The translation runs on read every time and is never written back to stored data.
+
+**Keyboard and accessibility.** None, decorative content, same as Icon. The stored name's translation is invisible to VoiceOver. The enclosing control's label names the action.
+
+**Usage.**
+
+- Use it for meeting template icons, chat skill icons, the `menu_bar_icon` choice, menu-label symbols and `MuesliAction.symbol` values.
+- Use `MuesliIcon` for a literal glyph name so the compiler checks the case.
+- Use `MuesliGlyphImage` on AppKit surfaces.
+
+Swift: `MuesliStoredIcon(symbol:size:weight:)` in `muesli-icon.swift`, with `MuesliGlyphTranslation.descriptor(for:)` in `muesli-glyph-translation.swift` and `MuesliGlyphImage` for AppKit.
 
 #### Tile grid
 
@@ -666,7 +743,7 @@ Swift: `MuesliSlider(values:selection:label:valueLabel:trackWidth:)` in `muesli-
 
 The toolbar chip that names the current sort key and its direction and opens the Menu panel anchored under itself. Tier 1, a single component. Follows Untitled UI's Dropdown trigger and React Aria's MenuTrigger by way of the shared `MuesliMenuTrigger`.
 
-**Anatomy.** Four slots in drawing order: an `arrow.up.arrow.down` icon at 11 points medium in `textSecondary`, the key label in 12 point medium `textPrimary`, a small direction arrow in `textTertiary` (up for ascending, down for descending), and a `chevron.down` in `textTertiary`. The surface is `surfacePrimary` at `cornerSmall` with a `surfaceBorder` hairline, 24 points high.
+**Anatomy.** Four slots in drawing order: an `arrowsDownUp` Phosphor glyph at `glyphSmall` in `textSecondary`, the key label in 12 point medium `textPrimary`, a small direction arrow (`caretUp` or `caretDown`) at `glyphSmall` in `textTertiary` (up for ascending, down for descending), and a `caretDown` in `textTertiary`. The surface is `surfacePrimary` at `cornerSmall` with a `surfaceBorder` hairline, 24 points high.
 
 **Variants and sizes.** One size, in a full and a compact form. The direction arrow changes with the `ascending` property. The key label comes from the page's sort key, such as "Last meeting", "Name" or "Recorded time". The compact form, drawn in a narrow toolbar, keeps the icon, the direction arrow and the chevron and drops the key words, while VoiceOver still reads the full name.
 
@@ -735,7 +812,7 @@ When changing these patterns, update the corresponding specimen and token descri
 
 - The Timeline header line keeps its figures, filters and Privacy switch on one row; a very narrow window clips the figures before the controls.
 - The notch's 78pt right wing leaves 32pt more space than the previous usual 110pt wing. It does not discover the macOS microphone indicator's bounds. Validate other display scales and crowded menu bars before claiming universal clearance.
-- The close mark is an image-only system xmark centered in a 22pt circular button. Its native rendering has already been verified at 1×/2×; browser text glyphs are not an equivalent implementation.
+- The close mark is an image-only Phosphor `x` glyph at 14 points centered in a 22pt circular button. Its native rendering has already been verified at 1×/2×; browser text glyphs are not an equivalent implementation.
 - Real UI verification must include narrow windows, Light, Dark and Ultra Dark, keyboard focus, and selected/hover states. The HTML theme toggle changes only this reference, never app preferences.
 
 ---
@@ -884,6 +961,9 @@ The light-blue-on-site-ink lockup uses `#6AA0F4` over `#080E16`. The primary tra
 ---
 
 ## 10. ICONOGRAPHY AND INDICATOR AUDIT (OCTOBER 31, 2026)
+
+> The icon system moved to Phosphor after this audit. The SF Symbol names below are the
+> historical names, each translated one to one by the icon mapping (see **Icons** above).
 
 Audited against `origin/main` at `e1b52117ffb1ab6980f7266b72d9cb9e706a5afb`. Sources: `sidebar-view.swift`, `m-waveform-icon.swift`, `floating-indicator-controller.swift`, `indicator-waveform-dynamics.swift`, `notch-indicator-controller.swift`, and `recording-indicator-style-picker.swift` under `muesli-native/sources/muesli-native-app/`.
 
