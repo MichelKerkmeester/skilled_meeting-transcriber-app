@@ -40,7 +40,7 @@ The mockup CSS gives the numbers. Two tokens (`listHairline`, `listBorder`) and 
 - [x] Mockups rendered and the audit written
 
 ### Definition of Done
-- [ ] The gate passes twice from the final tree
+- [ ] The gate passes twice from the final tree. Waived by ADR-001 of decision-record.md on 2026-12-18 in the recB lane: the proof was not produced and cannot be produced retroactively, because the final tree is gone. The build half of AC-003 is Met
 - [x] `fork.sh build` prints `ok`
 - [x] Checkers at the baseline
 - [x] Changed screens redrawn, reviewed and set beside the mockups

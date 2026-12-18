@@ -59,7 +59,7 @@ contextType: "general"
 <!-- ANCHOR:phase-3 -->
 ## Phase 3: Verification
 
-- [B] T030 Gate twice from the final tree. Blocked: the coordinator stopped every run that may ask for screen or audio access after a capture prompt; the gate and the render run the same unsigned test binary, which reaches ScreenCaptureKit code. One gate passed before the last view edit (`W/gate-pre2.log`: `2055 tests in 189 suites passed`).
+- [S] T030 Gate twice from the final tree. Skipped on 2026-12-18 in the recB lane: the proof is waived by ADR-001 of decision-record.md. It was blocked because the coordinator stopped every run that may ask for screen or audio access after a capture prompt, the gate and the render run the same unsigned test binary that reaches ScreenCaptureKit code, and the final tree no longer exists as a reproducible artifact. One gate passed before the last view edit (`W/gate-pre2.log`: `2055 tests in 189 suites passed`).
 - [x] T031 `fork.sh build` from the final tree, after the xcodebuild cache's 046 paths were repaired. Verify: `W/build.log` prints the `ok` line ending in `Shortcuts metadata`.
 - [x] T032 Checkers. Verify: anchors 42 with the same findings as `459bdae` (sorted diff empty), playbook 0, convention 21 and 0.
 - [x] T033 Redraw and review the changed shots. Verify: `W/render-after2.log` prints `wrote 105 pictures`.
@@ -71,7 +71,7 @@ contextType: "general"
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- All tasks above are `[x]`, and every row of `acceptance-criteria.md` is `Met`.
+- All tasks above are `[x]`, and every row of `acceptance-criteria.md` is `Met`. Closed on 2026-12-18 in the recB lane with T030 skipped under ADR-001 and AC-003 waived by the same record. Every other task is `[x]` and every other row is Met
 <!-- /ANCHOR:completion -->
 
 ---
@@ -115,7 +115,7 @@ A blocked task stays `[B]` with the reason and the evidence beside it.
 ## Code Quality
 
 - [x] CHK-010 [P0] Sources and tests compile (`W/compile-final.log`: `compile exit=0`); the convention checker reports 21 and 0, as at baseline
-- [ ] CHK-011 [P0] The changed suites pass in both final gates
+- [ ] CHK-011 [P0] The changed suites pass in both final gates. Waived by ADR-001: the two final gates never ran (T030). The changed suites pass in later gates on trees holding this code (051 tasks.md T030, the recB lane run of 2026-12-18)
 - [x] CHK-012 [P1] No em dash on any added line; no packet or task id in a code comment
 - [x] CHK-013 [P1] Comments say why
 <!-- /ANCHOR:code-quality -->
@@ -125,8 +125,8 @@ A blocked task stays `[B]` with the reason and the evidence beside it.
 <!-- ANCHOR:testing -->
 ## Testing Checklist
 
-- [ ] CHK-020 [P0] All acceptance criteria met (`acceptance-criteria.md`)
-- [ ] CHK-021 [P0] The gate passed twice from the final tree
+- [ ] CHK-020 [P0] All acceptance criteria met (`acceptance-criteria.md`). AC-003 is Waived by ADR-001, every other row is Met
+- [ ] CHK-021 [P0] The gate passed twice from the final tree. Waived by ADR-001: the gate never passed twice from the final tree (T030)
 - [x] CHK-022 [P1] Edge cases: a saved order holding Chat, a narrow and a very wide band, a day with no meeting row, a dictation with no app, a result list with one kind
 - [x] CHK-023 [P1] Pictures reviewed beside the mockups: Meetings with the Today band, its action panel, the meeting notes, Dictations, Timeline, the search results
 <!-- /ANCHOR:testing -->

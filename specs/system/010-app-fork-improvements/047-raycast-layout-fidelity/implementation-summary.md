@@ -9,12 +9,11 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/047-raycast-layout-fidelity"
-    last_updated_at: "2026-12-12T08:57:00Z"
-    last_updated_by: "claude-opus"
-    recent_action: "Wrote scratch/047.patch, which applies to 459bdae; the final gates are held"
-    next_safe_action: "Once the coordinator clears the test binary, run the gate twice from the clone and fill AC-003"
-    blockers:
-      - "Final gates held after a screen capture prompt; the gate and render run the same unsigned test binary"
+    last_updated_at: "2026-12-18T20:00:00Z"
+    last_updated_by: "recb-lane"
+    recent_action: "Closed the 047 records in the recB lane on 2026-12-18"
+    next_safe_action: "Operator runs the real-window and VoiceOver checks in the installed app"
+    blockers: []
     key_files:
       - "muesli-app/native/muesli-native/sources/muesli-native-app/muesli-list-components.swift"
       - "muesli-app/native/muesli-native/sources/muesli-native-app/meetings-today-overview.swift"
@@ -39,7 +38,8 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 047-raycast-layout-fidelity |
-| **Completed** | Not yet: the final gates are held |
+| **Completed** | Built on 2026-12-12 and landed through later packets, records closed on 2026-12-18 in the recB lane with the final gate pair waived by ADR-001 |
+| **Status** | Done: closed on 2026-12-18 in the recB lane, the real-window and VoiceOver checks in the installed app deferred to the operator |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -98,7 +98,8 @@ Phase 1 rendered the mockups and wrote a ranked gap list (`audit.md`). Phase 2 c
 |-------|--------|
 | Baseline gate at `459bdae` | Coordinator: `2051 tests in 189 suites passed` (twice) |
 | Gate before the last view edit | `Test run with 2055 tests in 189 suites passed after 49.849 seconds.` (+4 tests); the only edits after it are the live card footer and docs |
-| Final gates | Not run. The coordinator stopped every run that may ask for screen or audio access |
+| Final gates | Not run. The coordinator stopped every run that may ask for screen or audio access. Waived by ADR-001 on 2026-12-18 |
+| RecB lane gate run 2026-12-18 | 3179 tests in 290 suites passed on the current tree, which carries this packet's code and its five test files |
 | Compile of the final tree | `compile exit=0` |
 | Build | `ok    .../muesli-fork-recovery-047/stage/Muesli.app: signature, com.muesli.app, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata` (final tree) |
 | Checkers | anchors 42 (sorted findings equal to `459bdae`), playbook 0, convention 21 and 0 |
@@ -111,8 +112,14 @@ Phase 1 rendered the mockups and wrote a ranked gap list (`audit.md`). Phase 2 c
 <!-- ANCHOR:limitations -->
 ## Known Limitations
 
-- The final gates have not run; AC-003 stays open.
+- The final gates have not run. AC-003 is Waived by ADR-001 of `decision-record.md`: the proof cannot be produced retroactively because the final tree is gone, and later gates carry the risk (051 tasks.md T030, the recB lane run of 2026-12-18).
+- The Timeline half is superseded: the page folded into the Meetings activity feed (`app-state.swift:26-29` names the fold, `DashboardTab` has no `.timeline` case, `timeline-view.swift` is gone).
 - The transparent title bar and the wide-window band are untested in a real window.
 - The live card footer fallback is compiled but has not been redrawn.
 - Still different from the mockups, with reasons in `audit.md`: content shade, Capture order, People count, zero-padded times, ⌥ on the switch keys, Timeline and Dictations filter controls, the search window without a dim.
+
+### Operator items
+
+1. Real-window checks in the installed app: the transparent title bar over the traffic lights and the wide-window Today band. Never ticked here.
+2. VoiceOver checks in the installed app: the chosen-state announcements. Never ticked here.
 <!-- /ANCHOR:limitations -->

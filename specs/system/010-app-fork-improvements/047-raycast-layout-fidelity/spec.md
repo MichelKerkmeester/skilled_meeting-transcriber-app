@@ -23,7 +23,7 @@ contextType: "general"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1 |
-| **Status** | In Progress |
+| **Status** | Done: closed on 2026-12-18 in the recB lane, the real-window and VoiceOver checks in the installed app deferred to the operator |
 | **Created** | 2026-12-12 |
 | **Branch** | none; built in the clone `~/muesli-recovery/047` at `459bdae` and handed back as `scratch/047.patch` |
 | **Parent Spec** | ../spec.md |
