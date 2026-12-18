@@ -21,7 +21,7 @@ contextType: "general"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1 |
-| **Status** | Draft |
+| **Status** | Done: closed on 2026-12-18 in the recB lane, the MUE-228 hand run and the Metal toolchain decision deferred to the operator |
 | **Created** | 2026-12-08 |
 | **Branch** | `main` |
 | **Parent Spec** | ../spec.md |

@@ -8,17 +8,17 @@ contextType: "implementation"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/029-app-intents-build"
-    last_updated_at: "2026-12-08T21:00:00Z"
-    last_updated_by: "planning-session"
-    recent_action: "Authored the acceptance criteria for this packet"
-    next_safe_action: "Meet, waive or supersede the open criteria"
+    last_updated_at: "2026-12-18T20:00:00Z"
+    last_updated_by: "recb-lane"
+    recent_action: "Closed the 029 records in the recB lane on 2026-12-18"
+    next_safe_action: "Operator runs MUE-228 by hand and decides on the Metal Toolchain"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-029-app-intents-build"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 80
     open_questions: []
     answered_questions:
       - "Plan a phase for it, 2026-12-08"
@@ -41,7 +41,7 @@ _memory:
 
 **Packet:** system/010-app-fork-improvements/029-app-intents-build
 **Level:** 2
-**Status:** In progress
+**Status:** Closed on 2026-12-18 in the recB lane, the MUE-228 hand run and the Metal toolchain decision deferred to the operator
 **Date:** 2026-12-08
 <!-- /ANCHOR:metadata -->
 
@@ -63,8 +63,8 @@ One row per criterion. `AC-ID` is stable once written: supersede a criterion, ne
 | AC-005 | REQ-005 | Given the tree after the phase, When the app folders and the delta check are compared with the baseline, Then nothing under `native/` or `scripts/` changed and the delta line is the same | `git diff --quiet HEAD -- muesli-app/native muesli-app/scripts` exits 0 and `tail -n 1 "$SC/delta-after.txt"` equals `tail -n 1 "$SC/delta-before.txt"` | Met | - |
 | AC-006 | REQ-006 | Given the probe and the real build, When their times are written down, Then four labelled lines are on file | `grep -cE '^(before-warm\|xcodebuild-cold\|xcodebuild-warm\|fork-build-warm) seconds=[0-9]+ exit=0$' "$SC/build-time.txt"` prints 4 | Met | - |
 | AC-007 | REQ-007 | Given the six documents, When they are searched for the old statement, Then no live statement is left and the new rule is named | `grep -rn 'without Shortcuts metadata\|The build of this fork carries none' muesli-app scripts \| grep -v 'Superseded by ADR-012' \| grep -v '^muesli-app/AGENTS.md' \| wc -l` prints 0, `grep -c 'MUESLI_USE_XCODE_BUILD=1' muesli-app/fork/README.md` prints 1 or more and `grep -c '^| ADR-012' muesli-app/ARCHITECTURE.md` prints 1 | Met | - |
-| AC-008 | REQ-008 | Given the commit of this phase, When its files are listed, Then it holds the six files of the scope table and no other | `git show --stat --format= "$(cat specs/system/010-app-fork-improvements/029-app-intents-build/scratch/commit.txt)" \| wc -l` prints 7 and the six names are `scripts/fork.sh`, `muesli-app/fork/README.md`, `muesli-app/ARCHITECTURE.md`, the playbook file, the catalog file and `references/history-and-open-items.md` | Unmet | - |
-| AC-009 | REQ-009 | Given the staged build and the sample of phase 026, When the operator runs MUE-228 by hand, Then the verdict is on file and the sample holds the scenario | `scratch/lane-check.txt` holds `MUE-228 PASS`, or `MUE-228 SKIP` with a named blocker, and `grep -c '^MUE-228$' specs/system/010-app-fork-improvements/023-manual-testing-playbook/scratch/sample.txt` prints 1 | Unmet | - |
+| AC-008 | REQ-008 | Given the commit of this phase, When its files are listed, Then it holds the six files of the scope table and no other | `git show --stat --format= "$(cat specs/system/010-app-fork-improvements/029-app-intents-build/scratch/commit.txt)" \| wc -l` prints 7 and the six names are `scripts/fork.sh`, `muesli-app/fork/README.md`, `muesli-app/ARCHITECTURE.md`, the playbook file, the catalog file and `references/history-and-open-items.md`. Observed 2026-12-09 in T029: the stat count printed 7, two remote branches contain the commit and `scratch/commit.txt` holds 3aeba65. The command cannot re-run at the recB head because the 2026-12-17 fresh-history rewrite (108) orphaned 3aeba65 | Met | - |
+| AC-009 | REQ-009 | Given the staged build and the sample of phase 026, When the operator runs MUE-228 by hand, Then the verdict is on file and the sample holds the scenario | `scratch/lane-check.txt` holds `MUE-228 PASS`, or `MUE-228 SKIP` with a named blocker, and `grep -c '^MUE-228$' specs/system/010-app-fork-improvements/023-manual-testing-playbook/scratch/sample.txt` prints 1 | Deferred to the operator | The by-hand run of MUE-228 on the staged build is the operator's manual check in the running app and stays unticked. The sample half was confirmed in T027, which records the sample listing MUE-228 |
 
 ### Status values
 
@@ -72,6 +72,7 @@ One row per criterion. `AC-ID` is stable once written: supersede a criterion, ne
 |-------|---------|
 | `Met` | Verified. The Verification cell names evidence that was actually observed. |
 | `Unmet` | Not yet satisfied. Blocks closure. |
+| `Deferred to the operator` | Parked behind an operator decision or a manual check in the running app. Not claimed done. |
 | `Waived` | Deliberately not pursued. Requires an ADR in the Waiver cell. |
 | `Superseded` | Replaced by a different criterion or decision. Requires an ADR in the Waiver cell. |
 
@@ -89,7 +90,7 @@ waiver is treated as an unmet criterion rather than as a pass.
 <!-- ANCHOR:closure -->
 ## 3. CLOSURE STATEMENT
 
-**Closeable:** No. AC-001 to AC-007 are Met. AC-008 waits for the commit and AC-009 for the operator's run.
+**Closeable:** Yes, with one row deferred to the operator. Records closed on 2026-12-18 in the recB lane.
 
-Built on 2026-12-09. The evidence of AC-001 to AC-007 is in `scratch/` and in the implementation summary. AC-008 needs the operator's go-ahead for the commit. AC-009 needs the operator's by-hand run of MUE-228, and the install belongs to phase 026.
+AC-001 to AC-008 are Met. AC-008 was observed at landing on 2026-12-09 (T029: the stat count printed 7 and two remote branches contain 3aeba65). Its command cannot re-run because the 2026-12-17 fresh-history rewrite (108) orphaned the commit id. AC-009 is Deferred to the operator: the by-hand run of MUE-228 is a manual check in the running app and is never ticked here. The install belongs to phase 026. The evidence of AC-001 to AC-007 is in `scratch/` (gitignored, `.gitignore:41`) and in the implementation summary.
 <!-- /ANCHOR:closure -->

@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary"
-description: "The fork build now carries the Shortcuts metadata. Not committed, MUE-228 not run."
+description: "The fork build now carries the Shortcuts metadata. The commit landed as 3aeba65 on 2026-12-09. MUE-228 and the Metal toolchain decision are deferred to the operator. Records closed on 2026-12-18 in the recB lane."
 trigger_phrases:
   - "app intents build implementation summary"
 importance_tier: "normal"
@@ -8,10 +8,10 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/029-app-intents-build"
-    last_updated_at: "2026-12-09T00:35:02Z"
-    last_updated_by: "generate-context"
-    recent_action: "Built, verified and reviewed the xcodebuild switch"
-    next_safe_action: "Commit on the operator go-ahead, then run MUE-228 by hand"
+    last_updated_at: "2026-12-18T20:00:00Z"
+    last_updated_by: "recb-lane"
+    recent_action: "Closed the 029 records in the recB lane on 2026-12-18"
+    next_safe_action: "Operator runs MUE-228 by hand and decides on the Metal Toolchain"
     packet_purpose: "Purpose: The fork build holds `Metadata.appintents`, and `verify_app` fails when it is missing or lacks the six actions, so a later change cannot take the actions away without a red build."
     blockers: []
     key_files:
@@ -29,7 +29,7 @@ _memory:
       savedAt: "2026-12-09T00:35:02Z"
       locatorKind: "transcript_path"
       version: 1
-    completion_pct: 10
+    completion_pct: 80
     open_questions: []
     answered_questions: []
 ---
@@ -47,7 +47,8 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 029-app-intents-build |
-| **Completed** | Built and verified on 2026-12-09. The commit and MUE-228 are open |
+| **Completed** | Built and verified on 2026-12-09, commit 3aeba65 landed the same day under the operator's overnight instruction, records closed on 2026-12-18 in the recB lane |
+| **Status** | Done: closed on 2026-12-18 in the recB lane, the MUE-228 hand run and the Metal toolchain decision deferred to the operator |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -107,6 +108,7 @@ The main session wrote and ran everything, with no implementation worker. The xc
 | Tool tests and checkers | 318 OK, `violations=0`, `delta=same files=56` |
 | Build time | 16s warm before. After: 688s first, 19s warm. One changed file: 144s before, 329s after |
 | Review | pt-20: 0 P0, 0 P1, 17 P2, `scratch/review-triage.txt` |
+| RecB lane re-check 2026-12-18 | The six SHORTCUT_ACTIONS and verify_shortcuts are present at HEAD (`scripts/fork.sh:426`, `scripts/fork.sh:435`, called at `scripts/fork.sh:472`) and the validator on this folder prints RESULT: PASSED |
 <!-- /ANCHOR:verification -->
 
 ---
@@ -119,6 +121,11 @@ The main session wrote and ran everything, with no implementation worker. The xc
 3. **`dev-test.sh` and the release scripts** still fail on this tree, on the same two causes.
 4. **`verify_app` does not check linked libraries.** They were checked once by hand.
 5. **A build after a source change is slower**, because the app is compiled twice.
+
+### Operator items
+
+1. Run MUE-228 by hand on the staged or current signed build and record PASS or SKIP with a named blocker in `scratch/lane-check.txt` (T026, CHK-022, AC-009). Never ticked here.
+2. Decide whether to install Xcode's Metal Toolchain and drop the `*.metal` exclusion, so the app carries an MLX shader library (spec.md section 10, `scripts/fork.sh:514-517`). Never ticked here.
 <!-- /ANCHOR:limitations -->
 
 

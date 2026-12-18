@@ -39,7 +39,7 @@
       "goal"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "in_progress",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -49,18 +49,7 @@
       "decision-record.md",
       "implementation-summary.md",
       "scripts/fork.sh",
-      "muesli-app/fork/README.md",
-      "muesli-app/ARCHITECTURE.md",
-      "muesli-app/feature-catalog/app-shell/app-intents.md",
-      "muesli-app/manual-testing-playbook/app-shell/app-intents.md",
-      "references/history-and-open-items.md",
-      "scratch/review-triage.txt",
-      "scratch/build-time.txt",
-      "muesli-app/native/muesli-xcode/project.yml",
-      "scratch/probe.txt",
-      "scratch/negative.txt",
-      "muesli-app/scripts/build_native_app.sh",
-      "muesli-app/AGENTS.md"
+      "references/history-and-open-items.md"
     ],
     "entities": [
       {
@@ -112,69 +101,9 @@
         "source": "derived"
       },
       {
-        "name": "README.md",
-        "kind": "doc",
-        "path": "muesli-app/fork/README.md",
-        "source": "derived"
-      },
-      {
-        "name": "ARCHITECTURE.md",
-        "kind": "doc",
-        "path": "muesli-app/ARCHITECTURE.md",
-        "source": "derived"
-      },
-      {
-        "name": "app-intents.md",
-        "kind": "doc",
-        "path": "muesli-app/feature-catalog/app-shell/app-intents.md",
-        "source": "derived"
-      },
-      {
         "name": "history-and-open-items.md",
         "kind": "doc",
         "path": "references/history-and-open-items.md",
-        "source": "derived"
-      },
-      {
-        "name": "review-triage.txt",
-        "kind": "file",
-        "path": "scratch/review-triage.txt",
-        "source": "derived"
-      },
-      {
-        "name": "build-time.txt",
-        "kind": "file",
-        "path": "scratch/build-time.txt",
-        "source": "derived"
-      },
-      {
-        "name": "project.yml",
-        "kind": "config",
-        "path": "muesli-app/native/muesli-xcode/project.yml",
-        "source": "derived"
-      },
-      {
-        "name": "probe.txt",
-        "kind": "file",
-        "path": "scratch/probe.txt",
-        "source": "derived"
-      },
-      {
-        "name": "negative.txt",
-        "kind": "file",
-        "path": "scratch/negative.txt",
-        "source": "derived"
-      },
-      {
-        "name": "build_native_app.sh",
-        "kind": "script",
-        "path": "muesli-app/scripts/build_native_app.sh",
-        "source": "derived"
-      },
-      {
-        "name": "AGENTS.md",
-        "kind": "doc",
-        "path": "muesli-app/AGENTS.md",
         "source": "derived"
       },
       {
@@ -206,11 +135,71 @@
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
+      },
+      {
+        "name": "Scope Boundary",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Overview First",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Carried Artifact",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Unknowns Each",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "The Contents",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Format",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Notation",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Design Contract",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "`scripts/fork.sh build` sets `MUESLIUSEXCODEBUILD=0`, so `buildnativeapp.sh` compiles the app with `swift build`",
     "created_at": "2026-12-06T15:19:37Z",
-    "last_save_at": "2026-12-14T19:59:20.691Z",
+    "last_save_at": "2026-12-18T20:09:42.366Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -222,15 +211,16 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:842ed258831cee297b6736a5af1f0286f936a6267aa7aeddee476a403875d831",
+    "source_fingerprint": "sha256:dee8e4cb316372a8381611c4ae3ced2d6897eff2e3c70f96547a1c24bcb50f3e",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "de0bc8f3e55dac9fff7039c8afeeef990b17ca34947789fe5291d7331295f7af",
-      "plan.md": "6fc154cfa31baddbf0846383faeb97f8f1f2dd39ede6d7dbd1b9521848856b71",
-      "tasks.md": "528745fcfeaa5e260bfbecb58aad81e49d9b09428f42f0f66e8042beaf5d1470",
+      "spec.md": "a818d2cd2e3df5cb445844ce716da280530cfa759a3298eb962cc92cc682f7ac",
+      "plan.md": "c0004fec63a4da08411fa14499b3dc5c89b0efd58f6da60f74a4da15cbc2bf6d",
+      "tasks.md": "067f4da2d03f80d03eb40c9ea70fd5f133c3d6fcc4734111ca416b716ab8e28b",
       "decision-record.md": "09425aded8feba0a805f215cb1d4f2e5d8637ccbc753c5a435a560115e8ab6fd",
-      "implementation-summary.md": "7b76a48f656d9acd8555fd79881148dca4f73e965ffab66adef87dc69ba1cf72"
+      "implementation-summary.md": "e4df34f2aeb1b331f8e582cee4f20c551f05eb48718fb7c8ae27c5dd3ef96497"
     },
+    "last_active_child_id": null,
     "last_active_at": null
   }
 }

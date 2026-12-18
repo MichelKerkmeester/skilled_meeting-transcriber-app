@@ -53,15 +53,15 @@ Each claim below is not confirmed by source. Each has a test, and none is a task
 ## 2. QUALITY GATES
 
 ### Definition of Ready
-- [ ] `git merge-base --is-ancestor "$(cat specs/system/010-app-fork-improvements/025-upstream-update/scratch/commit.txt)" HEAD && echo prev-ok` prints `prev-ok`
-- [ ] `git status --short -- muesli-app scripts/fork.sh references` prints nothing
-- [ ] `which xcodegen` prints a path and `xcodebuild -version | head -n 1` prints `Xcode 26.6` or newer
+- [x] `git merge-base --is-ancestor "$(cat specs/system/010-app-fork-improvements/025-upstream-update/scratch/commit.txt)" HEAD && echo prev-ok` prints `prev-ok`. Evidence: tasks.md T001 records `prev-ok` on 2026-12-09. The 2026-12-17 fresh-history rewrite orphaned the old commit ids, so the command cannot re-run in this clone
+- [x] `git status --short -- muesli-app scripts/fork.sh references` prints nothing. Evidence: tasks.md T001 records a clean status on 2026-12-09
+- [x] `which xcodegen` prints a path and `xcodebuild -version | head -n 1` prints `Xcode 26.6` or newer. Evidence: tasks.md T002 records Xcode 26.6 and xcodegen 2.49.0 on 2026-12-09
 
 ### Definition of Done
-- [ ] All acceptance criteria met
-- [ ] `gate "$(gate_list)"` prints `Test run with 906 tests in 43 suites passed` and `gate exit=0`
-- [ ] `bash scripts/fork.sh build` ends with a line that starts with `ok` and ends with `Shortcuts metadata`
-- [ ] Docs updated (spec/plan/tasks)
+- [ ] All acceptance criteria met. Open at the recB head: AC-009 is Deferred to the operator (the MUE-228 hand run). AC-001 to AC-008 are Met
+- [x] `gate "$(gate_list)"` prints `Test run with 906 tests in 43 suites passed` and `gate exit=0`. Evidence: tasks.md T022 records 906 tests in 43 suites passed, `gate exit=0`, names equal on 2026-12-09
+- [x] `bash scripts/fork.sh build` ends with a line that starts with `ok` and ends with `Shortcuts metadata`. Evidence: tasks.md T023 records `fork-build-warm seconds=19 exit=0` and the `ok` line ending `Shortcuts metadata` on 2026-12-09
+- [x] Docs updated (spec/plan/tasks). Evidence: this closure of 2026-12-18 in the recB lane updates spec.md, plan.md, tasks.md, goal.md, acceptance-criteria.md and implementation-summary.md
 <!-- /ANCHOR:quality-gates -->
 
 ---
