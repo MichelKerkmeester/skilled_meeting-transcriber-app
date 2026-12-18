@@ -8,17 +8,17 @@ contextType: "implementation"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/023-manual-testing-playbook"
-    last_updated_at: "2026-12-06T19:00:00Z"
-    last_updated_by: "scaffold"
-    recent_action: "Authored the acceptance criteria for this packet"
-    next_safe_action: "Meet, waive or supersede the open criteria"
+    last_updated_at: "2026-12-18T20:00:00Z"
+    last_updated_by: "recb-lane"
+    recent_action: "Closed the 023 records in the recB lane on 2026-12-18"
+    next_safe_action: "Operator runs the 40-scenario sample at install point E"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-023-manual-testing-playbook"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 90
     open_questions: []
     answered_questions: []
 ---
@@ -86,7 +86,7 @@ waiver is treated as an unmet criterion rather than as a pass.
 <!-- ANCHOR:closure -->
 ## 3. CLOSURE STATEMENT
 
-**Closeable:** No. The phase is planned and nothing is built.
+**Closeable:** Yes. Closed on 2026-12-18 in the recB lane.
 
-Every row is Unmet on 2026-12-06. The operator answered questions Q1 to Q8 of `../spec.md` on 2026-12-06. The operator answered questions N1 to N5 of `../spec.md` and the five decisions of the second report that day as well. The phase waits for the commit of the phase before it.
+All nine rows are `Met` with the evidence recorded at landing on 2026-12-08, and the scenario checker was re-run at the recB head on 2026-12-18 with `scenarios=281 entries=281 violations=0` (the playbook grew to 281 entries through later packets). The operator answered questions Q1 to Q8 and N1 to N5 of `../spec.md` on 2026-12-06. What stays open is the operator's: the 40-scenario sample run at install point E (packet 026 tasks T017 to T019), listed in `implementation-summary.md` and never ticked here. The sk-doc package validator and the build do not pass at the recB head for pre-existing reasons outside this packet, recorded in `implementation-summary.md` Known Limitations 6 and 7.
 <!-- /ANCHOR:closure -->

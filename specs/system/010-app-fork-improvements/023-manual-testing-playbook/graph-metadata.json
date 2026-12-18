@@ -3,6 +3,7 @@
   "packet_id": "system/010-app-fork-improvements/023-manual-testing-playbook",
   "spec_folder": "system/010-app-fork-improvements/023-manual-testing-playbook",
   "parent_id": "system/010-app-fork-improvements",
+  "status_review_required": true,
   "children_ids": [],
   "manual": {
     "depends_on": [],
@@ -37,7 +38,7 @@
       "directive"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -45,20 +46,10 @@
       "acceptance-criteria.md",
       "goal.md",
       "implementation-summary.md",
-      "muesli-app/fork/conversion/check_playbook_scenarios.py",
-      "muesli-app/fork/conversion/test_check_playbook_scenarios.py",
-      "muesli-app/fork/README.md",
       "references/history-and-open-items.md",
-      "scratch/fixes.log",
-      "scratch/review-triage.txt",
-      "muesli-app/manual-testing-playbook/manual-testing-playbook.md",
-      "scratch/sample.txt",
       ".skilled/skills/sk-doc/sk-create-manual-testing-playbook/SKILL.md",
       ".skilled/skills/sk-doc/sk-create-manual-testing-playbook/assets/manual-testing-playbook-template.md",
-      "scratch/validator.txt",
-      "scratch/dispatch.tsv",
-      "muesli-app/fork/code-conventions.md",
-      "scratch/slices.tsv"
+      "app/fork/conversion/check_playbook_scenarios.py"
     ],
     "entities": [
       {
@@ -98,51 +89,9 @@
         "source": "derived"
       },
       {
-        "name": "check_playbook_scenarios.py",
-        "kind": "file",
-        "path": "muesli-app/fork/conversion/check_playbook_scenarios.py",
-        "source": "derived"
-      },
-      {
-        "name": "test_check_playbook_scenarios.py",
-        "kind": "file",
-        "path": "muesli-app/fork/conversion/test_check_playbook_scenarios.py",
-        "source": "derived"
-      },
-      {
-        "name": "README.md",
-        "kind": "doc",
-        "path": "muesli-app/fork/README.md",
-        "source": "derived"
-      },
-      {
         "name": "history-and-open-items.md",
         "kind": "doc",
         "path": "references/history-and-open-items.md",
-        "source": "derived"
-      },
-      {
-        "name": "fixes.log",
-        "kind": "file",
-        "path": "scratch/fixes.log",
-        "source": "derived"
-      },
-      {
-        "name": "review-triage.txt",
-        "kind": "file",
-        "path": "scratch/review-triage.txt",
-        "source": "derived"
-      },
-      {
-        "name": "manual-testing-playbook.md",
-        "kind": "doc",
-        "path": "muesli-app/manual-testing-playbook/manual-testing-playbook.md",
-        "source": "derived"
-      },
-      {
-        "name": "sample.txt",
-        "kind": "file",
-        "path": "scratch/sample.txt",
         "source": "derived"
       },
       {
@@ -158,27 +107,9 @@
         "source": "derived"
       },
       {
-        "name": "validator.txt",
+        "name": "check_playbook_scenarios.py",
         "kind": "file",
-        "path": "scratch/validator.txt",
-        "source": "derived"
-      },
-      {
-        "name": "dispatch.tsv",
-        "kind": "file",
-        "path": "scratch/dispatch.tsv",
-        "source": "derived"
-      },
-      {
-        "name": "code-conventions.md",
-        "kind": "doc",
-        "path": "muesli-app/fork/code-conventions.md",
-        "source": "derived"
-      },
-      {
-        "name": "slices.tsv",
-        "kind": "file",
-        "path": "scratch/slices.tsv",
+        "path": "app/fork/conversion/check_playbook_scenarios.py",
         "source": "derived"
       },
       {
@@ -204,11 +135,71 @@
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
+      },
+      {
+        "name": "Scope Boundary",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "New Markdown",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Overview The",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Carried Artifact",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Pattern The",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Key Components",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Format",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Notation",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "The app has more than 700 automated tests, and none of them is a person using the app",
     "created_at": "2026-12-06T15:19:35Z",
-    "last_save_at": "2026-12-14T19:59:18.539Z",
+    "last_save_at": "2026-12-18T20:14:17.893Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -219,14 +210,15 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:71d75cee734d5ad54723836c21bef69e560dbe973f7bd42dd1fe43679d90da0a",
+    "source_fingerprint": "sha256:4d6cf94edb051b4ec31c360487261ce0e61f7382256b6e05d978f7b63cbc1aa5",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "e9689878d156ac68f67bd1b5ebd1474be2878d06b11c057ce7167a293b296f52",
-      "plan.md": "ed95ca30fad330183b9ff9fd7e4dc7eca7153238f11adedbc4700bf749a090fb",
-      "tasks.md": "c34d9e9a3e872b5e95acb82d3e455b3b8c35fd0265e5aee4ca49c40c3c477da8",
-      "implementation-summary.md": "503403689998e4b4274dc87ea32ee744633a5ec0152b9ac0d3b2bdcc40565ac9"
+      "spec.md": "f62b8db98a5bb51a3b437ea2cc1c98dedc232df0f197f8cafed8c91e9a807d8d",
+      "plan.md": "40065a29c7442077987dca13e5b3a740c42d128c61a8e29ae20c62edfd9273c8",
+      "tasks.md": "930cdad0b3b970d8852a70bc75cf13df346155611ee87d42ce23a0ff5f4de716",
+      "implementation-summary.md": "74265c7a46bc2fb8cd9875d5a0d5f4b1f8e9196d2afad7bd5fc20797097ca5fb"
     },
+    "last_active_child_id": null,
     "last_active_at": null
   }
 }

@@ -45,16 +45,16 @@ The orchestrator takes the catalog as the work list and cuts it into the same sl
 ## 2. QUALITY GATES
 
 ### Definition of Ready
-- [ ] `git merge-base --is-ancestor "$(cat specs/system/010-app-fork-improvements/022-feature-catalog/scratch/commit.txt)" HEAD && echo prev-ok` prints `prev-ok`
-- [ ] `git status --short -- muesli-app scripts/fork.sh` prints nothing
-- [ ] The catalog checker still ends with `violations=0`
+- [x] `git merge-base --is-ancestor "$(cat specs/system/010-app-fork-improvements/022-feature-catalog/scratch/commit.txt)" HEAD && echo prev-ok` prints `prev-ok`. Evidence: T001 records `prev-ok` at landing on 2026-12-08. The 2026-12-17 rewrite orphaned the old commit ids, so the command cannot re-run in this clone
+- [x] `git status --short -- muesli-app scripts/fork.sh` prints nothing. Evidence: T001 records a clean tree at landing. Packet 074 later moved `muesli-app/` to `app/`
+- [x] The catalog checker still ends with `violations=0`. Evidence: recorded at landing in `implementation-summary.md` (`entries=229 anchors=510 violations=0`). At the recB head the checker reports 148 pre-existing violations on the clean tree, outside this packet
 
 ### Definition of Done
-- [ ] All acceptance criteria met
-- [ ] `check_playbook_scenarios.py` ends with `violations=0`
-- [ ] `gate "$(gate_list)"` prints the baseline result line and `gate exit=0`
-- [ ] `bash scripts/fork.sh build` ends with a line that starts with `ok`
-- [ ] Docs updated (spec/plan/tasks)
+- [x] All acceptance criteria met. Evidence: all nine rows of `acceptance-criteria.md` are `Met`, closure statement of 2026-12-18
+- [x] `check_playbook_scenarios.py` ends with `violations=0`. Evidence: re-run on 2026-12-18 in the recB lane prints `scenarios=281 entries=281 violations=0`
+- [ ] `gate "$(gate_list)"` prints the baseline result line and `gate exit=0`. Evidence at landing: T015 records `gate exit=0` on 2026-12-08. The recB lane gate runs of 2026-12-18 are recorded in `implementation-summary.md`
+- [ ] `bash scripts/fork.sh build` ends with a line that starts with `ok`. Evidence at landing: T015 records `build ok` on 2026-12-08. Open at the recB head: the build aborts at the pre-existing stale screenshot index Head before compiling, outside this packet
+- [x] Docs updated (spec/plan/tasks). Evidence: this closure of 2026-12-18 in the recB lane updates spec.md, plan.md, tasks.md, goal.md, acceptance-criteria.md and implementation-summary.md
 <!-- /ANCHOR:quality-gates -->
 
 ---

@@ -11,17 +11,17 @@ contextType: "planning"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/023-manual-testing-playbook"
-    last_updated_at: "2026-12-06T19:00:00Z"
-    last_updated_by: "scaffold"
-    recent_action: "Authored the durable directive"
-    next_safe_action: "Execute against the completion criteria"
+    last_updated_at: "2026-12-18T20:00:00Z"
+    last_updated_by: "recb-lane"
+    recent_action: "Closed the 023 records in the recB lane on 2026-12-18"
+    next_safe_action: "Operator runs the 40-scenario sample at install point E"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "create-goal-2026-12-06"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 50
     open_questions: []
     answered_questions: []
 ---
@@ -57,12 +57,12 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `python3 -I muesli-app/fork/conversion/check_playbook_scenarios.py --playbook muesli-app/manual-testing-playbook --catalog muesli-app/feature-catalog | tail -1` ends with `violations=0`
-- [ ] The count of scenario files equals the count of catalog entries
-- [ ] The sk-doc validator named in this phase's `scratch/validator.txt` reports no violation
-- [ ] This phase's `scratch/sample.txt` holds 40 scenario ids that exist
-- [ ] `gate "$(gate_list)"` prints `gate exit=0` and `bash scripts/fork.sh build` ends with a line that starts with `ok`
-- [ ] This phase's `scratch/commit.txt` holds a commit id that `main` contains
+- [x] `python3 -I muesli-app/fork/conversion/check_playbook_scenarios.py --playbook muesli-app/manual-testing-playbook --catalog muesli-app/feature-catalog | tail -1` ends with `violations=0`. Evidence: re-run on 2026-12-18 in the recB lane at `app/fork/conversion/check_playbook_scenarios.py` with the flattened paths prints `scenarios=281 entries=281 violations=0` (packet 074 moved the tree to `app/`)
+- [x] The count of scenario files equals the count of catalog entries. Evidence: the same re-run prints `scenarios=281 entries=281`
+- [ ] The sk-doc validator named in this phase's `scratch/validator.txt` reports no violation. Evidence at landing: T014 records `PASS violations=0` on 2026-12-08. Open at the recB head: the current validator prints `FAIL_CLOSED violations=1 warnings=5` with `INDEX_ORPHAN_FILE app-shell/custom-menu-panel.md`, pre-existing on the clean head and outside this packet
+- [x] This phase's `scratch/sample.txt` holds 40 scenario ids that exist. Evidence: T011 and AC-008 record the 40 ids observed on 2026-12-08. `scratch/` is gitignored (`.gitignore:41`), so the file is absent from a fresh clone by design
+- [ ] `gate "$(gate_list)"` prints `gate exit=0` and `bash scripts/fork.sh build` ends with a line that starts with `ok`. Evidence at landing: T015 records `gate exit=0` and `build ok` on 2026-12-08. Open at the recB head: the build aborts at the pre-existing stale screenshot index Head before compiling, outside this packet. The recB lane gate runs are recorded in `implementation-summary.md`
+- [ ] This phase's `scratch/commit.txt` holds a commit id that `main` contains. Evidence at landing: T019 records commit `10cea73` pushed on 2026-12-08. Open at the recB head: the 2026-12-17 fresh-history rewrite orphaned that commit, so no commit id of this phase is an object `main` contains in this clone
 <!-- /ANCHOR:completion -->
 
 ---
@@ -79,6 +79,7 @@ and findings belong here.
 | Item | State | Evidence |
 |------|-------|----------|
 | Goal authored | Done | `create-goal-auto.yaml` run 2026-12-06 with operation `phase-add`, from this phase's spec.md, acceptance-criteria.md, plan.md and tasks.md |
+| Records closed | Done 2026-12-18 | recB lane: spec.md Status, this log, acceptance-criteria.md closure statement, tasks.md completion criteria and implementation-summary.md updated. Operator items listed there and never ticked |
 
 ### Deviations and findings
 

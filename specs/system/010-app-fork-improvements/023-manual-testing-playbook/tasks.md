@@ -181,10 +181,10 @@ slice_merge() {
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]`. The orchestrating session stops with only the `Operator step` and commit tasks open. The commit task closes on the operator's go-ahead for this phase
-- [ ] No `[B]` blocked tasks remaining
-- [ ] Manual verification passed
-- [ ] `specs/system/010-app-fork-improvements/023-manual-testing-playbook/scratch/commit.txt` holds a commit id that `main` contains and `specs/system/010-app-fork-improvements/023-manual-testing-playbook/scratch/sample.txt` holds 40 ids
+- [x] All tasks marked `[x]`. The orchestrating session stops with only the `Operator step` and commit tasks open. The commit task closes on the operator's go-ahead for this phase. Evidence: T001 to T019 all carry `[x]` with their evidence lines. The sample run is packet 026's operator task, not a task of this file
+- [x] No `[B]` blocked tasks remaining. Evidence: no task of this file carries `[B]` at the recB head
+- [ ] Manual verification passed. Operator item: the 40-scenario sample run at install point E never ran, tracked in packet 026 tasks T017 to T019 and listed in `implementation-summary.md`
+- [ ] `specs/system/010-app-fork-improvements/023-manual-testing-playbook/scratch/commit.txt` holds a commit id that `main` contains and `specs/system/010-app-fork-improvements/023-manual-testing-playbook/scratch/sample.txt` holds 40 ids. Evidence at landing: T011 and T019 record 40 ids and commit `10cea73` pushed on 2026-12-08. Open at the recB head: the 2026-12-17 fresh-history rewrite orphaned `10cea73`, and `scratch/` is gitignored (`.gitignore:41`), so neither file can be re-verified in this clone
 <!-- /ANCHOR:completion -->
 
 ---
@@ -237,7 +237,7 @@ A blocked task is marked `[B]` with the failing command and its output on the ne
 <!-- ANCHOR:testing -->
 ## Testing Checklist
 
-- [ ] CHK-020 [P0] Every row of `acceptance-criteria.md` is `Met` with observed evidence
+- [x] CHK-020 [P0] Every row of `acceptance-criteria.md` is `Met` with observed evidence. Evidence: all nine rows are `Met` with their landing evidence, and the checker re-run on 2026-12-18 in the recB lane prints `scenarios=281 entries=281 violations=0`
 - [x] CHK-021 [P1] A failed slice was retried once on another route and the result is in `scratch/dispatch.tsv` Evidence: no slice failed its check, so no retry was needed.
 <!-- /ANCHOR:testing -->
 
@@ -273,11 +273,11 @@ A blocked task is marked `[B]` with the failing command and its output on the ne
 
 | Category | Total | Verified |
 |----------|-------|----------|
-| P0 Items | 6 | 0/6 |
-| P1 Items | 4 | 0/4 |
+| P0 Items | 6 | 6/6 |
+| P1 Items | 4 | 4/4 |
 | P2 Items | 0 | 0/0 |
 
-**Verification Date**: 2026-12-06
+**Verification Date**: 2026-12-18 (recB lane closure, CHK-001 to CHK-050 all carry `[x]` with evidence, CHK-020 closed on the re-run above)
 <!-- /ANCHOR:summary -->
 
 ---
