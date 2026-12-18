@@ -153,10 +153,12 @@ struct ModelsView: View {
         settingsContent.environment(\.muesliSettingDefinitions, presentationCatalog.definitions(for: controller))
     }
 
-    /// The Models page puts its own search over the list: "Search models…" with the category
-    /// menu as its scope chip.
+    /// The Models page is a tab of the Settings window with its own search over the list:
+    /// "Search models…" with the category menu as its scope chip.
     private var settingsContent: some View {
         SettingsPageLayout(
+            appState: appState,
+            current: .models(appState.selectedModelsCategory),
             search: SettingsPageSearch(placeholder: "Search models…", accessibilityLabel: "Search models",
                                        identifier: "models.search", text: $query, scope: AnyView(scopeMenu()))
         ) {
@@ -235,8 +237,8 @@ struct ModelsView: View {
         .onChange(of: query) { _, _ in list.selection = nil }
         .onChange(of: scope) { _, _ in list.selection = nil }
         .onChange(of: state.selection) { _, selection in
-            // A Settings search opens Models on a category. The selected row keeps that category
-            // in step, so returning to the page shows the same model.
+            // The section list and a Settings search open Models on a category; the selected
+            // row keeps that category in step, so returning to the page shows the same model.
             guard let entry = ModelsListLogic.entry(selection, in: state.sections),
                   appState.selectedModelsCategory != entry.category else { return }
             appState.selectedModelsCategory = entry.category
@@ -292,7 +294,7 @@ struct ModelsView: View {
         pendingCenteredScroll = id
     }
 
-    /// The category chip on the page's own search field.
+    /// The category chip.
     private func scopeMenu() -> some View {
         var rows: [MuesliAction] = [
             MuesliAction(id: "category-all", title: "All categories", symbol: "square.grid.2x2",
