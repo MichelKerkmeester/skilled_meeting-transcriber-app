@@ -167,6 +167,10 @@ enum DashboardSidebarCommand {
         isShown ? "Hide Sidebar" : "Show Sidebar"
     }
 
+    /// The Shortcuts table row, which names the action in both states, as the table's other
+    /// toggles do ("Play or pause recording").
+    static let tableTitle = "Show or hide sidebar"
+
     /// The toggle button label and the panel row title, in the app's sentence case.
     static func title(isShown: Bool) -> String {
         isShown ? "Hide sidebar" : "Show sidebar"

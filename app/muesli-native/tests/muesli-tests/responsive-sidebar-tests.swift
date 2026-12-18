@@ -272,6 +272,27 @@ struct SidebarToggleShortcutTests {
         #expect(ShortcutsTableLogic.menuItem(owning: DashboardSidebarCommand.shortcut, in: menu) === item)
     }
 
+    @Test("the Shortcuts table names the sidebar row the same whichever title the menu last showed")
+    @MainActor func shortcutsTableRowIsStable() throws {
+        let menu = AppDelegate().standardMenus().mainMenu
+        let item = try #require(ShortcutsTableLogic.menuItem(owning: DashboardSidebarCommand.shortcut, in: menu))
+        func sidebarRow() -> ShortcutsTableEntry? {
+            ShortcutsTableLogic.menuEntries(menu).first { $0.binding == .fixed(DashboardSidebarCommand.shortcut) }
+        }
+        let shownRow = try #require(sidebarRow())
+        #expect(shownRow.title == "Show or hide sidebar")
+        item.title = DashboardSidebarCommand.menuTitle(isShown: false)
+        let hiddenRow = try #require(sidebarRow())
+        #expect(hiddenRow.title == shownRow.title)
+        #expect(hiddenRow.id == shownRow.id)
+
+        var config = AppConfig()
+        config.enableFeedbackCapture = true
+        config.feedbackCaptureHotkey = .combination(modifiers: [.control, .command], keyCode: 1)
+        #expect(ShortcutConflictLogic.note(for: .feedbackCapture, config: config, menu: menu)
+                == "Conflicts with Show or hide sidebar in the menu")
+    }
+
     @Test("the shortcut toggles the wide sidebar between expanded and the rail")
     func toggleInRegularMode() {
         let presentation = DashboardSidebarPresentation()

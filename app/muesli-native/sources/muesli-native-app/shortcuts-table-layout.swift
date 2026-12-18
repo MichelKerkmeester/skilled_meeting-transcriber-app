@@ -252,14 +252,24 @@ enum ShortcutsTableLogic {
             guard let submenu = top.submenu else { continue }
             for item in submenu.items where !item.isHidden && !item.isSeparatorItem && !item.keyEquivalent.isEmpty {
                 guard let shortcut = shortcut(of: item) else { continue }
-                let title = item.title.replacingOccurrences(of: "…", with: "")
+                let title = rowTitle(of: item)
                 entries.append(ShortcutsTableEntry(
                     id: "menu-\(index)-\(title)-\(shortcut.label)",
                     area: area(ofMenu: index == 0 ? nil : submenu.title, item: item),
-                    title: rowTitle(menuTitle: title), scope: ShortcutsScope.inApp, binding: .fixed(shortcut)))
+                    title: title, scope: ShortcutsScope.inApp, binding: .fixed(shortcut)))
             }
         }
         return entries
+    }
+
+    /// A menu item's row title. A toggle item whose menu title follows its state, such as the
+    /// sidebar's Hide Sidebar and Show Sidebar, gets one stable name for both states, so the row
+    /// and its id do not change with whatever the menu last showed.
+    static func rowTitle(of item: NSMenuItem) -> String {
+        if item.action == #selector(AppDelegate.toggleDashboardSidebar(_:)) {
+            return DashboardSidebarCommand.tableTitle
+        }
+        return rowTitle(menuTitle: item.title.replacingOccurrences(of: "…", with: ""))
     }
 
     /// Names that keep their capitals inside a row title, because they name a page or feature.
@@ -384,7 +394,7 @@ enum ShortcutConflictLogic {
         }
         if let shortcut = hotkey.listShortcut {
             if let item = ShortcutsTableLogic.menuItem(owning: shortcut, in: menu) {
-                return "Conflicts with \(ShortcutsTableLogic.rowTitle(menuTitle: item.title.replacingOccurrences(of: "…", with: ""))) in the menu"
+                return "Conflicts with \(ShortcutsTableLogic.rowTitle(of: item)) in the menu"
             }
             if let entry = screenEntries.first(where: { $0.binding == .fixed(shortcut) }) {
                 return "Conflicts with \(entry.title) in \(entry.area.rawValue)"

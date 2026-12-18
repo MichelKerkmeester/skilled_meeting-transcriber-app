@@ -45,7 +45,7 @@ Preconditions:
 14. Expand the sidebar again and hold the pointer over **Time Turner**, then over **Dictations**.
 15. Press Command-2.
 16. Drag **Dictionary** above **Meetings**, hold the pointer over **Dictionary**, then press Command-1.
-17. Open the **View** menu and read the sidebar item. Press Control-Command-S, then open the **View** menu again. Press Control-Command-S once more, then press Command-K and read the last row of the panel.
+17. Open the **View** menu and read the sidebar item. Press Control-Command-S, then open the **View** menu again. Press Control-Command-S once more, then press Command-K and read the last row of the panel. Open **Shortcuts** and find the sidebar row under **Navigation**.
 
 ### Expected Signals
 
@@ -65,7 +65,7 @@ Preconditions:
 - Step 14: **Time Turner** shows **⌘** **4** key caps on its right, and **Dictations** shows **⌘** **5** in place of its count: the keys count the rows from the top.
 - Step 15: the **People** page opens and its row is highlighted.
 - Step 16: **Dictionary** shows **⌘** **1**, Command-1 opens the Dictionary page, and **Meetings** now shows **⌘** **2** under the pointer.
-- Step 17: the **View** menu lists **Hide Sidebar** with **⌃⌘S**. The first Control-Command-S narrows the sidebar to the rail and the menu item now reads **Show Sidebar**. The second brings the full sidebar back. The Command-K panel ends with a **Hide sidebar** row that shows the **⌃⌘S** key cap.
+- Step 17: the **View** menu lists **Hide Sidebar** with **⌃⌘S**. The first Control-Command-S narrows the sidebar to the rail and the menu item now reads **Show Sidebar**. The second brings the full sidebar back. The Command-K panel ends with a **Hide sidebar** row that shows the **⌃⌘S** key cap. The Shortcuts table lists **Show or hide sidebar** with **⌃⌘S** under **Navigation**.
 
 ### Evidence
 
