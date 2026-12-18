@@ -130,3 +130,16 @@ Record the id, the verdict and one line of reason as those rules say, never the 
 ## 6. IF SOMETHING LOOKS WRONG
 
 Run `bash scripts/status.sh` and read the `FAIL` lines, or ask Claude "status". Every change Claude makes leaves a dated backup in Skilled Transcriber's data folder, so it can be undone.
+
+---
+
+## 7. PREVIEW A SCREEN IN XCODE
+
+Xcode's SwiftUI canvas draws each preview from the shared debug sample library over a temporary folder. It never opens your real meetings, config or Keychain.
+
+1. Open `app/muesli-native/Package.swift` in Xcode.
+2. Wait for package resolution to finish.
+3. Trust `LLMMacrosImplementation`, `MLXHuggingFaceMacros` and `SwiftTermBuildInfoPlugin` when Xcode asks. Each is asked once. An Xcode update may ask again.
+4. Pick the `MuesliNativeAppCore` scheme. Package resolution resets it to `MuesliNative-Package`, so check it after every resolve.
+5. Open one of the view files in `app/muesli-native/sources/muesli-native-app/` and show the canvas. The first preview build compiles the whole package and takes minutes. The previews live in `sidebar-view.swift`, `meetings-view.swift`, `dictionary-view.swift`, `people-view.swift`, `meeting-templates-view.swift`, `meeting-chat-view.swift` and `settings-window.swift`.
+6. "Unable to resolve module dependency" means packages are not resolved yet. It is not a code error.

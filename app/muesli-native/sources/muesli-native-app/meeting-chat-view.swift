@@ -1724,3 +1724,17 @@ enum MeetingChatScopePresentation {
         }
     }
 }
+
+// MARK: - XCODE PREVIEW
+#if DEBUG
+#Preview("Chat", traits: .fixedLayout(width: 720, height: 620)) {
+    let library = SampleLibrary.preview()
+    return MeetingChatView(
+        appState: library.controller.appState,
+        controller: library.controller,
+        coordinator: library.controller.meetingChatCoordinator,
+        docked: true,
+        surface: .window
+    )
+}
+#endif

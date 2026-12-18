@@ -2677,3 +2677,15 @@ private extension MeetingsView {
         return true
     }
 }
+
+// MARK: - XCODE PREVIEW
+#if DEBUG
+#Preview("Meetings with the folder browser", traits: .fixedLayout(width: 1225, height: 800)) {
+    let library = SampleLibrary.preview { library in
+        library.controller.showMeetingsHome(folderID: nil)
+    }
+    return MeetingsView(appState: library.controller.appState, controller: library.controller)
+        .environment(\.meetingsTodayNow, SampleLibrary.base.addingTimeInterval(1_800))
+        .environment(\.meetingsFolderBrowserRender, MeetingsFolderBrowserRenderState(view: .icons))
+}
+#endif

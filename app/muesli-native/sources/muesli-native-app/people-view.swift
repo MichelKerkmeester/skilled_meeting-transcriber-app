@@ -1278,3 +1278,11 @@ struct PeopleErrorNotice: View {
             }
     }
 }
+
+// MARK: - XCODE PREVIEW
+#if DEBUG
+#Preview("People", traits: .fixedLayout(width: 1225, height: 800)) {
+    let library = SampleLibrary.preview()
+    return PeopleView(appState: library.controller.appState, controller: library.controller)
+}
+#endif

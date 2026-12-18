@@ -947,3 +947,11 @@ private struct SidebarRowFeedback: ViewModifier {
             .onHover { isHovered = $0 }
     }
 }
+
+// MARK: - XCODE PREVIEW
+#if DEBUG
+#Preview("Sidebar", traits: .fixedLayout(width: 300, height: 720)) {
+    let library = SampleLibrary.preview()
+    return SidebarView(appState: library.controller.appState, controller: library.controller)
+}
+#endif

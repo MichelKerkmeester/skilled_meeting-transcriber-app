@@ -604,3 +604,13 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
         }
     }
 }
+
+// MARK: - XCODE PREVIEW
+#if DEBUG
+#Preview("Settings window", traits: .fixedLayout(width: 940, height: 640)) {
+    let library = SampleLibrary.preview { library in
+        library.controller.settingsAvailabilityScan = { _ in SettingsModelAvailability() }
+    }
+    return SettingsWindowContent(appState: library.controller.appState, controller: library.controller)
+}
+#endif

@@ -126,12 +126,28 @@ run_tests() {
 
 mkdir -p "$(dirname "${log}")"
 start="$(date +%s)"
+preview_status=0
+preview_seconds=0
+if [[ "${rerun}" == 0 ]]; then
+    preview_start="$(date +%s)"
+    mkdir -p "${cache}"
+    MUESLI_FORK_CACHE="${cache}" bash "${root}/scripts/fork.sh" previews > "${log}.previews.log" 2>&1
+    preview_status=$?
+    preview_seconds=$(( $(date +%s) - preview_start ))
+fi
 {
     printf 'root: %s\n' "${root}"
     printf 'head: %s\n' "$(git -C "${root}" rev-parse --short HEAD)"
+    if [[ "${rerun}" == 0 ]]; then
+        printf 'previews exit=%s seconds=%s\n' "${preview_status}" "${preview_seconds}"
+    fi
     run_tests
 } > "${log}"
-status=$?
+tests_status=$?
+status="${tests_status}"
+if [[ "${preview_status}" -ne 0 ]]; then
+    status="${preview_status}"
+fi
 printf 'gate exit=%s seconds=%s\n' "${status}" "$(( $(date +%s) - start ))" >> "${log}"
 tail -2 "${log}"
 exit "${status}"

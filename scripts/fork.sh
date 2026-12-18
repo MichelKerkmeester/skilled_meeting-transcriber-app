@@ -10,6 +10,7 @@
 # Usage:
 #   fork.sh status                        Installed app, staged build, fork marker count
 #   fork.sh build                         Build and sign to the staging folder, then verify
+#   fork.sh previews                      Build the Debug SwiftUI previews with xcodebuild
 #   fork.sh install                       Replace /Applications/Skilled Transcriber.app with the staged
 #                                         build, after dated backups. Skilled Transcriber must be closed
 #
@@ -542,6 +543,19 @@ cmd_build() {
   verify_app "${STAGED_APP}"
 }
 
+cmd_previews() {
+  [[ -d "${APP_SRC}" ]] || refuse "app/ is missing"
+  echo "== previews: Debug build of MuesliNativeAppCore to ${CACHE}/xcodebuild/previews"
+  sync_build_src
+  (
+    cd "${BUILD_SRC}/muesli-native"
+    xcodebuild -scheme MuesliNativeAppCore -configuration Debug \
+      -destination 'platform=macOS,arch=arm64' \
+      -skipPackagePluginValidation -skipMacroValidation \
+      -derivedDataPath "${CACHE}/xcodebuild/previews" build
+  )
+}
+
 cmd_install() {
   local stamp app_backup config_backup
   [[ -d "${STAGED_APP}" ]] || refuse "no staged build at ${STAGED_APP}; run fork.sh build"
@@ -590,8 +604,9 @@ main() {
   case "${command}" in
     status) cmd_status ;;
     build) cmd_build ;;
+    previews) cmd_previews ;;
     install) cmd_install ;;
-    *) refuse "usage: fork.sh status | build | install" ;;
+    *) refuse "usage: fork.sh status | build | previews | install" ;;
   esac
 }
 

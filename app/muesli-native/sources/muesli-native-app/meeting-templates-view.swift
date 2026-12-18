@@ -1968,3 +1968,14 @@ extension EnvironmentValues {
         set { self[TemplatesPageRenderStateKey.self] = newValue }
     }
 }
+
+// MARK: - XCODE PREVIEW
+#if DEBUG
+#Preview("Templates", traits: .fixedLayout(width: 1225, height: 800)) {
+    let library = SampleLibrary.preview { library in
+        SampleLibrary.installCustomTemplates(in: library.controller)
+    }
+    return TemplatesPage(appState: library.controller.appState, controller: library.controller)
+        .environment(\.templatesPageRenderState, TemplatesPageRenderState(selection: SampleLibrary.structuredTemplateID))
+}
+#endif

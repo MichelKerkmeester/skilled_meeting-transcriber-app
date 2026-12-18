@@ -1875,3 +1875,14 @@ struct DictionarySelectAllMonitor: NSViewRepresentable {
     }
 }
 
+// MARK: - XCODE PREVIEW
+#if DEBUG
+#Preview("Dictionary", traits: .fixedLayout(width: 1225, height: 800)) {
+    let library = SampleLibrary.preview { _ in
+        DictionaryBrowserState.shared.query = DictionaryQuery()
+        DictionaryBrowserState.shared.openState = .none
+    }
+    return DictionaryView(appState: library.controller.appState, controller: library.controller)
+}
+#endif
+
