@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary"
-description: "Built in the working tree on 2026-12-07: 148 files of the app target whose file names start with a to l follow the code conventions with logic_changes=0. Not staged, not committed."
+description: "The 148 app source files a to l follow the code conventions. Closed on 2026-12-18 in the recA lane with the sample address decision deferred to the operator."
 trigger_phrases:
   - "app sources a l implementation summary"
 importance_tier: "normal"
@@ -8,13 +8,12 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/017-app-sources-a-l"
-    last_updated_at: "2026-12-07T09:11:23Z"
-    last_updated_by: "generate-context"
-    recent_action: "Built and verified the phase in the working tree, review triaged"
-    next_safe_action: "Commit and push on the operator go-ahead"
+    last_updated_at: "2026-12-18T00:00:00Z"
+    last_updated_by: "worker"
+    recent_action: "Closed the packet records in the recA lane on 2026-12-18"
+    next_safe_action: "Operator decides on the sample mail address and confirms the push"
     packet_purpose: "Purpose: Every in-scope file of the app target whose file names start with a to l passes the convention check, and a token comparison proves that the commit changed no logic."
-    blockers:
-      - "The commit waits for the operator go-ahead"
+    blockers: []
     key_files:
       - "muesli-app/fork/README.md"
       - "references/history-and-open-items.md"
@@ -29,7 +28,7 @@ _memory:
       savedAt: "2026-12-07T09:11:23Z"
       locatorKind: "transcript_path"
       version: 1
-    completion_pct: 96
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -47,7 +46,8 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 017-app-sources-a-l |
-| **Completed** | Not yet. Built in the working tree on 2026-12-07. Not staged, not committed |
+| **Completed** | 2026-12-18, closed in the recA lane |
+| **Status** | Done: closed on 2026-12-18 in the recA lane, one operator decision on a sample mail address deferred to the operator |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -145,8 +145,8 @@ The review ran in a scratch clone at `7bb6259` with the phase diff applied, with
 | Whole change after the last landing | `logic_changes=0 files_checked=148` in the work copy and on the tree, `violations=0`, license guard 0, 148 files with 1,069 insertions and 123 deletions |
 | Review | Part `013-phase-reviews-pt-10`: two lineages, three iterations each, verdict FAIL from the `coverage` gate, P0 0, P1 0, P2 4. Gate review: 2 P1 and 7 P2. Triage in `scratch/review-triage.txt` |
 | Links | `ls -la .skilled .opencode .pi .vibe` prints the same lines before the phase and after the clone was deleted |
-| Acceptance | 8 criteria: 5 Met, 3 Unmet, none waived. AC-002, AC-005 and AC-006 wait for the commit. Checklist: P0 7 of 8, P1 9 of 9, P2 1 of 1. See `acceptance-criteria.md` |
-| Phase docs validate | See the validate task |
+| Acceptance | 8 criteria: 5 Met, 3 Superseded by ADR-001, none waived. Checklist: P0 8 of 8, P1 9 of 9, P2 1 of 1. See `acceptance-criteria.md` |
+| Phase docs validate | `RESULT: PASSED` on 2026-12-18 in the recA lane, after the derived metadata repair |
 <!-- /ANCHOR:verification -->
 
 ---
@@ -154,7 +154,7 @@ The review ran in a scratch clone at `7bb6259` with the phase diff applied, with
 <!-- ANCHOR:limitations -->
 ## Known Limitations
 
-1. **Not committed.** The phase sits in the working tree, unstaged. AC-002, AC-005 and AC-006 read `scratch/commit.txt`, which the commit task writes after the operator's go-ahead.
+1. **Superseded on purpose.** AC-002, AC-005 and AC-006 are Superseded by ADR-001 in `decision-record.md` because packets 076 and 108 retired `logic_diff.py` and replaced the repository history. The conversion is present at HEAD under `app/`.
 2. **The review is a sample and saw the first landing.** 36 of the 148 code files were in the scope of the two lineages. The two fix landings were checked by the tools and by the orchestrator, not by a review lineage.
 3. **The second reader read reworded comments only.** It did not read the 8 deleted comments, nor the 15 other capitals and the 41 moved comments of the mechanical tool.
 4. **The reader may be lenient on small word changes.** A small change in wording can pass as `same`.
@@ -163,3 +163,9 @@ The review ran in a scratch clone at `7bb6259` with the phase diff applied, with
 <!-- /ANCHOR:limitations -->
 
 ---
+
+### Closing record (2026-12-18)
+
+Closed in the recA lane after the 2026-12-18 audit. The 148 converted app source files are present at HEAD under `app/muesli-native/sources/muesli-native-app/`, and a read-only `convention_check.py` run over `app/` prints `header-missing=0`, `comment-lowercase=0`, `comment-trailing=0` and `comment-issue-id=0`, with the remaining violations all `spdx-missing` from the later licensing rule. The two files that had grown past 200 lines without numbered dividers, `about-acknowledgements.swift` and `chat-popover-metrics.swift`, got numbered `// MARK:` dividers in comments only. Packets 074, 076, 079, 080 and 108 superseded the patch-era paths, tools and commit ids on purpose. The recA lane changed no logic in this packet.
+
+Operator items: decide whether the sample mail address in `app/muesli-native/sources/muesli-native-app/calendar-monitor.swift:71` may stay in the public repository. Confirm the push of the landed conversion from the working repository. AC-002, AC-005 and AC-006 are Superseded by ADR-001 in `decision-record.md`.

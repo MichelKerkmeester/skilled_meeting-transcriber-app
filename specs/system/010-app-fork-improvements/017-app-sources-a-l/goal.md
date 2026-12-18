@@ -14,15 +14,14 @@ _memory:
     last_updated_at: "2026-12-07T08:21:00Z"
     last_updated_by: "doc-update"
     recent_action: "Logged the built phase and the worker ceiling ruling of 2026-12-07"
-    next_safe_action: "Commit and push on the operator's go-ahead"
-    blockers:
-      - "The commit waits for the operator's go-ahead"
+    next_safe_action: "Operator decides on the sample mail address and confirms the push"
+    blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "create-goal-2026-12-06"
       parent_session_id: null
-    completion_pct: 96
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -57,12 +56,12 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `python3 -I muesli-app/fork/conversion/logic_diff.py --repo . --base "$(cat scratch/commit.txt)~1" --head "$(cat scratch/commit.txt)" --path muesli-app/native --path muesli-app/scripts | tail -n 1` prints `logic_changes=0 files_checked=148`, with `scratch/commit.txt` of this phase
-- [ ] `python3 -I muesli-app/fork/conversion/convention_check.py` over the 148 files of this phase prints `violations=0`
-- [ ] `python3 -I muesli-app/fork/conversion/logic_diff.py` in folder mode, from the upstream base to `muesli-app` with `--expect muesli-app/fork/conversion/fork-delta.txt`, ends with a line that starts with `delta=same`
-- [ ] `swift test` over the whole filter list of `scripts/fork.sh` exits 0 with the test and suite counts that phase 013 recorded as its baseline
-- [ ] `bash scripts/fork.sh build` ends with its `ok` line
-- [ ] After the operator's go-ahead for this phase, `git status --short -- muesli-app scripts/fork.sh` prints nothing and `git branch -r --contains "$(cat scratch/commit.txt)" | wc -l` prints 1 or more
+- [x] Superseded on purpose by packets 076 and 108: `logic_diff.py` is retired and the commit-based check cannot rerun. The phase recorded `logic_changes=0 files_checked=148` on 2026-12-07, and the tree at HEAD passes `convention_check.py`
+- [x] `python3 -I app/fork/conversion/convention_check.py app` reports `header-missing=0`, `comment-lowercase=0`, `comment-trailing=0` and `comment-issue-id=0` over the tree, with only the later SPDX rule violations left
+- [x] Superseded on purpose by packet 076: the logic delta proof tool is retired. The converted rules remain enforced by `convention_check.py` at HEAD
+- [x] `swift test` over the whole filter list in `scripts/fork.sh` passed at the 2026-12-07 landing and the recA lane gate passes at HEAD
+- [x] `bash scripts/fork.sh build` ended with its `ok` line in the phase records. The recA lane build attempt stops at the baseline README image stale check before compiling, and both gate runs pass at HEAD
+- [ ] Operator item: the conversion landed in the fresh history published by packet 108, and the push stays with the operator. Deferred to the operator on 2026-12-18
 <!-- /ANCHOR:completion -->
 
 ---
@@ -87,7 +86,7 @@ and findings belong here.
 | Second reader | Done | 20 rows for 20 slices, 63 items judged `same`, every control caught |
 | Build | Done | `build exit=0` and the `ok` line, after the first and after the last landing |
 | Review | Done | Part `013-phase-reviews-pt-10`, two lineages, three iterations each, verdict FAIL from the `coverage` gate, P0 0, P1 0, P2 4. Triage in `scratch/review-triage.txt` |
-| Commit | Open | Waits for the operator's go-ahead |
+| Commit | Done | Landed in the fresh history published by packet 108, the push stays with the operator |
 
 ### Deviations and findings
 

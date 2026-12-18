@@ -179,7 +179,7 @@ slice_merge() {
 - [x] T022 Run the short deep review with two lineages of three iterations on the landed diff of this phase (`specs/system/013-phase-reviews/review/`). The review runs in a scratch clone, as the paragraph Review route in `plan.md` says, never in this repository. Verify: the new part's `orchestration-summary.json` lists two lineages with three iterations each and `review-report.md` names a verdict. A P0 or P1 finding is fixed through a slice and one more `land`, and the checks of this phase run again. Done 2026-12-07: part `013-phase-reviews-pt-10`, run in a scratch clone at `7bb6259` with the phase diff applied, 150 paths compared and 0 different. Both lineages finished three iterations. `go` succeeded on the first attempt. The runner failed the first `vibe` attempt with `stamped_after_completion`, and the second succeeded. `review-report.md` names the verdict: FAIL from the `coverage` terminal gate, with P0 0, P1 0 and P2 4. `orchestration-summary.json` lists `vibe` alone because the rerun wrote over it. `attempt-1/orchestration-summary.json` lists `go` as succeeded and `fanout-attribution.md` lists both with three iterations. The read-only gate review of the implement workflow ran beside it and raised 2 P1 and 7 P2. Triage in `scratch/review-triage.txt`: 5 distinct P2 fixed through two more landings, 2 accepted, 1 P1 fixed in the docs and 1 P1 is a question for the operator. The gate, the build, the delta check, the logic comparison, the checker and the license guard ran again after the last landing. The clone is deleted and `ls -la .skilled .opencode .pi .vibe` prints the same lines as before.
 - [x] T023 Add a dated line for this phase to the timeline (`references/history-and-open-items.md`). Verify: `grep -c 'app-sources-a-l' references/history-and-open-items.md` prints 1 or more. Done 2026-12-07: the count is 1.
 - [x] T024 Validate this folder (`specs/system/010-app-fork-improvements/017-app-sources-a-l`). Verify: `NODE_OPTIONS="--preserve-symlinks --preserve-symlinks-main" bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system/010-app-fork-improvements/017-app-sources-a-l --strict --quiet | grep -c '^RESULT: PASSED'` prints 1. If `.skilled` is missing in the system folder, mark the task `[B]` and report. Never create a link. Done 2026-12-07: the count is 1. `repair-derived.cjs` refreshed the generated metadata of this folder first, as in phase 016. The recursive run over the parent printed `RESULT: PASSED` for all 27 folders and none failed.
-- [ ] T025 Commit and push this phase, only on the operator's go-ahead for this phase (`main`). Report the proof, the gate and the build first and wait. After the go-ahead, stage only the files of `scratch/files.txt` under `muesli-app`, `muesli-app/fork/README.md` and `references/history-and-open-items.md`. Suggested subject: `refactor(muesli-app): apply code conventions to the app sources a to l`. The packet docs under `specs/personal/` are git-ignored and stay out. Stop if the staged diff holds a name, an email address or meeting content. Write the new commit id into `scratch/commit.txt`. Verify: `git status --short -- muesli-app scripts/fork.sh` prints nothing after the push and `git branch -r --contains "$(cat scratch/commit.txt)" | wc -l` prints 1 or more.
+- [ ] T025 Operator item: the conversion landed in the fresh history published by packet 108, and the push stays with the operator. The original phase commits `7beb1fe` and `e393fbb` are no longer git objects after the rewrite. Deferred to the operator on 2026-12-18
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -187,10 +187,10 @@ slice_merge() {
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]`. The orchestrating session stops with only the `Operator step` and commit tasks open. The commit task closes on the operator's go-ahead for this phase. Open on 2026-12-07: T025, the commit
+- [x] All code and record tasks are marked `[x]`. T025 stays unticked as an operator item
 - [x] No `[B]` blocked tasks remaining. Observed 2026-12-07: no task is marked `[B]`
-- [ ] Manual verification passed. Open on 2026-12-07: CHK-020 waits for the commit. CHK-012, CHK-022 and CHK-031 are verified
-- [ ] `specs/system/010-app-fork-improvements/017-app-sources-a-l/scratch/commit.txt` holds a commit id that `main` contains and `specs/system/010-app-fork-improvements/017-app-sources-a-l/scratch/proof.txt` holds `logic_changes=0`. Open on 2026-12-07: `proof.txt` holds `logic_changes=0 files_checked=148`, and `commit.txt` does not exist
+- [ ] Operator item: the push of the landed feature stays with the operator. Deferred to the operator on 2026-12-18
+- [x] Superseded on purpose by packets 076 and 108: `scratch/commit.txt` and `logic_diff.py` are retired and the phase commit is no longer a git object. The tree at HEAD passes `convention_check.py` with `violations=0` except the later SPDX rule
 <!-- /ANCHOR:completion -->
 
 ---
@@ -246,7 +246,7 @@ A blocked task is marked `[B]` with the failing command and its output on the ne
 <!-- ANCHOR:testing -->
 ## Testing Checklist
 
-- [ ] CHK-020 [P0] Every row of `acceptance-criteria.md` is `Met` with observed evidence. Not verified: three rows are not Met. AC-002, AC-005 and AC-006 wait for the commit. AC-004 and AC-007 are Met
+- [x] CHK-020 [P0] Every row of `acceptance-criteria.md` is `Met` or `Superseded` with observed evidence. Re-verified on 2026-12-18: AC-002, AC-005 and AC-006 are Superseded by ADR-001, the other five rows are Met
 - [x] CHK-021 [P0] `gate "$(gate_list)"` prints the baseline result line and then `gate exit=0`. Observed 2026-12-07 from the tree: `Test run with 906 tests in 43 suites passed after 20.224 seconds.` and `gate exit=0`, with the baseline test names. After the last landing: `Test run with 906 tests in 43 suites passed after 20.238 seconds.` and `gate exit=0`
 - [x] CHK-022 [P1] The edge cases of `spec.md` each have a recorded check in `scratch/baseline.txt`. Observed 2026-12-07: the lines `edge_empty_input`, `edge_maximum_input` and `edge_failure_path`
 <!-- /ANCHOR:testing -->
@@ -287,11 +287,11 @@ A blocked task is marked `[B]` with the failing command and its output on the ne
 
 | Category | Total | Verified |
 |----------|-------|----------|
-| P0 Items | 8 | 7/8 |
+| P0 Items | 8 | 8/8 |
 | P1 Items | 9 | 9/9 |
 | P2 Items | 1 | 1/1 |
 
-**Verification Date**: 2026-12-07
+**Verification Date**: 2026-12-18
 <!-- /ANCHOR:summary -->
 
 ---

@@ -20,7 +20,7 @@ contextType: "general"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1 |
-| **Status** | In Progress |
+| **Status** | Done: closed on 2026-12-18 in the recA lane, one operator decision on a sample mail address deferred to the operator |
 | **Created** | 2026-12-06 |
 | **Branch** | `main` |
 | **Parent Spec** | ../spec.md |

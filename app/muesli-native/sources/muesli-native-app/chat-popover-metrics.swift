@@ -4,10 +4,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // The shared numbers of the chat panel and the separate chat window. Every length is a
 // multiple of the zoom factor, so both surfaces stay in step with the rest of the app.
+// MARK: - 1. IMPORTS
 import Foundation
 import SwiftUI
 import MuesliCore
 
+// MARK: - 2. CHAT POPOVER METRICS
 /// The chrome of the chat panel and the chat window: one 44 point header, one 44 point
 /// composer row that grows to six lines, a right aligned question pill capped at 70 percent
 /// of the width and one remembered window frame.
@@ -174,6 +176,7 @@ struct ChatPopoverMetrics: Equatable {
     }
 }
 
+// MARK: - 3. CHAT POPOVER COPY
 /// The copy and keys the chat chrome shares.
 enum ChatPopoverCopy {
     static let placeholder = "Ask about your meetings, @ a meeting, / for skills…"
@@ -215,6 +218,7 @@ enum ChatPopoverCopy {
     static let noMatchDetail = "Try another search"
 }
 
+// MARK: - 4. CHAT POPOVER KEYS
 /// The shortcuts of the chat surfaces. Find belongs to no menu item; the collision test
 /// proves it against the live main menu.
 enum ChatPopoverKeys {
@@ -228,6 +232,7 @@ enum ChatPopoverKeys {
     static let surfaceKeys: Set<MuesliShortcut> = [find, modelPicker, chatSettings]
 }
 
+// MARK: - 5. CHAT POPOVER IDENTIFIERS
 /// The accessibility identifiers the chat surfaces keep, unchanged from the retired page.
 enum ChatPopoverIdentifiers {
     static let historyTasks = "chat.historyTasks"
@@ -246,6 +251,7 @@ enum ChatPopoverIdentifiers {
     static let kept = [historyTasks, skillSuggestions, search, scope, attachFiles, mentionSuggestions, send]
 }
 
+// MARK: - 6. CHAT POPOVER STREAMING
 /// Pure rules of the streaming state, so the fade and the waiting copy are testable without a view.
 enum ChatPopoverStreaming {
     /// The leading fade runs only on a live stream and is removed when Reduce Motion is on.
@@ -259,6 +265,7 @@ enum ChatPopoverStreaming {
     }
 }
 
+// MARK: - 7. CHAT POPOVER FIND
 /// Find in chat searches the open conversation's turns, questions and answers alike, keeps a turn
 /// only when it holds every word of the query, and names the turn a hit scrolls to.
 enum ChatPopoverFind {
@@ -278,6 +285,7 @@ enum ChatPopoverFind {
     }
 }
 
+// MARK: - 8. CHAT RENDER ENVIRONMENT
 /// Whether the screenshot reference draws the floating panel opened on its conversation, so the
 /// expanded header, pill and answer have a picture. The app never sets it.
 private struct ChatPanelRenderExpandedKey: EnvironmentKey {

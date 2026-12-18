@@ -2,10 +2,12 @@
 // MODULE: About Acknowledgements
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
+// MARK: - 1. IMPORTS
 import AppKit
 import Foundation
 import SwiftUI
 
+// MARK: - 2. NOTICE MODELS
 struct AboutBundledNotice: Equatable, Sendable {
     let subdirectory: String
     let fileName: String
@@ -107,6 +109,7 @@ struct AboutModelTerms: Identifiable, Equatable, Sendable {
     let urlString: String
 }
 
+// MARK: - 3. ACKNOWLEDGEMENT CATALOG
 enum AboutAcknowledgements {
     static let appName = "Skilled Transcriber"
     static let repositoryURLString = "https://github.com/MichelKerkmeester/skilled_meeting-transcriber-app"
@@ -770,6 +773,7 @@ enum AboutAcknowledgements {
     }
 }
 
+// MARK: - 4. ACKNOWLEDGEMENTS VIEW
 struct AboutNoticesView: View {
     @Environment(\.dismiss) private var dismiss
     let focus: AboutNoticesFocus

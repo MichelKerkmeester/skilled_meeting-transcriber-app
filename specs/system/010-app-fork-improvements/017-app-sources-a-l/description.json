@@ -1,17 +1,24 @@
 {
   "level": "2",
   "specFolder": "system/010-app-fork-improvements/017-app-sources-a-l",
-  "description": "Phase 17: app-sources-a-l",
+  "description": "The 148 files of the app target whose file names start with a to l carry no component header",
   "keywords": [
-    "phase",
-    "app-sources-a-l"
+    "files",
+    "app",
+    "target",
+    "whose",
+    "file",
+    "names",
+    "start",
+    "carry",
+    "component",
+    "header"
   ],
-  "lastUpdated": "2026-12-07T09:11:23.442Z",
+  "lastUpdated": "2026-12-18T19:53:20.609Z",
   "specId": "017",
   "folderSlug": "app-sources-a-l",
   "parentChain": [
-    "personal",
-    "muesli",
+    "system",
     "010-app-fork-improvements"
   ],
   "memorySequence": 1,
