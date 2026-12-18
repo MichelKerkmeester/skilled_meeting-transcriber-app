@@ -22,7 +22,7 @@ contextType: "implementation"
 
 **Packet:** system/010-app-fork-improvements/036-merge-and-land
 **Level:** 2
-**Status:** In Progress
+**Status:** Met
 **Date:** 2026-12-11
 <!-- /ANCHOR:metadata -->
 
@@ -65,7 +65,7 @@ Write `-` when the row is `Met` or `Unmet`. Write `ADR-NNN` when the row is
 <!-- ANCHOR:closure -->
 ## 3. CLOSURE STATEMENT
 
-**Closeable:** Yes
+**Closeable:** Yes. Records closed on 2026-12-18 in the recB lane.
 
-Every criterion is met with observed evidence. AC-008 closed once the operator approved the one-push route gate override and the AI Systems push went through.
+Every criterion is met with observed evidence. AC-008 closed once the operator approved the one-push route gate override and the AI Systems push went through. The pre-rewrite commit ids of AC-005 and AC-006 no longer resolve in this checkout after the 2026-12-17 fresh-history rewrite (108). The merged content is verified at HEAD (app/fork/features.tsv:25-31, app/fork/markers.json:19-25, scripts/fork.sh:79).
 <!-- /ANCHOR:closure -->

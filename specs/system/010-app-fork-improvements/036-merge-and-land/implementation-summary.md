@@ -5,6 +5,22 @@ trigger_phrases:
   - "merge and land implementation summary"
 importance_tier: "normal"
 contextType: "general"
+_memory:
+  continuity:
+    packet_pointer: "system/010-app-fork-improvements/036-merge-and-land"
+    last_updated_at: "2026-12-18T20:00:00Z"
+    last_updated_by: "recb-lane"
+    recent_action: "Closed the 036 records in the recB lane on 2026-12-18"
+    next_safe_action: "Operator installs the Metal Toolchain and reruns the installed-app checks"
+    blockers: []
+    key_files: []
+    session_dedup:
+      fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      session_id: "recb-lane-036"
+      parent_session_id: null
+    completion_pct: 90
+    open_questions: []
+    answered_questions: []
 ---
 <!-- SPECKIT_TEMPLATE_SOURCE: impl-summary-core | v2.4 -->
 # Implementation Summary
@@ -20,7 +36,8 @@ contextType: "general"
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 036-merge-and-land |
-| **Completed** | 2026-12-11, except the AI Systems push |
+| **Completed** | 2026-12-11, both repos pushed, installed with a backup, records closed on 2026-12-18 in the recB lane |
+| **Status** | Done: closed on 2026-12-18 in the recB lane, the Metal toolchain rebuild and the installed-app scenario run deferred to the operator |
 | **Level** | 2 |
 | **Hand-back** | `scratch/merge.patch`, 243 files, against the main tree at `a46e415` |
 <!-- /ANCHOR:metadata -->
@@ -52,7 +69,7 @@ The merged diff landed on main as five commits grouped by the last phase that to
 | Gate cache cloned from 035, module caches removed | The first gate run failed because the Clang module caches held the 035 path; nothing in the merged code was at fault |
 | Name baseline from 035's `refine/gate-final2.log` | The first comparison used the log from before 035's verify pass (1880 tests) and showed 13 new names; the final log (1886) matches exactly |
 | `Spec:` without the `specs/` prefix | The hook and every earlier commit use `<track>/<packet>/<phase>` |
-| AI Systems push not forced | The route gate blocked on an unrelated hub, and the override needs the operator's yes |
+| AI Systems push not forced | The route gate blocked on an unrelated hub, and the override needs the operator's yes. The operator approved it on 2026-12-11 and the push went through (AC-008) |
 <!-- /ANCHOR:decisions -->
 
 ---
@@ -67,6 +84,7 @@ The merged diff landed on main as five commits grouped by the last phase that to
 | Checkers | anchors 1, playbook 0, convention 21 and 0 | `docchecks.sh` |
 | Landed tree | main `76b7680` equals the gated clone | `git rev-parse HEAD^{tree}` |
 | Install | signature ok, `status.sh` exit 0, new models listed, 0 metallib | `036-work/logs/install.log`, `status.log` |
+| RecB lane re-check 2026-12-18 | Both builds present at HEAD, validator on this folder prints RESULT: PASSED | `app/fork/features.tsv:25-31`, `app/fork/markers.json:19-25`, `scripts/fork.sh:79,264,266` |
 <!-- /ANCHOR:verification -->
 
 ---
@@ -74,7 +92,12 @@ The merged diff landed on main as five commits grouped by the last phase that to
 <!-- ANCHOR:limitations -->
 ## Known Limitations
 
-1. **AI Systems push blocked.** `a6d8f8e8d` and `b4a18d139` sit on local `main` until the stale `cli-external-orchestration` manifest is re-minted or the operator approves the override.
+1. **AI Systems push resolved.** The push was blocked on the route gate until the operator approved the one-push override on 2026-12-11 (AC-008). The pre-rewrite commit ids of AC-005 and AC-006 no longer resolve in this checkout after the 2026-12-17 fresh-history rewrite (108). The merged content is verified at HEAD (`app/fork/features.tsv:25-31`, `app/fork/markers.json:19-25`, `scripts/fork.sh:79`).
 2. **No MLX shader library.** The Metal Toolchain was still not installed after 30 minutes of polling, so Granite Speech 4.1 and Voxtral Mini show the shader message until one is present (open item 15).
 3. **No live check.** No playbook scenario ran on the installed app, and the 035 live check in the running app is still the operator's.
+
+### Operator items
+
+1. Install Xcode's Metal Toolchain and rebuild, or place a matching `mlx.metallib`, so Granite Speech 4.1 and Voxtral Mini lose the shader message (history open item 15, T026 skipped). Never ticked here.
+2. Run the playbook scenarios and the 035 live check on the installed app (T027 skipped). Never ticked here.
 <!-- /ANCHOR:limitations -->

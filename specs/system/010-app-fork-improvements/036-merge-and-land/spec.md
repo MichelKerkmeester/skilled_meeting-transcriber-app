@@ -21,7 +21,7 @@ contextType: "general"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1 |
-| **Status** | In Progress |
+| **Status** | Done: closed on 2026-12-18 in the recB lane, the Metal toolchain rebuild and the installed-app scenario run deferred to the operator |
 | **Created** | 2026-12-11 |
 | **Branch** | none; merged in the clone `~/muesli-recovery/merge-036`, landed on `main` |
 | **Parent Spec** | ../spec.md |
@@ -169,5 +169,5 @@ The one anchor violation is the `agent-terminal` line of `features.tsv`, present
 <!-- ANCHOR:questions -->
 ## 10. OPEN QUESTIONS
 
-- The AI Systems push waits for the operator: re-mint the stale `cli-external-orchestration` manifest in the Skilled tree, or approve the one-push route gate override.
+- The AI Systems push waited for the operator and closed on 2026-12-11: the operator approved the one-push route gate override and the push went through (`99f459709..b4a18d139 main -> main`, AC-008).
 <!-- /ANCHOR:questions -->

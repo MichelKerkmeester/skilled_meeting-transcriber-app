@@ -34,19 +34,16 @@
       "clones"
     ],
     "importance_tier": "normal",
-    "status": "in_progress",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
       "implementation-summary.md",
-      "scratch/merge.patch",
       "scripts/status.sh",
       "references/history-and-open-items.md",
-      "scripts/fork.sh",
-      "muesli-app/fork/README.md",
-      "scratch/merge.files.txt"
+      "scripts/fork.sh"
     ],
     "entities": [
       {
@@ -80,12 +77,6 @@
         "source": "derived"
       },
       {
-        "name": "merge.patch",
-        "kind": "file",
-        "path": "scratch/merge.patch",
-        "source": "derived"
-      },
-      {
         "name": "status.sh",
         "kind": "script",
         "path": "scripts/status.sh",
@@ -104,25 +95,7 @@
         "source": "derived"
       },
       {
-        "name": "README.md",
-        "kind": "doc",
-        "path": "muesli-app/fork/README.md",
-        "source": "derived"
-      },
-      {
-        "name": "merge.files.txt",
-        "kind": "file",
-        "path": "scratch/merge.files.txt",
-        "source": "derived"
-      },
-      {
         "name": "Feature Specification",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "In Progress",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -152,6 +125,12 @@
         "source": "derived"
       },
       {
+        "name": "Problem Statement Phases",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
         "name": "Implementation Plan",
         "kind": "proper_noun",
         "path": "plan.md",
@@ -170,12 +149,6 @@
         "source": "derived"
       },
       {
-        "name": "The Muesli",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
         "name": "Merge Clone",
         "kind": "proper_noun",
         "path": "plan.md",
@@ -188,7 +161,31 @@
         "source": "derived"
       },
       {
+        "name": "Land Apply",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
         "name": "Task Format",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Notation",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Metal Toolchain",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Completion Criteria",
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
@@ -196,7 +193,7 @@
     ],
     "causal_summary": "Phases 034 and 035 were built in parallel clones from the same HEAD and share 32 files",
     "created_at": "2026-12-11T06:27:56Z",
-    "last_save_at": "2026-12-14T19:59:22.344Z",
+    "last_save_at": "2026-12-18T20:09:45.929Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -206,14 +203,15 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:06a511a3c8ede83ecb7ed558195156493a96694f984921ca720327ecdba10686",
+    "source_fingerprint": "sha256:291c64b2ecb2250ef88f250407874c9e3799db6bdc0041ef830241c0c6977ee5",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "942c29ff47d82380b45d2b2925789a0356bad81a81e8c6010d1966f29b2b6c37",
-      "plan.md": "59df614f760c4a6f0e8315fae514dc255b114e49dd949d506284df4bf9dff147",
-      "tasks.md": "dd25ee262ea03be3ae23f2e250b101744d703b75fa4d17219c59d67cbbe9fe0f",
-      "implementation-summary.md": "4fc0c6e992b664380efb8460b493b8d02d78dba6d379d00605794e0e48092459"
+      "spec.md": "967a66ff6f35d26285cbc8a59d68e683cddbc2d5cfa50866a84c673b49eba392",
+      "plan.md": "f7fb5d2ce21e6692b858b4bb21e9d162e545078c02b52388ff4358fe2626d516",
+      "tasks.md": "3db42e1ad60e8635ff9bf21f484340bf359faaa2448ac61459ee2d87c5f92481",
+      "implementation-summary.md": "8fb9e1ef88e02f9ed6d5c74f4e460c1b969f1d47588de962be62d3a55fec4a81"
     },
+    "last_active_child_id": null,
     "last_active_at": null
   }
 }

@@ -53,7 +53,7 @@ contextType: "general"
 - [x] T010 Commit the series with trailers. Verify: `7b4fd17` recording and `a5873c6` models (Spec 034), `4e91cfa` notes and capabilities and `105fe1a` UI polish (Spec 035), `86611c6` docs (Spec 036), Commit-Id 0000094 to 0000098.
 - [x] T011 Push the Muesli repo. Verify: `git ls-remote origin main` prints `86611c6`, later `62dd209`.
 - [x] T012 Mirror into AI Systems (`git update-index --add --remove -z --stdin`). Verify: 243 staged paths, none outside the Muesli folder; commit `a6d8f8e8d` (Commit-Id 0001276, no Spec trailer); its Muesli subtree equals nested `76b7680`.
-- [B] T013 Push AI Systems. Blocked: the pre-push route gate refused because the Skilled hub `cli-external-orchestration` has a stale manifest, which this packet did not touch. The override was not used without the operator's yes. AI Systems `main` is two commits ahead of origin.
+- [x] T013 Push AI Systems. Blocked at first: the pre-push route gate refused because the Skilled hub `cli-external-orchestration` has a stale manifest, which this packet did not touch. Resolved on 2026-12-11 with the operator-approved one-push route gate override. Evidence: AC-008 records `99f459709..b4a18d139 main -> main`.
 - [x] T014 Install from the main tree. Verify: the newest meeting from `muesli-cli meetings list --limit 1` is `completed` (a live meeting is stored as `recording`), Muesli quit through `osascript`, `fork.sh build` printed `ok`, `fork.sh install` wrote `Muesli-2026-12-11-0809.app` and `config-backup-2026-12-11-0809.json`.
 - [x] T015 Record the install (`references/history-and-open-items.md`). Verify: Muesli commit `62dd209` (Spec 036, Commit-Id 0000099) pushed; AI Systems commit `b4a18d139` (Commit-Id 0001277) local, subtree equals nested `588d294`.
 <!-- /ANCHOR:phase-2 -->
@@ -79,7 +79,7 @@ contextType: "general"
 ## Completion Criteria
 
 - [x] Every task is `[x]`, `[S]` with its reason, or `[B]` with its blocker
-- [ ] No `[B]` blocked task remains. T013 waits for the operator
+- [x] No `[B]` blocked task remains. Evidence: T013 was blocked on the route gate, then closed on 2026-12-11 with the operator-approved one-push override, and AC-008 records the push `99f459709..b4a18d139 main -> main`
 - [x] The full gate passed twice on the merged tree
 - [x] The verification checklist below is marked with evidence
 <!-- /ANCHOR:completion -->
@@ -176,5 +176,5 @@ contextType: "general"
 | P0 Items | 7 | 7/7 |
 | P1 Items | 8 | 8/8 |
 
-**Verification Date**: 2026-12-11. The AI Systems push (T013) is blocked outside this packet and is tracked in `acceptance-criteria.md`.
+**Verification Date**: 2026-12-11, records closed 2026-12-18 in the recB lane. The AI Systems push (T013) closed on 2026-12-11 with the operator-approved override and is tracked in `acceptance-criteria.md` AC-008.
 <!-- /ANCHOR:summary -->

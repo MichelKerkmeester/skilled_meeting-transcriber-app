@@ -41,7 +41,7 @@ contextType: "general"
 - [x] The gate passes twice with no union baseline name missing
 - [x] `fork.sh build` prints its `ok` line in the recovery cache
 - [x] The checkers hold the baseline
-- [ ] Both repos pushed, the install verified and recorded. The Muesli push, install and record are done; the AI Systems push is blocked by the route gate
+- [x] Both repos pushed, the install verified and recorded. Evidence: the Muesli push, install and record are done (T011, T014, T015) and the AI Systems push closed on 2026-12-11 with the operator-approved override (AC-008)
 <!-- /ANCHOR:quality-gates -->
 
 ---
@@ -94,7 +94,7 @@ Wait for the Metal Toolchain, check nothing records, build and install from main
 | Dependency | Type | Status | Impact if Blocked |
 |------------|------|--------|-------------------|
 | Recovery cache `muesli-fork-recovery-036` | Internal | Green after the module caches were cleared | No gate outside the main cache |
-| GitHub push for both remotes | External | Muesli green, AI Systems blocked by the route gate | Commits stay local |
+| GitHub push for both remotes | External | Both green: the AI Systems push closed on 2026-12-11 with the operator-approved override (AC-008) | Commits stay local |
 | Metal Toolchain download | External | Not installed after 30 minutes | The app ships without an MLX shader library |
 <!-- /ANCHOR:dependencies -->
 
