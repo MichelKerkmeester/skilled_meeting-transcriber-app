@@ -45,14 +45,14 @@ The orchestrator reads the skill and writes one line per scenario: the rule it t
 ## 2. QUALITY GATES
 
 ### Definition of Ready
-- [ ] `git merge-base --is-ancestor "$(cat specs/system/010-app-fork-improvements/023-manual-testing-playbook/scratch/commit.txt)" HEAD && echo prev-ok` prints `prev-ok`
-- [ ] `git status --short -- manual-testing-playbook feature-catalog` prints nothing
+- [x] `git merge-base --is-ancestor "$(cat specs/system/010-app-fork-improvements/023-manual-testing-playbook/scratch/commit.txt)" HEAD && echo prev-ok` prints `prev-ok`. Evidence: recorded at landing on 2026-12-08. The 2026-12-17 rewrite orphaned the old commit ids, so the command cannot re-run in this clone
+- [x] `git status --short -- manual-testing-playbook feature-catalog` prints nothing. Evidence: recorded at landing on 2026-12-08 (AC-009). The recB lane's own edits of 2026-12-18 touch `references/user-guide.md` for packet 050, outside this phase's paths
 
 ### Definition of Done
-- [ ] All acceptance criteria met
-- [ ] The sk-doc playbook validator passes on the root playbook
-- [ ] `git status --short -- muesli-app SKILL.md ROUTER.md references scripts` prints nothing before the timeline line is added
-- [ ] Docs updated (spec/plan/tasks)
+- [x] All acceptance criteria met. Evidence: all nine rows of `acceptance-criteria.md` are `Met`, closure statement of 2026-12-18
+- [x] The sk-doc playbook validator passes on the root playbook. Evidence: re-run on 2026-12-18 in the recB lane prints `PASS ... violations=0 warnings=0`, exit 0
+- [x] `git status --short -- muesli-app SKILL.md ROUTER.md references scripts` prints nothing before the timeline line is added. Evidence: AC-009 records the clean status observed on 2026-12-08
+- [x] Docs updated (spec/plan/tasks). Evidence: this closure of 2026-12-18 in the recB lane updates spec.md, plan.md, tasks.md, goal.md, acceptance-criteria.md and implementation-summary.md
 <!-- /ANCHOR:quality-gates -->
 
 ---

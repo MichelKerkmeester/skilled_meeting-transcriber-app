@@ -20,7 +20,7 @@ contextType: "general"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1 |
-| **Status** | Draft |
+| **Status** | Done: closed on 2026-12-18 in the recB lane, the 6-sample conversation run at install point E deferred to the operator |
 | **Created** | 2026-12-06 |
 | **Branch** | `main` |
 | **Parent Spec** | ../spec.md |

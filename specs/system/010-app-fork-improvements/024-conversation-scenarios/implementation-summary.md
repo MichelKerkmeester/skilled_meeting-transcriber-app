@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary"
-description: "Twelve conversation scenarios for the meeting agent skill, built and checked. The commit waits for a go-ahead."
+description: "Twelve conversation scenarios for the meeting agent skill, built and checked on 2026-12-08 and tracked at HEAD through the 2026-12-17 fresh-history root. The records closed on 2026-12-18 in the recB lane. The 6-sample conversation run at install point E is deferred to the operator."
 trigger_phrases:
   - "conversation scenarios implementation summary"
 importance_tier: "normal"
@@ -8,10 +8,10 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/024-conversation-scenarios"
-    last_updated_at: "2026-12-08T22:48:04Z"
-    last_updated_by: "generate-context"
-    recent_action: "Built and checked the 12 conversation scenarios"
-    next_safe_action: "Commit and push on the operator go-ahead, then write scratch/commit.txt"
+    last_updated_at: "2026-12-18T20:00:00Z"
+    last_updated_by: "recb-lane"
+    recent_action: "Closed the 024 records in the recB lane on 2026-12-18"
+    next_safe_action: "Operator runs the 6 sample conversations at install point E (packet 026)"
     packet_purpose: "Purpose: The operator can check by hand that the meeting agent behaves as the skill says, from scripted conversations that state what the agent must and must not do."
     blockers: []
     key_files: []
@@ -26,7 +26,7 @@ _memory:
       savedAt: "2026-12-08T22:48:04Z"
       locatorKind: "transcript_path"
       version: 1
-    completion_pct: 0
+    completion_pct: 90
     open_questions: []
     answered_questions: []
 ---
@@ -44,7 +44,8 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 024-conversation-scenarios |
-| **Completed** | Built and checked on 2026-12-08. Not committed |
+| **Completed** | Built and checked on 2026-12-08, tracked at HEAD via the 2026-12-17 fresh-history root `6ebeae95`, records closed on 2026-12-18 in the recB lane |
+| **Status** | Done: closed on 2026-12-18 in the recB lane, the 6-sample conversation run at install point E deferred to the operator |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -115,6 +116,11 @@ The orchestrator wrote a rule list and one spec per scenario. DeepSeek workers w
 1. **No conversation was run.** The scripts are checked against the skill text only. Phase 026 runs the sample of 6.
 2. **Fixes after the review have no second review.** The checker and the validator passed on the final files.
 3. **The skill has gaps the scripts work around.** They are listed in the run report and none was fixed here.
+4. **The 2026-12-17 fresh-history rewrite (packet 108) orphaned this phase's own commit and the gitignored `scratch/` evidence.** The 12 scenario files are tracked at HEAD (verified 2026-12-18 with `git ls-files manual-testing-playbook/conversations/` printing 12), but the phase's commit id is not an object in this clone, so the commit-id criteria cannot be re-verified.
+
+### Operator items
+
+1. Run the 6 sample conversations of `scratch/sample.txt` by hand at install point E and record PASS, FAIL or SKIP each. Tracked as packet 026 task T019 with install point E itself at T017 and T018. Never ticked here.
 <!-- /ANCHOR:limitations -->
 
 ---

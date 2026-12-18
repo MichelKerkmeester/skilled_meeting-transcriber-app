@@ -3,6 +3,7 @@
   "packet_id": "system/010-app-fork-improvements/024-conversation-scenarios",
   "spec_folder": "system/010-app-fork-improvements/024-conversation-scenarios",
   "parent_id": "system/010-app-fork-improvements",
+  "status_review_required": true,
   "children_ids": [],
   "manual": {
     "depends_on": [],
@@ -37,7 +38,7 @@
       "completion"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -50,15 +51,11 @@
       "feature-catalog/safety/library-protections.md",
       "feature-catalog/feature-catalog.md",
       "references/history-and-open-items.md",
-      "scratch/sample.txt",
       ".skilled/skills/sk-doc/sk-create-manual-testing-playbook/SKILL.md",
       ".skilled/skills/sk-doc/sk-create-manual-testing-playbook/references/conversation-scenarios.md",
       ".skilled/skills/sk-doc/sk-create-manual-testing-playbook/assets/manual-testing-playbook-conversation-snippet-template.md",
-      "scratch/rules.tsv",
-      "scripts/status.sh",
-      "scratch/dispatch.tsv",
-      "muesli-app/fork/code-conventions.md",
-      "specs/system/010-app-fork-improvements/013-code-conventions/scratch/counts.txt"
+      "references/user-guide.md",
+      "scripts/status.sh"
     ],
     "entities": [
       {
@@ -128,12 +125,6 @@
         "source": "derived"
       },
       {
-        "name": "sample.txt",
-        "kind": "file",
-        "path": "scratch/sample.txt",
-        "source": "derived"
-      },
-      {
         "name": "SKILL.md",
         "kind": "doc",
         "path": ".skilled/skills/sk-doc/sk-create-manual-testing-playbook/SKILL.md",
@@ -152,33 +143,15 @@
         "source": "derived"
       },
       {
-        "name": "rules.tsv",
-        "kind": "file",
-        "path": "scratch/rules.tsv",
+        "name": "user-guide.md",
+        "kind": "doc",
+        "path": "references/user-guide.md",
         "source": "derived"
       },
       {
         "name": "status.sh",
         "kind": "script",
         "path": "scripts/status.sh",
-        "source": "derived"
-      },
-      {
-        "name": "dispatch.tsv",
-        "kind": "file",
-        "path": "scratch/dispatch.tsv",
-        "source": "derived"
-      },
-      {
-        "name": "code-conventions.md",
-        "kind": "doc",
-        "path": "muesli-app/fork/code-conventions.md",
-        "source": "derived"
-      },
-      {
-        "name": "counts.txt",
-        "kind": "file",
-        "path": "specs/system/010-app-fork-improvements/013-code-conventions/scratch/counts.txt",
         "source": "derived"
       },
       {
@@ -204,11 +177,35 @@
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
+      },
+      {
+        "name": "Scope Boundary",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "New Markdown",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "The skill's playbook has 15 scenarios and none of them is a conversation",
     "created_at": "2026-12-06T15:19:35Z",
-    "last_save_at": "2026-12-14T19:59:18.507Z",
+    "last_save_at": "2026-12-18T20:09:27.121Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -219,14 +216,15 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:8a6207f400e17480c0b64457c8a382019371e24b90be82b0612993c3aff3d067",
+    "source_fingerprint": "sha256:6538b4898fbc0b3b9614d0275d562b24e0976544088abae4a57c870ce67eeb24",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "b40d4903d05fc9310b5847acabd4aac8dfd9a32616da461fe35ad016a93c088d",
-      "plan.md": "82c897f4455a748b14451cf2d434dbfd98a1c9ab533e609efaac2a0eb3ed2f28",
-      "tasks.md": "5f457ffa116180602c4a76fd84440aabbc9e67441e00c6077b9be08560a3e506",
-      "implementation-summary.md": "44e26f4bedef5e5acdc62564ee2939bea1dbae25820423a7038d03e5994bf675"
+      "spec.md": "fa9465da395529e04c23115929ebd1ae73c58aae56132f0ed28aff9d21323262",
+      "plan.md": "6df84ae1170611b73bdbccc3203d1c5653991e8d55726ffa11ea632741a1d23d",
+      "tasks.md": "32384b6716d4d2f80c05848999ce953580b4eb1b9468561a6b1e44e4ab061cae",
+      "implementation-summary.md": "3ec3f25007d67a548d3717bf560280438565130c8d35eab0048ee8ff10ff7ef8"
     },
+    "last_active_child_id": null,
     "last_active_at": null
   }
 }

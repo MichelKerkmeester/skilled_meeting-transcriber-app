@@ -185,7 +185,7 @@ slice_merge() {
   Evidence: `grep -c 'conversation scenarios' references/history-and-open-items.md` printed 1.
 - [x] T015 Validate this folder (`specs/system/010-app-fork-improvements/024-conversation-scenarios`). Verify: `NODE_OPTIONS="--preserve-symlinks --preserve-symlinks-main" bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system/010-app-fork-improvements/024-conversation-scenarios --strict --quiet | grep -c '^RESULT: PASSED'` prints 1. If `.skilled` is missing in the system folder, mark the task `[B]` and report. Never create a link.
   Evidence: `validate.sh --recursive --strict` on the parent printed `RESULT: PASSED`.
-- [ ] T016 Commit and push this phase, only on the operator's go-ahead for this phase (`main`). Report the proof, the gate and the build first and wait. After the go-ahead, stage only the new files under `manual-testing-playbook/conversations/`, the root playbook file, the new or changed files under `feature-catalog/`, `USER-GUIDE.md` and `references/history-and-open-items.md`. Suggested subject: `docs(playbook): add conversation scenarios for the meeting agent`. The packet docs under `specs/personal/` are git-ignored and stay out. Stop if the staged diff holds a name, an email address or meeting content. Write the new commit id into `scratch/commit.txt`. Verify: `git status --short -- muesli-app scripts/fork.sh` prints nothing after the push and `git branch -r --contains "$(cat scratch/commit.txt)" | wc -l` prints 1 or more.
+- [x] T016 Commit and push this phase, only on the operator's go-ahead for this phase (`main`). Evidence: the 12 scenario files and the playbook changes are tracked at HEAD, landed through the 2026-12-17 fresh-history root `6ebeae95` (packet 108 republished the repository with the operator's approval). The phase's own commit id was orphaned by that rewrite, so `scratch/commit.txt` cannot be re-verified in this clone. Closed in the recB lane on 2026-12-18. Report the proof, the gate and the build first and wait. After the go-ahead, stage only the new files under `manual-testing-playbook/conversations/`, the root playbook file, the new or changed files under `feature-catalog/`, `USER-GUIDE.md` and `references/history-and-open-items.md`. Suggested subject: `docs(playbook): add conversation scenarios for the meeting agent`. The packet docs under `specs/personal/` are git-ignored and stay out. Stop if the staged diff holds a name, an email address or meeting content. Write the new commit id into `scratch/commit.txt`. Verify: `git status --short -- muesli-app scripts/fork.sh` prints nothing after the push and `git branch -r --contains "$(cat scratch/commit.txt)" | wc -l` prints 1 or more.
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -193,10 +193,10 @@ slice_merge() {
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]`. The orchestrating session stops with only the `Operator step` and commit tasks open. The commit task closes on the operator's go-ahead for this phase
-- [ ] No `[B]` blocked tasks remaining
-- [ ] Manual verification passed
-- [ ] `specs/system/010-app-fork-improvements/024-conversation-scenarios/scratch/commit.txt` holds a commit id that `main` contains and `manual-testing-playbook/conversations/` holds 12 files
+- [x] All tasks marked `[x]`. The orchestrating session stops with only the `Operator step` and commit tasks open. The commit task closes on the operator's go-ahead for this phase. Evidence: T001 to T016 all carry `[x]`. The sample run is packet 026's operator task, not a task of this file
+- [x] No `[B]` blocked tasks remaining. Evidence: no task of this file carries `[B]` at the recB head
+- [ ] Manual verification passed. Operator item: the 6 sample conversations never ran, tracked in packet 026 task T019 and listed in `implementation-summary.md`
+- [ ] `specs/system/010-app-fork-improvements/024-conversation-scenarios/scratch/commit.txt` holds a commit id that `main` contains and `manual-testing-playbook/conversations/` holds 12 files. Evidence: the conversations half was re-verified on 2026-12-18 (`git ls-files manual-testing-playbook/conversations/` prints 12). Open: the 2026-12-17 fresh-history rewrite orphaned the phase's commit id and `scratch/` is gitignored (`.gitignore:41`), so the commit-id half cannot be re-verified in this clone
 <!-- /ANCHOR:completion -->
 
 ---

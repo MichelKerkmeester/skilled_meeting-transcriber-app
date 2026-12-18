@@ -8,17 +8,17 @@ contextType: "implementation"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/024-conversation-scenarios"
-    last_updated_at: "2026-12-06T19:00:00Z"
-    last_updated_by: "scaffold"
-    recent_action: "Authored the acceptance criteria for this packet"
-    next_safe_action: "Meet, waive or supersede the open criteria"
+    last_updated_at: "2026-12-18T20:00:00Z"
+    last_updated_by: "recb-lane"
+    recent_action: "Closed the 024 records in the recB lane on 2026-12-18"
+    next_safe_action: "Operator runs the 6 sample conversations at install point E"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-024-conversation-scenarios"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 90
     open_questions: []
     answered_questions: []
 ---
@@ -86,5 +86,7 @@ waiver is treated as an unmet criterion rather than as a pass.
 <!-- ANCHOR:closure -->
 ## 3. CLOSURE STATEMENT
 
-**Closeable:** Yes for the criteria. Every row is Met on 2026-12-08. The phase's commit task waits for the operator's go-ahead, so the packet stays open until it is on `main`.
+**Closeable:** Yes. Closed on 2026-12-18 in the recB lane.
+
+Every row is `Met` with the evidence recorded on 2026-12-08, and two rows were re-verified at the recB head on 2026-12-18: AC-001 (`grep -rl 'json conversation' manual-testing-playbook/conversations | wc -l` prints 12, all tracked) and AC-007 (the sk-doc package validator on the root playbook prints `PASS ... violations=0 warnings=0`, exit 0). The content is tracked at HEAD through the 2026-12-17 fresh-history root `6ebeae95`. The phase's own commit id was orphaned by that rewrite. What stays open is the operator's: the 6-sample conversation run at install point E (packet 026 task T019), listed in `implementation-summary.md` and never ticked here.
 <!-- /ANCHOR:closure -->
