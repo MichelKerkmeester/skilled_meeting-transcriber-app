@@ -175,6 +175,36 @@ struct TimeTurnerRecapView: View {
                 .help("Generation sends text from your selected sources to your selected Time Turner provider. Local endpoints process according to their configuration. Screenshots are not uploaded.")
         }
     }
+    /// The recap options pull-down: Check for updates, the Versions page when more than one
+    /// version is saved, then Generate again… apart.
+    private var recapOptionsSections: [MuesliActionSection] {
+        var first: [MuesliAction] = [
+            MuesliAction(id: "recap-check-updates", title: "Check for updates", symbol: "arrowClockwise",
+                         isEnabled: !generationUnavailable) { generate() },
+        ]
+        if model.versions.count > 1 {
+            let versionRows = model.versions.map { version in
+                MuesliAction(id: "recap-version-\(version.key)",
+                             title: version.model + " · " + version.generatedAt.formatted(date: .abbreviated, time: .shortened),
+                             symbol: "clock", mark: model.savedKey == version.key ? .on : .off) {
+                    Task {
+                        await model.load(day: day, selection: TimeTurnerRecapSelection(version),
+                                         root: memory.store?.root, databaseURL: controller.timeTurnerRecapDatabaseURL)
+                    }
+                }
+            }
+            first.append(MuesliAction(id: "recap-versions", title: "Versions", symbol: "clock.arrow.circlepath",
+                                      children: [MuesliActionSection(id: "recap-versions-list", actions: versionRows, kind: .radio)]))
+        }
+        return [
+            MuesliActionSection(id: "recap-options", actions: first),
+            MuesliActionSection(id: "recap-regenerate", actions: [
+                MuesliAction(id: "recap-generate-again", title: "Generate again…", symbol: "arrowClockwise",
+                             isEnabled: !generationUnavailable) { confirmRerun = true },
+            ]),
+        ]
+    }
+
     private var actions: some View {
         HStack(spacing: rem(10)) {
             if template == .dailyRecap && invocation == nil {
@@ -226,26 +256,13 @@ struct TimeTurnerRecapView: View {
                 .help("Use \(selectedModel); keep previous versions")
             }
             if model.hasGenerated {
-                Menu {
-                    Button { generate() } label: { Label { Text("Check for updates") } icon: { MuesliIcon(.arrowClockwise, size: MuesliTheme.glyphMedium) } }
-                        .disabled(generationUnavailable)
-                    if model.versions.count > 1 {
-                        Menu("Versions") {
-                            ForEach(model.versions, id: \.key) { version in
-                                Button {
-                                    Task { await model.load(day: day, selection: TimeTurnerRecapSelection(version),
-                                        root: memory.store?.root, databaseURL: controller.timeTurnerRecapDatabaseURL) }
-                                } label: {
-                                    Label { Text(version.model + " · " + version.generatedAt.formatted(date: .abbreviated, time: .shortened)) } icon: { MuesliIcon((model.savedKey == version.key) ? .check : .clock, size: MuesliTheme.glyphMedium) }
-                                }
-                            }
-                        }
-                    }
-                    Divider()
-                    Button("Generate again…") { confirmRerun = true }.disabled(generationUnavailable)
-                } label: { MuesliIcon(.dotsThree, size: MuesliTheme.glyphMedium) }
-                .menuStyle(.borderlessButton).fixedSize()
-                .accessibilityLabel("Recap options").help("Updates and saved versions")
+                MuesliMenuTrigger(itemID: "recap.options", title: "Recap options",
+                                  sections: recapOptionsSections, keepsSectionTitles: true,
+                                  help: "Updates and saved versions", variant: .list) {
+                    MuesliIcon(.dotsThree, size: MuesliTheme.glyphMedium)
+                }
+                .fixedSize()
+                .accessibilityLabel("Recap options")
                 .disabled(model.isGenerating || model.isLoading)
                 .confirmationDialog("Generate another version?", isPresented: $confirmRerun) {
                     Button("Generate") { generate(force: true) }.disabled(generationUnavailable)

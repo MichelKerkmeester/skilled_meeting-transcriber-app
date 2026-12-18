@@ -170,23 +170,7 @@ struct MeetingDroppedSpeakerNamesList: View {
                 .lineLimit(1)
                 .truncationMode(.tail)
             Spacer()
-            Menu("Assign to…") {
-                ForEach(labels, id: \.self) { label in
-                    Button(label) {
-                        Task {
-                            await model.reassign(
-                                personID: entry.personID,
-                                label: label,
-                                using: speakerNames
-                            )
-                        }
-                    }
-                }
-            }
-            .menuStyle(.borderlessButton)
-            .fixedSize()
-            .disabled(labels.isEmpty)
-            .accessibilityLabel("Assign \(name) to a speaker")
+            assignMenu(for: entry, name: name, labels: labels)
             Button {
                 Task { await model.dismiss(personID: entry.personID) }
             } label: {
@@ -199,5 +183,32 @@ struct MeetingDroppedSpeakerNamesList: View {
             .accessibilityLabel("Dismiss \(name)")
         }
         .frame(minHeight: rem(28))
+    }
+
+    /// The Assign to… pull-down: a speaker list with a filter field once it passes eight names.
+    private func assignMenu(for entry: DroppedSpeakerName, name: String, labels: [String]) -> some View {
+        let usesField = labels.count > 8
+        let sections = [MuesliActionSection(id: "assign-labels", actions: labels.map { label in
+            MuesliAction(id: "assign-\(label)", title: label, symbol: "person") {
+                Task {
+                    await model.reassign(personID: entry.personID, label: label, using: speakerNames)
+                }
+            }
+        })]
+        return MuesliMenuTrigger(itemID: "dropped-speaker.assign.\(entry.personID)",
+                                 title: "Assign \(name) to a speaker", sections: sections,
+                                 keepsSectionTitles: true,
+                                 placeholder: usesField ? "Search speakers…" : "Search actions…",
+                                 variant: usesField ? .listWithField : .list, kind: .quiet) {
+            HStack(spacing: rem(6)) {
+                Text("Assign to…")
+                    .font(MuesliTheme.font(size: 13))
+                MuesliIcon(.caretDown, size: MuesliTheme.glyphSmall)
+                    .foregroundStyle(MuesliTheme.textTertiary)
+            }
+        }
+        .fixedSize()
+        .disabled(labels.isEmpty)
+        .accessibilityLabel("Assign \(name) to a speaker")
     }
 }

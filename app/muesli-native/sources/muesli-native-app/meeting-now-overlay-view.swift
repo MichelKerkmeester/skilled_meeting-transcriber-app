@@ -289,15 +289,12 @@ struct MeetingNowOverlay: View {
                     .fill(MuesliTheme.onAccent.opacity(MuesliTheme.opacityLight))
                     .frame(width: MuesliTheme.hairline, height: MuesliTheme.controlHeight)
                     .accessibilityHidden(true)
-                Menu {
-                    ForEach(alternatives, id: \.self) { action in
-                        Button {
-                            onAction(action)
-                        } label: {
-                            Label { Text(action.buttonLabel) } icon: { MuesliStoredIcon(symbol: action.symbolName, size: MuesliTheme.glyphMedium) }
-                        }
-                    }
-                } label: {
+                MuesliMenuTrigger(itemID: "meeting-now.alternatives", title: "More meeting actions",
+                                  sections: [MuesliActionSection(id: "join-alternatives", actions: alternatives.map { action in
+                                      MuesliAction(id: "alternative-\(action.buttonLabel)", title: action.buttonLabel,
+                                                   symbol: action.symbolName) { onAction(action) }
+                                  })],
+                                  keepsSectionTitles: true, help: "More meeting actions", variant: .list) {
                     MuesliTheme.menuLabelSymbol("chevron.down")
                         .foregroundStyle(MuesliTheme.onAccent)
                         .padding(.horizontal, MuesliTheme.spacing8)
@@ -305,10 +302,7 @@ struct MeetingNowOverlay: View {
                         .background(MuesliTheme.accent)
                         .contentShape(Rectangle())
                 }
-                .menuStyle(.borderlessButton)
-                .menuIndicator(.hidden)
                 .fixedSize(horizontal: true, vertical: false)
-                .help("More meeting actions")
                 .accessibilityLabel("More meeting actions")
             }
         }

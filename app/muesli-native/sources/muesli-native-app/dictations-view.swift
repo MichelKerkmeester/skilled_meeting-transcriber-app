@@ -241,20 +241,12 @@ struct DictationsView: View {
 
     @ViewBuilder
     private var dateFilterButton: some View {
-        Menu {
-            ForEach(availableFilters, id: \.self) { filter in
-                Button {
-                    applyFilter(filter)
-                } label: {
-                    HStack {
-                        Text(filter.label)
-                        if selectedFilter == filter {
-                            MuesliIcon(.check, size: MuesliTheme.glyphSmall)
-                        }
-                    }
-                }
-            }
-        } label: {
+        MuesliMenuTrigger(itemID: "dictations.date-filter", title: "Date range",
+                          sections: [MuesliActionSection(id: "date-range", actions: availableFilters.map { filter in
+                              MuesliAction(id: "date-\(String(describing: filter))", title: filter.label, symbol: "calendar",
+                                           mark: selectedFilter == filter ? .on : .off) { applyFilter(filter) }
+                          }, kind: .radio)],
+                          keepsSectionTitles: true, help: "Date range", variant: .list) {
             HStack(spacing: rem(4)) {
                 MuesliTheme.menuLabelSymbol("line.3.horizontal.decrease")
                     .font(.system(size: rem(11)))
@@ -269,9 +261,7 @@ struct DictationsView: View {
             .background(selectedFilter != .all ? MuesliTheme.accent.opacity(MuesliTheme.opacitySubtle) : Color.clear)
             .clipShape(Capsule())
         }
-        .menuStyle(.borderlessButton)
         .fixedSize()
-        .help("Date range")
     }
 
     // MARK: - 4. LIST

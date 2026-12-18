@@ -94,6 +94,19 @@ struct TimeTurnerTodosView: View {
         }
     }
 
+    private func reminderSections(for item: TimeTurnerRecapStore.Todo) -> [MuesliActionSection] {
+        var sections = [MuesliActionSection(id: "todo-reminder", actions: [
+            MuesliAction(id: "remind-12", title: "Every 12 hours", symbol: "bell") { snooze(item, hours: 12) },
+            MuesliAction(id: "remind-24", title: "Every 24 hours", symbol: "bell") { snooze(item, hours: 24) },
+        ])]
+        if item.remindAt != nil {
+            sections.append(MuesliActionSection(id: "todo-reminder-off", actions: [
+                MuesliAction(id: "remind-off", title: "Off", symbol: "bell") { snooze(item, hours: nil) },
+            ]))
+        }
+        return sections
+    }
+
     private func row(_ item: TimeTurnerRecapStore.Todo) -> some View {
         HStack(spacing: rem(12)) {
             Button {
@@ -119,16 +132,13 @@ struct TimeTurnerTodosView: View {
             }
             Spacer()
             if !item.completed {
-                Menu {
-                    Button("Every 12 hours") { snooze(item, hours: 12) }
-                    Button("Every 24 hours") { snooze(item, hours: 24) }
-                    if item.remindAt != nil {
-                        Divider()
-                        Button("Off") { snooze(item, hours: nil) }
-                    }
-                } label: { MuesliIcon(item.remindAt == nil ? .bell : .bellRinging, size: MuesliTheme.glyphMedium) }
+                MuesliMenuTrigger(itemID: "todo.reminder.\(item.id)", title: "Remind me about " + item.title,
+                                  sections: reminderSections(for: item), keepsSectionTitles: true,
+                                  help: "Repeats while \(AppIdentity.displayName) is running until completed or turned off",
+                                  variant: .list) {
+                    MuesliIcon(item.remindAt == nil ? .bell : .bellRinging, size: MuesliTheme.glyphMedium)
+                }
                 .fixedSize().accessibilityLabel("Remind me about " + item.title)
-                .help("Repeats while \(AppIdentity.displayName) is running until completed or turned off")
             }
             Button {
                 let db = controller.timeTurnerRecapDatabaseURL

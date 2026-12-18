@@ -515,29 +515,23 @@ struct ModelsListChip: View {
     var showsPreview = false
     @Environment(\.modelsListRenderPreview) private var renderPreview
 
+    private var sections: [MuesliActionSection] {
+        [MuesliActionSection(id: "models-chip-\(chip.id)", actions: chip.choices.map { choice in
+            MuesliAction(id: choice.id, title: choice.label, symbol: "circle", isEnabled: choice.isAvailable,
+                         mark: choice.id == chip.selectedID ? .on : .off) { choose(choice.id) }
+        }, kind: .radio)]
+    }
+
     var body: some View {
-        Menu {
-            ForEach(chip.choices) { choice in
-                Button {
-                    choose(choice.id)
-                } label: {
-                    if choice.id == chip.selectedID {
-                        Label { Text(choice.label) } icon: { MuesliIcon(.check, size: MuesliTheme.glyphMedium) }
-                    } else {
-                        Text(choice.label)
-                    }
-                }
-                .disabled(!choice.isAvailable)
-            }
-        } label: {
+        MuesliMenuTrigger(itemID: "models.chip." + chip.id, title: chip.title, sections: sections,
+                          keepsSectionTitles: true, help: chip.disabledReason ?? "\(chip.title): \(chip.value)",
+                          variant: .list) {
             Text(chip.value)
                 .font(MuesliTheme.font(size: 11, weight: .medium))
                 .foregroundStyle(chip.isEnabled ? MuesliTheme.textSecondary : MuesliTheme.textTertiary)
                 .lineLimit(1)
                 .truncationMode(.tail)
         }
-        .menuStyle(.borderlessButton)
-        .menuIndicator(.hidden)
         .modifier(ModelsChipWidthCap(maxWidth: rem(ModelsListRowLayout.chipMaxWidth - 12)))
         .padding(.trailing, rem(12))
         .overlay(alignment: .trailing) {
@@ -548,7 +542,6 @@ struct ModelsListChip: View {
         }
         .frame(minHeight: rem(ModelsListRowLayout.chipHeight))
         .disabled(!chip.isEnabled)
-        .help(chip.disabledReason ?? "\(chip.title): \(chip.value)")
         .accessibilityLabel(chip.title)
         .accessibilityValue(chip.value)
         .accessibilityHint(chip.disabledReason ?? "")

@@ -1210,20 +1210,42 @@ struct MeetingChatView: View {
         if let session = coordinator.sessions.first(where: { $0.id == turn.sessionID }) {
             HStack(spacing: rem(16)) {
                 MeetingChatCopyButton(text: MeetingChatExporter.clipboardText(turn: turn))
-                Menu {
-                    Button("Export answer…") { MeetingChatExporter.export(turn: turn, session: session, useEditedDraft: false, databaseURL: coordinator.store.databaseURL) }
-                    if turn.editableDraft != nil {
-                        Button("Copy edited draft") {
-                            NSPasteboard.general.clearContents()
-                            NSPasteboard.general.setString(MeetingChatExporter.clipboardText(turn: turn, useEditedDraft: true), forType: .string)
-                        }
-                        Button("Export edited draft…") { MeetingChatExporter.export(turn: turn, session: session, useEditedDraft: true, databaseURL: coordinator.store.databaseURL) }
-                    }
-                } label: { Label { Text("Export") } icon: { MuesliIcon(.downloadSimple, size: MuesliTheme.glyphMedium) } }.menuStyle(.borderlessButton).fixedSize()
+                MuesliMenuTrigger(itemID: "chat.answer.export", title: "Export answer",
+                                  sections: answerExportSections(turn: turn, session: session),
+                                  keepsSectionTitles: true, help: "Export", variant: .list) {
+                    Label { Text("Export") } icon: { MuesliIcon(.downloadSimple, size: MuesliTheme.glyphMedium) }
+                }
+                .fixedSize()
                 if turn.editableDraft != nil { MuesliIcon(.check, size: MuesliTheme.glyphMedium).help("Edited draft saved").accessibilityLabel("Edited draft saved") }
             }.buttonStyle(.borderless).font(MuesliTheme.font(.caption)).foregroundStyle(MuesliTheme.textSecondary)
         }
     }
+    /// The answer export menu: Copy edited draft apart first when an edited draft exists, then
+    /// Export answer… and Export edited draft….
+    private func answerExportSections(turn: MeetingChatTurn, session: MeetingChatSession) -> [MuesliActionSection] {
+        var sections: [MuesliActionSection] = []
+        if turn.editableDraft != nil {
+            sections.append(MuesliActionSection(id: "chat-draft-copy", actions: [
+                MuesliAction(id: "chat-copy-edited-draft", title: "Copy edited draft", symbol: "copy") {
+                    NSPasteboard.general.clearContents()
+                    NSPasteboard.general.setString(MeetingChatExporter.clipboardText(turn: turn, useEditedDraft: true), forType: .string)
+                },
+            ]))
+        }
+        var exportRows = [
+            MuesliAction(id: "chat-export-answer", title: "Export answer…", symbol: "downloadSimple") {
+                MeetingChatExporter.export(turn: turn, session: session, useEditedDraft: false, databaseURL: coordinator.store.databaseURL)
+            },
+        ]
+        if turn.editableDraft != nil {
+            exportRows.append(MuesliAction(id: "chat-export-edited-draft", title: "Export edited draft…", symbol: "downloadSimple") {
+                MeetingChatExporter.export(turn: turn, session: session, useEditedDraft: true, databaseURL: coordinator.store.databaseURL)
+            })
+        }
+        sections.append(MuesliActionSection(id: "chat-export", actions: exportRows))
+        return sections
+    }
+
     private func prepare(_ action: MeetingChatQuickAction, name: String?) async {
         let prompt = action.prepare(scope: coordinator.scope, now: Date(), calendar: .current, userDisplayName: name)
         if prompt.needsParticipantName { participantName = ""; participantPrompt = true; return }

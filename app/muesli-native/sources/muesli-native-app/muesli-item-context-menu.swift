@@ -902,6 +902,8 @@ struct MuesliMenuTrigger<Label: View>: View {
     var variant: MuesliMenuPanelVariant? = nil
     var onOpen: (() -> Void)? = nil
     var onClose: (() -> Void)? = nil
+    /// A Muesli button style around the trigger when the label draws no chrome of its own.
+    var kind: MuesliButtonStyle.Kind? = nil
     @ViewBuilder let label: () -> Label
     @State private var anchorModel = MuesliMenuAnchorModel()
 
@@ -910,10 +912,15 @@ struct MuesliMenuTrigger<Label: View>: View {
     }
 
     var body: some View {
-        Button(action: open) {
-            label()
+        Group {
+            if let kind {
+                Button(action: open) { label() }
+                    .buttonStyle(.muesli(kind))
+            } else {
+                Button(action: open) { label() }
+                    .buttonStyle(.plain)
+            }
         }
-        .buttonStyle(.plain)
         .background(MuesliMenuAnchorReader(model: anchorModel).frame(width: 0, height: 0).accessibilityHidden(true))
         .help(help ?? title)
         .accessibilityLabel(title)

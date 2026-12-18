@@ -42,16 +42,7 @@ struct NativeDropdownGuardTests {
     static let allowlist: [Pattern: [String: Int]] = [
         .appKitMenu: ["app-delegate.swift": 7],
         .popUpButton: [:],
-        .swiftUIMenu: [
-            "activity-list-components.swift": 1, "dictations-view.swift": 1, "dictionary-view.swift": 1,
-            "meeting-chat-view.swift": 1, "meeting-detail-view.swift": 10,
-            "meeting-dropped-speaker-names-view.swift": 1, "meeting-now-overlay-view.swift": 1,
-            "meeting-participants-view.swift": 2,
-            "models-list-layout.swift": 1,
-            "settings-view.swift": 1,
-            "time-turner-recap-view.swift": 2,
-            "time-turner-todos-view.swift": 1, "time-turner-view.swift": 1,
-        ],
+        .swiftUIMenu: ["meeting-detail-view.swift": 7],
         .picker: [
             "feedback-capture-view.swift": 1, "meeting-chat-scope-picker.swift": 1, "meeting-media-view.swift": 1,
             "models-view.swift": 2, "notch-instruction-preview.swift": 1, "time-turner-view.swift": 1,

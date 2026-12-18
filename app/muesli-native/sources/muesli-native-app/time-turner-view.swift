@@ -445,9 +445,15 @@ struct MemoryExplorerView: View {
                             Spacer(minLength: rem(8))
                             Button { if inline { expandExplorer() } else { showsText.toggle() } } label: { MuesliIcon(.scan, size: MuesliTheme.glyphMedium, badge: .text).frame(width: rem(28), height: rem(28)) }
                                 .help("Show captured text").accessibilityLabel("Show captured text")
-                            Menu {
-                                Button("Forget this chunk…", role: .destructive) { confirmForget = true }
-                            } label: { MuesliTheme.menuLabelSymbol("ellipsis").frame(width: rem(20)) }.menuStyle(.borderlessButton).fixedSize()
+                            MuesliMenuTrigger(itemID: "time-turner.chunk", title: "Chunk options",
+                                              sections: [MuesliActionSection(id: "chunk-actions", actions: [
+                                                  MuesliAction(id: "forget-chunk", title: "Forget this chunk…", symbol: "trash",
+                                                               role: .destructive) { confirmForget = true },
+                                              ])],
+                                              keepsSectionTitles: true, help: "Chunk options", variant: .list) {
+                                MuesliTheme.menuLabelSymbol("ellipsis").frame(width: rem(20))
+                            }
+                            .fixedSize()
                         }
                         .padding(rem(12)).modifier(TimeTurnerControlSurface(enabled: true))
                         .modifier(TimeTurnerGlassButtons(enabled: true))

@@ -706,17 +706,26 @@ struct MeetingDetailView: View {
                             if hasNotesSelection {
                                 compactFormattingToolbar
                             } else {
-                                Menu {
-                                    Button("Heading") { manualEditorCommand = MarkdownEditorCommand(kind: .heading) }
-                                    Button("Bold") { manualEditorCommand = MarkdownEditorCommand(kind: .bold) }
-                                    Button("Bullet") { manualEditorCommand = MarkdownEditorCommand(kind: .bullet) }
-                                    Button("Checkbox") { manualEditorCommand = MarkdownEditorCommand(kind: .checkbox) }
-                                } label: {
+                                MuesliMenuTrigger(itemID: "meeting.notes.format", title: "Format notes",
+                                                  sections: [MuesliActionSection(id: "format-notes", actions: [
+                                                      MuesliAction(id: "format-heading", title: "Heading", symbol: "textformat") {
+                                                          manualEditorCommand = MarkdownEditorCommand(kind: .heading)
+                                                      },
+                                                      MuesliAction(id: "format-bold", title: "Bold", symbol: "bold",
+                                                                   shortcut: MuesliShortcut("b", [.command])) {
+                                                          manualEditorCommand = MarkdownEditorCommand(kind: .bold)
+                                                      },
+                                                      MuesliAction(id: "format-bullet", title: "Bullet", symbol: "list.bullet") {
+                                                          manualEditorCommand = MarkdownEditorCommand(kind: .bullet)
+                                                      },
+                                                      MuesliAction(id: "format-checkbox", title: "Checkbox", symbol: "checkmark.square") {
+                                                          manualEditorCommand = MarkdownEditorCommand(kind: .checkbox)
+                                                      },
+                                                  ])],
+                                                  keepsSectionTitles: true, help: "Format notes", variant: .list) {
                                     MuesliTheme.menuLabelSymbol("textformat")
                                 }
-                                .menuStyle(.borderlessButton)
                                 .fixedSize()
-                                .help("Format notes")
                                 .accessibilityLabel("Format notes")
                             }
                         }
@@ -1309,10 +1318,11 @@ struct MeetingDetailView: View {
     private func recordingTemplatePicker(for meeting: MeetingRecord) -> some View {
         if meeting.status == .recording || meeting.status == .processing {
             let template = controller.meetingTemplateSnapshot(for: meeting)
-            Menu {
-                templateMenuItems(for: meeting, appliedTemplate: template)
-            } label: {
+            MuesliMenuTrigger(itemID: "meeting.recording.template", title: "Template: \(template.name)",
+                              sections: recordingTemplateSections(for: meeting, appliedTemplate: template),
+                              keepsSectionTitles: true, variant: .list) {
                 Text("Template: \(template.name)")
+                    .font(MuesliTheme.font(size: 13))
                     .lineLimit(1)
                     .truncationMode(.tail)
             }
@@ -1333,6 +1343,44 @@ struct MeetingDetailView: View {
         } else {
             pendingTemplateID = id
         }
+    }
+
+    /// The recording template pull-down: Auto, the built-in templates, the custom templates
+    /// the person made, then Manage templates… apart.
+    private func recordingTemplateSections(for meeting: MeetingRecord,
+                                           appliedTemplate: MeetingTemplateSnapshot) -> [MuesliActionSection] {
+        var sections: [MuesliActionSection] = [
+            MuesliActionSection(id: "template-auto", actions: [
+                MuesliAction(id: "template-\(MeetingTemplates.autoID)", title: MeetingTemplates.auto.title,
+                             symbol: MeetingTemplates.auto.icon,
+                             mark: pendingTemplateID == MeetingTemplates.autoID ? .on : .off) {
+                    selectTemplate(MeetingTemplates.autoID, for: meeting)
+                },
+            ], kind: .radio),
+            MuesliActionSection(id: "template-builtin", title: "Built-in templates",
+                                actions: controller.builtInMeetingTemplates().map { template in
+                MuesliAction(id: "template-\(template.id)", title: template.title, symbol: template.icon,
+                             mark: pendingTemplateID == template.id ? .on : .off) {
+                    selectTemplate(template.id, for: meeting)
+                }
+            }, kind: .radio),
+        ]
+        let custom = controller.customMeetingTemplates()
+        if !custom.isEmpty {
+            sections.append(MuesliActionSection(id: "template-custom", title: "Your templates", actions: custom.map { template in
+                let resolved = MeetingTemplates.customDefinition(from: template)
+                return MuesliAction(id: "template-\(template.id)", title: template.name, symbol: resolved.icon,
+                                    mark: pendingTemplateID == template.id ? .on : .off) {
+                    selectTemplate(template.id, for: meeting)
+                }
+            }, kind: .radio))
+        }
+        sections.append(MuesliActionSection(id: "template-manage", actions: [
+            MuesliAction(id: "template-manage-row", title: "Manage templates…", symbol: "slider.horizontal.3") {
+                controller.showMeetingTemplatesManager()
+            },
+        ]))
+        return sections
     }
 
     @ViewBuilder
@@ -3868,16 +3916,21 @@ private struct MeetingTranscriptView: View {
             .help("Next match")
             .disabled(matchIDs.isEmpty)
 
-            Menu {
-                Button("All speakers") { findSpeaker = nil }
-                ForEach(TranscriptFind.speakers(in: messages), id: \.self) { speaker in
-                    Button(speakerNames?.displayName(for: speaker) ?? speaker) { findSpeaker = speaker }
-                }
-            } label: {
+            MuesliMenuTrigger(itemID: "transcript.find.speaker", title: "Speaker",
+                              sections: [MuesliActionSection(id: "find-speaker", actions:
+                                  [MuesliAction(id: "speaker-all", title: "All speakers", symbol: "person.2",
+                                                mark: findSpeaker == nil ? .on : .off) { findSpeaker = nil }]
+                                  + TranscriptFind.speakers(in: messages).map { speaker in
+                                      MuesliAction(id: "speaker-\(speaker)",
+                                                   title: speakerNames?.displayName(for: speaker) ?? speaker,
+                                                   symbol: "person", mark: findSpeaker == speaker ? .on : .off) {
+                                          findSpeaker = speaker
+                                      }
+                                  }, kind: .radio)],
+                              keepsSectionTitles: true, variant: .list) {
                 Text(findSpeaker.map { speakerNames?.displayName(for: $0) ?? $0 } ?? "All speakers")
                     .font(MuesliTheme.font(size: 12, weight: .medium))
             }
-            .menuStyle(.borderlessButton)
             .fixedSize()
         }
         .frame(maxWidth: MuesliTheme.readingWidth)
