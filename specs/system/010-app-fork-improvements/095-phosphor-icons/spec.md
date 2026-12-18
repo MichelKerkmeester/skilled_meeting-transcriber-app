@@ -25,7 +25,7 @@ contextType: "implementation"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1, operator request: replace every app icon with Phosphor Open Source Library icons |
-| **Status** | Done: closed on 2026-12-18, landed on the integration branch from its refined head; manual and VoiceOver checks in the running app deferred to the operator |
+| **Status** | Done: closed on 2026-12-18, landed on the integration branch from its refined head, manual and VoiceOver checks in the running app deferred to the operator |
 | **Created** | 2026-12-17 |
 | **Branch** | `q095`, started from the q087 head `7cdc8ff2` |
 | **Parent** | `specs/system/010-app-fork-improvements` |

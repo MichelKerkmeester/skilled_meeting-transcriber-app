@@ -45,7 +45,7 @@ _memory:
 |-------|-------|
 | **Branch** | `q094b` in `~/muesli-recovery/land/q094b/src`, from the q095 head `5a5d227e`, then the review refinement on `o094b` in `~/muesli-recovery/land/o094b/src` from the q094b head `53f49548` |
 | **Commits** | `d1c4805e` to `cca99786` for B1 to B15, then `02e21290`, `806cef0c` and `df07900a` for the marker, brand and render fixes, the screenshot commit and this record |
-| **Status** | Done: closed on 2026-12-18, landed on the integration branch from its refined head; manual and VoiceOver checks in the running app deferred to the operator |
+| **Status** | Done: closed on 2026-12-18, landed on the integration branch from its refined head, manual and VoiceOver checks in the running app deferred to the operator |
 <!-- /ANCHOR:metadata -->
 
 ---

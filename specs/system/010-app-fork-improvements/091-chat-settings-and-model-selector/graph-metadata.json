@@ -212,7 +212,7 @@
     ],
     "causal_summary": "Chat needs a searchable model picker, per-chat settings and a composer that fits narrow windows",
     "created_at": "2026-12-17T17:00:00Z",
-    "last_save_at": "2026-12-18T21:35:45.293Z",
+    "last_save_at": "2026-12-18T21:45:19.902Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -223,10 +223,10 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:3ed3e0669aca873ffadb8e8ef3d6130490ec4ab7ea5883cf5f6467c76849f325",
+    "source_fingerprint": "sha256:00c12410ee331ff20a485ef695b75834d11d185da5bffb3d372e7f188f8d42a6",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "9288f39e807453b2f99bd5fed9cae3fbd8c63f9f28039393097a4d8d83c0d0ad",
+      "spec.md": "7186d30e51c1733706ca8ba632d7dcc62721866e24fa8c37420735ee97525a7e",
       "plan.md": "599b8b6b94b1f7c80f03d429779d956d01b2e207c088741a64b8d506299417da",
       "tasks.md": "e52600fad2935062b78864faf99ed64179968e95fe2a4471cdaa6f90dc0e3a60",
       "implementation-summary.md": "1f7a342d5ddb65c56e6b541911c7931ce084b1228b5af738bce9d818360c8883"

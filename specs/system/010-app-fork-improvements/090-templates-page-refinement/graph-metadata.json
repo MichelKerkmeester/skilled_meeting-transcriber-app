@@ -210,7 +210,7 @@
     ],
     "causal_summary": "The page listed the six read-only starters above the operator's own templates",
     "created_at": "2026-12-17T13:36:00Z",
-    "last_save_at": "2026-12-18T21:35:41.735Z",
+    "last_save_at": "2026-12-18T21:45:13.930Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -221,10 +221,10 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:de93e616417d8fdc62545125d63c9df589216eda88ba5ef3b80dc9223d62def5",
+    "source_fingerprint": "sha256:2aa2f165170e24d4d962063267f0c7e23455a9eaac4d1c2314041771c2852a6d",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "c0fce8c596ef2874d23b098f5f3438f658bc321a38e5482a68ce81f1b67517ee",
+      "spec.md": "011487372532a141c350d2991a13424b2bf576f3c6d5d98b909f5a49e25808f2",
       "plan.md": "8410259a3477bf4260bf862d9ffdf77f853acff2a5673950864bb3a56fa7c6cb",
       "tasks.md": "a09454d0857858204b1e43491c6209d5988c29987d4a6f3ac1721f1d604f74cd",
       "implementation-summary.md": "2822fd47cf1473779b2ca7ae50824582624011ddb1a57fcb8bd42443e39f43f5"

@@ -25,7 +25,7 @@ contextType: "implementation"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1, operator request of 2026-12-17 |
-| **Status** | Done: closed on 2026-12-18, landed on the integration branch from its refined head; the per-packet follow-ups moved to 110 |
+| **Status** | Done: closed on 2026-12-18, landed on the integration branch from its refined head, the per-packet follow-ups moved to 110 |
 | **Created** | 2026-12-17 |
 | **Branch** | `q107s`, started from the 094 Step A head `9cbcaefb` |
 | **Parent Spec** | ../spec.md |

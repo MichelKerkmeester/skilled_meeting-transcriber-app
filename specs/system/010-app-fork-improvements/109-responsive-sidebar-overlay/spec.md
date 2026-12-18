@@ -24,7 +24,7 @@ contextType: "implementation"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1, operator request for a collapsed-by-default responsive sidebar that opens over the detail |
-| **Status** | Done: closed on 2026-12-18, landed on the integration branch from its refined head; manual and VoiceOver checks in the running app deferred to the operator |
+| **Status** | Done: closed on 2026-12-18, landed on the integration branch from its refined head, manual and VoiceOver checks in the running app deferred to the operator |
 | **Created** | 2026-12-18 |
 | **Branch** | `q109`, started from the q094b head `53f49548` |
 | **Parent** | `specs/system/010-app-fork-improvements` |

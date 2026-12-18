@@ -24,7 +24,7 @@ contextType: "implementation"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1, operator request approved as a design on 2026-12-18 |
-| **Status** | Done: closed on 2026-12-18, landed on the integration branch at `5e1fcf6d` after the rebase on `rb112`, built, gated twice and re-rendered; manual and VoiceOver checks in the running app deferred to the operator |
+| **Status** | Done: closed on 2026-12-18, landed on the integration branch at `5e1fcf6d` after the rebase on `rb112`, built, gated twice and re-rendered, manual and VoiceOver checks in the running app deferred to the operator |
 | **Created** | 2026-12-18 |
 | **Branch** | `q112` from `40697b68`, `o112` from `62d2c0eb`, replayed onto the integration head `2a15bfa9` on branch `rb112` |
 | **Parent** | `specs/system/010-app-fork-improvements` |

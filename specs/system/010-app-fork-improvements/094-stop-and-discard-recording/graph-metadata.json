@@ -212,7 +212,7 @@
     ],
     "causal_summary": "The app still opened native SwiftUI `Menu`, menu-style `Picker`, `NSPopUpButton`, `NSMenu`, `.popover` choice lists and `DatePicker` across 100 dropdown surfaces and date fields",
     "created_at": "2026-12-18T04:00:00Z",
-    "last_save_at": "2026-12-18T21:35:56.445Z",
+    "last_save_at": "2026-12-18T21:45:34.464Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -223,13 +223,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:cf051539973a660f704036c10ab7bf7006f6935cb6358158238fcca02764bd74",
+    "source_fingerprint": "sha256:2ec9d4dbf665d065f8c59761982e3acc78c5a70c95c988d3d7121494fa990d54",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "cc66dfb4f99c37be23f00b44db033204f53e948f4a62ac456b56e67f700cb040",
+      "spec.md": "4db5b51b029fac7d37197e15d8b160621d5ae3dc3c8afb44d07bbc601e5132c2",
       "plan.md": "35e433285504e58b13257db5f8ce4ab1dc671f8929364613afa3d913872ab6a9",
       "tasks.md": "301c49777c774352f8473467673d71d493064c92aebafdcf77caaf0d3416449c",
-      "implementation-summary.md": "4d1789b5a266a12e5a1fc8cfd7f3155cf70a5b08e997ac0052a4d8ec093799f5"
+      "implementation-summary.md": "ece9a56d1fc3eb8392949b1cdfce5bb254b1c249ce2da4c20687e54cd59985db"
     },
     "last_active_child_id": null,
     "last_active_at": null

@@ -212,7 +212,7 @@
     ],
     "causal_summary": "The Dictionary needs an editable table that exposes each field and supports sorting without opening a separate editor",
     "created_at": "2026-12-17T10:00:00Z",
-    "last_save_at": "2026-12-18T21:35:33.152Z",
+    "last_save_at": "2026-12-18T21:45:01.591Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -223,10 +223,10 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:adf2dfad801641581597ab597ad22ca55ecac01eae1645f5266ef0e553d22604",
+    "source_fingerprint": "sha256:d43e45144648cee68f5270f1dc412e3da516125deb8d7ac1a8eec036372c308f",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "04352b27b016f24769c86ffb4dfd9acd31d6c162d6aa2df0aff1e0a439743bcf",
+      "spec.md": "b7cd5e2f6869e1049270eac3acb240adfa687159efc6bc009b1f8ad82f494eec",
       "plan.md": "24dc781b50d6ff5c6667ad96b3b3bc577fc2f78894f10d5d46295f57be787610",
       "tasks.md": "b9fdc2f366388fd3c223dd5b927ba93a7aea22477ca0ec55e733493e4040ec01",
       "implementation-summary.md": "af3d9a24084f3c114a6900a4b047dfa5ea6e95823e15652a0b06aaee91cb30b5"

@@ -212,7 +212,7 @@
     ],
     "causal_summary": "The dashboard sidebar toggled one inline column between 196 points and the 68 point rail at every window width",
     "created_at": "2026-12-18T09:00:00Z",
-    "last_save_at": "2026-12-18T21:36:20.894Z",
+    "last_save_at": "2026-12-18T21:45:51.842Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -224,14 +224,14 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:3fbf46dae7c6721084846b9e1c776b8601beb9b8a8f6462d60f1cde630de2b57",
+    "source_fingerprint": "sha256:36fcfe2bf7cb1485ff6bc6445a18d6543c0c1ecaef462f7064d6f56dd14fcdfd",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "67998852991acc0b425282551dc6d6e7f9b05a1c48341f919d08c1f190502ba6",
+      "spec.md": "3120552c32605ad3a6ce0211eaaf00e8493acb20fce90bb4b2158719e193ff94",
       "plan.md": "c5c121c0cd4aedd3bd8961bf964c93168d11828ce85fcd88d7d5c19f363759c0",
       "tasks.md": "67f695a383dd5b367c55e44d6ee1157096f145d0663d820583c0ab93cceddba3",
       "decision-record.md": "d443ca51acdf335127cf1a7573d50951bb498fd441543fcd63c5e55a365ebc3b",
-      "implementation-summary.md": "c6bfe40ced9bdaeb35ab3cb989a56812759b68dd3ecbcfb2cf5c5ef847e26a01"
+      "implementation-summary.md": "ff4d34ef02ed62d078352c7a742746c137f2fc24904d675125ed4c3a7133e79c"
     },
     "last_active_child_id": null,
     "last_active_at": null

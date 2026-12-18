@@ -212,7 +212,7 @@
     ],
     "causal_summary": "Folder mode drew one flat section per folder: a sidebar folder click filtered the page to that folder with no path, no siblings and no way back, folders spilled their meetings onto the page, every folder was a list header rather than something to open, and a folder with more than a few meetings pushed the rest of the library off screen",
     "created_at": "2026-12-17T22:30:00Z",
-    "last_save_at": "2026-12-18T21:35:29.253Z",
+    "last_save_at": "2026-12-18T21:44:56.396Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -224,14 +224,14 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:0fe806e9c350e3e45e19b98ed53b4abeae951000b553ddc0393a45b97dda411a",
+    "source_fingerprint": "sha256:2b02258bd07c495583b2644e0f695eb508220e74b0abcbe5125acdf142d242ab",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "07fb9fd913a789f1e9a5d109abd952875529ce1e8d1927fc2ca491aba94917c9",
+      "spec.md": "feddfdcf38207fbf68481575aef5db42315f0a57d5ef39164965966fc4b94cf1",
       "plan.md": "1dfb0ab436e20edc493be6a288e88b0934aea989550e9cb3ba9c6d5f3dec3027",
       "tasks.md": "b61c2cb5db6d1eb9bc9f4f02b84b3e01b354fc85028805edf66052151886885a",
       "decision-record.md": "688874cce14c85b006bbae0d2f60dd0833c05e3ffe0fe0dddfdddc886575f45b",
-      "implementation-summary.md": "e92538bcaf711c4b81b9a8003b70053bfd9bdf6cdd9e2e10a4f5ea46595c9d36"
+      "implementation-summary.md": "b5cbb927de2ce5ba3bc314a8ce4806bd44ec4fe98bc1c84ef1ab92e45ad9a787"
     },
     "last_active_child_id": null,
     "last_active_at": null
