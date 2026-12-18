@@ -1163,6 +1163,27 @@ extension DictationStore {
             WHERE confirmed = 1 AND person_id IS NOT NULL
         """
 
+    /// Use the same identity union as People so a named speaker and an invite
+    /// for the same person only contribute one avatar.
+    public func browserParticipants() throws -> [Int64: [MeetingParticipantDraft]] {
+        try withChatDatabase { db in
+            let rows = try MeetingChatSQL.rows(
+                """
+                SELECT x.meeting_id, p.id, p.display_name
+                FROM (\(Self.personMeetingRows)) x
+                JOIN meetings m ON m.id = x.meeting_id AND m.deleted_at IS NULL
+                JOIN meeting_people p ON p.id = x.person_id
+                ORDER BY x.meeting_id, p.display_name COLLATE NOCASE, p.id
+                """, db: db
+            ) { statement in
+                let id = MeetingChatSQL.text(statement, 1)
+                return (sqlite3_column_int64(statement, 0), MeetingParticipantDraft(
+                    participantIdentifier: id, displayName: MeetingChatSQL.text(statement, 2), personID: id))
+            }
+            return Dictionary(grouping: rows, by: { $0.0 }).mapValues { $0.map { $0.1 } }
+        }
+    }
+
     /// How many meetings each person took part in, leaving out deleted meetings.
     public func meetingCountsByPerson() throws -> [String: Int] {
         try withChatDatabase { db in

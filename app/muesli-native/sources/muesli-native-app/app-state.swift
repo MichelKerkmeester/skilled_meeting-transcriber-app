@@ -211,6 +211,12 @@ final class AppState {
     var folderBrowserHistory = FolderBrowserHistory()
     /// Every live meeting as the folder browser reads it, loaded once per sync.
     var folderBrowserMeetings: [FolderMeetingRow] = []
+    /// Each meeting's people by meeting id, with their person ids, for the avatar stacks, the
+    /// person cards and the person filter. One read of the People identity union per sync.
+    var browserPeople: [Int64: [MeetingParticipantDraft]] = [:]
+    /// A person the browser sent to the People page, and whether to start their rename there.
+    /// People reads and clears it when it opens.
+    var peopleDestination: (person: MeetingParticipantDraft, rename: Bool)?
     /// Participant display names by meeting id, for the folder summaries' people.
     var meetingPeopleByMeeting: [Int64: [String]] = [:]
     var meetingsNavigationState: MeetingsNavigationState = .browser

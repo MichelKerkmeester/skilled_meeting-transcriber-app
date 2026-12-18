@@ -746,11 +746,10 @@ final class Fixture {
         }
         for id in browserSeededFolderIDs.reversed() { try? store.deleteFolder(id: id) }
         browserSeededFolderIDs = []
-        if browserRender != nil || state.folderBrowserLocation != .library {
+        if browserRender != nil || state.folderBrowserLocation != .all {
             state.folderBrowserHistory = FolderBrowserHistory()
         }
         browserRender = nil
-        UserDefaults.standard.removeObject(forKey: MeetingsListLogic.groupingKey)
         state.selectedFolderID = nil
         state.selectedMeetingID = nil
         state.selectedMeetingRecord = nil
@@ -1217,10 +1216,13 @@ final class Fixture {
             browserSeededMeetingIDs.append(id)
             for index in 0..<peopleCount {
                 try? store.attachMeetingParticipant(meetingID: id, participant: MeetingParticipantDraft(
-                    participantIdentifier: "fixture-browser-\(id)-\(index)", displayName: people[index % people.count]))
+                    participantIdentifier: "fixture-browser-\(index)", displayName: people[index % people.count]))
             }
         }
         let day = 1_440.0
+        for offset in [0, 1, 3, 8, 11, 19, 32, 45] {
+            seed("Example review", minutesAgo: day * Double(offset) + 35, minutes: 32, folderID: workshopID, with: 4)
+        }
         let launch = [
             ("Launch readiness review", 60.0, 55.0, 5), ("Pricing follow-up", day * 2, 40.0, 4),
             ("Roadmap review", day * 4, 25.0, 5), ("Partner launch sync", day * 8, 48.0, 3),
@@ -1261,7 +1263,6 @@ final class Fixture {
         todayNow = Self.base.addingTimeInterval(1_800)
         seedFolderBrowser()
         browserRender = MeetingsFolderBrowserRenderState(view: mode, selection: selection, expanded: expanded, query: query)
-        UserDefaults.standard.set(MeetingsGrouping.folder.rawValue, forKey: MeetingsListLogic.groupingKey)
         if let folder {
             if folder == "Unfiled" {
                 controller.openFolderBrowser(.unfiled)
@@ -1269,7 +1270,7 @@ final class Fixture {
                 controller.openFolderBrowser(.folder(id))
             }
         } else {
-            controller.showMeetingsHome(folderID: nil)
+            controller.openFolderBrowser(.library)
         }
         show(.meetings)
     }
@@ -1305,7 +1306,6 @@ final class Fixture {
             try? store.moveMeeting(id: moved, toFolder: grandchild)
             controller.syncAppState()
         }
-        UserDefaults.standard.set(MeetingsGrouping.folder.rawValue, forKey: MeetingsListLogic.groupingKey)
         showToday()
     }
 
@@ -1575,7 +1575,7 @@ enum ScreenCatalog {
 
     static func shots(empty: Fixture) -> [ScreenshotReferenceRenderTests.Shot] {
         var shots: [ScreenshotReferenceRenderTests.Shot] = [
-            page("01-meetings-list", "Meetings list: search on top, the Today band with the finished meeting folded into Finished (1), one-line rows, the detail pane and the action bar") { $0.showToday() },
+            page("01-meetings-list", "Meetings opening on its default Columns view at All meetings: column 1 with All meetings, Unfiled and the folders, the Up next row, day-grouped meeting rows with a folder chip, an avatar stack, the time and the length, the one-row header with the full path, the meta figure and the view switch, and the preview pane") { $0.showToday() },
             page("01b-meetings-action-panel", "Meetings list with the action panel open for the selected meeting") { fixture in
                 fixture.showToday()
                 fixture.openPanel = .actions
@@ -1603,7 +1603,7 @@ enum ScreenCatalog {
                 fixture.showToday()
                 fixture.listSearch = "launch"
             },
-            page("01d-meetings-narrow", "Meetings list in a narrow window, the detail pane hidden and the finished meeting folded into Finished (1)", size: narrow) { $0.showToday() },
+            page("01d-meetings-narrow", "Meetings in a narrow window: the content cannot hold two 220 point columns, so the browser resolves to List at All meetings and the preview pane is hidden", size: narrow) { $0.showToday() },
             page("01s-sidebar-compact-rail-600", "Meetings list at a 600 point compact width: the sidebar starts as the 68 point icon rail and the detail keeps its room beside it",
                  size: NSSize(width: 600, height: 760)) { fixture in
                 fixture.showToday()
@@ -1615,43 +1615,43 @@ enum ScreenCatalog {
                 fixture.sidebarPresentation.update(isCompact: true)
                 fixture.sidebarPresentation.openOverlay()
             },
-            page("01h-meetings-grouped-by-folder", "Folder browser landing in icon view: the Date and Folder switch set to Folder, the location row naming Meetings with back and forward disabled, the folded one-line Today band, the timeline folder tiles in medium with the newest bar in Mist and the newest date top left, the selected tile on the selected plate with its name pill, an empty folder as a dashed plate reading Empty, Unfiled last with a dashed edge, the folder preview pane with its large tile, facts and newest three meetings, and the foot path bar with the icon-size slider") { fixture in
+            page("01h-meetings-grouped-by-folder", "Meetings root in Icons view: All meetings and Unfiled pinned above the Folders section of timeline tiles, the icon-size slider in the one-row header beside the view switch, and the library summary in the preview pane") { fixture in
                 fixture.showFolderBrowser(.icons)
                 fixture.seedTodayEvents()
             },
-            page("01l-meetings-grouped-collapsed", "Folder browser in list view at the landing: the sortable header over Name, Latest, Last meeting, Meetings, Recorded and People with Last meeting active, folders first and Unfiled last, Client projects folded open with its Workshops subfolder stepped in under it and selected on the selection plate, the Workshops summary in the preview pane, and the path bar reading Meetings, Client projects, Workshops") { fixture in
+            page("01l-meetings-grouped-collapsed", "Meetings root in List view: the sortable header over Name, Latest, Last meeting, Meetings, Recorded and People, All meetings and Unfiled first, Client projects folded open to show Workshops, and the folder summary in the preview pane") { fixture in
                 fixture.showFolderBrowser(.list)
                 if let client = fixture.folderID("Client projects"), let workshops = fixture.folderID("Workshops") {
                     fixture.browserRender?.selection = .folder(workshops)
                     fixture.browserRender?.expanded = [client]
                 }
             },
-            page("01m-meetings-folder-filter-grouped", "Folder browser inside Client projects in icon view: the scope chip naming the folder, the location row with back and forward enabled, the Folders section holding the Workshops tile and the Meetings section holding page thumbnails with their dates, the Workshops folder summary in the preview pane and the path bar reading Meetings, Client projects, Workshops") { fixture in
+            page("01m-meetings-folder-filter-grouped", "Icons view inside Client projects: the Workshops tile in the Folders section, then the folder's own meetings as week-grouped list rows rather than thumbnails, and the path Meetings, Client projects in the header") { fixture in
                 fixture.showFolderBrowser(.icons, folder: "Client projects")
             },
-            page("01i-meetings-unfiled", "Folder browser at Unfiled in list view with a search for \"Quillet\": the location row naming Unfiled, the single matching meeting row under the header and the Unfiled summary in the preview pane") { fixture in
+            page("01i-meetings-unfiled", "Unfiled in List view with a search for \"Quillet\": the one matching meeting row and the Unfiled summary in the preview pane") { fixture in
                 fixture.showFolderBrowser(.list, folder: "Unfiled", query: "Quillet")
             },
-            page("01j-meetings-grouped-narrow", "Folder browser in a narrow window: the preview pane hidden, the timeline tiles across the narrower grid, the folded Today line, the location row and the path bar with its slider kept, and the action bar without the enclosing folder row", size: narrow) { fixture in
+            page("01j-meetings-grouped-narrow", "Icons view at the root in a narrow window: the preview pane hidden, the timeline tiles across the narrower grid and the header slider kept", size: narrow) { fixture in
                 fixture.showFolderBrowser(.icons)
             },
-            page("01n-folder-browser-inside", "Folder browser inside Client projects in icon view with Brennix Labs onboarding selected: the meeting's page thumbnail on the selected plate, its row in the Meetings section, the meeting notes in the preview pane with the Copy summary button, and the path bar reading Meetings, Client projects, Brennix Labs onboarding") { fixture in
+            page("01n-folder-browser-inside", "Icons view inside Client projects with Brennix Labs onboarding selected: its list row on the selection plate, the meeting notes and person chips in the preview pane, and the header path ending in the meeting") { fixture in
                 fixture.showFolderBrowser(.icons, folder: "Client projects")
                 if let id = fixture.browserMeetingID("Brennix Labs onboarding") {
                     fixture.browserRender?.selection = .meeting(id)
                 }
             },
-            page("01o-folder-browser-columns", "Folder browser in column view inside Client projects with Brennix Labs onboarding selected: the Meetings column of top-level folders and Unfiled, each folder with its newest meeting and date under its name, the Client projects column of its subfolder and meetings with the selected meeting on the selection plate and its date and length trailing, the two columns sharing the width, and the meeting notes in the preview pane") { fixture in
+            page("01o-folder-browser-columns", "Columns view inside Client projects with Brennix Labs onboarding selected: column 1, the Client projects column with Workshops and its week-grouped meetings, and the meeting notes in the preview pane") { fixture in
                 fixture.showFolderBrowser(.columns, folder: "Client projects")
                 if let id = fixture.browserMeetingID("Brennix Labs onboarding") {
                     fixture.browserRender?.selection = .meeting(id)
                 }
             },
-            page("01p-folder-browser-action-panel", "Folder browser with the action panel open over the action bar: the View rows Icons, List, Columns and Group by Date and Folder, the Sort by rows for the five keys, the Order rows, Icon size and Use as defaults") { fixture in
+            page("01p-folder-browser-action-panel", "Meetings browser with the action panel open: the View rows Icons, List and Columns, the Sort by rows, the Order rows, Icon size and Use as defaults, with no Group by rows") { fixture in
                 fixture.showFolderBrowser(.icons)
                 fixture.openPanel = .actions
             },
-            page("01q-folder-browser-path-menu", "Folder browser with the Meetings part of the foot path bar opened as the app's own Menu panel anchored above it: the top-level folders with counts and Unfiled last, the current folder checked") { fixture in
+            page("01q-folder-browser-path-menu", "The Meetings part of the header path bar opened as the app's own Menu panel anchored under the bar: All meetings, Unfiled and the top-level folders") { fixture in
                 fixture.showFolderBrowser(.icons)
             }.opening { fixture, window in
                 fixture.openItemContextMenu(in: window, where: { $0 == "folder-path-root" })
@@ -1661,10 +1661,25 @@ enum ScreenCatalog {
             }.opening { fixture, window in
                 fixture.openItemContextMenu(in: window, where: { $0 == "folder-sort-chip" })
             },
-            page("01k-meetings-group-by-toggle", "Meetings list with the action panel open filtered to the View section and its Group by rows: Group by Date checked and Group by Folder offered with its Option-Command-G key") { fixture in
-                fixture.showToday()
-                fixture.openPanel = .actions
-                fixture.openPanelQuery = "group by"
+            page("01u-browser-all", "Merged browser at 1440 by 900 matching the All meetings artboard: column 1, the Up next row with Join, day groups with folder chips and avatar stacks, and the preview pane", size: NSSize(width: 1440, height: 900)) { fixture in
+                fixture.showFolderBrowser()
+                fixture.controller.openFolderBrowser(.all)
+                fixture.seedTodayEvents()
+            },
+            page("01y-browser-columns-root", "Columns view at the Meetings root: column 1 alone with All meetings selected, the Folders header with its add button, and the library summary in the preview pane") { fixture in
+                fixture.showFolderBrowser(.columns)
+            },
+            page("01v-browser-nested", "Merged browser at 1440 by 900 inside Client projects, Workshops: three columns, the parent column in compact rows, the Workshops meetings grouped This week, Last week and by month, and person chips in the preview pane", size: NSSize(width: 1440, height: 900)) { fixture in
+                fixture.showFolderBrowser(folder: "Workshops")
+            },
+            page("01w-browser-rail", "Merged browser at 740 by 900 matching the Narrow artboard: the 68 point sidebar rail, List resolved because two 220 point columns do not fit, week groups and the preview pane", size: NSSize(width: 740, height: 900)) { fixture in
+                fixture.showFolderBrowser(folder: "Workshops")
+            },
+            page("01x-browser-person", "Person card open from a row's avatar inside Workshops: the initials avatar, name, meetings together, last meeting, shared folders, and Open in People, Meetings with the person and Rename speaker in the Menu panel", size: NSSize(width: 1440, height: 900)) { fixture in
+                fixture.showFolderBrowser(folder: "Workshops")
+            }.opening { fixture, window in
+                let id = fixture.browserMeetingID("Example review") ?? -1
+                fixture.openItemContextMenu(in: window, where: { $0 == "avatar-\(id)-1" })
             },
             sheet("01e-meetings-pane-long-notes", "Meetings list detail pane: the Copy summary button beside the title, long notes drawn as markdown and scrolling under the pinned facts, a long people list folded to two names and a count",
                   width: 330, size: NSSize(width: 330, height: 760)) { fixture in
@@ -1678,12 +1693,12 @@ enum ScreenCatalog {
                                            controller: fixture.controller, presetPeople: Fixture.people,
                                            onCopySummary: { _ in true }))
             },
-            page("02-meetings-today", "Today band with the finished morning meeting folded into Finished (1), the processing and live cards and three events coming up") { fixture in
+            page("02-meetings-today", "All meetings with a recording, a processing meeting and three events coming up: the Up next row with its Join key and the live meeting as a Recording row") { fixture in
                 fixture.showToday()
                 fixture.seedTodayEvents()
                 fixture.appState.isMeetingRecording = true
             },
-            page("02d-meetings-today-capture-mode", "Today band with the capture mode control: the finished meeting folded into Finished (1), the live card recording as a Live meeting, the first and third events on Live meeting by their link and the second switched to In person") { fixture in
+            page("02d-meetings-today-capture-mode", "All meetings with the capture mode set per event: the Up next row and the live meeting row") { fixture in
                 fixture.showToday()
                 fixture.seedTodayEvents()
                 fixture.appState.isMeetingRecording = true
@@ -1702,7 +1717,7 @@ enum ScreenCatalog {
             page("56d-meeting-now-narrow", "Meeting now overlay at the 520 point minimum width: the split action on its own row, the capture switch, Snooze and Dismiss under it, and the card inside the window", size: NSSize(width: DashboardWindowLayout.minimumContentWidth, height: DashboardWindowLayout.minimumContentHeight)) { fixture in
                 fixture.showMeetingNowOverlay(started: false)
             },
-            page("02j-meetings-today-live-actions", "Meetings with the live Today card selected and the action panel filtered by \"stop\": Stop recording in Recording and Stop and discard in the Delete group, with the group headers between them") { fixture in
+            page("02j-meetings-today-live-actions", "Meetings with the live meeting selected and the action panel filtered by \"stop\": Stop recording in Recording and Stop and discard in the Delete group") { fixture in
                 fixture.showToday()
                 fixture.seedTodayEvents()
                 fixture.appState.isMeetingRecording = true
@@ -1713,20 +1728,20 @@ enum ScreenCatalog {
                 fixture.openPanel = .actions
                 fixture.openPanelQuery = "stop"
             },
-            page("02b-meetings-today-quiet-day", "Today band on a day with nothing yet, naming the next event") { $0.showQuietDay() },
-            page("02c-meetings-today-folder", "A folder with one finished meeting today shows its own Today band with the meeting folded into Finished (1), without calendar events") { fixture in
+            page("02b-meetings-today-quiet-day", "All meetings on a day with nothing recorded yet: the Up next row names the next event above the earlier days") { $0.showQuietDay() },
+            page("02c-meetings-today-folder", "A folder holding a meeting from today: its meetings grouped This week and by month, without calendar events") { fixture in
                 fixture.showToday()
                 fixture.seedTodayEvents()
                 fixture.showFolder()
             },
-            page("02e-meetings-today-finished", "Today band with two finished meetings folded into Finished (2) under the full processing, live and upcoming cards") { fixture in
+            page("02e-meetings-today-finished", "All meetings with two finished meetings today among the recording and processing rows") { fixture in
                 fixture.showToday()
                 fixture.seedTodayEvents()
                 fixture.seedTodayMeeting("Marrow intake review", start: Fixture.base.addingTimeInterval(-5_400),
                                          minutes: 20, status: .noteOnly)
                 fixture.appState.isMeetingRecording = true
             },
-            page("02f-meetings-today-finished-expanded", "Today band with the finished group expanded to compact single-line rows in the meetings list's own layout, the later finished meeting selected") { fixture in
+            page("02f-meetings-today-finished-expanded", "All meetings with a finished meeting from today selected: its row on the selection plate in the Today group and its notes in the preview pane") { fixture in
                 fixture.showToday()
                 fixture.seedTodayEvents()
                 fixture.seedTodayMeeting("Marrow intake review", start: Fixture.base.addingTimeInterval(-5_400),
@@ -1737,13 +1752,13 @@ enum ScreenCatalog {
                     fixture.renderSelection = .today(.meeting(id))
                 }
             },
-            page("02g-meetings-today-finished-only", "Today band with zero upcoming meetings: two finished meetings folded into Finished (2), the next line and the day line, and no empty line") { fixture in
+            page("02g-meetings-today-finished-only", "All meetings on a day with two finished meetings and no event coming up: no Up next row, the Today group first") { fixture in
                 fixture.showFinishedDay([
                     (title: "Marrow intake review", minutesAgo: 120, minutes: 25, status: .completed),
                     (title: "Solstice pricing workshop", minutesAgo: 60, minutes: 20, status: .noteOnly),
                 ])
             },
-            page("02h-meetings-today-finished-many", "Today band with seven finished meetings expanded: the five most recent compact rows and the line naming the two earlier meetings") { fixture in
+            page("02h-meetings-today-finished-many", "All meetings on a long day: seven finished meetings in the Today group above the earlier days") { fixture in
                 fixture.showFinishedDay([
                     (title: "Kestrel onboarding prep", minutesAgo: 360, minutes: 25, status: .completed),
                     (title: "Orbital budget review", minutesAgo: 300, minutes: 25, status: .completed),
@@ -1755,7 +1770,7 @@ enum ScreenCatalog {
                 ])
                 fixture.finishedExpanded = true
             },
-            page("02i-meetings-today-finished-narrow", "Today band in a narrow window with the finished group expanded: the Finished (2) disclosure and compact rows keeping their trailing time and length while the long title truncates", size: narrow) { fixture in
+            page("02i-meetings-today-finished-narrow", "All meetings in a narrow window on a day with two finished meetings: List resolved, rows keeping their trailing time and length while long titles truncate", size: narrow) { fixture in
                 fixture.showToday()
                 fixture.seedTodayEvents()
                 fixture.seedTodayMeeting("Marrow quarterly planning and partner intake review across the product, design, research, sales and support teams",
@@ -2147,11 +2162,11 @@ enum ScreenCatalog {
             }.opening { fixture, window in
                 fixture.openItemContextMenu(in: window, where: isMeetingRow, pick: .index(2))
             },
-            page("context-menu-today", "Today band with an upcoming card's anchored item menu open below it") { fixture in
+            page("context-menu-today", "The browser's Up next row with its anchored item menu open below it: the join, capture mode and calendar actions for the next event") { fixture in
                 fixture.showToday()
                 fixture.seedTodayEvents()
             }.opening { fixture, window in
-                fixture.openItemContextMenu(in: window, where: { $0.hasPrefix("today-event-") })
+                fixture.openItemContextMenu(in: window, where: { $0.hasPrefix("next-") })
             },
             page("context-menu-people", "People list with a person row's anchored item menu on its merge page") { fixture in
                 fixture.show(.people)
@@ -3117,7 +3132,7 @@ enum ComponentCatalog {
                     }
                 })
             },
-            gallery("folder-browser-parts", "Folder browser parts: the sort chip for a descending date and an ascending name, the icon-size slider at its three steps, the location row and the foot path bar with the icon-size slider", width: 760) { _ in
+            gallery("folder-browser-parts", "Folder browser parts: the sort chip for a descending date and an ascending name, the icon-size slider at its three steps and the one-row header path bar with back, forward, the meta figure and the icon-size slider", width: 760) { _ in
                 let root = FolderBrowserCrumb(kind: .root, title: "Meetings", symbol: "person.wave.2", isLocation: true, hasMenu: true)
                 let clients = FolderBrowserCrumb(kind: .folder(4), title: "Clients", symbol: "folder", isLocation: true, hasMenu: true)
                 let halvik = FolderBrowserCrumb(kind: .folder(5), title: "Halvik", symbol: "folder", isLocation: false, hasMenu: false)
@@ -3125,13 +3140,13 @@ enum ComponentCatalog {
                     row("sort chip, descending") { MuesliSortChip(itemID: "gallery-sort-chip", title: "Last meeting", ascending: false, sections: []) }
                     row("sort chip, ascending") { MuesliSortChip(itemID: "gallery-sort-chip-asc", title: "Name", ascending: true, sections: []) }
                     row("slider, medium") { MuesliSlider(values: FolderIconSize.allCases, selection: .constant(.medium), label: "Icon size", valueLabel: { $0.label }) }
-                    row("location row") {
-                        FolderBrowserLocationRow(title: "Clients", symbol: "folder", meta: "3 folders, 5 meetings, 24 in all",
-                                                 canGoBack: true, canGoForward: false, onBack: {}, onForward: {}).frame(width: 560)
-                    }
-                    row("path bar with slider") {
-                        FolderBrowserPathBar(crumbs: [root, clients, halvik], meta: "3 folders, 1 selected", menuSections: { _ in [] },
-                                             showsSizeSlider: true, iconSize: .constant(.medium)).frame(width: 560)
+                    row("header path bar with slider") {
+                        MuesliPathBar(crumbs: [root, clients, halvik], meta: "5 meetings · 2h 10m",
+                                      history: FolderBrowserHistory(location: .folder(4), back: [.all], forward: []),
+                                      onBack: {}, onForward: {}, menuSections: { _ in [] }) {
+                            MuesliSlider(values: FolderIconSize.allCases, selection: .constant(.medium), label: "Icon size",
+                                         valueLabel: { $0.label }, trackWidth: FolderIconSize.medium.width)
+                        }.frame(width: 680)
                     }
                 })
             },

@@ -2115,7 +2115,8 @@ public final class MuesliController: NSObject {
             origin: appState.meetingOriginFilter
         )) ?? []
         appState.folderBrowserMeetings = (try? dictationStore.folderMeetingRows(origin: appState.meetingOriginFilter)) ?? []
-        appState.meetingPeopleByMeeting = (try? dictationStore.meetingParticipantNames()) ?? [:]
+        appState.browserPeople = (try? dictationStore.browserParticipants()) ?? [:]
+        appState.meetingPeopleByMeeting = appState.browserPeople.mapValues { $0.map(\.displayName) }
         appState.eventCaptureModes = meetingCaptureModeChoices.modes
         publishMeetingCaptureMode()
         let counts = (try? dictationStore.meetingCounts(origin: appState.meetingOriginFilter))
@@ -7116,7 +7117,7 @@ public final class MuesliController: NSObject {
         appState.meetingChatDocumentTarget = nil
         appState.selectedTab = .meetings
         appState.selectedFolderID = folderID
-        appState.folderBrowserHistory.go(to: folderID.map { .folder($0) } ?? .library)
+        appState.folderBrowserHistory.go(to: folderID.map { .folder($0) } ?? .all)
         appState.meetingsNavigationState = .browser
         syncAppState()
     }

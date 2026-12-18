@@ -673,13 +673,14 @@ struct MeetingsNavigationTests {
         let now = Date(timeIntervalSince1970: 1_774_000_000)
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = TimeZone(identifier: "UTC")!
-        let dateSections = MeetingsListLogic.sections(meetings: meetings, grouping: .date, folders: [folder], now: now, calendar: calendar)
-        let folderSections = MeetingsListLogic.sections(meetings: meetings, grouping: .folder, folders: [folder], now: now, calendar: calendar)
-        let dateOrder = MeetingsListLogic.order(today: nil, sections: dateSections)
-        let folderOrder = MeetingsListLogic.order(today: nil, sections: folderSections)
+        let dateOrder = MeetingsListLogic.order(today: nil, groups: MeetingBrowserLogic.dayGroups(meetings, now: now, calendar: calendar))
+        let rows = meetings.map { FolderMeetingRow(id: $0.id, title: $0.title, startTime: $0.startTime,
+                                                    durationSeconds: $0.durationSeconds, folderID: $0.folderID) }
+        let folderOrder = FolderBrowserLogic.entries(location: .folder(folder.id), folders: [folder], summaries: [],
+                                                     meetings: rows, sort: .default).meetings.map { MeetingsListItemID.meeting($0.id) }
         #expect(dateOrder == [.meeting(1), .meeting(2), .meeting(3)])
-        #expect(folderOrder == [.meeting(1), .meeting(3), .meeting(2)])
-        #expect(MuesliListSelection.reconciled(.meeting(2), previousOrder: dateOrder, newOrder: folderOrder) == .meeting(2))
+        #expect(folderOrder == [.meeting(1), .meeting(3)])
+        #expect(MuesliListSelection.reconciled(.meeting(2), previousOrder: dateOrder, newOrder: folderOrder) == .meeting(3))
         #expect(MuesliListSelection.reconciled(.meeting(2), previousOrder: dateOrder, newOrder: [.meeting(1), .meeting(3)]) == .meeting(3))
         #expect(MuesliListSelection.reconciled(.meeting(3), previousOrder: dateOrder, newOrder: [.meeting(1)]) == .meeting(1))
     }

@@ -277,6 +277,7 @@ struct MuesliListRow: View {
     /// A gray accessory before the icon in tabular figures, such as the time of an activity feed row.
     var leadingText: String? = nil
     var accessories: [MuesliListAccessory] = []
+    var avatars: MuesliAvatarStack? = nil
     /// The title ink. A row inside a detail pane takes the pane's softer text, as Raycast draws it.
     var titleInk: Color = MuesliTheme.textPrimary
     let isSelected: Bool
@@ -312,7 +313,11 @@ struct MuesliListRow: View {
             }
             Spacer(minLength: rem(8))
             HStack(spacing: rem(8)) {
-                ForEach(accessories, id: \.self) { accessory in
+                ForEach(accessories.filter { avatars == nil || !$0.isClockOrDuration }, id: \.self) { accessory in
+                    accessoryView(accessory)
+                }
+                avatars
+                ForEach(Array((avatars == nil ? [] : accessories.filter(\.isClockOrDuration)).enumerated()), id: \.offset) { _, accessory in
                     accessoryView(accessory)
                 }
             }
@@ -320,13 +325,13 @@ struct MuesliListRow: View {
             .layoutPriority(1)
         }
         .padding(.horizontal, rem(10))
-        .frame(maxWidth: .infinity, minHeight: rem(MuesliListMetrics.rowHeight), alignment: .leading)
+        .frame(maxWidth: .infinity, minHeight: rem(avatars == nil ? MuesliListMetrics.rowHeight : MuesliBrowserMetrics.meeting), alignment: .leading)
         .background(MuesliSelectionPlate(isSelected: isSelected, isHovering: isHovering, radius: rem(7)))
         .contentShape(Rectangle())
         .onTapGesture(count: 2, perform: onActivate)
         .simultaneousGesture(TapGesture().onEnded { onSelect() })
         .onHover { isHovering = $0 }
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: avatars == nil ? .combine : .contain)
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
         .accessibilityAction(.default, onActivate)
         .accessibilityHint(accessibilityHint)
@@ -589,7 +594,7 @@ struct MuesliActionBar: View {
     var onToastAction: () -> Void = {}
     /// A standing invitation with its own buttons, shown in place of the label while no toast shows.
     var notice: AnyView? = nil
-    /// A standing key hint the screen offers before its item actions, such as "Group by ⌥⌘G".
+    /// A standing key hint the screen offers before its item actions, such as a label and its key.
     var hintLabel: String? = nil
     var hintShortcut: MuesliShortcut? = nil
     var onHint: () -> Void = {}
@@ -741,7 +746,7 @@ struct MuesliAction: Identifiable {
     var shortcutIsMenuOwned = false
     /// A second page the action opens instead of running, such as the folder list of a move.
     var children: [MuesliActionSection]? = nil
-    /// Whether this row is the current pick of a single-choice group, such as Group by or Sort
+    /// Whether this row is the current pick of a single-choice group, such as View or Sort
     /// order. VoiceOver hears it as the row's value; the checkmark symbol is only the picture.
     var isChosen = false
     /// Neutral tags after the title that say what the row's item can do, such as a model's
@@ -1073,6 +1078,7 @@ struct MuesliActionPanel: View {
     var width: CGFloat = MuesliListMetrics.actionPanelWidth
     /// A first-run tip above the list.
     var notice: MuesliActionPanelNotice? = nil
+    var header: AnyView? = nil
     /// The field's VoiceOver name, such as "Search skills".
     var queryLabel: String = "Search for actions"
     /// What the empty list says, naming what was searched, such as "No matching skills".
@@ -1133,6 +1139,7 @@ struct MuesliActionPanel: View {
                     .accessibilityIdentifier("actionPanel.query")
                 Rectangle().fill(MuesliTheme.listHairline).frame(height: MuesliListMetrics.actionPanelHairline)
             }
+            if pageTitle == nil { header }
             if let notice, !noticeDismissed, pageTitle == nil {
                 MuesliActionPanelNoticeView(notice: notice) {
                     noticeDismissed = true
@@ -1565,5 +1572,12 @@ struct WindowDragStrip: NSViewRepresentable {
             }
             window.performDrag(with: event)
         }
+    }
+}
+
+private extension MuesliListAccessory {
+    var isClockOrDuration: Bool {
+        if case .text = self { return true }
+        return false
     }
 }

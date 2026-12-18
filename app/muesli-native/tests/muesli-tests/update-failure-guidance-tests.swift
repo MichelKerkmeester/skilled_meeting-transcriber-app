@@ -282,20 +282,14 @@ struct SidebarHitAreaTests {
             index(of: ".contentShape(Rectangle())", in: sidebarItem))
     }
 
-    @Test("meeting filter rows use the full row width as the hit target")
-    func meetingFilterRowsExpandBeforeApplyingHitShape() throws {
-        let text = try source("sidebar-view.swift")
-        let meetingFilterRow = try sourceSection(
-            in: text,
-            from: "private func meetingFilterRow(",
-            to: "private func folderRenameField"
-        )
-
-        #expect(meetingFilterRow.contains(".frame(maxWidth: .infinity, alignment: .leading)"))
-        #expect(meetingFilterRow.contains(".modifier(SidebarRowFeedback(isSelected: isSelected))"))
-        #expect(meetingFilterRow.contains(".contentShape(Rectangle())"))
-        #expect(try index(of: ".frame(maxWidth: .infinity, alignment: .leading)", in: meetingFilterRow) <
-            index(of: ".contentShape(Rectangle())", in: meetingFilterRow))
+    @Test("the sidebar lists no folder rows, since the browser's first column holds the folder tree")
+    func sidebarLeavesTheFolderTreeToTheBrowser() throws {
+        let sidebar = try source("sidebar-view.swift")
+        #expect(!sidebar.contains("private func meetingFilterRow("))
+        #expect(!sidebar.contains("private func folderRenameField"))
+        #expect(!sidebar.contains("ForEach(appState.folders"))
+        let browser = try source("meetings-view.swift")
+        #expect(browser.contains("func pinnedScopes("))
     }
 
     private func sourceSection(in source: String, from start: String, to end: String) throws -> String {

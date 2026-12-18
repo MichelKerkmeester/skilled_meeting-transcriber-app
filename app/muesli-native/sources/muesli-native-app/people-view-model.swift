@@ -133,6 +133,9 @@ final class PeopleViewModel {
     let databaseURL: URL
     private let config: @MainActor () -> AppConfig
 
+    /// A person the meetings browser opened People for. They may have no confirmed voice yet, so
+    /// the reload adds them to the list rather than leaving the link with nowhere to land.
+    var linkedParticipant: MeetingParticipantDraft?
     private(set) var people: [PersonWithVoice] = []
     private(set) var unnamedVoices: [UnnamedVoiceRow] = []
     private(set) var unnamedTruncated = false
@@ -218,6 +221,7 @@ final class PeopleViewModel {
         let url = databaseURL
         // One row beyond the shown limit proves more voices follow, so the note appears only
         // when rows are actually held back.
+        let linked = linkedParticipant
         let fetchLimit = Self.unnamedVoiceLimit + 1
         // A voice print carries an embedding vector, so every read stays inside the detached
         // task: only these plain rows cross back, and no vector is kept on the model.
@@ -228,7 +232,7 @@ final class PeopleViewModel {
                 let counts = try store.meetingCountsByPerson()
                 let contactNamed = try store.contactNamedPeople()
                 let facts = try store.meetingPersonFacts()
-                let people = try store.peopleWithVoices().map { person in
+                var people = try store.peopleWithVoices().map { person in
                     PersonWithVoice(
                         personID: person.personID,
                         displayName: person.displayName,
@@ -239,6 +243,14 @@ final class PeopleViewModel {
                         email: facts[person.personID]?.email,
                         source: facts[person.personID]?.source ?? .local
                     )
+                }
+                // A participant can be linked before they have a confirmed voice.
+                if let linked, let id = linked.personID, !people.contains(where: { $0.personID == id }),
+                   let latest = try store.personMeetings(personID: id, limit: 1).first {
+                    people.append(PersonWithVoice(personID: id, displayName: linked.displayName,
+                                                  sampleCount: 0, lastHeardAt: MeetingBrowserLogic.parseDate(latest.startTime) ?? .distantPast,
+                                                  meetingCount: counts[id] ?? 0, namedByContacts: contactNamed.contains(id),
+                                                  email: facts[id]?.email, source: facts[id]?.source ?? .local))
                 }
                 var meetings: [Int64: (title: String, recordingPath: String?)] = [:]
                 func meetingEntry(_ meetingID: Int64) -> (title: String, recordingPath: String?) {
@@ -522,6 +534,10 @@ final class PeopleViewModel {
             }.value
         } catch {
             return (error as? LocalizedError)?.errorDescription ?? "That name could not be saved."
+        }
+        if let linked = linkedParticipant, linked.personID == personID {
+            linkedParticipant = MeetingParticipantDraft(participantIdentifier: linked.participantIdentifier,
+                                                       displayName: name, personID: personID)
         }
         await reload()
         return nil

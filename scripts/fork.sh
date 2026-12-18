@@ -288,7 +288,7 @@ readonly TEST_FILTERS=(
   MuesliActionPanelTests
   TodayOverviewTests
   MeetingsBottomEdgeTests
-  MeetingsListLayoutTests
+  MergedMeetingsBrowserTests
   FolderSummaryTests
   FolderBrowserTests
   MuesliTileGridTests

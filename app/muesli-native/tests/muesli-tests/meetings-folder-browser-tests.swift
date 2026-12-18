@@ -248,7 +248,7 @@ struct FolderBrowserTests {
         #expect(FolderListColumn.allCases.compactMap(\.sortKey).count == 5)
     }
 
-    @Test("At the root, entries are the top-level folders, Unfiled last and no meetings")
+    @Test("At the root, entries are the top-level folders, pinned scopes first and no meetings")
     func rootEntries() {
         let summaries = FolderFixture.summaries()
         let entries = FolderBrowserLogic.entries(location: .library, folders: FolderFixture.folders,
@@ -257,8 +257,8 @@ struct FolderBrowserTests {
         #expect(entries.folders.map(\.name) == ["Dailies", "Clients", "Archive"])
         #expect(entries.unfiled?.count == 1)
         #expect(entries.meetings.isEmpty)
-        #expect(entries.items.last == .unfiled)
-        #expect(entries.items.first == .folder(1))
+        #expect(entries.items.prefix(2) == [.all, .unfiled])
+        #expect(entries.items[2] == .folder(1))
     }
 
     @Test("Inside a folder, entries hold its subfolders and its direct meetings, narrowed by the search")
@@ -324,9 +324,9 @@ struct FolderBrowserTests {
 
         let rootMenu = FolderBrowserLogic.menuChoices(for: crumbs[0], location: .library,
                                                       folders: FolderFixture.folders, summaries: summaries)
-        #expect(rootMenu.map(\.title) == ["Dailies", "Clients", "Archive", "Unfiled"])
+        #expect(rootMenu.map(\.title) == ["All meetings", "Unfiled", "Dailies", "Clients", "Archive"])
         #expect(rootMenu.allSatisfy { !$0.isChosen })
-        #expect(rootMenu.last?.location == .unfiled)
+        #expect(rootMenu[1].location == .unfiled)
 
         let clientsMenu = FolderBrowserLogic.menuChoices(for: inside[1], location: .folder(5),
                                                          folders: FolderFixture.folders, summaries: summaries)
@@ -406,7 +406,7 @@ struct FolderBrowserTests {
         #expect(!history.canGoBack && !history.canGoForward)
         history.go(to: .folder(1))
         history.go(to: .folder(2))
-        #expect(history.back == [.library, .folder(1)])
+        #expect(history.back == [.all, .folder(1)])
         #expect(history.location == .folder(2))
         history.goBack()
         #expect(history.location == .folder(1))
@@ -514,7 +514,7 @@ struct FolderBrowserTests {
         #expect(FolderBrowserLogic.locationDetail(location: .folder(6), summaries: summaries, folders: FolderFixture.folders, totalMeetings: 7) == "Empty")
     }
 
-    @Test("The list view folds subfolders open under their parent, folders first and Unfiled last")
+    @Test("The list view folds subfolders open under their parent, folders first and pinned scopes first")
     func listRows() {
         let summaries = FolderFixture.summaries()
         let entries = FolderBrowserLogic.entries(location: .library, folders: FolderFixture.folders,
@@ -522,15 +522,15 @@ struct FolderBrowserTests {
                                                  sort: FolderSort.default)
         let collapsed = FolderBrowserLogic.listRows(entries: entries, folders: FolderFixture.folders,
                                                     summaries: summaries, expanded: [], sort: .default)
-        #expect(collapsed.map(\.item) == [.folder(1), .folder(4), .folder(6), .unfiled])
+        #expect(collapsed.map(\.item) == [.all, .unfiled, .folder(1), .folder(4), .folder(6)])
         #expect(collapsed.allSatisfy { $0.depth == 0 })
-        #expect(collapsed.map(\.hasChildren) == [true, true, false, false])
+        #expect(collapsed.map(\.hasChildren) == [false, false, true, true, false])
 
         let expanded = FolderBrowserLogic.listRows(entries: entries, folders: FolderFixture.folders,
                                                    summaries: summaries, expanded: [1], sort: FolderSort(key: .name, ascending: true))
-        #expect(expanded.map(\.item) == [.folder(1), .folder(2), .folder(3), .folder(4), .folder(6), .unfiled])
-        #expect(expanded.map(\.depth) == [0, 1, 1, 0, 0, 0])
-        #expect(expanded[1].isExpanded == false)
+        #expect(expanded.map(\.item) == [.all, .unfiled, .folder(1), .folder(2), .folder(3), .folder(4), .folder(6)])
+        #expect(expanded.map(\.depth) == [0, 0, 0, 1, 1, 0, 0])
+        #expect(expanded[3].isExpanded == false)
 
         let inside = FolderBrowserLogic.entries(location: .folder(1), folders: FolderFixture.folders,
                                                 summaries: summaries, meetings: FolderFixture.rows,
@@ -658,5 +658,85 @@ struct FolderMeetingRowsStoreTests {
         let names = try store.meetingParticipantNames()
         #expect(names[older] == ["Avery Quinn", "Jordan Vale"])
         #expect(names[newer] == ["Sam Ortega"])
+    }
+}
+
+// MARK: - 5. MERGED BROWSER
+@Suite("Merged meetings browser")
+@MainActor
+struct MergedMeetingsBrowserTests {
+    @Test(arguments: [1.0, 1.5])
+    func responsiveView(zoom: Double) {
+        #expect(FolderBrowserLogic.defaultView(width: 440 * zoom, zoom: zoom) == .columns)
+        #expect(FolderBrowserLogic.defaultView(width: 440 * zoom - 1, zoom: zoom) == .list)
+        #expect(FolderBrowserSettings().view == .columns)
+    }
+
+    @Test func migrationKeepsSortAndSize() throws {
+        let suite = UUID().uuidString
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let key = MeetingsFolderBrowserMemory.storageKey
+        let legacy = #"{"view":"icons","sort":{"key":"name","ascending":true},"iconSize":"large"}"#
+        defaults.set("{\"defaults\":\(legacy),\"folders\":{\"folder-5\":\(legacy)}}", forKey: key)
+        defaults.set("folder", forKey: "meetings_grouping")
+        MeetingsFolderBrowserMemory.migrate(defaults)
+        var store = MeetingsFolderBrowserMemory.decode(defaults.string(forKey: key) ?? "")
+        #expect(defaults.object(forKey: "meetings_grouping") == nil)
+        #expect(store.defaults.pickedView == nil)
+        #expect(store.folders["folder-5"]?.pickedView == nil)
+        #expect(store.folders["folder-5"]?.sort == FolderSort(key: .name, ascending: true))
+        #expect(store.folders["folder-5"]?.iconSize == .large)
+        store.defaults.view = .icons
+        defaults.set(MeetingsFolderBrowserMemory.encode(store), forKey: key)
+        MeetingsFolderBrowserMemory.migrate(defaults)
+        #expect(MeetingsFolderBrowserMemory.decode(defaults.string(forKey: key) ?? "") == store)
+    }
+
+    @Test func mergedColumns() {
+        let rows = FolderFixture.rows
+        for location in [MeetingsFolderLocation.all, .unfiled, .folder(5)] {
+            let columns = FolderBrowserLogic.columns(location: location, folders: FolderFixture.folders,
+                                                     summaries: FolderFixture.summaries(), meetings: rows, sort: .default)
+            #expect(columns[0].entries.items.prefix(2) == [.all, .unfiled])
+            let expected = location == .all ? rows : rows.filter { $0.folderID == location.folderID }
+            #expect(Set(columns.last!.entries.meetings.map(\.id)) == Set(expected.map(\.id)))
+        }
+    }
+
+    @Test func weeklySections() {
+        let rows = [16, 10, 2, -3].map { day in
+            FolderFixture.row(Int64(day), "Example", start: FolderFixture.date(day: day), folderID: 5)
+        }
+        let groups = FolderBrowserLogic.sections(rows, weekly: true, now: FolderFixture.now,
+                                                 sort: .default, calendar: FolderFixture.calendar)
+        #expect(groups.map(\.title) == ["This week", "Last week", "Earlier in December", "November"])
+        #expect(groups.flatMap(\.rows) == rows)
+    }
+
+    @Test func avatarOverflow() {
+        #expect([0, 1, 3, 4, 8].map { MuesliAvatarStack.overflow($0) } == [0, 0, 0, 1, 5])
+    }
+
+    @Test func personFilterByIdentity() {
+        let rows = FolderFixture.rows
+        let people = [rows[0].id: [MeetingParticipantDraft(participantIdentifier: "first", displayName: "Guest", personID: "one")],
+                      rows[1].id: [MeetingParticipantDraft(participantIdentifier: "second", displayName: "Guest", personID: "two")]]
+        #expect(FolderBrowserLogic.filtered(rows, people: people, personID: "two") == [rows[1]])
+        #expect(FolderBrowserLogic.filtered(rows, people: people, personID: nil) == rows)
+    }
+
+    @Test func folderEditCommitAndRevert() {
+        let edit = MuesliInlineEdit(cell: 1, original: "First", text: " Second ")
+        #expect(edit.commit(allowsEmpty: false) == .save("Second"))
+        #expect(edit.escape == .revert)
+        #expect(edit.reverted().commit(allowsEmpty: false) == .unchanged)
+    }
+
+    @Test func personKey() {
+        let shortcut = MeetingsBottomEdge.personShortcut
+        #expect(shortcut == MuesliShortcut("p", [.control, .command]))
+        #expect(Set(MeetingsBottomEdge.listShortcuts).count == MeetingsBottomEdge.listShortcuts.count)
+        #expect(MuesliKeyRouting.command(for: shortcut, focus: .singleLineField, menuOwnsShortcut: false) == .shortcut(shortcut))
     }
 }

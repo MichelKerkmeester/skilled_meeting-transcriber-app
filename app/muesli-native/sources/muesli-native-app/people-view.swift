@@ -79,7 +79,19 @@ struct PeopleView: View {
         let state = listState
         return dialogs(focusBehaviors(listBehaviors(content(state), state: state)))
             .environment(\.muesliSettingDefinitions, presentationCatalog.definitions(for: controller))
-            .task { await model.reload() }
+            .task {
+                let destination = appState.peopleDestination
+                appState.peopleDestination = nil
+                model.linkedParticipant = destination?.person
+                await model.reload()
+                guard let destination, !Task.isCancelled,
+                      let person = model.people.first(where: { $0.personID == destination.person.personID }) else { return }
+                await Task.yield()
+                list.selection = PeopleListLogic.personItemID(person.personID)
+                list.scrollTarget = list.selection
+                if destination.rename { beginRename(person) }
+                else { fold(.person(person), open: true) }
+            }
             .task { await model.followNameChanges() }
             .task(id: state.selection) { await follow(state.item) }
             .onChange(of: model.people) { _, people in

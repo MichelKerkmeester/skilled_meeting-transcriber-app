@@ -343,6 +343,7 @@ enum ShortcutsTableLogic {
             row(.meetings, "Rename", MeetingsBottomEdge.renameShortcut),
             row(.meetings, "Move to folder", MeetingsBottomEdge.moveShortcut),
             row(.meetings, "Delete", MeetingsBottomEdge.deleteShortcut),
+            row(.meetings, "Show person card", MeetingsBottomEdge.personShortcut),
             row(.meetingPage, "Show notes", MeetingDetailShortcuts.notes, ShortcutsScope.meetingPage),
             row(.meetingPage, "Show transcript", MeetingDetailShortcuts.transcript, ShortcutsScope.meetingPage),
             row(.meetingPage, "Copy notes", MeetingDetailShortcuts.copy, ShortcutsScope.meetingPage),

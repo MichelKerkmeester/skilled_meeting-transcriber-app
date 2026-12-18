@@ -55,6 +55,7 @@ struct MuesliMenuPanelRequest: Identifiable {
     /// Whether the first section header is drawn. A pull-down keeps every header; a context
     /// panel names the item with its first header and drops the later ones.
     var keepsSectionTitles: Bool = true
+    var header: AnyView? = nil
     var onClose: (() -> Void)? = nil
 }
 
@@ -964,6 +965,7 @@ struct MuesliMenuPanelHostedView: View {
             footer: model.request.footer,
             width: width,
             notice: model.request.notice,
+            header: model.request.header,
             queryLabel: model.request.queryLabel,
             emptyMessage: model.request.emptyMessage,
             showsFilterField: model.showsField,
