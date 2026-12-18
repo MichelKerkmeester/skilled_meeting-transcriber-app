@@ -8,17 +8,17 @@ contextType: "implementation"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/025-upstream-update"
-    last_updated_at: "2026-12-09T00:30:00Z"
-    last_updated_by: "scaffold"
-    recent_action: "Met all eleven criteria with observed evidence"
-    next_safe_action: "Wait for the go-ahead to commit and push this phase"
+    last_updated_at: "2026-12-18T20:00:00Z"
+    last_updated_by: "recb-lane"
+    recent_action: "Closed the 025 records in the recB lane on 2026-12-18"
+    next_safe_action: "None: superseded by 076-retire-upstream-repin, records closed"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-025-upstream-update"
       parent_session_id: null
-    completion_pct: 95
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -88,7 +88,9 @@ waiver is treated as an unmet criterion rather than as a pass.
 <!-- ANCHOR:closure -->
 ## 3. CLOSURE STATEMENT
 
-**Closeable:** Yes, apart from the commit, which waits for the operator's go-ahead for this phase.
+**Closeable:** Yes. Closed on 2026-12-18 in the recB lane as superseded.
 
-All eleven rows are Met on 2026-12-09 with evidence from the final state. AC-003 was observed in a scratch clone, because the command refuses uncommitted work in this repository.
+All eleven rows are Met on 2026-12-09 with evidence from the final state. AC-003 was observed in a scratch clone, because the command refuses uncommitted work in this repository. The work landed as commit 9fb527b7 on 2026-12-09, which 026-conversion-install tasks.md T001 records as an ancestor of HEAD that day.
+
+The packet is superseded by 076-retire-upstream-repin, which retired the flow on the operator's decision of 2026-12-14. At the recB head `grep -nE 'repin|UPSTREAM\.json|upstream_merge' scripts/fork.sh` prints nothing, `scripts/fork.sh:589-592` dispatches only `status`, `build` and `install`, `app/fork/conversion/` holds only the four checkers, their tests, `exclusions.txt` and the README, and `app/fork/README.md:185-187` carries "UPSTREAM AS AN IDEAS REFERENCE" instead of the procedure. The rows stay Met because they record what was observed on 2026-12-09. The retirement is recorded in `decision-record.md` ADR-001. The gitignored `scratch/` folder (`.gitignore:41`) is absent from a fresh clone by design, so the observed values live in the rows above.
 <!-- /ANCHOR:closure -->

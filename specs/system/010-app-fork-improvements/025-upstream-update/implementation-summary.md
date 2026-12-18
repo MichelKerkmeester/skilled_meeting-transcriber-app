@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary"
-description: "The merge tool and the new fork.sh repin are built and verified. The commit waits for a go-ahead."
+description: "The merge tool and the new fork.sh repin were built and verified on 2026-12-09, landed as 9fb527b7 and retired by 076-retire-upstream-repin on 2026-12-14. The records closed on 2026-12-18 in the recB lane as superseded."
 trigger_phrases:
   - "upstream update implementation summary"
 importance_tier: "normal"
@@ -8,10 +8,10 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/025-upstream-update"
-    last_updated_at: "2026-12-09T00:30:00Z"
-    last_updated_by: "build-session"
-    recent_action: "Built, verified and reviewed the upstream update tool and repin"
-    next_safe_action: "Commit and push this phase on the operator go-ahead"
+    last_updated_at: "2026-12-18T20:00:00Z"
+    last_updated_by: "recb-lane"
+    recent_action: "Closed the 025 records in the recB lane on 2026-12-18"
+    next_safe_action: "None: superseded by 076-retire-upstream-repin, records closed"
     packet_purpose: "Purpose: `fork.sh repin` takes an upstream release into the converted and renamed tree as a rehearsed three-way merge, names new files by the rule, proves that no upstream change was lost and leaves only real conflicts to a person."
     blockers: []
     key_files: []
@@ -37,7 +37,8 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 025-upstream-update |
-| **Completed** | Built on 2026-12-09, not committed |
+| **Completed** | Built on 2026-12-09, landed as 9fb527b7 the same day, retired by 076-retire-upstream-repin on 2026-12-14, records closed on 2026-12-18 in the recB lane |
+| **Status** | Superseded: replaced by 076-retire-upstream-repin, closed on 2026-12-18 |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -64,6 +65,8 @@ _memory:
 | `muesli-app/fork/conversion/README.md` | Modified | The new tool |
 | `USER-GUIDE.md` | Modified | One paragraph on a new release |
 | `references/history-and-open-items.md` | Modified | One dated line |
+All of these files were deleted on purpose by 076-retire-upstream-repin (the operator's decision of 2026-12-14). At the recB head `grep -nE 'repin|UPSTREAM\.json|upstream_merge' scripts/fork.sh` prints nothing, `scripts/fork.sh:589-592` dispatches only `status`, `build` and `install`, `app/fork/conversion/` holds only the four checkers, their tests, `exclusions.txt` and the README, and `app/fork/README.md:185-187` carries "UPSTREAM AS AN IDEAS REFERENCE" instead of the procedure.
+
 <!-- /ANCHOR:what-built -->
 
 ---
@@ -103,6 +106,7 @@ _memory:
 | Gate | 906 tests in 43 suites, exit 0, the same 904 names as the baseline |
 | Build | `ok` line ending `fork settings, fork markers` |
 | Checkers | `violations=0` for conventions, `entries=229 anchors=510 violations=0`, `scenarios=229 entries=229 violations=0` |
+| RecB lane re-check 2026-12-18 | Goal criterion 6 re-run against 9fb527b7 exits 0, and no repin reference remains in scripts/fork.sh. The validator on this folder prints RESULT: PASSED |
 <!-- /ANCHOR:verification -->
 
 ---
@@ -114,8 +118,9 @@ _memory:
 2. **No release has been taken in.** The trial merged backwards to an older tag and resolved crudely, so the result was never built.
 3. **Many conflicts to expect.** The trial reported 104 conflicted files. Phase 026 measures a forward update.
 4. **The review fixes were not reviewed again.** Tests and end-to-end runs cover them.
-5. **Not committed.** The commit and push wait for the operator.
+5. **Landed, then retired.** The work landed as 9fb527b7 on 2026-12-09 and 076-retire-upstream-repin deleted it on the operator's decision of 2026-12-14. The push proof no longer resolves after the 2026-12-17 fresh-history rewrite (108), and a push is the operator's step, so the goal's push criterion stays unticked. No operator action remains for this packet.
 6. **Seen and left, because they predate this phase.** `verify_app` passes when the settings file cannot be parsed, and `status` prints a blank count for an unsafe remove entry.
+7. **The scratch evidence is local by design.** `scratch/` is gitignored (`.gitignore:41`), so `rehearsal.txt` and `commit.txt` are absent from a fresh clone. Their observed values are preserved in acceptance-criteria.md and goal.md.
 <!-- /ANCHOR:limitations -->
 
 ---

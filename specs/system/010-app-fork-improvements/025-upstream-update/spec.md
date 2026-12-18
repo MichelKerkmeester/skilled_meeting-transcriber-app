@@ -20,7 +20,7 @@ contextType: "general"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P0 |
-| **Status** | In Progress |
+| **Status** | Superseded: replaced by 076-retire-upstream-repin, closed on 2026-12-18 |
 | **Created** | 2026-12-06 |
 | **Branch** | `main` |
 | **Parent Spec** | ../spec.md |

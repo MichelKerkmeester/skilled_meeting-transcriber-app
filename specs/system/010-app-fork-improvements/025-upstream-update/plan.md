@@ -45,17 +45,17 @@ One worker writes the tool and another writes its tests from the contract alone,
 ## 2. QUALITY GATES
 
 ### Definition of Ready
-- [ ] `git merge-base --is-ancestor "$(cat specs/system/010-app-fork-improvements/024-conversation-scenarios/scratch/commit.txt)" HEAD && echo prev-ok` prints `prev-ok`
-- [ ] `python3 -c "import json; print(len(json.load(open('muesli-app/fork/conversion/renames.json'))))"` prints 710
-- [ ] `delta_check | tail -n 1` prints a line that starts with `delta=same`
-- [ ] `git status --short -- muesli-app scripts/fork.sh` prints nothing
+- [x] `git merge-base --is-ancestor "$(cat specs/system/010-app-fork-improvements/024-conversation-scenarios/scratch/commit.txt)" HEAD && echo prev-ok` prints `prev-ok`. Evidence: tasks.md T001 records `prev-ok` on 2026-12-09. The 2026-12-17 fresh-history rewrite orphaned the old commit ids, so the command cannot re-run in this clone
+- [x] `python3 -c "import json; print(len(json.load(open('muesli-app/fork/conversion/renames.json'))))"` prints 710. Evidence: tasks.md T003 records 857, not 710, because phase 028 added entries after this plan was written. 076-retire-upstream-repin later deleted renames.json
+- [x] `delta_check | tail -n 1` prints a line that starts with `delta=same`. Evidence: tasks.md T003 records `delta=same files=71` on 2026-12-09. The tool was retired by 076-retire-upstream-repin
+- [x] `git status --short -- muesli-app scripts/fork.sh` prints nothing. Evidence: tasks.md T001 records the tree clean at the start on 2026-12-09
 
 ### Definition of Done
-- [ ] All acceptance criteria met
-- [ ] `python3 -I -m unittest discover -s muesli-app/fork/conversion -p 'test_*.py'` ends with `OK`
-- [ ] `bash -n scripts/fork.sh && shellcheck scripts/fork.sh` prints nothing
-- [ ] `bash scripts/fork.sh build` ends with a line that starts with `ok` and names `fork settings`
-- [ ] Docs updated (spec/plan/tasks)
+- [x] All acceptance criteria met. Evidence: all eleven rows of acceptance-criteria.md are Met, closure statement of 2026-12-18
+- [x] `python3 -I -m unittest discover -s muesli-app/fork/conversion -p 'test_*.py'` ends with `OK`. Evidence: implementation-summary.md Verification records `Ran 318 tests`, `OK` on 2026-12-09. The tests were deleted by 076-retire-upstream-repin
+- [x] `bash -n scripts/fork.sh && shellcheck scripts/fork.sh` prints nothing. Evidence: implementation-summary.md Verification records no output on 2026-12-09
+- [x] `bash scripts/fork.sh build` ends with a line that starts with `ok` and names `fork settings`. Evidence: implementation-summary.md Verification records the `ok` line ending `fork settings, fork markers` on 2026-12-09
+- [x] Docs updated (spec/plan/tasks). Evidence: this closure of 2026-12-18 in the recB lane updates spec.md, plan.md, tasks.md, goal.md, acceptance-criteria.md, decision-record.md and implementation-summary.md
 <!-- /ANCHOR:quality-gates -->
 
 ---

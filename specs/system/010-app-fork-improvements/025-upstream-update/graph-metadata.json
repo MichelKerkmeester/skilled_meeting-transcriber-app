@@ -3,6 +3,7 @@
   "packet_id": "system/010-app-fork-improvements/025-upstream-update",
   "spec_folder": "system/010-app-fork-improvements/025-upstream-update",
   "parent_id": "system/010-app-fork-improvements",
+  "status_review_required": true,
   "children_ids": [],
   "manual": {
     "depends_on": [],
@@ -20,6 +21,7 @@
       "durable directive",
       "completion criteria",
       "goal binding",
+      "025-upstream-update operator decisions",
       "upstream update implementation summary"
     ],
     "key_topics": [
@@ -37,28 +39,18 @@
       "binding"
     ],
     "importance_tier": "normal",
-    "status": "in_progress",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
+      "decision-record.md",
       "implementation-summary.md",
-      "muesli-app/fork/conversion/upstream_merge.py",
-      "muesli-app/fork/conversion/test_upstream_merge.py",
       "scripts/fork.sh",
-      "muesli-app/fork/conversion/logic_diff.py",
-      "muesli-app/fork/conversion/test_logic_diff.py",
-      "muesli-app/fork/conversion/fork-delta.txt",
-      "muesli-app/fork/README.md",
-      "muesli-app/fork/conversion/README.md",
       "references/history-and-open-items.md",
-      ".skilled/skills/sk-code/sk-code-skilled/assets/checklists/python-checklist.md",
-      "scratch/dispatch.tsv",
-      "muesli-app/fork/code-conventions.md",
-      "muesli-app/fork/UPSTREAM.json",
-      "muesli-app/fork/conversion/renames.json"
+      ".skilled/skills/sk-code/sk-code-skilled/assets/checklists/python-checklist.md"
     ],
     "entities": [
       {
@@ -92,51 +84,21 @@
         "source": "derived"
       },
       {
+        "name": "decision-record.md",
+        "kind": "doc",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
         "name": "implementation-summary.md",
         "kind": "doc",
         "path": "implementation-summary.md",
         "source": "derived"
       },
       {
-        "name": "upstream_merge.py",
-        "kind": "file",
-        "path": "muesli-app/fork/conversion/upstream_merge.py",
-        "source": "derived"
-      },
-      {
-        "name": "test_upstream_merge.py",
-        "kind": "file",
-        "path": "muesli-app/fork/conversion/test_upstream_merge.py",
-        "source": "derived"
-      },
-      {
         "name": "fork.sh",
         "kind": "script",
         "path": "scripts/fork.sh",
-        "source": "derived"
-      },
-      {
-        "name": "logic_diff.py",
-        "kind": "file",
-        "path": "muesli-app/fork/conversion/logic_diff.py",
-        "source": "derived"
-      },
-      {
-        "name": "test_logic_diff.py",
-        "kind": "file",
-        "path": "muesli-app/fork/conversion/test_logic_diff.py",
-        "source": "derived"
-      },
-      {
-        "name": "fork-delta.txt",
-        "kind": "file",
-        "path": "muesli-app/fork/conversion/fork-delta.txt",
-        "source": "derived"
-      },
-      {
-        "name": "README.md",
-        "kind": "doc",
-        "path": "muesli-app/fork/README.md",
         "source": "derived"
       },
       {
@@ -152,37 +114,7 @@
         "source": "derived"
       },
       {
-        "name": "dispatch.tsv",
-        "kind": "file",
-        "path": "scratch/dispatch.tsv",
-        "source": "derived"
-      },
-      {
-        "name": "code-conventions.md",
-        "kind": "doc",
-        "path": "muesli-app/fork/code-conventions.md",
-        "source": "derived"
-      },
-      {
-        "name": "UPSTREAM.json",
-        "kind": "config",
-        "path": "muesli-app/fork/UPSTREAM.json",
-        "source": "derived"
-      },
-      {
-        "name": "renames.json",
-        "kind": "config",
-        "path": "muesli-app/fork/conversion/renames.json",
-        "source": "derived"
-      },
-      {
         "name": "Feature Specification",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "In Progress",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -204,11 +136,71 @@
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
+      },
+      {
+        "name": "Scope Boundary",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Overview One",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Carried Artifact",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Pattern Rehearse",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Key Components",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Format",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Notation",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "A three-way merge needs three versions of each file: upstream at the base, upstream at the new release and the file here",
     "created_at": "2026-12-06T15:19:22Z",
-    "last_save_at": "2026-12-14T19:59:18.347Z",
+    "last_save_at": "2026-12-18T19:57:31.661Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -217,16 +209,19 @@
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
+      "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:42a6e2c21fe06a193217999b87bf05382718811d0939177aabfbd0b41f8042bd",
+    "source_fingerprint": "sha256:6933c811997537fadacb55dc76d64081cdf168ccf2bc43148d16dbeb57e9fff5",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "b0f6273891aa34b4e0045fefd5187f85c3c1447e85d440daf3e59bb7bf3faf63",
-      "plan.md": "8cde6042d7bb9cd58aa903489e101b7c49c70b1d70806f8ab2cf9c632a522a2b",
-      "tasks.md": "bcf551b96245603f23211106854ddb3b496f944102aa6e217a11717233c75543",
-      "implementation-summary.md": "a931b46b7706781b6184f09b2c064fb18f97f564f9577ecf639866c9c35a1b4c"
+      "spec.md": "44c1560bbcbdaf1884dc5c99ffa2d17ac6344e7ea0f40911ef5fdcc430d2a95f",
+      "plan.md": "240f2493dd2df9281d03fbca9f48818c15a74b0cb2db2556bfc44ed5a7c36859",
+      "tasks.md": "492bf6b11604b79f6e3736ef26326dcbd6a338587303632255bba5ca6624518e",
+      "decision-record.md": "f860f58daed44f5b44a1438b20006af5a3cad76756132204bd511bc90cdcecff",
+      "implementation-summary.md": "59759174a5696e7084cd893a9a6e2e4c9c46e67a23645e6d1faa998c937df025"
     },
+    "last_active_child_id": null,
     "last_active_at": null
   }
 }
