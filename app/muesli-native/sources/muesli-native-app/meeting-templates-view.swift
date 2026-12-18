@@ -1007,13 +1007,11 @@ struct TemplatesPage: View {
             VStack(alignment: .leading, spacing: MuesliTheme.spacing8) {
                 MuesliFormSectionHeader("Instructions", caption: MeetingTemplatesPageLogic.instructionsCaption)
                 readOnlyText(definition.promptBody, design: .default)
-                    .accessibilityLabel("Instructions")
             }
             VStack(alignment: .leading, spacing: MuesliTheme.spacing8) {
                 if let skeleton = definition.skeleton, hasLayout {
                     MuesliFormSectionHeader("Output layout")
                     readOnlyText(skeleton, design: .monospaced)
-                        .accessibilityLabel("Output layout")
                 } else {
                     MuesliFormSectionHeader(
                         "Output layout",
@@ -1035,7 +1033,9 @@ struct TemplatesPage: View {
             .frame(minHeight: rem(28))
     }
 
-    /// A starter's text in the editor's well and type: selectable, never editable.
+    /// A starter's text in the editor's well and type: selectable, never editable. It carries no
+    /// accessibility label, because a label on static text replaces what VoiceOver reads, and the
+    /// section header above already names the block as a heading.
     private func readOnlyText(_ text: String, design: Font.Design) -> some View {
         Text(text)
             .font(MuesliTheme.font(size: 12, design: design))
