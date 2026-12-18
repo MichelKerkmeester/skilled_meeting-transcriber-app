@@ -1,0 +1,51 @@
+{
+  "v": 3,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-12-18T11:10:00Z"
+  },
+  "title": "Merged meetings browser",
+  "launch": {
+    "view": "canvas"
+  },
+  "pages": [],
+  "boards": {
+    "Main.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "1. All meetings · Date groups and folder chips"
+    },
+    "Folder.dc.html": {
+      "x": 1520,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "2. Standups / Product syncs · Guest Two’s person card"
+    },
+    "Narrow.dc.html": {
+      "x": 0,
+      "y": 1020,
+      "w": 740,
+      "h": 900,
+      "title": "3. Narrow · List view with the sidebar rail and preview"
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "Folder.dc.html",
+    "Narrow.dc.html"
+  ],
+  "notes": {
+    "n1": {
+      "x": 1520,
+      "y": 1020,
+      "w": 520,
+      "text": "One meetings browser\n\nColumns starts with All meetings, Unfiled and folders. All meetings groups recordings by date. A folder chip shows where each recording lives.\n\nChoose Standups to see its subfolders. Choose Product syncs to browse its meetings by week. Use the header path to return to any level.\n\nBelow 760 pt the sidebar starts as a rail. At 740 pt the rail and preview leave 388 pt for the browser. List shows one level at a time until two 220 pt columns fit. A manual view choice always wins.\n\nHover an avatar or name chip to see shared meetings and folders. Click to open People. “Meetings with this person” filters the current browser. Rename speaker is available in the same card.",
+      "size": "m",
+      "fill": "gray"
+    }
+  },
+  "designSystems": []
+}

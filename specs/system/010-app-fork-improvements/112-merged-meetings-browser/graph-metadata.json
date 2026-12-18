@@ -1,0 +1,237 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/112-merged-meetings-browser",
+  "spec_folder": "system/010-app-fork-improvements/112-merged-meetings-browser",
+  "parent_id": "system/010-app-fork-improvements",
+  "children_ids": [],
+  "migrated": true,
+  "migration_source": "legacy",
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "merged meetings browser",
+      "meetings columns default",
+      "path bar header",
+      "avatar stack",
+      "person card",
+      "merged meetings browser plan",
+      "meetings columns default plan",
+      "person card plan",
+      "merged meetings browser tasks",
+      "person card tasks",
+      "merged meetings browser acceptance criteria",
+      "packet goal"
+    ],
+    "key_topics": [
+      "merged",
+      "meetings",
+      "browser",
+      "columns",
+      "default",
+      "path",
+      "bar",
+      "header",
+      "avatar",
+      "stack",
+      "person",
+      "card"
+    ],
+    "importance_tier": "normal",
+    "status": "complete",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      "scratch/gate1.log",
+      "scratch/gate2.log",
+      "scratch/build.log",
+      "scratch/render.log",
+      "scratch/manual.md",
+      "app/muesli-native/sources/muesli-native-app/meetings-view.swift",
+      "app/muesli-native/sources/muesli-native-app/meetings-list-layout.swift",
+      "app/muesli-native/sources/muesli-native-app/meetings-folder-browser.swift",
+      "app/muesli-native/sources/muesli-native-app/muesli-person-card.swift",
+      "app/muesli-native/sources/muesli-native-app/sidebar-view.swift",
+      "app/muesli-native/sources/muesli-native-app/muesli-list-components.swift",
+      "app/muesli-native/sources/muesli-core/speaker-identity-store.swift",
+      "app/muesli-native/sources/muesli-native-app/people-view.swift",
+      "app/muesli-native/sources/muesli-native-app/shortcuts-table-layout.swift"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "goal.md",
+        "kind": "doc",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "gate1.log",
+        "kind": "file",
+        "path": "scratch/gate1.log",
+        "source": "derived"
+      },
+      {
+        "name": "gate2.log",
+        "kind": "file",
+        "path": "scratch/gate2.log",
+        "source": "derived"
+      },
+      {
+        "name": "build.log",
+        "kind": "file",
+        "path": "scratch/build.log",
+        "source": "derived"
+      },
+      {
+        "name": "render.log",
+        "kind": "file",
+        "path": "scratch/render.log",
+        "source": "derived"
+      },
+      {
+        "name": "manual.md",
+        "kind": "doc",
+        "path": "scratch/manual.md",
+        "source": "derived"
+      },
+      {
+        "name": "meetings-view.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/meetings-view.swift",
+        "source": "derived"
+      },
+      {
+        "name": "meetings-list-layout.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/meetings-list-layout.swift",
+        "source": "derived"
+      },
+      {
+        "name": "meetings-folder-browser.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/meetings-folder-browser.swift",
+        "source": "derived"
+      },
+      {
+        "name": "muesli-person-card.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/muesli-person-card.swift",
+        "source": "derived"
+      },
+      {
+        "name": "sidebar-view.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/sidebar-view.swift",
+        "source": "derived"
+      },
+      {
+        "name": "muesli-list-components.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/muesli-list-components.swift",
+        "source": "derived"
+      },
+      {
+        "name": "speaker-identity-store.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-core/speaker-identity-store.swift",
+        "source": "derived"
+      },
+      {
+        "name": "people-view.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/people-view.swift",
+        "source": "derived"
+      },
+      {
+        "name": "shortcuts-table-layout.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/shortcuts-table-layout.swift",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "User Request The",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement The Meetings",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Purpose One",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "The Meetings page had two modes behind a Date and Folder switch: a day-grouped list with the Today band, and a Finder-style folder browser that opened in Icons and drew meetings inside folders as page thumbnails",
+    "created_at": "2026-12-18T15:00:00Z",
+    "last_save_at": "2026-12-18T17:40:19.855Z",
+    "save_lineage": "description_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:ac6e1840cef643a5bc2f8e3461e25cc333ce2d46c4e6ab5c867b0bad541a051a",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "d7758708ce7a75affc0132c494f2c047340a1c5ab4648b8a72f2aa29e9f5be18",
+      "plan.md": "427a480a629f1d41102fc60ce331de431bf4bcc26e35c18ec4c71b5cd88c53f1",
+      "tasks.md": "57d4e5e5501e7d968cc456159acf8f4451b5288be8e1212bece5c0f9e9b533eb",
+      "implementation-summary.md": "46daf16ff09e958b6d41cfb06f951a93440c06f30fd5f991513d72dfd84988fe"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

@@ -1,0 +1,9 @@
+- The sidebar keeps app navigation separate from the folder tree. Search stays available through the sidebar and ⌘F.
+- One header holds the full path, meeting count, recorded time and view switch. The footer keeps the four action shortcuts.
+- All meetings uses short folder names to leave room for avatars and titles. The preview shows the full folder path.
+- The next meeting gets one compact row above the recording history. Its Join shortcut stays visible.
+- Standups opens a second 220 pt folder column. Product syncs opens a chronological list with weekly groups.
+- At 740 pt, the 68 pt rail and 284 pt preview leave 388 pt for the list. Columns resumes at 440 pt of available space unless the user chose a view manually.
+- The same initials identify people in rows and preview chips. Guest Two’s card opens beside her avatar and keeps the selected meeting visible.
+- The boards illustrate navigation, hover and filtering as static states. The People screenshot was missing, so the card follows the shared design tokens and component reference.
+- Headless Chrome aborted before rendering. I checked the expanded templates and measured labels with the bundled Inter fonts. Visual verification in the canvas remains outstanding.
