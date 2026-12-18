@@ -33,8 +33,7 @@ struct MuesliPathBarLink: View {
 
     var body: some View {
         HStack(spacing: rem(5)) {
-            Image(systemName: item.symbol)
-                .font(.system(size: rem(11), weight: .medium))
+            MuesliStoredIcon(symbol: item.symbol, size: MuesliTheme.glyphSmall)
                 .foregroundStyle(item.isCurrent ? MuesliTheme.textSecondary : MuesliTheme.textTertiary)
                 .accessibilityHidden(true)
             Text(item.title)
@@ -43,8 +42,7 @@ struct MuesliPathBarLink: View {
                 .lineLimit(1)
                 .truncationMode(.middle)
             if item.hasMenu, isHovered {
-                Image(systemName: "chevron.down")
-                    .font(.system(size: rem(8), weight: .semibold))
+                MuesliIcon(.caretDown, size: MuesliTheme.glyphSmall)
                     .foregroundStyle(MuesliTheme.textTertiary)
                     .accessibilityHidden(true)
             }
@@ -64,8 +62,7 @@ struct MuesliPathBarLink: View {
 /// The chevron between two parts. VoiceOver skips it: the list order already says the path.
 struct MuesliPathBarSeparator: View {
     var body: some View {
-        Image(systemName: "chevron.right")
-            .font(.system(size: rem(8), weight: .semibold))
+        MuesliIcon(.caretRight, size: MuesliTheme.glyphSmall)
             .foregroundStyle(MuesliTheme.textTertiary)
             .padding(.horizontal, rem(1))
             .accessibilityHidden(true)
