@@ -51,6 +51,10 @@ struct SidebarView: View {
     let controller: MuesliController
     var isCollapsed: Bool = false
     var onToggleCollapsed: () -> Void = {}
+    var onDestinationChosen: () -> Void = {}
+    var surface: Color = MuesliTheme.backgroundBase
+    var toggleFocus: FocusState<DashboardSidebarFocus?>.Binding? = nil
+    var toggleFocusValue: DashboardSidebarFocus? = nil
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @AppStorage(SidebarOrder.preferenceKey) private var savedSidebarOrder = ""
     @State private var meetingsExpanded = true
@@ -135,7 +139,10 @@ struct SidebarView: View {
                 .padding(.top, MuesliTheme.spacing16)
                 .padding(.bottom, MuesliTheme.spacing12)
 
-            Button { appState.globalSearchPresented = true } label: {
+            Button {
+                onDestinationChosen()
+                appState.globalSearchPresented = true
+            } label: {
                 MuesliIcon(.magnifyingGlass, size: MuesliTheme.glyphMedium).frame(width: rem(36), height: rem(32))
             }.buttonStyle(.muesli(.quiet)).help("Search all history (⌘F)")
                 .accessibilityLabel("Search all history")
@@ -156,15 +163,17 @@ struct SidebarView: View {
                 .padding(.bottom, MuesliTheme.spacing16)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(MuesliTheme.backgroundBase)
+        .background(surface)
     }
 
     private var sidebarToggleButton: some View {
         SidebarToggleButton(isCollapsed: isCollapsed, action: onToggleCollapsed)
+            .modifier(SidebarToggleFocus(focus: toggleFocus, value: toggleFocusValue))
     }
 
     private func collapsedItem(tab: DashboardTab, icon: String, label: String, tooltip: String? = nil) -> some View {
         Button {
+            onDestinationChosen()
             if let feature = NewFeature.sidebar(tab) {
                 NewFeatureDiscovery.shared.markUsed(feature)
             }
@@ -239,7 +248,7 @@ struct SidebarView: View {
             }
         }
         .frame(maxHeight: .infinity)
-        .background(MuesliTheme.backgroundBase)
+        .background(surface)
         .onChange(of: appState.selectedTab) { _, tab in
             if tab == .meetings {
                 meetingsExpanded = true
@@ -425,7 +434,10 @@ struct SidebarView: View {
 
     @ViewBuilder
     private var searchBar: some View {
-        Button { appState.globalSearchPresented = true } label: {
+        Button {
+            onDestinationChosen()
+            appState.globalSearchPresented = true
+        } label: {
             HStack(spacing: rem(8)) {
                 MuesliIcon(.magnifyingGlass, size: MuesliTheme.glyphMedium)
                     .frame(width: sidebarIconColumnWidth)
@@ -460,6 +472,7 @@ struct SidebarView: View {
             // hover and the primary button's press.
             HStack(spacing: 0) {
                 Button {
+                    onDestinationChosen()
                     withAnimation(navigationAnimation) {
                         meetingsExpanded = true
                     }
@@ -712,6 +725,7 @@ struct SidebarView: View {
     private func sidebarItem(tab: DashboardTab, icon: String, label: String, updateCTA: UpdateCTA? = nil) -> some View {
         let isSelected = appState.selectedTab == tab
         Button {
+            onDestinationChosen()
             if let feature = NewFeature.sidebar(tab) {
                 NewFeatureDiscovery.shared.markUsed(feature)
             }
@@ -769,7 +783,10 @@ struct SidebarView: View {
     /// Settings, Models, Shortcuts and About, so it is never the selected page, and it carries the
     /// update badge of whichever of them holds one. Command-comma is its key.
     private var settingsFootItem: some View {
-        Button(action: openSettingsFromSidebar) {
+        Button {
+            onDestinationChosen()
+            openSettingsFromSidebar()
+        } label: {
             HStack(spacing: rem(8)) {
                 MuesliStoredIcon(symbol: DashboardTab.settings.sidebarIcon, size: MuesliTheme.glyphMedium)
                     .foregroundStyle(MuesliTheme.textSecondary)
@@ -801,7 +818,10 @@ struct SidebarView: View {
     }
 
     private var collapsedSettingsItem: some View {
-        Button(action: openSettingsFromSidebar) {
+        Button {
+            onDestinationChosen()
+            openSettingsFromSidebar()
+        } label: {
             MuesliStoredIcon(symbol: DashboardTab.settings.sidebarIcon, size: MuesliTheme.glyphLarge)
                 .foregroundStyle(MuesliTheme.textSecondary)
                 .frame(width: rem(40), height: rem(36))
@@ -836,6 +856,7 @@ struct SidebarView: View {
 
     private func sidebarWindowItem(mode: ChatPageMode, icon: String, label: String) -> some View {
         Button {
+            onDestinationChosen()
             controller.showMeetingChatWindow(mode: mode)
         } label: {
             HStack(spacing: rem(8)) {
@@ -866,6 +887,7 @@ struct SidebarView: View {
 
     private func collapsedWindowItem(mode: ChatPageMode, icon: String, label: String) -> some View {
         Button {
+            onDestinationChosen()
             controller.showMeetingChatWindow(mode: mode)
         } label: {
             MuesliStoredIcon(symbol: icon, size: MuesliTheme.glyphLarge)
@@ -949,15 +971,19 @@ struct SidebarView: View {
         disclosureAction: (() -> Void)? = nil,
         action: @escaping () -> Void
     ) -> some View {
+        let chooseDestination = {
+            onDestinationChosen()
+            action()
+        }
         meetingFilterRowContent(icon: icon, label: label, count: count, isSelected: isSelected)
             .frame(maxWidth: .infinity, alignment: .leading)
             .modifier(SidebarRowFeedback(isSelected: isSelected))
             .contentShape(Rectangle())
-            .onTapGesture(perform: action)
+            .onTapGesture(perform: chooseDestination)
             // The row stays a gesture so folder drag/drop and context menus keep working; it is
             // one keyboard/VoiceOver element. The disclosure overlay below remains its own Button.
             .accessibilityElement(children: .combine)
-            .muesliRowActivation(isSelected: isSelected, action: action)
+            .muesliRowActivation(isSelected: isSelected, action: chooseDestination)
             .overlay(alignment: .leading) {
                 if let disclosureIcon, let disclosureAction {
                     // Fills the indent left of the row; it never overlaps the row's own target.
@@ -1242,7 +1268,23 @@ private struct SidebarHeaderButtonBody: View {
     }
 }
 
-// MARK: - 9. SIDEBAR ROW FEEDBACK
+// MARK: - 9. SIDEBAR TOGGLE FOCUS
+/// Binds the sidebar toggle to the layout's focus state when it is drawn in a focusable slot.
+private struct SidebarToggleFocus: ViewModifier {
+    let focus: FocusState<DashboardSidebarFocus?>.Binding?
+    let value: DashboardSidebarFocus?
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if let focus, let value {
+            content.focused(focus, equals: value)
+        } else {
+            content
+        }
+    }
+}
+
+// MARK: - 10. SIDEBAR ROW FEEDBACK
 /// Flat by design: navigation rows acknowledge a press with an immediate fill, not a scale.
 private struct SidebarRowFeedback: ViewModifier {
     var isSelected: Bool

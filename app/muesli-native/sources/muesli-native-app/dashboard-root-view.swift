@@ -19,6 +19,11 @@ enum DashboardWindowLayout {
     static let compactQuickNotesThreshold: CGFloat = 600
     /// The expanded sidebar column, Raycast's 196 point side list.
     static let sidebarWidth: CGFloat = 196
+    /// The icon rail width when the sidebar is collapsed in regular mode or shown in compact mode.
+    static let collapsedSidebarWidth: CGFloat = 68
+    /// Compact mode starts below the width where an inline full sidebar would leave the detail
+    /// under 560 points: 560 + 196 + the one point hairline is 757, rounded up to 760.
+    static let sidebarOverlayBreakpoint: CGFloat = 760
     static var baseContentSize: CGSize { CGSize(width: minimumContentWidth, height: minimumContentHeight) }
 
     /// The zoomed minimum, clamped to the screen. Never below the base, so it is the base at
@@ -30,6 +35,36 @@ enum DashboardWindowLayout {
     /// The breakpoint scales like a CSS media query in rem, so it compares in unzoomed points.
     static func usesCompactQuickNotes(width: CGFloat, hasOpenMeeting: Bool) -> Bool {
         hasOpenMeeting && width < rem(compactQuickNotesThreshold)
+    }
+
+    /// True when the window is narrow enough for the compact sidebar: the rail by default, or
+    /// the full sidebar as an overlay when opened.
+    static func usesCompactSidebar(width: CGFloat) -> Bool {
+        usesCompactSidebar(width: width, factor: MuesliTheme.zoom.factor)
+    }
+
+    /// The compact breakpoint at an explicit zoom factor, so the unzoomed points rule can be
+    /// checked at more than one zoom step without changing the process-wide zoom.
+    static func usesCompactSidebar(width: CGFloat, factor: CGFloat) -> Bool {
+        width < MuesliMetrics(factor: factor).rem(sidebarOverlayBreakpoint)
+    }
+
+    /// The width of the inline sidebar column in points for a presentation style. The overlay
+    /// sits above the layout, so its inline column is the rail.
+    static func inlineWidth(for style: DashboardSidebarPresentationStyle, factor: CGFloat = MuesliTheme.zoom.factor) -> CGFloat {
+        MuesliMetrics(factor: factor).rem(style == .inline ? sidebarWidth : collapsedSidebarWidth)
+    }
+
+    /// The width the detail column shows inside the window: the window less the inline sidebar
+    /// and its hairline. The compact rail and the compact overlay share the rail width, so
+    /// opening the overlay leaves the detail width unchanged.
+    static func detailWidth(
+        windowWidth: CGFloat,
+        style: DashboardSidebarPresentationStyle,
+        hairline: CGFloat = MuesliTheme.hairline,
+        factor: CGFloat = MuesliTheme.zoom.factor
+    ) -> CGFloat {
+        windowWidth - inlineWidth(for: style, factor: factor) - hairline
     }
 }
 
@@ -68,35 +103,35 @@ extension EnvironmentValues {
     }
 }
 
-// MARK: - 5. DASHBOARD SIDEBAR PRESENTATION
-@Observable
-final class DashboardSidebarPresentation {
-    var isCollapsed = false
-
-    func toggle() {
-        isCollapsed.toggle()
-    }
-}
-
-// MARK: - 6. DASHBOARD CONTENT LAYOUT
-/// The sidebar column and the detail beside it. The sidebar has one width and no drag handle,
-/// so it is a plain stack rather than a split view: an AppKit split pane can end up narrower or
-/// wider than the column it holds, and a fixed-width column centered in a narrower pane loses
-/// the first letters of every row. Here the column is pinned to its leading edge and clipped,
-/// so anything too wide can only run off its trailing side, behind a Raycast hairline.
+// MARK: - 5. DASHBOARD CONTENT LAYOUT
+/// The sidebar column and the detail beside it, or the compact rail plus the overlay above the
+/// detail. The sidebar has one width and no drag handle, so it is a plain stack rather than a
+/// split view: an AppKit split pane can end up narrower or wider than the column it holds, and a
+/// fixed-width column centered in a narrower pane loses the first letters of every row. Here the
+/// column is pinned to its leading edge and clipped, so anything too wide can only run off its
+/// trailing side, behind a Raycast hairline. The presentation model owns which of the three
+/// presentations is drawn.
 struct DashboardContentLayout<SidebarContent: View, DetailContent: View>: View {
+    var presentation: DashboardSidebarPresentation = DashboardSidebarPresentation()
     let usesCompactQuickNotes: Bool
-    var sidebarWidth: CGFloat = DashboardWindowLayout.sidebarWidth
-    @ViewBuilder let sidebar: () -> SidebarContent
+    @ViewBuilder let sidebar: (DashboardSidebarPresentationStyle, FocusState<DashboardSidebarFocus?>.Binding) -> SidebarContent
     @ViewBuilder let detail: () -> DetailContent
     @State private var detailAsksForTopEdge = false
     @State private var windowButtonsMaxX: CGFloat = 0
+    @FocusState private var sidebarFocus: DashboardSidebarFocus?
 
     var body: some View {
         GeometryReader { proxy in
             columns(titlebarHeight: proxy.safeAreaInsets.top)
         }
         .background(WindowButtonsEdgeReader(maxX: $windowButtonsMaxX))
+        .onChange(of: presentation.isOverlayOpen) { wasOpen, isOpen in
+            if isOpen {
+                sidebarFocus = .overlayToggle
+            } else if wasOpen {
+                sidebarFocus = presentation.style == .rail ? .railToggle : nil
+            }
+        }
     }
 
     // The titlebar is see-through and the traffic lights sit over the sidebar. A screen whose
@@ -105,41 +140,72 @@ struct DashboardContentLayout<SidebarContent: View, DetailContent: View>: View {
     // Every other screen keeps the titlebar's height clear above its first line, and the sidebar
     // always does. The cleared strips move the window like a titlebar.
     private func columns(titlebarHeight: CGFloat) -> some View {
+        let style = presentation.style
+        let showsSidebar = !usesCompactQuickNotes
+        let inlineStyle: DashboardSidebarPresentationStyle = style == .overlay ? .rail : style
+        let inlineWidth = DashboardWindowLayout.inlineWidth(for: inlineStyle)
+        let showsOverlay = showsSidebar && style == .overlay
         let reachesTop = DashboardTopEdge.detailReachesTop(
             requested: detailAsksForTopEdge,
-            hasSidebar: !usesCompactQuickNotes,
-            sidebarWidth: sidebarWidth,
+            hasSidebar: showsSidebar,
+            sidebarWidth: inlineWidth,
             barInset: rem(16),
             windowButtonsMaxX: windowButtonsMaxX
         )
-        return HStack(spacing: 0) {
-            if !usesCompactQuickNotes {
-                sidebar()
-                    .padding(.top, titlebarHeight)
-                    .frame(width: sidebarWidth, alignment: .leading)
-                    .frame(maxHeight: .infinity)
-                    .clipped()
-                Rectangle()
-                    .fill(MuesliTheme.listHairline)
-                    .frame(width: 1)
-                    .accessibilityHidden(true)
+        return ZStack(alignment: .leading) {
+            HStack(spacing: 0) {
+                if showsSidebar {
+                    sidebar(inlineStyle, $sidebarFocus)
+                        .padding(.top, titlebarHeight)
+                        .frame(width: inlineWidth, alignment: .leading)
+                        .frame(maxHeight: .infinity)
+                        .clipped()
+                        .accessibilityHidden(showsOverlay)
+                        .allowsHitTesting(!showsOverlay)
+                    Rectangle()
+                        .fill(MuesliTheme.listHairline)
+                        .frame(width: 1)
+                        .accessibilityHidden(true)
+                }
+
+                detail()
+                    .environment(\.usesCompactQuickNotes, usesCompactQuickNotes)
+                    .onPreferenceChange(DashboardReachesTopEdgeKey.self) { asks in
+                        guard detailAsksForTopEdge != asks else { return }
+                        detailAsksForTopEdge = asks
+                    }
+                    .padding(.top, reachesTop ? 0 : titlebarHeight)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .background(MuesliTheme.backgroundBase)
+                    .accessibilityHidden(showsOverlay)
+                    .allowsHitTesting(!showsOverlay)
             }
 
-            detail()
-                .environment(\.usesCompactQuickNotes, usesCompactQuickNotes)
-                .onPreferenceChange(DashboardReachesTopEdgeKey.self) { asks in
-                    guard detailAsksForTopEdge != asks else { return }
-                    detailAsksForTopEdge = asks
+            if showsSidebar {
+                DashboardSidebarOverlay(
+                    isOpen: showsOverlay,
+                    titlebarHeight: titlebarHeight,
+                    protectedWidth: rem(DashboardWindowLayout.sidebarWidth),
+                    onDismiss: { trigger in
+                        switch trigger {
+                        case .outsideClick:
+                            presentation.outsideInteraction()
+                        case .escape:
+                            presentation.escapePressed()
+                        }
+                    }
+                ) {
+                    sidebar(.overlay, $sidebarFocus)
                 }
-                .padding(.top, reachesTop ? 0 : titlebarHeight)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background(MuesliTheme.backgroundBase)
+                .zIndex(2)
+                .allowsHitTesting(showsOverlay)
+            }
         }
         .overlay(alignment: .top) {
             if titlebarHeight > 0 {
                 HStack(spacing: 0) {
-                    if !usesCompactQuickNotes {
-                        WindowDragStrip().frame(width: sidebarWidth + 1)
+                    if showsSidebar {
+                        WindowDragStrip().frame(width: inlineWidth + 1)
                     }
                     if reachesTop {
                         Color.clear.allowsHitTesting(false)
@@ -155,8 +221,8 @@ struct DashboardContentLayout<SidebarContent: View, DetailContent: View>: View {
         // Each column's background and the hairline between them reach the window's top edge.
         .background(alignment: .topLeading) {
             HStack(spacing: 0) {
-                if !usesCompactQuickNotes {
-                    MuesliTheme.backgroundBase.frame(width: sidebarWidth)
+                if showsSidebar {
+                    MuesliTheme.backgroundBase.frame(width: inlineWidth)
                     MuesliTheme.listHairline.frame(width: 1)
                 }
                 MuesliTheme.backgroundBase
@@ -264,16 +330,33 @@ struct DashboardRootView: View {
     }
 
     var sidebarView: SidebarView {
+        sidebarContent(sidebarPresentation.isCollapsed ? .rail : .inline, focus: nil)
+    }
+
+    private func sidebarContent(
+        _ style: DashboardSidebarPresentationStyle,
+        focus: FocusState<DashboardSidebarFocus?>.Binding?
+    ) -> SidebarView {
         SidebarView(
             appState: appState,
             controller: controller,
-            isCollapsed: sidebarPresentation.isCollapsed,
-            onToggleCollapsed: {
-                withAnimation(.easeInOut(duration: 0.22)) {
-                    sidebarPresentation.toggle()
-                }
-            }
+            isCollapsed: style == .rail,
+            onToggleCollapsed: toggleSidebar,
+            onDestinationChosen: { sidebarPresentation.destinationChosen() },
+            surface: style == .overlay ? MuesliTheme.backgroundRaised : MuesliTheme.backgroundBase,
+            toggleFocus: focus,
+            toggleFocusValue: style == .overlay ? .overlayToggle : .railToggle
         )
+    }
+
+    private func toggleSidebar() {
+        if sidebarPresentation.mode == .regular {
+            withAnimation(.easeInOut(duration: 0.22)) {
+                sidebarPresentation.toggle()
+            }
+        } else {
+            sidebarPresentation.toggle()
+        }
     }
 
     var body: some View {
@@ -282,12 +365,13 @@ struct DashboardRootView: View {
                 width: proxy.size.width,
                 hasOpenMeeting: hasOpenMeeting
             )
+            let usesCompactSidebar = DashboardWindowLayout.usesCompactSidebar(width: proxy.size.width)
 
             DashboardContentLayout(
-                usesCompactQuickNotes: usesCompactQuickNotes,
-                sidebarWidth: sidebarPresentation.isCollapsed ? rem(68) : rem(DashboardWindowLayout.sidebarWidth)
-            ) {
-                sidebarView
+                presentation: sidebarPresentation,
+                usesCompactQuickNotes: usesCompactQuickNotes
+            ) { style, focus in
+                sidebarContent(style, focus: focus)
             } detail: {
                 VStack(spacing: 0) {
                     detailContent.frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -295,6 +379,9 @@ struct DashboardRootView: View {
                     .safeAreaInset(edge: .bottom, spacing: 0) {
                         bottomEdge
                     }
+            }
+            .onChange(of: usesCompactSidebar, initial: true) { _, isCompact in
+                sidebarPresentation.update(isCompact: isCompact)
             }
             // The window a sheet hangs from is smaller than the screen at some point, so its size
             // travels up to the sheets that present outside this reader.
@@ -476,14 +563,14 @@ struct DashboardRootView: View {
         )
     }
 
-    /// The width the detail column shows inside the window: the window less the sidebar and its
-    /// hairline. The column itself can lay out wider than the window at the minimum size, so the
-    /// floating panel measures against this rather than the column it sits in.
+    /// The width the detail column shows inside the window: the window less the inline sidebar
+    /// and its hairline. The column itself can lay out wider than the window at the minimum
+    /// size, so the floating panel measures against this rather than the column it sits in.
+    /// The compact overlay sits above the detail, so its width is the same as the closed rail.
     private var visibleDetailWidth: CGFloat? {
         guard let width = windowContentSize?.width else { return nil }
         if DashboardWindowLayout.usesCompactQuickNotes(width: width, hasOpenMeeting: hasOpenMeeting) { return width }
-        let sidebar = sidebarPresentation.isCollapsed ? rem(68) : rem(DashboardWindowLayout.sidebarWidth)
-        return width - sidebar - MuesliTheme.hairline
+        return DashboardWindowLayout.detailWidth(windowWidth: width, style: sidebarPresentation.style, hairline: MuesliTheme.hairline)
     }
 
     /// The composer and, on the list screens and a meeting page, the action bar under it.
