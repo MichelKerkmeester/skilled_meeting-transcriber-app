@@ -1,0 +1,250 @@
+// ───────────────────────────────────────────────────────────────
+// MODULE: Muesli Notice
+// ───────────────────────────────────────────────────────────────
+// SPDX-License-Identifier: Apache-2.0
+import SwiftUI
+
+/// One notice model for an inline update, error, success or progress state, for an action-bar
+/// invitation and for an action-bar toast. Each style keeps its existing chrome, so the move from
+/// the four notice views leaves every screen looking the same.
+struct MuesliNotice: View {
+    enum Style: Equatable {
+        case info, success, failure, progress
+    }
+
+    enum Presentation: Equatable {
+        /// A tinted panel inside a pane or form.
+        case panel
+        /// One line inside the action bar with an optional dismiss.
+        case bar
+        /// The raised preparation card over a page.
+        case banner
+        /// One plain toast line inside the action bar.
+        case toast
+    }
+
+    var style: Style = .info
+    var presentation: Presentation = .panel
+    var title: String? = nil
+    let message: String
+    var symbol: String? = nil
+    var actionTitle: String? = nil
+    var actionIsEnabled = true
+    var action: (() -> Void)? = nil
+    var dismissHelp: String? = nil
+    var onDismiss: (() -> Void)? = nil
+    var help: String? = nil
+
+    var body: some View {
+        switch presentation {
+        case .banner:
+            banner
+        case .bar:
+            barNotice
+        case .toast:
+            toast
+        case .panel:
+            panel
+        }
+    }
+
+    // MARK: - Panel styles
+
+    @ViewBuilder
+    private var panel: some View {
+        switch style {
+        case .failure:
+            HStack(alignment: .firstTextBaseline, spacing: MuesliTheme.spacing8) {
+                MuesliIcon(.warning, size: MuesliTheme.glyphSmall, weight: .state)
+                    .accessibilityHidden(true)
+                Text(message)
+                    .font(MuesliTheme.captionMedium())
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .foregroundStyle(MuesliTheme.destructiveText)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, MuesliTheme.spacing16)
+            .padding(.vertical, MuesliTheme.spacing12)
+            .background {
+                RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium)
+                    .fill(MuesliTheme.backgroundBase)
+                    .overlay {
+                        RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium)
+                            .fill(MuesliTheme.recording.opacity(MuesliTheme.destructiveTintRest))
+                    }
+            }
+            .overlay {
+                RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium)
+                    .strokeBorder(MuesliTheme.recording.opacity(MuesliTheme.opacityLight), lineWidth: 1)
+                    .allowsHitTesting(false)
+            }
+        case .info:
+            Text(message)
+                .font(MuesliTheme.font(size: 12))
+                .foregroundStyle(MuesliTheme.info)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, rem(9))
+                .padding(.vertical, rem(6))
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(MuesliTheme.info.opacity(0.08), in: RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall))
+                .overlay {
+                    RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall)
+                        .strokeBorder(MuesliTheme.info.opacity(0.25), lineWidth: 1)
+                }
+        case .success:
+            HStack(alignment: .firstTextBaseline, spacing: MuesliTheme.spacing8) {
+                MuesliIcon(.checkCircle, size: MuesliTheme.glyphSmall, weight: .state)
+                    .accessibilityHidden(true)
+                Text(message)
+                    .font(MuesliTheme.font(size: 12))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .foregroundStyle(MuesliTheme.successText)
+            .padding(.horizontal, rem(9))
+            .padding(.vertical, rem(6))
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(MuesliTheme.success.opacity(0.08), in: RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall))
+            .overlay {
+                RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall)
+                    .strokeBorder(MuesliTheme.success.opacity(0.25), lineWidth: 1)
+            }
+        case .progress:
+            HStack(alignment: .center, spacing: MuesliTheme.spacing12) {
+                ProgressView()
+                    .controlSize(MuesliTheme.controlSize(.small))
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: rem(2)) {
+                    if let title {
+                        Text(title)
+                            .font(MuesliTheme.font(size: 13, weight: .semibold))
+                            .foregroundStyle(MuesliTheme.textPrimary)
+                    }
+                    Text(message)
+                        .font(MuesliTheme.caption())
+                        .foregroundStyle(MuesliTheme.textSecondary)
+                        .lineLimit(2)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(MuesliTheme.spacing12)
+            .background(MuesliTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium))
+            .overlay {
+                RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium)
+                    .strokeBorder(MuesliTheme.surfaceBorder, lineWidth: 1)
+            }
+        }
+    }
+
+    // MARK: - Bar styles
+
+    private var barNotice: some View {
+        HStack(spacing: rem(8)) {
+            if let symbol {
+                MuesliStoredIcon(symbol: symbol, size: MuesliTheme.glyphSmall)
+                    .foregroundStyle(style == .failure ? MuesliTheme.warningText : MuesliTheme.textSecondary)
+                    .accessibilityHidden(true)
+            }
+            titleText
+                .font(MuesliTheme.font(size: 12))
+                .lineLimit(1)
+                .truncationMode(.tail)
+                .help(help ?? "")
+            if let actionTitle, let action {
+                Button(action: action) {
+                    Text(actionTitle)
+                        .font(MuesliTheme.font(size: 11, weight: .medium))
+                        .padding(.horizontal, rem(9))
+                        .frame(minHeight: rem(22))
+                }
+                .buttonStyle(.muesli(.secondary))
+                .fixedSize()
+                .disabled(!actionIsEnabled)
+            }
+            if let onDismiss {
+                ActivityNoticeCloseButton(help: dismissHelp ?? "Dismiss", action: onDismiss)
+            }
+        }
+        .modifier(NoticeCombineAccessibility(combine: symbol != nil && onDismiss == nil && actionTitle == nil))
+    }
+
+    private var titleText: Text {
+        if let title {
+            return Text(title + " ").foregroundStyle(MuesliTheme.textPrimary).fontWeight(.medium)
+                + Text(message).foregroundStyle(MuesliTheme.textSecondary)
+        }
+        return Text(message).foregroundStyle(MuesliTheme.textSecondary)
+    }
+
+    private var toast: some View {
+        HStack(spacing: rem(8)) {
+            Text(message)
+                .font(MuesliTheme.font(size: 12))
+                .foregroundStyle(MuesliTheme.textSecondary)
+                .lineLimit(1)
+                .truncationMode(.tail)
+                .accessibilityAddTraits(.updatesFrequently)
+            if let actionTitle, let action {
+                MuesliTextButton(actionTitle, font: MuesliTheme.captionMedium(), color: MuesliTheme.accentText, action: action)
+            }
+        }
+    }
+
+    // MARK: - Banner style
+
+    private var banner: some View {
+        HStack(spacing: MuesliTheme.spacing12) {
+            ProgressView()
+                .controlSize(MuesliTheme.controlSize(.small))
+                .frame(width: rem(18), height: rem(18))
+                .accessibilityLabel(title ?? "In progress")
+
+            VStack(alignment: .leading, spacing: rem(2)) {
+                if let title {
+                    Text(title)
+                        .font(MuesliTheme.font(size: 13, weight: .semibold))
+                        .foregroundStyle(MuesliTheme.textPrimary)
+                }
+                Text(message)
+                    .font(MuesliTheme.caption())
+                    .foregroundStyle(MuesliTheme.textSecondary)
+                    .lineLimit(2)
+            }
+
+            Spacer(minLength: MuesliTheme.spacing12)
+
+            if let actionTitle, let action {
+                Button(action: action) {
+                    Label { Text(actionTitle) } icon: { MuesliIcon(.xCircle, size: MuesliTheme.glyphMedium) }
+                        .font(MuesliTheme.caption())
+                        .foregroundStyle(MuesliTheme.textSecondary)
+                        .padding(.horizontal, rem(8))
+                        .frame(minHeight: rem(28))
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.muesli(.quiet))
+                .disabled(!actionIsEnabled)
+                .help(dismissHelp ?? actionTitle)
+            }
+        }
+        .padding(MuesliTheme.spacing12)
+        .background(MuesliTheme.backgroundRaised)
+        .clipShape(RoundedRectangle(cornerRadius: MuesliTheme.cornerLarge))
+        .overlay(
+            RoundedRectangle(cornerRadius: MuesliTheme.cornerLarge)
+                .strokeBorder(MuesliTheme.surfaceBorder, lineWidth: 1)
+        )
+    }
+}
+
+private struct NoticeCombineAccessibility: ViewModifier {
+    let combine: Bool
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if combine {
+            content.accessibilityElement(children: .combine)
+        } else {
+            content
+        }
+    }
+}

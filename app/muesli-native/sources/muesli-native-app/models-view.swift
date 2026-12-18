@@ -462,7 +462,18 @@ struct ModelsView: View {
         if let entry {
             PeoplePaneColumn {
                 VStack(alignment: .leading, spacing: MuesliTheme.spacing12) {
-                    ModelsPaneHeader(entry: entry, recommended: isRecommended(entry))
+                    MuesliPaneHeader(
+                        title: entry.title,
+                        subtitle: ModelsListLogic.paneSubtitle(entry),
+                        titleInk: entry.status == .incompatible || entry.status == .unavailable
+                            ? MuesliTheme.textTertiary : MuesliTheme.textPrimary,
+                        leading: { ModelsGlyph(logo: entry.logo, title: entry.title, size: 28) },
+                        accessory: {
+                            if isRecommended(entry) {
+                                MuesliBadge(text: "Recommended", tone: .neutral, neutralInk: MuesliTheme.textSecondary)
+                            }
+                        }
+                    )
                     paneBody(entry)
                 }
             }
@@ -1491,7 +1502,7 @@ struct ModelsView: View {
             paneFacts(entry)
 
             if let availableUpdate {
-                ModelsUpdateNotice(text: availableUpdate.notes.map { "Update available: \($0)" }
+                MuesliNotice(style: .info, message: availableUpdate.notes.map { "Update available: \($0)" }
                                    ?? "Update available: an improved version of this model.")
             }
 
@@ -2033,7 +2044,7 @@ struct ModelsView: View {
 
                 if isDownloaded && nemotron35UpdateAvailable && !isDownloading
                     && appState.pendingModelFileOperations[option.model] == nil {
-                    ModelsUpdateNotice(text: "Update available: a newer build of this model.")
+                    MuesliNotice(style: .info, message: "Update available: a newer build of this model.")
                 }
             }
 

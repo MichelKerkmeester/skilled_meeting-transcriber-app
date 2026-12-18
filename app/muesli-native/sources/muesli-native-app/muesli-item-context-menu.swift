@@ -849,16 +849,8 @@ struct MuesliMenuButton: View {
 
     var body: some View {
         Button(action: open) {
-            HStack(spacing: MuesliTheme.spacing4) {
-                Text(title)
-                    .font(MuesliTheme.font(size: 12, weight: .medium))
-                    .lineLimit(1)
-                MuesliIcon(.caretDown, size: rem(MuesliMenuTriggerLayout.pullDownIndicatorSize))
-                    .foregroundStyle(MuesliTheme.textTertiary)
-                    .accessibilityHidden(true)
-            }
-            .padding(.horizontal, rem(10))
-            .frame(minHeight: MuesliTheme.controlHeight)
+            Text(title)
+                .muesliMenuLabel(variant: .chip)
         }
         .buttonStyle(.muesli(kind))
         .fixedSize()

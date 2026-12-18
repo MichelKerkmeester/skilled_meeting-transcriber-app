@@ -130,7 +130,7 @@ struct PeopleView: View {
         // A long list puts the end of the page out of sight, so an error stays pinned in view.
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if let message = pinnedErrorMessage {
-                PeopleErrorNotice(message: message)
+                MuesliNotice(style: .failure, message: message)
                     .padding(.horizontal, rem(16))
                     .padding(.vertical, rem(8))
                     .background(MuesliTheme.backgroundBase)
@@ -1255,30 +1255,6 @@ struct PeopleErrorLine: View {
         }
         .foregroundStyle(MuesliTheme.destructiveText)
         .frame(maxWidth: .infinity, alignment: .leading)
-    }
-}
-
-/// The pinned page error, opaque so the list scrolling under it never shows through.
-struct PeopleErrorNotice: View {
-    let message: String
-
-    var body: some View {
-        PeopleErrorLine(message: message)
-            .padding(.horizontal, MuesliTheme.spacing16)
-            .padding(.vertical, MuesliTheme.spacing12)
-            .background {
-                RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium)
-                    .fill(MuesliTheme.backgroundBase)
-                    .overlay {
-                        RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium)
-                            .fill(MuesliTheme.recording.opacity(MuesliTheme.destructiveTintRest))
-                    }
-            }
-            .overlay {
-                RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium)
-                    .strokeBorder(MuesliTheme.recording.opacity(MuesliTheme.opacityLight), lineWidth: 1)
-                    .allowsHitTesting(false)
-            }
     }
 }
 

@@ -1739,6 +1739,21 @@ Each shared component has a standalone page under [`components/`](./components/)
 - [Icon](./components/icon.md)
 - [Stored icon](./components/stored-icon.md)
 
+**Molecules**
+
+- [List row](./components/list-row.md)
+- [Selection plate](./components/selection-plate.md)
+- [List section header](./components/section-header.md)
+- [Pane header](./components/pane-header.md)
+- [Search bar](./components/search-bar.md)
+- [Search field](./components/search-field.md)
+- [Scope chip](./components/scope-chip.md)
+- [Menu label](./components/menu-label.md)
+- [Notice](./components/notice.md)
+- [Empty state](./components/empty-state.md)
+- [Setting row](./components/setting-row.md)
+- [Setting control](./components/setting-control.md)
+
 ## 5. SOURCE OF TRUTH
 
 The native implementation owns behavior and token values. Browser specimens illustrate the design and cannot substitute for AppKit/SwiftUI rendering checks. One CSS pixel represents one layout point in the examples, not one physical Retina pixel.

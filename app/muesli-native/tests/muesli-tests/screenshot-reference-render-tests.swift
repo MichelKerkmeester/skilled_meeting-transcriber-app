@@ -2150,6 +2150,19 @@ private struct AppKitNoticeHost: NSViewRepresentable {
 }
 
 // MARK: - 6. COMPONENTS
+/// The search bar needs a focus binding, so the gallery hosts it in a small stateful view.
+private struct GallerySearchBar: View {
+    @FocusState private var focused: Bool
+    @State private var text = "launch"
+
+    var body: some View {
+        MuesliSearchBar("Search meetings…", text: $text, isFocused: $focused,
+                        count: "3 matches", accessibilityIdentifier: "gallery.search") {
+            MuesliScopeChipLabel(title: "All meetings").muesliScopeChip()
+        }
+    }
+}
+
 @MainActor
 enum ComponentCatalog {
     /// One labeled state of a component, the label in a narrow column on the left.
@@ -2485,8 +2498,8 @@ enum ComponentCatalog {
                     }
                     row("notice") {
                         MuesliActionBar(title: "Dictations",
-                                        notice: AnyView(ActivityNoticeView(notice: .formatting, appState: fixture.appState,
-                                                                           controller: fixture.controller)),
+                                        notice: AnyView(ActivityNotice.formatting.noticeView(appState: fixture.appState,
+                                                                                             controller: fixture.controller)),
                                         primaryLabel: "Copy", onAsk: {}, onActions: {})
                     }
                     row("key caps") {
@@ -2580,8 +2593,11 @@ enum ComponentCatalog {
                     row("floating, refused") { Fixture.floatingPanel(mode: .inPerson, notice: "Couldn't switch to Live meeting") }
                 })
             },
-            gallery("preparation-banner", "Meeting preparation banner", width: 760) { _ in
-                AnyView(MeetingPreparationBanner(status: "Loading the transcription model", onCancel: {}))
+            gallery("preparation-banner", "Meeting preparation notice", width: 760) { _ in
+                AnyView(MuesliNotice(style: .progress, presentation: .banner,
+                                     title: "Preparing transcription",
+                                     message: "Loading the transcription model",
+                                     actionTitle: "Cancel", action: {}, dismissHelp: "Cancel meeting preparation"))
             },
             gallery("people-parts", "Monograms, action label, the Voice cell playing, at rest and without a sample, the source badges and error lines", width: 640) { _ in
                 AnyView(VStack(alignment: .leading, spacing: 10) {
@@ -2603,7 +2619,7 @@ enum ComponentCatalog {
                         HStack { ForEach(MeetingPersonSource.allCases, id: \.self) { MuesliBadge(text: PeopleTable.sourceLabel($0), neutralInk: MuesliTheme.textSecondary) } }
                     }
                     row("error line") { PeopleErrorLine(message: "The voice could not be saved.") }
-                    row("error notice") { PeopleErrorNotice(message: "People could not be loaded.") }
+                    row("error notice") { MuesliNotice(style: .failure, message: "People could not be loaded.") }
                 })
             },
             gallery("dictionary-parts", "Dictionary selection toggle, tags cell with its overflow count and plus, and the filter empty state", width: 640) { _ in
@@ -2851,6 +2867,68 @@ enum ComponentCatalog {
                     row("rest") { TextEditor(text: .constant("Draft notes")).frame(height: 44).muesliEditor(isFocused: false) }
                     row("focused") { TextEditor(text: .constant("Draft notes")).frame(height: 44).muesliEditor(isFocused: true) }
                     row("invalid") { TextEditor(text: .constant("")).frame(height: 44).muesliEditor(isFocused: false, isInvalid: true) }
+                })
+            },
+            gallery("pane-header", "Pane header with a leading glyph, title, subtitle and accessory badge", width: 560) { _ in
+                AnyView(VStack(alignment: .leading, spacing: 16) {
+                    MuesliPaneHeader(
+                        title: "Parakeet",
+                        subtitle: "Downloaded · 660 MB",
+                        leading: { MuesliIcon(.microphone, size: MuesliTheme.glyphLarge).foregroundStyle(MuesliTheme.textSecondary) },
+                        accessory: { MuesliBadge(text: "Recommended", tone: .neutral, neutralInk: MuesliTheme.textSecondary) }
+                    )
+                    MuesliPaneHeader(title: "Unavailable model", subtitle: "Not available to download",
+                                     titleInk: MuesliTheme.textTertiary)
+                })
+            },
+            gallery("notice", "Notice panel, banner and bar styles", width: 640) { _ in
+                AnyView(VStack(alignment: .leading, spacing: 12) {
+                    MuesliNotice(style: .info, message: "Update available: an improved version of this model.")
+                    MuesliNotice(style: .success, message: "The dictionary was saved.")
+                    MuesliNotice(style: .failure, message: "People could not be loaded.")
+                    MuesliNotice(style: .progress, title: "Preparing transcription", message: "Loading the transcription model", actionTitle: "Cancel", action: {}, dismissHelp: "Cancel meeting preparation")
+                    MuesliNotice(style: .info, presentation: .bar, title: "Tip:", message: "format words per app", actionTitle: "Set up", action: {}, dismissHelp: "Skip app formatting", onDismiss: {})
+                    MuesliNotice(style: .info, presentation: .toast, message: "Moved to Client projects", actionTitle: "Undo", action: {})
+                })
+            },
+            gallery("menu-label", "Menu labels: chip and inline at both sizes, with and without a chevron") { _ in
+                AnyView(VStack(alignment: .leading, spacing: 10) {
+                    row("chip") { Text("All meetings").muesliMenuLabel(variant: .chip) }
+                    row("inline") { Text("Sort by").muesliMenuLabel() }
+                    row("compact") { Text("View").muesliMenuLabel(variant: .chip, size: .compact) }
+                    row("no chevron") { Text("English").muesliMenuLabel(showsChevron: false) }
+                })
+            },
+            gallery("search-bar", "Search bar with count and a scope chip", width: 760) { _ in
+                AnyView(GallerySearchBar())
+            },
+            gallery("search-field", "Search field empty, filled and with a clear button", width: 520) { _ in
+                AnyView(VStack(alignment: .leading, spacing: 10) {
+                    row("empty") { TextField("", text: .constant("")).textFieldStyle(.plain).muesliField("Search meetings", value: "", isFocused: false, leadingSymbol: "magnifyingglass", chrome: .bare) }
+                    row("filled") { TextField("", text: .constant("launch")).textFieldStyle(.plain).muesliField("Search meetings", value: "launch", isFocused: false, leadingSymbol: "magnifyingglass", chrome: .bare) }
+                })
+            },
+            gallery("scope-chip", "Scope chip label and chrome") { _ in
+                AnyView(HStack(spacing: 12) {
+                    MuesliScopeChipLabel(title: "All meetings").muesliScopeChip()
+                    MuesliScopeChipLabel(title: "This folder").muesliPanelChip()
+                })
+            },
+            gallery("section-header", "List section header plain, with count and collapsed", width: 420) { _ in
+                AnyView(VStack(alignment: .leading, spacing: 8) {
+                    MuesliListSectionHeader(title: "Today")
+                    MuesliListSectionHeader(title: "Finished", count: 3)
+                    MuesliListSectionHeader(title: "Client projects", count: 2, isCollapsed: true, onToggle: {})
+                })
+            },
+            gallery("setting-control", "Setting control rendered from one definition", width: 520) { _ in
+                AnyView(VStack(alignment: .leading, spacing: 10) {
+                    SettingsRow(label: "Launch at login", description: "Open the app when you sign in.") {
+                        Toggle("", isOn: .constant(true)).labelsHidden().toggleStyle(.muesliSwitch)
+                    }
+                    SettingsRow(label: "Summary language", description: nil) {
+                        MuesliScopeChipLabel(title: "English").muesliScopeChip()
+                    }
                 })
             },
         ]

@@ -628,7 +628,7 @@ struct DashboardRootView: View {
                     toast: bar.toast,
                     toastActionLabel: bar.toastActionLabel,
                     onToastAction: { meetingsChrome.toastActionRequest &+= 1 },
-                    notice: barNotice.map { AnyView(ActivityNoticeView(notice: $0, appState: appState, controller: controller)) },
+                    notice: barNotice.map { $0.noticeView(appState: appState, controller: controller) },
                     hintLabel: bar.hintLabel,
                     hintShortcut: bar.hintShortcut,
                     onHint: { meetingsChrome.hintRequest &+= 1 },

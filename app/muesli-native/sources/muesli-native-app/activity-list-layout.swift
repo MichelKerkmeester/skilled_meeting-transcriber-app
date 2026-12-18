@@ -419,54 +419,36 @@ enum ActivityNotice: Equatable {
     }
 }
 
-/// The notice drawn inside the action bar: one line with its action and a close button.
-struct ActivityNoticeView: View {
-    let notice: ActivityNotice
-    let appState: AppState
-    let controller: MuesliController
-
-    var body: some View {
-        switch notice {
+/// The action-bar notice for a list screen: a formatting invitation, the sync card or a failed
+/// sync line, all drawn through `MuesliNotice` except the sync card.
+extension ActivityNotice {
+    @MainActor
+    func noticeView(appState: AppState, controller: MuesliController) -> AnyView {
+        switch self {
         case .formatting:
-            HStack(spacing: rem(8)) {
-                (Text("Tip: ").foregroundStyle(MuesliTheme.textPrimary).fontWeight(.medium)
-                    + Text("format words per app").foregroundStyle(MuesliTheme.textSecondary))
-                    .font(MuesliTheme.font(size: 12))
-                    .lineLimit(1)
-                    .truncationMode(.tail)
-                    .help("Prefer lowercase messages or fewer final periods? Set up formatting for your most-used apps.")
-                Button { controller.openDictationFormattingSettings() } label: {
-                    Text("Set up")
-                        .font(MuesliTheme.font(size: 11, weight: .medium))
-                        .padding(.horizontal, rem(9))
-                        .frame(minHeight: rem(22))
-                }
-                .buttonStyle(.muesli(.secondary))
-                .fixedSize()
-                ActivityNoticeCloseButton(help: "Skip app formatting") { controller.dismissDictationFormattingSetup() }
-            }
+            return AnyView(MuesliNotice(
+                style: .info,
+                presentation: .bar,
+                title: "Tip:",
+                message: "format words per app",
+                actionTitle: "Set up",
+                action: { controller.openDictationFormattingSettings() },
+                dismissHelp: "Skip app formatting",
+                onDismiss: { controller.dismissDictationFormattingSetup() },
+                help: "Prefer lowercase messages or fewer final periods? Set up formatting for your most-used apps."
+            ))
         case .sync:
-            IPhoneBridgeCard(appState: appState, controller: controller, compact: true)
+            return AnyView(IPhoneBridgeCard(appState: appState, controller: controller, compact: true))
         case .iCloudFailed:
-            HStack(spacing: rem(8)) {
-                MuesliIcon(.cloudSlash, size: MuesliTheme.glyphSmall)
-                    .foregroundStyle(MuesliTheme.warningText)
-                    .accessibilityHidden(true)
-                Text("iCloud sync failed")
-                    .font(MuesliTheme.font(size: 12))
-                    .foregroundStyle(MuesliTheme.textSecondary)
-                    .lineLimit(1)
-                Button { controller.performICloudSync() } label: {
-                    Text(appState.isICloudSyncInProgress ? "Retrying…" : "Retry")
-                        .font(MuesliTheme.font(size: 11, weight: .medium))
-                        .padding(.horizontal, rem(9))
-                        .frame(minHeight: rem(22))
-                }
-                .buttonStyle(.muesli(.secondary))
-                .fixedSize()
-                .disabled(appState.isICloudSyncInProgress)
-            }
-            .accessibilityElement(children: .combine)
+            return AnyView(MuesliNotice(
+                style: .failure,
+                presentation: .bar,
+                message: "iCloud sync failed",
+                symbol: "cloudSlash",
+                actionTitle: appState.isICloudSyncInProgress ? "Retrying…" : "Retry",
+                actionIsEnabled: !appState.isICloudSyncInProgress,
+                action: { controller.performICloudSync() }
+            ))
         }
     }
 }

@@ -760,39 +760,6 @@ struct ModelsListRow: View {
 }
 
 // MARK: - 8. PANE
-/// The top of the pane: the glyph at 28 points beside the name and its category line.
-struct ModelsPaneHeader: View {
-    let entry: ModelsListEntry
-    var title: String? = nil
-    var recommended = false
-
-    var body: some View {
-        HStack(alignment: .center, spacing: rem(10)) {
-            ModelsGlyph(logo: entry.logo, title: entry.title, size: 28)
-            VStack(alignment: .leading, spacing: 0) {
-                HStack(spacing: rem(8)) {
-                    Text(title ?? entry.title)
-                        .font(MuesliTheme.font(size: 15, weight: .semibold))
-                        .foregroundStyle(entry.status == .incompatible || entry.status == .unavailable
-                                         ? MuesliTheme.textTertiary : MuesliTheme.textPrimary)
-                        .lineLimit(2)
-                        .paneLineBox(15)
-                        .accessibilityAddTraits(.isHeader)
-                    if recommended {
-                        MuesliBadge(text: "Recommended", tone: .neutral, neutralInk: MuesliTheme.textSecondary)
-                    }
-                }
-                .padding(.bottom, rem(2))
-                Text(ModelsListLogic.paneSubtitle(entry))
-                    .font(MuesliTheme.font(size: 12))
-                    .foregroundStyle(MuesliTheme.textTertiary)
-                    .lineLimit(1)
-                    .paneLineBox(12)
-            }
-        }
-    }
-}
-
 /// The pane's description paragraph, at the helper size in the secondary ink.
 struct ModelsPaneText: View {
     let text: String
@@ -809,26 +776,6 @@ struct ModelsPaneText: View {
             .foregroundStyle(muted ? MuesliTheme.textTertiary : MuesliTheme.textSecondary)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
-    }
-}
-
-/// An update notice in the pane: the info blue on its own dark tint, as the mockup draws it.
-struct ModelsUpdateNotice: View {
-    let text: String
-
-    var body: some View {
-        Text(text)
-            .font(MuesliTheme.font(size: 12))
-            .foregroundStyle(MuesliTheme.info)
-            .fixedSize(horizontal: false, vertical: true)
-            .padding(.horizontal, rem(9))
-            .padding(.vertical, rem(6))
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(MuesliTheme.info.opacity(0.08), in: RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall))
-            .overlay {
-                RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall)
-                    .strokeBorder(MuesliTheme.info.opacity(0.25), lineWidth: 1)
-            }
     }
 }
 

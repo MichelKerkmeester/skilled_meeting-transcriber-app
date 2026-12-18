@@ -1,0 +1,113 @@
+// ───────────────────────────────────────────────────────────────
+// MODULE: Design System Molecule Tests
+// ───────────────────────────────────────────────────────────────
+// SPDX-License-Identifier: Apache-2.0
+import Foundation
+import Testing
+@testable import MuesliNativeApp
+
+/// The molecule layer contract: one shared pane header, notice, row, section header, search bar,
+/// scope chip, menu label, empty state and settings row, each in the molecules folder with a page.
+@Suite("Design system molecules")
+struct DesignSystemMoleculeTests {
+    static var repoApp: URL {
+        URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent().deletingLastPathComponent()
+    }
+
+    static var sourcesURL: URL { repoApp.appendingPathComponent("muesli-native/sources/muesli-native-app") }
+
+    static func source(_ path: String) throws -> String {
+        try String(contentsOf: repoApp.appendingPathComponent(path), encoding: .utf8)
+    }
+
+    @Test("the molecules live in the molecules folder")
+    func moleculeFiles() throws {
+        let folder = Self.sourcesURL.appendingPathComponent("design-system/molecules")
+        for name in [
+            "muesli-list-row.swift", "muesli-section-header.swift", "muesli-pane-header.swift",
+            "muesli-search-bar.swift", "muesli-scope-chip.swift", "muesli-menu-label.swift",
+            "muesli-notice.swift", "muesli-empty-state.swift", "muesli-setting-row.swift",
+        ] {
+            #expect(FileManager.default.fileExists(atPath: folder.appendingPathComponent(name).path), "\(name)")
+        }
+        for old in ["muesli-empty-state.swift", "muesli-search-bar.swift", "settings-row-layout.swift", "muesli-setting-control.swift"] {
+            #expect(!FileManager.default.fileExists(atPath: Self.sourcesURL.appendingPathComponent(old).path), "\(old) stays at the root")
+        }
+        let list = try Self.source("muesli-native/sources/muesli-native-app/muesli-list-components.swift")
+        #expect(!list.contains("struct MuesliListRow"))
+        #expect(!list.contains("struct MuesliListSectionHeader"))
+        #expect(!list.contains("struct MuesliScopeChipLabel"))
+    }
+
+    @Test("the old pane headers and notice views are gone")
+    func oldViewsAreGone() throws {
+        let paths = try FileManager.default.subpathsOfDirectory(atPath: Self.sourcesURL.path)
+            .filter { $0.hasSuffix(".swift") && !$0.hasPrefix("design-system/") }
+        var all = ""
+        for path in paths {
+            all += try String(contentsOf: Self.sourcesURL.appendingPathComponent(path), encoding: .utf8) + "\n"
+        }
+        for banned in [
+            "struct ModelsPaneHeader", "struct PeoplePaneHeader", "struct ModelsUpdateNotice",
+            "struct ActivityNoticeView", "struct PeopleErrorNotice", "struct MeetingPreparationBanner",
+        ] {
+            #expect(!all.contains(banned), "\(banned) remains")
+        }
+        #expect(all.contains("MuesliPaneHeader("))
+        #expect(all.contains("MuesliNotice("))
+    }
+
+    @Test("the action bar notice and toast run through the notice model")
+    func noticeModelFeedsTheActionBar() throws {
+        let notice = try Self.source("muesli-native/sources/muesli-native-app/design-system/molecules/muesli-notice.swift")
+        for style in ["case info, success, failure, progress", "case panel", "case bar", "case banner", "case toast"] {
+            #expect(notice.contains(style), "missing \(style)")
+        }
+        let list = try Self.source("muesli-native/sources/muesli-native-app/muesli-list-components.swift")
+        #expect(list.contains("MuesliNotice(style: .info, presentation: .toast"))
+        let layout = try Self.source("muesli-native/sources/muesli-native-app/activity-list-layout.swift")
+        #expect(layout.contains("MuesliNotice("))
+        #expect(layout.contains("func noticeView(appState:"))
+    }
+
+    @Test("the pane header reads the pane title role")
+    func paneHeaderRole() throws {
+        let pane = try Self.source("muesli-native/sources/muesli-native-app/design-system/molecules/muesli-pane-header.swift")
+        #expect(pane.contains("MuesliTheme.paneTitle()"))
+        #expect(pane.contains("struct MuesliPaneHeader"))
+    }
+
+    @Test("the menu button uses the shared menu label")
+    func menuLabel() throws {
+        let menu = try Self.source("muesli-native/sources/muesli-native-app/muesli-item-context-menu.swift")
+        #expect(menu.contains(".muesliMenuLabel(variant: .chip)"))
+        let label = try Self.source("muesli-native/sources/muesli-native-app/design-system/molecules/muesli-menu-label.swift")
+        #expect(label.contains("func muesliMenuLabel("))
+        #expect(label.contains("struct MuesliMenuLabel"))
+    }
+
+    @Test("the row page accounts for every custom row")
+    func rowPageAccountsForCustomRows() throws {
+        let page = try Self.source("design-system/components/list-row.md")
+        for name in [
+            "ActivityRowView", "ModelsListRow", "SettingsSectionRow", "SearchMeetingRow", "SearchDictationRow",
+            "DictionaryWordRow", "DictionaryEditRow", "DictionarySuggestionRow", "TimelineVidshotRow",
+            "ICloudLinkedDeviceRow", "PermissionGuideAppRow", "AccessibilityPermissionDragRowView",
+            "TimelineRowActionButton", "SidebarRowFeedback",
+        ] {
+            #expect(page.contains(name), "\(name) is not accounted for in the row page")
+        }
+    }
+
+    @Test("every molecule page keeps the five headings")
+    func moleculePages() throws {
+        for slug in ["pane-header", "notice", "list-row", "section-header", "search-bar", "scope-chip", "menu-label", "empty-state", "setting-row"] {
+            let page = try Self.source("design-system/components/\(slug).md")
+            for heading in ["**Anatomy.**", "**Variants and sizes.**", "**States.**", "**Keyboard and accessibility.**", "**Usage.**"] {
+                #expect(page.contains(heading), "\(slug) lacks \(heading)")
+            }
+        }
+    }
+}

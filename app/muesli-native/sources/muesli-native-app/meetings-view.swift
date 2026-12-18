@@ -1418,7 +1418,16 @@ struct MeetingsView: View {
                     statsLine
                 }
                 if appState.isMeetingStarting {
-                    MeetingPreparationBanner(status: appState.meetingStartStatus, onCancel: { controller.cancelMeetingPreparation() })
+                    MuesliNotice(
+                        style: .progress,
+                        presentation: .banner,
+                        title: "Preparing transcription",
+                        message: appState.meetingStartStatus ?? "Meeting transcription will start shortly.",
+                        actionTitle: "Cancel",
+                        action: { controller.cancelMeetingPreparation() },
+                        dismissHelp: "Cancel meeting preparation"
+                    )
+                    .padding(.top, rem(8))
                 }
                 HStack(spacing: 0) {
                     folderBrowserMain(context: context, columns: columns, mainWidth: mainWidth, showsPane: showsPane)

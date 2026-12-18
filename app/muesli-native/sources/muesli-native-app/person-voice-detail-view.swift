@@ -73,15 +73,6 @@ struct PeoplePaneFacts: View {
     }
 }
 
-// MARK: - 4. LINE BOX
-extension View {
-    /// The line box of the approved People mockup, which sets every line at 1.55 times its font
-    /// size, so the pane's lines sit where the mockup puts them.
-    func paneLineBox(_ fontSize: CGFloat) -> some View {
-        frame(minHeight: rem(fontSize * 1.55))
-    }
-}
-
 // MARK: - 5. FORGET ALL VOICES BUTTON
 
 struct ForgetAllVoicesButton: View {
