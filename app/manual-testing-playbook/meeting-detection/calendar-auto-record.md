@@ -45,7 +45,7 @@ Preconditions:
 
 - Step 4: the switch turns on and no panel asks for confirmation.
 - Step 5: the menu offers **Pause Meeting Recording** and **Stop Meeting Recording** in place of **Start Meeting Recording**, and a recording indicator is visible on screen.
-- Step 6: the **Today** band shows a live card titled `Lantern Orchard check-in` with **● Recording** and **Stop**.
+- Step 6: the **Meetings** page lists a row titled `Lantern Orchard check-in` under **Today** with the **Recording** tag, and its action panel offers **Stop recording**.
 - Step 7: the command exits 0 and its `data` holds a row whose `title` reads `Lantern Orchard check-in`.
 
 ### Evidence

@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks that **Only show events with a meeting link** keeps calendar events without a join link out of the **Today** band and out of the menu bar list, and that turning the switch off brings them back. The switch starts on, so a person who adds a plain calendar event sees nothing at first and needs to know which switch hides it.
+This scenario checks that **Only show events with a meeting link** keeps calendar events without a join link off the **Up next** line and out of the menu bar list, and that turning the switch off brings them back. The switch starts on, so a person who adds a plain calendar event sees nothing at first and needs to know which switch hides it.
 
 ---
 
@@ -34,7 +34,7 @@ Preconditions:
 1. Open **Settings…** from the muesli menu and click **Meetings** in the section list on the left of Settings.
 2. Under **Calendars**, read **Only show events with a meeting link** and note the value. It is on.
 3. In Calendar, create the fixture calendar event with a start five minutes from now, a length of 15 minutes and the link in the location field.
-4. Click **Meetings** in the sidebar and look at the **Today** band.
+4. Click **Meetings** in the sidebar, open **All meetings** and look at the **Up next** line.
 5. In Calendar, clear the location field of that event and save it.
 6. Return to muesli and wait up to a minute.
 7. Open the muesli menu in the menu bar.

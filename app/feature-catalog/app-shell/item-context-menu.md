@@ -15,7 +15,7 @@ version: 1.0.0.0
 
 Right-clicking, Control-clicking or pressing Shift-F10 on an item opens the shared action panel anchored to it with only that item's actions, and Command-K labels its item and page groups.
 
-A person meets it on every list row, Today card, chip, sidebar row, search result and template row that has item actions. The panel opens below the item, flips above near the bottom edge and clamps inside the window.
+A person meets it on every list row, the Up next line, chip, sidebar row, search result and template row that has item actions. The panel opens below the item, flips above near the bottom edge and clamps inside the window.
 
 ---
 
@@ -33,7 +33,7 @@ Shift-F10 and the context-menu key map to the item menu command, the panel owns 
 
 ### Surfaces
 
-Meetings rows and Today cards, the Activity, Dictations and Vidshot rows, People rows, Dictionary, Models, Shortcuts, the Chat index, history and composer skill rows, browser folder rows, sidebar tabs, the meeting page, transcript bubbles, the speaker chip, search results and template rows adopt the modifier with their existing item-action builders. Insights, Time Turner and voice samples have no item actions: Insights uses page buttons, Time Turner is off by design, and a voice sample plays from its person's row, whose menu deletes it.
+Meetings rows and the Up next line, the Activity, Dictations and Vidshot rows, People rows, Dictionary, Models, Shortcuts, the Chat index, history and composer skill rows, browser folder rows, sidebar tabs, the meeting page, transcript bubbles, the speaker chip, search results and template rows adopt the modifier with their existing item-action builders. Insights, Time Turner and voice samples have no item actions: Insights uses page buttons, Time Turner is off by design, and a voice sample plays from its person's row, whose menu deletes it.
 
 ---
 

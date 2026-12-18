@@ -33,7 +33,7 @@ Preconditions:
 ### Exact Command Sequence
 
 1. In Calendar, create the fixture calendar event with a start five minutes from now, a length of 15 minutes and the link in the location field.
-2. Click **Meetings** in the sidebar and find the card for that event in the **Today** band.
+2. Click **Meetings** in the sidebar, open **All meetings** and find that event on the **Up next** line.
 3. Click the muesli icon in the menu bar.
 4. Point at the row for `Lantern Orchard check-in` until its submenu opens.
 5. Press Escape to close the menu.
@@ -43,7 +43,7 @@ Preconditions:
 
 ### Expected Signals
 
-- Step 2: the **Today** band shows a card for `Lantern Orchard check-in` with its time range.
+- Step 2: the **Up next** line at **All meetings** names `Lantern Orchard check-in` with its time range, or counts it in **N more today** when an earlier event comes first.
 - Step 3: beside the icon the menu bar title shows a shortened form of the meeting title with the time left, and the open menu starts with a grey header line reading **Starts in** followed by the time left, then a row with `Lantern Orchard check-in` and a second line holding its start and end time.
 - Step 4: the submenu shows **Record Meeting** and **Hide from muesli**.
 - Step 8: the menu bar title no longer shows a meeting title.

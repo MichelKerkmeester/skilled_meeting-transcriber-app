@@ -46,7 +46,7 @@ Preconditions:
 - Step 2: the action panel lists **New meeting** with its Command-N key cap, then the page switches to a new meeting titled `Meeting` and its header shows **Preparing** or a running timer.
 - Step 3: the **Live** view is empty and waits for sound.
 - Step 4: new lines that match your voice appear in the **Live** view within a few seconds.
-- Step 5: the action bar shows the meeting count on its left, such as **1 meeting**, and the live meeting appears in the **Today** band with a **Recording** tag and a **Stop** button.
+- Step 5: the action bar shows the meeting count on its left, such as **1 meeting**, and the live meeting appears as a row under **Today** with a **Recording** tag, and its action panel offers **Stop recording**.
 - Step 6: the meeting opens and its header shows a red dot beside a running timer.
 - Step 7: the status chip reads **Processing**.
 - Step 8: the **Processing** tag is gone, the **Notes** and **Transcript** tabs are shown and the title in the header reads `Meeting`.

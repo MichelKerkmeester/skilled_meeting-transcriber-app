@@ -758,7 +758,7 @@ See [`meeting-recording/pause-resume-recording.md`](meeting-recording/pause-resu
 
 #### Description
 
-Each meeting records as a Live meeting, the call audio plus your mic with the speakers split, or In person, the mic alone. The mode is picked on a Today card, in the notification or in Settings, and switches while the meeting records.
+Each meeting records as a Live meeting, the call audio plus your mic with the speakers split, or In person, the mic alone. The mode is picked from the Up next line's menu or a live row's actions, in the notification or in Settings, and switches while the meeting records.
 
 #### Current Reality
 
@@ -1450,7 +1450,7 @@ See [`meetings-library/meetings-screen.md`](meetings-library/meetings-screen.md)
 
 #### Description
 
-The day overview behind the Meetings page's Up next line. Its Today band shows live, upcoming, processing and failed meetings of the current local day as cards in time order, with finished meetings behind one quiet Finished disclosure, a count line and a day line. Each card's action row is a button: Stop on a live card and the armed join or Add to meetings action on an upcoming card, with a warning before Stop finalizes the recording.
+The day overview behind the Meetings page's Up next line. Its Today band component describes live, upcoming, processing and failed meetings of the current local day as cards in time order, with finished meetings behind one quiet Finished disclosure, a count line and a day line. Each card's action row is a button: Stop on a live card and the armed join or Add to meetings action on an upcoming card, with a warning before Stop finalizes the recording.
 
 #### Current Reality
 

@@ -1,6 +1,6 @@
 ---
 title: "Today overview"
-description: "The day overview behind the Meetings page's Up next line. Its Today band shows live, upcoming, processing and failed meetings of the current local day as cards in time order, with finished meetings behind one quiet Finished disclosure, a count line and a day line. Each card's action row is a button: Stop on a live card and the armed join or Add to meetings action on an upcoming card, with a warning before Stop finalizes the recording."
+description: "The day overview behind the Meetings page's Up next line. Its Today band component describes live, upcoming, processing and failed meetings of the current local day as cards in time order, with finished meetings behind one quiet Finished disclosure, a count line and a day line. Each card's action row is a button: Stop on a live card and the armed join or Add to meetings action on an upcoming card, with a warning before Stop finalizes the recording."
 trigger_phrases:
   - "today overview"
   - "today band"
@@ -14,7 +14,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-The Today band at the top of the Meetings list shows the current local day: live, upcoming, processing and failed meetings as full cards in time order, and finished meetings behind one quiet full-width `Finished (N)` disclosure, with a count line and a day line. Each card's action row is a button: Stop on a live card and the armed join or Add to meetings action on an upcoming card, with a warning before Stop finalizes the recording.
+The Today band component describes the current local day: live, upcoming, processing and failed meetings as full cards in time order, and finished meetings behind one quiet full-width `Finished (N)` disclosure, with a count line and a day line. Each card's action row is a button: Stop on a live card and the armed join or Add to meetings action on an upcoming card, with a warning before Stop finalizes the recording.
 
 The merged meetings browser, described in [folder-browser.md](folder-browser.md), no longer draws the full band. At All meetings, with no search and no person filter, it reads the same overview and draws one 56 point Up next line above the day groups: the next event's times and title, how many more are coming up today, and its armed Join or Add to meetings action with Command-T. Its context menu carries the event's capture mode and the rest of its actions. Live, processing and failed meetings show as ordinary rows with their status tags, and Stop, Stop and discard and the live capture mode stay in the selected row's actions with their keys. The band component and its rules below are kept for that line and for the reference renders of the band.
 

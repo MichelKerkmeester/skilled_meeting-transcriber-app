@@ -26,7 +26,7 @@ The repository holds two halves of one workflow. The app keeps a local library o
 Runs as a macOS app at `/Applications/Skilled Transcriber.app` and as a skill in Claude Code, OpenCode and Pi, or any agent CLI that reads `AGENTS.md`.
 
 <p align="center">
-  <img src="app/assets/screenshots/screens/dark/01-meetings-list.png" alt="Skilled Transcriber meetings list with the Today band, meeting rows, the meeting detail pane and the action bar" width="900" />
+  <img src="app/assets/screenshots/screens/dark/01-meetings-list.png" alt="Skilled Transcriber meetings browser with column 1, the Up next line, day-grouped meeting rows with avatar stacks, the preview pane and the action bar" width="900" />
 </p>
 <p align="center"><sub>Every screenshot in this README is drawn from invented fixture data by the fixture-only screenshot library.</sub></p>
 
@@ -45,12 +45,12 @@ Runs as a macOS app at `/Applications/Skilled Transcriber.app` and as a skill in
 
 ## 2. WHAT IT DOES
 
-### Today band and the meeting list
+### The meetings browser
 
-The Meetings page opens on one keyboard-first list. The Today band sits above it with today's recorded meetings, the live recording and the calendar events still to come. Up and down move the selection, Return opens the meeting or joins the event, and Command K lists every action. Switch the grouping to Folder and the page becomes a Finder-style browser: timeline folder tiles that preview the last eight weeks, a sortable list or columns, a preview pane, a foot path bar whose parts open the folders at each level, and a sidebar folder click that opens the folder in the same browser.
+The Meetings page is one keyboard-first browser. Column 1 lists All meetings, Unfiled and your folders, and a place opens as meeting rows grouped by day, or inside a folder by week and month. It shows Columns when the window has room for two and List when it does not, and a view you pick stays. One header row holds back, forward and the full path, and each part opens the folders at that level. The Up next line names the next event of today with its join key, rows show who took part, and hovering a face opens a person card with Open in People, Meetings with the person and Rename speaker. Up and down move the selection, Return opens the meeting, and Command K lists every action.
 
 <p align="center">
-  <img src="app/assets/screenshots/screens/dark/02-meetings-today.png" alt="Skilled Transcriber Today band with recorded meetings, a live recording and upcoming calendar events" width="900" />
+  <img src="app/assets/screenshots/screens/dark/02-meetings-today.png" alt="Skilled Transcriber meetings browser at All meetings with the Up next line, a live recording row and the day groups" width="900" />
 </p>
 
 ### Meeting notes and summaries

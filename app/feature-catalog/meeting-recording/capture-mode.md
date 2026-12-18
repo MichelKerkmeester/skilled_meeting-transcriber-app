@@ -1,6 +1,6 @@
 ---
 title: "Live meeting or In person"
-description: "Each meeting records as a Live meeting, the call audio plus your mic with the speakers split, or In person, the mic alone. The mode is picked on a Today card, in the notification or in Settings, and switches while the meeting records."
+description: "Each meeting records as a Live meeting, the call audio plus your mic with the speakers split, or In person, the mic alone. The mode is picked from the Up next line's menu or a live row's actions, in the notification or in Settings, and switches while the meeting records."
 trigger_phrases:
   - "capture mode"
   - "live meeting or in person"

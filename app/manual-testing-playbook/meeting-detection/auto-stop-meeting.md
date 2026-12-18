@@ -72,7 +72,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Failure Triage
 
-1. Check on the **Meetings** page that the **Today** band still shows the live card with **● Recording** before step 7, so a recording exists to stop.
+1. Check on the **Meetings** page that the live row still shows the **Recording** tag before step 7, so a recording exists to stop.
 2. Point at the prompt to hold its countdown while you read it.
 3. Check that no other browser holds a tab at the same meeting link, which would keep the call signal alive.
 

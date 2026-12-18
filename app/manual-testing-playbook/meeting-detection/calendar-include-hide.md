@@ -21,7 +21,7 @@ Needs: calendar-event, permission
 Preconditions:
 - Muesli is installed and open.
 - muesli holds Calendar access, shown as **Granted** in the **Calendar access** row of the **Calendars** section in the **Meetings** pane.
-- The fixture calendar event exists in a calendar named `Lantern Orchard` that holds no other event, and it falls on today, since the **Today** band shows only today's events, and only for the whole library: a folder shows its own meetings of today without events, and a search hides the band.
+- The fixture calendar event exists in a calendar named `Lantern Orchard` that holds no other event, and it falls on today, since the **Up next** line shows only today's events, and only at **All meetings**: a folder does not show it, and a search hides it.
 - Every calendar is included before step 1.
 
 - Feature ID: MUE-071
@@ -31,7 +31,7 @@ Preconditions:
 
 ### Exact Command Sequence
 
-1. In Muesli, click **Meetings** in the sidebar and find the card for `Lantern Orchard check-in` in the **Today** band.
+1. In Muesli, click **Meetings** in the sidebar, open **All meetings** and find `Lantern Orchard check-in` on the **Up next** line.
 2. In **Settings**, click **Meetings** and scroll to the **Calendars** section.
 3. Click the button for the `Lantern Orchard` calendar so its box empties.
 4. Click **Meetings** in the sidebar.
@@ -40,11 +40,11 @@ Preconditions:
 
 ### Expected Signals
 
-- Step 1: the **Today** band shows a card for `Lantern Orchard check-in` with its time range.
+- Step 1: the **Up next** line names `Lantern Orchard check-in` with its time range.
 - Step 3: the `Lantern Orchard` button shows an empty box and its name turns grey.
-- Step 4: the **Today** band shows no card for `Lantern Orchard check-in`.
+- Step 4: the **Up next** line no longer names `Lantern Orchard check-in`, and with no other event today it is not drawn.
 - Step 5: the box fills again and the name returns to its normal color.
-- Step 6: the card for `Lantern Orchard check-in` is back in the **Today** band.
+- Step 6: `Lantern Orchard check-in` is back on the **Up next** line.
 
 ### Evidence
 

@@ -51,7 +51,7 @@ Preconditions:
 - Step 5: the rows give way to a search field that reads **Search people…**.
 - Step 6: the meeting rows and the bottom bar are back.
 - Step 7: the rows sit under an uppercased header that reads **Today**, **Yesterday** or a weekday with its day and month, and each older day has a header of its own.
-- Step 8: the list keeps the fixture row and drops every other meeting; the **Up next** line steps aside.
+- Step 8: the list keeps the fixture row and drops every other meeting, and the **Up next** line steps aside.
 - Step 9: the empty state appears with a **Clear filters** button and a second line that asks for another title, source, time range or folder.
 - Step 10: the field is empty and the full list is back under its day headers.
 - Step 11: hovering the button shows **Copy summary (⇧⌘C)** when the notes have a summary heading, else **Copy notes (⇧⌘C)**. After the click it shows a check for a moment and the bar shows **Copied the summary** for about three seconds when the notes have a summary heading, else **Copied the notes**, **Copied the agenda** or **Copied the transcript**. TextEdit receives the summary's markdown without its heading, or the whole text the pane shows.
