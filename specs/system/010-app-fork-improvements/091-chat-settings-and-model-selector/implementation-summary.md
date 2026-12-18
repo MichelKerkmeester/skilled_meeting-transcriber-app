@@ -67,6 +67,18 @@ _memory:
 <!-- ANCHOR:what-built -->
 ## What Was Built
 
+### Second refinement on o091
+
+The local branch `o091` starts at r091 head `1f94a0df`. An independent review of the r091 refinement found one fault worth fixing and two small design-system tidies. Code commit `554f9f29` holds all three.
+
+- **Pending instruction edits.** The panel saves typed instructions a moment after typing pauses and again when it closes. Switching chats inside that pause rebuilt the panel for the new chat, and the closing save was dropped because the selection no longer matched, so the last words typed were lost. `MeetingChatCoordinator.setSettings(_:for:)` now writes an edit to the chat it was made in, whichever chat is open. A draft closed before its edit saved keeps nothing and never moves the open chat. A new test in the chat model settings suite covers both.
+- **Side panel sizes.** `MuesliSidePanel` names its 300 point width and 44 point bars instead of inline numbers.
+- **Composer prompts.** The two shorter composer prompts live in `ChatPopoverCopy` beside the full one.
+- The full 202-picture run at `554f9f29` passed. Commit `66450842` keeps the chat captures that differ, which change only in the sidebar clock and the thinking shimmer. Commit `9ac592b6` moves two catalog line anchors that the coordinator change shifted.
+- The done-check now binds to the newest `feat(app)` or `fix(app)` commit with the packet trailer, so the renders and logs bind to the fix. **default, pending operator**.
+- Build at `66450842` and two gates at `554f9f29` passed with 2987 tests in 257 suites per gate and zero failures. Later commits leave app source and gate filters unchanged.
+- The done-check passes all 13 automated rows. Four manual checks and one VoiceOver check remain open. No install or push.
+
 ### Refinement on r091
 
 The local branch starts at q091 head `11c23777`. Code commit `7a4e7905` shares the side panel and trigger labels, fits the composer prompt to the available width and aligns the slider with the form. The picker searches by provider and ID, keeps its footer inside the panel and restores the previous highlight on Back. Model and creativity changes now reach storage together. The inspector displays inherited instructions and includes pending edits when saving defaults.
@@ -121,7 +133,7 @@ The session wrote and reviewed everything itself, with no worker. Focused test r
 <!-- ANCHOR:verification -->
 ## Verification
 
-The table records the original q091 run. The r091 results above supersede it.
+The table records the original q091 run. The o091 results above supersede it and the r091 ones.
 
 | Check | Result |
 |-------|--------|

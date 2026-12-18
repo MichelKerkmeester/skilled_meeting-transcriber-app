@@ -24,9 +24,9 @@ contextType: "implementation"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1, operator request, design approved as Option A |
-| **Status** | Refined on branch `r091` in `~/muesli-recovery/land/r091/src`, manual checks pending |
+| **Status** | Refined again on branch `o091` in `~/muesli-recovery/land/o091/src`, manual checks pending |
 | **Created** | 2026-12-17 |
-| **Branch** | `r091`, started from the 091 head `11c23777` |
+| **Branch** | `o091`, started from the r091 head `1f94a0df` |
 | **Parent** | `specs/system/010-app-fork-improvements` |
 | **Design** | `decision.md`, `research/research.md`, `mockups/option-a-header-picker-inspector.html` |
 <!-- /ANCHOR:metadata -->

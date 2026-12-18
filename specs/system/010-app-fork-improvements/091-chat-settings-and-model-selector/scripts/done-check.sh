@@ -47,14 +47,15 @@ blob() { git show "$1:$2" 2>/dev/null; }
 # writer's SIGPIPE as a miss.
 has() { grep -Fq -- "$3" <<< "$(blob "$1" "$2")"; }
 
-# 0. Code commit: the feature commit with the packet Spec trailer on this branch.
-CODE="$(git log HEAD --format=%H --grep='^Spec: system/010-app-fork-improvements/091-chat-settings-and-model-selector$' \
-  --grep='^feat(app): ' --all-match -n 1 2>/dev/null | sed -n '1p')"
+# 0. Code commit: the newest feature or fix commit with the packet Spec trailer on this
+# branch, so a later fix to the packet's code binds the renders and logs to itself.
+CODE="$(git log HEAD -E --format=%H --grep='^Spec: system/010-app-fork-improvements/091-chat-settings-and-model-selector$' \
+  --grep='^(feat|fix)\(app\): ' --all-match -n 1 2>/dev/null | sed -n '1p')"
 if [ -n "$CODE" ] && git merge-base --is-ancestor "$BASE_COMMIT" "$CODE" 2>/dev/null; then
   say OK "code commit ${CODE:0:8} carries the packet Spec trailer and builds on $BASE_COMMIT"
 else
   CODE=""
-  say FAIL "no feat(app) commit on this branch carries the packet Spec trailer"
+  say FAIL "no feat(app) or fix(app) commit on this branch carries the packet Spec trailer"
 fi
 
 # 1. Data, config and the request overlay in code.
