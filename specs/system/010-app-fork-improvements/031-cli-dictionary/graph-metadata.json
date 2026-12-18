@@ -3,6 +3,7 @@
   "packet_id": "system/010-app-fork-improvements/031-cli-dictionary",
   "spec_folder": "system/010-app-fork-improvements/031-cli-dictionary",
   "parent_id": "system/010-app-fork-improvements",
+  "status_review_required": true,
   "children_ids": [],
   "manual": {
     "depends_on": [],
@@ -37,7 +38,7 @@
       "record"
     ],
     "importance_tier": "normal",
-    "status": "in_progress",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -46,19 +47,13 @@
       "goal.md",
       "decision-record.md",
       "implementation-summary.md",
-      "scratch/p31.files",
       "scripts/fork.sh",
       "references/cli-capabilities.md",
       "references/templates-and-vocabulary.md",
       "references/history-and-open-items.md",
-      "scratch/p31.patch",
-      "scratch/review.md",
-      "muesli-app/native/muesli-native/sources/muesli-cli/muesli-cli.swift",
-      "scratch/cli-surface.md",
-      "muesli-app/fork/features.tsv",
-      "muesli-app/fork/markers.json",
-      "muesli-app/fork/conversion/fork-delta.txt",
-      "muesli-app/fork/README.md"
+      "app/muesli-native/tests/muesli-tests/dictionary-cli-binary-tests.swift",
+      "app/muesli-native/tests/muesli-tests/dictionary-external-change-tests.swift",
+      "scripts/vocabulary.py"
     ],
     "entities": [
       {
@@ -104,12 +99,6 @@
         "source": "derived"
       },
       {
-        "name": "p31.files",
-        "kind": "file",
-        "path": "scratch/p31.files",
-        "source": "derived"
-      },
-      {
         "name": "fork.sh",
         "kind": "script",
         "path": "scripts/fork.sh",
@@ -134,51 +123,21 @@
         "source": "derived"
       },
       {
-        "name": "p31.patch",
+        "name": "dictionary-cli-binary-tests.swift",
         "kind": "file",
-        "path": "scratch/p31.patch",
+        "path": "app/muesli-native/tests/muesli-tests/dictionary-cli-binary-tests.swift",
         "source": "derived"
       },
       {
-        "name": "review.md",
-        "kind": "doc",
-        "path": "scratch/review.md",
-        "source": "derived"
-      },
-      {
-        "name": "muesli-cli.swift",
+        "name": "dictionary-external-change-tests.swift",
         "kind": "file",
-        "path": "muesli-app/native/muesli-native/sources/muesli-cli/muesli-cli.swift",
+        "path": "app/muesli-native/tests/muesli-tests/dictionary-external-change-tests.swift",
         "source": "derived"
       },
       {
-        "name": "cli-surface.md",
-        "kind": "doc",
-        "path": "scratch/cli-surface.md",
-        "source": "derived"
-      },
-      {
-        "name": "features.tsv",
+        "name": "vocabulary.py",
         "kind": "file",
-        "path": "muesli-app/fork/features.tsv",
-        "source": "derived"
-      },
-      {
-        "name": "markers.json",
-        "kind": "config",
-        "path": "muesli-app/fork/markers.json",
-        "source": "derived"
-      },
-      {
-        "name": "fork-delta.txt",
-        "kind": "file",
-        "path": "muesli-app/fork/conversion/fork-delta.txt",
-        "source": "derived"
-      },
-      {
-        "name": "README.md",
-        "kind": "doc",
-        "path": "muesli-app/fork/README.md",
+        "path": "scripts/vocabulary.py",
         "source": "derived"
       },
       {
@@ -200,15 +159,51 @@
         "source": "derived"
       },
       {
-        "name": "In Progress",
+        "name": "Parent Spec",
         "kind": "proper_noun",
         "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase Context This",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Swift Argument Parser",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Swift Testing",
+        "kind": "proper_noun",
+        "path": "plan.md",
         "source": "derived"
       }
     ],
     "causal_summary": "An agent that helps the operator with a meeting cannot see which words the dictionary holds, cannot add a name it found misheard and cannot test what the dictionary would change in a transcript",
     "created_at": "2026-12-09T15:11:46Z",
-    "last_save_at": "2026-12-14T19:59:21.738Z",
+    "last_save_at": "2026-12-18T20:34:21.270Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -220,15 +215,16 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:ec966b8162a43dfb470b2ed033912ab4e3bf4183f2cccdf21de0e6f62e0a1276",
+    "source_fingerprint": "sha256:0f71210a88157629376244d61ff4c89f356667d04f443d9b7c45d10a5bae4d59",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "ac5d68c32cced63b9d4fd1f58514e859e307af8a974287f81f07174daadca353",
+      "spec.md": "2f70353a99d061020b659fb97601821fe981331297769de000071c65249febe6",
       "plan.md": "d6a976dedd15686d2e56abb636cd0059630223c9c9190136b6f0f331d6dac8f3",
-      "tasks.md": "2c0868fbe6444511fb7313fb16f885b98a10d3be502aa930b8cba7a8061f05f3",
-      "decision-record.md": "f848f44473d9916414c9dbf6f13d761a923374f579af21630f6f019db9da72c9",
-      "implementation-summary.md": "fed6e7cf8118596b3ee1f981e16a30c8caf579b56d654a82b59b8429b3f09b90"
+      "tasks.md": "ddf67046e0b963ef2baf9200d6c687f0aa9ca889fc0ead826715794b5500261a",
+      "decision-record.md": "2e16561a1c28c69f9f3467f435a7187b7ffacc1847493264b1513f41931e41df",
+      "implementation-summary.md": "5632f669dc93d4219fa4c4dd5a9c0fc7512e7cb523b706bad7c43834042cb9f5"
     },
+    "last_active_child_id": null,
     "last_active_at": null
   }
 }

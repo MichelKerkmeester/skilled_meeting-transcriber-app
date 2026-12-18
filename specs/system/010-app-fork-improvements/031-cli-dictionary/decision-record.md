@@ -454,6 +454,42 @@ The project `AGENTS.md` says a settings change waits until Muesli is closed and 
 
 ---
 
+<!-- ANCHOR:adr-005 -->
+## ADR-005: The checkpoint-patch proof is superseded by the fork-model switch
+
+### Metadata
+
+| Field | Value |
+|-------|-------|
+| **Status** | Accepted for closure, recorded in the fixA lane |
+| **Date** | 2026-12-18 |
+| **Deciders** | The fixA lane worker, recording a supersession that later packets already decided. Amending it is the operator's |
+
+---
+
+<!-- ANCHOR:adr-005-context -->
+### Context
+
+AC-018 and T015 ask for a checkpoint patch of the whole phase, rebuilt in a scratch clone at the start commit with 0 differing files. The proof ran on 2026-12-09 against P4's end state, not the bare start commit, and found 1 differing file of 107, the `agent-terminal` marker line in `muesli-app/fork/markers.json`, which another phase changed. The packet's `scratch/` records are gitignored and absent from this checkout, so the proof cannot be re-run here.
+
+The deliverable the criterion proofs has been retired on purpose. 014-fork-model-switch deleted the patch folder and made the tree the source (`specs/system/010-app-fork-improvements/014-fork-model-switch/spec.md:38-40`), and `app/fork/README.md:18-20` states that nothing applies the patches and nobody edits them. 076-retire-upstream-repin retired the remaining repin tooling. A checkpoint patch of this phase can no longer be produced or applied, so the criterion as written cannot be met by anyone.
+<!-- /ANCHOR:adr-005-context -->
+
+---
+
+<!-- ANCHOR:adr-005-decision -->
+### Decision
+
+**We chose**: AC-018 is `Superseded`, not `Met` and not `Waived`. The phase's changes are carried by the commits on `main` in the tree, which is what the fork model switched to, and the gate at the closing head re-proves the behavior the patch used to carry.
+
+**How it works**: The waiver cell of AC-018 names this ADR. T015 and the goal box that asked for the patch rebuild stay unticked with a supersession note, because no agent may fabricate a patch proof for a deliverable that no longer exists.
+
+**What would change it**: The operator restoring a patch-based fork model, which would reopen the proof obligation.
+<!-- /ANCHOR:adr-005-decision -->
+<!-- /ANCHOR:adr-005 -->
+
+---
+
 <!-- ANCHOR:operator-decisions -->
 ## Operator Decisions
 

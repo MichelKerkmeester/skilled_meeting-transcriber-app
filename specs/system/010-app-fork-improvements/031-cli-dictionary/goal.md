@@ -8,18 +8,17 @@ contextType: "planning"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/031-cli-dictionary"
-    last_updated_at: "2026-12-09T22:27:23Z"
-    last_updated_by: "claude-opus"
-    recent_action: "Logged the end state: built and verified, 3 of 4 completion criteria met"
-    next_safe_action: "The operator decides the patch criterion and AC-005, AC-011 and AC-018"
-    blockers:
-      - "The patch proof found 1 differing file of 107 against P4's end state, not P31's"
+    last_updated_at: "2026-12-18T20:00:00Z"
+    last_updated_by: "fixa-lane"
+    recent_action: "Closed in the fixA lane on 2026-12-18"
+    next_safe_action: "Operator: in-app scenario, boundary decisions, commit go-ahead"
+    blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "plan-031-cli-dictionary"
       parent_session_id: null
-    completion_pct: 90
+    completion_pct: 95
     open_questions: []
     answered_questions: []
 ---
@@ -55,10 +54,10 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [x] `swift test --filter 'DictionaryCLIReadTests|DictionaryCLIWriteTests|DictionaryConfigFileTests|DictionaryApplyReportTests|DictionaryExternalChangeTests'` exits 0, and the relay mutant fails a test. Evidence: `scratch/gate.txt:15`, mutant `relay-apply` at `scratch/runs.txt:34` (the start-line mutant did not run, see the log)
+- [x] `swift test --filter 'DictionaryCLIReadTests|DictionaryCLIWriteTests|DictionaryConfigFileTests|DictionaryApplyReportTests|DictionaryExternalChangeTests'` exits 0, and the relay mutant fails a test. Evidence: `scratch/gate.txt:15`, mutant `relay-apply` at `scratch/runs.txt:34` (the start-line mutant ran in the fixA lane on 2026-12-18 and failed exactly `startBuildsTheDictionaryRelay`, log recorded in the fixA lane summary)
 - [x] The whole gate exits 0 with the baseline count plus the new tests, `names.sh` prints `missing: 0` and `bash scripts/fork.sh build` ends with its `ok` line. Evidence: `scratch/gate.txt:15`, `scratch/gate.txt:17`, `/private/tmp/muesli-cli/logs/p31-build.log:2428`
 - [x] `MuesliCLI.specPayload()` lists the eight `dictionary` commands with usage and examples. Evidence: `scratch/runs.txt:86`
-- [ ] `scratch/p31.patch` rebuilds the tree in a scratch clone with 0 differing files. Not met: against P4's end state 106 of 107 match, see the log
+- [ ] `scratch/p31.patch` rebuilds the tree in a scratch clone with 0 differing files. Superseded in the fixA lane on 2026-12-18 by ADR-005 in `decision-record.md`: 014-fork-model-switch deleted the patch folder on purpose and made the tree the source (`specs/system/010-app-fork-improvements/014-fork-model-switch/spec.md:38-40`), so no checkpoint patch of this phase can be produced or applied anymore
 <!-- /ANCHOR:completion -->
 
 ---

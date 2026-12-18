@@ -235,6 +235,7 @@ readonly TEST_FILTERS=(
   DictionaryExternalChangeTests
   DictionaryCLIReadTests
   DictionaryCLIWriteTests
+  DictionaryCLIBinaryTests
   MuesliZoomStepTests
   MuesliZoomPersistenceTests
   ZoomPreviewBudgetTests

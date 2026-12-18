@@ -32,14 +32,14 @@ An agent can read meetings through `muesli-cli` but cannot see or change the dic
 |-------|-------|
 | **Level** | 3 |
 | **Priority** | P1 |
-| **Status** | In Progress: built and verified, closure blocked on AC-005, AC-011 and AC-018 |
+| **Status** | Done: closed on 2026-12-18 in the fixA lane, the install and the manual checks in the running app deferred to the operator |
 | **Created** | 2026-12-09 |
 | **Branch** | `main` |
 | **Parent Spec** | ../spec.md |
 | **Phase** | 31 of 31 |
 | **Predecessor** | 030-agent-terminal |
 | **Successor** | None |
-| **Handoff Criteria** | The eight `muesli-cli dictionary` commands exist and `muesli-cli spec` lists them, the five new suites are in `TEST_FILTERS` and pass, the whole gate passes with 0 baseline names missing, `bash scripts/fork.sh build` ends with its `ok` line and `scratch/p31.patch` rebuilds the tree in a scratch clone with 0 differing files |
+| **Handoff Criteria** | The eight `muesli-cli dictionary` commands exist and `muesli-cli spec` lists them, the five new suites are in `TEST_FILTERS` and pass, the whole gate passes with 0 baseline names missing, `bash scripts/fork.sh build` ends with its `ok` line and `scratch/p31.patch` rebuilds the tree in a scratch clone with 0 differing files. Superseded in part: the patch deliverable was retired by 014-fork-model-switch, which deleted the patch folder and made the tree the source (`specs/system/010-app-fork-improvements/014-fork-model-switch/spec.md:38-40`, `app/fork/README.md:18-20`), recorded as ADR-005 in `decision-record.md`. The command, suite and gate parts hold in the fixA lane: both gate runs of 2026-12-18 passed with 3185 tests in 291 suites, and the build at this head stops at the README-images check on a stale screenshot index that predates the fixA lane, recorded in the fixA lane summary |
 <!-- /ANCHOR:metadata -->
 
 ---

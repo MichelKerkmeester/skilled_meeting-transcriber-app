@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary: cli-dictionary"
-description: "Built and verified. muesli-cli now reads, changes and tries the Muesli dictionary through eight dictionary commands, and a write lands in the running app or fails loudly with a backup on file. Closure waits on three criteria the operator decides."
+description: "Built and verified. muesli-cli reads, changes and applies the Muesli dictionary through eight dictionary commands, and a write lands in the running app or fails loudly with a backup on file. The relay start-line guard and the process-boundary exit-code tests were added and the records closed on 2026-12-18 in the fixA lane. The operator items stay with the operator."
 trigger_phrases:
   - "cli dictionary implementation summary"
 importance_tier: "normal"
@@ -8,10 +8,10 @@ contextType: "implementation"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/031-cli-dictionary"
-    last_updated_at: "2026-12-10T17:24:59Z"
-    last_updated_by: "generate-context"
-    recent_action: "Loop finished at the iteration 6 cap; patch merged into the main tree"
-    next_safe_action: "Run the commit chain rebuild from 02883c7 after the operator go-ahead"
+    last_updated_at: "2026-12-18T20:00:00Z"
+    last_updated_by: "fixa-lane"
+    recent_action: "Closed in the fixA lane on 2026-12-18"
+    next_safe_action: "Operator: in-app scenario, boundary decisions, commit go-ahead"
     packet_purpose: "Purpose: An agent lists, searches, edits, imports, exports and tries the dictionary through `muesli-cli dictionary`, and every write either lands on disk and in the running app or fails loudly with a backup on file."
     blockers: []
     key_files:
@@ -31,7 +31,7 @@ _memory:
       savedAt: "2026-12-10T17:24:59Z"
       locatorKind: "transcript_path"
       version: 1
-    completion_pct: 90
+    completion_pct: 95
     open_questions: []
     answered_questions: []
 ---
@@ -49,8 +49,8 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 031-cli-dictionary |
-| **Status** | In Progress: built and verified, closure blocked on AC-005, AC-011 and AC-018 |
-| **Completed** | Not closed. Built and verified on 2026-12-09 |
+| **Status** | Closed for implementation on 2026-12-18 in the fixA lane. Install, the in-app scenarios and the commit and push go-ahead deferred to the operator |
+| **Completed** | Built and verified on 2026-12-09, closed in the fixA lane on 2026-12-18 with the relay start-line guard, its mutant and the process-boundary exit-code tests |
 | **Level** | 3 |
 <!-- /ANCHOR:metadata -->
 
@@ -133,11 +133,23 @@ The work stopped once at a handover with the review-fix mutants half run. The re
 | Mutants | 19 + 19 + 18 + 12 = 68 caught, 0 survived. Each of the 63 new tests failed on at least one (`scratch/runs.txt:117`) |
 | Checkers | Convention, catalog and playbook `violations=0`, `bash -n` and shellcheck exit 0 (`scratch/gate.txt:24`). With `--features` the catalog check names the phase 2 `agent-terminal` row, which is not P31's |
 | Built binary | `--dry-run` of `add`, `edit` and `remove` gave `rc=0`, the config sha256 unchanged and no backup. `muesli-cli spec` listed 8 dictionary entries. `list` over 500 words ran in `real 0.02` (`scratch/closure-checks.txt:61`) |
-| Refusal exit codes at the process boundary | Fail: every refusal printed `Error: ...` and exited 1, not 3, 4, 7 or 8 (`scratch/closure-checks.txt:67`). See Known Limitations |
+| Refusal exit codes at the process boundary | Pass in the fixA lane on 2026-12-18: the routing fix landed after this phase (`app/muesli-native/sources/muesli-cli/muesli-cli.swift:416-426,452-460`), and the new `DictionaryCLIBinaryTests` spawn the built binary. `dictionary show Nosuchword` exits 3 with the `not_found` envelope and `dictionary list --sort sideways` exits 4 with the `invalid_input` envelope. Both passed in the fixA gate run of 2026-12-18 |
 | Patch | `scratch/p31.patch`, `p31.files` (107 paths) and `p31.msg` exist. Against P4's end state: `files=107 identical=106 differ=1`, the difference not P31's (`scratch/runs.txt:121`). Clone removed |
-| Acceptance criteria | 15 `Met`, 3 `Unmet` (AC-005, AC-011, AC-018) in `acceptance-criteria.md` |
+| Acceptance criteria | 17 `Met`, 1 `Superseded` (AC-018 by ADR-005), 0 `Unmet` in `acceptance-criteria.md` |
 | Packet docs, `validate.sh --strict` | `Summary: Errors: 0  Warnings: 0` and `RESULT: PASSED`, after `repair-derived.cjs --apply` re-derived `graph-metadata.json` and `description.json` following the doc edits. The 010 parent: exit 0, 32 `RESULT: PASSED` and 0 `RESULT: FAILED`, with one warning in the parent's own decision record (4 of 131 operator decisions without a resolvable "Carried by"), none of them this phase's |
 <!-- /ANCHOR:verification -->
+
+---
+
+## Closed in the fixA lane (2026-12-18)
+
+The three criteria that blocked closure were resolved in the fixA lane:
+
+1. **AC-011, the process-boundary exit codes.** The routing fix landed after this phase in `app/muesli-native/sources/muesli-cli/muesli-cli.swift:416-426,452-460`, and the new suite `DictionaryCLIBinaryTests` (`app/muesli-native/tests/muesli-tests/dictionary-cli-binary-tests.swift`, registered in `scripts/fork.sh` after `DictionaryCLIWriteTests`) spawns the built binary the way an agent does: `dictionary show Nosuchword` exits 3 with the `not_found` failure envelope and `dictionary list --sort sideways` exits 4 with the `invalid_input` envelope, each against a temporary support folder. Both tests passed in the fixA gate runs of 2026-12-18.
+2. **AC-005, the relay start line.** No unit test calls `MuesliController.start()`, so the new guard test `startBuildsTheDictionaryRelay` in `app/muesli-native/tests/muesli-tests/dictionary-external-change-tests.swift` reads the controller source the test bundle sees and fails when the relay construction leaves `start()`. The start-line mutant ran in the fixA lane on 2026-12-18 with the construction line deleted from a cache copy of `muesli-controller.swift`: `swift test --filter DictionaryExternalChangeTests` ran 11 tests and failed exactly on `startBuildsTheDictionaryRelay` at `dictionary-external-change-tests.swift:347`, the other ten passed, and the cache copy was restored identical to the lane afterwards. The log is recorded in the fixA lane summary.
+3. **AC-018, the checkpoint-patch proof.** Superseded by ADR-005 in `decision-record.md`: 014-fork-model-switch deleted the patch folder on purpose (`specs/system/010-app-fork-improvements/014-fork-model-switch/spec.md:38-40`) and `app/fork/README.md:18-20` states that nothing applies the patches, so the proof obligation no longer exists. T015 and the goal box stay unticked with that note.
+
+The strict validation of this folder prints `RESULT: PASSED` after `repair-derived.cjs --apply` refreshed the derived metadata.
 
 ---
 
@@ -159,13 +171,13 @@ DeepSeek V4.1 Flash at max effort reviewed the code on three routes in four slic
 
 1. The relay was not exercised against a running Muesli. No real write ran against the operator's settings, by design, so the in-app reload is proven by tests and the build only.
 2. Whether P31 changes how often the P4 flake at `speaker-cross-process-tests.swift:68` fails. It failed without P31's files too, and too few runs exist to say more.
-3. No test lists an empty dictionary (CHK-024).
+3. No test listed an empty dictionary at closure (CHK-024). Fixed after this phase: `listEmptyDictionary` in `app/muesli-native/tests/muesli-tests/dictionary-cli-read-tests.swift:276` lists an empty stored dictionary with 0 words and a total of 0
 
 ### Open items for the operator
 
 1. **The `AGENTS.md` boundary (ADR-004).** It says a settings change waits until Muesli is closed. The commands write while it runs, with their own backup, and the skill reference asks for a dry run and the operator's yes. Amending the text is the operator's call. It is open item 3 in `references/history-and-open-items.md`.
 2. **The matcher's empty replacement (review C1).** An entry whose replacement is `""` deletes the word it matches. That is upstream behavior. The screen and the CLI never store `""`, but a hand-edited or imported file can. Open item 4.
-3. **The CLI driver's exit codes.** `MuesliCLI.main()` routes only `captures` through `exit(withError:)` (`muesli-app/native/muesli-native/sources/muesli-cli/muesli-cli.swift:382`). Every other command, upstream ones included, ends in the argument parser's own exit with `Error:` and status 1. The proposed fix routes every subcommand through the `captures` path. It changes every command's exit behavior, so it sits outside this phase (AC-011).
+3. **The CLI driver's exit codes for commands outside this phase.** The routing fix that landed after this phase covers `captures`, `speakers` and `dictionary` (`app/muesli-native/sources/muesli-cli/muesli-cli.swift:416-426`), so a dictionary refusal now exits 3, 4, 7 or 8 with the failure envelope, proven at the process boundary by `DictionaryCLIBinaryTests` in the fixA lane on 2026-12-18 (AC-011). Every other upstream command still ends in the argument parser's own exit with `Error:` and status 1. Changing those is upstream behavior and sits outside this packet
 <!-- /ANCHOR:limitations -->
 
 ---

@@ -334,4 +334,32 @@ struct DictionaryExternalChangeTests {
         #expect(droppedWorld.controller.config.customWords == [Self.zentrabox])
         _ = dropped
     }
+
+    /// `start()` builds windows, arms hotkeys and touches real support and audio state, so no
+    /// unit test calls it. The guard reads the controller source instead and fails when the
+    /// relay start leaves `start()`, which is the wiring the relay tests above cannot see.
+    @Test("start builds the dictionary relay on the controller's own config file")
+    func startBuildsTheDictionaryRelay() throws {
+        let text = try source("muesli-controller.swift")
+        let startRange = try #require(text.range(of: "    func start() {"))
+        let endRange = try #require(text[startRange.upperBound...].range(of: "\n    func "))
+        let start = text[startRange.lowerBound..<endRange.lowerBound]
+        #expect(start.contains(
+            "dictionaryExternalChangeRelay = DictionaryExternalChangeRelay(controller: self, configURL: configStore.configPath())"
+        ))
+    }
+}
+
+/// The controller source as the test bundle sees it, so a wiring guard reads the same file the
+/// build compiles. The test files sit three folders below the package root.
+private func source(_ file: String) throws -> String {
+    let packageRoot = URL(fileURLWithPath: #filePath)
+        .deletingLastPathComponent()
+        .deletingLastPathComponent()
+        .deletingLastPathComponent()
+    let fileURL = packageRoot
+        .appendingPathComponent("sources")
+        .appendingPathComponent("muesli-native-app")
+        .appendingPathComponent(file)
+    return try String(contentsOf: fileURL, encoding: .utf8)
 }
