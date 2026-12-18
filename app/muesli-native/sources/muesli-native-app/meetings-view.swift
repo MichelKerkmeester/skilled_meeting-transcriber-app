@@ -349,6 +349,9 @@ enum MeetingBrowserLogic {
 struct MeetingsView: View {
     let appState: AppState
     let controller: MuesliController
+    /// The dashboard sidebar the Command-K panel offers to show or hide. Absent outside the
+    /// dashboard, so a page drawn on its own lists no sidebar row.
+    @Environment(DashboardSidebarPresentation.self) private var dashboardSidebar: DashboardSidebarPresentation?
     /// Shared with the dashboard, which draws the bottom edge of the list.
     var chrome = MeetingsListChrome()
     @Environment(\.meetingsTodayNow) private var fixedNow
@@ -1342,6 +1345,7 @@ struct MeetingsView: View {
         }
         sections.append(MuesliActionSection(id: "view", title: "View", actions: viewActions()))
         sections.append(MuesliActionSection(id: "screen", title: "Meetings", actions: screenActions()))
+        sections.append(contentsOf: DashboardSidebarCommand.panelSections(dashboardSidebar))
         return sections
     }
 
@@ -2639,6 +2643,7 @@ struct MeetingsView: View {
             },
         ]))
         sections.append(MuesliActionSection(id: "screen", title: "Meetings", actions: screenActions()))
+        sections.append(contentsOf: DashboardSidebarCommand.panelSections(dashboardSidebar))
         return sections
     }
 

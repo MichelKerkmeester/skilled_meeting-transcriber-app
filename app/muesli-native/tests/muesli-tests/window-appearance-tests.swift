@@ -336,7 +336,7 @@ struct WindowAppearanceTests {
         let expandedRenderer = ImageRenderer(content: expandedControl)
         expandedRenderer.proposedSize = ProposedViewSize(width: 36, height: 36)
 
-        #expect(expandedControl.accessibilityTitle == "Collapse sidebar")
+        #expect(expandedControl.accessibilityTitle == "Hide sidebar")
         #expect(expandedRenderer.nsImage != nil)
 
         expandedControl.action()
@@ -346,7 +346,7 @@ struct WindowAppearanceTests {
         let collapsedRenderer = ImageRenderer(content: collapsedControl)
         collapsedRenderer.proposedSize = ProposedViewSize(width: 36, height: 36)
 
-        #expect(collapsedControl.accessibilityTitle == "Expand sidebar")
+        #expect(collapsedControl.accessibilityTitle == "Show sidebar")
         #expect(collapsedRenderer.nsImage != nil)
     }
 

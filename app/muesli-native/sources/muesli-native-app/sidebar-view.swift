@@ -13,8 +13,14 @@ struct SidebarToggleButton: View {
     let isCollapsed: Bool
     let action: () -> Void
 
+    /// The words the View menu item uses, so the button, its tooltip and the menu agree.
     var accessibilityTitle: String {
-        isCollapsed ? "Expand sidebar" : "Collapse sidebar"
+        DashboardSidebarCommand.title(isShown: !isCollapsed)
+    }
+
+    /// The tooltip names the key that does the same as the button.
+    var helpText: String {
+        DashboardSidebarCommand.helpText(isShown: !isCollapsed)
     }
 
     var body: some View {
@@ -25,7 +31,7 @@ struct SidebarToggleButton: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(SidebarRowButtonStyle())
-        .help(accessibilityTitle)
+        .help(helpText)
         .accessibilityLabel(accessibilityTitle)
         .accessibilityIdentifier(Self.accessibilityIdentifier)
     }
@@ -1017,6 +1023,9 @@ struct SidebarView: View {
                     }
                     renamingFolderID = nil
                 }
+                // Escape leaves the name as it was, as a Finder rename does. In the compact
+                // overlay the field takes this Escape before the overlay closes.
+                .onExitCommand { renamingFolderID = nil }
         }
         .padding(.horizontal, sidebarRowHorizontalPadding)
         .padding(.vertical, rem(6))

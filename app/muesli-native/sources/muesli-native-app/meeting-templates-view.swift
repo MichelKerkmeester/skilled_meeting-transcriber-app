@@ -425,6 +425,9 @@ private struct TemplatesBannerMessage: Identifiable, Equatable {
 struct TemplatesPage: View {
     let appState: AppState
     let controller: MuesliController
+    /// The dashboard sidebar the Command-K panel offers to show or hide. Absent outside the
+    /// dashboard, so a page drawn on its own lists no sidebar row.
+    @Environment(DashboardSidebarPresentation.self) private var dashboardSidebar: DashboardSidebarPresentation?
     @Environment(\.templatesPageRenderState) private var renderState
 
     private enum PendingAction: Equatable {
@@ -682,6 +685,7 @@ struct TemplatesPage: View {
                          shortcut: TemplatesShortcuts.exportFile,
                          isEnabled: !customTemplates.isEmpty) { exportTemplates() },
         ]))
+        sections.append(contentsOf: DashboardSidebarCommand.panelSections(dashboardSidebar))
         return sections
     }
 

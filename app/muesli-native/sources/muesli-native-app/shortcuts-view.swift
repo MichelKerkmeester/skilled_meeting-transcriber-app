@@ -16,6 +16,9 @@ import MuesliCore
 struct ShortcutsView: View {
     let appState: AppState
     let controller: MuesliController
+    /// The dashboard sidebar the Command-K panel offers to show or hide. Absent outside the
+    /// dashboard, so a page drawn on its own lists no sidebar row.
+    @Environment(DashboardSidebarPresentation.self) private var dashboardSidebar: DashboardSidebarPresentation?
     @Environment(\.shortcutsRenderPreview) private var renderPreview
     @State private var presentationCatalog = SettingsPresentationCatalog()
     @State private var permissionMonitoringClientID = UUID()
@@ -618,6 +621,7 @@ struct ShortcutsView: View {
         screen.append(MuesliAction(id: "reset-all", title: "Reset all to defaults", symbol: "arrow.counterclockwise.circle",
                                    isEnabled: !resetDisabled, perform: resetAll))
         sections.append(MuesliActionSection(id: "screen", title: "Shortcuts", actions: screen))
+        sections.append(contentsOf: DashboardSidebarCommand.panelSections(dashboardSidebar))
         return sections
     }
 

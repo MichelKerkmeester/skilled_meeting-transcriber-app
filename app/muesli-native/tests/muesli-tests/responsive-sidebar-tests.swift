@@ -2,6 +2,7 @@
 // MODULE: Responsive Sidebar Tests
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: MIT
+import AppKit
 import Foundation
 import Testing
 @testable import MuesliNativeApp
@@ -223,10 +224,113 @@ struct OverlayDismissLayerTests {
         #expect(MuesliOverlayDismissGeometry.isOutside(point: CGPoint(x: 300, y: 760), protectedFrame: panel))
     }
 
+    @Test("a composition or an edit inside the overlay takes Escape before the overlay")
+    func textInputTakesEscapeFirst() {
+        let panel = CGRect(x: 0, y: 0, width: 196, height: 760)
+        #expect(MuesliOverlayDismissGeometry.textInputTakesEscape(isComposing: true, editorCenter: nil, protectedFrame: panel))
+        #expect(MuesliOverlayDismissGeometry.textInputTakesEscape(
+            isComposing: false, editorCenter: CGPoint(x: 90, y: 200), protectedFrame: panel))
+        #expect(!MuesliOverlayDismissGeometry.textInputTakesEscape(
+            isComposing: false, editorCenter: CGPoint(x: 400, y: 40), protectedFrame: panel))
+        #expect(!MuesliOverlayDismissGeometry.textInputTakesEscape(isComposing: false, editorCenter: nil, protectedFrame: panel))
+    }
+
     @Test("the dismiss layer offers an outside click and Escape triggers")
     func dismissTriggers() {
         #expect(Set(MuesliOverlayDismissTrigger.allCases) == [.outsideClick, .escape])
         #expect(MuesliOverlayDismissTrigger.outsideClick.rawValue == "outsideClick")
         #expect(MuesliOverlayDismissTrigger.escape.rawValue == "escape")
+    }
+}
+
+@Suite("Sidebar toggle shortcut")
+struct SidebarToggleShortcutTests {
+    @Test("one Control-Command-S constant feeds the menu key, the tooltips and the panel row")
+    func shortcutConstant() {
+        let shortcut = DashboardSidebarCommand.shortcut
+        #expect(shortcut == MuesliShortcut("s", [.control, .command]))
+        #expect(shortcut.label == "⌃⌘S")
+        #expect(DashboardSidebarCommand.menuKeyEquivalent == "s")
+        #expect(DashboardSidebarCommand.menuModifierMask == [.control, .command])
+        #expect(DashboardSidebarCommand.menuTitle(isShown: true) == "Hide Sidebar")
+        #expect(DashboardSidebarCommand.menuTitle(isShown: false) == "Show Sidebar")
+        #expect(DashboardSidebarCommand.helpText(isShown: true) == "Hide sidebar ⌃⌘S")
+        #expect(DashboardSidebarCommand.helpText(isShown: false) == "Show sidebar ⌃⌘S")
+        #expect(SidebarToggleButton(isCollapsed: false) {}.helpText == "Hide sidebar ⌃⌘S")
+        #expect(SidebarToggleButton(isCollapsed: true) {}.helpText == "Show sidebar ⌃⌘S")
+    }
+
+    @Test("the View menu owns Control-Command-S once, through the sidebar item")
+    @MainActor func viewMenuOwnsTheShortcut() {
+        let menu = AppDelegate().standardMenus().mainMenu
+        let viewMenu = menu.item(withTitle: "View")?.submenu
+        let item = viewMenu?.items.first { $0.action == #selector(AppDelegate.toggleDashboardSidebar(_:)) }
+        #expect(item?.title == "Hide Sidebar")
+        #expect(item?.keyEquivalent == "s")
+        #expect(item?.keyEquivalentModifierMask == [.control, .command])
+        #expect(DashboardSidebarCommand.shortcut.isOwned(by: menu))
+        #expect(ShortcutsTableLogic.menuItem(owning: DashboardSidebarCommand.shortcut, in: menu) === item)
+    }
+
+    @Test("the shortcut toggles the wide sidebar between expanded and the rail")
+    func toggleInRegularMode() {
+        let presentation = DashboardSidebarPresentation()
+        #expect(presentation.isShown)
+        DashboardSidebarCommand.perform(presentation)
+        #expect(presentation.style == .rail)
+        #expect(presentation.isWideCollapsed)
+        #expect(!presentation.isShown)
+        DashboardSidebarCommand.perform(presentation)
+        #expect(presentation.style == .inline)
+        #expect(!presentation.isWideCollapsed)
+    }
+
+    @Test("the shortcut opens and closes the compact overlay and leaves the wide choice alone")
+    func toggleInCompactMode() {
+        let presentation = DashboardSidebarPresentation()
+        presentation.update(isCompact: true)
+        #expect(!presentation.isShown)
+        DashboardSidebarCommand.perform(presentation)
+        #expect(presentation.style == .overlay)
+        #expect(presentation.isShown)
+        DashboardSidebarCommand.perform(presentation)
+        #expect(presentation.style == .rail)
+        #expect(!presentation.isWideCollapsed)
+    }
+
+    @Test("a sidebar the layout hides cannot be toggled and closes its overlay")
+    func hiddenSidebarIgnoresTheToggle() {
+        let presentation = DashboardSidebarPresentation()
+        presentation.update(isCompact: true)
+        presentation.toggle()
+        #expect(presentation.isOverlayOpen)
+        presentation.update(isHidden: true)
+        #expect(!presentation.isOverlayOpen)
+        #expect(!presentation.canToggle)
+        DashboardSidebarCommand.perform(presentation)
+        presentation.openOverlay()
+        #expect(!presentation.isOverlayOpen)
+        #expect(DashboardSidebarCommand.panelAction(presentation) == nil)
+        #expect(DashboardSidebarCommand.panelSections(presentation).isEmpty)
+        presentation.update(isHidden: false)
+        #expect(presentation.canToggle)
+        #expect(presentation.style == .rail)
+    }
+
+    @Test("the panel row shows the key cap, leaves the key to the menu and toggles")
+    func panelRow() throws {
+        #expect(DashboardSidebarCommand.panelSections(nil).isEmpty)
+        let presentation = DashboardSidebarPresentation()
+        let action = try #require(DashboardSidebarCommand.panelAction(presentation))
+        #expect(action.id == DashboardSidebarCommand.panelActionID)
+        #expect(action.title == "Hide sidebar")
+        #expect(action.shortcut == DashboardSidebarCommand.shortcut)
+        #expect(action.shortcutIsMenuOwned)
+        action.perform()
+        #expect(presentation.isWideCollapsed)
+        #expect(DashboardSidebarCommand.panelAction(presentation)?.title == "Show sidebar")
+        let sections = DashboardSidebarCommand.panelSections(presentation)
+        #expect(sections.map(\.id) == [DashboardSidebarCommand.panelSectionID])
+        #expect(sections.first?.title == nil)
     }
 }

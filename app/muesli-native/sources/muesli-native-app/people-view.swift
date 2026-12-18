@@ -14,6 +14,9 @@ import MuesliCore
 struct PeopleView: View {
     let appState: AppState
     let controller: MuesliController
+    /// The dashboard sidebar the Command-K panel offers to show or hide. Absent outside the
+    /// dashboard, so a page drawn on its own lists no sidebar row.
+    @Environment(DashboardSidebarPresentation.self) private var dashboardSidebar: DashboardSidebarPresentation?
     /// Shared with the dashboard, which draws the bottom edge of the list.
     let chrome: MeetingsListChrome
     @Environment(\.zoomPresentingContentSize) private var presentingContentSize
@@ -636,6 +639,7 @@ struct PeopleView: View {
         if !destructiveScreen.isEmpty {
             sections.append(MuesliActionSection(id: "people-delete", actions: destructiveScreen))
         }
+        sections.append(contentsOf: DashboardSidebarCommand.panelSections(dashboardSidebar))
         return sections
     }
 

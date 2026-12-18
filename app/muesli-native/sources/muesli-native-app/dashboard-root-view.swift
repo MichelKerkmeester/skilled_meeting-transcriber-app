@@ -350,13 +350,7 @@ struct DashboardRootView: View {
     }
 
     private func toggleSidebar() {
-        if sidebarPresentation.mode == .regular {
-            withAnimation(.easeInOut(duration: 0.22)) {
-                sidebarPresentation.toggle()
-            }
-        } else {
-            sidebarPresentation.toggle()
-        }
+        DashboardSidebarCommand.perform(sidebarPresentation)
     }
 
     var body: some View {
@@ -383,11 +377,16 @@ struct DashboardRootView: View {
             .onChange(of: usesCompactSidebar, initial: true) { _, isCompact in
                 sidebarPresentation.update(isCompact: isCompact)
             }
+            .onChange(of: usesCompactQuickNotes, initial: true) { _, hidesSidebar in
+                sidebarPresentation.update(isHidden: hidesSidebar)
+            }
             // The window a sheet hangs from is smaller than the screen at some point, so its size
             // travels up to the sheets that present outside this reader.
             .preference(key: WindowContentSizePreferenceKey.self, value: proxy.size)
         }
         .tint(MuesliTheme.accent)
+        // The pages' Command-K panels read the window's sidebar model from here.
+        .environment(sidebarPresentation)
         .frame(
             minWidth: DashboardWindowLayout.minimumContentWidth,
             minHeight: DashboardWindowLayout.minimumContentHeight

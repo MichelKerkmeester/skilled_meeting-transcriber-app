@@ -165,6 +165,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, 
         controller?.focusSearchField()
     }
 
+    @objc func toggleDashboardSidebar(_ sender: Any?) {
+        controller?.toggleDashboardSidebar()
+    }
+
     @objc func showWhatsNew(_ sender: Any?) {
         controller?.showWhatsNew()
     }
@@ -182,6 +186,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, 
             menuItem.title = Self.discardMenuTitle(isMeetingRecording: isRecording)
             return Self.discardCommandEnabled(isMeetingRecording: isRecording,
                                               canDiscardProcessing: controller?.latestDiscardableStopMeetingID != nil)
+        }
+        if menuItem.action == #selector(AppDelegate.toggleDashboardSidebar(_:)) {
+            let presentation = controller?.keyDashboardSidebarPresentation
+            menuItem.title = DashboardSidebarCommand.menuTitle(isShown: presentation?.isShown ?? true)
+            return presentation?.canToggle == true
         }
         if menuItem.action == #selector(AppDelegate.checkForUpdates(_:)) {
             return updaterController != nil
@@ -378,6 +387,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, 
         let viewMenuItem = NSMenuItem(title: "View", action: nil, keyEquivalent: "")
         let viewMenu = NSMenu(title: "View")
         addDestinationItems(to: viewMenu)
+        addSidebarItem(to: viewMenu)
         addZoomItems(to: viewMenu)
         viewMenuItem.submenu = viewMenu
         mainMenu.addItem(viewMenuItem)
@@ -457,6 +467,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, 
             item.tag = Self.sidebarDestinationTag
             viewMenu.insertItem(item, at: index)
         }
+    }
+
+    /// Show or hide the dashboard sidebar, with the macOS Control-Command-S key. It sits below
+    /// the destinations, so a destination rebuild that inserts at the top leaves it in place.
+    private func addSidebarItem(to viewMenu: NSMenu) {
+        viewMenu.addItem(.separator())
+        let item = NSMenuItem(
+            title: DashboardSidebarCommand.menuTitle(isShown: true),
+            action: #selector(AppDelegate.toggleDashboardSidebar(_:)),
+            keyEquivalent: DashboardSidebarCommand.menuKeyEquivalent
+        )
+        item.keyEquivalentModifierMask = DashboardSidebarCommand.menuModifierMask
+        item.target = self
+        viewMenu.addItem(item)
     }
 
     /// Browser zoom commands. None is titled "Zoom", which stays the Window menu's resize command.

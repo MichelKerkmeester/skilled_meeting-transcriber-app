@@ -2,8 +2,9 @@
 // MODULE: Dashboard Sidebar Presentation
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: MIT
-import Foundation
+import AppKit
 import Observation
+import SwiftUI
 
 // MARK: - 1. STYLE AND MODE
 /// How the sidebar is drawn in the dashboard layout.
@@ -45,6 +46,9 @@ final class DashboardSidebarPresentation {
     private(set) var isWideCollapsed = false
     /// True while the compact overlay is open. Always false in regular mode.
     private(set) var isOverlayOpen = false
+    /// True while the layout hides the whole sidebar, as compact quick notes does for an open
+    /// meeting in a very narrow window. The toggle has nothing to show then, so it does nothing.
+    private(set) var isHiddenByLayout = false
 
     /// How the layout draws the sidebar now.
     var style: DashboardSidebarPresentationStyle {
@@ -64,6 +68,13 @@ final class DashboardSidebarPresentation {
     /// rail are both collapsed. The compact overlay is the expanded form.
     var isCollapsed: Bool { style == .rail }
 
+    /// True while the full sidebar is on screen, inline or as the overlay. The shortcut's menu
+    /// item, tooltip and panel row read Hide when this is true and Show when it is false.
+    var isShown: Bool { !isHiddenByLayout && style != .rail }
+
+    /// Whether the toggle can act now. A sidebar the layout hides cannot be shown or hidden.
+    var canToggle: Bool { !isHiddenByLayout }
+
     /// Updates the mode from the window width. Entering compact starts as the rail and leaving
     /// compact closes the overlay and restores the remembered regular choice.
     func update(isCompact: Bool) {
@@ -71,6 +82,14 @@ final class DashboardSidebarPresentation {
         guard next != mode else { return }
         mode = next
         isOverlayOpen = false
+    }
+
+    /// Records whether the layout hides the whole sidebar. Hiding it closes the overlay, so an
+    /// overlay can never be open behind a layout that does not draw it.
+    func update(isHidden: Bool) {
+        guard isHidden != isHiddenByLayout else { return }
+        isHiddenByLayout = isHidden
+        if isHidden { isOverlayOpen = false }
     }
 
     /// Updates the mode from the window content width with the same unzoomed points rule as the
@@ -82,6 +101,7 @@ final class DashboardSidebarPresentation {
     /// The sidebar's toggle action. In regular mode it flips the remembered collapse choice. In
     /// compact mode it opens the overlay from the rail or closes it from the overlay.
     func toggle() {
+        guard canToggle else { return }
         switch mode {
         case .regular:
             isWideCollapsed.toggle()
@@ -95,7 +115,7 @@ final class DashboardSidebarPresentation {
     }
 
     func openOverlay() {
-        guard mode == .compact else { return }
+        guard mode == .compact, canToggle else { return }
         isOverlayOpen = true
     }
 
@@ -120,5 +140,73 @@ final class DashboardSidebarPresentation {
     func destinationChosen() {
         guard mode == .compact else { return }
         isOverlayOpen = false
+    }
+}
+
+// MARK: - 4. TOGGLE COMMAND
+/// The one sidebar toggle command. The View menu item, the toggle button tooltips and the
+/// Command-K panel row all read their key and words from here, so the shortcut cannot drift
+/// between the places that show it. Control-Command-S is the macOS key for showing and hiding
+/// a sidebar.
+enum DashboardSidebarCommand {
+    static let shortcut = MuesliShortcut("s", [.control, .command])
+    static let panelActionID = "toggle-sidebar"
+    static let panelSectionID = "sidebar"
+    static let panelSymbol = "sidebar.left"
+
+    /// The View menu item's key equivalent and modifier mask, read from the one shortcut.
+    static var menuKeyEquivalent: String {
+        guard case .character(let key) = shortcut.key else { return "" }
+        return key
+    }
+
+    static var menuModifierMask: NSEvent.ModifierFlags { shortcut.eventModifierFlags }
+
+    /// The View menu title, in macOS title case.
+    static func menuTitle(isShown: Bool) -> String {
+        isShown ? "Hide Sidebar" : "Show Sidebar"
+    }
+
+    /// The toggle button label and the panel row title, in the app's sentence case.
+    static func title(isShown: Bool) -> String {
+        isShown ? "Hide sidebar" : "Show sidebar"
+    }
+
+    /// The toggle button tooltip: the label followed by the key that does the same.
+    static func helpText(isShown: Bool) -> String {
+        "\(title(isShown: isShown)) \(shortcut.label)"
+    }
+
+    /// Toggles the sidebar with the theme motion. The regular column animates its width with
+    /// the navigation curve. The compact overlay draws its own entry and exit, so it toggles
+    /// without a second animation. Reduce Motion removes the column animation.
+    static func perform(_ presentation: DashboardSidebarPresentation) {
+        if presentation.mode == .regular {
+            MuesliMotion.perform { presentation.toggle() }
+        } else {
+            presentation.toggle()
+        }
+    }
+
+    /// The Command-K panel row. The menu item owns the key, so the panel draws the key cap and
+    /// leaves the key press to the menu. Nil when the sidebar cannot be toggled.
+    static func panelAction(_ presentation: DashboardSidebarPresentation?) -> MuesliAction? {
+        guard let presentation, presentation.canToggle else { return nil }
+        return MuesliAction(
+            id: panelActionID,
+            title: title(isShown: presentation.isShown),
+            symbol: panelSymbol,
+            shortcut: shortcut,
+            shortcutIsMenuOwned: true
+        ) {
+            perform(presentation)
+        }
+    }
+
+    /// The untitled last section of a dashboard page's Command-K panel, holding the sidebar row.
+    /// Empty when the sidebar cannot be toggled, so a page never shows a row that does nothing.
+    static func panelSections(_ presentation: DashboardSidebarPresentation?) -> [MuesliActionSection] {
+        guard let action = panelAction(presentation) else { return [] }
+        return [MuesliActionSection(id: panelSectionID, actions: [action])]
     }
 }

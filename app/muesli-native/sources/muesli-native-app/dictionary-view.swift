@@ -27,6 +27,9 @@ private enum DictionaryRowMetrics {
 struct DictionaryView: View {
     let appState: AppState
     let controller: MuesliController
+    /// The dashboard sidebar the Command-K panel offers to show or hide. Absent outside the
+    /// dashboard, so a page drawn on its own lists no sidebar row.
+    @Environment(DashboardSidebarPresentation.self) private var dashboardSidebar: DashboardSidebarPresentation?
 
     @Environment(\.meetingsListOpenPanel) private var openPanelOnAppear
     @Environment(\.muesliPresetSearch) private var presetSearch
@@ -1033,7 +1036,7 @@ struct DictionaryView: View {
         return [
             MuesliActionSection(id: "screen", title: "Dictionary", actions: main),
             MuesliActionSection(id: "dictionary-files", actions: files),
-        ]
+        ] + DashboardSidebarCommand.panelSections(dashboardSidebar)
     }
 
     private var clearFiltersAction: MuesliAction {

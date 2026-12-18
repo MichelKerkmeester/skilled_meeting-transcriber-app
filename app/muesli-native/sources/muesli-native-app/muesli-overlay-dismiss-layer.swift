@@ -19,6 +19,16 @@ enum MuesliOverlayDismissGeometry {
     static func isOutside(point: CGPoint, protectedFrame: CGRect) -> Bool {
         !protectedFrame.contains(point)
     }
+
+    /// Whether a text input should take Escape before the overlay does. A composition in
+    /// progress cancels first, and a text field being edited inside the overlay cancels its
+    /// edit first, as the innermost layer owns Escape. A text input outside the overlay never
+    /// holds Escape back, because the overlay is the top layer there.
+    static func textInputTakesEscape(isComposing: Bool, editorCenter: CGPoint?, protectedFrame: CGRect) -> Bool {
+        if isComposing { return true }
+        guard let editorCenter else { return false }
+        return protectedFrame.contains(editorCenter)
+    }
 }
 
 // MARK: - 3. DISMISS LAYER
@@ -125,9 +135,24 @@ final class OverlayDismissView: NSView {
 
     private func handleKey(_ event: NSEvent) -> Bool {
         guard isActive, triggers.contains(.escape), let window, event.window === window,
-              window.attachedSheet == nil, event.keyCode == 53 else { return false }
+              window.attachedSheet == nil, event.keyCode == 53,
+              !textInputTakesEscape(in: window) else { return false }
         onDismiss(.escape)
         return true
+    }
+
+    private func textInputTakesEscape(in window: NSWindow) -> Bool {
+        guard let editor = window.firstResponder as? NSTextView else { return false }
+        var center: CGPoint?
+        if editor.isFieldEditor {
+            let rect = convert(editor.bounds, from: editor)
+            center = CGPoint(x: rect.midX, y: rect.midY)
+        }
+        return MuesliOverlayDismissGeometry.textInputTakesEscape(
+            isComposing: editor.hasMarkedText(),
+            editorCenter: center,
+            protectedFrame: protectedFrame(bounds.size)
+        )
     }
 
     func removeMonitor() {

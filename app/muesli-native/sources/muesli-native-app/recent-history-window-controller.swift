@@ -75,6 +75,10 @@ final class RecentHistoryWindowController: NSObject, NSWindowDelegate {
     private var window: NSWindow?
     private var keyMonitor: Any?
     private var presentationReadiness = DashboardPresentationReadiness<ReadyAction>()
+    /// The dashboard sidebar's one presentation model. The window owns it, so the View menu
+    /// command and the window's own toggle buttons change the same state, and it lasts as long
+    /// as the window does.
+    let sidebarPresentation = DashboardSidebarPresentation()
 
     var presentationWindow: NSWindow? {
         window
@@ -222,7 +226,8 @@ final class RecentHistoryWindowController: NSObject, NSWindowDelegate {
 
         let rootView = DashboardRootView(
             appState: controller.appState,
-            controller: controller
+            controller: controller,
+            sidebarPresentation: sidebarPresentation
         )
         window.contentView = NSHostingView(rootView: rootView)
 

@@ -30,6 +30,9 @@ struct ModelDownloadGenerationState: Equatable {
 struct ModelsView: View {
     let appState: AppState
     let controller: MuesliController
+    /// The dashboard sidebar the Command-K panel offers to show or hide. Absent outside the
+    /// dashboard, so a page drawn on its own lists no sidebar row.
+    @Environment(DashboardSidebarPresentation.self) private var dashboardSidebar: DashboardSidebarPresentation?
 
     private var nemotron35UpdateAvailable: Bool {
         get { appState.modelLibrary.nemotron35UpdateAvailable }
@@ -805,6 +808,7 @@ struct ModelsView: View {
             sections.append(MuesliActionSection(id: "model", title: entry.title, actions: entryActions(entry)))
         }
         sections.append(MuesliActionSection(id: "screen", title: "Models", actions: screenActions()))
+        sections.append(contentsOf: DashboardSidebarCommand.panelSections(dashboardSidebar))
         return sections
     }
 

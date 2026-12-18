@@ -7313,6 +7313,24 @@ public final class MuesliController: NSObject {
         }
     }
 
+    /// The dashboard window's sidebar model, once the window exists.
+    var dashboardSidebarPresentation: DashboardSidebarPresentation? {
+        historyWindowController?.sidebarPresentation
+    }
+
+    /// The sidebar model the View menu command acts on: only while the dashboard is the key
+    /// window, so the shortcut never changes a sidebar behind Settings or another window.
+    var keyDashboardSidebarPresentation: DashboardSidebarPresentation? {
+        guard let window = historyWindowController?.presentationWindow, window.isKeyWindow,
+              window.attachedSheet == nil else { return nil }
+        return dashboardSidebarPresentation
+    }
+
+    func toggleDashboardSidebar() {
+        guard let presentation = keyDashboardSidebarPresentation else { return }
+        DashboardSidebarCommand.perform(presentation)
+    }
+
     @objc func checkForUpdates() {
         updateFocusRecovery.cancel()
         // NSMenu may restore the dashboard's key window as tracking ends.

@@ -100,6 +100,17 @@ struct MuesliShortcut: Hashable, Sendable {
         return false
     }
 
+    /// The AppKit flags of these modifiers, for a menu item that owns the shortcut. The inverse
+    /// of `modifiers(from:)`.
+    var eventModifierFlags: NSEvent.ModifierFlags {
+        var flags: NSEvent.ModifierFlags = []
+        if modifiers.contains(.command) { flags.insert(.command) }
+        if modifiers.contains(.shift) { flags.insert(.shift) }
+        if modifiers.contains(.option) { flags.insert(.option) }
+        if modifiers.contains(.control) { flags.insert(.control) }
+        return flags
+    }
+
     static func modifiers(from flags: NSEvent.ModifierFlags) -> Modifiers {
         var modifiers: Modifiers = []
         if flags.contains(.command) { modifiers.insert(.command) }

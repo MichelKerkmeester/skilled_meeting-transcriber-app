@@ -16,6 +16,9 @@ import AVFoundation
 struct ActivityFeedView: View {
     let appState: AppState
     let controller: MuesliController
+    /// The dashboard sidebar the Command-K panel offers to show or hide. Absent outside the
+    /// dashboard, so a page drawn on its own lists no sidebar row.
+    @Environment(DashboardSidebarPresentation.self) private var dashboardSidebar: DashboardSidebarPresentation?
     /// Shared with the dashboard, which draws the bottom edge of the list.
     var chrome = MeetingsListChrome()
     /// The Meetings search text, so a query survives a switch between meetings and activity.
@@ -366,6 +369,7 @@ struct ActivityFeedView: View {
                                                                       onOpen: { open(entry) })))
         }
         sections.append(MuesliActionSection(id: "screen", title: "Activity", actions: screenActions()))
+        sections.append(contentsOf: DashboardSidebarCommand.panelSections(dashboardSidebar))
         return sections
     }
 
