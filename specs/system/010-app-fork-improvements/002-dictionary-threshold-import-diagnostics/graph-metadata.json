@@ -37,7 +37,7 @@
       "durable"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "in_progress",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -45,13 +45,10 @@
       "acceptance-criteria.md",
       "goal.md",
       "implementation-summary.md",
-      "muesli-app/fork/README.md",
       "scripts/fork.sh",
       "references/history-and-open-items.md",
-      "scratch/baseline.txt",
-      "scripts/file_new_meeting.py",
-      "scratch/install-A.txt",
-      "scratch/user-check.txt"
+      "app/muesli-native/tests/muesli-tests/dictionary-file-operations-tests.swift",
+      "scripts/file_new_meeting.py"
     ],
     "entities": [
       {
@@ -91,12 +88,6 @@
         "source": "derived"
       },
       {
-        "name": "README.md",
-        "kind": "doc",
-        "path": "muesli-app/fork/README.md",
-        "source": "derived"
-      },
-      {
         "name": "fork.sh",
         "kind": "script",
         "path": "scripts/fork.sh",
@@ -109,27 +100,15 @@
         "source": "derived"
       },
       {
-        "name": "baseline.txt",
+        "name": "dictionary-file-operations-tests.swift",
         "kind": "file",
-        "path": "scratch/baseline.txt",
+        "path": "app/muesli-native/tests/muesli-tests/dictionary-file-operations-tests.swift",
         "source": "derived"
       },
       {
         "name": "file_new_meeting.py",
         "kind": "file",
         "path": "scripts/file_new_meeting.py",
-        "source": "derived"
-      },
-      {
-        "name": "install-A.txt",
-        "kind": "file",
-        "path": "scratch/install-A.txt",
-        "source": "derived"
-      },
-      {
-        "name": "user-check.txt",
-        "kind": "file",
-        "path": "scratch/user-check.txt",
         "source": "derived"
       },
       {
@@ -197,11 +176,29 @@
         "kind": "proper_noun",
         "path": "plan.md",
         "source": "derived"
+      },
+      {
+        "name": "Key Components",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Format",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Notation",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "The threshold editor allows 0.70 to 0.99 (`DictionaryView.swift:518`) and labels the slider end 99% (`DictionaryView.swift:589-593`), while `CustomWord` clamps every value to 0.95 (`CustomWordMatcher.swift:44-46`)",
     "created_at": "2026-12-05T11:11:19Z",
-    "last_save_at": "2026-12-14T19:59:14.295Z",
+    "last_save_at": "2026-12-18T20:18:27.017Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -212,14 +209,15 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:1abb1c425990e02e1465914f18f1a046afd3a38b59ab6604c4713da4380742d9",
+    "source_fingerprint": "sha256:425396f167df00f4b0afae3517b33a41a696fdbe81c8bee1163095ea1fcbba5f",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "b530f006c686a18920d984078ae7de46dcfe02fcb6056f075443d07f8dd864ed",
+      "spec.md": "7a3ecd34bd2f2557920fbe97a495a93d1928b70984e02be4fa494bc354fa7a98",
       "plan.md": "dddffa071bc3fc722597dc5583cfc9974569147c7ae67113adce226e9c2e0cc9",
-      "tasks.md": "e832cb3d5fb943ea76dce64f534aba1fcd8339bcb993e007a97935ebc495f779",
-      "implementation-summary.md": "0800b2cf0dce7c60409320fce1b65fc20a79a0582a96975d20872778d4dc2d89"
+      "tasks.md": "f544fe7ee2bc0bb6126269aa9aad10ad13aa6589894a8ca8008cd7b77e265349",
+      "implementation-summary.md": "985a55de840c0893ddb735045c477df1672cce27aea6661ecf7c411d575ce80f"
     },
+    "last_active_child_id": null,
     "last_active_at": null
   }
 }

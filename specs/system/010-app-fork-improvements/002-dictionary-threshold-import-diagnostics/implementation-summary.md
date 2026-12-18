@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary"
-description: "Code and gate done on 2026-12-05. Install point A, the in-app check and the commit stay open."
+description: "Code and gate done on 2026-12-05, the empty-import message test added and the records closed on 2026-12-18 in the fixA lane. Install point A, the in-app check and the commit go-ahead stay with the operator."
 trigger_phrases:
   - "dictionary threshold import diagnostics implementation summary"
 importance_tier: "normal"
@@ -8,10 +8,10 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/002-dictionary-threshold-import-diagnostics"
-    last_updated_at: "2026-12-05T11:31:22Z"
-    last_updated_by: "generate-context"
-    recent_action: "Implemented patch 0004 through vibe deepseek-flash, gate and build green"
-    next_safe_action: "Operator installs at point A and checks the app"
+    last_updated_at: "2026-12-18T20:00:00Z"
+    last_updated_by: "fixa-lane"
+    recent_action: "Closed in the fixA lane on 2026-12-18"
+    next_safe_action: "Operator: install, in-app check, commit go-ahead"
     packet_purpose: "Purpose: The slider, the text field and the model share one threshold range, and an import says how many thresholds it adjusted and why a file could not be read."
     blockers: []
     key_files:
@@ -30,7 +30,7 @@ _memory:
       savedAt: "2026-12-05T11:31:22Z"
       locatorKind: "transcript_path"
       version: 1
-    completion_pct: 0
+    completion_pct: 90
     open_questions: []
     answered_questions: []
 ---
@@ -48,7 +48,8 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 002-dictionary-threshold-import-diagnostics |
-| **Completed** | Code and gate done on 2026-12-05. T019, T020 and T023 stay open |
+| **Status** | Closed for implementation on 2026-12-18 in the fixA lane. Install point A, the in-app check and the commit and push go-ahead deferred to the operator |
+| **Completed** | Code and gate done on 2026-12-05, the empty-import test added on 2026-12-18 in the fixA lane. T019, T020 and T023 stay open with the operator |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -119,6 +120,12 @@ Edited in the authoring clone through six `cli-mistral-vibe` dispatches (`deepse
 | Read-only review by a DeepSeek flash max dispatch | `COMMENTED`, no P0 and no P1. Five P2 notes. Two were fixed afterwards (null threshold, singular wording with a tighter test) and three stay, see Known Limitations. The two new tests failed on the first patch (the plural test already passed) and pass now |
 | Strict validation of this folder | `RESULT: PASSED`, Errors 0 and Warnings 0, after `repair-derived.cjs --apply` |
 <!-- /ANCHOR:verification -->
+
+---
+
+## Closed in the fixA lane (2026-12-18)
+
+The one open test item from the audit of this packet was closed in the fixA lane. The empty-import edge case of `spec.md` had no test: `importReportsAnEmptyDictionary` in `app/muesli-native/tests/muesli-tests/dictionary-file-operations-tests.swift` now imports a `DecodeResult` with no words and asserts the exact message `The selected dictionary did not contain any entries.` and that the stored word list is unchanged, because a fresh `AppConfig` carries its built-in word and an empty import must add nothing rather than empty the dictionary. The test passed in the fixA gate run of 2026-12-18, and the strict validation of this folder prints `RESULT: PASSED` after `repair-derived.cjs --apply` refreshed the derived metadata.
 
 ---
 

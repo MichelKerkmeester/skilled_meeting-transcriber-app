@@ -101,6 +101,19 @@ struct DictionaryFileOperationsTests {
         #expect(controller.appState.dictionaryFileMessage?.contains("Adjusted 10 threshold to") == false)
     }
 
+    @Test("an empty import reports that the dictionary held no entries")
+    func importReportsAnEmptyDictionary() async throws {
+        let (controller, root) = try fixture()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let baseline = controller.config.customWords.map(\.word)
+        let task = try #require(controller.importDictionary(from: root.appendingPathComponent("input.json")) { _ in
+            CustomWordDictionaryCodec.DecodeResult(words: [], adjustedThresholdCount: 0)
+        })
+        await task.value
+        #expect(controller.appState.dictionaryFileMessage == "The selected dictionary did not contain any entries.")
+        #expect(controller.config.customWords.map(\.word) == baseline)
+    }
+
     @Test("an import that cannot be saved is reported as unsaved")
     func importReportsAFailedSave() async throws {
         let (controller, root) = try fixture()

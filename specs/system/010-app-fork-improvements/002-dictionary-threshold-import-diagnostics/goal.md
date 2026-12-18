@@ -11,17 +11,17 @@ contextType: "planning"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/002-dictionary-threshold-import-diagnostics"
-    last_updated_at: "2026-12-05T15:30:00Z"
-    last_updated_by: "scaffold"
-    recent_action: "Amended the durable directive"
-    next_safe_action: "Execute against the completion criteria"
+    last_updated_at: "2026-12-18T20:00:00Z"
+    last_updated_by: "fixa-lane"
+    recent_action: "Closed in the fixA lane on 2026-12-18"
+    next_safe_action: "Operator: install, in-app check, commit go-ahead"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "create-goal-2026-12-05"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 90
     open_questions: []
     answered_questions: []
 ---
@@ -63,8 +63,8 @@ Frozen choices. Changing one is an amendment.
 - [x] Tests `decodeReportsNotJSON`, `decodeReportsWrongShape` and `decodeReportsEntryIndex` pass: three different messages, and a file whose third entry has no `word` names entry 3
 - [x] Test `importReportsAdjustedThresholds` passes: importing a file with one threshold of 0.99 reports that 1 threshold was adjusted to the 70 to 95 percent range
 - [x] `grep -c 'TranscribeCommand.swift' muesli-app/fork/patches/0004-dictionary-threshold-and-import-diagnostics.patch` prints 0 and `bash scripts/fork.sh build` ends with its `ok` line
-- [ ] Install point A is reached once the operator has quit Muesli: `bash scripts/fork.sh install` prints `Installed. Backups:` and a `To undo:` line, saved in `scratch/install-A.txt`
-- [ ] After the operator's go-ahead for this phase, `git status --short -- muesli-app scripts/fork.sh` prints nothing and `git log @{u} --oneline -- muesli-app/fork/patches/0004-dictionary-threshold-and-import-diagnostics.patch | wc -l` prints 1 or more
+- [ ] Install point A is reached once the operator has quit Muesli: `bash scripts/fork.sh install` prints `Installed. Backups:` and a `To undo:` line, saved in `scratch/install-A.txt`. Deferred to the operator: no agent runs the install
+- [ ] After the operator's go-ahead for this phase, `git status --short -- muesli-app scripts/fork.sh` prints nothing and `git log @{u} --oneline -- muesli-app/fork/patches/0004-dictionary-threshold-and-import-diagnostics.patch | wc -l` prints 1 or more. Deferred to the operator: the commit and push need the operator's go-ahead, and the patch path in the check is retired with the patch folder (014-fork-model-switch)
 <!-- /ANCHOR:completion -->
 
 ---
