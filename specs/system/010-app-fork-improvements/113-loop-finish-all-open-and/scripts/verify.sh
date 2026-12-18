@@ -52,10 +52,15 @@ landed() { [ -n "$(spec_commit "$1")" ] || fail "no commit with Spec trailer for
 # none, and their gate then binds no packet commit because the gate tests no record.
 code_commit() {
   local d rel c; d=$(folder "$1"); [ -n "$d" ] || return 1; rel=${d#specs/}
-  local args=("--grep=^Spec: $rel\$")
-  [ "${1#*/}" != "$1" ] && { local p; p=$(folder "${1%%/*}"); args+=("--grep=^Spec: ${p#specs/}\$"); }
-  for c in $(git log --format=%H "${args[@]}" HEAD); do
-    git show --name-only --format= "$c" | grep -qv '^specs/' && { echo "$c"; return 0; }
+  # A child phase binds to its own trailer first and falls back to the parent's trailer only
+  # when no commit names the child.
+  local pats=("^Spec: $rel\$")
+  [ "${1#*/}" != "$1" ] && { local p; p=$(folder "${1%%/*}"); pats+=("^Spec: ${p#specs/}\$"); }
+  for pat in "${pats[@]}"; do
+    local cs; cs=$(git log --format=%H --grep="$pat" HEAD)
+    [ -n "$cs" ] || continue
+    for c in $cs; do git show --name-only --format= "$c" | grep -qv '^specs/' && { echo "$c"; return 0; }; done
+    return 0
   done
   return 0
 }
@@ -69,6 +74,9 @@ gated() {
   grep -q 'build exit=0' "$b" || fail "build $tag did not pass"
   grep -q 'gate exit=0' "$g" || fail "gate $tag did not pass"
   local h; h=$(head -1 "$b" | sed -E 's/^head=([0-9a-f]+).*/\1/')
+  local gh; gh=$(grep -m1 -E '^head: [0-9a-f]+' "$g" | sed -E 's/^head: ([0-9a-f]+).*/\1/')
+  [ -n "$h" ] && [ -n "$gh" ] || fail "build or gate log for $tag carries no head line"
+  [ "$(git rev-parse "$h" 2>/dev/null)" = "$(git rev-parse "$gh" 2>/dev/null)" ] || fail "gate $tag ran at $gh, build at $h"
   git merge-base --is-ancestor "$h" HEAD || fail "gate head $h is not on HEAD"
   if [ "${exact:-0}" = 1 ]; then
     [ "$(git rev-parse "$h")" = "$(git rev-parse HEAD)" ] || fail "gate $tag ran at $h, not at HEAD"
