@@ -190,9 +190,10 @@ struct MeetingListItemView: View {
 
     @ViewBuilder
     private var folderMenuButton: some View {
-        Button {
-            showFolderPopover.toggle()
-        } label: {
+        MuesliMenuTrigger(itemID: "meeting-row.folder.\(record.id)",
+                          title: "Move \(record.title) to folder",
+                          sections: folderRowSections(), keepsSectionTitles: true,
+                          help: "Move to folder", variant: .list, kind: .quiet) {
             MuesliIcon((record.folderID != nil) ? .folderSimple : .folderSimplePlus, size: MuesliTheme.glyphSmall, weight: (record.folderID != nil) ? .state : .line)
                 .foregroundStyle(
                     record.folderID != nil
@@ -201,38 +202,7 @@ struct MeetingListItemView: View {
                 )
                 .frame(width: rem(28), height: rem(28))
         }
-        .buttonStyle(.muesli(.quiet))
-        .help("Move to folder")
-        .accessibilityLabel("Move \(record.title) to folder")
-        .popover(isPresented: $showFolderPopover, arrowEdge: .leading) {
-            VStack(alignment: .leading, spacing: 0) {
-                folderPopoverRow(icon: "tray", label: "Unfiled", isActive: record.folderID == nil) {
-                    onMove(nil)
-                    showFolderPopover = false
-                }
-                Divider().padding(.vertical, rem(4))
-                ForEach(folders) { folder in
-                    let hasChildren = folderIDsWithChildren.contains(folder.id)
-                    folderPopoverRow(
-                        icon: hasChildren ? "folder.fill" : "folder",
-                        label: folderBreadcrumb(folder),
-                        isActive: record.folderID == folder.id
-                    ) {
-                        onMove(folder.id)
-                        showFolderPopover = false
-                    }
-                }
-                if onCreateFolderAndMove != nil {
-                    Divider().padding(.vertical, rem(4))
-                    folderPopoverRow(icon: "folder.badge.plus", label: "New Folder...") {
-                        showFolderPopover = false
-                        newFolderName = ""
-                        showNewFolderPrompt = true
-                    }
-                }
-            }
-            .padding(rem(8))
-        }
+        .fixedSize()
         .alert("New Folder", isPresented: $showNewFolderPrompt) {
             TextField("Folder name", text: $newFolderName)
             Button("Create") {
@@ -247,25 +217,14 @@ struct MeetingListItemView: View {
         }
     }
 
-    @ViewBuilder
-    private func folderPopoverRow(icon: String, label: String, isActive: Bool = false, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            HStack(spacing: rem(8)) {
-                MuesliStoredIcon(symbol: icon, size: MuesliTheme.glyphSmall)
-                    .frame(width: rem(16))
-                Text(label)
-                    .font(MuesliTheme.callout())
-                Spacer()
-                if isActive {
-                    MuesliIcon(.check, size: MuesliTheme.glyphSmall)
-                        .foregroundStyle(MuesliTheme.accentText)
-                }
-            }
-            .padding(.horizontal, rem(8))
-            .padding(.vertical, rem(6))
-        }
-        .buttonStyle(.muesli(.quiet))
-        .accessibilityAddTraits(isActive ? .isSelected : [])
+    private func folderRowSections() -> [MuesliActionSection] {
+        MuesliFolderSections.sections(idPrefix: "meeting-row-folder", folders: folders,
+                                      selected: record.folderID, onPick: { folderID, _ in
+            onMove(folderID)
+        }, onNewFolder: onCreateFolderAndMove == nil ? nil : {
+            newFolderName = ""
+            showNewFolderPrompt = true
+        })
     }
 
     @ViewBuilder

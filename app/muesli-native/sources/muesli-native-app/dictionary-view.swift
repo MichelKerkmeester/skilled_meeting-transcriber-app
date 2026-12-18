@@ -48,6 +48,7 @@ struct DictionaryView: View {
     @State private var toastGeneration = 0
     @State private var tagEditorTarget: UUID?
     @State private var isAddingTagToMarked = false
+    @State private var bulkTagAnchor = MuesliMenuAnchorModel()
     @State private var deleteTargets: Set<UUID> = []
     @State private var isShowingAccessibilityPrompt = false
     @State private var suggestionLimit = DictionaryListLogic.suggestionPageSize
@@ -1078,17 +1079,12 @@ struct DictionaryView: View {
             }
             bulkButton("Actions", shortcut: DictionaryShortcuts.actions, ink: MuesliTheme.textTertiary, action: togglePanel)
         }
-        .popover(isPresented: $isAddingTagToMarked, arrowEdge: .top) {
-            DictionaryTagEditor(
-                tags: [],
-                allTags: state.tagCounts.map(\.tag),
-                onAdd: { tag in
-                    controller.addTag(tag, toCustomWords: state.marked)
-                    isAddingTagToMarked = false
-                },
-                onRemove: { _ in }
-            )
-        }
+        // On the bar rather than the Add tag button, so Command-K's Add tag opens it on a
+        // narrow window too, where the button is hidden.
+        .muesliTagPicker(isPresented: $isAddingTagToMarked, anchor: bulkTagAnchor, tags: [],
+                         allTags: state.tagCounts.map(\.tag),
+                         onAdd: { tag in controller.addTag(tag, toCustomWords: state.marked) },
+                         onRemove: { _ in })
         .padding(.leading, rem(12))
         .padding(.trailing, rem(6))
         .frame(height: rem(MuesliActionBar.height))
@@ -1245,6 +1241,7 @@ struct DictionaryTableRow: View {
     let onMore: () -> Void
     let onAddTag: (String) -> Void
     let onRemoveTag: (String) -> Void
+    @State private var tagAnchor = MuesliMenuAnchorModel()
 
     private func cell(_ column: DictionarySortKey) -> DictionaryCell {
         DictionaryCell(row: word.id, column: column)
@@ -1339,9 +1336,8 @@ struct DictionaryTableRow: View {
             )
         case .tags:
             DictionaryTagsCell(tags: word.tags, showsAdd: isHovered || isSelected, onAdd: onTags)
-                .popover(isPresented: $isTagEditorPresented, arrowEdge: .bottom) {
-                    DictionaryTagEditor(tags: word.tags, allTags: allTags, onAdd: onAddTag, onRemove: onRemoveTag)
-                }
+                .muesliTagPicker(isPresented: $isTagEditorPresented, anchor: tagAnchor, tags: word.tags,
+                                 allTags: allTags, onAdd: onAddTag, onRemove: onRemoveTag)
         case .addedAt:
             Text(DictionaryTable.addedLabel(word.addedAt))
                 .font(MuesliTheme.metadata())

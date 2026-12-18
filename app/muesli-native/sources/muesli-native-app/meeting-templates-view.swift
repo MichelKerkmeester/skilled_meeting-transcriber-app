@@ -447,6 +447,7 @@ struct TemplatesPage: View {
     @State private var narrowShowsDetail = false
     @State private var panel = MuesliActionPanelState()
     @State private var showIconPicker = false
+    @State private var iconAnchor = MuesliMenuAnchorModel()
     /// Set when the operator chose to keep an instruction-only template, which hides the
     /// heading helper until another template is opened.
     @State private var keepsInstructionsOnly = false
@@ -1172,17 +1173,31 @@ struct TemplatesPage: View {
     /// choice sits where the icon shows rather than behind a disclosure under the form.
     private func iconButton(current: MeetingTemplatesPageLogic.Draft) -> some View {
         Button {
-            showIconPicker.toggle()
+            showIconPicker = true
         } label: {
             MuesliStoredIcon(symbol: current.icon, size: MuesliTheme.glyphLarge)
                 .foregroundStyle(MuesliTheme.accentText)
                 .frame(width: rem(36), height: rem(36))
         }
         .buttonStyle(.muesli(.raised))
+        .background(MuesliMenuAnchorReader(model: iconAnchor).frame(width: 0, height: 0).accessibilityHidden(true))
         .help("Choose an icon")
         .accessibilityLabel("Icon, \(selectedIconLabel(current.icon))")
         .accessibilityHint("Opens the icon picker")
-        .popover(isPresented: $showIconPicker, arrowEdge: .bottom) {
+        .onChange(of: showIconPicker) { _, show in
+            if show {
+                presentIconPicker()
+            } else {
+                MuesliCustomPanelHost.shared.close(notify: false)
+            }
+        }
+    }
+
+    /// The icon grid on the floating Menu panel surface, below the icon button.
+    private func presentIconPicker() {
+        MuesliCustomPanelHost.shared.present(width: 280, anchor: .list(trigger: iconAnchor.screenFrame),
+                                             parent: iconAnchor.window,
+                                             onDismiss: { showIconPicker = false }) {
             VStack(alignment: .leading, spacing: MuesliTheme.spacing8) {
                 MuesliPopoverTitle(title: "Icon", detail: selectedIconLabel(draftBinding.wrappedValue.icon))
                 iconPicker(draftBinding.icon)

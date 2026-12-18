@@ -461,11 +461,12 @@ struct MeetingChatView: View {
                 MuesliIcon(.sidebarSimple, size: MuesliTheme.glyphMedium)
             }
         } else {
-            ChatHeaderIconButton(help: ChatPopoverCopy.historyLabel, accessibilityLabel: ChatPopoverCopy.historyLabel,
-                                 action: { showHistory.toggle() }) {
+            MuesliMenuTrigger(itemID: "chat.history." + surfaceID, title: ChatPopoverCopy.historyLabel,
+                              sections: historySections, keepsSectionTitles: true,
+                              placeholder: "Search chats…", width: 280, help: ChatPopoverCopy.historyLabel,
+                              variant: .listWithField) {
                 MuesliIcon(.clock, size: MuesliTheme.glyphMedium)
             }
-            .popover(isPresented: $showHistory) { history.frame(width: rem(280), height: rem(340)) }
         }
     }
 
@@ -593,6 +594,23 @@ struct MeetingChatView: View {
         coordinator.prepareContextualDraft(scope: suggestedScope)
         if surface == .panel { expanded = false }
         focusComposer()
+    }
+
+    /// The compact chat's history page: conversations newest first, the current one marked,
+    /// filtered by the field and showing a pending change in place of the date.
+    private var historySections: [MuesliActionSection] {
+        let sessions = coordinator.sessions.sorted { $0.updatedAt > $1.updatedAt }
+        return [MuesliActionSection(id: "chat-history", actions: sessions.map { session in
+            let pending = coordinator.pendingChatMutations[session.id]
+            return MuesliAction(id: "chat-session-\(session.id.uuidString)", title: session.title,
+                                symbol: "bubble.left", isEnabled: pending == nil,
+                                subtitle: pending.map(Self.pendingLabel)
+                                    ?? session.updatedAt.formatted(.dateTime.month(.abbreviated).day()),
+                                mark: coordinator.selectedSessionID == session.id ? .on : .off) {
+                coordinator.selectChat(id: session.id)
+                expanded = true
+            }
+        }, kind: .radio)]
     }
 
     private var history: some View {

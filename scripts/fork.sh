@@ -361,6 +361,7 @@ readonly TEST_FILTERS=(
   SettingsDefinitionOrderTests
   ExportFormatTests
   DateFieldCalendarTests
+  FolderSectionsTests
 )
 
 run_checkers() {
