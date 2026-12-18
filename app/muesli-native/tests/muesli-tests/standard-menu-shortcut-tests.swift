@@ -15,6 +15,36 @@ struct StandardMenuShortcutTests {
         #expect(menus.mainMenu.items.contains { $0.submenu === menus.windowMenu })
     }
 
+    @Test("The App menu opens with About, puts Settings in its own group, then Services, Hide and Quit")
+    func appMenuOrder() throws {
+        _ = NSApplication.shared
+        let appMenu = try requiredMenu(standardMainMenu().items.first?.submenu, message: "Missing app menu")
+        let titles = appMenu.items.map { $0.isSeparatorItem ? "-" : $0.title }
+        #expect(titles == [
+            "About \(AppIdentity.displayName)",
+            "What's New in \(AppIdentity.displayName)",
+            "Check for Updates…",
+            "-",
+            "Settings…",
+            "-",
+            "Services",
+            "-",
+            "Hide \(AppIdentity.displayName)",
+            "Hide Others",
+            "Show All",
+            "-",
+            "Quit \(AppIdentity.displayName)",
+        ])
+        let about = try requiredItem(appMenu.item(withTitle: "About \(AppIdentity.displayName)"), message: "Missing About")
+        #expect(about.action == #selector(AppDelegate.showAbout(_:)))
+        let services = try requiredItem(appMenu.item(withTitle: "Services"), message: "Missing Services")
+        #expect(services.submenu != nil)
+        #expect(services.submenu === NSApp.servicesMenu)
+        let settings = try requiredItem(appMenu.item(withTitle: "Settings…"), message: "Missing Settings")
+        #expect(settings.keyEquivalent == ",")
+        #expect(appMenu.items[appMenu.index(of: settings) - 1].isSeparatorItem)
+    }
+
     @Test("app menu exposes standard hide commands")
     func appMenuExposesStandardHideCommands() throws {
         let appMenu = try requiredMenu(standardMainMenu().items.first?.submenu, message: "Missing app menu")

@@ -157,6 +157,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, 
         controller?.openSettingsTab()
     }
 
+    @objc func showAbout(_ sender: Any?) {
+        controller?.openSettings(.about)
+    }
+
     @objc func focusSearch(_ sender: Any?) {
         controller?.focusSearchField()
     }
@@ -282,13 +286,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, 
 
         let appMenuItem = NSMenuItem()
         let appMenu = NSMenu()
-        let settingsItem = NSMenuItem(
-            title: "Settings…",
-            action: #selector(AppDelegate.openPreferences(_:)),
-            keyEquivalent: ","
+        let aboutItem = NSMenuItem(
+            title: "About \(AppIdentity.displayName)",
+            action: #selector(AppDelegate.showAbout(_:)),
+            keyEquivalent: ""
         )
-        settingsItem.target = self
-        appMenu.addItem(settingsItem)
+        aboutItem.target = self
+        appMenu.addItem(aboutItem)
         let whatsNewItem = NSMenuItem(
             title: "What's New in \(AppIdentity.displayName)",
             action: #selector(AppDelegate.showWhatsNew(_:)),
@@ -303,6 +307,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, 
         )
         updatesItem.target = self
         appMenu.addItem(updatesItem)
+        appMenu.addItem(.separator())
+        let settingsItem = NSMenuItem(
+            title: "Settings…",
+            action: #selector(AppDelegate.openPreferences(_:)),
+            keyEquivalent: ","
+        )
+        settingsItem.target = self
+        appMenu.addItem(settingsItem)
+        appMenu.addItem(.separator())
+        let servicesMenu = NSMenu(title: "Services")
+        NSApplication.shared.servicesMenu = servicesMenu
+        let servicesItem = NSMenuItem(title: "Services", action: nil, keyEquivalent: "")
+        servicesItem.submenu = servicesMenu
+        appMenu.addItem(servicesItem)
         appMenu.addItem(.separator())
         appMenu.addItem(
             withTitle: "Hide \(AppIdentity.displayName)",
