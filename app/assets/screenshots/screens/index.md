@@ -12,15 +12,15 @@ version: 1.0.0.0
 
 # Skilled Transcriber screen captures
 
-Head: f9ddb27aa06ed68763c96c0b7ff7955c2625a193
+Head: bde788ef17f4e049be42cc389540c594f0faf5b9
 tree: that commit as committed, built in the test host, with nothing uncommitted beside these pictures
 app: Skilled Transcriber 0.1.1.0 (the fork), drawn in the test host at 100 percent zoom, 1x pixels
 installed: not this tree: Skilled Transcriber is not installed yet, and /Applications/Muesli.app is the old upstream-named build
-taken: 2026-12-18. The 22 pictures this change moves come from one run from 11:42 to 11:53 UTC, and the other 194 from the 07:18 UTC run, which this change leaves as they were apart from sub-visible rendering noise and the live clock in the chat window
+taken: 2026-12-18, one run from 10:08 to 10:22 UTC, with 211 pictures kept from the earlier run where the new run differed only by antialiasing, the clock or a doubled backing scale
 font: Inter, bundled with the app; Phosphor icons for glyphs
 window: skipped
 
-This set shows the tree named above, with the one Dark appearance styled from the Raycast Style Reference in `app/design-system/styles/`. That tree is not installed yet. It holds 177 screen states, each drawn with the window in the dark appearance, the only one Skilled Transcriber has. The [contact sheet](./contact-sheet.html) shows every published picture on one page, the screens and the components.
+This set shows the tree named above, with the one Dark appearance styled from the Raycast Style Reference in `app/design-system/styles/`. That tree is not installed yet. It holds 178 screen states, each drawn with the window in the dark appearance, the only one Skilled Transcriber has. The [contact sheet](./contact-sheet.html) shows every published picture on one page, the screens and the components.
 
 Every picture is drawn from code by the render suite `ScreenshotReferenceRenderTests`, in `app/muesli-native/tests/muesli-tests/screenshot-reference-render-tests.swift`. It hosts each view in a borderless window with the theme's appearance, over a temporary store and config seeded with invented meetings, people, dictations and dictionary words, and keeps the first render that repeats pixel for pixel. No window of the running app was captured, so no real meeting, person or setting appears. The suite refuses to run while the home folder is the real one, so a view that scans the home folder reads an empty temporary home instead. It is off in the normal gate and runs only with `MUESLI_SCREENSHOT_RENDER=1`.
 
@@ -154,7 +154,6 @@ A picture marked moving in the table never drew the same pixels twice in a row, 
 | 26e-settings-window-zoom | Settings window at 125 percent zoom, the window and its tabs grown with the main window's zoom | 1175x800 | - | [dark](./dark/26e-settings-window-zoom.png) |
 | 27-settings-dictation | Settings window, Dictations tab | 940x640 | - | [dark](./dark/27-settings-dictation.png) |
 | 27-settings-dictation-full | Settings window, Dictations tab, the whole page | 940x980 | - | [dark](./dark/27-settings-dictation-full.png) |
-| 27b-settings-dictation-provider-menu | Settings window, Dictations tab, with the Provider pop-up button opened as the app's own Menu panel: the chosen row over the trigger with its title lined up, the mark column on the chosen row, and the pop-ups of the column sharing one width | 940x640 | - | [dark](./dark/27b-settings-dictation-provider-menu.png) |
 | 28-settings-meetings | Settings window, Meetings tab | 940x640 | - | [dark](./dark/28-settings-meetings.png) |
 | 28-settings-meetings-full | Settings window, Meetings tab, the whole page | 940x2640 | - | [dark](./dark/28-settings-meetings-full.png) |
 | 29-settings-appearance | Settings window, Appearance tab | 940x640 | - | [dark](./dark/29-settings-appearance.png) |
@@ -166,7 +165,7 @@ A picture marked moving in the table never drew the same pixels twice in a row, 
 | 31c-models-update | Models with a cleanup model one build behind: Update in blue, the notice in the pane, Update on Return | 940x640 | - | [dark](./dark/31c-models-update.png) |
 | 31e-models-action-panel | Models with the action panel open for the selected model | 940x640 | - | [dark](./dark/31e-models-action-panel.png) |
 | 31g-models-status-column | Models list with the fixed status column before the glyph: status, logo and name on one line in every section, each name whole, setting values as borderless chips and the size at the right | 940x640 | - | [dark](./dark/31g-models-status-column.png) |
-| 31h-models-language-chip-menu | Models row with the Language chip opened as the app's own Menu panel anchored under it: one radio list of the languages with the current value checked in the mark column | 940x640 | - | [dark](./dark/31h-models-language-chip-menu.png) |
+| 31h-models-language-chip-menu | Models row with the Language chip's one-level menu drawn open under the chip, the current value checked; the live chip opens the same list as a native menu | 940x640 | - | [dark](./dark/31h-models-language-chip-menu.png) |
 | 31i-models-precision-download-pane | Models detail pane for Bodhan Flex: Language, Precision and Output each on their own line in one label column, the Language picker showing its value | 940x640 | - | [dark](./dark/31i-models-precision-download-pane.png) |
 | 31k-models-chip-disabled | Models row for Bodhan Core while its variant downloads: the percent in the status column and the Precision chip disabled in tertiary ink | 940x640 | - | [dark](./dark/31k-models-chip-disabled.png) |
 | 32-models-streaming | Models: every model in one list by category, the first Live meetings model in the pane | 940x640 | - | [dark](./dark/32-models-streaming.png) |
@@ -221,6 +220,8 @@ A picture marked moving in the table never drew the same pixels twice in a row, 
 | context-menu-people | People list with a person row's anchored item menu on its merge page | 1225x800 | - | [dark](./dark/context-menu-people.png) |
 | context-menu-today | Today band with an upcoming card's anchored item menu open below it | 1225x800 | - | [dark](./dark/context-menu-today.png) |
 
+| 01s-sidebar-compact-rail-600 | Meetings list at a 600 point compact width: the sidebar starts as the 68 point icon rail and the detail keeps its room beside it | 600x760 | - | [dark](./dark/01s-sidebar-compact-rail-600.png) |
+| 01t-sidebar-compact-overlay-600 | Meetings list at a 600 point compact width with the sidebar opened as the overlay: the full 196 point sidebar on a raised surface with a shadow, a scrim over the detail and the detail width unchanged | 600x760 | - | [dark](./dark/01t-sidebar-compact-overlay-600.png) |
 ## Not captured
 
 | Surface | Reason |

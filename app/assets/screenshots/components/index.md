@@ -12,11 +12,11 @@ version: 1.0.0.0
 
 # Component reference
 
-Head: f9ddb27aa06ed68763c96c0b7ff7955c2625a193
+Head: bde788ef17f4e049be42cc389540c594f0faf5b9
 tree: that commit as committed, built in the test host, with nothing uncommitted beside these pictures
 app: Skilled Transcriber 0.1.1.0 (the fork), drawn in the test host at 100 percent zoom, 1x pixels
 installed: not this tree: Skilled Transcriber is not installed yet, and /Applications/Muesli.app is the old upstream-named build
-taken: 2026-12-18, the 07:18 UTC run. No component picture moved in the 11:42 to 11:53 UTC run apart from sub-visible rendering noise
+taken: 2026-12-18, one run from 10:08 to 10:22 UTC, with 211 pictures kept from the earlier run where the new run differed only by antialiasing, the clock or a doubled backing scale
 font: Inter, bundled with the app; Phosphor icons for glyphs
 window: skipped
 
