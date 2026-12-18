@@ -198,7 +198,7 @@
         "source": "derived"
       },
       {
-        "name": "Problem Statement The",
+        "name": "Problem Statement Chat",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -210,9 +210,9 @@
         "source": "derived"
       }
     ],
-    "causal_summary": "The chat showed its model as the raw id \"sonnet\" in 11 point gray",
+    "causal_summary": "Chat needs a searchable model picker, per-chat settings and a composer that fits narrow windows",
     "created_at": "2026-12-17T17:00:00Z",
-    "last_save_at": "2026-12-17T16:09:18.966Z",
+    "last_save_at": "2026-12-18T01:49:45.032Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -224,13 +224,13 @@
       "implementation-summary.md",
       "research/research.md"
     ],
-    "source_fingerprint": "sha256:85116a648c10f6f574e30efd65292024ee97ae21f44b0d7baeb19ea0bc04ec2b",
+    "source_fingerprint": "sha256:9b5be3be46e751df9e0c7ceaf5872d264ff98bd9b749452dab093ce7b28acbce",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "cabf8fca7a2d648cc1231028ff43a8c0bd8be14e22e795379882ad9142d642bc",
+      "spec.md": "097e4df869829bbae437ca58bae96ace16f658b19d413b39b52d3f1d471931fe",
       "plan.md": "599b8b6b94b1f7c80f03d429779d956d01b2e207c088741a64b8d506299417da",
       "tasks.md": "e52600fad2935062b78864faf99ed64179968e95fe2a4471cdaa6f90dc0e3a60",
-      "implementation-summary.md": "8b1312a5f5e48212cef4a88d21cf2ae29c744f5a7834c7b3abba3f4a3cc4f7b2",
+      "implementation-summary.md": "2268a85d2c21101085f870ec889e2030535f954727771cccade3a65d537109d2",
       "research/research.md": "a9ba4a583806d6ccc46c654c4bff1e67656d45a344a86f1e819f9a1649e9dab4"
     },
     "last_active_at": null

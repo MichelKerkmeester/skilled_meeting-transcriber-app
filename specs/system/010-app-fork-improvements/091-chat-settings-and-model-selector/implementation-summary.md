@@ -67,6 +67,18 @@ _memory:
 <!-- ANCHOR:what-built -->
 ## What Was Built
 
+### Refinement on r091
+
+The local branch starts at q091 head `11c23777`. Code commit `7a4e7905` shares the side panel and trigger labels, fits the composer prompt to the available width and aligns the slider with the form. The picker searches by provider and ID, keeps its footer inside the panel and restores the previous highlight on Back. Model and creativity changes now reach storage together. The inspector displays inherited instructions and includes pending edits when saving defaults.
+
+- **default, pending operator**. Explicitly clearing instructions overrides inherited text for this chat. Choosing Provider default overrides inherited creativity. Reset restores inheritance.
+- **default, pending operator**. Compact prompts retain both shortcuts when space permits. The smallest prompt keeps the question only. The accessible name retains both shortcuts.
+- The full 202-picture run at `7a4e7905` passed. The screenshot commits `15385b57` and `9232975f` retain 14 chat captures in the final diff. The final set has 202 links and no blank pictures.
+- Build and two gates at `15385b57` passed with 2986 tests in 257 suites per gate and zero failures. The two added tests cover model lookup and selection, inherited values and returning from a detail page. Subsequent commits leave app source and gate filters unchanged.
+- The done-check passed all 13 automated rows. Four manual checks and one VoiceOver check remain open. No install or push.
+
+### Original q091 delivery
+
 1. **Per-chat settings.** `MeetingChatSettings` carries backend, model, thinking, creativity, instructions and the library switch. It lives in the session's existing JSON body, so old chats decode unchanged and no table changed. A new chat keeps its draft settings and moves them onto the session at the first send.
 2. **Chat default.** `chat_default` in the config is the model and settings new chats start with. With none set, chat follows the summary model as before. Settings shows a "Chat default model" row with a way back to the summary model, and Settings search finds it.
 3. **Request overlay.** Each chat request reads the chat's settings over the chat default over the summary settings. Standing instructions join the system prompt once, and creativity becomes a temperature only for providers that accept one. Title and compression requests ignore both.
@@ -108,6 +120,8 @@ The session wrote and reviewed everything itself, with no worker. Focused test r
 
 <!-- ANCHOR:verification -->
 ## Verification
+
+The table records the original q091 run. The r091 results above supersede it.
 
 | Check | Result |
 |-------|--------|

@@ -24,9 +24,9 @@ contextType: "implementation"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1, operator request, design approved as Option A |
-| **Status** | Built on branch `q091` in the clone `~/muesli-recovery/land/q091/src`, not pushed and not installed |
+| **Status** | Refined on branch `r091` in `~/muesli-recovery/land/r091/src`, manual checks pending |
 | **Created** | 2026-12-17 |
-| **Branch** | `q091`, started from the 090 head `5d53b507` |
+| **Branch** | `r091`, started from the 091 head `11c23777` |
 | **Parent** | `specs/system/010-app-fork-improvements` |
 | **Design** | `decision.md`, `research/research.md`, `mockups/option-a-header-picker-inspector.html` |
 <!-- /ANCHOR:metadata -->
@@ -42,7 +42,7 @@ The operator asked for chat settings, a clear model selector and model settings,
 
 ### Problem Statement
 
-The chat showed its model as the raw id "sonnet" in 11 point gray. The model was global and shared with meeting summaries, so a change in chat silently moved the next summary. The two header icons were unlabeled, and the sliders one left the chat for the Settings page. There was no per-chat model, no instructions, no creativity and no visible tool. The composer's plus, placeholder and Send sat on three different vertical anchors, the plus drew only its small glyph through a native borderless menu, and list rows scrolled under the docked composer.
+Chat needs a searchable model picker, per-chat settings and a composer that fits narrow windows. The chat showed its model as the raw id "sonnet" in 11 point gray. The model was global and shared with meeting summaries, so a change in chat silently moved the next summary. The two header icons were unlabeled, and the sliders one left the chat for the Settings page. There was no per-chat model, no instructions, no creativity and no visible tool. The composer's plus, placeholder and Send sat on three different vertical anchors, the plus drew only its small glyph through a native borderless menu, and list rows scrolled under the docked composer.
 
 ### Purpose
 
