@@ -634,17 +634,48 @@
       "file": "muesli-list-components.swift",
       "axes": [
         {
+          "property": "variant",
+          "swiftEnum": "MuesliMenuPanelVariant",
+          "values": [
+            "commandK",
+            "context",
+            "list",
+            "listWithField"
+          ]
+        },
+        {
           "property": "role",
           "swiftEnum": "MuesliAction.Role",
           "values": [
             "normal",
             "destructive"
           ]
+        },
+        {
+          "property": "mark",
+          "swiftEnum": "MuesliActionMark",
+          "values": [
+            "none",
+            "on",
+            "off",
+            "mixed"
+          ]
+        },
+        {
+          "property": "groupKind",
+          "swiftEnum": "MuesliActionGroupKind",
+          "values": [
+            "plain",
+            "radio",
+            "checkbox"
+          ]
         }
       ],
       "slots": [
         "page title",
         "filter",
+        "back row",
+        "mark column",
         "notice",
         "section",
         "label",
@@ -653,7 +684,9 @@
         "title",
         "subtitle",
         "badges",
+        "value",
         "key cap",
+        "chevron",
         "empty",
         "footer",
         "preview"
@@ -668,23 +701,34 @@
           "swiftType": "MuesliActionSectionHeader"
         },
         {
+          "slot": "back row",
+          "swiftType": "MuesliActionPanelBackRow"
+        },
+        {
           "slot": "notice",
           "swiftType": "MuesliActionPanelNoticeView"
         },
         {
           "slot": "preview",
           "swiftType": "MuesliActionPanelPreview"
+        },
+        {
+          "slot": "surface",
+          "swiftType": "MuesliFloatingPanelSurface"
         }
       ],
       "model": [
         "MuesliActionPanelState",
-        "MuesliActionPanelLogic"
+        "MuesliActionPanelLogic",
+        "MuesliMenuPanelModel",
+        "MuesliMenuPanelLayout",
+        "MuesliTypeToSelect"
       ],
-      "readme": "README.md#described-lists-and-the-skills-menu",
-      "html": "muesli-design-system.html#skills-menu"
+      "readme": "README.md#menu-panel",
+      "html": "muesli-design-system.html#menu-panel"
     },
     {
-      "name": "Menu button",
+      "name": "Pull-down button",
       "tier": 2,
       "swiftType": "MuesliMenuButton",
       "file": "muesli-item-context-menu.swift",
@@ -706,15 +750,20 @@
       ],
       "slots": [
         "label",
-        "chevron"
+        "indicator"
       ],
-      "parts": [],
+      "parts": [
+        {
+          "slot": "trigger",
+          "swiftType": "MuesliMenuTrigger"
+        }
+      ],
       "model": [
-        "MuesliActionPanelState",
-        "MuesliActionPanelLogic"
+        "MuesliMenuPanelModel",
+        "MuesliMenuPanelLayout"
       ],
-      "readme": "README.md#guided-forms",
-      "html": "muesli-design-system.html#guided-form"
+      "readme": "README.md#pull-down-button",
+      "html": "muesli-design-system.html#pull-down-button"
     },
     {
       "name": "Menu trigger",
@@ -723,15 +772,16 @@
       "file": "muesli-item-context-menu.swift",
       "axes": [],
       "slots": [
-        "label"
+        "label",
+        "indicator"
       ],
       "parts": [],
       "model": [
-        "MuesliActionPanelState",
-        "MuesliActionPanelLogic"
+        "MuesliMenuPanelModel",
+        "MuesliMenuPanelLayout"
       ],
-      "readme": "README.md#pickers-steps-and-side-panels",
-      "html": "muesli-design-system.html#model-picker"
+      "readme": "README.md#pull-down-button",
+      "html": "muesli-design-system.html#pull-down-button"
     },
     {
       "name": "Context menu",
@@ -759,10 +809,11 @@
       ],
       "model": [
         "MuesliContextMenuCoordinator",
-        "MuesliContextMenuLayout"
+        "MuesliContextMenuLayout",
+        "MuesliMenuPanelModel"
       ],
-      "readme": null,
-      "html": null
+      "readme": "README.md#menu-panel",
+      "html": "muesli-design-system.html#menu-panel"
     },
     {
       "name": "Editable table",
@@ -968,6 +1019,83 @@
       ],
       "readme": "README.md#path-bar",
       "html": "muesli-design-system.html#path-bar"
+    },
+    {
+      "name": "Pop-up button",
+      "tier": 1,
+      "swiftType": "MuesliPopUpButton",
+      "file": "muesli-menu-panel.swift",
+      "axes": [],
+      "slots": [
+        "label",
+        "indicator",
+        "mark column",
+        "row"
+      ],
+      "parts": [],
+      "model": [
+        "MuesliMenuTriggerLayout",
+        "MuesliMenuTriggerLogic"
+      ],
+      "readme": "README.md#pop-up-button",
+      "html": "muesli-design-system.html#pop-up-button"
+    },
+    {
+      "name": "Date field",
+      "tier": 2,
+      "swiftType": "MuesliDateField",
+      "file": "muesli-date-field.swift",
+      "axes": [],
+      "slots": [
+        "date text",
+        "calendar button",
+        "month header",
+        "weekday row",
+        "day cell",
+        "date entry"
+      ],
+      "parts": [
+        {
+          "slot": "calendar panel",
+          "swiftType": "MuesliCalendarPanelView"
+        },
+        {
+          "slot": "surface",
+          "swiftType": "MuesliFloatingPanelSurface"
+        }
+      ],
+      "model": [
+        "MuesliDatePickerModel",
+        "MuesliCalendarLogic"
+      ],
+      "readme": "README.md#date-field",
+      "html": "muesli-design-system.html#date-field"
+    },
+    {
+      "name": "Calendar",
+      "tier": 2,
+      "swiftType": "MuesliCalendarPanelView",
+      "file": "muesli-date-field.swift",
+      "axes": [],
+      "slots": [
+        "month header",
+        "weekday row",
+        "day cell",
+        "date entry",
+        "error"
+      ],
+      "parts": [
+        {
+          "slot": "model",
+          "swiftType": "MuesliDatePickerModel"
+        }
+      ],
+      "model": [
+        "MuesliCalendarLogic",
+        "MuesliDatePickerModel"
+      ],
+      "readme": "README.md#calendar",
+      "html": "muesli-design-system.html#calendar"
     }
   ],
   "internals": [
@@ -990,6 +1118,61 @@
       "swiftType": "MuesliGlyphImage",
       "file": "muesli-icon.swift",
       "reason": "Template NSImage helper for AppKit surfaces, not a drawn component."
+    },
+    {
+      "swiftType": "MuesliMenuPanelWindow",
+      "file": "muesli-menu-panel.swift",
+      "reason": "The borderless non-activating window every floating Menu panel draws in, not a component of its own."
+    },
+    {
+      "swiftType": "MuesliMenuPanelHost",
+      "file": "muesli-menu-panel.swift",
+      "reason": "The floating host that presents a Menu panel request and routes its keys and close triggers."
+    },
+    {
+      "swiftType": "MuesliMenuPanelHostedView",
+      "file": "muesli-menu-panel.swift",
+      "reason": "The SwiftUI content wrapper inside the floating Menu panel host."
+    },
+    {
+      "swiftType": "MuesliMenuPanelAccessibilityView",
+      "file": "muesli-menu-panel.swift",
+      "reason": "The AppKit accessibility bridge that gives the hosted Menu panel real menu roles."
+    },
+    {
+      "swiftType": "MuesliAccessibilityMenuItem",
+      "file": "muesli-menu-panel.swift",
+      "reason": "One menu item in the AppKit accessibility tree of a Menu panel."
+    },
+    {
+      "swiftType": "MuesliMenuAnchorReader",
+      "file": "muesli-menu-panel.swift",
+      "reason": "A background anchor reader that reports a trigger's live screen frame."
+    },
+    {
+      "swiftType": "MuesliMenuAnchorModel",
+      "file": "muesli-menu-panel.swift",
+      "reason": "The stored screen frame of a trigger, read when a panel opens."
+    },
+    {
+      "swiftType": "MuesliFloatingPanelSurface",
+      "file": "muesli-custom-panel.swift",
+      "reason": "The shared Menu panel drawn surface around custom panel content, not a standalone component."
+    },
+    {
+      "swiftType": "MuesliCustomPanelHost",
+      "file": "muesli-custom-panel.swift",
+      "reason": "The floating host for custom picker content on the Menu panel surface."
+    },
+    {
+      "swiftType": "MuesliDatePanelHost",
+      "file": "muesli-date-field.swift",
+      "reason": "The floating host for the date field's calendar panel."
+    },
+    {
+      "swiftType": "MuesliFolderSections",
+      "file": "muesli-folder-sections.swift",
+      "reason": "The shared folder list builder used by every folder picker, a value builder not a view."
     }
   ]
 }

@@ -39,7 +39,7 @@ A user meets the result in the "Cleanup" category of the "Models" screen, where 
 | `muesli-native/sources/muesli-native-app/cleanup-model-release.swift` | Shared | line 76: validationFailure rejects a release that the app could not run |
 | `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 831: checkCleanupModelUpdates refreshes the catalog on the controller's schedule |
 | `muesli-native/sources/muesli-native-app/model-library-state.swift` | Shared | line 21: cleanupModelUpdates compares catalog releases with the installed ones |
-| `muesli-native/sources/muesli-native-app/models-view.swift` | Handler | line 1192: postProcessorUpdateMessage describes the download and the running model it keeps |
+| `muesli-native/sources/muesli-native-app/models-view.swift` | Handler | line 1185: postProcessorUpdateMessage describes the download and the running model it keeps |
 
 ### Validation And Tests
 

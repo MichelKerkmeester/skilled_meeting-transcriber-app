@@ -1386,6 +1386,68 @@
     <tr><td>VoiceOver</td><td>The bar is named "Path". Each part reads its title, the last one with "Current". A menu part reads as a button with the hint "Opens a menu".</td></tr>
   </table>
 
+  <h3 id="menu-panel">Menu panel</h3>
+  <p style="font-size:13px;color:var(--text-secondary);margin-bottom:12px">The app's one custom menu for every dropdown, context menu, pop-up list, picker list and the status panel. Tier 2, <code>MuesliActionPanel</code> with <code>MuesliActionPanelState</code>, <code>MuesliActionPanelLogic</code>, <code>MuesliMenuPanelModel</code> and the floating <code>MuesliMenuPanelHost</code> in <code>muesli-menu-panel.swift</code>. Variants: <code>commandK</code>, <code>context</code>, <code>list</code> and <code>listWithField</code>. Reference: Untitled UI Dropdown and Select parts, Base UI Menu, React Aria Menu and Radix Primitives. Values: <code>backgroundRaised</code> surface at corner 12 with a 1pt <code>listBorder</code> edge, 330pt wide (220 to 330 fitted for List, 260 for List with field), 32pt rows, 14pt mark column with 6 gap, 15pt icon slot, Inter 13 medium titles, <code>accentText</code> Mist marks, coral <code>destructiveText</code> destructive rows, the selection plate on the highlighted row and one black 80 percent shadow at radius 25, y 18.</p>
+  <div class="component-preview" style="padding:16px;display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap">
+    <div style="width:240px;background:var(--bg-raised);border:1px solid #2F3031;border-radius:12px;overflow:hidden;font-size:13px;box-shadow:0 18px 25px rgba(0,0,0,0.8)">
+      <div style="padding:6px 10px 3px;font-size:11px;font-weight:500;color:var(--text-tertiary)">Activity</div>
+      <div style="display:flex;align-items:center;gap:10px;padding:0 10px;height:32px;color:var(--text-primary)"><span style="width:14px;color:#E6E6E6">&#x2713;</span><span style="width:15px">&#x25CB;</span><span style="font-weight:500">All activity</span></div>
+      <div style="display:flex;align-items:center;gap:10px;padding:0 10px;height:32px;margin:0 6px;border-radius:7px;background:#26221F;color:var(--text-primary)"><span style="width:14px"></span><span style="width:15px">&#x25CB;</span><span style="font-weight:500">Dictations</span><span style="margin-left:auto;font-size:11px;color:#8C8D8D;border:1px solid #2F3031;border-radius:4px;padding:1px 5px">&#x21B5;</span></div>
+      <div style="height:1px;background:#24201E;margin:4px 0"></div>
+      <div style="display:flex;align-items:center;gap:10px;padding:0 10px;height:32px;color:#FF6363"><span style="width:14px"></span><span style="width:15px">&#x2715;</span><span style="font-weight:500">Stop and discard&#x2026;</span><span style="margin-left:auto;font-size:11px;color:#FF6363;border:1px solid #2F3031;border-radius:4px;padding:1px 5px">&#x2325;&#x2318;.</span></div>
+    </div>
+    <div style="width:240px;background:var(--bg-raised);border:1px solid #2F3031;border-radius:12px;overflow:hidden;font-size:13px">
+      <div style="display:flex;align-items:center;gap:6px;padding:0 10px;height:28px;color:var(--text-tertiary);border-bottom:1px solid #24201E"><span>&#x2039;</span><span style="font-size:11px;font-weight:500">Move to folder</span></div>
+      <div style="padding:6px 10px 3px;font-size:11px;font-weight:500;color:var(--text-tertiary)">Group by</div>
+      <div style="display:flex;align-items:center;gap:10px;padding:0 10px;height:32px"><span style="width:14px;color:#E6E6E6">&#x2713;</span><span style="width:15px">&#x25CB;</span><span style="font-weight:500">Date</span></div>
+      <div style="display:flex;align-items:center;gap:10px;padding:0 10px;height:32px"><span style="width:14px"></span><span style="width:15px">&#x25CB;</span><span style="font-weight:500">Folder</span></div>
+    </div>
+  </div>
+  <table>
+    <tr><th>Part</th><th>Tokens and values</th></tr>
+    <tr><td>Panel</td><td><code>backgroundRaised</code> #181513, corner 12, 1pt <code>listBorder</code> #2F3031, 1pt white 7 percent top highlight, shadow black 80 percent radius 25 y 18. Floating host <code>MuesliMenuPanelWindow</code> is borderless, non-activating, at the pop-up menu level.</td></tr>
+    <tr><td>Row</td><td>32pt high (46 with a subtitle), horizontal padding 10, mark column 14 with 6 gap, icon slot 15, title Inter 13 medium, optional value in <code>textTertiary</code>, key cap, chevron at 10pt in <code>textTertiary</code>.</td></tr>
+    <tr><td>Highlight and marks</td><td><code>MuesliSelectionPlate</code> on the highlighted row, <code>backgroundHover</code> on pointer hover, chosen check or mixed dash in <code>accentText</code>, destructive rows in <code>destructiveText</code>, disabled rows in <code>textTertiary</code>.</td></tr>
+    <tr><td>Keyboard</td><td>Arrows wrap, Option arrows and Home and End jump to the ends, Page Up and Page Down move a page, Right opens a page, Left and Escape and Command-period step back or close, Return and Space run, Tab is ignored, typing runs a one second type-to-select prefix.</td></tr>
+    <tr><td>VoiceOver</td><td>AppKit bridge exposes <code>menu</code> and <code>menuItem</code> roles with mark and shortcut values, submenu children for page rows, <code>staticText</code> section headers and menu opened and closed notifications.</td></tr>
+  </table>
+
+  <h3 id="pop-up-button">Pop-up button</h3>
+  <p style="font-size:13px;color:var(--text-secondary);margin-bottom:12px">The closed control that shows its current choice and opens a radio list with the chosen row over the trigger. Tier 1, <code>MuesliPopUpButton</code> in <code>muesli-menu-panel.swift</code>. Follows Untitled UI's Select trigger and React Aria's Select. 28pt high at corner 7, <code>surfacePrimary</code> #201C19 fill, 1pt <code>listBorder</code> edge, Inter 13 title in <code>textPrimary</code>, <code>caretUpDown</code> at 9pt in <code>textTertiary</code>. Hover <code>backgroundHover</code>, pressed and open the <code>surfaceSelected</code> plate, disabled <code>textTertiary</code>. Selection reports an index or id, never a title.</p>
+  <div class="component-preview" style="padding:16px;display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap">
+    <div style="display:flex;gap:10px;align-items:center;font-size:13px;color:var(--text-primary);background:#201C19;border:1px solid #2F3031;border-radius:7px;padding:0 8px 0 10px;height:28px;min-width:170px"><span>Every 12 hours</span><span style="margin-left:auto;color:var(--text-tertiary);font-size:9px">&#x2305;&#x2303;</span></div>
+    <div style="width:180px;background:var(--bg-raised);border:1px solid #2F3031;border-radius:12px;overflow:hidden;font-size:13px">
+      <div style="display:flex;align-items:center;gap:6px;padding:0 10px;height:32px"><span style="width:14px;color:#E6E6E6">&#x2713;</span><span style="width:15px">&#x25CB;</span><span style="font-weight:500">Every 12 hours</span></div>
+      <div style="display:flex;align-items:center;gap:6px;padding:0 10px;height:32px"><span style="width:14px"></span><span style="width:15px">&#x25CB;</span><span style="font-weight:500">Every 24 hours</span></div>
+    </div>
+  </div>
+
+  <h3 id="pull-down-button">Pull-down button</h3>
+  <p style="font-size:13px;color:var(--text-secondary);margin-bottom:12px">The trigger that opens the Menu panel List variant below itself, or the List with field variant when it carries a placeholder, footer or tip. Tier 1, <code>MuesliMenuButton</code>, <code>MuesliMenuTrigger</code> and the <code>muesliMenuButton(itemID:title:sections:)</code> modifier in <code>muesli-item-context-menu.swift</code>. Follows Untitled UI's Dropdown trigger and React Aria's MenuTrigger. The indicator is <code>caretDown</code> at 8pt in <code>textTertiary</code> only when the label has no glyph of its own. It opens below the trigger with left edges aligned and a 4pt gap, flipping above when there is no room. Spoken as a menu button with the hint Opens a menu.</p>
+  <div class="component-preview" style="padding:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+    <div style="display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:500;color:var(--text-primary);background:#181513;border:1px solid #2F3031;border-radius:6px;padding:0 18px 0 8px;height:22px;position:relative">All meetings <span style="position:absolute;right:6px;color:var(--text-secondary);font-size:9px">&#x2304;</span></div>
+    <div style="display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--text-secondary);background:#201C19;border:1px solid #2F3031;border-radius:7px;padding:0 10px;height:28px">Start from a starter <span style="color:var(--text-tertiary);font-size:8px">&#x2304;</span></div>
+    <div style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:500;color:var(--text-primary);background:#201C19;border:1px solid #2F3031;border-radius:7px;padding:0 10px;height:28px">Sort: Last meeting <span style="color:var(--text-tertiary);font-size:8px">&#x2304;</span></div>
+  </div>
+
+  <h3 id="date-field">Date field</h3>
+  <p style="font-size:13px;color:var(--text-secondary);margin-bottom:12px">The custom date entry control of the Menu panel family. Tier 2, <code>MuesliDateField</code> with <code>MuesliDatePickerModel</code>, <code>MuesliCalendarLogic</code> and the floating <code>MuesliDatePanelHost</code> in <code>muesli-date-field.swift</code>. Follows Untitled UI's Date Picker field anatomy and React Aria's DatePicker and DateInput over the person's locale calendar. 28pt high at corner 7, <code>surfacePrimary</code> fill, 1pt <code>listBorder</code> edge or <code>destructiveText</code> when the typed text is invalid, Inter 13 date text in <code>textPrimary</code>, 20pt calendar button with <code>calendarBlank</code> at 13pt. Typing accepts <code>yyyy-MM-dd</code> and the locale's medium, short and long forms. Return commits, Escape closes, and each day reads its full localized date to VoiceOver.</p>
+  <div class="component-preview" style="padding:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+    <div style="display:flex;align-items:center;width:170px;height:28px;background:#201C19;border:1px solid #2F3031;border-radius:7px;padding:0 8px 0 10px;font-size:13px;color:var(--text-primary)"><span>Dec 18, 2026</span><span style="margin-left:auto;color:var(--text-tertiary);font-size:12px">&#x25A6;</span></div>
+    <div style="display:flex;align-items:center;width:170px;height:28px;background:#201C19;border:1px solid #FF6363;border-radius:7px;padding:0 10px;font-size:13px;color:var(--text-primary)"><span>not a date</span></div>
+  </div>
+
+  <h3 id="calendar">Calendar</h3>
+  <p style="font-size:13px;color:var(--text-secondary);margin-bottom:12px">The month grid and typed date panel the date field opens, and the day picker for Time Turner. Tier 2, <code>MuesliCalendarPanelView</code> with <code>MuesliCalendarLogic</code> and <code>MuesliDatePickerModel</code> in <code>muesli-date-field.swift</code>. Follows React Aria's Calendar and CalendarCell and Untitled UI's Date Picker panel in the Menu panel surface: 252pt wide <code>backgroundRaised</code> at corner 12, month header with 24pt month buttons and a 13pt semibold title, seven 28pt day columns with 2pt gaps, weekday symbols in <code>metadata</code> <code>textTertiary</code> rotated to the locale's first weekday, selected day on an <code>accent</code> circle with <code>onAccent</code> ink, today on a 1pt <code>accentText</code> ring, disabled days in <code>textTertiary</code>. Arrows move a day or week, Page Up and Page Down change month, Return commits, Escape closes, Tab is ignored.</p>
+  <div class="component-preview" style="padding:16px">
+    <div style="width:252px;background:var(--bg-raised);border:1px solid #2F3031;border-radius:12px;padding:12px;font-size:12px">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px"><span style="color:var(--text-secondary)">&#x2039;</span><span style="font-weight:600;font-size:13px;color:var(--text-primary)">December 2026</span><span style="color:var(--text-secondary)">&#x203A;</span></div>
+      <div style="display:grid;grid-template-columns:repeat(7,28px);gap:2px;font-size:11px;color:var(--text-tertiary);text-align:center"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
+      <div style="display:grid;grid-template-columns:repeat(7,28px);gap:2px;text-align:center;font-size:12px;color:var(--text-primary)"><span></span><span></span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span><span style="border:1px solid #E6E6E6;border-radius:999px">13</span><span>14</span><span>15</span><span>16</span><span>17</span><span style="background:#E6E6E6;color:#454647;border-radius:999px">18</span><span>19</span></div>
+      <div style="margin-top:8px;border:1px solid #3D3B39;border-radius:7px;padding:4px 8px;color:var(--text-tertiary);font-family:ui-monospace,monospace">yyyy-MM-dd</div>
+    </div>
+  </div>
+
   <h3 id="component-manifest">Component Manifest and Tokens</h3>
   <p style="font-size:13px;color:var(--text-secondary);margin-bottom:12px"><code>components.json</code> lists every shared component with its tier, Swift type, variant axes, slots, behaviour model and its README and catalogue entries. Axis values are the Figma variant property values. <code>tokens/tokens.json</code> exports the Swift theme as three Figma variable collections in the W3C design tokens format. <code>DesignSystemManifestTests</code> reports drift between the manifest, the code and these docs, and <code>DesignTokenExportTests</code> fails when the token file and the theme differ. Each component entry in the README follows <code>component-entry-template.md</code>. Reference: Untitled UI's split between single components and compound parts over React Aria behaviour.</p>
   <table>
@@ -1504,23 +1566,20 @@
     <tr><td>Borderless</td><td>No shadows on content, opaque false, clear background</td></tr>
   </table>
 
-  <h3>Status Bar Menu</h3>
+  <h3 id="status-panel">Status bar panel</h3>
+  <p style="font-size:13px;color:var(--text-secondary);margin-bottom:12px">The status item button opens the Menu panel's List variant in the floating host on the screen that was clicked, top edge 4 points under the menu bar and left aligned with the button minus the panel padding, clamped to the visible frame. The panel becomes key without activating the app, joins every space including full-screen ones, and closes on a second click, Escape on the root page, a click outside, a leaf row, a space or screen change, sleep and app hide. The content is built when it opens and refreshed while open when the recording state changes. The panel uses sentence case and draws no key caps. Code: <code>StatusBarController</code> and <code>StatusPanelMenu</code> in <code>status-bar-controller.swift</code> and <code>status-panel-menu.swift</code>.</p>
   <table>
-    <tr><th>Item</th><th>Action</th></tr>
-    <tr><td>Open Skilled Transcriber</td><td>Show dashboard window</td></tr>
-    <tr><td>Next meeting countdown</td><td>Title + time until start (updates every 30s)</td></tr>
-    <tr><td>Upcoming Meetings &rarr;</td><td>Submenu with today's events, start recording from menu</td></tr>
-    <tr><td>Keep Recording, Stop Meeting Recording, Pause Meeting Recording, screen items</td><td>The recording block after a separator under Open: Keep Recording only during the call-end countdown, then Stop first</td></tr>
-    <tr><td>Stop and Discard Recording&hellip;</td><td>Alone after a separator, two rows or more below Stop: stops and processes nothing after the sheet. No key here, because the Meeting menu owns &#x2325;&#x2318;. After a plain Stop it reads Discard and Stop Processing&hellip; until the notes are saved</td></tr>
-    <tr><td>Start Meeting Recording</td><td>Shown when nothing records</td></tr>
-    <tr><td>Recent Dictations &rarr;</td><td>Submenu with last 10</td></tr>
-    <tr><td>Recent Meetings &rarr;</td><td>Submenu with last 5</td></tr>
-    <tr><td>STT Backend &rarr;</td><td>Model selection submenu (dictation)</td></tr>
-    <tr><td>Meeting Backend &rarr;</td><td>Model selection submenu (meetings, independent)</td></tr>
-    <tr><td>Meeting Summary &rarr;</td><td>OpenAI / OpenRouter / ChatGPT</td></tr>
-    <tr><td>Settings...</td><td>Open the Settings window on its last tab</td></tr>
-    <tr><td>Check for Updates...</td><td>Sparkle update check</td></tr>
-    <tr><td>Quit</td><td>Terminate app</td></tr>
+    <tr><th>Row or page</th><th>What it does</th></tr>
+    <tr><td>Upcoming events</td><td>Events grouped by start time under headers. A row opens a page with Record meeting, a separator, and Hide from Today</td></tr>
+    <tr><td>Open Skilled Transcriber</td><td>Shows the dashboard window</td></tr>
+    <tr><td>Recording block</td><td>Keep recording only during the call-end countdown, then Stop meeting recording, Pause meeting recording, the screen items, then a separator and Stop and discard recording&#x2026; alone, two rows or more below Stop. After a plain Stop it reads Discard and stop processing&#x2026; until notes are saved. Idle shows Start meeting recording and Start Vidshot beside it</td></tr>
+    <tr><td>Recent dictations</td><td>Page of the recent dictations newest first, one dimmed No dictations yet row when empty</td></tr>
+    <tr><td>Dictation model</td><td>Page with On This Mac, OpenAI and OpenRouter radio groups in alphabetical order, the chosen row marked, then Configure in Settings&#x2026;</td></tr>
+    <tr><td>Cleanup model</td><td>Page with On This Mac models, Hosted and server models whose provider rows drill in to their models and Configure in Settings&#x2026;, then Cleanup settings&#x2026;, then Turn off cleanup apart. Turning cleanup on stays in the panel on this page</td></tr>
+    <tr><td>Meeting summary backend</td><td>Radio page with local backends first, then the rest A to Z, the chosen row marked</td></tr>
+    <tr><td>Time Turner</td><td>Page with Pause capture, Exclude the frontmost app, Time Turner settings&#x2026;, then Turn off Time Turner apart. When off: Enable Time Turner&#x2026;, then Time Turner settings&#x2026;</td></tr>
+    <tr><td>Settings&#x2026;, What's New in Skilled Transcriber, Check for updates&#x2026;</td><td>Settings opens the Settings window, What's New opens the tour, Check for updates asks Sparkle when an updater exists and stays visible dimmed otherwise</td></tr>
+    <tr><td>Quit Skilled Transcriber</td><td>Terminates the app</td></tr>
   </table>
 </section>
 

@@ -23,9 +23,9 @@ A person opens the muesli menu from the menu bar. The list sits above the menu c
 
 ### Menu content
 
-`StatusBarController` rebuilds the menu each time it opens, through `menuNeedsUpdate` and `rebuildMenu`. `rebuildMenu` reads `visibleUpcomingCalendarEvents` from `AppState` and passes the events to `addUpcomingEventsSection` when the list is not empty, then adds a separator and the usual commands.
+`StatusBarController` rebuilds the menu each time it opens, through `menuNeedsUpdate` and `rebuildMenu`. `rebuildMenu` reads `visibleUpcomingCalendarEvents` from `AppState` and passes the events to `upcomingSections` when the list is not empty, then adds a separator and the usual commands.
 
-`addUpcomingEventsSection` drops the events that have already started and sorts the rest by start. The events that start within the coming hour share one header that reads "Starts in" followed by the time left. Later events are grouped by day under a "Today", "Tomorrow" or date header, and each day group shows only its first events. A row shows the event title and its start and end time.
+`upcomingSections` drops the events that have already started and sorts the rest by start. The events that start within the coming hour share one header that reads "Starts in" followed by the time left. Later events are grouped by day under a "Today", "Tomorrow" or date header, and each day group shows only its first events. A row shows the event title and its start and end time.
 
 Each row carries a submenu. "Record Meeting" starts a recording for the event. "Hide from muesli" hides the occurrence from the Today band of the Meetings list and from reminders without deleting the calendar event.
 
@@ -41,7 +41,7 @@ Each row carries a submenu. "Record Meeting" starts a recording for the event. "
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/status-bar-controller.swift` | Handler | line 433: addUpcomingEventsSection groups the events and builds their rows |
+| `muesli-native/sources/muesli-native-app/status-bar-controller.swift` | Handler | line 520: upcomingSections groups the events and builds their page rows |
 | `muesli-native/sources/muesli-native-app/app-state.swift` | Shared | line 293: visibleUpcomingCalendarEvents filters the cached events for the list |
 | `muesli-native/sources/muesli-native-app/models.swift` | Shared | line 2452: showNextMeetingInMenuBar stores the menu bar title switch |
 | `muesli-native/sources/muesli-native-app/muesli-settings-definitions.swift` | Shared | Declares the `show_next_meeting` toggle labelled "Show next meeting in menu bar" |

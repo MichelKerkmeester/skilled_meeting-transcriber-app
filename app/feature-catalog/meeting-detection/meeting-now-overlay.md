@@ -45,7 +45,7 @@ An event with no meeting link resolves through `MeetingJoinDefaultAction.resolve
 | `muesli-native/sources/muesli-native-app/app-state.swift` | Shared | line 290: meetingNowOverlay publishes the candidate to the window |
 | `muesli-native/sources/muesli-native-app/models.swift` | Shared | line 2331: showMeetingNowOverlay and line 2331: meetingNowLeadTime store the settings with their coding keys and defaults |
 | `muesli-native/sources/muesli-native-app/muesli-settings-definitions.swift` | Shared | line 617: toggle declares `meeting_now_overlay`; line 643: menu declares `meeting_now_lead_time` |
-| `muesli-native/sources/muesli-native-app/settings-view.swift` | Handler | line 3510: settingsControl shows the Meeting overlay switch and the Overlay lead time menu in Meeting notifications |
+| `muesli-native/sources/muesli-native-app/settings-view.swift` | Handler | line 3508: settingsControl shows the Meeting overlay switch and the Overlay lead time menu in Meeting notifications |
 
 ### Validation And Tests
 

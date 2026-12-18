@@ -22,7 +22,7 @@ Every user meets these menus in the menu bar. Their commands open Settings, move
 
 ## 2. HOW IT WORKS
 
-`applicationDidFinishLaunching` calls `installStandardEditMenu`. That method asks `standardMenus` for a main menu and a window menu, then assigns them to `NSApp.mainMenu` and `NSApp.windowsMenu`. The application menu holds "Settings…" with the comma key equivalent, which opens the separate Settings window on its last tab, "What's New in muesli", "Check for Updates…", the hide commands and the quit command.
+`applicationDidFinishLaunching` calls `installStandardEditMenu`. That method asks `standardMenus` for a main menu and a window menu, then assigns them to `NSApp.mainMenu` and `NSApp.windowsMenu`. The application menu opens with "About Skilled Transcriber", "What's New in Skilled Transcriber" and "Check for Updates…", then "Settings…" with the comma key equivalent in its own group, the system Services submenu, the hide commands and the quit command. About opens the About page in the Settings window.
 
 The Edit menu holds "Undo", "Redo", "Cut", "Copy", "Paste", "Delete", "Select All" and "Find". "Find" calls `focusSearchField`, which opens the dashboard and presents the search field.
 
@@ -36,7 +36,7 @@ The View menu lists the sidebar rows in sidebar order with Command-1 to Command-
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/app-delegate.swift` | Handler | line 280: standardMenus declares the menu tree with its titles and key equivalents |
+| `muesli-native/sources/muesli-native-app/app-delegate.swift` | Handler | line 284: standardMenus declares the menu tree with its titles and key equivalents |
 | `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | Runs what the menu commands ask for: opens Settings, the dashboard tabs and the search field, starts the latest feature tour, checks for updates and stops or discards a meeting |
 
 ### Validation And Tests

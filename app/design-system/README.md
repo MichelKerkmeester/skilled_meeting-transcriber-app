@@ -546,8 +546,15 @@ with negative outer padding, which makes targets overlap their neighbors.
 `MuesliTextButton` is the shared text-only action. Adjacent targets' actual
 bounds must not overlap: a row's primary target and its trailing actions are separate
 buttons, and margins inside a row belong to one of them rather than being dead.
-Native switches, pickers and menus keep system rendering; enlarge a `Menu`
-label's frame and content shape instead of replacing it with gestures.
+Native switches keep system rendering. Every menu, pop-up button, pull-down,
+chip, context menu, picker list, status panel and date field is a custom design
+system component: the Menu panel family (`MuesliActionPanel`, its floating host
+`MuesliMenuPanelHost`, `MuesliMenuPanelWindow` and the custom panel surface),
+`MuesliPopUpButton`, `MuesliMenuButton`, `MuesliMenuTrigger` and
+`MuesliDateField`. The only native dropdowns left are the macOS menu bar menus,
+the system text editing menu, the save and open panels, `NSAlert`, and the share
+and contact pickers. `NativeDropdownGuardTests` scans the app target and fails a
+new native dropdown outside that allowlist.
 
 Rows that host drag and drop or context menus remain gestures and show hover
 and selected fills, but no mouse-down fill: that would require a zero-distance
@@ -570,6 +577,28 @@ one 32pt slot in the chat composer; sign-in progress occupies the button's frame
 Use adaptive foreground attributes for native text inputs, including preset
 insertion and restored drafts. A replacement into empty NSTextStorage must
 carry font and foreground color explicitly; keep undo/redo behavior.
+
+### Menus
+
+The Menu panel is the app's one menu component, specified in
+`specs/system/010-app-fork-improvements/094-stop-and-discard-recording/round-4/menu-panel-v2.md`
+and the round-three file beside it. It follows Untitled UI's Dropdown and Select
+parts (Trigger, Content, Item, Group, Label, Separator, Indicator) with Base UI's
+menu anatomy, React Aria's Menu keyboard model and Radix Primitives' part
+vocabulary, translated to SwiftUI with the app's tokens. Four variants share one
+row model: `commandK` (in its window with a filter), `context` (the field opens
+on the first typed character), `list` (fits content, 220 to 330 points) and
+`listWithField` (260 points, the field also creates). A List or Context panel
+draws in `MuesliMenuPanelWindow`, a borderless non-activating panel at the
+pop-up menu level, so it crosses window edges as a native menu does. Command-K
+stays in its window. Every dropdown, picker, chip, pop-up button, pull-down,
+context menu and the status item menu open one of these variants. Only the
+macOS menu bar menus, the system text editing menu, save and open panels,
+`NSAlert`, the share and contact pickers stay native. `NativeDropdownGuardTests`
+holds that boundary and shrinks its allowlist as each conversion lands. See
+[Menu panel](#menu-panel), [Pop-up button](#pop-up-button),
+[Pull-down button](#pull-down-button), [Date field](#date-field) and
+[Calendar](#calendar) for the component contracts.
 
 ### Editable tables
 
@@ -856,6 +885,108 @@ The timeline folder tile of Folder mode: a flat dark plate whose lower half prev
 Swift: `FolderTile(summary:width:state:)` in `meetings-folder-browser.swift`. The summary comes from `FolderSummaryLogic.summaries(meetings:folders:participants:now:calendar:)`.
 
 ---
+
+#### Menu panel
+
+The app's custom menu list for every dropdown, context menu, pop-up button list, picker list and the status panel. Tier 2, a behaviour model plus a data-driven Root with named slots. Follows Untitled UI's Dropdown and Select compound parts, Base UI's Menu anatomy, React Aria's Menu keyboard and typeahead model and Radix Primitive's part names, rendered in the app's own tokens.
+
+**Anatomy.** Slots in drawing order: the optional `back row` (28 points high, a `caretLeft` at 10 points in `textTertiary` and the page title in `metadata` `textSecondary`), the optional `filter` field (34 points high, Inter 13, hairline below), the optional `notice`, the scrolling `section` list capped at 340 points, then the optional `preview` and `footer`. A section holds an optional section `label` (11 point medium `metadata` in `textTertiary`) and its rows. A `row` is 32 points high (46 when it has a subtitle) with horizontal padding 10 and a 6 point panel padding, and draws in order: the `mark column` (14 wide, 6 gap), the `icon` slot (15 wide, Phosphor `glyphSmall`), the `title` in Inter 13 medium, optional `badges`, the optional `subtitle`, a spacer, the optional `value` in 13 regular `textTertiary`, the `key cap`, and the `chevron` (`caretRight` at 10 points in `textTertiary`). The surface is `backgroundRaised` `#181513` at corner 12 with a 1 point `listBorder` edge, a 1 point white 7 percent top highlight, the floating shadow and a corner inset. Widths: 330 for Command-K and Context, 220 to 330 fitted for List (never narrower than its trigger), 260 for List with field. The floating host `MuesliMenuPanelWindow` wraps the panel in a 32 point transparent shadow rim.
+
+**Variants and sizes.** Two axes plus group and row kinds. `variant`: `commandK` (in-window, filter field always shown), `context` (no field until the first typed character reveals it with that letter), `list` (no field, type-to-select), `listWithField` (field always shown, filters and can create). `groupKind`: `plain`, `radio` (one row on, closes on choose) and `checkbox` (independent rows, closes on choose unless the section sets `staysOpen` for filters flipped in a run). `role`: `normal` and `destructive` (coral `destructiveText`). `mark`: `none`, `on`, `off`, `mixed` (a dash). One panel size, because density carries the hierarchy. A marked panel shows the mark column on every row so titles stay aligned.
+
+**States.** Rest rows are transparent. The highlighted row takes the `MuesliSelectionPlate` (`surfaceSelected` `#26221F`, corner 7, top highlight), and hover without keyboard focus takes `backgroundHover` `#1C1916`. The pointer and keyboard share one highlight. Disabled rows draw title, icon and key in `textTertiary` with no plate and are not focusable. A row with a page keeps its chevron beside its key cap. The chosen mark is `accentText` Mist. The panel closes on a leaf row, Escape on the root page, a click outside, the parent window moving, resizing or starting a sheet, a space or screen change, and app hide. With Increase Contrast the edge swaps to `borderStrong` and the selection plate stays. Reduce Motion drops the page height animation.
+
+**Keyboard and accessibility.** Maps to the WAI-ARIA menu and menu button patterns. Up and Down move the highlight skipping disabled rows, headers and separators and wrap at both ends. Option-Up, Option-Down, Home and End jump to the first or last enabled row. Page Up and Page Down move one visible page. Return, Enter and Space run the row, open its page or flip its checkbox. Right opens the highlighted row's page, Left goes back one page and does nothing on root. Escape and Command-period step back or close. Tab is ignored. A key equivalent shown on a row runs it while open. Typing builds a one second type-to-select prefix that matches visible titles only, case and diacritic insensitive, from the current row and wrapping. The AppKit bridge exposes a real `menu` role with one `menuItem` per row, mark and shortcut values, a submenu child for page rows, `staticText` section headers, `Back to` back rows and menu opened and closed notifications. VoiceOver reads the row title first, then badges, value and mark. Meaning never rests on colour alone: destructive and disabled rows also differ in position and enabled state.
+
+**Usage.**
+
+- Use it for every menu, pop-up list, pull-down, chip, context menu, picker list and the status item panel.
+- Use `MuesliPopUpButton` for a closed control that shows its current choice and `MuesliMenuButton` or the `muesliMenuButton` modifier for a pull-down with a label.
+- Use `MuesliDateField` and the Calendar for dates. Never use SwiftUI `Menu`, menu-style `Picker`, `NSPopUpButton`, `NSMenu` (outside the menu bar) or `.popover` for a choice list.
+- Use a native switch for a boolean toggle and a segmented control for two to five inline choices that are not a menu.
+- Use a sheet or `NSAlert` for a confirmation that needs a full sentence, not a menu row.
+
+Swift: `MuesliActionPanel(pageTitle:sections:selectedID:query:...)` in `muesli-list-components.swift`, with the model `MuesliActionPanelState`, `MuesliActionPanelLogic`, `MuesliMenuPanelModel`, `MuesliMenuPanelLayout`, `MuesliTypeToSelect` and the floating host `MuesliMenuPanelHost` plus `MuesliMenuPanelWindow` in `muesli-menu-panel.swift`.
+
+#### Pop-up button
+
+The closed choice control that shows its current value and opens a radio list with the chosen row over the trigger. Tier 1, a single configurable component. Follows Untitled UI's Select trigger and React Aria's Select with a button trigger, with Base UI's Select placement logic.
+
+**Anatomy.** Four slots: `label` (the current choice, Inter 13 regular `textPrimary`, tail truncation, 10 point leading padding), `indicator` (`caretUpDown` at 9 points in `textTertiary`, trailing padding 8), `mark column` and `row` inside the opened List variant. The closed control is 28 points high at corner 7, `surfacePrimary` `#201C19` fill, 1 point `listBorder` edge and the 7 percent top highlight. Width fits the widest choice or the caller's fixed width.
+
+**Variants and sizes.** One size. The caller may fix the width or let the control fit its widest label. The opened list is the Menu panel List variant, split into two radio sections at `dividerBeforeIndex` when the neutral row sits apart, such as All apps from the apps A to Z.
+
+**States.** Rest is `surfacePrimary`. Hover is `backgroundHover` `#1C1916`. Pressed and open take the `surfaceSelected` plate and the indicator in `textSecondary`. Keyboard focus takes the selection plate. Disabled draws title and indicator in `textTertiary` with no hover. The list rows carry the Menu panel states.
+
+**Keyboard and accessibility.** Maps to the WAI-ARIA select-only combobox with a button trigger: a click, Return or Space opens the list, arrows move through the radio rows, and Return or Space chooses, closes and reports the selection. While closed Up and Down do not change the value. VoiceOver reads the control as a pop-up button with its label, its current value and the hint Opens a menu. Selection is reported by index or id, never by a title that two choices could share.
+
+**Usage.**
+
+- Use it for a setting with a finite list of choices, a filter over one value and any place a native pop-up button used to sit.
+- Use `MuesliMenuButton` or the `muesliMenuButton` modifier for a pull-down that shows an action rather than a current value.
+- Use a segmented control for two to five inline choices that need no list surface.
+
+Swift: `MuesliPopUpButton(itemID:label:choices:selectedIndex:width:isEnabled:dividerBeforeIndex:onSelect:)` in `muesli-menu-panel.swift`.
+
+#### Pull-down button
+
+The trigger that opens a List variant below itself and shows its action or filter. Tier 1, a single configurable component. Follows Untitled UI's Dropdown trigger (Button, Dropdown, Menu, Section, SectionHeader, Item, Separator) and React Aria's MenuTrigger.
+
+**Anatomy.** `label` (the caller's text, chip or icon only button) and an optional `indicator` (`caretDown` at 8 points in `textTertiary`, only when the label has no glyph of its own). The `muesliMenuButton` modifier wraps any custom label, `MuesliMenuTrigger` is the generic form and `MuesliMenuButton` is the plain text label in a Muesli button kind.
+
+**Variants and sizes.** No variant axis. `MuesliMenuTrigger` picks the List variant when the trigger carries no field and the List with field variant when it carries a placeholder, footer or tip. Labels keep the chip style through `muesliScopeChip()`, or a Muesli button kind through the `kind` parameter.
+
+**States.** The trigger keeps its label's own states. While its panel is open the panel draws over the anchor. Disabled follows the label's own disabled drawing.
+
+**Keyboard and accessibility.** Maps to the WAI-ARIA menu button: a click, Return or Space opens the List variant below the trigger with left edges aligned and a 4 point gap, flipping above when there is no room, with the panel's arrows, type-to-select, Return and Escape. VoiceOver reads the trigger's title as a button with the hint Opens a menu. The opened panel is a real accessibility menu through `MuesliMenuPanelAccessibilityView`.
+
+**Usage.**
+
+- Use it for a chip filter, a toolbar menu, a row's action menu or a compact settings menu.
+- Use `MuesliPopUpButton` when the closed control must show the current choice.
+- Use `MuesliMenuTrigger` with `variant: .listWithField` for a long list that needs a filter field.
+
+Swift: `MuesliMenuButton(itemID:title:sections:kind:)`, `MuesliMenuTrigger(itemID:title:sections:...)` and the `muesliMenuButton(itemID:title:sections:...)` view modifier in `muesli-item-context-menu.swift`.
+
+#### Date field
+
+The custom date entry control of the Menu panel family. Tier 2, a behaviour model plus a Root with named slots. Follows Untitled UI's Date Picker field anatomy and React Aria's DatePicker and DateInput behaviour over the person's locale calendar.
+
+**Anatomy.** Slots: the editable `date text` (Inter 13 `textPrimary`, 10 point leading padding), the `calendar button` (`calendarBlank` at 13 points, 20 point hit square), and the `calendar panel` it opens with its `month header`, `weekday row`, `day cell` grid and `date entry` field. The closed field is 28 points high at corner 7 with `surfacePrimary` fill, 1 point `listBorder` edge or `destructiveText` edge when the typed text is invalid, and the 7 percent top highlight. Its width defaults to 150 points or the caller's fixed width.
+
+**Variants and sizes.** One size. The calendar is the person's locale calendar (`Locale.calendar`), which sets the month names, weekday symbols and first weekday. The optional `range` disables days outside it. The date shows in the locale medium style and the typed field accepts `yyyy-MM-dd` first, then the locale medium, short and long forms.
+
+**States.** Rest is `surfacePrimary`. Hover is `backgroundHover`. Focus and open take the selection plate. Invalid typed text keeps the panel open and draws the `destructiveText` edge with one helper line. Days in the calendar draw selected on a filled `accent` circle with `onAccent` text, today on a 1 point `accentText` ring, and out of range in `textTertiary` with no action. Disabled days are not focusable.
+
+**Keyboard and accessibility.** Maps to the WAI-ARIA date picker and calendar grid patterns. In the closed field, typing edits the date, Return parses and commits it, and invalid text reverts on blur. The calendar button opens the Calendar panel below the field. In the panel the arrows move the highlight by one day and by one week, Page Up and Page Down change month, Return or Space commits the highlighted day and closes, Escape closes, Tab is ignored, and the text field accepts a typed date with Return committing it. Each day button reads its full locale date, its selected or today value and its disabled state to VoiceOver. The month title is a header and the weekday row is hidden from VoiceOver. The date field reads its label and current date value.
+
+**Usage.**
+
+- Use it for a single date entry or an optional from and through range, and for the Time Turner day and capture date.
+- Use the Calendar panel directly for a graphical day picker button.
+- Never use SwiftUI `DatePicker` or a native date control. A date is not a list, so it does not use the Menu panel's row list.
+
+Swift: `MuesliDateField(itemID:label:selection:range:width:locale:now:)` in `muesli-date-field.swift`, backed by `MuesliDatePickerModel` and `MuesliCalendarLogic`.
+
+#### Calendar
+
+The month grid and typed date panel the date field opens, also shown directly for a day picker button. Tier 2, a behaviour model plus a Root with named slots. Follows React Aria's Calendar and CalendarCell anatomy and Untitled UI's Date Picker popover panel, in the Menu panel surface and tokens.
+
+**Anatomy.** Slots in drawing order: the `month header` (previous and next month icon buttons 24 points with `caretLeft` and `caretRight` at 12 points, and the centered `LLLL yyyy` title in 13 semibold `textPrimary`), the `weekday row` (seven short weekday symbols in `metadata` `textTertiary` in the locale's first-weekday order), the `day cell` grid (seven fixed 28 point columns, 2 point gaps, leading blanks up to the first weekday and trailing blanks to whole weeks), the `date entry` field with placeholder `yyyy-MM-dd` and an `error` line when invalid. The panel is 252 points wide, `backgroundRaised` at corner 12 with `listBorder`, the top highlight and the floating shadow, drawn in the floating host `MuesliDatePanelHost`.
+
+**Variants and sizes.** One size. The person's locale calendar sets the first weekday (Sunday in en_US, Monday in en_GB) and the weekday symbols rotate to match. Day cells show the day number, with the month's leading and trailing blanks held by a clear cell.
+
+**States.** Day states: rest `textPrimary`, selected `accent` circle with `onAccent` ink, today a 1 point `accentText` ring, disabled `textTertiary` and not focusable. The header icon buttons hover to `textSecondary`. The date field takes the `borderStrong` edge and `accentText` ring while focused and the `destructiveText` edge and one helper line for invalid text. Opening with a date outside the allowed range clamps the highlight to the nearest allowed day.
+
+**Keyboard and accessibility.** Maps to the WAI-ARIA calendar grid: Left and Right move one day, Up and Down move one week, Page Up and Page Down change month, Home and End are not hijacked, Return or Space commits the highlighted day and closes, Escape and Command-period close, Tab is ignored, and clicking a day commits it and closes. Typing in the date field is normal text entry, Return parses and commits, and invalid text keeps the panel open. VoiceOver reads each day as its full localized date with Selected, Today or its disabled state, the month title as a heading and the weekday symbols hidden. The panel is a non-activating floating window, so VoiceOver focus stays in the app while the keyboard works at once.
+
+**Usage.**
+
+- Use it as the panel behind `MuesliDateField` and as the day picker for Time Turner.
+- Do not use it for a list of choices or a range longer than one month at a glance.
+- Never use SwiftUI's graphical `DatePicker` or `.popover` for a calendar.
+
+Swift: `MuesliCalendarPanelView(model:)` in `muesli-date-field.swift`, with the model `MuesliDatePickerModel` and the pure rules `MuesliCalendarLogic`.
 
 ## 5. SOURCE OF TRUTH
 

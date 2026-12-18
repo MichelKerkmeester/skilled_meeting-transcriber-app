@@ -1,0 +1,100 @@
+---
+title: "MUE-280 -- Custom Menu panel"
+description: "This scenario checks the custom Menu panel family for MUE-280: every dropdown, chip, context menu, status panel and date field opens a custom panel with marks, pages, type-to-select and keys, and no native dropdown remains outside the menu bar exceptions."
+version: 1.0.0.0
+---
+
+# MUE-280 -- Custom Menu panel
+
+---
+
+## 1. OVERVIEW
+
+This scenario checks that the app opens its own Menu panel for every menu, picker, chip, context menu, status panel and date field instead of a native dropdown. It exercises the status item panel, a pop-up button, a pull-down chip, a context menu, a date field and calendar, keyboard navigation, and the narrow meeting header Actions button. A native pop-up, a clipped panel, a keyboard gap or a panel that stays open when it should close fails the scenario.
+
+---
+
+## 2. SCENARIO CONTRACT
+
+Needs: none
+
+Preconditions:
+- Muesli is built from this branch and open on the Meetings page.
+- The library has at least one meeting and one folder.
+- Nothing is recording.
+
+- Feature ID: MUE-280
+- Feature Name: Custom Menu panel
+- Scenario Title: Custom Menu panel across the app
+- Scenario Objective: Confirm that every dropdown, picker, chip, context menu, the status panel and the date field use the custom Menu panel family with the mark column, drill-in pages, type-to-select, the full keyboard table and a VoiceOver menu role.
+- Exact Prompt: `regarding dropdowns, make sure we dont use any native swift components anywhere and only use our custom design system components. Also make date fields and the graphical calendar custom.`
+
+### Exact Command Sequence
+
+1. Click the menu bar status icon.
+2. Press Down three times, then Right on the Cleanup model row, then Left and Escape.
+3. On the Meetings page click the scope chip, press Down and type two letters of a folder name, then pick a grouping row with Return.
+4. Right-click a meeting row and move the pointer over a row.
+5. Open Settings and click a finite setting pop-up, then press Down and Return.
+6. Open a meeting, open the Export page and read its rows, then open Edit people and click the date field or Time Turner day button.
+7. In the calendar press Right, Page Down and then Return.
+8. Narrow the window until the meeting header becomes compact and look for the Actions button.
+9. Open the notification card chevron if a prompt is visible, or open a Models row chip, and read its choices.
+10. Press Command-K on the Meetings page and read the panel's back row, mark column and keys.
+11. Open a date field and type an invalid date, press Return, then type a valid date and press Return.
+
+### Expected Signals
+
+- Step 1: a custom dark panel opens under the status icon on the clicked screen, with the status item shown pressed. The rows are in sentence case and no native macOS menu is drawn.
+- Step 2: the highlight wraps at the ends, the Cleanup model page opens with its back row, Left returns and Escape closes the panel.
+- Step 3: the scope chip opens a List panel with a mark column, the typed prefix moves the highlight, and Return chooses the grouping row and closes the panel.
+- Step 4: the context menu opens at the pointer, the meeting row keeps a one point Mist outline while open, and an outside click closes it.
+- Step 5: the setting pop-up shows its current value, the opened list places the chosen row over the trigger with its title aligned, and the new choice is saved.
+- Step 6: the Export page lists the current document and the full meeting as PDF and Markdown before the save panel opens. The speaker picker and the calendar draw on the same custom floating surface, and no native popover is drawn.
+- Step 7: the calendar highlight moves one day and one month inside the allowed range, Return commits the day and closes the panel.
+- Step 8: the narrow header shows an Actions button with a Command-K key cap and no Export or More actions menu. It opens the same panel as Command-K.
+- Step 9: the notification chevron is a custom pull-down with a Record as section header and radio marks. The Models chip is a radio list with mark column icons kept.
+- Step 10: Command-K shows a mark column on chosen rows, a back row on pages, and no ellipsis on rows that open a page.
+- Step 11: the invalid date keeps the calendar panel open with a destructive edge and one helper line, and the valid date commits and closes the panel.
+
+### Evidence
+
+The verdict and one line of reason. Copy no meeting content, name or key.
+
+### Pass/Fail Criteria
+
+- PASS when every listed surface opens a custom Menu panel or calendar, keyboard and pointer navigation follow the table, the mark column keeps icons, and the panel closes on the expected triggers.
+- FAIL when a native menu, pop-up button, picker or popover appears, a panel is clipped at a window edge, a key does nothing or leaves focus in the panel, a chosen row loses its icon, or an invalid typed date is accepted.
+
+### Failure Triage
+
+1. Check whether the surface is one of the allowed native exceptions: the menu bar menus, text editing menu, save and open panels, NSAlert, or the share and contact pickers.
+2. Check whether the focused field keeps typing keys, as the List with field variant does.
+3. Check the app version: a build before this packet still shows native menus.
+
+---
+
+## 3. TEST EXECUTION
+
+- Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
+- Skip: record `SKIP` when a precondition is missing and name that blocker, for example no meeting exists.
+- Undo: set any changed setting or grouping back to the value it had before the run.
+
+---
+
+## 4. SOURCE FILES
+
+| File | Role |
+|---|---|
+| [`manual-testing-playbook.md`](../manual-testing-playbook.md) | Root playbook with the fixtures and the run rules |
+| [`app-shell/custom-menu-panel.md`](../../feature-catalog/app-shell/custom-menu-panel.md) | Feature catalog entry with the behavior, the source files and the tests |
+| [`app-shell/menu-bar-menu.md`](../../feature-catalog/app-shell/menu-bar-menu.md) | Feature catalog entry for the status item panel |
+
+---
+
+## 5. SOURCE METADATA
+
+- Group: App shell
+- Playbook ID: MUE-280
+- Canonical root source: `manual-testing-playbook.md`
+- Feature file path: `app-shell/custom-menu-panel.md`

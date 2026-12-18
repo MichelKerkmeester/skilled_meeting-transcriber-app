@@ -44,8 +44,8 @@ A name belongs to the speaker label, so an applied name from one audio route nam
 | File | Layer | Role |
 |---|---|---|
 | `muesli-native/sources/muesli-core/speaker-name-layer.swift` | Shared | line 11: SpeakerNameLayer rewrites the speaker label at the start of a transcript line into its applied name |
-| `muesli-native/sources/muesli-native-app/meeting-detail-view.swift` | Handler | line 2095: copyContent composes the text that "Copy" puts on the clipboard |
-| `muesli-native/sources/muesli-native-app/meeting-exporter.swift` | Handler | line 112: buildMarkdown resolves the names into the transcript that the Markdown file and the PDF share |
+| `muesli-native/sources/muesli-native-app/meeting-detail-view.swift` | Handler | line 1858: copyContent composes the text that "Copy" puts on the clipboard |
+| `muesli-native/sources/muesli-native-app/meeting-exporter.swift` | Handler | line 157: buildMarkdown resolves the names into the transcript that the Markdown file and the PDF share |
 | `muesli-native/sources/muesli-native-app/meeting-markdown-auto-exporter.swift` | Handler | line 119: performExport writes the named text into the automatic export folder |
 | `muesli-native/sources/muesli-native-app/speaker-name-summary-input.swift` | Shared | line 13: SpeakerNameSummaryInput reads the names per call and returns the plain transcript when the read fails |
 | `muesli-native/sources/muesli-native-app/speaker-stop-naming.swift` | Shared | line 21: captureThenName names the transcript that a stopped meeting summarizes |

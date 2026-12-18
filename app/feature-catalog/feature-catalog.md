@@ -4508,6 +4508,22 @@ See [`app-shell/phosphor-icons.md`](app-shell/phosphor-icons.md) for full implem
 
 ---
 
+### Custom Menu panel
+
+#### Description
+
+Every dropdown, context menu, picker list, pop-up button, pull-down, scope chip, status panel and date field is a custom design-system control from the Menu panel v2 family, with a mark column, drill-in pages, type-to-select, the full keyboard table, an AppKit menu accessibility bridge and a custom date field and calendar.
+
+#### Current Reality
+
+Added by the fork feature `custom-menu-panel`. It starts at `MuesliActionPanel` in `muesli-list-components.swift`, `MuesliMenuPanelHost` and `MuesliPopUpButton` in `muesli-menu-panel.swift` and `MuesliDateField` in `muesli-date-field.swift`.
+
+#### Source Files
+
+See [`app-shell/custom-menu-panel.md`](app-shell/custom-menu-panel.md) for full implementation and test file listings.
+
+---
+
 ## 18. FORK FEATURES
 
 The entries below are the fork's. Each line names the fork feature, the entry and whether the fork added or changed it.
@@ -4643,3 +4659,4 @@ The entries below are the fork's. Each line names the fork feature, the entry an
 | `settings-modal` | [Settings window and panes](app-shell/settings-window.md) | fork-changed |
 | `stop-and-discard` | [Discard a recording](meeting-recording/discard-recording.md) | fork-changed |
 | `phosphor-icons` | [Phosphor icons](app-shell/phosphor-icons.md) | fork-added |
+| `custom-menu-panel` | [Custom Menu panel](app-shell/custom-menu-panel.md) | fork-added |

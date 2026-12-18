@@ -1,6 +1,6 @@
 ---
-title: "Menu bar menu"
-description: "The menu bar menu opens the dashboard, controls meeting recording, switches models and reaches settings and updates."
+title: "Status bar panel"
+description: "The status item button opens the custom status panel, which opens the dashboard, controls meeting recording, switches models and reaches settings and updates."
 trigger_phrases:
   - "menu bar menu"
   - "status bar menu"
@@ -9,11 +9,11 @@ trigger_phrases:
 version: 1.0.0.0
 ---
 
-# Menu bar menu
+# Status bar panel
 
 ## 1. OVERVIEW
 
-The menu bar menu opens the dashboard, controls meeting recording, switches models and reaches settings and updates.
+The status item button opens the custom status panel, which opens the dashboard, controls meeting recording, switches models and reaches settings and updates.
 
 A person clicks the menu bar icon to reach it. The menu is rebuilt each time it opens.
 
@@ -21,11 +21,11 @@ A person clicks the menu bar icon to reach it. The menu is rebuilt each time it 
 
 ## 2. HOW IT WORKS
 
-`StatusBarController` owns an `NSStatusItem` and an `NSMenu`. Its `menuNeedsUpdate` callback runs `rebuildMenu`, so the rows reflect the current recording state and the current model selection whenever the menu opens. `CalendarMenuMeetingPayload` carries a calendar event into the event submenu.
+`StatusBarController` owns an `NSStatusItem` and opens the Menu panel List variant in the floating host on mouse down. `StatusPanelMenu` builds the root page and its pages from the live state each time it opens, and the panel refreshes while open when the recording state changes. `CalendarMenuMeetingPayload` carries a calendar event into its event page.
 
-When `visibleUpcomingCalendarEvents` holds events, the menu starts with them. Events that start soon get a heading with the time until them, and later events are grouped by day under "Today", "Tomorrow" or a dated heading. Each event row carries a submenu with "Record Meeting" and "Hide from muesli". Below the calendar section, the first item opens the dashboard. A separator follows. While a meeting records the menu shows "Keep Recording" during the call-end countdown, "Stop Meeting Recording" first, "Pause Meeting Recording" or "Resume Meeting Recording" and the screen recording controls, then "Stop and Discard Recording…" alone after a separator. `StatusBarRecordingRow` holds that order. Otherwise it shows "Start Meeting Recording", and "Discard and Stop Processing…" while a stopped meeting has not saved its notes.
+When `visibleUpcomingCalendarEvents` holds events, the root page starts with them. Events that start soon get a heading with the time until them, and later events are grouped by day under "Today", "Tomorrow" or a dated heading. Each event row opens a page with "Record meeting", a separator and "Hide from Today". Below the calendar section, the first row opens the dashboard. While a meeting records the recording block shows "Keep recording" during the call-end countdown, "Stop meeting recording" first, "Pause meeting recording" or "Resume meeting recording" and the screen recording controls, then "Stop and discard recording…" alone after a separator. `StatusBarRecordingRow` holds that order. Otherwise it shows "Start meeting recording" beside "Start Vidshot" when Vidshot is on, and "Discard and stop processing…" while a stopped meeting has not saved its notes.
 
-Below those rows sit the "Recent Dictations", "Dictation Model", "Meetings Backend" and "Time Turner" submenus, plus the cleanup model submenu. "Recent Dictations" copies a stored dictation through `copyRecentDictation`. The model submenus change the active dictation, cleanup and meeting models through the controller. The bottom holds "Settings…", "What's New in muesli", "Check for Updates…" and "Quit".
+Below those rows sit the "Recent dictations", "Dictation model", "Cleanup model", "Meeting summary backend" and "Time Turner" pages, each in sentence case with the chosen row marked in the mark column. "Recent dictations" copies a stored dictation through `copyRecentDictation`. The model pages change the active dictation, cleanup and meeting models through the controller. The bottom holds "Settings…", "What's New in Skilled Transcriber", "Check for updates…" and "Quit Skilled Transcriber". The panel uses no key caps and the original titles stay title case on the native menu bar menus.
 
 ### Settings
 

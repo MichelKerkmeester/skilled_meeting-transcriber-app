@@ -62,8 +62,8 @@ A sheet or popover the main window opens is capped by `sheetContentSize` at 90 p
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/app-delegate.swift` | Handler | line 445: addZoomItems adds Zoom In with its unshifted alternate, Zoom Out, Actual Size and the level item to the View menu |
-| `muesli-native/sources/muesli-native-app/app-delegate.swift` | Handler | line 172: validateMenuItem disables the zoom commands at the ends of the ladder and Actual Size at 100 percent |
+| `muesli-native/sources/muesli-native-app/app-delegate.swift` | Handler | line 463: addZoomItems adds Zoom In with its unshifted alternate, Zoom Out, Actual Size and the level item to the View menu |
+| `muesli-native/sources/muesli-native-app/app-delegate.swift` | Handler | line 176: validateMenuItem disables the zoom commands at the ends of the ladder and Actual Size at 100 percent |
 | `muesli-native/sources/muesli-native-app/muesli-zoom.swift` | Shared | line 12: MuesliZoomStep holds the ladder of steps and the factor of each |
 | `muesli-native/sources/muesli-native-app/muesli-zoom.swift` | Shared | line 32: MuesliZoom keeps the current step, stores it under dashboard.zoom.v1 and posts the change |
 | `muesli-native/sources/muesli-native-app/muesli-zoom.swift` | Shared | line 66: MuesliZoomWindowSizing scales a window minimum and caps it at 90 percent of the screen |

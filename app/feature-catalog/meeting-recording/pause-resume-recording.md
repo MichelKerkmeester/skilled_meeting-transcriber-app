@@ -36,7 +36,7 @@ A pause also calls `setMeetingPaused` on the visual memory controller with true,
 | File | Layer | Role |
 |---|---|---|
 | `muesli-native/sources/muesli-native-app/recording-pause-button.swift` | Handler | line 8: RecordingPauseButton swaps the Pause and Resume labels |
-| `muesli-native/sources/muesli-native-app/meeting-detail-view.swift` | Handler | line 1775: pauseResumeRecordingButton wires the header control to the controller |
+| `muesli-native/sources/muesli-native-app/meeting-detail-view.swift` | Handler | line 1624: pauseResumeRecordingButton wires the header control to the controller |
 | `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 8906: toggleMeetingRecordingPause picks pause or resume |
 | `muesli-native/sources/muesli-native-app/meeting-session.swift` | Shared | line 817: pause runs the capture boundary and suspends partials |
 | `muesli-native/sources/muesli-native-app/visual-memory-controller.swift` | Handler | line 450: setMeetingPaused closes or reopens the screen clip |

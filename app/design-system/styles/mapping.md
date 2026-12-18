@@ -209,7 +209,7 @@ Each rule of the Raycast `DESIGN.md` that could touch an app screen, with what m
 
 | Raycast rule | Decision | muesli |
 | --- | --- | --- |
-| No drop shadows on cards or panels | Applied | Cards keep no shadow |
+| No drop shadows on cards or panels | Adapted | Cards keep no shadow. Floating menus and the action panel (the Menu panel family, its pop-up and pull-down triggers, the context menu, the status panel, the custom picker surface and the date panel) draw one black 80 percent shadow, radius 25, y 18, so a floating list separates from the page under it |
 | The "keyboard key" stack: white 5 percent inset top highlight, white 25 percent outer ring, black 20 percent inset bottom | Adapted | Secondary and raised buttons draw a 1 point white highlight at 10 percent (16 percent with Increase Contrast) along their top edge, Raycast's `rgba(255,255,255,0.1) 0 1px 0 inset`; cards keep their single hairline ring. The full three-layer stack was left out under the restrained-depth rule |
 | Download buttons take a soft lift shadow | Adapted | Primary and recording buttons keep their 1 point darker lip and inset rim, the same lift without a blurred shadow |
 | Glass navigation bar with a 48 px backdrop blur | Not applied | The sidebar is a plain column, and the design rules forbid ornamental blur for its rendering cost |
@@ -315,5 +315,7 @@ The roles the audit found missing are now named, and they carry the values the s
 | `hairline` | 1 | A one point rule; it does not follow the zoom |
 | `glyphSmall`, `glyphMedium`, `glyphLarge`, `glyphDisplay` | 14, 16, 20, 32 | Phosphor glyph frames at 1.2 times the SF size they replace: rows and menus, sidebar and fields, headers, empty states |
 | `glyphWeightLine`, `glyphWeightState`, `glyphWeightDisplay` | Bold, Fill, Regular | The default line glyph, an active or selected state glyph, and the display weight for 24 points and up |
+
+The Menu panel family reads its component sizes from `MuesliListMetrics` and `MuesliMenuPanelLayout` and its trigger sizes from `MuesliMenuTriggerLayout`: panel width 330 (220 to 330 fitted for the List variant), 260 for List with field, row height 32 (46 with a description line), scroll cap 340, panel padding 6, search height 34, back row 28, mark column 14 with 6 gap, icon slot 15, corner 12, shadow opacity 0.8 radius 25 y 18, trigger height 28 corner 7, pop-up indicator 9 and pull-down indicator 8. Every value is a component tier number or a `MuesliTheme` role, never a raw hex.
 
 Call sites move onto these roles screen by screen in later phases, where each move is a reviewed render diff. The off-scale radii and one-off sizes stay as they are until their screen's turn; that is the operator's "add few roles, snap rest" decision.
