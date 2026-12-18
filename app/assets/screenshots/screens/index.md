@@ -12,15 +12,15 @@ version: 1.0.0.0
 
 # Skilled Transcriber screen captures
 
-Head: 55d430c624cadb1b77b93fa831d4a98519501f8d
+Head: f9ddb27aa06ed68763c96c0b7ff7955c2625a193
 tree: that commit as committed, built in the test host, with nothing uncommitted beside these pictures
 app: Skilled Transcriber 0.1.1.0 (the fork), drawn in the test host at 100 percent zoom, 1x pixels
 installed: not this tree: Skilled Transcriber is not installed yet, and /Applications/Muesli.app is the old upstream-named build
-taken: 2026-12-18, one run from 09:34 to 09:45 UTC
+taken: 2026-12-18. The 22 pictures this change moves come from one run from 11:42 to 11:53 UTC, and the other 194 from the 07:18 UTC run, which this change leaves as they were apart from sub-visible rendering noise and the live clock in the chat window
 font: Inter, bundled with the app; Phosphor icons for glyphs
 window: skipped
 
-This set shows the tree named above, with the one Dark appearance styled from the Raycast Style Reference in `app/design-system/styles/`. That tree is not installed yet. It holds 176 screen states, each drawn with the window in the dark appearance, the only one Skilled Transcriber has. The [contact sheet](./contact-sheet.html) shows every published picture on one page, the screens and the components.
+This set shows the tree named above, with the one Dark appearance styled from the Raycast Style Reference in `app/design-system/styles/`. That tree is not installed yet. It holds 177 screen states, each drawn with the window in the dark appearance, the only one Skilled Transcriber has. The [contact sheet](./contact-sheet.html) shows every published picture on one page, the screens and the components.
 
 Every picture is drawn from code by the render suite `ScreenshotReferenceRenderTests`, in `app/muesli-native/tests/muesli-tests/screenshot-reference-render-tests.swift`. It hosts each view in a borderless window with the theme's appearance, over a temporary store and config seeded with invented meetings, people, dictations and dictionary words, and keeps the first render that repeats pixel for pixel. No window of the running app was captured, so no real meeting, person or setting appears. The suite refuses to run while the home folder is the real one, so a view that scans the home folder reads an empty temporary home instead. It is off in the normal gate and runs only with `MUESLI_SCREENSHOT_RENDER=1`.
 
@@ -154,6 +154,7 @@ A picture marked moving in the table never drew the same pixels twice in a row, 
 | 26e-settings-window-zoom | Settings window at 125 percent zoom, the window and its tabs grown with the main window's zoom | 1175x800 | - | [dark](./dark/26e-settings-window-zoom.png) |
 | 27-settings-dictation | Settings window, Dictations tab | 940x640 | - | [dark](./dark/27-settings-dictation.png) |
 | 27-settings-dictation-full | Settings window, Dictations tab, the whole page | 940x980 | - | [dark](./dark/27-settings-dictation-full.png) |
+| 27b-settings-dictation-provider-menu | Settings window, Dictations tab, with the Provider pop-up button opened as the app's own Menu panel: the chosen row over the trigger with its title lined up, the mark column on the chosen row, and the pop-ups of the column sharing one width | 940x640 | - | [dark](./dark/27b-settings-dictation-provider-menu.png) |
 | 28-settings-meetings | Settings window, Meetings tab | 940x640 | - | [dark](./dark/28-settings-meetings.png) |
 | 28-settings-meetings-full | Settings window, Meetings tab, the whole page | 940x2640 | - | [dark](./dark/28-settings-meetings-full.png) |
 | 29-settings-appearance | Settings window, Appearance tab | 940x640 | - | [dark](./dark/29-settings-appearance.png) |
@@ -165,7 +166,7 @@ A picture marked moving in the table never drew the same pixels twice in a row, 
 | 31c-models-update | Models with a cleanup model one build behind: Update in blue, the notice in the pane, Update on Return | 940x640 | - | [dark](./dark/31c-models-update.png) |
 | 31e-models-action-panel | Models with the action panel open for the selected model | 940x640 | - | [dark](./dark/31e-models-action-panel.png) |
 | 31g-models-status-column | Models list with the fixed status column before the glyph: status, logo and name on one line in every section, each name whole, setting values as borderless chips and the size at the right | 940x640 | - | [dark](./dark/31g-models-status-column.png) |
-| 31h-models-language-chip-menu | Models row with the Language chip's one-level menu drawn open under the chip, the current value checked; the live chip opens the same list as a native menu | 940x640 | - | [dark](./dark/31h-models-language-chip-menu.png) |
+| 31h-models-language-chip-menu | Models row with the Language chip opened as the app's own Menu panel anchored under it: one radio list of the languages with the current value checked in the mark column | 940x640 | - | [dark](./dark/31h-models-language-chip-menu.png) |
 | 31i-models-precision-download-pane | Models detail pane for Bodhan Flex: Language, Precision and Output each on their own line in one label column, the Language picker showing its value | 940x640 | - | [dark](./dark/31i-models-precision-download-pane.png) |
 | 31k-models-chip-disabled | Models row for Bodhan Core while its variant downloads: the percent in the status column and the Precision chip disabled in tertiary ink | 940x640 | - | [dark](./dark/31k-models-chip-disabled.png) |
 | 32-models-streaming | Models: every model in one list by category, the first Live meetings model in the pane | 940x640 | - | [dark](./dark/32-models-streaming.png) |
@@ -190,7 +191,7 @@ A picture marked moving in the table never drew the same pixels twice in a row, 
 | 46f-panel-global-search-no-matches | Global search panel, a word nothing holds | 620x229 | - | [dark](./dark/46f-panel-global-search-no-matches.png) |
 | 46g-panel-global-search-overlay | Global search floating over the dimmed Meetings list with "beta" typed, as it shows after its fade in | 1225x800 | - | [dark](./dark/46g-panel-global-search-overlay.png) |
 | 47-sheet-speaker-backfill | Review older meetings sheet, one meeting to review | 748x156 | - | [dark](./dark/47-sheet-speaker-backfill.png) |
-| 48-notch-quill-listening | Notch instruction preview from Settings, Quill listening | 732x555 | - | [dark](./dark/48-notch-quill-listening.png) |
+| 48-notch-quill-listening | Notch instruction preview from Settings, Quill listening | 732x559 | - | [dark](./dark/48-notch-quill-listening.png) |
 | 49-notch-live-instruction | Notch, a spoken instruction in progress | 420x133 | - | [dark](./dark/49-notch-live-instruction.png) |
 | 50-notch-live-instruction-review | Notch, an instruction done and waiting for review: the short attention line over the Review in app button | 420x184 | - | [dark](./dark/50-notch-live-instruction-review.png) |
 | 51-recording-indicator-styles | Recording indicator style picker, Classic selected | 560x638 | - | [dark](./dark/51-recording-indicator-styles.png) |
