@@ -2,6 +2,7 @@
 // MODULE: Menu Panel Trigger Tests
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: MIT
+import AppKit
 import Foundation
 import Testing
 @testable import MuesliNativeApp
@@ -81,5 +82,25 @@ struct MenuPanelTriggerTests {
                                                   visibleFrame: CGRect(x: 0, y: 0, width: 1440, height: 900))
         let rowCenter = placed.origin.y + 200 - offset
         #expect(abs(rowCenter - trigger.midY) < 0.01)
+    }
+
+    @Test("The trigger registry opens the matching trigger in its own window")
+    @MainActor
+    func triggerRegistryOpensMatchingTrigger() {
+        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 300, height: 200),
+                              styleMask: [.titled], backing: .buffered, defer: false)
+        let other = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 300, height: 200),
+                             styleMask: [.titled], backing: .buffered, defer: false)
+        let id = UUID()
+        var opened = 0
+        MuesliMenuTriggerRegistry.shared.register(id: id, itemID: "chat.skills.window", window: window) {
+            opened += 1
+        }
+        defer { MuesliMenuTriggerRegistry.shared.unregister(id: id) }
+        #expect(MuesliMenuTriggerRegistry.shared.open(matching: { $0.hasPrefix("chat.skills.") }, in: window))
+        #expect(opened == 1)
+        #expect(!MuesliMenuTriggerRegistry.shared.open(matching: { $0.hasPrefix("chat.skills.") }, in: other))
+        #expect(!MuesliMenuTriggerRegistry.shared.open(matching: { $0 == "folder-sort-chip" }, in: window))
+        #expect(opened == 1)
     }
 }

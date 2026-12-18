@@ -862,7 +862,8 @@ struct MuesliMenuButton: View {
         }
         .buttonStyle(.muesli(kind))
         .fixedSize()
-        .background(MuesliMenuAnchorReader(model: anchorModel).frame(width: 0, height: 0).accessibilityHidden(true))
+        .background(MuesliMenuAnchorReader(model: anchorModel, triggerItemID: itemID, onOpen: open)
+            .frame(width: 0, height: 0).accessibilityHidden(true))
         .accessibilityLabel(title)
         .accessibilityHint("Opens a menu")
         .onAppear { anchorModel.update(frame: anchorModel.screenFrame, window: anchorModel.window) }
@@ -921,7 +922,8 @@ struct MuesliMenuTrigger<Label: View>: View {
                     .buttonStyle(.plain)
             }
         }
-        .background(MuesliMenuAnchorReader(model: anchorModel).frame(width: 0, height: 0).accessibilityHidden(true))
+        .background(MuesliMenuAnchorReader(model: anchorModel, triggerItemID: itemID, onOpen: open)
+            .frame(width: 0, height: 0).accessibilityHidden(true))
         .help(help ?? title)
         .accessibilityLabel(title)
         .accessibilityHint("Opens a menu")

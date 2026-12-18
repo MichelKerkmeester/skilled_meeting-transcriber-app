@@ -775,7 +775,9 @@ final class MuesliMenuPanelHost {
         self.accessibilityView = accessibility
         refreshAccessibility()
         if let parent { parent.addChildWindow(panelWindow, ordered: .above) }
-        panelWindow.makeKeyAndOrderFront(nil)
+        if ProcessInfo.processInfo.environment["MUESLI_SCREENSHOT_RENDER"] != "1" {
+            panelWindow.makeKeyAndOrderFront(nil)
+        }
         if let accessibilityView {
             NSAccessibility.post(element: accessibilityView, notification: NSAccessibility.Notification(rawValue: "AXMenuOpened"))
         }
@@ -982,25 +984,81 @@ final class MuesliMenuAnchorModel {
     }
 }
 
+/// The live pull-down triggers of each window, by their stable item id, so a test or UI
+/// script opens the same trigger a click does. Registration follows the anchor view's window
+/// and tear-down, the way the secondary-click registry does.
+@MainActor
+final class MuesliMenuTriggerRegistry {
+    static let shared = MuesliMenuTriggerRegistry()
+
+    private struct Entry {
+        let id: UUID
+        var itemID: String
+        let windowID: ObjectIdentifier
+        var open: () -> Void
+    }
+
+    private var entries: [Entry] = []
+
+    func register(id: UUID, itemID: String, window: NSWindow, open: @escaping () -> Void) {
+        entries.removeAll { $0.id == id }
+        entries.append(Entry(id: id, itemID: itemID, windowID: ObjectIdentifier(window), open: open))
+    }
+
+    func update(id: UUID, itemID: String, open: @escaping () -> Void) {
+        guard let index = entries.firstIndex(where: { $0.id == id }) else { return }
+        entries[index].itemID = itemID
+        entries[index].open = open
+    }
+
+    func unregister(id: UUID) {
+        entries.removeAll { $0.id == id }
+    }
+
+    @discardableResult
+    func open(matching matches: (String) -> Bool, in window: NSWindow?) -> Bool {
+        guard let window else { return false }
+        let key = ObjectIdentifier(window)
+        guard let entry = entries.last(where: { $0.windowID == key && matches($0.itemID) }) else { return false }
+        entry.open()
+        return true
+    }
+}
+
 /// A zero-size background view that keeps its anchor model in step with the trigger's live
 /// screen frame, so a panel opens at the right place after scrolls, resizes and window moves.
+/// Triggers pass their item id and open action so the trigger registry follows them.
 struct MuesliMenuAnchorReader: NSViewRepresentable {
     let model: MuesliMenuAnchorModel
+    var triggerItemID: String? = nil
+    var onOpen: (() -> Void)? = nil
 
     func makeNSView(context: Context) -> AnchorView {
         let view = AnchorView()
         view.model = model
+        view.triggerItemID = triggerItemID
+        view.onOpen = onOpen
         return view
     }
 
     func updateNSView(_ view: AnchorView, context: Context) {
         view.model = model
+        view.triggerItemID = triggerItemID
+        view.onOpen = onOpen
         view.report()
+    }
+
+    static func dismantleNSView(_ view: AnchorView, coordinator: ()) {
+        view.tearDown()
     }
 
     @MainActor
     final class AnchorView: NSView {
         var model: MuesliMenuAnchorModel?
+        var triggerItemID: String?
+        var onOpen: (() -> Void)?
+        private var registrationID: UUID?
+        private var registeredWindowID: ObjectIdentifier?
 
         override func hitTest(_ point: NSPoint) -> NSView? { nil }
 
@@ -1015,9 +1073,38 @@ struct MuesliMenuAnchorReader: NSViewRepresentable {
         }
 
         func report() {
-            guard let window, let model else { return }
+            guard let window, let model else {
+                tearDown()
+                return
+            }
             let inWindow = convert(bounds, to: nil)
             model.update(frame: window.convertToScreen(inWindow), window: window)
+            syncRegistration(in: window)
+        }
+
+        private func syncRegistration(in window: NSWindow) {
+            guard let triggerItemID, let onOpen else {
+                tearDown()
+                return
+            }
+            let windowID = ObjectIdentifier(window)
+            if let registrationID, registeredWindowID == windowID {
+                MuesliMenuTriggerRegistry.shared.update(id: registrationID, itemID: triggerItemID, open: onOpen)
+            } else {
+                tearDown()
+                let id = UUID()
+                registrationID = id
+                registeredWindowID = windowID
+                MuesliMenuTriggerRegistry.shared.register(id: id, itemID: triggerItemID, window: window, open: onOpen)
+            }
+        }
+
+        func tearDown() {
+            if let registrationID {
+                MuesliMenuTriggerRegistry.shared.unregister(id: registrationID)
+            }
+            registrationID = nil
+            registeredWindowID = nil
         }
     }
 }
@@ -1197,7 +1284,8 @@ struct MuesliPopUpButton: View {
                 .padding(.horizontal, 1)
                 .allowsHitTesting(false)
         }
-        .background(MuesliMenuAnchorReader(model: anchorModel).frame(width: 0, height: 0).accessibilityHidden(true))
+        .background(MuesliMenuAnchorReader(model: anchorModel, triggerItemID: itemID, onOpen: open)
+            .frame(width: 0, height: 0).accessibilityHidden(true))
         .onHover { isHovering = $0 }
         .focused($isFocused)
         .disabled(!isEnabled)

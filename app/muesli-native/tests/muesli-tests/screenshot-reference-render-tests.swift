@@ -676,6 +676,8 @@ final class Fixture {
         case .lowest: chosen = regions.last
         }
         guard let (region, frame) = chosen else {
+            // A pull-down trigger opens the same Menu panel from the trigger registry.
+            if MuesliMenuTriggerRegistry.shared.open(matching: matches, in: window) { return }
             Issue.record("no registered item region to right-click; \(regions.count) matched")
             return
         }
@@ -698,6 +700,7 @@ final class Fixture {
     func reset() {
         let state = appState
         MuesliContextMenuCoordinator.closeAll()
+        MuesliMenuPanelHost.shared.close(notify: false)
         state.searchQuery = ""
         state.globalSearchPresented = false
         state.meetingNowOverlay = nil
@@ -1417,6 +1420,12 @@ enum Capture {
         let window = NSWindow(contentRect: host.frame, styleMask: [.borderless], backing: .buffered, defer: false)
         window.appearance = appearance
         window.contentView = host
+        // Keep the offscreen host against the screen's bottom-right so a floating panel clamps
+        // inside its bounds and the composite shows the whole menu.
+        if let visible = NSScreen.main?.visibleFrame {
+            window.setFrameOrigin(NSPoint(x: max(visible.minX, visible.maxX - frameSize.width),
+                                          y: visible.minY))
+        }
         defer { window.contentView = nil }
         for _ in 0..<15 {
             host.layoutSubtreeIfNeeded()
@@ -1449,8 +1458,51 @@ enum Capture {
 
     private static func capture(_ host: NSView) -> NSBitmapImageRep? {
         host.layoutSubtreeIfNeeded()
-        guard let bitmap = host.bitmapImageRepForCachingDisplay(in: host.bounds) else { return nil }
-        host.cacheDisplay(in: host.bounds, to: bitmap)
+        guard let base = host.bitmapImageRepForCachingDisplay(in: host.bounds) else { return nil }
+        host.cacheDisplay(in: host.bounds, to: base)
+        guard let window = host.window,
+              let panelWindow = MuesliMenuPanelHost.shared.window,
+              let panelContent = panelWindow.contentView,
+              let panelBitmap = bitmap(of: panelContent),
+              panelWindow.frame.width > 0, panelWindow.frame.height > 0 else { return base }
+        let hostSize = host.bounds.size
+        guard hostSize.width > 0, hostSize.height > 0 else { return base }
+        let hostRect = host.convert(host.bounds, to: nil)
+        let panelOrigin = window.convertPoint(fromScreen: panelWindow.frame.origin)
+        let panelSize = panelWindow.frame.size
+        let dx = panelOrigin.x - hostRect.minX
+        let dyTop = hostRect.maxY - (panelOrigin.y + panelSize.height)
+        guard let combined = NSBitmapImageRep(
+            bitmapDataPlanes: nil, pixelsWide: base.pixelsWide, pixelsHigh: base.pixelsHigh,
+            bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
+            colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0
+        ) else { return base }
+        let scaleX = CGFloat(base.pixelsWide) / hostSize.width
+        let scaleY = CGFloat(base.pixelsHigh) / hostSize.height
+        combined.size = NSSize(width: base.pixelsWide, height: base.pixelsHigh)
+        base.size = hostSize
+        panelBitmap.size = panelSize
+        let back = NSImage(size: hostSize)
+        back.addRepresentation(base)
+        let front = NSImage(size: panelSize)
+        front.addRepresentation(panelBitmap)
+        NSGraphicsContext.saveGraphicsState()
+        if let context = NSGraphicsContext(bitmapImageRep: combined) {
+            NSGraphicsContext.current = context
+            back.draw(in: NSRect(x: 0, y: 0, width: base.pixelsWide, height: base.pixelsHigh))
+            let destination = NSRect(x: dx * scaleX,
+                                     y: (hostSize.height - dyTop - panelSize.height) * scaleY,
+                                     width: panelSize.width * scaleX, height: panelSize.height * scaleY)
+            front.draw(in: destination, from: .zero, operation: .sourceOver, fraction: 1)
+        }
+        NSGraphicsContext.restoreGraphicsState()
+        return combined
+    }
+
+    private static func bitmap(of view: NSView) -> NSBitmapImageRep? {
+        view.layoutSubtreeIfNeeded()
+        guard let bitmap = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { return nil }
+        view.cacheDisplay(in: view.bounds, to: bitmap)
         return bitmap
     }
 
