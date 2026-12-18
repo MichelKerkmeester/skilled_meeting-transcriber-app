@@ -12,15 +12,15 @@ version: 1.0.0.0
 
 # Skilled Transcriber screen captures
 
-Head: cf80a09371d8a71f1f4f84fd29639bdf93235348
+Head: c674cfdf276f677630893d421d6832ff4eb61a9c
 tree: that commit as committed, built in the test host, with nothing uncommitted beside these pictures
 app: Skilled Transcriber 0.1.1.0 (the fork), drawn in the test host at 100 percent zoom, 1x pixels
 installed: not this tree: Skilled Transcriber is not installed yet, and /Applications/Muesli.app is the old upstream-named build
-taken: 2026-12-18, one run from 17:25 to 17:36 UTC that matched the committed pictures, which keep 124 copies from the earlier run where a run differed only by antialiasing or the clock
+taken: 2026-12-18, one run from 19:55 to 20:08 UTC that drew all 223 pictures from this head
 font: Inter, bundled with the app; Phosphor icons for glyphs
 window: skipped
 
-This set shows the tree named above, with the one Dark appearance styled from the Raycast Style Reference in `app/design-system/styles/`. That tree is not installed yet. It holds 182 screen states, each drawn with the window in the dark appearance, the only one Skilled Transcriber has. The [contact sheet](./contact-sheet.html) shows every published picture on one page, the screens and the components.
+This set shows the tree named above, with the one Dark appearance styled from the Raycast Style Reference in `app/design-system/styles/`. That tree is not installed yet. It holds 184 screen states, each drawn with the window in the dark appearance, the only one Skilled Transcriber has. The [contact sheet](./contact-sheet.html) shows every published picture on one page, the screens and the components.
 
 Every picture is drawn from code by the render suite `ScreenshotReferenceRenderTests`, in `app/muesli-native/tests/muesli-tests/screenshot-reference-render-tests.swift`. It hosts each view in a borderless window with the theme's appearance, over a temporary store and config seeded with invented meetings, people, dictations and dictionary words, and keeps the first render that repeats pixel for pixel. No window of the running app was captured, so no real meeting, person or setting appears. The suite refuses to run while the home folder is the real one, so a view that scans the home folder reads an empty temporary home instead. It is off in the normal gate and runs only with `MUESLI_SCREENSHOT_RENDER=1`.
 
@@ -96,7 +96,7 @@ A picture marked moving in the table never drew the same pixels twice in a row, 
 | 09-meeting-recording-paused | A meeting recording, paused | 1225x800 | - | [dark](./dark/09-meeting-recording-paused.png) |
 | 10-meeting-processing | A meeting that stopped recording and is being processed, with the Notes and Transcript tabs over its notes | 1225x800 | - | [dark](./dark/10-meeting-processing.png) |
 | 10b-meeting-processing-transcript | The Transcript tab of a meeting being processed: the tabs and the waiting state, with no placeholder lines | 760x404 | - | [dark](./dark/10b-meeting-processing-transcript.png) |
-| 10c-meeting-processing-discard | A meeting still processing after a plain Stop: the action panel's Delete group offers Discard and stop processing in the slot Stop and discard held | 1225x800 | - | [dark](./dark/10c-meeting-processing-discard.png) |
+| 10c-meeting-processing-discard | A meeting still processing after a plain Stop: filtering actions by stop shows Discard and stop processing in the slot Stop and discard held | 1225x800 | - | [dark](./dark/10c-meeting-processing-discard.png) |
 | 11-search-results | Search typed in the main window, the meetings and dictations that match | 1225x800 | - | [dark](./dark/11-search-results.png) |
 | 12-people | People as a Finder list: the scope and sort chips, the sortable header, the unnamed voice pinned in its amber group above the people, a Contacts name with its lock beside a calendar name with its email, and the action bar with Play on Space and Edit name on Return | 1225x800 | - | [dark](./dark/12-people.png) |
 | 12b-people-action-panel | People with the action panel open for the selected person: edit name, play, show meetings, merge, meetings, samples and forget | 1225x800 | - | [dark](./dark/12b-people-action-panel.png) |
@@ -142,14 +142,14 @@ A picture marked moving in the table never drew the same pixels twice in a row, 
 | 23-about-full | Settings window, About tab, the whole page | 940x3960 | - | [dark](./dark/23-about-full.png) |
 | 23e-sidebar-settings-update | Sidebar with an app update waiting: Chat and Terminal under App, then the one Settings row at the foot carrying the Update badge | 1225x800 | - | [dark](./dark/23e-sidebar-settings-update.png) |
 | 23f-settings-window-about-update | Settings window opened from the Settings row's Update badge: the About tab open, its dot in the toolbar, the update notice on the page | 940x640 | - | [dark](./dark/23f-settings-window-about-update.png) |
-| 23b-about-notices | All notices sheet from View notices: both MIT licenses at the top, then the third-party notices | 620x520 | - | [dark](./dark/23b-about-notices.png) |
+| 23b-about-notices | All notices sheet from View notices: the app license and the upstream MIT license at the top, then the third-party notices | 620x520 | - | [dark](./dark/23b-about-notices.png) |
 | 23c-about-notices-license-open | All notices sheet scrolled to the Inter entry with its full license text open | 620x520 | - | [dark](./dark/23c-about-notices-license-open.png) |
 | 23d-about-notices-model-terms | All notices sheet from View terms, opened at the model terms | 620x520 | - | [dark](./dark/23d-about-notices-model-terms.png) |
 | 24-time-turner | Time Turner page, experimental and off | 1225x800 | - | [dark](./dark/24-time-turner.png) |
 | 25-vidshots | Vidshots page, experimental, none yet | 1225x800 | - | [dark](./dark/25-vidshots.png) |
 | 26-settings-general | Settings window, General tab | 940x640 | - | [dark](./dark/26-settings-general.png) |
 | 26-settings-general-full | Settings window, General tab, the whole page | 940x830 | - | [dark](./dark/26-settings-general-full.png) |
-| 26d-settings-search-floating | Settings window searched for "floating": the hit counts on the tabs, the matching rows under their heading with the word tinted, then the matching shortcuts | 940x640 | - | [dark](./dark/26d-settings-search-floating.png) |
+| 26d-settings-search-floating | Settings window searched for "floating": the hit count on the Appearance tab, the other tabs dimmed, the matching rows under their heading with the word tinted | 940x640 | - | [dark](./dark/26d-settings-search-floating.png) |
 | 26e-settings-window-zoom | Settings window at 125 percent zoom, the window and its tabs grown with the main window's zoom | 1175x800 | - | [dark](./dark/26e-settings-window-zoom.png) |
 | 27-settings-dictation | Settings window, Dictations tab | 940x640 | - | [dark](./dark/27-settings-dictation.png) |
 | 27-settings-dictation-full | Settings window, Dictations tab, the whole page | 940x980 | - | [dark](./dark/27-settings-dictation-full.png) |
@@ -164,7 +164,7 @@ A picture marked moving in the table never drew the same pixels twice in a row, 
 | 31c-models-update | Models with a cleanup model one build behind: Update in blue, the notice in the pane, Update on Return | 940x640 | - | [dark](./dark/31c-models-update.png) |
 | 31e-models-action-panel | Models with the action panel open for the selected model | 940x640 | - | [dark](./dark/31e-models-action-panel.png) |
 | 31g-models-status-column | Models list with the fixed status column before the glyph: status, logo and name on one line in every section, each name whole, setting values as borderless chips and the size at the right | 940x640 | - | [dark](./dark/31g-models-status-column.png) |
-| 31h-models-language-chip-menu | Models row with the Language chip's one-level menu drawn open under the chip, the current value checked; the live chip opens the same list as a native menu | 940x640 | - | [dark](./dark/31h-models-language-chip-menu.png) |
+| 31h-models-language-chip-menu | Models row with the Language chip opened as the app's own Menu panel anchored under it: one radio list of the languages with the current value checked in the mark column | 940x640 | - | [dark](./dark/31h-models-language-chip-menu.png) |
 | 31i-models-precision-download-pane | Models detail pane for Bodhan Flex: Language, Precision and Output each on their own line in one label column, the Language picker showing its value | 940x640 | - | [dark](./dark/31i-models-precision-download-pane.png) |
 | 31k-models-chip-disabled | Models row for Bodhan Core while its variant downloads: the percent in the status column and the Precision chip disabled in tertiary ink | 940x640 | - | [dark](./dark/31k-models-chip-disabled.png) |
 | 32-models-streaming | Models: every model in one list by category, the first Live meetings model in the pane | 940x640 | - | [dark](./dark/32-models-streaming.png) |
@@ -206,7 +206,7 @@ A picture marked moving in the table never drew the same pixels twice in a row, 
 | 57c-templates-preview | Templates page with the structured template selected and its preview open on Fixture Customer Call with What is sent to the model expanded | 1225x1800 | - | [dark](./dark/57c-templates-preview.png) |
 | 57d-templates-empty | Templates page with no custom templates: the empty Custom state above the starters, with Auto preselected and its fallback and read-only callouts in the detail pane | 1225x800 | - | [dark](./dark/57d-templates-empty.png) |
 | 57e-templates-narrow | Templates page in a narrow window: one column, the selected structured template detail with its Back control above the action bar | 860x760 | - | [dark](./dark/57e-templates-narrow.png) |
-| 57f-templates-starter | Templates page with the first built-in starter selected: the read-only detail with the starter callout, Duplicate to edit and Set as default, and its instructions and output layout in reading type | 1225x800 | - | [dark](./dark/57f-templates-starter.png) |
+| 57f-templates-starter | Templates page with the first built-in starter selected: the read-only detail with the starter callout, Duplicate to edit and Set as default, and its instructions and output layout under the editor's block headers, in the editor's text area and type | 1225x800 | - | [dark](./dark/57f-templates-starter.png) |
 | 57g-templates-instructions-only | Templates page editing the instruction-only template whose instructions hold level-two and level-three headings: the empty Output layout, the heading helper callout with its section count and the preview listing the sections | 1225x1300 | - | [dark](./dark/57g-templates-instructions-only.png) |
 | 58-notice-call-end-countdown | Call-end countdown notice while counting: 10 seconds left, Keep recording and Stop now, no close button | 460x140 | - | [dark](./dark/58-notice-call-end-countdown.png) |
 | 58b-notice-call-end-countdown-final | Call-end countdown notice in its final seconds: 1 second left, the title and progress bar in warning amber, no close button | 460x140 | - | [dark](./dark/58b-notice-call-end-countdown-final.png) |
@@ -226,6 +226,8 @@ A picture marked moving in the table never drew the same pixels twice in a row, 
 | 01v-browser-nested | Merged browser at 1440 by 900 inside Client projects, Workshops: three columns, the parent column in compact rows, the Workshops meetings grouped This week, Last week and by month, and person chips in the preview pane | 1440x900 | - | [dark](./dark/01v-browser-nested.png) |
 | 01w-browser-rail | Merged browser at 740 by 900 matching the Narrow artboard: the 68 point sidebar rail, List resolved because two 220 point columns do not fit, week groups and the preview pane | 740x900 | - | [dark](./dark/01w-browser-rail.png) |
 | 01x-browser-person | Person card open from a row's avatar inside Workshops: the initials avatar, name, meetings together, last meeting, shared folders, and Open in People, Meetings with the person and Rename speaker in the Menu panel | 1440x900 | - | [dark](./dark/01x-browser-person.png) |
+| 27b-settings-dictation-provider-menu | Settings window, Dictations tab, with the Provider pop-up button opened as the app's own Menu panel: the chosen row over the trigger with its title lined up, the mark column on the chosen row, and the pop-ups of the column sharing one width | 940x640 | - | [dark](./dark/27b-settings-dictation-provider-menu.png) |
+| 26f-settings-search-shortcuts | Settings window searched for "quill": the matching settings, then the matching shortcuts with the Shortcuts table's key caps, and the counts on their tabs | 940x640 | - | [dark](./dark/26f-settings-search-shortcuts.png) |
 ## Not captured
 
 | Surface | Reason |

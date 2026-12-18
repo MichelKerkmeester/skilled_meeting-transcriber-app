@@ -12,11 +12,11 @@ version: 1.0.0.0
 
 # Component reference
 
-Head: cf80a09371d8a71f1f4f84fd29639bdf93235348
+Head: c674cfdf276f677630893d421d6832ff4eb61a9c
 tree: that commit as committed, built in the test host, with nothing uncommitted beside these pictures
 app: Skilled Transcriber 0.1.1.0 (the fork), drawn in the test host at 100 percent zoom, 1x pixels
 installed: not this tree: Skilled Transcriber is not installed yet, and /Applications/Muesli.app is the old upstream-named build
-taken: 2026-12-18, one run from 17:25 to 17:36 UTC that matched the committed pictures, which keep 124 copies from the earlier run where a run differed only by antialiasing or the clock
+taken: 2026-12-18, one run from 19:55 to 20:08 UTC that drew all 223 pictures from this head
 font: Inter, bundled with the app; Phosphor icons for glyphs
 window: skipped
 
