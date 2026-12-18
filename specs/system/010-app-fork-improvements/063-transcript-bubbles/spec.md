@@ -23,9 +23,9 @@ contextType: "general"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1 |
-| **Status** | In Progress |
+| **Status** | Done: closed on 2026-12-18 in the recC lane, manual checks in the running app deferred to the operator |
 | **Created** | 2026-12-14 |
-| **Branch** | `transcript-bubbles` in the clone `~/muesli-recovery/tr`, from `db2ba09`, handed back as `scratch/transcript-bubbles.patch` |
+| **Branch** | main, built on branch `transcript-bubbles` in the clone `~/muesli-recovery/tr`, from `db2ba09`, handed back as `scratch/transcript-bubbles.patch` and landed in the fresh public history `6ebeae95` |
 | **Parent Spec** | ../spec.md |
 | **Phase** | 63 of 63 |
 | **Predecessor** | 062-capture-mode-switch |
@@ -164,5 +164,6 @@ set or the public repository. `context/README.md` describes each one.
 <!-- ANCHOR:questions -->
 ## 10. OPEN QUESTIONS
 
-- Where the user's named, inline labels were written is not confirmed: the app's own writers emit only generic labels, and the library was not read. See `implementation-summary.md`.
+- Still open: where the user's named, inline labels were written is not confirmed because the app's own writers emit only generic labels and the library was not read in this packet. See `implementation-summary.md`. The split is display-only either way and the stored transcript is never edited.
+- Closure note (recC lane, 2026-12-18): the code is at HEAD under `app/`, the earlier patch file `scratch/transcript-bubbles.patch` was retired with the patch workflow by `014-fork-model-switch` and the work landed in the fresh public history `6ebeae95`.
 <!-- /ANCHOR:questions -->

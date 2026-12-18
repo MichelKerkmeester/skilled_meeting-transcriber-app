@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary"
-description: "A processing meeting keeps the Notes and Transcript tabs with a waiting state, and the finished transcript becomes one message bubble per turn with a clickable speaker chip, handed back as a patch on main db2ba09."
+description: "A processing meeting keeps the Notes and Transcript tabs with a waiting state, and the finished transcript becomes one message bubble per turn with a clickable speaker chip. Handed back as a patch on main db2ba09 and landed in the fresh public history 6ebeae95, closed on 2026-12-18 in the recC lane with the manual chip check in the running app deferred to the operator."
 trigger_phrases:
   - "transcript bubbles implementation summary"
 importance_tier: "normal"
@@ -8,15 +8,16 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/063-transcript-bubbles"
-    last_updated_at: "2026-12-14T12:00:00Z"
-    last_updated_by: "claude-opus"
-    recent_action: "Built, gated twice, release-built and handed back as a patch"
-    next_safe_action: "Coordinator review, a manual native check of the chip popover, then landing"
+    last_updated_at: "2026-12-18T12:00:00Z"
+    last_updated_by: "worker"
+    recent_action: "Closed packet records in the recC lane on 2026-12-18"
+    next_safe_action: "Operator runs the manual chip check and the closing alignment record"
     blockers: []
     key_files:
-      - "muesli-app/native/muesli-native/sources/muesli-native-app/transcript-turns.swift"
-      - "muesli-app/native/muesli-native/sources/muesli-native-app/transcript-bubble.swift"
-      - "muesli-app/native/muesli-native/sources/muesli-native-app/meeting-detail-view.swift"
+      - "app/muesli-native/sources/muesli-native-app/transcript-turns.swift"
+      - "app/muesli-native/sources/muesli-native-app/transcript-bubble.swift"
+      - "app/muesli-native/sources/muesli-native-app/meeting-detail-view.swift"
+      - "app/muesli-native/sources/muesli-native-app/meeting-speaker-assignment-view.swift"
     completion_pct: 95
     open_questions: []
     answered_questions: []
@@ -35,8 +36,21 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 063-transcript-bubbles |
-| **Completed** | 2026-12-14, for the hand-back; review and landing are the coordinator's |
+| **Status** | Closed on 2026-12-18 in the recC lane. Manual check in the running app deferred to the operator |
+| **Completed** | 2026-12-18, closed in the recC lane. Built 2026-12-14 and landed in the fresh public history `6ebeae95`, manual check in the running app deferred to the operator |
 | **Level** | 2 |
+
+### Closure in the recC lane (2026-12-18)
+
+The work is at HEAD under `app/`: the tabs policy sits at `app/muesli-native/sources/muesli-native-app/transcript-pending-view.swift:18` and the waiting state at `:28-35`, the shared bubble surface and copy button at `app/muesli-native/sources/muesli-native-app/transcript-bubble.swift:38,60`, used by `LiveTranscriptBubble` at `live-transcript-view.swift:85` and `TranscriptChatBubble` at `meeting-detail-view.swift:3542,3737,3788`, the display-only splitter at `transcript-turns.swift:31,70,91`, the speaker chip at `meeting-speaker-assignment-view.swift:743,752,857`, find at `meeting-detail-view.swift:3292,3300`, the turns in the `LazyVStack` at `:3523`. The tests at `app/muesli-native/tests/muesli-tests/transcript-turns-tests.swift` hold 16 `@Test` cases (11 `TranscriptTurnsTests` at `:16-134` and 5 `TranscriptProcessingTabsTests` at `:141-191`), with both suites at `scripts/fork.sh:280-281` and `TranscriptFindTests`, `TranscriptPlayFromLineTests` and `MeetingDetailActionPanelTests` at `:282,284,299`. The four pictures `05-meeting-transcript.png`, `10-meeting-processing.png`, `10b-meeting-processing-transcript.png` and `transcript-bubbles.png` exist under `app/assets/screenshots/screens/dark/` (the component at `app/assets/screenshots/components/dark/transcript-bubbles.png`), indexed at `app/assets/screenshots/screens/index.md:89,98,99` and `app/assets/screenshots/components/index.md:47`. The catalog, playbook, user guide and changelog follow the change at `app/feature-catalog/meetings-library/transcript-view.md`, `app/manual-testing-playbook/meetings-library/transcript-view.md` and the other entries named under How It Was Delivered. The patch `scratch/transcript-bubbles.patch` was retired with the patch workflow by `014-fork-model-switch`, the work landed in `6ebeae95`, and later packets moved paths (`074-flatten-app-layout`), renamed the product (`078-fork-rebrand-and-sponsor-removal`), moved docs (`072-app-docs-to-skill-references`), renumbered the changelog (`073-prerelease-version-renumber`) and added item context menus (`069-item-context-menus`).
+
+Operator items left unticked:
+
+1. Manually check the chip popover, hover and focus in the installed app, the packet says they were checked only in renders and tests (`limitations` above and `acceptance-criteria.md` AC-003).
+2. Run `swift build`, both `gate.sh` runs and `scripts/fork.sh build` at current HEAD to prove REQ-004 and AC-004 here, the recorded evidence came from the clone, not this checkout, and this docs-only lane ran no build or gate.
+3. Landing per goal D7: prove the push to the public repo and the AI Systems mirror and the hidden install with `open -g -j` after `muesli-cli` shows nothing recording.
+4. Record or run the closing `/local-skilled-alignment` report-only run required by goal D7, no report path or P0/P1 outcome is recorded in the packet and whether it happened is UNKNOWN.
+5. Keep the manual check unticked in the git-ignored `scratch/user-check.txt`.
 <!-- /ANCHOR:metadata -->
 
 ---
@@ -127,5 +141,5 @@ Upstream v0.8.6 (`fad49d6`) drew every line as a bubble, yours right with an acc
 - A one-off mid-line name that speaks nowhere else stays inside the text, by design, to keep a colon in speech from becoming a speaker.
 - The People page's empty line "Use Who is this on a speaker label in a meeting…" (`people-view.swift`) still names the old menu item; it is outside this step's files.
 - On a processing page the tabs sit 10 points lower than on a finished one, because the header differs; the tab and its content fill in place but the row moves once.
-- The chip popover, hover and focus were not checked in a running app, only in renders and tests: a manual native check remains.
+- The chip popover, hover and focus were not checked in a running app, only in renders and tests: a manual native check remains an operator item in the installed app.
 <!-- /ANCHOR:limitations -->

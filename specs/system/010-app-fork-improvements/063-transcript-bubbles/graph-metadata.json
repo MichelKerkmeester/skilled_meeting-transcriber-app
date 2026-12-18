@@ -39,26 +39,14 @@
       "acceptance"
     ],
     "importance_tier": "normal",
-    "status": "in_progress",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
-      "implementation-summary.md",
-      "scripts/fork.sh",
-      "scratch/transcript-bubbles.patch",
-      "context/README.md",
-      "context/CleanShot 2026-12-14 at 11.21.28.png",
-      "context/CleanShot 2026-12-14 at 11.21.42.png",
-      "context/CleanShot 2026-12-14 at 11.22.04.png",
-      "context/CleanShot 2026-12-14 at 13.55.02.png",
-      "specs/system/010-app-fork-improvements/059-ui-ux-improvement-loop/scripts/gate.sh",
-      "muesli-app/native/muesli-native/tests/muesli-tests/transcript-turns-tests.swift",
-      "muesli-app/feature-catalog/feature-catalog.md",
-      "muesli-app/manual-testing-playbook/manual-testing-playbook.md",
-      "muesli-app/changelog/v0.8.6-fork.1.md"
+      "implementation-summary.md"
     ],
     "entities": [
       {
@@ -98,85 +86,7 @@
         "source": "derived"
       },
       {
-        "name": "fork.sh",
-        "kind": "script",
-        "path": "scripts/fork.sh",
-        "source": "derived"
-      },
-      {
-        "name": "transcript-bubbles.patch",
-        "kind": "file",
-        "path": "scratch/transcript-bubbles.patch",
-        "source": "derived"
-      },
-      {
-        "name": "README.md",
-        "kind": "doc",
-        "path": "context/README.md",
-        "source": "derived"
-      },
-      {
-        "name": "CleanShot 2026-12-14 at 11.21.28.png",
-        "kind": "file",
-        "path": "context/CleanShot 2026-12-14 at 11.21.28.png",
-        "source": "derived"
-      },
-      {
-        "name": "CleanShot 2026-12-14 at 11.21.42.png",
-        "kind": "file",
-        "path": "context/CleanShot 2026-12-14 at 11.21.42.png",
-        "source": "derived"
-      },
-      {
-        "name": "CleanShot 2026-12-14 at 11.22.04.png",
-        "kind": "file",
-        "path": "context/CleanShot 2026-12-14 at 11.22.04.png",
-        "source": "derived"
-      },
-      {
-        "name": "CleanShot 2026-12-14 at 13.55.02.png",
-        "kind": "file",
-        "path": "context/CleanShot 2026-12-14 at 13.55.02.png",
-        "source": "derived"
-      },
-      {
-        "name": "gate.sh",
-        "kind": "script",
-        "path": "specs/system/010-app-fork-improvements/059-ui-ux-improvement-loop/scripts/gate.sh",
-        "source": "derived"
-      },
-      {
-        "name": "transcript-turns-tests.swift",
-        "kind": "file",
-        "path": "muesli-app/native/muesli-native/tests/muesli-tests/transcript-turns-tests.swift",
-        "source": "derived"
-      },
-      {
-        "name": "feature-catalog.md",
-        "kind": "doc",
-        "path": "muesli-app/feature-catalog/feature-catalog.md",
-        "source": "derived"
-      },
-      {
-        "name": "manual-testing-playbook.md",
-        "kind": "doc",
-        "path": "muesli-app/manual-testing-playbook/manual-testing-playbook.md",
-        "source": "derived"
-      },
-      {
-        "name": "v0.8.6-fork.1.md",
-        "kind": "doc",
-        "path": "muesli-app/changelog/v0.8.6-fork.1.md",
-        "source": "derived"
-      },
-      {
         "name": "Feature Specification",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "In Progress",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -204,11 +114,89 @@
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
+      },
+      {
+        "name": "User Request",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Swift Testing",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Overview The",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Build Splitter",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "the",
+        "kind": "key_phrase",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Format",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Notation",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Completion Criteria",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Verification Checklist",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Verification Protocol",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Completion Impact",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "A meeting being processed showed only a bare notes editor, with no Notes and Transcript tabs",
     "created_at": "2026-12-14T11:00:00.000Z",
-    "last_save_at": "2026-12-16T05:03:04.516Z",
+    "last_save_at": "2026-12-18T19:59:19.929Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -219,13 +207,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:5e1e3bb9c25eb2e2023eb659a76ba81b7dffa7371a374c7b0b80c7df307f412a",
+    "source_fingerprint": "sha256:07dd2f65acdb8a461db8c2f6cb174fb0f64a9c99f3750291da7a0b7e7e5be6d6",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "e2f078ebcedf5bf6d1d1c6493331db9ba58e76e99369617711288179f56cadd0",
+      "spec.md": "6566638e22757c58fe6cbbb31e34094ae093f88bcc69548ea890ab84d852942a",
       "plan.md": "54ffbd8c83eb8cd320c28440bd74a1c6ab31e762c193412b63a8dbad61565b17",
       "tasks.md": "f62a2b5f9b1931ba76f13aa311d45397e4f27995a8dea2ab3b57cfb2a413c238",
-      "implementation-summary.md": "e66cd8b0ae06b2c0d0b8e28f15a04dd386a5bf65e9c66531f313cfc9e28ffec1"
+      "implementation-summary.md": "40f4d832f64f9f6dfeb2d14bde1c326bd06b3c57609a0caff231dc451885a4f4"
     },
     "last_active_child_id": null,
     "last_active_at": null

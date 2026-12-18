@@ -22,8 +22,8 @@ contextType: "implementation"
 
 **Packet:** system/010-app-fork-improvements/063-transcript-bubbles
 **Level:** 2
-**Status:** In Progress
-**Date:** 2026-12-14
+**Status:** Closed on 2026-12-18 in the recC lane, manual check in the running app deferred to the operator
+**Date:** 2026-12-18
 <!-- /ANCHOR:metadata -->
 
 ---
@@ -64,5 +64,7 @@ Write `-` when the row is `Met` or `Unmet`. Write `ADR-NNN` when the row is
 <!-- ANCHOR:closure -->
 ## 3. CLOSURE STATEMENT
 
-**Closeable:** Yes, for the hand-back. Both gates are clean. Review, the manual native check of the chip popover and landing stay with the coordinator.
+**Closeable:** Yes
+
+Closed on 2026-12-18 in the recC lane. Every criterion AC-001 to AC-007 is Met with the evidence recorded above. The code is at HEAD under `app/`: the tabs policy and waiting state sit at `app/muesli-native/sources/muesli-native-app/transcript-pending-view.swift:18,28-35`, the shared bubble surface and copy button at `app/muesli-native/sources/muesli-native-app/transcript-bubble.swift:38,60`, used by `LiveTranscriptBubble` at `live-transcript-view.swift:85` and `TranscriptChatBubble` at `meeting-detail-view.swift:3542,3737,3788`, the display-only splitter at `transcript-turns.swift:31,70,91`, the speaker chip at `meeting-speaker-assignment-view.swift:743,752,857`, find at `meeting-detail-view.swift:3292,3300`, the turns in the `LazyVStack` at `:3523`. `TranscriptTurnsTests` (11 tests) and `TranscriptProcessingTabsTests` (5 tests) at `app/muesli-native/tests/muesli-tests/transcript-turns-tests.swift` hold 16 `@Test` cases and both suites are listed at `scripts/fork.sh:280-281`, with `TranscriptFindTests`, `TranscriptPlayFromLineTests` and `MeetingDetailActionPanelTests` at `:282,284,299`. The four pictures `05-meeting-transcript.png`, `10-meeting-processing.png`, `10b-meeting-processing-transcript.png` and `transcript-bubbles.png` exist under `app/assets/screenshots/screens/dark/`, with the component render at `app/assets/screenshots/components/dark/transcript-bubbles.png`, indexed at `app/assets/screenshots/screens/index.md:89,98,99` and `app/assets/screenshots/components/index.md:47`, the catalog, playbook, user guide and changelog follow the change. The patch file `scratch/transcript-bubbles.patch` was retired with the patch workflow by `014-fork-model-switch` and the work landed in the fresh public history `6ebeae95`. Operator items remain unticked and are listed in `implementation-summary.md`: the manual native check of the chip popover, hover and focus in the installed app, a fresh build and both gate runs at current HEAD, landing per goal D7 and the missing closing alignment record. No build or gate was re-run in this docs-only lane.
 <!-- /ANCHOR:closure -->
