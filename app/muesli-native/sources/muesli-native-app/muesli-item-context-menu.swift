@@ -853,7 +853,6 @@ struct MuesliMenuTrigger<Label: View>: View {
 
     var body: some View {
         Button {
-            onOpen?()
             _ = MuesliSecondaryClickRegistry.shared.trigger(itemID: itemID)
         } label: {
             label()
@@ -864,5 +863,90 @@ struct MuesliMenuTrigger<Label: View>: View {
         .help(help ?? title)
         .accessibilityLabel(title)
         .accessibilityHint("Opens a menu")
+    }
+}
+
+// MARK: - TRIGGER LABELS
+struct MuesliMenuFieldLabel: View {
+    let glyph: String
+    let text: String
+    @State private var hovering = false
+
+    var body: some View {
+        HStack(spacing: MuesliTheme.spacing8) {
+            Image(systemName: glyph)
+                .font(.system(size: MuesliTheme.iconSmall, weight: .medium))
+                .foregroundStyle(MuesliTheme.textSecondary)
+                .accessibilityHidden(true)
+            Text(text)
+                .font(MuesliTheme.callout())
+                .foregroundStyle(MuesliTheme.textPrimary)
+                .lineLimit(1)
+                .truncationMode(.tail)
+            Spacer(minLength: MuesliTheme.spacing4)
+            Image(systemName: "chevron.down")
+                .font(.system(size: rem(9), weight: .semibold))
+                .foregroundStyle(MuesliTheme.textTertiary)
+                .accessibilityHidden(true)
+        }
+        .padding(.horizontal, MuesliTheme.spacing8)
+        .frame(height: MuesliTheme.controlHeight)
+        .frame(maxWidth: .infinity)
+        .background(MuesliTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium))
+        .overlay {
+            RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium)
+                .strokeBorder(hovering ? MuesliTheme.borderStrong : MuesliTheme.surfaceBorder, lineWidth: MuesliTheme.hairline)
+                .allowsHitTesting(false)
+        }
+        .contentShape(RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium))
+        .onHover { hovering = $0 }
+    }
+}
+
+struct MuesliMenuChipLabel: View {
+    let glyph: String
+    let text: String
+    @State private var hovering = false
+    @Environment(\.isEnabled) private var isEnabled
+
+    var body: some View {
+        HStack(spacing: rem(3)) {
+            Image(systemName: glyph)
+                .font(.system(size: rem(9), weight: .semibold))
+                .accessibilityHidden(true)
+            Text(text)
+                .font(MuesliTheme.metadata())
+                .lineLimit(1)
+                .truncationMode(.tail)
+            Image(systemName: "chevron.down")
+                .font(.system(size: rem(8), weight: .semibold))
+                .foregroundStyle(MuesliTheme.textTertiary)
+                .accessibilityHidden(true)
+        }
+        .foregroundStyle(isEnabled ? MuesliTheme.textSecondary : MuesliTheme.textTertiary)
+        .padding(.horizontal, rem(4))
+        .frame(height: rem(16))
+        .background(hovering && isEnabled ? MuesliTheme.backgroundHover : Color.clear,
+                    in: RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall))
+        .contentShape(RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall))
+        .onHover { hovering = $0 }
+    }
+}
+
+struct MuesliMenuIconLabel: View {
+    let size: CGFloat
+    let image: Image
+    @State private var hovering = false
+    @Environment(\.isEnabled) private var isEnabled
+
+    var body: some View {
+        image
+            .font(.system(size: MuesliTheme.iconSmall, weight: .semibold))
+            .foregroundStyle(isEnabled ? MuesliTheme.textSecondary : MuesliTheme.textTertiary)
+            .frame(width: size, height: size)
+            .background(hovering && isEnabled ? MuesliTheme.backgroundHover : Color.clear,
+                        in: RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium))
+            .contentShape(RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium))
+            .onHover { hovering = $0 }
     }
 }

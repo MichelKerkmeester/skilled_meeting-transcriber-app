@@ -51,7 +51,6 @@ struct MuesliSteppedSlider<Value: Hashable>: View {
     var unsetTitle = "Default"
     /// Why the slider is off; a non-nil reason disables it and shows under the track.
     var disabledReason: String? = nil
-    @State private var width: CGFloat = 0
     @FocusState private var focused: Bool
 
     private var index: Int? { selection.flatMap { value in steps.firstIndex { $0.value == value } } }
@@ -60,18 +59,14 @@ struct MuesliSteppedSlider<Value: Hashable>: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: MuesliTheme.spacing6) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(label)
-                    .font(MuesliTheme.captionMedium())
-                    .foregroundStyle(MuesliTheme.textPrimary)
-                Spacer(minLength: MuesliTheme.spacing8)
+            MuesliFormSectionHeader(label) {
                 Text(isEnabled ? valueTitle : "Off")
                     .font(MuesliTheme.caption())
                     .foregroundStyle(MuesliTheme.textSecondary)
             }
             .accessibilityHidden(true)
             track
-                .frame(height: rem(16))
+                .frame(height: MuesliTheme.spacing24)
                 .opacity(isEnabled ? 1 : MuesliSwitchStyle.disabledOpacity)
             HStack {
                 Text(steps.first?.title ?? "")
@@ -79,7 +74,7 @@ struct MuesliSteppedSlider<Value: Hashable>: View {
                 Text(steps.last?.title ?? "")
             }
             .font(MuesliTheme.metadata())
-            .foregroundStyle(MuesliTheme.textTertiary)
+            .foregroundStyle(MuesliTheme.textSecondary)
             .accessibilityHidden(true)
             if let disabledReason {
                 Text(disabledReason)
@@ -92,6 +87,8 @@ struct MuesliSteppedSlider<Value: Hashable>: View {
         .focused($focused)
         .onKeyPress(.leftArrow) { step(by: -1) }
         .onKeyPress(.rightArrow) { step(by: 1) }
+        .onKeyPress(.downArrow) { step(by: -1) }
+        .onKeyPress(.upArrow) { step(by: 1) }
         .onKeyPress(.home) { jump(to: 0) }
         .onKeyPress(.end) { jump(to: steps.count - 1) }
         .accessibilityElement(children: .ignore)
@@ -116,45 +113,47 @@ struct MuesliSteppedSlider<Value: Hashable>: View {
                     .frame(height: rem(4))
                     .padding(.horizontal, thumb / 2)
                 if let index {
-                    Capsule()
-                        .fill(MuesliTheme.textSecondary)
-                        .frame(width: MuesliSteppedSliderLogic.offset(of: index, width: usable, count: steps.count), height: rem(4))
+                    indicator(width: offset(index, usable: usable))
                         .padding(.leading, thumb / 2)
                 }
                 ForEach(steps.indices, id: \.self) { mark in
                     Circle()
                         .fill(index.map { mark <= $0 } == true ? MuesliTheme.textSecondary : MuesliTheme.borderStrong)
-                        .frame(width: rem(4), height: rem(4))
-                        .offset(x: thumb / 2 + MuesliSteppedSliderLogic.offset(of: mark, width: usable, count: steps.count) - rem(2))
+                        .frame(width: MuesliTheme.spacing4, height: MuesliTheme.spacing4)
+                        .offset(x: thumb / 2 + offset(mark, usable: usable) - MuesliTheme.spacing4 / 2)
                 }
-                if index == nil, !steps.isEmpty {
-                    // Unset: a hollow thumb at the middle step says the value is the fallback's.
-                    Circle()
-                        .strokeBorder(focused ? MuesliTheme.accentText : MuesliTheme.borderStrong,
-                                      lineWidth: focused ? 2 : MuesliTheme.hairline * 2)
-                        .background(Circle().fill(MuesliTheme.backgroundBase))
+                if !steps.isEmpty {
+                    handle
                         .frame(width: thumb, height: thumb)
-                        .offset(x: MuesliSteppedSliderLogic.offset(of: steps.count / 2, width: usable, count: steps.count))
-                }
-                if let index {
-                    Circle()
-                        .fill(MuesliTheme.textPrimary)
-                        .overlay {
-                            Circle().strokeBorder(focused ? MuesliTheme.accentText : MuesliTheme.borderStrong,
-                                                  lineWidth: focused ? 2 : MuesliTheme.hairline)
-                        }
-                        .frame(width: thumb, height: thumb)
-                        .offset(x: MuesliSteppedSliderLogic.offset(of: index, width: usable, count: steps.count))
+                        .offset(x: offset(index ?? steps.count / 2, usable: usable))
                 }
             }
             .frame(maxHeight: .infinity)
             .contentShape(Rectangle())
             .gesture(DragGesture(minimumDistance: 0).onChanged { drag in
                 guard isEnabled else { return }
+                focused = true
                 let picked = MuesliSteppedSliderLogic.index(at: drag.location.x - thumb / 2, width: usable, count: steps.count)
-                if steps.indices.contains(picked) { selection = steps[picked].value }
+                if picked != index, steps.indices.contains(picked) { selection = steps[picked].value }
             })
         }
+    }
+
+    private func offset(_ step: Int, usable: CGFloat) -> CGFloat {
+        MuesliSteppedSliderLogic.offset(of: step, width: usable, count: steps.count)
+    }
+
+    private func indicator(width: CGFloat) -> some View {
+        Capsule().fill(MuesliTheme.textSecondary).frame(width: width, height: MuesliTheme.spacing4)
+    }
+
+    private var handle: some View {
+        Circle()
+            .fill(index == nil ? MuesliTheme.backgroundBase : MuesliTheme.textPrimary)
+            .overlay {
+                Circle().strokeBorder(focused ? MuesliTheme.accentText : MuesliTheme.borderStrong,
+                                      lineWidth: focused || index == nil ? rem(2) : MuesliTheme.hairline)
+            }
     }
 
     private func step(by offset: Int) -> KeyPress.Result {

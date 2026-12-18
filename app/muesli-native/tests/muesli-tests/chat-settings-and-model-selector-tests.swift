@@ -174,11 +174,11 @@ struct ChatModelPickerTests {
         ChatModelPickerContext(groups: groups, currentKey: current, defaultKey: defaultKey, effort: nil, creativity: .medium)
     }
 
-    private final class Log { var chosen: [String] = []; var defaults: [String] = []; var creativity: [ChatCreativity?] = [] }
+    private final class Log { var chosen: [String] = []; var defaults: [String] = []; var creativity: [ChatCreativity?] = []; var targets: [String] = [] }
 
     private func actions(_ log: Log) -> ChatModelPickerActions {
         ChatModelPickerActions(choose: { log.chosen.append($0.id) }, makeDefault: { log.defaults.append($0.id) },
-                               setEffort: { _, _ in }, setCreativity: { log.creativity.append($0) },
+                               setEffort: { _, _ in }, setCreativity: { log.targets.append($0.id); log.creativity.append($1) },
                                openChatSettings: {}, connectProvider: {})
     }
 
@@ -229,6 +229,31 @@ struct ChatModelPickerTests {
         #expect(ChatModelPickerSections.footer.contains("⌘↵"))
     }
 
+    @Test("the panel searches provider and model ID and applies creativity in a single selection")
+    func pickerSearchAndSelection() throws {
+        let log = Log()
+        let groups = ChatModelCatalog.groups(config: AppConfig(), openRouterModels: [], isConnected: { $0 == .anthropic })
+        let choice = try #require(groups.first?.choices.first { $0.modelID == "claude-sonnet-5-5" })
+        let rows = ChatModelPickerSections.make(context(groups, current: "", defaultKey: ""), actions: actions(log))
+        let filtered = MuesliActionPanelLogic.filtered(rows, query: "ANTHROPIC sonnet-5-5")
+        let row = try #require(filtered.first?.actions.first)
+        #expect(row.id == ChatModelPickerSections.rowID(choice))
+        let action = try #require(row.detail?.sections.first { $0.id == "creativity" }?.actions.first)
+        action.perform()
+        #expect(log.chosen.isEmpty)
+        #expect(log.targets == [choice.id])
+        #expect(log.creativity == [nil])
+
+        var base = AppConfig()
+        base.chatDefault = MeetingChatSettings(creativity: "high", instructions: "Brief")
+        let updated = ChatRequestOverlay.choosing(choice, creativity: nil, in: MeetingChatSettings(instructions: ""))
+        let config = ChatRequestOverlay.config(base: base, session: updated)
+        #expect(updated.model == choice.modelID)
+        #expect(config.chatCreativity == nil)
+        #expect(config.chatInstructions.isEmpty)
+        #expect(ChatRequestOverlay.config(base: base, session: nil).chatCreativity == .high)
+    }
+
     @Test("a model whose provider sets its own sampling shows why creativity is off")
     func creativityOffRow() throws {
         let groups = ChatModelCatalog.groups(config: AppConfig(), openRouterModels: [], isConnected: { $0 == .claudeCode })
@@ -268,6 +293,22 @@ struct ChatModelPickerTests {
         coordinator.open(request)
         #expect(coordinator.handleKey(.activate))
         #expect(performed == 1)
+    }
+
+    @Test("returning from model settings restores the highlighted model for Return")
+    func returnFromModelDetails() {
+        let detail = MuesliActionDetail(title: "Second", sections: [])
+        let rows = [MuesliAction(id: "first", title: "First", symbol: "star"),
+                    MuesliAction(id: "second", title: "Second", symbol: "star", detail: detail)]
+        let menu = MuesliContextMenuCoordinator()
+        menu.open(MuesliContextMenuRequest(itemID: "picker", title: "Model",
+                                           sections: [MuesliActionSection(id: "models", actions: rows)],
+                                           anchor: .zero, pointX: 0))
+        #expect(menu.handleKey(.moveDown))
+        #expect(menu.handleKey(.shortcut(MuesliShortcut(key: .rightArrow))))
+        #expect(menu.panel.pageTitle == "Second")
+        #expect(menu.handleKey(.shortcut(MuesliShortcut(key: .leftArrow))))
+        #expect(menu.selectedID == "second")
     }
 
     @Test("a stepped slider steps, clamps, starts unset from its middle and snaps a drag to the nearest step")

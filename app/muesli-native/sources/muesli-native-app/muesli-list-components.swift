@@ -708,6 +708,8 @@ struct MuesliAction: Identifiable {
     /// Neutral tags after the title that say what the row's item can do, such as a model's
     /// capabilities. Each carries a glyph, so none rests on colour.
     var badges: [MuesliActionBadge] = []
+    /// Aliases are searchable without crowding the visible title.
+    var searchTerms = ""
     /// A second command the highlighted row runs on Command-Return, such as making a model the
     /// default instead of choosing it once.
     var alternate: MuesliActionAlternate? = nil
@@ -764,7 +766,8 @@ enum MuesliActionPanelLogic {
         guard !words.isEmpty else { return sections }
         return sections.compactMap { section in
             let matching = section.actions.filter { action in
-                words.allSatisfy { action.title.range(of: $0, options: [.caseInsensitive, .diacriticInsensitive]) != nil }
+                let text = action.title + " " + action.searchTerms
+                return words.allSatisfy { text.range(of: $0, options: [.caseInsensitive, .diacriticInsensitive]) != nil }
             }
             guard !matching.isEmpty else { return nil }
             return MuesliActionSection(id: section.id, title: section.title, actions: matching)
@@ -798,6 +801,7 @@ struct MuesliActionPanelState {
     struct Page {
         let title: String
         let sections: [MuesliActionSection]
+        var parentSelection: String? = nil
     }
 
     var isOpen = false
@@ -859,7 +863,7 @@ struct MuesliActionPanelState {
 
     /// Opens a page without running anything, as the Right arrow does for a row's detail.
     mutating func openPage(title: String, sections: [MuesliActionSection]) {
-        pages.append(Page(title: title, sections: sections))
+        pages.append(Page(title: title, sections: sections, parentSelection: selection))
         query = ""
         selection = nil
         isOpen = true
@@ -870,9 +874,8 @@ struct MuesliActionPanelState {
         if pages.isEmpty {
             close()
         } else {
-            pages.removeLast()
+            selection = pages.removeLast().parentSelection
             query = ""
-            selection = nil
         }
     }
 }
@@ -894,6 +897,20 @@ struct MuesliActionPanel: View {
     let onRun: (MuesliAction) -> Void
     @FocusState private var queryFocused: Bool
 
+    // Reserve the footer inside the same height the anchored presenter uses for placement.
+    private var listHeight: CGFloat {
+        let reserved = footer == nil ? 0 : MuesliListMetrics.actionPanelFooterHeight + MuesliListMetrics.actionPanelHairline
+        return rem(MuesliListMetrics.actionPanelScrollCap - reserved)
+    }
+
+    private func keyHint(_ footer: String) -> String {
+        if sections.isEmpty { return "Clear the search to see all choices" }
+        if pageTitle != nil { return query.isEmpty ? "← Back   ↵ Choose" : "↵ Choose" }
+        guard !query.isEmpty else { return footer }
+        let selected = MuesliActionPanelLogic.flattened(sections).first { $0.id == selectedID }
+        return selected?.alternate.map { "↵ Choose   ⌘↵ " + $0.title } ?? "↵ Choose"
+    }
+
     var body: some View {
         VStack(spacing: 0) {
             TextField("", text: $query)
@@ -901,7 +918,7 @@ struct MuesliActionPanel: View {
                 .focused($queryFocused)
                 .muesliField(pageTitle.map { "\($0)…" } ?? placeholder, value: query,
                              isFocused: queryFocused, font: MuesliTheme.font(size: 13),
-                             accessibilityLabel: "Search for actions", chrome: .bare)
+                             accessibilityLabel: pageTitle ?? placeholder, chrome: .bare)
                 .padding(.horizontal, rem(10))
                 .frame(height: rem(MuesliListMetrics.actionPanelSearchHeight))
                 .accessibilityIdentifier("actionPanel.query")
@@ -940,7 +957,7 @@ struct MuesliActionPanel: View {
                     }
                     .padding(rem(MuesliListMetrics.actionPanelPadding))
                 }
-                .frame(maxHeight: rem(MuesliListMetrics.actionPanelScrollCap))
+                .frame(maxHeight: listHeight)
                 .fixedSize(horizontal: false, vertical: true)
                 .onChange(of: selectedID) { _, id in
                     guard let id else { return }
@@ -949,9 +966,9 @@ struct MuesliActionPanel: View {
             }
             if let footer {
                 Rectangle().fill(MuesliTheme.listHairline).frame(height: MuesliListMetrics.actionPanelHairline)
-                Text(footer)
+                Text(keyHint(footer))
                     .font(MuesliTheme.metadata())
-                    .foregroundStyle(MuesliTheme.textTertiary)
+                    .foregroundStyle(MuesliTheme.textSecondary)
                     .lineLimit(1)
                     .truncationMode(.tail)
                     .padding(.horizontal, rem(10))

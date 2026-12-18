@@ -508,20 +508,33 @@ Custom button focus uses a non-hit-testing 2pt readable-accent outline; sidebar 
 
 ### Pickers, steps and side panels
 
-A setting with many values, such as a chat's model, is chosen in the Menu panel with its field, never in a native pop-up. A setting with a few named steps is a stepped slider, and the settings of one item that should stay beside its content sit in a side panel. The chat was the first. The parts live in `muesli-list-components.swift` and `muesli-item-context-menu.swift` (the panel rows and the trigger), `muesli-stepped-slider.swift` and `chat-settings-inspector.swift`, and the visual reference is the **Model Picker and Side Panel** entry in `muesli-design-system.html`. The anatomy follows Untitled UI's select with a combobox and its dropdown search, its slider and its slideout menu, with React Aria's ComboBox, MenuTrigger with SubmenuTrigger and Slider for the keys and Base UI's part names, translated into theme roles and `rem` steps.
+The shared Menu panel follows Untitled UI's select with a combobox. The first use is the chat model picker. See **Model Picker and Side Panel** in the HTML specimen.
 
-- **Menu trigger.** `MuesliMenuTrigger`: any label, such as a value chip, a 24pt icon square or a field-like row, that opens the Menu panel anchored under itself on a click, Return or Space. `onOpen` and `onClose` let the surface keep itself drawn while the panel is open. `MuesliMenuButton` stays the text-label variant.
-- **Grouped list with a field.** `muesliItemContextMenu(keepsSectionTitles:placeholder:footer:width:)` keeps each group's own header, such as a provider, sets the field's prompt, such as "Search models…", adds one footer line in the metadata ink that names the keys, and may widen the panel to `pickerPanelWidth`, 420pt, for rows that carry badges.
-- **Row badges.** `MuesliAction.badges`: up to two neutral `MuesliBadge` tags after the title, each with a glyph, so a capability never rests on colour. VoiceOver reads them as the row's hint.
-- **Second command and detail page.** `MuesliAction.alternate` runs on Command-Return, such as "Use for new chats". `MuesliAction.detail` opens a page on Right without running the row, and Left or Escape comes back. Right and Left reach the panel only while its field is empty, so a query keeps its caret keys. These are the submenu keys of the WAI-ARIA menu pattern, drawn as drill-in pages.
-- **Stepped slider.** `MuesliSteppedSlider`: a label and its value on one line, a 4pt `surfacePrimary` track with a mark per step, a neutral `textSecondary` fill and a 14pt `textPrimary` thumb, with the first and last step named under it. It may hold no value, which reads as its unset title such as "Provider default". Left and Right step, Home and End jump, and VoiceOver adjusts it. A disabled slider says why under the track.
-- **Side panel.** `ChatSettingsInspector`: 300pt wide, a 44pt header with the title and a close button, a scrolling body of form blocks and a 44pt footer of actions. It docks on `backgroundBase` behind a `surfaceBorder` hairline when the chat column is 720pt wide or more, and overlays on `backgroundRaised` with the panel shadow below that, where Escape closes it first.
-- **Composer plus.** `ChatComposerPlusLabel`: a 24pt square like Send, unfilled at rest with the hover fill, so the whole square is the target.
+- **Menu trigger.** `MuesliMenuTrigger` in `muesli-item-context-menu.swift` anchors the panel to a `MuesliMenuChipLabel`, `MuesliMenuFieldLabel` or `MuesliMenuIconLabel`. The chat uses the 16pt chip, a control-height field and a 24pt plus. The registration owns the open callback for pointer and keyboard activation.
+- **Grouped list with a field.** `MuesliActionPanel` in `muesli-list-components.swift` takes a prompt, sections and an optional key footer inside the height limit. The picker uses `pickerPanelWidth` at 420pt. Each `MuesliAction` can add search terms and two neutral `MuesliBadge` labels. The model search includes provider and ID.
+- **Second command and detail page.** Command-Return runs `alternate`. With an empty query, Right opens `detail` and Left returns to the highlighted model. While typing, these arrows move the caret. Escape backs out of a page before closing the menu.
+- **Stepped slider.** `MuesliSteppedSlider` takes named steps, selection, unset title and disabled reason. The 24pt target holds a 4pt track with marks, a secondary fill and a 14pt thumb. Endpoint labels use secondary ink.
+- **Side panel.** `MuesliSidePanel` in `muesli-side-panel.swift` takes a title, close label and action, docking state, content and footer. It fits up to 300pt with 44pt header and footer. Only the raised overlay background casts a shadow. `ChatSettingsInspector` supplies the form and actions. Its host docks at 720pt of chat width and orders Escape after find.
+
+**Menu trigger and labels**
+[Untitled UI Select](https://www.untitledui.com/react/components/select) supplies the icon, value and chevron in the field and chip. [React Aria Menu](https://react-aria.adobe.com/Menu) supplies the named trigger, open and disabled states and keyboard activation. Space or Return opens the list. The icon variant gives the composer plus a full square target and a spoken name.
+
+**Menu panel and picker**
+[Untitled UI Dropdowns](https://www.untitledui.com/react/components/dropdowns) supplies the filter, groups, rows and selected indicator. [React Aria ComboBox](https://react-aria.adobe.com/ComboBox) keeps focus in the named field while Up and Down move the highlight. Return chooses and Escape dismisses. VoiceOver gets the current value and capability hints. Command-Return and the detail page are app extensions.
+
+**Stepped slider**
+[Untitled UI Sliders](https://www.untitledui.com/react/components/sliders) supplies the label, value, track, fill and thumb. [React Aria Slider](https://react-aria.adobe.com/Slider) supplies arrow steps, Home and End, focus and disabled states and a readable adjustable value. A hollow thumb means unset. A disabled control explains why.
+
+**Side panel**
+[Untitled UI Drawers](https://www.untitledui.com/react/components/drawers) supplies the heading, close control, scrollable content and action footer. [Radix Dialog](https://www.radix-ui.com/primitives/docs/components/dialog) supplies the accessible title, named close button and Escape. Both docked and overlay presentations stay non-modal.
+
+**Composer and instructions**
+[Untitled UI Textareas](https://www.untitledui.com/react/components/textareas) supplies the label, hint, empty prompt and focus border. [React Aria TextField](https://react-aria.adobe.com/TextField) keeps a spoken label when the prompt disappears. Native editing keys stay with the editor. Command-Return sends. Return chooses a visible suggestion or inserts a new line.
 
 ### Persistent chat composer
 
 Timeline, Dictations and Meetings share a real bottom-aligned input with the
-empty placeholder “Ask about your meetings, @ a meeting, / for skills…”. Keep its native editor
+empty placeholder “Ask about your meetings, @ a meeting, / for skills…”. When space is tight, shorten the prompt before it clips. Keep its native editor
 mounted across those destinations; navigation must preserve draft text, selection,
 undo and explicit meeting scope. Context remains visible and meeting-only. Sidebar Chat
 and Command-J open the separate chat window with the same composer; its sidebar carries

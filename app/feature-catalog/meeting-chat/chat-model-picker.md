@@ -22,13 +22,13 @@ A user opens the picker from the model chip on the second line of the chat heade
 
 ## 2. HOW IT WORKS
 
-The chip shows the provider glyph, the model's display name from `ChatModelCatalog.displayName` and the thinking level after a middle dot. "sonnet" reads "Claude Sonnet". The chip is a `MuesliMenuTrigger` that opens the app's Menu panel with a search field, built by `ChatModelPickerSections.make`. Each connected provider is a group, and each model row carries up to two neutral badges: Default, Thinking, Tools, Vision, On this Mac or the context window. The row for this chat's model carries a check.
+The chip shows the provider glyph, the model's display name from `ChatModelCatalog.displayName` and the thinking level after a middle dot. "sonnet" reads "Claude Sonnet". The chip is a `MuesliMenuTrigger` that opens the app's Menu panel with a search field, built by `ChatModelPickerSections.make`. Search matches the provider, display name and model ID. Each connected provider is a group, and each model row carries up to two neutral badges: Default, Thinking, Tools, Vision, On this Mac or the context window. The row for this chat's model carries a check.
 
-Return chooses the highlighted model for this chat. Command-Return makes it the default for new chats. Right opens the model's settings page with its thinking levels, its creativity steps or the reason creativity is off, and "Use for new chats". Left or Escape comes back. The footer line names those keys. "Chat settings…" opens the panel and "Connect a provider…" opens the Meetings pane of Settings.
+Return chooses the highlighted model for this chat. Command-Return makes it the default for new chats. With the search field empty, Right opens the model's settings page with its thinking levels, its creativity steps or the reason creativity is off, and "Use for new chats". Left or Escape restores the previous highlight. Choosing creativity also selects that model in the same update. The footer line names those keys. "Chat settings…" opens the panel and "Connect a provider…" opens the Meetings pane of Settings.
 
 A chat's settings are a `MeetingChatSettings` record in the session's JSON body, so older chats decode with none and no table changed. `ChatRequestOverlay.config` builds each request from the chat's settings over the chat default over the meeting summary settings. The chat default is `chat_default` in the config. While it is unset, chats follow the summary model. The Meetings pane shows it as "Chat default model", with "Use summary model" to clear it.
 
-The chat settings panel docks at the trailing edge of the chat window when its chat column is at least 720 points wide, and overlays the conversation in the floating panel or a narrower window. It holds the model, the thinking level, a creativity slider, standing instructions, the meeting context, the "Search saved meetings" switch, Reset and "Save as chat default". It shows "No web search. Meeting content goes only to the model above." Escape closes the panel after find and before the window.
+The chat settings panel docks at the trailing edge of the chat window when its chat column is at least 720 points wide, and overlays the conversation in the floating panel or a narrower window. It holds the model, the thinking level, a creativity slider, standing instructions, the meeting context, the "Search saved meetings" switch, Reset and "Save as chat default". The editor shows inherited instructions. Clearing them keeps this chat free of instructions until Reset. It shows "No web search. Meeting content goes only to the model above." Escape closes the panel after find and before the window.
 
 Creativity sets the request temperature only where `ChatCreativityPolicy` allows it: Anthropic, OpenRouter, Ollama, LM Studio, a custom endpoint and OpenAI models without reasoning. Claude Code, ChatGPT and Gemma on this Mac show the slider off with the reason. Instructions follow the fixed source rules in the system prompt and never reach a title or a summary request.
 
@@ -40,7 +40,7 @@ Creativity sets the request temperature only where `ChatCreativityPolicy` allows
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/chat-model-catalog.swift` | Shared | line 120: ChatModelCatalog lists the models, names and badges, and ChatRequestOverlay builds a chat request |
+| `muesli-native/sources/muesli-native-app/chat-model-catalog.swift` | Shared | line 121: ChatModelCatalog lists the models, names and badges, and ChatRequestOverlay builds a chat request |
 | `muesli-native/sources/muesli-native-app/chat-model-picker.swift` | Handler | line 38: ChatModelPickerSections builds the picker rows, keys and the model settings page |
 | `muesli-native/sources/muesli-native-app/chat-settings-inspector.swift` | Handler | line 16: ChatSettingsInspector holds the chat settings panel |
 | `muesli-native/sources/muesli-native-app/meeting-chat-view.swift` | Handler | Shows the model chip, opens the picker and the panel and sends with the chat's settings |

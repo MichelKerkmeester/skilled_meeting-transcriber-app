@@ -29,7 +29,7 @@ struct ChatModelPickerActions {
     var choose: (ChatModelChoice) -> Void
     var makeDefault: (ChatModelChoice) -> Void
     var setEffort: (ChatModelChoice, ReasoningEffort) -> Void
-    var setCreativity: (ChatCreativity?) -> Void
+    var setCreativity: (ChatModelChoice, ChatCreativity?) -> Void
     var openChatSettings: () -> Void
     var connectProvider: () -> Void
 }
@@ -75,6 +75,7 @@ enum ChatModelPickerSections {
             symbol: chosen ? "checkmark" : ChatModelCatalog.glyph(for: choice.provider),
             isChosen: chosen,
             badges: badges.prefix(2).map { MuesliActionBadge(text: $0.label, symbol: $0.symbol) },
+            searchTerms: choice.searchTerms,
             alternate: MuesliActionAlternate(title: makeDefaultTitle) { actions.makeDefault(choice) },
             detail: MuesliActionDetail(title: choice.name, sections: settingsPage(choice, context: context, actions: actions)),
             perform: { actions.choose(choice) }
@@ -106,10 +107,7 @@ enum ChatModelPickerSections {
                 let chosen = isCurrent && context.creativity == value
                 return MuesliAction(id: "creativity:" + (value?.rawValue ?? "default"), title: title,
                                     symbol: chosen ? "checkmark" : "dial.medium", isChosen: chosen,
-                                    perform: {
-                                        if !isCurrent { actions.choose(choice) }
-                                        actions.setCreativity(value)
-                                    })
+                                    perform: { actions.setCreativity(choice, value) })
             }))
         }
         sections.append(MuesliActionSection(id: "default", actions: [

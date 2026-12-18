@@ -32,9 +32,9 @@ Preconditions:
 1. Open **Settings**, choose **Meetings** and write down the meeting summary model and the **Chat default model** line.
 2. Click **Chat** in the sidebar and click **New chat** in the window header.
 3. Write down the model on the chip on the second line of the chat header, then press Option-Command-M.
-4. Type part of the name of another model, press Down until it is highlighted and press Right.
+4. Type the provider and part of another model’s name. Clear the query, highlight that model with the arrow keys and press Right.
 5. Press Left, then press Return.
-6. Press Option-Command-M again, highlight a third model and press Command-Return.
+6. Press Option-Command-M again, highlight the model from step 3 and press Command-Return.
 7. Press Option-Command-I, then press Escape.
 8. Open **Settings**, choose **Meetings** and read the meeting summary model and the **Chat default model** line.
 
@@ -42,7 +42,7 @@ Preconditions:
 
 - Step 3: the app's Menu panel opens under the chip with a **Search models…** field, a group per connected provider, small badges on the rows, a check on the current model and a footer naming Return, Command-Return and Right.
 - Step 4: the list narrows as you type, and Right opens the model's settings page with **Creativity** and **Use for new chats**, plus **Thinking** when the model has levels.
-- Step 5: Left returns to the list, Return closes the panel and the chip shows the model you chose.
+- Step 5: Left returns to the same highlighted model. Return closes the panel and the chip shows the model you chose.
 - Step 6: the panel closes and the chip keeps the model from step 5.
 - Step 7: the **Chat settings** panel opens beside or over the conversation, and Escape closes it without closing the chat window.
 - Step 8: the meeting summary model is the one you wrote down in step 1, and **Chat default model** names the model from step 6.

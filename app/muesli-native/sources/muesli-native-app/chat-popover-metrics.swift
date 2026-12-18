@@ -88,9 +88,6 @@ struct ChatPopoverMetrics: Equatable {
     }
 
     // Chat settings inspector
-    /// The inspector's width beside the conversation.
-    var inspectorWidth: CGFloat { rem(Self.inspectorWidthPoints) }
-    static let inspectorWidthPoints: CGFloat = 300
     /// Below this window width the inspector overlays the conversation instead of docking, so
     /// the conversation keeps a readable column at the 520 point minimum.
     static let inspectorDockMinimumWidth: CGFloat = 720

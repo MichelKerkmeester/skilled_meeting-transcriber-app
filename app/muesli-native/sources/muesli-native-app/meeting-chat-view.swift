@@ -183,10 +183,8 @@ struct MeetingChatView: View {
                 next.reasoningEffort = effort.rawValue
                 setChatSettings(next)
             },
-            setCreativity: { value in
-                var next = coordinator.currentSettings ?? MeetingChatSettings()
-                next.creativity = value?.rawValue
-                setChatSettings(next)
+            setCreativity: { choice, value in
+                setChatSettings(ChatRequestOverlay.choosing(choice, creativity: value, in: coordinator.currentSettings))
             },
             openChatSettings: { setInspector(true) },
             connectProvider: { openSettings() })
@@ -209,8 +207,8 @@ struct MeetingChatView: View {
     }
 
     /// Saves this chat's settings in force as the default for new chats.
-    private func saveChatDefault() {
-        let effective = ChatRequestOverlay.effective(session: coordinator.currentSettings, chatDefault: appState.config.chatDefault)
+    private func saveChatDefault(_ settings: MeetingChatSettings?) {
+        let effective = ChatRequestOverlay.effective(session: settings, chatDefault: appState.config.chatDefault)
         var next = effective
         next.backend = requestProvider.backend
         next.model = MeetingTextGenerationClient.model(requestConfig)
@@ -231,13 +229,14 @@ struct MeetingChatView: View {
                           placeholder: ChatModelPickerSections.placeholder, footer: ChatModelPickerSections.footer,
                           width: MuesliListMetrics.pickerPanelWidth, help: ChatPopoverCopy.modelHelp,
                           onOpen: { menuOpen = true }, onClose: { menuOpen = false }) {
-            ChatModelChipLabel(glyph: ChatModelCatalog.glyph(for: requestProvider), text: headerModelText)
+            MuesliMenuChipLabel(glyph: ChatModelCatalog.glyph(for: requestProvider), text: headerModelText)
         }
         .accessibilityIdentifier(ChatPopoverIdentifiers.modelChip)
     }
 
     private var inspector: some View {
-        ChatSettingsInspector(
+        let session = coordinator.selectedSessionID
+        return ChatSettingsInspector(
             settings: coordinator.currentSettings,
             requestConfig: requestConfig,
             modelText: headerModelText,
@@ -246,11 +245,12 @@ struct MeetingChatView: View {
             surfaceID: surfaceID,
             scopeLabel: scopeLabel,
             docks: inspectorDocks,
-            onChange: { setChatSettings($0) },
-            onSaveDefault: { saveChatDefault() },
+            onChange: { if coordinator.selectedSessionID == session { setChatSettings($0) } },
+            onSaveDefault: saveChatDefault,
             onChooseScope: { showScope = true },
             onPickerOpenChange: { menuOpen = $0 },
             onClose: { setInspector(false) })
+        .id(coordinator.selectedSessionID)
     }
 
     /// The conversation with the chat settings inspector: docked beside it in a wide chat window,

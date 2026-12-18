@@ -170,9 +170,9 @@ The layout follows `mockups/option-a-header-picker-inspector.html`. Component an
 
 | Part | Values |
 |------|--------|
-| Model chip | `MuesliMenuTrigger` with `ChatModelChipLabel`: 11 medium `textSecondary`, 9 point provider glyph, 8 point chevron, 16 point high at `cornerSmall`, `backgroundHover` under the pointer |
+| Model chip | `MuesliMenuTrigger` with `MuesliMenuChipLabel`: 11 medium `textSecondary`, 9 point provider glyph, 8 point chevron, 16 point high at `cornerSmall`, `backgroundHover` under the pointer |
 | Picker | Menu panel 420 wide (`pickerPanelWidth`), groups titled by provider, rows with at most two `MuesliBadge` neutral tags, the chosen check, a 26 point footer in the metadata ink |
-| Panel | 300 wide, 44 point header and footer, `MuesliFormSectionHeader` blocks at 20 point gaps and 16 point insets, `backgroundBase` docked, `backgroundRaised` with the panel shadow over the conversation |
+| Panel | `MuesliSidePanel` up to 300 wide, 44 point header and footer, `MuesliFormSectionHeader` blocks at 20 point gaps and 16 point insets, `backgroundBase` docked, `backgroundRaised` with the panel shadow over the conversation |
 | Creativity | `MuesliSteppedSlider`: 4 point `surfacePrimary` track, `textSecondary` fill and marks, 14 point `textPrimary` thumb |
 | Composer | `composerTextInset` 8 and line padding 5 shared by the editor and placeholder, `composerButtonBottomInset` 5 for the 24 point plus and Send |
 

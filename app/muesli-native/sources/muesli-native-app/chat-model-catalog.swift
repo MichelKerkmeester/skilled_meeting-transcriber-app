@@ -108,6 +108,7 @@ struct ChatModelChoice: Equatable, Identifiable {
     let modelID: String
     let name: String
     let badges: [ChatModelBadge]
+    var searchTerms: String { modelID + " " + provider.label }
     var id: String { ChatModelCatalog.key(provider: provider, model: modelID) }
 }
 
@@ -214,7 +215,7 @@ enum ChatModelCatalog {
         guard !words.isEmpty else { return groups }
         return groups.compactMap { group in
             let kept = group.choices.filter { choice in
-                let haystack = choice.name + " " + choice.modelID + " " + group.provider.label
+                let haystack = choice.name + " " + choice.searchTerms
                 return words.allSatisfy { haystack.range(of: $0, options: [.caseInsensitive, .diacriticInsensitive]) != nil }
             }
             return kept.isEmpty ? nil : ChatModelGroup(provider: group.provider, choices: kept)
@@ -227,6 +228,16 @@ enum ChatModelCatalog {
 /// default over the meeting summary settings. The result is never saved, so a chat setting can
 /// only ever reach the request it was made for.
 enum ChatRequestOverlay {
+    /// Nil inherits a chat default. A deliberate provider choice must override it.
+    static let providerCreativity = "provider"
+
+    static func choosing(_ choice: ChatModelChoice, creativity: ChatCreativity?,
+                         in settings: MeetingChatSettings?) -> MeetingChatSettings {
+        var next = choosing(choice, in: settings)
+        next.creativity = creativity?.rawValue ?? providerCreativity
+        return next
+    }
+
     /// The settings in force for a chat, field by field.
     static func effective(session: MeetingChatSettings?, chatDefault: MeetingChatSettings?) -> MeetingChatSettings {
         (session ?? MeetingChatSettings()).over(chatDefault)
