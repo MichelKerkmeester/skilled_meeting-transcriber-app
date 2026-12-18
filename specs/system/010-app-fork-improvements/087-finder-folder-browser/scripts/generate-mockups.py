@@ -239,23 +239,23 @@ DAILIES = [
 BYLAST = [ROOT[i] for i in (2,5,6,3,1,0,4)]
 INITIALS = ["AK","BV","CL","DM","EN","FR","GS","HT","IW"]
 PS = [
-    ("Product Discovery Weekly", "Tue 15 Dec", "55m", 5),
-    ("Product Priorities Weekly", "Mon 14 Dec", "48m", 6),
-    ("Product Tech Alignment", "Thu 10 Dec", "27m", 4),
-    ("Product Discovery Weekly", "Tue 8 Dec", "1h 21m", 5),
-    ("Feed KPIs, cont.", "Mon 7 Dec", "16m", 3),
-    ("Product Priorities Weekly", "Mon 7 Dec", "17m", 6),
+    ("Research review", "Tue 15 Dec", "55m", 5),
+    ("Weekly planning", "Mon 14 Dec", "48m", 6),
+    ("Design and build sync", "Thu 10 Dec", "27m", 4),
+    ("Research review", "Tue 8 Dec", "1h 21m", 5),
+    ("Metrics review", "Mon 7 Dec", "16m", 3),
+    ("Weekly planning", "Mon 7 Dec", "17m", 6),
     ("Brainstorm: Feed findings", "Thu 3 Dec", "44m", 4),
-    ("Product+Tech Strategy Sync", "Wed 2 Dec", "36m", 7),
-    ("Brand Integration", "Tue 1 Dec", "1h 8m", 5),
+    ("Roadmap planning session", "Wed 2 Dec", "36m", 7),
+    ("Launch prep", "Tue 1 Dec", "1h 8m", 5),
     ("Roadmap weekly", "Mon 30 Nov", "13m", 4),
-    ("alignment pt #2", "Mon 30 Nov", "39m", 3),
+    ("Kickoff, part 2", "Mon 30 Nov", "39m", 3),
 ]
 BARTER = [
     ("Alder kickoff call", "Tue 24 Nov", "15m", 2),
     ("October 2026 Monthly Wrap-Up", "Fri 13 Nov", "34m", 9),
-    ("{MANDATORY} Monthly Tech Snapshot", "Wed 4 Nov", "29m", 8),
-    ("[mandatory] HR & People Update", "Wed 21 Oct", "38m", 9),
+    ("Monthly engineering review", "Wed 4 Nov", "29m", 8),
+    ("Quarterly team update", "Wed 21 Oct", "38m", 9),
 ]
 DPROD = [
     ("Daily: Roadmap", "Wed 16 Dec", "14m", 6),
