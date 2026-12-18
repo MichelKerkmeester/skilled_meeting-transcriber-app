@@ -7266,6 +7266,10 @@ public final class MuesliController: NSObject {
     }
 
     @objc func focusSearchField() {
+        if SettingsWindowFind.searchesSettings(keyWindow: NSApp.keyWindow) {
+            appState.settingsSearchFocusRequest &+= 1
+            return
+        }
         guard ensureOnboardingBeforeDashboard() else { return }
         presentHistoryWindow()
         DispatchQueue.main.async { [weak self] in

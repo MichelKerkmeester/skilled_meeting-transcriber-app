@@ -143,6 +143,15 @@ enum SettingsWindowEscape {
     }
 }
 
+/// Where Command-F searches. Find belongs to the window in front: in the Settings window it
+/// focuses the window's own search, and it never pulls the main window forward over it.
+@MainActor
+enum SettingsWindowFind {
+    static func searchesSettings(keyWindow: NSWindow?) -> Bool {
+        keyWindow?.identifier == SettingsWindowController.windowIdentifier
+    }
+}
+
 enum SettingsWindowTitle {
     /// The window title follows the tab, and reads Search while a query runs.
     static func title(tab: SettingsTab, query: String) -> String {
@@ -253,6 +262,9 @@ struct SettingsWindowContent: View {
         }
         .onChange(of: appState.selectedSettingsTab) { _, tab in
             onTitleChange(SettingsWindowTitle.title(tab: tab, query: query))
+        }
+        .onChange(of: appState.settingsSearchFocusRequest) { _, _ in
+            searchFocused = true
         }
         .onChange(of: query) { _, text in
             onTitleChange(SettingsWindowTitle.title(tab: appState.selectedSettingsTab, query: text))
@@ -406,7 +418,8 @@ struct SettingsWindowResults: View {
 
     var body: some View {
         if search.isEmpty {
-            MuesliEmptyState(symbol: "magnifyingglass", title: "No matching settings", detail: "Try another word")
+            MuesliEmptyState(symbol: "magnifyingglass", title: "No matching settings or shortcuts",
+                             detail: "Try another word")
                 .frame(maxWidth: .infinity)
                 .padding(.top, rem(48))
                 .frame(maxHeight: .infinity, alignment: .top)
@@ -419,7 +432,7 @@ struct SettingsWindowResults: View {
                     }
                     if !search.shortcuts.isEmpty {
                         MuesliListSectionHeader(title: "Shortcuts · \(search.shortcuts.count)")
-                            .padding(.horizontal, rem(SettingsFormMetrics.formHorizontalInset))
+                            .padding(.horizontal, rem(SettingsFormMetrics.resultListInset))
                             .accessibilityIdentifier("settings.result.shortcuts")
                         ForEach(search.shortcuts) { entry in
                             shortcutRow(entry)
@@ -436,8 +449,8 @@ struct SettingsWindowResults: View {
     private func shortcutRow(_ entry: ShortcutsTableEntry) -> some View {
         let key = ShortcutsTableLogic.keyCapText(for: entry, config: controller.appState.config)
         return Button { onOpenShortcut(entry) } label: {
-            HStack(spacing: rem(12)) {
-                VStack(alignment: .leading, spacing: rem(2)) {
+            HStack(spacing: rem(SettingsFormMetrics.resultColumnSpacing)) {
+                VStack(alignment: .leading, spacing: rem(SettingsFormMetrics.resultLineSpacing)) {
                     Text(SearchExcerptHighlight.attributed(entry.title, terms: SearchExcerptHighlight.terms(in: query)))
                         .font(MuesliTheme.body())
                         .foregroundStyle(MuesliTheme.textPrimary)
@@ -446,25 +459,19 @@ struct SettingsWindowResults: View {
                         .foregroundStyle(MuesliTheme.textSecondary)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
+                // The same key cap the Shortcuts table and every key hint draw, so a found
+                // shortcut reads exactly as it does on its tab.
                 if !key.isEmpty {
-                    Text(key)
-                        .font(MuesliTheme.font(size: 12, weight: .medium))
-                        .foregroundStyle(MuesliTheme.textSecondary)
-                        .padding(.horizontal, rem(6))
-                        .frame(minHeight: rem(20))
-                        .background(MuesliTheme.surfacePrimary, in: RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall))
+                    MuesliKeyCap(glyph: key)
                 }
-                Image(systemName: "chevron.right")
-                    .font(.system(size: rem(11), weight: .semibold))
-                    .foregroundStyle(MuesliTheme.textTertiary)
-                    .accessibilityHidden(true)
+                SettingsResultChevron()
             }
-            .padding(.horizontal, rem(10))
-            .padding(.vertical, rem(8))
+            .padding(.horizontal, rem(SettingsFormMetrics.resultRowInset))
+            .padding(.vertical, rem(SettingsFormMetrics.resultRowVerticalInset))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .padding(.horizontal, rem(SettingsFormMetrics.formHorizontalInset))
+        .padding(.horizontal, rem(SettingsFormMetrics.resultListInset))
         .accessibilityLabel(key.isEmpty ? entry.title : "\(entry.title), \(key)")
         .accessibilityHint("Opens Shortcuts")
     }

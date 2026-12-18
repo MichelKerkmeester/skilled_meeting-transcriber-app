@@ -446,13 +446,13 @@ struct SettingsSearchResults: View {
                 }
             }
         }
-        .padding(.horizontal, rem(SettingsFormMetrics.formHorizontalInset))
+        .padding(.horizontal, rem(SettingsFormMetrics.resultListInset))
         .padding(.vertical, rem(10))
     }
 
     private func resultRow(_ row: SettingsSearchRow, in section: SettingsSearchSection) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: rem(12)) {
-            VStack(alignment: .leading, spacing: rem(2)) {
+        HStack(alignment: .firstTextBaseline, spacing: rem(SettingsFormMetrics.resultColumnSpacing)) {
+            VStack(alignment: .leading, spacing: rem(SettingsFormMetrics.resultLineSpacing)) {
                 Text(highlighted(row.title))
                     .font(MuesliTheme.body())
                     .foregroundStyle(MuesliTheme.textPrimary)
@@ -470,14 +470,11 @@ struct SettingsSearchResults: View {
                 MuesliSettingControl(controller: controller, id: id)
                     .fixedSize()
             } else {
-                Image(systemName: "chevron.right")
-                    .font(.system(size: rem(11), weight: .semibold))
-                    .foregroundStyle(MuesliTheme.textTertiary)
-                    .accessibilityHidden(true)
+                SettingsResultChevron()
             }
         }
-        .padding(.horizontal, rem(10))
-        .padding(.vertical, rem(8))
+        .padding(.horizontal, rem(SettingsFormMetrics.resultRowInset))
+        .padding(.vertical, rem(SettingsFormMetrics.resultRowVerticalInset))
         .accessibilityElement(children: .combine)
         .accessibilityAction(named: "Open in \(section.entry.destination.title)") {
             onOpen(section.entry.destination, section.entry.anchor)
@@ -486,5 +483,15 @@ struct SettingsSearchResults: View {
 
     private func highlighted(_ text: String) -> AttributedString {
         SearchExcerptHighlight.attributed(text, terms: terms)
+    }
+}
+
+/// The trailing mark of a search result that opens its page rather than carrying a control.
+struct SettingsResultChevron: View {
+    var body: some View {
+        Image(systemName: "chevron.right")
+            .font(.system(size: rem(SettingsFormMetrics.resultChevronSize), weight: .semibold))
+            .foregroundStyle(MuesliTheme.textTertiary)
+            .accessibilityHidden(true)
     }
 }

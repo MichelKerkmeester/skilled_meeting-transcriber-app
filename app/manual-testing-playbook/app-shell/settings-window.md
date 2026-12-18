@@ -36,7 +36,7 @@ Preconditions:
 5. Press Command-comma.
 6. Click **Models**, then press Command-W.
 7. Click **Settings** at the foot of the sidebar.
-8. Click in **Search settings…** and type `floating`.
+8. Press Command-F and type `floating`.
 9. Clear the field, type `dictation` and read the results.
 10. Press Escape twice.
 11. Open Chat, click the model chip and choose **Connect a provider…**.
@@ -50,7 +50,7 @@ Preconditions:
 - Step 5: the window opens again on **Models**, the tab chosen last.
 - Step 6: the Models list shows with its own **Search models…** field and the window closes on Command-W.
 - Step 7: the window opens on **Models** again. When an update is waiting, the row carries **Update** and the window opens on **About** or **Models** instead.
-- Step 8: the title reads **Search**, **Appearance** shows a count, the other tabs dim, and the page lists **Keep visible when idle** with its switch under **Recording indicator · Appearance**, the word tinted.
+- Step 8: Command-F puts the caret in **Search settings…** and the main window stays behind. The title reads **Search**, **Appearance** shows a count, the other tabs dim, and the page lists **Keep visible when idle** with its switch under **Recording indicator · Appearance**, the word tinted.
 - Step 9: settings rows with **dictation** come first, then a **Shortcuts** group lists matching shortcuts with their keys, and **Shortcuts** shows its count.
 - Step 10: the first Escape clears the query and the tab's page comes back. The second closes the window.
 - Step 11: the Settings window opens on **Meetings** scrolled to **Meeting summaries**, and the Chat window stays open behind it.
@@ -62,7 +62,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ### Pass/Fail Criteria
 
 - PASS when Settings opens as its own window while the main page stays, each tab swaps the page in place, Escape and Command-W close it, it reopens on the tab chosen last, the search lists settings and shortcuts with counts on the tabs, and **Connect a provider…** opens Meetings at Meeting summaries.
-- FAIL when Settings fills the main window, a tab does nothing, Escape does not close the window, it reopens on another tab, `floating` shows **No matching settings**, no shortcut is listed for `dictation`, or **Connect a provider…** lands elsewhere.
+- FAIL when Settings fills the main window, a tab does nothing, Escape does not close the window, it reopens on another tab, Command-F brings the main window forward, `floating` shows **No matching settings or shortcuts**, no shortcut is listed for `dictation`, or **Connect a provider…** lands elsewhere.
 
 ### Failure Triage
 

@@ -131,11 +131,27 @@ in `settings-window.swift` (`SettingsWindowController`, `SettingsWindowContent`,
 (`MuesliToolbarTabs`, `MuesliToolbarTabButton`, `MuesliToolbarTab`), and the
 visual reference is the **Settings Window and Toolbar Tabs** entry in
 `muesli-design-system.html`. The tab list follows Untitled UI's Tabs in its
-"button-gray" type, a list of tabs that each hold an icon, a label and an
-optional badge, with the hover and the selected fill the same quiet gray. Its
-keys follow React Aria's Tabs, and Radix Tabs names the parts (Root, List,
-Trigger, Content). Nothing from their CSS crosses over: every value is a theme
-role or a `rem` step.
+`button-gray` type, with React Aria's keys and Radix's part split. Nothing from
+the references' CSS crosses over: every value is a theme role or a `rem` step.
+
+- **References.** The tab list is built from three open-source tab components.
+  - [Untitled UI Tabs](https://www.untitledui.com/react/components/tabs) gives
+    the anatomy and the states. Its `Tabs.List` in the `button-gray` type is a row
+    of tabs on one quiet gray, used for the hover and the selected fill, and each
+    tab holds an icon, a label and an optional count badge. Untitled UI sets the
+    badge after the label. Here it sits at the glyph's corner, because the tabs
+    stack the icon over the label as Raycast's do, and a badge beside the label
+    would widen the tab on every keystroke of a search.
+  - [React Aria Tabs](https://react-spectrum.adobe.com/react-aria/Tabs.html)
+    gives the keys and the accessibility. Activation is `automatic`, so an arrow
+    opens the tab it reaches, since every pane applies at once and has nothing to
+    confirm. Focus wraps at the ends, as its `shouldFocusWrap` option does. The
+    list carries an accessible name, "Settings tabs", and the open tab the
+    selected trait.
+  - [Radix Tabs](https://www.radix-ui.com/primitives/docs/components/tabs)
+    gives the part split and Home and End, which move to the first or last tab and
+    open it. Its Root, List, Trigger and Content map to `SettingsWindowContent`,
+    `MuesliToolbarTabs`, `MuesliToolbarTabButton` and the open page.
 
 - **Window.** 940 by 640 points at 100 percent on `backgroundBase`, the toolbar
   on `backgroundDeep` behind a `listHairline`. It follows the main window's zoom,
@@ -157,14 +173,20 @@ role or a `rem` step.
   draws a 2 point `accent` ring. VoiceOver reads the name, "Tab 3 of 8" and any
   badge, with the selected trait on the open tab.
 - **Badges.** `MuesliToolbarTab.Badge`: `.count` is an 11 point semibold number on a
-  `surfacePrimary` capsule at the glyph's corner, the hits a search found on that
-  tab. `.dot` is a 6 point `accent` dot for something waiting, the app update on
+  `surfacePrimary` capsule with the tag chip's `listBorder` edge, at least as wide
+  as it is tall, just past the glyph's top corner, the hits a search found on that
+  tab. The edge keeps the capsule readable on the toolbar and on the open tab's
+  fill, which the chip fill alone nearly matches. `.dot` is a 6 point `accent` dot for something waiting, the app update on
   About and a cleanup model update on Models, read by VoiceOver as its label. A
   tab with no hits during a search draws in `textTertiary` and stays selectable.
 - **Search.** The field at the toolbar's trailing edge, 190 points on
   `surfacePrimary` at `cornerMedium`, searches the settings index and the
   Shortcuts table at once. The results list matching settings with their live
-  controls, then matching shortcuts with their keys. Return opens the first hit.
+  controls, then matching shortcuts with the same `MuesliKeyCap` the Shortcuts
+  table draws. A found row's text lines up with the form's 22 point inset. With
+  no hit the list reads "No matching settings or shortcuts". Command-F focuses
+  this field while the window is in front, and only reaches the main window's
+  search from the main window. Return opens the first hit.
   Escape clears a query, and a second Escape closes the window. The title reads
   Search while a query runs and the tab's name otherwise.
 - **Pages.** The panes are the views the main window drew before, so a setting

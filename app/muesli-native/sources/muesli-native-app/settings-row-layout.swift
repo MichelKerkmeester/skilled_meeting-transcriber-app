@@ -53,28 +53,26 @@ private struct SettingsGroupStyleKey: EnvironmentKey {
     static let defaultValue = SettingsGroupStyle.card
 }
 
-/// The numbers of the Raycast settings form: a 190 point section list of 28 point rows, a form
-/// inset 22 points, 46 point rows (hairline included) and a heading 18 points below the row above
-/// it. The rows sit a little looser than the mockup's 40, and labels and headings keep the repo
-/// type rule (14 point labels, 11 point semibold headings) over the mockup's 13 and 10.5.
+/// The numbers of the Raycast settings form: a form inset 22 points, 46 point rows (hairline
+/// included) and a heading 18 points below the row above it. The rows sit a little looser than
+/// the mockup's 40, and labels and headings keep the repo type rule (14 point labels, 11 point
+/// semibold headings) over the mockup's 13 and 10.5.
 enum SettingsFormMetrics {
-    static let sectionListWidth: CGFloat = 190
-    static let sectionRowHeight: CGFloat = 28
     static let formHorizontalInset: CGFloat = 22
     static let formTopInset: CGFloat = 6
     static let rowHeight: CGFloat = 46
     static let headingTopSpacing: CGFloat = 18
     /// The gap between a heading and its first row.
     static let headingBottomSpacing: CGFloat = 4
-    /// Below this form width the section list gives way to a section menu in the search bar,
-    /// so a narrow window keeps a usable form.
-    static let minimumFormWidth: CGFloat = 320
-
-    /// Whether a Settings page `pageWidth` wide shows its sections as a menu: the list, its
-    /// hairline and the form insets would leave the form under `minimumFormWidth`.
-    static func usesSectionMenu(pageWidth: CGFloat) -> Bool {
-        pageWidth - rem(sectionListWidth) - 1 - 2 * rem(formHorizontalInset) < rem(minimumFormWidth)
-    }
+    /// A search result row pads its text this far in from its own edge, so the results list sits
+    /// this much further out than the form and a found row's text lines up with the form's.
+    static let resultRowInset: CGFloat = 10
+    static let resultRowVerticalInset: CGFloat = 8
+    static let resultColumnSpacing: CGFloat = 12
+    static let resultLineSpacing: CGFloat = 2
+    static let resultChevronSize: CGFloat = 11
+    /// The results list's own inset: the form's, less the row's.
+    static var resultListInset: CGFloat { formHorizontalInset - resultRowInset }
 
     /// Vertical padding that centres a first line of `SettingsLayout.firstLineHeight` in a row
     /// whose hairline is the last of its 40 points, as a CSS border-box row draws it.

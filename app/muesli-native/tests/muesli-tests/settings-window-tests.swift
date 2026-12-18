@@ -104,6 +104,24 @@ struct SettingsWindowRoutingTests {
         #expect(SettingsWindowEscape.action(query: "") == .closeWindow)
     }
 
+    @Test("Command-F searches the Settings window while it is key, and the main window otherwise")
+    func findTarget() {
+        let settings = NSWindow(contentRect: .zero, styleMask: [.borderless], backing: .buffered, defer: true)
+        settings.identifier = SettingsWindowController.windowIdentifier
+        let main = NSWindow(contentRect: .zero, styleMask: [.borderless], backing: .buffered, defer: true)
+        main.identifier = NSUserInterfaceItemIdentifier("muesli.history")
+        #expect(SettingsWindowFind.searchesSettings(keyWindow: settings))
+        #expect(!SettingsWindowFind.searchesSettings(keyWindow: main))
+        #expect(!SettingsWindowFind.searchesSettings(keyWindow: nil))
+    }
+
+    @Test("A found row's text lines up with the form's, whatever the row pads")
+    func resultInset() {
+        #expect(SettingsFormMetrics.resultListInset + SettingsFormMetrics.resultRowInset
+            == SettingsFormMetrics.formHorizontalInset)
+        #expect(SettingsFormMetrics.resultListInset >= 0)
+    }
+
     @Test("The title follows the tab and reads Search while a query runs")
     func title() {
         #expect(SettingsWindowTitle.title(tab: .models, query: "") == "Models")

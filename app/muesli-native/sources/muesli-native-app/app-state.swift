@@ -435,6 +435,9 @@ final class AppState {
     /// The surface that opened the Settings window, such as Chat, read as a crumb, and nil for the
     /// menu, the key and the sidebar row.
     var settingsOpenedFrom: String?
+    /// Counts Command-F presses that land while the Settings window is key. The window's search
+    /// field takes focus on each change, so Find searches the window in front.
+    var settingsSearchFocusRequest = 0
     /// Brings the Settings window forward. The controller installs it. Without one, as in a test,
     /// opening a destination only selects it.
     @ObservationIgnored var settingsWindowPresenter: (@MainActor () -> Void)?

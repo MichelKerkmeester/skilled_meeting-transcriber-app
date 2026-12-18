@@ -1850,9 +1850,14 @@ enum ScreenCatalog {
                 fixture.show(.settings)
             })
         }
-        shots.append(settings("26d-settings-search-floating", "Settings window searched for \"floating\": the hit counts on the tabs, the matching rows under their heading with the word tinted, then the matching shortcuts") { fixture in
+        shots.append(settings("26d-settings-search-floating", "Settings window searched for \"floating\": the hit count on the Appearance tab, the other tabs dimmed, the matching rows under their heading with the word tinted") { fixture in
             fixture.appState.selectedSettingsPane = .general
             fixture.listSearch = "floating"
+            fixture.show(.settings)
+        })
+        shots.append(settings("26f-settings-search-shortcuts", "Settings window searched for \"quill\": the matching settings, then the matching shortcuts with the Shortcuts table's key caps, and the counts on their tabs") { fixture in
+            fixture.appState.selectedSettingsPane = .general
+            fixture.listSearch = "quill"
             fixture.show(.settings)
         })
         shots.append(settings("26e-settings-window-zoom", "Settings window at 125 percent zoom, the window and its tabs grown with the main window's zoom",

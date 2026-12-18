@@ -37,7 +37,19 @@ enum MuesliToolbarTabsMetrics {
     static let labelSize: CGFloat = 11
     static let tabSpacing: CGFloat = 2
     static let iconLabelSpacing: CGFloat = 3
+    /// The glyph's row is a little taller than the glyph, so a badge pinned to its corner never
+    /// crowds the label under it.
+    static let iconRowExtra: CGFloat = 3
     static let dotSize: CGFloat = 6
+    /// The dot sits just off the glyph's top corner.
+    static let dotOffset = CGSize(width: 4, height: -1)
+    /// The count capsule: the metadata size floor, round for one digit, past the glyph's corner so
+    /// the number never sits on the glyph.
+    static let countTextSize: CGFloat = 11
+    static let countHeight: CGFloat = 15
+    static let countPadding: CGFloat = 4
+    static let countOffset = CGSize(width: 13, height: -5)
+    static let focusRingWidth: CGFloat = 2
 }
 
 /// Where a key moves the selection in a tab list. Plain values, so a test reaches the keys
@@ -127,7 +139,7 @@ struct MuesliToolbarTabButton<ID: Hashable>: View {
             VStack(spacing: rem(MuesliToolbarTabsMetrics.iconLabelSpacing)) {
                 Image(systemName: tab.symbol)
                     .font(.system(size: rem(MuesliToolbarTabsMetrics.iconSize), weight: .medium))
-                    .frame(height: rem(MuesliToolbarTabsMetrics.iconSize + 3))
+                    .frame(height: rem(MuesliToolbarTabsMetrics.iconSize + MuesliToolbarTabsMetrics.iconRowExtra))
                     .overlay(alignment: .topTrailing) { badge }
                     .accessibilityHidden(true)
                 Text(tab.title)
@@ -145,7 +157,7 @@ struct MuesliToolbarTabButton<ID: Hashable>: View {
             .overlay {
                 if showsFocus {
                     RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium)
-                        .strokeBorder(MuesliTheme.accent, lineWidth: 2)
+                        .strokeBorder(MuesliTheme.accent, lineWidth: MuesliToolbarTabsMetrics.focusRingWidth)
                 }
             }
             .contentShape(Rectangle())
@@ -170,19 +182,26 @@ struct MuesliToolbarTabButton<ID: Hashable>: View {
     private var badge: some View {
         switch tab.badge {
         case .count(let hits):
+            // The chip fill alone nearly matches the toolbar and the selected fill, so the capsule
+            // takes the tag chip's slate edge to read as a badge on both.
             Text("\(hits)")
-                .font(MuesliTheme.font(size: 11, weight: .semibold))
+                .font(MuesliTheme.font(size: MuesliToolbarTabsMetrics.countTextSize, weight: .semibold))
                 .foregroundStyle(MuesliTheme.textPrimary)
-                .padding(.horizontal, rem(4))
-                .frame(minHeight: rem(15))
+                .monospacedDigit()
+                .padding(.horizontal, rem(MuesliToolbarTabsMetrics.countPadding))
+                .frame(minWidth: rem(MuesliToolbarTabsMetrics.countHeight),
+                       minHeight: rem(MuesliToolbarTabsMetrics.countHeight))
                 .background(MuesliTheme.surfacePrimary, in: Capsule())
+                .overlay { Capsule().strokeBorder(MuesliTheme.listBorder, lineWidth: MuesliTheme.hairline) }
                 .fixedSize()
-                .offset(x: rem(12), y: rem(-4))
+                .offset(x: rem(MuesliToolbarTabsMetrics.countOffset.width),
+                        y: rem(MuesliToolbarTabsMetrics.countOffset.height))
         case .dot:
             Circle()
                 .fill(MuesliTheme.accent)
                 .frame(width: rem(MuesliToolbarTabsMetrics.dotSize), height: rem(MuesliToolbarTabsMetrics.dotSize))
-                .offset(x: rem(4), y: rem(-1))
+                .offset(x: rem(MuesliToolbarTabsMetrics.dotOffset.width),
+                        y: rem(MuesliToolbarTabsMetrics.dotOffset.height))
         case nil:
             EmptyView()
         }
