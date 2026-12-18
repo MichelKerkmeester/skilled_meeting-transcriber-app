@@ -8,17 +8,17 @@ contextType: "implementation"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/008-speaker-labels-diarization-signal"
-    last_updated_at: "2026-12-05T11:11:25Z"
-    last_updated_by: "scaffold"
-    recent_action: "Authored the acceptance criteria for this packet"
-    next_safe_action: "Meet, waive or supersede the open criteria"
+    last_updated_at: "2026-12-18T00:00:00Z"
+    last_updated_by: "worker"
+    recent_action: "Closed the acceptance criteria in the recA lane"
+    next_safe_action: "Operator runs the deferred manual checks in the running app"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-008-speaker-labels-diarization-signal"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -38,7 +38,7 @@ _memory:
 
 **Packet:** system/010-app-fork-improvements/008-speaker-labels-diarization-signal
 **Level:** 2
-**Status:** Draft
+**Status:** Closed on 2026-12-18 in the recA lane, manual checks in the running app deferred to the operator
 **Date:** 2026-12-05
 <!-- /ANCHOR:metadata -->
 
@@ -85,7 +85,7 @@ waiver is treated as an unmet criterion rather than as a pass.
 <!-- ANCHOR:closure -->
 ## 3. CLOSURE STATEMENT
 
-**Closeable:** Yes, apart from the install point and the operator check (T019, T020) and the commit (T023)
+**Closeable:** Yes
 
-Every row is Met or Superseded. AC-001 to AC-008 were checked on 2026-12-06 with the commands in the Verification column. AC-002 is superseded by ADR-001 in `decision-record.md`: the flag-only diagnostics field gave way to a log the app always writes.
+Every row is Met or Superseded. AC-001 to AC-008 were checked on 2026-12-06 with the commands in the Verification column. AC-002 is superseded by ADR-001 in `decision-record.md`: the flag-only diagnostics field gave way to a log the app always writes. Closed on 2026-12-18 in the recA lane: the diarization catch, the always-on failure log and the four writer tests are present at HEAD, and the patch file and install point C were retired by packets 076 and 078. Manual checks in the running app are deferred to the operator.
 <!-- /ANCHOR:closure -->

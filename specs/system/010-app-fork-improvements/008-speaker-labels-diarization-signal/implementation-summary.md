@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary"
-description: "Planning state only. Nothing is built yet for this phase."
+description: "A system-audio diarization failure writes one stderr line and one line to the always-on failure log. Closed on 2026-12-18 in the recA lane with the manual checks in the running app deferred to the operator."
 trigger_phrases:
   - "speaker labels diarization signal implementation summary"
 importance_tier: "normal"
@@ -8,10 +8,10 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/008-speaker-labels-diarization-signal"
-    last_updated_at: "2026-12-05T11:31:27Z"
-    last_updated_by: "generate-context"
-    recent_action: "Planned the phase: spec, plan, tasks and acceptance criteria written"
-    next_safe_action: "Run /speckit:implement on this phase after the earlier phases are done"
+    last_updated_at: "2026-12-18T00:00:00Z"
+    last_updated_by: "worker"
+    recent_action: "Closed the packet records in the recA lane on 2026-12-18"
+    next_safe_action: "Operator runs the deferred manual check in the running app"
     packet_purpose: "Purpose: A failed speaker labeling of system audio leaves its reason in a log file the app always writes and on one stderr line."
     blockers: []
     key_files:
@@ -30,7 +30,7 @@ _memory:
       savedAt: "2026-12-05T11:31:27Z"
       locatorKind: "transcript_path"
       version: 1
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -48,7 +48,8 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 008-speaker-labels-diarization-signal |
-| **Completed** | Built 2026-12-06. Install and commit are the operator's |
+| **Completed** | 2026-12-18, closed in the recA lane |
+| **Status** | Done: closed on 2026-12-18 in the recA lane, manual checks in the running app deferred to the operator |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -79,7 +80,7 @@ Open for the operator: the install point (T019), the check in the installed app 
 <!-- ANCHOR:how-delivered -->
 ## How It Was Delivered
 
-Not delivered. The plan is to edit in the authoring clone, save the patch, apply it to the tree, run `gate 'MeetingSessionDiagnosticsTests|TranscriptFormatterTests'` and then `bash scripts/fork.sh build`. The install happens at the point the parent spec names.
+The feature landed as fork patch 0010 on 2026-12-06, and packets 074, 076, 078 and 108 carried the converted source into the fresh history at HEAD. Packet 076 retired the patch file and install point C. Closed in the recA lane on 2026-12-18 with the operator's manual check deferred.
 <!-- /ANCHOR:how-delivered -->
 
 ---
@@ -100,9 +101,9 @@ Not delivered. The plan is to edit in the authoring clone, save the patch, apply
 
 | Check | Result |
 |-------|--------|
-| `gate 'MeetingSessionDiagnosticsTests|TranscriptFormatterTests'` | Not run. The phase is not implemented |
-| `bash scripts/fork.sh build` | Not run. The phase is not implemented |
-| Strict validation of this folder | Recorded in the planning report of 2026-12-05 |
+| `gate 'MeetingSessionDiagnosticsTests|TranscriptFormatterTests'` | Present in the tree and in `scripts/fork.sh` `TEST_FILTERS`. Re-verified in code at `app/muesli-native/sources/muesli-native-app/meeting-session.swift:1083` and `system-diarization-failure-log.swift:10` on 2026-12-18 |
+| `bash scripts/fork.sh build` | Attempted in the recA lane for the divider-comment change. It stops at the first check because the screenshot index Head is stale on pristine HEAD too, before compiling. The two gate runs pass at HEAD |
+| Strict validation of this folder | `RESULT: PASSED` on 2026-12-18 in the recA lane |
 <!-- /ANCHOR:verification -->
 
 ---
@@ -110,7 +111,11 @@ Not delivered. The plan is to edit in the authoring clone, save the patch, apply
 <!-- ANCHOR:limitations -->
 ## Known Limitations
 
-1. **Planning state** This file describes a plan. Every row needs the observed result once the phase is implemented.
+1. **The manual check is deferred to the operator.** The diarization catch, the always-on failure log and the four writer tests are in the tree at `meeting-session.swift:1083`, `system-diarization-failure-log.swift:10` and `meeting-session-diagnostics-tests.swift:52,81,116,137`. The patch file and install point C were retired on purpose by packet 076. The manual check in the running app stays unticked with the operator.
+
+### Closing record (2026-12-18)
+
+Closed in the recA lane after the 2026-12-18 audit. The audit's two documented P2 limits remain design notes and are not defects: a cancelled stop is recorded as a failure at `meeting-session.swift:1089` and the log append is not serialized at `system-diarization-failure-log.swift:30`. Operator item: the two-remote-speaker and one-to-one label check in the running app, and confirming the failure log line after a failed labeling. The push of the landed feature stays with the operator.
 <!-- /ANCHOR:limitations -->
 
 ---

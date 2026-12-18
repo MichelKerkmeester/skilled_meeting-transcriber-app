@@ -1,17 +1,22 @@
 {
   "level": "2",
   "specFolder": "system/010-app-fork-improvements/008-speaker-labels-diarization-signal",
-  "description": "Phase 8: speaker-labels-diarization-signal",
+  "description": "`MeetingSession` runs speaker diarization on the system audio with `try?` (`MeetingSession.swift:937`)",
   "keywords": [
-    "phase",
-    "speaker-labels-diarization-signal"
+    "meetingsession",
+    "runs",
+    "speaker",
+    "diarization",
+    "system",
+    "audio",
+    "try",
+    "swift"
   ],
-  "lastUpdated": "2026-12-05T11:31:27.581Z",
+  "lastUpdated": "2026-12-18T21:19:39.753Z",
   "specId": "008",
   "folderSlug": "speaker-labels-diarization-signal",
   "parentChain": [
-    "personal",
-    "muesli",
+    "system",
     "010-app-fork-improvements"
   ],
   "memorySequence": 1,

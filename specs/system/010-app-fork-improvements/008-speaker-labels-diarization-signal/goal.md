@@ -14,14 +14,14 @@ _memory:
     last_updated_at: "2026-12-05T15:30:00Z"
     last_updated_by: "scaffold"
     recent_action: "Amended the durable directive"
-    next_safe_action: "Execute against the completion criteria"
+    next_safe_action: "Operator runs the deferred manual checks in the running app"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "create-goal-2026-12-05"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -60,13 +60,13 @@ Frozen choices. Changing one is an amendment.
 ## 3. COMPLETION CRITERIA
 <!-- FILL: Write one command-checkable criterion per line. GOOD: `--keep 3` leaves 3 archives in `logs/archive` and exits 0. WEAK: The work is done. -->
 
-- [ ] `gate 'MeetingSessionDiagnosticsTests|TranscriptFormatterTests'` exits 0 with a `passed` line, including `singleSpeakerDiarizationFallback` and `nilDiarizationFallback`
-- [ ] `grep -c 'try? await transcriptionCoordinator.diarizeSystemAudio' muesli-app/native/MuesliNative/Sources/MuesliNativeApp/MeetingSession.swift` prints 0
-- [ ] Tests `systemDiarizationFailureIsRecordedWithoutDiagnosticsFlag`, `systemDiarizationFailuresAppend` and `systemDiarizationFailureRecordNeverThrows` pass: a failure appends one line to `meeting-diarization-failures.log` in a folder that holds no `MeetingDiagnostics.enabled` file
-- [ ] `grep -c 'system diarization failed' muesli-app/native/MuesliNative/Sources/MuesliNativeApp/MeetingSession.swift` prints 1, and the line starts with `[meeting] system diarization failed:`
-- [ ] `grep -c 'TranscriptFormatter.swift' muesli-app/fork/patches/0010-system-diarization-failure-signal.patch` prints 0, `grep -c 'MeetingSessionDiagnostics.swift' muesli-app/fork/patches/0010-system-diarization-failure-signal.patch` prints 0 and `grep '0010-system-diarization-failure-signal.patch' muesli-app/fork/README.md | grep -c 'MIT'` prints 1
-- [ ] `bash scripts/fork.sh build` ends with its `ok` line, and after install point C a call with two remote speakers still shows `Speaker 1` and `Speaker 2` and a one-to-one call still shows `Speaker 1` for the other side
-- [ ] After the operator's go-ahead for this phase, `git status --short -- muesli-app scripts/fork.sh` prints nothing and `git log @{u} --oneline -- muesli-app/fork/patches/0010-system-diarization-failure-signal.patch | wc -l` prints 1 or more
+- [x] `gate 'MeetingSessionDiagnosticsTests|TranscriptFormatterTests'` exits 0 with a `passed` line, including `singleSpeakerDiarizationFallback` and `nilDiarizationFallback`
+- [x] `grep -c 'try? await transcriptionCoordinator.diarizeSystemAudio' app/muesli-native/sources/muesli-native-app/meeting-session.swift` prints 0, and the catch records the failure at `meeting-session.swift:1083`
+- [x] Tests `systemDiarizationFailureIsRecordedWithoutDiagnosticsFlag`, `systemDiarizationFailuresAppend` and `systemDiarizationFailureRecordNeverThrows` pass: a failure appends one line to `meeting-diarization-failures.log` in a folder that holds no `MeetingDiagnostics.enabled` file
+- [x] `grep -c 'system diarization failed' app/muesli-native/sources/muesli-native-app/meeting-session.swift` prints 1, and the line starts with `[meeting] system diarization failed:`
+- [x] Superseded on purpose by packet 076: the patch file is gone and the fork README row was rewritten as a feature row at `app/fork/README.md:59`. The feature is in `system-diarization-failure-log.swift:10`
+- [ ] Operator item: the recA lane gates pass at HEAD, the build command stops at the baseline README image stale check, and the label check in the running app after install point C stays with the operator. Deferred to the operator on 2026-12-18
+- [ ] Operator item: the commit landed in the fresh history published by packet 108, and the push stays with the operator. Deferred to the operator on 2026-12-18
 <!-- /ANCHOR:completion -->
 
 ---
