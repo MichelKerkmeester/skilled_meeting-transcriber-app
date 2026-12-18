@@ -1,20 +1,16 @@
 {
   "specFolder": "system/010-app-fork-improvements/086-veil-feature-port",
-  "description": "Operator request, 2026-12-17, verbatim: \"I want to 1:1 port all it's features and ui/ux into our app but aligned with our design system, codebase",
+  "description": "Research how to port every Veil feature and its UI/UX into Skilled Transcriber, aligned with our design system, codebase and DESIGN.md: the Veil feature inventory, the UI/UX token mapping onto our design system, the gap table against our app, the conflicts with recommendations and the ten-phase port plan, with the ten child packets 097 to 106 scaffolded and registered.",
   "keywords": [
-    "operator",
-    "request",
-    "verbatim",
-    "want",
-    "port",
-    "features",
-    "app",
-    "aligned",
-    "design",
-    "system",
-    "codebase"
+    "veil feature port",
+    "veil feature inventory",
+    "veil token mapping",
+    "veil gap table",
+    "veil port plan",
+    "veil port foundation",
+    "design system alignment"
   ],
-  "lastUpdated": "2026-12-17T12:08:19.130Z",
+  "lastUpdated": "2026-12-18T21:20:54.362Z",
   "specId": "086",
   "folderSlug": "veil-feature-port",
   "parentChain": [
@@ -24,5 +20,6 @@
   "memorySequence": 1,
   "memoryNameHistory": [
     "17-12-26_13-08__deep-research-on-porting-veil-into-skilled.md"
-  ]
+  ],
+  "level": "1"
 }

@@ -13,7 +13,16 @@
     "trigger_phrases": [
       "veil feature port",
       "phase 86 veil feature port",
-      "port veil into skilled transcriber"
+      "port veil into skilled transcriber",
+      "veil feature port plan",
+      "veil feature port tasks",
+      "veil feature port implementation summary",
+      "phase 86 implementation summary",
+      "veil feature port research",
+      "veil feature inventory",
+      "veil gap table",
+      "veil token mapping",
+      "veil phased port plan"
     ],
     "key_topics": [
       "veil",
@@ -22,31 +31,34 @@
       "phase",
       "skilled",
       "transcriber",
-      "operator",
-      "request",
-      "verbatim",
-      "want",
-      "features",
-      "app"
+      "plan",
+      "tasks",
+      "implementation",
+      "summary",
+      "research",
+      "inventory"
     ],
     "importance_tier": "normal",
-    "status": "planned",
+    "status": "in_progress",
     "key_files": [
       "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md",
       "research/research.md",
-      "app/design-system/styles/raycast/DESIGN.md",
-      "app/design-system/styles/mapping.md",
-      "specs/system/010-app-fork-improvements/086-veil-feature-port/research/iterations/iteration-005.md",
+      "app/design-system/components.json",
+      "app/muesli-native/sources/muesli-native-app/google-calendar-auth-manager.swift",
       "app/scripts/Muesli.entitlements",
-      "app/scripts/MuesliLocalOnly.entitlements",
-      "references/code-conventions.md",
-      "research/iterations/iteration-001.md",
-      "research_archive/2026-12-17T11-35-47Z/iterations/iteration-001.md",
-      "research/iterations/iteration-005.md",
-      "research/resource-map.md",
-      "research/deep-research-state.jsonl",
-      "research/findings-registry.json",
-      "research/deep-research-dashboard.md"
+      "app/muesli-native/sources/muesli-native-app/calendar-integration-views.swift",
+      "app/muesli-native/sources/muesli-native-app/global-search-panel.swift",
+      "app/feature-catalog/app-shell/shortcuts-screen.md",
+      "app/feature-catalog/app-shell/menu-bar-icon.md",
+      "specs/system/010-app-fork-improvements/083-meeting-templates-page/spec.md",
+      "scripts/fork.sh",
+      "app/muesli-native/sources/muesli-native-app/accessibility-permission-guide-controller.swift",
+      "app/feature-catalog/app-shell/permissions.md",
+      "app/design-system/styles/mapping.md",
+      "app/feature-catalog/app-shell/sound-effects.md"
     ],
     "entities": [
       {
@@ -56,27 +68,39 @@
         "source": "derived"
       },
       {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
         "name": "research.md",
         "kind": "doc",
         "path": "research/research.md",
         "source": "derived"
       },
       {
-        "name": "DESIGN.md",
-        "kind": "doc",
-        "path": "app/design-system/styles/raycast/DESIGN.md",
+        "name": "components.json",
+        "kind": "config",
+        "path": "app/design-system/components.json",
         "source": "derived"
       },
       {
-        "name": "mapping.md",
-        "kind": "doc",
-        "path": "app/design-system/styles/mapping.md",
-        "source": "derived"
-      },
-      {
-        "name": "iteration-005.md",
-        "kind": "doc",
-        "path": "specs/system/010-app-fork-improvements/086-veil-feature-port/research/iterations/iteration-005.md",
+        "name": "google-calendar-auth-manager.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/google-calendar-auth-manager.swift",
         "source": "derived"
       },
       {
@@ -86,39 +110,57 @@
         "source": "derived"
       },
       {
-        "name": "MuesliLocalOnly.entitlements",
+        "name": "calendar-integration-views.swift",
         "kind": "file",
-        "path": "app/scripts/MuesliLocalOnly.entitlements",
+        "path": "app/muesli-native/sources/muesli-native-app/calendar-integration-views.swift",
         "source": "derived"
       },
       {
-        "name": "code-conventions.md",
-        "kind": "doc",
-        "path": "references/code-conventions.md",
-        "source": "derived"
-      },
-      {
-        "name": "iteration-001.md",
-        "kind": "doc",
-        "path": "research/iterations/iteration-001.md",
-        "source": "derived"
-      },
-      {
-        "name": "deep-research-state.jsonl",
+        "name": "global-search-panel.swift",
         "kind": "file",
-        "path": "research/deep-research-state.jsonl",
+        "path": "app/muesli-native/sources/muesli-native-app/global-search-panel.swift",
         "source": "derived"
       },
       {
-        "name": "findings-registry.json",
-        "kind": "config",
-        "path": "research/findings-registry.json",
-        "source": "derived"
-      },
-      {
-        "name": "deep-research-dashboard.md",
+        "name": "shortcuts-screen.md",
         "kind": "doc",
-        "path": "research/deep-research-dashboard.md",
+        "path": "app/feature-catalog/app-shell/shortcuts-screen.md",
+        "source": "derived"
+      },
+      {
+        "name": "menu-bar-icon.md",
+        "kind": "doc",
+        "path": "app/feature-catalog/app-shell/menu-bar-icon.md",
+        "source": "derived"
+      },
+      {
+        "name": "fork.sh",
+        "kind": "script",
+        "path": "scripts/fork.sh",
+        "source": "derived"
+      },
+      {
+        "name": "accessibility-permission-guide-controller.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/accessibility-permission-guide-controller.swift",
+        "source": "derived"
+      },
+      {
+        "name": "permissions.md",
+        "kind": "doc",
+        "path": "app/feature-catalog/app-shell/permissions.md",
+        "source": "derived"
+      },
+      {
+        "name": "mapping.md",
+        "kind": "doc",
+        "path": "app/design-system/styles/mapping.md",
+        "source": "derived"
+      },
+      {
+        "name": "sound-effects.md",
+        "kind": "doc",
+        "path": "app/feature-catalog/app-shell/sound-effects.md",
         "source": "derived"
       },
       {
@@ -158,50 +200,32 @@
         "source": "derived"
       },
       {
-        "name": "Port Research",
+        "name": "Implementation Plan",
         "kind": "proper_noun",
-        "path": "research/research.md",
-        "source": "derived"
-      },
-      {
-        "name": "Mistral Vibe",
-        "kind": "proper_noun",
-        "path": "research/research.md",
-        "source": "derived"
-      },
-      {
-        "name": "Supported Claims",
-        "kind": "proper_noun",
-        "path": "research/research.md",
-        "source": "derived"
-      },
-      {
-        "name": "Question Status",
-        "kind": "proper_noun",
-        "path": "research/research.md",
-        "source": "derived"
-      },
-      {
-        "name": "Complete Veil",
-        "kind": "proper_noun",
-        "path": "research/research.md",
+        "path": "plan.md",
         "source": "derived"
       }
     ],
     "causal_summary": "Operator request, 2026-12-17, verbatim: \"I want to 1:1 port all it's features and ui/ux into our app but aligned with our design system, codebase, design.md, etc\"",
     "created_at": "2026-12-17T12:08:19.130Z",
-    "last_save_at": "2026-12-17T12:08:19.130Z",
+    "last_save_at": "2026-12-18T21:20:54.362Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
+      "plan.md",
+      "tasks.md",
+      "implementation-summary.md",
       "research/research.md"
     ],
-    "source_fingerprint": "sha256:a5d77e3c17e2f385fc53d38241c5c1869509b623af07ac933289b07cde31f147",
+    "source_fingerprint": "sha256:6932ce8237abda9eb27a8268807dda2392d197dce39e4f52c971d9f75983d379",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "6ead8b6455b768c352c890db80b51566a92832722433c8460e5e7e8f2eb660c4",
-      "research/research.md": "c4171100fa1ae6afdbc855f49d6b26ba9534a566c4d8bc33b504928e4c103004"
+      "spec.md": "8c3faf602365e99e1abbf51006af7cb7c262c9f8c2a08a0e5be1917c011a01c5",
+      "plan.md": "ecbbc9670a52ff7ec256ea30c5ae547ef67c2878c1acf4ac5d6c2c79139116d9",
+      "tasks.md": "c33cf07a8e997d1ae6d4f42f0d47d48aee0209b965fd150364331274143828f6",
+      "implementation-summary.md": "f1e55be2c15cf7b764e39025af766dc4d0cb1701305b23d5f6db84b060a6c3ce",
+      "research/research.md": "2308eb4d1e7eeaa0221a0425369a1ccabd7892949a634c5c84486189193cf204"
     },
     "last_active_child_id": null,
     "last_active_at": null
