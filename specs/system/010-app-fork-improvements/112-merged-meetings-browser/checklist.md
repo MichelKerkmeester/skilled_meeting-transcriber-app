@@ -10,7 +10,7 @@ contextType: "general"
 
 # Checklist: merged meetings browser
 
-One line per thing that had to be true. A line is ticked only when the command or check beside it ran and its output was read. The code and screenshots land locally on branch `q112` with the Spec trailer, never pushed and never installed.
+One line per thing that had to be true. A line is ticked only when the command or check beside it ran and its output was read. The code and screenshots land locally on branch `q112`, then `o112`, with the Spec trailer, never pushed and never installed.
 
 ## Browser and header
 
@@ -19,7 +19,7 @@ One line per thing that had to be true. A line is ticked only when the command o
 - [x] CHK-003 All meetings and Unfiled show day groups with a folder chip, and a folder shows subfolders, then This week, Last week, Earlier in the month and months. Met: `MergedMeetingsBrowserTests.weeklySections`.
 - [x] CHK-004 With no picked view the browser shows Columns when two 220 point columns fit at the zoom and List otherwise, re-resolved on every layout. Met: `MergedMeetingsBrowserTests.responsiveView`.
 - [x] CHK-005 The migration drops stored views once and keeps sorts and icon sizes. Met: `MergedMeetingsBrowserTests.migrationKeepsSortAndSize`.
-- [x] CHK-006 One 40 point header row holds back, forward, the full path, the meta figure, the slider in icon view and the view switch, and only the action hint footer sits at the foot. Met: renders `01h`, `01l`, `01u`.
+- [x] CHK-006 One 40 point header row holds back, forward, the full path, the meta figure, the slider in icon view and the view switch, and only the action hint footer sits at the foot. A path too long for the row folds its middle. Met: renders `01h`, `01l`, `01u`, `01w` and `MergedMeetingsBrowserTests.pathTrailsFoldTheMiddleFirst`.
 - [x] CHK-007 The sidebar's Meetings row lists no folders. Met: `UpdateFailureGuidanceTests.sidebarLeavesTheFolderTreeToTheBrowser`.
 
 ## People

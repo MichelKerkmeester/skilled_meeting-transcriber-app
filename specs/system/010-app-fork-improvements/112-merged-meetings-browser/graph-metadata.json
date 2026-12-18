@@ -53,7 +53,6 @@
       "scratch/gate2.log",
       "scratch/build.log",
       "scratch/render.log",
-      "scratch/manual.md",
       "app/muesli-native/sources/muesli-native-app/meetings-view.swift",
       "app/muesli-native/sources/muesli-native-app/meetings-list-layout.swift",
       "app/muesli-native/sources/muesli-native-app/meetings-folder-browser.swift",
@@ -62,7 +61,8 @@
       "app/muesli-native/sources/muesli-native-app/muesli-list-components.swift",
       "app/muesli-native/sources/muesli-core/speaker-identity-store.swift",
       "app/muesli-native/sources/muesli-native-app/people-view.swift",
-      "app/muesli-native/sources/muesli-native-app/shortcuts-table-layout.swift"
+      "app/muesli-native/sources/muesli-native-app/shortcuts-table-layout.swift",
+      "scripts/fork.sh"
     ],
     "entities": [
       {
@@ -126,12 +126,6 @@
         "source": "derived"
       },
       {
-        "name": "manual.md",
-        "kind": "doc",
-        "path": "scratch/manual.md",
-        "source": "derived"
-      },
-      {
         "name": "meetings-view.swift",
         "kind": "file",
         "path": "app/muesli-native/sources/muesli-native-app/meetings-view.swift",
@@ -186,6 +180,12 @@
         "source": "derived"
       },
       {
+        "name": "fork.sh",
+        "kind": "script",
+        "path": "scripts/fork.sh",
+        "source": "derived"
+      },
+      {
         "name": "Feature Specification",
         "kind": "proper_noun",
         "path": "spec.md",
@@ -212,7 +212,7 @@
     ],
     "causal_summary": "The Meetings page had two modes behind a Date and Folder switch: a day-grouped list with the Today band, and a Finder-style folder browser that opened in Icons and drew meetings inside folders as page thumbnails",
     "created_at": "2026-12-18T15:00:00Z",
-    "last_save_at": "2026-12-18T17:41:32.979Z",
+    "last_save_at": "2026-12-18T18:58:50.004Z",
     "save_lineage": "description_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -223,13 +223,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:d466853f01f388f1148eabfa6fbf8d49d35b685562ad3cb4da33030f38904b43",
+    "source_fingerprint": "sha256:6c1503b3b5dabe2cd5b267ddce9575aa969d72f0e0c6c8ea66af4be6e7d7605f",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "d7758708ce7a75affc0132c494f2c047340a1c5ab4648b8a72f2aa29e9f5be18",
+      "spec.md": "0384cb4d78b98a205fee3da430d34002e1b06514c7ff06a6a32ba6e3f621f117",
       "plan.md": "427a480a629f1d41102fc60ce331de431bf4bcc26e35c18ec4c71b5cd88c53f1",
       "tasks.md": "57d4e5e5501e7d968cc456159acf8f4451b5288be8e1212bece5c0f9e9b533eb",
-      "implementation-summary.md": "9ab36686da5adbe7031485f5831b04927703e0c7641671fb8a5dddd2d798eb3b"
+      "implementation-summary.md": "7bd0bf4ebd5c17672c944014a418d1137ee1472f7c43efdb1d13718bce37ddda"
     },
     "last_active_child_id": null,
     "last_active_at": null

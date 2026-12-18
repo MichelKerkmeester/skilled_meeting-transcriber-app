@@ -8,10 +8,10 @@ contextType: "implementation"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/112-merged-meetings-browser"
-    last_updated_at: "2026-12-18T17:30:00Z"
-    last_updated_by: "q112-session"
-    recent_action: "Finished the merged meetings browser on branch q112 with two passing gates and re-taken renders"
-    next_safe_action: "Operator reviews q112, decides the pending defaults, installs when idle, ticks scratch/manual.md"
+    last_updated_at: "2026-12-18T19:00:00Z"
+    last_updated_by: "o112-session"
+    recent_action: "Refined q112 on branch o112 after an independent review"
+    next_safe_action: "Operator lands o112, decides the pending defaults, installs when idle, ticks scratch/manual.md"
     blockers:
       - "Manual and VoiceOver rows need the installed app when nothing is recording"
     key_files:
@@ -41,9 +41,9 @@ _memory:
 
 | Field | Value |
 |-------|-------|
-| **Branch** | `q112` in `~/muesli-recovery/land/q112/src`, from the o109 head `40697b68` |
-| **Commits** | `0fc8b95a` code and tests, `30b4efba` docs and design system, `6a7e085e` the layout pilot marker and the remaining Today band docs, `a49ebfb4` the screenshot re-take, `840a8328` the index head, `422d800a` the marker length, then this record |
-| **Status** | Built on branch `q112`, not pushed and not installed |
+| **Branch** | `q112` in `~/muesli-recovery/land/q112/src`, from the o109 head `40697b68`, then the review refinement on `o112` in `~/muesli-recovery/land/o112/src` from the q112 head `62d2c0eb` |
+| **Commits** | `0fc8b95a` code and tests, `30b4efba` docs and design system, `6a7e085e` the layout pilot marker and the remaining Today band docs, `a49ebfb4` the screenshot re-take, `840a8328` the index head, `422d800a` the marker length, then this record. On `o112`: `cf80a093` the path, chip and row fixes, `7e6b168d` their renders, then this record |
+| **Status** | Built on branch `q112` and refined on `o112`, not pushed and not installed |
 <!-- /ANCHOR:metadata -->
 
 ---
@@ -71,6 +71,15 @@ An earlier run stopped mid-way and left its work uncommitted in this clone. Its 
 
 `MuesliPathBar` is the one 40 point header with back, forward, the full path whose parts open the Menu panel, the meta figure, the icon slider in icon view and the view switch. The location row and the foot path bar are gone. The figures line with the Privacy switch stays under the search row, and the Up next line replaces the Today band. The sidebar's folder tree is removed, and folder drops land on the browser's folder rows. `muesli-person-card.swift` adds `MuesliBrowserMetrics`, `MuesliAvatarStack` (three avatars and +N), `MuesliPersonTrigger` in avatar and chip styles, and `MuesliPersonCard` with Open in People, Meetings with the person and Rename speaker, opened after a 500 ms hover, from the Show person card accessibility action or with Control-Command-P. A click opens People.
 
+### Review refinement
+
+An independent review of the whole build found four defects inside the approved scope, all fixed on `o112`:
+
+- At 740 points with the rail, the header path cut the selected meeting to two letters and ran into the count figure (`01w-browser-rail`). The scrolling trail is replaced by `FolderBrowserLogic.trails(_:)`, which the path bar tries longest first: the whole path, then the root and the last two parts around an ellipsis, then the root and the last part, then the last part alone. This follows Untitled UI's collapsed breadcrumbs. The ellipsis names the hidden parts on hover and to VoiceOver. Wide windows keep the whole path.
+- The compact preview pane cut every person chip to a few letters (`01w-browser-rail`). The chips now sit two to a line only when both whole names fit, and one to a line otherwise.
+- Icons view spaced meeting rows 58 points apart, against 44 in List and Columns, because the rows inherited the icon view's 14 point block gap (`01n-folder-browser-inside`). The rows and the pinned places now keep their own pitch.
+- The `folder-browser-parts` gallery was 760 points wide and cut off the path bar specimen. It is 900 points wide now.
+
 ### Design system and docs
 
 `components.json` registers Columns browser, Path bar, Avatar stack and Person card, and the Sidebar drops its folder slots. The README entries and HTML specimens link Untitled UI breadcrumbs, avatars and sidebar navigation, shadcn/ui Avatar and HoverCard, Radix HoverCard and React Aria GridList, Breadcrumbs and Popover. The catalog, playbook, pending changelog, changelog index, ARCHITECTURE and test README describe the merged browser, and catalog anchors are re-pointed.
@@ -84,6 +93,7 @@ An earlier run stopped mid-way and left its work uncommitted in this clone. Its 
 Defaults taken, pending the operator:
 
 - The person card key is Control-Command-P. Default, pending operator.
+- A path too long for the header folds its middle into a non-interactive ellipsis that names the hidden parts on hover, and the parts stay reachable through Back and Command-Up. Default, pending operator.
 - Icons view draws meetings as rows inside folders and tiles only for folders. Default, pending operator.
 - The person filter chip sits beside the search field, before the sort chip. Default, pending operator.
 - The Today band's cards give way to the Up next line. Join stays on its button and Command-T, capture mode on its menu and Command-L, and live, processing and failed meetings show as status rows. Default, pending operator.
@@ -112,6 +122,7 @@ The work ran in the main session with no subagents or CLIs. The interrupted run'
 - Renders: the set was taken from a full render at `30b4efba`. The final `scratch/render.log`, head `a49ebfb4`, reads `SCREENSHOT-RENDER wrote 221 pictures`, `render exit=0`, no recorded issue, and matched the committed pictures except the moving `19d-chat-window-answering`. 98 pictures were taken: 5 new (`01u-browser-all`, `01v-browser-nested`, `01w-browser-rail`, `01x-browser-person`, `01y-browser-columns-root`), `01k-meetings-group-by-toggle` retired, and 92 redrawn: 89 screens and the `action-bar`, `sidebar` and `folder-browser-parts` components. The changes are the Meetings screens, the Shortcuts table's new row and every screen whose sidebar lost its folder rows. 124 pictures kept their o109 copies because the new run differed there only by antialiasing or the clock. `check_set.py` with plain `python3`: `pngs=221 linked=221`, `contact_sheet_images=221`, `blank=0`, `RESULT: PASS`.
 - Checkers: catalog 281 entries, 1109 anchors, violations=1 (the known `agent-terminal` row). Playbook 281 scenarios, 0 violations. Conventions 0. README images PASS.
 - Done-check: every automated leg is OK. Its only FAILs are the ten operator rows in `scratch/manual.md`.
+- Review refinement on `o112`. Test `MergedMeetingsBrowserTests.pathTrailsFoldTheMiddleFirst` covers the trail rule. A full render at `cf80a093` (`scratch/render.log`) reads `SCREENSHOT-RENDER wrote 221 pictures`, `render exit=0`, no recorded issue. Fourteen pictures changed for real and were taken: `01c-meetings-chat-panel-200`, `01c-meetings-chat-panel-min`, `01h`, `01j`, `01m`, `01n`, `01p`, `01q`, `01r`, `01s`, `01t`, `01w`, `context-menu-flipped` and the `folder-browser-parts` component, now 900 by 186. The rest differed only by antialiasing or the clock, and `19d-chat-window-answering` moves on every run. `check_set.py` with plain `python3`: `pngs=221 linked=221`, `contact_sheet_images=221`, `blank=0`, `RESULT: PASS`. Build at `7e6b168d` in the `muesli-fork-o112` cache: the fork `ok` line and `build exit=0`. Gate 1 and gate 2 at `7e6b168d`: 3132 tests in 289 suites passed, `gate exit=0` each, one test more than q112. Checkers: catalog violations=1 (the known `agent-terminal` row) after 27 anchors were re-pointed to their shifted lines, playbook 0, conventions 0, README images PASS.
 <!-- /ANCHOR:verification -->
 
 ---
@@ -120,6 +131,7 @@ The work ran in the main session with no subagents or CLIs. The interrupted run'
 ## Known Limitations
 
 - The manual and VoiceOver rows need the installed app when nothing is recording and are left for the operator.
-- The `folder-browser-parts` component picture is 760 points wide, so its path bar specimen cuts off the slider and view switch. The full header draws in the screen renders.
+- At 520 points (`context-menu-flipped`) the page is wider than its window, so the header's view switch and the sort chip are cut at the right edge. This was already so at the q112 head and is outside this packet's changes.
+- Narrow list rows in All meetings give most of their width to the folder chip, the avatars, the time and the length, so long titles truncate early (`01d-meetings-narrow`). Hiding the avatars on narrow rows would be a design change, so it is left for the operator.
 - The tests README still has no row for `meetings-folder-browser-tests.swift`, as at the base.
 <!-- /ANCHOR:limitations -->

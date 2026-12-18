@@ -24,9 +24,9 @@ contextType: "implementation"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1, operator request approved as a design on 2026-12-18 |
-| **Status** | Built on branch `q112` in the clone `~/muesli-recovery/land/q112/src`, not pushed and not installed |
+| **Status** | Built on branch `q112` in the clone `~/muesli-recovery/land/q112/src` and refined on `o112` in `~/muesli-recovery/land/o112/src`, not pushed and not installed |
 | **Created** | 2026-12-18 |
-| **Branch** | `q112`, started from the o109 head `40697b68` |
+| **Branch** | `q112`, started from the o109 head `40697b68`, and `o112` from the q112 head `62d2c0eb` |
 | **Parent** | `specs/system/010-app-fork-improvements` |
 | **Design** | `mockups/` (three approved artboards and `DESIGN-NOTES.md`) and the 107 component library reference |
 <!-- /ANCHOR:metadata -->
