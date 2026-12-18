@@ -58,11 +58,14 @@ struct NotchInstructionPreview: View {
                     )
                 }
                 Spacer()
-                Picker("State", selection: $phase) {
-                    ForEach(["Listening", "Working", "Needs approval", "Complete"], id: \.self) {
-                        Text($0).tag($0)
-                    }
-                }.frame(width: 225)
+                let states = ["Listening", "Working", "Needs approval", "Complete"]
+                MuesliPopUpButton(itemID: "notch.preview.state", label: "State",
+                                  choices: states.map { MuesliAction(id: $0, title: $0, symbol: "circle") },
+                                  selectedIndex: states.firstIndex(of: phase), width: 225) { index in
+                    guard states.indices.contains(index) else { return }
+                    phase = states[index]
+                }
+                .frame(width: 225)
             }
             ZStack(alignment: .top) {
                 LinearGradient(colors: [Color(white: 0.24), Color(white: 0.12)],

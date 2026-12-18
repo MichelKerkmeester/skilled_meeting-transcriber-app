@@ -198,10 +198,10 @@ enum MuesliMenuPanelLayout {
     /// The offset from the top of a panel to the middle of the chosen row, for a pop-up whose
     /// chosen row sits over the trigger.
     static func chosenRowOffsetFromTop(rowIndex: Int, showsMarkColumn: Bool, hasField: Bool = false,
-                                      hasHeader: Bool = false) -> CGFloat {
+                                      hasHeader: Bool = false, extraHeight: CGFloat = 0) -> CGFloat {
         let field = hasField ? MuesliListMetrics.actionPanelSearchHeight + MuesliListMetrics.actionPanelHairline : 0
         let header = hasHeader ? MuesliContextMenuLayout.headerHeight : 0
-        let top = field + MuesliListMetrics.actionPanelPadding + header
+        let top = field + MuesliListMetrics.actionPanelPadding + header + extraHeight
         return top + CGFloat(max(rowIndex, 0)) * MuesliListMetrics.actionPanelRowHeight
             + MuesliListMetrics.actionPanelRowHeight / 2
     }
@@ -1066,6 +1066,26 @@ enum MuesliMenuTriggerLogic {
         guard let selectedIndex, choices.indices.contains(selectedIndex) else { return nil }
         return choices[selectedIndex].id
     }
+
+    /// The pop-up's sections: one radio section, or two with a separator before `dividerBeforeIndex`
+    /// such as All apps apart from the apps A to Z.
+    static func popUpSections(id: String, choices: [MuesliAction], selectedIndex: Int?,
+                              dividerBeforeIndex: Int?, onSelect: @escaping (Int) -> Void) -> [MuesliActionSection] {
+        let actions = popUpActions(choices: choices, selectedIndex: selectedIndex, onSelect: onSelect)
+        if let dividerBeforeIndex, dividerBeforeIndex > 0, dividerBeforeIndex < actions.count {
+            return [
+                MuesliActionSection(id: id + ".choices.first", actions: Array(actions[..<dividerBeforeIndex]), kind: .radio),
+                MuesliActionSection(id: id + ".choices.rest", actions: Array(actions[dividerBeforeIndex...]), kind: .radio),
+            ]
+        }
+        return [MuesliActionSection(id: id + ".choices", actions: actions, kind: .radio)]
+    }
+
+    /// How much taller rows below a section separator sit than a plain row offset assumes.
+    static func separatorHeight(forRowIndex index: Int, dividerBeforeIndex: Int?) -> CGFloat {
+        guard let dividerBeforeIndex, index >= dividerBeforeIndex else { return 0 }
+        return MuesliListMetrics.actionPanelHairline + 2 * MuesliContextMenuLayout.dividerPadding
+    }
 }
 
 private struct MuesliTriggerButtonStyle: ButtonStyle {
@@ -1113,6 +1133,8 @@ struct MuesliPopUpButton: View {
     /// A fixed width in unzoomed points. Nil fits the widest choice.
     var width: CGFloat? = nil
     var isEnabled = true
+    /// The index of the first row of a second section, so a separator sits after the neutral row.
+    var dividerBeforeIndex: Int? = nil
     let onSelect: (Int) -> Void
     @State private var anchorModel = MuesliMenuAnchorModel()
     @State private var isOpen = false
@@ -1183,16 +1205,20 @@ struct MuesliPopUpButton: View {
 
     private func open() {
         guard isEnabled else { return }
-        let actions = MuesliMenuTriggerLogic.popUpActions(choices: choices, selectedIndex: selectedIndex, onSelect: onSelect)
-        let section = MuesliActionSection(id: itemID + ".choices", actions: actions, kind: .radio)
+        let sections = MuesliMenuTriggerLogic.popUpSections(id: itemID, choices: choices, selectedIndex: selectedIndex,
+                                                            dividerBeforeIndex: dividerBeforeIndex, onSelect: onSelect)
         let selectedID = MuesliMenuTriggerLogic.selectedID(choices: choices, selectedIndex: selectedIndex)
         let request = MuesliMenuPanelRequest(
-            title: label ?? currentTitle, sections: [section], variant: .list, selectedID: selectedID,
+            title: label ?? currentTitle, sections: sections, variant: .list, selectedID: selectedID,
             width: resolvedWidth, triggerWidth: resolvedWidth, keepsSectionTitles: true,
             onClose: { isOpen = false }
         )
-        let anchor = MuesliMenuTriggerLayout.popUpAnchor(trigger: anchorModel.screenFrame,
-                                                         chosenRowIndex: selectedIndex, sections: [section])
+        let extra = MuesliMenuTriggerLogic.separatorHeight(forRowIndex: selectedIndex ?? 0,
+                                                           dividerBeforeIndex: dividerBeforeIndex)
+        let offset = MuesliMenuPanelLayout.chosenRowOffsetFromTop(rowIndex: max(selectedIndex ?? 0, 0),
+                                                                 showsMarkColumn: true, extraHeight: extra)
+        let anchor = MuesliMenuPanelAnchor.popUp(trigger: anchorModel.screenFrame, chosenRowOffsetFromTop: offset,
+                                                 titleInset: MuesliMenuPanelLayout.popUpTitleOffset(showsMarkColumn: true))
         isOpen = true
         MuesliMenuPanelHost.shared.present(request, anchor: anchor, parent: anchorModel.window)
     }

@@ -40,9 +40,12 @@ struct MeetingChatScopePicker: View {
                 )
             }
             if mode == 1 {
-                Picker("Folder", selection: $folderID) {
-                    Text("Choose a folder").tag(Int64?.none)
-                    ForEach(folders) { Text($0.name).tag(Optional($0.id)) }
+                let folderChoices = [MuesliAction(id: "folder-choose", title: "Choose a folder", symbol: "folder")]
+                    + folders.map { MuesliAction(id: "folder-\($0.id)", title: $0.name, symbol: "folder") }
+                let folderIndex = folderID.flatMap { id in folders.firstIndex(where: { $0.id == id }).map { $0 + 1 } } ?? 0
+                MuesliPopUpButton(itemID: "chat.scope.folder", label: "Folder", choices: folderChoices,
+                                  selectedIndex: folderIndex, width: 220) { index in
+                    folderID = index == 0 ? nil : folders[index - 1].id
                 }
                 Text("This folder only; subfolders are excluded.").font(MuesliTheme.font(.caption)).foregroundStyle(MuesliTheme.textSecondary)
             }
@@ -68,8 +71,12 @@ struct MeetingChatScopePicker: View {
             Toggle("Date range", isOn: $datesEnabled).disabled(meetings.isEmpty)
             if datesEnabled {
                 HStack {
-                    DatePicker("From", selection: $start, in: dateBounds, displayedComponents: .date)
-                    DatePicker("Through", selection: $end, in: dateBounds, displayedComponents: .date)
+                    MuesliDateField(itemID: "chat.scope.from", label: "From",
+                                    selection: Binding(get: { start }, set: { start = bounded($0) }),
+                                    range: dateBounds, width: 170)
+                    MuesliDateField(itemID: "chat.scope.through", label: "Through",
+                                    selection: Binding(get: { end }, set: { end = bounded($0) }),
+                                    range: dateBounds, width: 170)
                 }
                 .onChange(of: start) { _, value in if end < value { end = value } }
                 .onChange(of: end) { _, value in if start > value { start = value } }

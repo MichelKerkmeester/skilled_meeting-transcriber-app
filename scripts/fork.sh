@@ -360,6 +360,7 @@ readonly TEST_FILTERS=(
   NotificationChevronMenuTests
   SettingsDefinitionOrderTests
   ExportFormatTests
+  DateFieldCalendarTests
 )
 
 run_checkers() {

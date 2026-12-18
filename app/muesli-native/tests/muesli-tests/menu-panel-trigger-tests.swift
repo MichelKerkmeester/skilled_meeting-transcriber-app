@@ -48,6 +48,23 @@ struct MenuPanelTriggerTests {
         #expect(MuesliMenuPanelVariant.resolved(placeholder: "Search actions…", footer: nil, notice: true) == .listWithField)
     }
 
+    @Test("A pop-up with a divider opens two radio sections and offsets rows below the separator")
+    func popUpDivider() {
+        var picked: [Int] = []
+        let sections = MuesliMenuTriggerLogic.popUpSections(id: "apps", choices: choices(), selectedIndex: 1,
+                                                            dividerBeforeIndex: 1) { picked.append($0) }
+        #expect(sections.count == 2)
+        #expect(sections[0].actions.count == 1)
+        #expect(sections[1].actions.count == 3)
+        let ids = sections.flatMap(\.actions).map(\.id)
+        #expect(ids == choices().map(\.id))
+        #expect(MuesliMenuTriggerLogic.separatorHeight(forRowIndex: 0, dividerBeforeIndex: 1) == 0)
+        #expect(MuesliMenuTriggerLogic.separatorHeight(forRowIndex: 1, dividerBeforeIndex: 1) > 0)
+        let noDivider = MuesliMenuTriggerLogic.popUpSections(id: "apps", choices: choices(), selectedIndex: 1,
+                                                             dividerBeforeIndex: nil) { picked.append($0) }
+        #expect(noDivider.count == 1)
+    }
+
     @Test("A pop-up anchor puts the chosen row over the trigger even with a mark column")
     func popUpAnchor() {
         let trigger = CGRect(x: 100, y: 400, width: 180, height: 28)

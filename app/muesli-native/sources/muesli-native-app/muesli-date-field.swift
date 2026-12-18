@@ -1,0 +1,635 @@
+// ───────────────────────────────────────────────────────────────
+// MODULE: Muesli Date Field
+// ───────────────────────────────────────────────────────────────
+// SPDX-License-Identifier: MIT
+// The custom date field and calendar of the Menu panel family: a pure calendar model over the
+// person's locale calendar and first weekday, the day grid, keyboard entry and the floating
+// panel every date field and graphical calendar opens.
+// MARK: - 1. IMPORTS
+import AppKit
+import Observation
+import SwiftUI
+
+// MARK: - 2. CALENDAR LOGIC
+/// One cell of the month grid: a day of the month or a leading or trailing blank.
+struct MuesliCalendarCell: Equatable {
+    let day: Int?
+    let date: Date?
+    let isEnabled: Bool
+    let isSelected: Bool
+    let isToday: Bool
+}
+
+/// The pure calendar rules: the person's locale calendar, its first weekday, the month grid,
+/// month navigation, day movement within a range and the typed date formats.
+enum MuesliCalendarLogic {
+    /// The person's locale calendar, which carries the locale's first weekday.
+    static func localeCalendar(_ locale: Locale) -> Calendar {
+        locale.calendar
+    }
+
+    /// The short weekday symbols in the calendar's week order, starting at its first weekday.
+    static func weekdaySymbols(calendar: Calendar) -> [String] {
+        let symbols = calendar.shortWeekdaySymbols
+        guard symbols.count == 7 else { return symbols }
+        let shift = max(0, min(6, calendar.firstWeekday - 1))
+        return Array(symbols[shift...] + symbols[..<shift])
+    }
+
+    static func startOfMonth(_ date: Date, calendar: Calendar) -> Date {
+        let components = calendar.dateComponents([.year, .month], from: date)
+        return calendar.date(from: components) ?? calendar.startOfDay(for: date)
+    }
+
+    /// The month grid: leading blanks up to the first weekday, each day with its selected,
+    /// today and range state, padded to whole weeks.
+    static func cells(for month: Date, selected: Date, today: Date, calendar: Calendar,
+                      range: ClosedRange<Date>? = nil) -> [MuesliCalendarCell] {
+        let start = startOfMonth(month, calendar: calendar)
+        let dayRange = calendar.range(of: .day, in: .month, for: start) ?? 1..<1
+        let firstWeekday = calendar.component(.weekday, from: start)
+        let leading = (firstWeekday - calendar.firstWeekday + 7) % 7
+        let blank = MuesliCalendarCell(day: nil, date: nil, isEnabled: false, isSelected: false, isToday: false)
+        var cells = Array(repeating: blank, count: leading)
+        let todayStart = calendar.startOfDay(for: today)
+        let selectedStart = calendar.startOfDay(for: selected)
+        let lowerBound = range.map { calendar.startOfDay(for: $0.lowerBound) }
+        let upperBound = range.map { calendar.startOfDay(for: $0.upperBound) }
+        for day in dayRange {
+            guard let date = calendar.date(byAdding: .day, value: day - 1, to: start) else { continue }
+            let dayStart = calendar.startOfDay(for: date)
+            let enabled: Bool
+            if let lowerBound, let upperBound {
+                enabled = dayStart >= lowerBound && dayStart <= upperBound
+            } else {
+                enabled = true
+            }
+            cells.append(MuesliCalendarCell(day: day, date: date, isEnabled: enabled,
+                                            isSelected: calendar.isDate(dayStart, inSameDayAs: selectedStart),
+                                            isToday: calendar.isDate(dayStart, inSameDayAs: todayStart)))
+        }
+        while cells.count % 7 != 0 { cells.append(blank) }
+        return cells
+    }
+
+    static func monthTitle(_ month: Date, calendar: Calendar, locale: Locale) -> String {
+        let formatter = DateFormatter()
+        formatter.calendar = calendar
+        formatter.locale = locale
+        formatter.dateFormat = "LLLL yyyy"
+        return formatter.string(from: month)
+    }
+
+    static func fullDateLabel(_ date: Date, calendar: Calendar, locale: Locale) -> String {
+        let formatter = DateFormatter()
+        formatter.calendar = calendar
+        formatter.locale = locale
+        formatter.dateStyle = .full
+        formatter.timeStyle = .none
+        return formatter.string(from: date)
+    }
+
+    static func addingMonths(_ delta: Int, to month: Date, calendar: Calendar) -> Date {
+        calendar.date(byAdding: .month, value: delta, to: startOfMonth(month, calendar: calendar)) ?? month
+    }
+
+    /// Clamps a date to the allowed day range, comparing whole days.
+    static func clamped(_ date: Date, to range: ClosedRange<Date>?, calendar: Calendar) -> Date {
+        guard let range else { return date }
+        let lower = calendar.startOfDay(for: range.lowerBound)
+        let upper = calendar.startOfDay(for: range.upperBound)
+        let day = calendar.startOfDay(for: date)
+        if day < lower { return lower }
+        if day > upper { return upper }
+        return day
+    }
+
+    /// Moves the date by whole days inside the range, clamping at either end.
+    static func moved(_ date: Date, byDays days: Int, calendar: Calendar, range: ClosedRange<Date>?) -> Date {
+        let moved = calendar.date(byAdding: .day, value: days, to: calendar.startOfDay(for: date)) ?? date
+        return clamped(moved, to: range, calendar: calendar)
+    }
+
+    /// Moves the date by months keeping the day of the month where it exists, clamped to range.
+    static func movedByMonths(_ date: Date, byMonths months: Int, calendar: Calendar,
+                              range: ClosedRange<Date>?) -> Date {
+        let moved = calendar.date(byAdding: .month, value: months, to: date) ?? date
+        return clamped(moved, to: range, calendar: calendar)
+    }
+
+    /// The field's readable date in the person's locale.
+    static func formatField(_ date: Date, calendar: Calendar, locale: Locale) -> String {
+        let formatter = DateFormatter()
+        formatter.calendar = calendar
+        formatter.locale = locale
+        formatter.dateStyle = .medium
+        formatter.timeStyle = .none
+        return formatter.string(from: date)
+    }
+
+    /// Reads a typed date: the unambiguous yyyy-MM-dd form first, then the locale's medium and
+    /// short forms. Returns nil for anything else.
+    static func parse(_ text: String, calendar: Calendar, locale: Locale) -> Date? {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return nil }
+        let iso = DateFormatter()
+        iso.calendar = calendar
+        iso.locale = Locale(identifier: "en_US_POSIX")
+        iso.dateFormat = "yyyy-MM-dd"
+        iso.isLenient = false
+        if let date = iso.date(from: trimmed) { return calendar.startOfDay(for: date) }
+        for style in [DateFormatter.Style.medium, .short, .long] {
+            let formatter = DateFormatter()
+            formatter.calendar = calendar
+            formatter.locale = locale
+            formatter.dateStyle = style
+            formatter.timeStyle = .none
+            formatter.isLenient = false
+            if let date = formatter.date(from: trimmed) { return calendar.startOfDay(for: date) }
+        }
+        return nil
+    }
+
+    /// The ISO form the panel's example shows and the keyboard accepts everywhere.
+    static func isoString(_ date: Date, calendar: Calendar) -> String {
+        let formatter = DateFormatter()
+        formatter.calendar = calendar
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "yyyy-MM-dd"
+        return formatter.string(from: date)
+    }
+}
+
+// MARK: - 3. MODEL
+/// The open date picker's state: the highlighted day, the displayed month, the allowed range
+/// and the typed field text.
+@MainActor
+@Observable
+final class MuesliDatePickerModel {
+    var selected: Date
+    var displayedMonth: Date
+    var range: ClosedRange<Date>?
+    var calendar: Calendar
+    var locale: Locale
+    var text: String
+    var isInvalid = false
+    var now: () -> Date
+    var onSelect: (Date) -> Void = { _ in }
+    var onClose: () -> Void = {}
+    var monthTitle: String = ""
+
+    init(selection: Date, range: ClosedRange<Date>? = nil, locale: Locale = .autoupdatingCurrent,
+         now: @escaping () -> Date = Date.init) {
+        self.locale = locale
+        let calendar = MuesliCalendarLogic.localeCalendar(locale)
+        self.calendar = calendar
+        self.range = range
+        self.now = now
+        let clamped = MuesliCalendarLogic.clamped(selection, to: range, calendar: calendar)
+        self.selected = clamped
+        self.displayedMonth = MuesliCalendarLogic.startOfMonth(clamped, calendar: calendar)
+        self.text = MuesliCalendarLogic.isoString(clamped, calendar: calendar)
+    }
+
+    var cells: [MuesliCalendarCell] {
+        MuesliCalendarLogic.cells(for: displayedMonth, selected: selected, today: now(),
+                                  calendar: calendar, range: range)
+    }
+
+    var weekdaySymbols: [String] {
+        MuesliCalendarLogic.weekdaySymbols(calendar: calendar)
+    }
+
+    func title() -> String {
+        MuesliCalendarLogic.monthTitle(displayedMonth, calendar: calendar, locale: locale)
+    }
+
+    func changeMonth(by delta: Int) {
+        displayedMonth = MuesliCalendarLogic.addingMonths(delta, to: displayedMonth, calendar: calendar)
+        let first = displayedMonth
+        if !cells.contains(where: { $0.isSelected && $0.isEnabled }) {
+            let clamped = MuesliCalendarLogic.clamped(first, to: range, calendar: calendar)
+            selected = clamped
+            displayedMonth = MuesliCalendarLogic.startOfMonth(clamped, calendar: calendar)
+            text = MuesliCalendarLogic.isoString(selected, calendar: calendar)
+        }
+    }
+
+    /// Keyboard day navigation: moves the highlight by days, wraps months and clamps to range.
+    func moveSelection(byDays days: Int) {
+        setSelected(MuesliCalendarLogic.moved(selected, byDays: days, calendar: calendar, range: range))
+    }
+
+    func moveSelection(byMonths months: Int) {
+        setSelected(MuesliCalendarLogic.movedByMonths(selected, byMonths: months, calendar: calendar, range: range))
+    }
+
+    /// Highlights one day without committing it, as arrow keys do.
+    func highlight(_ date: Date) {
+        setSelected(MuesliCalendarLogic.clamped(date, to: range, calendar: calendar))
+    }
+
+    private func setSelected(_ date: Date) {
+        selected = date
+        displayedMonth = MuesliCalendarLogic.startOfMonth(date, calendar: calendar)
+        text = MuesliCalendarLogic.isoString(date, calendar: calendar)
+        isInvalid = false
+    }
+
+    /// A click or Return on a day commits it and closes the panel.
+    func commit(_ date: Date) {
+        let clamped = MuesliCalendarLogic.clamped(date, to: range, calendar: calendar)
+        selected = clamped
+        isInvalid = false
+        onSelect(clamped)
+        onClose()
+    }
+
+    func commitSelection() {
+        commit(selected)
+    }
+
+    /// Parses the typed date and commits it. Invalid text marks the field and keeps the panel open.
+    func commitTyped() -> Bool {
+        guard let date = MuesliCalendarLogic.parse(text, calendar: calendar, locale: locale) else {
+            isInvalid = true
+            return false
+        }
+        commit(date)
+        return true
+    }
+}
+
+// MARK: - 4. CALENDAR PANEL VIEW
+/// The custom calendar and typed date field drawn inside the floating host: a month header,
+/// the locale's weekday row, the day grid and a date field that accepts the ISO form.
+struct MuesliCalendarPanelView: View {
+    let model: MuesliDatePickerModel
+    @FocusState private var fieldFocused: Bool
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: rem(8)) {
+            HStack(spacing: rem(4)) {
+                Button { model.changeMonth(by: -1) } label: {
+                    MuesliIcon(.caretLeft, size: rem(12))
+                        .foregroundStyle(MuesliTheme.textSecondary)
+                        .frame(width: rem(24), height: rem(24))
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Previous month")
+                Text(model.title())
+                    .font(MuesliTheme.font(size: 13, weight: .semibold))
+                    .foregroundStyle(MuesliTheme.textPrimary)
+                    .frame(maxWidth: .infinity, alignment: .center)
+                    .accessibilityAddTraits(.isHeader)
+                Button { model.changeMonth(by: 1) } label: {
+                    MuesliIcon(.caretRight, size: rem(12))
+                        .foregroundStyle(MuesliTheme.textSecondary)
+                        .frame(width: rem(24), height: rem(24))
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Next month")
+            }
+            LazyVGrid(columns: Array(repeating: GridItem(.fixed(rem(28)), spacing: rem(2)), count: 7), spacing: rem(2)) {
+                ForEach(Array(model.weekdaySymbols.enumerated()), id: \.offset) { _, symbol in
+                    Text(symbol)
+                        .font(MuesliTheme.metadata())
+                        .foregroundStyle(MuesliTheme.textTertiary)
+                        .frame(width: rem(28), height: rem(20))
+                        .accessibilityHidden(true)
+                }
+                ForEach(Array(model.cells.enumerated()), id: \.offset) { _, cell in
+                    dayCell(cell)
+                }
+            }
+            TextField("", text: Binding(get: { model.text }, set: { model.text = $0; model.isInvalid = false }))
+                .textFieldStyle(.plain)
+                .font(MuesliTheme.font(size: 13).monospacedDigit())
+                .focused($fieldFocused)
+                .muesliField("yyyy-MM-dd", value: model.text, isFocused: fieldFocused,
+                             font: MuesliTheme.font(size: 13), accessibilityLabel: "Date", chrome: .boxed)
+                .onSubmit {
+                    if model.commitTyped() { model.onClose() }
+                }
+                .accessibilityLabel("Date")
+            if model.isInvalid {
+                Text("Enter a date like 2026-12-18.")
+                    .font(MuesliTheme.metadata())
+                    .foregroundStyle(MuesliTheme.destructiveText)
+            }
+        }
+        .padding(rem(12))
+        .frame(width: rem(252))
+        .background(MuesliTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: rem(12)))
+        .overlay {
+            RoundedRectangle(cornerRadius: rem(12))
+                .strokeBorder(MuesliTheme.listBorder, lineWidth: 1)
+                .allowsHitTesting(false)
+        }
+        .overlay(alignment: .top) {
+            Rectangle()
+                .fill(Color.white.opacity(MuesliListMetrics.topHighlightOpacity))
+                .frame(height: 1)
+                .padding(.top, 1)
+                .padding(.horizontal, rem(12))
+                .allowsHitTesting(false)
+        }
+        .shadow(color: .black.opacity(0.8), radius: rem(25), y: rem(18))
+    }
+
+    @ViewBuilder
+    private func dayCell(_ cell: MuesliCalendarCell) -> some View {
+        if let day = cell.day, let date = cell.date {
+            let label = MuesliCalendarLogic.fullDateLabel(date, calendar: model.calendar, locale: model.locale)
+            Button {
+                model.commit(date)
+            } label: {
+                Text("\(day)")
+                    .font(MuesliTheme.font(size: 12, weight: .medium))
+                    .foregroundStyle(cell.isSelected ? MuesliTheme.onAccent
+                                     : (cell.isEnabled ? MuesliTheme.textPrimary : MuesliTheme.textTertiary))
+                    .frame(width: rem(28), height: rem(28))
+                    .background {
+                        if cell.isSelected {
+                            Circle().fill(MuesliTheme.accent)
+                        } else if cell.isToday {
+                            Circle().strokeBorder(MuesliTheme.accentText, lineWidth: 1)
+                        }
+                    }
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .disabled(!cell.isEnabled)
+            .accessibilityLabel(label)
+            .accessibilityValue(cell.isSelected ? "Selected" : (cell.isToday ? "Today" : ""))
+            .accessibilityAddTraits(cell.isSelected ? .isSelected : [])
+        } else {
+            Color.clear.frame(width: rem(28), height: rem(28)).accessibilityHidden(true)
+        }
+    }
+}
+
+// MARK: - 5. DATE PANEL HOST
+/// The floating host for the date field's calendar and the graphical calendar. It takes the
+/// keyboard without activating the app, routes the calendar keys and closes on the same triggers
+/// as the Menu panel host.
+@MainActor
+final class MuesliDatePanelHost {
+    static let shared = MuesliDatePanelHost()
+    static let shadowMargin: CGFloat = 32
+    private(set) var window: MuesliMenuPanelWindow?
+    private var model: MuesliDatePickerModel?
+    private var hostingView: NSView?
+    private var parentWindow: NSWindow?
+    private var parentWasKey = false
+    private var observers: [NSObjectProtocol] = []
+    private var keyMonitor: Any?
+    private var localMonitor: Any?
+    private var globalMonitor: Any?
+    private var isClosing = false
+
+    var isOpen: Bool { window != nil }
+
+    func present(selection: Date, range: ClosedRange<Date>? = nil, locale: Locale = .autoupdatingCurrent,
+                 anchor: MuesliMenuPanelAnchor, parent: NSWindow?, onSelect: @escaping (Date) -> Void) {
+        close()
+        let model = MuesliDatePickerModel(selection: selection, range: range, locale: locale)
+        let host = self
+        model.onSelect = onSelect
+        model.onClose = { host.close() }
+        self.model = model
+        self.parentWindow = parent
+        self.parentWasKey = parent?.isKeyWindow ?? false
+        let width = rem(252)
+        let root = MuesliCalendarPanelView(model: model).padding(Self.shadowMargin)
+        let hosting = NSHostingView(rootView: root)
+        hosting.layoutSubtreeIfNeeded()
+        let fitted = hosting.fittingSize
+        let margin = Self.shadowMargin
+        let panelHeight = max((fitted.height.isFinite ? fitted.height : 0) - 2 * margin, rem(300))
+        let panelSize = CGSize(width: width, height: panelHeight)
+        let visible = (parent?.screen ?? NSScreen.main)?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1440, height: 900)
+        let frame = MuesliMenuPanelLayout.place(anchor: anchor, panelSize: panelSize, visibleFrame: visible)
+        let panelWindow = MuesliMenuPanelWindow()
+        let windowFrame = NSRect(x: frame.origin.x - margin, y: frame.origin.y - margin,
+                                 width: panelSize.width + 2 * margin, height: panelSize.height + 2 * margin)
+        panelWindow.setFrame(windowFrame, display: false)
+        hosting.frame = NSRect(origin: .zero, size: windowFrame.size)
+        hosting.autoresizingMask = [.width, .height]
+        panelWindow.contentView = hosting
+        self.window = panelWindow
+        self.hostingView = hosting
+        if let parent { parent.addChildWindow(panelWindow, ordered: .above) }
+        panelWindow.makeKeyAndOrderFront(nil)
+        installMonitors(for: panelWindow, parent: parent)
+    }
+
+    private func installMonitors(for panelWindow: NSWindow, parent: NSWindow?) {
+        let host = self
+        localMonitor = NSEvent.addLocalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { event in
+            MainActor.assumeIsolated {
+                if event.window !== panelWindow { host.close() }
+            }
+            return event
+        }
+        globalMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { _ in
+            Task { @MainActor in host.close() }
+        }
+        keyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
+            MainActor.assumeIsolated {
+                guard event.window === panelWindow else { return event }
+                return host.handleKey(event) ? nil : event
+            }
+        }
+        for name in [NSWorkspace.activeSpaceDidChangeNotification, NSWorkspace.willSleepNotification,
+                     NSApplication.didChangeScreenParametersNotification, NSApplication.didHideNotification] {
+            observers.append(NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { _ in
+                Task { @MainActor in host.close() }
+            })
+        }
+        if let parent {
+            for name in [NSWindow.didMoveNotification, NSWindow.didResizeNotification, NSWindow.willBeginSheetNotification] {
+                observers.append(NotificationCenter.default.addObserver(forName: name, object: parent, queue: .main) { _ in
+                    Task { @MainActor in host.close() }
+                })
+            }
+        }
+        observers.append(NotificationCenter.default.addObserver(forName: NSWindow.didResignKeyNotification,
+                                                                object: panelWindow, queue: .main) { [weak host] _ in
+            Task { @MainActor in
+                guard let host, host.window === panelWindow, panelWindow.isVisible else { return }
+                host.close()
+            }
+        })
+    }
+
+    private func handleKey(_ event: NSEvent) -> Bool {
+        guard let model else { return false }
+        if (event.window?.firstResponder as? NSTextView)?.isFieldEditor == true {
+            // The typed field keeps printable keys, arrows and Return; Escape closes.
+            if event.keyCode == 53 { close(); return true }
+            return false
+        }
+        switch event.keyCode {
+        case 48: return true
+        case 53: close(); return true
+        case 123: model.moveSelection(byDays: -1); return true
+        case 124: model.moveSelection(byDays: 1); return true
+        case 125: model.moveSelection(byDays: 7); return true
+        case 126: model.moveSelection(byDays: -7); return true
+        case 116: model.moveSelection(byMonths: -1); return true
+        case 121: model.moveSelection(byMonths: 1); return true
+        case 36, 76, 49: model.commitSelection(); return true
+        default:
+            break
+        }
+        if event.modifierFlags.contains(.command), event.charactersIgnoringModifiers == "." {
+            close()
+            return true
+        }
+        return false
+    }
+
+    func close() {
+        guard let panelWindow = window, !isClosing else { return }
+        isClosing = true
+        defer { isClosing = false }
+        if let keyMonitor { NSEvent.removeMonitor(keyMonitor) }
+        if let localMonitor { NSEvent.removeMonitor(localMonitor) }
+        if let globalMonitor { NSEvent.removeMonitor(globalMonitor) }
+        keyMonitor = nil
+        localMonitor = nil
+        globalMonitor = nil
+        for observer in observers { NotificationCenter.default.removeObserver(observer) }
+        observers.removeAll()
+        if let parent = parentWindow, panelWindow.parent != nil {
+            parent.removeChildWindow(panelWindow)
+        }
+        panelWindow.orderOut(nil)
+        panelWindow.contentView = nil
+        let restoreParent = parentWindow
+        let shouldRestore = parentWasKey && restoreParent?.isVisible == true && !(restoreParent?.isKeyWindow ?? true)
+        window = nil
+        model = nil
+        hostingView = nil
+        parentWindow = nil
+        parentWasKey = false
+        if shouldRestore { restoreParent?.makeKey() }
+    }
+}
+
+// MARK: - 6. DATE FIELD
+/// The closed date field: the date in the person's locale, editable by typing yyyy-MM-dd or the
+/// locale form, with a calendar button that opens the custom calendar panel below it.
+struct MuesliDateField: View {
+    let itemID: String
+    var label: String? = nil
+    @Binding var selection: Date
+    var range: ClosedRange<Date>? = nil
+    var width: CGFloat? = nil
+    var locale: Locale = .autoupdatingCurrent
+    var now: () -> Date = Date.init
+    @State private var text: String = ""
+    @State private var isInvalid = false
+    @State private var isOpen = false
+    @State private var isHovering = false
+    @State private var anchorModel = MuesliMenuAnchorModel()
+    @FocusState private var isFocused: Bool
+
+    private var calendar: Calendar { MuesliCalendarLogic.localeCalendar(locale) }
+
+    private func displayed(_ date: Date) -> String {
+        MuesliCalendarLogic.formatField(date, calendar: calendar, locale: locale)
+    }
+
+    private var resolvedWidth: CGFloat {
+        width ?? 150
+    }
+
+    var body: some View {
+        HStack(spacing: rem(4)) {
+            TextField("", text: $text)
+                .textFieldStyle(.plain)
+                .font(MuesliTheme.font(size: 13))
+                .foregroundStyle(MuesliTheme.textPrimary)
+                .focused($isFocused)
+                .onSubmit { commitTyped() }
+                .accessibilityLabel(label ?? "Date")
+            Button(action: openCalendar) {
+                MuesliIcon(.calendarBlank, size: rem(13))
+                    .foregroundStyle(isOpen || isFocused ? MuesliTheme.textSecondary : MuesliTheme.textTertiary)
+                    .frame(width: rem(20), height: rem(20))
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Choose \(label ?? "date") from a calendar")
+        }
+        .padding(.leading, rem(10))
+        .padding(.trailing, rem(8))
+        .frame(width: rem(resolvedWidth), height: rem(MuesliMenuTriggerLayout.popUpHeight))
+        .background {
+            RoundedRectangle(cornerRadius: rem(MuesliMenuTriggerLayout.popUpCorner))
+                .fill(isHovering && !isFocused && !isOpen ? MuesliTheme.backgroundHover : MuesliTheme.surfacePrimary)
+        }
+        .overlay {
+            RoundedRectangle(cornerRadius: rem(MuesliMenuTriggerLayout.popUpCorner))
+                .strokeBorder(isInvalid ? MuesliTheme.destructiveText : MuesliTheme.listBorder, lineWidth: 1)
+                .allowsHitTesting(false)
+        }
+        .overlay(alignment: .top) {
+            RoundedRectangle(cornerRadius: rem(MuesliMenuTriggerLayout.popUpCorner))
+                .fill(Color.white.opacity(MuesliListMetrics.topHighlightOpacity))
+                .frame(height: 1)
+                .padding(.horizontal, 1)
+                .allowsHitTesting(false)
+        }
+        .background(MuesliMenuAnchorReader(model: anchorModel).frame(width: 0, height: 0).accessibilityHidden(true))
+        .onHover { isHovering = $0 }
+        .onAppear { text = displayed(selection) }
+        .onChange(of: selection) { _, date in
+            if !isFocused { text = displayed(date) }
+        }
+        .onChange(of: isFocused) { _, focused in
+            if !focused && !isOpen { commitTypedIfFocused() }
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(label ?? "Date")
+        .accessibilityValue(displayed(selection))
+    }
+
+    private func commitTyped() {
+        guard let date = MuesliCalendarLogic.parse(text, calendar: calendar, locale: locale) else {
+            isInvalid = true
+            return
+        }
+        let clamped = MuesliCalendarLogic.clamped(date, to: range, calendar: calendar)
+        selection = clamped
+        text = displayed(clamped)
+        isInvalid = false
+    }
+
+    private func commitTypedIfFocused() {
+        if let date = MuesliCalendarLogic.parse(text, calendar: calendar, locale: locale) {
+            let clamped = MuesliCalendarLogic.clamped(date, to: range, calendar: calendar)
+            if clamped != selection { selection = clamped }
+            text = displayed(selection)
+            isInvalid = false
+        } else {
+            text = displayed(selection)
+            isInvalid = false
+        }
+    }
+
+    private func openCalendar() {
+        isOpen = true
+        MuesliDatePanelHost.shared.present(selection: selection, range: range, locale: locale,
+                                           anchor: .list(trigger: anchorModel.screenFrame),
+                                           parent: anchorModel.window) { [self] date in
+            selection = date
+            text = displayed(date)
+            isOpen = false
+        }
+    }
+}

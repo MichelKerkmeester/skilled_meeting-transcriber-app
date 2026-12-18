@@ -84,10 +84,17 @@ struct FeedbackCaptureView: View {
                     } else {
                         HStack(spacing: rem(8)) {
                             VidshotIcon().frame(width: rem(16), height: rem(16)).foregroundStyle(MuesliTheme.accentText)
-                            Picker("Capture", selection: Binding(get: { selected.id }, set: { selectedID = $0 })) {
-                                ForEach(controller.records) { record in
-                                    Text("\(record.title) · \(Date(timeIntervalSince1970: record.createdAt).formatted())").tag(record.id)
-                                }
+                            let records = controller.records
+                            let captureChoices = records.map { record in
+                                MuesliAction(id: String(describing: record.id),
+                                             title: "\(record.title) · \(Date(timeIntervalSince1970: record.createdAt).formatted())",
+                                             symbol: "record.circle")
+                            }
+                            let captureIndex = records.firstIndex(where: { $0.id == selected.id })
+                            MuesliPopUpButton(itemID: "vidshot.capture-picker", label: "Capture", choices: captureChoices,
+                                              selectedIndex: captureIndex, width: 300) { index in
+                                guard records.indices.contains(index) else { return }
+                                selectedID = records[index].id
                             }
                         }
                     }

@@ -1572,15 +1572,17 @@ struct ModelsView: View {
                     .foregroundStyle(MuesliTheme.textSecondary)
                     .frame(width: rem(52), alignment: .leading)
 
-                Picker("", selection: selection) {
-                    ForEach(options, id: \.model) { option in
-                        Text(option.label).tag(option.model)
-                    }
+                let variantChoices = options.map { option in
+                    MuesliAction(id: option.model, title: option.label, symbol: "cpu")
                 }
-                .labelsHidden()
-                .pickerStyle(.menu)
+                let variantIndex = options.firstIndex(where: { $0.model == selection.wrappedValue })
+                MuesliPopUpButton(itemID: "models.variant", label: "Variant", choices: variantChoices,
+                                  selectedIndex: variantIndex, width: 220,
+                                  isEnabled: incompatibilityReason == nil) { index in
+                    guard options.indices.contains(index) else { return }
+                    selection.wrappedValue = options[index].model
+                }
                 .frame(maxWidth: rem(220), alignment: .leading)
-                .disabled(incompatibilityReason != nil)
             }
 
             if selectedOption == .parakeetRedux {
@@ -1599,7 +1601,6 @@ struct ModelsView: View {
                     MuesliSettingControl(controller: controller, id: "whisper_language",
                         allowedChoiceIDs: Set(WhisperKitLanguage.choices(for: selectedOption.model).map(\.rawValue)))
                     .labelsHidden()
-                    .pickerStyle(.menu)
                     .frame(maxWidth: rem(220), alignment: .leading)
                     .disabled(incompatibilityReason != nil)
                 }
@@ -1851,7 +1852,6 @@ struct ModelsView: View {
 
                 MuesliSettingControl(controller: controller, id: "parakeet_language")
                 .labelsHidden()
-                .pickerStyle(.menu)
                 .frame(maxWidth: rem(220), alignment: .leading)
                 .disabled(option.incompatibilityReason() != nil)
             }
@@ -1920,7 +1920,6 @@ struct ModelsView: View {
 
                     MuesliSettingControl(controller: controller, id: "cohere_language")
                     .labelsHidden()
-                    .pickerStyle(.menu)
                     .frame(maxWidth: rem(220), alignment: .leading)
                     .disabled(incompatibilityReason != nil)
                 }
@@ -1936,7 +1935,6 @@ struct ModelsView: View {
                     MuesliSettingControl(controller: controller, id: "bodhan_language",
                         allowedChoiceIDs: Set(BodhanLanguage.choices(for: option.model).map(\.rawValue)))
                     .labelsHidden()
-                    .pickerStyle(.menu)
                     .frame(maxWidth: rem(220), alignment: .leading)
                     .disabled(incompatibilityReason != nil)
                 }
@@ -1948,18 +1946,22 @@ struct ModelsView: View {
                             .font(MuesliTheme.caption())
                             .foregroundStyle(MuesliTheme.textTertiary)
                             .frame(width: rem(64), alignment: .leading)
-                        Picker("Precision", selection: precisionSelection) {
-                            ForEach(BackendOption.bodhanFamily.filter {
-                                BodhanModel(rawValue: $0.model)?.isCore == BodhanModel(rawValue: option.model)?.isCore
-                            }, id: \.model) { variant in
-                                Text(BodhanModel(rawValue: variant.model)?.tierName ?? "Pro")
-                                    .tag(variant.model)
-                            }
+                        let precisionOptions = BackendOption.bodhanFamily.filter {
+                            BodhanModel(rawValue: $0.model)?.isCore == BodhanModel(rawValue: option.model)?.isCore
                         }
-                        .labelsHidden()
-                        .pickerStyle(.menu)
+                        let precisionChoices = precisionOptions.map { variant in
+                            MuesliAction(id: variant.model,
+                                         title: BodhanModel(rawValue: variant.model)?.tierName ?? "Pro",
+                                         symbol: "cpu")
+                        }
+                        let precisionIndex = precisionOptions.firstIndex(where: { $0.model == precisionSelection.wrappedValue })
+                        MuesliPopUpButton(itemID: "models.precision." + option.model, label: "Precision",
+                                          choices: precisionChoices, selectedIndex: precisionIndex, width: 100,
+                                          isEnabled: !(isDownloading || incompatibilityReason != nil)) { index in
+                            guard precisionOptions.indices.contains(index) else { return }
+                            precisionSelection.wrappedValue = precisionOptions[index].model
+                        }
                         .frame(width: rem(100))
-                        .disabled(isDownloading || incompatibilityReason != nil)
                     }
                 }
                 if BodhanModel(rawValue: option.model)?.isCore == false {
@@ -1984,7 +1986,6 @@ struct ModelsView: View {
 
                     MuesliSettingControl(controller: controller, id: "qwen_language")
                     .labelsHidden()
-                    .pickerStyle(.menu)
                     .frame(maxWidth: rem(220), alignment: .leading)
                     .disabled(incompatibilityReason != nil)
                 }
@@ -1999,7 +2000,6 @@ struct ModelsView: View {
 
                     MuesliSettingControl(controller: controller, id: "apple_speech_language")
                     .labelsHidden()
-                    .pickerStyle(.menu)
                     .frame(maxWidth: rem(220), alignment: .leading)
                     .disabled(incompatibilityReason != nil)
                 }
@@ -2015,7 +2015,6 @@ struct ModelsView: View {
                     MuesliSettingControl(controller: controller, id: "whisper_language",
                         allowedChoiceIDs: Set(WhisperKitLanguage.choices(for: option.model).map(\.rawValue)))
                     .labelsHidden()
-                    .pickerStyle(.menu)
                     .frame(maxWidth: rem(220), alignment: .leading)
                 }
             }
@@ -2029,7 +2028,6 @@ struct ModelsView: View {
 
                     MuesliSettingControl(controller: controller, id: "nemotron_language")
                     .labelsHidden()
-                    .pickerStyle(.menu)
                     .frame(maxWidth: rem(220), alignment: .leading)
                     .disabled(incompatibilityReason != nil)
                 }

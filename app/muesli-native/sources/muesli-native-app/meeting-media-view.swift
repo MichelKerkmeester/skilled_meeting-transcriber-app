@@ -73,13 +73,17 @@ struct MeetingMediaView: View {
             }
             if mode == "Screen" || !hasSeparateAudio, let selected {
                 if clips.count > 1 {
-                    Picker("Recording", selection: Binding(get: { selected.id }, set: { selectedID = $0 })) {
-                        ForEach(Array(clips.enumerated()), id: \.element.id) { index, clip in
-                            Text("Part \(index + 1) · \(clip.capturedAt.formatted(date: .omitted, time: .shortened))").tag(clip.id)
-                        }
+                    let clipChoices = Array(clips.enumerated()).map { index, clip in
+                        MuesliAction(id: String(describing: clip.id),
+                                     title: "Part \(index + 1) · \(clip.capturedAt.formatted(date: .omitted, time: .shortened))",
+                                     symbol: "film")
                     }
-                    .labelsHidden()
-                    .accessibilityLabel("Recording")
+                    let clipIndex = clips.firstIndex(where: { $0.id == selected.id })
+                    MuesliPopUpButton(itemID: "meeting.media.recording", label: "Recording", choices: clipChoices,
+                                      selectedIndex: clipIndex, width: 260) { index in
+                        guard clips.indices.contains(index) else { return }
+                        selectedID = clips[index].id
+                    }
                 }
                 if let player { MeetingVideoPlayerView(player: player).frame(minHeight: rem(220), idealHeight: rem(330), maxHeight: rem(400)) }
                 if let loadError { Text(loadError).foregroundStyle(MuesliTheme.textSecondary) }

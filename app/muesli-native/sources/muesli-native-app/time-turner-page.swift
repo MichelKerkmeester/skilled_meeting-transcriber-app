@@ -11,7 +11,7 @@ struct TimeTurnerPage: View {
     let controller: MuesliController
     @State private var dayMoments: [VisualMemoryItem] = []
     @State private var cachedDay: Date?
-    @State private var showsCalendar = false
+    @State private var dateAnchorModel = MuesliMenuAnchorModel()
 
     var body: some View {
         ScrollView {
@@ -106,25 +106,18 @@ struct TimeTurnerPage: View {
         HStack(spacing: rem(10)) {
             Button { moveDay(-1) } label: { MuesliIcon(.caretLeft, size: MuesliTheme.glyphMedium) }.accessibilityLabel("Previous day")
                 .disabled(Calendar.current.startOfDay(for: browsingDay) <= earliestDay)
-            Button { showsCalendar.toggle() } label: {
+            Button { openDayCalendar() } label: {
                 HStack(spacing: rem(8)) {
                     Text(appState.timeTurnerShowsRecap ? (appState.timeTurnerSelectedRecap?.dayLabel ?? dayLabel) : dayLabel)
                     MuesliIcon(.calendarBlank, size: MuesliTheme.glyphMedium)
                 }.font(MuesliTheme.body()).frame(width: rem(160), alignment: .center)
             }
+            .background(MuesliMenuAnchorReader(model: dateAnchorModel).frame(width: 0, height: 0).accessibilityHidden(true))
             .accessibilityLabel("Choose history date")
-            .popover(isPresented: $showsCalendar) {
-                DatePicker("Day", selection: Binding(get: { browsingDay }, set: {
-                    appState.timeTurnerSelectedRecap = nil
-                    appState.timeTurnerDay = max(earliestDay, min(Date(), $0))
-                }), in: earliestDay...Date(), displayedComponents: .date)
-                    .datePickerStyle(.graphical).labelsHidden().padding()
-            }
             Button { moveDay(1) } label: { MuesliIcon(.caretRight, size: MuesliTheme.glyphMedium) }
                 .accessibilityLabel("Next day").disabled(Calendar.current.isDateInToday(browsingDay))
         }
         .onChange(of: appState.timeTurnerDay) { _, day in
-            showsCalendar = false
             if let capture = appState.timeTurnerSelectedCapture, !Calendar.current.isDate(capture.capturedAt, inSameDayAs: day) {
                 appState.timeTurnerSelectedCapture = nil
             }
@@ -137,6 +130,15 @@ struct TimeTurnerPage: View {
 
     private var browsingDay: Date {
         appState.timeTurnerShowsRecap ? (appState.timeTurnerSelectedRecap?.browsingDay() ?? appState.timeTurnerDay) : appState.timeTurnerDay
+    }
+
+    private func openDayCalendar() {
+        MuesliDatePanelHost.shared.present(selection: browsingDay, range: earliestDay...Date(),
+                                           anchor: .list(trigger: dateAnchorModel.screenFrame),
+                                           parent: dateAnchorModel.window) { date in
+            appState.timeTurnerSelectedRecap = nil
+            appState.timeTurnerDay = max(earliestDay, min(Date(), date))
+        }
     }
 
     private func moveDay(_ offset: Int) {

@@ -43,18 +43,15 @@ struct NativeDropdownGuardTests {
         .appKitMenu: ["app-delegate.swift": 7],
         .popUpButton: [:],
         .swiftUIMenu: ["meeting-detail-view.swift": 7],
-        .picker: [
-            "feedback-capture-view.swift": 1, "meeting-chat-scope-picker.swift": 1, "meeting-media-view.swift": 1,
-            "models-view.swift": 2, "notch-instruction-preview.swift": 1, "time-turner-view.swift": 1,
-        ],
-        .pickerStyleMenu: ["models-view.swift": 10],
+        .picker: [:],
+        .pickerStyleMenu: [:],
         .popover: [
             "dictionary-view.swift": 3, "insights-view.swift": 1, "meeting-chat-view.swift": 2,
             "meeting-detail-view.swift": 2, "meeting-list-item-view.swift": 1, "meeting-participants-view.swift": 2,
             "meeting-speaker-assignment-view.swift": 1, "meeting-templates-view.swift": 1,
-            "time-turner-page.swift": 1, "time-turner-recap-view.swift": 2, "time-turner-view.swift": 1,
+            "time-turner-recap-view.swift": 2, "time-turner-view.swift": 1,
         ],
-        .datePicker: ["meeting-chat-scope-picker.swift": 2, "time-turner-page.swift": 1, "time-turner-view.swift": 2],
+        .datePicker: [:],
         .statusItemMenu: [:],
     ]
 
