@@ -23,7 +23,7 @@ contextType: "general"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1 |
-| **Status** | In Progress |
+| **Status** | Superseded: closed on 2026-12-18 in the recD lane, the People hero blocks removed on purpose by 089-people-inline-fields and the player color moved from Info Blue to Mist by a later pass, nothing restored, manual checks in the running app deferred to the operator |
 | **Created** | 2026-12-12 |
 | **Branch** | none; built in the clone `~/muesli-recovery/052` at `d81a564` and handed back as `scratch/052.patch` |
 | **Parent Spec** | ../spec.md |
@@ -31,6 +31,7 @@ contextType: "general"
 | **Predecessor** | 051-raycast-layout-review-fixes |
 | **Successor** | None |
 | **Handoff Criteria** | The patch applies with `git apply --check` to a fresh `d81a564`, the gate passes twice, `fork.sh build` prints its `ok` line, the checkers hold the baseline and each change has a before and after image |
+| **Closure** | 2026-12-18, recD lane, operator decision: close as superseded. The People hero blocks were removed on purpose by 089-people-inline-fields, which makes their absence its acceptance test at `specs/system/010-app-fork-improvements/089-people-inline-fields/spec.md:61`, and no PeopleSectionHero, mostHeard or ACTION NEEDED string remains under `app/muesli-native/sources/`. The player's Info Blue was reversed to Mist by a later pass at `app/muesli-native/sources/muesli-native-app/meeting-recording-player-view.swift:551-555`, asserted at `app/muesli-native/tests/muesli-tests/meeting-playback-model-tests.swift:79-80` and recorded at `app/design-system/styles/mapping.md:142,193` and `app/changelog/v0.1.0.0.md:193`. Nothing is restored. The ADRs sit in `decision-record.md` and the operator items in `implementation-summary.md` |
 <!-- /ANCHOR:metadata -->
 
 ---

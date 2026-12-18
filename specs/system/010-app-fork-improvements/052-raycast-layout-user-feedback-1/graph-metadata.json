@@ -21,6 +21,8 @@
       "raycast layout user feedback plan",
       "raycast layout user feedback tasks",
       "raycast layout user feedback acceptance criteria",
+      "raycast layout user feedback decisions",
+      "phase 52 closure",
       "raycast layout user feedback implementation summary"
     ],
     "key_topics": [
@@ -38,15 +40,14 @@
       "meeting"
     ],
     "importance_tier": "normal",
-    "status": "in_progress",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
-      "implementation-summary.md",
-      "scratch/052.patch",
-      "scripts/fork.sh"
+      "decision-record.md",
+      "implementation-summary.md"
     ],
     "entities": [
       {
@@ -74,21 +75,15 @@
         "source": "derived"
       },
       {
+        "name": "decision-record.md",
+        "kind": "doc",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
         "name": "implementation-summary.md",
         "kind": "doc",
         "path": "implementation-summary.md",
-        "source": "derived"
-      },
-      {
-        "name": "052.patch",
-        "kind": "file",
-        "path": "scratch/052.patch",
-        "source": "derived"
-      },
-      {
-        "name": "fork.sh",
-        "kind": "script",
-        "path": "scripts/fork.sh",
         "source": "derived"
       },
       {
@@ -98,7 +93,7 @@
         "source": "derived"
       },
       {
-        "name": "In Progress",
+        "name": "Info Blue",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -116,13 +111,13 @@
         "source": "derived"
       },
       {
-        "name": "Phase Context",
+        "name": "The People",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
       },
       {
-        "name": "Scope Boundary",
+        "name": "Phase Context",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -158,12 +153,6 @@
         "source": "derived"
       },
       {
-        "name": "Info Blue",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
         "name": "Task Format",
         "kind": "proper_noun",
         "path": "tasks.md",
@@ -192,11 +181,23 @@
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
+      },
+      {
+        "name": "Acceptance Criteria",
+        "kind": "proper_noun",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "The Verification",
+        "kind": "proper_noun",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "The user looked at the installed app and named four problems",
     "created_at": "2026-12-12T18:00:00.000Z",
-    "last_save_at": "2026-12-14T19:59:23.438Z",
+    "last_save_at": "2026-12-18T21:04:18.225Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -204,16 +205,19 @@
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
+      "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:d9d9391c8b7754eb563d6ac4ca27f915c35c4b89b274effe0091a6a185acd16a",
+    "source_fingerprint": "sha256:4780a70f164094eaaa94c2e1e22e25dea930c6bae1ca6692b4556129cf84ff75",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "9b5e4b5e2b376b8aadf6027e1b2c6aae794fdbe2114b03e53d7e4ef5f29eddbd",
+      "spec.md": "c185e848d8bf1b30a5d4dd49957da4113f4ac0dd4478e53851c1485ba2dcbe19",
       "plan.md": "2561e7a2c51ed0f28a6b0cbdc65dc27ff2696cb1b1cff36cca3f9d8f6ef53b8a",
-      "tasks.md": "d3aa468b0a169d4d8dccf0fa1367dcbf85d4a7540636535a159df8fbc608e2ec",
-      "implementation-summary.md": "49299161bbb390c7bd1df719c8317de08fa5f3071aabc1684cdf54c0fa70e40a"
+      "tasks.md": "9681360431f83eb04c31dbbb72ce3f69d6cd612fc425abd63f30987cce8b670c",
+      "decision-record.md": "32fd427d51b0a6c723707caff682ad9a2e2e391e3d6de14e0ed19c362b386497",
+      "implementation-summary.md": "f38b59ca9d0475b203453e643319b3146799d16e1f01b66d22155fa58d5e650e"
     },
+    "last_active_child_id": null,
     "last_active_at": null
   }
 }

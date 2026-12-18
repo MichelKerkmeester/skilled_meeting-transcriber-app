@@ -8,18 +8,18 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/052-raycast-layout-user-feedback-1"
-    last_updated_at: "2026-12-12T17:30:00Z"
-    last_updated_by: "claude-opus"
-    recent_action: "Built the review fixes, wrote scratch/052.patch against d81a564; both gates passed clean"
-    next_safe_action: "Design review of the side-by-side images, then the orchestrator lands the patch"
+    last_updated_at: "2026-12-18T21:00:00Z"
+    last_updated_by: "recd-lane"
+    recent_action: "Closed the packet as superseded with path:line evidence in decision-record.md"
+    next_safe_action: "Operator items listed in the closure section"
     blockers: []
     key_files:
-      - "muesli-app/native/muesli-native/sources/muesli-native-app/meetings-list-layout.swift"
-      - "muesli-app/native/muesli-native/sources/muesli-native-app/meetings-column.swift"
-      - "muesli-app/native/muesli-native/sources/muesli-native-app/meeting-recording-player-view.swift"
-      - "muesli-app/native/muesli-native/sources/muesli-native-app/people-view.swift"
-      - "muesli-app/native/muesli-native/sources/muesli-native-app/meeting-notes-view.swift"
-    completion_pct: 95
+      - "app/muesli-native/sources/muesli-native-app/meetings-list-layout.swift"
+      - "app/muesli-native/sources/muesli-native-app/meetings-column.swift"
+      - "app/muesli-native/sources/muesli-native-app/meeting-recording-player-view.swift"
+      - "app/muesli-native/sources/muesli-native-app/people-view.swift"
+      - "app/muesli-native/sources/muesli-native-app/meeting-notes-view.swift"
+    completion_pct: 100
     open_questions: []
     answered_questions:
       - "Column keys: Option-Command-Up and Down, Option-Command-L"
@@ -40,8 +40,19 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 052-raycast-layout-user-feedback-1 |
-| **Completed** | 2026-12-12 |
+| **Status** | Closed as superseded on 2026-12-18 in the recD lane. The People heroes stay removed and the player stays Mist, nothing restored. Manual checks in the running app deferred to the operator |
+| **Completed** | 2026-12-12, built and verified. Closed as superseded 2026-12-18 in the recD lane |
 | **Level** | 2 |
+
+### Closure in the recD lane (2026-12-18)
+
+Closed as superseded by operator decision (Q001 and ADR-001 to ADR-003 in `decision-record.md`). What survives at HEAD: the pane draws the whole notes through the page renderer at `app/muesli-native/sources/muesli-native-app/meetings-list-layout.swift:669` with the compact renderer option at `app/muesli-native/sources/muesli-native-app/meeting-notes-view.swift:21`, the meetings column stands at `app/muesli-native/sources/muesli-native-app/meetings-column.swift:18,25,30` (260 points wide, the 900 point page rule, the stored hide choice), and the player structure stands at `app/muesli-native/sources/muesli-native-app/meeting-recording-player-view.swift:546-583`. What later packets deliberately undid, recorded as superseded and not as open work: the People hero blocks were removed on purpose by 089-people-inline-fields (ADR-001, its acceptance test at `specs/system/010-app-fork-improvements/089-people-inline-fields/spec.md:61`, no PeopleSectionHero, mostHeard or ACTION NEEDED string remains under `app/muesli-native/sources/`), and the player's Info Blue was reversed to Mist by a later pass (ADR-002, `app/muesli-native/sources/muesli-native-app/meeting-recording-player-view.swift:551-555`, asserted at `app/muesli-native/tests/muesli-tests/meeting-playback-model-tests.swift:79-80`, recorded at `app/design-system/styles/mapping.md:142,193` and `app/changelog/v0.1.0.0.md:193`). Nothing is restored.
+
+Operator items left:
+
+1. The design review of the side-by-side images in `~/muesli-recovery/052-work/sbs/`, outside this repo.
+2. The live-window checks no render shows: hover scrubbing on the player and the focused column search.
+3. Nothing to restore. Restoring the heroes would revert 089-people-inline-fields and restoring Info Blue would break the test at `app/muesli-native/tests/muesli-tests/meeting-playback-model-tests.swift:79-80`.
 <!-- /ANCHOR:metadata -->
 
 ---

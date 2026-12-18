@@ -74,6 +74,8 @@ contextType: "general"
 ## Completion Criteria
 
 - All tasks above are `[x]`, and every row of `acceptance-criteria.md` is `Met`.
+
+Closure note, 2026-12-18 (recD lane): the packet closes as superseded by operator decision (Q001 in `decision-record.md`). Every task above was completed as written on 2026-12-12 and stays checked. Two built elements were deliberately undone by later packets and are recorded there with path:line evidence: the Info Blue player color of T013 was reversed to Mist (ADR-002) and the People hero blocks of T014 were removed on purpose by 089-people-inline-fields (ADR-001). Nothing is restored. The design review of the side-by-side images and the live-window checks remain operator items, listed in `implementation-summary.md`.
 <!-- /ANCHOR:completion -->
 
 ---

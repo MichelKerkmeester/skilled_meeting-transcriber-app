@@ -1,6 +1,6 @@
 {
   "specFolder": "system/010-app-fork-improvements/052-raycast-layout-user-feedback-1",
-  "description": "Four changes the user asked for after using the installed app: the Meetings list pane draws the whole notes as markdown, a meetings column sits beside an open meeting, the audio player row gains contrast and a filled play button, and People opens each section with a hero block, unnamed voices first",
+  "description": "The user looked at the installed app and named four problems",
   "keywords": [
     "raycast",
     "muesli",
@@ -11,7 +11,7 @@
     "audio player",
     "people heroes"
   ],
-  "lastUpdated": "2026-12-12T18:00:00.000Z",
+  "lastUpdated": "2026-12-18T21:05:00.000Z",
   "specId": "052",
   "folderSlug": "raycast-layout-user-feedback-1",
   "parentChain": [

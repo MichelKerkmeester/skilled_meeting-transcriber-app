@@ -22,7 +22,7 @@ contextType: "implementation"
 
 **Packet:** system/010-app-fork-improvements/052-raycast-layout-user-feedback-1
 **Level:** 2
-**Status:** In Progress
+**Status:** Closed as superseded on 2026-12-18 in the recD lane
 **Date:** 2026-12-12
 <!-- /ANCHOR:metadata -->
 
@@ -65,5 +65,5 @@ Write `-` when the row is `Met` or `Unmet`. Write `ADR-NNN` when the row is
 
 **Closeable:** Yes
 
-Every row is `Met` from evidence observed in the clone. The design review of the images, landing the patch and checking the real window, which no harness render shows, stay with the orchestrator and the operator.
+Closed on 2026-12-18 in the recD lane as superseded, by operator decision (Q001 in `decision-record.md`). Every row above was Met from evidence observed in the clone on 2026-12-12 and stays Met as a record of that verification. Two built elements were deliberately undone after landing and are recorded as superseded, not as open work: the People hero blocks (AC-001, T014) were removed on purpose by 089-people-inline-fields (ADR-001), and the player's Info Blue color (AC-001, T013) was reversed to Mist by a later pass (ADR-002). Both carry path:line evidence at HEAD in `decision-record.md` and `implementation-summary.md`, and nothing is restored. The design review of the side-by-side images and the live-window checks no render shows stay with the operator and are listed as operator items in `implementation-summary.md`.
 <!-- /ANCHOR:closure -->
