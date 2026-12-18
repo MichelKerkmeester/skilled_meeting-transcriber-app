@@ -65,8 +65,8 @@ struct DesignSystemMoleculeTests {
         for style in ["case info, success, failure, progress", "case panel", "case bar", "case banner", "case toast"] {
             #expect(notice.contains(style), "missing \(style)")
         }
-        let list = try Self.source("muesli-native/sources/muesli-native-app/muesli-list-components.swift")
-        #expect(list.contains("MuesliNotice(style: .info, presentation: .toast"))
+        let bar = try Self.source("muesli-native/sources/muesli-native-app/design-system/organisms/muesli-action-bar.swift")
+        #expect(bar.contains("MuesliNotice(style: .info, presentation: .toast"))
         let layout = try Self.source("muesli-native/sources/muesli-native-app/activity-list-layout.swift")
         #expect(layout.contains("MuesliNotice("))
         #expect(layout.contains("func noticeView(appState:"))

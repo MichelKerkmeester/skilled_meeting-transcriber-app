@@ -264,6 +264,7 @@ struct IPhoneBridgeCard: View {
     }
 
     private var card: some View {
+        MuesliCard(style: .inset, inset: MuesliTheme.spacing12) {
         HStack(alignment: .center, spacing: MuesliTheme.spacing12) {
             RotatingSyncIcon(
                 systemName: bridgeIcon,
@@ -315,8 +316,7 @@ struct IPhoneBridgeCard: View {
             .buttonStyle(.muesli(.quiet))
             .help("Hide iOS companion prompt")
         }
-        .padding(.horizontal, MuesliTheme.spacing12)
-        .padding(.vertical, MuesliTheme.spacing8)
+        }
     }
 
     private var bridgeState: ICloudBridgeState {

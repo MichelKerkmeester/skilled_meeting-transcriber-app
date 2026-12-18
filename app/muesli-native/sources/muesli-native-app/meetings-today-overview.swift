@@ -540,35 +540,23 @@ private struct TodayCardView: View {
     private var isRecorded: Bool { if case .recorded = card.kind { return true }; return false }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: rem(3)) {
-            timeLine
-            Text(card.title)
-                .font(MuesliTheme.font(size: 12, weight: .medium))
-                .foregroundStyle(MuesliTheme.textPrimary)
-                .lineLimit(1)
-                .truncationMode(.tail)
-            footer
-                .padding(.top, rem(2))
-        }
-        .padding(.horizontal, rem(10))
-        .padding(.vertical, rem(8))
-        .frame(maxWidth: .infinity, alignment: .topLeading)
-        .background {
-            ZStack {
-                RoundedRectangle(cornerRadius: rem(10)).fill(Color.white.opacity(0.05))
-                RoundedRectangle(cornerRadius: rem(10)).fill(fill).padding(.top, MuesliControlDepth.lipHeight)
-                if isHovering && !isSelected && !isRowHovering {
-                    RoundedRectangle(cornerRadius: rem(10)).fill(MuesliTheme.backgroundHover)
-                }
+        MuesliCard(style: .raised, inset: 0, fill: cardFill, border: borderColor) {
+            VStack(alignment: .leading, spacing: rem(3)) {
+                timeLine
+                Text(card.title)
+                    .font(MuesliTheme.font(size: 12, weight: .medium))
+                    .foregroundStyle(MuesliTheme.textPrimary)
+                    .lineLimit(1)
+                    .truncationMode(.tail)
+                footer
+                    .padding(.top, rem(2))
             }
-        }
-        .overlay {
-            RoundedRectangle(cornerRadius: rem(10))
-                .strokeBorder(borderColor, lineWidth: 1)
-                .allowsHitTesting(false)
+            .padding(.horizontal, rem(10))
+            .padding(.vertical, rem(8))
+            .frame(maxWidth: .infinity, alignment: .topLeading)
         }
         .opacity(isRecorded && !isSelected ? 0.75 : 1)
-        .contentShape(RoundedRectangle(cornerRadius: rem(10)))
+        .contentShape(RoundedRectangle(cornerRadius: MuesliCardStyle.raised.radius))
         .onTapGesture(count: 2, perform: onActivate)
         .simultaneousGesture(TapGesture().onEnded {
             if case .select = TodayCardHitRouting.resolve(target: .body, rowAction: resolvedRowAction) {
@@ -734,6 +722,11 @@ private struct TodayCardView: View {
     private var fill: Color {
         if isLive { return MuesliTheme.recording.opacity(0.08) }
         return isSelected ? MuesliTheme.backgroundHover : MuesliTheme.backgroundBase
+    }
+
+    private var cardFill: Color {
+        if isHovering && !isSelected && !isRowHovering { return MuesliTheme.backgroundHover }
+        return fill
     }
 
     private var borderColor: Color {

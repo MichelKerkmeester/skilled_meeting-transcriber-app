@@ -120,13 +120,13 @@ struct PeopleView: View {
     }
 
     private func content(_ state: ListState) -> some View {
-        VStack(spacing: 0) {
+        MuesliListScreen(search: {
             searchRow
                 .onGeometryChange(for: Bool.self) { $0.size.width < rem(DashboardWindowLayout.minimumContentWidth) }
                     action: { compactLayout = $0 }
+        }, content: {
             tableColumn(state)
-        }
-        .background(MuesliTheme.backgroundBase)
+        })
         // A long list puts the end of the page out of sight, so an error stays pinned in view.
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if let message = pinnedErrorMessage {
@@ -143,7 +143,15 @@ struct PeopleView: View {
         return view
             .overlay(alignment: .bottomTrailing) {
                 if list.panel.isOpen {
-                    ActivityActionPanelOverlay(model: list, root: state.root)
+                    MuesliActionPanelOverlay(
+                        pageTitle: list.panel.pageTitle,
+                        sections: list.panel.visibleSections(root: state.root),
+                        selectedID: list.panel.selectedID(root: state.root),
+                        query: Binding(get: { list.panel.query }, set: { list.panel.query = $0 }),
+                        onQueryChanged: { list.panel.selection = nil },
+                        onRun: { list.run($0) },
+                        onDismiss: { list.panel.close() }
+                    )
                 }
             }
             .muesliKeyMonitor(isActive: sheets.presented == nil, editorShortcuts: [PeopleShortcuts.ask],
@@ -1183,16 +1191,10 @@ struct PeopleCard<Content: View>: View {
     @ViewBuilder let content: Content
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) { content }
-            .padding(inset)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(MuesliTheme.backgroundRaised)
-            .clipShape(RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium))
-            .overlay {
-                RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium)
-                    .strokeBorder(MuesliTheme.surfaceBorder, lineWidth: 1)
-                    .allowsHitTesting(false)
-            }
+        MuesliCard(style: .inset, inset: inset) {
+            VStack(alignment: .leading, spacing: 0) { content }
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
     }
 }
 

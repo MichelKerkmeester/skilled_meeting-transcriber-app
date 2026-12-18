@@ -205,6 +205,11 @@ struct InsightsView: View {
     }
 
     private func hero(_ data: InsightsSnapshot) -> some View {
+        MuesliCard(style: .raised, inset: rem(26), accentSheen: LinearGradient(
+            colors: [MuesliTheme.accent.opacity(MuesliTheme.opacitySubtle), MuesliTheme.accent.opacity(MuesliTheme.opacityFaint), .clear],
+            startPoint: .topLeading,
+            endPoint: .bottomTrailing
+        )) {
         VStack(alignment: .leading, spacing: rem(24)) {
             VStack(alignment: .leading, spacing: rem(6)) {
                     Text("Your time with \(AppIdentity.displayName)")
@@ -239,20 +244,7 @@ struct InsightsView: View {
                 heroDatum("Longest streak", value: dayCount(data.longestStreakDays))
             }
         }
-        .padding(rem(26))
-        .background(
-            ZStack {
-                RoundedRectangle(cornerRadius: rem(14))
-                    .fill(MuesliTheme.backgroundRaised)
-                LinearGradient(
-                    colors: [MuesliTheme.accent.opacity(MuesliTheme.opacitySubtle), MuesliTheme.accent.opacity(MuesliTheme.opacityFaint), .clear],
-                    startPoint: .topLeading,
-                    endPoint: .bottomTrailing
-                )
-            }
-        )
-        .clipShape(RoundedRectangle(cornerRadius: rem(14)))
-        .overlay(panelBorder)
+        }
     }
 
     private func activityPanel(_ data: InsightsSnapshot) -> some View {
@@ -535,13 +527,13 @@ struct InsightsView: View {
         VStack(spacing: rem(20)) {
             InsightsLoadingStatus()
             ForEach(0..<4, id: \.self) { index in
-                RoundedRectangle(cornerRadius: rem(14))
+                RoundedRectangle(cornerRadius: MuesliCardStyle.raised.radius)
                     .fill(MuesliTheme.backgroundRaised)
                     .frame(height: index == 0 ? rem(235) : rem(190))
                     .overlay(alignment: .topLeading) {
                         VStack(alignment: .leading, spacing: rem(12)) {
-                            RoundedRectangle(cornerRadius: rem(3)).fill(MuesliTheme.surfacePrimary).frame(width: rem(130), height: rem(12))
-                            RoundedRectangle(cornerRadius: rem(5)).fill(MuesliTheme.surfacePrimary).frame(width: rem(230), height: rem(30))
+                            RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall).fill(MuesliTheme.surfacePrimary).frame(width: rem(130), height: rem(12))
+                            RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall).fill(MuesliTheme.surfacePrimary).frame(width: rem(230), height: rem(30))
                         }.padding(rem(24))
                     }
                     .opacity(MuesliTheme.opacityHeavy)
@@ -662,6 +654,7 @@ private struct InsightsLoadingStatus: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
+        MuesliCard(style: .raised, inset: rem(16)) {
         HStack(spacing: rem(16)) {
             ProgressView()
                 .controlSize(MuesliTheme.controlSize(.small))
@@ -683,11 +676,8 @@ private struct InsightsLoadingStatus: View {
             MuesliIcon(.shieldCheck, size: MuesliTheme.glyphLarge, weight: .state)
                 .foregroundStyle(MuesliTheme.accentText)
         }
-        .padding(.horizontal, rem(20))
-        .padding(.vertical, rem(16))
-        .background(MuesliTheme.backgroundRaised)
-        .clipShape(RoundedRectangle(cornerRadius: rem(12)))
-        .overlay(RoundedRectangle(cornerRadius: rem(12)).strokeBorder(MuesliTheme.surfaceBorder))
+        .padding(.horizontal, rem(4))
+        }
         .task {
             guard !reduceMotion else { return }
             while !Task.isCancelled {
@@ -1061,12 +1051,11 @@ private extension InsightsRange {
 // MARK: - 15. VIEW EXTENSION
 private extension View {
     func insightsPanel() -> some View {
-        self
-            .padding(rem(24))
-            .background(MuesliTheme.backgroundRaised.opacity(MuesliTheme.opacityHeavy))
-            .clipShape(RoundedRectangle(cornerRadius: rem(14)))
-            .overlay(RoundedRectangle(cornerRadius: rem(14)).strokeBorder(MuesliTheme.surfaceBorder, lineWidth: 1))
-            .shadow(color: Color.black.opacity(MuesliTheme.opacityFaint), radius: rem(14), y: rem(7))
+        MuesliCard(style: .raised, inset: rem(24),
+                   fill: MuesliTheme.backgroundRaised.opacity(MuesliTheme.opacityHeavy)) {
+            self
+        }
+        .shadow(color: Color.black.opacity(MuesliTheme.opacityFaint), radius: rem(14), y: rem(7))
     }
 }
 

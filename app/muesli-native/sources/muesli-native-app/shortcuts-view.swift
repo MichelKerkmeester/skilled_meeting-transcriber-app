@@ -94,7 +94,15 @@ struct ShortcutsView: View {
                 tableScroll(state)
                     .overlay(alignment: .bottomTrailing) {
                         if list.panel.isOpen {
-                            ActivityActionPanelOverlay(model: list, root: state.root)
+                            MuesliActionPanelOverlay(
+                        pageTitle: list.panel.pageTitle,
+                        sections: list.panel.visibleSections(root: state.root),
+                        selectedID: list.panel.selectedID(root: state.root),
+                        query: Binding(get: { list.panel.query }, set: { list.panel.query = $0 }),
+                        onQueryChanged: { list.panel.selection = nil },
+                        onRun: { list.run($0) },
+                        onDismiss: { list.panel.close() }
+                    )
                         }
                     }
                 actionBar(state)

@@ -1754,6 +1754,14 @@ Each shared component has a standalone page under [`components/`](./components/)
 - [Setting row](./components/setting-row.md)
 - [Setting control](./components/setting-control.md)
 
+**Organisms**
+
+- [Card](./components/card.md)
+- [Action bar](./components/action-bar.md)
+- [Action panel](./components/action-panel.md)
+- [Player controls](./components/player-controls.md)
+- [List screen](./components/list-screen.md)
+
 ## 5. SOURCE OF TRUTH
 
 The native implementation owns behavior and token values. Browser specimens illustrate the design and cannot substitute for AppKit/SwiftUI rendering checks. One CSS pixel represents one layout point in the examples, not one physical Retina pixel.

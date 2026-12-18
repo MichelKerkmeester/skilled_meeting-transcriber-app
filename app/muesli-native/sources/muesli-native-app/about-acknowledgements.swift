@@ -861,10 +861,11 @@ struct AboutNoticesView: View {
                 .foregroundStyle(MuesliTheme.textTertiary)
                 .padding(.leading, rem(2))
                 .accessibilityAddTraits(.isHeader)
-            VStack(alignment: .leading, spacing: 0) {
-                content()
+            MuesliCard(inset: MuesliTheme.spacing16) {
+                VStack(alignment: .leading, spacing: 0) {
+                    content()
+                }
             }
-            .muesliCard(inset: MuesliTheme.spacing16)
         }
     }
 
@@ -876,18 +877,19 @@ struct AboutNoticesView: View {
                 .foregroundStyle(MuesliTheme.textTertiary)
                 .padding(.leading, rem(2))
                 .accessibilityAddTraits(.isHeader)
-            VStack(alignment: .leading, spacing: MuesliTheme.spacing8) {
-                Text(document.summary)
-                    .font(MuesliTheme.body())
-                    .foregroundStyle(MuesliTheme.textPrimary)
-                Text(AboutAcknowledgements.reflowedForDisplay(document.body))
-                    .font(MuesliTheme.font(size: 12, design: .monospaced))
-                    .foregroundStyle(MuesliTheme.textSecondary)
-                    .textSelection(.enabled)
-                    .fixedSize(horizontal: false, vertical: true)
+            MuesliCard(inset: MuesliTheme.spacing16) {
+                VStack(alignment: .leading, spacing: MuesliTheme.spacing8) {
+                    Text(document.summary)
+                        .font(MuesliTheme.body())
+                        .foregroundStyle(MuesliTheme.textPrimary)
+                    Text(AboutAcknowledgements.reflowedForDisplay(document.body))
+                        .font(MuesliTheme.font(size: 12, design: .monospaced))
+                        .foregroundStyle(MuesliTheme.textSecondary)
+                        .textSelection(.enabled)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .muesliCard(inset: MuesliTheme.spacing16)
         }
     }
 

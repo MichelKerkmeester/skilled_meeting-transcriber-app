@@ -2402,20 +2402,22 @@ enum ComponentCatalog {
                     row("sync origin") { SyncOriginBadge(label: "iPhone") }
                 })
             },
-            gallery("card", "Card chrome, default and tight inset") { _ in
+            gallery("card", "Card chrome: raised and inset, a tight inset and a people card") { _ in
                 AnyView(VStack(alignment: .leading, spacing: 10) {
-                    row("default inset") {
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text("Weekly recap").font(MuesliTheme.headline()).foregroundStyle(MuesliTheme.textPrimary)
-                            Text("Four meetings and twelve dictations this week.").font(MuesliTheme.callout()).foregroundStyle(MuesliTheme.textSecondary)
-                        }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .muesliCard()
-                    }
-                    row("tight inset") {
-                        Text("Storage used: 1.2 GB").font(MuesliTheme.callout()).foregroundStyle(MuesliTheme.textPrimary)
+                    row("raised") {
+                        MuesliCard(style: .raised) {
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text("Weekly recap").font(MuesliTheme.headline()).foregroundStyle(MuesliTheme.textPrimary)
+                                Text("Four meetings and twelve dictations this week.").font(MuesliTheme.callout()).foregroundStyle(MuesliTheme.textSecondary)
+                            }
                             .frame(maxWidth: .infinity, alignment: .leading)
-                            .muesliCard(inset: MuesliTheme.spacing8)
+                        }
+                    }
+                    row("inset, tight") {
+                        MuesliCard(style: .inset, inset: MuesliTheme.spacing8) {
+                            Text("Storage used: 1.2 GB").font(MuesliTheme.callout()).foregroundStyle(MuesliTheme.textPrimary)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                        }
                     }
                     row("people card") {
                         PeopleCard {
@@ -2930,6 +2932,26 @@ enum ComponentCatalog {
                         MuesliScopeChipLabel(title: "English").muesliScopeChip()
                     }
                 })
+            },
+            gallery("player-controls", "Player controls: playing and paused, enabled and disabled", width: 420) { _ in
+                AnyView(VStack(alignment: .leading, spacing: 10) {
+                    row("playing") { MuesliPlayerControls(isPlaying: true, isEnabled: true, onTogglePlayback: {}, onSkipBack: {}, onSkipForward: {}) }
+                    row("paused") { MuesliPlayerControls(isPlaying: false, isEnabled: true, onTogglePlayback: {}, onSkipBack: {}, onSkipForward: {}) }
+                    row("disabled") { MuesliPlayerControls(isPlaying: false, isEnabled: false, onTogglePlayback: {}, onSkipBack: {}, onSkipForward: {}) }
+                })
+            },
+            gallery("list-screen", "List screen shell: search bar, content and empty action bar", width: 760) { _ in
+                AnyView(
+                    MuesliListScreen(search: {
+                        GallerySearchBar()
+                    }, content: {
+                        VStack(alignment: .leading, spacing: 0) {
+                            MuesliListSectionHeader(title: "Today")
+                            MuesliListRow(icon: .symbol("waveform"), title: "Fixture standup", accessories: [.tag("Recorded", .neutral)], isSelected: true, onSelect: {}, onActivate: {})
+                        }
+                    })
+                    .frame(height: 180)
+                )
             },
         ]
     }

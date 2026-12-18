@@ -508,7 +508,15 @@ struct ChatHistorySidebar: View {
                 }
             }
             .overlay(alignment: .bottomTrailing) {
-                if index.panel.isOpen { ActivityActionPanelOverlay(model: index, root: state.root) }
+                if index.panel.isOpen { MuesliActionPanelOverlay(
+                    pageTitle: index.panel.pageTitle,
+                    sections: index.panel.visibleSections(root: state.root),
+                    selectedID: index.panel.selectedID(root: state.root),
+                    query: Binding(get: { index.panel.query }, set: { index.panel.query = $0 }),
+                    onQueryChanged: { index.panel.selection = nil },
+                    onRun: { index.run($0) },
+                    onDismiss: { index.panel.close() }
+                ) }
             }
         )
     }

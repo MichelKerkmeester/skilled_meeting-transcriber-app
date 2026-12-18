@@ -260,32 +260,6 @@ struct QuillConversationDetail: View {
     }
 }
 
-// MARK: - 5. ACTION PANEL OVERLAY
-/// The Command-K panel over the bottom trailing corner of a list; a click beside it closes it.
-struct ActivityActionPanelOverlay: View {
-    let model: ActivityListModel
-    let root: [MuesliActionSection]
-
-    var body: some View {
-        ZStack(alignment: .bottomTrailing) {
-            Color.clear
-                .contentShape(Rectangle())
-                .onTapGesture { model.panel.close() }
-                .accessibilityHidden(true)
-            MuesliActionPanel(
-                pageTitle: model.panel.pageTitle,
-                sections: model.panel.visibleSections(root: root),
-                selectedID: model.panel.selectedID(root: root),
-                query: Binding(get: { model.panel.query }, set: { model.panel.query = $0 }),
-                onRun: { model.run($0) }
-            )
-            .padding(.trailing, rem(8))
-            .padding(.bottom, rem(6))
-        }
-        .onChange(of: model.panel.query) { _, _ in model.panel.selection = nil }
-    }
-}
-
 // MARK: - 6. ROW ACTIONS
 extension ActivityListModel {
     /// The panel actions of one row with what each does. `onOpen` opens a meeting or a Vidshot;

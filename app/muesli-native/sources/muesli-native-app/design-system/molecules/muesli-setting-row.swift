@@ -122,16 +122,10 @@ struct SettingsGroup<Content: View>: View {
         } else {
             VStack(alignment: .leading, spacing: MuesliTheme.spacing8) {
                 heading
-                VStack(alignment: .leading, spacing: 0) { content }
-                    .padding(MuesliTheme.spacing16)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(MuesliTheme.backgroundRaised)
-                    .clipShape(RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium))
-                    .overlay {
-                        RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium)
-                            .strokeBorder(MuesliTheme.surfaceBorder, lineWidth: 1)
-                            .allowsHitTesting(false)
-                    }
+                MuesliCard(style: .inset, inset: MuesliTheme.spacing16) {
+                    VStack(alignment: .leading, spacing: 0) { content }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
             }
         }
     }

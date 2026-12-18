@@ -342,7 +342,7 @@
       "name": "Action bar",
       "tier": 1,
       "swiftType": "MuesliActionBar",
-      "file": "muesli-list-components.swift",
+      "file": "design-system/organisms/muesli-action-bar.swift",
       "axes": [],
       "slots": [
         "title",
@@ -359,7 +359,9 @@
       "parts": [],
       "model": [],
       "readme": "README.md#action-bar",
-      "html": "muesli-design-system.html#action-bar"
+      "html": "muesli-design-system.html#action-bar",
+      "page": "components/action-bar.md",
+      "gallery": "action-bar"
     },
     {
       "name": "Form section header",
@@ -405,7 +407,7 @@
     },
     {
       "name": "Tag group",
-      "tier": 2,
+      "tier": 1,
       "swiftType": "MuesliTagGroup",
       "file": "muesli-form-parts.swift",
       "axes": [
@@ -508,7 +510,7 @@
     },
     {
       "name": "Underline tabs",
-      "tier": 2,
+      "tier": 1,
       "swiftType": "MuesliUnderlineTabs",
       "file": "muesli-underline-tabs.swift",
       "axes": [],
@@ -686,10 +688,10 @@
       "gallery": "setting-control"
     },
     {
-      "name": "Menu panel",
+      "name": "Action panel",
       "tier": 2,
       "swiftType": "MuesliActionPanel",
-      "file": "muesli-list-components.swift",
+      "file": "design-system/organisms/muesli-action-panel.swift",
       "axes": [
         {
           "property": "variant",
@@ -781,6 +783,10 @@
         {
           "slot": "reorderable row",
           "swiftType": "MuesliReorderableRow"
+        },
+        {
+          "slot": "overlay",
+          "swiftType": "MuesliActionPanelOverlay"
         }
       ],
       "model": [
@@ -790,8 +796,10 @@
         "MuesliMenuPanelLayout",
         "MuesliTypeToSelect"
       ],
-      "readme": "README.md#menu-panel",
-      "html": "muesli-design-system.html#menu-panel"
+      "readme": "README.md#component-pages",
+      "html": "muesli-design-system.html#action-panel",
+      "page": "components/action-panel.md",
+      "gallery": "action-panel"
     },
     {
       "name": "Pull-down button",
@@ -1652,6 +1660,67 @@
       "html": "muesli-design-system.html#menu-label",
       "page": "components/menu-label.md",
       "gallery": "menu-label"
+    },
+    {
+      "name": "Card",
+      "tier": 1,
+      "swiftType": "MuesliCard",
+      "file": "design-system/organisms/muesli-card.swift",
+      "axes": [
+        {
+          "property": "style",
+          "swiftEnum": "MuesliCardStyle",
+          "values": [
+            "raised",
+            "inset"
+          ]
+        }
+      ],
+      "slots": [
+        "content"
+      ],
+      "parts": [],
+      "model": [],
+      "readme": "README.md#component-pages",
+      "html": "muesli-design-system.html#card",
+      "page": "components/card.md",
+      "gallery": "card"
+    },
+    {
+      "name": "Player controls",
+      "tier": 1,
+      "swiftType": "MuesliPlayerControls",
+      "file": "design-system/organisms/muesli-player-controls.swift",
+      "axes": [],
+      "slots": [
+        "skip back",
+        "play or pause",
+        "skip forward"
+      ],
+      "parts": [],
+      "model": [],
+      "readme": "README.md#component-pages",
+      "html": "muesli-design-system.html#player-controls",
+      "page": "components/player-controls.md",
+      "gallery": "player-controls"
+    },
+    {
+      "name": "List screen",
+      "tier": 1,
+      "swiftType": "MuesliListScreen",
+      "file": "design-system/organisms/muesli-list-screen.swift",
+      "axes": [],
+      "slots": [
+        "search",
+        "content",
+        "footer"
+      ],
+      "parts": [],
+      "model": [],
+      "readme": "README.md#component-pages",
+      "html": "muesli-design-system.html#list-screen",
+      "page": "components/list-screen.md",
+      "gallery": "list-screen"
     }
   ],
   "internals": [
@@ -1749,6 +1818,46 @@
       "swiftType": "MuesliTriggerButtonStyle",
       "file": "design-system/atoms/muesli-screen-control-styles.swift",
       "reason": "screen chrome style for menu panel triggers"
+    },
+    {
+      "swiftType": "MuesliActionPanelEmpty",
+      "file": "design-system/organisms/muesli-action-panel.swift",
+      "reason": "menu panel empty state part"
+    },
+    {
+      "swiftType": "MuesliTextAreaChrome",
+      "file": "muesli-form-parts.swift",
+      "reason": "text area field chrome"
+    },
+    {
+      "swiftType": "MuesliPanelButton",
+      "file": "muesli-item-context-menu.swift",
+      "reason": "anchored menu panel button trigger"
+    },
+    {
+      "swiftType": "MuesliMenuFieldLabel",
+      "file": "muesli-item-context-menu.swift",
+      "reason": "menu field trigger label"
+    },
+    {
+      "swiftType": "MuesliMenuChipLabel",
+      "file": "muesli-item-context-menu.swift",
+      "reason": "menu chip trigger label"
+    },
+    {
+      "swiftType": "MuesliMenuIconLabel",
+      "file": "muesli-item-context-menu.swift",
+      "reason": "menu icon trigger label"
+    },
+    {
+      "swiftType": "MuesliReorderableRow",
+      "file": "muesli-list-components.swift",
+      "reason": "reorderable settings row container"
+    },
+    {
+      "swiftType": "MuesliSidePanel",
+      "file": "muesli-side-panel.swift",
+      "reason": "chat side panel host"
     }
   ]
 }

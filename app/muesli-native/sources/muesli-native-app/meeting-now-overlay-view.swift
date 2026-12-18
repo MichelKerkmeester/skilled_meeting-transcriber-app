@@ -149,6 +149,7 @@ struct MeetingNowOverlay: View {
     }
 
     private var card: some View {
+        MuesliCard(style: .raised, inset: MuesliTheme.spacing32) {
         VStack(alignment: .leading, spacing: MuesliTheme.spacing20) {
             VStack(alignment: .leading, spacing: MuesliTheme.spacing12) {
                 Text(candidate.phase == .before ? "Starting soon" : "Meeting now")
@@ -191,13 +192,7 @@ struct MeetingNowOverlay: View {
             }
             actions
         }
-        .padding(MuesliTheme.spacing32)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(MuesliTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: MuesliTheme.cornerLarge))
-        .overlay {
-            RoundedRectangle(cornerRadius: MuesliTheme.cornerLarge)
-                .strokeBorder(MuesliTheme.surfaceBorder, lineWidth: MuesliTheme.hairline)
-                .allowsHitTesting(false)
         }
     }
 

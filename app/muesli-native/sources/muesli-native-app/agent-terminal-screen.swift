@@ -208,15 +208,12 @@ struct AgentTerminalSetupView: View {
     // MARK: - 5. HEADER
     private var header: some View {
         VStack(spacing: MuesliTheme.spacing16) {
-            MuesliIcon(.terminalWindow, size: MuesliTheme.glyphDisplay, weight: .display)
-                .foregroundStyle(MuesliTheme.accentText)
-                .frame(width: rem(56), height: rem(56))
-                .background(MuesliTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: MuesliTheme.cornerLarge))
-                .overlay(
-                    RoundedRectangle(cornerRadius: MuesliTheme.cornerLarge)
-                        .strokeBorder(MuesliTheme.surfaceBorder, lineWidth: 1)
-                )
-                .accessibilityHidden(true)
+            MuesliCard(style: .raised, inset: 0) {
+                MuesliIcon(.terminalWindow, size: MuesliTheme.glyphDisplay, weight: .display)
+                    .foregroundStyle(MuesliTheme.accentText)
+                    .frame(width: rem(56), height: rem(56))
+            }
+            .accessibilityHidden(true)
             VStack(spacing: MuesliTheme.spacing8) {
                 Text("Agent terminal")
                     .font(MuesliTheme.title2())

@@ -837,7 +837,8 @@ struct MeetingChatView: View {
         let groups = slashGroups(query)
         let matches = groups.flatMap(\.skills)
         let hidden = Set(appState.config.chatHiddenSkillIDs)
-        return VStack(alignment: .leading, spacing: 0) {
+        return MuesliCard(style: .raised, inset: 0, border: MuesliTheme.listBorder) {
+        VStack(alignment: .leading, spacing: 0) {
             ScrollViewReader { proxy in
                 ScrollView {
                     VStack(alignment: .leading, spacing: 0) {
@@ -892,9 +893,7 @@ struct MeetingChatView: View {
         // The described width when the column has it, narrower in the default chat window, so
         // the list never runs past the composer's edge.
         .frame(maxWidth: rem(MuesliListMetrics.describedPanelWidth), alignment: .leading)
-        .background(MuesliTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: rem(12)))
-        .overlay(RoundedRectangle(cornerRadius: rem(12)).strokeBorder(MuesliTheme.listBorder, lineWidth: 1).allowsHitTesting(false))
-        .clipShape(RoundedRectangle(cornerRadius: rem(12)))
+        }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(ChatPopoverCopy.skillsLabel)
         .accessibilityIdentifier(ChatPopoverIdentifiers.skillSuggestions)
@@ -944,6 +943,7 @@ struct MeetingChatView: View {
     }
 
     private func mentionSuggestions(_ mention: MeetingChatMentionQuery) -> some View {
+        MuesliCard(style: .raised, inset: 0, fill: MuesliTheme.backgroundBase) {
         VStack(alignment: .leading, spacing: 0) {
             HStack {
                 Label { Text("Attach a meeting") } icon: { MuesliIcon(.at, size: MuesliTheme.glyphMedium) }.font(MuesliTheme.font(.caption).weight(.semibold))
@@ -985,10 +985,9 @@ struct MeetingChatView: View {
                 Text("Attaching a meeting narrows this chat to attached meetings and clears date filters.")
                     .font(MuesliTheme.caption()).foregroundStyle(MuesliTheme.textSecondary).padding(rem(8))
             }
-        }.background(MuesliTheme.backgroundBase, in: RoundedRectangle(cornerRadius: rem(12)))
-            .clipShape(RoundedRectangle(cornerRadius: rem(12)))
-            .overlay(RoundedRectangle(cornerRadius: rem(12)).stroke(MuesliTheme.surfaceBorder, lineWidth: 1))
-            .accessibilityIdentifier(ChatPopoverIdentifiers.mentionSuggestions)
+        }
+        }
+        .accessibilityIdentifier(ChatPopoverIdentifiers.mentionSuggestions)
     }
 
     private func focusComposer() {

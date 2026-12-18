@@ -83,6 +83,9 @@ private struct StatCard: View {
 
     var body: some View {
         Button(action: action) {
+            MuesliCard(style: .inset, inset: MuesliTheme.spacing16,
+                       fill: isHovered ? MuesliTheme.backgroundHover : MuesliTheme.backgroundRaised,
+                       border: isHovered ? MuesliTheme.textSecondary : MuesliTheme.surfaceBorder) {
             VStack(spacing: MuesliTheme.spacing8) {
                 MuesliStoredIcon(symbol: icon, size: MuesliTheme.glyphLarge)
                     .foregroundStyle(iconColor)
@@ -97,14 +100,8 @@ private struct StatCard: View {
             }
             .multilineTextAlignment(.center)
             .frame(maxWidth: .infinity, alignment: .center)
-            .padding(MuesliTheme.spacing16)
-            .background(isHovered ? MuesliTheme.backgroundHover : MuesliTheme.backgroundRaised)
-            .clipShape(RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium))
-            .overlay(
-                RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium)
-                    .strokeBorder(isHovered ? MuesliTheme.textSecondary : MuesliTheme.surfaceBorder, lineWidth: 1)
-            )
             .contentShape(Rectangle())
+            }
         }
         .buttonStyle(InsightsStatButtonStyle(reduceMotion: reduceMotion))
         .onHover { hovering in

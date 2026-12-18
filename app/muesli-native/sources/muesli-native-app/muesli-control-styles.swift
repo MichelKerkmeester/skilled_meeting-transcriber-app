@@ -192,21 +192,3 @@ extension View {
         }
     }
 }
-
-// MARK: - 17. MUESLI CARD
-
-extension View {
-    /// The one card chrome: a raised fill, a hairline edge and the large radius. A card groups a
-    /// block of content, so it leaves the inset to the page that knows its density. It never
-    /// carries a state hue; a state belongs to a badge or a glyph inside it.
-    func muesliCard(inset: CGFloat = MuesliTheme.spacing16) -> some View {
-        self
-            .padding(inset)
-            .background(MuesliTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: MuesliTheme.cornerLarge))
-            .overlay {
-                RoundedRectangle(cornerRadius: MuesliTheme.cornerLarge)
-                    .strokeBorder(MuesliTheme.surfaceBorder, lineWidth: 1)
-                    .allowsHitTesting(false)
-            }
-    }
-}

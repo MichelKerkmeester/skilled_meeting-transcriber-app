@@ -267,19 +267,19 @@ struct DictationFormattingSetupCard: View {
         if !appState.config.dictationFormattingSetupDismissed,
            appState.config.dictationAppFormattingRules.isEmpty,
            appState.config.resolvedOnboardingUseCase.includesDictation {
-            VStack(alignment: .leading, spacing: rem(8)) {
-                Text("Your words, formatted for each app").font(MuesliTheme.font(.headline))
-                Text("Prefer lowercase messages or fewer final periods? Set up formatting for your most-used apps.")
-                    .font(MuesliTheme.font(.callout)).foregroundStyle(MuesliTheme.textSecondary)
-                HStack {
-                    Button("Set Up App Formatting") { controller.openDictationFormattingSettings() }
-                    Button("Skip") { controller.dismissDictationFormattingSetup() }
-                        .buttonStyle(.borderless)
+            MuesliCard(style: .raised, inset: MuesliTheme.spacing16, fill: MuesliTheme.surfacePrimary) {
+                VStack(alignment: .leading, spacing: rem(8)) {
+                    Text("Your words, formatted for each app").font(MuesliTheme.font(.headline))
+                    Text("Prefer lowercase messages or fewer final periods? Set up formatting for your most-used apps.")
+                        .font(MuesliTheme.font(.callout)).foregroundStyle(MuesliTheme.textSecondary)
+                    HStack {
+                        Button("Set Up App Formatting") { controller.openDictationFormattingSettings() }
+                        Button("Skip") { controller.dismissDictationFormattingSetup() }
+                            .buttonStyle(.borderless)
+                    }
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(rem(16))
-            .background(MuesliTheme.surfacePrimary, in: RoundedRectangle(cornerRadius: rem(12)))
             .padding(.horizontal, MuesliTheme.pageInset)
             .padding(.bottom, MuesliTheme.spacing12)
         }

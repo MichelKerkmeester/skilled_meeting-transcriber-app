@@ -1223,6 +1223,7 @@ struct TemplatesPage: View {
         let isOn = storedID.map { defaultID == $0 } ?? false
         let currentDefaultName = (starters.first { $0.id == defaultID }?.title)
             ?? customTemplates.first { $0.id == defaultID }?.name
+        MuesliCard(inset: MuesliTheme.spacing12) {
         HStack(alignment: .center, spacing: MuesliTheme.spacing12) {
             VStack(alignment: .leading, spacing: rem(2)) {
                 Text(MeetingTemplatesPageLogic.defaultSwitchTitle)
@@ -1256,7 +1257,8 @@ struct TemplatesPage: View {
             .toggleStyle(.muesliSwitch)
             .disabled(storedID == nil)
         }
-        .muesliCard(inset: MuesliTheme.spacing12)
+        }
+
     }
 
     @ViewBuilder
