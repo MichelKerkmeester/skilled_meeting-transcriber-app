@@ -22,7 +22,7 @@ contextType: "general"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P2 |
-| **Status** | In Progress |
+| **Status** | Superseded: replaced by 070-chat-popover-redesign, closed on 2026-12-18 |
 | **Created** | 2026-12-12 |
 | **Branch** | none; built in the clone `~/muesli-recovery/050`, first at `31e36ad`, then moved to `855f64e`, `4391285` and finally `40385e5`, and handed back as `scratch/050.patch` |
 | **Parent Spec** | ../spec.md |

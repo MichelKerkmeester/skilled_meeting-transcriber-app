@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary"
-description: "The muesli Chat page takes the Raycast numbers: no page title, a 48 point top bar with crumb, history, New chat and the Chat and Terminal switch, and a composer bottom line in the action bar style with Skills and model dropdowns and Send with a Command-Return key cap, handed back as a patch on 40385e5."
+description: "The muesli Chat page takes the Raycast numbers: no page title, a 48 point top bar with crumb, history, New chat and the Chat and Terminal switch, and a composer bottom line in the action bar style with Skills and model dropdowns and Send with a Command-Return key cap, handed back as a patch on 40385e5, and closed on 2026-12-18 in the recB lane as superseded by 070-chat-popover-redesign, which replaced the Chat page with a separate chat window."
 trigger_phrases:
   - "raycast layout chat implementation summary"
 importance_tier: "normal"
@@ -8,10 +8,10 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/050-raycast-layout-chat"
-    last_updated_at: "2026-12-12T14:30:00Z"
-    last_updated_by: "claude-opus"
-    recent_action: "Review 2 fixed; patch against 40385e5 checked"
-    next_safe_action: "Design review, then coordinator lands"
+    last_updated_at: "2026-12-18T20:00:00Z"
+    last_updated_by: "recb-lane"
+    recent_action: "Closed the 050 records in the recB lane on 2026-12-18 as superseded by 070-chat-popover-redesign"
+    next_safe_action: "Operator runs the chat window manual and VoiceOver checks (070, 091, 092)"
     blockers: []
     key_files:
       - "muesli-app/native/muesli-native/sources/muesli-native-app/meeting-chat-view.swift"
@@ -36,7 +36,8 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 050-raycast-layout-chat |
-| **Completed** | 2026-12-12 in the clone; not landed |
+| **Completed** | 2026-12-12 in the clone, landed through 070-chat-popover-redesign, records closed on 2026-12-18 in the recB lane as superseded |
+| **Status** | Superseded: replaced by 070-chat-popover-redesign, closed on 2026-12-18 |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -60,6 +61,8 @@ The floating composer keeps its look. Its gray line now reads "⌘↵ Send · �
 ### Files Changed
 
 36 files against `40385e5` (`scratch/050.patch.files.txt`). Code: 7 sources (2 new: `muesli-keyed-segments.swift`, `chat-index-layout.swift`; the store, coordinator, chat view, Chat page and meeting header) and 2 test files. Docs: user guide, catalog and playbook files, the screenshot index and contact sheet, and anchors moved where the detail and coordinator files shifted. Pictures: 4 redrawn (01c, 04c, 19, 20) and 5 new (19b to 19f).
+
+Superseded on purpose by 070-chat-popover-redesign, which replaced the Chat page with a separate chat window: `chat-terminal-page.swift` is deleted and `chat-popover-layout-tests.swift:405-415` asserts no source names the retired page. The behavioral core survives in the window (Command-Return send, Escape order, the chat index logic in `chat-index-layout.swift`, Chat and Terminal as window modes). The recB lane updated `references/user-guide.md` on 2026-12-18: item 6 now says Command J opens the separate chat window and the Ask button opens the floating panel, and item 11 documents the chat window instead of the retired page.
 <!-- /ANCHOR:what-built -->
 
 ---
@@ -97,6 +100,7 @@ Built by hand in the clone, no worker agents, then a second pass for the design 
 | Checkers | anchors 42 (sorted findings equal `40385e5`), playbook 0, convention 21 and 0 |
 | Render | `wrote 114 pictures` (base 108); against the `40385e5` render: changed 01c, 04c, 19, 20; new 19b to 19g; 23 differs only in the free disk text, not copied |
 | Patch | `git apply --check` on a clean `40385e5` exits 0 |
+| RecB lane 2026-12-18 | The user guide no longer documents the retired Chat page, the gate run on the current tree passed 3179 tests in 290 suites, and the validator on this folder prints RESULT: PASSED |
 <!-- /ANCHOR:verification -->
 
 ---
@@ -111,4 +115,10 @@ Built by hand in the clone, no worker agents, then a second pass for the design 
 5. The model name keeps the provider's own spelling, which Inter draws with wide hyphens ("gpt-6.1-sol").
 6. In 19e the selection plate ends 16 points short of the right edge while the list scrolls. Hiding the scroll indicators did not change it in the render host, so it was left as in Meetings; check once in the live app.
 7. The floating composer's presets `+` label still draws only its chevron in renders, as before this change.
+8. `muesli-keyed-segments.swift` (`MuesliKeyedSegments`) has no usage at HEAD. It is not deleted: 107-component-library-reference records that the operator chose the segment-control merge as a later packet (its implementation-summary.md), so deleting the view now would preempt that decision. Deferred to that packet.
+9. `pageStopsAnswer` (`meeting-chat-view.swift:1574`) is test-only, tied to the live `chat-page-mode-tests.swift`. Left in place.
+
+### Operator items
+
+1. The live key-press checks were never done for the retired page (review.md section 6). The equivalent manual and VoiceOver checks for the chat window, plus the hidden install, are deferred to the operator by 070-chat-popover-redesign, 091 and 092. Never ticked here.
 <!-- /ANCHOR:limitations -->

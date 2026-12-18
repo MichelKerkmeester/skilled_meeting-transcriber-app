@@ -22,7 +22,7 @@ contextType: "implementation"
 
 **Packet:** system/010-app-fork-improvements/050-raycast-layout-chat
 **Level:** 2
-**Status:** In Progress
+**Status:** Closed on 2026-12-18 in the recB lane as superseded by 070-chat-popover-redesign
 **Date:** 2026-12-12
 <!-- /ANCHOR:metadata -->
 
@@ -62,7 +62,7 @@ Write `-` when the row is `Met` or `Unmet`. Write `ADR-NNN` when the row is
 <!-- ANCHOR:closure -->
 ## 3. CLOSURE STATEMENT
 
-**Closeable:** Yes, for hand-back
+**Closeable:** Yes. Closed on 2026-12-18 in the recB lane as superseded.
 
-Every row is `Met` in the clone. The design review and landing on main are the coordinator's.
+Every row is `Met` with evidence observed in the clone at 40385e5 on 2026-12-12 (the gate passed twice at 2099 tests in 194 suites and the build printed its `ok` line). The rows stay Met because they record what was observed at landing. The packet is superseded on purpose by 070-chat-popover-redesign, which replaced the Chat page with a separate chat window: `chat-terminal-page.swift` is deleted and `chat-popover-layout-tests.swift:405-415` asserts no source names the retired page, its mode switch or its tab route. The supersession is recorded in decision-record.md ADR-001. The recB lane updated `references/user-guide.md` on 2026-12-18 so it no longer documents the retired page. `MuesliKeyedSegments` is deliberately not deleted: 107-component-library-reference records the operator's choice to merge the segment controls in a later packet. `scratch/050.patch` is gitignored (`.gitignore:41`) and absent, so the patch check cannot re-run.
 <!-- /ANCHOR:closure -->

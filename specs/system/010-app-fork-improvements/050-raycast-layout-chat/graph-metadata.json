@@ -18,6 +18,7 @@
       "raycast layout chat plan",
       "raycast layout chat tasks",
       "raycast layout chat acceptance criteria",
+      "050-raycast-layout-chat operator decisions",
       "raycast layout chat implementation summary"
     ],
     "key_topics": [
@@ -35,15 +36,15 @@
       "acceptance"
     ],
     "importance_tier": "normal",
-    "status": "in_progress",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
+      "decision-record.md",
       "implementation-summary.md",
-      "scratch/050.patch.files.txt",
-      "scratch/050.patch",
+      "references/user-guide.md",
       "scripts/fork.sh"
     ],
     "entities": [
@@ -72,21 +73,21 @@
         "source": "derived"
       },
       {
+        "name": "decision-record.md",
+        "kind": "doc",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
         "name": "implementation-summary.md",
         "kind": "doc",
         "path": "implementation-summary.md",
         "source": "derived"
       },
       {
-        "name": "050.patch.files.txt",
-        "kind": "file",
-        "path": "scratch/050.patch.files.txt",
-        "source": "derived"
-      },
-      {
-        "name": "050.patch",
-        "kind": "file",
-        "path": "scratch/050.patch",
+        "name": "user-guide.md",
+        "kind": "doc",
+        "path": "references/user-guide.md",
         "source": "derived"
       },
       {
@@ -108,12 +109,6 @@
         "source": "derived"
       },
       {
-        "name": "In Progress",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
         "name": "Parent Spec",
         "kind": "proper_noun",
         "path": "spec.md",
@@ -127,6 +122,12 @@
       },
       {
         "name": "Phase Context",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Scope Boundary",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -194,7 +195,7 @@
     ],
     "causal_summary": "The Chat page still looked like the old document pages: a centered Chat and Terminal switch above a second header row, a large \"Chat\" page title, the Skills menu in the header and a composer whose pickers and round send button only showed once the field had focus",
     "created_at": "2026-12-12T13:34:43.325Z",
-    "last_save_at": "2026-12-14T19:59:23.388Z",
+    "last_save_at": "2026-12-18T20:09:56.244Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -202,15 +203,17 @@
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
+      "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:04053439f24d9e4a0bbc80e6691e29d938367e73eb824eed7908bf61176b4c87",
+    "source_fingerprint": "sha256:db70417f2af2277b214a58b8a78cf82ac36e9683f01483e350481c7d2511e6b4",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "5d9f95deeb7d3057f3a9b20817479558222fedf494bee7b551f21c78e8c158bb",
+      "spec.md": "e11abbcaf0e86b35e0a6c27a11b3b8abc511b0bc34af8c91c99633a6900b41a7",
       "plan.md": "6b5bf93387e9b4398185e8974e1d28f371ea28d108027eae73fbedffcb3ce2dd",
       "tasks.md": "30cd87cadab369d928f396a8386e2d11e7abf7a62c8da71d477e3cba5e526c2d",
-      "implementation-summary.md": "423a581269e8902d297cd51959aa626c1c78cbf5c84d8e407d8c48510bcb06e8"
+      "decision-record.md": "4065499df1d6399c2531922bb94913d247457057d45a38e9f3e539acf0692d69",
+      "implementation-summary.md": "90abb17c0a0fe95205873088016e43f54123040eaadfecd0dc6005fa52c600de"
     },
     "last_active_child_id": null,
     "last_active_at": null
