@@ -1,6 +1,6 @@
 {
   "specFolder": "system/010-app-fork-improvements/095-phosphor-icons",
-  "description": "Move every changeable app glyph to generated Phosphor SwiftUI vectors from a pinned @phosphor-icons/core 2.1.1 subset: Bold for line glyphs, Fill for state glyphs, Regular only at 24 points and up, a 1.2 times frame, the glyph tokens, composed badges for the 17 weak matches, read-time translation for stored SF Symbol names with an SF fallback, Phosphor licence notices, Lucide removal, and a convention test that bans new SF Symbol uses outside the allowlist, with the Icon and Stored icon components registered in the design system.",
+  "description": "The app drew 1003 SF Symbol uses of 256 names across 104 Swift files plus 49 Lucide vectors of 24 drawn names",
   "keywords": [
     "phosphor icons",
     "icon system",

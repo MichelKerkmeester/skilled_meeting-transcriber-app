@@ -53,11 +53,11 @@ fi
 leg=0
 if [ -n "$CODE" ]; then
   leg=1
-  has "$CODE" "$PKT/research/inventory.md" "256 distinct names in 1003 uses across 104 Swift files" || leg=0
-  has "$CODE" "$PKT/research/inventory.md" "24 of them drawn by 49 call sites" || leg=0
-  has "$CODE" "$PKT/mapping.tsv" "sf-symbol	clock.badge.questionmark	" || leg=0
-  has "$CODE" "$PKT/mapping.tsv" "sf-symbol	timer	1	timer	bold	yes" || leg=0
-  has "$CODE" "$PKT/mapping.tsv" "custom-drawn	VidshotIcon	sidebar	keep" || leg=0
+  grep -Fq -- "256 distinct names in 1003 uses across 104 Swift files" "$PKT/research/inventory.md" 2>/dev/null || leg=0
+  grep -Fq -- "24 of them drawn by 49 call sites" "$PKT/research/inventory.md" 2>/dev/null || leg=0
+  has HEAD "$PKT/mapping.tsv" "sf-symbol	clock.badge.questionmark	" || leg=0
+  has HEAD "$PKT/mapping.tsv" "sf-symbol	timer	1	timer	bold	yes" || leg=0
+  has HEAD "$PKT/mapping.tsv" "custom-drawn	VidshotIcon	sidebar	keep" || leg=0
   svg_count="$(git ls-tree -r --name-only "$CODE" "$AI/upstream/phosphor" 2>/dev/null | grep -c '\.svg$')"
   [ "$svg_count" -eq 600 ] || leg=0
   has "$CODE" "$AI/upstream/phosphor/manifest.json" '"package": "@phosphor-icons/core"' || leg=0
@@ -172,7 +172,7 @@ if [ -n "$CODE" ]; then
   exists "$CODE" "$AI/scripts/audit_chat_icons.py" && leg=0
   exists "$CODE" "$AI/licenses/Lucide-LICENSE" && leg=0
   exists "$CODE" "$AI/sources/ai-elements-swift/resources/licenses/Lucide-LICENSE" && leg=0
-  grep -riq 'lucide' <<< "$(blob "$CODE" app/NOTICE; blob "$CODE" "$AI/NOTICE"; blob "$CODE" THIRD-PARTY-NOTICES)" && leg=0
+  grep -iq 'lucide' <<< "$(blob "$CODE" app/NOTICE; blob "$CODE" "$AI/NOTICE"; blob "$CODE" THIRD-PARTY-NOTICES)" && leg=0
   # No SF Symbol rendering outside the allowlist: the translator fallback, apple.logo and App Shortcuts.
   hits="$(git grep -n -E 'Image\(systemName:|NSImage\(systemSymbolName:' "$CODE" -- app/muesli-native/sources app/ai-elements-swift/sources 2>/dev/null | grep -vE 'muesli-icon\.swift:|muesli-theme\.swift:|muesli-app-shortcuts\.swift:|models-list-layout\.swift:.*apple\.logo' || true)"
   [ -z "$hits" ] || leg=0

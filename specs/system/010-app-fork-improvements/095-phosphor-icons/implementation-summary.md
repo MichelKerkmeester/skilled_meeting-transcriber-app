@@ -1,0 +1,140 @@
+---
+title: "Implementation Summary"
+description: "Move every changeable app glyph to generated Phosphor SwiftUI vectors from a pinned @phosphor-icons/core 2.1.1 subset, with Bold line glyphs, Fill state glyphs, Regular display glyphs, the glyph tokens, composed badges for the 17 weak matches, read-time translation for stored SF Symbol names, Phosphor licence notices, Lucide removal and a convention guard. Built locally on branch q095 from the q087 head 7cdc8ff2. Not pushed or installed. Manual and VoiceOver checks deferred to the operator."
+trigger_phrases:
+  - "phosphor icons implementation summary"
+  - "phase 95 implementation summary"
+importance_tier: "normal"
+contextType: "general"
+_memory:
+  continuity:
+    packet_pointer: "system/010-app-fork-improvements/095-phosphor-icons"
+    last_updated_at: "2026-12-18T03:30:00Z"
+    last_updated_by: "q095-session"
+    recent_action: "Built, gated and recorded the Phosphor icon migration on branch q095"
+    next_safe_action: "Operator reviews q095, installs when idle, ticks scratch/manual.md"
+    blockers:
+      - "Manual and VoiceOver rows need the installed app"
+    key_files:
+      - "app/ai-elements-swift/scripts/generate_icons.py"
+      - "app/ai-elements-swift/sources/ai-elements-swift/ai-icon.swift"
+      - "app/muesli-native/sources/muesli-native-app/muesli-icon.swift"
+      - "app/muesli-native/sources/muesli-native-app/muesli-glyph-translation.swift"
+      - "app/muesli-native/tests/muesli-tests/phosphor-icon-tests.swift"
+    session_dedup:
+      fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      session_id: "q095-2026-12-18"
+      parent_session_id: null
+    completion_pct: 90
+    open_questions: []
+    answered_questions: []
+---
+<!-- SPECKIT_TEMPLATE_SOURCE: impl-summary-core | v2.4 -->
+# Implementation Summary
+
+<!-- SPECKIT_LEVEL: 2 -->
+<!-- HVR_REFERENCE: .skilled/skills/sk-doc/sk-create-with-human-voice/references/hvr-rules.md -->
+
+---
+
+<!-- ANCHOR:metadata -->
+## Metadata
+
+| Field | Value |
+|-------|-------|
+| **Branch** | `q095` in `~/muesli-recovery/land/q095/src`, from `7cdc8ff2` |
+| **Commits** | `272042a2` code and docs, `d8668616` screenshots, then this record |
+| **Status** | Built on branch `q095` in the clone `~/muesli-recovery/land/q095/src`, not pushed and not installed |
+<!-- /ANCHOR:metadata -->
+
+---
+
+<!-- ANCHOR:baseline -->
+## Baseline
+
+At `7cdc8ff2` the q087 gates passed with 3065 tests in 274 suites. The checkers read catalog 278 entries and 1085 anchors with the one known agent-terminal finding, playbook 278 and 0, convention 0 and README images PASS.
+<!-- /ANCHOR:baseline -->
+
+---
+
+<!-- ANCHOR:what-built -->
+## What Was Built
+
+### Slice 1, the inventory
+
+`extract_symbols.py`, `resolve_symbols.swift` and `classify_symbols.py` ran on the q095 clone at `7cdc8ff2` after 087 to 094 and 107 landed: 256 SF Symbol names in 1003 uses across 104 Swift files and 47 Lucide names, 24 drawn by 49 call sites. `mapping.tsv` and `research/inventory.md` were regenerated with the 19 new SF names, the composed badge for each of the 17 weak rows and the kept custom marks.
+
+### Slice 2, the foundation
+
+The pinned `@phosphor-icons/core` 2.1.1 subset lives in `app/ai-elements-swift/upstream/phosphor/`: 200 names in `bold/`, `fill/` and `regular/` (600 SVGs) with `manifest.json` recording the package, version, MIT licence and 600 SHA-256 hashes. `generate_icons.py` fills Phosphor outlines on the 256 unit grid, expands smooth cubic and quadratic segments, checks the view box and the three equal weight sets, and writes `ai-icon.swift` with 200 `AIIconName` cases, `AIIconWeight` (`bold`, `fill`, `regular`), `AIIconBadge` (12 composed badges), `AIIcon` and `AIIconShape`. `AIIcon` keeps its initializer and gains a weight defaulting to Bold, an optional badge and `isDecorative`. `AIIconImage` in `ai-icon-image.swift` caches template `NSImage` copies for AppKit.
+
+The four glyph roles are in `MuesliTheme`: `glyphSmall` 14, `glyphMedium` 16, `glyphLarge` 20, `glyphDisplay` 32, plus `glyphWeightLine` (Bold), `glyphWeightState` (Fill) and `glyphWeightDisplay` (Regular). All go through `rem`. The legacy `iconSmall`, `iconMedium` and `iconLarge` tokens are retired. The four glyph sizes are exported in `app/design-system/tokens/tokens.json`.
+
+The Phosphor MIT licence, `Copyright (c) 2023 Phosphor Icons`, ships verbatim in app resources and package licences. About lists Phosphor Icons next to the former Lucide entry, `THIRD-PARTY-NOTICES` carries the Phosphor row and both `NOTICE` files credit Phosphor.
+
+### Slice 3, the translation
+
+`scripts/generate_translation.py` builds `muesli-glyph-translation.swift` from `mapping.tsv`: 255 SF names mapped to a `MuesliGlyphDescriptor` with its Phosphor name, line or state weight and optional badge, with exactly 17 composed badges. `MuesliStoredIcon` translates on read and an unknown name falls back to `Image(systemName:)` without rewriting stored data. The menu bar choices stay 18 point template images through `MenuBarIconRenderer`, and `menuLabelSymbol` translates at 14 points.
+
+### Slice 4, the shared renderers
+
+`MuesliActionRow` renders `MuesliAction.symbol` through `MuesliStoredIcon`. `MuesliEmptyState(symbol:)` draws at the 32 point display weight through the translator. `MuesliTheme.menuLabelSymbol`, the sidebar row helpers, `MuesliBadge` and `MuesliListRow` route their symbol strings through `MuesliStoredIcon` or `MuesliGlyphImage`.
+
+### Slices 5 to 8, the migration
+
+The chat views and AI Elements point at Phosphor: `AIIcon(.caretDown)`, `AIIcon(.checkCircle)`, `AIIcon(.xCircle)`, `AIIcon(.magnifyingGlass)` and the other drawn Lucide cases are Phosphor cases now. Lucide artwork, `upstream/lucide/`, `upstream/chat-icon-coverage.json`, `scripts/audit_chat_icons.py`, both `Lucide-LICENSE` files and the Lucide notices were removed. The main window screens, the chat surfaces, the AppKit and floating surfaces (menu bar, notch, floating indicator, notification dismiss button, dictionary suggestion prompt) and the 088 to 093 pages (Dictionary, People, Templates, Settings, onboarding, chat menus) draw through `MuesliIcon`, `MuesliStoredIcon` and `MuesliGlyphImage`. The custom marks (Vidshot, Time Turner, Quill) stay custom and the system-owned art stays system-owned.
+
+`UIPolishConventionTests` gains `glyphsUsePhosphorIcons`: a new `Image(systemName:)` or `NSImage(systemSymbolName:)` outside App Shortcuts, `apple.logo` and the translator fallback fails the gate.
+
+### The design system
+
+`components.json` registers Icon (`MuesliIcon`, Tier 1, axes `weight` with `line`, `state`, `display` and `badge` with `none` plus twelve badges, slots `glyph` and `badge`) and Stored icon (`MuesliStoredIcon`, Tier 1, slot `glyph`), and lists `MuesliGlyphImage` as an internal helper. `README.md` gains the Icons section and the Icon and Stored icon entries under the five headings, naming Phosphor Icons 2.1.1 and Untitled UI's Button and Badge leading-icon slots. `muesli-design-system.html` gains the Icons section generated from `mapping.tsv` by `scripts/render_design_system_icons.py` and the `#icon` and `#stored-icon` entries. `styles/mapping.md` gains the ledger row and the glyph token rows.
+
+### Docs and screenshots
+
+The catalog entry `app-shell/phosphor-icons.md`, root catalog section and fork table, `app/fork/features.tsv` row `phosphor-icons`, playbook MUE-279 and its root entry, the pending changelog section `Phosphor Icons`, `ARCHITECTURE.md` and `README.md` are aligned. The render suite gains the `phosphor-icons` component gallery and the full 215-picture set was re-taken at the code commit, with the indexes and contact sheet updated and `check_set.py` passed with plain `python3`.
+<!-- /ANCHOR:what-built -->
+
+---
+
+<!-- ANCHOR:decisions -->
+## Key Decisions
+
+- The operator approved Option A: generated SwiftUI vectors from a pinned `@phosphor-icons/core` 2.1.1 subset, Bold by default, Fill for state glyphs, Regular only at 24 points and up, a frame 1.2 times the old SF size, glyph tokens 14, 16, 20 and 32, and Lucide removed.
+- Operator decisions: custom marks stay (`VidshotIcon`, `TimeTurnerIcon`, `Quill`). The 17 weak matches get the nearest Phosphor glyph plus a small composed badge. System-owned art stays. Stored SF names translate on read with an SF fallback and are never rewritten. Architecture follows the 107 tiered hybrid with `components.json` registration and five-heading README entries.
+- Defaults taken, pending operator: the inventory was regenerated on the q095 clone at `7cdc8ff2`. The pinned subset holds all three weights for all 200 names. The badge is a 54 percent second glyph at the lower trailing corner of an 84 percent main glyph. Sizes map by old SF point size to the four glyph tokens with 20 to 22 at line weight and 24 and up at display weight. The 19 new SF names map to `tree-structure`, `pipe-wrench`, `gauge`, `trash` and the other nearest glyphs recorded in `mapping.tsv`. Menu bar choices use the translator at 18 points. The About notice path points at the bundled app resource licence and a second copy sits in the package licences. `MuesliGlyphImage` is an internal manifest helper. The `phosphor-icons` fork feature row uses `-` as its number. The `phosphor-icons` gallery is part of the full 215-picture render.
+<!-- /ANCHOR:decisions -->
+
+---
+
+<!-- ANCHOR:how-delivered -->
+## How Was Delivered
+
+The work followed the eight slices of `decision.md`. Code, tests, design system and docs sit in the first commit `272042a2`, the re-taken screenshots in the second, and this record with the packet closure in the third. The build, two gates, check-set and done-check logs live in the packet `scratch/` folder, which is git-ignored.
+<!-- /ANCHOR:how-delivered -->
+
+---
+
+<!-- ANCHOR:verification -->
+## Verification
+
+- `PhosphorIconTests` (7 tests) and the new `UIPolishConventionTests.glyphsUsePhosphorIcons` rule sit in `TEST_FILTERS`. `IconGeometryTests` in `ai-elements-swift` passed 25 tests with 0 failures, covering every name in each weight, the composed badges, the 600 manifest hashes and the name resolution.
+- Build: `scratch/build.log` at head `d8668616` (app tree `272042a2`), `ok` line for the staged app, `build exit=0`.
+- Gate 1: `scratch/gate1.log`, head `d8668616`, 3073 tests in 275 suites passed, `gate exit=0` (171 s).
+- Gate 2: `scratch/gate2.log`, head `d8668616`, 3073 tests in 275 suites passed, `gate exit=0` (51 s).
+- Against the q087 baseline of 3065 tests in 274 suites: plus 8 tests and 1 suite (`PhosphorIconTests` with 7 tests and the new `UIPolishConventionTests` rule), zero failures.
+- Spec validator `--strict`: `Errors: 0  Warnings: 0`, `RESULT: PASSED`.
+- Checkers at HEAD: catalog 279 entries, 1085 anchors, violations=1 (the one known `agent-terminal` finding), playbook 279 scenarios and 279 entries and violations=0, convention violations=0, README images PASS.
+- Renders: `scratch/render.log`, head `272042a2`, `SCREENSHOT-RENDER wrote 215 pictures`, `render exit=0` at the code commit. `check_set.py` with plain `python3`: `pngs=215 linked=215 missing_links=0 unlinked=0`, `contact_sheet_images=215 contact_sheet_missing=0`, `blank=0 floor=20.0 lowest=198.6 (screens/dark/16-dictations-empty.png)`, `RESULT: PASS` (`scratch/check-set.log`).
+- Done-check: `bash specs/system/010-app-fork-improvements/095-phosphor-icons/scripts/done-check.sh` at HEAD passes every automated leg and fails only the manual and VoiceOver rows in `scratch/manual.md`.
+<!-- /ANCHOR:verification -->
+
+---
+
+<!-- ANCHOR:limitations -->
+## Known Limitations
+
+- The manual and VoiceOver rows need the installed app when nothing is recording and are left for the operator.
+- The `phosphor-icons` component gallery is a static gallery rather than a per-glyph catalogue. The generated Icons table in `muesli-design-system.html` lists all 303 SF and Lucide rows.
+- An unknown stored SF Symbol name still draws the system symbol through the translator fallback, as designed, so a foreign imported template can show a raw SF Symbol without failing the convention guard.
+<!-- /ANCHOR:limitations -->

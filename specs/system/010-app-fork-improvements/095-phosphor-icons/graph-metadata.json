@@ -108,9 +108,9 @@
         "source": "derived"
       }
     ],
-    "causal_summary": "The app drew 1003 SF Symbol uses of 256 names across 104 files plus 49 Lucide vectors of 24 drawn names. The SF glyphs were sized by font modifiers, Lucide lived in its own generator, and stored SF names in meeting templates, chat skill icons and the menu_bar_icon setting had no translation layer.",
+    "causal_summary": "The app drew 1003 SF Symbol uses of 256 names across 104 Swift files plus 49 Lucide vectors of 24 drawn names",
     "created_at": "2026-12-18T02:45:00Z",
-    "last_save_at": "2026-12-18T02:45:00Z",
+    "last_save_at": "2026-12-18T03:40:00Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -122,6 +122,14 @@
       "implementation-summary.md",
       "research/inventory.md",
       "research/phosphor.md"
-    ]
+    ],
+    "source_fingerprint": "sha256:120c051fc0aa0c3f5726dc9f544b2e96c6df9ce3b8a8ba658cb782cf016b3dc5",
+    "source_doc_hashes": {
+      "spec.md": "sha256:03cdd63580cfb221c4decb69be793cc0e3db8bbb4aaa939b131685fa5168ee17",
+      "plan.md": "sha256:787e61393db6d55ee93829560d006e043f7afb73664df0329eb2a325fceb8389",
+      "tasks.md": "sha256:05c8d4817ca40bafdc0658beb83cba85b0a1289ad14f9763541cd5a09df1ff54",
+      "implementation-summary.md": "sha256:9285950ed0f9ceadbdc197b15173eb2f218fb61e5a1e89251da18ad77a606069"
+    },
+    "source_fingerprint_docset": 3
   }
 }
