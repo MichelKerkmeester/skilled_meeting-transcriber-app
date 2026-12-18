@@ -1,0 +1,18 @@
+{
+  "specFolder": "system/010-app-fork-improvements/113-loop-finish-all-open-and",
+  "description": "Phase 113: loop-finish-all-open-and",
+  "keywords": [
+    "phase",
+    "loop-finish-all-open-and"
+  ],
+  "lastUpdated": "2026-12-18T21:04:56.806Z",
+  "specId": "113",
+  "folderSlug": "loop-finish-all-open-and",
+  "parentChain": [
+    "system",
+    "010-app-fork-improvements"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "1"
+}

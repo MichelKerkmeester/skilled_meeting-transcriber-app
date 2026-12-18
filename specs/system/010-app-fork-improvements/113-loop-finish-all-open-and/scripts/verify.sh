@@ -1,0 +1,251 @@
+#!/bin/bash
+# Loop verify for the finish-all-open-work loop. Run from the integration checkout root.
+# Each mode exits nonzero when its evidence bar is unmet, so a loop row is verified only by
+# state on disk: landed commits, closed spec records, a strict validator pass and a gate log
+# bound to a head that contains the landed work. Where a check can be re-run cheaply from the
+# committed tree it is re-run here instead of trusted from a worker's log.
+set -u
+ROOT=$(git rev-parse --show-toplevel) || exit 2
+cd "$ROOT" || exit 2
+S=specs/system/010-app-fork-improvements
+LOOP=$S/113-loop-finish-all-open-and
+LOGS="$HOME/muesli-recovery/land/integ/logs"
+LANES="$HOME/muesli-recovery/lanes"
+LANDED_LOG="$HOME/muesli-recovery/land/landed.log"
+VALIDATE=.skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh
+BASE=2a15bfa9
+CLOSED_RE='^(done|closed|complete|superseded|implemented|researched|landed)'
+fail() { echo "FAIL $*"; exit 1; }
+
+# A packet id is "NNN" for a top-level packet or "NNN/MMM" for a child phase.
+folder() {
+  case "$1" in
+    */*) ls -d "$S/${1%%/*}"-*/"${1##*/}"-* 2>/dev/null | head -1 ;;
+    *) ls -d "$S/$1"-* 2>/dev/null | head -1 ;;
+  esac
+}
+status_of() { grep -m1 -E '^\| \*\*Status\*\*' "$1/spec.md" 2>/dev/null | sed 's/^| \*\*Status\*\* | //'; }
+
+# A packet counts as closed when its Status line starts with a closed word and strict validation passes.
+closed() {
+  local d; d=$(folder "$1"); [ -n "$d" ] || fail "packet $1 missing"
+  local st; st=$(status_of "$d")
+  echo "$st" | grep -qiE "$CLOSED_RE" || fail "packet $1 status not closed: ${st:0:80}"
+  bash "$VALIDATE" "$d" --strict 2>&1 | grep -q 'RESULT: PASSED' || fail "packet $1 strict validation"
+}
+
+# Newest commit on HEAD that carries the packet's Spec trailer. A child phase also accepts a
+# commit with the parent's trailer when that commit changes files inside the child folder.
+spec_commit() {
+  local d rel c; d=$(folder "$1"); [ -n "$d" ] || return 1; rel=${d#specs/}
+  c=$(git log -1 --format=%H --grep="^Spec: $rel\$" HEAD)
+  if [ -z "$c" ] && [ "${1#*/}" != "$1" ]; then
+    local p; p=$(folder "${1%%/*}"); p=${p#specs/}
+    c=$(git log -1 --format=%H --grep="^Spec: $p\$" HEAD -- "$d")
+  fi
+  [ -n "$c" ] && echo "$c"
+}
+
+landed() { [ -n "$(spec_commit "$1")" ] || fail "no commit with Spec trailer for $1"; }
+
+# Newest commit for the packet that changes files outside specs/. Records-only packets have
+# none, and their gate then binds no packet commit because the gate tests no record.
+code_commit() {
+  local d rel c; d=$(folder "$1"); [ -n "$d" ] || return 1; rel=${d#specs/}
+  local args=("--grep=^Spec: $rel\$")
+  [ "${1#*/}" != "$1" ] && { local p; p=$(folder "${1%%/*}"); args+=("--grep=^Spec: ${p#specs/}\$"); }
+  for c in $(git log --format=%H "${args[@]}" HEAD); do
+    git show --name-only --format= "$c" | grep -qv '^specs/' && { echo "$c"; return 0; }
+  done
+  return 0
+}
+
+# The integ gate log for the tag passed at a head that contains every named packet commit.
+# Arguments are packet ids or commit:<sha>. With exact=1 the gate head must be HEAD itself.
+gated() {
+  local tag="$1"; shift
+  local g="$LOGS/gate-$tag.log" b="$LOGS/build-$tag.log"
+  [ -s "$g" ] && [ -s "$b" ] || fail "no integ build and gate log for $tag"
+  grep -q 'build exit=0' "$b" || fail "build $tag did not pass"
+  grep -q 'gate exit=0' "$g" || fail "gate $tag did not pass"
+  local h; h=$(head -1 "$b" | sed -E 's/^head=([0-9a-f]+).*/\1/')
+  git merge-base --is-ancestor "$h" HEAD || fail "gate head $h is not on HEAD"
+  if [ "${exact:-0}" = 1 ]; then
+    [ "$(git rev-parse "$h")" = "$(git rev-parse HEAD)" ] || fail "gate $tag ran at $h, not at HEAD"
+  fi
+  for n in "$@"; do
+    local c
+    case "$n" in
+      commit:*) c=${n#commit:} ;;
+      *) c=$(code_commit "$n"); [ -n "$c" ] || continue ;;
+    esac
+    git merge-base --is-ancestor "$c" "$h" || fail "gate $tag head $h does not contain $n"
+  done
+}
+
+land() { local tag="$1"; shift; for n in "$@"; do landed "$n"; closed "$n"; done; gated "$tag" "$@"; echo "OK $tag"; }
+
+# The Veil port plan in 086's spec names ten ordered packets, 097 to 106.
+VEIL="097 098 099 100 101 102 103 104 105 106"
+
+# Review summaries carry one REVIEWED-HEAD line, one COUNTS line and one FINDING line per P0 and P1.
+review_ok() {
+  local f="$1"
+  [ -s "$f" ] || fail "review summary $f missing"
+  local rh; rh=$(grep -m1 -E '^REVIEWED-HEAD [0-9a-f]{40}$' "$f" | cut -d' ' -f2)
+  [ -n "$rh" ] || fail "review summary lacks REVIEWED-HEAD"
+  git merge-base --is-ancestor "$rh" HEAD || fail "reviewed head $rh is not on HEAD"
+  local cl; cl=$(grep -m1 -E '^COUNTS P0=[0-9]+ P1=[0-9]+ P2=[0-9]+$' "$f") || fail "review summary lacks COUNTS line"
+  local p0 p1; p0=$(echo "$cl" | sed -E 's/.*P0=([0-9]+).*/\1/'); p1=$(echo "$cl" | sed -E 's/.*P1=([0-9]+).*/\1/')
+  local nf; nf=$(grep -cE '^FINDING [^ ]+ P[01] (confirmed|unconfirmed) [^ ]+:[0-9]+$' "$f")
+  [ "$nf" -eq $((p0 + p1)) ] || fail "review summary has $nf FINDING lines for P0=$p0 P1=$p1"
+  echo "$rh"
+}
+
+# Every P0 and P1 the review summary lists is in the ledger and is either fixed by a commit made
+# after the reviewed head that names the finding and changes files, or rejected with a path:line
+# that exists on HEAD. The gate for the pass must contain every fix commit.
+fix_pass() {
+  local n="$1" summary="$2"
+  local rh; rh=$(review_ok "$summary") || { echo "$rh"; exit 1; }
+  local f="$LOOP/scratch/review-$n-findings.json"
+  [ -s "$f" ] || fail "findings ledger $f missing"
+  local commits
+  commits=$(python3 - "$f" "$summary" "$rh" <<'PY'
+import json, re, subprocess, sys, os
+ledger, summary, rh = sys.argv[1:4]
+d = json.load(open(ledger))
+items = {i.get("id"): i for i in (d["findings"] if isinstance(d, dict) else d)}
+want = [m.group(1) for m in re.finditer(r"^FINDING (\S+) P[01] ", open(summary).read(), re.M)]
+bad, fix = [], []
+def git(*a): return subprocess.run(["git", *a], capture_output=True, text=True)
+for fid in want:
+    i = items.get(fid)
+    if not i: bad.append(f"{fid}:missing"); continue
+    st, c = i.get("status"), i.get("commit") or ""
+    if st == "fixed":
+        if not c or git("merge-base", "--is-ancestor", c, "HEAD").returncode: bad.append(f"{fid}:commit-not-on-HEAD"); continue
+        if git("merge-base", "--is-ancestor", c, rh).returncode == 0: bad.append(f"{fid}:commit-predates-review"); continue
+        if fid not in git("log", "-1", "--format=%B", c).stdout: bad.append(f"{fid}:commit-does-not-name-finding"); continue
+        if not git("show", "--name-only", "--format=", c).stdout.strip(): bad.append(f"{fid}:empty-commit"); continue
+        fix.append(c)
+    elif st == "rejected":
+        m = re.search(r"([\w./-]+):(\d+)", i.get("evidence") or "")
+        if not m: bad.append(f"{fid}:rejection-without-path-line"); continue
+        blob = git("show", f"HEAD:{m.group(1)}")
+        if blob.returncode or int(m.group(2)) > len(blob.stdout.splitlines()): bad.append(f"{fid}:rejection-cites-missing-line"); continue
+    else:
+        bad.append(f"{fid}:status-{st}")
+if bad: print("FAIL ledger:", " ".join(bad)); sys.exit(1)
+print(" ".join(sorted(set(fix))))
+PY
+) || { echo "$commits"; exit 1; }
+  local args=(); for c in $commits; do args+=("commit:$c"); done
+  gated "afterfix$n" "${args[@]+"${args[@]}"}"
+  echo "OK fix-review-$n"
+}
+
+case "${1:-}" in
+  land-112)  land after112 112 ;;
+  land-recA) land afterrecA 004 008 010 012 016 017 018 019 020 ;;
+  land-recB) land afterrecB 023 024 025 026 029 036 047 049 050 051 055 ;;
+  land-recC) land afterrecC 005 006 007 009 057 058 062 063 076 084 085 ;;
+  land-recD)
+    # The operator's 2026-12-18 decisions: 052 superseded by 089, 059 superseded, 080 closed
+    # without a history rewrite.
+    grep -q 'operator: 052 close superseded by 089; 059 close superseded' "$LANDED_LOG" || fail "operator decision record missing from landed.log"
+    echo "$(status_of "$(folder 052)")" | grep -qiE '^superseded.*089' || fail "052 not recorded as superseded by 089"
+    echo "$(status_of "$(folder 059)")" | grep -qiE '^superseded' || fail "059 not recorded as superseded"
+    s80=$(status_of "$(folder 080)")
+    echo "$s80" | grep -qiE '^(closed|done|complete)' || fail "080 not closed"
+    echo "$s80" | grep -qiE 'rewrite (waits|pending|planned)' && fail "080 still waits on a rewrite"
+    land afterrecD 052 059 080 ;;
+  land-fixA) land afterfixA 001 002 003 011 031 032 ;;
+  land-fixB) land afterfixB 053 056 ;;
+  land-t030) closed 030/001; land aftert030 030/002 030/003; closed 030 ;;
+  land-p096) land afterp096 096 ;;
+  land-records)
+    # Packets built and landed before this loop whose Status lines still name their build branch.
+    land after112 087 088 089 090 091 092 093 094 095 107 108 109 ;;
+  land-110)  land after110 110 ;;
+  land-111)  land after111 111 ;;
+  land-c061) closed 061/001; land afterc061 061/002 061/003 061/004 061/005 061/006; closed 061 ;;
+  land-s075)
+    land afters075 075
+    K="$LANES/s075/skilled"
+    [ -z "$(git -C "$K" status --porcelain)" ] || fail "Skilled scratch clone has uncommitted changes"
+    [ "$(git -C "$K" rev-list --count origin/main..s075)" -ge 1 ] || fail "no Track A commit on s075 beyond origin/main"
+    git -C "$K" diff --name-only origin/main...s075 | grep -q 'verify_swift_conventions\.py$' \
+      || fail "Track A checker verify_swift_conventions.py not committed on s075" ;;
+  land-l077) land afterl077 077 ;;
+  land-r086)
+    landed 086; closed 086
+    [ -s "$(folder 086)/research/research.md" ] || fail "086 research.md missing"
+    for n in $VEIL; do d=$(folder "$n"); [ -n "$d" ] && [ -s "$d/spec.md" ] || fail "Veil port packet $n not scaffolded"; done
+    echo "OK land-r086" ;;
+  build-110) [ -s "$LANES/b110-summary.md" ] && [ -n "$(git -C "$LANES/b110/src" log --format=%H --grep='^Spec: system/010-app-fork-improvements/110-' 2>/dev/null)" ] || fail "110 lane has no summary or commits" ;;
+  build-111) [ -s "$LANES/b111-summary.md" ] && [ -n "$(git -C "$LANES/b111/src" log --format=%H --grep='^Spec: system/010-app-fork-improvements/111-' 2>/dev/null)" ] || fail "111 lane has no summary or commits" ;;
+  build-veil)
+    [ -s "$LANES/veil-summary.md" ] || fail "Veil port lane summary missing"
+    for n in $VEIL; do grep -q "$n-" "$LANES/veil-summary.md" || fail "Veil summary does not report packet $n"; done ;;
+  land-veil)
+    # A port packet the plan marks droppable may close as superseded and then needs no code commit.
+    built=""
+    for n in $VEIL; do
+      closed "$n"
+      echo "$(status_of "$(folder "$n")")" | grep -qiE '^superseded' && continue
+      landed "$n"; built="$built $n"
+    done
+    gated afterveil $built; echo "OK land-veil" ;;
+  review-1) out=$(review_ok "$HOME/muesli-recovery/builds/dr1-summary.md") || { echo "$out"; exit 1; }; echo "OK review-1" ;;
+  review-2)
+    rh=$(review_ok "$LOOP/scratch/review-2-summary.md") || { echo "$rh"; exit 1; }
+    h1=$(head -1 "$LOGS/build-afterfix1.log" 2>/dev/null | sed -E 's/^head=([0-9a-f]+).*/\1/')
+    [ -n "$h1" ] && git merge-base --is-ancestor "$h1" "$rh" || fail "review 2 did not review a head containing the fix-review-1 gate head"
+    echo "OK review-2" ;;
+  fix-review-1) fix_pass 1 "$HOME/muesli-recovery/builds/dr1-summary.md" ;;
+  fix-review-2) fix_pass 2 "$LOOP/scratch/review-2-summary.md" ;;
+  final-head)
+    [ -z "$(git status --porcelain --untracked-files=no)" ] || fail "integration tree has uncommitted changes"
+    full=$(git rev-parse HEAD); h=$(git rev-parse --short HEAD)
+    # Re-run the cheap checks from the committed tree.
+    conv=$(python3 -I -B app/fork/conversion/convention_check.py app 2>&1 | tail -1)
+    [ "$conv" = "violations=0" ] || fail "convention check: $conv"
+    cat_out=$(python3 -I -B app/fork/conversion/check_catalog_anchors.py --catalog app/feature-catalog --root app --features app/fork/features.tsv 2>&1 | tail -1)
+    echo "$cat_out" | grep -qE 'violations=0$' || fail "catalog anchors: $cat_out"
+    play=$(python3 -I -B app/fork/conversion/check_playbook_scenarios.py --playbook app/manual-testing-playbook --catalog app/feature-catalog 2>&1 | tail -1)
+    echo "$play" | grep -qE 'violations=0$' || fail "playbook scenarios: $play"
+    readme=$(python3 -I -B app/fork/conversion/check_readme_images.py --root . 2>&1 | tail -1)
+    [ "$readme" = "RESULT: PASS" ] || fail "README images: $readme"
+    lic=$(bash scripts/check_licenses.sh 2>&1)
+    echo "$lic" | grep -qx 'missing=0' && echo "$lic" | grep -qx 'notices=complete' || fail "check_licenses: $(echo "$lic" | tail -2 | tr '\n' ' ')"
+    mit=$(git grep -l 'SPDX-License-Identifier: MIT' HEAD -- ':!specs' | sed 's/^HEAD://' | sort | tr '\n' ' ')
+    [ "$mit" = "app/fork/conversion/test_convention_check.py app/muesli-native/sources/muesli-llm/llm.swift app/muesli-native/sources/muesli-native-app/whisper-preview-segment-seeker.swift " ] || fail "first-party files still carry MIT headers: $mit"
+    T="$HOME/muesli-recovery/private-terms/terms.txt"; [ -s "$T" ] || fail "private term list missing"
+    strong=$(mktemp); grep -v -E '^(Data|Alex|George|Side|Follow up|Quest|Mich[e]l)$' "$T" > "$strong"
+    hits=$(git grep -I -F -w -l -f "$strong" HEAD 2>/dev/null | wc -l | tr -d ' '); rm -f "$strong"
+    [ "$hits" = 0 ] || fail "private term scan: $hits files"
+    company=$(printf '%s%s' bar ter)
+    [ "$(git grep -I -i -F -l "$company" HEAD 2>/dev/null | wc -l | tr -d ' ')" = 0 ] || fail "private term scan: company name present"
+    # Recursive strict validation of the whole track. It runs past the default verify
+    # timeout, so this item is recorded with LOOP_VERIFY_TIMEOUT_MS raised.
+    bash "$VALIDATE" "$S" --recursive --strict 2>&1 | tail -3 | grep -q 'RESULT: PASSED' || fail "recursive strict validation of $S"
+    # Done-checks and re-rendered screenshots need build logs this script cannot rebuild in
+    # time, so their sweep log must be bound to the exact head and carry both markers.
+    f="$LOGS/final-$h.log"; [ -s "$f" ] || fail "no final-head log for $h"
+    head -1 "$f" | grep -qx "head=$full" || fail "final-head log is not bound to $full"
+    for k in 'done-checks only-manual-fails' 'renders check_set RESULT: PASS'; do
+      grep -qF "$k" "$f" || fail "final-head log lacks: $k"
+    done
+    exact=1 gated "final$h"
+    open=$(for d in "$S"/[0-9][0-9][0-9]-*/ "$S"/[0-9][0-9][0-9]-*/[0-9][0-9][0-9]-*/; do
+      [[ "$d" == "$LOOP"/* ]] && continue
+      [ -f "$d/spec.md" ] || continue
+      status_of "$d" | grep -qiE "$CLOSED_RE" || echo "${d#$S/}"
+    done)
+    [ -z "$open" ] || fail "packets still open: $(echo $open)"
+    echo "OK final-head $h" ;;
+  install)
+    h=$(git rev-parse --short HEAD); grep -q "installed head=$h ok" "$HOME/muesli-recovery/land/install-final.log" 2>/dev/null || fail "installed app is not head $h" ;;
+  *) echo "usage: verify.sh <item>"; exit 64 ;;
+esac

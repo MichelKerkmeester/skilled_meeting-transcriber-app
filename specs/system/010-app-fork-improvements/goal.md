@@ -37,7 +37,7 @@ _memory:
 
 ## 1. DURABLE DIRECTIVE
 
-**Objective:** Land the UI redesign wave, packets 087 to 095 with the 107 scaffold and its 110 follow-up and the 109 responsive sidebar, in the fresh-history public repo and the AI Systems mirror, each passing its done check.
+**Objective:** Finish every open and planned packet of the fork through the loop in phase 113: the audit lanes, the 112 merged browser, 110, 111, 096, the 061 component library, 075 and 077, the 086 Veil research and its port phases, two review and fix passes with no open P0 or P1 finding, and a final head that builds, gates, validates recursively and is installed, each packet passing its done check.
 
 ### Decisions
 
@@ -49,9 +49,9 @@ Frozen choices. Changing one is an amendment.
 | D4 | A research claim the source does not confirm is a test or note, never a patch |
 | D6 | Phases 013 to 028 change comments, labels, file and folder names, paths and docs only. License text stays |
 | D7 | Upstream Muesli is an ideas source only and is never repinned |
-| D8 | Open questions take the packet's recommended default. The loop stops for the operator on one-way steps: the 080 history option, the bundle ID change, repo and folder renames and any deletion of user data |
-| D9 | An item lands in full: commit, public push, AI Systems mirror and push, and a hidden install after the no-recording check |
-| D10 | UI packets: DeepSeek V4.1 Flash 1214 max on opencode-go builds the first version, then GPT-6.3 Astra medium on Codex refines, reviews and improves it. When Astra's usage runs out, Opus medium takes that role, and Astra takes it back once usage returns. A fresh Opus medium session then reviews each refinement and refines again where needed. The refined version always lands. Go runs on the proton account (pool go-a) while the Barter key is at its monthly limit. Non-UI work stays DeepSeek. The orchestrator verifies, gates and lands |
+| D8 | Open questions take the packet's recommended default, recorded as default pending operator. The loop never stops to ask. The 080 history option is decided (no rewrite). Pushes and any deletion of user data still wait for the operator |
+| D9 | An item lands in full in the integration branch: verified clone, landed commits, closed records, strict validation and a gated head. Installs run without asking while no meeting is recording. The public push and the AI Systems mirror follow at the final head on a fresh operator yes |
+| D10 | Workers are DeepSeek V4.1 Flash max through cli-opencode on opencode-go (pool go-a, then go-b) and Mistral 5 Flash max through cli-mistral-vibe (pools vibe-a, vibe-b), run in parallel lanes, each in its own clone. The orchestrator verifies, gates and lands one lane at a time |
 | D12 | The public repo has fresh history from `6ebeae9`. Packets land as new commits after a privacy scrub. No real names, meeting titles or Barter text in tracked files. Apache 2.0 |
 
 <!-- /ANCHOR:directive -->
@@ -81,6 +81,8 @@ phase and binds as if written here.
 | 108 | 108-public-repo-scrub-and-apache-license/goal.md |
 | 109 | 109-responsive-sidebar-overlay/goal.md |
 | 110 | 110-design-system-conformance/goal.md |
+| 112 | 112-merged-meetings-browser/goal.md |
+| 113 | 113-loop-finish-all-open-and/goal.md |
 
 **Precedence.** Decisions above outrank child detail. Child detail outranks any
 summary of it. Name a conflict, never resolve it silently.

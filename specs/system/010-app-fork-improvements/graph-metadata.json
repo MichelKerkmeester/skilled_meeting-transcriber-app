@@ -92,7 +92,20 @@
     "system/010-app-fork-improvements/085-gate-test-diet",
     "system/010-app-fork-improvements/108-public-repo-scrub-and-apache-license",
     "system/010-app-fork-improvements/109-responsive-sidebar-overlay",
-    "system/010-app-fork-improvements/087-finder-folder-browser"
+    "system/010-app-fork-improvements/087-finder-folder-browser",
+    "system/010-app-fork-improvements/086-veil-feature-port",
+    "system/010-app-fork-improvements/088-dictionary-inline-fields",
+    "system/010-app-fork-improvements/089-people-inline-fields",
+    "system/010-app-fork-improvements/090-templates-page-refinement",
+    "system/010-app-fork-improvements/091-chat-settings-and-model-selector",
+    "system/010-app-fork-improvements/092-chat-skills-menu",
+    "system/010-app-fork-improvements/093-settings-modal",
+    "system/010-app-fork-improvements/094-stop-and-discard-recording",
+    "system/010-app-fork-improvements/095-phosphor-icons",
+    "system/010-app-fork-improvements/096-xcode-swiftui-previews",
+    "system/010-app-fork-improvements/107-component-library-reference",
+    "system/010-app-fork-improvements/112-merged-meetings-browser",
+    "system/010-app-fork-improvements/113-loop-finish-all-open-and"
   ],
   "manual": {
     "depends_on": [],
@@ -139,8 +152,7 @@
       "app/changelog/v0.1.1.0.md",
       ".skilled/skills/sk-code/shared/references/universal/code-quality-standards.md",
       ".skilled/skills/sk-doc/sk-create-feature-catalog/SKILL.md",
-      ".skilled/skills/sk-doc/sk-create-manual-testing-playbook/SKILL.md",
-      "scripts/loop-done.sh"
+      ".skilled/skills/sk-doc/sk-create-manual-testing-playbook/SKILL.md"
     ],
     "entities": [
       {
@@ -222,12 +234,6 @@
         "source": "derived"
       },
       {
-        "name": "loop-done.sh",
-        "kind": "script",
-        "path": "scripts/loop-done.sh",
-        "source": "derived"
-      },
-      {
         "name": "Feature Specification",
         "kind": "proper_noun",
         "path": "spec.md",
@@ -276,13 +282,19 @@
         "source": "derived"
       },
       {
-        "name": "cli-opencode",
+        "name": "When Astra",
+        "kind": "proper_noun",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "the",
         "kind": "key_phrase",
         "path": "goal.md",
         "source": "derived"
       },
       {
-        "name": "its",
+        "name": "gates",
         "kind": "key_phrase",
         "path": "goal.md",
         "source": "derived"
@@ -290,7 +302,7 @@
     ],
     "causal_summary": "The app research in packet 009 ranked 15 improvements to the Muesli macOS app and named three more: speaker labeling, words split mid-transcript and meeting chat's hidden excerpt cap with English-only stop words",
     "created_at": "2026-12-05T11:11:18Z",
-    "last_save_at": "2026-12-18T08:58:53.568Z",
+    "last_save_at": "2026-12-18T21:04:57.101Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -298,10 +310,10 @@
       "goal.md",
       "decision-record.md"
     ],
-    "source_fingerprint": "sha256:b2b69ae421abcf477b5bc0ba347b7e2464a3189c6a2558f7af4e8876bb47455a",
+    "source_fingerprint": "sha256:be5162b387040ba659f34a9d5dd5076549517afb84955f939918a8fadf170f71",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "bc1d466251c1701ae999d116da00a5154e032032e829654418793bf48cb31708",
+      "spec.md": "5b8b056e089cc60f66f16cfda127e607dffdea4515410180a60a36d513e170e4",
       "decision-record.md": "2617780332d8964431f00cc9c04687f452e689d16bd8f0cdc98abbc569f8f9d2"
     },
     "last_active_child_id": "system/010-app-fork-improvements/087-finder-folder-browser",

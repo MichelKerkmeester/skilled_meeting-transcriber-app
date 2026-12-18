@@ -278,6 +278,7 @@ This table is the audit trail across all phases. Each child's `plan.md` and `tas
 | 83 | 083-meeting-templates-page/ | The dedicated Templates page under Library, structured output skeletons with validated placeholders, versioned v2 template export and import, and the nullable `selected_template_skeleton` snapshot column, with read-only starters and custom templates that duplicate, reorder, delete, set default, preview, export and import | Done: `0198e971`. The build, the screenshot render and both gate runs at the landed commit are run by the orchestrator on the closing records commit. Hidden install deferred to the operator. Manual checks in the running app deferred to the operator A fresh UI review on 2026-12-17 was fixed in `b5bf94c9` and integration fix `20a57328`, recorded under UI review fixes in `implementation-summary.md`. |
 | 84 | 084-sidebar-shortcut-renumber/ | The sidebar keys Command-1 to Command-9 count the rows from the top in the saved order, and the View menu renumbers when a drag saves a new order. Operator request 2026-12-16 | In progress |
 | 85 | 085-gate-test-diet/ | The fork gate's four flaky tests get deterministic fixes, the VAD suite gets an injected clock and timer, the speaker suite gets the capturing notification fake, the overengineered checks go and the build cache is per source tree. Operator decision 2026-12-16, lands before q074 moves the test files | Planned. Docs authored, code not started |
+| 113 | 113-loop-finish-all-open-and/ | The finish loop that lands every open lane, packets 110 and 111, the Veil port and two review and fix passes onto the integration branch, verified per item by its verify script | In progress |
 
 ### Phase Transition Rules
 
@@ -332,6 +333,7 @@ This table is the audit trail across all phases. Each child's `plan.md` and `tas
 | 036-merge-and-land | 037-screenshot-reference | [Criteria TBD] | [Verification TBD] |
 | 083-meeting-templates-page | 084-sidebar-shortcut-renumber | None: 084 is an operator bug fix outside the Wednesday queue order | `validate.sh --strict` on `084-sidebar-shortcut-renumber` printing `RESULT: PASSED`, the sidebar suites green and the gate passing twice |
 | 084-sidebar-shortcut-renumber | 085-gate-test-diet | None: 085 is an operator decision of 2026-12-16 outside the Wednesday queue order and lands before q074 moves the test files | `validate.sh --strict` on `085-gate-test-diet` printing `RESULT: PASSED`, the four flaky suites green, two full gate runs passing at normal priority, `bash scripts/fork.sh build` printing `ok` and the hidden install passing after the no-recording check |
+| 112-merged-meetings-browser | 113-loop-finish-all-open-and | 112 landed on the integration branch | `verify.sh land-112` in the 113 packet printing `OK after112` |
 <!-- /ANCHOR:phase-map -->
 
 ---
