@@ -822,14 +822,17 @@ struct OnboardingView: View {
                 .font(MuesliTheme.caption())
                 .foregroundStyle(MuesliTheme.textSecondary)
 
-            FixedWidthPopUp(
-                selection: selectedCohereLanguage.label,
-                options: CohereTranscribeLanguage.allCases.map(\.label)
-            ) { label in
-                guard let language = CohereTranscribeLanguage.allCases.first(where: { $0.label == label }) else { return }
-                selectedCohereLanguage = language
-            }
-            .frame(height: rem(24))
+            MuesliPopUpButton(
+                itemID: "onboarding-cohere-language", label: "Cohere language",
+                choices: CohereTranscribeLanguage.allCases.map { language in
+                    MuesliAction(id: language.label, title: language.label, symbol: "globe")
+                },
+                selectedIndex: CohereTranscribeLanguage.allCases.firstIndex(of: selectedCohereLanguage),
+                onSelect: { index in
+                    guard CohereTranscribeLanguage.allCases.indices.contains(index) else { return }
+                    selectedCohereLanguage = CohereTranscribeLanguage.allCases[index]
+                }
+            )
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(MuesliTheme.spacing12)

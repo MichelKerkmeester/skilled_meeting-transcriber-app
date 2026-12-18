@@ -71,28 +71,26 @@ struct MuesliSettingControl: View {
                     .frame(height: rem(24))
                 } else {
                     let selected = state.choices.first { $0.id == state.current }?.label ?? state.current
-                    // Preserve custom/current values without manufacturing a selectable option.
+                    // Preserve custom or current values as a disabled first row, never as a choice.
                     let hasCurrent = state.choices.contains { $0.id == state.current }
                     let placeholder = selected.isEmpty ? "Choose an option…" : selected
-                    let labels = (hasCurrent ? [] : [placeholder]) + state.choices.map(\.label)
-                    FixedWidthPopUp(selection: hasCurrent ? selected : placeholder, options: labels,
-                        disabledOptions: Set(state.choices.filter {
-                            state.unavailable[$0.id] != nil
-                                && !(onShortcutCapture != nil && setting.shortcutCapturePreparation($0.id) != nil)
-                        }.map(\.label))
-                            .union(hasCurrent ? [] : [placeholder]), onSelectIndex: { index in
-                            let choiceIndex = index - (hasCurrent ? 0 : 1)
-                            guard state.choices.indices.contains(choiceIndex) else { return }
-                            let value = state.choices[choiceIndex].id
-                            if let target = setting.shortcutCapturePreparation(value), let onShortcutCapture {
-                                onShortcutCapture(target, value)
-                            } else {
-                                apply(value)
-                            }
-                        })
-                        .frame(height: rem(24))
-                        .accessibilityLabel(state.label)
-                        .disabled(state.choices.isEmpty)
+                    let choices = popUpChoices(setting: setting, state: state, hasCurrent: hasCurrent, placeholder: placeholder)
+                    let offset = hasCurrent ? 0 : 1
+                    let selectedIndex = hasCurrent
+                        ? state.choices.firstIndex(where: { $0.id == state.current })
+                        : 0
+                    MuesliPopUpButton(itemID: "setting-" + id, label: state.label, choices: choices,
+                                      selectedIndex: selectedIndex, isEnabled: !state.choices.isEmpty,
+                                      onSelect: { index in
+                        let choiceIndex = index - offset
+                        guard state.choices.indices.contains(choiceIndex) else { return }
+                        let value = state.choices[choiceIndex].id
+                        if let target = setting.shortcutCapturePreparation(value), let onShortcutCapture {
+                            onShortcutCapture(target, value)
+                        } else {
+                            apply(value)
+                        }
+                    })
                 }
             } else {
                 Text("Setting unavailable").foregroundStyle(MuesliTheme.textSecondary)
@@ -103,6 +101,22 @@ struct MuesliSettingControl: View {
             get: { errorMessage != nil }, set: { if !$0 { errorMessage = nil } })) {
                 Button("OK") { errorMessage = nil }
             } message: { Text(errorMessage ?? "") }
+    }
+
+    private func popUpChoices(setting: MuesliSetting, state: MuesliSetting.Snapshot,
+                              hasCurrent: Bool, placeholder: String) -> [MuesliAction] {
+        var choices: [MuesliAction] = []
+        if !hasCurrent {
+            choices.append(MuesliAction(id: "custom-current-" + id, title: placeholder, symbol: "pencil",
+                                        isEnabled: false))
+        }
+        for choice in state.choices {
+            let unavailable = state.unavailable[choice.id] != nil
+                && !(onShortcutCapture != nil && setting.shortcutCapturePreparation(choice.id) != nil)
+            choices.append(MuesliAction(id: choice.id, title: choice.label, symbol: "circle",
+                                        isEnabled: !unavailable))
+        }
+        return choices
     }
 
     private func filteredSnapshot(_ setting: MuesliSetting) -> MuesliSetting.Snapshot {

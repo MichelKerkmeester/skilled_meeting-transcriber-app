@@ -12,26 +12,14 @@ import Testing
 @Suite("Paste shortcut", .serialized)
 @MainActor
 struct PasteShortcutTests {
-    @Test("settings dropdowns keep the model width regardless of label or enabled state",
+    @Test("The custom settings pop-up keeps the caller's width regardless of label or enabled state",
           arguments: ["Romanized", "Automatic", "Automatic (⌘V)", "Bodhan Flex Lite"], [true, false])
-    func dropdownWidth(label: String, enabled: Bool) throws {
-        _ = NSApplication.shared
-        let host = NSHostingView(rootView:
-            FixedWidthPopUp(selection: label, options: [label], onChange: { _ in })
-                .frame(height: 24)
-                .disabled(!enabled)
-                .frame(width: 275)
-        )
-        host.frame = NSRect(x: 0, y: 0, width: 275, height: 24)
-        host.layoutSubtreeIfNeeded()
-        func popup(in view: NSView) -> NSPopUpButton? {
-            if let button = view as? NSPopUpButton { return button }
-            return view.subviews.lazy.compactMap { popup(in: $0) }.first
-        }
-        let button = try #require(popup(in: host))
-        #expect(button.frame.width == 275)
-        #expect(button.isEnabled == enabled)
-        #expect(button.titleOfSelectedItem == label)
+    func dropdownWidth(label: String, enabled: Bool) {
+        let choices = [MuesliAction(id: "option", title: label, symbol: "circle", isEnabled: enabled)]
+        #expect(MuesliMenuTriggerLayout.popUpWidth(choices: choices, width: 275) == 275)
+        let fitted = MuesliMenuTriggerLayout.popUpWidth(choices: choices, width: nil)
+        #expect(fitted >= 80)
+        #expect(MuesliMenuTriggerLayout.popUpWidth(choices: choices, width: nil) == fitted)
     }
 
     @Test("automatic resolves Command's mapping, not the unmodified/US key")

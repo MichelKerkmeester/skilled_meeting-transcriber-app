@@ -123,31 +123,35 @@ struct PasteShortcutControl: View {
     let appState: AppState
     @State private var recorder = PasteShortcutRecorder()
 
-    private var shortcutOptions: [String] {
-        var options = [PasteShortcut.automatic.displayLabel]
+    private var shortcutChoices: [MuesliAction] {
+        var choices = [MuesliAction(id: "paste-automatic", title: PasteShortcut.automatic.displayLabel, symbol: "keyboard")]
         if case .custom = appState.config.pasteShortcut {
-            options.append(appState.config.pasteShortcut.displayLabel)
+            choices.append(MuesliAction(id: "paste-custom-current", title: appState.config.pasteShortcut.displayLabel,
+                                        symbol: "keyboard"))
         }
-        options.append("Record custom shortcut…")
-        return options
+        choices.append(MuesliAction(id: "paste-record", title: "Record custom shortcut…", symbol: "record.circle"))
+        return choices
+    }
+
+    private var selectedShortcutIndex: Int {
+        if case .custom = appState.config.pasteShortcut { return 1 }
+        return 0
     }
 
     var body: some View {
         VStack(alignment: .trailing, spacing: rem(6)) {
-            FixedWidthPopUp(
-                selection: appState.config.pasteShortcut.displayLabel,
-                options: shortcutOptions
-            ) { option in
-                if option == PasteShortcut.automatic.displayLabel {
-                    recorder.cancel()
-                    controller.setSettingFromUI("paste_shortcut", value: "automatic")
-                } else if option == "Record custom shortcut…" {
-                    recorder.start(controller: controller)
+            MuesliPopUpButton(
+                itemID: "paste-shortcut", label: "Paste shortcut", choices: shortcutChoices,
+                selectedIndex: selectedShortcutIndex, isEnabled: !recorder.isRecording,
+                onSelect: { index in
+                    if index == 0 {
+                        recorder.cancel()
+                        controller.setSettingFromUI("paste_shortcut", value: "automatic")
+                    } else if index == shortcutChoices.count - 1 {
+                        recorder.start(controller: controller)
+                    }
                 }
-            }
-            .frame(height: rem(24))
-            .disabled(recorder.isRecording)
-            .accessibilityLabel("Paste shortcut")
+            )
             if recorder.isRecording {
                 Button("Cancel") { recorder.cancel() }
             }
