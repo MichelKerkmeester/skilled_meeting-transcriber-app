@@ -12,15 +12,15 @@ version: 1.0.0.0
 
 # Skilled Transcriber screen captures
 
-Head: df07900a1a64c1c172f367a4ff13a59325ec5627
+Head: 2c898f618aa8ef205bd28a38b7879950a183fa2e
 tree: that commit as committed, built in the test host, with nothing uncommitted beside these pictures
 app: Skilled Transcriber 0.1.1.0 (the fork), drawn in the test host at 100 percent zoom, 1x pixels
 installed: not this tree: Skilled Transcriber is not installed yet, and /Applications/Muesli.app is the old upstream-named build
-taken: 2026-12-18, one run from 07:18 to 07:18 UTC
+taken: 2026-12-18, one run from 08:29 to 08:29 UTC
 font: Inter, bundled with the app; Phosphor icons for glyphs
 window: skipped
 
-This set shows the tree named above, with the one Dark appearance styled from the Raycast Style Reference in `app/design-system/styles/`. That tree is not installed yet. It holds 176 screen states, each drawn with the window in the dark appearance, the only one Skilled Transcriber has. The [contact sheet](./contact-sheet.html) shows every published picture on one page, the screens and the components.
+This set shows the tree named above, with the one Dark appearance styled from the Raycast Style Reference in `app/design-system/styles/`. That tree is not installed yet. It holds 178 screen states, each drawn with the window in the dark appearance, the only one Skilled Transcriber has. The [contact sheet](./contact-sheet.html) shows every published picture on one page, the screens and the components.
 
 Every picture is drawn from code by the render suite `ScreenshotReferenceRenderTests`, in `app/muesli-native/tests/muesli-tests/screenshot-reference-render-tests.swift`. It hosts each view in a borderless window with the theme's appearance, over a temporary store and config seeded with invented meetings, people, dictations and dictionary words, and keeps the first render that repeats pixel for pixel. No window of the running app was captured, so no real meeting, person or setting appears. The suite refuses to run while the home folder is the real one, so a view that scans the home folder reads an empty temporary home instead. It is off in the normal gate and runs only with `MUESLI_SCREENSHOT_RENDER=1`.
 
@@ -220,6 +220,8 @@ A picture marked moving in the table never drew the same pixels twice in a row, 
 | context-menu-people | People list with a person row's anchored item menu on its merge page | 1225x800 | - | [dark](./dark/context-menu-people.png) |
 | context-menu-today | Today band with an upcoming card's anchored item menu open below it | 1225x800 | - | [dark](./dark/context-menu-today.png) |
 
+| 01s-sidebar-compact-rail-600 | Meetings list at a 600 point compact width: the sidebar starts as the 68 point icon rail and the detail keeps its room beside it | 600x760 | - | [dark](./dark/01s-sidebar-compact-rail-600.png) |
+| 01t-sidebar-compact-overlay-600 | Meetings list at a 600 point compact width with the sidebar opened as the overlay: the full 196 point sidebar on a raised surface with a shadow, a scrim over the detail and the detail width unchanged | 600x760 | - | [dark](./dark/01t-sidebar-compact-overlay-600.png) |
 ## Not captured
 
 | Surface | Reason |
