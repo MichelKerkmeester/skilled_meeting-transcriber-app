@@ -1,0 +1,209 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/086-veil-feature-port",
+  "spec_folder": "system/010-app-fork-improvements/086-veil-feature-port",
+  "parent_id": "system/010-app-fork-improvements",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "veil feature port",
+      "phase 86 veil feature port",
+      "port veil into skilled transcriber"
+    ],
+    "key_topics": [
+      "veil",
+      "feature",
+      "port",
+      "phase",
+      "skilled",
+      "transcriber",
+      "operator",
+      "request",
+      "verbatim",
+      "want",
+      "features",
+      "app"
+    ],
+    "importance_tier": "normal",
+    "status": "planned",
+    "key_files": [
+      "spec.md",
+      "research/research.md",
+      "app/design-system/styles/raycast/DESIGN.md",
+      "app/design-system/styles/mapping.md",
+      "specs/system/010-app-fork-improvements/086-veil-feature-port/research/iterations/iteration-005.md",
+      "app/scripts/Muesli.entitlements",
+      "app/scripts/MuesliLocalOnly.entitlements",
+      "references/code-conventions.md",
+      "research/iterations/iteration-001.md",
+      "research_archive/2026-12-17T11-35-47Z/iterations/iteration-001.md",
+      "research/iterations/iteration-005.md",
+      "research/resource-map.md",
+      "research/deep-research-state.jsonl",
+      "research/findings-registry.json",
+      "research/deep-research-dashboard.md"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "research.md",
+        "kind": "doc",
+        "path": "research/research.md",
+        "source": "derived"
+      },
+      {
+        "name": "DESIGN.md",
+        "kind": "doc",
+        "path": "app/design-system/styles/raycast/DESIGN.md",
+        "source": "derived"
+      },
+      {
+        "name": "mapping.md",
+        "kind": "doc",
+        "path": "app/design-system/styles/mapping.md",
+        "source": "derived"
+      },
+      {
+        "name": "iteration-005.md",
+        "kind": "doc",
+        "path": "specs/system/010-app-fork-improvements/086-veil-feature-port/research/iterations/iteration-005.md",
+        "source": "derived"
+      },
+      {
+        "name": "Muesli.entitlements",
+        "kind": "file",
+        "path": "app/scripts/Muesli.entitlements",
+        "source": "derived"
+      },
+      {
+        "name": "MuesliLocalOnly.entitlements",
+        "kind": "file",
+        "path": "app/scripts/MuesliLocalOnly.entitlements",
+        "source": "derived"
+      },
+      {
+        "name": "code-conventions.md",
+        "kind": "doc",
+        "path": "references/code-conventions.md",
+        "source": "derived"
+      },
+      {
+        "name": "iteration-001.md",
+        "kind": "doc",
+        "path": "research/iterations/iteration-001.md",
+        "source": "derived"
+      },
+      {
+        "name": "deep-research-state.jsonl",
+        "kind": "file",
+        "path": "research/deep-research-state.jsonl",
+        "source": "derived"
+      },
+      {
+        "name": "findings-registry.json",
+        "kind": "config",
+        "path": "research/findings-registry.json",
+        "source": "derived"
+      },
+      {
+        "name": "deep-research-dashboard.md",
+        "kind": "doc",
+        "path": "research/deep-research-dashboard.md",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Skilled Transcriber",
+        "kind": "proper_noun",
+        "path": "research/research.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement Operator",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Purpose Map",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Port Research",
+        "kind": "proper_noun",
+        "path": "research/research.md",
+        "source": "derived"
+      },
+      {
+        "name": "Mistral Vibe",
+        "kind": "proper_noun",
+        "path": "research/research.md",
+        "source": "derived"
+      },
+      {
+        "name": "Supported Claims",
+        "kind": "proper_noun",
+        "path": "research/research.md",
+        "source": "derived"
+      },
+      {
+        "name": "Question Status",
+        "kind": "proper_noun",
+        "path": "research/research.md",
+        "source": "derived"
+      },
+      {
+        "name": "Complete Veil",
+        "kind": "proper_noun",
+        "path": "research/research.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "Operator request, 2026-12-17, verbatim: \"I want to 1:1 port all it's features and ui/ux into our app but aligned with our design system, codebase, design.md, etc\"",
+    "created_at": "2026-12-17T12:08:19.130Z",
+    "last_save_at": "2026-12-17T12:08:19.130Z",
+    "save_lineage": "same_pass",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "research/research.md"
+    ],
+    "source_fingerprint": "sha256:a5d77e3c17e2f385fc53d38241c5c1869509b623af07ac933289b07cde31f147",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "6ead8b6455b768c352c890db80b51566a92832722433c8460e5e7e8f2eb660c4",
+      "research/research.md": "c4171100fa1ae6afdbc855f49d6b26ba9534a566c4d8bc33b504928e4c103004"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

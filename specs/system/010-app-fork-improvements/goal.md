@@ -11,9 +11,9 @@ contextType: "planning"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements"
-    last_updated_at: "2026-12-16T12:00:00Z"
+    last_updated_at: "2026-12-17T21:00:00Z"
     last_updated_by: "orchestrator"
-    recent_action: "Amended for the Wednesday queue loop over packets 061 to 083"
+    recent_action: "Amended for the UI wave: DeepSeek builds, Astra refines, fresh-history repo"
     next_safe_action: "Run the loop contract check, verify review and pin, then round one"
     blockers: []
     key_files: []
@@ -37,7 +37,7 @@ _memory:
 
 ## 1. DURABLE DIRECTIVE
 
-**Objective:** Work the Wednesday queue, packets 061 to 083, as one graph loop in the order `wednesday-queue.md` sets, until every item has landed in both repos and passes its done check.
+**Objective:** Land the UI redesign wave, packets 087 to 095 with the 107 scaffold and its 110 follow-up and the 109 responsive sidebar, in the fresh-history public repo and the AI Systems mirror, each passing its done check.
 
 ### Decisions
 
@@ -51,8 +51,8 @@ Frozen choices. Changing one is an amendment.
 | D7 | Upstream Muesli is an ideas source only and is never repinned |
 | D8 | Open questions take the packet's recommended default. The loop stops for the operator on one-way steps: the 080 history option, the bundle ID change, repo and folder renames and any deletion of user data |
 | D9 | An item lands in full: commit, public push, AI Systems mirror and push, and a hidden install after the no-recording check |
-| D10 | Every worker, visual UI included, is DeepSeek V4.1 Flash high or max via cli-opencode on opencode-go; cli-vibe only when go fails. No native Claude agents. The orchestrator builds, gates, checks and lands, and writes no worker change |
-| D11 | Loop: graph over the items in `loop.md`. Cap: at most 40 rounds. No-progress exit: stop at an item's failure cap or a one-way step and report open items as follow-ups |
+| D10 | UI packets: DeepSeek V4.1 Flash 1214 max on opencode-go builds the first version, then GPT-6.3 Astra medium on Codex refines, reviews and improves it. When Astra's usage runs out, Opus medium takes that role, and Astra takes it back once usage returns. A fresh Opus medium session then reviews each refinement and refines again where needed. The refined version always lands. Go runs on the proton account (pool go-a) while the Barter key is at its monthly limit. Non-UI work stays DeepSeek. The orchestrator verifies, gates and lands |
+| D12 | The public repo has fresh history from `6ebeae9`. Packets land as new commits after a privacy scrub. No real names, meeting titles or Barter text in tracked files. Apache 2.0 |
 
 <!-- /ANCHOR:directive -->
 
@@ -67,29 +67,20 @@ phase and binds as if written here.
 
 | Phase | Goal document |
 |-------|---------------|
-| 061 | 061-component-library/goal.md |
-| 062 | 062-capture-mode-switch/goal.md |
-| 063 | 063-transcript-bubbles/goal.md |
-| 064 | 064-meeting-now-overlay/goal.md |
-| 065 | 065-meetings-folders-navigation/goal.md |
-| 066 | 066-mic-bleed-transcript/goal.md |
-| 067 | 067-call-end-detection/goal.md |
-| 068 | 068-today-card-click-actions/goal.md |
-| 069 | 069-item-context-menus/goal.md |
-| 070 | 070-chat-popover-redesign/goal.md |
-| 071 | 071-models-list-row-fields/goal.md |
-| 072 | 072-app-docs-to-skill-references/goal.md |
-| 073 | 073-prerelease-version-renumber/goal.md |
-| 074 | 074-flatten-app-layout/goal.md |
-| 075 | 075-sk-code-alignment/goal.md |
-| 076 | 076-retire-upstream-repin/goal.md |
-| 077 | 077-sk-code-muesli-local-mode/goal.md |
-| 078 | 078-fork-rebrand-and-sponsor-removal/goal.md |
-| 079 | 079-public-release-and-licensing/goal.md |
-| 080 | 080-public-history-privacy-scan/goal.md |
-| 081 | 081-public-readme-and-docs-marketing/goal.md |
-| 082 | 082-today-finished-meetings-collapse/goal.md |
-| 083 | 083-meeting-templates-page/goal.md |
+| 087 | 087-finder-folder-browser/goal.md |
+| 088 | 088-dictionary-inline-fields/goal.md |
+| 089 | 089-people-inline-fields/goal.md |
+| 090 | 090-templates-page-refinement/goal.md |
+| 091 | 091-chat-settings-and-model-selector/goal.md |
+| 092 | 092-chat-skills-menu/goal.md |
+| 093 | 093-settings-modal/goal.md |
+| 094 | 094-stop-and-discard-recording/goal.md |
+| 095 | 095-phosphor-icons/goal.md |
+| 096 | 096-xcode-swiftui-previews/goal.md |
+| 107 | 107-component-library-reference/goal.md |
+| 108 | 108-public-repo-scrub-and-apache-license/goal.md |
+| 109 | 109-responsive-sidebar-overlay/goal.md |
+| 110 | 110-design-system-conformance/goal.md |
 
 **Precedence.** Decisions above outrank child detail. Child detail outranks any
 summary of it. Name a conflict, never resolve it silently.
@@ -103,8 +94,8 @@ summary of it. Name a conflict, never resolve it silently.
 
 ## 3. COMPLETION CRITERIA
 
-- [ ] `loop.cjs status` on this packet prints `"stop":"done"`
-- [ ] `scripts/loop-done.sh` exits 0 for every packet that `loop.md` names
+- [ ] Each bound packet's `scripts/done-check.sh` fails only manual or VoiceOver rows, on the landed head
+- [ ] The public repo main and the Barter mirror carry every bound packet, with gates rerun on the final head
 - [ ] Each item's `implementation-summary.md` records the `fork.sh build` ok line and two passing gate runs where app code changed, and the hidden install or its deferral
 - [ ] `validate.sh --recursive --strict` prints `RESULT: PASSED` for this packet
 <!-- /ANCHOR:completion -->
@@ -139,6 +130,7 @@ and findings belong here.
 | Goal amended for the Wednesday queue | Done | By hand on 2026-12-16 following the amend steps of `create-goal-auto.yaml`, on the runbook in `wednesday-queue.md` and the operator's answer `Bind 061-083 only`: new objective, D1, D2 and D5 removed, D7 to D11 added with the Loop row, 23 binding rows, four criteria. Child goals 061 to 083 authored the same day |
 | Loop verify reviews 3 to 6 | in progress | loop-state.jsonl verify_review rows: 16, 1, 9, 20 of 22 passed; q074 and q068 fixed by hand; review 7 running |
 | D10 amended | Done | By hand on 2026-12-16 on the operator's words "only use deepseek flash high or max through cli opencode with opencode go, fallback to cli vibe deepseek flash only when needed. And dont use claude agents natively", after the orchestrator rebased q059 itself. Opus medium is gone from D10, the loop.md executors, the wednesday-queue.md worker rule and the 083 goal. Child docs that still name Opus medium are outranked by D10 |
+| Goal amended for the UI wave | Done | By hand on 2026-12-17 on the operator's words "just let deepseek flash max 1214 design initial and let astra 6.3 medium refine, review and improve it" and "Save to goal", then "If astra usage ran out use opus medium as replacement" and "When usage is back swap again": new objective, D10 rewritten, D11 retired with the finished loop, D12 added for the fresh-history repo, binding rows 087 to 108, two criteria replaced. Earlier copy: ~/muesli-recovery/goal-010.before-20261217.md |
 
 ### Deviations and findings
 

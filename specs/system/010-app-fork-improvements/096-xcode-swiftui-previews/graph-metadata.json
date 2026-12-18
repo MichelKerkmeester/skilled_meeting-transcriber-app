@@ -1,0 +1,309 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/096-xcode-swiftui-previews",
+  "spec_folder": "system/010-app-fork-improvements/096-xcode-swiftui-previews",
+  "parent_id": "system/010-app-fork-improvements",
+  "children_ids": [],
+  "migrated": true,
+  "migration_source": "legacy",
+  "manual": {
+    "depends_on": [
+      {
+        "packet_id": "system/010-app-fork-improvements/087-finder-folder-browser",
+        "reason": "Rebuilds the Meetings page and edits the screenshot test fixture this phase moves.",
+        "source": "spec.md",
+        "spec_folder": "system/010-app-fork-improvements/087-finder-folder-browser",
+        "title": "finder-folder-browser"
+      },
+      {
+        "packet_id": "system/010-app-fork-improvements/088-dictionary-inline-fields",
+        "reason": "Rebuilds the Dictionary page this phase previews.",
+        "source": "spec.md",
+        "spec_folder": "system/010-app-fork-improvements/088-dictionary-inline-fields",
+        "title": "dictionary-inline-fields"
+      },
+      {
+        "packet_id": "system/010-app-fork-improvements/089-people-inline-fields",
+        "reason": "Rebuilds the People page this phase previews.",
+        "source": "spec.md",
+        "spec_folder": "system/010-app-fork-improvements/089-people-inline-fields",
+        "title": "people-inline-fields"
+      },
+      {
+        "packet_id": "system/010-app-fork-improvements/090-templates-page-refinement",
+        "reason": "Rebuilds the Templates page and its render state that the Templates preview uses.",
+        "source": "spec.md",
+        "spec_folder": "system/010-app-fork-improvements/090-templates-page-refinement",
+        "title": "templates-page-refinement"
+      },
+      {
+        "packet_id": "system/010-app-fork-improvements/091-chat-settings-and-model-selector",
+        "reason": "Changes the Chat header and dashboard-root-view.swift.",
+        "source": "spec.md",
+        "spec_folder": "system/010-app-fork-improvements/091-chat-settings-and-model-selector",
+        "title": "chat-settings-and-model-selector"
+      },
+      {
+        "packet_id": "system/010-app-fork-improvements/092-chat-skills-menu",
+        "reason": "Changes the Chat view this phase previews.",
+        "source": "spec.md",
+        "spec_folder": "system/010-app-fork-improvements/092-chat-skills-menu",
+        "title": "chat-skills-menu"
+      },
+      {
+        "packet_id": "system/010-app-fork-improvements/093-settings-modal",
+        "reason": "Moves Settings into a window and changes the sidebar and its tabs.",
+        "source": "spec.md",
+        "spec_folder": "system/010-app-fork-improvements/093-settings-modal",
+        "title": "settings-modal"
+      },
+      {
+        "packet_id": "system/010-app-fork-improvements/094-stop-and-discard-recording",
+        "reason": "Changes recording views. Sequenced so the fixture move sees the final fixture.",
+        "source": "spec.md",
+        "spec_folder": "system/010-app-fork-improvements/094-stop-and-discard-recording",
+        "title": "stop-and-discard-recording"
+      },
+      {
+        "packet_id": "system/010-app-fork-improvements/095-phosphor-icons",
+        "reason": "Restyles icons in every previewed view.",
+        "source": "spec.md",
+        "spec_folder": "system/010-app-fork-improvements/095-phosphor-icons",
+        "title": "phosphor-icons"
+      }
+    ],
+    "supersedes": [],
+    "related_to": [
+      {
+        "packet_id": "system/010-app-fork-improvements/037-screenshot-reference",
+        "reason": "Built the screenshot render tests whose fixture this phase shares with the previews.",
+        "source": "spec.md",
+        "spec_folder": "system/010-app-fork-improvements/037-screenshot-reference",
+        "title": "screenshot-reference"
+      },
+      {
+        "packet_id": "system/010-app-fork-improvements/083-meeting-templates-page",
+        "reason": "Built the Templates page and its render state hook that the Templates preview reuses.",
+        "source": "spec.md",
+        "spec_folder": "system/010-app-fork-improvements/083-meeting-templates-page",
+        "title": "meeting-templates-page"
+      }
+    ]
+  },
+  "derived": {
+    "trigger_phrases": [
+      "xcode swiftui previews",
+      "phase 96 xcode previews",
+      "swiftui preview fixture",
+      "shared sample library",
+      "preview in xcode canvas",
+      "xcode swiftui previews plan",
+      "phase 96 plan",
+      "xcode swiftui previews tasks",
+      "phase 96 tasks",
+      "xcode swiftui previews acceptance criteria",
+      "packet goal",
+      "durable directive"
+    ],
+    "key_topics": [
+      "xcode",
+      "swiftui",
+      "previews",
+      "phase",
+      "preview",
+      "fixture",
+      "shared",
+      "sample",
+      "library",
+      "canvas",
+      "plan",
+      "tasks"
+    ],
+    "importance_tier": "normal",
+    "status": "planned",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      "research/analysis.md",
+      "specs/system/010-app-fork-improvements/059-ui-ux-improvement-loop/scripts/gate.sh",
+      "app/muesli-native/Package.swift",
+      "references/user-guide.md",
+      "app/muesli-xcode/project.yml",
+      "app/muesli-native/tests/muesli-tests/screenshot-reference-render-tests.swift",
+      "scripts/fork.sh",
+      "app/CONTRIBUTING.md"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "goal.md",
+        "kind": "doc",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "analysis.md",
+        "kind": "doc",
+        "path": "research/analysis.md",
+        "source": "derived"
+      },
+      {
+        "name": "gate.sh",
+        "kind": "script",
+        "path": "specs/system/010-app-fork-improvements/059-ui-ux-improvement-loop/scripts/gate.sh",
+        "source": "derived"
+      },
+      {
+        "name": "Package.swift",
+        "kind": "file",
+        "path": "app/muesli-native/Package.swift",
+        "source": "derived"
+      },
+      {
+        "name": "user-guide.md",
+        "kind": "doc",
+        "path": "references/user-guide.md",
+        "source": "derived"
+      },
+      {
+        "name": "project.yml",
+        "kind": "config",
+        "path": "app/muesli-xcode/project.yml",
+        "source": "derived"
+      },
+      {
+        "name": "screenshot-reference-render-tests.swift",
+        "kind": "file",
+        "path": "app/muesli-native/tests/muesli-tests/screenshot-reference-render-tests.swift",
+        "source": "derived"
+      },
+      {
+        "name": "fork.sh",
+        "kind": "script",
+        "path": "scripts/fork.sh",
+        "source": "derived"
+      },
+      {
+        "name": "CONTRIBUTING.md",
+        "kind": "doc",
+        "path": "app/CONTRIBUTING.md",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase Context",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Scope Boundary",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Application Support",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Swift Testing",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Overview Move",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "The app target has no `#Preview` blocks, so Xcode's canvas has nothing to draw",
+    "created_at": "2026-12-17T12:00:00.000Z",
+    "last_save_at": "2026-12-17T11:36:59.491Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:f2247454dce75fb4acd2300abea7f8941e9c78c8218094893829e4c5efdde15e",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "e56b541f1213c2f30f27c96e1b88cffea5e45458bf0a09ec37721cee2c32c092",
+      "plan.md": "34238d98d34ad3aacc5bab060df45df9d85615476f77efa7ec885e5a6cda894e",
+      "tasks.md": "2d913dae6d5a128e971daf2e29b3f301ab8b5816738647aec56b79d6856fe55a",
+      "implementation-summary.md": "aeb22318825b2e4181b9f3613e435638cb62cb4a60338f98bad2172f1e0008c1"
+    },
+    "last_active_at": null
+  }
+}

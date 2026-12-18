@@ -1,0 +1,28 @@
+{
+  "specFolder": "system/010-app-fork-improvements/086-veil-feature-port",
+  "description": "Operator request, 2026-12-17, verbatim: \"I want to 1:1 port all it's features and ui/ux into our app but aligned with our design system, codebase",
+  "keywords": [
+    "operator",
+    "request",
+    "verbatim",
+    "want",
+    "port",
+    "features",
+    "app",
+    "aligned",
+    "design",
+    "system",
+    "codebase"
+  ],
+  "lastUpdated": "2026-12-17T12:08:19.130Z",
+  "specId": "086",
+  "folderSlug": "veil-feature-port",
+  "parentChain": [
+    "system",
+    "010-app-fork-improvements"
+  ],
+  "memorySequence": 1,
+  "memoryNameHistory": [
+    "17-12-26_13-08__deep-research-on-porting-veil-into-skilled.md"
+  ]
+}
