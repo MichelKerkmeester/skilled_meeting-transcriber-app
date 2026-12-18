@@ -12,15 +12,15 @@ version: 1.0.0.0
 
 # Skilled Transcriber screen captures
 
-Head: fb09324021def285a3483e91a978f241bbceeeea
+Head: 97ee3cc59da9ade00c52ca7d0e94759daf0e56b1
 tree: that commit as committed, built in the test host, with nothing uncommitted beside these pictures
 app: Skilled Transcriber 0.1.1.0 (the fork), drawn in the test host at 100 percent zoom, 1x pixels
 installed: not this tree: Skilled Transcriber is not installed yet, and /Applications/Muesli.app is the old upstream-named build
-taken: 2026-12-18, one run from 22:29 to 22:44 UTC, with 215 pictures kept from the earlier run where the new run differed only by antialiasing or the clock
+taken: 2026-12-18, one run from 22:09 to 22:09 UTC, drawing the 19l and 19m terminal pages and the 26f and 27b settings pages, with the other pictures kept from the earlier run
 font: Inter, bundled with the app; Phosphor icons for glyphs
 window: skipped
 
-This set shows the tree named above, with the one Dark appearance styled from the Raycast Style Reference in `app/design-system/styles/`. That tree is not installed yet. It holds 180 screen states, each drawn with the window in the dark appearance, the only one Skilled Transcriber has. The [contact sheet](./contact-sheet.html) shows every published picture on one page, the screens and the components.
+This set shows the tree named above, with the one Dark appearance styled from the Raycast Style Reference in `app/design-system/styles/`. That tree is not installed yet. It holds 182 screen states, each drawn with the window in the dark appearance, the only one Skilled Transcriber has. The [contact sheet](./contact-sheet.html) shows every published picture on one page, the screens and the components.
 
 Every picture is drawn from code by the render suite `ScreenshotReferenceRenderTests`, in `app/muesli-native/tests/muesli-tests/screenshot-reference-render-tests.swift`. It hosts each view in a borderless window with the theme's appearance, over a temporary store and config seeded with invented meetings, people, dictations and dictionary words, and keeps the first render that repeats pixel for pixel. No window of the running app was captured, so no real meeting, person or setting appears. The suite refuses to run while the home folder is the real one, so a view that scans the home folder reads an empty temporary home instead. It is off in the normal gate and runs only with `MUESLI_SCREENSHOT_RENDER=1`.
 
@@ -130,10 +130,12 @@ A picture marked moving in the table never drew the same pixels twice in a row, 
 | 19e-chat-model-picker | The chat window with the model picker open under the header's model chip: models grouped by provider with capability badges, the check on this chat's model and the key line | 720x620 | - | [dark](./dark/19e-chat-model-picker.png) |
 | 19f-chat-settings-docked | A wide chat window with the chat settings panel docked at its trailing edge: model, thinking, creativity, instructions, meeting context and tools | 1040x760 | - | [dark](./dark/19f-chat-settings-docked.png) |
 | 19g-chat-settings-overlay | The chat window at its default width with the chat settings panel over the conversation | 720x760 | - | [dark](./dark/19g-chat-settings-overlay.png) |
+| 19h-chat-answer-markdown | A chat answer that uses every markdown block, drawn by the shared block parser | 640x1751 | - | [dark](./dark/19h-chat-answer-markdown.png) |
 | 19i-chat-skills-menu | The chat window with the skills menu open under the header's sparkle: the first-run tip, skills grouped as From your history, Meeting templates and Yours with a description line each, and the preview of the highlighted skill | 720x760 | - | [dark](./dark/19i-chat-skills-menu.png) |
 | 19j-chat-skills-slash | The chat window with /sum typed in the composer: the same groups filtered on title and description, the hidden Hiring template found by the search and marked Hidden | 720x620 | - | [dark](./dark/19j-chat-skills-slash.png) |
 | 19k-chat-skills-manager | The Manage skills sheet: every skill grouped by source with its Show in menu box and drag handle, and the 1 to 1 template's detail with what it reads, where else it is used, its instructions and the actions a built-in allows | 760x600 | - | [dark](./dark/19k-chat-skills-manager.png) |
-| 19h-chat-answer-markdown | A chat answer that uses every markdown block, drawn by the shared block parser | 640x1751 | - | [dark](./dark/19h-chat-answer-markdown.png) |
+| 19l-chat-window-terminal | The chat window in Terminal mode: the agent folder setup under the permanent notice about where an agent's content goes | 720x760 | - | [dark](./dark/19l-chat-window-terminal.png) |
+| 19m-chat-window-terminal-private | The chat window in Terminal mode with private mode on: the disabled message naming private mode first, under the same permanent notice | 720x760 | - | [dark](./dark/19m-chat-window-terminal-private.png) |
 | 21-insights | Insights page | 1225x800 | - | [dark](./dark/21-insights.png) |
 | 21-insights-full | Insights page, the whole page | 1225x1790 | - | [dark](./dark/21-insights-full.png) |
 | 22-shortcuts | Shortcuts: search on top, every shortcut in one table grouped by area, the global ones with key-cap recorders and switches, the rest fixed | 940x640 | - | [dark](./dark/22-shortcuts.png) |
@@ -143,11 +145,11 @@ A picture marked moving in the table never drew the same pixels twice in a row, 
 | 22d-shortcuts-search | Shortcuts filtered by a search for "meeting" | 940x640 | - | [dark](./dark/22d-shortcuts-search.png) |
 | 23-about | Settings window, About tab | 940x640 | - | [dark](./dark/23-about.png) |
 | 23-about-full | Settings window, About tab, the whole page | 940x3960 | - | [dark](./dark/23-about-full.png) |
-| 23e-sidebar-settings-update | Sidebar with an app update waiting: Chat and Terminal under App, then the one Settings row at the foot carrying the Update badge | 1225x800 | - | [dark](./dark/23e-sidebar-settings-update.png) |
-| 23f-settings-window-about-update | Settings window opened from the Settings row's Update badge: the About tab open, its dot in the toolbar, the update notice on the page | 940x640 | - | [dark](./dark/23f-settings-window-about-update.png) |
 | 23b-about-notices | All notices sheet from View notices: both MIT licenses at the top, then the third-party notices | 620x520 | - | [dark](./dark/23b-about-notices.png) |
 | 23c-about-notices-license-open | All notices sheet scrolled to the Inter entry with its full license text open | 620x520 | - | [dark](./dark/23c-about-notices-license-open.png) |
 | 23d-about-notices-model-terms | All notices sheet from View terms, opened at the model terms | 620x520 | - | [dark](./dark/23d-about-notices-model-terms.png) |
+| 23e-sidebar-settings-update | Sidebar with an app update waiting: Chat and Terminal under App, then the one Settings row at the foot carrying the Update badge | 1225x800 | - | [dark](./dark/23e-sidebar-settings-update.png) |
+| 23f-settings-window-about-update | Settings window opened from the Settings row's Update badge: the About tab open, its dot in the toolbar, the update notice on the page | 940x640 | - | [dark](./dark/23f-settings-window-about-update.png) |
 | 24-time-turner | Time Turner page, experimental and off | 1225x800 | - | [dark](./dark/24-time-turner.png) |
 | 25-vidshots | Vidshots page, experimental, none yet | 1225x800 | - | [dark](./dark/25-vidshots.png) |
 | 26-settings-general | Settings window, General tab | 940x640 | - | [dark](./dark/26-settings-general.png) |
