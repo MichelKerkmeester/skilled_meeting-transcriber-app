@@ -132,6 +132,12 @@ The wide bar now plays and stops the selected sample. Its Space hint hides durin
 
 The 197-picture run at the code commit passed `check_set.py`. The updated references landed in `95447691`. The staged build passed and both gates passed 2958 tests in 253 suites with zero failures. All 12 automated done-check legs passed.
 
+## Second refinement on o089
+
+An independent review of r089 kept every change it made. The renders `12-people`, `12c-people-editing`, `12d-people-200` and `12e-people-min` read better than at q089, and no test was weakened or removed. One gap was fixed. The parts this packet adds to the shared table named no open-source reference, as the component design rule requires. The design-system README and HTML now name React Aria TreeSection and ListBoxSection for the pinned group, React Aria Table expandable rows with Disclosure and Radix Collapsible for folding, React Aria Table `sortDescriptor` and Untitled UI `Table.Head` for sort memory, and React Aria Toolbar for the compact bar. The change is docs only, so no render, code or test moved.
+
+The review also found that strict validation failed at r089 because the graph metadata fingerprint was stale after the refinement edited this summary. The derived metadata was re-derived and `validate.sh --strict` now reports `RESULT: PASSED` with 0 errors and 0 warnings. At `9be6ac49` the staged build passed and both gates passed 2958 tests in 253 suites with zero failures. `check_set.py` passed with 197 pictures linked and none blank. The catalog, playbook, convention and README image checkers kept their baselines.
+
 ## Known Limitations
 
 1. Input method candidate selection, dictation and the other manual checks still need the operator in the installed app. VoiceOver also needs a live check.

@@ -212,7 +212,7 @@
     ],
     "causal_summary": "The shipped People page was a keyboard list of a name and two gray counts",
     "created_at": "2026-12-17T13:35:00Z",
-    "last_save_at": "2026-12-17T13:35:00.739Z",
+    "last_save_at": "2026-12-18T00:12:50.877Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -224,13 +224,13 @@
       "implementation-summary.md",
       "research/research.md"
     ],
-    "source_fingerprint": "sha256:7f147c85b2ca08cd78ab55eb28895f30b80a7b5e6c701e7a95ba1a4ce14c2ae0",
+    "source_fingerprint": "sha256:683ea90dfd4d21cb0f3bdff97cb1b766410d927bd533fff75839c76e17842a88",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "8da036bfe630701afe807a708de5b542ed40ebb1671bd2d55e419f2d7cef775e",
       "plan.md": "97d9f979b12217f1a6092416295ea574010d12bf07f7c2af06843ec4c1427bd8",
       "tasks.md": "492deca2070e3c142a76b9d3874f09f26d35879a93058c764f76ae4239b43107",
-      "implementation-summary.md": "f60011878ddb325a03c16929270f1975f2d068a0ef9a7e215e63a45e8fbad6a5",
+      "implementation-summary.md": "1cb6554cf166a4dbcda76f6e6dd11f80e6b5485c05f32bdef01aa3051ed2ab8a",
       "research/research.md": "6defd4011684a35a3c691d9c8c7f9f7e14d4d29016f458c9e26f3550c3053aaf"
     },
     "last_active_at": null
