@@ -24,7 +24,7 @@ contextType: "implementation"
 |--------|-------|
 | **Language/Stack** | Markdown with YAML frontmatter, JSON metadata, symlinks, shell commands |
 | **Mode path** | `local-skills/local-skilled-transcriber/` in this repository, linked from `Skilled/.skilled/skills/local-skilled-transcriber` |
-| **Files read as sources** | `app/AGENTS.md`, `app/CONTRIBUTING.md`, `app/fork/code-conventions.md`, `app/fork/README.md`, `app/design-system/`, `scripts/fork.sh`, `059-ui-ux-improvement-loop/scripts/{gate,node-check}.sh`, the skill references, `references/history-and-open-items.md` |
+| **Files read as sources** | `app/AGENTS.md`, `app/CONTRIBUTING.md`, `references/code-conventions.md` (moved from `app/fork/code-conventions.md` by 072), `app/fork/README.md`, `app/design-system/`, `scripts/fork.sh`, `059-ui-ux-improvement-loop/scripts/{gate,node-check}.sh`, the skill references, `references/history-and-open-items.md` |
 | **Reference pattern** | `~/MEGA/Development/Websites/A. Nobel & Zn./local-skills/local-webflow` (read only) |
 | **Testing** | `sk-doc` document validators, `check_changelog_shape.py`, `ci-skill-root-metadata.cjs` (skips `local-*`), `skill-advisor.cjs advisor_recommend`, `compiled-route.cjs`, `sk-code-quality` `quality-gate.cjs --explain`, `validate.sh --strict` |
 | **Owner** | DeepSeek in every phase; no visual owner |
@@ -37,7 +37,8 @@ Nothing proceeds until phase 0 confirms that 075 Track A (the generic Swift surf
 
 ### Scope Reminder
 
-This plan is for the later build. This packet writes only its own seven documents. It edits nothing under `local-skills/`, `app/`, `references/`, `scripts/`, the Skilled checkout, `~/.zshrc` or A. Nobel.
+This plan was written for the later build. The l077 lane executed phases 1 and 2, the local validation in phase 4 and the docs in phase 5 on 2026-12-18. It created `local-skills/local-skilled-transcriber/`, slimmed the pointer documents and wrote the closure records. It did not execute the phase 3 machine-global wiring, the advisor or workspace routing proof, the playbook routing run, the closing alignment or a push. It edited nothing in the Skilled checkout, `~/.zshrc`, A. Nobel, `scripts/` or the 059 loop scripts.
+
 <!-- /ANCHOR:summary -->
 
 ---
@@ -46,18 +47,18 @@ This plan is for the later build. This packet writes only its own seven document
 ## 2. QUALITY GATES
 
 ### Definition of Ready
-- [ ] This packet validates with `RESULT: PASSED`
-- [ ] The operator answers Q1 to Q7 (name, Swift rules' home, workflow-doctrine link, Vibe, tracking, AGENTS.md pointer, benchmark)
-- [ ] Phase 0 confirms 075 Track A, 074, 078 and 076 landed and records the settled tree
-- [ ] The operator approves the one machine-global write (`~/.zshrc` trusted root) and the one Skilled-side symlink before phase 3
+- [x] This packet validates with `RESULT: PASSED` (2026-12-18, see `implementation-summary.md`)
+- [x] The operator answers Q1 to Q7 take their recorded defaults in `spec.md` section 10 on 2026-12-18 under goal D1 and the l077 lane brief
+- [x] Phase 0 confirms the settled tree: 074 and 078 tier 1 landed, 076's `fork.sh` commands are `status`, `build` and `install`, 073 is closed, 061 has its component code, and 075 Track A remains planned and is recorded as a known gap
+- [ ] The operator approves the one machine-global write (`~/.zshrc` trusted root) and the one Skilled-side symlink before phase 3. Still open as an operator item
 
 ### Definition of Done
-- [ ] `local-skills/local-skilled-transcriber/` exists with every shape item in spec section 4.2
-- [ ] Every rule in the migration table has moved or stayed as decided, with no duplicate authority
-- [ ] The symlink, trusted root and runtime visibility are in place and observed
-- [ ] The validators pass and the routing test shows the advisor and sk-code detection pick `local-skilled-transcriber`/TRANSCRIBER for a Swift change under `app/`
-- [ ] No tracked file in `local-skills/local-skilled-transcriber/` carries meeting content, an email address or a colleague name
-- [ ] Every row of `acceptance-criteria.md` is `Met`
+- [x] `local-skills/local-skilled-transcriber/` exists with every shape item in spec section 4.2, with the three workflow references as pointer files
+- [x] Every rule in the migration table has moved or stayed as decided, with no duplicate authority
+- [ ] The symlink, trusted root and runtime visibility are in place and observed. Operator item, not done in l077
+- [ ] The local validators pass. The routing test shows the advisor and sk-code detection pick `local-skilled-transcriber`/TRANSCRIBER for a Swift change under `app/` only after the operator approves the wiring
+- [x] No tracked file in `local-skills/local-skilled-transcriber/` carries meeting content, an email address or a colleague name
+- [x] Every row of `acceptance-criteria.md` is `Met`
 <!-- /ANCHOR:quality-gates -->
 
 ---
@@ -105,10 +106,10 @@ Every phase owner is DeepSeek. Records for a phase live in that phase's own pack
 
 ### Phase 0: Wait and read the settled state (owner DeepSeek)
 
-Blocked until these land: `075-sk-code-alignment` Track A (the Swift surface in `sk-code-skills` under `sk-code/sk-code-skilled`), `074-flatten-app-layout` and `078` (`muesli-app/native/*` to `app/*`, product name Skilled Transcriber, all path references), `076-retire-upstream-repin` (`scripts/fork.sh` reduced to `status`, `build`, `install`). Also confirm `073-prerelease-version-renumber` has settled the changelog line and `061-component-library` has landed its component tiers (or note what is still pending).
+Blocked until these land: `075-sk-code-alignment` Track A (the Swift surface in `sk-code-skilled` under `sk-code/sk-code-skilled`), `074-flatten-app-layout` and `078` (`muesli-app/native/*` to `app/*`, product name Skilled Transcriber, all path references), `076-retire-upstream-repin` (`scripts/fork.sh` reduced to `status`, `build`, `install`). Also confirm `073-prerelease-version-renumber` has settled the changelog line and `061-component-library` has landed its component tiers (or note what is still pending).
 
 1. Read the git log and packet status of 075, 074, 078, 076, 073 and 061; record the commit each landed at.
-2. Re-read the settled tree: the four package paths after 074, `scripts/fork.sh` usage and `TEST_FILTERS`, `app/AGENTS.md` and `CONTRIBUTING.md` line ranges, `059` gate and land checks, `app/fork/code-conventions.md` fate under 075 Track B, and the Swift surface files from 075 Track A.
+2. Re-read the settled tree: the four package paths after 074, `scripts/fork.sh` usage and `TEST_FILTERS` at lines 79-370, `app/AGENTS.md` and `app/CONTRIBUTING.md` pre-migration line ranges at commit `2a15bfa9`, `059` gate and land checks, `references/code-conventions.md` fate under 075 Track B, and the Swift surface files from 075 Track A.
 3. Re-read the A. Nobel reference (`local-webflow` files, the Skilled symlink and `.zshrc:75`) and confirm the wiring still matches spec section 2.
 4. Confirm Q1 to Q7 answers and record the settled paths in the build's baseline record.
 
@@ -127,15 +128,15 @@ Records: the scaffold file list, the validator outputs and the hand-checked mark
 ### Phase 2: Migrate the rules (owner DeepSeek)
 
 1. **Swift:** write `references/swift/skilled-transcriber-swift.md` with Skilled Transcriber specifics (kebab-case names, `// MODULE:` banner, `// MARK: - N.` dividers at 200 lines, comment exemptions, brand words, ObjC/C form, ratchet and file-move rules) and point at `sk-code-skilled`'s Swift surface from 075 Track A for generic style, quality, concurrency and SwiftUI state. Do not copy the generic rules (Q2).
-2. **SwiftUI and design system:** write `references/swiftui/design-system.md`, `components.md` and `settings-and-finite.md` from `app/AGENTS.md:145-282`, `app/design-system/README.md`, `design-system/styles/mapping.md` and the 061 specs. Cover `MuesliTheme` tokens, `rem`, Dark-only, Inter/`AppFonts`, component tiers, action panel, `SettingsRow`, `MuesliSettingControl`, `SettingsPresentationCatalog`, `voiceRestriction` and `publicDiscovery`.
-3. **Testing:** write `references/testing/swift-testing.md`, `gate.md` and `screenshots.md` from `app/AGENTS.md:3-66`, `CONTRIBUTING.md:157-179`, `scripts/fork.sh:133`, the 059 `gate.sh` and `node-check.sh`, and the screenshot render harness. Include `TEST_FILTERS`, the one-gate lock and flake rerun, the three checkers and the render suite opt-in.
-4. **Build, install and land:** write `references/build-and-land.md` from `scripts/fork.sh`, `app/fork/README.md:135-167`, `app/AGENTS.md:34-37`, `:67-91`, and the 059 land checks: build copy, LocalVQE, xcodebuild/App Intents, staged app verification, `status.sh`, land sequence, install rules (refuse while Skilled Transcriber runs, dated backups, one-line undo, operator yes, nothing recording, installed equals staged, deferred reason).
+2. **SwiftUI and design system:** write `references/swiftui/design-system.md`, `components.md` and `settings-and-finite.md` from `app/AGENTS.md:145-283` at `2a15bfa9`, `app/design-system/README.md`, `app/design-system/styles/mapping.md` and the 061 specs. Cover `MuesliTheme` tokens, `rem`, Dark-only, Inter/`AppFonts`, component tiers, action panel, `SettingsRow`, `MuesliSettingControl`, `SettingsPresentationCatalog`, `voiceRestriction` and `publicDiscovery`.
+3. **Testing:** write `references/testing/swift-testing.md`, `gate.md` and `screenshots.md` from `app/AGENTS.md:3-66` at `2a15bfa9`, `app/CONTRIBUTING.md:109-138` at `2a15bfa9`, `scripts/fork.sh:79-370`, the 059 `gate.sh` and `node-check.sh`, and the screenshot render harness. Include `TEST_FILTERS`, the one-gate lock and flake rerun, the checkers and the render suite opt-in.
+4. **Build, install and land:** write `references/build-and-land.md` from `scripts/fork.sh`, `app/fork/README.md:108-175`, `app/AGENTS.md:3-90` at `2a15bfa9`, and the 059 land checks: build copy, LocalVQE, xcodebuild/App Intents, staged app verification, `status.sh`, land sequence, install rules (refuse while Skilled Transcriber runs, dated backups, one-line undo, operator yes, nothing recording, installed equals staged, deferred reason).
 5. **Privacy:** write `references/privacy.md` with fixtures only, forbidden reads (`meeting-notes/`, `local-settings.json`, `config.json`, `~/Library/Application Support/Muesli`), no meeting content/names/emails in tracked files, anonymous telemetry, temp support folders.
 6. **Docs alignment:** write `references/docs-alignment.md` from the 059 `DOCS` line and change-set checks, catalog/playbook checkers, the `0.1.0.0` changelog scheme and the screenshot index rules.
 7. **Python and shell:** write `references/python-and-shell.md` with repo script header forms, `shellcheck`, the deferred strict-mode decision, and pointers to `sk-code-skilled` Python and shell surfaces; no copy.
-8. **App internals:** write `references/app-internals.md` from `app/AGENTS.md:92-144`, `:199-227`, `:284-292` (SQLite/data rules, Ask Meetings, recording lifecycle, Gemma evaluation builds).
+8. **App internals:** write `references/app-internals.md` from `app/AGENTS.md:92-143`, `:200-227`, `:285-299` at `2a15bfa9` (SQLite/data rules, Ask Meetings, recording lifecycle, Gemma evaluation builds).
 9. **Debug and verify:** write `references/debugging.md` and `references/verification.md`, plus the two checklists under `assets/checklists/`.
-10. **Slim the sources** where the operator answers Q6 yes: replace the moved rules in `app/AGENTS.md` with a pointer to the mode and the app's identity/architecture pointers, keeping legal notices and `CONTRIBUTING.md`'s contributor contract intact. Update `app/fork/code-conventions.md` to a pointer where 075 Track B says so.
+10. **Slim the sources** per the Q6 default: replace the moved rules in `app/AGENTS.md` with a pointer to the mode and the app's identity and architecture pointers, keeping legal notices and `CONTRIBUTING.md`'s contributor contract intact. Update `references/code-conventions.md` to a pointer where 075 Track B says so, and `app/CONTRIBUTING.md`'s dev sections likewise.
 
 Records: a migration checklist showing each row of spec section 5 done or deliberately stayed, and the diff of the slimmed sources.
 
@@ -209,6 +210,6 @@ Records: the doc diffs, link check, changelog check and the timeline line.
 No database, meeting, app or installed bundle is touched by the packet or the later build. The build's reversible steps:
 
 - **Machine-global wiring:** delete `Skilled/.skilled/skills/local-skilled-transcriber` and remove the one appended `<repo>/local-skills` segment from `SPECKIT_PRIVATE_SKILL_ROOTS` in `~/.zshrc`, then open a new shell. If the Vibe link was added, delete `Skilled/.vibe/skills/local-skilled-transcriber`. The Skilled git status stays clean because the links are gitignored.
-- **Repo content:** delete `local-skills/local-skilled-transcriber/` and revert the pointer edits in `app/AGENTS.md`, `app/fork/code-conventions.md` and the skill docs before the build commit, or revert the build commits in reverse order after it.
+- **Repo content:** delete `local-skills/local-skilled-transcriber/` and revert the pointer edits in `app/AGENTS.md`, `app/CONTRIBUTING.md`, `references/code-conventions.md`, `app/fork/README.md`, `references/system-map.md` and `references/history-and-open-items.md` before the build commit, or revert the build commits in reverse order after it.
 - **Only after the operator's go-ahead** may a build commit stage any of it; nothing in this planning packet is staged or committed.
 <!-- /ANCHOR:rollback -->

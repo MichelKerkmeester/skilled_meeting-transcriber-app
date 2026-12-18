@@ -1,6 +1,6 @@
 ---
 title: "Feature Specification: Phase 77: sk-code-muesli-local-mode"
-description: "A private local sk-code surface for the Skilled Transcriber app, local-skills/local-skilled-transcriber, wired like A. Nobel's local-webflow: detection markers, a reference map for Swift/SwiftUI, testing, build/install/land, privacy, docs alignment and repo scripts, workflow doctrine, playbook, changelog at 0.1.0.0 and benchmark. Planning and scaffold only."
+description: "A private local sk-code surface for the Skilled Transcriber app, local-skills/local-skilled-transcriber, wired like A. Nobel's local-webflow: detection markers, a reference map for Swift/SwiftUI, testing, build/install/land, privacy, docs alignment and repo scripts, workflow doctrine, playbook, changelog at 0.1.0.0 and benchmark. Mode scaffold and rule migration landed in the l077 lane, machine-global wiring deferred to the operator."
 trigger_phrases:
   - "sk code muesli local mode"
   - "phase 77 local muesli"
@@ -24,14 +24,14 @@ contextType: "implementation"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1, the operator asked on 2026-12-14 |
-| **Status** | Planned, planning and scaffold only |
+| **Status** | Done: closed on 2026-12-18 in the l077 lane, mode scaffold and rule migration landed, machine-global wiring and advisor proof deferred to the operator, manual checks in the running app deferred to the operator |
 | **Created** | 2026-12-14 |
-| **Branch** | none; this packet writes its own seven documents and nothing else |
+| **Branch** | l077, commits in this clone, no push from the lane worker |
 | **Parent Spec** | ../spec.md |
 | **Phase** | 77 of 77 |
 | **Predecessor** | 076-retire-upstream-repin |
 | **Successor** | None |
-| **Handoff Criteria** | This packet validates with `RESULT: PASSED`, the operator answers Q1 to Q7, and a later build can scaffold the mode from this reference map without a second research pass. |
+| **Handoff Criteria** | This packet validates with `RESULT: PASSED`, Q1 to Q7 are recorded with default answers, the mode files and pointers exist at their landed paths, and the operator owns the shared Skilled link, trusted root, advisor proof, routing playbook run, closing alignment report and push. |
 <!-- /ANCHOR:metadata -->
 
 ---
@@ -39,9 +39,11 @@ contextType: "implementation"
 <!-- ANCHOR:phase-context -->
 ## Phase Context
 
-**Scope Boundary**: the design, rule inventory, wiring plan and phased plan for one private local sk-code surface, described as the "sk-code TRANSCRIBER surface". It names the files it will read, the rules that move, where they move from, how the four runtimes see it, and the validators and routing probes that prove it.
+**Scope Boundary**: the design, rule inventory, wiring plan and phased plan for one private local sk-code surface, described as the "sk-code TRANSCRIBER surface". It names the files it reads, the rules that move, where they move from, how the four runtimes see it, and the validators and routing probes that prove it.
 
-It does **not** create the mode, edit `app/AGENTS.md`, `CONTRIBUTING.md`, any skill reference, the 059 loop scripts, any runtime link, `~/.zshrc` or the shared Skilled checkout. The A. Nobel project and the Skilled repo are read only. No file is staged or committed.
+Landed in the l077 lane on 2026-12-18: the mode folder `local-skills/local-skilled-transcriber/` with its references, checklists, templates, changelog, playbook and benchmark layout; the pointer edits to `app/AGENTS.md`, `app/CONTRIBUTING.md`, `references/code-conventions.md`, `app/fork/README.md`, `references/system-map.md` and `references/history-and-open-items.md`; and the packet closure records.
+
+It does **not** edit the shared Skilled checkout, add the machine-global symlink, change `~/.zshrc`, edit the 059 loop scripts, edit A. Nobel, install, push or drive the installed app. Those remain operator items.
 
 **Dependencies**:
 
@@ -80,9 +82,9 @@ The product is Skilled Transcriber, its short label is Transcriber and its CLI i
 
 ### Problem Statement
 
-This repository has a second body of code beside the meeting-library operator skill: the Skilled Transcriber app under `app/` (read today at `app/`), its Swift packages, its build, test gate, install and land procedure, the 061 component library, the 059 loop scripts and the repo's Python and shell scripts. Its rules live scattered across `app/AGENTS.md` (292 lines), `app/CONTRIBUTING.md`, `app/fork/code-conventions.md`, the 059 scripts, the skill references and the history file. sk-code now owns generic code standards, and 075 Track A adds generic Swift to `sk-code-skilled`, but sk-code owns nothing Skilled Transcriber-specific: the design system tokens and settings rules, the filtered gate and its checkers, the `fork.sh` build and install procedure, the forbidden paths and the catalog/playbook/changelog alignment.
+This repository has a second body of code beside the meeting-library operator skill: the Skilled Transcriber app under `app/`, its Swift packages, its build, test gate, install and land procedure, the 061 component library, the 059 loop scripts and the repo's Python and shell scripts. Its rules lived scattered across `app/AGENTS.md` (299 lines at the pre-migration head `2a15bfa9`), `app/CONTRIBUTING.md`, `references/code-conventions.md` (moved there from `app/fork/code-conventions.md` by 072), the 059 scripts, the skill references and the history file. sk-code now owns generic code standards, and 075 Track A adds generic Swift to `sk-code-skilled`, but sk-code owns nothing Skilled Transcriber-specific: the design system tokens and settings rules, the filtered gate and its checkers, the `fork.sh` build and install procedure, the forbidden paths and the catalog/playbook/changelog alignment. On 2026-12-18 the l077 lane moved those rules into `local-skills/local-skilled-transcriber/` and slimmed the source documents to pointers.
 
-Phase 13 worked around the gap with a repo-local document (`app/fork/code-conventions.md`), and 075 plans to replace that with a pointer to Skilled. A local sk-code surface gives the Skilled Transcriber rules the same architecture A. Nobel gave its Webflow rules: one private skill folder, read-only evidence, discovered by the advisor and detected ahead of the SKILLED fallback by the hub.
+Phase 13 worked around the gap with a repo-local document (`references/code-conventions.md`), and 075 plans to replace its generic parts with a pointer to Skilled. A local sk-code surface gives the Skilled Transcriber rules the same architecture A. Nobel gave its Webflow rules: one private skill folder, read-only evidence, discovered by the advisor and detected ahead of the SKILLED fallback by the hub.
 
 ### Purpose
 
@@ -141,26 +143,38 @@ It has no `ROUTER.md`, no `leaf-manifest.json`, no `description.json` and no `sc
 
 ### In Scope (this packet)
 
-- The seven documents of this packet: the request and reference, the local-webflow study with citations, the proposed local mode and its reference map, the migration table, the wiring plan, the phased plan, the first tasks, the checklist, the acceptance criteria and the open questions.
+- The seven planning documents of this packet: the request and reference, the local-webflow study with citations, the proposed local mode and its reference map, the migration table, the wiring plan, the phased plan, the first tasks, the checklist, the acceptance criteria and the open questions.
+- The mode scaffold at `local-skills/local-skilled-transcriber/`: `SKILL.md`, `README.md`, `graph-metadata.json` with the `TRANSCRIBER` surface detection, the reference set, both checklists, the four templates, the changelog at `0.1.0.0`, the playbook and the benchmark layout.
+- The rule migration into the mode references and the pointer edits to `app/AGENTS.md`, `app/CONTRIBUTING.md`, `references/code-conventions.md`, `app/fork/README.md`, `references/system-map.md` and `references/history-and-open-items.md`.
+- The local validators, the document and changelog checks and the packet done-check, with the operator-only routing proof recorded as a command.
+- The closure records: `implementation-summary.md`, the updated tasks, checklist, acceptance criteria, goal, description and graph metadata.
 
 ### Out of Scope (this packet)
 
-- Creating `local-skills/local-skilled-transcriber/` or any file in it.
-- Editing `app/AGENTS.md`, `app/CONTRIBUTING.md`, `app/fork/code-conventions.md`, any skill reference, any 059 script or any app source.
-- Editing the Skilled checkout, adding any symlink, editing `~/.zshrc` or changing `SPECKIT_PRIVATE_SKILL_ROOTS`.
-- Editing the A. Nobel project, staging or committing anything.
+- Editing the Skilled checkout, adding the gitignored Skilled symlink, editing `~/.zshrc` or changing `SPECKIT_PRIVATE_SKILL_ROOTS`.
+- Running the advisor or workspace surface proof without the operator's approval for the machine-global wiring.
+- Editing the A. Nobel project, installing the app, pushing commits or driving the installed app.
+- Editing app source, tests or the 059 loop scripts.
 
 ### Files to Change
 
 | File Path | Change Type | Description |
 |-----------|-------------|-------------|
-| `specs/system/010-app-fork-improvements/077-sk-code-muesli-local-mode/spec.md` | Create | This specification |
-| `.../077-sk-code-muesli-local-mode/plan.md` | Create | The phased plan and owner |
-| `.../077-sk-code-muesli-local-mode/tasks.md` | Create | Concrete first tasks with checks |
-| `.../077-sk-code-muesli-local-mode/checklist.md` | Create | The working checklist |
-| `.../077-sk-code-muesli-local-mode/acceptance-criteria.md` | Create | The closure gate |
-| `.../077-sk-code-muesli-local-mode/description.json` | Create | Packet descriptor |
-| `.../077-sk-code-muesli-local-mode/graph-metadata.json` | Create | Graph record |
+| `specs/system/010-app-fork-improvements/077-sk-code-muesli-local-mode/spec.md` | Modify | Specification, drifted citations and closure metadata |
+| `.../077-sk-code-muesli-local-mode/plan.md` | Modify | The phased plan and owner |
+| `.../077-sk-code-muesli-local-mode/tasks.md` | Modify | Concrete tasks with checks and evidence |
+| `.../077-sk-code-muesli-local-mode/checklist.md` | Modify | The working checklist |
+| `.../077-sk-code-muesli-local-mode/acceptance-criteria.md` | Modify | The closure gate |
+| `.../077-sk-code-muesli-local-mode/implementation-summary.md` | Create | Closure summary and operator items |
+| `.../077-sk-code-muesli-local-mode/description.json` | Modify | Packet descriptor |
+| `.../077-sk-code-muesli-local-mode/graph-metadata.json` | Modify | Graph record with regenerated hashes |
+| `local-skills/local-skilled-transcriber/` | Create | The local sk-code mode scaffold, references, checklists, templates, changelog, playbook and benchmark layout |
+| `app/AGENTS.md` | Modify | Slimmed to a pointer plus app identity, architecture pointers and legal notices |
+| `app/CONTRIBUTING.md` | Modify | Dev setup sections replaced by a pointer, contributor contract kept |
+| `references/code-conventions.md` | Modify | Moved to a pointer to the mode Swift reference and shared Swift surface |
+| `app/fork/README.md` | Modify | Pointer to the mode and its build-and-land reference |
+| `references/system-map.md` | Modify | Build row points at the mode |
+| `references/history-and-open-items.md` | Modify | One dated landing row |
 <!-- /ANCHOR:scope -->
 
 ---
@@ -217,6 +231,8 @@ local-skills/local-skilled-transcriber/
 
 The folder mirrors local-webflow's shape (SKILL.md with a machine-readable section 2b, references by domain, assets on demand, changelog, manual testing playbook, benchmark). It differs from a normal standalone skill class S (`sk-create-skill/SKILL.md:98-130`) by omitting `ROUTER.md`, `leaf-manifest.config.json` and `leaf-manifest.json`, because the private-skill checks skip `local-*` and local-webflow does the same. Phase 1 confirms whether any validator needs those files anyway.
 
+**As built (2026-12-18):** the folder exists at `local-skills/local-skilled-transcriber/` with this shape. The three `references/workflow-*.md` entries are pointer files to the shared `sk-code/shared/references/workflow-*.md` doctrine rather than symlinks, because a relative symlink to a sibling Skilled checkout does not resolve in another clone. The playbook holds `routing/` and `verification/` category folders with scenarios MU-001 to MU-003. Running `validate_skill_package.py --strict` reports the expected standalone-shape gaps for a `local-*` skill: it wants a sibling `ROUTER.md` and a shorter `SMART ROUTING` section. The local mode intentionally keeps local-webflow's private shape and records the result in `implementation-summary.md`.
+
 ### 4.3 Detection markers
 
 Markers must be specific to this repository; a bare `.swift` marker would claim every Swift repository on this Mac because the skill link lives in the shared Skilled skills root and the advisor sees it from every project.
@@ -251,13 +267,13 @@ Markers must be specific to this repository; a bare `.swift` marker would claim 
 
 | Domain | What the reference holds | Source it distills |
 |--------|--------------------------|--------------------|
-| Swift style and quality | Skilled Transcriber file names (kebab-case), the `// MODULE: <Name>` three-line header, numbered `// MARK: - N.` dividers in files of 200 lines or more, comment exemptions, brand words, Objective-C and C form. Generic Swift style, quality standards, SwiftUI state and concurrency, and the checklist point at the shared Skilled Swift surface from 075 Track A instead of repeating it | `app/fork/code-conventions.md:57-171`, `:172-233`, `:234-279`; `013-code-conventions/spec.md`; 075 Track A `spec.md:285-311` |
-| SwiftUI app patterns | Single Dark appearance; `MuesliTheme` semantic colors, spacing, radius and font tokens; `rem(_:)` zoom tokens; Inter through `MuesliTheme` and `AppFonts`; `design-system/styles/mapping.md` role map and `MuesliModeStyleTests`; the 061 token, atom, molecule and organism tiers; `SettingsRow`, `SettingsSectionHeading`, `SettingsNote`, list rows, action bar, action panel; component render sheet and `DesignSystemConventionTests` ratchet; settings definitions in `muesli-settings-definitions.swift`, `MuesliSettingControl(controller:id:)`, `SettingsPresentationCatalog`, `settingsModelAvailability`, `setSettingFromUI` and `applySetting`, `voiceRestriction`, `publicDiscovery` | `app/AGENTS.md:145-197`, `:199-227`, `:228-282`; `app/design-system/README.md`; `061-component-library/spec.md:65-106`; `061-component-library/research.md:406` |
-| Testing conventions | swift-testing (`@Test`, `#expect`, `#require`, suites named after the file, fixtures not network); `TEST_FILTERS` in `scripts/fork.sh:133-330` (a new suite is added in the same commit); the filtered gate read from `TEST_FILTERS` (`059-ui-ux-improvement-loop/scripts/gate.sh:42`, `:109`, queue and lock at `:48-101`); flake rerun `--rerun`; the screenshot render harness (`MUESLI_SCREENSHOT_RENDER=1`, synthetic `CFFIXED_USER_HOME`, serialized suite, `SCREENSHOT-RENDER wrote N pictures`, opt-in outside the gate; `screenshot-reference-render-tests.swift:6-30`, `:70`, `:120`); the three checkers (catalog anchors, playbook scenarios, convention) and the convention ratchet (`059.../scripts/node-check.sh:30-31`, `:153-164`) | `app/AGENTS.md:3-66`, `:284-292`; `app/CONTRIBUTING.md:157-179`; 075 `spec.md:248-277` |
-| Build, install and land | `fork.sh status`, `build`, `install` after 076; build runs from the copy under `~/Library/Caches/muesli-fork/src`; LocalVQE runtime completeness (`muesli_localvqe_runtime_is_complete`, no missing-runtime override for signed builds); xcodebuild/Shortcuts metadata path (`MUESLI_USE_XCODE_BUILD=1`, `xcodegen`); signed app verification (signature, bundle ID, `SUFeedURL` empty, settings, fork markers, Shortcuts metadata); `status.sh`; the land sequence (build, gate twice, checkers, docs, commit with body and Spec trailer, mirror); install rules (refuses while Skilled Transcriber runs, dated app and config backups, one-line undo, settings added only when unset; install only on the operator's yes and when nothing is recording; `INSTALL installed` or `INSTALL deferred <reason>` in the land note; installed binary must equal staged build) | `scripts/fork.sh:12-19`, `:133`, `:450`, `:717`, `:761-764`; `app/fork/README.md:135-167`; `app/AGENTS.md:3-37`, `:67-91`; `059.../goal.md:50-51`; `059.../scripts/node-check.sh:288-315`; `references/history-and-open-items.md:179`, `:181` |
-| Privacy rules | Fixtures only; never read `meeting-notes/`, `local-settings.json`, `config.json` or `~/Library/Application Support/Muesli`; never commit database files, private transcripts or query results with user content; synthetic fixtures for tests and provider requests; no real meeting content, names or email addresses in tracked files, screenshots or commits; telemetry anonymous and off the production channel for dev builds; test databases in temp support folders | `AGENTS.md:13-35`; `SKILL.md:82-88`; `app/AGENTS.md:92-109`, `:38-44`; `app/CONTRIBUTING.md:104-123`; `059.../spec.md:132`; `075.../tasks.md:179-180` |
-| Docs alignment | One catalog entry per behavior with anchored file and symbol, one playbook scenario per entry, both checkers at baseline (`check_catalog_anchors.py`, `check_playbook_scenarios.py`); changelog bullet per change in the skill `changelog/` and the app `app/changelog/`, both pre-release lines from `0.1.0.0` per 073; screenshot reference set and `app/assets/screenshots/screens/index.md` when a page changes; README, ARCHITECTURE, skill references, `USER-GUIDE.md` and `DOCS` line alignment; 072 app-docs-to-skill-references targets | `073.../spec.md:60`, `:261`, `:291`; `059.../goal.md:50`; `059.../scripts/node-check.sh:153-164`, `:195-223`; `app/fork/README.md:98`, `:212-213`; `072.../spec.md` |
-| Python and shell for repo scripts | Point at `sk-code-skilled`'s Python and shell references and checklists; Skilled Transcriber header forms (`# MODULE:` / `# COMPONENT:`), `shellcheck`, the `set -euo pipefail` decision 013 left open, and the 075 Track B audit scope (root `scripts/`, `app/scripts/`, `app/fork/conversion/`). No copy of the generic rules | `075.../spec.md:242-243`, `:312-327`; `app/fork/code-conventions.md:191-233` |
+| Swift style and quality | Skilled Transcriber file names (kebab-case), the `// MODULE: <Name>` three-line header, numbered `// MARK: - N.` dividers in files of 200 lines or more, comment exemptions, brand words, Objective-C and C form. Generic Swift style, quality standards, SwiftUI state and concurrency, and the checklist point at the shared Skilled Swift surface from 075 Track A instead of repeating it | `references/code-conventions.md:57-329` at `2a15bfa9`; `013-code-conventions/spec.md`; 075 Track A `spec.md:285-311` |
+| SwiftUI app patterns | Single Dark appearance; `MuesliTheme` semantic colors, spacing, radius and font tokens; `rem(_:)` zoom tokens; Inter through `MuesliTheme` and `AppFonts`; `design-system/styles/mapping.md` role map and `MuesliModeStyleTests`; the 061 token, atom, molecule and organism tiers; `SettingsRow`, `SettingsSectionHeading`, `SettingsNote`, list rows, action bar, action panel; component render sheet and `DesignSystemConventionTests` ratchet; settings definitions in `muesli-settings-definitions.swift`, `MuesliSettingControl(controller:id:)`, `SettingsPresentationCatalog`, `settingsModelAvailability`, `setSettingFromUI` and `applySetting`, `voiceRestriction`, `publicDiscovery` | `app/AGENTS.md:145-283` at `2a15bfa9`; `app/design-system/README.md:34-110, 154-169, 589-700, 1074-1108`; `app/design-system/styles/mapping.md:20-54, 295-322`; `061-component-library/spec.md:65-106` |
+| Testing conventions | swift-testing (`@Test`, `#expect`, `#require`, suites named after the file, fixtures not network); `TEST_FILTERS` in `scripts/fork.sh:79-370` (a new suite is added in the same commit); the filtered gate read from `TEST_FILTERS` (`specs/system/010-app-fork-improvements/059-ui-ux-improvement-loop/scripts/gate.sh:50`, `:109`, queue and lock at `:55-107`); flake rerun `--rerun`; the screenshot render harness (`MUESLI_SCREENSHOT_RENDER=1`, synthetic `CFFIXED_USER_HOME`, serialized suite, `SCREENSHOT-RENDER wrote N pictures`, opt-in outside the gate; `app/muesli-native/tests/muesli-tests/screenshot-reference-render-tests.swift:6-30`, `:67-76`, `:129`); the checkers (catalog anchors, playbook scenarios, convention, README images) and the convention ratchet (`059.../scripts/node-check.sh:32-35`, `:155-169`) | `app/AGENTS.md:3-66`, `:285-299` at `2a15bfa9`; `app/CONTRIBUTING.md:109-138` at `2a15bfa9`; 075 `spec.md:248-277` |
+| Build, install and land | `fork.sh status`, `build`, `install` after 076; build runs from the copy under `~/Library/Caches/muesli-fork/<tree>/src`; LocalVQE runtime completeness (`muesli_localvqe_runtime_is_complete`, no missing-runtime override for signed builds); xcodebuild/Shortcuts metadata path (`MUESLI_USE_XCODE_BUILD=1`, `xcodegen`); signed app verification (signature, bundle ID, `SUFeedURL` empty, settings, fork markers, Shortcuts metadata); `status.sh`; the land sequence (build, gate twice, checkers, docs, commit with body and Spec trailer, mirror); install rules (refuses while Skilled Transcriber runs, dated app and config backups, one-line undo, settings added only when unset; install only on the operator's yes and when nothing is recording; `INSTALL installed` or `INSTALL deferred <reason>` in the land note; installed binary must equal staged build) | `scripts/fork.sh:10-13`, `:26-50`, `:79-370`, `:424-433`, `:455-478`, `:497-541`, `:543-575`, `:589-592`; `app/fork/README.md:108-175`; `app/AGENTS.md:3-90` at `2a15bfa9`; `059.../goal.md:50-54`; `059.../scripts/node-check.sh:122-145`, `:291-317` |
+| Privacy rules | Fixtures only; never read `meeting-notes/`, `local-settings.json`, `config.json` or `~/Library/Application Support/Muesli`; never commit database files, private transcripts or query results with user content; synthetic fixtures for tests and provider requests; no real meeting content, names or email addresses in tracked files, screenshots or commits; telemetry anonymous and off the production channel for dev builds; test databases in temp support folders | `AGENTS.md:13-35`; `SKILL.md:82-88`; `app/AGENTS.md:38-44, 92-109` at `2a15bfa9`; `app/CONTRIBUTING.md:81-85, 104-123, 142-148` at `2a15bfa9`; `059.../spec.md:132`; `075.../tasks.md:179-180` |
+| Docs alignment | One catalog entry per behavior with anchored file and symbol, one playbook scenario per entry, both checkers at baseline (`check_catalog_anchors.py`, `check_playbook_scenarios.py`); changelog bullet per change in the skill `changelog/` and the app `app/changelog/`, both pre-release lines from `0.1.0.0` per 073; screenshot reference set and `app/assets/screenshots/screens/index.md` when a page changes; README, ARCHITECTURE, skill references, `USER-GUIDE.md` and `DOCS` line alignment; 072 app-docs-to-skill-references targets | `073.../spec.md:61`, `:229-231`, `:280`; `059.../goal.md:50-54`; `059.../scripts/node-check.sh:155-169`, `:199-256`; `app/fork/README.md:42`, `:193-225`; `072.../spec.md` |
+| Python and shell for repo scripts | Point at `sk-code-skilled`'s Python and shell references and checklists; Skilled Transcriber header forms (`# MODULE:` / `# COMPONENT:`), `shellcheck`, the `set -euo pipefail` decision 013 left open, and the 075 Track B audit scope (root `scripts/`, `app/scripts/`, `app/fork/conversion/`). No copy of the generic rules | `075.../spec.md:312-327`; `references/code-conventions.md:213-252` at `2a15bfa9` |
 
 ### 4.5 Workflow doctrine
 
@@ -276,16 +292,16 @@ The mode is read-only evidence (`allowed-tools: [Read, Bash, Grep, Glob]`, as lo
 <!-- ANCHOR:migration -->
 ## 5. WHAT MOVES INTO THE MODE AND WHAT STAYS
 
-The rule is one source per rule: a rule that the mode owns is written once in the mode, and the old document keeps a pointer or only its non-code content. Nothing here is edited by this packet; the table is the phase 2 work list.
+The rule is one source per rule: a rule that the mode owns is written once in the mode, and the old document keeps a pointer or only its non-code content. Line citations in this table name the source files at the pre-migration head `2a15bfa9`. The Status column records what the l077 lane did on 2026-12-18.
 
-| Source today | Moves into the mode | Stays where it is |
-|--------------|---------------------|-------------------|
-| `app/AGENTS.md` | Build caches and SwiftPM scratch rules (`:3-33`), App Intents/xcodebuild build path (`:34-37`), documentation and commit conventions that are code-work rules (`:38-44`, DCO pointer), parallel dev lanes (`:45-66`), LocalVQE runtime (`:67-91`), SQLite/local data rules (`:92-109`), Ask Meetings rules (`:110-144`), typography and design system (`:145-197`), native UI and recording lifecycle (`:199-227`), Finite Settings UI and voice (`:228-282`), Gemma evaluation builds (`:284-292`) | A short app contract pointing at `local-skilled-transcriber` for the code rules, the app's architecture and database-schema pointers, and the legal notices (LICENSE, NOTICE, DCO) which stay byte-identical |
-| `app/CONTRIBUTING.md` | Local development build requirements and commands (`:7-103`), telemetry rules (`:104-123`), release signing and LocalVQE notes (`:125-141`), SwiftPM cache (`:143-155`), test commands (`:157-179`) | Contributor legal and community contract: Pull Requests (`:180-189`), Contribution License (`:191-204`), DCO (`:206-235`), AI-Assisted Contributions (`:237-250`) |
-| 059 loop scripts | Filtered gate mechanics from `gate.sh` (`:42`, `:48-127`: TEST_FILTERS read, one-gate lock and queue, flake rerun log, `gate exit=` line) into `references/testing/gate.md` and `verification.md`; checker baselines and ratchet ceilings from `node-check.sh` (`:30-31`, `:153-164`) into `testing` and `docs-alignment`; land checks (`:288-315`: two GATE logs, mirrored commit, INSTALL line, installed binary equals staged build) into `build-and-land.md`; `DOCS` line and change-set rules (`:217-256`) into `docs-alignment.md` | The loop-specific code stays in the 059 packet (`child_round`, verdict parser, node graph checks, seed/design/land subcommands, `goal.md` and `loop.md`). The scripts remain the runnable implementation; the mode documents their rules and names them as commands |
-| `references/` of `sk-muesli-meetings` | No meeting-library procedure moves. The mode's `privacy.md`, `verification.md` and `build-and-land.md` cite the developer-facing facts: app at `/Applications/Muesli.app`, bundled CLI at `/Applications/Muesli.app/Contents/MacOS/muesli-cli` (not on `PATH`), `muesli-cli ui` inspection, `scripts/status.sh`, backup-before-write, forbidden paths and `meeting-notes/` | All operator procedure stays in `SKILL.md`, `ROUTER.md` and `references/*.md` (filing, recaps, templates and vocabulary, data model, improving meetings, CLI capabilities, system map, history). The local mode links to them as read-only sources and never restates meeting-library steps |
-| `app/fork/code-conventions.md` | The Skilled Transcriber Swift, Objective-C/C, Python, shell and file-name rules (`:57-279`) review into the mode's Swift and language references; after 075 Track B the generic parts point at `sk-code-skilled` and the file becomes a pointer (075 `spec.md:323`) | The conversion-specific sections that die with the repin tooling (`:280-310` "what is never touched" tied to upstream merges) are retired by 076, not moved; the file shrinks to a pointer to the mode and the Skilled Swift surface |
-| App docs and design-system docs | `app/design-system/README.md` and `styles/mapping.md` remain the visual reference; the mode's `design-system.md` links them and states the engineering rules (tokens, `rem`, dark-only, tests). 072 decides the 8 moved / 48 deleted app docs | The design-system visual reference, `ARCHITECTURE.md`, `database-schema.md`, `app/README.md`, the feature catalog and the playbook stay app/skill docs; the mode points at them |
+| Source today | Moves into the mode | Stays where it is | Status |
+|--------------|---------------------|-------------------|--------|
+| `app/AGENTS.md` | Build caches and SwiftPM scratch rules (`:3-32`), App Intents/xcodebuild build path (`:34-36`), documentation and commit conventions that are code-work rules (`:38-43`, DCO pointer), parallel dev lanes (`:45-65`), LocalVQE runtime (`:67-90`), SQLite/local data rules (`:92-108`), Ask Meetings rules (`:110-143`), typography and design system (`:145-198`), native UI and recording lifecycle (`:200-227`), Finite Settings UI and voice (`:229-283`), Gemma evaluation builds (`:285-299`) | A short app contract pointing at `local-skilled-transcriber` for the code rules, the app's architecture and database-schema pointers, and the legal notices (LICENSE, NOTICE, DCO) which stay byte-identical | Done: `app/AGENTS.md` is now a pointer plus app identity, architecture and schema pointers and legal notices |
+| `app/CONTRIBUTING.md` | Local development build requirements and commands (`:15-79`), telemetry rules (`:81-85`), release signing and LocalVQE notes (`:87-96`), SwiftPM cache (`:98-107`), test commands (`:109-138`), code style pointer (`:142-148`) | Contributor legal and community contract: Commit messages and DCO (`:152-172`), Pull Requests and AI-assisted contributions (`:176-200`), What to Contribute (`:204-208`), Questions and Security (`:212-214`), License (`:218-224`) | Done: dev sections replaced by a pointer to the mode, contributor contract kept |
+| 059 loop scripts | Filtered gate mechanics from `gate.sh` (`:50`, `:55-107`, `:109-136`: TEST_FILTERS read, one-gate lock and queue, flake rerun log, `gate exit=` line) into `references/testing/gate.md` and `verification.md`; checker baselines and ratchet ceilings from `node-check.sh` (`:32-35`, `:155-169`) into `testing` and `docs-alignment`; land checks (`:122-145`, `:291-317`: two GATE logs, mirrored commit, INSTALL line, installed binary equals staged build) into `build-and-land.md`; `DOCS` line and change-set rules (`:199-223`) into `docs-alignment.md` | The loop-specific code stays in the 059 packet (`child_round`, verdict parser, node graph checks, seed/design/land subcommands, `goal.md` and `loop.md`). The scripts remain the runnable implementation; the mode documents their rules and names them as commands | Done: rules documented in the mode references, scripts stay in 059 |
+| `references/` of `sk-muesli-meetings` | No meeting-library procedure moves. The mode's `privacy.md`, `verification.md` and `build-and-land.md` cite the developer-facing facts: app at `/Applications/Skilled Transcriber.app`, bundled CLI at `/Applications/Skilled Transcriber.app/Contents/MacOS/muesli-cli` (not on `PATH`), `muesli-cli ui` inspection, `scripts/status.sh`, backup-before-write, forbidden paths and `meeting-notes/` | All operator procedure stays in `SKILL.md`, `ROUTER.md` and `references/*.md` (filing, recaps, templates and vocabulary, data model, improving meetings, CLI capabilities, system map, history). The local mode links to them as read-only sources and never restates meeting-library steps | Stayed: no meeting-library procedure moved |
+| `references/code-conventions.md` | The Skilled Transcriber Swift, Objective-C/C, Python, shell and file-name rules (`:57-329`) moved into `references/swift/skilled-transcriber-swift.md` and `references/python-and-shell.md`; the generic parts point at `sk-code-skilled` while 075 Track B stays planned (075 `spec.md:323`) | The worked example and conversion detail now live in the mode reference; the old file keeps a pointer to the mode and the Skilled Swift surface | Done: `references/code-conventions.md` is a pointer |
+| App docs and design-system docs | `app/design-system/README.md` and `styles/mapping.md` remain the visual reference; the mode's `design-system.md` links them and states the engineering rules (tokens, `rem`, dark-only, tests). 072 decides the 8 moved / 48 deleted app docs | The design-system visual reference, `ARCHITECTURE.md`, `database-schema.md`, `app/README.md`, the feature catalog and the playbook stay app/skill docs; the mode points at them | Stayed: visual reference stays in the app tree and the mode links it |
 
 What never moves: `LICENSE`, `NOTICE`, `DCO`, attribution lines, meeting data, the operator's `local-settings.json`, `config.json`, `meeting-notes/` and `~/Library/Application Support/Muesli`. The mode is read-only evidence, so it carries rules and pointers, not app code or copies of the scripts.
 <!-- /ANCHOR:migration -->
@@ -309,7 +325,7 @@ Steps to wire the mode (phase 3, not this packet):
 
 1. **Create the folder under the repo:** `local-skills/local-skilled-transcriber/` at this repository root, tracked like A. Nobel's `local-skills/local-webflow` (observed tracked in git). Its tracked files carry no meeting content, no email addresses and no colleague names (`AGENTS.md:35`); a checklist row and the public-repo scan guard that.
 2. **Add the gitignored link in the shared skills root:**
-   `ln -s "~/MEGA/Development/AI Systems/AI Systems/Muesli Meeting Transcriptions/local-skills/local-skilled-transcriber" "~/MEGA/Development/Skilled/.skilled/skills/local-skilled-transcriber"`.
+   `ln -s "<repo>/local-skills/local-skilled-transcriber" "~/MEGA/Development/Skilled/.skilled/skills/local-skilled-transcriber"`.
    The link is ignored by `Skilled/.gitignore:233` (`/.skilled/skills/local-*`), which is exactly how `local-webflow` is linked (observed). The Skilled working tree stays clean, and the private-skill pre-commit gate refuses any staged `local-*` path.
 3. **Trust the root for advisor processes:** append this repo's `local-skills` folder to `SPECKIT_PRIVATE_SKILL_ROOTS` in `~/.zshrc:75`, keeping the two existing roots. Without it, the advisor skips a link whose target is outside the skills root (`sk-code/README.md:173`, `private-skill-containment.md:22-24`). Open a new shell or restart the advisor daemon; the launcher forwards the variable to the daemon child (`private-skill-containment.md:24`). Then refresh with `node .skilled/bin/skill-advisor.cjs skill_graph_scan --trusted` and smoke-test `advisor_recommend` (`sk-create-skill/SKILL.md:88-90`).
 4. **Runtime visibility:**
@@ -319,6 +335,8 @@ Steps to wire the mode (phase 3, not this packet):
    - **No `.codex`, `.cursor` or `.devin` link exists at this repo root** (observed); nothing to change there.
 5. **Graph metadata:** `family: sk-code`, `surface_detection` label `TRANSCRIBER`, role `specific`, markers from 4.3. The skill-root metadata check `ci-skill-root-metadata.cjs` skips `local-*` folders (`stack-detection.md:112`; `sk-code/README.md:166-176`), so the block is checked by hand against `stack-detection.md:92-130`.
 6. **Routing proof:** a routing test that shows (a) `advisor_recommend` returns `local-skilled-transcriber` for a Skilled Transcriber Swift prompt, (b) the workspace surface hint and `quality-gate.cjs --explain` label a Skilled Transcriber Swift file TRANSCRIBER ahead of SKILLED, and (c) `sk-code` loads the mode's resources for a change under `app/`. The observed `compiled-route.cjs` probe nuance (section 2) is checked in the same test rather than assumed.
+
+**Status 2026-12-18:** step 1 is done: the repo folder exists at `local-skills/local-skilled-transcriber/`. Steps 2 to 6 were not executed in the l077 lane because they write outside the repository or need the operator's approval. The exact commands to run stay recorded in `implementation-summary.md` as operator items.
 <!-- /ANCHOR:wiring -->
 
 ---
@@ -333,7 +351,7 @@ Steps to wire the mode (phase 3, not this packet):
 | REQ-001 | The packet quotes the operator request and names the read-only reference path |
 | REQ-002 | The packet states how local-webflow is structured and wired, with file:line citations to its SKILL.md, graph-metadata.json, README.md, the Skilled symlink and ignore rule, SPECKIT_PRIVATE_SKILL_ROOTS, the runtime links, and the sk-code external-surface contract |
 | REQ-003 | The packet proposes the local mode's path, structure, detection markers (native and flattened paths, `.swift` under the packages, `scripts/fork.sh`), reference map (Swift, SwiftUI, testing, build/install/land, privacy, docs alignment, Python/shell), workflow doctrine, playbook, changelog at 0.1.0.0, benchmark and graph metadata |
-| REQ-004 | The packet lists what moves into the mode from app/AGENTS.md, CONTRIBUTING.md, the 059 loop scripts, the skill references and code-conventions, and what stays, with citations |
+| REQ-004 | The packet lists what moves into the mode from app/AGENTS.md, CONTRIBUTING.md, the 059 loop scripts, the skill references and references/code-conventions.md, and what stays, with citations |
 | REQ-005 | The packet gives the wiring plan for this repo's `.claude`, `.opencode`, `.pi`, `.vibe` and the absent runtimes, mirroring A. Nobel, including the symlink, the trusted-root variable and the Vibe exception |
 | REQ-006 | The packet phases the work: wait for 075 Track A, 074 and 076; scaffold; migrate; wire and route; validate with skill validators and a routing test; docs; owner DeepSeek in every phase, with concrete first tasks |
 
@@ -343,7 +361,7 @@ Steps to wire the mode (phase 3, not this packet):
 |----|-------------|
 | REQ-007 | The open questions cover the name (`local-skilled-transcriber`, `local-muesli` or `sk-code-muesli`) under the frontmatter-equals-folder rule and whether generic Swift rules live in Skilled or only locally, with proposed defaults |
 | REQ-008 | Every citation is to a file and line read on 2026-12-14, and observations distinguish confirmed readings from inference |
-| REQ-009 | This packet validates with `RESULT: PASSED` and changes nothing outside its own folder |
+| REQ-009 | The mode scaffold, rule migration and pointer edits land in this repository, local validators pass and this packet validates with `RESULT: PASSED`. Machine-global wiring, advisor proof, routing playbook run, closing alignment and push stay operator items |
 
 > Acceptance criteria for these requirements live in `acceptance-criteria.md`,
 > which is the document that decides whether this packet may close.
@@ -394,6 +412,20 @@ Steps to wire the mode (phase 3, not this packet):
 | Q3 | Does the mode symlink or point at the shared workflow trio, or copy it like local-webflow? | Local-webflow's copies are at v2.1.1.0 while `sk-code/shared` is at v2.1.7.0/v2.2.8.0, already drifted | Symlink or point at `sk-code/shared/references/workflow-{implement,debug,verify}.md` (one source, per `sk-code/SKILL.md:151`); no forked copies |
 | Q4 | Should Vibe get the mode? | `.vibe/skills` skips `local-*` sources and A. Nobel has no `local-webflow` link there (observed) | Mirror A. Nobel (Vibe without it) unless the operator uses Vibe for this repo; then add the preserved `local-skilled-transcriber` link under `Skilled/.vibe/skills` once |
 | Q5 | Is `local-skills/local-skilled-transcriber/` tracked in this public repo or gitignored? | A. Nobel tracks its `local-skills/` (observed); this repo is public and carries no meeting content, names or emails (`AGENTS.md:35`) | Track it, with fixtures-only and privacy checks; it holds rules and pointers, no meeting data |
-| Q6 | Does `app/AGENTS.md` become a pointer to the mode, or stay complete? | Two copies drift; the file is 292 lines and is read by app sessions today | After phase 2, slim it to a pointer plus app identity, architecture and database-schema pointers, and the legal notices; record the change in the timeline |
+| Q6 | Does `app/AGENTS.md` become a pointer to the mode, or stay complete? | Two copies drift; the file was 299 lines at the pre-migration head and is read by app sessions today | After phase 2, slim it to a pointer plus app identity, architecture and database-schema pointers, and the legal notices; record the change in the timeline |
 | Q7 | Does the mode ship a benchmark run with it, or only the benchmark layout? | Local-webflow has two dated runs; a routing run proves the mode routes | Create the layout in phase 1 and record one routing run from phase 4 in `benchmark/reports/<date>--routing--local/` |
+
+### Recorded answers (2026-12-18, l077 lane)
+
+Under goal D1 and the l077 lane brief, each question takes its proposed default:
+
+| ID | Recorded answer |
+|----|-----------------|
+| Q1 | `local-skills/local-skilled-transcriber/`, `name: local-skilled-transcriber`, label `TRANSCRIBER`. `sk-code-muesli` stays the informal packet name |
+| Q2 | `sk-code-skilled` owns generic Swift. The mode points at it and keeps only Skilled Transcriber specifics. 075 Track A is still planned, so that pointer is recorded as a known gap |
+| Q3 | Pointer files to `sk-code/shared/references/workflow-{implement,debug,verify}.md`, no local copies |
+| Q4 | Mirror A. Nobel: Vibe is not linked |
+| Q5 | Tracked in the public repository with fixtures-only and privacy checks |
+| Q6 | `app/AGENTS.md` is slimmed to a pointer plus app identity, architecture and schema pointers and legal notices. `app/CONTRIBUTING.md`'s dev sections and `references/code-conventions.md` also become pointers |
+| Q7 | The benchmark layout is created. The routing run is deferred to the operator until the shared Skilled link and trusted root are wired |
 <!-- /ANCHOR:questions -->

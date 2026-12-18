@@ -1,16 +1,16 @@
 {
   "specFolder": "system/010-app-fork-improvements/077-sk-code-muesli-local-mode",
-  "description": "A private local sk-code surface for the Muesli fork, local-skills/local-muesli, wired like A. Nobel's local-webflow: detection markers, a reference map for Swift/SwiftUI, testing, build/install/land, privacy, docs alignment and repo scripts, workflow doctrine, playbook, changelog at 0.1.0.0 and benchmark. Planning and scaffold only.",
+  "description": "A private local sk-code surface for the Skilled Transcriber app, local-skills/local-skilled-transcriber, wired like A. Nobel's local-webflow: the TRANSCRIBER surface detection, references for Swift, SwiftUI, testing, build and land, privacy, docs alignment and repo scripts, workflow doctrine, playbook, changelog at 0.1.0.0 and benchmark. Mode scaffold, rule migration and packet closure landed in the l077 lane on 2026-12-18.",
   "keywords": [
-    "sk code muesli",
-    "local mode",
-    "local-muesli",
+    "local-skilled-transcriber",
+    "sk-code local mode",
+    "transcriber surface",
     "local-webflow",
-    "muesli surface",
     "sk-code surface",
-    "swift surface"
+    "swift surface",
+    "Skilled Transcriber"
   ],
-  "lastUpdated": "2026-12-14T21:30:00.000Z",
+  "lastUpdated": "2026-12-18T00:00:00.000Z",
   "specId": "077",
   "folderSlug": "sk-code-muesli-local-mode",
   "parentChain": [

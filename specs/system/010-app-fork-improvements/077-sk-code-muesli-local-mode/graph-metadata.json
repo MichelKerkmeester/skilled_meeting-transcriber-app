@@ -92,30 +92,21 @@
       "tasks"
     ],
     "importance_tier": "normal",
-    "status": "planned",
+    "status": "in_progress",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
-      "scripts/fork.sh",
-      "specs/system/010-app-fork-improvements/077-sk-code-muesli-local-mode/spec.md",
-      "manual-testing-playbook/manual-testing-playbook.md",
-      "changelog/README.md",
-      "benchmark/reports/README.md",
-      "benchmark/README.md",
-      "scripts/status.sh",
-      "references/history-and-open-items.md",
-      "references/system-map.md",
-      "specs/system/010-app-fork-improvements/059-ui-ux-improvement-loop/scripts/gate.sh",
-      "specs/system/010-app-fork-improvements/wednesday-queue.md"
+      "implementation-summary.md",
+      "scripts/done-check.sh"
     ],
     "entities": [
       {
         "name": "spec.md",
         "kind": "doc",
-        "path": "specs/system/010-app-fork-improvements/077-sk-code-muesli-local-mode/spec.md",
+        "path": "spec.md",
         "source": "derived"
       },
       {
@@ -143,51 +134,15 @@
         "source": "derived"
       },
       {
-        "name": "fork.sh",
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "done-check.sh",
         "kind": "script",
-        "path": "scripts/fork.sh",
-        "source": "derived"
-      },
-      {
-        "name": "manual-testing-playbook.md",
-        "kind": "doc",
-        "path": "manual-testing-playbook/manual-testing-playbook.md",
-        "source": "derived"
-      },
-      {
-        "name": "README.md",
-        "kind": "doc",
-        "path": "changelog/README.md",
-        "source": "derived"
-      },
-      {
-        "name": "status.sh",
-        "kind": "script",
-        "path": "scripts/status.sh",
-        "source": "derived"
-      },
-      {
-        "name": "history-and-open-items.md",
-        "kind": "doc",
-        "path": "references/history-and-open-items.md",
-        "source": "derived"
-      },
-      {
-        "name": "system-map.md",
-        "kind": "doc",
-        "path": "references/system-map.md",
-        "source": "derived"
-      },
-      {
-        "name": "gate.sh",
-        "kind": "script",
-        "path": "specs/system/010-app-fork-improvements/059-ui-ux-improvement-loop/scripts/gate.sh",
-        "source": "derived"
-      },
-      {
-        "name": "wednesday-queue.md",
-        "kind": "doc",
-        "path": "specs/system/010-app-fork-improvements/wednesday-queue.md",
+        "path": "scripts/done-check.sh",
         "source": "derived"
       },
       {
@@ -255,11 +210,47 @@
         "kind": "proper_noun",
         "path": "plan.md",
         "source": "derived"
+      },
+      {
+        "name": "Task Format",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Notation",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Skilled Transcriber Swift",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Application Support",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Ask Meetings",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Acceptance Criteria",
+        "kind": "proper_noun",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
       }
     ],
-    "causal_summary": "This repository has a second body of code beside the meeting-library operator skill: the Skilled Transcriber app under `app/` (read today at `app/`), its Swift packages, its build, test gate, install and land procedure, the 061 component library, the 059 loop scripts and the repo's Python and shell scripts",
+    "causal_summary": "This repository has a second body of code beside the meeting-library operator skill: the Skilled Transcriber app under `app/`, its Swift packages, its build, test gate, install and land procedure, the 061 component library, the 059 loop scripts and the repo's Python and shell scripts",
     "created_at": "2026-12-14T21:30:00.000Z",
-    "last_save_at": "2026-12-16T05:06:01.395Z",
+    "last_save_at": "2026-12-18T21:23:54.756Z",
     "save_lineage": "graph_only",
     "last_accessed_at": "2026-12-14T21:30:00.000Z",
     "source_docs": [
@@ -267,15 +258,18 @@
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
-      "goal.md"
+      "goal.md",
+      "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:acaecce3896976c2cf1fd6425fb742ba272198284da1d4904a2427b81a21523f",
+    "source_fingerprint": "sha256:114a83b24c8b1b50c469726f2ae074004524870ae79f3dff9cec448cc61446a4",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "42b5ff8df94c2e2b67ae2f6f132ebadd7fc0cee056a6d563b50b985388b0ef15",
-      "plan.md": "03b782937a6df0f25b72b1f4afc5945c41065ec25718673988d6f1260dec4e63",
-      "tasks.md": "7477b00a6030499467c96c9edf61a0e895fcc20198e4fb377b2322213e3fdbfd"
+      "spec.md": "226ee3e84794ac1f585c938a555e667a91dc6af9ae022ca87b61ff54e188cef0",
+      "plan.md": "ff37814f2c0a6e24600d7b183e85b20fe5a51d86a3639282325b3f692550d097",
+      "tasks.md": "a0039dc6ae77de3bfee07bd5c1a8b33f666d7327ee0f46f551a1889643aa7ef7",
+      "implementation-summary.md": "19601e9c090dcc91ce4fea0ec53c68acac802126d7b57512b1b903a25bb5c9b3"
     },
+    "last_active_child_id": null,
     "last_active_at": null
   }
 }
