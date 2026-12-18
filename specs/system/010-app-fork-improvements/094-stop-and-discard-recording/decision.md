@@ -9,7 +9,7 @@ contextType: "decision"
 ---
 # Stop and discard: decision and build plan
 
-> Design and plan only. No app source was changed. Line numbers were read on 2026-12-17 from `app/muesli-native/sources/muesli-native-app/` unless another root is named. The code map behind every reference is in [`research/research.md`](./research/research.md), and the mockups are in [`mockups/`](./mockups/index.html).
+> Design and plan only. No app source was changed. Line numbers were read on 2026-12-17 from `app/muesli-native/sources/muesli-native-app/` unless another root is named. The code map behind every reference is in the packet's local research notes (`research/research.md`, kept out of the published tree), and the mockups are in [`mockups/`](./mockups/index.html).
 
 ---
 

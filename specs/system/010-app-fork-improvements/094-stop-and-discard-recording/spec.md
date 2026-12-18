@@ -24,7 +24,7 @@ contextType: "implementation"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1, operator rule: no native dropdowns and only custom design-system components |
-| **Status** | Built on branch `q094b` and refined on branch `o094b` in the clone `~/muesli-recovery/land/o094b/src`, not pushed and not installed |
+| **Status** | Done: closed on 2026-12-18, landed on the integration branch from its refined head; manual and VoiceOver checks in the running app deferred to the operator |
 | **Created** | 2026-12-18 |
 | **Branch** | `q094b`, started from the q095 head `5a5d227e` |
 | **Parent** | `specs/system/010-app-fork-improvements` |
