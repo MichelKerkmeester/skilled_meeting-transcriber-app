@@ -9,10 +9,10 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/076-retire-upstream-repin"
-    last_updated_at: "2026-12-16T21:21:45Z"
+    last_updated_at: "2026-12-18T12:00:00Z"
     last_updated_by: "worker"
-    recent_action: "Recorded operator waivers and closed every box on 2026-12-16"
-    next_safe_action: "Refresh generated metadata if validate.sh --strict reports GENERATED_METADATA only"
+    recent_action: "Closed packet records in the recC lane on 2026-12-18"
+    next_safe_action: "No operator item remains, packet is closed"
     blockers: []
     key_files:
       - "scratch/worker-report.md"
@@ -41,9 +41,14 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 076-retire-upstream-repin |
+| **Status** | Closed on 2026-12-18 in the recC lane. No operator item remains |
 | **Completed** | 2026-12-16 |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
+
+### Closure in the recC lane (2026-12-18)
+
+Re-checked at HEAD on 2026-12-18: `app/fork/UPSTREAM.json` and the merge and conversion tools are absent, `scripts/fork.sh` has no `repin` reference and refuses `repin` with exit 2 while keeping `verify_app`, `verify_markers`, `verify_shortcuts`, `build` and `install`, the legal notices exist (`LICENSE`, `NOTICE`, `app/LICENSE`, `app/NOTICE`, `app/DCO` and the package notices), `references/upstream-ideas.md` is indexed at `references/README.md:37`, and the dated retirement row sits at `references/history-and-open-items.md:199`. Later packets moved paths and renamed the product (`074-flatten-app-layout`, `078-fork-rebrand-and-sponsor-removal`), renamed the changelog (`073-prerelease-version-renumber`, so the exempt old release note is now `changelog/v0.1.5.0.md:23`) and added `app/fork/conversion/check_readme_images.py` with its test (`081-public-readme-and-docs-marketing`). The generated graph metadata and description were regenerated from the current packet docs and strict validation printed `RESULT: PASSED` with `Errors: 0  Warnings: 0`. No operator item remains.
 
 ---
 

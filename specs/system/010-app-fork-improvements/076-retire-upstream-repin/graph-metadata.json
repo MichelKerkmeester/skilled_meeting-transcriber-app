@@ -49,20 +49,7 @@
       "acceptance-criteria.md",
       "goal.md",
       "implementation-summary.md",
-      "scripts/fork.sh",
-      "scripts/README.md",
-      "references/system-map.md",
-      "muesli-app/changelog/README.md",
-      "references/upstream-ideas.md",
-      "references/README.md",
-      "references/history-and-open-items.md",
-      "scripts/done-check.sh",
-      "changelog/v1.1.4.0.md",
-      "muesli-app/native/muesli-native/tests/muesli-tests/fork-query-plan-tests.swift",
-      "muesli-app/native/ai-elements-swift/tests/ai-elements-swift-tests/README.md",
-      "muesli-app/fork/README.md",
-      "muesli-app/fork/conversion/exclusions.txt",
-      "muesli-app/fork/conversion/README.md"
+      "scripts/done-check.sh"
     ],
     "entities": [
       {
@@ -102,57 +89,9 @@
         "source": "derived"
       },
       {
-        "name": "fork.sh",
-        "kind": "script",
-        "path": "scripts/fork.sh",
-        "source": "derived"
-      },
-      {
-        "name": "README.md",
-        "kind": "doc",
-        "path": "scripts/README.md",
-        "source": "derived"
-      },
-      {
-        "name": "system-map.md",
-        "kind": "doc",
-        "path": "references/system-map.md",
-        "source": "derived"
-      },
-      {
-        "name": "upstream-ideas.md",
-        "kind": "doc",
-        "path": "references/upstream-ideas.md",
-        "source": "derived"
-      },
-      {
-        "name": "history-and-open-items.md",
-        "kind": "doc",
-        "path": "references/history-and-open-items.md",
-        "source": "derived"
-      },
-      {
         "name": "done-check.sh",
         "kind": "script",
         "path": "scripts/done-check.sh",
-        "source": "derived"
-      },
-      {
-        "name": "v1.1.4.0.md",
-        "kind": "doc",
-        "path": "changelog/v1.1.4.0.md",
-        "source": "derived"
-      },
-      {
-        "name": "fork-query-plan-tests.swift",
-        "kind": "file",
-        "path": "muesli-app/native/muesli-native/tests/muesli-tests/fork-query-plan-tests.swift",
-        "source": "derived"
-      },
-      {
-        "name": "exclusions.txt",
-        "kind": "file",
-        "path": "muesli-app/fork/conversion/exclusions.txt",
         "source": "derived"
       },
       {
@@ -208,11 +147,59 @@
         "kind": "proper_noun",
         "path": "plan.md",
         "source": "derived"
+      },
+      {
+        "name": "its",
+        "kind": "key_phrase",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "the",
+        "kind": "key_phrase",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Format",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Notation",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Completion Criteria",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Verification Checklist",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Verification Protocol",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Completion Impact",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "The fork still carries the machinery of a source it no longer merges",
     "created_at": "2026-12-14T20:30:00.000Z",
-    "last_save_at": "2026-12-16T22:13:59.063Z",
+    "last_save_at": "2026-12-18T19:59:20.054Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -223,14 +210,15 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:95b825d6a9ca854062c68b071d1c129d726d065718cee734edbf58d247f56739",
+    "source_fingerprint": "sha256:ffac3a8524e607b944beb088ca1ceb6c87bde989c3e8e345e829c4e71e70b32f",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "b82fd8838715ff6b2e9e82f3ad6f094454bb85ee539f68ef534e5f0bb5e32692",
+      "spec.md": "a8e161a44ef04fe28081d49e3b80a0226ddd56488ea6b7b18a8ee34f3956ae4f",
       "plan.md": "9c4bdb32b16081e9357daf0fc62c3f5088ea82873ce743369c018a9f95d5c5d2",
-      "tasks.md": "25dc1568434a136ff60f18e2ce6814c12c9493ecadbe07e369213e480ff9b743",
-      "implementation-summary.md": "943e7ff501fd1c0074c32b20afce42fa850c03a97e6ac2245aaefaf64941ffe9"
+      "tasks.md": "0ae29c5e10f45687b674c4faf29070888ab470f2716c72812c038c8ef66a7356",
+      "implementation-summary.md": "87850c61da2ad6fc107b19e95796f51fb9132411d67d5986c3e54c1ccda838bf"
     },
+    "last_active_child_id": null,
     "last_active_at": null
   }
 }

@@ -1,6 +1,6 @@
 ---
 title: "Feature Specification: Phase 76: retire-upstream-repin"
-description: "Retire the upstream repin and merge tooling, its tests and its documentation now that upstream is an ideas reference only. The pin, the merge engine, the repin-only conversion tools and commands go; the validators, the fork marker check and every licence, notice and attribution stay; a light upstream-ideas reference replaces the merge procedure. Planning only."
+description: "Retire the upstream repin and merge tooling, its tests and its documentation now that upstream is an ideas reference only. The pin, the merge engine, the repin-only conversion tools and commands go, the validators, the fork marker check and every licence, notice and attribution stay, a light upstream-ideas reference replaces the merge procedure. Landed as 943ee16 in the fresh public history 6ebeae95, closed on 2026-12-18 in the recC lane."
 trigger_phrases:
   - "retire upstream repin"
   - "phase 76 retire repin"
@@ -25,9 +25,9 @@ contextType: "implementation"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1, the operator's decision of 2026-12-14 that upstream is an ideas reference only |
-| **Status** | Planned, planning only |
+| **Status** | Done: closed on 2026-12-18 in the recC lane |
 | **Created** | 2026-12-14 |
-| **Branch** | none; this packet names the inventory, the deletions, the rewrites and the checks and changes no file outside its own folder |
+| **Branch** | main, planned on no branch and landed as `943ee16` in the fresh public history `6ebeae95` |
 | **Parent Spec** | ../spec.md |
 | **Phase** | 76 of 76 |
 | **Predecessor** | 075-sk-code-alignment |
