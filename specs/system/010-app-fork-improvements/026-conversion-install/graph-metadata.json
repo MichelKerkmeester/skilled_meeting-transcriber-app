@@ -38,7 +38,7 @@
       "completion"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "in_progress",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -47,19 +47,9 @@
       "goal.md",
       "decision-record.md",
       "implementation-summary.md",
-      "muesli-app/fork/README.md",
       "references/history-and-open-items.md",
-      "scratch/whole-app.txt",
-      "scratch/repin-drill.txt",
       ".skilled/skills/sk-code/sk-code-skilled/SKILL.md",
-      "specs/system/010-app-fork-improvements/026-conversion-install/scratch/whole-app.txt",
-      "specs/system/010-app-fork-improvements/026-conversion-install/scratch/repin-drill.txt",
-      "scripts/fork.sh",
-      "scratch/dispatch.tsv",
-      "muesli-app/fork/code-conventions.md",
-      "scratch/commit.txt",
-      "specs/system/010-app-fork-improvements/026-conversion-install/scratch/gate-stability-evidence.txt",
-      "muesli-app/native/muesli-native/tests/muesli-tests/feedback-capture-transcript-tests.swift"
+      "scripts/fork.sh"
     ],
     "entities": [
       {
@@ -105,27 +95,9 @@
         "source": "derived"
       },
       {
-        "name": "README.md",
-        "kind": "doc",
-        "path": "muesli-app/fork/README.md",
-        "source": "derived"
-      },
-      {
         "name": "history-and-open-items.md",
         "kind": "doc",
         "path": "references/history-and-open-items.md",
-        "source": "derived"
-      },
-      {
-        "name": "whole-app.txt",
-        "kind": "file",
-        "path": "scratch/whole-app.txt",
-        "source": "derived"
-      },
-      {
-        "name": "repin-drill.txt",
-        "kind": "file",
-        "path": "scratch/repin-drill.txt",
         "source": "derived"
       },
       {
@@ -138,36 +110,6 @@
         "name": "fork.sh",
         "kind": "script",
         "path": "scripts/fork.sh",
-        "source": "derived"
-      },
-      {
-        "name": "dispatch.tsv",
-        "kind": "file",
-        "path": "scratch/dispatch.tsv",
-        "source": "derived"
-      },
-      {
-        "name": "code-conventions.md",
-        "kind": "doc",
-        "path": "muesli-app/fork/code-conventions.md",
-        "source": "derived"
-      },
-      {
-        "name": "commit.txt",
-        "kind": "file",
-        "path": "scratch/commit.txt",
-        "source": "derived"
-      },
-      {
-        "name": "gate-stability-evidence.txt",
-        "kind": "file",
-        "path": "specs/system/010-app-fork-improvements/026-conversion-install/scratch/gate-stability-evidence.txt",
-        "source": "derived"
-      },
-      {
-        "name": "feedback-capture-transcript-tests.swift",
-        "kind": "file",
-        "path": "muesli-app/native/muesli-native/tests/muesli-tests/feedback-capture-transcript-tests.swift",
         "source": "derived"
       },
       {
@@ -205,11 +147,59 @@
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Overview Compare",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Carried Artifact",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Pattern Prove",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Key Components",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Format",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Notation",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "Phases 015 to 021 each prove one step",
     "created_at": "2026-12-06T15:19:37Z",
-    "last_save_at": "2026-12-14T19:59:18.589Z",
+    "last_save_at": "2026-12-18T20:09:39.238Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -221,15 +211,16 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:9e1d066f8983c763ee487cd4234156ec31c0497413fb2848c8a21aca0dc0b9e8",
+    "source_fingerprint": "sha256:86ff54edb3bc2c00619f3b7150c8cefa71d13da6b3055b4deb8ed07447643620",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "d2b5dbab7dfb6924964397b1adb10faccda0a4e3a6c701ae4f9f034ec72f23f8",
-      "plan.md": "a9fe1490ccba300c0c2287f5bf297068bbd4be8e04335624ec5ad6fda53ee088",
-      "tasks.md": "dbbdfebf9b6004fb61d5da41456cf5dbc99ac293a673114aa4eb3d39edb9034e",
+      "spec.md": "9e2b4d883139b0729f3530b869f0424f5192ea00bde00018eac637e5589af3b2",
+      "plan.md": "3b1cb0978ff404afa8ff1b783c37843777e4d85ea43450ef3e9fffcae2ff012d",
+      "tasks.md": "c1b43d3b5e658d8d2a50210ecd4148dc8157b95944d145bbef824385824bd995",
       "decision-record.md": "9f6d542f6dd524964a22adae32f667f68c92815fef085a5988492355fdd2c7c3",
-      "implementation-summary.md": "cf386096c0417ea3f8af36dd986a1515781bc0638adcc06f5dedc21c00f2ce0d"
+      "implementation-summary.md": "7c4c70023b3df0a423e8f727c4aa80020d8887d2200092737c53f5f27138486e"
     },
+    "last_active_child_id": null,
     "last_active_at": null
   }
 }

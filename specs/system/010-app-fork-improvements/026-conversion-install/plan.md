@@ -45,15 +45,15 @@ Compare the tree with the last generated commit in one pass. Run the delta check
 ## 2. QUALITY GATES
 
 ### Definition of Ready
-- [ ] `git merge-base --is-ancestor "$(cat specs/system/010-app-fork-improvements/025-upstream-update/scratch/commit.txt)" HEAD && echo prev-ok` prints `prev-ok`, and phase 029 is committed: `git merge-base --is-ancestor "$(cat specs/system/010-app-fork-improvements/029-app-intents-build/scratch/commit.txt)" HEAD && echo prev29-ok` prints `prev29-ok`
-- [ ] `python3 -I -m unittest discover -s muesli-app/fork/conversion -p 'test_*.py'` ends with `OK`
-- [ ] `git status --short -- muesli-app scripts/fork.sh` prints nothing
+- [x] `git merge-base --is-ancestor "$(cat specs/system/010-app-fork-improvements/025-upstream-update/scratch/commit.txt)" HEAD && echo prev-ok` prints `prev-ok`, and phase 029 is committed: `git merge-base --is-ancestor "$(cat specs/system/010-app-fork-improvements/029-app-intents-build/scratch/commit.txt)" HEAD && echo prev29-ok` prints `prev29-ok`. Evidence: tasks.md T001 records `prev-ok`, `prev29-ok` and 0 status lines on 2026-12-09. The 2026-12-17 fresh-history rewrite orphaned the old commit ids, so the command cannot re-run in this clone
+- [x] `python3 -I -m unittest discover -s muesli-app/fork/conversion -p 'test_*.py'` ends with `OK`. Evidence: implementation-summary.md Verification records 318 tool tests `OK` on 2026-12-09. The conversion tools were retired by 076-retire-upstream-repin, so the command cannot re-run at HEAD
+- [x] `git status --short -- muesli-app scripts/fork.sh` prints nothing. Evidence: tasks.md T001 records 0 status lines on 2026-12-09
 
 ### Definition of Done
-- [ ] All acceptance criteria met
-- [ ] `gate "$(gate_list)"` prints the baseline result line and `gate exit=0`
-- [ ] `bash scripts/fork.sh build` ends with a line that starts with `ok` and names `fork settings`
-- [ ] Docs updated (spec/plan/tasks)
+- [ ] All acceptance criteria met. Open at the recB head: AC-007 and AC-009 are Deferred to the operator (install point E, the user check, the 46-scenario sample). Every other row is Met or Superseded by ADR-001
+- [x] `gate "$(gate_list)"` prints the baseline result line and `gate exit=0`. Evidence: tasks.md T014 records 906 tests in 43 suites passed, `gate exit=0` on 2026-12-09
+- [x] `bash scripts/fork.sh build` ends with a line that starts with `ok` and names `fork settings`. Evidence: tasks.md T015 records `build exit=0` and the `ok` line on 2026-12-09
+- [x] Docs updated (spec/plan/tasks). Evidence: this closure of 2026-12-18 in the recB lane updates spec.md, plan.md, tasks.md, goal.md, acceptance-criteria.md and implementation-summary.md
 <!-- /ANCHOR:quality-gates -->
 
 ---

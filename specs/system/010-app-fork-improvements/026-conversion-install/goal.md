@@ -11,17 +11,17 @@ contextType: "planning"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/026-conversion-install"
-    last_updated_at: "2026-12-06T19:00:00Z"
-    last_updated_by: "scaffold"
-    recent_action: "Authored the durable directive"
-    next_safe_action: "Execute against the completion criteria"
+    last_updated_at: "2026-12-18T20:00:00Z"
+    last_updated_by: "recb-lane"
+    recent_action: "Closed the 026 records in the recB lane on 2026-12-18"
+    next_safe_action: "Operator runs install point E, the user check and the 46-scenario sample"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "create-goal-2026-12-06"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 80
     open_questions: []
     answered_questions: []
 ---
@@ -79,6 +79,7 @@ and findings belong here.
 | Item | State | Evidence |
 |------|-------|----------|
 | Goal authored | Done | `create-goal-auto.yaml` run 2026-12-06 with operation `phase-add`, from this phase's spec.md, acceptance-criteria.md, plan.md and tasks.md |
+| Records closed | Done 2026-12-18 | recB lane: spec.md Status, the acceptance-criteria.md closure and deferred rows, the plan.md and tasks.md boxes and implementation-summary.md updated. T022 landed as bd92744 on 2026-12-09 under the operator's overnight instruction, and the 2026-12-17 fresh-history rewrite (108) orphaned the id |
 
 ### Deviations and findings
 
@@ -86,7 +87,7 @@ and findings belong here.
 |------|------|
 | Operator answers | The decisions follow the operator's answers of 2026-12-06 to questions Q1 to Q8 of `../spec.md`: the tree becomes the source, every Swift file is renamed to kebab-case and Q3 to Q8 as recommended. The goal was written again that day for the new model |
 | Four routes | The operator widened the executor pool on 2026-12-06 to four routes with up to 20 workers. The worker split of this phase stands in the orchestration and delegation section of `plan.md` |
-| Run of 2026-12-09 | T001 to T016, T020 and T021 done. T017 to T019 and T022 are the operator's. Evidence in `tasks.md` |
+| Run of 2026-12-09 | T001 to T016, T020 and T021 done. T017 to T019 are the operator's and stay unticked. T022 landed as bd92744 the same day under the overnight instruction. Evidence in `tasks.md` |
 | First criterion | Left unticked on purpose: the comparison also names later approved changes. ADR-001 of `decision-record.md` supersedes AC-001 |
 | Sample criterion | The catalog and playbook checkers end with `violations=0`. `sample-run.txt` is the operator's |
 <!-- /ANCHOR:log -->
