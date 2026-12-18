@@ -36,7 +36,7 @@ A missing bundle ID is taken from `NSRunningApplication(processIdentifier:)`. A 
 | File | Layer | Role |
 |---|---|---|
 | `muesli-native/sources/muesli-native-app/audio-process-attribution-collector.swift` | Shared | line 40: AudioProcessAttributionCollector maps audio input processes to apps |
-| `muesli-native/sources/muesli-native-app/meeting-monitor.swift` | Shared | line 1163: AudioAttributionService runs the collection off the detector actor |
+| `muesli-native/sources/muesli-native-app/meeting-monitor.swift` | Shared | line 372: AudioAttributionService runs the collection off the detector actor |
 | `muesli-native/sources/muesli-native-app/meeting-candidate-resolver.swift` | Shared | line 299: MeetingCandidateResolver names apps the collector cannot resolve |
 
 ### Validation And Tests

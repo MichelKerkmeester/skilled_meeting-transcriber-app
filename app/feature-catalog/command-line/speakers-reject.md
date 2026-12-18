@@ -35,8 +35,8 @@ When the rejected person was the one the label showed, `after` shows what the la
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-cli/speakers-command.swift` | Handler | line 1166: SpeakersRejectCommand declares the command, its label, person and route options and the dry run flag |
-| `muesli-native/sources/muesli-cli/speakers-command.swift` | Shared | line 397: write picks the person to reject, decides whether the label changes and prints the assign that undoes it |
+| `muesli-native/sources/muesli-cli/speakers-command.swift` | Handler | line 922: SpeakersRejectCommand declares the command, its label, person and route options and the dry run flag |
+| `muesli-native/sources/muesli-cli/speakers-command.swift` | Shared | line 157: write picks the person to reject, decides whether the label changes and prints the assign that undoes it |
 | `muesli-native/sources/muesli-core/speaker-assignment-service.swift` | Shared | line 95: reject refuses a reserved label and records the rejection |
 | `muesli-native/sources/muesli-core/speaker-identity-store.swift` | Shared | line 722: rejectSpeaker records the rejection and removes the person's row from the label in one transaction |
 

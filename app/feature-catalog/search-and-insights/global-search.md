@@ -53,7 +53,7 @@ A meeting row opens the meeting at the place the query matched. `MeetingSearchTa
 | `muesli-native/sources/muesli-core/global-search-index.swift` | Shared | `GlobalSearchIndex` maintains the full text index and quotes each query term |
 | `muesli-native/sources/muesli-native-app/dashboard-root-view.swift` | Handler | Floats `GlobalSearchOverlay` over the window and suspends the key monitors beneath it |
 | `muesli-native/sources/muesli-core/global-search-match-text.swift` | Shared | `GlobalSearchMatchText` turns the index's match marks into the count and the excerpt sentence |
-| `muesli-native/sources/muesli-native-app/muesli-search-bar.swift` | Shared | `MuesliSearchBar`, the panel's search line, with `MuesliSearchFieldLogic` for Escape and the clear button and `MuesliMatchCount` for the "N matches" accessory |
+| `muesli-native/sources/muesli-native-app/design-system/molecules/muesli-search-bar.swift` | Shared | `MuesliSearchBar`, the panel's search line, with `MuesliSearchFieldLogic` for Escape and the clear button and `MuesliMatchCount` for the "N matches" accessory |
 | `muesli-native/sources/muesli-native-app/sidebar-view.swift` | Handler | The sidebar "Search" row opens the panel |
 | `muesli-native/sources/muesli-native-app/app-delegate.swift` | Handler | The "Find" menu item calls `focusSearchField` |
 | `muesli-native/sources/muesli-native-app/app-state.swift` | Shared | Holds `globalSearchPresented` |

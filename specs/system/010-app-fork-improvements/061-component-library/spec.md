@@ -14,7 +14,7 @@ _memory:
     last_updated_at: "2026-12-13T18:25:00Z"
     last_updated_by: "claude"
     recent_action: "Audit re-run with rg; research, proposal and phase plans completed"
-    next_safe_action: "Operator confirms the SwiftPM app-target default, reviews the re-taken screenshot diffs and decides the raw-literal zero sweep"
+    next_safe_action: "Operator confirms the default and reviews the renders"
     blockers: []
     key_files:
       - "research.md"

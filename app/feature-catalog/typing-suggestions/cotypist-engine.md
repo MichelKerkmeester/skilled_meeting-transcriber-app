@@ -43,7 +43,7 @@ When the user paused inside a word the request carries the half-typed word as `h
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/cotypist-engine.swift` | Shared | line 237: CotypistEngine loads the model and generates the continuation |
+| `muesli-native/sources/muesli-native-app/cotypist-engine.swift` | Shared | line 162: CotypistEngine loads the model and generates the continuation |
 | `muesli-native/sources/muesli-native-app/cotypist-service.swift` | Handler | Keeps one engine per model, warms it and drops it when another model is selected |
 | `muesli-native/sources/muesli-native-app/models.swift` | Shared | Holds `cotypistModel` and `cotypistFrequency` in `AppConfig` |
 | `muesli-native/sources/muesli-native-app/settings-view.swift` | Handler | Shows the model in use with a "Change" button |

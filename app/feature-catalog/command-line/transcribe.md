@@ -48,7 +48,7 @@ The default `--model` is `parakeet-unified`. `granite-speech-4.1` and `voxtral-m
 | `muesli-native/sources/muesli-cli/transcribe-command.swift` | Handler | line 31: graniteSpeech41 declares `--model granite-speech-4.1` and voxtralMini declares `--model voxtral-mini` |
 | `muesli-native/sources/muesli-cli/transcribe-command.swift` | Handler | line 134: TranscribeCommand declares the options and writes the chosen format |
 | `muesli-native/sources/muesli-cli/muesli-cli.swift` | Shared | line 12: CLIContext resolves the support folder and the store the pipeline writes to |
-| `muesli-native/sources/muesli-core/dictation-store.swift` | Shared | line 6266: countWords counts the words reported in the payload |
+| `muesli-native/sources/muesli-core/dictation-store.swift` | Shared | line 824: countWords counts the words reported in the payload |
 
 ### Validation And Tests
 

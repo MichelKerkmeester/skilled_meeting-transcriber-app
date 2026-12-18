@@ -52,11 +52,11 @@ The item that reads "Not" and then the shown name says the person is not that sp
 | File | Layer | Role |
 |---|---|---|
 | `muesli-native/sources/muesli-native-app/meeting-speaker-assignment-view.swift` | Handler | `MeetingSpeakerChip` draws the speaker chip and owns the popover it opens |
-| `muesli-native/sources/muesli-native-app/meeting-speaker-assignment-view.swift` | Shared | line 22: MeetingSpeakerNamesModel reads the names of one meeting and runs the three changes off the main actor |
+| `muesli-native/sources/muesli-native-app/meeting-speaker-assignment-view.swift` | Shared | line 13: MeetingSpeakerNamesModel reads the names of one meeting and runs the three changes off the main actor |
 | `muesli-native/sources/muesli-native-app/meeting-speaker-assignment-view.swift` | Handler | line 461: addRowName decides when the picker offers the Add row, and performAdd runs the write and turns a failure into the error line |
 | `muesli-native/sources/muesli-core/speaker-assignment-service.swift` | Shared | line 32: assign refuses a reserved or unnumbered label and hands the chosen person to the store |
 | `muesli-native/sources/muesli-core/speaker-identity-store.swift` | Shared | line 848: confirmSpeaker writes the applied and locked name, records the voice print as teaching evidence and drops the same label on other routes |
-| `muesli-native/sources/muesli-core/speaker-name-layer.swift` | Shared | line 115: isGenericSpeakerLabel decides which labels the layer can name |
+| `muesli-native/sources/muesli-core/speaker-name-layer.swift` | Shared | line 18: isGenericSpeakerLabel decides which labels the layer can name |
 | `muesli-native/sources/muesli-core/speaker-name-layer.swift` | Shared | line 63: newPersonNameProblem refuses an address, a number, a speaker label or a reserved label as a new person's name, for the Add row and for the command line's `--create` |
 | `muesli-native/sources/muesli-core/speaker-identity-store.swift` | Shared | line 883: confirmSpeakerAsNewPerson adds the typed name to the meeting's people and names the label in one transaction, and refuses a name someone has |
 | `muesli-native/sources/muesli-native-app/meeting-speaker-assignment-view.swift` | Handler | line 743: MeetingSpeakerChip sits on the speaker line of a transcript bubble beside the time of day |

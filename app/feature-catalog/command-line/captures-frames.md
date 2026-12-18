@@ -35,7 +35,7 @@ The `load` step in `CapturesReader` drops a frame whose image is missing or unre
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-cli/captures-command.swift` | Handler | line 278: CapturesFramesCommand declares the command and prints the frames payload |
+| `muesli-native/sources/muesli-cli/captures-command.swift` | Handler | line 14: CapturesFramesCommand declares the command and prints the frames payload |
 | `muesli-native/sources/muesli-core/feedback-capture-context.swift` | Shared | Declares the keyframe fields that the payload carries |
 | `muesli-native/sources/muesli-core/feedback-capture-store.swift` | Shared | Resolves bundle and artifact paths and reads the saved manifest |
 

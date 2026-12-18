@@ -35,9 +35,9 @@ The `state` value is a `FeedbackCaptureState`. Warnings travel in the response e
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-cli/captures-command.swift` | Handler | line 250: CapturesListCommand declares the list subcommand and the limit option. `CaptureListRow` is declared at line 48 |
+| `muesli-native/sources/muesli-cli/captures-command.swift` | Handler | line 14: CapturesListCommand declares the list subcommand and the limit option. `CaptureListRow` is declared at line 48 |
 | `muesli-native/sources/muesli-core/feedback-capture-store.swift` | Shared | line 227: list reads capture records from the `vidshots` table |
-| `muesli-native/sources/muesli-cli/muesli-cli.swift` | Handler | line 409: main routes `captures` arguments through `CapturesCommand` error handling |
+| `muesli-native/sources/muesli-cli/muesli-cli.swift` | Handler | line 401: main routes `captures` arguments through `CapturesCommand` error handling |
 
 ### Validation And Tests
 

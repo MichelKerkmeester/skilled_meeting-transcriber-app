@@ -35,7 +35,7 @@ Each rejection is its own store transaction, and the command posts `com.muesli.s
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-cli/speakers-review-command.swift` | Handler | line 797: SpeakersReviewRejectCommand declares the command, its batch argument and the dry run flag |
+| `muesli-native/sources/muesli-cli/speakers-review-command.swift` | Handler | line 709: SpeakersReviewRejectCommand declares the command, its batch argument and the dry run flag |
 | `muesli-native/sources/muesli-cli/speakers-review-command.swift` | Shared | line 570: reviewDecide rejects each undecided suggestion of the batch and reports each result |
 | `muesli-native/sources/muesli-core/speaker-assignment-service.swift` | Shared | line 95: reject records one rejection |
 | `muesli-native/sources/muesli-core/speaker-identity-store.swift` | Shared | line 722: rejectSpeaker records the rejection with its time and removes the suggestion in one transaction |

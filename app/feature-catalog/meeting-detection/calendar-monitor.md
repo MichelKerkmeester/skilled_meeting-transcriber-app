@@ -35,7 +35,7 @@ A person meets the result in meeting titles, the upcoming meetings list and save
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/calendar-monitor.swift` | Shared | line 93: CalendarMonitor reads events, attendees and available calendars |
+| `muesli-native/sources/muesli-native-app/calendar-monitor.swift` | Shared | line 85: CalendarMonitor reads events, attendees and available calendars |
 | `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | Starts the monitor and refreshes calendar data on a change |
 | `muesli-native/sources/muesli-native-app/upcoming-meetings-window.swift` | Shared | `endDate` bounds the upcoming event query |
 | `muesli-native/sources/muesli-native-app/google-calendar-client.swift` | Shared | `UnifiedCalendarEvent` holds the event, occurrence and attendee values |

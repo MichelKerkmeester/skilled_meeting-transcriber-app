@@ -47,7 +47,7 @@ A failed forget leaves the samples and the names as they were. The People screen
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/person-voice-detail-view.swift` | Handler | line 87: ForgetAllVoicesButton draws the "Forget all voices" button of the voice settings sheet and its confirmation |
+| `muesli-native/sources/muesli-native-app/person-voice-detail-view.swift` | Handler | line 78: ForgetAllVoicesButton draws the "Forget all voices" button of the voice settings sheet and its confirmation |
 | `muesli-native/sources/muesli-native-app/people-view.swift` | Handler | Lists "Forget voice…" and "Forget all voices…" in the panel, asks before each and shows the failure note |
 | `muesli-native/sources/muesli-native-app/people-view-model.swift` | Handler | line 424: forgetVoices runs the forget of one person off the main actor, clears the detail on success and keeps it on failure |
 | `muesli-native/sources/muesli-core/speaker-assignment-service.swift` | Shared | line 216: forgetVoices reads the meetings with automatic names, deletes the voice rows and matches those labels again in one transaction |

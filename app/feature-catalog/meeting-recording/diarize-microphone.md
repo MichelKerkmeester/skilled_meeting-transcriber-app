@@ -43,7 +43,7 @@ An In person capture resolves `MeetingMicDiarizationResolution` with microphone 
 | `muesli-native/sources/muesli-native-app/meeting-session.swift` | Handler | line 1571: setupMicDiarizationRecorderIfNeeded opens the whole-meeting microphone track |
 | `muesli-native/sources/muesli-native-app/meeting-session.swift` | Handler | line 1108: diarizeRecordedAudioWithPrints returns the local speaker prints the session keeps as `micSpeakerPrints` |
 | `muesli-native/sources/muesli-native-app/transcription-runtime.swift` | Shared | line 1694: diarizeRecordedAudio runs the diarizer over a recorded file and returns the speaker segments, and diarizeRecordedAudioWithPrints also returns one voice print per speaker |
-| `muesli-native/sources/muesli-native-app/meeting-recording-transcriber.swift` | Shared | line 245: RecordedAudioDiarizationSession feeds the diarizer one audio window at a time |
+| `muesli-native/sources/muesli-native-app/meeting-recording-transcriber.swift` | Shared | line 166: RecordedAudioDiarizationSession feeds the diarizer one audio window at a time |
 | `muesli-native/sources/muesli-native-app/pcm-chunk-recorder.swift` | Shared | line 8: PCMChunkRecorder writes the whole-meeting microphone track to disk |
 | `muesli-native/sources/muesli-native-app/transcript-formatter.swift` | Shared | Puts the "Local speaker" labels on the microphone lines |
 

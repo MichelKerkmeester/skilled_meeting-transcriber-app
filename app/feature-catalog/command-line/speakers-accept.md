@@ -35,9 +35,9 @@ The payload carries `action`, `meetingID`, `label`, `route`, `dryRun`, `changed`
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-cli/speakers-command.swift` | Handler | line 1149: SpeakersAcceptCommand declares the command, its label, person and route options and the dry run flag |
-| `muesli-native/sources/muesli-cli/speakers-command.swift` | Shared | line 397: write picks the suggestion, refuses an ambiguous or missing one and predicts or writes the accept |
-| `muesli-native/sources/muesli-core/speaker-assignment-service.swift` | Shared | line 60: accept confirms the suggested person and keeps the batch of the suggestion |
+| `muesli-native/sources/muesli-cli/speakers-command.swift` | Handler | line 922: SpeakersAcceptCommand declares the command, its label, person and route options and the dry run flag |
+| `muesli-native/sources/muesli-cli/speakers-command.swift` | Shared | line 157: write picks the suggestion, refuses an ambiguous or missing one and predicts or writes the accept |
+| `muesli-native/sources/muesli-core/speaker-assignment-service.swift` | Shared | line 53: accept confirms the suggested person and keeps the batch of the suggestion |
 | `muesli-native/sources/muesli-core/speaker-identity-store.swift` | Shared | line 848: confirmSpeaker writes the locked name with its batch id in one transaction |
 
 ### Validation And Tests

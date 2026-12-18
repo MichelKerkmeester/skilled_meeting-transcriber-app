@@ -37,7 +37,7 @@ _memory:
 
 | ID | Decided | Why | Supersedes | Carried by |
 |----|---------|-----|------------|------------|
-| Q001 | Default pending operator: keep the design-system layer in the app target under `app/muesli-native/sources/muesli-native-app/design-system/`. It is a folder boundary enforced by tests, not a separate SwiftPM target. | `research.md` section 6 recommends the app target: the boundary is enforced by the convention, catalog and manifest suites, while a separate target turns every shared type and token public and moves the zoom, metrics and bundled Inter font plumbing or injects them across a module boundary. The app has one platform and one Dark appearance, so the compiler boundary buys less than the cost of a second module. | None. This is the first recorded choice. | `decision-record.md`, `research.md` section 6 |
+| Q001 | Default pending operator: keep the design-system layer in the app target under `app/muesli-native/sources/muesli-native-app/design-system/`. It is a folder boundary enforced by tests, not a separate SwiftPM target. | `research.md` section 6 recommends the app target: the boundary is enforced by the convention, catalog and manifest suites, while a separate target turns every shared type and token public and moves the zoom, metrics and bundled Inter font plumbing or injects them across a module boundary. The app has one platform and one Dark appearance, so the compiler boundary buys less than the cost of a second module. | None. This is the first recorded choice. | `T007` |
 <!-- /ANCHOR:operator-decisions -->
 
 ---

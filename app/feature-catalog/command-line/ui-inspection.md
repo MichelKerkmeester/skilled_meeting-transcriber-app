@@ -44,19 +44,19 @@ A refused call exits 4 with `invalid_input`, an unknown window or element 3 with
 | `muesli-native/sources/muesli-cli/ui-command.swift` | Handler | line 14: UICommand declares the seven commands and their spec entries |
 | `muesli-native/sources/muesli-cli/ui-command.swift` | Shared | line 74: send makes the private reply folder, posts the request and waits for the reply |
 | `muesli-native/sources/muesli-cli/ui-command.swift` | Shared | line 45: exitCode maps each failure code to its exit status |
-| `muesli-native/sources/muesli-cli/ui-command.swift` | Handler | line 175: UISnapshotCommand checks the output path and prints the privacy warning |
-| `muesli-native/sources/muesli-cli/ui-command.swift` | Handler | line 269: UIClickCommand takes exactly one of the identifier, the label and the point |
+| `muesli-native/sources/muesli-cli/ui-command.swift` | Handler | line 18: UISnapshotCommand checks the output path and prints the privacy warning |
+| `muesli-native/sources/muesli-cli/ui-command.swift` | Handler | line 19: UIClickCommand takes exactly one of the identifier, the label and the point |
 | `muesli-native/sources/muesli-core/ui-inspection.swift` | Shared | line 25: isEnabled reads the environment variable and the default |
 | `muesli-native/sources/muesli-core/ui-inspection.swift` | Shared | line 35: isAcceptableReplyPath admits only reply.json in a real muesli-ui folder |
 | `muesli-native/sources/muesli-core/ui-inspection.swift` | Shared | line 249: textLines prints one indented line per element |
 | `muesli-native/sources/muesli-core/ui-inspection.swift` | Shared | line 397: UIKeyCombo parses a combo into modifiers, a key code and characters |
 | `muesli-native/sources/muesli-native-app/ui-inspection-server.swift` | Handler | line 57: start begins listening at launch with the switch read once |
-| `muesli-native/sources/muesli-native-app/ui-inspection-server.swift` | Handler | line 85: handle answers each request, or ignores it for another bundle id |
-| `muesli-native/sources/muesli-native-app/ui-inspection-server.swift` | Shared | line 211: write puts the reply in place without replacing one already there |
-| `muesli-native/sources/muesli-native-app/ui-inspection-server.swift` | Shared | line 292: snapshot draws the frame view into a PNG readable by the user alone |
-| `muesli-native/sources/muesli-native-app/ui-inspection-server.swift` | Shared | line 409: focus reads the responder, the ring and the focused element |
-| `muesli-native/sources/muesli-native-app/ui-inspection-server.swift` | Shared | line 479: clickTarget chooses an element's press or a mouse click at a point |
-| `muesli-native/sources/muesli-native-app/app-delegate.swift` | Handler | line 55: UIInspectionServer starts listening once the controller has started |
+| `muesli-native/sources/muesli-native-app/ui-inspection-server.swift` | Handler | line 46: handle answers each request, or ignores it for another bundle id |
+| `muesli-native/sources/muesli-native-app/ui-inspection-server.swift` | Shared | line 47: write puts the reply in place without replacing one already there |
+| `muesli-native/sources/muesli-native-app/ui-inspection-server.swift` | Shared | line 109: snapshot draws the frame view into a PNG readable by the user alone |
+| `muesli-native/sources/muesli-native-app/ui-inspection-server.swift` | Shared | line 22: focus reads the responder, the ring and the focused element |
+| `muesli-native/sources/muesli-native-app/ui-inspection-server.swift` | Shared | line 140: clickTarget chooses an element's press or a mouse click at a point |
+| `muesli-native/sources/muesli-native-app/app-delegate.swift` | Handler | line 61: UIInspectionServer starts listening once the controller has started |
 
 ### Validation And Tests
 

@@ -35,7 +35,7 @@ The payload is that of every dictionary write. `updated` holds each changed word
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-cli/dictionary-command.swift` | Handler | line 1208: DictionaryEditCommand declares the command, its change options and the dry run flag |
+| `muesli-native/sources/muesli-cli/dictionary-command.swift` | Handler | line 1112: DictionaryEditCommand declares the command, its change options and the dry run flag |
 | `muesli-native/sources/muesli-cli/dictionary-command.swift` | Shared | line 797: WordEdit holds the requested changes and tells an empty edit |
 | `muesli-native/sources/muesli-cli/dictionary-command.swift` | Shared | line 812: editing refuses the conflicting flags, renames one word and applies the replacement, threshold and tags |
 | `muesli-native/sources/muesli-cli/dictionary-command.swift` | Shared | line 497: commit writes the change with a backup and checks it stayed |

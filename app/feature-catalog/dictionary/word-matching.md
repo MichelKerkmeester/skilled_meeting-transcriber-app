@@ -35,7 +35,7 @@ A multi-word entry only matches a window with the same number of words. Every wo
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-core/custom-word-matcher.swift` | Shared | line 80: CustomWordMatcher scores word windows and writes the replacement text |
+| `muesli-native/sources/muesli-core/custom-word-matcher.swift` | Shared | line 8: CustomWordMatcher scores word windows and writes the replacement text |
 | `muesli-native/sources/muesli-native-app/transcription-runtime.swift` | Shared | `finalizeDictationTranscript` and `applyCustomWords` run the matcher on a dictation |
 | `muesli-native/sources/muesli-native-app/meeting-vocabulary.swift` | Shared | `MeetingVocabulary` runs the matcher on each meeting line |
 

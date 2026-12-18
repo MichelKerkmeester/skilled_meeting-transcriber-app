@@ -35,7 +35,7 @@ Three settings shape the panel. "Always show floating indicator" (the "Keep visi
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/floating-indicator-controller.swift` | Handler | line 270: FloatingIndicatorController owns the panel, the pointer handling and the status messages |
+| `muesli-native/sources/muesli-native-app/floating-indicator-controller.swift` | Handler | line 83: FloatingIndicatorController owns the panel, the pointer handling and the status messages |
 | `muesli-native/sources/muesli-native-app/notch-indicator-controller.swift` | Handler | `NotchIndicatorController` holds the notch surface that the floating panel falls back from |
 | `muesli-native/sources/muesli-native-app/muesli-settings-definitions.swift` | Handler | The `show_floating_indicator` and `indicator_position` definitions write the config and refresh visibility, and `show_hotkey_hover` writes the config |
 

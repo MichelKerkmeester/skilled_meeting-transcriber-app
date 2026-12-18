@@ -35,7 +35,7 @@ The render writes each frame and a contact sheet into a new directory under `zoo
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-cli/captures-command.swift` | Handler | line 289: CapturesZoomCommand declares the selector options and calls the reader's `zoom`, which writes the zoom artifacts |
+| `muesli-native/sources/muesli-cli/captures-command.swift` | Handler | line 14: CapturesZoomCommand declares the selector options and calls the reader's `zoom`, which writes the zoom artifacts |
 | `muesli-native/sources/muesli-core/feedback-capture-context.swift` | Shared | Validates the selector, pads the span and selects the frames |
 | `muesli-native/sources/muesli-native-app/feedback-capture-renderer.swift` | Shared | Decodes the video and produces the frames and the contact sheet |
 | `muesli-native/sources/muesli-core/feedback-capture-store.swift` | Shared | Resolves the bundle and media paths and guards the zoom directory |

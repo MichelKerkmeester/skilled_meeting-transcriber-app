@@ -49,17 +49,17 @@ The payload carries `action`, `dryRun`, `changed`, `written`, `configPath`, `bac
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-cli/dictionary-command.swift` | Handler | line 1184: DictionaryAddCommand declares the command, its replacement, threshold and tag options and the dry run flag |
+| `muesli-native/sources/muesli-cli/dictionary-command.swift` | Handler | line 1112: DictionaryAddCommand declares the command, its replacement, threshold and tag options and the dry run flag |
 | `muesli-native/sources/muesli-cli/dictionary-command.swift` | Shared | line 751: adding trims each word and refuses a blank word, a word already present and a threshold outside the range |
 | `muesli-native/sources/muesli-cli/dictionary-command.swift` | Shared | line 729: canonicalTags spells each tag as the dictionary already spells it |
 | `muesli-native/sources/muesli-cli/dictionary-command.swift` | Shared | line 497: commit runs the dry run or the write, posts the notice, checks the file after a running app had time to react and retries once |
 | `muesli-native/sources/muesli-cli/dictionary-command.swift` | Shared | line 420: DictionaryWritePayload holds the fields every dictionary write prints |
 | `muesli-native/sources/muesli-cli/muesli-cli.swift` | Shared | line 97: CLIError gives `config_changed` exit 7 and `config_overwritten` exit 8 |
-| `muesli-native/sources/muesli-core/dictionary-config-file.swift` | Shared | line 157: threshold refuses a percent outside 70 to 95 instead of clamping it |
-| `muesli-native/sources/muesli-core/dictionary-config-file.swift` | Shared | line 221: write makes the dated backup, swaps the file only when it is unchanged and reads it back |
+| `muesli-native/sources/muesli-core/dictionary-config-file.swift` | Shared | line 32: threshold refuses a percent outside 70 to 95 instead of clamping it |
+| `muesli-native/sources/muesli-core/dictionary-config-file.swift` | Shared | line 71: write makes the dated backup, swaps the file only when it is unchanged and reads it back |
 | `muesli-native/sources/muesli-core/dictionary-config-file.swift` | Shared | line 168: render replaces the bytes of custom_words only and checks the result decodes |
-| `muesli-native/sources/muesli-cli/dictionary-command.swift` | Shared | line 624: afterFirstWrite says the first write landed and names each backup on every later failure |
-| `muesli-native/sources/muesli-cli/dictionary-command.swift` | Shared | line 616: storedNotes says a write over a file without custom_words stored the built-in default with the change |
+| `muesli-native/sources/muesli-cli/dictionary-command.swift` | Shared | line 571: afterFirstWrite says the first write landed and names each backup on every later failure |
+| `muesli-native/sources/muesli-cli/dictionary-command.swift` | Shared | line 553: storedNotes says a write over a file without custom_words stored the built-in default with the change |
 | `muesli-native/sources/muesli-core/muesli-paths.swift` | Shared | line 41: postAcrossProcesses posts the notice the running app relays, for immediate delivery |
 | `muesli-native/sources/muesli-native-app/dictionary-external-change-relay.swift` | Shared | line 12: DictionaryExternalChangeRelay takes the words the command wrote into the running app's copy, and reads the file once when it starts |
 

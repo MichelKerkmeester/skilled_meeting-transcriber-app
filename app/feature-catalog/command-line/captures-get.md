@@ -35,7 +35,7 @@ The payload holds `id`, `createdAtMs`, `durationMs`, `state`, `title`, `bundlePa
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-cli/captures-command.swift` | Handler | line 266: CapturesGetCommand declares the command and the manifest flag. `CaptureDetailPayload` is declared at line 70 |
+| `muesli-native/sources/muesli-cli/captures-command.swift` | Handler | line 14: CapturesGetCommand declares the command and the manifest flag. `CaptureDetailPayload` is declared at line 70 |
 | `muesli-native/sources/muesli-core/feedback-capture-context.swift` | Shared | Rebuilds the summary text when the saved summary is missing |
 | `muesli-native/sources/muesli-core/feedback-capture-store.swift` | Shared | Resolves bundle and artifact paths and reads the saved manifest |
 

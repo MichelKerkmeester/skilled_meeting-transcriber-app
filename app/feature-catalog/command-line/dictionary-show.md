@@ -35,10 +35,10 @@ When the stored `custom_words` value does not decode, the words searched are the
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-cli/dictionary-command.swift` | Handler | line 1144: DictionaryShowCommand declares the command and its word or id argument and emits the payload |
-| `muesli-native/sources/muesli-cli/dictionary-command.swift` | Shared | line 248: show reads the dictionary and builds the payload of one word |
+| `muesli-native/sources/muesli-cli/dictionary-command.swift` | Handler | line 1111: DictionaryShowCommand declares the command and its word or id argument and emits the payload |
+| `muesli-native/sources/muesli-cli/dictionary-command.swift` | Shared | line 106: show reads the dictionary and builds the payload of one word |
 | `muesli-native/sources/muesli-cli/dictionary-command.swift` | Shared | line 152: resolve finds a word by id or by its text and refuses a text two words share |
-| `muesli-native/sources/muesli-core/custom-word-dictionary.swift` | Shared | line 236: normalizedWordKey ignores case and runs of spaces, as the import does |
+| `muesli-native/sources/muesli-core/custom-word-dictionary.swift` | Shared | line 131: normalizedWordKey ignores case and runs of spaces, as the import does |
 
 ### Validation And Tests
 

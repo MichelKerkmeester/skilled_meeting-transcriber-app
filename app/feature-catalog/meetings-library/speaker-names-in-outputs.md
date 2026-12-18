@@ -44,17 +44,17 @@ A name belongs to the speaker label, so an applied name from one audio route nam
 | File | Layer | Role |
 |---|---|---|
 | `muesli-native/sources/muesli-core/speaker-name-layer.swift` | Shared | line 11: SpeakerNameLayer rewrites the speaker label at the start of a transcript line into its applied name |
-| `muesli-native/sources/muesli-native-app/meeting-detail-view.swift` | Handler | line 1858: copyContent composes the text that "Copy" puts on the clipboard |
-| `muesli-native/sources/muesli-native-app/meeting-exporter.swift` | Handler | line 157: buildMarkdown resolves the names into the transcript that the Markdown file and the PDF share |
-| `muesli-native/sources/muesli-native-app/meeting-markdown-auto-exporter.swift` | Handler | line 119: performExport writes the named text into the automatic export folder |
+| `muesli-native/sources/muesli-native-app/meeting-detail-view.swift` | Handler | line 1848: copyContent composes the text that "Copy" puts on the clipboard |
+| `muesli-native/sources/muesli-native-app/meeting-exporter.swift` | Handler | line 108: buildMarkdown resolves the names into the transcript that the Markdown file and the PDF share |
+| `muesli-native/sources/muesli-native-app/meeting-markdown-auto-exporter.swift` | Handler | line 104: performExport writes the named text into the automatic export folder |
 | `muesli-native/sources/muesli-native-app/speaker-name-summary-input.swift` | Shared | line 13: SpeakerNameSummaryInput reads the names per call and returns the plain transcript when the read fails |
 | `muesli-native/sources/muesli-native-app/speaker-stop-naming.swift` | Shared | line 21: captureThenName names the transcript that a stopped meeting summarizes |
 | `muesli-native/sources/muesli-native-app/speaker-name-chat-input.swift` | Shared | line 15: attachingNames reads the applied names for each meeting a chat turn cites |
 | `muesli-native/sources/muesli-native-app/speaker-name-citation-text.swift` | Shared | line 15: displayedExcerpt shows the named excerpt only while the cited text sits in the current transcript |
 | `muesli-native/sources/muesli-native-app/speaker-name-history-sql.swift` | Shared | line 14: SpeakerNameHistorySQL names the meeting rows the history query tool exposes |
-| `muesli-native/sources/muesli-native-app/chat-history-sql.swift` | Handler | line 275: nameMeetingSpeakers replaces the meeting text rows before the model SQL runs |
+| `muesli-native/sources/muesli-native-app/chat-history-sql.swift` | Handler | line 241: nameMeetingSpeakers replaces the meeting text rows before the model SQL runs |
 | `muesli-native/sources/muesli-cli/muesli-cli.swift` | Script | line 301: MeetingDetailPayload resolves the names into the transcript the command line prints |
-| `muesli-native/sources/muesli-cli/transcribe-command.swift` | Script | line 440: summaryTranscript names the summary input only when the transcription already has a saved meeting |
+| `muesli-native/sources/muesli-cli/transcribe-command.swift` | Script | line 376: summaryTranscript names the summary input only when the transcription already has a saved meeting |
 
 ### Validation And Tests
 

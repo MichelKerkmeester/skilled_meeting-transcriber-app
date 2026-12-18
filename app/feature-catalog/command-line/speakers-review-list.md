@@ -33,7 +33,7 @@ Each `SpeakerReviewBatchRow` carries `batchID`, `startedAt`, `meetingIDs`, `voic
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-cli/speakers-review-command.swift` | Handler | line 752: SpeakersReviewListCommand declares the command and emits the rows |
+| `muesli-native/sources/muesli-cli/speakers-review-command.swift` | Handler | line 708: SpeakersReviewListCommand declares the command and emits the rows |
 | `muesli-native/sources/muesli-cli/speakers-review-command.swift` | Shared | line 514: reviewList maps each stored batch to a `SpeakerReviewBatchRow` |
 | `muesli-native/sources/muesli-core/speaker-identity-store.swift` | Shared | line 2086: speakerReviewBatches reads the batches of mixed route prints with their meetings and counts |
 

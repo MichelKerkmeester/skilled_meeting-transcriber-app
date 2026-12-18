@@ -37,7 +37,7 @@ The payload holds `from`, `until`, `captures`, `meetings`, `history` and `covera
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-cli/history-command.swift` | Handler | line 22: HistorySample declares the interval options and the source list and prints the history packet |
+| `muesli-native/sources/muesli-cli/history-command.swift` | Handler | line 19: HistorySample declares the interval options and the source list and prints the history packet |
 | `muesli-native/sources/muesli-core/muesli-history-access.swift` | Shared | Buckets the interval, retrieves meetings and revalidates every source |
 | `muesli-native/sources/muesli-core/muesli-history-reader.swift` | Shared | Reads each optional source class over the interval |
 | `muesli-native/sources/muesli-core/muesli-history-kind.swift` | Shared | Declares the accepted source names |

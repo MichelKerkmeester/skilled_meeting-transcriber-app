@@ -35,7 +35,7 @@ Otherwise it runs `recentMeetings(limit:folderID:)` inside `withMigration` and m
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-cli/muesli-cli.swift` | Handler | line 586: MeetingsListCommand declares the options and emits the rows |
+| `muesli-native/sources/muesli-cli/muesli-cli.swift` | Handler | line 582: MeetingsListCommand declares the options and emits the rows |
 | `muesli-native/sources/muesli-cli/muesli-cli.swift` | Shared | line 260: MeetingListRow shapes one meeting for the envelope |
 | `muesli-native/sources/muesli-core/dictation-store.swift` | Shared | line 1668: recentMeetings reads live meeting rows ordered by start time |
 

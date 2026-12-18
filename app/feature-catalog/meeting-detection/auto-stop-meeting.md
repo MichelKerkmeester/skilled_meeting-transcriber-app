@@ -51,7 +51,7 @@ The silence safety net needs both streams quiet past `call_end_silence_threshold
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/meeting-auto-stop-policy.swift` | Shared | line 309: MeetingAutoStopPolicy matches a candidate to the recorded source |
+| `muesli-native/sources/muesli-native-app/meeting-auto-stop-policy.swift` | Shared | line 176: MeetingAutoStopPolicy matches a candidate to the recorded source |
 | `muesli-native/sources/muesli-native-app/meeting-auto-stop-policy.swift` | Shared | `MeetingAutoStopSource` builds the assertion target and the native source identity |
 | `muesli-native/sources/muesli-native-app/meeting-call-end-policy.swift` | Shared | `MeetingCallEndPolicy` classifies the source and decides the end action |
 | `muesli-native/sources/muesli-native-app/meeting-end-signals.swift` | Shared | `MeetingEndSignalReader` reads the armed source signals only |

@@ -42,11 +42,11 @@ Every refusal is `invalid_input` with exit 4:
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-cli/dictionary-command.swift` | Handler | line 1287: DictionaryExportCommand declares the command, its output option and the dry run flag |
-| `muesli-native/sources/muesli-cli/dictionary-command.swift` | Shared | line 928: export encodes the words, refuses an existing file and writes or returns them |
-| `muesli-native/sources/muesli-cli/dictionary-command.swift` | Shared | line 995: writeNewFile writes a temporary file and moves it into place only when no file is there |
-| `muesli-native/sources/muesli-cli/dictionary-command.swift` | Shared | line 1038: takenTarget refuses a taken path and names a folder as one |
-| `muesli-native/sources/muesli-cli/dictionary-command.swift` | Shared | line 1051: folderProblem finds the missing, wrong or unwritable folder a dry run refuses |
+| `muesli-native/sources/muesli-cli/dictionary-command.swift` | Handler | line 1113: DictionaryExportCommand declares the command, its output option and the dry run flag |
+| `muesli-native/sources/muesli-cli/dictionary-command.swift` | Shared | line 920: export encodes the words, refuses an existing file and writes or returns them |
+| `muesli-native/sources/muesli-cli/dictionary-command.swift` | Shared | line 973: writeNewFile writes a temporary file and moves it into place only when no file is there |
+| `muesli-native/sources/muesli-cli/dictionary-command.swift` | Shared | line 954: takenTarget refuses a taken path and names a folder as one |
+| `muesli-native/sources/muesli-cli/dictionary-command.swift` | Shared | line 967: folderProblem finds the missing, wrong or unwritable folder a dry run refuses |
 | `muesli-native/sources/muesli-cli/dictionary-command.swift` | Shared | line 443: DictionaryPortableRow is one entry of the portable file, with the same keys and no id |
 | `muesli-native/sources/muesli-core/custom-word-dictionary.swift` | Shared | line 116: encode builds the portable array the screen exports |
 
