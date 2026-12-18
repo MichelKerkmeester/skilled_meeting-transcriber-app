@@ -210,7 +210,7 @@
     ],
     "causal_summary": "Settings, Models, Shortcuts and About were pages of the main window",
     "created_at": "2026-12-17T18:58:59.411Z",
-    "last_save_at": "2026-12-17T19:36:24.763Z",
+    "last_save_at": "2026-12-18T06:09:23.694Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -222,13 +222,13 @@
       "implementation-summary.md",
       "research/research.md"
     ],
-    "source_fingerprint": "sha256:3b67206619705b377c8876336ea0bd39c82391652c2a1c671aaf13ddd5472446",
+    "source_fingerprint": "sha256:3d40d61779bcc65f434056b1957cae0738a5f26e8636d632afcdfc68beff3301",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "5d8c54bce4b1accf2445e6bda744bf9986ab47f455cdc66799d3dca30b00efc9",
       "plan.md": "7f80dcbd799bfb4491eec2205f35538bad18f8d7d339d45c06d0e69a3b1d95cc",
       "tasks.md": "36828ec7a7b12f07e30024d149991a955270cb73a47a2c6da07bcfc7f13819be",
-      "implementation-summary.md": "10ac7bc1eff62ea8695cd38d2176a94fa02844a04ac39bbfd31b7b2f8bbbeb15",
+      "implementation-summary.md": "11bf11ac2e1c4bbbc52356ab6de0fd2d222341da835e66b5c5706662f8f987be",
       "research/research.md": "fa42405a606428ed6593f49a73aa400d1ae26c95ed842d213edf9c79be6592bb"
     },
     "last_active_child_id": null,

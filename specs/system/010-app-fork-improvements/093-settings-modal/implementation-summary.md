@@ -9,10 +9,10 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/093-settings-modal"
-    last_updated_at: "2026-12-17T21:00:00Z"
-    last_updated_by: "q093-session"
-    recent_action: "Built, gated and recorded the Settings window on branch q093"
-    next_safe_action: "Operator reviews q093, installs when idle, ticks scratch/manual.md"
+    last_updated_at: "2026-12-18T06:00:00Z"
+    last_updated_by: "r093-session"
+    recent_action: "Refined, gated and recorded the Settings window on branch r093"
+    next_safe_action: "Operator reviews q093 and r093, installs r093 when idle, ticks scratch/manual.md"
     blockers:
       - "Install and manual checks deferred to the operator, who may be recording"
     key_files:
@@ -51,7 +51,7 @@ _memory:
 |-------|-------|
 | **Packet** | `093-settings-modal` |
 | **Branch** | `q093` in its own clone, from the 092 head `418aa70b` |
-| **Commits** | `ce00c42d` code, `378ffc22` screenshots, then this records commit |
+| **Commits** | `ce00c42d` code, `378ffc22` screenshots, then this records commit. Refined on branch `r093` from `35f430ca`: `b1b3ba39` code, `32948c07` screenshots, then a records commit |
 | **State** | Local only. Not pushed and not installed |
 <!-- /ANCHOR:metadata -->
 
@@ -78,6 +78,7 @@ _memory:
 8. **Page layout.** `SettingsPageLayout` draws only the form, under a page's own search where it has one. The 190 point section list and its native section menu are gone, so the window adds no native dropdown.
 9. **Docs.** The settings window catalog entry and its root block, the sidebar, About, Shortcuts, Models, updates, app menus and UI inspection entries, 100 anchors moved after the code moved, the features row, the MUE-209 playbook scenario and the root playbook block, the pending changelog `v0.1.1.0.md`, ARCHITECTURE.md, the README and the user guide.
 10. **Screenshots.** `23e-sidebar-settings-update`, `23f-settings-window-about-update` and `26e-settings-window-zoom` are new. The settings, Models, Shortcuts and About pictures are drawn in the window at 940 by 640, the six narrow and minimum settings and models pictures are gone, and the whole set of 202 pictures was redrawn at `ce00c42d`, since every screen shows the new sidebar foot.
+11. **Refinement on `r093`.** A design review of the built window against the approved mockup, the design system and macOS conventions made six changes. Command-F focuses the window's own search while the Settings window is in front, where it used to raise the main window and open its global search. The toolbar's count badge takes the tag chip's `listBorder` edge and sits just past the glyph's corner, since the chip fill alone nearly matched the toolbar and the open tab. Search results line up with the form, so a found row's text sits on the same 22 point inset as the pane it opens. Shortcut hits draw the shared `MuesliKeyCap` in place of a page-local cap. An empty search reads "No matching settings or shortcuts". The form metrics drop the section list numbers the window retired. The design-system README, HTML and mapping now link Untitled UI Tabs, React Aria Tabs and Radix Tabs and say what each gave. Two tests pin the Find route and the result inset, render `26f-settings-search-shortcuts` is new and `26d-settings-search-floating` was re-taken.
 <!-- /ANCHOR:what-built -->
 
 ---
@@ -112,15 +113,16 @@ The session wrote and reviewed everything itself, with no worker. Focused test r
 
 | Check | Result |
 |-------|--------|
-| Build | `ok` line with signature, fork settings and fork markers, build exit 0, at head `378ffc22`, in `scratch/build.log` |
-| Gate 1 | 3012 tests in 264 suites passed, gate exit 0, the four new suites and the sidebar suite passed |
-| Gate 2 | 3012 tests in 264 suites passed, gate exit 0, the same suites passed |
+| Build | `ok` line with signature, fork settings and fork markers, build exit 0, at head `32948c07` after the refinement, in `scratch/build.log` |
+| Gate 1 | 3014 tests in 264 suites passed at `32948c07`, gate exit 0, the four new suites and the sidebar suite passed. 3012 before the refinement's two tests |
+| Gate 2 | 3014 tests in 264 suites passed at `32948c07`, gate exit 0, the same suites passed |
 | Focused run | 145 tests in 12 suites passed: the four new suites and the sidebar, settings list, UI inspection, computer use, feature tour and zoom suites |
+| Refinement focused run | 58 tests in 14 suites passed: the settings window, toolbar tab, convention, settings search and sidebar suites, with the two new tests |
 | Catalog checker | entries 277, anchors 1020, one known finding as at the base |
 | Playbook checker | scenarios 277, violations 0 |
 | Convention checker | violations 0 |
 | README images | 15 images, stale 0, PASS |
-| `check_set.py` | 202 pictures, all linked, 202 on the contact sheet, none blank, PASS |
+| `check_set.py` | 203 pictures after the refinement, all linked, 203 on the contact sheet, none blank, PASS |
 | `scripts/done-check.sh` | Legs 0 to 12 OK. The five FAILs are the four manual rows and the VoiceOver row in `scratch/manual.md`, left for the operator |
 | `validate.sh --strict` | RESULT: PASSED, 0 errors and 0 warnings |
 <!-- /ANCHOR:verification -->

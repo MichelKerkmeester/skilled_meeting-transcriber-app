@@ -18,7 +18,7 @@ One line per thing that had to be true. A line is ticked only when the command o
 - [x] CHK-002 The toolbar holds the eight tabs in order with the search at the trailing edge, and the title follows the tab. Met: `tabOrder`, `title`, render `26-settings-general`.
 - [x] CHK-003 Command-comma opens it, Escape or Command-W closes it, and it reopens on the last tab. Met: `lastTabStore`, `escapeLayers`, done-check leg 2.
 - [x] CHK-004 Every deep link goes through `openSettings` and lands on its tab and heading, `ui navigate` included. Met: `deepLink`, `destinationTabs`, done-check leg 3.
-- [x] CHK-005 One search finds settings and shortcuts with counts on the tabs. Met: `SettingsWindowSearchTests`, render `26d-settings-search-floating`.
+- [x] CHK-005 One search finds settings and shortcuts with counts on the tabs, and Command-F focuses it while the window is in front. Met: `SettingsWindowSearchTests`, `findTarget`, `resultInset`, renders `26d-settings-search-floating` and `26f-settings-search-shortcuts`.
 - [x] CHK-006 The sidebar keeps the main pages, Chat and Terminal, and one Settings row at the foot with the badge. Met: `grouping`, `viewMenuBindsEveryHint`, `updateBadgeRoute`, render `23e-sidebar-settings-update`.
 - [x] CHK-007 The window follows the zoom within the screen. Met: `zoomedSize`, render `26e-settings-window-zoom`.
 - [x] CHK-008 The tab list has keys and VoiceOver reading. Met: `MuesliToolbarTabsKeysTests`.
@@ -73,7 +73,7 @@ One line per thing that had to be true. A line is ticked only when the command o
 ## Testing Checklist
 
 - [x] CHK-120 [P0] The four new suites in `TEST_FILTERS`
-- [x] CHK-121 [P0] Both gate runs pass at or above 2928 tests. Evidence: 3012 tests in 264 suites twice
+- [x] CHK-121 [P0] Both gate runs pass at or above 2928 tests. Evidence: 3012 tests in 264 suites twice, then 3014 in 264 twice after the refinement
 - [ ] CHK-122 [P1] Manual and VoiceOver checks, deferred to the operator
 <!-- /ANCHOR:testing -->
 

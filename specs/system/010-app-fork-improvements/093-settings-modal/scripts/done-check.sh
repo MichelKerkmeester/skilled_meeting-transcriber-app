@@ -26,7 +26,7 @@ PKT="specs/system/010-app-fork-improvements/093-settings-modal"
 SCRATCH="$PKT/scratch"
 BASE_COMMIT="418aa70b"
 MIN_TESTS=2928
-RENDER_COUNT=202
+RENDER_COUNT=203
 SRC="app/muesli-native/sources/muesli-native-app"
 CORE="app/muesli-native/sources/muesli-core"
 TESTS="app/muesli-native/tests/muesli-tests"
@@ -127,7 +127,8 @@ if [ -n "$CODE" ]; then
   for want in '@Suite("Settings window tabs")' '@Suite("Settings window routing")' '@Suite("Settings window search")' \
               '@Suite("Toolbar tabs keyboard")' "func tabOrder" "func destinationTabs" "func movedPages" "func lastTabStore" \
               "func deepLink" "func updateBadgeRoute" "func escapeLayers" "func title" "func zoomedSize" "func customControlsOnly" \
-              "func emptyQuery" "func settingsHits" "func shortcutHits" "func arrows" "func targets"; do
+              "func emptyQuery" "func settingsHits" "func shortcutHits" "func arrows" "func targets" \
+              "func findTarget" "func resultInset"; do
     has "$CODE" "$NEW_TESTS" "$want" || leg=0
   done
   filters="$(blob "$CODE" scripts/fork.sh | awk '/^readonly TEST_FILTERS=\(/{f=1;next} f&&/^\)/{f=0} f{gsub(/ /,"");print}')"
@@ -228,15 +229,15 @@ done
 # 10. Render pages: the settings window pictures at HEAD, indexed, on the contact sheet, nonblank,
 # and drawn under a synthetic home with the index Head naming the code commit.
 leg=1
-shots="26-settings-general 26d-settings-search-floating 26e-settings-window-zoom 31-models-dictation 22-shortcuts 23-about 23e-sidebar-settings-update 23f-settings-window-about-update"
+shots="26-settings-general 26d-settings-search-floating 26f-settings-search-shortcuts 26e-settings-window-zoom 31-models-dictation 22-shortcuts 23-about 23e-sidebar-settings-update 23f-settings-window-about-update"
 for s in $shots; do
   git cat-file -e "HEAD:app/assets/screenshots/screens/dark/$s.png" 2>/dev/null || leg=0
   has HEAD app/assets/screenshots/screens/index.md "| $s |" || leg=0
   has HEAD app/assets/screenshots/screens/contact-sheet.html "dark/$s.png" || leg=0
 done
 [ -n "$CODE" ] && has HEAD app/assets/screenshots/screens/index.md "Head: $CODE" || leg=0
-# The three window pictures are new, and the narrow page pictures the window retired are gone.
-for s in 26e-settings-window-zoom 23e-sidebar-settings-update 23f-settings-window-about-update; do
+# The four window pictures are new, and the narrow page pictures the window retired are gone.
+for s in 26e-settings-window-zoom 26f-settings-search-shortcuts 23e-sidebar-settings-update 23f-settings-window-about-update; do
   git cat-file -e "$BASE_COMMIT:app/assets/screenshots/screens/dark/$s.png" 2>/dev/null && leg=0
 done
 for s in 26b-settings-general-narrow 26c-settings-general-minimum 28b-settings-meetings-narrow 31d-models-narrow 31f-models-minimum 31j-models-row-chips-narrow; do
@@ -265,7 +266,7 @@ for index in root.rglob("index.md"):
 blank = [p for p in pngs if ImageStat.Stat(Image.open(root / p).convert("L")).var[0] < 20.0]
 sys.exit(0 if pngs and pngs == linked and not blank else 1)
 PY
-report "$leg" "settings window renders and the three new ones are committed, indexed, on the contact sheet, nonblank, new against the base, the retired narrow ones gone, and drawn in one $RENDER_COUNT-picture run at the code commit"
+report "$leg" "settings window renders and the four new ones are committed, indexed, on the contact sheet, nonblank, new against the base, the retired narrow ones gone, and drawn in one $RENDER_COUNT-picture run at the code commit"
 
 # 11. Packet docs.
 leg=1
@@ -288,7 +289,7 @@ row() {
 }
 row "manual: settings window" "manual: Command-comma opens the separate Settings window over the main window, which keeps its page, with the eight tabs and the search, minimize and zoom dimmed, and the window follows a zoom step"
 row "manual: settings keys" "manual: Escape and Command-W close the window, it reopens on the last tab, Left and Right move between tabs, and Escape while the shortcut recorder records cancels the recording without closing"
-row "manual: settings search" "manual: typing in the toolbar search shows counts on the tabs and lists settings then shortcuts, Return opens the first hit, and Escape clears before it closes"
+row "manual: settings search" "manual: Command-F in the window focuses the toolbar search without raising the main window, typing shows counts on the tabs and lists settings then shortcuts with their key caps, Return opens the first hit, and Escape clears before it closes"
 row "manual: sidebar settings row" "manual: the sidebar shows Chat, Terminal and one Settings row at the foot, the row opens the window, carries Update when an update waits and opens that tab, and Chat's Connect a provider opens Meetings at Meeting summaries"
 row "VoiceOver: settings tabs" "VoiceOver: the toolbar reads Settings tabs, each tab its name, place and badge with the selected one marked, and the Settings row reads its name and hint"
 echo
