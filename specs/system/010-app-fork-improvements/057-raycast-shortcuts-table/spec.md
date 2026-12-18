@@ -22,9 +22,9 @@ contextType: "general"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1 |
-| **Status** | In Progress |
+| **Status** | Done: closed on 2026-12-18 in the recC lane, manual checks in the running app deferred to the operator |
 | **Created** | 2026-12-12 |
-| **Branch** | none; built in the clone `~/muesli-recovery/057` at `40385e5`, rebased onto `d81a564` and handed back as `scratch/057.patch` |
+| **Branch** | main, built in the clone `~/muesli-recovery/057` at `40385e5`, rebased onto `d81a564`, handed back as `scratch/057.patch`, and landed in the fresh public history `6ebeae95` with later maintenance in b7091692, 368299bf, 8ee92889, 50b66dfb and 24d91d97 |
 | **Parent Spec** | ../spec.md |
 | **Phase** | 57 of 57 |
 | **Predecessor** | 049-raycast-layout-settings-models |
@@ -137,6 +137,6 @@ anchors: violations=42   playbook: violations=0   convention sources: violations
 <!-- ANCHOR:questions -->
 ## 10. OPEN QUESTIONS
 
-- Should Shortcuts move into the Settings section list, as the 4A sketch draws it? Not done; it stays a sidebar destination.
+- Answered by `093-settings-modal`: Shortcuts moved into the Settings window as a tab (`app/muesli-native/sources/muesli-native-app/settings-window.swift:333-334`), it is no longer a sidebar destination. The 109 responsive sidebar overlay work left the page unchanged.
 - What still differs from the mockup is listed in `implementation-summary.md` and `audit.md`.
 <!-- /ANCHOR:questions -->

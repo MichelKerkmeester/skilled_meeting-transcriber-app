@@ -35,17 +35,13 @@
       "acceptance"
     ],
     "importance_tier": "normal",
-    "status": "in_progress",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
-      "implementation-summary.md",
-      "scripts/fork.sh",
-      "scratch/057.patch",
-      "scratch/057.patch.files.txt",
-      "specs/system/context/screenshots/decision-pages/next-wave-decisions/index.html"
+      "implementation-summary.md"
     ],
     "entities": [
       {
@@ -79,30 +75,6 @@
         "source": "derived"
       },
       {
-        "name": "fork.sh",
-        "kind": "script",
-        "path": "scripts/fork.sh",
-        "source": "derived"
-      },
-      {
-        "name": "057.patch",
-        "kind": "file",
-        "path": "scratch/057.patch",
-        "source": "derived"
-      },
-      {
-        "name": "057.patch.files.txt",
-        "kind": "file",
-        "path": "scratch/057.patch.files.txt",
-        "source": "derived"
-      },
-      {
-        "name": "index.html",
-        "kind": "file",
-        "path": "specs/system/context/screenshots/decision-pages/next-wave-decisions/index.html",
-        "source": "derived"
-      },
-      {
         "name": "Feature Specification",
         "kind": "proper_noun",
         "path": "spec.md",
@@ -110,12 +82,6 @@
       },
       {
         "name": "The Shortcuts",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "In Progress",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -134,6 +100,12 @@
       },
       {
         "name": "Phase Context",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Scope Boundary",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -191,11 +163,35 @@
         "kind": "proper_noun",
         "path": "tasks.md",
         "source": "derived"
+      },
+      {
+        "name": "Verification Checklist",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Verification Protocol",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Completion Impact",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Acceptance Criteria",
+        "kind": "proper_noun",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "Shortcuts was a column of cards, one per feature, each with a badge, a \"Change…\" button, a switch and its own captions",
     "created_at": "2026-12-12T16:40:00.000Z",
-    "last_save_at": "2026-12-14T19:59:24.393Z",
+    "last_save_at": "2026-12-18T19:59:19.546Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -205,13 +201,13 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:1964192b0c067f48feb9ce8a25d436ee9088f7165a4eae688122cfe3bd830e53",
+    "source_fingerprint": "sha256:aa52b3ccdaba256fd033c9a2bda2defd4b3f81b95433a4616d3363507f2bdedb",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "a767cf7cabffcf280ced649c63a1e6e0ca3a2b36be56c3099ca1d8ffe5df5784",
+      "spec.md": "4cddb5a1648062c25a1d0b819c47f9bad903c3dd50f3c454b22201354fdbce20",
       "plan.md": "7a8ac6bd9a62ff62bbaaf2e0a86f2fb9d1b63bf2e5f94be6bba39c7751fcbd94",
       "tasks.md": "8cc0e1f9bcf5d5597f2e91fb25f4f07bbde88d66c0ab8e3bb08bc3c24fc21880",
-      "implementation-summary.md": "f1cb2be77bb7e486b47704421f80c58994cebb9ad1f1ccb94972cd48437c8c00"
+      "implementation-summary.md": "efc5e23395eb83b25fd3f439cf5b0d051e53f5c0b29b03f8fed9c581e9fdc3d7"
     },
     "last_active_child_id": null,
     "last_active_at": null
