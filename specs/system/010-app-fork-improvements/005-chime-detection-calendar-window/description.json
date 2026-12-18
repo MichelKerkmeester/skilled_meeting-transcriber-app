@@ -1,17 +1,26 @@
 {
   "level": "2",
   "specFolder": "system/010-app-fork-improvements/005-chime-detection-calendar-window",
-  "description": "Phase 5: chime-detection-calendar-window",
+  "description": "Calendar auto-record considers an event only while it started less than 90 seconds ago (`ScheduledMeetingNotificationPolicy.swift:22,83-91`)",
   "keywords": [
-    "phase",
-    "chime-detection-calendar-window"
+    "calendar",
+    "auto-record",
+    "considers",
+    "event",
+    "only",
+    "while",
+    "started",
+    "less",
+    "seconds",
+    "ago",
+    "scheduledmeetingnotificationpolicy",
+    "swift"
   ],
-  "lastUpdated": "2026-12-05T11:31:24.357Z",
+  "lastUpdated": "2026-12-18T19:59:10.036Z",
   "specId": "005",
   "folderSlug": "chime-detection-calendar-window",
   "parentChain": [
-    "personal",
-    "muesli",
+    "system",
     "010-app-fork-improvements"
   ],
   "memorySequence": 1,

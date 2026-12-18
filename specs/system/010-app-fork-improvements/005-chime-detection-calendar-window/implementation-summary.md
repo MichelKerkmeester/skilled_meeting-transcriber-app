@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary"
-description: "Patch 0007 is saved, applied to the tree and tested. The install point, the operator check and the commit are still open."
+description: "Calendar auto-record acts on an event that started up to ten minutes ago and never past its end. Patch 0007 was saved and applied, then retired with the patch workflow by 014-fork-model-switch, the feature lives in app/fork/features.tsv:8. Closed on 2026-12-18 in the recC lane with manual checks in the running app deferred to the operator."
 trigger_phrases:
   - "chime detection calendar window implementation summary"
 importance_tier: "normal"
@@ -8,10 +8,10 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/005-chime-detection-calendar-window"
-    last_updated_at: "2026-12-05T11:31:24Z"
-    last_updated_by: "generate-context"
-    recent_action: "Implemented patch 0007 through vibe, gates green, build ok"
-    next_safe_action: "Wait for install point B (phase 007), then the operator check, then the commit go-ahead"
+    last_updated_at: "2026-12-18T12:00:00Z"
+    last_updated_by: "worker"
+    recent_action: "Closed packet records in the recC lane on 2026-12-18"
+    next_safe_action: "Operator runs the installed app check and proves the original push"
     packet_purpose: "Purpose: Calendar auto-record still acts when the app sees the event up to ten minutes late."
     blockers: []
     key_files:
@@ -30,7 +30,7 @@ _memory:
       savedAt: "2026-12-05T11:31:24Z"
       locatorKind: "transcript_path"
       version: 1
-    completion_pct: 80
+    completion_pct: 95
     open_questions: []
     answered_questions: []
 ---
@@ -48,8 +48,20 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 005-chime-detection-calendar-window |
-| **Completed** | Not completed. Implemented and built 2026-12-05. Install point B, the operator check and the commit are open |
+| **Status** | Closed on 2026-12-18 in the recC lane. Manual checks in the running app deferred to the operator |
+| **Completed** | 2026-12-18, closed in the recC lane. Implemented and built 2026-12-05, manual check in the running app deferred to the operator |
 | **Level** | 2 |
+
+### Closure in the recC lane (2026-12-18)
+
+Code, tests, gate list and feature records are at HEAD: `autoRecordGracePeriod = 600` and the 90 second start prompt sit at `app/muesli-native/sources/muesli-native-app/scheduled-meeting-notification-policy.swift:50-51,84-139`, `lateAutoRecordEvents` at `:105-119`, the two controller sites pass `autoRecordGracePeriod` at `app/muesli-native/sources/muesli-native-app/muesli-controller.swift:5230,5250` and `markLateAutoRecordEventsHandled` is called at `:5204`, `grep -c 'autoRecordGracePeriod'` on the controller prints 2 and `grep -ci chime` prints 0 on the policy, controller and notification-test files, the suites are listed at `scripts/fork.sh:80,106,107,111`, the feature record is `app/fork/features.tsv:8` and `app/fork/README.md:56`. The patch file `muesli-app/fork/patches/0007-late-calendar-auto-record.patch` and its README row were retired on purpose by `014-fork-model-switch` (`specs/system/010-app-fork-improvements/014-fork-model-switch/spec.md:38,40`), the rest of the repin tooling by `076-retire-upstream-repin`, and the paths moved by 015, 074 and 078. The parent phase map records Done, a475be8 (`specs/system/010-app-fork-improvements/spec.md:234`).
+
+Operator items left unticked:
+
+1. With calendar auto-record on, open the installed app three minutes after a calendar meeting with a join link began, confirm the prompt or recording starts, and confirm a Slack huddle still records at once, then record it in the git-ignored `scratch/user-check.txt` (T019, AC-006, SC-002, CHK-023).
+2. Record install point B in the git-ignored `scratch/install-B.txt` (T018, CHK-022).
+3. Prove the push of the original phase commit from the operator's public remote and finish the T022 commit-and-push go-ahead (the code is in the fresh public history and this lane does not push).
+4. Optionally re-run the build and both gate runs at current HEAD.
 <!-- /ANCHOR:metadata -->
 
 ---
@@ -125,7 +137,7 @@ The build ran after the gates and staged the app. Install point B is not part of
 2. **Fixed on 2026-12-05 (ADR-002): a hand-started recording left no dedup key.** The review found that after the operator stopped a manual or detected-meeting recording inside the first ten minutes of a calendar event with a join link, the next minute tick offered the event again. The recording branch now marks events that started 90 to 600 seconds ago as handled. A recording shorter than the 60 second calendar tick can still miss the marking, and the event is then offered once, as before the fix.
 3. **The second check has no end bound.** An event that ends in the milliseconds between the filter and the check could start a recording with a past end date. The Design Contract chose this.
 4. **A late candidate can delay the start prompt of another event.** The loop returns after the first undeduplicated candidate. The structure is upstream's and the window made it last up to ten minutes instead of 90 seconds.
-5. **The user-visible check waits.** Install point B (phase 007) and the operator's check in the app are open, and so is the commit on the operator's go-ahead.
+5. **The user-visible check is the operator's.** Install point B (phase 007) and the check in the installed app are operator items and stay unticked in `scratch/user-check.txt`. The phase commit is in the fresh public history and its push is an operator item.
 <!-- /ANCHOR:limitations -->
 
 ---

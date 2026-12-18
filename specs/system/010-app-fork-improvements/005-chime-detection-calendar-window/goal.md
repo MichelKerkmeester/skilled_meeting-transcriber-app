@@ -11,17 +11,17 @@ contextType: "planning"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/005-chime-detection-calendar-window"
-    last_updated_at: "2026-12-05T15:30:00Z"
-    last_updated_by: "scaffold"
-    recent_action: "Amended the durable directive"
-    next_safe_action: "Execute against the completion criteria"
+    last_updated_at: "2026-12-18T12:00:00Z"
+    last_updated_by: "worker"
+    recent_action: "Closed packet records in the recC lane on 2026-12-18"
+    next_safe_action: "Operator runs the installed app check and proves the original push"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "create-goal-2026-12-05"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 95
     open_questions: []
     answered_questions: []
 ---
@@ -86,6 +86,7 @@ and findings belong here.
 | Patch 0007 implemented | Done | Gate printed `Test run with 130 tests in 3 suites passed` and `gate exit=0`, the whole list 352 tests in 17 suites, `bash scripts/fork.sh build` printed its `ok` line, the grep for `autoRecordGracePeriod` printed 2 and the grep for `chime` printed 0 |
 | Dedup regression fixed | Done | The operator approved it on 2026-12-05. Gate printed `Test run with 134 tests in 3 suites passed`, the whole list 356 tests in 17 suites, the build printed its `ok` line and the grep for `autoRecordGracePeriod` still prints 2 |
 | Patch file renamed | Done | `/create:goal` operation `amend` run 2026-12-06 on the operator's approval C: D3 and two criteria name `0007-late-calendar-auto-record.patch` |
+| Packet records closed | Done | recC lane, 2026-12-18: five of seven completion boxes hold at HEAD (policy constants at `app/muesli-native/sources/muesli-native-app/scheduled-meeting-notification-policy.swift:50-51,84-139`, controller sites at `muesli-controller.swift:5230,5250` and helper call at `:5204`, tree grep for chime prints 0). The two unchecked boxes are operator items: the installed-app check after install point B and the push of the original phase commit. The patch-file criterion was superseded by `014-fork-model-switch`, which retired the patch folder and kept the feature at `app/fork/features.tsv:8` |
 
 ### Deviations and findings
 
