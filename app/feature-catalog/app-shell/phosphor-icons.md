@@ -59,7 +59,7 @@ The licence is MIT, `Copyright (c) 2023 Phosphor Icons`, read from the pinned pa
 | `muesli-native/sources/muesli-native-app/muesli-list-components.swift` | Shared | line 1201: MuesliActionRow routes MuesliAction.symbol through MuesliStoredIcon |
 | `muesli-native/sources/muesli-native-app/menu-bar-icon-renderer.swift` | Shared | line 9: MenuBarIconRenderer.make translates the stored menu bar choice to an 18 point template |
 | `muesli-native/sources/muesli-native-app/about-acknowledgements.swift` | Shared | line 268: AboutAcknowledgement lists Phosphor Icons with its MIT notice |
-| `muesli-native/sources/muesli-native-app/sidebar-view.swift` | Handler | line 211: the sidebar row helper draws MuesliStoredIcon for its icon string |
+| `muesli-native/sources/muesli-native-app/sidebar-view.swift` | Handler | line 207: MuesliStoredIcon draws the sidebar row glyph for its icon string |
 
 ### Validation And Tests
 

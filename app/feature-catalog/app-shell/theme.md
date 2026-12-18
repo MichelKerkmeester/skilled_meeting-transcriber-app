@@ -50,7 +50,7 @@ A configuration that still holds `dark_mode`, `follow_system_appearance` or `ult
 | `muesli-native/sources/muesli-native-app/muesli-switch-style.swift` | Shared | line 19: MuesliSwitchStyle draws every switch, the native switch with a Success Green on track and a compact hand-drawn size for the Timeline statline |
 | `muesli-native/sources/muesli-native-app/muesli-accent-palette.swift` | Shared | line 46: MuesliAccentPalette derives the accent fill, label, text and state shades from Mist |
 | `muesli-native/sources/muesli-native-app/app-fonts.swift` | Shared | line 12: AppFonts registers the bundled Inter faces and turns on tabular figures |
-| `muesli-native/sources/muesli-native-app/dashboard-root-view.swift` | Shared | line 87: DashboardContentLayout pins the sidebar column to its leading edge behind a hairline |
+| `muesli-native/sources/muesli-native-app/dashboard-root-view.swift` | Shared | line 114: DashboardContentLayout pins the sidebar column to its leading edge behind a hairline |
 | `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 2457: applyAppThemeAppearance sets `NSApp.appearance` to `MuesliTheme.appKitAppearanceName` |
 | `muesli-native/sources/muesli-native-app/settings-view.swift` | Handler | line 3463: settingsSection draws the "Appearance" pane with no theme or accent picker |
 

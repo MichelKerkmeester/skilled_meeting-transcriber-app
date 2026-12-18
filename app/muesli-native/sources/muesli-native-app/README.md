@@ -69,6 +69,9 @@ muesli-native-app/
 +-- runtime-paths.swift             # Bundle and dev asset paths
 +-- app-fonts.swift                 # Bundled font registration
 +-- dashboard-root-view.swift       # Window root and tab switching
++-- dashboard-sidebar-presentation.swift # Responsive sidebar state model
++-- dashboard-sidebar-overlay.swift # Compact sidebar overlay above the detail
++-- muesli-overlay-dismiss-layer.swift # Shared outside-click and Escape layer
 +-- sidebar-view.swift              # Sidebar sections, rows and folders
 +-- settings-view.swift             # Settings panes
 +-- meeting-session.swift           # Meeting chunk collection and result
@@ -99,7 +102,11 @@ The tree shows the main entries. The folder holds more files than it lists.
 | `muesli-page-layout.swift` | Defines `PageTitle`, `PageHeader` and `muesliPage`, the shared page column. |
 | `muesli-setting.swift` | Defines `MuesliSetting` and the `apply` function in `MuesliSettings`. The apply path checks a selection before the setter runs and verifies the saved value. |
 | `muesli-settings-definitions.swift` | Adds the `MuesliSetting` definitions to `MuesliController` so the settings UI and the voice tools share one catalog. |
-| `dashboard-root-view.swift` | Defines `DashboardRootView`. Switches the selected `DashboardTab` into a detail view, keeps the one chat composer and the Meetings action bar on the bottom edge, and presents the global search overlay, the feature tour overlay and the incident sheet. |
+| `dashboard-root-view.swift` | Defines `DashboardRootView`. Switches the selected `DashboardTab` into a detail view, keeps the one chat composer and the Meetings action bar on the bottom edge, and presents the global search overlay, the feature tour overlay and the incident sheet. Also holds `DashboardWindowLayout`, including the compact sidebar breakpoint and detail width math, and `DashboardContentLayout`, which draws the inline sidebar or the compact rail plus overlay. |
+| `dashboard-sidebar-presentation.swift` | Defines `DashboardSidebarPresentation`, the one model for the regular or compact sidebar mode, the remembered regular collapse choice and the compact overlay open state, with the style, overlay state, mode and focus target enums. |
+| `dashboard-sidebar-overlay.swift` | Defines `DashboardSidebarOverlay` and its metrics: the compact-mode scrim, raised 196 point panel, shadow, slide and fade motion and labelled modal accessibility region. |
+| `muesli-overlay-dismiss-layer.swift` | Defines `MuesliOverlayDismissLayer`, `MuesliOverlayDismissTrigger` and `MuesliOverlayDismissGeometry`, the reusable dismiss layer for outside clicks and Escape in an in-window overlay. |
+| `sidebar-view.swift` | Defines `SidebarView` and `SidebarToggleButton`: the sidebar sections, rows, folders, surface, toggle focus and destination callback in the inline, rail and overlay presentations. |
 | `meetings-view.swift` | Defines `MeetingsView`: the Meetings list with its search row and scope menu (folders, sources, the activity scopes and People), the gray line of figures with Privacy and the date range, Today band, one-line rows, detail pane with its Copy summary button, action panel and keys, the meetings column beside an open meeting with its keys and its remembered width, and `MeetingBrowserLogic` for filtering, sorting and day groups. |
 | `activity-feed-view.swift` | Defines `ActivityFeedView`, the Meetings page while its scope is an activity: meetings, dictations, Cotypist runs, Quill conversations and Vidshots in one day-grouped keyboard list with search, origin, app, Privacy and date controls; also the Vidshots page and its rows. `MeetingsActivityScope` and `MeetingsActivityActions` in `meetings-list-layout.swift` hold its scopes and its shared Command-K entries. |
 | `meetings-column.swift` | Defines `MeetingsColumn`, `MeetingsColumnLogic` and `MeetingsColumnResizeHandle`: the narrow list of meetings beside an open meeting page, its default, dragged and stored width with its limits, its narrow-page rule, its step and toggle keys, its row accessories and the trailing hairline the mouse drags to resize it. |

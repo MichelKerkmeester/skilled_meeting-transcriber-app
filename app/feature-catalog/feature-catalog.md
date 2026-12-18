@@ -4524,6 +4524,22 @@ See [`app-shell/custom-menu-panel.md`](app-shell/custom-menu-panel.md) for full 
 
 ---
 
+### Responsive sidebar overlay
+
+#### Description
+
+Below the compact breakpoint the dashboard sidebar starts as the icon rail, opens the full sidebar as a dismissable overlay above the detail, and remembers the regular collapse choice across the round trip.
+
+#### Current Reality
+
+Added by the fork feature `responsive-sidebar-overlay`. It starts at `DashboardSidebarPresentation` in `dashboard-sidebar-presentation.swift`, `DashboardSidebarOverlay` in `dashboard-sidebar-overlay.swift`, `MuesliOverlayDismissLayer` in `muesli-overlay-dismiss-layer.swift` and `DashboardContentLayout` in `dashboard-root-view.swift`.
+
+#### Source Files
+
+See [`app-shell/sidebar-overlay.md`](app-shell/sidebar-overlay.md) for full implementation and test file listings.
+
+---
+
 ## 18. FORK FEATURES
 
 The entries below are the fork's. Each line names the fork feature, the entry and whether the fork added or changed it.
@@ -4660,3 +4676,4 @@ The entries below are the fork's. Each line names the fork feature, the entry an
 | `stop-and-discard` | [Discard a recording](meeting-recording/discard-recording.md) | fork-changed |
 | `phosphor-icons` | [Phosphor icons](app-shell/phosphor-icons.md) | fork-added |
 | `custom-menu-panel` | [Custom Menu panel](app-shell/custom-menu-panel.md) | fork-added |
+| `responsive-sidebar-overlay` | [Responsive sidebar overlay](app-shell/sidebar-overlay.md) | fork-added |

@@ -988,6 +988,69 @@ The month grid and typed date panel the date field opens, also shown directly fo
 
 Swift: `MuesliCalendarPanelView(model:)` in `muesli-date-field.swift`, with the model `MuesliDatePickerModel` and the pure rules `MuesliCalendarLogic`.
 
+#### Sidebar
+
+The dashboard navigation sidebar, drawn as the full 196 point column beside the detail in regular mode, as the 68 point icon rail, or as the expanded overlay in compact mode. Tier 2, a behaviour model and a data-driven Root with named slots. Follows shadcn/ui Sidebar's `useSidebar` state split and its `icon` collapsible mode, Untitled UI's sidebar navigation variants including the slim 68 point rail and the mobile navigation drawer, and the app's own Raycast list density.
+
+**Anatomy.** Slots in drawing order: the `brand mark` (the coral diamond, 10 points turned 45 degrees in a 16 point square), the `title` "Transcriber" in 15 semibold `textPrimary`, the `toggle` (`SidebarToggleButton`, the `sidebarSimple` glyph at `glyphMedium` in `textTertiary`, a 26 point square target that reads Collapse sidebar or Expand sidebar), the `search` row (magnifier at `glyphMedium`, Search, the Command-F `shortcut hint`), the scrolling sections of `section header` (11 medium `textTertiary`, sentence case), `row` and `folder row` lines 28 points high one point apart, with a `folder disclosure` caret on a folder with children, a trailing `count` in 11 monospaced `textTertiary` that swaps to the row's `shortcut hint` under the pointer, the 7 point `recording dot` on the Meetings row with its timer, the `update badge` capsule on Models or Settings, and the `settings row` at the foot behind a hairline. The surface is `backgroundBase` inline and `backgroundRaised` when drawn in the overlay. The expanded column is 196 points (`DashboardWindowLayout.sidebarWidth`), the rail 68 (`DashboardWindowLayout.collapsedSidebarWidth`), both through `rem`.
+
+**Variants and sizes.** One axis, `presentation`, with three values that come from `DashboardSidebarPresentation.style`. `inline` is the full 196 point column beside the detail in regular mode. `rail` is the 68 point icon rail, used for the regular collapsed choice and for the compact closed state, and keeps the section order with its icons and tooltips. `overlay` is the full 196 point sidebar drawn in `DashboardSidebarOverlay` above the detail in compact mode. Below `DashboardWindowLayout.sidebarOverlayBreakpoint` (760 points at actual size, compared in unzoomed points through `rem(760)`) the sidebar starts as the rail whatever the regular collapse choice is. The regular choice is remembered in `DashboardSidebarPresentation.isWideCollapsed` and restored when the window grows past the breakpoint. There is one size of each presentation.
+
+**States.** Expanded and collapsed follow the model's `presentation`. A selected row sits on `surfaceSelected`, or `backgroundHover` under the pointer, with its glyph in `accentText` and its label in `textPrimary`, and its selected trait for VoiceOver. A hovered or pressed row takes `backgroundHover` and a faint `textPrimary` overlay. Keyboard focus draws a 2 point `accentText` ring. The rail shows the recording dot on the Meetings icon because it has no room for the timer. The overlay's open state and its motion belong to Sidebar overlay. A sidebar row never takes a disabled state in this use.
+
+**Keyboard and accessibility.** Maps to the navigation landmark pattern with the WAI-ARIA menu button row actions of the underlying app. Tab reaches the rows and the toggle in drawing order, Return or Space activates a row, and the View menu's Command-1 to Command-9 shortcuts follow the same saved order the rows draw. The toggle is named Expand sidebar or Collapse sidebar in its label and help. The rail keeps each icon's tab name and tooltip. Folder rows combine their children into one element with a keyboard activation action, and their disclosure caret is a separate button named for the folder. VoiceOver reads each row's label, its count or shortcut and the recording state. In the overlay the region is labelled Sidebar, the scrim is not a stop, and focus returns to the rail toggle when the overlay closes. Meaning never rests on the coral or amber dot alone: the row label and accessibility value say Recording or Recording paused.
+
+**Usage.**
+
+- Use it for the one dashboard navigation sidebar in its inline, rail or overlay presentation.
+- Use `DashboardSidebarPresentation` for the compact breakpoint, the regular memory and the overlay state. Never keep a second open or collapse flag in a row or a screen.
+- Use `DashboardSidebarOverlay` for the compact expanded presentation and `MuesliOverlayDismissLayer` for its outside interaction and Escape.
+- Use a list row (`MuesliListRow`) or a toolbar tab (`MuesliToolbarTabs`) for content navigation that is not the dashboard sidebar.
+
+Swift: `SidebarView(appState:controller:isCollapsed:onToggleCollapsed:onDestinationChosen:surface:toggleFocus:toggleFocusValue:)` in `sidebar-view.swift`, with the model `DashboardSidebarPresentation` in `dashboard-sidebar-presentation.swift`.
+
+#### Sidebar overlay
+
+The compact-mode overlay that shows the full dashboard sidebar over the detail, on a raised surface with a scrim and the floating shadow. Tier 2, a behaviour model and a data-driven Root with named slots. Follows shadcn/ui's mobile `Sheet`, Untitled UI's mobile navigation `AriaModalOverlay` drawer, React Aria's `useModalOverlay` and `FocusScope`, and Radix Primitives' DismissableLayer.
+
+**Anatomy.** Five slots. The `scrim` covers the window under the panel in black at `MuesliTheme.opacityStrong` (0.60), is hidden from accessibility and does not hit test. The `panel` sits at the leading edge, 196 points wide and the full window height, with the `content` inside it padded below the titlebar. The panel fill is `backgroundRaised`, its trailing `edge` is a 1 point `listBorder` hairline, the list top highlight (white at 7 percent) runs along its top, and the `shadow` is black at `MuesliTheme.opacityHeavy` (0.80), radius 25, y 18 through `rem`. The panel covers the 68 point rail and the first 128 points of the detail. The detail keeps its own width and never reflows.
+
+**Variants and sizes.** One axis, `state`, with `closed` and `open`. Closed draws nothing and leaves its dismiss layer inactive. Open draws the scrim and the panel. One width, the 196 point `DashboardWindowLayout.sidebarWidth`, and the full window height. The shared `DashboardSidebarOverlayMetrics` holds the scrim opacity, shadow and transition, all theme roles, opacity tokens and `rem` steps.
+
+**States.** Closed, open, and the entry and exit motion. The panel slides from the leading edge and fades with `MuesliMotion.navigation` (0.15 s ease-in-out) while the scrim fades only. `MuesliMotion.animation(_:reduceMotion:)` returns nil under Reduce Motion, so the overlay appears and leaves at once. The sidebar rows inside keep their own hover, selected and focus states. The overlay never takes a disabled state.
+
+**Keyboard and accessibility.** The panel is one accessibility element whose children are contained, labelled Sidebar, with the `isModal` trait and identifier `dashboard.sidebar.overlay`. VoiceOver focus moves to the region when the overlay opens. The scrim is not a VoiceOver stop and the detail is hidden from accessibility and hit testing while the overlay is open. Outside interaction and Escape are handled by Overlay dismiss layer, and focus moves to the collapse button on open and back to the rail toggle on close. Tab walks the sidebar controls inside the region, and Escape closes it.
+
+**Usage.**
+
+- Use it only as part of `DashboardContentLayout` for the compact sidebar presentation.
+- Use `SidebarView` directly for the inline and rail presentations.
+- Use `MuesliOverlayDismissLayer` beside it for dismissal. Never copy a key monitor or an outside-click gesture into the overlay.
+- Do not present it as a floating `NSWindow`. It stays in the window's z order above the detail.
+
+Swift: `DashboardSidebarOverlay(isOpen:titlebarHeight:protectedWidth:onDismiss:content:)` in `dashboard-sidebar-overlay.swift`, with the metrics `DashboardSidebarOverlayMetrics` and the model `DashboardSidebarPresentation`.
+
+#### Overlay dismiss layer
+
+The reusable interaction layer that closes an in-window overlay when the person clicks or taps outside its protected content or presses Escape. Tier 1, a single configurable layer. Follows Radix Primitives DismissableLayer (`onPointerDownOutside`, `onEscapeKeyDown` and the branch guard) and React Aria's `useInteractOutside` and modal overlay dismissal.
+
+**Anatomy.** No visible slots. One AppKit `NSView` layer the size of the overlay, placed behind its content. It carries an active flag, a trigger set and a protected frame closure over its bounds size. The pure `MuesliOverlayDismissGeometry.isOutside(point:protectedFrame:)` decides whether a point is outside the protected frame. When inactive, hit testing returns nil and no key monitor is installed, so a closed overlay never intercepts input.
+
+**Variants and sizes.** One axis, `trigger`, with two values. `outsideClick` takes a left, right or other mouse-down outside the protected frame, consumes it and calls the dismiss callback with the trigger. `escape` installs a local key-down monitor for the host window, consumes key code 53 when the window has no attached sheet and calls the dismiss callback with the trigger. Both are on by default. One size, the overlay's bounds.
+
+**States.** Inactive and active. Inactive installs no monitor and returns nil from hit testing. Active with `outsideClick` hit-tests only outside the protected frame. Active with `escape` watches only its own host window. A trigger that is switched off is simply absent. The layer draws nothing and has no visual states.
+
+**Keyboard and accessibility.** The layer is decorative and hidden from VoiceOver. It never becomes a focus stop. An Escape key in another window, such as the Settings window or a floating Menu panel, or while a sheet hangs from the host window, is left alone. A click inside the protected frame passes through to the overlay content. A click outside is consumed so the detail under a scrim never receives it.
+
+**Usage.**
+
+- Use it behind any in-window overlay that closes on outside interaction or Escape, with a protected frame that covers its panel.
+- Use `MuesliOverlayDismissLayer` for the compact sidebar overlay and any later overlay inside the dashboard window.
+- Do not use it for a floating Menu panel, which keeps its own host monitors, or for a window or sheet.
+- Do not add a second outside-click gesture on the scrim. The layer owns dismissal.
+
+Swift: `MuesliOverlayDismissLayer(isActive:triggers:protectedFrame:onDismiss:)` in `muesli-overlay-dismiss-layer.swift`, with `MuesliOverlayDismissTrigger` and `MuesliOverlayDismissGeometry`.
+
 ## 5. SOURCE OF TRUTH
 
 The native implementation owns behavior and token values. Browser specimens illustrate the design and cannot substitute for AppKit/SwiftUI rendering checks. One CSS pixel represents one layout point in the examples, not one physical Retina pixel.
@@ -1187,6 +1250,10 @@ on the right (Meetings, folders, Dictations, Dictionary). The row under
 the pointer swaps its count for the key cap of its View menu item, ⌘1 to ⌘9 counted
 from the top row, and its tooltip names the key. A moved row takes the number of its
 new place, and the View menu is rebuilt from the same list, so a hint always works. The collapsed rail keeps the section order with the keys in its tooltips.
+
+### Responsive sidebar
+
+Below 760 points at actual size (compared in unzoomed points through `rem(760)`) the dashboard window switches to its compact sidebar. It starts as the 68 point icon rail whatever the regular collapse choice is. Opening it from the rail shows the full 196 point sidebar as an overlay above the detail on a `backgroundRaised` surface with a `listBorder` trailing edge and the floating shadow, over a black scrim at `MuesliTheme.opacityStrong` (0.60). The detail keeps its width and does not reflow. The overlay closes on a click or tap outside it, its collapse button, Escape, choosing a destination, and the window growing past the breakpoint. Focus moves into the overlay on open and returns to the rail button on close. The regular inline column and rail are unchanged above the breakpoint, and the regular collapse choice is remembered across a compact round trip. The model is `DashboardSidebarPresentation`, the overlay is `DashboardSidebarOverlay` and the dismissal is the shared `MuesliOverlayDismissLayer`. See the Sidebar, Sidebar overlay and Overlay dismiss layer component entries.
 
 ### Reorderable sidebar
 

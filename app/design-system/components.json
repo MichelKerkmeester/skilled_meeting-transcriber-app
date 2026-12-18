@@ -1096,6 +1096,101 @@
       ],
       "readme": "README.md#calendar",
       "html": "muesli-design-system.html#calendar"
+    },
+    {
+      "name": "Sidebar",
+      "tier": 2,
+      "swiftType": "SidebarView",
+      "file": "sidebar-view.swift",
+      "axes": [
+        {
+          "property": "presentation",
+          "swiftEnum": "DashboardSidebarPresentationStyle",
+          "values": [
+            "inline",
+            "rail",
+            "overlay"
+          ]
+        }
+      ],
+      "slots": [
+        "brand mark",
+        "title",
+        "toggle",
+        "search",
+        "section header",
+        "row",
+        "folder row",
+        "folder disclosure",
+        "count",
+        "shortcut hint",
+        "recording dot",
+        "update badge",
+        "settings row"
+      ],
+      "parts": [
+        {
+          "slot": "toggle",
+          "swiftType": "SidebarToggleButton"
+        }
+      ],
+      "model": [
+        "DashboardSidebarPresentation"
+      ],
+      "readme": "README.md#sidebar",
+      "html": "muesli-design-system.html#sidebar"
+    },
+    {
+      "name": "Sidebar overlay",
+      "tier": 2,
+      "swiftType": "DashboardSidebarOverlay",
+      "file": "dashboard-sidebar-overlay.swift",
+      "axes": [
+        {
+          "property": "state",
+          "swiftEnum": "DashboardSidebarOverlayState",
+          "values": [
+            "closed",
+            "open"
+          ]
+        }
+      ],
+      "slots": [
+        "scrim",
+        "panel",
+        "content",
+        "edge",
+        "shadow"
+      ],
+      "parts": [],
+      "model": [
+        "DashboardSidebarPresentation"
+      ],
+      "readme": "README.md#sidebar-overlay",
+      "html": "muesli-design-system.html#sidebar-overlay"
+    },
+    {
+      "name": "Overlay dismiss layer",
+      "tier": 1,
+      "swiftType": "MuesliOverlayDismissLayer",
+      "file": "muesli-overlay-dismiss-layer.swift",
+      "axes": [
+        {
+          "property": "trigger",
+          "swiftEnum": "MuesliOverlayDismissTrigger",
+          "values": [
+            "outsideClick",
+            "escape"
+          ]
+        }
+      ],
+      "slots": [],
+      "parts": [],
+      "model": [
+        "MuesliOverlayDismissGeometry"
+      ],
+      "readme": "README.md#overlay-dismiss-layer",
+      "html": "muesli-design-system.html#overlay-dismiss-layer"
     }
   ],
   "internals": [

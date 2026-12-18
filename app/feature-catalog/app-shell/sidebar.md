@@ -15,7 +15,7 @@ version: 1.0.0.0
 
 The sidebar lists the app screens and the meeting folders and changes the screen when a person selects a row.
 
-A person uses it inside the dashboard window. It can collapse to a narrow rail of icons.
+A person uses it inside the dashboard window. It can collapse to a narrow rail of icons. Below the compact breakpoint the sidebar starts as the rail and opens the full sidebar as a dismissable overlay above the detail, as the responsive sidebar overlay entry describes.
 
 ---
 
@@ -29,6 +29,8 @@ The "Meetings" row opens the whole library and carries its folders indented unde
 
 Selecting a row sets `appState.selectedTab`. Meetings and Chat route through controller methods such as `showMeetingsHome` and `showMeetingChatIndex`. The "People" row is a plain row, so it only sets `appState.selectedTab`. `SidebarToggleButton` collapses the sidebar to an icon rail, which keeps the screen icons in section order, their keys in the tooltips, and the search button. The column keeps its pinned leading edge, so no row is clipped on the left.
 
+Below the compact breakpoint of 760 points at actual size, compared in unzoomed points like `usesCompactQuickNotes`, the sidebar starts as the 68 point icon rail whatever the regular collapse choice is. The rail's expand toggle opens the full 196 point sidebar as an overlay above the detail in a raised surface with a shadow and a scrim. The overlay closes on a click or tap outside it through `MuesliOverlayDismissLayer`, the collapse toggle, Escape, choosing a destination row, and the window growing past the breakpoint. The detail keeps its width and does not reflow. The regular collapse choice is remembered across the round trip. `DashboardSidebarPresentation` owns the mode, the regular choice and the overlay open state. See [sidebar-overlay.md](sidebar-overlay.md).
+
 While a meeting records, the "Meetings" row carries a red dot and the time since the capture started, or an amber dot alone while the capture is paused, read to VoiceOver as "Recording paused", and the collapsed rail shows the dot on the "Meetings" icon because the rail has no room for the time. Selecting the row or the icon during a recording calls `openActiveMeetingNotes` and brings the live meeting back instead of leaving it for the list, so the row never hides the meeting that is still running.
 
 ---
@@ -39,8 +41,11 @@ While a meeting records, the "Meetings" row carries a red dot and the time since
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/sidebar-view.swift` | Handler | line 35: SidebarView draws the expanded and collapsed sidebar and routes row selections |
-| `muesli-native/sources/muesli-native-app/dashboard-root-view.swift` | Handler | Places the sidebar beside the detail content, shows the People page for the "People" row and toggles its collapsed state |
+| `muesli-native/sources/muesli-native-app/sidebar-view.swift` | Handler | line 35: SidebarView draws the expanded and collapsed sidebar, its surface, toggle focus and row selections |
+| `muesli-native/sources/muesli-native-app/dashboard-root-view.swift` | Handler | line 114: DashboardContentLayout places the sidebar or the rail and compact overlay beside the detail content |
+| `muesli-native/sources/muesli-native-app/dashboard-sidebar-presentation.swift` | Shared | line 40: DashboardSidebarPresentation owns the regular or compact mode, the remembered regular collapse choice and the compact overlay open state |
+| `muesli-native/sources/muesli-native-app/dashboard-sidebar-overlay.swift` | Shared | line 26: DashboardSidebarOverlay draws the compact overlay scrim, raised panel, shadow, motion and accessibility region |
+| `muesli-native/sources/muesli-native-app/muesli-overlay-dismiss-layer.swift` | Shared | line 28: MuesliOverlayDismissLayer consumes outside clicks and Escape for an in-window overlay |
 | `muesli-native/sources/muesli-native-app/sidebar-order.swift` | Shared | Supplies the saved tab order, the drag and drop reorder modifiers, `SidebarSection` with the three headers, `SidebarShortcuts` with the View menu keys and `SidebarRowAccessory` with the count or key a row shows |
 | `muesli-native/sources/muesli-native-app/new-feature-badge.swift` | Shared | `NewFeatureBadge` draws the gray "New" tag |
 | `muesli-native/sources/muesli-native-app/app-delegate.swift` | Handler | Builds the View menu items from `SidebarShortcuts` |
@@ -53,6 +58,7 @@ While a meeting records, the "Meetings" row carries a red dot and the time since
 |---|---|---|
 | `muesli-native/tests/muesli-tests/window-appearance-tests.swift` | Automated test | Hosts `SidebarView` with a long folder tree and checks `SidebarToggleButton` in the production dashboard |
 | `muesli-native/tests/muesli-tests/sidebar-layout-tests.swift` | Automated test | Checks the sections and their saved order, drops and moves within a section, that every hint is a View menu key and the count or key a row shows |
+| `muesli-native/tests/muesli-tests/responsive-sidebar-tests.swift` | Automated test | Checks the breakpoint at two zoom factors, the compact start state, the overlay open and close paths, wide memory and detail width |
 
 ---
 

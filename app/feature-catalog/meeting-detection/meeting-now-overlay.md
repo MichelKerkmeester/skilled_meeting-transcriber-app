@@ -39,7 +39,7 @@ An event with no meeting link resolves through `MeetingJoinDefaultAction.resolve
 |---|---|---|
 | `muesli-native/sources/muesli-native-app/meeting-now-overlay-logic.swift` | Shared | line 10: MeetingNowLeadTime defines the lead choices; line 46: MeetingNowCandidate holds the due event and its lines; line 89: MeetingNowLogic selects the candidate and next boundary; line 162: peopleLine caps names and hides emails |
 | `muesli-native/sources/muesli-native-app/meeting-now-overlay-view.swift` | Handler | line 102: MeetingNowOverlay draws the opaque full-window field, the card, countdown, platform, split action, capture switch, Dismiss and Snooze |
-| `muesli-native/sources/muesli-native-app/dashboard-root-view.swift` | Handler | line 367: MeetingNowOverlay mounts above the dashboard, hides the background from VoiceOver and suspends key monitors |
+| `muesli-native/sources/muesli-native-app/dashboard-root-view.swift` | Handler | line 454: MeetingNowOverlay mounts above the dashboard, hides the background from VoiceOver and suspends key monitors |
 | `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 5055: checkMeetingNowOverlay evaluates the policy and schedules one timer; presentMeetingNowOverlay, dismissMeetingNowOverlay, snoozeMeetingNowOverlay and meetingNowOverlayDidAct own the lifecycle and panel suppression |
 | `muesli-native/sources/muesli-native-app/recent-history-window-controller.swift` | Handler | line 119: NSApplication unhides and line 122: window deminiaturizes before the dashboard is ordered front |
 | `muesli-native/sources/muesli-native-app/app-state.swift` | Shared | line 290: meetingNowOverlay publishes the candidate to the window |

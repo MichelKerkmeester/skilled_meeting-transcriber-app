@@ -4187,7 +4187,7 @@ Desired user-visible outcome: With inspection off the command exits 10 and the w
 
 ---
 
-## 22. APP SHELL (`MUE-204..MUE-229`, `MUE-263`, `MUE-276`, `MUE-279`)
+## 22. APP SHELL (`MUE-204..MUE-229`, `MUE-263`, `MUE-276`, `MUE-279`, `MUE-281`)
 
 ### MUE-204 | Menu bar menu
 
@@ -4605,6 +4605,22 @@ Desired user-visible outcome: The item's actions open below the row, flip above 
 > **Feature File:** [MUE-276](app-shell/item-context-menu.md)
 > **Catalog:** [app-shell/item-context-menu.md](../feature-catalog/app-shell/item-context-menu.md)
 
+### MUE-281 | Responsive sidebar overlay
+
+#### Description
+A narrow window starts with the 68 point icon rail, opens the full sidebar as an overlay above the detail and closes it on every path while remembering the wide collapse choice.
+
+#### Scenario Contract
+Prompt: `When it gets narrow the sidebar should start as the rail and open over the page, then close when I touch outside, press the collapse button or Escape, pick a destination or widen the window again.`
+
+Needs: none
+
+Desired user-visible outcome: The compact window starts as the rail, the overlay opens above the detail without moving it, every close path returns the rail and the wide collapse choice survives the round trip.
+
+#### Test Execution
+> **Feature File:** [MUE-281](app-shell/sidebar-overlay.md)
+> **Catalog:** [app-shell/sidebar-overlay.md](../feature-catalog/app-shell/sidebar-overlay.md)
+
 ### MUE-279 | Phosphor icons
 
 #### Description
@@ -4929,3 +4945,4 @@ Each [feature catalog](../feature-catalog/feature-catalog.md) entry names the au
 | MUE-277 | Chat skills | Meeting chat | [MUE-277](meeting-chat/chat-skills.md) |
 | MUE-278 | Folder browser | Meetings library | [MUE-278](meetings-library/folder-browser.md) |
 | MUE-279 | Phosphor icons | App shell | [MUE-279](app-shell/phosphor-icons.md) |
+| MUE-281 | Responsive sidebar overlay | App shell | [MUE-281](app-shell/sidebar-overlay.md) |
