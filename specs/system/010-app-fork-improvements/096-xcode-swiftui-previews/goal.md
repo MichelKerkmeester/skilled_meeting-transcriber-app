@@ -11,18 +11,20 @@ contextType: "planning"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/096-xcode-swiftui-previews"
-    last_updated_at: "2026-12-17T12:00:00Z"
-    last_updated_by: "p096-planning-session"
-    recent_action: "Analyzed the Onlook preview work and rescoped it into a parked end-of-epic phase"
-    next_safe_action: "Wait until 087 to 095 have landed, then start at T001"
-    blockers:
-      - "087 to 095 not yet landed"
-    key_files: []
+    last_updated_at: "2026-12-18T22:00:00Z"
+    last_updated_by: "p096-worker"
+    recent_action: "Closed the packet on branch p096"
+    next_safe_action: "Operator runs the Xcode canvas check"
+    blockers: []
+    key_files:
+      - "app/muesli-native/sources/muesli-native-app/sample-library.swift"
+      - "scripts/fork.sh"
+      - "references/user-guide.md"
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
-      session_id: "p096-planning-2026-12-17"
+      session_id: "p096-2026-12-18"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -60,12 +62,12 @@ Frozen choices. Changing one is an amendment.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `sample-library.swift` holds the invented library, `Fixture` builds on it, and the reference renders show zero differing pixels across the move
-- [ ] Seven previews exist, each building its own controller, none reaching the Keychain, calendars, the real library or a home folder reader
-- [ ] `fork.sh previews` builds, `gate.sh` runs it and fails on a broken preview, and the warm time is stated
-- [ ] `.swiftpm/` is ignored and `references/user-guide.md` carries the six setup steps
-- [ ] `fork.sh build` prints `ok`, two gate runs pass and `validate.sh --strict` prints `RESULT: PASSED`
-- [ ] The operator canvas check is recorded in `acceptance-criteria.md` AC-009, or the row reads Deferred to the operator
+- [x] `sample-library.swift` holds the invented library, `Fixture` builds on it, and the reference renders show zero differing pixels across the move
+- [x] Seven previews exist, each building its own controller, none reaching the Keychain, calendars, the real library or a home folder reader
+- [x] `fork.sh previews` builds, `gate.sh` runs it and fails on a broken preview, and the warm time is stated
+- [x] `.swiftpm/` is ignored and `references/user-guide.md` carries the six setup steps
+- [x] `fork.sh build` prints `ok`, two gate runs pass and `validate.sh --strict` prints `RESULT: PASSED`
+- [x] The operator canvas check is recorded in `acceptance-criteria.md` AC-009, or the row reads Deferred to the operator
 
 <!-- /ANCHOR:completion -->
 
@@ -81,5 +83,5 @@ Everything below is VOLATILE. It is not part of the directive.
 | Item | State | Evidence |
 |------|-------|----------|
 | Planning | Done | `research/analysis.md`, 2026-12-17 |
-| Build | Parked | Waits for 087 to 095 |
+| Build | Done | Closed on 2026-12-18 in the p096 lane. See `implementation-summary.md` |
 <!-- /ANCHOR:log -->

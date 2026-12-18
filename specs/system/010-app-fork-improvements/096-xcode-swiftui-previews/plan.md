@@ -38,16 +38,16 @@ Move first, then add. The library move is the one structural change and it lands
 ## 2. QUALITY GATES
 
 ### Definition of Ready
-- [ ] 087 to 095 have landed on main
-- [ ] Baseline captured at the start commit: gate test count, screenshot count, `convention_check.py` counts, a full reference render kept for the pixel comparison
-- [ ] View files for Chat and the Settings window named from the tree after 091 and 093
-- [ ] Every page to preview checked for home folder, Contacts and microphone reads
+- [x] 087 to 095 have landed on main (present in the start tree at `2a15bfa9`, listed in `scratch/baseline.txt`)
+- [x] Baseline captured at the start commit: gate test count, screenshot count, `convention_check.py` counts, a full reference render kept for the pixel comparison (`scratch/baseline.txt` and `scratch/renders-before/`)
+- [x] View files for Chat and the Settings window named from the tree after 091 and 093 (`meeting-chat-view.swift` and `settings-window.swift`, in `scratch/surfaces.md`)
+- [x] Every page to preview checked for home folder, Contacts and microphone reads (`scratch/surfaces.md`)
 
 ### Definition of Done
-- [ ] Every acceptance row Met, Deferred to the operator or Waived with its reason
-- [ ] Pixel comparison shows zero differing pixels across the move
-- [ ] `fork.sh build` prints `ok`, two gate runs pass with the preview leg, warm leg time stated
-- [ ] `validate.sh --strict` prints `RESULT: PASSED`
+- [x] Every acceptance row Met, Deferred to the operator or Waived with its reason
+- [x] Pixel comparison shows zero differing pixels across the move
+- [x] `fork.sh build` prints `ok`, two gate runs pass with the preview leg, warm leg time stated
+- [x] `validate.sh --strict` prints `RESULT: PASSED`
 <!-- /ANCHOR:quality-gates -->
 
 ---

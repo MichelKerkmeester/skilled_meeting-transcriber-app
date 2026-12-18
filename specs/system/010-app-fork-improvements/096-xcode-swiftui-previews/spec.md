@@ -1,6 +1,6 @@
 ---
 title: "Feature Specification: Phase 96: xcode-swiftui-previews"
-description: "Xcode's SwiftUI canvas previews the pages the redesign wave rebuilds, drawn from one debug-only invented library that the screenshot render tests share, with a documented one-time Xcode setup and a gate leg that builds the preview code. Planned and parked until the end of the epic."
+description: "Xcode's SwiftUI canvas previews the pages the redesign wave rebuilds, drawn from one debug-only invented library that the screenshot render tests share, with a documented one-time Xcode setup and a gate leg that builds the preview code. Closed on 2026-12-18 in the p096 lane, with the manual canvas check deferred to the operator."
 trigger_phrases:
   - "xcode swiftui previews"
   - "phase 96 xcode previews"
@@ -24,10 +24,10 @@ contextType: "implementation"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P2, operator request of 2026-12-17 |
-| **Status** | Planned |
-| **Parked** | Until the end of the epic. Starts after 087 to 095 have landed |
+| **Status** | Done: closed on 2026-12-18 in the p096 lane, manual checks in the running app deferred to the operator |
+| **Parked** | Closed: 087 to 095 were already in the start tree at `2a15bfa9` |
 | **Created** | 2026-12-17 |
-| **Branch** | main, no feature branch, per the epic's landing rules |
+| **Branch** | `p096`, cloned at `2a15bfa9`, local commits only, not pushed |
 | **Parent Spec** | ../spec.md |
 | **Phase** | 96 of 96 |
 | **Predecessor** | 095-phosphor-icons |
@@ -128,12 +128,12 @@ last 8 commits                                    no Signed-off-by trailer
 |------|--------|
 | `app/muesli-native/sources/muesli-native-app/sample-library.swift` | New, `#if DEBUG`. The invented content and the controller builder moved from the test `Fixture`, with an SPDX header |
 | `app/muesli-native/tests/muesli-tests/screenshot-reference-render-tests.swift` | `Fixture` builds on the shared library and keeps only its per-shot state and `reset` |
-| `meetings-view.swift`, `dictionary-view.swift`, `people-view.swift`, `meeting-templates-view.swift`, `sidebar-view.swift`, the Chat view and the Settings window view as named after 091 and 093 land | One `// MARK: - XCODE PREVIEW` block each at the end |
+| `meetings-view.swift`, `dictionary-view.swift`, `people-view.swift`, `meeting-templates-view.swift`, `sidebar-view.swift`, `meeting-chat-view.swift` and `settings-window.swift` | One `// MARK: - XCODE PREVIEW` block each at the end |
 | `scripts/fork.sh` | A `previews` command that runs the Debug `xcodebuild` into the per-tree cache |
 | `specs/system/010-app-fork-improvements/059-ui-ux-improvement-loop/scripts/gate.sh` | Calls the preview build once before the test run and logs its exit |
 | `.gitignore` | `app/muesli-native/.swiftpm/` |
 | `references/user-guide.md` | One section: preview a screen in Xcode |
-| `changelog/` pending entry | One line |
+| `app/changelog/v0.1.1.0.md` | One line naming Xcode previews |
 <!-- /ANCHOR:scope -->
 
 ---

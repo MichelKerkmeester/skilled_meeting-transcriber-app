@@ -1,6 +1,6 @@
 {
   "specFolder": "system/010-app-fork-improvements/096-xcode-swiftui-previews",
-  "description": "Xcode SwiftUI canvas previews for the pages the redesign wave rebuilds, drawn from one debug-only invented library shared with the screenshot render tests, with a preview build gate leg, an ignored .swiftpm folder and a documented one-time Xcode setup. Planned and parked until 087 to 095 land.",
+  "description": "Xcode SwiftUI canvas previews for the pages the redesign wave rebuilt, drawn from one debug-only invented library shared with the screenshot render tests, with a preview build gate leg, an ignored .swiftpm folder and a documented one-time Xcode setup. Closed on 2026-12-18 in the p096 lane, with the manual canvas check deferred to the operator.",
   "keywords": [
     "xcode previews",
     "swiftui previews",
@@ -9,7 +9,7 @@
     "xcode canvas",
     "preview build gate"
   ],
-  "lastUpdated": "2026-12-17T12:00:00.000Z",
+  "lastUpdated": "2026-12-18T23:16:02.904Z",
   "specId": "096",
   "folderSlug": "xcode-swiftui-previews",
   "parentChain": [
