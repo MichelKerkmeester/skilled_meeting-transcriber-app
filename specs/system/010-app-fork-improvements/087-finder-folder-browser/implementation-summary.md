@@ -9,27 +9,25 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/087-finder-folder-browser"
-    last_updated_at: "2026-12-18T09:30:00Z"
-    last_updated_by: "r087-session"
-    recent_action: "Refined the folder browser on branch r087"
-    next_safe_action: "Operator reviews r087 over q087, installs when idle, ticks scratch/manual.md"
+    last_updated_at: "2026-12-18T08:58:53Z"
+    last_updated_by: "generate-context"
+    recent_action: "Landed r087 and recorded the operator's column width decision"
+    next_safe_action: "Build content-aware columns in 110"
+    packet_purpose: "Purpose: Make Folder mode a Finder-style browser."
     blockers:
-      - "Manual and VoiceOver rows need the installed app"
+      - "Manual and VoiceOver rows wait for the installed app"
     key_files:
       - "app/muesli-native/sources/muesli-native-app/meetings-folder-browser.swift"
       - "app/muesli-native/sources/muesli-native-app/meetings-list-layout.swift"
       - "app/muesli-native/sources/muesli-native-app/meetings-view.swift"
       - "app/muesli-native/sources/muesli-native-app/muesli-tile-grid.swift"
       - "app/muesli-native/sources/muesli-native-app/muesli-path-bar.swift"
-      - "app/muesli-native/tests/muesli-tests/meetings-folder-browser-tests.swift"
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "q087-2026-12-17"
       parent_session_id: null
     completion_pct: 90
-    open_questions:
-      - "Keep the eight-week timeline window?"
-      - "Keep no tag colours?"
+    open_questions: []
     answered_questions: []
 ---
 <!-- SPECKIT_TEMPLATE_SOURCE: impl-summary-core | v2.4 -->

@@ -1,4 +1,5 @@
 {
+  "level": "2",
   "specFolder": "system/010-app-fork-improvements/109-responsive-sidebar-overlay",
   "description": "The dashboard sidebar toggled one inline column between 196 points and the 68 point rail at every window width",
   "keywords": [
@@ -9,14 +10,17 @@
     "overlay dismiss layer",
     "presentation model"
   ],
-  "lastUpdated": "2026-12-18T09:55:00.000Z",
+  "lastUpdated": "2026-12-18T08:58:47.074Z",
   "specId": "109",
   "folderSlug": "responsive-sidebar-overlay",
   "parentChain": [
     "system",
     "010-app-fork-improvements"
   ],
-  "memorySequence": 0,
-  "memoryNameHistory": [],
-  "level": "2"
+  "memorySequence": 3,
+  "memoryNameHistory": [
+    "18-12-26_09-58__operator-accepted-the-responsive-sidebar-defaults.md",
+    "18-12-26_09-58__operator-accepted-the-responsive-sidebar-defaults.md",
+    "18-12-26_09-58__operator-accepted-the-responsive-sidebar-defaults.md"
+  ]
 }

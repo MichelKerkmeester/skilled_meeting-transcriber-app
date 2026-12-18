@@ -48,13 +48,8 @@
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
+      "decision-record.md",
       "implementation-summary.md",
-      "scratch/build.log",
-      "scratch/gate1.log",
-      "scratch/gate2.log",
-      "scratch/render.log",
-      "scratch/check-set.log",
-      "scratch/manual.md",
       "app/muesli-native/sources/muesli-core/storage-models.swift",
       "app/muesli-native/sources/muesli-core/dictation-store.swift",
       "app/muesli-native/sources/muesli-native-app/meetings-list-layout.swift",
@@ -62,7 +57,12 @@
       "app/muesli-native/sources/muesli-native-app/muesli-tile-grid.swift",
       "app/muesli-native/sources/muesli-native-app/muesli-slider.swift",
       "app/muesli-native/sources/muesli-native-app/muesli-stepped-slider.swift",
-      "app/muesli-native/sources/muesli-native-app/muesli-path-bar.swift"
+      "app/muesli-native/sources/muesli-native-app/muesli-path-bar.swift",
+      "app/muesli-native/sources/muesli-native-app/muesli-sort-chip.swift",
+      "app/muesli-native/sources/muesli-native-app/muesli-segmented-switch.swift",
+      "app/muesli-native/sources/muesli-native-app/muesli-list-keyboard.swift",
+      "app/muesli-native/sources/muesli-native-app/meetings-view.swift",
+      "app/muesli-native/sources/muesli-native-app/app-state.swift"
     ],
     "entities": [
       {
@@ -96,45 +96,15 @@
         "source": "derived"
       },
       {
+        "name": "decision-record.md",
+        "kind": "doc",
+        "path": "decision-record.md",
+        "source": "derived"
+      },
+      {
         "name": "implementation-summary.md",
         "kind": "doc",
         "path": "implementation-summary.md",
-        "source": "derived"
-      },
-      {
-        "name": "build.log",
-        "kind": "file",
-        "path": "scratch/build.log",
-        "source": "derived"
-      },
-      {
-        "name": "gate1.log",
-        "kind": "file",
-        "path": "scratch/gate1.log",
-        "source": "derived"
-      },
-      {
-        "name": "gate2.log",
-        "kind": "file",
-        "path": "scratch/gate2.log",
-        "source": "derived"
-      },
-      {
-        "name": "render.log",
-        "kind": "file",
-        "path": "scratch/render.log",
-        "source": "derived"
-      },
-      {
-        "name": "check-set.log",
-        "kind": "file",
-        "path": "scratch/check-set.log",
-        "source": "derived"
-      },
-      {
-        "name": "manual.md",
-        "kind": "doc",
-        "path": "scratch/manual.md",
         "source": "derived"
       },
       {
@@ -186,6 +156,36 @@
         "source": "derived"
       },
       {
+        "name": "muesli-sort-chip.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/muesli-sort-chip.swift",
+        "source": "derived"
+      },
+      {
+        "name": "muesli-segmented-switch.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/muesli-segmented-switch.swift",
+        "source": "derived"
+      },
+      {
+        "name": "muesli-list-keyboard.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/muesli-list-keyboard.swift",
+        "source": "derived"
+      },
+      {
+        "name": "meetings-view.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/meetings-view.swift",
+        "source": "derived"
+      },
+      {
+        "name": "app-state.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/app-state.swift",
+        "source": "derived"
+      },
+      {
         "name": "Feature Specification",
         "kind": "proper_noun",
         "path": "spec.md",
@@ -212,8 +212,8 @@
     ],
     "causal_summary": "Folder mode drew one flat section per folder: a sidebar folder click filtered the page to that folder with no path, no siblings and no way back, folders spilled their meetings onto the page, every folder was a list header rather than something to open, and a folder with more than a few meetings pushed the rest of the library off screen",
     "created_at": "2026-12-17T22:30:00Z",
-    "last_save_at": "2026-12-18T08:11:42.237Z",
-    "save_lineage": "graph_only",
+    "last_save_at": "2026-12-18T08:58:53.551Z",
+    "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
@@ -221,15 +221,17 @@
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
+      "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:a14a494ef158427e7f635e27ce672cbab54d4e8cf055be74d957aa8ab0a7b306",
+    "source_fingerprint": "sha256:f29c3e126f3b3c8c960689acab58fc88ef5096c8abc76f15c36345c35c09c81c",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "866e7dee0d035db18af876dd40379ac0b417577f93a78416ffbadcea18c862dc",
       "plan.md": "1dfb0ab436e20edc493be6a288e88b0934aea989550e9cb3ba9c6d5f3dec3027",
       "tasks.md": "b61c2cb5db6d1eb9bc9f4f02b84b3e01b354fc85028805edf66052151886885a",
-      "implementation-summary.md": "7f294fcadb9fabdda8b7ce2dae6898c87726fe774f0f01ff2f087dfce1a55237"
+      "decision-record.md": "688874cce14c85b006bbae0d2f60dd0833c05e3ffe0fe0dddfdddc886575f45b",
+      "implementation-summary.md": "7bdd18b4809cd24d447436e0db5bbd04bbe808408db01aaf0000e4044a93d09c"
     },
     "last_active_at": null
   }

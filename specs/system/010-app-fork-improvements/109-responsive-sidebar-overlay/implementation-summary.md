@@ -9,12 +9,13 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/109-responsive-sidebar-overlay"
-    last_updated_at: "2026-12-18T09:50:00Z"
-    last_updated_by: "q109-session"
-    recent_action: "Built the responsive sidebar overlay on branch q109"
-    next_safe_action: "Operator reviews q109, installs when idle, ticks scratch/manual.md"
+    last_updated_at: "2026-12-18T08:58:47Z"
+    last_updated_by: "generate-context"
+    recent_action: "Landed q109 on the integration branch and recorded the operator's sidebar decision"
+    next_safe_action: "Build the sidebar shortcut in r109"
+    packet_purpose: "Purpose: Below a compact breakpoint of 760 points at actual size, compared in unzoomed points through `rem(760)`, the sidebar starts as the 68 point icon rail whatever the wide-mode collapse choice is."
     blockers:
-      - "Manual and VoiceOver rows need the installed app when nothing is recording"
+      - "Manual and VoiceOver rows wait for the installed app"
     key_files:
       - "app/muesli-native/sources/muesli-native-app/dashboard-sidebar-presentation.swift"
       - "app/muesli-native/sources/muesli-native-app/dashboard-sidebar-overlay.swift"
