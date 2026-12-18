@@ -1,33 +1,33 @@
 ---
 title: "Implementation Summary"
-description: "Stop and discard built as Step A of Option A: one discard action with Option-Command-period and one name on every recording surface, one sheet with Cancel on Return and the destructive button last, a discard for a plain Stop still processing through four session gates and a persist gate, discard first in the Delete group and apart from Stop, and the dead participants menu removed. Landed locally on branch q094a as 8b517794 with the screenshots in 901de001. Not pushed or installed, manual and VoiceOver checks deferred to the operator."
+description: "Custom menus everywhere built as Step B of the approved decision: every dropdown, pop-up button, pull-down, scope chip, context menu, picker list, the status item panel and the date field and calendar are custom Menu panel v2 design-system controls with a floating host, mark column, drill-in pages, type-to-select, full keyboard and AppKit accessibility, a native dropdown guard test and aligned design-system, catalog, playbook, changelog, architecture and screenshot docs. Landed locally on branch q094b from the q095 head 5a5d227e. Not pushed or installed. Manual and VoiceOver checks deferred to the operator."
 trigger_phrases:
-  - "stop and discard implementation summary"
-  - "phase 94 implementation summary"
+  - "custom menus implementation summary"
+  - "stop and discard step b implementation summary"
 importance_tier: "normal"
 contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/094-stop-and-discard-recording"
-    last_updated_at: "2026-12-17T22:00:00Z"
-    last_updated_by: "q094a-session"
-    recent_action: "Built, gated and recorded Stop and discard on branch q094a"
-    next_safe_action: "Operator reviews q094a, installs when idle, ticks scratch/manual.md"
+    last_updated_at: "2026-12-18T06:30:00Z"
+    last_updated_by: "q094b-session"
+    recent_action: "Built, gated and recorded custom menus everywhere on branch q094b"
+    next_safe_action: "Operator reviews q094b, installs when idle, ticks scratch/manual.md"
     blockers:
-      - "Manual and VoiceOver rows need the installed app on a throwaway recording"
+      - "Manual and VoiceOver rows need the installed app when nothing is recording"
     key_files:
-      - "app/muesli-native/sources/muesli-native-app/meeting-discard.swift"
-      - "app/muesli-native/sources/muesli-native-app/muesli-controller.swift"
-      - "app/muesli-native/sources/muesli-native-app/meeting-session.swift"
-      - "app/muesli-native/tests/muesli-tests/meeting-discard-tests.swift"
+      - "app/muesli-native/sources/muesli-native-app/muesli-menu-panel.swift"
+      - "app/muesli-native/sources/muesli-native-app/muesli-date-field.swift"
+      - "app/muesli-native/sources/muesli-native-app/muesli-custom-panel.swift"
+      - "app/muesli-native/sources/muesli-native-app/muesli-folder-sections.swift"
+      - "app/muesli-native/sources/muesli-native-app/status-panel-menu.swift"
+      - "app/muesli-native/tests/muesli-tests/native-dropdown-guard-tests.swift"
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
-      session_id: "q094a-2026-12-17"
+      session_id: "q094b-2026-12-18"
       parent_session_id: null
     completion_pct: 90
-    open_questions:
-      - "Keep Return on Cancel although macOS 26 fills it with the system accent?"
-      - "Keep the keep notes box unticked, so the default deletes the draft?"
+    open_questions: []
     answered_questions: []
 ---
 <!-- SPECKIT_TEMPLATE_SOURCE: impl-summary-core | v2.4 -->
@@ -43,9 +43,9 @@ _memory:
 
 | Field | Value |
 |-------|-------|
-| **Branch** | `q094a` in `~/muesli-recovery/land/q094a/src`, from `35f430ca` |
-| **Commits** | `8b517794` code and docs, `901de001` screenshots, then this record |
-| **State** | Local only. Not pushed, not installed |
+| **Branch** | `q094b` in `~/muesli-recovery/land/q094b/src`, from the q095 head `5a5d227e` |
+| **Commits** | `d1c4805e` to `cca99786` for B1 to B15, then `02e21290`, `806cef0c` and `df07900a` for the marker, brand and render fixes, the screenshot commit and this record |
+| **Status** | Built on branch `q094b` in the clone `~/muesli-recovery/land/q094b/src`, not pushed and not installed |
 <!-- /ANCHOR:metadata -->
 
 ---
@@ -53,7 +53,7 @@ _memory:
 <!-- ANCHOR:baseline -->
 ## Baseline
 
-At `35f430ca` the 093 gates passed with 3012 tests in 264 suites. The checkers read catalog 277 entries and 1020 anchors with the one known agent-terminal finding, playbook 277 and 0, convention 0 and README images PASS.
+At `5a5d227e` the q095 gates passed with 3073 tests in 275 suites. The checkers read catalog 279 entries and 1085 anchors with the one known `agent-terminal` finding, playbook 279 scenarios and 279 entries with 0 violations, convention 0 and README images PASS. The round-three inventory search on the q095 tree found 49 native dropdown surfaces plus the status menu, the notification chevron and the date pickers, and the guard test recorded them in its starting allowlist.
 <!-- /ANCHOR:baseline -->
 
 ---
@@ -61,82 +61,63 @@ At `35f430ca` the 093 gates passed with 3012 tests in 264 suites. The checkers r
 <!-- ANCHOR:what-built -->
 ## What Was Built
 
-- **One action, one name.** "Stop and discard…" with Option-Command-period leads the Delete group of the Meetings panel, the meeting context menu and the meeting page panel. The Meeting menu sets "Stop and Discard Recording…" behind a separator with the key, never as an Option alternate. The status bar menu leads with Stop and puts discard alone after a separator. The notch, the pill and the page header button say "Stop and discard…".
-- **One sheet.** Cancel first on Return and Escape, "Stop and process instead", and "Stop and discard" last with Command-Delete. An unticked "Keep my written notes as a note-only meeting" box when the meeting holds notes. A guard stops two presses from stacking sheets.
-- **The Stop warning** gains "Discard instead…", which opens the discard sheet once the warning has closed.
-- **Discard after a plain Stop.** A stop in flight per meeting keeps a `MeetingStopPhase`. Until the persist gate, the same slot reads "Discard and stop processing…". The session asks before the retained audio is saved, before diarization, the title and the summary. The persist gate runs in the save's main-actor turn. A discarded stop records no incident, deletes its saved recording, recovery reference, waveform and screen clips, and skips the completion notice and the full pass.
-- **Detection** stays quiet for the rest of the calendar event, two minutes at least.
-- **The dead menu.** The participants view's "More recording actions" menu and its parameter are gone.
-- **Design system.** A README section, an HTML Stop and Discard entry, the status bar table rows and a mapping row, after Untitled UI's destructive modal, Radix's AlertDialog and React Aria's Dialog. No new color role and no raw color.
-### Recording confirmation refinement
+### B1 to B8, the core and the shared surfaces
 
-On `r094a`, `c368f51f` shares the warning header, notes accessory and buttons
-through `MuesliRecordingConfirmation`. Cancel takes initial focus even when notes
-are present. Both discard variants warn that unchecked notes will be deleted.
-A live response only acts on the session that prompted it. The two warnings
-cannot queue behind one another. The Stop warning hands off after closing.
+The Menu panel v2 core lives in `muesli-menu-panel.swift` and the extended row model in `muesli-list-components.swift`: `MuesliActionMark` (`none`, `on`, `off`, `mixed`), `MuesliActionGroupKind` (`plain`, `radio`, `checkbox`) with `staysOpen`, a back row on drill-in pages, the value on a row, type-to-select, wrapping movement with a full keyboard table, an AppKit menu accessibility tree, the borderless non-activating `MuesliMenuPanelWindow` at the pop-up menu level and the `MuesliMenuPanelHost` with placement, clamping and close rules. `NativeDropdownGuardTests` scans the app target for native dropdown APIs and fails outside the shrinking allowlist. `MuesliPopUpButton`, `MuesliMenuButton`, `MuesliMenuTrigger` and the `muesliMenuButton` modifier cover pop-ups and pull-downs, with selection by index and chosen-row-over-trigger placement. Item context menus move to the floating host at the pointer with a one point Mist outline and the showMenu accessibility action. The status item opens the custom status panel built by `StatusPanelMenu` in sentence case with upcoming events, recent dictations, dictation and cleanup model, meeting summary backend and Time Turner pages, refreshing while open. The native App menu gains About, What's New, Check for Updates, Settings in its own group and Services while the menu bar stays native. The notification card chevron becomes a pull-down with a Record as section header and radio capture modes. The settings, paste shortcut and onboarding pop-ups use `MuesliPopUpButton`, and `FixedWidthPopUp` is gone. The Export page chooses PDF or Markdown before the save panel opens, `ExportFormatAccessory` is removed and chat answer export writes Markdown.
 
-The reference run at `c368f51f` drew 207 images. Commit `f3ae171b` updates the
-live sheet and the processing panel. The processing fixture uses the same
-filter as the live examples to show the entire row, default, pending operator.
+### B9 to B14, the call sites and the copy pass
 
-### Review refinement
+The scope chips and the shared table sort chip become `MuesliMenuTrigger` pull-downs. The remaining inline menus are converted: activity and dictations date ranges, dictionary bulk threshold, Models row chips, Cotypist Add app with a field, chat answer export, Time Turner chunk options, recap options with a Versions page, to-do reminder, participant add and suggestion, Assign to speaker with a field past eight speakers, join alternatives, Format notes with its Command-B key cap, recording template picker and transcript speaker filter.
 
-On `o094a`, `94f5ce84` changes docs only. The design-system README gains a
-Usage rules heading, so the order, row, sheet, slot and Stop warning rules no
-longer read as part of the Part API. The mapping row names
-`MuesliRecordingConfirmation` as the one component behind the Stop warning and
-both discard sheets, with its Untitled UI reference. No code or render changed.
+The custom date field and calendar join the family in `muesli-date-field.swift`: `MuesliCalendarLogic` reads the person's locale calendar, month names, weekday symbols and first weekday, builds the padded month grid with selected, today, enabled and range states, parses and formats ISO and locale dates, and `MuesliDateField`, `MuesliDatePickerModel`, `MuesliCalendarPanelView` and `MuesliDatePanelHost` provide the keyboard entry, the month grid, range navigation and VoiceOver day labels. Every menu-style `Picker` becomes `MuesliPopUpButton` and every `DatePicker` becomes the custom date field or calendar.
+
+`MuesliFolderSections` is the one folder list builder for Command-K folder pages and the meeting folder pickers. `MuesliCustomPanelHost` puts the speaker picker, tag picker with its create row, template icon grid and compact chat history list with its field on the floating surface, and recap sources become a staying-open checkbox pull-down. The narrow meeting header drops its four menus for the Actions Command-K button and the wide re-transcribe control becomes a custom pull-down. The final pass aligns the Command-K panels and context menus with the copy and order decisions.
+
+### The design system, docs and screenshots
+
+`components.json` registers Menu panel (`MuesliActionPanel`, `MuesliMenuPanelHost`), Pop-up button (`MuesliPopUpButton`), Pull-down button (`MuesliMenuButton`, `MuesliMenuTrigger`), Date field (`MuesliDateField`) and Calendar (`MuesliCalendarPanelView`) with their tiers, enum axes, slots, parts and internal helpers. `README.md` gains the Menus subsection and the five entries under the five headings naming Untitled UI, Base UI, React Aria and Radix Primitives. `muesli-design-system.html` gains the `#menu-panel`, `#pop-up-button`, `#pull-down-button`, `#date-field`, `#calendar` and `#status-panel` specimens and the rewritten Status bar panel section. `styles/mapping.md` corrects the shadow ledger row and records the component token note.
+
+The catalog entry `app-shell/custom-menu-panel.md`, root catalog section and fork row, `app/fork/features.tsv` row, playbook MUE-280, the `Custom Menu Panel` changelog section, `ARCHITECTURE.md`, the rewritten status bar panel and menu bar catalog prose and refreshed anchors are aligned. The full 215-picture reference render set was re-taken at the code tree with the repo harness, and the indexes and contact sheet were updated and checked with `check_set.py` under plain `python3`.
+### Step A, landed before this branch
+
+Step A, the stop and discard behavior, landed first with its own check, now kept as `scripts/done-check-step-a.sh`. Its refinement shares the warning header, notes accessory and buttons through `MuesliRecordingConfirmation`. Cancel takes initial focus even when notes are present, both discard variants warn that unchecked notes will be deleted, a live response only acts on the session that prompted it, and the two warnings cannot queue behind one another. Its review added a Usage rules heading to the design-system README and a mapping row naming `MuesliRecordingConfirmation` as the one component behind the Stop warning and both discard sheets. Both Step A gates passed 3034 tests in 268 suites.
 <!-- /ANCHOR:what-built -->
-
----
-
-<!-- ANCHOR:how-delivered -->
-## How Was Delivered
-
-The code reuses the existing discard engine and puts the new rules in pure values in `meeting-discard.swift`, so 21 tests in four new suites pin them, the session gates included on a real `MeetingSession`. The whole set of 207 renders was drawn once at the code commit. The work ran in the main session only. No DeepSeek or Vibe worker was used.
-<!-- /ANCHOR:how-delivered -->
 
 ---
 
 <!-- ANCHOR:decisions -->
 ## Key Decisions
 
-| Decision | Why |
-|----------|-----|
-| Cancel keeps Return although macOS 26 fills it with the system accent. Default, pending operator | A probe showed `bezelColor` on an `NSAlert` button reads back nil, so AppKit ignores it. The brief's default keeps Return on Cancel |
-| The keep notes box starts unticked, so the default deletes the draft. Default, pending operator | `decision.md` 4.1 and 4.4 specify it. The base kept the notes by default, so this changes behaviour the operator should confirm |
-| The status bar menu shows "Discard and Stop Processing…" after a plain Stop. Default, pending operator | Round two names it for the Meeting menu only, but the operator asked for the same slot after Stop |
-| The processing sheet's destructive button reads "Discard and stop processing". Default, pending operator | It matches its row |
-| The live and Today panel renders are filtered by "stop" | The panel's height cap hides the Delete group below Recording and Organize |
-| `StandardMenuShortcutTests` stays out of `TEST_FILTERS` | Its attached-sheet test fails headless in this harness on an unchanged line. The Meeting menu check runs in `MeetingDiscardOrderTests` |
+- The operator's rule is followed: no native SwiftUI or AppKit dropdown remains except the macOS menu bar menus, the system text editing menu, save and open panels, `NSAlert`, and the share and contact pickers.
+- The operator's date decision is followed: date fields and the graphical calendar are custom, over the person's locale calendar and first weekday, with keyboard entry and VoiceOver, and every `DatePicker` is converted.
+- Architecture follows the 107 tiered hybrid: the Menu panel family is Tier 2, an extended tested value model plus data-driven views, and every new or changed component is registered in `components.json` with tier and enum axes and documented under the five README headings naming Untitled UI first and Base UI, React Aria and Radix Primitives where Untitled UI has none.
+- Defaults taken, pending operator: the mixed mark draws an 8 by 2 point accentText dash because the Phosphor subset has no plain minus glyph. The date field uses `yyyy-MM-dd` as its typed example and also accepts the locale medium, short and long forms. The Dictionary Show filter stays a single-choice radio section rather than a staying-open checkbox section. The Meetings list Edit people action opens the meeting page because the list has no participants editor of its own. The chat answer export always writes Markdown after the save panel accessory removal. The narrow meeting header's Actions button is the visible Command-K entry. The speaker picker and tag picker keep their content views on the shared floating surface. The content popovers that remain (citation, recording details, insights hover, people editor, recap schedule, Time Turner search and the dictionary threshold slider) are not choice lists and stay outside the native dropdown rule. The `custom-menu-panel` features row uses `-` as its number. The `MuesliPopUpButton` keyboard support relies on the standard Button Space and Return handling.
+- Defaults taken, pending operator on the data model: `MuesliAccessibilityMenuItem` stores `AXMenuItemMarkChar` and `CmdChar` values and exposes them through `accessibilityValue` and `accessibilityHelp` because the SDK lacks setters.
 <!-- /ANCHOR:decisions -->
+
+---
+
+<!-- ANCHOR:how-delivered -->
+## How Was Delivered
+
+The work ran in the main session only with no subagents or CLIs. B1 to B15 landed as fifteen commits in order with scoped subjects, bodies and the Spec trailer, the full screenshot set was re-taken in one commit, and this record with the packet closure is the last commit. The build, two gates, render, check-set and done-check logs live in the packet `scratch/` folder, which is git-ignored. The clone started from `5a5d227e`, the q095 head. The live tree was not edited and the installed app was never touched.
+<!-- /ANCHOR:how-delivered -->
 
 ---
 
 <!-- ANCHOR:verification -->
 ## Verification
 
-The refinement build at `c368f51f` passed the staged app checks. Both gates
-passed 3034 tests in 268 suites with zero failures. The new sheet test covers
-Cancel focus and the notes warning in both modes. All 207 renders were linked
-and none were blank. The installed app and VoiceOver checks remain manual.
-
-The review build at `94f5ce84` in `muesli-fork-o094a` passed the staged app
-checks with build exit 0. Both gates passed 3034 tests in 268 suites with zero
-failures. The 207 committed renders still pass `check_set.py`.
-
-The following table records the original build.
-
-| Check | Result |
-|-------|--------|
-| Full gate on the working tree before the commit | 3033 tests in 268 suites passed, exit 0 |
-| Build | `scratch/build.log` at `901de001`: the staged app passed signature, settings and marker checks, build exit 0. Not installed |
-| Gate 1 | `scratch/gate1.log` at `901de001`: 3033 tests in 268 suites passed, gate exit 0 |
-| Gate 2 | `scratch/gate2.log` at `901de001`: 3033 tests in 268 suites passed, gate exit 0 |
-| Checkers at HEAD | Catalog 277 entries, 1037 anchors and the one known finding. Playbook 277 and 0. Convention 0. README images PASS |
-| Renders | 207 pictures in one run at `8b517794`. `check_set.py` with plain python3: 207 linked, 207 on the contact sheet, 0 blank, PASS |
-| done-check | See below |
+- New suites in `TEST_FILTERS`: `MenuPanelV2Tests`, `MenuPanelTriggerTests`, `MenuContextV2Tests`, `StatusPanelMenuTests`, `NotificationChevronMenuTests`, `SettingsDefinitionOrderTests`, `ExportFormatTests`, `DateFieldCalendarTests`, `FolderSectionsTests`, `ActionCopyOrderTests` and `NativeDropdownGuardTests`.
+- Build: `scratch/build.log` at head `df07900a1a64c1c172f367a4ff13a59325ec5627`, `ok` line for the staged app, `build exit=0`.
+- Gate 1: `scratch/gate1.log`, head `df07900a1a64c1c172f367a4ff13a59325ec5627`, 3115 tests in 286 suites passed, `gate exit=0` (160 s).
+- Gate 2: `scratch/gate2.log`, head `df07900a1a64c1c172f367a4ff13a59325ec5627`, 3115 tests in 286 suites passed, `gate exit=0` (55 s).
+- Against the q095 baseline of 3073 tests in 275 suites: plus 42 tests and 11 suites, zero failures.
+- Spec validator `--strict`: `Errors: 0  Warnings: 0`, `RESULT: PASSED`.
+- Checkers at HEAD: catalog 280 entries, 1106 anchors, violations=1 (the one known `agent-terminal` finding), playbook 280 scenarios and 280 entries with violations=0, convention violations=0, README images PASS.
+- Renders: `scratch/render.log`, head `df07900a1a64c1c172f367a4ff13a59325ec5627`, `SCREENSHOT-RENDER wrote 215 pictures`, `render exit=0`. `check_set.py` with plain `python3`: `pngs=215 linked=215 missing_links=0 unlinked=0`, `contact_sheet_images=215 contact_sheet_missing=0`, `blank=0 floor=20.0 lowest=198.4 (screens/dark/16-dictations-empty.png)`, `RESULT: PASS` (`scratch/check-set.log`).
+- Screenshots: 112 of the 215 pictures changed from the q095 set and were committed in the screenshot commit: 109 screens (the Meetings, meeting page, People, Dictations, Dictionary, Models, Settings, chat and search pages whose chips, pop-ups, pickers and copy changed, plus the ten menu shots `01q-folder-browser-path-menu`, `01r-folder-browser-sort-menu`, `19e-chat-model-picker`, `19i-chat-skills-menu`, `context-menu-meetings`, `context-menu-today`, `context-menu-people`, `context-menu-dictionary`, `context-menu-chat` and `context-menu-flipped`) and three component galleries (`form-parts`, `inline-table-parts`, `player`). The screenshot harness composites the floating Menu panel over the host window and hides the panel window while rendering.
+- Done-check: `bash specs/system/010-app-fork-improvements/094-stop-and-discard-recording/scripts/done-check.sh` at HEAD passes every automated leg. Its only FAILs are the ten operator rows in `scratch/manual.md`: seven `Manual:` rows (status panel, pop-up and pull-down anchors, context menus, settings and picker surfaces, custom date field and calendar, narrow header Actions button, front-app focus) and three `VoiceOver:` rows (menu role and marks, pop-up and date and calendar values, trigger labels and hints). Each needs the installed app when nothing is recording.
 <!-- /ANCHOR:verification -->
 
 ---
@@ -144,8 +125,7 @@ The following table records the original build.
 <!-- ANCHOR:limitations -->
 ## Known Limitations
 
-- The controller seam test of decision 4.6 item 7 is not written. The persist gate and the session gates are covered by pure and session tests, and the seam would need a live capture in the controller.
-- Whether `MeetingSummaryClient.summarize` stops early on task cancellation was not read. The summary gate makes the common case safe.
-- A discard landing while the summary request is already in flight cannot recall it. The sheet says processing stops before notes are saved.
-- The manual and VoiceOver rows wait for an install on a throwaway recording.
+- The manual and VoiceOver rows need the installed app when nothing is recording and are left for the operator.
+- The `MuesliPopUpButton` keyboard support relies on the standard Button Space and Return handling, and the accessibility mark and command characters are exposed through `accessibilityValue` and `accessibilityHelp` because the SDK lacks setters.
+- The content popovers that are cards, editors or sliders rather than choice lists stay native popovers and are allowlisted in `NativeDropdownGuardTests`.
 <!-- /ANCHOR:limitations -->

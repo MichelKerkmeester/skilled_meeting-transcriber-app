@@ -4,6 +4,8 @@
   "spec_folder": "system/010-app-fork-improvements/094-stop-and-discard-recording",
   "parent_id": "system/010-app-fork-improvements",
   "children_ids": [],
+  "migrated": true,
+  "migration_source": "legacy",
   "manual": {
     "depends_on": [],
     "supersedes": [],
@@ -11,35 +13,35 @@
   },
   "derived": {
     "trigger_phrases": [
-      "stop and discard",
-      "discard recording",
-      "discard and stop processing",
-      "phase 94",
-      "stop and discard step a",
-      "stop and discard plan",
-      "phase 94 plan",
-      "discard recording plan",
-      "stop and discard tasks",
-      "phase 94 tasks",
-      "stop and discard acceptance criteria",
-      "phase 94 acceptance criteria"
+      "custom menus",
+      "menu panel v2",
+      "stop and discard step b",
+      "no native dropdowns",
+      "custom date field",
+      "custom menus plan",
+      "menu panel v2 plan",
+      "stop and discard step b plan",
+      "custom menus tasks",
+      "stop and discard step b tasks",
+      "custom menus acceptance criteria",
+      "stop and discard step b acceptance criteria"
     ],
     "key_topics": [
+      "custom",
+      "menus",
+      "menu",
+      "panel",
       "stop",
       "discard",
-      "recording",
-      "processing",
-      "phase",
       "step",
-      "plan",
-      "tasks",
-      "acceptance",
-      "criteria",
-      "lets",
-      "people"
+      "native",
+      "dropdowns",
+      "date",
+      "field",
+      "plan"
     ],
     "importance_tier": "normal",
-    "status": "in_progress",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -48,12 +50,19 @@
       "goal.md",
       "implementation-summary.md",
       "research/research.md",
+      "app/fork/features.tsv",
       "scratch/build.log",
       "scratch/gate1.log",
       "scratch/gate2.log",
-      "scripts/done-check.sh",
+      "scratch/render.log",
+      "scratch/check-set.log",
+      "scratch/manual.md",
+      "round-4/menu-panel-v2.md",
+      "round-4/conversion-map.md",
+      "round-3/inventory.md",
       "round-3/ordering.md",
-      "scratch/manual.md"
+      "round-3/design-system-menu.md",
+      "app/design-system/components.json"
     ],
     "entities": [
       {
@@ -99,6 +108,12 @@
         "source": "derived"
       },
       {
+        "name": "features.tsv",
+        "kind": "file",
+        "path": "app/fork/features.tsv",
+        "source": "derived"
+      },
+      {
         "name": "build.log",
         "kind": "file",
         "path": "scratch/build.log",
@@ -117,9 +132,39 @@
         "source": "derived"
       },
       {
-        "name": "done-check.sh",
-        "kind": "script",
-        "path": "scripts/done-check.sh",
+        "name": "render.log",
+        "kind": "file",
+        "path": "scratch/render.log",
+        "source": "derived"
+      },
+      {
+        "name": "check-set.log",
+        "kind": "file",
+        "path": "scratch/check-set.log",
+        "source": "derived"
+      },
+      {
+        "name": "manual.md",
+        "kind": "doc",
+        "path": "scratch/manual.md",
+        "source": "derived"
+      },
+      {
+        "name": "menu-panel-v2.md",
+        "kind": "doc",
+        "path": "round-4/menu-panel-v2.md",
+        "source": "derived"
+      },
+      {
+        "name": "conversion-map.md",
+        "kind": "doc",
+        "path": "round-4/conversion-map.md",
+        "source": "derived"
+      },
+      {
+        "name": "inventory.md",
+        "kind": "doc",
+        "path": "round-3/inventory.md",
         "source": "derived"
       },
       {
@@ -129,9 +174,15 @@
         "source": "derived"
       },
       {
-        "name": "manual.md",
+        "name": "design-system-menu.md",
         "kind": "doc",
-        "path": "scratch/manual.md",
+        "path": "round-3/design-system-menu.md",
+        "source": "derived"
+      },
+      {
+        "name": "components.json",
+        "kind": "config",
+        "path": "app/design-system/components.json",
         "source": "derived"
       },
       {
@@ -147,63 +198,21 @@
         "source": "derived"
       },
       {
-        "name": "Problem Statement Stop",
+        "name": "Radix Primitives",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
       },
       {
-        "name": "Purpose Give",
+        "name": "React Aria",
         "kind": "proper_noun",
         "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Measured Behavior",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "In Scope",
-        "kind": "proper_noun",
-        "path": "spec.md",
-        "source": "derived"
-      },
-      {
-        "name": "Implementation Plan",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "How Step",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Technical Context",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Swift Testing",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Overview The",
-        "kind": "proper_noun",
-        "path": "plan.md",
         "source": "derived"
       }
     ],
-    "causal_summary": "Stop and discard lets people end a recording without processing it or cancel processing before notes are saved",
-    "created_at": "2026-12-17T20:15:30.992Z",
-    "last_save_at": "2026-12-18T07:37:46.572Z",
+    "causal_summary": "The app still opened native SwiftUI `Menu`, menu-style `Picker`, `NSPopUpButton`, `NSMenu`, `.popover` choice lists and `DatePicker` across 100 dropdown surfaces and date fields",
+    "created_at": "2026-12-18T04:00:00Z",
+    "last_save_at": "2026-12-18T07:32:35.650Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -215,16 +224,15 @@
       "implementation-summary.md",
       "research/research.md"
     ],
-    "source_fingerprint": "sha256:350677a77cdc13d020f311f341ab61d76a83cd308e75482701a0b147d5bbb3e7",
+    "source_fingerprint": "sha256:a49c257e169ea4bc895f1441789f4ca9747e94d1ee29d0f47039d5ce8020ad8e",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "fdac1d43042d9155c927f9fdf01d29213ec4614cd9945aab875c5074a01bf348",
-      "plan.md": "eed3a53e5e8a0648eeaf378d0da82ed06a90387f94d9e3f9f732702e854bd46a",
-      "tasks.md": "e7fc5658c3cf279d126da0069d5fae4c5650c5f0771bac6f376cf2025186d8dd",
-      "implementation-summary.md": "d6ed3ae228c12f550fd5f3052793c9f5f4e343a96bc1cc254b1e4e332b783bbb",
+      "spec.md": "e32bfab60dec3f668012df737962690d3659ce6505a2498a0cbf31cc443afdc5",
+      "plan.md": "35e433285504e58b13257db5f8ce4ab1dc671f8929364613afa3d913872ab6a9",
+      "tasks.md": "301c49777c774352f8473467673d71d493064c92aebafdcf77caaf0d3416449c",
+      "implementation-summary.md": "6626912ae362d51b124bf8833fbd276433034b149a63e172fdbfc59c4192e7b7",
       "research/research.md": "5762106d608d6ee20a9db230dae3857c1b6318917786996de66a07f55aeefc06"
     },
-    "last_active_child_id": null,
     "last_active_at": null
   }
 }

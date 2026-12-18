@@ -1,15 +1,17 @@
 {
   "specFolder": "system/010-app-fork-improvements/094-stop-and-discard-recording",
-  "description": "Stop and discard lets people end a recording without processing it or cancel processing before notes are saved",
+  "description": "Stop and discard Step B: every dropdown, pop-up button, pull-down, scope chip, context menu, picker list, the status item panel and the date field and calendar become custom Menu panel v2 design-system controls with a floating host, mark column, drill-in pages, type-to-select, full keyboard and accessibility, a native dropdown guard test and aligned design-system and product docs",
   "keywords": [
-    "stop and discard",
-    "discard recording",
-    "discard and stop processing",
-    "destructive confirmation",
-    "recording surfaces order",
-    "option command period"
+    "custom menus",
+    "menu panel v2",
+    "floating host",
+    "pop-up button",
+    "pull-down",
+    "custom date field",
+    "calendar",
+    "native dropdown guard"
   ],
-  "lastUpdated": "2026-12-17T22:00:00.000Z",
+  "lastUpdated": "2026-12-18T05:45:00.000Z",
   "specId": "094",
   "folderSlug": "stop-and-discard-recording",
   "parentChain": [

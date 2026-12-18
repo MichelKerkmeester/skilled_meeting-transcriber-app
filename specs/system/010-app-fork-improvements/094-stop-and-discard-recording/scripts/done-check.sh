@@ -1,304 +1,211 @@
 #!/usr/bin/env bash
-# Item completion check for Stop and discard, Step A: one discard action with one
-# name and one sheet on every recording surface, a discard for a stop still
-# processing before its notes are saved, the shared order with discard last and
-# apart from Stop, the dead participants menu removed, and the design-system
-# entry. Code, test, doc and render legs read the code commit that carries the
-# packet Spec trailer, not the working tree. Every build and gate log must carry
-# a head line whose app tree matches HEAD, so a log cannot be invented or reused
-# from another tree. Read-only and fast: no builds, no test suites and no
-# network. The manual and VoiceOver rows stay FAIL until the operator ticks them
-# in scratch/manual.md.
+# Item completion check for the custom Menu panel family and date field (094 Step B).
+# Code, test, doc and render legs read the committed tree, and every build, gate and render log
+# must carry a full head=<sha> bound to the packet code. Read-only and fast: no builds, no test
+# suites, no gate runs and no network. Manual and VoiceOver rows are the only allowed FAILs.
 set -uo pipefail
 
 root="$(git rev-parse --show-toplevel 2>/dev/null)" || { echo "FAIL not in a git repository"; exit 1; }
 cd "$root" || { echo "FAIL cannot enter repository root"; exit 1; }
 
 fail=0
-say() {
-  echo "$1 $2"
-  [ "$1" = "FAIL" ] && fail=1
-}
-report() {
-  if [ "$1" -eq 1 ]; then say OK "$2"; else say FAIL "$2"; fi
-}
+say() { echo "$1 $2"; [ "$1" = "FAIL" ] && fail=1; }
+report() { if [ "$1" -eq 1 ]; then say OK "$2"; else say FAIL "$2"; fi }
 
+APP="app"
+SRC="$APP/muesli-native/sources/muesli-native-app"
+TESTS="$APP/muesli-native/tests/muesli-tests"
 PKT="specs/system/010-app-fork-improvements/094-stop-and-discard-recording"
 SCRATCH="$PKT/scratch"
-BASE_COMMIT="35f430ca"
-MIN_TESTS=2928
-RENDER_COUNT=207
-SRC="app/muesli-native/sources/muesli-native-app"
-TESTS="app/muesli-native/tests/muesli-tests"
-DISCARD="$SRC/meeting-discard.swift"
-CONTROLLER="$SRC/muesli-controller.swift"
-SESSION="$SRC/meeting-session.swift"
-NEW_TESTS="$TESTS/meeting-discard-tests.swift"
-RENDER_TESTS="$TESTS/screenshot-reference-render-tests.swift"
+CODE_PATHS=("$SRC" "$TESTS" "$APP/muesli-native/Package.swift" "scripts/fork.sh" "$APP/design-system" "$APP/feature-catalog" "$APP/manual-testing-playbook" "$APP/changelog" "$APP/ARCHITECTURE.md" "$APP/fork/features.tsv")
 
-# Reads a file from a commit, or nothing.
-blob() { git show "$1:$2" 2>/dev/null; }
-# A here-string, not a pipe: grep -q exits early and pipefail would read the
-# writer's SIGPIPE as a miss.
-has() { grep -Fq -- "$3" <<< "$(blob "$1" "$2")"; }
+HEAD_SHA="$(git rev-parse HEAD 2>/dev/null || true)"
+has_spec_trailer() {
+  git log --format=%B -n 1 "$1" 2>/dev/null | grep -qx 'Spec: system/010-app-fork-improvements/094-stop-and-discard-recording'
+}
 
-# 0. Code commit: the feature commit with the packet Spec trailer on this branch.
-CODE="$(git log HEAD --format=%H --grep='^Spec: system/010-app-fork-improvements/094-stop-and-discard-recording$' \
-  --grep='^feat(app): ' --all-match -n 1 2>/dev/null | sed -n '1p')"
-if [ -n "$CODE" ] && git merge-base --is-ancestor "$BASE_COMMIT" "$CODE" 2>/dev/null; then
-  say OK "code commit ${CODE:0:8} carries the packet Spec trailer and builds on $BASE_COMMIT"
-else
-  CODE=""
-  say FAIL "no feat(app) commit on this branch carries the packet Spec trailer"
+# 1. Branch commits carry the packet trailer.
+leg_commits=1
+[ -n "$HEAD_SHA" ] || leg_commits=0
+if [ "$leg_commits" = 1 ]; then
+  count="$(git log --format=%B origin/q087..HEAD 2>/dev/null | grep -c '^Spec: system/010-app-fork-improvements/094-stop-and-discard-recording$' || true)"
+  [ "${count:-0}" -ge 15 ] || leg_commits=0
 fi
+report "$leg_commits" "branch carries at least 15 commits with the packet Spec trailer"
 
-# 1. The pure values, the live and processing discard, the session gates and the persist gate.
-leg=0
-if [ -n "$CODE" ]; then
-  leg=1
-  for want in "enum MeetingDiscardCopy {" 'static let panelTitle = "Stop and discard…"' \
-              'static let menuTitle = "Stop and Discard Recording…"' 'static let processingPanelTitle = "Discard and stop processing…"' \
-              "struct MeetingDiscardSheet: Equatable {" "enum MeetingStopPhase: Equatable {" "mutating func passPersistGate() throws {" \
-              "enum MeetingsMeetingActionLayout {"; do
-    has "$CODE" "$DISCARD" "$want" || leg=0
-  done
-  for want in "@objc func discardMeetingWithConfirmation() {" "func discardProcessingMeetingWithConfirmation(id: Int64) {" \
-              "static func discardAlert(for sheet: MeetingDiscardSheet)" "private func passMeetingStopPersistGate(id: Int64?, processingID: UUID) throws {" \
-              "try self.passMeetingStopPersistGate(id: liveMeetingID, processingID: processingID)" \
-              "private func resolveProcessingMeetingAfterDiscard(" "capture.session.discard()" "stop.task?.cancel()" \
-              "private var isPresentingDiscardWarning = false" "meetingMonitor.resumeAfterDiscard(suppressingFor: discardQuietPeriod)"; do
-    has "$CODE" "$CONTROLLER" "$want" || leg=0
-  done
-  has "$CODE" "$SESSION" "var shouldAbandonStop: (() async -> Bool)?" || leg=0
-  [ "$(grep -c 'try await abandonStopIfRequested' <<< "$(blob "$CODE" "$SESSION")")" -eq 4 ] || leg=0
-  has "$CODE" "$SRC/meetings-list-layout.swift" 'static let discardShortcut = MuesliShortcut(".", [.command, .option])' || leg=0
-fi
-report "$leg" "the names, the sheet, the stop phase and the panel order are pure values, the live path calls session discard, and a processing stop has four session gates and a persist gate in the save's turn"
-
-# 2. Surfaces: one order and one name, discard apart from Stop, the dead menu gone, no native dropdown added.
-leg=0
-if [ -n "$CODE" ]; then
-  leg=1
-  has "$CODE" "$SRC/meetings-view.swift" "private func meetingSections(_ meeting: MeetingRecord, title: String? = nil) -> [MuesliActionSection] {" || leg=0
-  has "$CODE" "$SRC/meetings-view.swift" "controller.discardProcessingMeetingWithConfirmation(id: meeting.id)" || leg=0
-  has "$CODE" "$SRC/meeting-detail-chrome.swift" "private static func dangerItems(_ state: MeetingDetailChromeState) -> [MeetingDetailActionItem] {" || leg=0
-  has "$CODE" "$SRC/app-delegate.swift" "discardMeetingItem.keyEquivalentModifierMask = [.command, .option]" || leg=0
-  has "$CODE" "$SRC/status-bar-controller.swift" "rows.append(contentsOf: [.separator, .discard])" || leg=0
-  has "$CODE" "$SRC/notch-indicator-controller.swift" ".help(MeetingDiscardCopy.help)" || leg=0
-  has "$CODE" "$SRC/floating-indicator-controller.swift" "MeetingDiscardCopy.help" || leg=0
-  has "$CODE" "$SRC/today-card-action.swift" 'static let discardTitle = "Discard instead…"' || leg=0
-  # The base carried a native menu with an unreachable discard row in the participants view.
-  has "$BASE_COMMIT" "$SRC/meeting-participants-view.swift" "compactDiscardAction" || leg=0
-  has "$CODE" "$SRC/meeting-participants-view.swift" "compactDiscardAction" && leg=0
-  grep -Eq '(^|[^A-Za-z])Menu \{' <<< "$(blob "$CODE" "$SRC/meeting-participants-view.swift" | sed -n '/private var participantControl/,/private var peoplePopover/p')" && leg=0
-  for old in "Discard Meeting Recording..." '"Discard Recording…"' '"Discard meeting…"' '"Discard recording…"'; do
-    git grep -q -F -- "$old" "$CODE" -- "$SRC" 2>/dev/null && leg=0
-  done
-  for f in "$DISCARD"; do
-    grep -Eq '(^|[^A-Za-z])(Menu \{|Picker\(|NSMenu|NSPopUpButton)|\.contextMenu' <<< "$(blob "$CODE" "$f")" && leg=0
-    grep -Eq 'Color\(red:|Color\(hex:|#[0-9A-Fa-f]{6}|NSColor\(' <<< "$(blob "$CODE" "$f")" && leg=0
-  done
-  git grep -q "isAlternate = true" "$CODE" -- "$SRC/app-delegate.swift" "$SRC/status-bar-controller.swift" 2>/dev/null && leg=0
-fi
-report "$leg" "the Meetings panel, meeting page, Meeting menu, status bar, notch, pill and Stop warning carry the one discard name in the shared order, the old names and the dead participants menu are gone, and no native dropdown or raw colour is added"
-
-# 3. The sheet: Cancel first on Return, the destructive button last on Command-Delete.
-leg=0
-if [ -n "$CODE" ]; then
-  leg=1
-  has "$CODE" "$CONTROLLER" 'actions: .discard(sheet)' || leg=0
-  has "$CODE" "$CONTROLLER" 'actions: .stop' || leg=0
-  controller="$(blob "$CODE" "$CONTROLLER")$(blob "$CODE" "$SRC/muesli-recording-confirmation.swift")"
-  for want in 'buttons.first?.keyEquivalent = "\r"' 'buttons.last?.keyEquivalent = "\u{8}"' \
-              "buttons.last?.keyEquivalentModifierMask = [.command]" "buttons.last?.hasDestructiveAction = true" \
-              "let discard = alert.addButton(withTitle: StopRecordingWarning.discardTitle)" \
-              "case .alertThirdButtonReturn: return .discard"; do
-    grep -Fq -- "$want" <<< "$controller" || leg=0
-  done
-  has "$CODE" "$DISCARD" "case .live: return [Self.cancelTitle, Self.processInsteadTitle, Self.discardTitle]" || leg=0
-fi
-report "$leg" "the discard sheet adds Cancel first on Return and the destructive button last on Command-Delete, and the Stop warning maps its third button to discard"
-
-# 4. Named tests, registered in the gate filters.
-leg=0
-if [ -n "$CODE" ]; then
-  leg=1
-  for want in '@Suite("Meeting discard sheet")' '@Suite("Meeting stop phase")' '@Suite("Meeting discard order", .serialized)' \
-              '@Suite("Meeting stop abandon gates", .serialized)' "func liveButtons" "func liveKeys" "func liveAnswers" \
-              "func processingSheet" "func keepNotesBox" "func stopWarningDiscardInstead" "func requestDiscard" "func persistGate" \
-              "func refusedAfterCommit" "func quietPeriod" "func meetingsPanelLive" "func meetingsPanelProcessing" "func meetingPage" \
-              "func meetingMenu" "func statusMenu" "func oneName" "func abandonBeforeRecordingReady" "func abandonAtSummaryGate" \
-              "func unabandonedStop"; do
-    has "$CODE" "$NEW_TESTS" "$want" || leg=0
-  done
-  filters="$(blob "$CODE" scripts/fork.sh | awk '/^readonly TEST_FILTERS=\(/{f=1;next} f&&/^\)/{f=0} f{gsub(/ /,"");print}')"
-  for suite in MeetingDiscardSheetTests MeetingStopPhaseTests MeetingDiscardOrderTests MeetingStopAbandonGateTests \
-               MeetingsListLayoutTests MeetingsNavigationTests MeetingDetailActionPanelTests ShortcutsTableTests; do
-    grep -qx "$suite" <<< "$filters" || leg=0
-  done
-fi
-report "$leg" "the four new suites hold the named sheet, phase, order and session gate tests and sit in TEST_FILTERS with the list, navigation, page panel and shortcuts suites"
-
-# 5. Design system.
-leg=0
-if [ -n "$CODE" ]; then
-  leg=1
-  has "$CODE" app/design-system/README.md "### Stop and discard and the destructive group" || leg=0
-  has "$CODE" app/design-system/README.md "destructive modal, a warning, a title that names the object" || leg=0
-  has "$CODE" app/design-system/muesli-design-system.html '<h3 id="stop-and-discard">Stop and Discard</h3>' || leg=0
-  has "$CODE" app/design-system/muesli-design-system.html "<tr><td>Stop and Discard Recording&hellip;</td>" || leg=0
-  has "$CODE" app/design-system/styles/mapping.md "Destructive confirmation, as stop and discard" || leg=0
-  # The additions add no color: the role map is unchanged from the base.
-  [ "$(blob "$BASE_COMMIT" app/design-system/styles/mapping.md | sed -n '/role-map:start/,/role-map:end/p')" \
-    = "$(blob "$CODE" app/design-system/styles/mapping.md | sed -n '/role-map:start/,/role-map:end/p')" ] || leg=0
-fi
-report "$leg" "design system documents stop and discard, its order and the sheet in README, HTML and mapping with the reference named and no new color role"
-
-# 6. Docs aligned.
-leg=0
-if [ -n "$CODE" ]; then
-  leg=1
-  has "$CODE" app/feature-catalog/meeting-recording/discard-recording.md "Origin: fork-changed (stop-and-discard)" || leg=0
-  has "$CODE" app/feature-catalog/meeting-recording/discard-recording.md "passMeetingStopPersistGate" || leg=0
-  has "$CODE" app/feature-catalog/app-shell/app-menus.md "Stop and Discard Recording…" || leg=0
-  has "$CODE" app/feature-catalog/app-shell/menu-bar-menu.md "StatusBarRecordingRow" || leg=0
-  has "$CODE" app/feature-catalog/feature-catalog.md "| \`stop-and-discard\` | [Discard a recording](meeting-recording/discard-recording.md) | fork-changed |" || leg=0
-  has "$CODE" app/manual-testing-playbook/meeting-recording/discard-recording.md "press Option-Command-period" || leg=0
-  has "$CODE" app/changelog/v0.1.1.0.md "## Stop and Discard" || leg=0
-  has "$CODE" app/ARCHITECTURE.md "**Stop and discard.**" || leg=0
-  has "$CODE" README.md "Stop and discard, Option-Command-period" || leg=0
-  grep -qx $'stop-and-discard\t-\tfeature' <<< "$(blob "$CODE" app/fork/features.tsv)" || leg=0
-fi
-report "$leg" "catalog, playbook, changelog, architecture, README and features list describe stop and discard"
-
-# 7. Checkers at HEAD keep their baselines.
-leg=1
-tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
-git archive HEAD app README.md | tar -x -C "$tmp" 2>/dev/null || leg=0
-cat_out="$(python3 -I -B "$tmp/app/fork/conversion/check_catalog_anchors.py" --catalog "$tmp/app/feature-catalog" \
-  --root "$tmp/app" --features "$tmp/app/fork/features.tsv" 2>&1 | tail -1)"
-play_out="$(python3 -I -B "$tmp/app/fork/conversion/check_playbook_scenarios.py" --playbook "$tmp/app/manual-testing-playbook" \
-  --catalog "$tmp/app/feature-catalog" 2>&1 | tail -1)"
-conv_out="$(python3 -I -B "$tmp/app/fork/conversion/convention_check.py" "$tmp/app" 2>&1 | tail -1)"
-img_out="$(python3 -I -B app/fork/conversion/check_readme_images.py --root . 2>&1 | tail -1)"
-# The base carries one catalog finding, the agent-terminal feature row, and no other.
-[[ "$cat_out" =~ violations=1$ ]] || leg=0
-[[ "$play_out" == "scenarios=277 entries=277 violations=0" ]] || leg=0
-[[ "$conv_out" == "violations=0" ]] || leg=0
-[[ "$img_out" == "RESULT: PASS" ]] || leg=0
-report "$leg" "checkers keep their baselines: catalog [$cat_out], playbook [$play_out], convention [$conv_out], README images [$img_out]"
-
-# Log binding: a log is bound when its head line names a commit whose app tree and
-# gate filters equal HEAD's.
-bound() {
-  local log="$1" sha
+# Log binding: a log head=<full sha> is bound when it is HEAD or an ancestor with no code diff to HEAD.
+log_head_sha() {
+  local log="$1" bad lines shas
   [ -s "$log" ] || return 1
-  sha="$(sed -n '1s/^head=\([0-9a-f]\{40\}\)$/\1/p' "$log")"
-  [ -n "$sha" ] && git cat-file -e "${sha}^{commit}" 2>/dev/null || return 1
-  git merge-base --is-ancestor "$sha" HEAD 2>/dev/null || return 1
-  git diff --quiet "$sha" HEAD -- app/muesli-native scripts/fork.sh 2>/dev/null
+  bad="$(grep -E '^head=' "$log" 2>/dev/null | grep -Ev '^head=[0-9a-f]{40}$' || true)"
+  [ -z "$bad" ] || return 1
+  lines="$(grep -E '^head=[0-9a-f]{40}$' "$log" 2>/dev/null || true)"
+  [ -n "$lines" ] || return 1
+  shas="$(printf '%s\n' "$lines" | sed 's/^head=//' | sort -u)"
+  [ "$(printf '%s\n' "$shas" | grep -c .)" -eq 1 ] || return 1
+  printf '%s\n' "$shas"
+}
+sha_bound() {
+  local sha="$1"
+  [ -n "$sha" ] && [ -n "$HEAD_SHA" ] || return 1
+  [[ "$sha" =~ ^[0-9a-f]{40}$ ]] || return 1
+  git cat-file -e "${sha}^{commit}" 2>/dev/null || return 1
+  if [ "$sha" = "$HEAD_SHA" ]; then return 0; fi
+  git merge-base --is-ancestor "$sha" "$HEAD_SHA" 2>/dev/null || return 1
+  git diff --quiet "$sha" "$HEAD_SHA" -- "${CODE_PATHS[@]}" 2>/dev/null
+}
+log_binds() {
+  local sha; sha="$(log_head_sha "$1" || true)"
+  [ -n "$sha" ] || return 1
+  sha_bound "$sha"
 }
 
-# 8. Build log.
-leg=0
-if bound "$SCRATCH/build.log" && grep -q '^ok    .*Skilled Transcriber.app: signature' "$SCRATCH/build.log" \
-   && grep -q '^build exit=0' "$SCRATCH/build.log"; then
-  leg=1
-fi
-report "$leg" "scratch/build.log is bound to HEAD's app tree, prints the fork.sh ok line and build exit=0"
+# 2. Build log: ok line, build exit 0 and a bound head.
+leg_build=1
+BUILD_LOG="$SCRATCH/build.log"
+log_binds "$BUILD_LOG" || leg_build=0
+grep -Eq '^ok[[:space:]]+[^:]+: signature, com\.muesli\.app, no update feed, LocalVQE, fork settings, fork markers, Shortcuts metadata$' "$BUILD_LOG" 2>/dev/null || leg_build=0
+grep -q '^build exit=0$' "$BUILD_LOG" 2>/dev/null || leg_build=0
+report "$leg_build" "build log holds the fork ok line and build exit 0 under a head bound to the code"
 
-# 9. Two gate logs.
+# 3. Two passing gate runs at or above 2928 tests.
+leg_gate=1
 for n in 1 2; do
-  leg=0
-  count=""
-  log="$SCRATCH/gate$n.log"
-  if bound "$log" && grep -q '^gate exit=0' "$log"; then
-    line="$(grep -oE 'Test run with [0-9]+ tests in [0-9]+ suites passed' "$log" | tail -1)"
-    count="$(sed -E 's/Test run with ([0-9]+) tests.*/\1/' <<< "$line")"
-    if [[ "$count" =~ ^[0-9]+$ ]] && [ "$count" -ge "$MIN_TESTS" ] \
-       && ! grep -qE 'Test run with [0-9]+ tests? in [0-9]+ suites? failed|issue[s]? recorded' "$log" \
-       && grep -q 'Suite "Meeting discard sheet" passed' "$log" \
-       && grep -q 'Suite "Meeting stop phase" passed' "$log" \
-       && grep -q 'Suite "Meeting discard order" passed' "$log" \
-       && grep -q 'Suite "Meeting stop abandon gates" passed' "$log" \
-       && grep -q 'Suite "Meeting detail action panel" passed' "$log"; then
-      leg=1
-    fi
-  fi
-  report "$leg" "scratch/gate$n.log is bound to HEAD's app tree, passes with ${count:-no} tests at or above $MIN_TESTS and runs the four new suites and the page panel suite"
+  g="$SCRATCH/gate$n.log"
+  log_binds "$g" || leg_gate=0
+  tail -n 1 "$g" 2>/dev/null | grep -Eq '^gate exit=0 seconds=[0-9]+$' || leg_gate=0
+  grep -Eq 'Test run with [0-9]+ tests in [0-9]+ suites passed' "$g" 2>/dev/null || leg_gate=0
+  if grep -Eq 'Test run with [0-9]+ tests in [0-9]+ suites failed|Suite "[^"]+" failed|Test "[^"]+" failed|recorded an issue|with [1-9][0-9]* failures?' "$g" 2>/dev/null; then leg_gate=0; fi
+  tests="$(grep -Eo 'Test run with [0-9]+ tests in [0-9]+ suites passed' "$g" 2>/dev/null | tail -n 1 | awk '{print $4}')"
+  [ -n "$tests" ] && [ "$tests" -ge 2928 ] 2>/dev/null || leg_gate=0
 done
+c1="$(grep -Eo 'Test run with [0-9]+ tests in [0-9]+ suites passed' "$SCRATCH/gate1.log" 2>/dev/null | tail -n 1)"
+c2="$(grep -Eo 'Test run with [0-9]+ tests in [0-9]+ suites passed' "$SCRATCH/gate2.log" 2>/dev/null | tail -n 1)"
+[ -n "$c1" ] && [ "$c1" = "$c2" ] || leg_gate=0
+report "$leg_gate" "two bound gate runs passed with zero failures at or above 2928 tests and equal counts"
 
-# 10. Render pages: the discard pictures at HEAD, indexed, on the contact sheet, nonblank,
-# and drawn under a synthetic home with the index Head naming the code commit.
-leg=1
-screens="02j-meetings-today-live-actions 07d-meeting-recording-action-panel 10c-meeting-processing-discard"
-components="meeting-discard-sheet meeting-discard-sheet-processing today-card-stop-warning"
-for s in $screens; do
-  git cat-file -e "HEAD:app/assets/screenshots/screens/dark/$s.png" 2>/dev/null || leg=0
-  has HEAD app/assets/screenshots/screens/index.md "| $s |" || leg=0
-  has HEAD app/assets/screenshots/screens/contact-sheet.html "dark/$s.png" || leg=0
-  git cat-file -e "$BASE_COMMIT:app/assets/screenshots/screens/dark/$s.png" 2>/dev/null && leg=0
+# 4. Named suites exist and are registered in TEST_FILTERS.
+leg_tests=1
+filters="$(awk '/^readonly TEST_FILTERS=\(/{f=1;next} f&&/^\)/{f=0} f{gsub(/[[:space:]]/,"");print}' scripts/fork.sh)"
+for suite in MenuPanelV2Tests MenuPanelTriggerTests MenuContextV2Tests StatusPanelMenuTests NotificationChevronMenuTests SettingsDefinitionOrderTests ExportFormatTests DateFieldCalendarTests FolderSectionsTests ActionCopyOrderTests NativeDropdownGuardTests; do
+  grep -qx "$suite" <<< "$filters" || leg_tests=0
 done
-for s in $components; do
-  git cat-file -e "HEAD:app/assets/screenshots/components/dark/$s.png" 2>/dev/null || leg=0
-  has HEAD app/assets/screenshots/components/index.md "| $s |" || leg=0
-  has HEAD app/assets/screenshots/screens/contact-sheet.html "components/dark/$s.png" || leg=0
+for f in menu-panel-v2-tests.swift menu-panel-trigger-tests.swift menu-context-v2-tests.swift status-panel-menu-tests.swift notification-chevron-menu-tests.swift settings-definition-order-tests.swift export-format-tests.swift date-field-calendar-tests.swift folder-sections-tests.swift action-copy-order-tests.swift native-dropdown-guard-tests.swift; do
+  [ -s "$TESTS/$f" ] || leg_tests=0
 done
-for s in meeting-discard-sheet meeting-discard-sheet-processing; do
-  git cat-file -e "$BASE_COMMIT:app/assets/screenshots/components/dark/$s.png" 2>/dev/null && leg=0
+for term in 'MuesliMenuPanelHost' 'MuesliPopUpButton' 'MuesliCalendarLogic' 'MuesliDateField' 'MuesliFolderSections'; do
+  grep -Rq "$term" "$SRC" || leg_tests=0
 done
-[ -n "$CODE" ] && has HEAD app/assets/screenshots/screens/index.md "Head: $CODE" || leg=0
-if [ -s "$SCRATCH/render.log" ]; then
-  grep -q "SCREENSHOT-RENDER wrote $RENDER_COUNT pictures" "$SCRATCH/render.log" || leg=0
-  [ -n "$CODE" ] && grep -q "^head: $CODE" "$SCRATCH/render.log" || leg=0
-else
-  leg=0
-fi
-has HEAD "$RENDER_TESTS" 'CFFIXED_USER_HOME' || leg=0
-python3 - "$tmp/app/assets/screenshots" <<'PY' || leg=0
-import re, sys
-from pathlib import Path
-try:
-    from PIL import Image, ImageStat
-except Exception:
-    sys.exit(0)
-root = Path(sys.argv[1])
-pngs = {p.relative_to(root).as_posix() for p in root.rglob("*.png")}
-linked = set()
-for index in root.rglob("index.md"):
-    for target in re.findall(r"\]\(\./([^)]+\.png)\)", index.read_text()):
-        linked.add((index.parent.relative_to(root) / target).as_posix())
-blank = [p for p in pngs if ImageStat.Stat(Image.open(root / p).convert("L")).var[0] < 20.0]
-sys.exit(0 if pngs and pngs == linked and not blank else 1)
-PY
-report "$leg" "discard renders and the re-taken Stop warning are committed, indexed, on the contact sheet, nonblank, new against the base, and drawn in one $RENDER_COUNT-picture run at the code commit"
+report "$leg_tests" "the eleven named suites exist and are registered, and the new shared components are present"
 
-# 11. Packet docs.
-leg=1
-for f in spec.md plan.md tasks.md checklist.md acceptance-criteria.md implementation-summary.md description.json \
-         graph-metadata.json goal.md decision.md research/research.md; do
-  [ -s "$PKT/$f" ] || leg=0
-done
-[ -d "$PKT/research/references" ] && leg=0
-grep -Eq '\.(jpe?g|webp)$' <<< "$(git ls-files "$PKT")" && leg=0
-report "$leg" "packet docs are present and no third-party reference image is tracked"
-
-# 12. Manual checks in the running app, the operator's after an install.
-manual="$SCRATCH/manual.md"
-row() {
-  if [ -s "$manual" ] && grep -Fq -- "- [x] $1" "$manual"; then
-    say OK "$2"
-  else
-    say FAIL "$2 (operator: tick '$1' in scratch/manual.md after checking the installed app)"
-  fi
+# 5. Native dropdown guard final state: only menu bar NSMenu and content popovers remain.
+leg_guard=1
+python3 - "$SRC" <<'PY' || leg_guard=0
+import glob, os, re, sys
+src = sys.argv[1]
+patterns = {
+    'appKitMenu': r'NSMenu\(',
+    'popUpButton': r'NSPopUpButton',
+    'swiftUIMenu': r'\bMenu\s*[\{\(]',
+    'picker': r'\bPicker\s*\(',
+    'pickerStyleMenu': r'\.pickerStyle\(\.menu\)',
+    'popover': r'\.popover\(',
+    'datePicker': r'\bDatePicker\(',
+    'statusItemMenu': r'statusItem\.menu\s*=',
 }
-row "manual: live discard" "manual: on a throwaway recording, Option-Command-period in Meetings opens the sheet, Return cancels and the timer keeps running, Command-Delete discards, the card leaves Today and nothing appears in Meetings"
-row "manual: every surface" "manual: the meeting page panel, the Meeting menu, the status bar menu, the notch and the pill each discard the same way, with Stop first and discard last and apart"
-row "manual: discard instead" "manual: Command-period, then Discard instead on the Stop warning, opens the discard sheet once the warning closes, with the same result"
-row "manual: processing discard" "manual: Stop and confirm, then during Transcribing Option-Command-period and confirm: no notes appear, the hook log shows no run and no export file appears"
-row "manual: notes, prompt and key" "manual: with written notes and Keep ticked the meeting stays note-only with no audio, a discarded calendar recording brings no Record this meeting prompt back while the event runs, and no system service claims Option-Command-period"
-row "manual: default button" "manual: how macOS 26 draws the sheet's default Cancel button, and whether Return on Cancel stays the operator's choice"
-row "VoiceOver: discard" "VoiceOver: the discard sheet reads its title and Cancel first, and the discard rows read their name and key in the panels and menus"
-echo
-if [ "$fail" -eq 0 ]; then echo "RESULT: PASS"; else echo "RESULT: FAIL"; fi
+counts = {}
+for path in sorted(glob.glob(os.path.join(src, '*.swift'))):
+    lines = open(path, encoding='utf-8', errors='replace').read().split('\n')
+    for k, p in patterns.items():
+        n = sum(1 for l in lines if not l.strip().startswith('//') and re.search(p, l))
+        if n:
+            counts.setdefault(k, {})[os.path.basename(path)] = n
+expected = {
+    'appKitMenu': {'app-delegate.swift': 7},
+    'popover': {'dictionary-view.swift': 1, 'insights-view.swift': 1, 'meeting-chat-view.swift': 1,
+                'meeting-detail-view.swift': 1, 'meeting-participants-view.swift': 2,
+                'time-turner-recap-view.swift': 1, 'time-turner-view.swift': 1},
+}
+sys.exit(0 if counts == expected else 1)
+PY
+report "$leg_guard" "native dropdown guard holds: only the menu bar NSMenus and the recorded content popovers remain"
+
+# 6. Narrow header uses the Actions button and no removed header menus.
+leg_header=1
+grep -q 'meeting.actions.button' "$SRC/meeting-detail-view.swift" || leg_header=0
+if grep -q 'compactMoreActionsMenu\|exportMenu(for:\|resumeRecordingButton' "$SRC/meeting-detail-view.swift"; then leg_header=0; fi
+report "$leg_header" "narrow meeting header shows the Actions Command-K button and the old narrow menus are gone"
+
+# 7. Design system entries, README headings, HTML anchors and mapping ledger.
+leg_ds=1
+python3 - "$APP/design-system" <<'PY' || leg_ds=0
+import json, os, re, sys
+ds = sys.argv[1]
+m = json.load(open(os.path.join(ds, 'components.json')))
+names = {c['name'] for c in m['components']}
+for n in ['Menu panel', 'Pop-up button', 'Pull-down button', 'Date field', 'Calendar']:
+    if n not in names:
+        sys.exit(1)
+readme = open(os.path.join(ds, 'README.md')).read()
+for anchor in ['#### Menu panel', '#### Pop-up button', '#### Pull-down button', '#### Date field', '#### Calendar']:
+    if anchor not in readme:
+        sys.exit(1)
+for heading in ['**Anatomy.**', '**Variants and sizes.**', '**States.**', '**Keyboard and accessibility.**', '**Usage.**']:
+    if readme.count(heading) < 5:
+        sys.exit(1)
+if 'Native switches, pickers and menus keep system rendering' in readme:
+    sys.exit(1)
+if '### Menus' not in readme:
+    sys.exit(1)
+html = open(os.path.join(ds, 'muesli-design-system.html')).read()
+for anchor in ['id="menu-panel"', 'id="pop-up-button"', 'id="pull-down-button"', 'id="date-field"', 'id="calendar"', 'id="status-panel"']:
+    if anchor not in html:
+        sys.exit(1)
+if '<h3>Status Bar Menu</h3>' in html:
+    sys.exit(1)
+mapping = open(os.path.join(ds, 'styles/mapping.md')).read()
+if 'Floating menus and the action panel' not in mapping:
+    sys.exit(1)
+PY
+report "$leg_ds" "design system registers the five components, the README entries and Menus subsection exist, the HTML anchors and Status bar panel section exist and the mapping shadow row is corrected"
+
+# 8. Docs and checkers at baseline.
+leg_docs=1
+[ -s "$APP/feature-catalog/app-shell/custom-menu-panel.md" ] || leg_docs=0
+[ -s "$APP/manual-testing-playbook/app-shell/custom-menu-panel.md" ] || leg_docs=0
+grep -q 'custom-menu-panel' "$APP/fork/features.tsv" || leg_docs=0
+grep -q 'Custom Menu Panel' "$APP/changelog/v0.1.1.0.md" || leg_docs=0
+grep -q 'Custom menus and date fields' "$APP/ARCHITECTURE.md" || leg_docs=0
+grep -q 'MUE-280' "$APP/manual-testing-playbook/app-shell/custom-menu-panel.md" || leg_docs=0
+cat_out="$(python3 -I "$APP/fork/conversion/check_catalog_anchors.py" --catalog "$APP/feature-catalog" --root "$APP" --features "$APP/fork/features.tsv" 2>&1 || true)"
+echo "$cat_out" | grep -Eq 'entries=[0-9]+ anchors=[0-9]+ violations=1$' || leg_docs=0
+play_out="$(python3 -I "$APP/fork/conversion/check_playbook_scenarios.py" --playbook "$APP/manual-testing-playbook" --catalog "$APP/feature-catalog" 2>&1 || true)"
+echo "$play_out" | grep -Eq 'scenarios=280 entries=280 violations=0$' || leg_docs=0
+conv_out="$(python3 -I "$APP/fork/conversion/convention_check.py" "$APP" 2>&1 || true)"
+echo "$conv_out" | grep -q '^violations=0$' || leg_docs=0
+img_out="$(python3 -I "$APP/fork/conversion/check_readme_images.py" --root . 2>&1 || true)"
+echo "$img_out" | grep -q '^RESULT: PASS$' || leg_docs=0
+report "$leg_docs" "catalog, playbook, convention and README image checkers keep their baselines at the final tree"
+
+# 9. Render log bound to the code, check set passes with plain python3.
+leg_render=1
+RENDER_LOG="$SCRATCH/render.log"
+log_binds "$RENDER_LOG" || leg_render=0
+grep -Eq 'SCREENSHOT-RENDER wrote [0-9]+ pictures' "$RENDER_LOG" 2>/dev/null || leg_render=0
+grep -q '^render exit=0$' "$RENDER_LOG" 2>/dev/null || leg_render=0
+check_out="$(python3 "$PKT/scripts/check_set.py" "$APP/assets/screenshots" 2>&1 || true)"
+echo "$check_out" | tee "$SCRATCH/check-set.log" | grep -q '^RESULT: PASS$' || leg_render=0
+[ -s "$APP/assets/screenshots/screens/index.md" ] && [ -s "$APP/assets/screenshots/components/index.md" ] && [ -s "$APP/assets/screenshots/screens/contact-sheet.html" ] || leg_render=0
+report "$leg_render" "render log is bound and the full screenshot set passes check_set.py with plain python3"
+
+# 10. Manual and VoiceOver rows: the only allowed FAILs.
+manual_file="$SCRATCH/manual.md"
+while IFS= read -r line; do
+  case "$line" in
+    "- [x] "*) say OK "${line#- \[x\] }" ;;
+    "- [ ] Manual: "*) say FAIL "Manual: ${line#- \[ \] Manual: }" ;;
+    "- [ ] VoiceOver: "*) say FAIL "VoiceOver: ${line#- \[ \] VoiceOver: }" ;;
+  esac
+done < "$manual_file"
+
 exit "$fail"

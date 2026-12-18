@@ -1,15 +1,15 @@
 ---
-title: "Implementation Plan: Phase 94: stop-and-discard-recording"
-description: "How Step A of stop and discard is built: pure values for the names, the sheet, the stop phase and the panel order, a controller sheet and processing discard over the existing discard engine, four session gates and a persist gate, the five surfaces reordered, and the dead menu removed."
+title: "Implementation Plan: Phase 94 Step B: custom menus everywhere"
+description: "How Step B lands in commits B1 to B15: the Menu panel v2 core and guard test, the triggers, context menus, status panel, menu bar fixes, notification chevron, settings pop-ups, export format, scope chips, inline menus, pickers and the custom date field, folder and popover pickers, narrow meeting header, Command-K copy and order pass, and the design-system and docs pass with renders, build, gates and done-check."
 trigger_phrases:
-  - "stop and discard plan"
-  - "phase 94 plan"
-  - "discard recording plan"
+  - "custom menus plan"
+  - "menu panel v2 plan"
+  - "stop and discard step b plan"
 importance_tier: "normal"
 contextType: "implementation"
 ---
 <!-- SPECKIT_TEMPLATE_SOURCE: plan-core | v2.4 -->
-# Implementation Plan: Phase 94: stop-and-discard-recording
+# Implementation Plan: Phase 94 Step B: custom menus everywhere
 
 <!-- SPECKIT_LEVEL: 2 -->
 
@@ -23,13 +23,13 @@ contextType: "implementation"
 | Aspect | Value |
 |--------|-------|
 | **Language** | Swift 6, SwiftUI and AppKit, Swift Testing |
-| **Package** | `app/muesli-native`, target `MuesliNativeApp` |
-| **Gate** | `scripts/fork.sh` `TEST_FILTERS`, run by `~/muesli-recovery/q061-work/bin/gate.sh` |
-| **Clone** | `~/muesli-recovery/land/q094a/src`, branch `q094a` from `35f430ca` |
+| **Package** | `app/muesli-native`, targets `MuesliCore` and `MuesliNativeApp` |
+| **Gate** | `scripts/fork.sh` `TEST_FILTERS`, run twice by `~/muesli-recovery/q061-work/bin/gate.sh` |
+| **Clone** | `~/muesli-recovery/land/q094b/src`, branch `q094b` from the q095 head `5a5d227e` |
 
 ### Overview
 
-The live discard engine, `MeetingSession.discard()`, already skips the whole pipeline, so Step A reuses it. New pure values in `meeting-discard.swift` hold the one name, the sheet and its answers, the stop phase and the Meetings panel order, so tests pin them without a recording. The controller builds one sheet for every path, keeps a stop in flight per meeting so a discard can land before the save, and cleans up what a processing stop had made. The five surfaces take the round-two order.
+`muesli-menu-panel.swift` holds the variant, placement, keyboard, accessibility, model, window and host of the Menu panel v2, plus `MuesliPopUpButton`. `muesli-date-field.swift` adds the custom date field, calendar logic, model, panel view and host. `muesli-custom-panel.swift` and `muesli-folder-sections.swift` serve the custom picker content and the one folder list. `status-panel-menu.swift` builds the status panel pages. Every call site in the conversion map is converted in its B commit, the guard test's allowlist shrinks after each commit, and the final docs and renders pass closes the packet.
 <!-- /ANCHOR:summary -->
 
 ---
@@ -38,14 +38,13 @@ The live discard engine, `MeetingSession.discard()`, already skips the whole pip
 ## 2. QUALITY GATES
 
 ### Definition of Ready
-- [x] 093 passed its gates, per `~/muesli-recovery/builds/q093-summary.md`: 3012 tests in 264 suites twice
-- [x] Option A of `decision.md` approved, and Step A placed first by "Approve A then B (Recommended)"
-- [x] The operator's dropdown and component-reference rules read, and the c107 reference read for 094
-- [x] The default for a blue default button named in the brief: keep Return on Cancel
+- [x] q095 passed its gates at `5a5d227e`, per `~/muesli-recovery/builds/q095-summary.md`
+- [x] `decision.md` section 7, `round-4/menu-panel-v2.md`, `round-4/conversion-map.md`, `round-3/inventory.md`, `round-3/ordering.md`, `round-3/design-system-menu.md` and the 107 architecture analysis read before writing code
+- [x] The round-three inventory search re-run on the q095 clone and the guard allowlist seeded with today's offenders
 
 ### Definition of Done
 - [x] `bash scripts/fork.sh build` prints its `ok` line on the final app tree
-- [x] Two gate runs pass with zero failures at or above 2928 tests, the new suites running
+- [x] Two gate runs pass with zero failures at or above 2928 tests
 - [x] Checkers keep their baselines and `check_set.py` passes on the full screenshot set
 - [x] `scripts/done-check.sh` fails only on the manual and VoiceOver rows
 <!-- /ANCHOR:quality-gates -->
@@ -56,19 +55,28 @@ The live discard engine, `MeetingSession.discard()`, already skips the whole pip
 ## 3. ARCHITECTURE
 
 ```text
-panel row / menu item / notch / pill / Stop warning "Discard instead…"
-   -> discardMeetingWithConfirmation()            (live)
-   -> discardProcessingMeetingWithConfirmation()  (after a plain Stop, before the save)
-        -> presentDiscardSheet(MeetingDiscardSheet) -> discardAlert(for:) -> NSAlert
-             Cancel (Return, Escape) | Stop and process instead | Stop and discard (Command-Delete)
-live:       discardMeetingRecording -> MeetingSession.discard() -> resolve row -> quiet detection
-processing: MeetingStopPhase.requestDiscard() + task.cancel()
-              -> MeetingSession.stop gates: recording ready, diarization, title, summary
-              -> passMeetingStopPersistGate (same main-actor turn as the save)
-              -> resolveProcessingMeetingAfterDiscard: recording, clips, row
+MuesliActionPanel (muesli-list-components.swift)
+  MuesliAction, MuesliActionSection, MuesliActionMark, MuesliActionGroupKind
+  MuesliActionPanelState, MuesliActionPanelLogic, MuesliTypeToSelect
+  Mark column, back row, value on a row, chevron beside key cap, accentText check
+        |
+MuesliMenuPanelModel + MuesliMenuPanelLayout + MuesliMenuPanelKeyboard
+  + MuesliMenuPanelAccessibilityView + MuesliMenuPanelWindow + MuesliMenuPanelHost
+  (muesli-menu-panel.swift, floating borderless non-activating NSPanel at popUpMenu)
+        |
+Triggers: MuesliPopUpButton | MuesliMenuButton | MuesliMenuTrigger | muesliMenuButton | muesliScopeChip
+        |
+Surfaces: Command-K panels (in-window) | context menus (floating) | status panel (floating)
+  | settings and pickers (Pop-up) | chips and inline menus (pull-down) | folder list | tag and
+  speaker and icon panels (MuesliCustomPanelHost)
+        |
+Date family: MuesliCalendarLogic + MuesliDatePickerModel + MuesliCalendarPanelView
+  + MuesliDatePanelHost + MuesliDateField (muesli-date-field.swift)
+        |
+NativeDropdownGuardTests: scans sources, allowlist shrinks to the menu bar and content popovers
 ```
 
-`AppState.discardableStopMeetingIDs` tells the views which processing meetings still take a discard. `StatusBarRecordingRow` and `MeetingsMeetingActionLayout` hold the order the menus and panels draw.
+The Menu panel is Tier 2: a pure value model and logic plus a data-driven Root with named slots. `MuesliPopUpButton`, `MuesliMenuButton` and `MuesliMenuTrigger` are the trigger controls. The date field and calendar are Tier 2 in the same family.
 <!-- /ANCHOR:architecture -->
 
 ---
@@ -76,12 +84,21 @@ processing: MeetingStopPhase.requestDiscard() + task.cancel()
 <!-- ANCHOR:phases -->
 ## 4. IMPLEMENTATION PHASES
 
-1. Pure values: names, sheet, answers, stop phase, panel order.
-2. Controller: the sheet, the guard, the Escape monitor, the Stop warning's third button, the processing discard, the persist gate, the cleanup and the quiet period.
-3. Session gates in `MeetingSession.stop`.
-4. Surfaces: Meetings panel and context menu, meeting page, Meeting menu, status bar, notch and pill, header button, and the dead menu removed.
-5. Tests, gate filters, renders, design system and docs.
-6. Build, two gates, done-check, commits.
+1. B1: Menu panel v2 core (marks, groups, back row, value, type-to-select, keyboard table, accessibility tree, floating host), round-three row changes and the guard test.
+2. B2: `MuesliPopUpButton`, `MuesliMenuButton` and the `muesliMenuButton` modifier.
+3. B3: context menus move to the floating host at the pointer, item outline and showMenu action.
+4. B4: status bar panel replaces the status item `NSMenu`.
+5. B5: native App menu About and Services and order fixes.
+6. B6: notification card chevron pull-down.
+7. B7: settings, paste and onboarding pop-ups and the settings definition order test.
+8. B8: export format moved to the Export page and `ExportFormatAccessory` removed.
+9. B9: scope chips and the shared table sort chip.
+10. B10: remaining inline menus.
+11. B11: pickers to `MuesliPopUpButton`, the custom date field and calendar and every `DatePicker`.
+12. B12: folder list builder, speaker picker, tag picker, template icon grid, chat history list and recap sources checkbox pull-down.
+13. B13: narrow meeting header Actions button and M23 to M26 removal, wide re-transcribe pull-down.
+14. B14: Command-K copy and order pass P1 to P11 and context menu copy.
+15. B15: design system, catalog, playbook, changelog, architecture, refreshed renders, build, two gates and done-check.
 <!-- /ANCHOR:phases -->
 
 ---
@@ -89,12 +106,17 @@ processing: MeetingStopPhase.requestDiscard() + task.cancel()
 <!-- ANCHOR:testing -->
 ## 5. TESTING STRATEGY
 
-- `MeetingDiscardSheetTests`: titles, button order and keys, answers, the keep notes box, the resolution and the Stop warning's third button.
-- `MeetingStopPhaseTests`: discard request, progress, the persist gate, refusal after the save and the quiet period.
-- `MeetingDiscardOrderTests`: the Meetings panel, the meeting page, the Meeting menu, the status bar rows, one name and one shortcut row.
-- `MeetingStopAbandonGateTests`: a real `MeetingSession` on the contract producer, which throws before the recording is ready, throws at the summary gate with no summary request, and asks four times and sends one summary when nobody discards.
-- Updated: the Meeting menu check, the discard resolution, the Stop warning buttons and the live meeting page order.
-- The controller seam test of decision 4.6 item 7 is not written. The persist gate's refusal is covered by the pure phase and the session gates, and the seam would need a live capture in the controller.
+- `MenuPanelV2Tests`: mark column, type-to-select, wrapping and page movement, keyboard table, list and pop-up and context and status placement, checkbox stays-open, pages and accessibility tree.
+- `MenuPanelTriggerTests`: index selection, width, divider sections, variant resolution, chosen-row anchor.
+- `MenuContextV2Tests`: request replacement, pointer conversion, context field reveal.
+- `StatusPanelMenuTests`: root order, recording block, destructive discard apart, Vidshot placement, empty recent page, check updates.
+- `NotificationChevronMenuTests`: join alternatives, Record as header, radio marks.
+- `SettingsDefinitionOrderTests`: neutral choice leads, numeric and named scales ascend.
+- `ExportFormatTests`: Export page choices and format mapping.
+- `DateFieldCalendarTests`: locale first weekday, grid states, month and day movement, typed parsing, picker model.
+- `FolderSectionsTests`: one folder list, current folder click does nothing.
+- `ActionCopyOrderTests`: meeting page copy, meetings list order, global search copy and order.
+- `NativeDropdownGuardTests`: probe failure and no native dropdown outside the allowlist.
 <!-- /ANCHOR:testing -->
 
 ---
@@ -102,7 +124,7 @@ processing: MeetingStopPhase.requestDiscard() + task.cancel()
 <!-- ANCHOR:dependencies -->
 ## 6. DEPENDENCIES
 
-093's head `35f430ca`. Step B starts after Step A lands and reuses `StatusBarRecordingRow` for its status panel order test.
+q095 head `5a5d227e` on top of q087, which includes Step A, packet 095 Phosphor icons, 107 component manifest, the design token export, the 091 to 093 chat and settings changes and the 088 to 089 inline table and table chips. No external library is added. Untitled UI, Base UI, React Aria and Radix Primitives are reference documents downloaded in the 107 context folder and are not embedded in the app.
 <!-- /ANCHOR:dependencies -->
 
 ---
@@ -110,5 +132,5 @@ processing: MeetingStopPhase.requestDiscard() + task.cancel()
 <!-- ANCHOR:rollback -->
 ## 7. ROLLBACK PLAN
 
-Nothing is pushed. Drop the branch `q094a`, or revert its commits, to return to `35f430ca`. No data migration runs, and no stored setting changes.
+Nothing is pushed. Drop branch `q094b` or revert its commits to return to `5a5d227e`. No data migration runs, no stored setting changes shape and the database keeps its existing values. Reverting restores the native SwiftUI and AppKit menus and date pickers.
 <!-- /ANCHOR:rollback -->
