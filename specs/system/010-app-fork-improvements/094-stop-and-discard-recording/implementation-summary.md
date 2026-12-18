@@ -79,6 +79,14 @@ cannot queue behind one another. The Stop warning hands off after closing.
 The reference run at `c368f51f` drew 207 images. Commit `f3ae171b` updates the
 live sheet and the processing panel. The processing fixture uses the same
 filter as the live examples to show the entire row, default, pending operator.
+
+### Review refinement
+
+On `o094a`, `94f5ce84` changes docs only. The design-system README gains a
+Usage rules heading, so the order, row, sheet, slot and Stop warning rules no
+longer read as part of the Part API. The mapping row names
+`MuesliRecordingConfirmation` as the one component behind the Stop warning and
+both discard sheets, with its Untitled UI reference. No code or render changed.
 <!-- /ANCHOR:what-built -->
 
 ---
@@ -113,6 +121,10 @@ The refinement build at `c368f51f` passed the staged app checks. Both gates
 passed 3034 tests in 268 suites with zero failures. The new sheet test covers
 Cancel focus and the notes warning in both modes. All 207 renders were linked
 and none were blank. The installed app and VoiceOver checks remain manual.
+
+The review build at `94f5ce84` in `muesli-fork-o094a` passed the staged app
+checks with build exit 0. Both gates passed 3034 tests in 268 suites with zero
+failures. The 207 committed renders still pass `check_set.py`.
 
 The following table records the original build.
 

@@ -203,7 +203,7 @@
     ],
     "causal_summary": "Stop and discard lets people end a recording without processing it or cancel processing before notes are saved",
     "created_at": "2026-12-17T20:15:30.992Z",
-    "last_save_at": "2026-12-18T06:49:38.712Z",
+    "last_save_at": "2026-12-18T07:37:46.572Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -215,13 +215,13 @@
       "implementation-summary.md",
       "research/research.md"
     ],
-    "source_fingerprint": "sha256:faf164e2f419e38d3a8fa166dc24b44efac061d159f9a94abba0bbc905ffcd13",
+    "source_fingerprint": "sha256:350677a77cdc13d020f311f341ab61d76a83cd308e75482701a0b147d5bbb3e7",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "fdac1d43042d9155c927f9fdf01d29213ec4614cd9945aab875c5074a01bf348",
       "plan.md": "eed3a53e5e8a0648eeaf378d0da82ed06a90387f94d9e3f9f732702e854bd46a",
       "tasks.md": "e7fc5658c3cf279d126da0069d5fae4c5650c5f0771bac6f376cf2025186d8dd",
-      "implementation-summary.md": "5ef6992318872d746de8c84105df91bc9cc00d6e710c8a6b20c01b5940fc1b1a",
+      "implementation-summary.md": "d6ed3ae228c12f550fd5f3052793c9f5f4e343a96bc1cc254b1e4e332b783bbb",
       "research/research.md": "5762106d608d6ee20a9db230dae3857c1b6318917786996de66a07f55aeefc06"
     },
     "last_active_child_id": null,
