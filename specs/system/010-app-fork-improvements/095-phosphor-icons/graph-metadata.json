@@ -18,33 +18,51 @@
       "glyph tokens",
       "composed badge",
       "stored symbol translation",
+      "phase 95",
       "phosphor icons plan",
-      "phosphor icons tasks"
+      "phase 95 plan",
+      "phosphor icons tasks",
+      "phase 95 tasks",
+      "phosphor icons acceptance criteria",
+      "phase 95 acceptance criteria"
     ],
     "key_topics": [
       "phosphor",
       "icons",
+      "icon",
+      "system",
       "glyph",
       "tokens",
-      "translation",
+      "composed",
       "badge",
-      "convention"
+      "stored",
+      "symbol",
+      "translation",
+      "phase"
     ],
     "importance_tier": "normal",
-    "status": "in_progress",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
-      "checklist.md",
       "goal.md",
       "implementation-summary.md",
-      "decision.md",
-      "mapping.tsv",
       "research/inventory.md",
+      "app/design-system/tokens/tokens.json",
+      "scripts/generate_translation.py",
+      "scripts/render_design_system_icons.py",
+      "app/fork/features.tsv",
+      "scratch/build.log",
+      "scratch/gate1.log",
+      "scratch/gate2.log",
+      "scratch/render.log",
+      "scratch/check-set.log",
+      "scratch/manual.md",
       "research/phosphor.md",
-      "scripts/done-check.sh"
+      "app/design-system/components.json",
+      "app/ai-elements-swift/scripts/generate_icons.py"
     ],
     "entities": [
       {
@@ -72,12 +90,6 @@
         "source": "derived"
       },
       {
-        "name": "checklist.md",
-        "kind": "doc",
-        "path": "checklist.md",
-        "source": "derived"
-      },
-      {
         "name": "goal.md",
         "kind": "doc",
         "path": "goal.md",
@@ -90,27 +102,117 @@
         "source": "derived"
       },
       {
-        "name": "decision.md",
+        "name": "inventory.md",
         "kind": "doc",
-        "path": "decision.md",
+        "path": "research/inventory.md",
         "source": "derived"
       },
       {
-        "name": "mapping.tsv",
+        "name": "tokens.json",
+        "kind": "config",
+        "path": "app/design-system/tokens/tokens.json",
+        "source": "derived"
+      },
+      {
+        "name": "generate_translation.py",
         "kind": "file",
-        "path": "mapping.tsv",
+        "path": "scripts/generate_translation.py",
         "source": "derived"
       },
       {
-        "name": "done-check.sh",
-        "kind": "script",
-        "path": "scripts/done-check.sh",
+        "name": "render_design_system_icons.py",
+        "kind": "file",
+        "path": "scripts/render_design_system_icons.py",
+        "source": "derived"
+      },
+      {
+        "name": "features.tsv",
+        "kind": "file",
+        "path": "app/fork/features.tsv",
+        "source": "derived"
+      },
+      {
+        "name": "build.log",
+        "kind": "file",
+        "path": "scratch/build.log",
+        "source": "derived"
+      },
+      {
+        "name": "gate1.log",
+        "kind": "file",
+        "path": "scratch/gate1.log",
+        "source": "derived"
+      },
+      {
+        "name": "gate2.log",
+        "kind": "file",
+        "path": "scratch/gate2.log",
+        "source": "derived"
+      },
+      {
+        "name": "render.log",
+        "kind": "file",
+        "path": "scratch/render.log",
+        "source": "derived"
+      },
+      {
+        "name": "check-set.log",
+        "kind": "file",
+        "path": "scratch/check-set.log",
+        "source": "derived"
+      },
+      {
+        "name": "manual.md",
+        "kind": "doc",
+        "path": "scratch/manual.md",
+        "source": "derived"
+      },
+      {
+        "name": "phosphor.md",
+        "kind": "doc",
+        "path": "research/phosphor.md",
+        "source": "derived"
+      },
+      {
+        "name": "components.json",
+        "kind": "config",
+        "path": "app/design-system/components.json",
+        "source": "derived"
+      },
+      {
+        "name": "generate_icons.py",
+        "kind": "file",
+        "path": "app/ai-elements-swift/scripts/generate_icons.py",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phosphor Open Source Library",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "User Request The",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement The",
+        "kind": "proper_noun",
+        "path": "spec.md",
         "source": "derived"
       }
     ],
     "causal_summary": "The app drew 1003 SF Symbol uses of 256 names across 104 Swift files plus 49 Lucide vectors of 24 drawn names",
     "created_at": "2026-12-18T02:45:00Z",
-    "last_save_at": "2026-12-18T03:40:00Z",
+    "last_save_at": "2026-12-18T09:22:56.215Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -119,17 +221,16 @@
       "tasks.md",
       "acceptance-criteria.md",
       "goal.md",
-      "implementation-summary.md",
-      "research/inventory.md",
-      "research/phosphor.md"
+      "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:120c051fc0aa0c3f5726dc9f544b2e96c6df9ce3b8a8ba658cb782cf016b3dc5",
+    "source_fingerprint": "sha256:c35502cd80c74374d0833a7c86d6bb2c4ded080dd91caf71a70af859f6d83083",
+    "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "sha256:03cdd63580cfb221c4decb69be793cc0e3db8bbb4aaa939b131685fa5168ee17",
-      "plan.md": "sha256:787e61393db6d55ee93829560d006e043f7afb73664df0329eb2a325fceb8389",
-      "tasks.md": "sha256:05c8d4817ca40bafdc0658beb83cba85b0a1289ad14f9763541cd5a09df1ff54",
-      "implementation-summary.md": "sha256:9285950ed0f9ceadbdc197b15173eb2f218fb61e5a1e89251da18ad77a606069"
+      "spec.md": "d93438f8e9032a5cfee113f545e48331384c8bf17889f87e917c5f4186383acb",
+      "plan.md": "787e61393db6d55ee93829560d006e043f7afb73664df0329eb2a325fceb8389",
+      "tasks.md": "05c8d4817ca40bafdc0658beb83cba85b0a1289ad14f9763541cd5a09df1ff54",
+      "implementation-summary.md": "cfda6a813560c7951886eb45b20262da1ff2312a41398e191f0ca08fc20f1449"
     },
-    "source_fingerprint_docset": 3
+    "last_active_at": null
   }
 }

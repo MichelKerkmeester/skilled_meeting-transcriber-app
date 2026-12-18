@@ -2,7 +2,8 @@
 # Item completion check for the Phosphor icon migration: the pinned subset, the generator, the
 # glyph tokens, the licence notices, the read-time translation, the shared renderers, the screen
 # and AppKit moves, Lucide removal, the design-system entries and the convention guard. Code,
-# test, doc and render legs read the code commit that carries the packet Spec trailer, not the
+# test, doc and render legs read the newest feat, fix or style app commit that carries the packet
+# Spec trailer, so a refinement on top of the first build is the commit they check, not the
 # working tree. Every build and gate log must carry a head line whose app tree matches HEAD, so a
 # log cannot be invented or reused from another tree. Read-only and fast: no builds, no test
 # suites and no network. The manual and VoiceOver rows stay FAIL until the operator ticks them
@@ -39,14 +40,14 @@ blob() { git show "$1:$2" 2>/dev/null; }
 has() { grep -Fq -- "$3" <<< "$(blob "$1" "$2")"; }
 exists() { git cat-file -e "$1:$2" 2>/dev/null; }
 
-# 0. Code commit: the feature commit with the packet Spec trailer on this branch.
-CODE="$(git log HEAD --format=%H --grep='^Spec: system/010-app-fork-improvements/095-phosphor-icons$' \
-  --grep='^feat(app): ' --all-match -n 1 2>/dev/null | sed -n '1p')"
+# 0. Code commit: the newest feat, fix or style app commit with the packet Spec trailer on this branch.
+CODE="$(git log HEAD -E --format=%H --grep='^Spec: system/010-app-fork-improvements/095-phosphor-icons$' \
+  --grep='^(feat|fix|style)\(app\): ' --all-match -n 1 2>/dev/null | sed -n '1p')"
 if [ -n "$CODE" ] && git merge-base --is-ancestor "$BASE_COMMIT" "$CODE" 2>/dev/null; then
   say OK "code commit ${CODE:0:8} carries the packet Spec trailer and builds on ${BASE_COMMIT:0:8}"
 else
   CODE=""
-  say FAIL "no feat(app) commit on this branch carries the packet Spec trailer"
+  say FAIL "no feat, fix or style app commit on this branch carries the packet Spec trailer"
 fi
 
 # 1. Slice 1 inventory and the pinned subset, generator and generated icon source.
@@ -72,6 +73,12 @@ if [ -n "$CODE" ]; then
   has "$CODE" "$AI/sources/ai-elements-swift/ai-icon.swift" "public struct AIIconShape" || leg=0
   has "$CODE" "$AI/sources/ai-elements-swift/ai-icon-image.swift" "public enum AIIconImage" || leg=0
   has "$CODE" "$AI/sources/ai-elements-swift/ai-icon-image.swift" "image.isTemplate = true" || leg=0
+  # Badges keep a clear gap from the main glyph through one layout both renderers share.
+  has "$CODE" "$AI/sources/ai-elements-swift/ai-icon.swift" "public enum AIIconBadgeLayout" || leg=0
+  has "$CODE" "$AI/sources/ai-elements-swift/ai-icon.swift" "public struct AIIconBadgedShape: Shape" || leg=0
+  has "$CODE" "$AI/sources/ai-elements-swift/ai-icon.swift" "glyph.subtracting(knockout(around: mark, gap: size * gapScale))" || leg=0
+  has "$CODE" "$AI/scripts/generate_icons.py" "public enum AIIconBadgeLayout" || leg=0
+  has "$CODE" "$AI/sources/ai-elements-swift/ai-icon-image.swift" "AIIconBadgeLayout.paths(name, weight: weight, badge: badge, in: frame)" || leg=0
   python3 - "$CODE" <<'PY' || leg=0
 import re, subprocess, sys
 code = sys.argv[1]
@@ -86,7 +93,7 @@ if manifest.count(".svg") != 600:
     sys.exit(1)
 PY
 fi
-report "$leg" "slice 1 regenerated the inventory and mapping, the pinned Phosphor subset holds 600 SVGs with a 600-hash manifest, the generator fills outlines and expands smooth curves, and AIIconName has 200 cases in three weights with AIIcon, AIIconShape, AIIconBadge and AIIconImage"
+report "$leg" "slice 1 regenerated the inventory and mapping, the pinned Phosphor subset holds 600 SVGs with a 600-hash manifest, the generator fills outlines and expands smooth curves, and AIIconName has 200 cases in three weights with AIIcon, AIIconShape, AIIconBadge and AIIconImage, and badges keep a gap through AIIconBadgeLayout"
 
 # 2. Licence notices and the glyph tokens.
 leg=0
@@ -148,9 +155,14 @@ if '"apple.logo"' in text:
 PY
   has "$CODE" "$SRC/muesli-icon.swift" "if let glyph = MuesliGlyphTranslation.descriptor(for: symbol)" || leg=0
   has "$CODE" "$SRC/muesli-icon.swift" "Image(systemName: symbol)" || leg=0
-  has "$CODE" "$SRC/muesli-icon.swift" "?? NSImage(systemSymbolName: symbol, accessibilityDescription: nil)" || leg=0
+  has "$CODE" "$SRC/muesli-icon.swift" "?? NSImage(systemSymbolName: symbol, accessibilityDescription: accessibilityDescription)" || leg=0
+  # A glyph that carries meaning takes its own label, and AppKit callers get described copies.
+  has "$CODE" "$SRC/muesli-icon.swift" "badge: MuesliIconBadge = .none, label: String? = nil" || leg=0
+  has "$CODE" "$SRC/muesli-icon.swift" "private struct MuesliIconAccessibility<Glyph: View>: View" || leg=0
+  has "$CODE" "$SRC/muesli-icon.swift" "static func inked(_ template: NSImage, _ color: NSColor) -> NSImage" || leg=0
+  has "$CODE" "$SRC/muesli-icon.swift" "copy.accessibilityDescription = description" || leg=0
 fi
-report "$leg" "MuesliIcon, MuesliStoredIcon and MuesliGlyphImage exist, the translation table holds 255 SF names with exactly 17 composed badges, apple.logo stays system-owned and an unknown name falls back to the system symbol"
+report "$leg" "MuesliIcon, MuesliStoredIcon and MuesliGlyphImage exist with the optional glyph label, described AppKit copies and inked menu glyphs, the translation table holds 255 SF names with exactly 17 composed badges, apple.logo stays system-owned and an unknown name falls back to the system symbol"
 
 # 4. Migration: shared renderers, no SF Symbol or Lucide glyph left outside the allowlist.
 leg=0
@@ -158,10 +170,15 @@ if [ -n "$CODE" ]; then
   leg=1
   has "$CODE" "$SRC/muesli-empty-state.swift" "MuesliStoredIcon(symbol: symbol, size: MuesliTheme.glyphDisplay, weight: .display)" || leg=0
   has "$CODE" "$SRC/muesli-list-components.swift" "MuesliStoredIcon(symbol: action.symbol" || leg=0
-  has "$CODE" "$SRC/muesli-list-components.swift" "MuesliStoredIcon(symbol: name, size: MuesliTheme.glyphSmall)" || leg=0
-  has "$CODE" "$SRC/design-system/tokens/muesli-theme.swift" "if let glyph = MuesliGlyphImage.image(forSFSymbol: name, size: rem(14))" || leg=0
+  has "$CODE" "$SRC/muesli-list-components.swift" "MuesliStoredIcon(symbol: name, size: MuesliTheme.glyphSmall, label: label)" || leg=0
+  has "$CODE" "$SRC/design-system/tokens/muesli-theme.swift" "if let glyph = MuesliGlyphImage.image(forSFSymbol: name, size: glyphSmall)" || leg=0
+  has "$CODE" "$SRC/design-system/tokens/muesli-theme.swift" "MuesliGlyphImage.inked(glyph, NSColor.muesliHex(MuesliTheme.textSecondaryHex))" || leg=0
   has "$CODE" "$SRC/sidebar-view.swift" "MuesliStoredIcon(symbol: icon" || leg=0
-  has "$CODE" "$SRC/menu-bar-icon-renderer.swift" "MuesliGlyphImage.image(forSFSymbol: choice, size: 18)" || leg=0
+  has "$CODE" "$SRC/menu-bar-icon-renderer.swift" "MuesliGlyphImage.image(forSFSymbol: choice, size: 18, accessibilityDescription: name)" || leg=0
+  has "$CODE" "$SRC/menu-bar-icon-renderer.swift" "MuesliGlyphImage.image(.waveform, size: displaySize.width," || leg=0
+  has "$CODE" "$SRC/dictionary-suggestion-prompt-controller.swift" 'accessibilityDescription: "Dictionary")' || leg=0
+  has "$CODE" "$SRC/search-results-view.swift" '.accessibilityLabel("Copy")' || leg=0
+  has "$CODE" "$SRC/iphone-bridge-card.swift" '.accessibilityLabel("Close")' || leg=0
   has "$CODE" "$SRC/muesli-control-styles.swift" "MuesliStoredIcon(symbol: leadingSymbol" || leg=0
   has "$CODE" "$SRC/muesli-control-styles.swift" "MuesliStoredIcon(symbol: symbol, size: MuesliTheme.glyphSmall)" || leg=0
   has "$CODE" "$AI/sources/ai-elements-swift/ai-disclosure.swift" "AIIcon(.caretDown, size: 14)" || leg=0
@@ -221,6 +238,10 @@ for word in ["**Anatomy.**", "**Variants and sizes.**", "**States.**", "**Keyboa
 if "Phosphor Icons 2.1.1" not in readme or "Untitled UI" not in readme:
     sys.exit(1)
 html = blob("app/design-system/muesli-design-system.html")
+for link in ["https://www.untitledui.com/react/components/buttons", "https://www.radix-ui.com/primitives/docs/utilities/accessible-icon"]:
+    if link not in readme or link not in html:
+        sys.exit(1)
+html = blob("app/design-system/muesli-design-system.html")
 for anchor in ['id="icons"', 'id="icon"', 'id="stored-icon"', "<!-- icons:start -->"]:
     if anchor not in html:
         sys.exit(1)
@@ -245,6 +266,11 @@ if [ -n "$CODE" ]; then
     has "$CODE" "$TESTS/phosphor-icon-tests.swift" "$want" || leg=0
   done
   has "$CODE" "$TESTS/ui-polish-convention-tests.swift" "func glyphsUsePhosphorIcons" || leg=0
+  has "$CODE" "$TESTS/ui-polish-convention-tests.swift" "func glyphLabelsGoThroughTheIcon" || leg=0
+  for want in "func labelledGlyphsAreRead" "func menuLabelGlyphIsInked" "func describedGlyphImageIsACopy"; do
+    has "$CODE" "$TESTS/phosphor-icon-tests.swift" "$want" || leg=0
+  done
+  has "$CODE" "$AI/tests/ai-elements-swift-tests/icon-geometry-tests.swift" "testBadgeKeepsAClearGapFromTheMainGlyph" || leg=0
   has "$CODE" "$TESTS/ui-polish-convention-tests.swift" "Image(systemName:" || leg=0
   has "$CODE" "$TESTS/ui-polish-convention-tests.swift" "NSImage(systemSymbolName:" || leg=0
   for want in "final class IconGeometryTests" "AIIconShape" "testPinnedPhosphorSubsetMatchesManifest" "testBadgesDrawInsideTheGlyphFrame"; do
@@ -392,11 +418,11 @@ row() {
 }
 row "manual: shared surfaces" "manual: shared surfaces (sidebar, actions panel, list rows, badges, toolbar tabs) draw Phosphor glyphs in the Bold line weight and no raw SF Symbol is left"
 row "manual: state and display weights" "manual: state glyphs draw Fill and display glyphs draw Regular at 32 points in empty states"
-row "manual: composed badges" "manual: the composed badges keep the weak matches meaningful (microphone with plus, folder with plus, waveform with warning, clock with question mark, scan with text)"
+row "manual: composed badges" "manual: the composed badges keep the weak matches meaningful (microphone with plus, folder with plus, waveform with warning, clock with question mark, scan with text), each with a clear gap between the badge and the main glyph"
 row "manual: stored names and menu bar" "manual: a stored template icon and the menu bar icon choice translate to Phosphor on read, an unknown template name falls back to the system symbol without a rewrite, and the menu bar choices stay 18 point template images"
 row "manual: custom marks and About" "manual: Vidshot, Time Turner and Quill stay custom and About lists Phosphor Icons with MIT and Copyright (c) 2023 Phosphor Icons, with no Lucide row"
 row "manual: narrow window and zoom" "manual: at the 520 point minimum and at 200 percent zoom the glyphs stay aligned with their labels and no control clips"
-row "voiceover: labels and state" "voiceover: icon-only buttons read their own labels, decorative glyphs are skipped, and a state glyph is not read by an image name"
+row "voiceover: labels and state" "voiceover: icon-only buttons read their own labels, decorative glyphs are skipped, a state glyph is not read by an image name, and a glyph that carries meaning alone (a capture warning, a list row's status mark) is read by its label"
 # 15. Scratch manual checklist exists for the operator.
 if [ -s "$SCRATCH/manual.md" ]; then say OK "scratch/manual.md lists the manual and VoiceOver rows"; else say FAIL "scratch/manual.md is missing"; fi
 

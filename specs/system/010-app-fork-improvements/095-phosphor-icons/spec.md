@@ -25,7 +25,7 @@ contextType: "implementation"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1, operator request: replace every app icon with Phosphor Open Source Library icons |
-| **Status** | Built on branch `q095` in the clone `~/muesli-recovery/land/q095/src`, not pushed and not installed |
+| **Status** | Built on branch `q095` and refined on branch `r095` in the clone `~/muesli-recovery/land/r095/src`, not pushed and not installed |
 | **Created** | 2026-12-17 |
 | **Branch** | `q095`, started from the q087 head `7cdc8ff2` |
 | **Parent** | `specs/system/010-app-fork-improvements` |
