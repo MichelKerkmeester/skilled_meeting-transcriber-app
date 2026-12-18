@@ -49,7 +49,7 @@ The status item no longer owns an `NSMenu`. `StatusBarController` opens the Menu
 | `muesli-native/sources/muesli-native-app/muesli-menu-panel.swift` | Shared | line 436: MuesliMenuPanelModel holds the live state of one hosted panel |
 | `muesli-native/sources/muesli-native-app/muesli-menu-panel.swift` | Shared | line 696: MuesliMenuPanelWindow is the borderless non-activating floating host window |
 | `muesli-native/sources/muesli-native-app/muesli-menu-panel.swift` | Shared | line 699: MuesliMenuPanelHost presents and closes the one floating Menu panel |
-| `muesli-native/sources/muesli-native-app/muesli-menu-panel.swift` | Shared | line 1122: MuesliPopUpButton is the closed pop-up control showing its current value |
+| `muesli-native/sources/muesli-native-app/muesli-menu-panel.swift` | Shared | line 1125: MuesliPopUpButton is the closed pop-up control showing its current value |
 | `muesli-native/sources/muesli-native-app/muesli-list-components.swift` | Shared | line 678: MuesliActionMark and MuesliActionGroupKind extend the row and section model |
 | `muesli-native/sources/muesli-native-app/muesli-list-components.swift` | Shared | line 1022: MuesliActionPanel draws the panel with back row, mark column and value text |
 | `muesli-native/sources/muesli-native-app/muesli-date-field.swift` | Shared | line 25: MuesliCalendarLogic holds the locale calendar, grid and typed date rules |

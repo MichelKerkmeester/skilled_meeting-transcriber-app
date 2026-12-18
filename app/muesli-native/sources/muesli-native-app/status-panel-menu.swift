@@ -32,16 +32,16 @@ struct StatusPanelMenuContent {
 /// The one order of the status panel: upcoming events, Open, the recording block, the choice
 /// pages, Time Turner, the app rows and Quit, with a hairline between sections.
 enum StatusPanelMenu {
-    static let openTitle = "Open Skilled Transcriber"
+    static let openTitle = "Open \(AppIdentity.displayName)"
     static let recentTitle = "Recent dictations"
     static let dictationModelTitle = "Dictation model"
     static let cleanupModelTitle = "Cleanup model"
     static let meetingBackendTitle = "Meeting summary backend"
     static let timeTurnerTitle = "Time Turner"
     static let settingsTitle = "Settings…"
-    static let whatsNewTitle = "What's New in Skilled Transcriber"
+    static let whatsNewTitle = "What's New in \(AppIdentity.displayName)"
     static let checkForUpdatesTitle = "Check for updates…"
-    static let quitTitle = "Quit Skilled Transcriber"
+    static let quitTitle = "Quit \(AppIdentity.displayName)"
     static let noDictationsTitle = "No dictations yet"
 
     static func sections(_ content: StatusPanelMenuContent) -> [MuesliActionSection] {

@@ -89,7 +89,7 @@ struct UpdateActionRoutingTests {
         #expect(text.contains("self?.presentStandardUpdateCheck()"))
         #expect(statusBarSource.contains("#selector(MuesliController.checkForUpdates)"))
         #expect(statusBarSource.contains("item.target = controller"))
-        #expect(statusBarSource.contains("item.isEnabled = controller.updaterController != nil"))
+        #expect(statusBarSource.contains("content.checkForUpdates = controller.updaterController == nil ? nil :"))
         #expect(!statusBarSource.contains("#selector(SPUStandardUpdaterController.checkForUpdates(_:))"))
         #expect(!text.contains("func retryUpdateCheck()"))
         #expect(!text.contains("checkForUpdateInformation()"))
