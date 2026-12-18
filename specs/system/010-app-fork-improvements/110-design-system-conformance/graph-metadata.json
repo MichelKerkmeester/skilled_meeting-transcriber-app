@@ -1,0 +1,246 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/110-design-system-conformance",
+  "spec_folder": "system/010-app-fork-improvements/110-design-system-conformance",
+  "parent_id": "system/010-app-fork-improvements",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": [
+      {
+        "packet_id": "system/010-app-fork-improvements/107-component-library-reference",
+        "reason": "Held follow-ups and design-system contract this packet completes",
+        "source": "manual"
+      },
+      {
+        "packet_id": "system/010-app-fork-improvements/112-merged-meetings-browser",
+        "reason": "Merged meetings browser whose list uses the content-aware layout",
+        "source": "manual"
+      }
+    ]
+  },
+  "derived": {
+    "trigger_phrases": [
+      "design system conformance",
+      "component manifest enforced",
+      "segmented control merge",
+      "content-aware table columns",
+      "design system follow-up",
+      "hold items 107",
+      "design system conformance plan",
+      "content-aware table columns plan",
+      "design system conformance tasks",
+      "content-aware table columns tasks",
+      "design system conformance acceptance criteria",
+      "content-aware table columns acceptance criteria"
+    ],
+    "key_topics": [
+      "design",
+      "system",
+      "conformance",
+      "component",
+      "manifest",
+      "enforced",
+      "segmented",
+      "control",
+      "merge",
+      "content-aware",
+      "table",
+      "columns"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md",
+      "scripts/fork.sh",
+      "scratch/build.log",
+      "scratch/gate1.log",
+      "scratch/gate2.log",
+      "scratch/manual.md",
+      "specs/system/010-app-fork-improvements/107-component-library-reference/decision.md",
+      "app/design-system/components.json",
+      "app/design-system/component-entry-template.md",
+      "app/design-system/tokens/tokens.json",
+      "app/muesli-native/tests/muesli-tests/design-system-manifest-tests.swift",
+      "scripts/done-check.sh",
+      "app/muesli-native/sources/muesli-native-app/muesli-inline-table-layout.swift",
+      "app/muesli-native/sources/muesli-native-app/muesli-inline-table.swift",
+      "app/muesli-native/sources/muesli-native-app/muesli-slider.swift"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "goal.md",
+        "kind": "doc",
+        "path": "goal.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "fork.sh",
+        "kind": "script",
+        "path": "scripts/fork.sh",
+        "source": "derived"
+      },
+      {
+        "name": "build.log",
+        "kind": "file",
+        "path": "scratch/build.log",
+        "source": "derived"
+      },
+      {
+        "name": "gate1.log",
+        "kind": "file",
+        "path": "scratch/gate1.log",
+        "source": "derived"
+      },
+      {
+        "name": "gate2.log",
+        "kind": "file",
+        "path": "scratch/gate2.log",
+        "source": "derived"
+      },
+      {
+        "name": "manual.md",
+        "kind": "doc",
+        "path": "scratch/manual.md",
+        "source": "derived"
+      },
+      {
+        "name": "decision.md",
+        "kind": "doc",
+        "path": "specs/system/010-app-fork-improvements/107-component-library-reference/decision.md",
+        "source": "derived"
+      },
+      {
+        "name": "components.json",
+        "kind": "config",
+        "path": "app/design-system/components.json",
+        "source": "derived"
+      },
+      {
+        "name": "component-entry-template.md",
+        "kind": "doc",
+        "path": "app/design-system/component-entry-template.md",
+        "source": "derived"
+      },
+      {
+        "name": "tokens.json",
+        "kind": "config",
+        "path": "app/design-system/tokens/tokens.json",
+        "source": "derived"
+      },
+      {
+        "name": "design-system-manifest-tests.swift",
+        "kind": "file",
+        "path": "app/muesli-native/tests/muesli-tests/design-system-manifest-tests.swift",
+        "source": "derived"
+      },
+      {
+        "name": "done-check.sh",
+        "kind": "script",
+        "path": "scripts/done-check.sh",
+        "source": "derived"
+      },
+      {
+        "name": "muesli-inline-table-layout.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/muesli-inline-table-layout.swift",
+        "source": "derived"
+      },
+      {
+        "name": "muesli-inline-table.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/muesli-inline-table.swift",
+        "source": "derived"
+      },
+      {
+        "name": "muesli-slider.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/muesli-slider.swift",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase Context This",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Scope Boundary",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "The contract scaffold of 107 left four pieces open",
+    "created_at": "2026-12-17T13:03:00Z",
+    "last_save_at": "2026-12-18T23:18:26.139Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "goal.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:bcb69ccd0913557d6cca2401c50bab6e45aa6ecf6e1f74edf23381daec5b3368",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "d2c314f1a6e5649f0b5c0a6d8571129898248af06d768afd2319eaaffae880e8",
+      "plan.md": "d7f35a662fc98080448aeb7088a17f2b3c8a5de1cc128fd51cb65f7699d29424",
+      "tasks.md": "9cb73bbde4561325146d87328db8fe063a11672f0404212e26f02e0a1913db6a",
+      "implementation-summary.md": "ec2e0ec07796eba16de03c64fda2b6ac7cf780e06fe2433709feb0ec8ab35b51"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

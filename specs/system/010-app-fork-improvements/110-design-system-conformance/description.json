@@ -1,0 +1,24 @@
+{
+  "specFolder": "system/010-app-fork-improvements/110-design-system-conformance",
+  "description": "Close the held design-system follow-ups from packet 107, merge the segmented controls into one MuesliSegmentedControl with switch and keyed styles and the radio group keyboard, complete the component manifest with a five-heading README entry and HTML anchor for every component and enforce the manifest guards, and replace the fixed table column fractions with a content-aware layout measured from the header and every row at the current zoom, with tests, re-taken renders, two gates and packet records",
+  "keywords": [
+    "design system conformance",
+    "component manifest",
+    "segmented control",
+    "tag group",
+    "slider",
+    "content-aware table columns",
+    "table layout",
+    "design system docs"
+  ],
+  "lastUpdated": "2026-12-18T23:00:00.000Z",
+  "specId": "110",
+  "folderSlug": "design-system-conformance",
+  "parentChain": [
+    "system",
+    "010-app-fork-improvements"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}
