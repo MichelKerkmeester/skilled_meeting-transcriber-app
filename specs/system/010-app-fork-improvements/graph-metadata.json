@@ -90,10 +90,20 @@
     "system/010-app-fork-improvements/083-meeting-templates-page",
     "system/010-app-fork-improvements/084-sidebar-shortcut-renumber",
     "system/010-app-fork-improvements/085-gate-test-diet",
+    "system/010-app-fork-improvements/086-veil-feature-port",
     "system/010-app-fork-improvements/108-public-repo-scrub-and-apache-license",
     "system/010-app-fork-improvements/109-responsive-sidebar-overlay",
     "system/010-app-fork-improvements/087-finder-folder-browser",
-    "system/010-app-fork-improvements/086-veil-feature-port",
+    "system/010-app-fork-improvements/097-veil-port-foundation",
+    "system/010-app-fork-improvements/098-veil-port-calendar-accounts",
+    "system/010-app-fork-improvements/099-veil-port-theme-engine",
+    "system/010-app-fork-improvements/100-veil-port-overlay-artwork",
+    "system/010-app-fork-improvements/101-veil-port-widget-system",
+    "system/010-app-fork-improvements/102-veil-port-notes-board",
+    "system/010-app-fork-improvements/103-veil-port-sounds-and-music",
+    "system/010-app-fork-improvements/104-veil-port-cross-app-panel",
+    "system/010-app-fork-improvements/105-veil-port-connector-and-cloud",
+    "system/010-app-fork-improvements/106-bluetooth-audio-widget",
     "system/010-app-fork-improvements/088-dictionary-inline-fields",
     "system/010-app-fork-improvements/089-people-inline-fields",
     "system/010-app-fork-improvements/090-templates-page-refinement",
@@ -103,9 +113,7 @@
     "system/010-app-fork-improvements/094-stop-and-discard-recording",
     "system/010-app-fork-improvements/095-phosphor-icons",
     "system/010-app-fork-improvements/096-xcode-swiftui-previews",
-    "system/010-app-fork-improvements/107-component-library-reference",
-    "system/010-app-fork-improvements/112-merged-meetings-browser",
-    "system/010-app-fork-improvements/113-loop-finish-all-open-and"
+    "system/010-app-fork-improvements/107-component-library-reference"
   ],
   "manual": {
     "depends_on": [],
@@ -152,7 +160,8 @@
       "app/changelog/v0.1.1.0.md",
       ".skilled/skills/sk-code/shared/references/universal/code-quality-standards.md",
       ".skilled/skills/sk-doc/sk-create-feature-catalog/SKILL.md",
-      ".skilled/skills/sk-doc/sk-create-manual-testing-playbook/SKILL.md"
+      ".skilled/skills/sk-doc/sk-create-manual-testing-playbook/SKILL.md",
+      "086-veil-feature-port/research/research.md"
     ],
     "entities": [
       {
@@ -302,7 +311,7 @@
     ],
     "causal_summary": "The app research in packet 009 ranked 15 improvements to the Muesli macOS app and named three more: speaker labeling, words split mid-transcript and meeting chat's hidden excerpt cap with English-only stop words",
     "created_at": "2026-12-05T11:11:18Z",
-    "last_save_at": "2026-12-18T21:04:57.101Z",
+    "last_save_at": "2026-12-18T21:19:44.742Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -310,10 +319,10 @@
       "goal.md",
       "decision-record.md"
     ],
-    "source_fingerprint": "sha256:be5162b387040ba659f34a9d5dd5076549517afb84955f939918a8fadf170f71",
+    "source_fingerprint": "sha256:54a947e7148982a96beb9ae8c182f4bc1b8c4de92973c537a42b171e4506dbd6",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "5b8b056e089cc60f66f16cfda127e607dffdea4515410180a60a36d513e170e4",
+      "spec.md": "b6e4534adf5437db15213145f152547087349efb187b1ee593af48d74a82c840",
       "decision-record.md": "2617780332d8964431f00cc9c04687f452e689d16bd8f0cdc98abbc569f8f9d2"
     },
     "last_active_child_id": "system/010-app-fork-improvements/087-finder-folder-browser",
