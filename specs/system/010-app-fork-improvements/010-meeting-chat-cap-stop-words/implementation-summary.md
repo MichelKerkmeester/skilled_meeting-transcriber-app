@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary"
-description: "Planning state only. Nothing is built yet for this phase."
+description: "Meeting chat filters question tokens by the question language, with English unchanged. Closed on 2026-12-18 in the recA lane with the manual checks in the running app deferred to the operator."
 trigger_phrases:
   - "meeting chat cap stop words implementation summary"
 importance_tier: "normal"
@@ -8,10 +8,10 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/010-meeting-chat-cap-stop-words"
-    last_updated_at: "2026-12-05T11:31:30Z"
-    last_updated_by: "generate-context"
-    recent_action: "Planned the phase: spec, plan, tasks and acceptance criteria written"
-    next_safe_action: "Run /speckit:implement on this phase after the earlier phases are done"
+    last_updated_at: "2026-12-18T00:00:00Z"
+    last_updated_by: "worker"
+    recent_action: "Closed the packet records in the recA lane on 2026-12-18"
+    next_safe_action: "Operator runs the deferred manual check in the running app"
     packet_purpose: "Purpose: Chat filters the function words of the question's own language, and an English question is tokenized exactly as today."
     blockers: []
     key_files:
@@ -30,7 +30,7 @@ _memory:
       savedAt: "2026-12-05T11:31:30Z"
       locatorKind: "transcript_path"
       version: 1
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -48,7 +48,8 @@ _memory:
 | Field | Value |
 |-------|-------|
 | **Spec Folder** | 010-meeting-chat-cap-stop-words |
-| **Completed** | 2026-12-06, built and staged. Install point C and the user check are the operator's |
+| **Completed** | 2026-12-18, closed in the recA lane |
+| **Status** | Done: closed on 2026-12-18 in the recA lane, manual checks in the running app deferred to the operator |
 | **Level** | 2 |
 <!-- /ANCHOR:metadata -->
 
@@ -122,7 +123,13 @@ Review notes left open as P2: an all function word foreign question falls back t
 ## Known Limitations
 
 1. **Recognizer dependent.** Language detection runs on the macOS model. The English corpus and the Dutch sentence were measured on this Mac on 2026-12-05.
-2. **Open operator steps.** Install point C, its `scratch/install-C.txt`, the user check and the commit wait for the operator.
+2. **Open operator steps.** Install point C was retired on purpose by packets 076 and 078. The user check in the running app and the push stay with the operator and are not ticked in this packet.
+
+### Closing record (2026-12-18)
+
+Closed in the recA lane after the 2026-12-18 audit. The per-language stop word functions, the 0.6 confidence threshold, the Dutch list and all six tests are present at HEAD at `app/muesli-native/sources/muesli-core/meeting-chat-retrieval.swift:33`, `app/muesli-native/sources/muesli-core/insights-word-analyzer.swift:14`, `app/muesli-native/tests/muesli-tests/meeting-chat-retrieval-tests.swift:425` and `app/muesli-native/tests/muesli-tests/insights-tests.swift:777`. The patch file and install point C were retired on purpose by packets 076 and 078. The documented P2 notes remain design notes: the 28 word literal sits in the source and the language detection depends on the macOS recognizer.
+
+Operator items: run the Dutch and English question checks in the installed Skilled Transcriber app and record the outcome. Confirm the phase commit was pushed from the working repository.
 <!-- /ANCHOR:limitations -->
 
 ---

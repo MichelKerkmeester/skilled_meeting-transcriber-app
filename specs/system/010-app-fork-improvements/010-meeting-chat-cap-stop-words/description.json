@@ -1,17 +1,22 @@
 {
   "level": "2",
   "specFolder": "system/010-app-fork-improvements/010-meeting-chat-cap-stop-words",
-  "description": "Phase 10: meeting-chat-cap-stop-words",
+  "description": "`MeetingChatRetrieval.retrieve` filters the question's tokens with 28 English words (`MeetingChatRetrieval.swift:32-34`)",
   "keywords": [
-    "phase",
-    "meeting-chat-cap-stop-words"
+    "meetingchatretrieval",
+    "retrieve",
+    "filters",
+    "question",
+    "tokens",
+    "english",
+    "words",
+    "swift"
   ],
-  "lastUpdated": "2026-12-05T11:31:30.145Z",
+  "lastUpdated": "2026-12-18T19:50:13.282Z",
   "specId": "010",
   "folderSlug": "meeting-chat-cap-stop-words",
   "parentChain": [
-    "personal",
-    "muesli",
+    "system",
     "010-app-fork-improvements"
   ],
   "memorySequence": 1,

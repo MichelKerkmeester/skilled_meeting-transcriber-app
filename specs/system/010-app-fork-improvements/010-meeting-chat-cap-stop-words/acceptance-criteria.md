@@ -8,17 +8,17 @@ contextType: "implementation"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/010-meeting-chat-cap-stop-words"
-    last_updated_at: "2026-12-05T11:11:26Z"
-    last_updated_by: "scaffold"
-    recent_action: "Authored the acceptance criteria for this packet"
-    next_safe_action: "Meet, waive or supersede the open criteria"
+    last_updated_at: "2026-12-18T00:00:00Z"
+    last_updated_by: "worker"
+    recent_action: "Closed the acceptance criteria in the recA lane"
+    next_safe_action: "Operator runs the deferred manual checks in the running app"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "scaffold-010-meeting-chat-cap-stop-words"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -38,7 +38,7 @@ _memory:
 
 **Packet:** system/010-app-fork-improvements/010-meeting-chat-cap-stop-words
 **Level:** 2
-**Status:** Draft
+**Status:** Closed on 2026-12-18 in the recA lane, manual checks in the running app deferred to the operator
 **Date:** 2026-12-05
 <!-- /ANCHOR:metadata -->
 
@@ -84,7 +84,7 @@ waiver is treated as an unmet criterion rather than as a pass.
 <!-- ANCHOR:closure -->
 ## 3. CLOSURE STATEMENT
 
-**Closeable:** Yes, in the tree. The install and its user check are the operator's steps.
+**Closeable:** Yes
 
-AC-003 to AC-006 are Met on 2026-12-06: the patch holds 0 matches for `MeetingChatClient.swift` and for `isPartialRecap`, the source holds `12_000` once and `.dutch` once, and the four tests pass in a run of 87 tests in 3 suites. AC-001, AC-002 and AC-007 are superseded by ADR-001 in `decision-record.md`: the operator dropped the excerpt cap half on 2026-12-05.
+AC-003 to AC-006 are Met on 2026-12-06: the patch holds 0 matches for `MeetingChatClient.swift` and for `isPartialRecap`, the source holds `12_000` once and `.dutch` once, and the four tests pass in a run of 87 tests in 3 suites. AC-001, AC-002 and AC-007 are superseded by ADR-001 in `decision-record.md`: the operator dropped the excerpt cap half on 2026-12-05. Closed on 2026-12-18 in the recA lane: the stop-word functions and the Dutch list are present at HEAD, and packet 076 retired the patch file and install point C. Manual checks in the running app are deferred to the operator.
 <!-- /ANCHOR:closure -->

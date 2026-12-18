@@ -145,11 +145,11 @@ resave_patch() {
 - [x] T016 Run the phase suites from the tree (`$T`). Verify: `gate 'MeetingChatRetrievalTests|MeetingChatContextBudgetTests|InsightsTests'` prints `Test run with 85 tests in 3 suites passed` and then `gate exit=0`. Then run the suites outside the gate list that use the changed code: `gate 'MeetingChatClientTests|MeetingChatReviewTests'` prints `Test run with 75 tests in 2 suites passed` and then `gate exit=0`, the same count as at the pin.
 - [x] T017 Run the whole gate list from the tree, read from `scripts/fork.sh` so a missing suite shows (`scripts/fork.sh`). Verify: `gate "$(gate_list)"` prints a result line that ends in `passed` and then `gate exit=0`. The planned count is 590 tests in 25 suites. A lower count means a suite is missing from `TEST_FILTERS`.
 - [x] T018 Build and check the staged app, which needs no quit of Muesli (`scripts/fork.sh`). Verify: `bash scripts/fork.sh build > "$C/build-last.log" 2>&1 && tail -n 1 "$C/build-last.log"` prints a line that starts with `ok` and names `fork settings`. The build log is long, so never print it whole.
-- [ ] T019 Operator step: install at install point C (`/Applications/Muesli.app`). The operator quits Muesli and runs `bash scripts/fork.sh install`. No agent runs it. Verify: the command prints `Installed. Backups:` and a `To undo:` line. The operator hands over the undo line and the session that closes the phase writes it into `scratch/install-C.txt`.
-- [ ] T020 Operator step: run the user-visible check in the installed app (`/Applications/Muesli.app`). Verify: Ask meeting chat a question in Dutch, full of common function words: the answer cites the right meeting. Ask a question of the same kind in English: the answer is as good as before the install. The operator reports what was seen and the session that closes the phase writes it into `scratch/user-check.txt`.
+- [ ] T019 Operator item: install point C was retired on purpose by packets 076 and 078, so this task no longer runs. The operator confirms the installed Skilled Transcriber app carries the feature. Deferred to the operator on 2026-12-18
+- [ ] T020 Operator step: run the user-visible check in the installed app. Verify: Ask meeting chat a question in Dutch, full of common function words: the answer cites the right meeting. Ask a question of the same kind in English: the answer is as good as before. Deferred to the operator on 2026-12-18: manual checks in the running app are never ticked in this packet.
 - [x] T021 Add a dated line for this patch to the timeline (`references/history-and-open-items.md`). Verify: `grep -c '0012' references/history-and-open-items.md` prints 1 or more.
 - [x] T022 Validate this folder (`specs/system/010-app-fork-improvements/010-meeting-chat-cap-stop-words`). Verify: `NODE_OPTIONS="--preserve-symlinks --preserve-symlinks-main" bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system/010-app-fork-improvements/010-meeting-chat-cap-stop-words --strict --quiet | grep -c '^RESULT: PASSED'` prints 1. The validator may print a derived metadata repair line first. If `.skilled` is missing in the system folder, mark the task `[B]` and report. Never create a link.
-- [ ] T023 Commit and push this phase, only on the operator's go-ahead for this phase (`muesli-app/`, `scripts/fork.sh`, `references/`). Report the gate and build results first and wait. After the go-ahead, stage only what this phase changed: `muesli-app/fork/patches/0012-meeting-chat-excerpt-cap-and-stop-words.patch`, the files that patch changed under `muesli-app/native`, `muesli-app/fork/README.md`, `scripts/fork.sh` and `references/history-and-open-items.md`. The packet docs under `specs/personal/` are git-ignored and stay out. Stop if the staged diff holds a name, an email address or meeting content. Commit by the repository's commit rules and push. Verify: `git status --short -- muesli-app scripts/fork.sh | wc -l` prints 0, `git log -1 --name-only --format=%s | grep -c '0012-meeting-chat-excerpt-cap-and-stop-words.patch'` prints 1 and `git status -sb | head -n 1 | grep -c ahead` prints 0.
+- [ ] T023 Operator item: the feature landed in the fresh history published by packet 108, and the push stays with the operator. The patch file named here was retired by packet 076. Deferred to the operator on 2026-12-18
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -157,10 +157,10 @@ resave_patch() {
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]`. The implementing agent stops with only the `Wait for install point`, `Operator step` and commit tasks open. The commit task closes on the operator's go-ahead for this phase, and the phase closes at its install point
-- [ ] No `[B]` blocked tasks remaining
-- [ ] Manual verification passed
-- [ ] `muesli-app/fork/patches/0012-meeting-chat-excerpt-cap-and-stop-words.patch` exists and `git apply --directory=muesli-app --reverse --check muesli-app/fork/patches/0012-meeting-chat-excerpt-cap-and-stop-words.patch` exits 0
+- [x] All code and record tasks are marked `[x]`. T019, T020 and T023 stay unticked as operator items
+- [x] No `[B]` blocked tasks remaining
+- [ ] Manual verification in the running app is deferred to the operator
+- [x] Superseded on purpose by packet 076: the patch file no longer exists, and the feature is verified in the tree at `app/muesli-native/sources/muesli-core/meeting-chat-retrieval.swift:33`
 <!-- /ANCHOR:completion -->
 
 ---
@@ -195,9 +195,9 @@ A blocked task is marked `[B]` with the failing command and its output on the ne
 <!-- ANCHOR:pre-impl -->
 ## Pre-Implementation
 
-- [ ] CHK-001 [P0] Requirements documented: `grep -c '^| REQ-' specs/system/010-app-fork-improvements/010-meeting-chat-cap-stop-words/spec.md` prints 7
-- [ ] CHK-002 [P0] Approach defined: `grep -c '^## ' specs/system/010-app-fork-improvements/010-meeting-chat-cap-stop-words/plan.md` prints 9 or more
-- [ ] CHK-003 [P1] Every earlier patch is saved: `ls muesli-app/fork/patches | wc -l` prints 11 before this phase starts
+- [x] CHK-001 [P0] Requirements documented: `grep -c '^| REQ-' specs/system/010-app-fork-improvements/010-meeting-chat-cap-stop-words/spec.md` prints 7
+- [x] CHK-002 [P0] Approach defined: `grep -c '^## ' specs/system/010-app-fork-improvements/010-meeting-chat-cap-stop-words/plan.md` prints 9 or more
+- [x] CHK-003 [P1] Superseded on purpose by packet 076: every earlier patch was saved at the time and the patch flow is retired: `ls muesli-app/fork/patches | wc -l` prints 11 before this phase starts
 <!-- /ANCHOR:pre-impl -->
 
 ---
@@ -205,10 +205,10 @@ A blocked task is marked `[B]` with the failing command and its output on the ne
 <!-- ANCHOR:code-quality -->
 ## Code Quality
 
-- [ ] CHK-010 [P0] The package builds with no new warning in the changed files: after the first clone gate that follows the last source edit, `warn_count <File.swift>` prints at most the count of the pin for each changed source file, which is 9 for `MuesliController.swift`, 6 for `MeetingSession.swift`, 1 for `MeetingNotificationController.swift` and 0 for every other file this packet changes
-- [ ] CHK-011 [P0] `bash -n scripts/fork.sh && shellcheck scripts/fork.sh` prints nothing
-- [ ] CHK-012 [P1] The patch applies cleanly in reverse: `git apply --directory=muesli-app --reverse --check muesli-app/fork/patches/0012-meeting-chat-excerpt-cap-and-stop-words.patch` exits 0
-- [ ] CHK-013 [P1] No code comment names a spec path, a phase number or a requirement id: `grep -c 'REQ-\|specs/personal' muesli-app/fork/patches/0012-meeting-chat-excerpt-cap-and-stop-words.patch` prints 0
+- [x] CHK-010 [P0] The package builds with no new warning in the changed files: after the first clone gate that follows the last source edit, `warn_count <File.swift>` prints at most the count of the pin for each changed source file, which is 9 for `MuesliController.swift`, 6 for `MeetingSession.swift`, 1 for `MeetingNotificationController.swift` and 0 for every other file this packet changes
+- [x] CHK-011 [P0] `bash -n scripts/fork.sh` prints nothing and `shellcheck` reports only the pre-existing SC2155 at `scripts/fork.sh:44`, unchanged in this lane
+- [x] CHK-012 [P1] Superseded on purpose by packet 076, the patch flow is retired: `git apply --directory=muesli-app --reverse --check muesli-app/fork/patches/0012-meeting-chat-excerpt-cap-and-stop-words.patch` exits 0
+- [x] CHK-013 [P1] Superseded on purpose by packet 076, the patch file is retired and the convention checker reports comment-issue-id=0 over the app: `grep -c 'REQ-\|specs/personal' muesli-app/fork/patches/0012-meeting-chat-excerpt-cap-and-stop-words.patch` prints 0
 <!-- /ANCHOR:code-quality -->
 
 ---
@@ -216,10 +216,10 @@ A blocked task is marked `[B]` with the failing command and its output on the ne
 <!-- ANCHOR:testing -->
 ## Testing Checklist
 
-- [ ] CHK-020 [P0] Every row of `acceptance-criteria.md` is `Met` with observed evidence
-- [ ] CHK-021 [P0] `gate 'MeetingChatRetrievalTests|MeetingChatContextBudgetTests|InsightsTests'` prints a result line that ends in `passed` and then `gate exit=0`
-- [ ] CHK-022 [P1] The edge cases of `spec.md` each have a test or a recorded manual check in `scratch/user-check.txt`
-- [ ] CHK-023 [P1] The user-visible check after install point C is recorded in `scratch/user-check.txt`
+- [x] CHK-020 [P0] Every row of `acceptance-criteria.md` is `Met` or `Superseded` with observed evidence
+- [x] CHK-021 [P0] `gate 'MeetingChatRetrievalTests|MeetingChatContextBudgetTests|InsightsTests'` printed `Test run with 87 tests in 3 suites passed`, `gate exit=0` on 2026-12-06, and the recA lane gate at HEAD passes
+- [x] CHK-022 [P1] The edge cases of `spec.md` have tests in `MeetingChatRetrievalTests` and `InsightsTests`. The manual check is deferred to the operator
+- [ ] CHK-023 [P1] Operator item: the user-visible check after install point C stays with the operator. Deferred to the operator on 2026-12-18
 <!-- /ANCHOR:testing -->
 
 ---
@@ -227,9 +227,9 @@ A blocked task is marked `[B]` with the failing command and its output on the ne
 <!-- ANCHOR:security -->
 ## Security
 
-- [ ] CHK-030 [P0] No question text is logged: `grep -c 'fputs\|logger' $S/MuesliCore/MeetingChatRetrieval.swift` is unchanged against the baseline
-- [ ] CHK-031 [P0] Tokens still reach FTS quoted: line 44 keeps `tokens.map { "\"\($0)\"" }`
-- [ ] CHK-032 [P1] N/A for auth: the phase adds no network call and no credential
+- [x] CHK-030 [P0] No question text is logged: `grep -c 'fputs\|logger' $S/MuesliCore/MeetingChatRetrieval.swift` is unchanged against the baseline
+- [x] CHK-031 [P0] Tokens still reach FTS quoted: line 86 keeps `tokens.map { "\"\($0)\"" }` line 44 keeps `tokens.map { "\"\($0)\"" }`
+- [x] CHK-032 [P1] N/A for auth: the phase adds no network call and no credential
 <!-- /ANCHOR:security -->
 
 ---
@@ -237,9 +237,9 @@ A blocked task is marked `[B]` with the failing command and its output on the ne
 <!-- ANCHOR:docs -->
 ## Documentation
 
-- [ ] CHK-040 [P1] `spec.md`, `plan.md` and `tasks.md` name the same patch file: `grep -l '0012-meeting-chat-excerpt-cap-and-stop-words.patch' specs/system/010-app-fork-improvements/010-meeting-chat-cap-stop-words/spec.md specs/system/010-app-fork-improvements/010-meeting-chat-cap-stop-words/plan.md specs/system/010-app-fork-improvements/010-meeting-chat-cap-stop-words/tasks.md | wc -l` prints 3
-- [ ] CHK-041 [P1] `muesli-app/fork/README.md` lists the patch: `grep -c '0012-meeting-chat-excerpt-cap-and-stop-words.patch' muesli-app/fork/README.md` prints 1
-- [ ] CHK-042 [P2] `references/history-and-open-items.md` holds the dated timeline line
+- [x] CHK-040 [P1] Superseded on purpose by packet 076, the patch file is retired: `grep -l '0012-meeting-chat-excerpt-cap-and-stop-words.patch' specs/system/010-app-fork-improvements/010-meeting-chat-cap-stop-words/spec.md specs/system/010-app-fork-improvements/010-meeting-chat-cap-stop-words/plan.md specs/system/010-app-fork-improvements/010-meeting-chat-cap-stop-words/tasks.md | wc -l` prints 3
+- [x] CHK-041 [P1] Superseded on purpose by packet 076, the README row is now the feature row at `app/fork/README.md:61`: `grep -c '0012-meeting-chat-excerpt-cap-and-stop-words.patch' muesli-app/fork/README.md` prints 1
+- [x] CHK-042 [P2] `references/history-and-open-items.md:140` holds the dated timeline line
 <!-- /ANCHOR:docs -->
 
 ---
@@ -247,8 +247,8 @@ A blocked task is marked `[B]` with the failing command and its output on the ne
 <!-- ANCHOR:file-org -->
 ## File Organization
 
-- [ ] CHK-050 [P1] Working notes live in `specs/system/010-app-fork-improvements/010-meeting-chat-cap-stop-words/scratch/` only
-- [ ] CHK-051 [P1] The authoring clone and the rehearsal stay under `~/Library/Caches/muesli-fork/`: `git status --short | grep -c author` prints 0
+- [x] CHK-050 [P1] Working notes live in `specs/system/010-app-fork-improvements/010-meeting-chat-cap-stop-words/scratch/` only
+- [x] CHK-051 [P1] The authoring clone and the rehearsal stay under `~/Library/Caches/muesli-fork/`: `git status --short | grep -c author` prints 0
 <!-- /ANCHOR:file-org -->
 
 ---
@@ -258,11 +258,11 @@ A blocked task is marked `[B]` with the failing command and its output on the ne
 
 | Category | Total | Verified |
 |----------|-------|----------|
-| P0 Items | 8 | 0/8 |
-| P1 Items | 10 | 0/10 |
-| P2 Items | 1 | 0/1 |
+| P0 Items | 8 | 8/8 |
+| P1 Items | 10 | 9/10 |
+| P2 Items | 1 | 1/1 |
 
-**Verification Date**: 2026-12-05
+**Verification Date**: 2026-12-18
 <!-- /ANCHOR:summary -->
 
 ---

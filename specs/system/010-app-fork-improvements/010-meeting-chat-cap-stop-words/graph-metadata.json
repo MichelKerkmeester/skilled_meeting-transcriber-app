@@ -39,7 +39,7 @@
       "goal"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "in_progress",
     "key_files": [
       "spec.md",
       "plan.md",
@@ -49,13 +49,8 @@
       "decision-record.md",
       "implementation-summary.md",
       "scripts/fork.sh",
-      "muesli-app/fork/README.md",
-      "muesli-app/fork/markers.json",
       "references/history-and-open-items.md",
-      "scratch/install-C.txt",
-      "scratch/baseline.txt",
-      "scripts/file_new_meeting.py",
-      "scratch/baseline-tokens.txt"
+      "scripts/file_new_meeting.py"
     ],
     "entities": [
       {
@@ -107,45 +102,15 @@
         "source": "derived"
       },
       {
-        "name": "README.md",
-        "kind": "doc",
-        "path": "muesli-app/fork/README.md",
-        "source": "derived"
-      },
-      {
-        "name": "markers.json",
-        "kind": "config",
-        "path": "muesli-app/fork/markers.json",
-        "source": "derived"
-      },
-      {
         "name": "history-and-open-items.md",
         "kind": "doc",
         "path": "references/history-and-open-items.md",
         "source": "derived"
       },
       {
-        "name": "install-C.txt",
-        "kind": "file",
-        "path": "scratch/install-C.txt",
-        "source": "derived"
-      },
-      {
-        "name": "baseline.txt",
-        "kind": "file",
-        "path": "scratch/baseline.txt",
-        "source": "derived"
-      },
-      {
         "name": "file_new_meeting.py",
         "kind": "file",
         "path": "scripts/file_new_meeting.py",
-        "source": "derived"
-      },
-      {
-        "name": "baseline-tokens.txt",
-        "kind": "file",
-        "path": "scratch/baseline-tokens.txt",
         "source": "derived"
       },
       {
@@ -201,11 +166,41 @@
         "kind": "proper_noun",
         "path": "plan.md",
         "source": "derived"
+      },
+      {
+        "name": "Overview Replace",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Add Dutch",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Pattern Reuse",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Format",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Notation",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "`MeetingChatRetrieval.retrieve` filters the question's tokens with 28 English words (`MeetingChatRetrieval.swift:32-34`), so a question in another language keeps all its function words, and those match almost every passage",
     "created_at": "2026-12-05T11:11:26Z",
-    "last_save_at": "2026-12-14T19:59:14.272Z",
+    "last_save_at": "2026-12-18T21:27:54.855Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -217,15 +212,16 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:32d36a5429ecc53d38b45f15f8863b751c2d63e1f639b09f89bbbddb8fcdf170",
+    "source_fingerprint": "sha256:dc49918fdf7abf12edd7a86fa02d24f5aead78c1cf3d7087f595530aca7cd047",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "d00e05217f14b273c7841e582800abbaf30d49453a81c16b92b73fb0be18c35f",
+      "spec.md": "8d841e2b0521e216912956687e51c9a0a554925f58b5c871013232de064bb64e",
       "plan.md": "8b1f50bbd03abe59ae597c48cc64138e8018849f4ae480991b37312828d2262b",
-      "tasks.md": "c68b4a3753308ceef615c2beb0e47601424bdc9bf74f82a7341f287dd1d4e505",
+      "tasks.md": "601d633838b4c8e7252ce13f861d46fdba2917abf8e83e697d4733ffb7340fd7",
       "decision-record.md": "dfc8d369614f659ee4b80772ea6f513c746f0a5017ec8a1e292c793f22f0ad97",
-      "implementation-summary.md": "f2a1cf5b5e0a8414c5ea834d90f05ae655064d7aa30b828b7ec628400881446e"
+      "implementation-summary.md": "e3af37183c7c3d46aac2434bf2fd5d8864a0c744cc37ae44cd2ff1b67f65453a"
     },
+    "last_active_child_id": null,
     "last_active_at": null
   }
 }

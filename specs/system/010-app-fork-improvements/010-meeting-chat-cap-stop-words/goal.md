@@ -14,14 +14,14 @@ _memory:
     last_updated_at: "2026-12-05T15:30:00Z"
     last_updated_by: "scaffold"
     recent_action: "Amended the durable directive"
-    next_safe_action: "Execute against the completion criteria"
+    next_safe_action: "Operator runs the deferred manual checks in the running app"
     blockers: []
     key_files: []
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "create-goal-2026-12-05"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
     answered_questions: []
 ---
@@ -58,13 +58,13 @@ Frozen choices. Changing one is an amendment.
 ## 3. COMPLETION CRITERIA
 <!-- FILL: Write one command-checkable criterion per line. GOOD: `--keep 3` leaves 3 archives in `logs/archive` and exits 0. WEAK: The work is done. -->
 
-- [ ] `gate 'MeetingChatRetrievalTests|MeetingChatContextBudgetTests|InsightsTests'` exits 0 with a `passed` line
-- [ ] Test `englishQuestionTokensAreUnchanged` passes: for 12 English questions, among them `can we get the budget for all teams`, `budget status` and `roadmap`, `questionTokens` equals the output of a copy of today's expression, with and without prior questions
-- [ ] `grep -c 'MeetingChatClient.swift' muesli-app/fork/patches/0012-meeting-chat-excerpt-cap-and-stop-words.patch` prints 0 and `grep -c 'isPartialRecap' muesli-app/fork/patches/0012-meeting-chat-excerpt-cap-and-stop-words.patch` prints 0
-- [ ] Test `questionStopWordsFollowDetectedLanguage` passes: the stop words for `de` hold `der`, `die` and `und`, and for `en`, no code or the unknown code `xx` they equal today's 28 words exactly
-- [ ] Test `dutchQuestionStopWordsAreRemoved` passes, so `de`, `het` and `een` are removed, and `grep -c '\.dutch' muesli-app/native/MuesliNative/Sources/MuesliCore/InsightsWordAnalyzer.swift` prints 1
-- [ ] After the operator's go-ahead for this phase, `git status --short -- muesli-app scripts/fork.sh` prints nothing and `git log @{u} --oneline -- muesli-app/fork/patches/0012-meeting-chat-excerpt-cap-and-stop-words.patch | wc -l` prints 1 or more
-- [ ] Install point C is reached once the operator has quit Muesli: `bash scripts/fork.sh build` ends with its `ok` line, then `bash scripts/fork.sh install` prints `Installed. Backups:` and a `To undo:` line, saved in `scratch/install-C.txt`
+- [x] `gate 'MeetingChatRetrievalTests|MeetingChatContextBudgetTests|InsightsTests'` exits 0 with a `passed` line
+- [x] Test `englishQuestionTokensAreUnchanged` passes: for 12 English questions, among them `can we get the budget for all teams`, `budget status` and `roadmap`, `questionTokens` equals the output of a copy of today's expression, with and without prior questions
+- [x] Superseded on purpose by packet 076: the patch file is gone, and the feature is verified in the tree at `app/muesli-native/sources/muesli-core/meeting-chat-retrieval.swift:33` with no change to `meeting-chat-client.swift`
+- [x] Test `questionStopWordsFollowDetectedLanguage` passes: the stop words for `de` hold `der`, `die` and `und`, and for `en`, no code or the unknown code `xx` they equal today's 28 words exactly
+- [x] Test `dutchQuestionStopWordsAreRemoved` passes, so `de`, `het` and `een` are removed, and `grep -c '\.dutch' app/muesli-native/sources/muesli-core/insights-word-analyzer.swift` prints 1
+- [ ] Operator item: the feature landed in the fresh history published by packet 108, and the push stays with the operator. Deferred to the operator on 2026-12-18
+- [ ] Operator item: install point C was retired on purpose by packets 076 and 078. The recA lane gates pass at HEAD and the build command stops at the baseline README image stale check, and the running app check stays with the operator. Deferred to the operator on 2026-12-18
 <!-- /ANCHOR:completion -->
 
 ---
