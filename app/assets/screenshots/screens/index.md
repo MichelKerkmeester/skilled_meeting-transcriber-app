@@ -12,11 +12,11 @@ version: 1.0.0.0
 
 # Skilled Transcriber screen captures
 
-Head: 32062b374e6349a197da4b6e1986f0bd4b9611bd
+Head: fb845298ec4d5c91b835be49f3cad564efc0fa02
 tree: that commit as committed, built in the test host, with nothing uncommitted beside these pictures
 app: Skilled Transcriber 0.1.1.0 (the fork), drawn in the test host at 100 percent zoom, 1x pixels
 installed: not this tree: Skilled Transcriber is not installed yet, and /Applications/Muesli.app is the old upstream-named build
-taken: 2026-12-17, one run from 14:33 to 14:43 UTC
+taken: 2026-12-18, one run from 00:12 to 00:24 UTC
 font: Inter, bundled with the app; SF Symbols for glyphs
 window: skipped
 
@@ -196,7 +196,7 @@ A picture marked moving in the table never drew the same pixels twice in a row, 
 | 57c-templates-preview | Templates page with the structured template selected and its preview open on Fixture Customer Call with What is sent to the model expanded | 1225x1800 | - | [dark](./dark/57c-templates-preview.png) |
 | 57d-templates-empty | Templates page with no custom templates: the empty Custom state above the starters, with Auto preselected and its fallback and read-only callouts in the detail pane | 1225x800 | - | [dark](./dark/57d-templates-empty.png) |
 | 57e-templates-narrow | Templates page in a narrow window: one column, the selected structured template detail with its Back control above the action bar | 860x760 | - | [dark](./dark/57e-templates-narrow.png) |
-| 57f-templates-starter | Templates page with the first built-in starter selected: the read-only detail with the starter callout, Duplicate to edit and Set as default, and its instructions and output layout in reading type | 1225x800 | - | [dark](./dark/57f-templates-starter.png) |
+| 57f-templates-starter | Templates page with the first built-in starter selected: the read-only detail with the starter callout, Duplicate to edit and Set as default, and its instructions and output layout under the editor's block headers, in the editor's text area and type | 1225x800 | - | [dark](./dark/57f-templates-starter.png) |
 | 57g-templates-instructions-only | Templates page editing the instruction-only template whose instructions hold level-two and level-three headings: the empty Output layout, the heading helper callout with its section count and the preview listing the sections | 1225x1300 | - | [dark](./dark/57g-templates-instructions-only.png) |
 | 58-notice-call-end-countdown | Call-end countdown notice while counting: 10 seconds left, Keep recording and Stop now, no close button | 460x140 | - | [dark](./dark/58-notice-call-end-countdown.png) |
 | 58b-notice-call-end-countdown-final | Call-end countdown notice in its final seconds: 1 second left, the title and progress bar in warning amber, no close button | 460x140 | - | [dark](./dark/58b-notice-call-end-countdown-final.png) |
