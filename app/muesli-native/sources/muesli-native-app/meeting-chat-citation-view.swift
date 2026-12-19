@@ -41,7 +41,7 @@ struct MeetingChatCitationView: View {
     @State private var changed = false
     @State private var shownExcerpt: String?
     var body: some View {
-        VStack(alignment: .leading, spacing: rem(12)) {
+        VStack(alignment: .leading, spacing: MuesliTheme.spacing12) {
             Label { Text(citation.kind.label) } icon: { MuesliIcon(.fileText, size: MuesliTheme.glyphSmall) }
                 .font(MuesliTheme.font(.caption).weight(.medium)).foregroundStyle(MuesliTheme.textSecondary)
             Text(citation.title).font(MuesliTheme.title3())
@@ -49,18 +49,18 @@ struct MeetingChatCitationView: View {
                 .font(MuesliTheme.caption()).foregroundStyle(MuesliTheme.textSecondary)
             ScrollView {
                 Text(shownExcerpt ?? citation.excerpt).font(MuesliTheme.reading()).lineSpacing(rem(5)).textSelection(.enabled)
-                    .frame(maxWidth: .infinity, alignment: .leading).padding(rem(12))
-            }.frame(maxHeight: rem(300)).background(MuesliTheme.backgroundDeep, in: RoundedRectangle(cornerRadius: rem(10)))
+                    .frame(maxWidth: .infinity, alignment: .leading).padding(MuesliTheme.spacing12)
+            }.frame(maxHeight: rem(300)).background(MuesliTheme.backgroundDeep, in: RoundedRectangle(cornerRadius: MeetingChatCitationMetrics.excerptCorner))
             if changed { Text("This source changed since the answer was written.").font(MuesliTheme.font(.caption)).foregroundStyle(MuesliTheme.warningText) }
             if checked && !available { Text("This source is no longer available.").font(MuesliTheme.font(.caption)) }
             Button(action: onOpen) {
                 Label { Text("Open in meeting") } icon: { MuesliIcon(.arrowUpRight, size: MuesliTheme.glyphSmall) }
-                    .font(MuesliTheme.font(size: 12, weight: .semibold))
+                    .font(MuesliTheme.captionSemibold())
                     .padding(.horizontal, MuesliTheme.spacing12)
                     .frame(minHeight: rem(28))
             }.buttonStyle(.muesli(.primary)).disabled(!available).accessibilityIdentifier("meeting-chat-open-source")
         }
-        .padding(rem(20)).frame(width: rem(440))
+        .padding(MuesliTheme.spacing20).frame(width: rem(440))
         .task(id: "\(citation.id)|\(coordinator.sourceMutationVersion)") {
             let source = await coordinator.source(citation.meetingID)
             available = source != nil; changed = source?.revision != citation.revision; checked = true
@@ -119,10 +119,10 @@ struct MeetingChatSourcesView: View {
 
     var body: some View {
         AIDisclosure(title: MeetingChatSourceGroup.label(for: citations), icon: .bookOpen, initiallyExpanded: initiallyExpanded) {
-            VStack(alignment: .leading, spacing: rem(12)) {
+            VStack(alignment: .leading, spacing: MuesliTheme.spacing12) {
                 ForEach(MeetingChatSourceGroup.grouped(citations)) { group in
-                    VStack(alignment: .leading, spacing: rem(8)) {
-                        HStack(alignment: .firstTextBaseline, spacing: rem(8)) {
+                    VStack(alignment: .leading, spacing: MuesliTheme.spacing8) {
+                        HStack(alignment: .firstTextBaseline, spacing: MuesliTheme.spacing8) {
                             MuesliIcon(.fileText, size: MuesliTheme.glyphMedium).foregroundStyle(MuesliTheme.textSecondary)
                             Text(group.title).font(MuesliTheme.font(.callout).weight(.medium)).lineLimit(2)
                             Spacer(minLength: 0)
@@ -141,11 +141,18 @@ struct MeetingChatSourcesView: View {
                         }
                     }
                 }
-            }.padding(.top, rem(8))
+            }.padding(.top, MuesliTheme.spacing8)
                 .task(id: citations.map(\.sourceKey).joined(separator: "|")) {
                     guard let databaseURL else { return }
                     await follow(citations, databaseURL) { shownExcerpts = $0 }
                 }
         }
     }
+}
+
+// MARK: - 5. MEETING CHAT CITATION METRICS
+/// The excerpt corner beside the shared theme spacing roles. The theme applies the window zoom
+/// when it reads a length.
+private enum MeetingChatCitationMetrics {
+    static var excerptCorner: CGFloat { rem(10) }
 }
