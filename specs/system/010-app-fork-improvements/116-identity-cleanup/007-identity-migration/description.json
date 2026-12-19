@@ -1,0 +1,22 @@
+{
+  "level": "2",
+  "specFolder": "system/010-app-fork-improvements/116-identity-cleanup/007-identity-migration",
+  "description": "Move bundle, channels, helper, defaults domain, Keychain service prefix, support folder, database, scratch and cache identifiers to com.skilled.transcriber and TRANSCRIBER_*, add the locked journaled first-launch bootstrap before every writer, copy existing user data, defaults, credentials, models and scratch non-destructively from the confirmed production profile, handle Keychain ACLs and rollback, and add IdentityMigrationTests with Suite Identity migration in TEST_FILTERS and the gate.",
+  "keywords": [
+    "on-disk identity migration",
+    "identity",
+    "migration",
+    "identity cleanup",
+    "packet 116"
+  ],
+  "lastUpdated": "2026-12-19T18:30:00.000Z",
+  "specId": "007",
+  "folderSlug": "identity-migration",
+  "parentChain": [
+    "system",
+    "010-app-fork-improvements",
+    "116-identity-cleanup"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

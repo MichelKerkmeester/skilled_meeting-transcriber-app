@@ -1,0 +1,169 @@
+---
+title: "Tasks: Phase 007: identity migration"
+description: "Ordered tasks for identity migration: setup, implementation, verification, done-check and strict validation of packet 116 child 007."
+trigger_phrases:
+  - "identity migration tasks"
+  - "identity cleanup on-disk identity migration tasks"
+importance_tier: "important"
+contextType: "implementation"
+---
+<!-- SPECKIT_TEMPLATE_SOURCE: tasks-core | v2.4 -->
+# Tasks: Phase 007: identity migration
+
+<!-- SPECKIT_LEVEL: 2 -->
+
+---
+
+<!-- ANCHOR:notation -->
+## Task Notation
+
+| Prefix | Meaning |
+|--------|---------|
+| `[ ]` | Pending |
+| `[x]` | Completed |
+| `[P]` | Parallelizable |
+| `[B]` | Blocked |
+
+**Task Format**: `T### [P?] Description (file path). Verify: <command> prints <expected output>`.
+
+Let `PKT` be `specs/system/010-app-fork-improvements/116-identity-cleanup/007-identity-migration` and commands run from the repository root.
+<!-- /ANCHOR:notation -->
+
+---
+
+<!-- ANCHOR:phase-1 -->
+## Phase 1: Setup and mapping
+
+- [ ] T001 Replace 78 com.muesli strings and 47 queue labels and packaging identity with new values and set signing default to team PYJLSWYJ2N. Verify: rg old active identifiers returns 0 outside compatibility and codesign team prints PYJLSWYJ2N.
+- [ ] T002 Add app/maintenance/identity-compatibility.tsv with 33 rows and typed decoders for old values. Verify: all rows populated and tests cover each row.
+<!-- /ANCHOR:phase-1 -->
+
+---
+
+<!-- ANCHOR:phase-2 -->
+## Phase 2: Implementation
+
+- [ ] T003 Implement bootstrap with per-channel OS lock, private atomic journal, state classifier and gated app, CLI, intent, helper and login launches. Verify: state and lock tests pass and CLI-first creates no data.
+- [ ] T004 Update scripts/app.sh install for quiescence, capture of signed requirements and entitlements, missing config tolerance, backup, seed after migration and rollback output. Verify: install fixture tests pass with no destination precreated and rollback printed.
+- [ ] T005 Implement same-volume staging, SQLite backup API copy with WAL and integrity and count checks, path translation, config preservation and atomic publish. Verify: WAL-only records preserved, sidecars never paired with new DB, crash phases resume cleanly.
+- [ ] T006 Implement migration of 42 support entries, 24 model and cache roots, 25 scratch prefixes and 27 defaults keys with original preservation and ambiguity stop. Verify: dataTree, modelsScratch and defaults tests pass and originals unchanged.
+- [ ] T007 Implement Keychain service migration, legacy accounts, ACL inspection and trust paths, new-wins order, no plaintext and no retired openrouter restore. Verify: credential and keychainAcl tests pass with signed old and new fixtures.
+- [ ] T008 Implement permission recheck, helper re-registration, Unix path length check and regrant reporting. Verify: permission tests pass and overlong path check fails with fix.
+<!-- /ANCHOR:phase-2 -->
+
+---
+
+<!-- ANCHOR:phase-3 -->
+## Phase 3: Verification and close
+
+- [ ] T009 Implement rollback and write scratch/rollback.md with exact restore steps. Verify: rollback test passes with old app and old data intact and new state preserved.
+- [ ] T010 Write IdentityMigrationTests with @Suite("Identity migration") covering required cases and register in scripts/gate-config.sh TEST_FILTERS. Verify: both gate logs contain Suite "Identity migration" passed and individual case lines.
+- [ ] T011 Run build, previews, installed isolation, static path content plist scans, both gates and strict validation. Verify: all exit 0 and outputs recorded in scratch.
+- [ ] T012 Run strict validation on this folder and record the output. Verify: `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh PKT --strict --no-recursive` prints `RESULT: PASSED`.
+- [ ] T013 Run `PKT/scripts/done-check.sh` and capture every leg status in `PKT/scratch/done-check.log`. Verify: no automated FAIL and only operator manual rows remain.
+<!-- /ANCHOR:phase-3 -->
+
+---
+
+<!-- ANCHOR:completion -->
+## Completion Criteria
+
+- [ ] All tasks are marked `[x]` with evidence and no `[B]` blocked task remains
+- [ ] Every requirement verification command ran and its observed output is recorded
+- [ ] Both gate runs passed with zero failures and equal counts at or above baseline
+- [ ] `PKT/scripts/done-check.sh` has no automated FAIL and strict validation prints `RESULT: PASSED`
+<!-- /ANCHOR:completion -->
+
+---
+
+<!-- ANCHOR:cross-refs -->
+## Cross-References
+
+- **Specification**: `spec.md`
+- **Plan**: `plan.md`
+- **Checklist**: `checklist.md`
+- **Acceptance**: `acceptance-criteria.md`
+<!-- /ANCHOR:cross-refs -->
+
+---
+
+## Verification Checklist
+
+<!-- ANCHOR:protocol -->
+## Verification Protocol
+
+| Priority | Handling | Completion Impact |
+|----------|----------|-------------------|
+| **[P0]** | Hard blocker | Cannot claim done until complete |
+| **[P1]** | Required | Complete or get operator approval |
+| **[P2]** | Optional | Can defer with a documented reason |
+<!-- /ANCHOR:protocol -->
+
+---
+
+<!-- ANCHOR:pre-impl -->
+## Pre-Implementation
+
+- [ ] CHK-101 [P0] Previous child closed cleanly and the four checker baselines are recorded
+- [ ] CHK-102 [P0] Inventory rows and compatibility map rows for this child match the tree at head
+- [ ] CHK-103 [P0] Reviewed maps exist in `PKT/scratch/` before the first edit
+<!-- /ANCHOR:pre-impl -->
+
+---
+
+<!-- ANCHOR:code-quality -->
+## Code Quality
+
+- [ ] CHK-110 [P0] No code comment names a packet, task, requirement or acceptance id
+- [ ] CHK-111 [P0] No new prose uses an em dash or semicolon
+- [ ] CHK-112 [P1] Code follows the renamed sk-code and local `sk-code-skilled-transcriber` style
+<!-- /ANCHOR:code-quality -->
+
+---
+
+<!-- ANCHOR:testing -->
+## Testing Checklist
+
+- [ ] CHK-120 [P0] Every requirement verification command passes and its output is recorded
+- [ ] CHK-121 [P0] Two full gate runs pass with zero failures and equal counts at or above baseline
+- [ ] CHK-122 [P0] All 119 checker tests pass from `scripts/checks`
+- [ ] CHK-123 [P0] Child-specific tests named in spec requirements pass with individual result lines
+- [ ] CHK-124 [P1] Operator manual and installed-app checks stay open for the operator
+<!-- /ANCHOR:testing -->
+
+---
+
+<!-- ANCHOR:security -->
+## Security
+
+- [ ] CHK-130 [P0] No secret, real email address, real colleague name or private meeting content appears in a tracked file or log
+- [ ] CHK-131 [P0] No push and no install happen in the lane
+- [ ] CHK-132 [P0] Remote contracts, licence text and historical evidence stay exact under the compatibility map
+<!-- /ANCHOR:security -->
+
+---
+
+<!-- ANCHOR:docs -->
+## Documentation
+
+- [ ] CHK-140 [P0] Active docs, catalog entries, playbook scenarios and anchors touched by this child are updated
+- [ ] CHK-141 [P0] Spec, plan, tasks, acceptance, checklist, description, graph metadata and done-check are present and aligned
+- [ ] CHK-142 [P0] Strict validation prints `RESULT: PASSED`
+<!-- /ANCHOR:docs -->
+
+---
+
+<!-- ANCHOR:file-org -->
+## File Organization
+
+- [ ] CHK-150 [P1] Only this child folder and its named app paths change
+- [ ] CHK-151 [P1] Scratch evidence lives under `PKT/scratch/` and is never committed with secrets
+<!-- /ANCHOR:file-org -->
+
+---
+
+<!-- ANCHOR:summary -->
+## Verification Summary
+
+- Planned only. Every task, checklist row and acceptance row starts open until the build lane records observed command output and exit status.
+<!-- /ANCHOR:summary -->
