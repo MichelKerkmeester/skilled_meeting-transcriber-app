@@ -237,7 +237,7 @@ struct IPhoneBridgeCard: View {
     }
 
     private var compactCard: some View {
-        HStack(spacing: rem(6)) {
+        HStack(spacing: MuesliTheme.spacing6) {
             RotatingSyncIcon(
                 systemName: bridgeIcon,
                 isAnimating: bridgeSyncIconIsAnimating,
@@ -253,7 +253,7 @@ struct IPhoneBridgeCard: View {
                 .help(bridgeSubtitle)
             Button(buttonTitle, action: primaryAction)
                 .buttonStyle(.muesli(.quiet))
-                .font(MuesliTheme.font(size: 12, weight: .semibold))
+                .font(MuesliTheme.captionSemibold())
                 .fixedSize()
                 .disabled(actionDisabled)
                 .help(buttonHelp)
@@ -274,7 +274,7 @@ struct IPhoneBridgeCard: View {
             .foregroundStyle(bridgeIconColor)
             .frame(width: rem(28))
 
-            VStack(alignment: .leading, spacing: rem(2)) {
+            VStack(alignment: .leading, spacing: IPHoneBridgeCardMetrics.subtitleSpacing) {
                 Text(bridgeTitle)
                     .font(MuesliTheme.body())
                     .foregroundStyle(MuesliTheme.textPrimary)
@@ -287,7 +287,7 @@ struct IPhoneBridgeCard: View {
             Spacer(minLength: MuesliTheme.spacing12)
 
             Button(action: primaryAction) {
-                HStack(spacing: rem(6)) {
+                HStack(spacing: MuesliTheme.spacing6) {
                     Text(buttonTitle)
                     RotatingSyncIcon(
                         systemName: buttonIcon,
@@ -295,9 +295,9 @@ struct IPhoneBridgeCard: View {
                         size: MuesliTheme.glyphSmall
                     )
                 }
-                .font(MuesliTheme.font(size: 12, weight: .semibold))
+                .font(MuesliTheme.captionSemibold())
                 .foregroundStyle(MuesliTheme.accentText)
-                .padding(.horizontal, rem(12))
+                .padding(.horizontal, MuesliTheme.spacing12)
                 .frame(height: rem(28))
                 .background(MuesliTheme.accentSubtle)
                 .clipShape(RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall))
@@ -614,7 +614,7 @@ struct IPhoneBridgeQRCodeSheet: View {
                     }
                 } label: {
                     Text(didCopySetupLink ? "Copied!" : "Copy setup link")
-                        .font(MuesliTheme.font(size: 12, weight: .semibold))
+                        .font(MuesliTheme.captionSemibold())
                         .padding(.horizontal, MuesliTheme.spacing12)
                         .frame(minHeight: rem(28))
                 }
@@ -666,4 +666,11 @@ private struct QRCodeImage: View {
         image.addRepresentation(representation)
         return image
     }
+}
+
+// MARK: - IPHONE BRIDGE CARD METRICS
+/// Local spacing for the iPhone bridge card. The theme applies the window zoom when it reads a
+/// length.
+private enum IPHoneBridgeCardMetrics {
+    static var subtitleSpacing: CGFloat { rem(2) }
 }
