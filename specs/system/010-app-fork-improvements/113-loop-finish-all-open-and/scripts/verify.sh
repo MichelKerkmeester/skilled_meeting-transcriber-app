@@ -73,8 +73,8 @@ code_commit() {
   for pat in "${pats[@]}"; do
     local cs; cs=$(git log --format=%H --grep="$pat" HEAD)
     [ -n "$cs" ] || continue
+    # A child whose own commits are records only can still have code under the parent trailer, so try the next pattern.
     for c in $cs; do git show --name-only --format= "$c" | grep -qv '^specs/' && { echo "$c"; return 0; }; done
-    return 0
   done
   return 0
 }
@@ -99,7 +99,8 @@ gated() {
     local c
     case "$n" in
       commit:*) c=${n#commit:} ;;
-      *) c=$(code_commit "$n"); [ -n "$c" ] || continue ;;
+      # A records-only packet has no code commit, so the gate must at least contain its newest record commit.
+      *) c=$(code_commit "$n"); [ -n "$c" ] || c=$(spec_commit "$n"); [ -n "$c" ] || continue ;;
     esac
     git merge-base --is-ancestor "$c" "$h" || fail "gate $tag head $h does not contain $n"
   done
@@ -109,6 +110,9 @@ land() { local tag="$1"; shift; for n in "$@"; do landed "$n"; closed "$n"; done
 
 # The Veil port plan in 086's spec names ten ordered packets, 097 to 106.
 VEIL="097 098 099 100 101 102 103 104 105 106"
+
+# The design review wave (2026-12-19) is phase parent 115 with one child per reviewed surface group.
+DESIGN="001 002 003 004 005 006 007 008 009 010 011"
 
 # Review summaries carry one REVIEWED-HEAD line, one COUNTS line and one FINDING line per P0 and P1.
 review_ok() {
@@ -194,7 +198,9 @@ case "${1:-}" in
     for n in 087 088 089 090 091 092 093 094 095 107 108 109; do
       st=$(status_of "$(folder "$n")")
       echo "$st" | grep -qiE '`(q|r|o|rb|pub)[0-9a-z]*`|(^|[^a-z])(on branch|in the clone|refined on|built on)' && fail "packet $n status still names a build branch: ${st:0:80}"
-      c=$(code_commit "$n"); [ -n "$c" ] && git merge-base --is-ancestor "$c" "$BASE" || fail "packet $n code did not land before the loop base $BASE"
+      # A records-only packet has no code to place before the base, so only a code commit is checked.
+      c=$(code_commit "$n")
+      if [ -n "$c" ]; then git merge-base --is-ancestor "$c" "$BASE" || fail "packet $n code did not land before the loop base $BASE"; fi
     done
     land after112 087 088 089 090 091 092 093 094 095 107 108 109 ;;
   land-110)  land after110 110 ;;
@@ -211,7 +217,10 @@ case "${1:-}" in
   land-r086)
     landed 086; closed 086
     [ -s "$(folder 086)/research/research.md" ] || fail "086 research.md missing"
-    for n in $VEIL; do d=$(folder "$n"); [ -n "$d" ] && [ -s "$d/spec.md" ] || fail "Veil port packet $n not scaffolded"; done
+    for n in $VEIL; do d=$(folder "$n"); [ -n "$d" ] || fail "Veil port packet $n missing"
+      for f in spec.md plan.md tasks.md checklist.md description.json graph-metadata.json scripts/done-check.sh; do [ -s "$d/$f" ] || fail "Veil port packet $n lacks $f"; done
+      grep -q "$(basename "$d")" "$S/spec.md" || fail "Veil port packet $n not registered in the parent map"
+    done
     echo "OK land-r086" ;;
   build-110) [ -s "$LANES/b110-summary.md" ] && [ -n "$(git -C "$LANES/b110/src" log --format=%H --grep='^Spec: system/010-app-fork-improvements/110-' 2>/dev/null)" ] || fail "110 lane has no summary or commits" ;;
   build-111) [ -s "$LANES/b111-summary.md" ] && [ -n "$(git -C "$LANES/b111/src" log --format=%H --grep='^Spec: system/010-app-fork-improvements/111-' 2>/dev/null)" ] || fail "111 lane has no summary or commits" ;;
@@ -230,6 +239,23 @@ case "${1:-}" in
       landed "$n"; built="$built $n"
     done
     gated afterveil $built; echo "OK land-veil" ;;
+  plan-115)
+    # The design wave is planned in its own lane clone, so its records are checked there.
+    D="$LANES/design/src"; [ -d "$D/.git" ] || fail "design lane clone missing"
+    ( cd "$D" && S=$S
+      d=$(ls -d "$S"/115-* 2>/dev/null | head -1); [ -n "$d" ] || { echo "FAIL design wave parent 115 missing"; exit 1; }
+      strict_ok "$d" || { echo "FAIL parent 115 strict validation"; exit 1; }
+      for n in $DESIGN; do c=$(ls -d "$d/$n"-* 2>/dev/null | head -1)
+        [ -n "$c" ] && [ -s "$c/spec.md" ] && [ -s "$c/plan.md" ] && [ -s "$c/tasks.md" ] || { echo "FAIL design child $n not planned"; exit 1; }
+        strict_ok "$c" || { echo "FAIL design child $n strict validation"; exit 1; }
+      done ) || exit 1
+    echo "OK plan-115" ;;
+  build-115)
+    [ -s "$LANES/design-summary.md" ] || fail "design lane summary missing"
+    for n in $DESIGN; do grep -qE "^## PHASE 115/$n-" "$LANES/design-summary.md" || fail "design summary does not report child $n"; done ;;
+  land-115)
+    for n in $DESIGN; do landed "115/$n"; closed "115/$n"; done; landed 115; closed 115
+    gated afterdesign 115 $(for n in $DESIGN; do printf '115/%s ' "$n"; done); echo "OK land-115" ;;
   review-1) out=$(review_ok "$HOME/muesli-recovery/builds/dr1-summary.md") || { echo "$out"; exit 1; }; echo "OK review-1" ;;
   review-2)
     rh=$(review_ok "$LOOP/scratch/review-2-summary.md") || { echo "$rh"; exit 1; }
@@ -240,6 +266,8 @@ case "${1:-}" in
   fix-review-2) fix_pass 2 "$LOOP/scratch/review-2-summary.md" ;;
   final-head)
     [ -z "$(git status --porcelain --untracked-files=no)" ] || fail "integration tree has uncommitted changes"
+    # 022 landed during the records lanes but its Status line was left at Draft, so the final head closes it.
+    closed 022
     full=$(git rev-parse HEAD); h=$(git rev-parse --short HEAD)
     # Re-run the cheap checks from the committed tree.
     conv=$(python3 -I -B app/fork/conversion/convention_check.py app 2>&1 | tail -1)

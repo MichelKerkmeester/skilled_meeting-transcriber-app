@@ -9,7 +9,7 @@ contextType: "planning"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/113-loop-finish-all-open-and"
-    last_updated_at: "2026-12-18T21:30:00Z"
+    last_updated_at: "2026-12-19T06:30:00Z"
     last_updated_by: "main-session"
     recent_action: "Drafted the loop that lands every open lane, builds 110, 111 and the Veil port, and runs two review and fix passes"
     next_safe_action: "Run loop.cjs next from the integration checkout root and dispatch the ready items"
@@ -33,7 +33,7 @@ _memory:
 <!-- ANCHOR:directive -->
 ## 1. DURABLE DIRECTIVE
 
-**Objective:** Land every open and planned packet of the Skilled Transcriber fork into the integration branch fully autonomously: the twelve audit lanes, packets 110 and 111, the Veil port phases, two review and fix passes with no open P0 or P1 finding, and a final head that builds, gates, validates and is installed. No step waits for the operator.
+**Objective:** Land every open and planned packet of the Skilled Transcriber fork into the integration branch fully autonomously: the twelve audit lanes, packets 110 and 111, the Veil port phases, the design review wave (phase parent 115, eleven children planned and built from the operator's 2026-12-19 picks on all 38 mockup boards and the app-wide audit), two review and fix passes with no open P0 or P1 finding, and a final head that builds, gates, validates and is installed. No step waits for the operator.
 
 ### Decisions
 
@@ -44,6 +44,8 @@ _memory:
 | D3 | Every lane builds in its own clone. Only the orchestrator writes the integration checkout, one landing at a time, and each landing is gated by `integ-check.sh` before the next |
 | D4 | Open questions inside packets take the packet's stated default, recorded as default pending operator. The loop never stops to ask |
 | D5 | Installing is allowed without asking for the rest of 2026-12-18 (no more meetings). Pushing to the public repo and to Barter stays the operator's |
+| D6 | The design review wave follows the operator's picks: every board marked Build. Charts and visualisations port bklit (bklit.com), micro animations included, to SwiftUI and the app design system. Onboarding draws on Mobbin onboarding patterns while keeping the app's own style. Mockups and audits live in `~/muesli-recovery/proposals/astra-2026-12-19/` and `~/muesli-recovery/builds/audit-*/` |
+| D7 | From 2026-12-19 the operator directed DeepSeek V4.1 Flash max (1214) through cli-opencode and Mistral 5 Flash max through cli-mistral-vibe for the remaining work, the design wave included |
 <!-- /ANCHOR:directive -->
 
 ---
@@ -52,6 +54,7 @@ _memory:
 ## 3. COMPLETION CRITERIA
 
 - [ ] Every lane and planned packet is landed with its records closed and a strict validator pass
+- [ ] All eleven design wave children of 115 and the parent are landed, closed, validated and gated, each matching its approved mockup
 - [ ] Both review passes end with no open P0 or P1 finding
 - [ ] The final head builds, gates twice, validates recursively and is installed
 <!-- /ANCHOR:completion -->
