@@ -136,7 +136,8 @@ struct DesignTokenExportTests {
     static var lengths: [(group: String, name: String, value: CGFloat)] {
         let m = MuesliMetrics.fixed
         return [
-            ("spacing", "spacing4", m.spacing4), ("spacing", "spacing6", m.spacing6),
+            ("spacing", "spacing2", m.spacing2), ("spacing", "spacing4", m.spacing4),
+            ("spacing", "spacing6", m.spacing6),
             ("spacing", "spacing8", m.spacing8), ("spacing", "spacing12", m.spacing12),
             ("spacing", "spacing16", m.spacing16), ("spacing", "spacing20", m.spacing20),
             ("spacing", "spacing24", m.spacing24), ("spacing", "spacing32", m.spacing32),

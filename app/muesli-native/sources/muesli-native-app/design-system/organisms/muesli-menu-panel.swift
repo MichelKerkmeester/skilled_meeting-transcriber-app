@@ -1137,7 +1137,6 @@ enum MuesliMenuTriggerLayout {
     static let popUpTitlePadding: CGFloat = 10
     static let popUpIndicatorPadding: CGFloat = 8
     static let popUpIndicatorSize: CGFloat = 9
-    static let pullDownIndicatorSize: CGFloat = 8
 
     static func popUpWidth(choices: [MuesliAction], width: CGFloat?) -> CGFloat {
         if let width, width > 0 { return width }

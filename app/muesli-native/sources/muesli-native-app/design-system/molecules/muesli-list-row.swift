@@ -25,6 +25,8 @@ enum MuesliListMetrics {
     static let actionPanelScrollCap: CGFloat = 340
     static let actionPanelRowHeight: CGFloat = 32
     static let actionPanelPadding: CGFloat = 6
+    /// A row carrying an avatar stack grows to leave room for the faces and their hover ring.
+    static let avatarRowHeight: CGFloat = 44
     static var actionPanelMaxHeight: CGFloat {
         actionPanelSearchHeight + actionPanelHairline + actionPanelScrollCap
     }
@@ -100,7 +102,9 @@ struct MuesliListRow: View {
     /// A gray accessory before the icon in tabular figures, such as the time of an activity feed row.
     var leadingText: String? = nil
     var accessories: [MuesliListAccessory] = []
-    var avatars: MuesliAvatarStack? = nil
+    /// The trailing avatar slot, type-erased so the row stays a molecule and never names the
+    /// browser's person views.
+    var avatars: AnyView? = nil
     /// The title ink. A row inside a detail pane takes the pane's softer text, as Raycast draws it.
     var titleInk: Color = MuesliTheme.textPrimary
     let isSelected: Bool
@@ -159,7 +163,7 @@ struct MuesliListRow: View {
             .layoutPriority(1)
         }
         .padding(.horizontal, rem(10))
-        .frame(maxWidth: .infinity, minHeight: rem(avatars == nil ? MuesliListMetrics.rowHeight : MuesliBrowserMetrics.meeting), alignment: .leading)
+        .frame(maxWidth: .infinity, minHeight: rem(avatars == nil ? MuesliListMetrics.rowHeight : MuesliListMetrics.avatarRowHeight), alignment: .leading)
         .background(MuesliSelectionPlate(isSelected: showsSelected, isHovering: showsHovering, radius: rem(7)))
         .contentShape(Rectangle())
         .onTapGesture(count: 2, perform: onActivate)
@@ -257,11 +261,6 @@ struct MuesliListRow: View {
         case .success: return MuesliTheme.successText
         case .accent, .neutral: return MuesliTheme.listAsh
         }
-    }
-
-    static func initials(_ name: String) -> String {
-        let letters = name.split(separator: " ").prefix(2).compactMap(\.first)
-        return letters.isEmpty ? "?" : String(letters).uppercased()
     }
 }
 

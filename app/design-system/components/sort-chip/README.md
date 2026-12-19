@@ -25,4 +25,4 @@ Swift: `MuesliSortChip(columns:activeKey:ascending:onSort:)` in `muesli-sort-chi
 
 ## Source
 
-- [`muesli-sort-chip.swift`](../../../muesli-native/sources/muesli-native-app/design-system/atoms/muesli-sort-chip.swift)
+- [`muesli-sort-chip.swift`](../../../muesli-native/sources/muesli-native-app/design-system/organisms/muesli-sort-chip.swift)

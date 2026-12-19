@@ -1,1 +1,1 @@
-../../../muesli-native/sources/muesli-native-app/design-system/atoms/muesli-sort-chip.swift
+../../../muesli-native/sources/muesli-native-app/design-system/organisms/muesli-sort-chip.swift

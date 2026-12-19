@@ -145,13 +145,13 @@ struct DesignSystemConventionTests {
         AllowlistEntry(rule: "plain", file: "meeting-speaker-assignment-view.swift", reason: "chromeless hit area on a custom row or picker cell"),
         AllowlistEntry(rule: "plain", file: "meeting-templates-manager-view.swift", reason: "chromeless hit area on a custom row or picker cell"),
         AllowlistEntry(rule: "plain", file: "meeting-templates-view.swift", reason: "chromeless hit area on a custom row or picker cell"),
-        AllowlistEntry(rule: "plain", file: "design-system/molecules/muesli-date-field.swift", reason: "chromeless hit area on a custom control that draws its own chrome"),
+        AllowlistEntry(rule: "plain", file: "design-system/organisms/muesli-date-field.swift", reason: "chromeless hit area on a custom control that draws its own chrome"),
         AllowlistEntry(rule: "plain", file: "design-system/molecules/muesli-form-parts.swift", reason: "chromeless hit area on a custom control that draws its own chrome"),
-        AllowlistEntry(rule: "plain", file: "design-system/molecules/muesli-person-card.swift", reason: "chromeless hit area on the person card trigger that draws its own ring"),
+        AllowlistEntry(rule: "plain", file: "design-system/organisms/muesli-person-card.swift", reason: "chromeless hit area on the person card trigger that draws its own ring"),
         AllowlistEntry(rule: "plain", file: "design-system/molecules/muesli-search-bar.swift", reason: "chromeless hit area on the search clear button that draws its own hover glyph"),
         AllowlistEntry(rule: "plain", file: "design-system/molecules/muesli-section-header.swift", reason: "chromeless hit area on the disclosure header that draws its own chevron"),
         AllowlistEntry(rule: "plain", file: "design-system/molecules/muesli-segmented-control.swift", reason: "chromeless hit area on a custom segmented control that draws its own track and indicator"),
-        AllowlistEntry(rule: "plain", file: "design-system/molecules/muesli-side-panel.swift", reason: "chromeless hit area on a custom control that draws its own chrome"),
+        AllowlistEntry(rule: "plain", file: "design-system/organisms/muesli-side-panel.swift", reason: "chromeless hit area on a custom control that draws its own chrome"),
         AllowlistEntry(rule: "plain", file: "design-system/molecules/muesli-toolbar-tabs.swift", reason: "chromeless hit area on a custom control that draws its own chrome"),
         AllowlistEntry(rule: "plain", file: "design-system/organisms/meetings-folder-browser.swift", reason: "chromeless hit area inside a custom table or row cell"),
         AllowlistEntry(rule: "plain", file: "design-system/organisms/muesli-action-panel.swift", reason: "chromeless hit area inside the shared action panel rows and tip"),
@@ -242,8 +242,8 @@ struct DesignSystemConventionTests {
         let baseline = try Self.loadBaseline()
         let counts = try Self.scan(sources)
         for path in [
-            "design-system/atoms/muesli-sort-chip.swift",
-            "design-system/molecules/muesli-date-field.swift",
+            "design-system/organisms/muesli-sort-chip.swift",
+            "design-system/organisms/muesli-date-field.swift",
             "design-system/organisms/muesli-editable-table.swift",
         ] {
             #expect(sources[path] != nil, "\(path) left the scan")

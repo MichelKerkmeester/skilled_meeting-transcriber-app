@@ -25,4 +25,4 @@ Swift: `MuesliDateField(...)` and `MuesliDatePickerModel` in `muesli-date-field.
 
 ## Source
 
-- [`muesli-date-field.swift`](../../../muesli-native/sources/muesli-native-app/design-system/molecules/muesli-date-field.swift)
+- [`muesli-date-field.swift`](../../../muesli-native/sources/muesli-native-app/design-system/organisms/muesli-date-field.swift)

@@ -146,7 +146,7 @@ struct MuesliNotice: View {
             MuesliIcon(.warning, size: MuesliTheme.glyphSmall, weight: .state)
                 .foregroundStyle(ink)
                 .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: rem(2)) {
+            VStack(alignment: .leading, spacing: MuesliTheme.spacing2) {
                 if let title {
                     Text(title)
                         .font(MuesliTheme.captionMedium())

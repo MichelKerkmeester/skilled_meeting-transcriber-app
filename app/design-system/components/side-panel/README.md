@@ -26,4 +26,4 @@ Swift: `MuesliSidePanel(title:closeLabel:docks:onClose:content:footer:)` in `mue
 
 ## Source
 
-- [`muesli-side-panel.swift`](../../../muesli-native/sources/muesli-native-app/design-system/molecules/muesli-side-panel.swift)
+- [`muesli-side-panel.swift`](../../../muesli-native/sources/muesli-native-app/design-system/organisms/muesli-side-panel.swift)

@@ -52,10 +52,10 @@ The status item no longer owns an `NSMenu`. `StatusBarController` opens the Menu
 | `muesli-native/sources/muesli-native-app/design-system/organisms/muesli-menu-panel.swift` | Shared | line 1249: MuesliPopUpButton is the closed pop-up control showing its current value |
 | `muesli-native/sources/muesli-native-app/design-system/organisms/muesli-action-panel.swift` | Shared | line 9: MuesliActionMark and MuesliActionGroupKind extend the row and section model |
 | `muesli-native/sources/muesli-native-app/design-system/organisms/muesli-action-panel.swift` | Shared | line 356: MuesliActionPanel draws the panel with back row, mark column and value text |
-| `muesli-native/sources/muesli-native-app/design-system/molecules/muesli-date-field.swift` | Shared | line 25: MuesliCalendarLogic holds the locale calendar, grid and typed date rules |
-| `muesli-native/sources/muesli-native-app/design-system/molecules/muesli-date-field.swift` | Shared | line 168: MuesliDatePickerModel holds the open calendar state |
-| `muesli-native/sources/muesli-native-app/design-system/molecules/muesli-date-field.swift` | Shared | line 266: MuesliCalendarPanelView draws the month grid and date entry |
-| `muesli-native/sources/muesli-native-app/design-system/molecules/muesli-date-field.swift` | Shared | line 526: MuesliDateField is the closed date field with calendar button |
+| `muesli-native/sources/muesli-native-app/design-system/organisms/muesli-date-field.swift` | Shared | line 25: MuesliCalendarLogic holds the locale calendar, grid and typed date rules |
+| `muesli-native/sources/muesli-native-app/design-system/organisms/muesli-date-field.swift` | Shared | line 168: MuesliDatePickerModel holds the open calendar state |
+| `muesli-native/sources/muesli-native-app/design-system/organisms/muesli-date-field.swift` | Shared | line 266: MuesliCalendarPanelView draws the month grid and date entry |
+| `muesli-native/sources/muesli-native-app/design-system/organisms/muesli-date-field.swift` | Shared | line 526: MuesliDateField is the closed date field with calendar button |
 | `muesli-native/sources/muesli-native-app/muesli-custom-panel.swift` | Shared | line 15: MuesliFloatingPanelSurface draws the Menu panel surface around custom content |
 | `muesli-native/sources/muesli-native-app/muesli-folder-sections.swift` | Shared | line 12: MuesliFolderSections builds one folder list for every folder picker |
 | `muesli-native/sources/muesli-native-app/status-panel-menu.swift` | Handler | line 34: StatusPanelMenu orders the status panel root and pages |

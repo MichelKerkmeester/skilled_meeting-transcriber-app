@@ -62,7 +62,7 @@ Inter is the app-wide family. Headings stay at medium weight and let size do the
 
 ### Spacing, radii and lengths
 
-- Spacing scale: 4, 6, 8, 12, 16, 20, 24, 32.
+- Spacing scale: 2 for stacked lines inside a control, then 4, 6, 8, 12, 16, 20, 24, 32.
 - Radii: `cornerSmall` 6, `cornerMedium` 8, `cornerLarge` 16, `cornerXL` 20. Wells and fields take 8, raised containers 16, regular buttons 6, transport and capsule controls stay circle or capsule.
 - Control heights: compact 22, regular 28, large 36. Hairline 1. Glyphs: small 14, medium 16, large 20, display 32.
 - Focus ring: a `focusRingWidth` 2 pt `accentText` stroke outside a `focusRingGap` 2 pt dark gap on every focusable control and selected plate, on base and raised surfaces alike.
@@ -94,7 +94,7 @@ Chart roles are in `MuesliTheme` and `tokens.json`: `chartGrid`, `chartAxisLabel
 ## 4. COMPONENT TIERS AND OWNERSHIP
 
 - **Atom.** A single control primitive with no dependency on a molecule: Button, Icon button, Text button, Badge, Field, Key cap, Switch, Divider, Avatar and their siblings in `design-system/atoms/`.
-- **Molecule.** A small composition of atoms with one purpose: List row, Search bar, Notice, Scope chip, Section header, Setting control, Pane header, Search highlight and their siblings in `design-system/molecules/`. A molecule may use atoms and never an organism.
+- **Molecule.** A small composition of atoms with one purpose: List row, Search bar, Notice, Scope chip, Section header, Segmented control, Pane header, Search highlight and their siblings in `design-system/molecules/`. A molecule may use atoms and never an organism.
 - **Organism.** A composed surface an app page places: Action bar, Action panel, Card, Player controls, List screen and their siblings in `design-system/organisms/`. An organism may use molecules and atoms. Dependencies never run upward.
 
 The manifest `components.json` lists every shared component with its tier, Swift type, source file, variant axes, slots, parts, behaviour model, README anchor, HTML anchor, component folder page and dedicated gallery. Tier 1 means one configurable component whose enums are its variants. Tier 2 means a tested behaviour model plus a data-driven Root with named slots. The numeric tier never replaces the actual atom, molecule or organism folder. The extended catalog classifies each component by its real folder and dependencies.

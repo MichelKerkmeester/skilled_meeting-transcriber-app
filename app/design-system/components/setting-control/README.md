@@ -26,4 +26,4 @@ Swift: `MuesliSettingControl(controller:id:)` in `muesli-setting-control.swift`.
 
 ## Source
 
-- [`muesli-setting-control.swift`](../../../muesli-native/sources/muesli-native-app/design-system/molecules/muesli-setting-control.swift)
+- [`muesli-setting-control.swift`](../../../muesli-native/sources/muesli-native-app/design-system/organisms/muesli-setting-control.swift)

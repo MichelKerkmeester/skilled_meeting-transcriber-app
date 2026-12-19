@@ -95,6 +95,7 @@ struct MuesliMetrics: Equatable {
     var editorColumnMaxWidth: CGFloat { rem(760) }
     var pageMaxWidth: CGFloat { rem(960) }
     var pageWideMaxWidth: CGFloat { rem(1240) }
+    var spacing2: CGFloat { rem(2) }
     var spacing4: CGFloat { rem(4) }
     var spacing6: CGFloat { rem(6) }
     var spacing8: CGFloat { rem(8) }
@@ -489,6 +490,7 @@ enum MuesliTheme {
     /// with the app name in the sidebar.
     static var pageTop: CGFloat { metrics.pageTop }
 
+    static var spacing2: CGFloat { metrics.spacing2 }
     static var spacing4: CGFloat { metrics.spacing4 }
     static var spacing6: CGFloat { metrics.spacing6 }
     static var spacing8: CGFloat { metrics.spacing8 }

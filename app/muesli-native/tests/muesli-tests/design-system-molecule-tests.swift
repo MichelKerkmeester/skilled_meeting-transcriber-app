@@ -7,7 +7,7 @@ import Testing
 @testable import MuesliNativeApp
 
 /// The molecule layer contract: one shared pane header, notice, row, section header, search bar,
-/// scope chip, menu label, empty state and settings row, each in the molecules folder with a page.
+/// scope chip, menu label and empty state, each in the molecules folder with a page.
 @Suite("Design system molecules")
 struct DesignSystemMoleculeTests {
     static var repoApp: URL {
@@ -28,7 +28,7 @@ struct DesignSystemMoleculeTests {
         for name in [
             "muesli-list-row.swift", "muesli-section-header.swift", "muesli-pane-header.swift",
             "muesli-search-bar.swift", "muesli-scope-chip.swift", "muesli-menu-label.swift",
-            "muesli-notice.swift", "muesli-empty-state.swift", "muesli-setting-row.swift",
+            "muesli-notice.swift", "muesli-empty-state.swift",
         ] {
             #expect(FileManager.default.fileExists(atPath: folder.appendingPathComponent(name).path), "\(name)")
         }

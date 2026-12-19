@@ -96,6 +96,19 @@ struct DesignSystemCatalogTests {
         return result
     }
 
+    /// Every Swift source in the design-system tier folders, keyed by its design-system path.
+    static func tierSources() throws -> [String: String] {
+        var result: [String: String] = [:]
+        let root = repo.appendingPathComponent("muesli-native/sources/muesli-native-app")
+        for tier in Tier.allCases {
+            let folder = root.appendingPathComponent("design-system/\(tier.rawValue)")
+            for name in (try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? [] where name.hasSuffix(".swift") {
+                result["design-system/\(tier.rawValue)/\(name)"] = (try? String(contentsOf: folder.appendingPathComponent(name), encoding: .utf8)) ?? ""
+            }
+        }
+        return result
+    }
+
     /// Types from other tiers that one source mentions in code, read with comment-only lines
     /// removed so a doc comment never counts as a dependency.
     static func dependencies(of source: String, ownTier: Tier, typesByTier: [Tier: Set<String>]) -> [Tier: Set<String>] {
@@ -257,17 +270,7 @@ struct DesignSystemCatalogTests {
         for component in manifest.components {
             #expect(Self.actualTier(ofFile: component.file) != nil, "\(component.name) source \(component.file) is outside the design-system tier folders")
         }
-        let sources: [String: String] = {
-            var result: [String: String] = [:]
-            let root = Self.repo.appendingPathComponent("muesli-native/sources/muesli-native-app")
-            for tier in Tier.allCases {
-                let folder = root.appendingPathComponent("design-system/\(tier.rawValue)")
-                for name in (try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? [] where name.hasSuffix(".swift") {
-                    result["design-system/\(tier.rawValue)/\(name)"] = (try? String(contentsOf: folder.appendingPathComponent(name), encoding: .utf8)) ?? ""
-                }
-            }
-            return result
-        }()
+        let sources = try Self.tierSources()
         let types = Self.declaredTypesByTier(sources)
         #expect(!types[.atom, default: []].isEmpty)
         #expect(!types[.molecule, default: []].isEmpty)
@@ -282,6 +285,31 @@ struct DesignSystemCatalogTests {
         ]
         let fixtureTypes = Self.declaredTypesByTier(fixture)
         #expect(Self.dependencies(of: fixture["design-system/atoms/fixture-atom.swift"]!, ownTier: .atom, typesByTier: fixtureTypes)[.molecule] == ["MuesliFixtureMolecule"])
+    }
+
+    @Test("no design-system source depends on a higher tier")
+    func dependenciesStayDownward() throws {
+        let sources = try Self.tierSources()
+        let types = Self.declaredTypesByTier(sources)
+        #expect(!types[.atom, default: []].isEmpty)
+        #expect(!types[.molecule, default: []].isEmpty)
+        #expect(!types[.organism, default: []].isEmpty)
+        for (path, source) in sources.sorted(by: { $0.key < $1.key }) {
+            guard let tier = Self.actualTier(ofFile: path) else { continue }
+            let dependencies = Self.dependencies(of: source, ownTier: tier, typesByTier: types)
+            switch tier {
+            case .atom:
+                #expect(dependencies[.molecule, default: []].isEmpty,
+                        "\(path) atom uses molecule types \(dependencies[.molecule, default: []].sorted())")
+                #expect(dependencies[.organism, default: []].isEmpty,
+                        "\(path) atom uses organism types \(dependencies[.organism, default: []].sorted())")
+            case .molecule:
+                #expect(dependencies[.organism, default: []].isEmpty,
+                        "\(path) molecule uses organism types \(dependencies[.organism, default: []].sorted())")
+            case .organism:
+                break
+            }
+        }
     }
 
     @Test("the catalog rejects escaped, swapped, dangling, orphan, duplicate and missing entries")

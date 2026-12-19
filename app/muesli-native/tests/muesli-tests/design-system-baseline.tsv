@@ -1,6 +1,6 @@
 # Design-system ratchet baseline, refreshed on 2026-12-19 for the rebased component-library lane.
 # rule is one of font, radius, padding, spacing, color, plain or divider, and count is matching lines over the main-window sources and the design-system tier folders.
-# Totals: font 299, radius 68, padding 384, spacing 405, color 103 = 1259 raw literals, plain 80, divider 24.
+# Totals: font 299, radius 68, padding 384, spacing 404, color 103 = 1258 raw literals, plain 80, divider 24.
 # A rule fails when a file's count rises above its row here; a rule with no row starts at zero.
 rule	file	count
 color	activity-feed-view.swift	1
@@ -10,8 +10,8 @@ color	cotypist-setup-guide-controller.swift	6
 color	design-system/atoms/muesli-button-style.swift	5
 color	design-system/atoms/muesli-key-cap.swift	1
 color	design-system/atoms/muesli-switch-style.swift	3
-color	design-system/molecules/muesli-date-field.swift	2
-color	design-system/molecules/muesli-side-panel.swift	1
+color	design-system/organisms/muesli-date-field.swift	2
+color	design-system/organisms/muesli-side-panel.swift	1
 color	design-system/organisms/dashboard-sidebar-overlay.swift	3
 color	design-system/organisms/meetings-folder-browser.swift	1
 color	design-system/organisms/muesli-action-panel.swift	1
@@ -63,8 +63,8 @@ font	chat-skills-manager-view.swift	4
 font	design-system/atoms/muesli-badge.swift	1
 font	design-system/atoms/muesli-icon.swift	1
 font	design-system/atoms/muesli-key-cap.swift	1
-font	design-system/atoms/muesli-sort-chip.swift	1
-font	design-system/molecules/muesli-date-field.swift	5
+font	design-system/organisms/muesli-sort-chip.swift	1
+font	design-system/organisms/muesli-date-field.swift	5
 font	design-system/molecules/muesli-form-parts.swift	2
 font	design-system/molecules/muesli-list-row.swift	1
 font	design-system/molecules/muesli-notice.swift	7
@@ -124,15 +124,15 @@ padding	cotypist-setup-guide-controller.swift	3
 padding	design-system/atoms/muesli-badge.swift	1
 padding	design-system/atoms/muesli-key-cap.swift	1
 padding	design-system/atoms/muesli-screen-control-styles.swift	2
-padding	design-system/atoms/muesli-sort-chip.swift	1
+padding	design-system/organisms/muesli-sort-chip.swift	1
 padding	design-system/atoms/muesli-switch-style.swift	1
-padding	design-system/molecules/muesli-date-field.swift	6
+padding	design-system/organisms/muesli-date-field.swift	6
 padding	design-system/molecules/muesli-form-parts.swift	2
 padding	design-system/molecules/muesli-list-row.swift	1
 padding	design-system/molecules/muesli-notice.swift	6
 padding	design-system/molecules/muesli-scope-chip.swift	3
 padding	design-system/molecules/muesli-section-header.swift	3
-padding	design-system/molecules/muesli-setting-row.swift	1
+padding	design-system/organisms/muesli-setting-row.swift	1
 padding	design-system/molecules/muesli-underline-tabs.swift	1
 padding	design-system/organisms/meetings-folder-browser.swift	16
 padding	design-system/organisms/muesli-action-bar.swift	3
@@ -190,13 +190,13 @@ plain	activity-list-layout.swift	1
 plain	chat-popover-chrome.swift	3
 plain	chat-settings-inspector.swift	1
 plain	claude-logo-shape.swift	1
-plain	design-system/molecules/muesli-date-field.swift	4
+plain	design-system/organisms/muesli-date-field.swift	4
 plain	design-system/molecules/muesli-form-parts.swift	2
-plain	design-system/molecules/muesli-person-card.swift	1
+plain	design-system/organisms/muesli-person-card.swift	1
 plain	design-system/molecules/muesli-search-bar.swift	1
 plain	design-system/molecules/muesli-section-header.swift	1
 plain	design-system/molecules/muesli-segmented-control.swift	1
-plain	design-system/molecules/muesli-side-panel.swift	1
+plain	design-system/organisms/muesli-side-panel.swift	1
 plain	design-system/molecules/muesli-toolbar-tabs.swift	1
 plain	design-system/organisms/meetings-folder-browser.swift	1
 plain	design-system/organisms/muesli-action-panel.swift	3
@@ -232,7 +232,7 @@ plain	transcript-bubble.swift	1
 radius	cotypist-setup-guide-controller.swift	3
 radius	design-system/atoms/muesli-key-cap.swift	3
 radius	design-system/atoms/muesli-screen-control-styles.swift	1
-radius	design-system/molecules/muesli-date-field.swift	2
+radius	design-system/organisms/muesli-date-field.swift	2
 radius	design-system/molecules/muesli-list-row.swift	2
 radius	design-system/molecules/muesli-scope-chip.swift	2
 radius	design-system/organisms/meetings-folder-browser.swift	2
@@ -265,16 +265,16 @@ spacing	chat-popover-chrome.swift	1
 spacing	chat-skills-manager-view.swift	8
 spacing	claude-logo-shape.swift	1
 spacing	cotypist-setup-guide-controller.swift	3
-spacing	design-system/atoms/muesli-sort-chip.swift	1
-spacing	design-system/molecules/muesli-date-field.swift	4
+spacing	design-system/organisms/muesli-sort-chip.swift	1
+spacing	design-system/organisms/muesli-date-field.swift	4
 spacing	design-system/molecules/muesli-form-parts.swift	3
 spacing	design-system/molecules/muesli-list-row.swift	2
-spacing	design-system/molecules/muesli-notice.swift	5
+spacing	design-system/molecules/muesli-notice.swift	4
 spacing	design-system/molecules/muesli-pane-header.swift	1
 spacing	design-system/molecules/muesli-search-bar.swift	2
 spacing	design-system/molecules/muesli-section-header.swift	1
-spacing	design-system/molecules/muesli-setting-control.swift	2
-spacing	design-system/molecules/muesli-setting-row.swift	3
+spacing	design-system/organisms/muesli-setting-control.swift	2
+spacing	design-system/organisms/muesli-setting-row.swift	3
 spacing	design-system/molecules/muesli-slider.swift	2
 spacing	design-system/molecules/muesli-underline-tabs.swift	1
 spacing	design-system/organisms/meetings-folder-browser.swift	8

@@ -188,7 +188,7 @@ struct MuesliButtonChrome: View {
                     }
                     .allowsHitTesting(false)
                 } else if !isStyleEnabled {
-                    shape.strokeBorder(MuesliTheme.listBorder, lineWidth: 1)
+                    shape.strokeBorder(MuesliTheme.listBorder, lineWidth: MuesliTheme.hairline)
                         .allowsHitTesting(false)
                 } else if bordered {
                     shape.strokeBorder(

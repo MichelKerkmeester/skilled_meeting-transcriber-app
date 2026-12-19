@@ -27,4 +27,4 @@ Swift: `MuesliPersonTrigger(link:triggerID:style:)` presents `MuesliPersonCard(n
 
 ## Source
 
-- [`muesli-person-card.swift`](../../../muesli-native/sources/muesli-native-app/design-system/molecules/muesli-person-card.swift)
+- [`muesli-person-card.swift`](../../../muesli-native/sources/muesli-native-app/design-system/organisms/muesli-person-card.swift)

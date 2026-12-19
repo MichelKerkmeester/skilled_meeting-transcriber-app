@@ -26,4 +26,4 @@ Swift: `MuesliAvatarStack(links:meetingID:)` in `muesli-person-card.swift`.
 
 ## Source
 
-- [`muesli-person-card.swift`](../../../muesli-native/sources/muesli-native-app/design-system/molecules/muesli-person-card.swift)
+- [`muesli-person-card.swift`](../../../muesli-native/sources/muesli-native-app/design-system/organisms/muesli-person-card.swift)
