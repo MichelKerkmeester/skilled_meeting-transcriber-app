@@ -30,7 +30,7 @@ contextType: "implementation"
 | **Branch** | `design-005` planning clone from `bb70798c`, build lane starts from the planning commit on the design lane |
 | **Parent Spec** | `../spec.md` |
 | **Parent Packet** | `system/010-app-fork-improvements/115-design-review-wave` |
-| **Phase** | 5 of 11, build order 5 after 004 and before 006, foundation 011 lands first |
+| **Phase** | 5 of 11, builds in parallel from the 011 foundation commit |
 | **Predecessor** | `../004-library-pages/spec.md` |
 | **Successor** | `../006-floating-surfaces/spec.md` |
 | **Design** | Six approved boards, `DESIGN-NOTES.md` and `AUDIT.md` from `/Users/michelkerkmeester/muesli-recovery/builds/audit-sheets/`, approved by the operator picks of 2026-12-19 |
