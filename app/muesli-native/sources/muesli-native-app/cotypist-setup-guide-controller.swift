@@ -103,15 +103,15 @@ private struct CotypistSetupGuideView: View {
     let onClose: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: MuesliTheme.fixed.spacing12) {
             HStack {
                 Text("Turn on Cotypist")
                     .font(MuesliTheme.fixed.font(size: 14, weight: .semibold))
-                    .foregroundStyle(Color.white.opacity(0.94))
+                    .foregroundStyle(MuesliTheme.textPrimary.opacity(0.94))
                 Spacer()
                 Button(action: onClose) {
                     MuesliIcon(.x, size: MuesliTheme.glyphSmall)
-                        .foregroundStyle(Color.white.opacity(0.55))
+                        .foregroundStyle(MuesliTheme.textPrimary.opacity(0.55))
                         .frame(width: 28, height: 28)
                 }
                 .buttonStyle(.muesli(.quiet, shape: .rounded(MuesliTheme.fixed.cornerSmall)))
@@ -124,8 +124,8 @@ private struct CotypistSetupGuideView: View {
             // A macOS quirk: the first time English is chosen, its list of input sources can be empty.
             Text("List empty? Click another language, then English again.")
                 .font(MuesliTheme.fixed.captionMedium())
-                .foregroundStyle(Color.white.opacity(0.55))
-                .padding(.leading, 26)
+                .foregroundStyle(MuesliTheme.textPrimary.opacity(0.55))
+                .padding(.leading, CotypistSetupGuideMetrics.noteLeadingInset)
                 .padding(.top, -6)
                 .fixedSize(horizontal: false, vertical: true)
             step(3, "Choose this, then click **Add**:")
@@ -133,7 +133,7 @@ private struct CotypistSetupGuideView: View {
             PermissionGuideAppRow(appName: model.inputSourceName, appIcon: NSApplication.shared.applicationIconImage)
                 .frame(height: 46)
                 .overlay(
-                    RoundedRectangle(cornerRadius: 10)
+                    RoundedRectangle(cornerRadius: CotypistSetupGuideMetrics.accentOutlineCorner)
                         .stroke(MuesliTheme.accent, style: StrokeStyle(lineWidth: 1.5, dash: [6, 4]))
                 )
 
@@ -143,27 +143,27 @@ private struct CotypistSetupGuideView: View {
                     .foregroundStyle(MuesliTheme.accentText)
                     .fixedSize(horizontal: false, vertical: true)
             } else {
-                HStack(spacing: 6) {
+                HStack(spacing: MuesliTheme.fixed.spacing6) {
                     ProgressView().controlSize(.small)
                     Text("Cotypist turns on as soon as it's added")
                         .font(MuesliTheme.fixed.captionMedium())
-                        .foregroundStyle(Color.white.opacity(0.55))
+                        .foregroundStyle(MuesliTheme.textPrimary.opacity(0.55))
                 }
             }
         }
-        .padding(16)
+        .padding(MuesliTheme.fixed.spacing16)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(MuesliTheme.backgroundRaised.opacity(0.94))
-        .clipShape(RoundedRectangle(cornerRadius: 18))
-        .overlay(RoundedRectangle(cornerRadius: 18).stroke(Color.white.opacity(0.10), lineWidth: 1))
+        .clipShape(RoundedRectangle(cornerRadius: CotypistSetupGuideMetrics.panelCorner))
+        .overlay(RoundedRectangle(cornerRadius: CotypistSetupGuideMetrics.panelCorner).stroke(MuesliTheme.textPrimary.opacity(MuesliTheme.opacitySubtle), lineWidth: 1))
         .shadow(color: .black.opacity(0.18), radius: 12, y: 4)
-        .padding(2)
+        .padding(CotypistSetupGuideMetrics.panelOuterInset)
         // The shared button style reads this to keep its focus ring at actual size.
         .environment(\.muesliZoomExempt, true)
     }
 
     private func step(_ number: Int, _ text: LocalizedStringKey) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 8) {
+        HStack(alignment: .firstTextBaseline, spacing: MuesliTheme.fixed.spacing8) {
             Text("\(number)")
                 .font(MuesliTheme.fixed.font(size: 11, weight: .bold))
                 .foregroundStyle(MuesliTheme.accentText)
@@ -171,8 +171,17 @@ private struct CotypistSetupGuideView: View {
                 .background(Circle().fill(MuesliTheme.accent.opacity(0.18)))
             Text(text)
                 .font(MuesliTheme.fixed.font(size: 12, weight: .medium))
-                .foregroundStyle(Color.white.opacity(0.80))
+                .foregroundStyle(MuesliTheme.textPrimary.opacity(MuesliTheme.opacityHeavy))
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
+}
+
+// MARK: - COTYPIST SETUP GUIDE METRICS
+/// Actual-size lengths for the Cotypist setup guide, which stays fixed under the window zoom.
+private enum CotypistSetupGuideMetrics {
+    static let noteLeadingInset: CGFloat = 26
+    static let accentOutlineCorner: CGFloat = 10
+    static let panelCorner: CGFloat = 18
+    static let panelOuterInset: CGFloat = 2
 }
