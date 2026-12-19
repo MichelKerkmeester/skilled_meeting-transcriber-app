@@ -24,7 +24,7 @@ contextType: "implementation"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1, all 4 Insights boards approved to build on 2026-12-19 |
-| **Status** | Planned: child planned in the design wave on 2026-12-19, build not started |
+| **Status** | Done: closed on 2026-12-19 in the design lane, manual checks in the running app deferred to the operator |
 | **Created** | 2026-12-19 |
 | **Branch** | `design-002` planning clone. Build lane branch pending, starts after 011 lands |
 | **Parent Spec** | `../spec.md` |
