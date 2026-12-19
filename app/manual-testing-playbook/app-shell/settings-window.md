@@ -51,7 +51,7 @@ Preconditions:
 - Step 6: the Models list shows with its own **Search models…** field and the window closes on Command-W.
 - Step 7: the window opens on **Models** again. When an update is waiting, the row carries **Update** and the window opens on **About** or **Models** instead.
 - Step 8: Command-F puts the caret in **Search settings…** and the main window stays behind. The title reads **Search**, **Appearance** shows a count, the other tabs dim, and the page lists **Keep visible when idle** with its switch under **Recording indicator · Appearance**, the word tinted.
-- Step 9: settings rows with **dictation** come first, then a **Shortcuts** group lists matching shortcuts with their keys, and **Shortcuts** shows its count.
+- Step 9: settings rows with **dictation** come first under a named header with the total and the source group path and count, then a **Shortcuts** group lists matching shortcuts with their scope, availability and keys, and **Shortcuts** shows its count. The Meetings page shows the amber summary destination notice above the API key, a **Jump to section** trigger, the bleed threshold as a percent and a **Muted apps** disclosure with its count.
 - Step 10: the first Escape clears the query and the tab's page comes back. The second closes the window.
 - Step 11: the Settings window opens on **Meetings** scrolled to **Meeting summaries**, and the Chat window stays open behind it.
 
