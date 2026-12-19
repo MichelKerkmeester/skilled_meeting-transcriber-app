@@ -53,8 +53,8 @@ The page adapts to the 740 point narrow layout: the period control sits beside O
 | `muesli-native/sources/muesli-core/storage-models.swift` | Shared | line 946: InsightsSnapshot, `InsightsTotals`, `InsightsFirstDictation` and `InsightsRange` define the snapshot |
 | `muesli-native/sources/muesli-native-app/dashboard-root-view.swift` | Handler | line 699: InsightsView renders the screen for the Insights tab and wires the Ask and Open Dictations routes |
 | `muesli-native/sources/muesli-native-app/design-system/molecules/muesli-stat-strip.swift` | Design system | line 58: MuesliStatStrip draws the period cells and the inline All time row |
-| `muesli-native/sources/muesli-native-app/design-system/organisms/muesli-bar-chart.swift` | Design system | line 213: MuesliBarChart and `MuesliBarChartLogic` draw Daily activity |
-| `muesli-native/sources/muesli-native-app/design-system/organisms/muesli-calendar-heatmap.swift` | Design system | line 202: MuesliCalendarHeatmap and `MuesliCalendarHeatmapLogic` draw Dictation streaks |
+| `muesli-native/sources/muesli-native-app/design-system/organisms/muesli-bar-chart.swift` | Design system | line 214: MuesliBarChart and `MuesliBarChartLogic` draw Daily activity |
+| `muesli-native/sources/muesli-native-app/design-system/organisms/muesli-calendar-heatmap.swift` | Design system | line 204: MuesliCalendarHeatmap and `MuesliCalendarHeatmapLogic` draw Dictation streaks |
 
 ### Validation And Tests
 
