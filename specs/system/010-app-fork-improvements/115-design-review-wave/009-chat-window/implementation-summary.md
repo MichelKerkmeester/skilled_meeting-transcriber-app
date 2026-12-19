@@ -43,7 +43,7 @@ _memory:
 <!-- ANCHOR:metadata -->
 ## Status
 
-Done: closed on 2026-12-19 in the design lane at code head 49a3be62fedc265fa2b4e17015aaabaf43548a71, manual checks in the running app deferred to the operator. The fork build, both gate runs, the screenshot render, `scripts/done-check.sh` and the strict validator results are recorded below.
+Done: closed on 2026-12-19 in the design lane, review round 1 fixed at code head 625a707a0b1c66fb22647cb0c88f521314655083, manual checks in the running app deferred to the operator. The fork build, both gate runs, the screenshot render, `scripts/done-check.sh` and the strict validator results are recorded below.
 
 <!-- /ANCHOR:metadata -->
 
@@ -60,7 +60,7 @@ Done: closed on 2026-12-19 in the design lane at code head 49a3be62fedc265fa2b4e
 - Slash search: `app/muesli-native/sources/muesli-native-app/meeting-chat-view.swift:919` builds a real `MuesliActionPanel` with the Insert skill header, Keep /sum and Esc, ranked rows using the shared highlight, the fixed footer actions and suppressed Send. `app/muesli-native/sources/muesli-native-app/chat-skills-menu.swift:126` ranks title prefixes first, `:221` suppresses Send while the query is active, and `meeting-chat-view.swift:1014` inserts the choice for review while Escape retains the literal draft.
 - Manage skills: `app/muesli-native/sources/muesli-native-app/chat-skills-manager-view.swift:70` lays out the 760 by 600 sheet, the 260 point In menu list at line 136, the detail pane at line 209, the taller instructions box and scroll cue, Duplicate to edit beside the editing rule and the focus restore. `app/muesli-native/sources/muesli-native-app/chat-skills-menu.swift:53` returns the exact approved hidden explanation sentence for Hiring, keeping hidden skills searchable with the Hidden badge.
 - Terminal and private mode: `app/muesli-native/sources/muesli-native-app/agent-terminal-screen.swift:157` draws the provider-led notice, folder card, separate library link card at line 272 and separate Start shell at line 440. `app/muesli-native/sources/muesli-native-app/agent-terminal-start-policy.swift:66` owns the notice lead and detail, the Start caption at line 94 and the private-mode title and detail at lines 87 to 92. `agent-terminal-screen.swift:71` announces the private-mode change and the face policy removes setup controls from the tab order.
-- Model picker and markdown answers: `app/muesli-native/sources/muesli-native-app/chat-model-picker.swift:39` defines the verb labels and pinned current model header at line 131, and `meeting-chat-view.swift:246` opens the picker on the current row with trailing capability badges. `app/ai-elements-swift/sources/ai-elements-swift/ai-response.swift:9` adds `AIMarkdownHeadingSpacing`, underline links at line 42, inline code at line 45 and the read-only task mark at line 160. `app/muesli-native/sources/muesli-native-app/meeting-chat-response-view.swift:29` owns the selection-aware Copy text.
+- Model picker and markdown answers: `app/muesli-native/sources/muesli-native-app/chat-model-picker.swift:39` defines the verb labels and pinned current model header at line 131, and `meeting-chat-view.swift:246` opens the picker on the current row with trailing capability badges. `app/ai-elements-swift/sources/ai-elements-swift/ai-response.swift:9` adds `AIMarkdownHeadingSpacing`, underline links at line 42, inline code at line 45 and the read-only task mark at line 160. The answer Copy action at `app/muesli-native/sources/muesli-native-app/meeting-chat-view.swift:1318` copies the whole answer text from the button and reads no other editor's selection.
 
 ### Shared search highlight and tokens
 
@@ -79,7 +79,13 @@ Done: closed on 2026-12-19 in the design lane at code head 49a3be62fedc265fa2b4e
 - `app/muesli-native/tests/muesli-tests/chat-settings-and-model-selector-tests.swift:417` covers the scope placement, overlay at 720 points at line 439, live scope labels at line 459, distinct Provider default at line 487 and the model picker at lines 507 and 528.
 - `app/muesli-native/tests/muesli-tests/chat-skills-menu-tests.swift:279` covers slash ranking, suppressed Send at line 296, shared highlight at line 317, hidden skill search and exact hidden sentence at line 332, shorter tip focus at line 352 and manager keyboard targets at line 370.
 - `app/muesli-native/tests/muesli-tests/agent-terminal-guardrail-tests.swift:124` covers the library link row, Start copy at line 139, path truncation and accessible Change names at line 154, private mode lead and announcement at line 176 and ending a running shell at line 195.
-- New `app/muesli-native/tests/muesli-tests/chat-markdown-answer-tests.swift:30` covers link focus and read-only tasks at line 32, heading spacing at line 66, 420 point wrapping at line 81 and selection copy at line 103. `scripts/fork.sh` registers `ChatAnswerMarkdownTests` in `TEST_FILTERS`.
+- New `app/muesli-native/tests/muesli-tests/chat-markdown-answer-tests.swift:30` covers link focus and read-only tasks at line 32, heading spacing at line 66, 420 point wrapping at line 81 and answer Copy through Actions and the keyboard at line 103. `scripts/fork.sh` registers `ChatAnswerMarkdownTests` in `TEST_FILTERS`.
+
+### Review round 1 fix
+
+- `MeetingChatCopyButton` in `app/muesli-native/sources/muesli-native-app/meeting-chat-view.swift:1695` copies its own answer text through `NSPasteboard.general.setString(text, forType: .string)` at line 1703. The selection-aware branch and `MeetingChatAnswerSelection` are deleted, so a selection in the composer or the settings instructions editor can no longer reach the answer's Copy action.
+- `markdownSelectionExposesCopy` in `app/muesli-native/tests/muesli-tests/chat-markdown-answer-tests.swift:103` pins the answer Copy button and its whole-answer pasteboard write without a first-responder read, with the hover action strip still exposing Copy through focus and Actions.
+- The 27 affected screen and component renders were re-taken at the fix head `625a707a0b1c66fb22647cb0c88f521314655083` and remain pixel for pixel identical, with the screen and component index Head lines and the six 009 board ledger rows bound to the fix head.
 
 <!-- /ANCHOR:what-built -->
 
@@ -110,7 +116,7 @@ Done: closed on 2026-12-19 in the design lane at code head 49a3be62fedc265fa2b4e
 | REQ-018 | `chat-model-picker.swift:58`, `:75`, `:95`, `:131`, `chat-settings-and-model-selector-tests.swift:528` | Capability badges trailing aligned, focused chevron preserved, footer legend, empty filter and Escape return |
 | REQ-019 | `chat-settings-inspector.swift:54`, `:237`, `chat-popover-metrics.swift:246`, `:255`, `chat-model-catalog.swift:260`, `chat-settings-and-model-selector-tests.swift:459` | This chat live badge, Use for new chats audience, immediate apply and exact persisted default values tested |
 | REQ-020 | `muesli-side-panel.swift:34`, `meeting-chat-view.swift:287`, `chat-popover-metrics.swift:122`, `chat-settings-and-model-selector-tests.swift:439` | Light scrim, outside click, Escape, Tab containment and independent docked panes |
-| REQ-021 | `ai-response.swift:42`, `:45`, `meeting-chat-response-view.swift:75`, `chat-markdown-answer-tests.swift:32` | Links underlined with focus treatment, inline code monospaced |
+| REQ-021 | `ai-response.swift:42`, `:45`, `meeting-chat-response-view.swift:61`, `chat-markdown-answer-tests.swift:32` | Links underlined with focus treatment, inline code monospaced |
 | REQ-022 | `chat-skills-menu.swift:26`, `:27`, `:251`, `meeting-chat-view.swift:543`, `:919`, `chat-skills-menu-tests.swift:352` | Shorter tip, preview only for inputs, untruncated description and fixed Manage footer |
 | REQ-023 | `chat-skills-menu.swift:126`, `:146`, `muesli-action-panel.swift:66`, `:580`, `meeting-chat-view.swift:922`, `chat-skills-menu-tests.swift:279`, `:317` | Prefix-first ranking, shared highlight terms, whole rows and independent scroll |
 | REQ-024 | `chat-skills-manager-view.swift:118`, `:136`, `:318`, `chat-skills-menu.swift:66`, `:71`, `chat-skills-menu-tests.swift:370` | Simplified header, In menu label, visibility sentence and editing rule beside Duplicate |
@@ -118,7 +124,7 @@ Done: closed on 2026-12-19 in the design lane at code head 49a3be62fedc265fa2b4e
 | REQ-026 | `agent-terminal-start-policy.swift:66`, `:71`, `:94`, `agent-terminal-screen.swift:440`, `:511`, `agent-terminal-guardrail-tests.swift:73`, `:139` | Provider-led notice, permission uncertainty, no literal backticks, Start caption says what launches |
 | REQ-027 | `agent-terminal-start-policy.swift:77`, `:85`, `:87`, `:92`, `agent-terminal-screen.swift:547`, `agent-terminal-guardrail-tests.swift:176` | Private mode lead, unavailable reason and settings path, no automatic turn-off |
 | REQ-028 | `chat-popover-metrics.swift:127`, `:226`, `:228`, `meeting-chat-view.swift:735`, `chat-popover-layout-tests.swift:320` | Empty glyph drops before 44 point composer shrinks, one shortcut description |
-| REQ-029 | `meeting-chat-response-view.swift:29`, `:35`, `meeting-chat-view.swift:1331`, `chat-popover-metrics.swift:66`, `chat-markdown-answer-tests.swift:103` | Tightened answer gaps, selection Copy through Actions and keyboard |
+| REQ-029 | `meeting-chat-view.swift:1318`, `:1695`, `chat-popover-metrics.swift:66`, `chat-markdown-answer-tests.swift:103` | Tightened answer gaps, whole-answer Copy through Actions and keyboard |
 | REQ-030 | `meeting-chat-view.swift:1754`, `chat-popover-chrome.swift:243`, `:347`, `chat-popover-layout-tests.swift:332` | First tokens, cancellation, retry and Reduce Motion tested, status readable outside fade |
 | REQ-031 | `chat-settings-inspector.swift:154`, `:176`, `muesli-segmented-control.swift:63`, `muesli-stepped-slider.swift:8`, `chat-model-catalog.swift:37`, `chat-settings-and-model-selector-tests.swift:487` | Provider default real unset state, slider only under Custom, Thinking visibility follows model support |
 | REQ-032 | `ai-response.swift:9`, `:113`, `:130`, `chat-markdown-answer-tests.swift:66`, `:81` | Heading spacing hierarchy, all six levels, wrappable code and tables at 420 points |
@@ -150,12 +156,12 @@ Done: closed on 2026-12-19 in the design lane at code head 49a3be62fedc265fa2b4e
 <!-- ANCHOR:verification -->
 ## Verification evidence
 
-- Build: `scratch/build.log` carries `head=49a3be62fedc265fa2b4e17015aaabaf43548a71`, the fork ok line naming signature, `com.muesli.app`, no update feed, LocalVQE, fork settings, fork markers and Shortcuts metadata, and `build exit=0`.
-- Gate runs: `scratch/gate1.log` and `scratch/gate2.log` each carry `head=49a3be62fedc265fa2b4e17015aaabaf43548a71`, `gate exit=0`, zero failures and equal counts of `Test run with 3267 tests in 300 suites passed`, at or above the 3240 test floor captured in `scratch/baseline.txt`. No `recorded an issue` line appears.
-- Renders: `scratch/render.log` carries `head=49a3be62fedc265fa2b4e17015aaabaf43548a71`, `SCREENSHOT-RENDER wrote 27 pictures`, the render test passed, `render exit=0` and no recorded issue. `scratch/render-manifest.tsv` lists the 27 refreshed screen and component states. `check_set.py app/assets/screenshots` prints `pngs=271 linked=271 missing_links=0 unlinked=0`, `contact_sheet_images=271 contact_sheet_missing=0`, `blank=0` and `RESULT: PASS`.
+- Build: `scratch/build.log` carries `head=625a707a0b1c66fb22647cb0c88f521314655083`, the fork ok line naming signature, `com.muesli.app`, no update feed, LocalVQE, fork settings, fork markers and Shortcuts metadata, and `build exit=0`.
+- Gate runs: `scratch/gate1.log` and `scratch/gate2.log` each carry `head=625a707a0b1c66fb22647cb0c88f521314655083`, `gate exit=0`, zero failures and equal counts of `Test run with 3267 tests in 300 suites passed`, at or above the 3240 test floor captured in `scratch/baseline.txt`. No `recorded an issue` line appears.
+- Renders: `scratch/render.log` carries `head=625a707a0b1c66fb22647cb0c88f521314655083`, `SCREENSHOT-RENDER wrote 27 pictures`, the render test passed, `render exit=0` and no recorded issue. `scratch/render-manifest.tsv` lists the 27 refreshed screen and component states, with the pictures pixel for pixel identical to the previous head. `check_set.py app/assets/screenshots` prints `pngs=271 linked=271 missing_links=0 unlinked=0`, `contact_sheet_images=271 contact_sheet_missing=0`, `blank=0` and `RESULT: PASS`.
 - Checkers: catalog `entries=280 anchors=1114 violations=1` with the known agent-terminal sidebar row as the only baseline finding, playbook `scenarios=280 entries=280 violations=0`, convention `files=1181 skipped=12 violations=0`, README images `readme_images=15 missing=0 unlisted=0 moving=0 stale=0` and `RESULT: PASS`.
 - Board check: `scratch/board-check.md` has the six rows for Draft, Docked, Overlay, Slash, Manager and Terminal with the approved source, re-rendered picture, viewport and side-by-side Pass decision.
-- Board ledger: `../board-ledger.json` has six complete 009 rows for Draft, Docked, Overlay, Slash, Manager and Terminal with source and render SHA-256 hashes, exact viewports, bound code SHA `49a3be62fedc265fa2b4e17015aaabaf43548a71`, Pass side-by-side decisions and fixes covering REQ-001 to REQ-036, preserving the four 011 rows.
+- Board ledger: `../board-ledger.json` has six complete 009 rows for Draft, Docked, Overlay, Slash, Manager and Terminal with source and render SHA-256 hashes, exact viewports, bound code SHA `625a707a0b1c66fb22647cb0c88f521314655083`, Pass side-by-side decisions and fixes covering REQ-001 to REQ-036, preserving the four 011 rows.
 - Done-check: `scratch/done-check.log` reports OK for all automated legs 1 to 10. The only FAIL lines are the ten unchecked operator Manual and VoiceOver rows in `scratch/manual.md`.
 - Validator: `scratch/validate.log` prints `RESULT: PASSED` for `validate.sh <packet> --strict --no-recursive`.
 
@@ -188,7 +194,7 @@ The manual and VoiceOver rows are listed unchecked in `scratch/manual.md`. They 
 ## Integrator requests
 
 - Merge the six 009 rows in `specs/system/010-app-fork-improvements/115-design-review-wave/board-ledger.json` with the other children's rows without dropping them.
-- Update the parent 115 phase map row for `009-chat-window` from Planned to Done at code head `49a3be62fedc265fa2b4e17015aaabaf43548a71` once the wave lands.
+- Update the parent 115 phase map row for `009-chat-window` from Planned to Done at code head `625a707a0b1c66fb22647cb0c88f521314655083` once the wave lands.
 - Keep the design-system `MuesliListRow` title weight, `MuesliActionPanel` fixed header and footer slots, `MuesliSidePanel` badge and key cap slots, and the segmented control and stepped slider unset state when later children rebase on 009.
 - The shared 011 highlight uses its background tint in the chat slash list where the audit board drew an underline. Later children adopting the shared highlight should keep the background tint for consistency.
 

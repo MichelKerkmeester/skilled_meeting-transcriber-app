@@ -25,7 +25,7 @@ contextType: "implementation"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1, operator approved all 60 design review boards to build on 2026-12-19 |
-| **Status** | Done: closed on 2026-12-19 in the design lane at code head 49a3be62fedc265fa2b4e17015aaabaf43548a71, manual checks in the running app deferred to the operator |
+| **Status** | Done: closed on 2026-12-19 in the design lane, review round 1 fixed at code head 625a707a0b1c66fb22647cb0c88f521314655083, manual checks in the running app deferred to the operator |
 | **Created** | 2026-12-19 |
 | **Branch** | `bd-009`, forked from the landed 011 foundation at `c15b6179ad05baff023bf8b5a7064246c2f98e87` |
 | **Parent Spec** | `../spec.md` |
