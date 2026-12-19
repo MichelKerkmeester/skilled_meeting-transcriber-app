@@ -92,13 +92,15 @@ enum MuesliCalendarHeatmapLogic {
         return (pages, defaultIndex)
     }
 
-    /// The sequential level from zero (empty neutral) to four (peak). Positive counts spread on a
-    /// log scale so a single busy day never flattens the rest to the lowest step.
+    /// The sequential level from zero (empty neutral) to four (peak). The word bands follow the
+    /// approved boards: quiet days under 400 words take the first step, 400 to 699 the second,
+    /// 700 to 949 the third and 950 or more the peak.
     static func levelIndex(value: Int, maximum: Int) -> Int {
         guard value > 0 else { return 0 }
-        let top = max(1, maximum)
-        let ratio = log(Double(value) + 1) / log(Double(top) + 1)
-        return min(4, max(1, Int(ceil(ratio * 4))))
+        if value < 400 { return 1 }
+        if value < 700 { return 2 }
+        if value < 950 { return 3 }
+        return 4
     }
 
     /// The five-step sequential role for a level index.

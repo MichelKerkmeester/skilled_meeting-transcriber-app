@@ -187,6 +187,7 @@ enum MuesliBarChartMetrics {
     static var xLabelArea: CGFloat { rem(24) }
     static var axisLabelSize: CGFloat { MuesliChartMetrics.axisLabelSize }
     static var axisLabelGap: CGFloat { MuesliChartMetrics.axisLabelGap }
+    static var axisLabelWidth: CGFloat { rem(34) }
     static var cornerRadius: CGFloat { MuesliChartMetrics.barCornerRadius }
     static var zeroHeight: CGFloat { MuesliChartMetrics.zeroBarHeight }
     static var dashOn: CGFloat { MuesliChartMetrics.gridDashOn }
@@ -316,8 +317,9 @@ struct MuesliBarChart: View {
                     .monospacedDigit()
                     .foregroundStyle(MuesliTheme.chartAxisLabel)
                     .contentTransition(.numericText())
-                    .frame(width: MuesliBarChartMetrics.plotLeading - MuesliBarChartMetrics.axisLabelGap, alignment: .trailing)
-                    .position(x: (MuesliBarChartMetrics.plotLeading - MuesliBarChartMetrics.axisLabelGap) / 2, y: y)
+                    .fixedSize()
+                    .frame(width: MuesliBarChartMetrics.axisLabelWidth, alignment: .trailing)
+                    .position(x: MuesliBarChartMetrics.axisLabelWidth / 2, y: y)
                     .accessibilityHidden(true)
             }
         }

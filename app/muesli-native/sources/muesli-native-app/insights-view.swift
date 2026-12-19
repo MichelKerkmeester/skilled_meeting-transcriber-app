@@ -797,7 +797,7 @@ struct InsightsView: View {
                         .font(MuesliTheme.font(size: InsightsPageMetrics.panelTitleSize, weight: .semibold))
                         .foregroundStyle(MuesliTheme.textPrimary)
                     Spacer()
-                    if !rows.isEmpty {
+                    if !rows.isEmpty, !InsightsPageLogic.isFirstDictation(data) {
                         Text(InsightsPageLogic.sessionCaption(data.selected.dictationSessions))
                             .font(MuesliTheme.font(size: InsightsPageMetrics.captionSize, weight: .medium))
                             .foregroundStyle(MuesliTheme.textSecondary)

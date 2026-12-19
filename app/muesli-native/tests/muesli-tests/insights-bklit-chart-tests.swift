@@ -257,8 +257,11 @@ struct InsightsBklitChartTests {
         #expect(MuesliCalendarHeatmapLogic.weekdayLabels == ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"])
 
         #expect(MuesliCalendarHeatmapLogic.levelIndex(value: 0, maximum: 1320) == 0)
+        #expect(MuesliCalendarHeatmapLogic.levelIndex(value: 500, maximum: 1320) == 2)
+        #expect(MuesliCalendarHeatmapLogic.levelIndex(value: 800, maximum: 1320) == 3)
+        #expect(MuesliCalendarHeatmapLogic.levelIndex(value: 24, maximum: 24) == 1)
         #expect(MuesliCalendarHeatmapLogic.levelIndex(value: 1320, maximum: 1320) == 4)
-        #expect(MuesliCalendarHeatmapLogic.levelIndex(value: 20, maximum: 1320) == 2)
+        #expect(MuesliCalendarHeatmapLogic.levelIndex(value: 20, maximum: 1320) == 1)
         #expect(MuesliCalendarHeatmapLogic.color(level: 0) == MuesliTheme.chartSequential1)
         #expect(MuesliCalendarHeatmapLogic.color(level: 4) == MuesliTheme.chartSequential5)
         #expect(MuesliCalendarHeatmapLogic.ink(level: 0) == MuesliTheme.textTertiary)
