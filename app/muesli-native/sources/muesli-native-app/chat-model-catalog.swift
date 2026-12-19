@@ -254,6 +254,17 @@ enum ChatRequestOverlay {
         return config
     }
 
+    /// The settings that persist to new chats when the chat inspector saves its current values:
+    /// the effective instructions, search switch and creativity, plus the model in force. Meeting
+    /// summaries keep their own model in Settings, so the model is pinned to the current chat's.
+    static func defaultForNewChats(session: MeetingChatSettings?, chatDefault: MeetingChatSettings?,
+                                   provider: MeetingSummaryBackendOption, model: String) -> MeetingChatSettings {
+        var next = effective(session: session, chatDefault: chatDefault)
+        next.backend = provider.backend
+        next.model = model
+        return next
+    }
+
     /// The model part of a selection, kept apart from the rest so picking a model in a chat
     /// never clears that chat's instructions or creativity.
     static func choosing(_ choice: ChatModelChoice, in settings: MeetingChatSettings?) -> MeetingChatSettings {
@@ -286,7 +297,7 @@ enum ChatRequestOverlay {
 // MARK: - 5. SETTINGS ROW
 /// The Settings row that names the chat default, under the meeting summary backend.
 enum ChatDefaultSettingsCopy {
-    static let description = "New chats start with this model. Change it from a chat: Command-Return in the model picker, or Save as chat default. Meeting summaries keep the backend above."
+    static let description = "New chats start with this model. Change it from a chat: Command-Return in the model picker, or Use for new chats. Meeting summaries keep the backend above."
     static let resetLabel = "Use summary model"
     static let sameAsSummaries = "Same as meeting summaries"
 

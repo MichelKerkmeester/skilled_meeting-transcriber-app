@@ -114,9 +114,11 @@ struct ChatPopoverLayoutTests {
         #expect(newChat == nil)
     }
 
-    @Test("plus menu holds every action and the placeholder names @ and /")
+    @Test("plus menu holds every action and the composer asks a question")
     func plusMenuAndPlaceholder() {
-        #expect(ChatPopoverCopy.placeholder == "Ask about your meetings, @ a meeting, / for skills…")
+        #expect(ChatPopoverCopy.placeholder == "Ask a question…")
+        #expect(ChatPopoverCopy.emptyChatsTitle == "What would you like to know?")
+        #expect(ChatPopoverCopy.emptyChatsDetail == "Use @ to add a meeting or / to choose a skill.")
         #expect(ChatPopoverCopy.plusMenuTitles == ["Attach files…", "Choose meetings…", "@ Attach a meeting…", "Prepare a question…", "Skills…"])
         let view = (try? ChatPopoverTestSources.source("meeting-chat-view.swift")) ?? ""
         for title in ChatPopoverCopy.plusMenuTitles {
@@ -217,7 +219,126 @@ struct ChatPopoverLayoutTests {
         #expect(ChatPopoverCopy.stopLabel == "Stop answer, Escape")
         #expect(!ChatPopoverCopy.sendLabel.contains("⌘"))
         #expect(ChatPopoverCopy.sendHelp.contains("⌘↵"))
-        #expect(ChatPopoverCopy.sendHelp.contains("Return starts a new line"))
+        #expect(ChatPopoverCopy.sendHelp.contains("↵"))
+        #expect(ChatPopoverCopy.composerHint == ChatPopoverCopy.sendKeyDescription)
+        #expect(ChatPopoverCopy.sendHelp.contains(ChatPopoverCopy.sendKeyDescription))
+    }
+
+    @Test("a fresh draft clears the history selection and deleting the active chat returns to a clean draft")
+    @MainActor
+    func draftClearsHistorySelection() async throws {
+        let now = Date(timeIntervalSince1970: 1_760_000_000)
+        let session = MeetingChatSession(id: UUID(), title: "Quarterly planning follow-ups", scope: .init(),
+                                         createdAt: now, updatedAt: now, contextStartOrdinal: 0)
+        let item = ChatIndexLogic.itemID(session.id)
+        #expect(ChatIndexLogic.effectiveSelection(nil, order: [item]) == nil)
+        #expect(ChatIndexLogic.effectiveSelection("chat:gone", order: [item]) == nil)
+        #expect(ChatIndexLogic.effectiveSelection(item, order: [item]) == item)
+        let chrome = try ChatPopoverTestSources.source("chat-popover-chrome.swift")
+        #expect(chrome.contains("coordinator.selectedSessionID.map(ChatIndexLogic.itemID)"))
+        #expect(chrome.contains(".onChange(of: coordinator.selectedSessionID)"))
+        #expect(chrome.contains("index.selection = id.map(ChatIndexLogic.itemID)"))
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent("chat-draft-\(UUID())")
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let db = directory.appendingPathComponent("test.db")
+        try DictationStore(databaseURL: db).migrateIfNeeded()
+        let chats = MeetingChatStore(databaseURL: db)
+        let saved = try chats.createSession(scope: .init(selection: .meetings([])), title: "Saved chat")
+        let coordinator = MeetingChatCoordinator(databaseURL: db)
+        coordinator.selectChat(id: saved.id)
+        #expect(coordinator.selectedSessionID == saved.id)
+        coordinator.startDraft()
+        #expect(coordinator.selectedSessionID == nil)
+        coordinator.selectChat(id: saved.id)
+        await coordinator.deleteChat(id: saved.id)
+        #expect(coordinator.selectedSessionID == nil)
+    }
+
+    @Test("history rows put message count and time on a secondary line under the title")
+    func historyMetaSitsBelowTitle() {
+        let date = Date(timeIntervalSince1970: 1_760_000_000)
+        let line = ChatIndexLogic.metaLine(messages: 2, updatedAt: date, pending: nil,
+                                           now: date, locale: Locale(identifier: "en_150"),
+                                           timeZone: TimeZone(identifier: "Europe/Amsterdam")!)
+        #expect(line.hasPrefix("2 messages · "))
+        #expect(line.count == "2 messages · 09:33".count || line.contains(":"))
+        #expect(!line.contains("Oct") && !line.contains("October"))
+        let row = try? ChatPopoverTestSources.source("design-system/molecules/muesli-list-row.swift")
+        #expect(row?.contains("metaLine") == true)
+        #expect(row?.contains("MuesliTheme.font(size: 11)") == true)
+        let chrome = try? ChatPopoverTestSources.source("chat-popover-chrome.swift")
+        #expect(chrome?.contains("metaLine: ChatIndexLogic.metaLine") == true)
+        #expect(chrome?.contains("accessories: ChatIndexLogic.accessories") == false)
+    }
+
+    @Test("an empty library and a search with no matches show different copy")
+    func historyEmptyLibraryDiffersFromNoMatch() {
+        #expect(ChatPopoverCopy.sidebarEmptyLine == "No chats yet")
+        #expect(ChatPopoverCopy.noMatchTitle == "No matching chats")
+        #expect(ChatPopoverCopy.noMatchDetail == "Try another search")
+        #expect(ChatPopoverCopy.emptyChatsTitle == "What would you like to know?")
+        #expect(!ChatPopoverCopy.sidebarEmptyLine.contains("What would"))
+        let chrome = try? ChatPopoverTestSources.source("chat-popover-chrome.swift")
+        #expect(chrome?.contains("coordinator.sessions.isEmpty") == true)
+        #expect(chrome?.contains("state.sections.isEmpty") == true)
+        #expect(chrome?.contains("ChatPopoverCopy.sidebarEmptyLine") == true)
+        #expect(chrome?.contains("ChatPopoverCopy.noMatchTitle") == true)
+        let view = try? ChatPopoverTestSources.source("meeting-chat-view.swift")
+        #expect(view?.contains("ChatPopoverCopy.emptyChatsTitle") == true)
+        #expect(view?.contains("ChatPopoverCopy.emptyChatsDetail") == true)
+    }
+
+    @Test("Escape closes find first, then stops the answer, keeps the partial text and returns focus to the draft")
+    func escapeClosesFindThenStopsAndKeepsPartial() {
+        let model = ChatWindowModel()
+        model.findIsOpen = true
+        model.inspectorIsOpen = true
+        #expect(model.escapeAction(isAnswering: true) == .closeFind)
+        model.findIsOpen = false
+        #expect(model.escapeAction(isAnswering: true) == .closeInspector)
+        model.inspectorIsOpen = false
+        #expect(model.escapeAction(isAnswering: true) == .stopAnswer)
+        #expect(ChatPopoverCopy.stopTitle == "Stop")
+        let view = (try? ChatPopoverTestSources.source("meeting-chat-view.swift")) ?? ""
+        #expect(view.contains("if isFinding { closeFind(); return true }"))
+        #expect(view.contains("case .stopAnswer: coordinator.stop(); focusComposer(); return true"))
+        let chrome = (try? ChatPopoverTestSources.source("chat-popover-chrome.swift")) ?? ""
+        #expect(chrome.contains("Text(ChatPopoverCopy.stopTitle)"))
+    }
+
+    @Test("dimmed controls read as unavailable while an answer streams")
+    func dimmedControlsReadUnavailable() {
+        #expect(ChatPopoverMetrics.dimmedControlHint(isStreaming: true) == "Unavailable while an answer streams")
+        #expect(ChatPopoverMetrics.dimmedControlHint(isStreaming: false) == nil)
+        let view = (try? ChatPopoverTestSources.source("meeting-chat-view.swift")) ?? ""
+        #expect(view.contains("ChatPopoverMetrics.dimmedControlHint(isStreaming: coordinator.isBusy)"))
+        #expect(view.contains(".disabled(coordinator.isBusy || coordinator.isUpdatingChat)"))
+        #expect(view.contains("footerControlsDisabled"))
+    }
+
+    @Test("the composer drops the empty-state glyph at 202 points before shrinking its 44 point row")
+    func composerDropsGlyphAtMinimumHeight() {
+        #expect(!ChatPopoverMetrics.emptyStateShowsGlyph(availableHeight: 202))
+        #expect(ChatPopoverMetrics.emptyStateShowsGlyph(availableHeight: 240))
+        #expect(ChatPopoverMetrics.fixed.composerHeight(lines: 1) == 44)
+        #expect(ChatPopoverCopy.composerHint == ChatPopoverCopy.sendKeyDescription)
+        let view = (try? ChatPopoverTestSources.source("meeting-chat-view.swift")) ?? ""
+        #expect(view.contains("ChatPopoverMetrics.emptyStateShowsGlyph(availableHeight: proxy.size.height)"))
+        let empty = (try? ChatPopoverTestSources.source("design-system/molecules/muesli-empty-state.swift")) ?? ""
+        #expect(empty.contains("showsGlyph"))
+    }
+
+    @Test("streaming first tokens, cancellation, retry and Reduce Motion stay honest")
+    func streamingStatesHonorReduceMotion() {
+        #expect(ChatPopoverStreaming.shouldFade(isStreaming: true, reduceMotion: false))
+        #expect(!ChatPopoverStreaming.shouldFade(isStreaming: true, reduceMotion: true))
+        #expect(ChatPopoverStreaming.usesWaitingPhrases(phase: "Writing answer"))
+        let view = (try? ChatPopoverTestSources.source("meeting-chat-view.swift")) ?? ""
+        #expect(view.contains("if reduceMotion"))
+        #expect(view.contains("MeetingChatWaitingLabel"))
+        let coordinator = (try? ChatPopoverTestSources.source("meeting-chat-coordinator.swift")) ?? ""
+        #expect(coordinator.contains("func stop()"))
+        #expect(coordinator.contains("func retry("))
     }
 
     @Test("find in chat searches the open conversation and wraps to its hits")
@@ -241,16 +362,25 @@ struct ChatPopoverLayoutTests {
         #expect(ChatPopoverFind.next(after: second.id, in: [first.id, second.id]) == first.id)
     }
 
-    @Test("find tints its words in an answer and leaves the answer plain without a query")
-    func findHighlightsAnswers() {
-        let answer = MeetingChatView.attributedAnswer("The **budget** waits; Budget review on Friday.", citations: [])
-        let tinted = MeetingChatView.highlighted(answer, terms: ["budget"])
-        typealias Tint = AttributeScopes.SwiftUIAttributes.BackgroundColorAttribute
-        let marked = tinted.runs.filter { $0[Tint.self] != nil }.map { String(tinted[$0.range].characters) }
+    @Test("find uses the shared search highlight in its questions and answers")
+    func findUsesSharedHighlight() {
+        let answer = MeetingChatView.attributedAnswer("The **budget** waits and Budget review follows.", citations: [])
+        let terms = MuesliSearchHighlightLogic.terms(in: "budget")
+        let tinted = MuesliSearchHighlightLogic.highlighted(answer, terms: terms)
+        typealias Background = AttributeScopes.SwiftUIAttributes.BackgroundColorAttribute
+        let marked = tinted.runs.filter { $0[Background.self] != nil }.map { String(tinted[$0.range].characters) }
         #expect(marked.map { $0.lowercased() } == ["budget", "budget"])
-        let plain = MeetingChatView.highlighted(answer, terms: [])
-        #expect(plain.runs.allSatisfy { $0[Tint.self] == nil })
+        #expect(tinted.runs.contains { $0[Background.self] == MuesliTheme.searchHighlight })
+        let plain = MuesliSearchHighlightLogic.highlighted(answer, terms: [])
+        #expect(plain.runs.allSatisfy { $0[Background.self] == nil })
         #expect(String(plain.characters) == String(answer.characters))
+        let view = (try? ChatPopoverTestSources.source("meeting-chat-view.swift")) ?? ""
+        let response = (try? ChatPopoverTestSources.source("meeting-chat-response-view.swift")) ?? ""
+        for text in [view, response] { #expect(text.contains("MuesliSearchHighlightLogic")) }
+        for forbidden in ["MeetingChatView.highlighted", "SearchExcerptHighlight", "MuesliTheme.searchMatch", "func highlighted("] {
+            #expect(!view.contains(forbidden), "meeting-chat-view still holds \(forbidden)")
+            #expect(!response.contains(forbidden), "meeting-chat-response-view still holds \(forbidden)")
+        }
     }
 }
 
@@ -427,19 +557,21 @@ struct ChatPopoverNavigationTests {
         let sidebarSources = chrome + "\n" + metrics
         #expect(window.contains("ChatHistorySidebar("))
         for needle in [
-            "ChatIndexLogic.sections", "ChatIndexLogic.accessories", "ChatIndexLogic.effectiveSelection",
+            "ChatIndexLogic.sections", "ChatIndexLogic.metaLine", "ChatIndexLogic.effectiveSelection",
             "ChatIndexShortcuts.open", "ChatIndexShortcuts.rename", "ChatIndexShortcuts.delete", "ChatIndexShortcuts.ask",
-            "MuesliActionPanelOverlay", "Search chats…", "Recent", "Open chat", "Rename…", "Delete chat…", "New chat",
+            "MuesliActionPanelOverlay", "Search chats…", "Open chat", "Rename…", "Delete chat…", "New chat",
         ] {
             #expect(sidebarSources.contains(needle), "sidebar is missing \(needle)")
         }
+        #expect(!metrics.contains("sidebarTitle = \"Recent\""))
+        #expect(!chrome.contains("Text(ChatPopoverCopy.sidebarTitle)"))
         let now = Date(timeIntervalSince1970: 1_760_000_000)
         let session = MeetingChatSession(id: UUID(), title: "Lantern check-in", scope: .init(),
                                          createdAt: now, updatedAt: now, contextStartOrdinal: 0)
         let sections = ChatIndexLogic.sections([session], query: "", now: now)
         #expect(ChatIndexLogic.order(sections) == [ChatIndexLogic.itemID(session.id)])
         #expect(ChatIndexLogic.chatCount(1) == "1 chat")
-        #expect(ChatIndexLogic.effectiveSelection("chat:gone", order: [ChatIndexLogic.itemID(session.id)]) == ChatIndexLogic.itemID(session.id))
+        #expect(ChatIndexLogic.effectiveSelection("chat:gone", order: [ChatIndexLogic.itemID(session.id)]) == nil)
     }
 
     @Test("the window floats above Skilled Transcriber only, never over another app and never full screen")

@@ -14,6 +14,10 @@ struct MuesliSidePanel<Content: View, Footer: View>: View {
 
     let title: String
     let closeLabel: String
+    /// An optional short badge beside the title, such as the live scope This chat.
+    var badge: String? = nil
+    /// An optional key cap before the close button, such as the Escape key that dismisses the panel.
+    var keyCap: String? = nil
     let docks: Bool
     let onClose: () -> Void
     @ViewBuilder let content: () -> Content
@@ -27,6 +31,7 @@ struct MuesliSidePanel<Content: View, Footer: View>: View {
                 VStack(alignment: .leading, spacing: MuesliTheme.spacing20, content: content)
                     .padding(MuesliTheme.spacing16)
             }
+            .focusSection()
             divider
             footer()
                 .padding(.horizontal, MuesliTheme.spacing16)
@@ -58,7 +63,14 @@ struct MuesliSidePanel<Content: View, Footer: View>: View {
                 .font(MuesliTheme.callout().weight(.semibold))
                 .foregroundStyle(MuesliTheme.textPrimary)
                 .accessibilityAddTraits(.isHeader)
+            if let badge, !badge.isEmpty {
+                MuesliBadge(text: badge, tone: .neutral, neutralInk: MuesliTheme.textSecondary)
+            }
             Spacer(minLength: 0)
+            if let keyCap, !keyCap.isEmpty {
+                MuesliKeyCap(glyph: keyCap)
+                    .accessibilityHidden(true)
+            }
             Button(action: onClose) {
                 MuesliMenuIconLabel(size: MuesliTheme.spacing32, icon: .x)
             }

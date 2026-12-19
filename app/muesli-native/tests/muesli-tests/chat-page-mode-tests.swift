@@ -139,7 +139,7 @@ struct ChatPageModeTests {
         #expect(matches == ["Quarterly planning budget"])
         #expect(ChatIndexLogic.sections(chats, query: "lanterns", now: now).isEmpty)
         let order = ChatIndexLogic.order(ChatIndexLogic.sections(chats, query: "", now: now))
-        #expect(ChatIndexLogic.effectiveSelection("chat:gone", order: order) == order.first)
+        #expect(ChatIndexLogic.effectiveSelection("chat:gone", order: order) == nil)
     }
 
     @Test("A chat row shows its message count and date, or what is happening to it")

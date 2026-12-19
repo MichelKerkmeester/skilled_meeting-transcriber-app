@@ -4,6 +4,22 @@
 // SPDX-License-Identifier: Apache-2.0
 import SwiftUI
 
+/// The space above a heading of each level. A parent heading takes more room than a child, so
+/// hierarchy is carried by space before shrinking another heading's type. Levels past six read as six.
+public enum AIMarkdownHeadingSpacing {
+    public static func topPadding(level: Int) -> CGFloat {
+        let clamped = min(max(level, 1), 6)
+        switch clamped {
+        case 1: return 16
+        case 2: return 14
+        case 3: return 12
+        case 4: return 10
+        case 5: return 8
+        default: return 6
+        }
+    }
+}
+
 /// Native Markdown responses with headings, nested and task lists, quotes that hold any block,
 /// rules, code, and GFM-style tables with aligned columns.
 public struct AIResponse: View {
@@ -20,7 +36,17 @@ public struct AIResponse: View {
 
     private func attributed(_ text: String) -> AttributedString {
         if let inlineContent { return inlineContent(text) }
-        return (try? AttributedString(markdown: text, options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace))) ?? AttributedString(text)
+        var result = (try? AttributedString(markdown: text, options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace))) ?? AttributedString(text)
+        for run in Array(result.runs) {
+            if run.link != nil {
+                result[run.range].underlineStyle = .single
+                result[run.range].foregroundColor = theme.accent
+            }
+            if run.inlinePresentationIntent?.contains(.code) == true {
+                result[run.range].font = theme.codeFont(14)
+            }
+        }
+        return result
     }
 
     public var body: some View {
@@ -47,8 +73,8 @@ public struct AIResponse: View {
             .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private static let blockSpacing: CGFloat = 7
-    private static let blankHeight: CGFloat = 5
+    private static let blockSpacing: CGFloat = 6
+    private static let blankHeight: CGFloat = 4
     private static let listIndentStep: CGFloat = 16
     private static let markerColumnWidth: CGFloat = 14
     private static let markerSpacing: CGFloat = 8
@@ -84,7 +110,7 @@ public struct AIResponse: View {
                 .font(theme.headingFont(level))
                 // The lower levels read as quieter labels where the theme says, as in the host's notes.
                 .foregroundStyle(theme.headingIsSecondary(level) ? HierarchicalShapeStyle.secondary : HierarchicalShapeStyle.primary)
-                .padding(.top, 8)
+                .padding(.top, AIMarkdownHeadingSpacing.topPadding(level: level))
         case .paragraph(let text):
             Text(attributed(text)).frame(maxWidth: .infinity, alignment: .leading)
         case .listItem(let item):
@@ -124,11 +150,29 @@ public struct AIResponse: View {
         case .ordered(let number):
             AIMarkdownNumberMark(number, widest: widestNumber, minWidth: Self.markerColumnWidth).foregroundStyle(.secondary)
         case .task(let checked):
-            AIIcon(checked ? .checkSquare : .square, size: 14, isDecorative: false)
-                .foregroundStyle(.secondary)
-                .frame(minWidth: Self.markerColumnWidth, alignment: .trailing)
-                .accessibilityLabel(checked ? "Done" : "Not done")
+            taskMark(checked: checked)
         }
+    }
+
+    /// A read-only task mark: a small check or open ring rather than an editable checkbox, with
+    /// its state exposed as text to VoiceOver and no place in the tab order.
+    @ViewBuilder
+    private func taskMark(checked: Bool) -> some View {
+        Group {
+            if checked {
+                Image(systemName: "checkmark")
+                    .font(.caption.weight(.semibold))
+            } else {
+                Circle()
+                    .strokeBorder(theme.muted, lineWidth: 1)
+                    .frame(width: 8, height: 8)
+            }
+        }
+        .foregroundStyle(theme.muted)
+        .frame(minWidth: Self.markerColumnWidth, alignment: .trailing)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(checked ? "Done" : "Not done")
+        .accessibilityAddTraits(.isStaticText)
     }
 
     /// The table on the theme surface: a semibold header row, a border line between rows and each

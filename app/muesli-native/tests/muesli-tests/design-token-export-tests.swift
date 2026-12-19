@@ -99,6 +99,7 @@ struct DesignTokenExportTests {
             ("toggleAccent", MuesliTheme.toggleAccent), ("onAccent", MuesliTheme.onAccent),
             ("accentText", MuesliTheme.accentText), ("accentStateShade", MuesliTheme.accentStateShade),
             ("accentSubtle", MuesliTheme.accentSubtle), ("searchHighlight", MuesliTheme.searchHighlight),
+            ("chatScrim", MuesliTheme.chatScrim),
             ("chartGrid", MuesliTheme.chartGrid), ("chartAxisLabel", MuesliTheme.chartAxisLabel),
             ("chartCrosshair", MuesliTheme.chartCrosshair), ("chartSeries", MuesliTheme.chartSeries),
             ("chartSequential1", MuesliTheme.chartSequential1), ("chartSequential2", MuesliTheme.chartSequential2),
@@ -124,6 +125,7 @@ struct DesignTokenExportTests {
         ("stateOverlayHover", MuesliTheme.stateOverlayHover),
         ("stateOverlayPressed", MuesliTheme.stateOverlayPressed),
         ("searchHighlightOpacity", MuesliTheme.searchHighlightOpacity),
+        ("chatScrimOpacity", MuesliTheme.chatScrimOpacity),
         ("warningTintRest", MuesliTheme.warningTintRest),
         ("destructiveTintRest", MuesliTheme.destructiveTintRest), ("destructiveTintHover", MuesliTheme.destructiveTintHover),
         ("destructiveTintPressed", MuesliTheme.destructiveTintPressed),
@@ -151,6 +153,14 @@ struct DesignTokenExportTests {
             ("layout", "pageTop", m.pageTop), ("layout", "pageInset", m.pageInset),
             ("layout", "readingWidth", m.readingWidth), ("layout", "editorColumnMaxWidth", m.editorColumnMaxWidth),
             ("layout", "pageMaxWidth", m.pageMaxWidth), ("layout", "pageWideMaxWidth", m.pageWideMaxWidth),
+            ("chat", "chatSidebarWidth", MuesliChatLayout.sidebarWidth),
+            ("chat", "chatConversationMinimumWidth", MuesliChatLayout.conversationMinimumWidth),
+            ("chat", "chatInspectorWidth", MuesliChatLayout.inspectorWidth),
+            ("chat", "chatDockMinimumWidth", MuesliChatLayout.dockMinimumWidth),
+            ("chat", "chatHistorySearchHeight", MuesliChatLayout.historySearchHeight),
+            ("chat", "chatHistoryFooterHeight", MuesliChatLayout.historyFooterHeight),
+            ("chat", "chatComposerMinimumHeight", MuesliChatLayout.composerMinimumHeight),
+            ("chat", "chatHeaderHeight", MuesliChatLayout.headerHeight),
         ]
     }
 
@@ -249,7 +259,7 @@ struct DesignTokenExportTests {
         let opacityTokens: [(String, Node)] = opacities.map { ($0.name, .object([("$type", .string("number")), ("$value", .number($0.value))])) }
 
         var lengthGroups: [(String, Node)] = []
-        for group in ["spacing", "radius", "size", "layout"] {
+        for group in ["spacing", "radius", "size", "layout", "chat"] {
             let items = lengths.filter { $0.group == group }
                 .map { ($0.name, Node.object([("$type", .string("number")), ("$value", .number(Double($0.value)))])) }
             lengthGroups.append((group, .object(items)))

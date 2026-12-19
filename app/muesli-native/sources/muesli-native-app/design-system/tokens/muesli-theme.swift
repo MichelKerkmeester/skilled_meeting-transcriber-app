@@ -311,6 +311,10 @@ enum MuesliTheme {
     /// `MuesliSearchHighlight`, the one search highlight treatment of the app.
     static let searchHighlightOpacity = accentTintHover
     static var searchHighlight: Color { accent.opacity(searchHighlightOpacity) }
+    /// The light wash behind an overlaid chat inspector. It dims the reading area just enough to
+    /// give the panel a clear edge without hiding the conversation it sits over.
+    static let chatScrimOpacity: Double = 0.45
+    static var chatScrim: Color { Color(hex: darkInkHex).opacity(chatScrimOpacity) }
 
     // MARK: - 5. SEMANTIC
 

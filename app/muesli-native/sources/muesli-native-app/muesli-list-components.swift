@@ -205,6 +205,8 @@ struct MuesliReorderableRow: View {
     let checkLabel: String
     /// The handle's tooltip, which names the keyboard twin of the drag.
     var handleHelp: String? = nil
+    /// Words of the manager's search to mark in the title with the shared highlight.
+    var highlightTerms: [String] = []
     @State private var hovering = false
 
     var body: some View {
@@ -219,7 +221,7 @@ struct MuesliReorderableRow: View {
                 .toggleStyle(.checkbox)
                 .labelsHidden()
                 .accessibilityLabel(checkLabel)
-            Text(title)
+            highlightedTitle()
                 .font(MuesliTheme.font(size: MuesliListMetrics.titleSize))
                 // An unchecked row steps back one ink, so the box is never the only cue.
                 .foregroundStyle(isChecked ? MuesliTheme.textPrimary : MuesliTheme.textSecondary)
@@ -239,6 +241,12 @@ struct MuesliReorderableRow: View {
         }
         .contentShape(Rectangle())
         .onHover { hovering = $0 }
+    }
+
+    private func highlightedTitle() -> Text {
+        guard !highlightTerms.isEmpty else { return Text(title) }
+        return Text(MuesliSearchHighlightLogic.attributed(
+            title, terms: highlightTerms, font: MuesliTheme.font(size: MuesliListMetrics.titleSize)))
     }
 }
 

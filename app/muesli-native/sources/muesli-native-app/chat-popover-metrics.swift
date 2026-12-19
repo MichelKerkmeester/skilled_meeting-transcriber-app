@@ -9,7 +9,23 @@ import Foundation
 import SwiftUI
 import MuesliCore
 
-// MARK: - 2. CHAT POPOVER METRICS
+// MARK: - 2. CHAT LAYOUT TOKENS
+/// The chat window's layout lengths in unzoomed points. The window docks the inspector only when
+/// the history column, the minimum reading column and the inspector fit side by side, so the
+/// conversation never shrinks below a readable measure.
+enum MuesliChatLayout {
+    static let sidebarWidth: CGFloat = 268
+    static let conversationMinimumWidth: CGFloat = 420
+    static let inspectorWidth: CGFloat = 300
+    static let historySearchHeight: CGFloat = 42
+    static let historyFooterHeight: CGFloat = 36
+    static let composerMinimumHeight: CGFloat = 44
+    static let headerHeight: CGFloat = 44
+    /// The narrowest window that holds history, the reading column and the inspector together.
+    static let dockMinimumWidth: CGFloat = sidebarWidth + conversationMinimumWidth + inspectorWidth
+}
+
+// MARK: - 3. CHAT POPOVER METRICS
 /// The chrome of the chat panel and the chat window: one 44 point header, one 44 point
 /// composer row that grows to six lines, a right aligned question pill capped at 70 percent
 /// of the width and one remembered window frame.
@@ -92,11 +108,29 @@ struct ChatPopoverMetrics: Equatable {
     // Chat settings inspector
     /// Below this window width the inspector overlays the conversation instead of docking, so
     /// the conversation keeps a readable column at the 520 point minimum.
-    static let inspectorDockMinimumWidth: CGFloat = 720
+    static let inspectorDockMinimumWidth: CGFloat = MuesliChatLayout.dockMinimumWidth
+    /// Below this height the empty chat drops its display glyph before the composer gives up any room.
+    static let emptyStateGlyphMinimumHeight: CGFloat = 220
 
     /// Whether the inspector docks beside the conversation or overlays it.
     func inspectorDocks(surface: ChatPresentationSurface, width: CGFloat) -> Bool {
         surface == .window && width >= rem(Self.inspectorDockMinimumWidth)
+    }
+
+    /// Whether an open inspector hides the history column temporarily to give the conversation its
+    /// full minimum width. Docked panels keep the history beside them.
+    func overlayHidesHistory(surface: ChatPresentationSurface, width: CGFloat, inspectorOpen: Bool) -> Bool {
+        inspectorOpen && !inspectorDocks(surface: surface, width: width)
+    }
+
+    /// At a short window height the empty state drops its glyph so the composer keeps its 44 point row.
+    static func emptyStateShowsGlyph(availableHeight: CGFloat) -> Bool {
+        availableHeight >= emptyStateGlyphMinimumHeight
+    }
+
+    /// The accessibility note on controls that dim while an answer streams.
+    static func dimmedControlHint(isStreaming: Bool) -> String? {
+        isStreaming ? "Unavailable while an answer streams" : nil
     }
 
     /// The docked composer's own fill: the page's, so list rows never scroll under it and show
@@ -106,7 +140,10 @@ struct ChatPopoverMetrics: Equatable {
     }
 
     // Window
-    var sidebarWidth: CGFloat { rem(268) }
+    var sidebarWidth: CGFloat { rem(MuesliChatLayout.sidebarWidth) }
+    var historySearchHeight: CGFloat { rem(MuesliChatLayout.historySearchHeight) }
+    var historyFooterHeight: CGFloat { rem(MuesliChatLayout.historyFooterHeight) }
+    var inspectorWidth: CGFloat { rem(MuesliChatLayout.inspectorWidth) }
     var minimumWindowSize: CGSize {
         CGSize(width: rem(Self.minimumWindowWidth), height: rem(Self.minimumWindowHeight))
     }
@@ -179,16 +216,19 @@ struct ChatPopoverMetrics: Equatable {
 // MARK: - 3. CHAT POPOVER COPY
 /// The copy and keys the chat chrome shares.
 enum ChatPopoverCopy {
-    static let placeholder = "Ask about your meetings, @ a meeting, / for skills…"
+    static let placeholder = "Ask a question…"
     /// Shorter prompts for a narrow composer, longest first, so the prompt shortens before it clips.
-    static let placeholderShort = "Ask a question, @ meeting, / skills…"
+    static let placeholderShort = "Ask a question…"
     static let placeholderMinimal = "Ask a question…"
     static let newChat = "New chat"
     static let findPlaceholder = "Find in chat…"
     static let sendLabel = "Send question, Command Return"
-    static let sendHelp = "Send question (⌘↵). Return starts a new line."
+    static let sendKeyDescription = "⌘↵ sends, ↵ starts a new line"
+    static let sendHelp = "Send question. ⌘↵ sends, ↵ starts a new line."
+    static let composerHint = "⌘↵ sends, ↵ starts a new line"
     static let stopLabel = "Stop answer, Escape"
     static let stopHelp = "Stop answer (esc)"
+    static let stopTitle = "Stop"
     static let plusMenuLabel = "More chat options"
     static let chooseMeetings = "Choose meetings…"
     static let plusMenuTitles = ["Attach files…", chooseMeetings, "@ Attach a meeting…", "Prepare a question…", "Skills…"]
@@ -196,26 +236,33 @@ enum ChatPopoverCopy {
     static let sidebarLabel = "Show or hide chat history"
     static let searchLabel = "Find in chat"
     static let closeFindLabel = "Close find"
-    static let skillsLabel = "Skills"
+    /// Tooltip names the slash key beside the Skills label.
+    static let skillsLabel = "Skills (/)"
     static let settingsLabel = "Chat settings"
     static let settingsHelp = "Chat settings (⌥⌘I)"
     static let modelHelp = "Choose the model for this chat (⌥⌘M)"
     static let inspectorTitle = "Chat settings"
     static let inspectorCloseLabel = "Close chat settings"
-    static let inspectorSummaryNote = "Meeting summaries keep their own model in Settings."
-    static let inspectorNoWebSearch = "No web search. Meeting content goes only to the model above."
+    static let inspectorThisChatBadge = "This chat"
+    static let searchSavedMeetings = "Search saved meetings"
+    static let searchSavedMeetingsHelp = "This chat can search your entire meeting library, including unattached meetings."
+    static let canSearchAllMeetings = "Can search all meetings"
+    static let inspectorSummaryNote = "Meeting summaries use the model chosen in Settings."
+    static let inspectorInstructionsHelp = "Set the tone, length or format for this chat. The app's source rules still apply."
+    static let inspectorInstructionsPlaceholder = "e.g. Keep replies brief"
+    static let inspectorNoWebSearch = "Files are read when attached. Meeting content goes only to the selected model. Web search is off."
     static let resetLabel = "Reset"
-    static let saveDefaultLabel = "Save as chat default"
+    static let saveDefaultLabel = "Use for new chats"
     static let openWindowLabel = "Open Chat in a window"
     static let hideLabel = "Hide conversation"
     static let showLabel = "Show conversation"
-    static let sidebarTitle = "Recent"
-    static let emptyChatsTitle = "No chats yet"
-    static let emptyChatsDetail = "Ask about your meetings below. ⌘↵ sends."
+    static let emptyChatsTitle = "What would you like to know?"
+    static let emptyChatsDetail = "Use @ to add a meeting or / to choose a skill."
     /// The sidebar's one plain line while no chat is saved; the full empty state is the pane's.
     static let sidebarEmptyLine = "No chats yet"
     static let noMatchTitle = "No matching chats"
     static let noMatchDetail = "Try another search"
+    static let searchChatsPlaceholder = "Search chats…"
 }
 
 // MARK: - 4. CHAT POPOVER KEYS

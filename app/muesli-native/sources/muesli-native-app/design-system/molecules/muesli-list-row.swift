@@ -99,6 +99,10 @@ struct MuesliListRow: View {
     var subtitleHighlights: [String] = []
     /// Words of a search to highlight in the excerpt line.
     var excerptHighlights: [String] = []
+    /// A secondary metadata line under the title, as history rows place their message count and
+    /// time there so the identifying title words keep their room.
+    var metaLine: String? = nil
+    var metaLineHighlights: [String] = []
     /// A gray accessory before the icon in tabular figures, such as the time of an activity feed row.
     var leadingText: String? = nil
     var accessories: [MuesliListAccessory] = []
@@ -130,24 +134,39 @@ struct MuesliListRow: View {
             if let icon {
                 iconView(icon)
             }
-            titleText(String(title))
-                .font(MuesliTheme.font(size: MuesliListMetrics.titleSize, weight: .medium))
-                .foregroundStyle(titleInk)
-                .lineLimit(1)
-                .truncationMode(.tail)
-            if let subtitle, !subtitle.isEmpty {
-                subtitleText(subtitle)
-                    .font(MuesliTheme.callout())
-                    .foregroundStyle(MuesliTheme.textSecondary)
+            if let metaLine, !metaLine.isEmpty {
+                VStack(alignment: .leading, spacing: MuesliTheme.spacing2) {
+                    titleText(String(title))
+                        .font(MuesliTheme.font(size: MuesliListMetrics.titleSize, weight: .semibold))
+                        .foregroundStyle(titleInk)
+                        .lineLimit(1)
+                        .truncationMode(.tail)
+                    metaText(metaLine)
+                        .font(MuesliTheme.metadata())
+                        .foregroundStyle(MuesliTheme.listAsh)
+                        .lineLimit(1)
+                        .truncationMode(.tail)
+                }
+            } else {
+                titleText(String(title))
+                    .font(MuesliTheme.font(size: MuesliListMetrics.titleSize, weight: .semibold))
+                    .foregroundStyle(titleInk)
                     .lineLimit(1)
                     .truncationMode(.tail)
-            }
-            if let excerpt, !excerpt.isEmpty {
-                excerptText(excerpt)
-                    .font(MuesliTheme.caption())
-                    .foregroundStyle(MuesliTheme.textSecondary)
-                    .lineLimit(1)
-                    .truncationMode(.tail)
+                if let subtitle, !subtitle.isEmpty {
+                    subtitleText(subtitle)
+                        .font(MuesliTheme.callout())
+                        .foregroundStyle(MuesliTheme.textSecondary)
+                        .lineLimit(1)
+                        .truncationMode(.tail)
+                }
+                if let excerpt, !excerpt.isEmpty {
+                    excerptText(excerpt)
+                        .font(MuesliTheme.caption())
+                        .foregroundStyle(MuesliTheme.textSecondary)
+                        .lineLimit(1)
+                        .truncationMode(.tail)
+                }
             }
             Spacer(minLength: rem(8))
             HStack(spacing: rem(8)) {
@@ -163,6 +182,7 @@ struct MuesliListRow: View {
             .layoutPriority(1)
         }
         .padding(.horizontal, rem(10))
+        .padding(.vertical, metaLine == nil ? 0 : rem(4))
         .frame(maxWidth: .infinity, minHeight: rem(avatars == nil ? MuesliListMetrics.rowHeight : MuesliListMetrics.avatarRowHeight), alignment: .leading)
         .background(MuesliSelectionPlate(isSelected: showsSelected, isHovering: showsHovering, radius: rem(7)))
         .contentShape(Rectangle())
@@ -187,7 +207,7 @@ struct MuesliListRow: View {
         guard !titleHighlights.isEmpty else { return Text(title) }
         return Text(MuesliSearchHighlightLogic.attributed(
             title, terms: titleHighlights,
-            font: MuesliTheme.font(size: MuesliListMetrics.titleSize, weight: .medium)))
+            font: MuesliTheme.font(size: MuesliListMetrics.titleSize, weight: .semibold)))
     }
 
     private func subtitleText(_ subtitle: String) -> Text {
@@ -198,6 +218,11 @@ struct MuesliListRow: View {
     private func excerptText(_ excerpt: String) -> Text {
         guard !excerptHighlights.isEmpty else { return Text(excerpt) }
         return Text(MuesliSearchHighlightLogic.attributed(excerpt, terms: excerptHighlights, font: MuesliTheme.caption()))
+    }
+
+    private func metaText(_ metaLine: String) -> Text {
+        guard !metaLineHighlights.isEmpty else { return Text(metaLine) }
+        return Text(MuesliSearchHighlightLogic.attributed(metaLine, terms: metaLineHighlights, font: MuesliTheme.metadata()))
     }
 
     @ViewBuilder

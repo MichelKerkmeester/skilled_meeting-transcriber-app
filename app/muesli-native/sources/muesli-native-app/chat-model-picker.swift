@@ -9,6 +9,7 @@
 // MARK: - 1. IMPORTS
 import Foundation
 import MuesliCore
+import SwiftUI
 
 // MARK: - 2. PICKER STATE
 /// What the picker needs to know about the chat it serves.
@@ -37,14 +38,21 @@ struct ChatModelPickerActions {
 // MARK: - 3. SECTIONS
 enum ChatModelPickerSections {
     static let placeholder = "Search models…"
-    static let footer = "↵ This chat   ⌘↵ New chats   → Settings"
-    static let chooseTitle = "Choose model"
+    static let footer = "↵ Choose for this chat   ⌘↵ Make default for new chats   → Settings"
+    static let chooseTitle = "Choose for this chat"
     static let chatSettingsTitle = "Chat settings…"
     static let connectTitle = "Connect a provider…"
-    static let makeDefaultTitle = "Use for new chats"
+    static let makeDefaultTitle = "Make default for new chats"
     static let providerDefaultTitle = "Provider default"
+    static let currentLabel = "Current model"
 
-    static func rowID(_ choice: ChatModelChoice) -> String { "model:" + choice.id }
+    static func rowID(_ choice: ChatModelChoice) -> String { rowID(modelKey: choice.id) }
+    static func rowID(modelKey: String) -> String { "model:" + modelKey }
+
+    /// The model this chat uses now, found in the picker's groups for its pinned header.
+    static func currentName(_ context: ChatModelPickerContext) -> String? {
+        context.groups.flatMap(\.choices).first { $0.id == context.currentKey }?.name
+    }
 
     /// One section per connected provider, then the chat's own commands.
     static func make(_ context: ChatModelPickerContext, actions: ChatModelPickerActions) -> [MuesliActionSection] {
@@ -115,5 +123,28 @@ enum ChatModelPickerSections {
                          isChosen: choice.id == context.defaultKey, perform: { actions.makeDefault(choice) }),
         ]))
         return sections
+    }
+}
+
+/// The pinned line above the model picker results: the model this chat uses now stays visible
+/// whichever page or filter the results show.
+struct ChatModelPickerHeader: View {
+    let name: String
+
+    var body: some View {
+        HStack(spacing: MuesliTheme.spacing8) {
+            Text(ChatModelPickerSections.currentLabel)
+                .font(MuesliTheme.metadata())
+                .foregroundStyle(MuesliTheme.textTertiary)
+            Text(name)
+                .font(MuesliTheme.captionMedium())
+                .foregroundStyle(MuesliTheme.textPrimary)
+                .lineLimit(1)
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, MuesliTheme.spacing16)
+        .frame(height: rem(28))
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(ChatModelPickerSections.currentLabel + ", " + name)
     }
 }

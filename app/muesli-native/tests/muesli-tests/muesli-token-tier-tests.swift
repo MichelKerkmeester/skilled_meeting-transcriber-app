@@ -69,6 +69,7 @@ struct MuesliTokenTierTests {
             ("onAccent", MuesliTheme.onAccent),
             ("toggleAccent", MuesliTheme.toggleAccent),
             ("searchHighlight", MuesliTheme.searchHighlight),
+            ("chatScrim", MuesliTheme.chatScrim),
             ("chartGrid", MuesliTheme.chartGrid),
             ("chartAxisLabel", MuesliTheme.chartAxisLabel),
             ("chartCrosshair", MuesliTheme.chartCrosshair),

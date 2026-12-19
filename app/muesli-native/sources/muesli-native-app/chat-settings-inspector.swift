@@ -2,12 +2,13 @@
 // MODULE: Chat Settings Inspector
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
-// The settings of one chat, in a side panel at the trailing edge: the model and its thinking
-// level, creativity, standing instructions, the meeting context and the library tool, with
-// Reset and Save as chat default. Every change is live for this chat only. The panel follows
-// Untitled UI's slideout menu (a header with a title and a close button, a body and a footer
-// of actions) and Base UI's Dialog part names, as a non-modal panel: it docks beside the
-// conversation in a wide chat window and overlays it in the floating panel or a narrow one.
+// The settings of one chat, in a side panel at the trailing edge: the meeting context and the
+// library search permission right under it, the model and its thinking level, creativity,
+// standing instructions and the privacy notice, with Reset and Use for new chats. Every change
+// is live for this chat only. The panel follows Untitled UI's slideout menu (a header with a
+// title, a scope badge and a close button, a body and a footer of actions) and Base UI's Dialog
+// part names, as a non-modal panel: it docks beside the conversation in a wide chat window and
+// overlays it in the floating panel or a narrow one.
 // MARK: - 1. IMPORTS
 import SwiftUI
 import MuesliCore
@@ -21,6 +22,7 @@ struct ChatSettingsInspector: View {
     let modelText: String
     let modelGlyph: String
     let pickerSections: [MuesliActionSection]
+    let pickerContext: ChatModelPickerContext
     /// Unique per surface, so the panel and the window each anchor their own picker.
     let surfaceID: String
     let scopeLabel: String
@@ -43,16 +45,27 @@ struct ChatSettingsInspector: View {
     private var effort: ReasoningEffort? {
         ReasoningEffortPolicy.resolvedEffort(for: model, preferred: requestConfig.meetingSummaryReasoningEffort)
     }
+    private var pickerHeader: AnyView {
+        let name = ChatModelPickerSections.currentName(pickerContext) ?? modelText
+        return AnyView(ChatModelPickerHeader(name: name))
+    }
+    private var selectedPickerID: String? { ChatModelPickerSections.rowID(modelKey: pickerContext.currentKey) }
 
     var body: some View {
-        MuesliSidePanel(title: ChatPopoverCopy.inspectorTitle, closeLabel: ChatPopoverCopy.inspectorCloseLabel,
-                        docks: docks, onClose: onClose) {
+        MuesliSidePanel(title: ChatPopoverCopy.inspectorTitle,
+                        closeLabel: ChatPopoverCopy.inspectorCloseLabel,
+                        badge: ChatPopoverCopy.inspectorThisChatBadge,
+                        keyCap: "Esc",
+                        docks: docks,
+                        onClose: onClose) {
+            contextBlock
+            searchBlock
+            Rectangle().fill(MuesliTheme.listBorder).frame(height: MuesliTheme.hairline).accessibilityHidden(true)
             modelBlock
             if !efforts.isEmpty { thinkingBlock }
             creativityBlock
             instructionsBlock
-            contextBlock
-            toolsBlock
+            privacyBlock
         } footer: {
             footer
         }
@@ -70,15 +83,55 @@ struct ChatSettingsInspector: View {
     }
 
     // MARK: - 3. PARTS
+    private var contextBlock: some View {
+        VStack(alignment: .leading, spacing: MuesliTheme.spacing8) {
+            MuesliFormSectionHeader("Meeting context", help: "Which meetings this chat answers from.")
+            Button(action: onChooseScope) { MuesliMenuFieldLabel(glyph: "calendar", text: scopeLabel) }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Meeting context, " + scopeLabel)
+                .accessibilityHint("Opens the meeting chooser")
+        }
+    }
+
+    private var searchBlock: some View {
+        VStack(alignment: .leading, spacing: MuesliTheme.spacing6) {
+            HStack(alignment: .center, spacing: MuesliTheme.spacing8) {
+                Text(ChatPopoverCopy.searchSavedMeetings)
+                    .font(MuesliTheme.headline())
+                    .foregroundStyle(MuesliTheme.textPrimary)
+                Spacer(minLength: MuesliTheme.spacing8)
+                Toggle("", isOn: Binding(
+                    get: { requestConfig.chatSearchesLibrary },
+                    set: { on in update { $0.searchesLibrary = on } }
+                ))
+                .labelsHidden()
+                .toggleStyle(.muesliSwitch)
+                .controlSize(.mini)
+                .accessibilityLabel(ChatPopoverCopy.searchSavedMeetings)
+            }
+            Text(ChatPopoverCopy.searchSavedMeetingsHelp)
+                .font(MuesliTheme.caption())
+                .foregroundStyle(MuesliTheme.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
     private var modelBlock: some View {
         VStack(alignment: .leading, spacing: MuesliTheme.spacing8) {
-            MuesliFormSectionHeader("Model", help: ChatPopoverCopy.inspectorSummaryNote)
+            MuesliFormSectionHeader("Model")
             MuesliMenuTrigger(itemID: "chat.inspector.model." + surfaceID, title: "Model for this chat, " + modelText,
                               sections: pickerSections, keepsSectionTitles: true,
                               placeholder: ChatModelPickerSections.placeholder, footer: ChatModelPickerSections.footer,
-                              width: MuesliListMetrics.pickerPanelWidth, onOpen: { onPickerOpenChange(true) }, onClose: { onPickerOpenChange(false) }) {
+                              width: MuesliListMetrics.pickerPanelWidth, notice: nil, selectedID: selectedPickerID,
+                              header: pickerHeader,
+                              onOpen: { onPickerOpenChange(true) }, onClose: { onPickerOpenChange(false) }) {
                 MuesliMenuFieldLabel(glyph: modelGlyph, text: modelText)
             }
+            Text(ChatPopoverCopy.inspectorSummaryNote)
+                .font(MuesliTheme.caption())
+                .foregroundStyle(MuesliTheme.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityLabel(ChatPopoverCopy.inspectorSummaryNote)
         }
     }
 
@@ -99,76 +152,86 @@ struct ChatSettingsInspector: View {
     }
 
     private var creativityBlock: some View {
-        MuesliSteppedSlider(
-            label: "Creativity",
-            steps: ChatCreativity.allCases.map { .init(value: $0, title: $0.label) },
-            selection: Binding(
-                get: { requestConfig.chatCreativity },
-                set: { value in update { $0.creativity = value?.rawValue } }
-            ),
-            unsetTitle: ChatModelPickerSections.providerDefaultTitle,
-            disabledReason: ChatCreativityPolicy.unsupportedReason(provider: provider, model: model)
+        let providerDefault = ChatModelPickerSections.providerDefaultTitle
+        let customTitle = "Custom"
+        let mode = Binding<String>(
+            get: { requestConfig.chatCreativity == nil ? providerDefault : customTitle },
+            set: { next in
+                if next == customTitle {
+                    if requestConfig.chatCreativity == nil { update { $0.creativity = ChatCreativity.medium.rawValue } }
+                } else {
+                    update { $0.creativity = ChatRequestOverlay.providerCreativity }
+                }
+            }
         )
+        return VStack(alignment: .leading, spacing: MuesliTheme.spacing8) {
+            MuesliFormSectionHeader("Creativity")
+            MuesliSegmentedControl(
+                options: [providerDefault, customTitle],
+                selection: mode,
+                accessibilityLabel: "Creativity",
+                selectedKind: .primary,
+                title: { $0 },
+                unset: { $0 == providerDefault }
+            )
+            .disabled(ChatCreativityPolicy.unsupportedReason(provider: provider, model: model) != nil)
+            // Provider default is a real unset value, so the slider appears only once Custom is chosen.
+            if requestConfig.chatCreativity != nil {
+                MuesliSteppedSlider(
+                    label: "Custom creativity",
+                    steps: ChatCreativity.allCases.map { .init(value: $0, title: $0.label) },
+                    selection: Binding(
+                        get: { requestConfig.chatCreativity },
+                        set: { value in update { $0.creativity = value?.rawValue } }
+                    ),
+                    unsetTitle: providerDefault,
+                    disabledReason: ChatCreativityPolicy.unsupportedReason(provider: provider, model: model)
+                )
+            }
+            if let reason = ChatCreativityPolicy.unsupportedReason(provider: provider, model: model) {
+                Text(reason)
+                    .font(MuesliTheme.caption())
+                    .foregroundStyle(MuesliTheme.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
     }
 
     private var instructionsBlock: some View {
         VStack(alignment: .leading, spacing: MuesliTheme.spacing8) {
-            MuesliFormSectionHeader("Instructions", tag: "Optional",
-                                    help: "Tone, length or format for every answer in this chat. The app's source rules still come first.")
-            TextEditor(text: $instructions)
-                .font(MuesliTheme.callout())
-                .scrollContentBackground(.hidden)
-                .focused($instructionsFocused)
-                .padding(MuesliTheme.spacing6)
-                .frame(height: rem(96))
-                .background(MuesliTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium))
-                .overlay {
-                    RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium)
-                        .strokeBorder(instructionsFocused ? MuesliTheme.borderStrong : MuesliTheme.surfaceBorder,
-                                      lineWidth: MuesliTheme.hairline)
-                        .allowsHitTesting(false)
-                }
-                .accessibilityLabel("Instructions for this chat")
-                .onChange(of: instructionsFocused) { _, focused in if !focused { commitInstructions() } }
-        }
-    }
-
-    private var contextBlock: some View {
-        VStack(alignment: .leading, spacing: MuesliTheme.spacing8) {
-            MuesliFormSectionHeader("Meeting context", help: "Which meetings this chat answers from.")
-            Button(action: onChooseScope) { MuesliMenuFieldLabel(glyph: "calendar", text: scopeLabel) }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Meeting context, " + scopeLabel)
-                .accessibilityHint("Opens the meeting chooser")
-        }
-    }
-
-    private var toolsBlock: some View {
-        VStack(alignment: .leading, spacing: MuesliTheme.spacing8) {
-            MuesliFormSectionHeader("Tools")
-            HStack(alignment: .top, spacing: MuesliTheme.spacing8) {
-                VStack(alignment: .leading, spacing: MuesliTheme.spacing4) {
-                    Text("Search saved meetings")
+            MuesliFormSectionHeader("Instructions", tag: "Optional", help: ChatPopoverCopy.inspectorInstructionsHelp)
+            ZStack(alignment: .topLeading) {
+                if instructions.isEmpty {
+                    Text(ChatPopoverCopy.inspectorInstructionsPlaceholder)
                         .font(MuesliTheme.callout())
-                        .foregroundStyle(MuesliTheme.textPrimary)
-                    Text("Lets this chat search beyond the attached meetings.")
-                        .font(MuesliTheme.caption())
-                        .foregroundStyle(MuesliTheme.textSecondary)
-                        .fixedSize(horizontal: false, vertical: true)
+                        .foregroundStyle(MuesliTheme.textPlaceholder)
+                        .padding(MuesliTheme.spacing6)
+                        .padding(.leading, MuesliTheme.spacing4)
+                        .padding(.top, MuesliTheme.spacing2)
+                        .allowsHitTesting(false)
+                        .accessibilityHidden(true)
                 }
-                Spacer(minLength: MuesliTheme.spacing8)
-                Toggle("Search saved meetings", isOn: Binding(
-                    get: { requestConfig.chatSearchesLibrary },
-                    set: { on in update { $0.searchesLibrary = on } }
-                ))
-                .toggleStyle(.muesliSwitch)
-                .controlSize(.mini)
+                TextEditor(text: $instructions)
+                    .font(MuesliTheme.callout())
+                    .scrollContentBackground(.hidden)
+                    .focused($instructionsFocused)
+                    .padding(MuesliTheme.spacing6)
+                    .accessibilityLabel("Instructions for this chat")
+                    .onChange(of: instructionsFocused) { _, focused in if !focused { commitInstructions() } }
             }
-            Text("Attached files are read when you add them.")
-                .font(MuesliTheme.caption())
-                .foregroundStyle(MuesliTheme.textSecondary)
-            MuesliCallout(Text(ChatPopoverCopy.inspectorNoWebSearch))
+            .frame(height: rem(86))
+            .background(MuesliTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium))
+            .overlay {
+                RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium)
+                    .strokeBorder(instructionsFocused ? MuesliTheme.borderStrong : MuesliTheme.surfaceBorder,
+                                  lineWidth: MuesliTheme.hairline)
+                    .allowsHitTesting(false)
+            }
         }
+    }
+
+    private var privacyBlock: some View {
+        MuesliCallout(Text(ChatPopoverCopy.inspectorNoWebSearch))
     }
 
     private var footer: some View {

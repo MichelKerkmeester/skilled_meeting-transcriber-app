@@ -9,19 +9,23 @@ struct MuesliEmptyState<Action: View>: View {
     let symbol: String
     let title: String
     let detail: String?
+    let showsGlyph: Bool
     let action: Action
 
-    init(symbol: String, title: String, detail: String? = nil, @ViewBuilder action: () -> Action) {
+    init(symbol: String, title: String, detail: String? = nil, showsGlyph: Bool = true, @ViewBuilder action: () -> Action) {
         self.symbol = symbol
         self.title = title
         self.detail = detail
+        self.showsGlyph = showsGlyph
         self.action = action()
     }
 
     var body: some View {
         VStack(spacing: MuesliTheme.spacing12) {
-            MuesliStoredIcon(symbol: symbol, size: MuesliTheme.glyphDisplay, weight: .display)
-                .foregroundStyle(MuesliTheme.textTertiary)
+            if showsGlyph {
+                MuesliStoredIcon(symbol: symbol, size: MuesliTheme.glyphDisplay, weight: .display)
+                    .foregroundStyle(MuesliTheme.textTertiary)
+            }
 
             Text(title)
                 .font(MuesliTheme.title3())
@@ -44,7 +48,7 @@ struct MuesliEmptyState<Action: View>: View {
 }
 
 extension MuesliEmptyState where Action == EmptyView {
-    init(symbol: String, title: String, detail: String? = nil) {
-        self.init(symbol: symbol, title: title, detail: detail) { EmptyView() }
+    init(symbol: String, title: String, detail: String? = nil, showsGlyph: Bool = true) {
+        self.init(symbol: symbol, title: title, detail: detail, showsGlyph: showsGlyph) { EmptyView() }
     }
 }

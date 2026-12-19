@@ -118,13 +118,10 @@ struct ChatSkillsManagerView: View {
     private var header: some View {
         HStack(alignment: .center, spacing: rem(12)) {
             Text(ChatSkillsMenu.menuTitle)
-                .font(MuesliTheme.title2())
+                .font(MuesliTheme.title3())
                 .foregroundStyle(MuesliTheme.textPrimary)
                 .accessibilityAddTraits(.isHeader)
-            Text(ChatSkillsMenu.sheetSubtitle)
-                .font(MuesliTheme.callout())
-                .foregroundStyle(MuesliTheme.textSecondary)
-                .fixedSize(horizontal: false, vertical: true)
+                .help(ChatSkillsMenu.sheetSubtitle)
                 .frame(maxWidth: .infinity, alignment: .leading)
             button("Import SKILL.md…", kind: .secondary) { importSkill() }
             button("New skill", kind: .primary) { editor = SkillEditorDraft() }
@@ -138,9 +135,16 @@ struct ChatSkillsManagerView: View {
     // MARK: List
     private var list: some View {
         VStack(spacing: 0) {
-            MuesliSearchField(ChatSkillsMenu.placeholder, text: $query, isFocused: $queryFocused,
-                              accessibilityLabel: "Search skills")
-                .padding(rem(8))
+            HStack(spacing: MuesliTheme.spacing8) {
+                MuesliSearchField(ChatSkillsMenu.placeholder, text: $query, isFocused: $queryFocused,
+                                  accessibilityLabel: "Search skills")
+                Text("In menu")
+                    .font(MuesliTheme.metadata())
+                    .foregroundStyle(MuesliTheme.textTertiary)
+                    .fixedSize()
+                    .accessibilityAddTraits(.isHeader)
+            }
+            .padding(rem(8))
             Rectangle().fill(MuesliTheme.listHairline).frame(height: MuesliTheme.hairline)
             ScrollViewReader { proxy in
                 ScrollView {
@@ -172,10 +176,17 @@ struct ChatSkillsManagerView: View {
     private func listRow(_ skill: MuesliHistoryTask, in group: ChatSkillGroup) -> some View {
         let isSelected = skill.id == selected?.id
         let isShown = !hidden.contains(skill.id)
+        let terms = MuesliSearchHighlightLogic.terms(in: query)
         return MuesliReorderableRow(title: skill.title, isSelected: isSelected, isDropTarget: dropTarget == skill.id,
                                     isChecked: Binding(get: { isShown }, set: { setShown(skill, $0) }),
-                                    checkLabel: "Show \(skill.title) in the menu",
-                                    handleHelp: "Drag to reorder. Option-Command-Up and Down move the selected skill.")
+                                    checkLabel: "In menu, \(skill.title)",
+                                    handleHelp: "Drag to reorder. Option-Command-Up and Down move the selected skill.",
+                                    highlightTerms: terms)
+        .focusable()
+        .onKeyPress(.return) {
+            selectedID = skill.id
+            return .handled
+        }
         .onTapGesture { selectedID = skill.id }
         .draggable(skill.id)
         .dropDestination(for: String.self) { ids, _ in
@@ -217,18 +228,24 @@ struct ChatSkillsManagerView: View {
                         .font(MuesliTheme.callout())
                         .foregroundStyle(MuesliTheme.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
+                    HStack(alignment: .top, spacing: rem(8)) {
+                        MuesliIcon(.magnifyingGlass, size: MuesliTheme.glyphSmall)
+                            .foregroundStyle(MuesliTheme.textSecondary)
+                            .accessibilityHidden(true)
+                        Text(ChatSkillsMenu.visibilityNote(for: skill, isHidden: hidden.contains(skill.id)))
+                            .font(MuesliTheme.callout())
+                            .foregroundStyle(MuesliTheme.textPrimary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .padding(.horizontal, MuesliTheme.spacing12)
+                    .padding(.vertical, MuesliTheme.spacing8)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(MuesliTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium))
+                    .overlay(RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium)
+                        .strokeBorder(MuesliTheme.surfaceBorder, lineWidth: MuesliTheme.hairline)
+                        .allowsHitTesting(false))
+                    .accessibilityElement(children: .combine)
                     VStack(alignment: .leading, spacing: rem(8)) {
-                        fact("Shown in menu") {
-                            // The app's switch draws no label of its own, so the state sentence
-                            // sits beside it at the settings form's mini size.
-                            HStack(spacing: rem(8)) {
-                                Toggle("Show \(skill.title) in the menu",
-                                       isOn: Binding(get: { !hidden.contains(skill.id) }, set: { setShown(skill, $0) }))
-                                    .toggleStyle(.muesliSwitch)
-                                    .controlSize(.mini)
-                                factText(ChatSkillsMenu.shownState(isHidden: hidden.contains(skill.id)))
-                            }
-                        }
                         fact("Reads") { factText(ChatSkillsMenu.reads(skill).prefix(1).uppercased() + ChatSkillsMenu.reads(skill).dropFirst()) }
                         fact("Also used for") { factText(ChatSkillsMenu.alsoUsedFor(skill)) }
                         fact("Tag") {
@@ -256,6 +273,15 @@ struct ChatSkillsManagerView: View {
                     .id(skill.id)
                     .frame(height: rem(ChatSkillsManagerMetrics.instructionsHeight))
                     .background(MuesliTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium))
+                    .overlay(alignment: .trailing) {
+                        // A visible scroll cue shows that the read-only instructions continue below.
+                        Capsule()
+                            .fill(MuesliTheme.borderStrong)
+                            .frame(width: rem(3), height: rem(ChatSkillsManagerMetrics.scrollCueHeight))
+                            .padding(.trailing, MuesliTheme.spacing4)
+                            .allowsHitTesting(false)
+                            .accessibilityHidden(true)
+                    }
                     .overlay(RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium)
                         .strokeBorder(MuesliTheme.surfaceBorder, lineWidth: MuesliTheme.hairline).allowsHitTesting(false))
                     actions(for: skill)
@@ -400,6 +426,7 @@ enum ChatSkillsManagerMetrics {
     static let height: CGFloat = 600
     static let listWidth: CGFloat = 260
     static let factLabelWidth: CGFloat = 100
-    /// The instructions box: about nine lines of 12 point mono and its padding, then it scrolls.
-    static let instructionsHeight: CGFloat = 154
+    /// The instructions box: a taller read-only preview that scrolls its long instructions.
+    static let instructionsHeight: CGFloat = 206
+    static let scrollCueHeight: CGFloat = 36
 }

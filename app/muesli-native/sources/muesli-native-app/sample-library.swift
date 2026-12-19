@@ -332,8 +332,8 @@ struct SampleLibrary {
 
     /// Invented questions for the saved chats of the Chat list pictures.
     static let chatQuestions = [
-        "What is still open after the planning meeting?", "Who owns the onboarding checklist?",
-        "Summarise this week's decisions", "Draft the follow-up for the Quillet design review",
+        "Quarterly planning follow-ups", "Who owns the launch checklist?",
+        "Summarise the hiring review", "Draft the follow-up for the Quillet design review",
         "Which risks came up in the Telodo roadmap sync?", "What did the Brennix Labs team ask for?",
         "List the hiring loop feedback for Silparth", "When is the Fen-Karu launch retro due?",
         "What changed in the quarterly planning budget?", "Who presents at the next design review?",
