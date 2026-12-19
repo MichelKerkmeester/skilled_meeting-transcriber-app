@@ -204,7 +204,7 @@ struct MeetingsColumn: View {
                             Text("No matching meetings")
                                 .font(MuesliTheme.callout())
                                 .foregroundStyle(MuesliTheme.textTertiary)
-                                .padding(rem(10))
+                                .padding(MeetingsColumnMetrics.emptyStateInset)
                         }
                         ForEach(groups) { group in
                             MuesliListSectionHeader(title: group.header)
@@ -223,9 +223,9 @@ struct MeetingsColumn: View {
                             }
                         }
                     }
-                    .padding(.horizontal, rem(6))
-                    .padding(.top, rem(4))
-                    .padding(.bottom, rem(12))
+                    .padding(.horizontal, MuesliTheme.spacing6)
+                    .padding(.top, MuesliTheme.spacing4)
+                    .padding(.bottom, MuesliTheme.spacing12)
                 }
                 .onAppear { proxy.scrollTo(currentID, anchor: .center) }
                 .onChange(of: currentID) { _, id in proxy.scrollTo(id, anchor: .center) }
@@ -437,4 +437,11 @@ final class MeetingsColumnResizeCursorView: NSView {
         case .none: break
         }
     }
+}
+
+// MARK: - MEETINGS COLUMN METRICS
+/// Local inset for the meetings column's empty state. The theme applies the window zoom when it
+/// reads a length.
+private enum MeetingsColumnMetrics {
+    static var emptyStateInset: CGFloat { rem(10) }
 }
