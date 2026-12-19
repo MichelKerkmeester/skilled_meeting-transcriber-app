@@ -1670,7 +1670,8 @@
         "leading icon",
         "title",
         "subtitle",
-        "accessory"
+        "accessory",
+        "trailing chip or control"
       ],
       "parts": [],
       "model": [],

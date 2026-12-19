@@ -11,12 +11,6 @@ import MuesliCore
 /// starting points that can produce a transcript, and the optional route to a meeting whose
 /// speakers are still unnamed.
 enum PeopleEmptyStateLogic {
-    enum Route: Equatable {
-        case newMeeting
-        case importAudio
-        case unnamedMeeting(Int64)
-    }
-
     static let title = "No people yet"
     static let detail = "Name speakers in a meeting to add them here."
     static let newMeetingTitle = "New meeting"
@@ -30,20 +24,12 @@ enum PeopleEmptyStateLogic {
         loaded && people == 0 && unnamed == 0
     }
 
-    static func routes(hasTranscripts: Bool, firstUnnamedMeetingID: Int64?) -> [Route] {
-        var routes: [Route] = [.newMeeting, .importAudio]
-        if hasTranscripts, let id = firstUnnamedMeetingID { routes.append(.unnamedMeeting(id)) }
-        return routes
-    }
-
     /// The first meeting that has a transcript and still has no named speaker link.
     static func unnamedSpeakerMeeting(in meetings: [MeetingRecord]) -> Int64? {
         meetings.first { meeting in
             !meeting.rawTranscript.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         }?.id
     }
-
-    static func hidesScopeAndSort(isPristine: Bool) -> Bool { isPristine }
 
     static func emptyStateTitle(voiceMemoryEnabled: Bool) -> String {
         voiceMemoryEnabled ? title : "Voice memory is off"
@@ -311,19 +297,15 @@ struct PeopleView: View {
     /// The page header an empty People collection carries in place of the search field and its
     /// scope and sort chips: nothing is filtered or sorted before a first person exists.
     private var emptyPeopleHeader: some View {
-        MuesliPaneHeader(title: "People", leading: {
-            MuesliStoredIcon(symbol: DashboardTab.people.sidebarIcon, size: MuesliTheme.glyphLarge)
-                .foregroundStyle(MuesliTheme.textPrimary)
-        }) { EmptyView() }
-        .padding(.horizontal, MuesliTheme.spacing24)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .frame(height: rem(55))
-        .overlay(alignment: .bottom) {
-            Rectangle().fill(MuesliTheme.listHairline).frame(height: MuesliTheme.hairline)
-                .allowsHitTesting(false)
-        }
-        .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(.isHeader)
+        MuesliPaneHeader(title: "People",
+                         fixedHeight: MuesliPaneHeaderMetrics.pageHeight,
+                         horizontalInset: MuesliPaneHeaderMetrics.pageInset,
+                         showsBottomHairline: true,
+                         leading: {
+                             MuesliStoredIcon(symbol: DashboardTab.people.sidebarIcon, size: MuesliTheme.glyphLarge)
+                                 .foregroundStyle(MuesliTheme.textPrimary)
+                         },
+                         accessory: { EmptyView() })
     }
 
     private var searchRow: some View {

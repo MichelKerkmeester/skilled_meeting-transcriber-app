@@ -13,17 +13,34 @@ import Testing
 @MainActor
 @Suite("Design review experimental")
 struct DesignReviewExperimentalTests {
+    /// The main-window sources a page draws from, read only where a test pins the shipped path.
+    private static var sources: URL {
+        URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .appendingPathComponent("muesli-native/sources/muesli-native-app")
+    }
+
+    private static func source(_ path: String) throws -> String {
+        try String(contentsOf: sources.appendingPathComponent(path), encoding: .utf8)
+    }
+
     // MARK: - Sidebar
 
     @Test("the Settings row keeps its icon and whole label and drops the update badge to its indicator first")
-    func sidebarUpdateRowKeepsLabelWhole() {
+    func sidebarUpdateRowKeepsLabelWhole() throws {
         #expect(MuesliUpdateBadge.Size.label != MuesliUpdateBadge.Size.indicator)
-        #expect(SidebarUpdateRowLogic.badgeSize(available: 160, labelWidth: 52,
-                                                badgeLabelWidth: 56, badgeIndicatorWidth: 28) == .label)
-        #expect(SidebarUpdateRowLogic.badgeSize(available: 130, labelWidth: 52,
-                                                badgeLabelWidth: 56, badgeIndicatorWidth: 28) == .indicator)
-        #expect(SidebarUpdateRowLogic.fitsIndicator(available: 130, labelWidth: 52, badgeIndicatorWidth: 28))
-        #expect(!SidebarUpdateRowLogic.fitsIndicator(available: 70, labelWidth: 52, badgeIndicatorWidth: 28))
+        let row = try Self.source("design-system/organisms/sidebar-view.swift")
+        let label = try #require(row.range(of: "settingsRowContent(badgeSize: .label)"))
+        let indicator = try #require(row.range(of: "settingsRowContent(badgeSize: .indicator)"))
+        #expect(label.lowerBound < indicator.lowerBound)
+        #expect(row.contains("ViewThatFits(in: .horizontal)"))
+        #expect(row.contains(".fixedSize(horizontal: true, vertical: false)"))
+        #expect(row.contains(".layoutPriority(2)"))
+        #expect(row.contains(".layoutPriority(1)"))
+        #expect(row.contains("SidebarUpdateRowLogic.accessibilityValue("))
     }
 
     @Test("the Settings row announces that an update is available")
@@ -142,7 +159,7 @@ struct DesignReviewExperimentalTests {
             "Choose how often to capture and how long to keep your history.",
             "Pause at any time or leave specific apps out of your history.",
         ])
-        #expect(TimeTurnerPageLogic.headerHeight == 55)
+        #expect(MuesliPaneHeaderMetrics.pageHeight == 55)
     }
 
     @Test("saved Time Turner history keeps browsing instead of showing setup only")
@@ -154,11 +171,11 @@ struct DesignReviewExperimentalTests {
     }
 
     @Test("the populated Time Turner header keeps one row when wide, stacks when narrow and hides inspection when empty")
-    func timeTurnerPopulatedHeaderAlignment() {
-        #expect(TimeTurnerPageLogic.headerLayout(width: 1300, factor: 1) == .singleRow)
-        #expect(TimeTurnerPageLogic.headerLayout(width: 1049, factor: 1) == .stacked)
-        #expect(TimeTurnerPageLogic.headerLayout(width: 2200, factor: 2) == .singleRow)
-        #expect(TimeTurnerPageLogic.headerLayout(width: 1900, factor: 2) == .stacked)
+    func timeTurnerPopulatedHeaderAlignment() throws {
+        #expect(TimeTurnerPageLogic.singleRowMinimumWidth == 1050)
+        let page = try Self.source("time-turner-page.swift")
+        #expect(page.contains("ViewThatFits(in: .horizontal)"))
+        #expect(page.contains(".frame(minWidth: rem(TimeTurnerPageLogic.singleRowMinimumWidth))"))
         #expect(!TimeTurnerPageLogic.showsInspectionControls(hasContent: false))
         #expect(TimeTurnerPageLogic.showsInspectionControls(hasContent: true))
     }
@@ -251,22 +268,24 @@ struct DesignReviewExperimentalTests {
 
     @Test("the Vidshots action panel offers only the currently valid command")
     func vidshotsActionPanelValidCommand() {
-        let off = VidshotsPageLogic.actionPanelCommands(for: .off)
-        #expect(off.contains("Open settings"))
-        #expect(!off.contains("Start Vidshot"))
-        #expect(off.contains("Open Vidshot settings…"))
-        #expect(VidshotsPageLogic.actionPanelCommands(for: .ready).contains("Start Vidshot"))
-        #expect(VidshotsPageLogic.actionPanelCommands(for: .recording).contains("Stop Vidshot"))
-        #expect(VidshotsPageLogic.actionPanelCommands(for: .permission("Microphone")).contains("Open System Settings"))
-        #expect(VidshotsPageLogic.actionPanelCommands(for: .busy("Zoom")).contains("Try again"))
-        #expect(VidshotsPageLogic.actionPanelCommands(for: .list).contains("Start Vidshot"))
+        let off = VidshotsPageLogic.copy(for: .off)
+        #expect(off.actionTitle == "Open settings")
+        #expect(off.action == .openExperimentalSettings)
+        #expect(off.actionTitle != "Start Vidshot")
+        #expect(VidshotsPageLogic.copy(for: .ready).actionTitle == "Start Vidshot")
+        #expect(VidshotsPageLogic.copy(for: .ready).action == .startVidshot)
+        #expect(VidshotsPageLogic.copy(for: .recording).actionTitle == "Stop Vidshot")
+        #expect(VidshotsPageLogic.copy(for: .permission("Microphone")).actionTitle == "Open System Settings")
+        #expect(VidshotsPageLogic.copy(for: .busy("Zoom")).actionTitle == "Try again")
+        #expect(VidshotsPageLogic.copy(for: .list).actionTitle == "Start Vidshot")
+        #expect(VidshotsPageLogic.copy(for: .list).action == .startVidshot)
     }
 
     @Test("Escape in the Vidshots picker returns to Start")
     func vidshotsPickerEscapeReturnsToStart() {
-        #expect(VidshotsPageLogic.presentationAfterPickerDismissal(enabled: true, hasRecords: false) == .ready)
-        #expect(VidshotsPageLogic.presentationAfterPickerDismissal(enabled: true, hasRecords: true) == .list)
-        #expect(VidshotsPageLogic.presentationAfterPickerDismissal(enabled: false, hasRecords: false) == .off)
+        #expect(VidshotsPageLogic.presentation(enabled: true, isRecording: false, hasRecords: false, state: nil) == .ready)
+        #expect(VidshotsPageLogic.presentation(enabled: true, isRecording: false, hasRecords: true, state: nil) == .list)
+        #expect(VidshotsPageLogic.presentation(enabled: false, isRecording: false, hasRecords: false, state: nil) == .off)
         let copy = VidshotsPageLogic.copy(for: .ready)
         #expect(copy.action == .startVidshot)
         #expect(copy.actionTitle == "Start Vidshot")
@@ -418,14 +437,10 @@ struct DesignReviewExperimentalTests {
         #expect(PeopleEmptyStateLogic.detail == "Name speakers in a meeting to add them here.")
         #expect(PeopleEmptyStateLogic.newMeetingTitle == "New meeting")
         #expect(PeopleEmptyStateLogic.importAudioTitle == "Import audio")
-        #expect(PeopleEmptyStateLogic.routes(hasTranscripts: false, firstUnnamedMeetingID: nil) == [.newMeeting, .importAudio])
     }
 
     @Test("empty People offers a route to a meeting with unnamed speakers when transcripts exist")
-    func emptyPeopleUnnamedMeetingRoute() {
-        let routes = PeopleEmptyStateLogic.routes(hasTranscripts: true, firstUnnamedMeetingID: 42)
-        #expect(routes.contains(.unnamedMeeting(42)))
-        #expect(routes.first == .newMeeting && routes[1] == .importAudio)
+    func emptyPeopleUnnamedMeetingRoute() throws {
         let emptyTranscript = MeetingRecord(id: 1, title: "Empty", startTime: "", durationSeconds: 0,
                                             rawTranscript: "  ", formattedNotes: "", wordCount: 0, folderID: nil)
         let withTranscript = MeetingRecord(id: 2, title: "Sync", startTime: "", durationSeconds: 600,
@@ -433,12 +448,17 @@ struct DesignReviewExperimentalTests {
         #expect(PeopleEmptyStateLogic.unnamedSpeakerMeeting(in: [emptyTranscript, withTranscript]) == 2)
         #expect(PeopleEmptyStateLogic.unnamedSpeakerMeeting(in: [emptyTranscript]) == nil)
         #expect(PeopleEmptyStateLogic.unnamedMeetingTitle == "Review unnamed speakers")
+        let view = try Self.source("people-view.swift")
+        #expect(view.contains("PeopleEmptyStateLogic.unnamedSpeakerMeeting(in: appState.meetingRows)"))
+        #expect(view.contains("PeopleEmptyStateLogic.unnamedMeetingTitle"))
     }
 
     @Test("empty People hides scope and sort chips, keeps command syntax in help and names local voice samples")
-    func emptyPeopleHidesSortAndScope() {
-        #expect(PeopleEmptyStateLogic.hidesScopeAndSort(isPristine: true))
-        #expect(!PeopleEmptyStateLogic.hidesScopeAndSort(isPristine: false))
+    func emptyPeopleHidesSortAndScope() throws {
+        let view = try Self.source("people-view.swift")
+        #expect(view.contains("PeopleEmptyStateLogic.isPristine(people: model.people.count, unnamed: model.unnamedVoices.count,"))
+        #expect(view.contains("if isEmptyCollection {"))
+        #expect(view.contains("emptyPeopleHeader"))
         #expect(PeopleEmptyStateLogic.emptyStateTitle(voiceMemoryEnabled: true) == "No people yet")
         #expect(PeopleEmptyStateLogic.emptyStateTitle(voiceMemoryEnabled: false) != PeopleEmptyStateLogic.title)
         #expect(!PeopleEmptyStateLogic.detail.contains("muesli-cli"))
@@ -512,15 +532,17 @@ struct DesignReviewExperimentalTests {
     }
 
     @Test("Dictionary suggestions explains near its label and VoiceOver reads the label and switch value together")
-    func dictionarySuggestionsExplainAndAnnounce() {
+    func dictionarySuggestionsExplainAndAnnounce() throws {
         #expect(DictionarySuggestionCopy.label == "Dictionary suggestions")
         #expect(!DictionarySuggestionCopy.description.isEmpty)
         #expect(DictionarySuggestionCopy.description != DictionarySuggestionCopy.label)
-        #expect(DictionarySuggestionCopy.accessibilityLabel(isOn: true) == "Dictionary suggestions, On")
-        #expect(DictionarySuggestionCopy.accessibilityLabel(isOn: false) == "Dictionary suggestions, Off")
         #expect(DictionarySuggestionCopy.accessibilityValue(isOn: true) == "On")
         #expect(DictionarySuggestionCopy.accessibilityValue(isOn: false) == "Off")
         #expect(DictionarySuggestionCopy.hint.contains("correction"))
+        let view = try Self.source("dictionary-view.swift")
+        #expect(view.contains(".accessibilityLabel(DictionarySuggestionCopy.label)"))
+        #expect(view.contains(".accessibilityValue(DictionarySuggestionCopy.accessibilityValue("))
+        #expect(view.contains(".accessibilityHint(DictionarySuggestionCopy.hint)"))
     }
 
     @Test("empty Dictionary centers below suggestions, keeps its shortcuts and returns focus after cancel")
@@ -529,8 +551,7 @@ struct DesignReviewExperimentalTests {
         #expect(DictionaryEmptyCopy.detail == "Add names, brands and terms that transcription gets wrong.")
         #expect(DictionaryShortcuts.add == MeetingsBottomEdge.newMeetingShortcut)
         #expect(DictionaryShortcuts.importFile == MuesliShortcut("i", [.command, .shift]))
-        #expect(DictionaryEmptyCopy.actionShortcuts == [DictionaryShortcuts.add, DictionaryShortcuts.importFile])
-        #expect(DictionaryEmptyCopy.focusRingWidth == 2)
+        #expect(MuesliTheme.focusRingWidth == rem(2))
         #expect(DictionaryListLogic.searchPlaceholder(total: 0) == "Search words…")
         let add = DictionaryListLogic.outcome(for: .shortcut(DictionaryShortcuts.add), cellFocused: false,
                                               hasMarked: false, hasQuery: false, hasRows: false)
@@ -545,6 +566,30 @@ struct DesignReviewExperimentalTests {
             #expect(shortcut == DictionaryShortcuts.importFile)
         } else {
             Issue.record("Shift-Command-I did not map to the Import dictionary action")
+        }
+    }
+
+    // MARK: - Shared components
+
+    @Test("the page panels present through the shared overlay and the four library headers through the shared pane header")
+    func sharedPanelsAndPageHeaders() throws {
+        let feed = try Self.source("activity-feed-view.swift")
+        #expect(feed.components(separatedBy: "MuesliActionPanelOverlay(").count - 1 >= 2)
+        #expect(feed.contains("MuesliPaneHeader(title: VidshotsPageLogic.pageTitle"))
+        #expect(feed.contains("MuesliPaneHeaderMetrics.pageHeight"))
+        let turner = try Self.source("time-turner-page.swift")
+        #expect(turner.contains("MuesliActionPanelOverlay("))
+        #expect(!turner.contains("MuesliActionPanel("))
+        #expect(turner.contains("MuesliPaneHeader(title: \"Time Turner\""))
+        #expect(!turner.contains("font(size: 15"))
+        let meetings = try Self.source("meetings-view.swift")
+        #expect(meetings.contains("simpleActionPanelOverlay"))
+        #expect(meetings.contains("MuesliActionPanelOverlay("))
+        for page in ["dictations-view.swift", "people-view.swift"] {
+            let source = try Self.source(page)
+            #expect(source.contains("MuesliPaneHeader("))
+            #expect(source.contains("showsBottomHairline: true"))
+            #expect(source.contains("MuesliPaneHeaderMetrics.pageHeight"))
         }
     }
 }

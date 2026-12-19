@@ -2832,24 +2832,17 @@ private extension MeetingsView {
 
     var simpleActionPanelOverlay: some View {
         let root = pristineActionSections
-        return ZStack(alignment: .bottomTrailing) {
-            Color.clear
-                .contentShape(Rectangle())
-                .onTapGesture { panel.close() }
-                .accessibilityHidden(true)
-            MuesliActionPanel(
-                pageTitle: panel.pageTitle,
-                sections: panel.visibleSections(root: root),
-                selectedID: panel.selectedID(root: root),
-                query: $panel.query,
-                onRun: { action in
-                    if let resolved = panel.run(action) { resolved.perform() }
-                }
-            )
-            .padding(.trailing, MuesliTheme.spacing8)
-            .padding(.bottom, MuesliTheme.spacing6)
-        }
-        .onChange(of: panel.query) { _, _ in panel.selection = nil }
+        return MuesliActionPanelOverlay(
+            pageTitle: panel.pageTitle,
+            sections: panel.visibleSections(root: root),
+            selectedID: panel.selectedID(root: root),
+            query: $panel.query,
+            onQueryChanged: { panel.selection = nil },
+            onRun: { action in
+                if let resolved = panel.run(action) { resolved.perform() }
+            },
+            onDismiss: { panel.close() }
+        )
     }
 
     var pristineActionSections: [MuesliActionSection] {

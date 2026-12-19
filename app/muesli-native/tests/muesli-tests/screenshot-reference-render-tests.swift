@@ -3047,7 +3047,7 @@ enum ComponentCatalog {
                     row("invalid") { TextEditor(text: .constant("")).frame(height: 44).muesliEditor(isFocused: false, isInvalid: true) }
                 })
             },
-            gallery("pane-header", "Pane header with a leading glyph, title, subtitle and accessory badge", width: 560) { _ in
+            gallery("pane-header", "Pane header with a leading glyph, title, subtitle and accessory badge, and the full-width page header with its hairline, leading icon and trailing chip", width: 560) { _ in
                 AnyView(VStack(alignment: .leading, spacing: 16) {
                     MuesliPaneHeader(
                         title: "Parakeet",
@@ -3057,6 +3057,21 @@ enum ComponentCatalog {
                     )
                     MuesliPaneHeader(title: "Unavailable model", subtitle: "Not available to download",
                                      titleInk: MuesliTheme.textTertiary)
+                    MuesliPaneHeader(
+                        title: "Dictations",
+                        fixedHeight: MuesliPaneHeaderMetrics.pageHeight,
+                        horizontalInset: MuesliPaneHeaderMetrics.pageInset,
+                        showsBottomHairline: true,
+                        trailing: AnyView(
+                            MuesliBadge(text: "Screen history off", tone: .neutral,
+                                        neutralInk: MuesliTheme.textSecondary)
+                        ),
+                        leading: {
+                            MuesliStoredIcon(symbol: "waveform", size: MuesliTheme.glyphLarge)
+                                .foregroundStyle(MuesliTheme.textPrimary)
+                        },
+                        accessory: { EmptyView() }
+                    )
                 })
             },
             gallery("notice", "Notice panel, blocker, banner and bar styles", width: 640) { _ in

@@ -39,7 +39,7 @@ With capture off and an empty history store, the page shows the pristine state i
 |---|---|---|
 | `muesli-native/tests/muesli-tests/design-review-experimental-tests.swift` | Automated test | line 15: DesignReviewExperimentalTests covers the pristine setup card, saved history browsing, header alignment and action bar wiring |
 | `muesli-native/sources/muesli-native-app/time-turner-setup-card.swift` | Handler | line 13: TimeTurnerSetupCard draws the pristine 564 point setup card from the shared card and button roles |
-| `muesli-native/sources/muesli-native-app/time-turner-page.swift` | Handler | line 62: TimeTurnerPage builds the page, the three tabs and the shared day strip |
+| `muesli-native/sources/muesli-native-app/time-turner-page.swift` | Handler | line 54: TimeTurnerPage builds the page, the three tabs and the shared day strip |
 | `muesli-native/sources/muesli-native-app/app-state.swift` | Shared | line 377: TimeTurnerSection lists the sections the page switches between |
 | `muesli-native/sources/muesli-native-app/time-turner-view.swift` | Handler | line 121: TimeTurnerControls shows the capture status and opens the settings sheet |
 | `muesli-native/sources/muesli-native-app/dashboard-root-view.swift` | Handler | Shows `TimeTurnerPage` when the `timeTurner` dashboard tab is selected |

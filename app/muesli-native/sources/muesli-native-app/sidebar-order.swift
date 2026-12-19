@@ -165,27 +165,13 @@ enum SidebarRowAccessory: Equatable {
     }
 }
 
-/// The Settings row's update badge sizing: the icon and the whole label are reserved before
-/// the badge, and the badge drops from its word to the indicator before the label could wrap
-/// or truncate.
+/// The Settings row's update capsule: the icon column and gap the row reserves before its label,
+/// and the accessibility value it carries while an update is waiting. The row tries the label
+/// size first in a horizontal fit and drops the capsule to its indicator before the label could
+/// wrap or truncate.
 enum SidebarUpdateRowLogic {
-    enum BadgeSize: Equatable {
-        case label
-        case indicator
-    }
-
     static let iconColumnWidth: CGFloat = 20
     static let rowGap: CGFloat = 8
-
-    static func badgeSize(available: CGFloat, labelWidth: CGFloat, badgeLabelWidth: CGFloat,
-                          badgeIndicatorWidth: CGFloat) -> BadgeSize {
-        let reserved = iconColumnWidth + rowGap + labelWidth + rowGap
-        return reserved + badgeLabelWidth <= available ? .label : .indicator
-    }
-
-    static func fitsIndicator(available: CGFloat, labelWidth: CGFloat, badgeIndicatorWidth: CGFloat) -> Bool {
-        iconColumnWidth + rowGap + labelWidth + rowGap + badgeIndicatorWidth <= available
-    }
 
     /// The Accessibility value the row carries while an update is waiting, so the availability is
     /// announced on the Settings row itself.

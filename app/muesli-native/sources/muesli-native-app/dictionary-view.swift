@@ -25,26 +25,17 @@ enum DictionarySuggestionCopy {
     static let description = "Fix words that dictation gets wrong as you type."
     static let hint = "Briefly reads focused app text after dictation to detect corrections."
 
-    static func accessibilityLabel(isOn: Bool) -> String {
-        "\(label), \(isOn ? "On" : "Off")"
-    }
-
     static func accessibilityValue(isOn: Bool) -> String {
         isOn ? "On" : "Off"
     }
 }
 
-/// The empty Dictionary page copy and the two shortcuts its controls also answer.
+/// The empty Dictionary page copy its controls draw.
 enum DictionaryEmptyCopy {
     static let title = "No custom words yet"
     static let detail = "Add names, brands and terms that transcription gets wrong."
     static let addTitle = "Add word"
     static let importTitle = "Import dictionary…"
-    static let focusRingWidth: CGFloat = 2
-
-    static var actionShortcuts: [MuesliShortcut] {
-        [DictionaryShortcuts.add, DictionaryShortcuts.importFile]
-    }
 }
 
 // MARK: - 3. DICTIONARY VIEW

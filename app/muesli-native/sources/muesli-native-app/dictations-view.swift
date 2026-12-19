@@ -186,19 +186,15 @@ struct DictationsView: View {
     /// The page header an empty Dictations page carries in place of the search field and its
     /// filters, as the board draws it above the centered hold-and-speak state.
     private var dictationsHeader: some View {
-        MuesliPaneHeader(title: "Dictations", leading: {
-            MuesliStoredIcon(symbol: "waveform", size: MuesliTheme.glyphLarge)
-                .foregroundStyle(MuesliTheme.textPrimary)
-        }) { EmptyView() }
-        .padding(.horizontal, MuesliTheme.spacing24)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .frame(height: rem(55))
-        .overlay(alignment: .bottom) {
-            Rectangle().fill(MuesliTheme.listHairline).frame(height: MuesliTheme.hairline)
-                .allowsHitTesting(false)
-        }
-        .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(.isHeader)
+        MuesliPaneHeader(title: "Dictations",
+                         fixedHeight: MuesliPaneHeaderMetrics.pageHeight,
+                         horizontalInset: MuesliPaneHeaderMetrics.pageInset,
+                         showsBottomHairline: true,
+                         leading: {
+                             MuesliStoredIcon(symbol: "waveform", size: MuesliTheme.glyphLarge)
+                                 .foregroundStyle(MuesliTheme.textPrimary)
+                         },
+                         accessory: { EmptyView() })
     }
 
     /// Whether the library holds any dictation at all: metrics, filters and formatting tips stay
