@@ -1278,9 +1278,9 @@ struct MuesliPopUpButton: View {
         let closed = self.closed
         let frameWidth = MuesliMenuTriggerLayout.popUpFrameWidth(width: width)
         Button(action: open) {
-            HStack(spacing: rem(6)) {
+            HStack(spacing: MuesliTheme.spacing6) {
                 Text(closed.title)
-                    .font(MuesliTheme.font(size: 13))
+                    .font(MuesliTheme.callout())
                     .foregroundStyle(closed.dimsTitle ? MuesliTheme.textTertiary : MuesliTheme.textPrimary)
                     .lineLimit(1)
                     .truncationMode(.tail)
@@ -1309,9 +1309,9 @@ struct MuesliPopUpButton: View {
         .overlay(alignment: .top) {
             // The 7 percent top highlight every raised control carries.
             RoundedRectangle(cornerRadius: rem(MuesliMenuTriggerLayout.popUpCorner))
-                .fill(Color.white.opacity(MuesliListMetrics.topHighlightOpacity))
+                .fill(MuesliTheme.textPrimary.opacity(MuesliListMetrics.topHighlightOpacity))
                 .frame(height: 1)
-                .padding(.horizontal, 1)
+                .padding(.horizontal, MuesliMenuPanelMetrics.highlightHorizontalInset)
                 .allowsHitTesting(false)
         }
         .muesliMenuAnchor(anchorModel, itemID: itemID, onOpen: open)
@@ -1356,4 +1356,10 @@ struct MuesliPopUpButton: View {
         isOpen = true
         MuesliMenuPanelHost.shared.present(request, anchor: anchor, parent: anchorModel.window)
     }
+}
+
+// MARK: - MUESLI MENU PANEL METRICS
+/// The one point side inset of the closed trigger's top highlight, held at actual size.
+private enum MuesliMenuPanelMetrics {
+    static let highlightHorizontalInset: CGFloat = 1
 }
