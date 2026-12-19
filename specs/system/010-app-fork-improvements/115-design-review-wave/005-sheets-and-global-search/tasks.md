@@ -97,6 +97,10 @@ contextType: "implementation"
 
 - [ ] T032 Re-render the 14 changed captures at the approved sizes with the screenshot harness under a synthetic home and invented fixtures, update `index.md`, `contact-sheet.html` and the component index for changed component pictures, and run `check_set.py` with plain `python3` (`app/assets/screenshots/`). Verify: the render log prints `SCREENSHOT-RENDER wrote <n> pictures` and `render exit=0`, and `python3 specs/system/010-app-fork-improvements/115-design-review-wave/005-sheets-and-global-search/scripts/done-check.sh` render leg sees `check_set.py` print `RESULT: PASS`.
 - [ ] T033 Record the side-by-side check against all six approved boards in `implementation-summary.md`, naming the render path and result for `Import.png`, `Actions.png`, `Speaker.png`, `Results.png`, `Review.png` and `Templates.png` (`implementation-summary.md`). Verify: `rg -c 'Import.png|Actions.png|Speaker.png|Results.png|Review.png|Templates.png' implementation-summary.md` prints a count of at least 6 and each board row names its render path and a match result.
+
+### Visible common actions
+
+- [ ] T044 Keep common actions always visible and clickable in every surface this child changes: the Granola import Cancel and Choose ZIP or CSV footer, the meeting templates Done, Import and New template actions, the speaker picker Cancel and Assign footer, the older meeting review Cancel and Start review footer, the new contact Cancel and Save contact actions, the cleanup preset Duplicate and New preset actions, the pairing Copy setup link and Close controls, the global search Open, Actions and Close action bar and its Clear filters action, and the host People action bar. Command-K stays the power path through `MeetingsBottomEdge.actionsShortcut` and `MuesliActionBar`, no common action is reachable only through a shortcut or context menu, native text fields keep their Return and input method behavior, and no changed surface adds a raw Return shortcut for a common action (`app/muesli-native/sources/muesli-native-app/global-search-panel.swift`, `global-search-layout.swift`, `granola-import-view.swift`, `meeting-templates-manager-view.swift`, `meeting-speaker-assignment-view.swift`, `speaker-backfill-review-view.swift`, `new-meeting-contact-view.swift`, `transcript-cleanup-prompts-manager-view.swift`, `iphone-bridge-card.swift`, `people-view.swift`, `design-system/organisms/muesli-action-bar.swift`). Verify: `bash specs/system/010-app-fork-improvements/115-design-review-wave/005-sheets-and-global-search/scripts/done-check.sh 2>&1 | grep -c '^OK common actions'` prints 1.
 <!-- /ANCHOR:phase-2 -->
 
 ---
@@ -114,6 +118,7 @@ contextType: "implementation"
 - [ ] T041 Run the Mistral review of the component architecture, fix or cite every P0 or P1 finding and record the review in `scratch/review-architecture.md` and the packet summary (`implementation-summary.md`). Verify: `scratch/review-architecture.md` names each finding and its outcome and `rg -n 'component architecture' implementation-summary.md` prints the recorded review line.
 - [ ] T042 Run the Mistral review of the code style, fix or cite every P0 or P1 finding and record the review in `scratch/review-style.md` and the packet summary (`implementation-summary.md`). Verify: `scratch/review-style.md` names each finding and its outcome and `rg -n 'code style' implementation-summary.md` prints the recorded review line.
 - [ ] T043 Run the Mistral review of the comments, fix or cite every P0 or P1 finding and record the review in `scratch/review-comments.md` and the packet summary (`implementation-summary.md`). Verify: `scratch/review-comments.md` names each finding and its outcome and `rg -n 'comments' implementation-summary.md` prints the recorded review line.
+- [ ] T045 Write this child's six board rows and 22 finding rows into the wave board ledger at `specs/system/010-app-fork-improvements/115-design-review-wave/board-ledger.json`, set equal to the approved source set in `builds/audit-sheets` and preserving the other children's rows. The six board rows record `child` as `005-sheets-and-global-search`, `kind` as `board`, `board` as Import, Actions, Speaker, Results, Review or Templates, `sourceId` as `builds/audit-sheets/project/<Name>.dc.html`, `sourceHash` as the SHA-256 of that file, `viewport` as `620x360`, `620x283`, `300x300`, `620x409`, `748x156` or `760x520`, plus `proposedRegion`, `fixture`, `state`, `productionRoute`, `owner`, `test`, `render` as the path `app/assets/screenshots/screens/dark/<shot>.png` where Import is `44-sheet-granola-import`, Actions is `46c-panel-global-search-actions`, Speaker is `43-sheet-speaker-assignment`, Results is `46d-panel-global-search-counts`, Review is `47-sheet-speaker-backfill` and Templates is `40-sheet-meeting-templates`, `renderHash` as the SHA-256 of that PNG, `codeSha` as the 40 hex build head, `sideBySideDecision` as `Pass` with any difference and its fix named in `fixes` and `fixes` as a list. The 22 finding rows record `child` as `005-sheets-and-global-search`, `kind` as `finding`, `findingId` as High S1, High G1, High Q3, Medium T1, Medium T2, Medium P1, Medium C1, Medium S2, Medium G2, Medium I1, Medium Q2, Medium Q4, Medium Q5, Medium B1, Medium B2, Low P2, Low P3, Low C2, Low I2, Low Q1, Low Q6 or Low Q7, `severity` as High, Medium or Low, `surface`, `requirement` mapped in `spec.md` section 4.1, `test` evidence and `status` `Met` (`specs/system/010-app-fork-improvements/115-design-review-wave/board-ledger.json`). Verify: `python3 -m json.tool specs/system/010-app-fork-improvements/115-design-review-wave/board-ledger.json` exits 0 and `bash specs/system/010-app-fork-improvements/115-design-review-wave/005-sheets-and-global-search/scripts/done-check.sh 2>&1 | grep -c '^OK board ledger'` prints 1.
 <!-- /ANCHOR:phase-3 -->
 
 ---
@@ -123,7 +128,7 @@ contextType: "implementation"
 
 - Every `[x]` line names its evidence.
 - T040 is the operator's.
-- All 42 requirements are met or deferred to the operator, both gates pass at or above 3234 tests with equal counts, strict validation prints `RESULT: PASSED`, and `scripts/done-check.sh` has no automated FAIL.
+- All 44 requirements are met or deferred to the operator, both gates pass at or above 3234 tests with equal counts, strict validation prints `RESULT: PASSED`, and `scripts/done-check.sh` has no automated FAIL.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -156,7 +161,7 @@ contextType: "implementation"
 <!-- ANCHOR:pre-impl -->
 ## Pre-Implementation
 
-- [ ] CHK-101 [P0] Requirements documented in `spec.md` with the source coverage table and 42 requirement ids
+- [ ] CHK-101 [P0] Requirements documented in `spec.md` with the source coverage table, all 6 boards, all 22 findings, CC-14 visible actions and the board ledger mapped, with 44 requirement ids
 - [ ] CHK-102 [P0] Approach defined in `plan.md` and all six approved boards read at their sizes
 - [ ] CHK-103 [P1] 011 landed names recorded in `scratch/011-names.md`, build head baseline and four checker baselines captured in `scratch/baseline.log`
 <!-- /ANCHOR:pre-impl -->
@@ -173,6 +178,7 @@ contextType: "implementation"
 - [ ] CHK-114 [P0] Mistral review of the component architecture is recorded and every P0 or P1 finding is fixed or cited
 - [ ] CHK-115 [P0] Mistral review of the code style is recorded and every P0 or P1 finding is fixed or cited
 - [ ] CHK-116 [P0] Mistral review of the comments is recorded and every P0 or P1 finding is fixed or cited
+- [ ] CHK-118 [P1] Common actions stay always visible and clickable, Command-K stays the power path, no common action is reachable only through a shortcut menu and Return stays reserved for typing
 <!-- /ANCHOR:code-quality -->
 
 ---
@@ -215,6 +221,7 @@ contextType: "implementation"
 
 - [ ] CHK-150 [P1] Shared component changes live in `app/muesli-native/sources/muesli-native-app/design-system/` and no page-local copy of a shared component remains
 - [ ] CHK-151 [P1] Packet docs, scripts and scratch logs live in the packet folder, and the build lane never edits another child folder or the parent map
+- [ ] CHK-152 [P0] The six board rows Import, Actions, Speaker, Results, Review and Templates and the 22 finding rows are complete in `../board-ledger.json`, set equal to the approved source set, with source and render hashes, viewports, code SHA and side-by-side decisions
 <!-- /ANCHOR:file-org -->
 
 ---
@@ -224,8 +231,8 @@ contextType: "implementation"
 
 | Category | Total | Verified |
 |----------|-------|----------|
-| P0 Items | 23 | 0/23 |
-| P1 Items | 12 | 0/12 |
+| P0 Items | 15 | 0/15 |
+| P1 Items | 11 | 0/11 |
 | P2 Items | 0 | 0/0 |
 
 **Verification Date**: Pending the build lane.

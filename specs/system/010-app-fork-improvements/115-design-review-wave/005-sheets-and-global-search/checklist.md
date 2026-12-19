@@ -65,3 +65,5 @@ One line per thing that had to be true. A line is ticked only when the command o
 - [ ] CHK-034 The Mistral review of the code style is recorded and every P0 or P1 finding is fixed or cited. Met: `scratch/review-style.md`, `implementation-summary.md`.
 - [ ] CHK-035 The Mistral review of the comments is recorded and every P0 or P1 finding is fixed or cited. Met: `scratch/review-comments.md`, `implementation-summary.md`.
 - [ ] CHK-036 Manual and VoiceOver rows in `scratch/manual.md`. Open: the operator's, after an install when nothing is recording.
+- [ ] CHK-037 Common actions stay always visible and clickable in every surface this child changes, Command-K stays the power path, no common action is reachable only through a shortcut menu and Return stays reserved for typing. Met: done-check leg 11 and the changed renders.
+- [ ] CHK-038 The six board rows for Import, Actions, Speaker, Results, Review and Templates and the 22 finding rows are complete in `../board-ledger.json`, set equal to the approved source set, with source and render hashes, viewports, code SHA and Pass side-by-side decisions. Met: done-check leg 9.

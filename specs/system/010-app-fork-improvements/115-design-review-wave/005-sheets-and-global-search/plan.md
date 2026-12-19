@@ -32,7 +32,7 @@ contextType: "implementation"
 
 ### Overview
 
-This child builds the sheets and global search surface approved in `builds/audit-sheets`. It consumes the 011 shared design-system search highlight component, theme token and `MuesliMatchCount` wording first, then deletes the private tinting in `global-search-panel.swift` and `search-results-view.swift` and aligns the global search match-text pipeline. It implements the six approved boards, the 22 High, Medium and Low findings, and the design-system, docs, render and verification steps those changes require. The work closes on a side-by-side check against each board, two green gate runs at or above 3234 tests, strict validation and the done-check.
+This child builds the sheets and global search surface approved in `builds/audit-sheets`. It consumes the 011 shared design-system search highlight component, theme token and `MuesliMatchCount` wording first, then deletes the private tinting in `global-search-panel.swift` and `search-results-view.swift` and aligns the global search match-text pipeline. It implements the six approved boards, the 22 High, Medium and Low findings, and the design-system, docs, render and verification steps those changes require. It keeps common actions always visible and clickable with Command-K as the power path, with no common action reachable only through a shortcut menu and Return reserved for typing. The work closes on a side-by-side check against each board, the six board rows and 22 finding rows written into `../board-ledger.json` and set equal to the approved source set, two green gate runs at or above 3234 tests, strict validation and the done-check.
 <!-- /ANCHOR:summary -->
 
 ---
@@ -50,8 +50,10 @@ This child builds the sheets and global search surface approved in `builds/audit
 
 ### Definition of Done
 
-- [ ] All 42 requirements are met or deferred to the operator, with evidence rows in `acceptance-criteria.md` and the verification checklist.
-- [ ] Every approved board matches its re-rendered screen and the side-by-side result is recorded with render paths.
+- [ ] All 44 requirements are met or deferred to the operator, with evidence rows in `acceptance-criteria.md` and the verification checklist.
+- [ ] Every approved board matches its re-rendered screen and the side-by-side result is recorded with render paths and match result.
+- [ ] Common actions are always visible and clickable, Command-K stays the power path, no common action is reachable only through a shortcut menu, and Return stays reserved for typing.
+- [ ] This child's 6 board rows for Import, Actions, Speaker, Results, Review and Templates and its 22 finding rows are complete in `../board-ledger.json`, set equal to the approved source set in `builds/audit-sheets`, with source and render hashes, viewports, code SHA and side-by-side decisions.
 - [ ] No private search highlight, term or snippet tint remains in this child's files, and the shared 011 highlight and count style are used in titles, excerpts and legacy result rows.
 - [ ] The design-system manifest, token export and convention ratchet pass with zero new findings and the touched docs and checkers keep their baselines.
 - [ ] The build prints `ok`, two gate runs pass with zero failures and equal counts at or above 3234 tests, `validate.sh --strict --no-recursive` prints `RESULT: PASSED`, and `scripts/done-check.sh` has only Manual and VoiceOver FAILs.
@@ -97,7 +99,7 @@ This child changes at most two shared components: the organism `MuesliActionPane
 
 1. **Setup**: read 011's landed shared highlight, count style and `DESIGN.md`, read the six approved boards and 22 findings, record the build head baseline gate count and checker baselines, confirm the named suites in `TEST_FILTERS` and confirm the current 14 captures.
 2. **Implementation**: adopt the shared highlight and count style in global search and legacy results, delete private tinting, align match text, build the global search layout, panel, actions, pre-search and no-match states and overlay checks, build the six boards and sheet findings, update the shared Action panel and Search field and their design-system entries, then update the docs, catalog, playbook, changelog and architecture records.
-3. **Verification**: re-render the changed screens at the approved sizes and record the side-by-side check against all six boards, run the fork build, two full gates at or above 3234 tests with equal counts, the four checkers, strict partial validation and the done-check, then run the Mistral review of component architecture, code style and comments and close the packet records.
+3. **Verification**: re-render the changed screens at the approved sizes and record the side-by-side check against all six boards, write the six board rows and 22 finding rows into `../board-ledger.json`, run the fork build, two full gates at or above 3234 tests with equal counts, the four checkers, strict partial validation and the done-check, then run the Mistral review of component architecture, code style and comments and close the packet records.
 
 The ordered task checkboxes live in `tasks.md`.
 <!-- /ANCHOR:phases -->

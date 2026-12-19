@@ -49,6 +49,7 @@
       "app/assets/screenshots/screens/index.md",
       "app/muesli-native/sources/muesli-native-app/global-search-panel.swift",
       "app/muesli-native/sources/muesli-native-app/global-search-layout.swift",
+      "app/muesli-native/sources/muesli-core/global-search-match-text.swift",
       "app/muesli-native/sources/muesli-core/global-search-index.swift",
       "app/muesli-native/sources/muesli-core/global-search-service.swift",
       "app/muesli-native/sources/muesli-native-app/global-search-worker.swift",
@@ -59,8 +60,7 @@
       "app/muesli-native/sources/muesli-native-app/meeting-speaker-assignment-view.swift",
       "app/muesli-native/sources/muesli-native-app/speaker-backfill-review-view.swift",
       "app/muesli-native/sources/muesli-native-app/people-view.swift",
-      "app/muesli-native/sources/muesli-native-app/iphone-bridge-card.swift",
-      "app/muesli-native/sources/muesli-native-app/meeting-templates-manager-view.swift"
+      "app/muesli-native/sources/muesli-native-app/iphone-bridge-card.swift"
     ],
     "entities": [
       {
@@ -109,6 +109,12 @@
         "name": "global-search-layout.swift",
         "kind": "file",
         "path": "app/muesli-native/sources/muesli-native-app/global-search-layout.swift",
+        "source": "derived"
+      },
+      {
+        "name": "global-search-match-text.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-core/global-search-match-text.swift",
         "source": "derived"
       },
       {
@@ -178,12 +184,6 @@
         "source": "derived"
       },
       {
-        "name": "meeting-templates-manager-view.swift",
-        "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/meeting-templates-manager-view.swift",
-        "source": "derived"
-      },
-      {
         "name": "Feature Specification",
         "kind": "proper_noun",
         "path": "spec.md",
@@ -210,7 +210,7 @@
     ],
     "causal_summary": "The audit of 14 Dark captures at their indexed point sizes recorded 22 findings across the sheets and global search, 3 High, 12 Medium and 7 Low",
     "created_at": "2026-12-19T08:00:00Z",
-    "last_save_at": "2026-12-19T07:29:56.770Z",
+    "last_save_at": "2026-12-19T09:07:32.809Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -219,12 +219,12 @@
       "tasks.md",
       "acceptance-criteria.md"
     ],
-    "source_fingerprint": "sha256:f80595b01f486a368b0e7455da118dcfcb82dc90af454e24042aaf7f5e4fa881",
+    "source_fingerprint": "sha256:73be17fb60f278dcfef9abcf9823050763a779e81cb32e6b69c866ff5a80ef78",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "835d95b39facb406115d7c045bfe95ef0dd7fb92e0dec6530929343980387ecf",
-      "plan.md": "c66138c21ae8cc4eb86b9d1dc682ed241ea0fbdece90366a5baa2aa869105ca1",
-      "tasks.md": "9fea38a21a51762e361d208c3b40561cd5ca9b514a3038de5a009d42d6cc8025"
+      "spec.md": "26e3c0c40add35bbe8a9b46fad7252856e34c37c4a20780009f5948f29527f4b",
+      "plan.md": "58f8c67d28906d043cac18b920de741f6efca2ac9d29fd6ca5f71c83f59a2ced",
+      "tasks.md": "3ef6965b71be3a2f101397bb43b48cad81e797b7d4532c6ded867f035d13efcb"
     },
     "last_active_child_id": null,
     "last_active_at": null
