@@ -1164,34 +1164,18 @@ struct MeetingsView: View {
     }
 
     private var emptyStateActions: some View {
-        HStack(spacing: MuesliTheme.spacing8) {
+        Group {
             if MeetingsEmptyLibraryLogic.actions(hasFilters: emptyStateHasFilters).contains(.clearFilters) {
                 Button { clearMeetingFilters() } label: {
                     emptyStateActionLabel(MeetingsEmptyLibraryLogic.clearFiltersTitle)
                 }
                 .buttonStyle(.muesli(.secondary))
             } else {
-                Button {
-                    controller.startQuickNoteMeeting(folderID: appState.selectedFolderID)
-                } label: {
-                    HStack(spacing: MuesliTheme.spacing6) {
-                        MuesliIcon(.plus, size: MuesliTheme.glyphSmall)
-                        emptyStateActionLabel(MeetingsEmptyLibraryLogic.newMeetingTitle)
-                        MuesliKeyCap(glyph: "⌘N")
-                    }
-                }
-                .buttonStyle(.muesli(.primary))
-                .disabled(appState.isMeetingRecording || appState.isMeetingStarting)
-
-                Button {
-                    controller.importAudioFile(folderID: appState.selectedFolderID)
-                } label: {
-                    HStack(spacing: MuesliTheme.spacing6) {
-                        MuesliIcon(.trayArrowDown, size: MuesliTheme.glyphSmall)
-                        emptyStateActionLabel(MeetingsEmptyLibraryLogic.importAudioTitle)
-                    }
-                }
-                .buttonStyle(.muesli(.secondary))
+                MuesliCreationActions(
+                    isNewMeetingDisabled: appState.isMeetingRecording || appState.isMeetingStarting,
+                    onNewMeeting: { controller.startQuickNoteMeeting(folderID: appState.selectedFolderID) },
+                    onImportAudio: { controller.importAudioFile(folderID: appState.selectedFolderID) }
+                )
             }
         }
     }
@@ -2847,11 +2831,11 @@ private extension MeetingsView {
 
     var pristineActionSections: [MuesliActionSection] {
         let actions: [MuesliAction] = [
-            MuesliAction(id: "new-meeting", title: MeetingsEmptyLibraryLogic.newMeetingTitle,
+            MuesliAction(id: "new-meeting", title: MuesliCreationActions.newMeetingTitle,
                          symbol: "plus", shortcut: MeetingsBottomEdge.newMeetingShortcut) {
                 controller.startQuickNoteMeeting(folderID: appState.selectedFolderID)
             },
-            MuesliAction(id: "import-audio", title: MeetingsEmptyLibraryLogic.importAudioTitle,
+            MuesliAction(id: "import-audio", title: MuesliCreationActions.importAudioTitle,
                          symbol: "tray.and.arrow.down") {
                 controller.importAudioFile(folderID: appState.selectedFolderID)
             },

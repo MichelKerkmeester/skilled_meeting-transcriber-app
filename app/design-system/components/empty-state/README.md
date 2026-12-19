@@ -13,7 +13,7 @@ The one empty state of the main window: a glyph, a title, a secondary line and a
 **Usage.**
 
 - Use it for an empty list, an empty search result, a dictionary with no words and a failed model load.
-- Pair its action slot with a primary and a secondary button when two starting points exist, as the empty Meetings and People pages pair New meeting with Command-N and Import audio.
+- Pair its action slot with `MuesliCreationActions` when the empty Meetings library or empty People page offers New meeting with Command-N and Import audio.
 - Put an inline gesture row, such as a prompt key cap between Hold and speak, in the action slot when the empty state teaches a shortcut.
 - Use `MuesliNotice` for a failure notice above content that still exists.
 - Never draw a one-off empty view or `ContentUnavailableView`.

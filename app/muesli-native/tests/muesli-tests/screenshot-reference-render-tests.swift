@@ -1206,7 +1206,7 @@ enum ScreenCatalog {
                 fixture.showToday()
                 fixture.openPanel = .chat
             },
-            page("01c-meetings-chat-panel-200", "Meetings list with the floating Ask panel at 200 percent zoom", zoom: .percent200) { fixture in
+            page("01c-meetings-chat-panel-200", "Meetings at 200 percent zoom: the compact rail resolves to one title-first list level while the preview hides, with the floating Ask panel open over the action bar", zoom: .percent200) { fixture in
                 fixture.showToday()
                 fixture.openPanel = .chat
             },
@@ -2599,6 +2599,16 @@ enum ComponentCatalog {
                         Button {} label: { Text("Start recording").padding(.horizontal, 12).frame(minHeight: 28) }.buttonStyle(.muesli(.primary))
                     }
                     MuesliEmptyState(symbol: "book.closed", title: "No words in the dictionary", detail: "Add names and terms the transcriber should spell your way.") { EmptyView() }
+                })
+            },
+            gallery("creation-actions", "Creation actions: a primary New meeting carrying its Command-N key cap beside the secondary Import audio, and the pair with New meeting disabled", width: 560) { _ in
+                AnyView(VStack(alignment: .leading, spacing: 16) {
+                    row("rest") {
+                        MuesliCreationActions(onNewMeeting: {}, onImportAudio: {})
+                    }
+                    row("new meeting disabled") {
+                        MuesliCreationActions(isNewMeetingDisabled: true, onNewMeeting: {}, onImportAudio: {})
+                    }
                 })
             },
             gallery("page-header", "Page title and page header with a subtitle and actions", width: 760) { _ in

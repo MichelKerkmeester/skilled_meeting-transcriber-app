@@ -315,9 +315,10 @@ struct DesignReviewExperimentalTests {
     @Test("empty Meetings offers New meeting with Command-N and Import audio")
     func emptyMeetingsActionsAndShortcut() {
         #expect(MeetingsEmptyLibraryLogic.actions(hasFilters: false) == [.quickNote, .importAudio])
-        #expect(MeetingsEmptyLibraryLogic.newMeetingTitle == "New meeting")
-        #expect(MeetingsEmptyLibraryLogic.importAudioTitle == "Import audio")
+        #expect(MuesliCreationActions.newMeetingTitle == "New meeting")
+        #expect(MuesliCreationActions.importAudioTitle == "Import audio")
         #expect(MeetingsBottomEdge.newMeetingShortcut == MuesliShortcut("n", .command))
+        #expect(MeetingsBottomEdge.newMeetingShortcut == MuesliCreationActions.newMeetingShortcut)
         #expect(MeetingsBottomEdge.newMeetingShortcut.label == "⌘N")
     }
 
@@ -379,6 +380,13 @@ struct DesignReviewExperimentalTests {
         #expect(MeetingsCompactRailLogic.resolvedView(picked: .icons) == .icons)
         #expect(MeetingsCompactRailLogic.isCompactWidth(detailWidth: 671))
         #expect(!MeetingsCompactRailLogic.isCompactWidth(detailWidth: 760))
+        #expect(MeetingsCompactRailLogic.isCompactWidth(detailWidth: 671, factor: 1))
+        #expect(!MeetingsCompactRailLogic.isCompactWidth(detailWidth: 760, factor: 1))
+        #expect(MeetingsCompactRailLogic.isCompactWidth(detailWidth: 1519, factor: 2))
+        #expect(!MeetingsCompactRailLogic.isCompactWidth(detailWidth: 1520, factor: 2))
+        #expect(MeetingsCompactRailLogic.isCompactWidth(detailWidth: 600 * 2, factor: 2)
+                == MeetingsCompactRailLogic.isCompactWidth(detailWidth: 600, factor: 1))
+        #expect(MeetingsCompactRailLogic.compactDetailWidthThreshold == 760)
         #expect(MeetingsCompactRailLogic.previewWidth == 243)
     }
 
@@ -399,6 +407,8 @@ struct DesignReviewExperimentalTests {
         #expect(!MeetingsCompactRailLogic.showsPreview(detailWidth: 531, factor: 1))
         #expect(MeetingsCompactRailLogic.showsPreview(detailWidth: 1334, factor: 2))
         #expect(!MeetingsCompactRailLogic.showsPreview(detailWidth: 1332, factor: 2))
+        #expect(MeetingsCompactRailLogic.showsPreview(detailWidth: 667 * 2, factor: 2)
+                == MeetingsCompactRailLogic.showsPreview(detailWidth: 667, factor: 1))
     }
 
     @Test("the compact path keeps the whole scope with no leading ellipsis")
@@ -435,8 +445,24 @@ struct DesignReviewExperimentalTests {
         #expect(!PeopleEmptyStateLogic.isPristine(people: 1, unnamed: 0, loaded: true))
         #expect(PeopleEmptyStateLogic.title == "No people yet")
         #expect(PeopleEmptyStateLogic.detail == "Name speakers in a meeting to add them here.")
-        #expect(PeopleEmptyStateLogic.newMeetingTitle == "New meeting")
-        #expect(PeopleEmptyStateLogic.importAudioTitle == "Import audio")
+        #expect(MuesliCreationActions.newMeetingTitle == "New meeting")
+        #expect(MuesliCreationActions.importAudioTitle == "Import audio")
+    }
+
+    @Test("empty Meetings and People consume the shared creation actions without page copies")
+    func emptyStatesShareCreationActions() throws {
+        let meetings = try Self.source("meetings-view.swift")
+        let people = try Self.source("people-view.swift")
+        #expect(meetings.contains("MuesliCreationActions("))
+        #expect(people.contains("MuesliCreationActions("))
+        #expect(!meetings.contains("MeetingsEmptyLibraryLogic.newMeetingTitle"))
+        #expect(!meetings.contains("MeetingsEmptyLibraryLogic.importAudioTitle"))
+        #expect(!people.contains("PeopleEmptyStateLogic.newMeetingTitle"))
+        #expect(!people.contains("PeopleEmptyStateLogic.importAudioTitle"))
+        #expect(!people.contains("emptyPeopleNewMeetingButton"))
+        #expect(!people.contains("emptyPeopleImportButton"))
+        #expect(!people.contains("\"New meeting\""))
+        #expect(!people.contains("\"Import audio\""))
     }
 
     @Test("empty People offers a route to a meeting with unnamed speakers when transcripts exist")

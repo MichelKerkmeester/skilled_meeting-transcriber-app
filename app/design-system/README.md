@@ -1687,7 +1687,7 @@ The main window's empty and no-match state, centered in the content area with a 
 
 **Anatomy.** Slots in drawing order: the `icon`, a 32 point Phosphor Regular glyph in `textTertiary`, the `title` in `title3` `textPrimary`, one `detail` line in `callout` `textSecondary` at most 320 points wide, and the optional `action` slot holding one or two buttons. It centers in its container with generous top and bottom spacing, and never shows a card or border.
 
-**Variants and sizes.** One size and one tone. A page uses the same component for "nothing yet" and "no matches", with the no-match copy always offering a way back to the full list. The action slot takes any view the page builds from shared buttons.
+**Variants and sizes.** One size and one tone. A page uses the same component for "nothing yet" and "no matches", with the no-match copy always offering a way back to the full list. The action slot takes any view the page builds from shared buttons, such as `MuesliCreationActions` for the New meeting with Command-N and Import audio pair.
 
 **States.** Rest only. An empty state is static content beside its actions, so it has no hover, selected or disabled state. The buttons in the action slot keep their own states.
 
@@ -1702,6 +1702,28 @@ The main window's empty and no-match state, centered in the content area with a 
 Swift: `MuesliEmptyState(symbol:title:detail:action:)` in `muesli-empty-state.swift`.
 
 Component page: [Empty state](./components/empty-state/README.md)
+
+#### Creation actions
+
+The two starting points an empty library offers to produce a transcript: a primary New meeting with its Command-N key cap beside a secondary Import audio. Tier 1, a single component, shared by the pristine Meetings library and the empty People page. Follows Untitled UI's Button leading-icon slot and Badge shortcut convention for a paired creation action in the app's own Inter hierarchy.
+
+**Anatomy.** A primary New meeting button and a secondary Import audio button in one horizontal pair at `spacing8`. New meeting holds a `plus` glyph at `glyphSmall`, the shared title and a `MuesliKeyCap` reading `newMeetingShortcut`. Import audio holds a `trayArrowDown` glyph at `glyphSmall` and its title. Both labels sit in `caption` semibold at the `controlHeight` minimum with `spacing12` horizontal padding. The titles and shortcut are static members of the component, so no page repeats the copy.
+
+**Variants and sizes.** No variant axis. One size at the regular control height. The New meeting button can be disabled while a meeting records or starts. Each page passes its action closures and folder scope, and the optional accessibility hints default to the quick note and audio import sentences.
+
+**States.** Each button keeps the shared button style's rest, hover, pressed, focused, disabled and selected drawing. New meeting takes the disabled state with `textTertiary` once while recording or starting. Import audio stays enabled in its secondary kind. The pair itself has no state.
+
+**Keyboard and accessibility.** Both controls are native buttons in tab order. Tab reaches each, Space or Return activates the focused button and the key cap names Command-N without taking the key. VoiceOver reads each button's title and hint, and the leading glyphs are hidden as decorative. The pair never traps focus or owns a shortcut beyond the button's key cap.
+
+**Usage.**
+
+- Use `MuesliCreationActions` in the action slot of `MuesliEmptyState` on the pristine Meetings library and the empty People page.
+- Use it when both the New meeting quick note and the Import audio route are available, never for a single button alone.
+- Never rebuild the pair page-locally or repeat its copy in page logic.
+
+Swift: `MuesliCreationActions(isNewMeetingDisabled:newMeetingHint:importAudioHint:onNewMeeting:onImportAudio:)` in `muesli-creation-actions.swift`.
+
+Component page: [Creation actions](./components/creation-actions/README.md)
 
 #### Switch
 
@@ -1894,6 +1916,7 @@ Each shared component has a standalone page under [`components/`](./components/)
 - [Button](./components/button/README.md)
 - [Callout](./components/callout/README.md)
 - [Card](./components/card/README.md)
+- [Creation actions](./components/creation-actions/README.md)
 - [Divider](./components/divider/README.md)
 - [Empty state](./components/empty-state/README.md)
 - [Field](./components/field/README.md)

@@ -694,6 +694,23 @@
       "gallery": "empty-state"
     },
     {
+      "name": "Creation actions",
+      "tier": 1,
+      "swiftType": "MuesliCreationActions",
+      "file": "design-system/molecules/muesli-creation-actions.swift",
+      "axes": [],
+      "slots": [
+        "new meeting",
+        "import audio"
+      ],
+      "parts": [],
+      "model": [],
+      "readme": "README.md#creation-actions",
+      "html": "muesli-design-system.html#creation-actions",
+      "page": "components/creation-actions/README.md",
+      "gallery": "creation-actions"
+    },
+    {
       "name": "Switch",
       "tier": 1,
       "swiftType": "MuesliSwitchStyle",

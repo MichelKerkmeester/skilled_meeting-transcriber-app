@@ -65,7 +65,7 @@ Command K opens the action panel. For a person it lists "Edit name" (Command R),
 
 ---
 
-An empty People page shows the shared borderless `MuesliEmptyState` with "No people yet" and "Name speakers in a meeting to add them here.", a primary "New meeting" action with its Command-N key cap and a secondary "Import audio" action. With transcripts available it adds a route to a meeting whose speakers are still unnamed. The scope and sort chips, the search field and the outlined icon tile stay hidden while the collection is truly empty, command syntax stays in help, the local voice sample note is explained where a speaker is named and the footer reads "Voice samples stay on this Mac" beside Ask and Actions.
+An empty People page shows the shared borderless `MuesliEmptyState` with "No people yet" and "Name speakers in a meeting to add them here.", a primary "New meeting" action with its Command-N key cap and a secondary "Import audio" action. Both actions come from the shared `MuesliCreationActions` pair, with their titles and shortcut owned there, shared with the empty Meetings library. With transcripts available it adds a route to a meeting whose speakers are still unnamed. The scope and sort chips, the search field and the outlined icon tile stay hidden while the collection is truly empty, command syntax stays in help, the local voice sample note is explained where a speaker is named and the footer reads "Voice samples stay on this Mac" beside Ask and Actions.
 
 ## 3. SOURCE FILES
 
@@ -74,14 +74,14 @@ An empty People page shows the shared borderless `MuesliEmptyState` with "No peo
 | File | Layer | Role |
 |---|---|---|
 | `muesli-native/tests/muesli-tests/design-review-experimental-tests.swift` | Automated test | line 15: DesignReviewExperimentalTests covers the empty People starting points, unnamed meeting route, hidden chips and keyboard focus contract |
-| `muesli-native/sources/muesli-native-app/people-view.swift` | Handler | line 48: PeopleView draws the search bar with its scope and sort chips, the table, the panel and the dialogs, and publishes the action bar |
-| `muesli-native/sources/muesli-native-app/people-view.swift` | Handler | line 45: table draws the header, the pinned and the named groups, the rows and the folded meetings |
-| `muesli-native/sources/muesli-native-app/people-view.swift` | Handler | line 257: commit saves an edited name through the store or says why it cannot |
-| `muesli-native/sources/muesli-native-app/people-view.swift` | Handler | line 213: play plays or stops the selected row's voice on Space or its play button |
-| `muesli-native/sources/muesli-native-app/people-view.swift` | Handler | line 443: toggleFold folds a person's meetings out or in |
-| `muesli-native/sources/muesli-native-app/people-view.swift` | Handler | line 422: itemActions lists the panel actions of a person or an unnamed voice, which a right click offers too |
-| `muesli-native/sources/muesli-native-app/people-view.swift` | Handler | line 152: settingsSheet holds the row that opens the switches in Settings, the review, the calibration and the voice data |
-| `muesli-native/sources/muesli-native-app/people-view.swift` | Handler | line 1056: lastReviewRow draws "Undo last review" once a review finished and shows the caption of an undo that failed |
+| `muesli-native/sources/muesli-native-app/people-view.swift` | Handler | line 46: PeopleView draws the search bar with its scope and sort chips, the table, the panel and the dialogs, and publishes the action bar |
+| `muesli-native/sources/muesli-native-app/people-view.swift` | Handler | line 43: table draws the header, the pinned and the named groups, the rows and the folded meetings |
+| `muesli-native/sources/muesli-native-app/people-view.swift` | Handler | line 255: commit saves an edited name through the store or says why it cannot |
+| `muesli-native/sources/muesli-native-app/people-view.swift` | Handler | line 211: play plays or stops the selected row's voice on Space or its play button |
+| `muesli-native/sources/muesli-native-app/people-view.swift` | Handler | line 441: toggleFold folds a person's meetings out or in |
+| `muesli-native/sources/muesli-native-app/people-view.swift` | Handler | line 420: itemActions lists the panel actions of a person or an unnamed voice, which a right click offers too |
+| `muesli-native/sources/muesli-native-app/people-view.swift` | Handler | line 150: settingsSheet holds the row that opens the switches in Settings, the review, the calibration and the voice data |
+| `muesli-native/sources/muesli-native-app/people-view.swift` | Handler | line 1035: lastReviewRow draws "Undo last review" once a review finished and shows the caption of an undo that failed |
 | `muesli-native/sources/muesli-native-app/people-table-layout.swift` | Shared | line 60: PeopleTable holds the columns and the order they give way in, the sort, the cell words and the keys |
 | `muesli-native/sources/muesli-native-app/people-table-layout.swift` | Shared | line 30: PeopleSort is the column and direction, kept per page in the user defaults |
 | `muesli-native/sources/muesli-native-app/people-table.swift` | Handler | line 50: PeopleTableRow draws a person's row with the fold triangle, the name field or its Contacts lock, and every field |

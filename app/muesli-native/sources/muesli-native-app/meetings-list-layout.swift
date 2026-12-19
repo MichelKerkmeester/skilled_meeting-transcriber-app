@@ -334,7 +334,7 @@ enum MeetingsBottomEdge {
 
     static let askShortcut = MuesliShortcut("j", .command)
     static let actionsShortcut = MuesliShortcut("k", .command)
-    static let newMeetingShortcut = MuesliShortcut("n", .command)
+    static let newMeetingShortcut = MuesliCreationActions.newMeetingShortcut
     static let renameShortcut = MuesliShortcut("r", .command)
     static let moveShortcut = MuesliShortcut("m", [.command, .shift])
     static let deleteShortcut = MuesliShortcut("x", .control)
@@ -2313,13 +2313,27 @@ enum MeetingsCompactRailLogic {
     static var previewThreshold: CGFloat { previewWidth + minimumListWidth }
     static let headerHeight: CGFloat = 40
     static let folderColumnWidth: CGFloat = 252
+    /// The detail width below which the browser drops to the compact rail. It carries the same
+    /// unzoomed width as the window breakpoint in `DashboardWindowLayout` but compares the
+    /// detail column, so it stays a separate constant.
+    static let compactDetailWidthThreshold: CGFloat = 760
 
-    static func isCompactWidth(detailWidth: CGFloat, factor: CGFloat = 1) -> Bool {
-        detailWidth < 760 * factor
+    static func isCompactWidth(detailWidth: CGFloat) -> Bool {
+        isCompactWidth(detailWidth: detailWidth, factor: MuesliTheme.zoom.factor)
     }
 
-    static func showsPreview(detailWidth: CGFloat, factor: CGFloat = 1) -> Bool {
-        detailWidth >= previewThreshold * factor
+    /// Compares the detail width against the zoom-scaled threshold, so a zoomed window keeps
+    /// the compact rail at the same unzoomed width as a window at actual size.
+    static func isCompactWidth(detailWidth: CGFloat, factor: CGFloat) -> Bool {
+        detailWidth < MuesliMetrics(factor: factor).rem(compactDetailWidthThreshold)
+    }
+
+    static func showsPreview(detailWidth: CGFloat) -> Bool {
+        showsPreview(detailWidth: detailWidth, factor: MuesliTheme.zoom.factor)
+    }
+
+    static func showsPreview(detailWidth: CGFloat, factor: CGFloat) -> Bool {
+        detailWidth >= MuesliMetrics(factor: factor).rem(previewThreshold)
     }
 
     /// The compact width resolves to one list level. An explicit choice of Icons, List or
@@ -2403,8 +2417,6 @@ enum MeetingsCompactRailLogic {
 enum MeetingsEmptyLibraryLogic {
     static let title = "No meetings yet"
     static let detail = "Record a meeting or use an audio file."
-    static let newMeetingTitle = "New meeting"
-    static let importAudioTitle = "Import audio"
     static let clearFiltersTitle = "Clear filters"
     static let pathParts = ["Meetings", "All meetings"]
 
