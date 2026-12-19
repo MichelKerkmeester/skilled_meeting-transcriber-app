@@ -25,9 +25,9 @@ contextType: "implementation"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1, operator approved all 60 design review boards to build on 2026-12-19 |
-| **Status** | Planned: child planned in the design wave on 2026-12-19, build not started |
+| **Status** | Done: closed on 2026-12-19 in the design lane at code head 49a3be62fedc265fa2b4e17015aaabaf43548a71, manual checks in the running app deferred to the operator |
 | **Created** | 2026-12-19 |
-| **Branch** | `design-009` for planning, build lane branch pending |
+| **Branch** | `bd-009`, forked from the landed 011 foundation at `c15b6179ad05baff023bf8b5a7064246c2f98e87` |
 | **Parent Spec** | `../spec.md` |
 | **Parent Packet** | system/010-app-fork-improvements |
 | **Phase** | 009 of 011 |

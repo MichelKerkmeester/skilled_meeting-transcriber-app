@@ -1,0 +1,71 @@
+{
+  "v": 3,
+  "title": "Skilled Transcriber · Chat review",
+  "launch": {
+    "view": "canvas"
+  },
+  "pages": [],
+  "boards": {
+    "Draft.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 720,
+      "h": 313,
+      "title": "1. History · A fresh draft clears the selection"
+    },
+    "Docked.dc.html": {
+      "x": 800,
+      "y": 0,
+      "w": 1040,
+      "h": 760,
+      "title": "2. Docked settings · Show library access beside the draft"
+    },
+    "Overlay.dc.html": {
+      "x": 1920,
+      "y": 0,
+      "w": 720,
+      "h": 760,
+      "title": "3. Settings overlay · Keep 420 pt for the conversation"
+    },
+    "Slash.dc.html": {
+      "x": 2720,
+      "y": 0,
+      "w": 720,
+      "h": 620,
+      "title": "4. Skills search · Return inserts the selected skill"
+    },
+    "Manager.dc.html": {
+      "x": 3520,
+      "y": 0,
+      "w": 760,
+      "h": 600,
+      "title": "5. Manage skills · Hidden templates remain searchable"
+    },
+    "Terminal.dc.html": {
+      "x": 4360,
+      "y": 0,
+      "w": 720,
+      "h": 760,
+      "title": "6. Terminal · Explain library access before folder setup"
+    }
+  },
+  "order": [
+    "Draft.dc.html",
+    "Docked.dc.html",
+    "Overlay.dc.html",
+    "Slash.dc.html",
+    "Manager.dc.html",
+    "Terminal.dc.html"
+  ],
+  "notes": {
+    "n1": {
+      "x": 0,
+      "y": 393,
+      "w": 520,
+      "size": "m",
+      "fill": "gray",
+      "text": "Chat · Six high-priority fixes\n\nA new draft leaves history unselected. Settings show when a chat can search beyond the attached meeting. At 720 pt, hide history while settings are open to keep the answer readable.\n\nReturn inserts a skill for review. Hidden skills remain searchable, as the Hiring example shows in both views.\n\nPreparing the agent folder links every saved meeting. Show that consequence before the click and keep shell launch separate."
+    }
+  },
+  "designSystems": []
+}

@@ -39,28 +39,28 @@
       "skills"
     ],
     "importance_tier": "normal",
-    "status": "draft",
+    "status": "in_progress",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
+      "implementation-summary.md",
       "scripts/done-check.sh",
-      "scripts/fork.sh",
-      "app/muesli-native/sources/muesli-native-app/meeting-chat-view.swift",
-      "app/muesli-native/sources/muesli-native-app/meeting-chat-response-view.swift",
-      "app/muesli-native/sources/muesli-native-app/chat-popover-chrome.swift",
-      "app/muesli-native/sources/muesli-native-app/chat-popover-metrics.swift",
-      "app/muesli-native/sources/muesli-native-app/chat-index-layout.swift",
-      "app/muesli-native/sources/muesli-native-app/chat-settings-inspector.swift",
-      "app/muesli-native/sources/muesli-native-app/chat-model-picker.swift",
-      "app/muesli-native/sources/muesli-native-app/chat-model-catalog.swift",
-      "app/muesli-native/sources/muesli-native-app/chat-skills-menu.swift",
-      "app/muesli-native/sources/muesli-native-app/chat-skills-manager-view.swift",
-      "app/muesli-native/sources/muesli-native-app/chat-window-controller.swift",
-      "app/muesli-native/sources/muesli-native-app/agent-terminal-screen.swift",
-      "app/muesli-native/sources/muesli-native-app/agent-terminal-start-policy.swift",
-      "app/muesli-native/sources/muesli-native-app/muesli-side-panel.swift"
+      "app/muesli-native/sources/muesli-native-app/design-system/tokens/muesli-theme.swift",
+      "app/design-system/tokens/tokens.json",
+      "app/design-system/components.json",
+      "app/design-system/components/list-row/README.md",
+      "app/design-system/README.md",
+      "app/design-system/muesli-design-system.html",
+      "app/design-system/DESIGN.md",
+      "app/design-system/styles/mapping.md",
+      "app/feature-catalog/app-shell/agent-terminal.md",
+      "app/manual-testing-playbook/app-shell/agent-terminal.md",
+      "app/changelog/v0.1.1.0.md",
+      "app/changelog/README.md",
+      "app/ARCHITECTURE.md",
+      "scripts/fork.sh"
     ],
     "entities": [
       {
@@ -88,99 +88,81 @@
         "source": "derived"
       },
       {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
         "name": "done-check.sh",
         "kind": "script",
         "path": "scripts/done-check.sh",
         "source": "derived"
       },
       {
+        "name": "muesli-theme.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/design-system/tokens/muesli-theme.swift",
+        "source": "derived"
+      },
+      {
+        "name": "tokens.json",
+        "kind": "config",
+        "path": "app/design-system/tokens/tokens.json",
+        "source": "derived"
+      },
+      {
+        "name": "components.json",
+        "kind": "config",
+        "path": "app/design-system/components.json",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": "app/design-system/components/list-row/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "muesli-design-system.html",
+        "kind": "file",
+        "path": "app/design-system/muesli-design-system.html",
+        "source": "derived"
+      },
+      {
+        "name": "DESIGN.md",
+        "kind": "doc",
+        "path": "app/design-system/DESIGN.md",
+        "source": "derived"
+      },
+      {
+        "name": "mapping.md",
+        "kind": "doc",
+        "path": "app/design-system/styles/mapping.md",
+        "source": "derived"
+      },
+      {
+        "name": "agent-terminal.md",
+        "kind": "doc",
+        "path": "app/feature-catalog/app-shell/agent-terminal.md",
+        "source": "derived"
+      },
+      {
+        "name": "v0.1.1.0.md",
+        "kind": "doc",
+        "path": "app/changelog/v0.1.1.0.md",
+        "source": "derived"
+      },
+      {
+        "name": "ARCHITECTURE.md",
+        "kind": "doc",
+        "path": "app/ARCHITECTURE.md",
+        "source": "derived"
+      },
+      {
         "name": "fork.sh",
         "kind": "script",
         "path": "scripts/fork.sh",
-        "source": "derived"
-      },
-      {
-        "name": "meeting-chat-view.swift",
-        "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/meeting-chat-view.swift",
-        "source": "derived"
-      },
-      {
-        "name": "meeting-chat-response-view.swift",
-        "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/meeting-chat-response-view.swift",
-        "source": "derived"
-      },
-      {
-        "name": "chat-popover-chrome.swift",
-        "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/chat-popover-chrome.swift",
-        "source": "derived"
-      },
-      {
-        "name": "chat-popover-metrics.swift",
-        "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/chat-popover-metrics.swift",
-        "source": "derived"
-      },
-      {
-        "name": "chat-index-layout.swift",
-        "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/chat-index-layout.swift",
-        "source": "derived"
-      },
-      {
-        "name": "chat-settings-inspector.swift",
-        "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/chat-settings-inspector.swift",
-        "source": "derived"
-      },
-      {
-        "name": "chat-model-picker.swift",
-        "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/chat-model-picker.swift",
-        "source": "derived"
-      },
-      {
-        "name": "chat-model-catalog.swift",
-        "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/chat-model-catalog.swift",
-        "source": "derived"
-      },
-      {
-        "name": "chat-skills-menu.swift",
-        "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/chat-skills-menu.swift",
-        "source": "derived"
-      },
-      {
-        "name": "chat-skills-manager-view.swift",
-        "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/chat-skills-manager-view.swift",
-        "source": "derived"
-      },
-      {
-        "name": "chat-window-controller.swift",
-        "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/chat-window-controller.swift",
-        "source": "derived"
-      },
-      {
-        "name": "agent-terminal-screen.swift",
-        "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/agent-terminal-screen.swift",
-        "source": "derived"
-      },
-      {
-        "name": "agent-terminal-start-policy.swift",
-        "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/agent-terminal-start-policy.swift",
-        "source": "derived"
-      },
-      {
-        "name": "muesli-side-panel.swift",
-        "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/muesli-side-panel.swift",
         "source": "derived"
       },
       {
@@ -206,25 +188,45 @@
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "User Request The",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "The separate chat window still draws the earlier screens",
     "created_at": "2026-12-19T07:05:56Z",
-    "last_save_at": "2026-12-19T09:51:37.049Z",
+    "last_save_at": "2026-12-19T20:11:08.559Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "plan.md",
       "tasks.md",
-      "acceptance-criteria.md"
+      "acceptance-criteria.md",
+      "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:5f5ce856989ede9372eb72f39238b9dda01e15010aab714a18444b6a3eec9985",
+    "source_fingerprint": "sha256:a8cf5307cea9127d64d1d038734c3fed2c0ebe6326bf07d4959ed1bcb984db94",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "96443179734c27bca10b6aa3621bc356e98a39fea89676064f4be2b8bd61c75a",
+      "spec.md": "b0c98355fc85d6b471143337baa00d8f21e3dace8f4a0fcc2141fad7512b950e",
       "plan.md": "0b8a0202423a838c8837a5542681bfd7c998b551c9e129f0e4e821b88200c084",
-      "tasks.md": "4d042309ef0d0446df9e7f21521dfc75d0321ccd1a34ab01fb6c7d0fbf5e4e5a"
+      "tasks.md": "e915ebec62137715b6b73af93a704ba103cc12f30c6c71c1a3e937dd143e26a1",
+      "implementation-summary.md": "bf777073b2889cc221f29b67c89b89a152262fbb94943c84eb58fbccace1c351"
     },
     "last_active_child_id": null,
     "last_active_at": null
