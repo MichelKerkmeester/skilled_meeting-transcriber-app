@@ -1,0 +1,232 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/115-design-review-wave/004-library-pages",
+  "spec_folder": "system/010-app-fork-improvements/115-design-review-wave/004-library-pages",
+  "parent_id": "system/010-app-fork-improvements/115-design-review-wave",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "library pages design review",
+      "people voices design",
+      "dictation search matches",
+      "dictionary tags and zoom",
+      "templates repair and preview",
+      "library pages plan",
+      "people voices plan",
+      "dictation search matches plan",
+      "dictionary tags plan",
+      "templates repair preview plan",
+      "library pages tasks",
+      "people voices tasks"
+    ],
+    "key_topics": [
+      "library",
+      "pages",
+      "design",
+      "review",
+      "people",
+      "voices",
+      "dictation",
+      "search",
+      "matches",
+      "dictionary",
+      "tags",
+      "zoom"
+    ],
+    "importance_tier": "normal",
+    "status": "draft",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "app/muesli-native/sources/muesli-native-app/people-table-layout.swift",
+      "app/muesli-native/sources/muesli-native-app/people-table.swift",
+      "app/muesli-native/sources/muesli-native-app/people-view.swift",
+      "app/muesli-native/sources/muesli-native-app/people-list-layout.swift",
+      "app/muesli-native/sources/muesli-native-app/people-view-model.swift",
+      "app/muesli-native/sources/muesli-native-app/dictations-view.swift",
+      "app/muesli-native/sources/muesli-native-app/activity-list-layout.swift",
+      "app/muesli-native/sources/muesli-native-app/activity-list-components.swift",
+      "app/muesli-native/sources/muesli-native-app/dictionary-list-layout.swift",
+      "app/muesli-native/sources/muesli-native-app/dictionary-view.swift",
+      "app/muesli-native/sources/muesli-native-app/dictionary-browser-views.swift",
+      "app/muesli-native/sources/muesli-native-app/sidebar-view.swift",
+      "app/muesli-native/sources/muesli-native-app/dashboard-root-view.swift",
+      "app/muesli-native/sources/muesli-native-app/meeting-templates-view.swift",
+      "app/muesli-native/sources/muesli-native-app/meeting-templates-manager-view.swift",
+      "app/muesli-native/sources/muesli-core/meeting-template-skeleton.swift"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "people-table-layout.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/people-table-layout.swift",
+        "source": "derived"
+      },
+      {
+        "name": "people-table.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/people-table.swift",
+        "source": "derived"
+      },
+      {
+        "name": "people-view.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/people-view.swift",
+        "source": "derived"
+      },
+      {
+        "name": "people-list-layout.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/people-list-layout.swift",
+        "source": "derived"
+      },
+      {
+        "name": "people-view-model.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/people-view-model.swift",
+        "source": "derived"
+      },
+      {
+        "name": "dictations-view.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/dictations-view.swift",
+        "source": "derived"
+      },
+      {
+        "name": "activity-list-layout.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/activity-list-layout.swift",
+        "source": "derived"
+      },
+      {
+        "name": "activity-list-components.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/activity-list-components.swift",
+        "source": "derived"
+      },
+      {
+        "name": "dictionary-list-layout.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/dictionary-list-layout.swift",
+        "source": "derived"
+      },
+      {
+        "name": "dictionary-view.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/dictionary-view.swift",
+        "source": "derived"
+      },
+      {
+        "name": "dictionary-browser-views.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/dictionary-browser-views.swift",
+        "source": "derived"
+      },
+      {
+        "name": "sidebar-view.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/sidebar-view.swift",
+        "source": "derived"
+      },
+      {
+        "name": "dashboard-root-view.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/dashboard-root-view.swift",
+        "source": "derived"
+      },
+      {
+        "name": "meeting-templates-view.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/meeting-templates-view.swift",
+        "source": "derived"
+      },
+      {
+        "name": "meeting-templates-manager-view.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/meeting-templates-manager-view.swift",
+        "source": "derived"
+      },
+      {
+        "name": "meeting-template-skeleton.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-core/meeting-template-skeleton.swift",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Packet",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "User Request The",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "The library pages carry a cluster of blocking and friction findings from the library audit",
+    "created_at": "2026-12-19T06:57:31Z",
+    "last_save_at": "2026-12-19T07:17:27.625Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md"
+    ],
+    "source_fingerprint": "sha256:c7147edbabf7839889e3cad215dc30fe17d76449c2d5dc8f742b01fa2c1289a2",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "93ef68eea99b1dd23f8426ee13010b3175c036f21585487ab4843a62fdce6196",
+      "plan.md": "711ccf93d1175b4edeb36e2b1ab8717bd05624f285e56651606646c0c55f63a2",
+      "tasks.md": "7404a90140d21d7c4cf20e8112f1dfb6db4eb022ade6c12aa0eabcc0abbad129"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}
