@@ -56,7 +56,7 @@ struct DictationDetailView: View {
                             HStack(spacing: MuesliTheme.spacing8) {
                                 if !isQuill {
                                     Text(event.step.map { "Step \($0)" } ?? "Run")
-                                        .font(MuesliTheme.font(size: 11, weight: .medium))
+                                        .font(MuesliTheme.metadata())
                                         .monospacedDigit()
                                         .foregroundStyle(MuesliTheme.textTertiary)
                                         .frame(width: rem(48), alignment: .leading)
@@ -66,7 +66,7 @@ struct DictationDetailView: View {
                                     .foregroundStyle(MuesliTheme.textSecondary)
                                 if let status = ComputerUseTraceFormatter.displayStatus(for: event) {
                                     Text(status)
-                                        .font(MuesliTheme.font(size: 11, weight: .medium))
+                                        .font(MuesliTheme.metadata())
                                         .foregroundStyle(DictationDetailLogic.statusColor(status))
                                 }
                             }
