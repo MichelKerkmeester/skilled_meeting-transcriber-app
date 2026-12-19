@@ -112,7 +112,7 @@ struct CalendarAccessControl: View {
     @State private var permission = CalendarPermissionState()
 
     var body: some View {
-        VStack(spacing: rem(8)) {
+        VStack(spacing: MuesliTheme.spacing8) {
             if permission.granted {
                 Label { Text("Calendar access allowed") } icon: { MuesliIcon(.checkCircle, size: MuesliTheme.glyphMedium, weight: .state) }
                     .foregroundStyle(MuesliTheme.successText)
@@ -129,7 +129,7 @@ struct CalendarAccessControl: View {
                     }
                 } label: {
                     Text(permission.requesting ? "Requesting access…" : (permission.canRequest ? "Allow Calendar Access" : "Open Calendar Privacy Settings…"))
-                        .font(MuesliTheme.font(size: 12, weight: .semibold))
+                        .font(MuesliTheme.captionSemibold())
                         .padding(.horizontal, MuesliTheme.spacing12)
                         .frame(minHeight: rem(28))
                 }
