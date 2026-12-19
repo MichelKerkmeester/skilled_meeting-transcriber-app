@@ -23,7 +23,7 @@ struct MeetingChatScopePicker: View {
     private var dateBounds: ClosedRange<Date> { MeetingChatScopePolicy.dateBounds(meetings: meetings) }
     private func bounded(_ date: Date) -> Date { min(max(Calendar.current.startOfDay(for: date), dateBounds.lowerBound), dateBounds.upperBound) }
     var body: some View {
-        VStack(alignment: .leading, spacing: rem(16)) {
+        VStack(alignment: .leading, spacing: MuesliTheme.spacing16) {
             Label { Text("Meeting context") } icon: { MuesliIcon(.archive, size: MuesliTheme.glyphLarge) }.font(MuesliTheme.title2())
             Text("Choose the meetings this conversation can search. Earlier answers keep their original sources.")
                 .font(MuesliTheme.font(.callout)).foregroundStyle(MuesliTheme.textSecondary)
@@ -52,14 +52,14 @@ struct MeetingChatScopePicker: View {
             if mode == 2 {
                 MuesliSearchField("Find meetings by title", text: $query, isFocused: $queryFocused,
                                   accessibilityIdentifier: "chatScope.search")
-                    .padding(rem(8)).background(MuesliTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: rem(8)))
+                    .padding(MuesliTheme.spacing8).background(MuesliTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium))
                 HStack {
                     Text(selected.isEmpty ? "No meetings selected" : "\(selected.count) selected")
-                        .font(MuesliTheme.font(size: 12)).foregroundStyle(MuesliTheme.textSecondary)
+                        .font(MuesliTheme.caption()).foregroundStyle(MuesliTheme.textSecondary)
                     Spacer()
                     if !selected.isEmpty {
                         Button("Clear selection") { selected.removeAll(); datesEnabled = false }
-                            .buttonStyle(.muesli(.quiet)).font(MuesliTheme.font(size: 12)).frame(minHeight: rem(28))
+                            .buttonStyle(.muesli(.quiet)).font(MuesliTheme.caption()).frame(minHeight: rem(28))
                     }
                 }
                 List(meetings.filter { query.isEmpty || $0.title.localizedCaseInsensitiveContains(query) }) { meeting in
@@ -94,11 +94,11 @@ struct MeetingChatScopePicker: View {
                     onChange(candidate)
                     dismiss()
                 } label: {
-                    Text("Apply").font(MuesliTheme.font(size: 12, weight: .semibold)).padding(.horizontal, MuesliTheme.spacing12).frame(minHeight: rem(28))
+                    Text("Apply").font(MuesliTheme.captionSemibold()).padding(.horizontal, MuesliTheme.spacing12).frame(minHeight: rem(28))
                 }.buttonStyle(.muesli(.primary)).keyboardShortcut(.defaultAction).disabled((mode == 1 && folderID == nil) || (datesEnabled && end < start))
             }
         }
-        .padding(rem(24)).frame(width: rem(580))
+        .padding(MuesliTheme.spacing24).frame(width: rem(580))
         .background(MuesliTheme.backgroundBase)
         .onAppear {
             switch scope.selection { case .all: mode = 0; case .folder(let id): mode = 1; folderID = id; case .meetings(let ids): mode = 2; selected = Set(ids) }
