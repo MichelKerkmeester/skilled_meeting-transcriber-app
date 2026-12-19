@@ -327,19 +327,19 @@ private final class DictionarySuggestionPromptView: NSView {
         cardView.wantsLayer = true
         cardView.layer?.cornerRadius = 10
         cardView.layer?.masksToBounds = true
-        cardView.layer?.backgroundColor = MuesliTheme.backgroundRaisedNSColor.withAlphaComponent(0.97).cgColor
+        cardView.layer?.backgroundColor = MuesliTheme.nsHex(MuesliTheme.backgroundRaisedHex).withAlphaComponent(0.97).cgColor
         cardView.layer?.borderWidth = 1
-        cardView.layer?.borderColor = NSColor.white.withAlphaComponent(0.10).cgColor
+        cardView.layer?.borderColor = MuesliTheme.nsHex(MuesliTheme.textPrimaryHex).withAlphaComponent(CGFloat(MuesliTheme.opacitySubtle)).cgColor
         addSubview(cardView)
 
         let countdownTrack = CALayer()
         countdownTrack.frame = CGRect(x: 0, y: 0, width: cardFrame.width, height: 5)
-        countdownTrack.backgroundColor = NSColor.white.withAlphaComponent(0.10).cgColor
+        countdownTrack.backgroundColor = MuesliTheme.nsHex(MuesliTheme.textPrimaryHex).withAlphaComponent(CGFloat(MuesliTheme.opacitySubtle)).cgColor
         cardView.layer?.addSublayer(countdownTrack)
 
         let progressBar = CALayer()
         progressBar.frame = countdownTrack.bounds
-        progressBar.backgroundColor = NSColor(red: 0.24, green: 0.56, blue: 1.0, alpha: 1.0).cgColor
+        progressBar.backgroundColor = MuesliTheme.nsHex(MuesliTheme.suggestionProgressHex).cgColor
         progressBar.anchorPoint = CGPoint(x: 0, y: 0.5)
         progressBar.position = CGPoint(x: 0, y: countdownTrack.bounds.midY)
         countdownTrack.addSublayer(progressBar)
@@ -348,7 +348,7 @@ private final class DictionarySuggestionPromptView: NSView {
         let iconSize: CGFloat = 24
         let iconView = NSImageView()
         iconView.image = MuesliGlyphImage.image(.bookBookmark, size: 18, accessibilityDescription: "Dictionary")
-        iconView.contentTintColor = NSColor.white.withAlphaComponent(0.86)
+        iconView.contentTintColor = MuesliTheme.nsHex(MuesliTheme.textPrimaryHex).withAlphaComponent(0.86)
         iconView.imageScaling = .scaleProportionallyUpOrDown
         iconView.frame = NSRect(x: 14, y: cardFrame.height - 42, width: iconSize, height: iconSize)
         cardView.addSubview(iconView)
@@ -369,7 +369,7 @@ private final class DictionarySuggestionPromptView: NSView {
         let detail = label(
             "\"\(suggestion.observed)\" -> \"\(suggestion.replacement)\"",
             font: AppFonts.font(size: 13),
-            color: NSColor.white.withAlphaComponent(0.72),
+            color: MuesliTheme.nsHex(MuesliTheme.textPrimaryHex).withAlphaComponent(0.72),
             lineBreakMode: .byTruncatingMiddle
         )
         detail.toolTip = "\"\(suggestion.observed)\" -> \"\(suggestion.replacement)\""
@@ -405,12 +405,12 @@ private final class DictionarySuggestionPromptView: NSView {
         // The card is always dark, so the primary action takes the app's default accent
         // fill with a dark label, the way the primary buttons in the dashboard look.
         button.layer?.backgroundColor = isPrimary
-            ? NSColor.muesliHex(MuesliTheme.defaultAccentHex).cgColor
-            : NSColor.white.withAlphaComponent(0.12).cgColor
+            ? MuesliTheme.nsHex(MuesliTheme.defaultAccentHex).cgColor
+            : MuesliTheme.nsHex(MuesliTheme.textPrimaryHex).withAlphaComponent(0.12).cgColor
         button.layer?.cornerRadius = 6
         button.isBordered = false
         button.focusRingType = .none
-        button.contentTintColor = isPrimary ? NSColor.muesliHex(MuesliTheme.darkInkHex) : .white
+        button.contentTintColor = isPrimary ? MuesliTheme.nsHex(MuesliTheme.darkInkHex) : MuesliTheme.nsHex(MuesliTheme.textPrimaryHex)
         return button
     }
 
