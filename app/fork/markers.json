@@ -29,6 +29,6 @@
   "raycast-layout-search-sidebar": "Choose what to search",
   "cli-ui-inspection": "com.muesli.uiInspection.request",
   "mic-bleed-transcript": "microphone_bleed_filter_enabled",
-  "call-end-detection": "Call ended. Stopping in",
+  "call-end-detection": "Recording continues even if this notice closes.",
   "item-context-menu": "muesli.itemContextMenu.panel"
 }
