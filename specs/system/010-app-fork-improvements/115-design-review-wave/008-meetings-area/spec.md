@@ -27,7 +27,7 @@ contextType: "implementation"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1, all six audit-browse boards and their 42 findings approved to build on 2026-12-19 |
-| **Status** | Planned: child planned in the design wave on 2026-12-19, build not started |
+| **Status** | Done: closed on 2026-12-19 in the design lane at commit df45b2206120f984f7ced82b8f23c6bf4bec4a97, build passed, two gates passed with 3282 tests in 300 suites, manual checks in the running app deferred to the operator |
 | **Created** | 2026-12-19 |
 | **Branch** | `design-008` planning clone from `bb70798c`. Build lane forks from the 011 foundation commit and reads the 005, 007 and 009 contracts through the integrator |
 | **Parent Spec** | `../spec.md` |

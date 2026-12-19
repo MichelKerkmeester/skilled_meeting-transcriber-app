@@ -41,118 +41,136 @@
       "rail"
     ],
     "importance_tier": "important",
-    "status": "planned",
+    "status": "in_progress",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
-      "scripts/done-check.sh",
-      "specs/system/010-app-fork-improvements/115-design-review-wave/008-meetings-area/spec.md",
-      "specs/system/010-app-fork-improvements/115-design-review-wave/008-meetings-area/plan.md",
-      "specs/system/010-app-fork-improvements/115-design-review-wave/008-meetings-area/tasks.md",
-      "specs/system/010-app-fork-improvements/115-design-review-wave/008-meetings-area/acceptance-criteria.md",
-      "specs/system/010-app-fork-improvements/115-design-review-wave/008-meetings-area/checklist.md",
-      "specs/system/010-app-fork-improvements/115-design-review-wave/008-meetings-area/description.json",
-      "specs/system/010-app-fork-improvements/115-design-review-wave/008-meetings-area/graph-metadata.json",
-      "specs/system/010-app-fork-improvements/115-design-review-wave/008-meetings-area/scripts/done-check.sh",
-      "specs/system/010-app-fork-improvements/115-design-review-wave/008-meetings-area/scripts/check_set.py",
-      "app/muesli-native/sources/muesli-native-app/meetings-view.swift",
-      "app/muesli-native/sources/muesli-native-app/meetings-list-layout.swift",
-      "app/muesli-native/sources/muesli-native-app/meetings-folder-browser.swift",
-      "app/muesli-native/sources/muesli-native-app/muesli-person-card.swift",
-      "app/muesli-native/sources/muesli-native-app/activity-feed-view.swift",
-      "app/muesli-native/sources/muesli-native-app/activity-list-layout.swift"
+      "implementation-summary.md",
+      "scripts/check_set.py",
+      "app/muesli-native/tests/muesli-tests/meetings-area-design-tests.swift",
+      "scripts/fork.sh",
+      "app/design-system/components.json",
+      "app/design-system/README.md",
+      "app/assets/screenshots/components/index.md",
+      "app/changelog/v0.1.1.0.md",
+      "app/changelog/README.md",
+      "app/assets/screenshots/screens/index.md",
+      "scratch/side-by-side.md",
+      "scratch/gate1.log",
+      "scratch/gate2.log",
+      "scratch/baseline.md",
+      "scratch/render.log",
+      "scratch/checkers.log"
     ],
     "entities": [
       {
         "name": "spec.md",
         "kind": "doc",
-        "path": "specs/system/010-app-fork-improvements/115-design-review-wave/008-meetings-area/spec.md",
+        "path": "spec.md",
         "source": "derived"
       },
       {
         "name": "plan.md",
         "kind": "doc",
-        "path": "specs/system/010-app-fork-improvements/115-design-review-wave/008-meetings-area/plan.md",
+        "path": "plan.md",
         "source": "derived"
       },
       {
         "name": "tasks.md",
         "kind": "doc",
-        "path": "specs/system/010-app-fork-improvements/115-design-review-wave/008-meetings-area/tasks.md",
+        "path": "tasks.md",
         "source": "derived"
       },
       {
         "name": "acceptance-criteria.md",
         "kind": "doc",
-        "path": "specs/system/010-app-fork-improvements/115-design-review-wave/008-meetings-area/acceptance-criteria.md",
+        "path": "acceptance-criteria.md",
         "source": "derived"
       },
       {
-        "name": "done-check.sh",
-        "kind": "script",
-        "path": "scripts/done-check.sh",
-        "source": "derived"
-      },
-      {
-        "name": "checklist.md",
+        "name": "implementation-summary.md",
         "kind": "doc",
-        "path": "specs/system/010-app-fork-improvements/115-design-review-wave/008-meetings-area/checklist.md",
-        "source": "derived"
-      },
-      {
-        "name": "description.json",
-        "kind": "config",
-        "path": "specs/system/010-app-fork-improvements/115-design-review-wave/008-meetings-area/description.json",
-        "source": "derived"
-      },
-      {
-        "name": "graph-metadata.json",
-        "kind": "config",
-        "path": "specs/system/010-app-fork-improvements/115-design-review-wave/008-meetings-area/graph-metadata.json",
+        "path": "implementation-summary.md",
         "source": "derived"
       },
       {
         "name": "check_set.py",
         "kind": "file",
-        "path": "specs/system/010-app-fork-improvements/115-design-review-wave/008-meetings-area/scripts/check_set.py",
+        "path": "scripts/check_set.py",
         "source": "derived"
       },
       {
-        "name": "meetings-view.swift",
+        "name": "meetings-area-design-tests.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/meetings-view.swift",
+        "path": "app/muesli-native/tests/muesli-tests/meetings-area-design-tests.swift",
         "source": "derived"
       },
       {
-        "name": "meetings-list-layout.swift",
-        "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/meetings-list-layout.swift",
+        "name": "fork.sh",
+        "kind": "script",
+        "path": "scripts/fork.sh",
         "source": "derived"
       },
       {
-        "name": "meetings-folder-browser.swift",
-        "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/meetings-folder-browser.swift",
+        "name": "components.json",
+        "kind": "config",
+        "path": "app/design-system/components.json",
         "source": "derived"
       },
       {
-        "name": "muesli-person-card.swift",
-        "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/muesli-person-card.swift",
+        "name": "README.md",
+        "kind": "doc",
+        "path": "app/design-system/README.md",
         "source": "derived"
       },
       {
-        "name": "activity-feed-view.swift",
-        "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/activity-feed-view.swift",
+        "name": "index.md",
+        "kind": "doc",
+        "path": "app/assets/screenshots/components/index.md",
         "source": "derived"
       },
       {
-        "name": "activity-list-layout.swift",
+        "name": "v0.1.1.0.md",
+        "kind": "doc",
+        "path": "app/changelog/v0.1.1.0.md",
+        "source": "derived"
+      },
+      {
+        "name": "side-by-side.md",
+        "kind": "doc",
+        "path": "scratch/side-by-side.md",
+        "source": "derived"
+      },
+      {
+        "name": "gate1.log",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/activity-list-layout.swift",
+        "path": "scratch/gate1.log",
+        "source": "derived"
+      },
+      {
+        "name": "gate2.log",
+        "kind": "file",
+        "path": "scratch/gate2.log",
+        "source": "derived"
+      },
+      {
+        "name": "baseline.md",
+        "kind": "doc",
+        "path": "scratch/baseline.md",
+        "source": "derived"
+      },
+      {
+        "name": "render.log",
+        "kind": "file",
+        "path": "scratch/render.log",
+        "source": "derived"
+      },
+      {
+        "name": "checkers.log",
+        "kind": "file",
+        "path": "scratch/checkers.log",
         "source": "derived"
       },
       {
@@ -190,43 +208,27 @@
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
-      },
-      {
-        "name": "Implementation Plan",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Technical Context",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
-      },
-      {
-        "name": "Swift Testing",
-        "kind": "proper_noun",
-        "path": "plan.md",
-        "source": "derived"
       }
     ],
     "causal_summary": "The approved meetings-area review covers six boards and 42 findings",
     "created_at": "2026-12-19T08:00:00Z",
-    "last_save_at": "2026-12-19T09:39:16.371Z",
+    "last_save_at": "2026-12-19T15:21:30.748Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "plan.md",
       "tasks.md",
-      "acceptance-criteria.md"
+      "acceptance-criteria.md",
+      "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:ffd515a80352d65d6da234582774d4e24a32cc84f69a3043afa1f0e75f22fecb",
+    "source_fingerprint": "sha256:f0adb9c2ab435801636a28c3736bba2117534f9777e90766374067717b238498",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "09d813d2cc16003a85d586a894470fb499a9ccd942db736475ec539d5b085b53",
-      "plan.md": "cf0cbe0b2179dc66d1e70c3106f0e6b3a4c5ff24513824dc1a83dc26b902a277",
-      "tasks.md": "1aba248b7c6f4397af1ab84516ddbf5c7f96bdff5d816bb93aa6518f3621fe06"
+      "spec.md": "266e3620c952cb0f97383722bb21e97bd47d7194e6a08448d6eb101babeed570",
+      "plan.md": "ab2fa53d3cea8bb71fe9616666b26ee3b7581c406603389b8a7794521ebedddc",
+      "tasks.md": "c132220d32a2974c3147b0bc08de43085cd0dbd5e55587c6269882d43929edc6",
+      "implementation-summary.md": "5dc031cdb1bb8ca8a29b41d1481eafa37bbd37b8f023fc6a6940da79d345f31b"
     },
     "last_active_child_id": null,
     "last_active_at": null

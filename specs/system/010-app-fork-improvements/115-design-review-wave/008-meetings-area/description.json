@@ -1,6 +1,6 @@
 {
   "specFolder": "system/010-app-fork-improvements/115-design-review-wave/008-meetings-area",
-  "description": "Phase 008 meetings area: six approved audit-browse boards and 42 findings covering browser column widths, nested columns, readable meeting rows, person card focus, folder views and menus, Today and capture ownership, the compact rail, the floating Ask panel shell, activity figures and Privacy, the meetings-area route to the 005 global search panel, and adoption of the 011 shared search highlight with design-system updates, renders, two gates and done-check",
+  "description": "Phase 008 meetings area: six approved audit-browse boards and 42 findings covering browser column widths, nested columns, readable meeting rows, person card focus, folder views and menus, Today and capture ownership, the compact rail, the floating Ask panel shell, activity figures and Privacy, the meetings-area route to the 005 global search panel, and adoption of the 011 shared search highlight with design-system updates, renders, two gates and done-check Built and closed on 2026-12-19: shared highlight adoption, role-aware columns, title-first rows, recording ownership, the shared Stats line and Privacy explanation, the empty library, the global search route, re-rendered screens and the six board ledger rows.",
   "keywords": [
     "meetings area design",
     "browser column widths",
@@ -13,7 +13,7 @@
     "floating ask panel shell",
     "design review wave"
   ],
-  "lastUpdated": "2026-12-19T08:30:00.000Z",
+  "lastUpdated": "2026-12-19T15:20:45.000Z",
   "specId": "008",
   "folderSlug": "meetings-area",
   "parentChain": [
