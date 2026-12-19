@@ -212,7 +212,7 @@
     ],
     "causal_summary": "The component audit of the 66 Dark component galleries at 1x recorded 67 findings across recording alerts, capture mode, buttons and keyboard feedback, fields and editors, menus and navigation, lists and identity, headers, notices and playback",
     "created_at": "2026-12-19T12:00:00Z",
-    "last_save_at": "2026-12-19T07:31:09.504Z",
+    "last_save_at": "2026-12-19T08:35:21.084Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -221,12 +221,12 @@
       "tasks.md",
       "acceptance-criteria.md"
     ],
-    "source_fingerprint": "sha256:064e1256a44e84835449530acc87b429b96c989be5f5d2d5a3f52c33ab0e9169",
+    "source_fingerprint": "sha256:e47c20a848e2b31b25bd404788880988c40a3a093e172032305a983644e96222",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "afbc4da4b8609e7b5624a8cd0c23bcbc993e8a555529cb3fac2a6e3b631c678c",
-      "plan.md": "6994f69fe17f659b3611cf9e32a8fa84a34cc8b6533caef23806495ce101f3a8",
-      "tasks.md": "2164d280f203ebdebe8a42e5fb9a29b4c6c940731515f361b19d2c1824991340"
+      "spec.md": "9c8033afb763ed027e7fafbe54a19831681dc010cd98f658ccc7f4d47ac5c109",
+      "plan.md": "a8e3984f7e96f40d9a55eed985a1b972e72279c26b821083e2de1825012792cc",
+      "tasks.md": "6af6140601667ae6e5339196189d66dc8763472866897627c0413c4ddc7d33c0"
     },
     "last_active_child_id": null,
     "last_active_at": null
