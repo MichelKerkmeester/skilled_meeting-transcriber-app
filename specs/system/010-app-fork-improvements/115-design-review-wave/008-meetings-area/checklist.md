@@ -76,3 +76,8 @@ One line per thing that had to be true. A line is ticked only when the command o
 ## Operator rows
 
 - [ ] CHK-038 [P0] Manual and VoiceOver checks in the installed app run after an install when nothing is recording and are ticked by the operator. Open: the operator's. Verify: every row in `scratch/manual.md` ticked and done-check reports no FAIL.
+
+## Common actions and board ledger
+
+- [ ] CHK-039 [P1] Common actions stay always visible and clickable in every meetings-area surface, Command-K stays the power path, no common action is reachable only through a shortcut menu and Return stays reserved for typing. Verify: done-check leg 10 and `scratch/review.md`.
+- [ ] CHK-040 [P0] The six 008 board rows Browser, Nested, Rail, Today, Matches and Search are complete in `../board-ledger.json`, set equal to the six approved boards in `builds/audit-browse`, with source and render hashes, exact viewports, render paths, bound code SHA, Pass side-by-side decisions and fixes covering REQ-001 to REQ-048. Verify: done-check leg 9 and `python3 -m json.tool ../board-ledger.json`.

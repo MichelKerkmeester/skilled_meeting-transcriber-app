@@ -29,14 +29,14 @@ contextType: "implementation"
 | **Priority** | P1, all six audit-browse boards and their 42 findings approved to build on 2026-12-19 |
 | **Status** | Planned: child planned in the design wave on 2026-12-19, build not started |
 | **Created** | 2026-12-19 |
-| **Branch** | `design-008` planning clone. Build starts after 011, 005 and 007 land, on the build lane branch chosen from that integration head |
+| **Branch** | `design-008` planning clone from `bb70798c`. Build lane forks from the 011 foundation commit and reads the 005, 007 and 009 contracts through the integrator |
 | **Parent Spec** | `../spec.md` |
 | **Parent Packet** | `system/010-app-fork-improvements/115-design-review-wave` |
-| **Phase** | 8 of 11 by number. Build order is 011 first, landed as a tested foundation commit, then 001 to 010 built in parallel from that commit, with one integrator for shared files (controllers, render routing, manifest, exports, indexes) |
-| **Predecessor** | `../007-sidebar-empty-and-experimental/spec.md` by number. Build dependency is `../011-component-library-and-search-highlight/spec.md` (foundation commit), with the `../005-sheets-and-global-search/spec.md` and `../007-sidebar-empty-and-experimental/spec.md` contracts read through the integrator |
+| **Phase** | 8 of 12 by number. Build order is 011 first, landed as a tested foundation commit, then 001 to 010 built in parallel from that commit, with one integrator for shared files (controllers, render routing, manifest, exports, indexes) |
+| **Predecessor** | `../007-sidebar-empty-and-experimental/spec.md` by number. Build dependency is `../011-component-library-and-search-highlight/spec.md` (foundation commit), with the `../005-sheets-and-global-search/spec.md`, `../007-sidebar-empty-and-experimental/spec.md` and `../009-chat-window/spec.md` contracts read through the integrator |
 | **Successor** | `../009-chat-window/spec.md` |
 | **Source** | `builds/audit-browse` with `AUDIT.md`, `DESIGN-NOTES.md`, six boards in `png/` and `project/*.dc.html`, relative to the muesli-recovery root |
-| **Handoff Criteria** | Every P0 requirement is met, all acceptance rows are Met or deferred to the operator, the six approved boards are re-rendered at their approved sizes with a recorded side-by-side check, build and two full gates pass at or above the build-start baseline, `scripts/done-check.sh` passes every automated leg, the Mistral review of component architecture, code style and comments is recorded, and strict validation prints `RESULT: PASSED` |
+| **Handoff Criteria** | Every P0 requirement is met, all acceptance rows are Met or deferred to the operator, common actions stay visible and clickable, the six 008 board rows in `../board-ledger.json` are complete and set equal to the six approved boards, the six approved boards are re-rendered at their approved sizes with a recorded side-by-side check, build and two full gates pass at or above the build-start baseline, `scripts/done-check.sh` passes every automated leg, the Mistral review of component architecture, code style and comments is recorded, and strict validation prints `RESULT: PASSED` |
 <!-- /ANCHOR:metadata -->
 
 ---
@@ -145,6 +145,7 @@ The planning head has the 220 point column minimum, the 330 point ceiling and th
 | `specs/system/010-app-fork-improvements/115-design-review-wave/008-meetings-area/scripts/done-check.sh` | Create | Item completion check modelled on 112 |
 | `specs/system/010-app-fork-improvements/115-design-review-wave/008-meetings-area/scripts/check_set.py` | Create | Screenshot set check modelled on 112 |
 | `specs/system/010-app-fork-improvements/115-design-review-wave/008-meetings-area/implementation-summary.md` | Create at build close | What changed, proof, operator rows |
+| `specs/system/010-app-fork-improvements/115-design-review-wave/board-ledger.json` | Modify | Add the six 008 board rows for Browser, Nested, Rail, Today, Matches and Search with source and render hashes, viewports, render paths, bound code SHA, Pass decisions and requirement ids, preserving the other children's rows |
 | `app/muesli-native/sources/muesli-native-app/meetings-view.swift` | Modify | Browser page, rows, root focus, preview, empty library, search route and Today surfaces |
 | `app/muesli-native/sources/muesli-native-app/meetings-list-layout.swift` | Modify | Column width logic, accessories, match counts, preview facts, menu helpers and Today truth |
 | `app/muesli-native/sources/muesli-native-app/meetings-folder-browser.swift` | Modify | Columns root, path bar, Up next card and folder summaries |
@@ -158,13 +159,13 @@ The planning head has the 220 point column minimum, the 330 point ceiling and th
 | `app/muesli-native/sources/muesli-native-app/meeting-chat-view.swift` | Modify | Ask shell header source and actions only. Answer content stays with 009 |
 | `app/muesli-native/sources/muesli-native-app/design-system/molecules/muesli-list-row.swift` | Modify | Title-first stacked row variant, highlight slots and count collapse |
 | `app/muesli-native/sources/muesli-native-app/design-system/molecules/muesli-search-bar.swift` | Modify | Shared count and highlight usage after 011 lands |
-| `app/muesli-native/sources/muesli-native-app/design-system/molecules/muesli-sort-chip.swift` | Modify | Compact sort announcement with field and order together |
+| `app/muesli-native/sources/muesli-native-app/muesli-sort-chip.swift` | Modify | Compact sort announcement with field and order together |
 | `app/muesli-native/sources/muesli-native-app/design-system/organisms/muesli-action-panel.swift` | Modify | Whole-group scroll, filtered context, chosen focus and disabled explanation |
 | `app/muesli-native/sources/muesli-native-app/design-system/organisms/muesli-card.swift` | Modify | Up next card content rules |
-| `app/muesli-native/sources/muesli-native-app/design-system/atoms/muesli-empty-state.swift` | Modify | Empty library layout support |
+| `app/muesli-native/sources/muesli-native-app/design-system/molecules/muesli-empty-state.swift` | Modify | Empty library layout support |
 | `app/muesli-native/sources/muesli-native-app/design-system/molecules/muesli-stats-line.swift` | Create | Shared stats line, Privacy control and Privacy note |
 | `app/design-system/tokens/tokens.json` | Modify | Regenerated only if a theme role changes |
-| `app/design-system/tokens/muesli-theme.swift` | Modify | Theme roles only if the build needs a new role |
+| `app/muesli-native/sources/muesli-native-app/design-system/tokens/muesli-theme.swift` | Modify | Theme roles only if the build needs a new role |
 | `app/design-system/components.json` | Modify | Updated component entries and the Stats line entry |
 | `app/design-system/components/*.md` | Modify/Create | Component page per changed component and the new Stats line page |
 | `app/design-system/README.md` | Modify | Five-heading entries and usage rules for changed components |
@@ -196,8 +197,8 @@ The planning head has the 220 point column minimum, the 330 point ceiling and th
 | High findings | 10 | REQ-007, REQ-008, REQ-012, REQ-013, REQ-017, REQ-018, REQ-022, REQ-023, REQ-034, REQ-045 |
 | Medium findings | 21 | REQ-010, REQ-011, REQ-014, REQ-016, REQ-020, REQ-021, REQ-025, REQ-027, REQ-028, REQ-030, REQ-031, REQ-032, REQ-035, REQ-037, REQ-038, REQ-040, REQ-041, REQ-042, REQ-044, REQ-046, REQ-048 |
 | Low findings | 11 | REQ-009, REQ-015, REQ-019, REQ-024, REQ-026, REQ-029, REQ-033, REQ-036, REQ-039, REQ-043, REQ-047 |
-| Cross-cutting and delivery | 15 | REQ-049 to REQ-063 |
-| **Total** | **63** | |
+| Cross-cutting and delivery | 17 | REQ-049 to REQ-065 |
+| **Total** | **65** | |
 
 ### 4.1 Approved board requirements
 
@@ -256,7 +257,7 @@ Every finding in `builds/audit-browse/AUDIT.md` becomes a requirement. The rende
 | REQ-042 | E9, 02i-meetings-today-finished-narrow.png | Medium | When space is tight move the `2 more today` count into the event menu trigger on a separate line instead of squeezing time and title, and make the affordance read as interactive. | P1 |
 | REQ-043 | E10, 02j-meetings-today-live-actions.png | Low | Keep the strong separation of Stop recording and coral Stop and discard with Return on the safe choice. Filtering the action panel keeps the meeting name as context, and Stop and discard still requires separate confirmation. | P1 |
 | REQ-044 | F1, 03-meetings-empty.png | Medium | On an empty library span the unused panes, remove the competing Nothing selected pane and blank action bar, preserve both entry points, prioritize New meeting as the primary action and show Command-N as a key cap. | P1 |
-| REQ-045 | F2, 11-search-results.png | High | The legacy tabbed search results view with one visible dictation, hidden meetings, no query field, a detached Clear and the meeting composer occupying the command area must not be reached from the meetings area. Route the meetings search entry to the documented global search panel defined by child 005 with grouped hits, an editable query, selection, Return, Command-K filter actions and an Escape hint, preserving the underlying draft and restoring focus on Escape. Verify whether the legacy route still ships at build start and record the citation to child 005 for retiring `search-results-view.swift`. | P0 |
+| REQ-045 | F2, 11-search-results.png | High | The legacy tabbed search results view with one visible dictation, hidden meetings, no query field, a detached Clear and the meeting composer occupying the command area must not be reached from the meetings area. Route the meetings search entry to the documented global search panel defined by child 005 with grouped hits, an editable query, selection, Return, Command-K filter actions and an Escape hint, preserving the underlying draft and restoring focus on Escape. Remove the `SearchResultsView` call from `dashboard-root-view.swift`, including the app-wide `isSearchActive` branch at line 689, verify whether the legacy route still ships at build start and record the citation to child 005 for retiring `search-results-view.swift`. | P0 |
 | REQ-046 | G1, 14-meetings-activity.png | Medium | Make the activity figures agree with the sidebar and footer counts or explain the counted subset with a scope-matched breakdown. Keep date groups, app tags and the distinct microphone and waveform glyphs. | P1 |
 | REQ-047 | G2, 14b-meetings-activity-action-panel.png | Low | Keep Open meeting first. Name the scope submenu `Activity type` and show its current value, and separate setup commands from filters in the action panel. | P1 |
 | REQ-048 | G3, 14c-meetings-privacy-on.png | Medium | Anchor the 12 point Privacy explanation to the same edge as the Privacy label, show it on focus and hover before toggling even while Privacy is off so the pause of Time Turner and Cotypist is warned of in advance, announce the change to VoiceOver and keep the persistent note while on. | P1 |
@@ -282,6 +283,8 @@ These copy the parent rules that touch child 008 and add the design-system, revi
 | REQ-061 | Parent child acceptance | `scripts/done-check.sh` passes every automated leg. Only Manual and VoiceOver rows tied to the installed app remain open for the operator. `validate.sh <folder> --strict --no-recursive` prints `RESULT: PASSED`. | P0 |
 | REQ-062 | Operator design-system first rule | End the tasks with a Mistral review of component architecture, code style and comments. Apply its findings and record the review result. The checklist carries a row for component architecture, a row for code style and a row for comments. | P1 |
 | REQ-063 | Parent section 5.5 | Source coverage is complete: every one of the six boards and every one of the 42 findings is a requirement here, with no finding dropped or silently superseded. | P0 |
+| REQ-064 | Parent CC-14, operator amendment A7 | Common actions are always visible and clickable in the meetings area. Command-K stays as the power path, and no common action is reachable only through a shortcut menu. Return stays reserved for typing. | P1 |
+| REQ-065 | Parent CC-13, parent section 5.4 item 7 | Board ledger: this child's six board rows for `Browser`, `Nested`, `Rail`, `Today`, `Matches` and `Search` are written into the machine-readable board ledger at `specs/system/010-app-fork-improvements/115-design-review-wave/board-ledger.json`, set equal to the six approved boards in `builds/audit-browse` and preserving the other children's rows. Each row records its unique source id (`builds/audit-browse/project/Browser.dc.html`, `Nested.dc.html`, `Rail.dc.html`, `Today.dc.html`, `Matches.dc.html` or `Search.dc.html`) and source hash, exact viewport (1440x900 for Browser, Nested, Today, Matches and Search and 740x900 for Rail), proposed region for comparisons, fixture and state, production route, owner, test, actual render path (`app/assets/screenshots/screens/dark/01z-meetings-browser-all.png`, `01z1-meetings-browser-nested.png`, `01z2-meetings-browser-rail.png`, `01z3-meetings-today-actions.png`, `01z4-meetings-search-matches.png` or `01z5-meetings-global-search.png`) and render hash, code SHA, side-by-side decision and fixes naming every requirement the row covers across REQ-001 to REQ-048. The child closes only with two passing child gate runs, the automated done-check and the six complete rows verified by done-check leg 9. | P0 |
 
 ### 4.4 Search highlight call-site ledger for child 008
 
@@ -335,6 +338,8 @@ Command recorded in the parent at base head `929d6237`: `rg -n -i 'highlight|sea
 - **SC-006**: The render set check passes, the four documentation checkers hold their baselines, and the six board renders and indexes are committed.
 - **SC-007**: The Mistral review of component architecture, code style and comments is recorded with its findings applied.
 - **SC-008**: Strict validation prints `RESULT: PASSED` and `scripts/done-check.sh` fails only on the operator's Manual and VoiceOver rows.
+- **SC-009**: Common actions stay always visible and clickable in the meetings area, Command-K remains the power path, no common action is reachable only through a shortcut menu and Return stays reserved for typing.
+- **SC-010**: The six 008 board rows in `../board-ledger.json` are complete and set equal to the six approved boards in `builds/audit-browse`, with source and render hashes, exact viewports, render paths, bound code SHA, Pass side-by-side decisions and fixes covering REQ-001 to REQ-048.
 <!-- /ANCHOR:success-criteria -->
 
 ---
@@ -373,7 +378,7 @@ Component anatomy follows the references already named in the design-system READ
 Defaults taken pending the operator in this non-interactive planning run:
 
 1. This run writes only `008-meetings-area` on branch `design-008` and takes no documentation-scope question. Gate 3 is pre-resolved by the planning brief. The parent 115 commit is already present at `bb70798c` and is not edited.
-2. Requirement ids run `REQ-001` to `REQ-063`: six board requirements, 42 finding requirements in audit order and 15 cross-cutting and delivery requirements. All start planned with acceptance rows `Unmet` and the operator rows `Deferred to the operator`.
+2. Requirement ids run `REQ-001` to `REQ-065`: six board requirements, 42 finding requirements in audit order and 17 cross-cutting and delivery requirements. All start planned with acceptance rows `Unmet` and the operator rows `Deferred to the operator`.
 3. Child 011 builds first. Child 008 consumes the 011 shared highlight component, theme token, match count style and `DESIGN.md` without changing their names or adding another tint.
 4. Search highlight ownership is split as the parent directs. 011 defines the component, token and test. 008 adopts it in meetings and activity. 005 owns the global search panel internals and the legacy `search-results-view.swift` snippet. 009 owns the shared chat answer tint and chat window. 008 owns the floating Ask panel shell, the stats line and the meetings-area route to the 005 panel.
 5. Global search route default: the meetings search entry and Command-F open the 005 panel over the preserved draft. The legacy tabbed `SearchResultsView` route is no longer reached from Meetings, and its final deletion or retirement is recorded by 005 with the 008 citation.
@@ -398,4 +403,5 @@ Open questions for the operator:
 - **Current renders**: `app/assets/screenshots/screens/index.md` and `app/assets/screenshots/screens/dark/`
 - **Design system**: `app/design-system/README.md`, `app/design-system/components.json`, `app/design-system/tokens/tokens.json`, `app/design-system/muesli-design-system.html` and `app/design-system/DESIGN.md` from 011
 - **Model packets**: `../112-merged-meetings-browser/` and `../110-design-system-conformance/`
+- **Board ledger**: `../board-ledger.json` populated by the build lane with the six 008 rows for Browser, Nested, Rail, Today, Matches and Search
 - **Call-site scan**: `rg -n -i 'highlight|searchMatch|tint' app/muesli-native/sources`

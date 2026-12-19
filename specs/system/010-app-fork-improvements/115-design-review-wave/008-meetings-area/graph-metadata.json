@@ -212,7 +212,7 @@
     ],
     "causal_summary": "The approved meetings-area review covers six boards and 42 findings",
     "created_at": "2026-12-19T08:00:00Z",
-    "last_save_at": "2026-12-19T07:30:04.252Z",
+    "last_save_at": "2026-12-19T09:39:16.371Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -221,12 +221,12 @@
       "tasks.md",
       "acceptance-criteria.md"
     ],
-    "source_fingerprint": "sha256:ae0d3a228dae4730dc1f30507afc65cd0b176a73946080557d63eee0274a9c72",
+    "source_fingerprint": "sha256:ffd515a80352d65d6da234582774d4e24a32cc84f69a3043afa1f0e75f22fecb",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "b2a98e858fdb5ae6c612912af5b5a54024dc3958cbe946d68870da7cf579d7a8",
-      "plan.md": "ce191ee6cff4108629623931690cfe708346e53428365730cb2c170446de9443",
-      "tasks.md": "3cfcf4a37909e69c0cceca0d3557556fa723ba3cd12d635ec2eef61b72d32d46"
+      "spec.md": "09d813d2cc16003a85d586a894470fb499a9ccd942db736475ec539d5b085b53",
+      "plan.md": "cf0cbe0b2179dc66d1e70c3106f0e6b3a4c5ff24513824dc1a83dc26b902a277",
+      "tasks.md": "1aba248b7c6f4397af1ab84516ddbf5c7f96bdff5d816bb93aa6518f3621fe06"
     },
     "last_active_child_id": null,
     "last_active_at": null

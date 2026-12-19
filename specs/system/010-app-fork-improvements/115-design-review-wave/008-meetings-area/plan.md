@@ -27,13 +27,13 @@ contextType: "implementation"
 | **Language/Stack** | Swift 6, SwiftUI and AppKit, Swift Testing, Python checkers, Markdown and HTML |
 | **Package** | `app/muesli-native`, targets `MuesliCore` and `MuesliNativeApp` |
 | **Gate** | `scripts/fork.sh` `TEST_FILTERS`, run twice through the shared `gate.sh` queue |
-| **Clone** | `~/muesli-recovery/lanes/design-008/src`, branch `design-008` for planning. Build lane starts after 011, 005 and 007 land |
+| **Clone** | `~/muesli-recovery/lanes/design-008/src`, branch `design-008` for planning. Build lane forks from the 011 foundation commit and reads the 005, 007 and 009 contracts through the integrator |
 | **Baseline** | Planning floor 3194 tests in 294 suites at the last recorded integration gate `209853b1`, re-measured at build start and recorded in `scratch/baseline.md` |
 | **Source** | `builds/audit-browse` with six boards, `AUDIT.md` and `DESIGN-NOTES.md` |
 
 ### Overview
 
-The work runs in one ordered pass from the landed 011 contract. First read the shared search highlight, match count style, tokens and `DESIGN.md` that 011 lands, and capture the build-start test and checker baselines. Then implement the meetings-area surfaces in the order that keeps shared contracts stable: metrics and pure width logic, the shared list row and preview facts, focus and menus, Today and capture, the 009 and 007 shell boundaries, the 005 search route, the activity and Privacy stats line, and the 011 highlight adoption. Then update the design system, documentation and tests. Finally render the six approved boards, record the side-by-side check, build, gate twice, run the four checkers, run the Mistral review of component architecture, code style and comments, run the done-check and validate the packet.
+The work runs in one ordered pass from the landed 011 contract. First read the shared search highlight, match count style, tokens and `DESIGN.md` that 011 lands, and capture the build-start test and checker baselines. Then implement the meetings-area surfaces in the order that keeps shared contracts stable: metrics and pure width logic, the shared list row and preview facts, focus and menus, Today and capture, the 009 and 007 shell boundaries, the 005 search route, the activity and Privacy stats line, and the 011 highlight adoption. Then update the design system, documentation and tests. Finally render the six approved boards, record the side-by-side check and the six board rows in `../board-ledger.json`, build, gate twice, run the four checkers, run the Mistral review of component architecture, code style and comments, run the done-check and validate the packet.
 <!-- /ANCHOR:summary -->
 
 ---
@@ -45,12 +45,14 @@ The work runs in one ordered pass from the landed 011 contract. First read the s
 
 - [ ] Planning head `bb70798c` read and the parent ledger and source audit table mapped to requirements.
 - [ ] Child 011 landed: shared search highlight component, theme token, match count style, tests and `app/design-system/DESIGN.md` read.
-- [ ] Child 005, 007 and 009 landed or their shared file contracts read where the build touches shared files.
+- [ ] Child 005, 007 and 009 contracts read through the integrator where the build touches shared files.
 - [ ] Build-start test count, same commit baseline, checker counts and render set recorded in `scratch/baseline.md` and `scratch/checker-baseline.txt`.
 
 ### Definition of Done
 
-- [ ] All 63 requirements met, all acceptance rows Met or deferred to the operator.
+- [ ] All 65 requirements met, all acceptance rows Met or deferred to the operator.
+- [ ] Common actions stay visible and clickable, Command-K stays the power path, no common action is reachable only through a shortcut menu and Return stays reserved for typing.
+- [ ] The six 008 board rows in `../board-ledger.json` are complete and set equal to the six approved boards in `builds/audit-browse`.
 - [ ] Six board renders and the re-taken full screenshot set pass `scripts/check_set.py`, and `scratch/side-by-side.md` records the check against each approved board.
 - [ ] Build prints the fork `ok` line with `build exit=0`.
 - [ ] Two bound gate runs pass with zero failures, equal counts and counts at or above the build-start baseline.
@@ -84,6 +86,7 @@ Pure browser, search and activity logic feeding shared design-system components.
 - **Search highlight adoption.** Consume the 011 shared highlight and `MuesliMatchCount` style at the 008 call sites in `meetings-view.swift`, `meetings-list-layout.swift` and `activity-feed-view.swift`. Pass shared terms to rows and the preview, keep the meeting or scope total separate from occurrence totals, put per-item counts on the secondary line, preserve query focus while arrows move selection and remove private tinting. `MuesliListRow` and `MuesliSearchBar` already point at the shared component after 011.
 - **Global search route.** The meetings search entry and Command-F open the 005 `GlobalSearchPanel` over the mounted draft, with Escape restoring focus. The legacy `SearchResultsView` is no longer reached from the meetings area. 008 edits the route in `dashboard-root-view.swift` and the meetings entry points, while 005 owns the panel internals and the removal or retirement of `search-results-view.swift` and its `snippetText`.
 - **Empty library.** `MeetingsView` spans the unused panes behind one `MuesliEmptyState` with New meeting as the primary action, Command-N shown as a key cap, the secondary entry point kept, and no Nothing selected pane or blank action bar competing with the empty state.
+- **Common actions and board ledger.** Every meetings-area action bar and panel keeps common actions visible and clickable, with Command-K as the power path through `MeetingsBottomEdge.actionsShortcut` and `MuesliActionBar`, no common action reachable only through a shortcut or context menu and Return reserved for typing. The six board rows for Browser, Nested, Rail, Today, Matches and Search are written into `../board-ledger.json`, set equal to the six approved boards in `builds/audit-browse`, with source and render hashes, exact viewports, render paths, bound code SHA, Pass side-by-side decisions and fixes covering REQ-001 to REQ-048.
 
 ### Data Flow
 
@@ -98,7 +101,7 @@ Meeting, folder, people and session state flow into pure logic in `meetings-list
 1. **Setup.** Read the landed 011, 005, 007 and 009 contracts, capture the build-start baseline in `scratch/baseline.md` and `scratch/checker-baseline.txt`, confirm every call site and source finding, and record the legacy search route check.
 2. **Implementation.** Land the pure browser metrics and width logic, shared row and preview changes, focus and menus, Today and capture ownership, rail and Ask shell behavior, activity stats line and Privacy, the 005 global search route and the 011 highlight adoption, with tests beside each change.
 3. **Design system and docs.** Register and document every new or changed component in `components.json`, component pages, README, HTML catalogue and `DESIGN.md`, update the feature catalog, playbook, changelog and architecture docs, and keep the checkers at their baselines.
-4. **Verification.** Add and re-take the six approved-size board renders and affected screens, record the side-by-side check, run the build, two gate runs, the checkers, the Mistral review of component architecture, code style and comments, the done-check and strict validation, and write `implementation-summary.md`.
+4. **Verification.** Add and re-take the six approved-size board renders and affected screens, record the side-by-side check and write the six board rows in `../board-ledger.json`, run the build, two gate runs, the checkers, the Mistral review of component architecture, code style and comments, the done-check and strict validation, and write `implementation-summary.md`.
 
 The ordered task checkboxes and Verify clauses live in `tasks.md`.
 <!-- /ANCHOR:phases -->
@@ -115,7 +118,7 @@ The ordered task checkboxes and Verify clauses live in `tasks.md`.
 | Render | Six approved board renders at 1440 by 900 and 740 by 900, affected page renders, indexes and contact sheet, side-by-side comparison record | `ScreenshotReferenceRenderTests`, `scripts/check_set.py`, `scratch/side-by-side.md` |
 | Manual | Installed app Manual and VoiceOver rows for keyboard, focus, VoiceOver announcements, Privacy toggle, person card and action panel | Operator rows in `scratch/manual.md`, deferred to the operator |
 
-The new `MeetingsAreaDesignTests` suite lives in `app/muesli-native/tests/muesli-tests/meetings-area-design-tests.swift`, registered in `scripts/fork.sh` `TEST_FILTERS` in the same commit. Named tests include `columnWidthsGiveTheActiveLevelTheRemainder`, `nestedColumnsKeepDatesAndPath`, `rootFocusDiffersFromOpenedPlace`, `rowTitleSurvivesBeforeAvatarsCollapse`, `meetingSearchUsesSharedHighlight`, `activityCountsUseSharedStyle`, `upNextShowsFullTimeRangeAndJoinExplanation`, `actionPanelExplainsRecordingOwnership` and `privacyExplainsBeforeToggle`. The build prints its `ok` line. Both gate runs pass with zero failures, equal counts and counts at or above the build-start baseline. The render set check and the four documentation checkers hold their baselines.
+The new `MeetingsAreaDesignTests` suite lives in `app/muesli-native/tests/muesli-tests/meetings-area-design-tests.swift`, declared `@Suite("Meetings area design")` and registered in `scripts/fork.sh` `TEST_FILTERS` in the same commit. Named tests include `columnWidthsGiveTheActiveLevelTheRemainder`, `nestedColumnsKeepDatesAndPath`, `rootFocusDiffersFromOpenedPlace`, `rowTitleSurvivesBeforeAvatarsCollapse`, `meetingSearchUsesSharedHighlight`, `activityCountsUseSharedStyle`, `upNextShowsFullTimeRangeAndJoinExplanation`, `actionPanelExplainsRecordingOwnership` and `privacyExplainsBeforeToggle`. The build prints its `ok` line. Both gate runs pass with zero failures, equal counts and counts at or above the build-start baseline. The render set check and the four documentation checkers hold their baselines.
 <!-- /ANCHOR:testing -->
 
 ---

@@ -22,8 +22,8 @@ contextType: "implementation"
 | Field | Value |
 |-------|-------|
 | **Packet** | `system/010-app-fork-improvements/115-design-review-wave/008-meetings-area` |
-| **Scope** | Six approved meetings-area boards, 42 audit findings, shared search highlight adoption, design-system and doc updates, renders, build, two gates, Mistral review and done-check |
-| **Evidence** | `scripts/done-check.sh`, `scratch/` logs, the tests and renders named below |
+| **Scope** | Six approved meetings-area boards, 42 audit findings, shared search highlight adoption, common actions visible and clickable, the six 008 board ledger rows, design-system and doc updates, renders, build, two gates, Mistral review and done-check |
+| **Evidence** | `scripts/done-check.sh`, `scratch/` logs, the tests and renders named below and `../board-ledger.json` |
 <!-- /ANCHOR:metadata -->
 
 ---
@@ -59,6 +59,8 @@ contextType: "implementation"
 | AC-024 | REQ-060, REQ-061, REQ-062 | Given the final tree, When built, gated twice, checked, reviewed and validated, Then the build prints its `ok` line, both gates pass zero failures with equal counts at or above the build-start baseline, the checkers hold, the Mistral review is recorded with findings applied, done-check fails only on operator rows and strict validation prints `RESULT: PASSED` | `scratch/build.log`, `scratch/gate1.log`, `scratch/gate2.log`, `scratch/review.md`, `scratch/done-check.log`, validator output | Unmet | - |
 | AC-025 | REQ-063 | Given the source audit, When requirement coverage is checked, Then all six boards and all 42 findings A1 to G3 map to requirements and verification paths with none dropped | `spec.md` section 4.1 and 4.2, `scratch/source-trace.md` | Unmet | - |
 | AC-026 | REQ-056, REQ-061 | Given the installed app after an install when nothing is recording, When the operator runs the Manual and VoiceOver rows in `scratch/manual.md`, Then keyboard, focus return, VoiceOver announcements, Privacy, person card and the action panel behave as specified | Operator rows in `scratch/manual.md` | Deferred to the operator | Manual and VoiceOver checks need the installed app, and this planning run never drove or installed the app. |
+| AC-027 | REQ-064 | Given the meetings-area action bars and action panels, When each surface draws and its keys run, Then common actions stay always visible and clickable, Command-K remains the power path, no common action is reachable only through a shortcut menu and Return stays reserved for typing | done-check leg 10, changed renders and `scratch/review.md` | Unmet | - |
+| AC-028 | REQ-065 | Given the wave board ledger at `specs/system/010-app-fork-improvements/115-design-review-wave/board-ledger.json`, When the six 008 board rows are checked, Then the rows for Browser, Nested, Rail, Today, Matches and Search are complete and set equal to the six approved boards in `builds/audit-browse`, each with source id and source hash, exact viewport, region, fixture and state, production route, owner, test, render path and render hash, code SHA, Pass side-by-side decision and fixes covering REQ-001 to REQ-048, with the other children's rows intact | done-check leg 9, `scratch/side-by-side.md`, `../board-ledger.json` | Unmet | - |
 <!-- /ANCHOR:criteria -->
 
 ---
@@ -68,5 +70,5 @@ contextType: "implementation"
 
 **Closeable:** No
 
-The packet is planned and the build has not started. Every build criterion is `Unmet` and the operator's Manual and VoiceOver row is deferred to the operator after an install.
+The packet is planned and the build has not started. Every build criterion is `Unmet` and the operator's Manual and VoiceOver row is deferred to the operator after an install. The six 008 board ledger rows, common action visibility and the planned acceptance rows AC-001 to AC-028 stay open until the build lane supplies the evidence.
 <!-- /ANCHOR:closure -->

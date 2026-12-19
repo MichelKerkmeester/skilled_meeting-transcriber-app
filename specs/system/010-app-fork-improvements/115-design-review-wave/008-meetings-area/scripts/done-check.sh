@@ -265,7 +265,274 @@ check_out="$(python3 "$PKT/scripts/check_set.py" "$APP/assets/screenshots" 2>&1 
 printf '%s\n' "$check_out" | tee "$SCRATCH/check-set.log" | grep -q '^RESULT: PASS$' || leg_render=0
 report "$leg_render" "render log is bound with no issues, the six board renders are indexed, the side-by-side record names all six boards and the set passes check_set.py with plain python3"
 
-# 9. Manual and VoiceOver rows: the only allowed FAILs.
+# 9. Board ledger rows: six approved boards complete, set equal to the approved source set, hashes and code SHA bound.
+leg_ledger=1
+LEDGER="$(dirname "$PKT")/board-ledger.json"
+[ -s "$LEDGER" ] || leg_ledger=0
+if [ -s "$LEDGER" ]; then
+  python3 - "$LEDGER" "$HEAD_SHA" "${CODE_PATHS[@]}" <<'PY' || leg_ledger=0
+import hashlib
+import json
+import os
+import re
+import subprocess
+import sys
+
+ledger_path = sys.argv[1]
+head = sys.argv[2]
+code_paths = sys.argv[3:]
+child_prefix = "008"
+expected_boards = {
+    "Browser": {
+        "source_id": "builds/audit-browse/project/Browser.dc.html",
+        "viewport": (1440, 900),
+        "render": "app/assets/screenshots/screens/dark/01z-meetings-browser-all.png",
+    },
+    "Nested": {
+        "source_id": "builds/audit-browse/project/Nested.dc.html",
+        "viewport": (1440, 900),
+        "render": "app/assets/screenshots/screens/dark/01z1-meetings-browser-nested.png",
+    },
+    "Rail": {
+        "source_id": "builds/audit-browse/project/Rail.dc.html",
+        "viewport": (740, 900),
+        "render": "app/assets/screenshots/screens/dark/01z2-meetings-browser-rail.png",
+    },
+    "Today": {
+        "source_id": "builds/audit-browse/project/Today.dc.html",
+        "viewport": (1440, 900),
+        "render": "app/assets/screenshots/screens/dark/01z3-meetings-today-actions.png",
+    },
+    "Matches": {
+        "source_id": "builds/audit-browse/project/Matches.dc.html",
+        "viewport": (1440, 900),
+        "render": "app/assets/screenshots/screens/dark/01z4-meetings-search-matches.png",
+    },
+    "Search": {
+        "source_id": "builds/audit-browse/project/Search.dc.html",
+        "viewport": (1440, 900),
+        "render": "app/assets/screenshots/screens/dark/01z5-meetings-global-search.png",
+    },
+}
+expected_ids = {f"REQ-{index:03d}" for index in range(1, 49)}
+
+def fail():
+    sys.exit(1)
+
+def pick(row, names):
+    for name in names:
+        if name in row and row[name] not in (None, ""):
+            return row[name]
+    return None
+
+def sha256(path):
+    digest = hashlib.sha256()
+    with open(path, "rb") as handle:
+        for chunk in iter(lambda: handle.read(1 << 16), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+def norm_hash(value):
+    if not isinstance(value, str):
+        return ""
+    value = value.strip().lower()
+    if value.startswith("sha256:"):
+        value = value.split("sha256:", 1)[1]
+    return value
+
+def viewport_ok(value, width, height):
+    if isinstance(value, dict):
+        return value.get("width") == width and value.get("height") == height
+    if isinstance(value, str):
+        numbers = re.findall(r"\d+", value)
+        return len(numbers) >= 2 and int(numbers[0]) == width and int(numbers[1]) == height
+    return False
+
+def find_source(rel):
+    current = os.getcwd()
+    for _ in range(10):
+        candidate = os.path.join(current, rel)
+        if os.path.isfile(candidate):
+            return candidate
+        parent = os.path.dirname(current)
+        if parent == current:
+            break
+        current = parent
+    candidate = os.path.join(os.path.expanduser("~"), "muesli-recovery", rel)
+    return candidate if os.path.isfile(candidate) else None
+
+def commit_bound(sha):
+    if not isinstance(sha, str) or not re.fullmatch(r"[0-9a-f]{40}", sha):
+        return False
+    if subprocess.run(["git", "cat-file", "-e", sha + "^{commit}"], capture_output=True).returncode != 0:
+        return False
+    if sha == head:
+        return True
+    if subprocess.run(["git", "merge-base", "--is-ancestor", sha, head], capture_output=True).returncode != 0:
+        return False
+    return subprocess.run(["git", "diff", "--quiet", sha, head, "--"] + code_paths, capture_output=True).returncode == 0
+
+try:
+    with open(ledger_path, encoding="utf-8") as handle:
+        data = json.load(handle)
+except Exception:
+    fail()
+entries = []
+if isinstance(data, list):
+    entries = [row for row in data if isinstance(row, dict)]
+elif isinstance(data, dict):
+    seen = set()
+    for key in ("boards", "rows", "entries", "findings"):
+        value = data.get(key)
+        if isinstance(value, list):
+            for row in value:
+                if isinstance(row, dict) and id(row) not in seen:
+                    seen.add(id(row))
+                    entries.append(row)
+else:
+    fail()
+
+def is_finding(row):
+    kind = pick(row, ("kind", "type", "rowType", "row_type"))
+    if isinstance(kind, str) and kind.strip().lower() in ("finding", "findings"):
+        return True
+    return bool(pick(row, ("findingId", "finding_id", "finding")))
+
+mine = [row for row in entries if str(pick(row, ("child", "childId", "child_id", "packet", "childFolder")) or "").startswith(child_prefix)]
+board_rows = [row for row in mine if not is_finding(row)]
+if len(board_rows) != len(expected_boards):
+    fail()
+by_board = {}
+for row in board_rows:
+    name = pick(row, ("board", "boardName", "board_name"))
+    if name not in expected_boards or name in by_board:
+        fail()
+    by_board[name] = row
+if set(by_board) != set(expected_boards):
+    fail()
+
+seen_ids = set()
+for name, spec in expected_boards.items():
+    row = by_board[name]
+    for names in (("region", "proposedRegion", "proposed_region"), ("fixture",), ("state",), ("route", "productionRoute", "production_route"), ("owner",), ("test",)):
+        value = pick(row, names)
+        if not isinstance(value, str) or not value.strip():
+            fail()
+    source_id = pick(row, ("source_id", "sourceId", "source"))
+    if source_id != spec["source_id"]:
+        fail()
+    source_hash = norm_hash(pick(row, ("source_hash", "sourceHash")))
+    if not re.fullmatch(r"[0-9a-f]{64}", source_hash or ""):
+        fail()
+    source_path = find_source(spec["source_id"])
+    if source_path is None or sha256(source_path) != source_hash:
+        fail()
+    width, height = spec["viewport"]
+    if not viewport_ok(pick(row, ("viewport",)), width, height):
+        fail()
+    render = pick(row, ("render_path", "renderPath", "render", "actualRender", "actual_render"))
+    expected_render = os.path.realpath(spec["render"])
+    if not isinstance(render, str) or not render.strip():
+        fail()
+    candidate = render if os.path.isabs(render) else os.path.join(os.getcwd(), render)
+    if os.path.realpath(candidate) != expected_render:
+        fail()
+    if not os.path.isfile(expected_render):
+        fail()
+    with open(expected_render, "rb") as handle:
+        if handle.read(8) != b"\x89PNG\r\n\x1a\n":
+            fail()
+    render_hash = norm_hash(pick(row, ("render_hash", "renderHash")))
+    if not re.fullmatch(r"[0-9a-f]{64}", render_hash or "") or sha256(expected_render) != render_hash:
+        fail()
+    if not commit_bound(pick(row, ("code_sha", "codeSha", "sha")) or ""):
+        fail()
+    decision = pick(row, ("side_by_side", "sideBySideDecision", "side_by_side_decision", "decision"))
+    if not isinstance(decision, str) or "pass" not in decision.lower():
+        fail()
+    fixes = pick(row, ("fixes", "fixesApplied", "fixes_applied"))
+    if isinstance(fixes, str):
+        fixes_text = fixes
+    elif isinstance(fixes, list) and all(isinstance(item, str) for item in fixes):
+        fixes_text = "\n".join(fixes)
+    else:
+        fail()
+    if not fixes_text.strip():
+        fail()
+    seen_ids.update(re.findall(r"REQ-\d{3}", fixes_text))
+if not expected_ids <= seen_ids:
+    fail()
+sys.exit(0)
+PY
+fi
+report "$leg_ledger" "board ledger rows for Browser, Nested, Rail, Today, Matches and Search are complete, set equal to the six approved boards, and bind source and render hashes and the code SHA"
+
+# 10. Common actions stay visible and clickable, Command-K stays the power path,
+# no common action is reachable only through a shortcut menu and Return stays reserved for typing.
+leg_visible=1
+python3 - "$SRC" <<'PY' || leg_visible=0
+import os
+import re
+import sys
+
+src = sys.argv[1]
+
+def read(name):
+    with open(os.path.join(src, name), encoding="utf-8", errors="replace") as handle:
+        return handle.read()
+
+bar = read("design-system/organisms/muesli-action-bar.swift")
+for term in (
+    'barButton("Actions", shortcut: actionsShortcut',
+    'barButton("Ask"',
+    "barButton(primaryLabel, shortcut: .returnKey",
+    'var actionsShortcut: MuesliShortcut? = MuesliShortcut("k", .command)',
+):
+    if term not in bar:
+        sys.exit(1)
+layout = read("meetings-list-layout.swift")
+for term in ('static let actionsShortcut = MuesliShortcut("k", .command)', "struct MeetingsActionBarContent"):
+    if term not in layout:
+        sys.exit(1)
+host = read("dashboard-root-view.swift")
+for term in ("MuesliActionBar(", "onAsk:", "onActions:"):
+    if term not in host:
+        sys.exit(1)
+view = read("meetings-view.swift")
+for term in ("MeetingsActionBarContent(", "primaryLabel:", "secondaryLabel:", "MuesliActionPanel("):
+    if term not in view:
+        sys.exit(1)
+targets = (
+    "meetings-view.swift",
+    "meetings-list-layout.swift",
+    "meetings-folder-browser.swift",
+    "activity-feed-view.swift",
+    "activity-list-layout.swift",
+    "muesli-person-card.swift",
+    "chat-popover-chrome.swift",
+    "chat-popover-metrics.swift",
+    "design-system/organisms/muesli-action-bar.swift",
+    "design-system/organisms/muesli-action-panel.swift",
+)
+patterns = (
+    r"\.keyboardShortcut\(\s*\.return",
+    r"\.contextMenu\s*[\{\(]",
+    r"\bNSMenu\s*\(",
+    r"\bNSPopUpButton\b",
+    r"\bMenu\s*[\{\(]",
+    r"\.pickerStyle\(\s*\.menu\s*\)",
+    r"\.popover\s*\(",
+)
+for name in targets:
+    text = read(name)
+    for pattern in patterns:
+        if re.search(pattern, text):
+            sys.exit(1)
+sys.exit(0)
+PY
+report "$leg_visible" "common actions stay visible and clickable, Command-K remains the power path, no common action is hidden behind a shortcut menu and Return stays reserved for typing"
+
+# 11. Manual and VoiceOver rows: the only allowed FAILs.
 manual_file="$SCRATCH/manual.md"
 if [ -s "$manual_file" ]; then
   while IFS= read -r line; do
