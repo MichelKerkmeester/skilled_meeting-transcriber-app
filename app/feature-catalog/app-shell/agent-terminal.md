@@ -30,11 +30,15 @@ The allowed start builds an `AgentTerminalLaunchPlan`: a login shell (`-l -i`) i
 
 ### The permanent notice
 
-`AgentTerminalContentNotice.text` is one constant the screen draws at the top of every face, idle, running, exited and disabled alike, with no dismiss control. It says that an agent reads files and `muesli-cli` output and sends them to that agent's own model provider, not to the backend set for summaries, that the prepared folder links the whole meeting library folder, and that a process the app starts probably inherits the app's permissions. The word `probably` marks the inference, and the notice claims no enforcement: a shell can run anything.
+`AgentTerminalContentNotice` is one constant the screen draws at the top of every face, idle, running, exited and disabled alike, with no dismiss control. It leads with the bold sentence **Agents send files and muesli-cli output to their own model provider.** and follows with a second sentence that the summary model setting does not apply, a shell may inherit the app's microphone, contacts, calendar and automation permissions, and the notice cannot restrict shell commands. The notice claims no enforcement.
+
+### Library link and Start shell
+
+`AgentTerminalSetupView` shows Agent folder and Skill folder with their paths, Change buttons and distinct accessible names. A separate card row reads **Link your entire meeting library** and states that this adds AGENTS.md and links the skill and all saved meetings, and that agents in this folder can read every meeting. Its own **Prepare folder** button repeats that consequence beside the action. Below it the **Start shell** button carries the caption **Opens a shell in the agent folder. You choose which agent to run.** Folder changes and starting a shell stay separate actions, and long paths middle-truncate with the full path available on focus, hover and VoiceOver.
 
 ### Private mode
 
-`AgentTerminalScreenPolicy` decides what the screen and the sidebar draw. While private mode is on, the face is `disabledPrivateMode` whatever the session holds, and the screen shows a disabled message that names private mode first. The sidebar hides the Terminal row in the full sidebar and in the collapsed rail. The start policy refuses a start. `ContentPrivacy` posts `didChangeNotification` on every real change of the mode, and `AgentTerminalSession` observes it, so a running shell ends in the same turn private mode turns on, wherever its window is. The end does not depend on the terminal screen being visible.
+`AgentTerminalScreenPolicy` decides what the screen and the sidebar draw. While private mode is on, the face is `disabledPrivateMode` whatever the session holds. The face leads with **Private mode is on** and a second line that says Terminal is unavailable and where to review the setting, without turning private mode off. The sidebar hides the Terminal row in the full sidebar and in the collapsed rail, the start policy refuses a start and setup controls leave the keyboard order. `ContentPrivacy` posts `didChangeNotification` on every real change of the mode, and `AgentTerminalSession` observes it, so a running shell ends in the same turn private mode turns on, wherever its window is. The end does not depend on the terminal screen being visible, and the change is announced to VoiceOver.
 
 ### The session
 
