@@ -41,7 +41,7 @@ _memory:
 <!-- ANCHOR:metadata -->
 ## Status
 
-Done: closed on 2026-12-19 in the design lane, manual and VoiceOver checks in the running app deferred to the operator. Code and design-system docs landed at `6a4ed16c` on branch `bd-010`, with the render refresh and packet records in the following commits.
+Done: closed on 2026-12-19 in the design lane, manual and VoiceOver checks in the running app deferred to the operator. Code and design-system docs landed at `6a4ed16c` on branch `bd-010`, with the render refresh and packet records in the following commits. Review round 1 fixed the shared model use data model, the model use list glyph token and the meetings jump panel metrics at `3066614e`, with the renders, indexes and verification refreshed after it.
 <!-- /ANCHOR:metadata -->
 
 ## 1. OVERVIEW
@@ -100,6 +100,7 @@ The lane started from the landed 011 merge commit recorded in `scratch/base-sha`
 - Validator: `validate.sh <packet> --strict --no-recursive` prints `RESULT: PASSED`.
 - Docs: catalog violations 1 at the baseline agent-terminal anchor, playbook violations 0, convention violations 0, README images PASS.
 - Reviews: `scratch/review-component-architecture.md`, `scratch/review-code-style.md` and `scratch/review-comments.md` each close with zero open findings.
+- Review round 1: `models-list-layout.swift` derives `MuesliModelUseList.Use` directly with no page-local duplicate type, the model use list draws its glyph column with `MuesliTheme.spacing16`, and `settings-view.swift` names the meetings jump panel width and offset in `SettingsView.Metrics`. Build, both gates and the full render set reran at `3066614e` with the indexes bound to that code head.
 
 <!-- /ANCHOR:verification -->
 
