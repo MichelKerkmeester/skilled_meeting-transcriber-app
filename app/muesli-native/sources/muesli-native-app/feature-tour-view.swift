@@ -239,20 +239,20 @@ struct FeatureTourOverlay: View {
                         .position(x: rect.midX, y: rect.midY)
                 }
 
-                FeatureTourDimmingShape(spotlight: expandedSpotlight, cornerRadius: rem(10))
+                FeatureTourDimmingShape(spotlight: expandedSpotlight, cornerRadius: FeatureTourViewMetrics.spotlightCorner)
                     .fill(
-                        Color.black.opacity(MuesliTheme.opacityHeavy),
+                        MuesliTheme.shadow.opacity(MuesliTheme.opacityHeavy),
                         style: FillStyle(eoFill: true, antialiased: true)
                     )
                     .allowsHitTesting(false)
 
-                RoundedRectangle(cornerRadius: rem(10))
+                RoundedRectangle(cornerRadius: FeatureTourViewMetrics.spotlightCorner)
                     .stroke(MuesliTheme.accent, lineWidth: rem(2))
                     .frame(width: expandedSpotlight.width, height: expandedSpotlight.height)
                     .position(x: expandedSpotlight.midX, y: expandedSpotlight.midY)
                     .allowsHitTesting(false)
             } else {
-                Color.black.opacity(MuesliTheme.opacityHeavy)
+                MuesliTheme.shadow.opacity(MuesliTheme.opacityHeavy)
                     .contentShape(Rectangle())
                     .onTapGesture {}
             }
@@ -284,16 +284,16 @@ struct FeatureTourOverlay: View {
         VStack(alignment: .leading, spacing: MuesliTheme.spacing16) {
             HStack(alignment: .top, spacing: MuesliTheme.spacing12) {
                 FeatureTourIconView(icon: step.icon)
-                    .font(.system(size: rem(19), weight: .semibold))
+                    .font(MuesliTheme.font(size: FeatureTourViewMetrics.calloutIconSize, weight: .semibold))
                     .foregroundStyle(MuesliTheme.accentText)
                     .frame(width: rem(24), height: rem(24))
 
-                VStack(alignment: .leading, spacing: rem(6)) {
+                VStack(alignment: .leading, spacing: MuesliTheme.spacing6) {
                     Text(step.eyebrow)
-                        .font(MuesliTheme.font(size: 11, weight: .medium))
+                        .font(MuesliTheme.metadata())
                         .foregroundStyle(MuesliTheme.accentText)
                     Text(step.title)
-                        .font(MuesliTheme.font(size: 18, weight: .bold))
+                        .font(MuesliTheme.title3Semibold())
                         .foregroundStyle(MuesliTheme.textPrimary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -331,7 +331,7 @@ struct FeatureTourOverlay: View {
                 if stepIndex > 0 {
                     Button(action: onBack) {
                         Label { Text("Back") } icon: { MuesliIcon(.caretLeft, size: MuesliTheme.glyphMedium) }
-                            .font(MuesliTheme.font(size: 12, weight: .semibold))
+                            .font(MuesliTheme.captionSemibold())
                             .padding(.horizontal, MuesliTheme.spacing12)
                             .frame(minHeight: rem(28))
                     }
@@ -340,7 +340,7 @@ struct FeatureTourOverlay: View {
 
                 Button(action: onNext) {
                     Label { Text(stepIndex == tour.steps.count - 1 ? "Done" : "Next") } icon: { MuesliIcon((stepIndex == tour.steps.count - 1) ? .check : .caretRight, size: MuesliTheme.glyphMedium) }
-                    .font(MuesliTheme.font(size: 12, weight: .semibold))
+                    .font(MuesliTheme.captionSemibold())
                     .padding(.horizontal, MuesliTheme.spacing12)
                     .frame(minHeight: rem(28))
                 }
@@ -349,12 +349,12 @@ struct FeatureTourOverlay: View {
         }
         .padding(MuesliTheme.spacing20)
         .background(MuesliTheme.backgroundRaised)
-        .clipShape(RoundedRectangle(cornerRadius: rem(8)))
+        .clipShape(RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium))
         .overlay(
-            RoundedRectangle(cornerRadius: rem(8))
+            RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium)
                 .strokeBorder(MuesliTheme.surfaceBorder, lineWidth: 1)
         )
-        .shadow(color: Color.black.opacity(MuesliTheme.opacityMedium), radius: rem(24), x: 0, y: rem(12))
+        .shadow(color: MuesliTheme.shadow.opacity(MuesliTheme.opacityMedium), radius: rem(24), x: 0, y: rem(12))
     }
 
     private var calloutPosition: CGPoint {
@@ -397,7 +397,7 @@ struct FeatureTourInvitationView: View {
 
     var body: some View {
         ZStack {
-            Color.black.opacity(MuesliTheme.opacityStrong)
+            MuesliTheme.shadow.opacity(MuesliTheme.opacityStrong)
                 .contentShape(Rectangle())
 
             VStack(alignment: .leading, spacing: MuesliTheme.spacing20) {
@@ -406,12 +406,12 @@ struct FeatureTourInvitationView: View {
                         .foregroundStyle(MuesliTheme.accentText)
                         .frame(width: rem(26), height: rem(26))
 
-                    VStack(alignment: .leading, spacing: rem(6)) {
+                    VStack(alignment: .leading, spacing: MuesliTheme.spacing6) {
                         Text("SKILLED TRANSCRIBER \(tour.displayVersion)")
-                            .font(MuesliTheme.font(size: 11, weight: .medium))
+                            .font(MuesliTheme.metadata())
                             .foregroundStyle(MuesliTheme.accentText)
                         Text("Want a quick tour of what’s new?")
-                            .font(MuesliTheme.font(size: 21, weight: .bold))
+                            .font(MuesliTheme.font(size: FeatureTourViewMetrics.invitationTitleSize, weight: .bold))
                             .foregroundStyle(MuesliTheme.textPrimary)
                     }
 
@@ -437,14 +437,14 @@ struct FeatureTourInvitationView: View {
                     Spacer()
                     Button(action: onSkip) {
                         Text("Skip")
-                            .font(MuesliTheme.font(size: 12, weight: .semibold))
+                            .font(MuesliTheme.captionSemibold())
                             .padding(.horizontal, MuesliTheme.spacing12)
                             .frame(minHeight: rem(28))
                     }
                     .buttonStyle(.muesli(.secondary))
                     Button(action: onAccept) {
                         Label { Text("Take the Tour") } icon: { MuesliIcon(.arrowRight, size: MuesliTheme.glyphMedium) }
-                            .font(MuesliTheme.font(size: 12, weight: .semibold))
+                            .font(MuesliTheme.captionSemibold())
                             .padding(.horizontal, MuesliTheme.spacing12)
                             .frame(minHeight: rem(28))
                     }
@@ -454,12 +454,12 @@ struct FeatureTourInvitationView: View {
             .padding(MuesliTheme.spacing24)
             .frame(width: rem(460))
             .background(MuesliTheme.backgroundRaised)
-            .clipShape(RoundedRectangle(cornerRadius: rem(8)))
+            .clipShape(RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium))
             .overlay(
-                RoundedRectangle(cornerRadius: rem(8))
+                RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium)
                     .strokeBorder(MuesliTheme.surfaceBorder, lineWidth: 1)
             )
-            .shadow(color: Color.black.opacity(MuesliTheme.opacityMedium), radius: rem(28), x: 0, y: rem(14))
+            .shadow(color: MuesliTheme.shadow.opacity(MuesliTheme.opacityMedium), radius: rem(28), x: 0, y: rem(14))
         }
     }
 }
@@ -477,4 +477,14 @@ struct FeatureTourDimmingShape: Shape {
         )
         return path
     }
+}
+
+// MARK: - 13. FEATURE TOUR METRICS
+/// Sizes and the spotlight corner for the tour callout and invitation. The theme applies the
+/// window zoom when it builds a font or reads a length.
+private enum FeatureTourViewMetrics {
+    static let calloutIconSize: CGFloat = 19
+    static let invitationTitleSize: CGFloat = 21
+
+    static var spotlightCorner: CGFloat { rem(10) }
 }
