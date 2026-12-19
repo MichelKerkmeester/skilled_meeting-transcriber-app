@@ -81,7 +81,7 @@ struct ForkVisibleBrandTests {
     private static let requiredStrings: [(file: String, strings: [String])] = [
         ("about-view.swift", ["AppIdentity.displayName", "Based on Muesli by Pranav Hari", "https://github.com/MichelKerkmeester/skilled_meeting-transcriber-app", "https://www.buymeacoffee.com/michelkerkmeester"]),
         ("app-delegate.swift", ["AppIdentity.displayName"]),
-        ("onboarding-view.swift", ["Welcome to \\(AppIdentity.displayName)", "Turn conversations into notes and dictate into any app on your Mac.", "Record a thought in the app"]),
+        ("onboarding-view.swift", ["Welcome to \\(AppIdentity.displayName)", "Turn conversations into notes and dictate into any app on your Mac.", "What will you use it for?"]),
         ("onboarding-window-controller.swift", ["Welcome to \\(AppIdentity.displayName)"]),
         ("settings-view.swift", ["AppIdentity.displayName", "Pro Cleanup uses its trained cleanup instructions", "Override the detected Claude Code CLI", "App-managed HTTP headers cannot be overridden", "Only affects the app", "Covers the app window"]),
         ("settings-section-list.swift", ["AppIdentity.displayName", "Override the detected Claude Code CLI"]),
