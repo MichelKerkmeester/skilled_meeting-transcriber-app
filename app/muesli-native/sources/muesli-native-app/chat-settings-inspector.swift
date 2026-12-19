@@ -85,7 +85,7 @@ struct ChatSettingsInspector: View {
     // MARK: - 3. PARTS
     private var contextBlock: some View {
         VStack(alignment: .leading, spacing: MuesliTheme.spacing8) {
-            MuesliFormSectionHeader("Meeting context", help: "Which meetings this chat answers from.")
+            MuesliFormSectionHeader("Meeting context")
             Button(action: onChooseScope) { MuesliMenuFieldLabel(glyph: "calendar", text: scopeLabel) }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Meeting context, " + scopeLabel)

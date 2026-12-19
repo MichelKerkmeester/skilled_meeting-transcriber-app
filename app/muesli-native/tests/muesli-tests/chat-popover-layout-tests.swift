@@ -320,10 +320,11 @@ struct ChatPopoverLayoutTests {
     func composerDropsGlyphAtMinimumHeight() {
         #expect(!ChatPopoverMetrics.emptyStateShowsGlyph(availableHeight: 202))
         #expect(ChatPopoverMetrics.emptyStateShowsGlyph(availableHeight: 240))
+        #expect(ChatPopoverMetrics.emptyStateShowsGlyph(availableHeight: 313))
         #expect(ChatPopoverMetrics.fixed.composerHeight(lines: 1) == 44)
         #expect(ChatPopoverCopy.composerHint == ChatPopoverCopy.sendKeyDescription)
         let view = (try? ChatPopoverTestSources.source("meeting-chat-view.swift")) ?? ""
-        #expect(view.contains("ChatPopoverMetrics.emptyStateShowsGlyph(availableHeight: proxy.size.height)"))
+        #expect(view.contains("ChatPopoverMetrics.emptyStateShowsGlyph(availableHeight: surfaceHeight)"))
         let empty = (try? ChatPopoverTestSources.source("design-system/molecules/muesli-empty-state.swift")) ?? ""
         #expect(empty.contains("showsGlyph"))
     }

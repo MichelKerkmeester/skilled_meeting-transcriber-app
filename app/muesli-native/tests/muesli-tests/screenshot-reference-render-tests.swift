@@ -525,6 +525,7 @@ final class Fixture {
         let turn = try chats.beginTurn(sessionID: session.id, question: question, scope: session.scope,
                                        provider: "openai", model: "gpt-5.5")
         _ = try chats.finishTurn(turnID: turn.id, answer: answer, citations: [], dependencies: [])
+        try chats.updateSession(id: session.id, title: title ?? question, scope: nil)
         savedChats.append(session.id)
         return session.id
     }
@@ -1593,25 +1594,25 @@ enum ScreenCatalog {
                 DictionaryBrowserState.shared.openState = .none
                 fixture.show(.dictionary)
             },
-            sheet("19-chat-window", "The separate chat window: one frame, the 44 point header over the history sidebar and the composer", width: 720) { fixture in
-                AnyView(ChatWindowContent(controller: fixture.controller, model: ChatWindowModel(), onClose: {}, onToggle: {}))
+            sheet("19-chat-window", "The separate chat window: one frame, the 44 point header over the history sidebar and the composer", width: 720, size: NSSize(width: 720, height: 202)) { fixture in
+                AnyView(ChatWindowContent(controller: fixture.controller, model: ChatWindowModel(), onClose: {}, onToggle: {}).environment(\.meetingsTodayNow, fixture.todayNow))
             },
-            sheet("19b-chat-window-conversation", "The separate chat window in a saved conversation: gray question pill, plain answer and the sidebar", width: 720,
+            sheet("19b-chat-window-conversation", "The separate chat window in a saved conversation: gray question pill, plain answer and the sidebar", width: 720, size: NSSize(width: 720, height: 472),
                   prepare: { fixture in fixture.openChatConversation() }) { fixture in
-                AnyView(ChatWindowContent(controller: fixture.controller, model: ChatWindowModel(), onClose: {}, onToggle: {}))
+                AnyView(ChatWindowContent(controller: fixture.controller, model: ChatWindowModel(), onClose: {}, onToggle: {}).environment(\.meetingsTodayNow, fixture.todayNow))
             },
             sheet("19c-chat-window-sidebar", "The separate chat window at 720 by 313 as a fresh draft with three saved chats in its sidebar: search row, day headings, two-line rows and the empty pane invitation", width: 720, size: NSSize(width: 720, height: 313),
                   prepare: { fixture in fixture.saveChats(SampleLibrary.chatQuestions.prefix(3), daysApart: 1) }) { fixture in
-                AnyView(ChatWindowContent(controller: fixture.controller, model: ChatWindowModel(), onClose: {}, onToggle: {}))
+                AnyView(ChatWindowContent(controller: fixture.controller, model: ChatWindowModel(), onClose: {}, onToggle: {}).environment(\.meetingsTodayNow, fixture.todayNow))
             },
-            sheet("19d-chat-window-answering", "The separate chat window while an answer streams: the square Stop in place of Send", width: 720,
+            sheet("19d-chat-window-answering", "The separate chat window while an answer streams: the square Stop in place of Send", width: 720, size: NSSize(width: 720, height: 298),
                   prepare: { fixture in fixture.startAnswering() }) { fixture in
-                AnyView(ChatWindowContent(controller: fixture.controller, model: ChatWindowModel(), onClose: {}, onToggle: {}))
+                AnyView(ChatWindowContent(controller: fixture.controller, model: ChatWindowModel(), onClose: {}, onToggle: {}).environment(\.meetingsTodayNow, fixture.todayNow))
             },
             sheet("19e-chat-model-picker", "The chat window with the model picker open under the header's model chip: models grouped by provider with capability badges, the check on this chat's model and the key line",
                   width: 720, size: NSSize(width: 720, height: 620),
                   prepare: { fixture in fixture.connectChatProviders(); fixture.openChatConversation() }) { fixture in
-                AnyView(ChatWindowContent(controller: fixture.controller, model: ChatWindowModel(), onClose: {}, onToggle: {}))
+                AnyView(ChatWindowContent(controller: fixture.controller, model: ChatWindowModel(), onClose: {}, onToggle: {}).environment(\.meetingsTodayNow, fixture.todayNow))
             }.opening { fixture, window in
                 fixture.openItemContextMenu(in: window, where: { $0.hasPrefix("chat.modelChip.") })
             },
@@ -1619,18 +1620,20 @@ enum ScreenCatalog {
                   width: 1040, size: NSSize(width: 1040, height: 760),
                   prepare: { fixture in fixture.connectChatProviders(); fixture.openChatConversation() }) { fixture in
                 AnyView(ChatWindowContent(controller: fixture.controller, model: ChatWindowModel(), onClose: {}, onToggle: {})
-                    .environment(\.chatSettingsRenderOpen, true))
+                    .environment(\.chatSettingsRenderOpen, true)
+                    .environment(\.meetingsTodayNow, fixture.todayNow))
             },
             sheet("19g-chat-settings-overlay", "The chat window at its default width with the chat settings panel over the conversation",
                   width: 720, size: NSSize(width: 720, height: 760),
                   prepare: { fixture in fixture.connectChatProviders(); fixture.openChatConversation() }) { fixture in
                 AnyView(ChatWindowContent(controller: fixture.controller, model: ChatWindowModel(), onClose: {}, onToggle: {})
-                    .environment(\.chatSettingsRenderOpen, true))
+                    .environment(\.chatSettingsRenderOpen, true)
+                    .environment(\.meetingsTodayNow, fixture.todayNow))
             },
             sheet("19i-chat-skills-menu", "The chat window with the skills menu open under the header's sparkle: the first-run tip, skills grouped as From your history, Meeting templates and Yours with a description line each, and the preview of the highlighted skill",
                   width: 720, size: NSSize(width: 720, height: 760),
                   prepare: { fixture in fixture.addChatSkills() }) { fixture in
-                AnyView(ChatWindowContent(controller: fixture.controller, model: ChatWindowModel(), onClose: {}, onToggle: {}))
+                AnyView(ChatWindowContent(controller: fixture.controller, model: ChatWindowModel(), onClose: {}, onToggle: {}).environment(\.meetingsTodayNow, fixture.todayNow))
             }.opening { fixture, window in
                 fixture.openItemContextMenu(in: window, where: { $0.hasPrefix("chat.skills.") })
             },
@@ -1638,7 +1641,8 @@ enum ScreenCatalog {
                   width: 720, size: NSSize(width: 720, height: 620),
                   prepare: { fixture in fixture.addChatSkills(); fixture.openChatConversation() }) { fixture in
                 AnyView(ChatWindowContent(controller: fixture.controller, model: ChatWindowModel(), onClose: {}, onToggle: {})
-                    .environment(\.chatRenderComposerDraft, "/sum"))
+                    .environment(\.chatRenderComposerDraft, "/sum")
+                    .environment(\.meetingsTodayNow, fixture.todayNow))
             },
             sheet("19k-chat-skills-manager", "The Manage skills sheet: the In menu column, grouped reorderable rows with Hiring hidden and selected, the hidden explanation box, taller scrollable instructions and Duplicate to edit… with the editing rule",
                   width: 760, size: NSSize(width: 760, height: 600),
@@ -1649,12 +1653,12 @@ enum ScreenCatalog {
             sheet("19l-chat-window-terminal", "The chat window in Terminal mode: the provider-led permanent notice, folder card, separate Link your entire meeting library card row, Start shell caption and the agent folder setup",
                   width: 720, size: NSSize(width: 720, height: 760),
                   prepare: { fixture in fixture.useTerminalFolderExamples() }) { fixture in
-                AnyView(ChatWindowContent(controller: fixture.controller, model: ChatWindowModel(mode: .terminal), onClose: {}, onToggle: {}))
+                AnyView(ChatWindowContent(controller: fixture.controller, model: ChatWindowModel(mode: .terminal), onClose: {}, onToggle: {}).environment(\.meetingsTodayNow, fixture.todayNow))
             },
             sheet("19m-chat-window-terminal-private", "The chat window in Terminal mode with private mode on: the disabled message naming private mode first, under the same permanent notice",
                   width: 720, size: NSSize(width: 720, height: 760)) { fixture in
                 fixture.appState.privateMode = true
-                return AnyView(ChatWindowContent(controller: fixture.controller, model: ChatWindowModel(mode: .terminal), onClose: {}, onToggle: {}))
+                return AnyView(ChatWindowContent(controller: fixture.controller, model: ChatWindowModel(mode: .terminal), onClose: {}, onToggle: {}).environment(\.meetingsTodayNow, fixture.todayNow))
             },
             // Drawn at its fitting height, so a fixture that grows can never be cut off.
             sheet("19h-chat-answer-markdown", "A chat answer that uses every markdown block, drawn by the shared block parser", width: 640) { _ in
@@ -1814,7 +1818,7 @@ enum ScreenCatalog {
             sheet("context-menu-chat", "The chat window with a saved chat's anchored item menu open below its history row", width: 720,
                   size: NSSize(width: 720, height: 600),
                   prepare: { fixture in fixture.saveChats(SampleLibrary.chatQuestions.prefix(3), daysApart: 1) }) { fixture in
-                AnyView(ChatWindowContent(controller: fixture.controller, model: ChatWindowModel(), onClose: {}, onToggle: {}))
+                AnyView(ChatWindowContent(controller: fixture.controller, model: ChatWindowModel(), onClose: {}, onToggle: {}).environment(\.meetingsTodayNow, fixture.todayNow))
             }.opening { fixture, window in
                 fixture.openItemContextMenu(in: window, where: { $0.hasPrefix("chat:") })
             },

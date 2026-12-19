@@ -78,6 +78,7 @@ struct MeetingChatView: View {
     @State private var menuOpen = false
     @State private var showInspector = false
     @State private var surfaceWidth: CGFloat = 0
+    @State private var surfaceHeight: CGFloat = 0
     @State private var showFilePicker = false
     @State private var citation: MeetingChatCitation?
     @State private var deletingChat: UUID?
@@ -306,6 +307,7 @@ struct MeetingChatView: View {
             }
         }
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { surfaceWidth = $0 }
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { surfaceHeight = $0 }
         .muesliKeyMonitor(isActive: showsHeader || showInspector, editorShortcuts: ChatPopoverKeys.surfaceKeys) { command, _ in
             if MuesliContextMenuCoordinator.isAnyOpen { return false }
             // Find closes before the inspector or a running answer inside the panel.
@@ -434,12 +436,10 @@ struct MeetingChatView: View {
     private func conversation(turns: [MeetingChatTurn], scope: MeetingChatScope) -> some View {
         let metrics = ChatPopoverMetrics.live
         if surface == .window && turns.isEmpty && !coordinator.isLoadingConversation {
-            GeometryReader { proxy in
-                MuesliEmptyState(symbol: "bubble.left.and.bubble.right", title: ChatPopoverCopy.emptyChatsTitle,
-                                 detail: ChatPopoverCopy.emptyChatsDetail,
-                                 showsGlyph: ChatPopoverMetrics.emptyStateShowsGlyph(availableHeight: proxy.size.height))
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-            }
+            MuesliEmptyState(symbol: "bubble.left.and.bubble.right", title: ChatPopoverCopy.emptyChatsTitle,
+                             detail: ChatPopoverCopy.emptyChatsDetail,
+                             showsGlyph: ChatPopoverMetrics.emptyStateShowsGlyph(availableHeight: surfaceHeight))
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: metrics.messageSpacing) {

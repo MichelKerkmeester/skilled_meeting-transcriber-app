@@ -28,6 +28,7 @@ enum ChatSkillsMenu {
     static let placeholder = "Search skills…"
     static let queryLabel = "Search skills"
     static let menuTitle = "Skills"
+    static let managerSheetTitle = "Manage skills"
     static let slashHeaderTitle = "Insert skill"
     static let slashKeep = "Keep /sum"
     static let slashInsert = "Insert"
@@ -233,7 +234,7 @@ enum ChatSkillsMenu {
         case MuesliHistoryTask.projectBrief.id: "the day's history about the topic you add"
         case MuesliHistoryTask.followUps.id: "your recent meetings and history"
         case MuesliHistoryTask.findMeetings.id: "your saved meetings by date and title"
-        default: "the meetings attached with @, or the chat's saved-history scope"
+        default: "attached meetings or the chat's saved-history scope"
         }
     }
 
@@ -241,7 +242,7 @@ enum ChatSkillsMenu {
     static func alsoUsedFor(_ skill: MuesliHistoryTask) -> String {
         skill.source == .history
             ? "The skills an agent lists through muesli-cli"
-            : "Meeting summaries, when picked as the template of a meeting"
+            : "Meeting summaries, when \(skill.title) is selected"
     }
 
     /// The preview part for the highlighted row, reserved for skills that need a topic or input

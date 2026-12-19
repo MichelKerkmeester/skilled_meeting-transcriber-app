@@ -117,7 +117,7 @@ struct ChatSkillsManagerView: View {
     // MARK: Header
     private var header: some View {
         HStack(alignment: .center, spacing: rem(12)) {
-            Text(ChatSkillsMenu.menuTitle)
+            Text(ChatSkillsMenu.managerSheetTitle)
                 .font(MuesliTheme.title3())
                 .foregroundStyle(MuesliTheme.textPrimary)
                 .accessibilityAddTraits(.isHeader)
