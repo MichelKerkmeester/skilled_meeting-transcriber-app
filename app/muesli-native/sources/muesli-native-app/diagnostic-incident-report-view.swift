@@ -54,7 +54,7 @@ struct DiagnosticIncidentReportView: View {
 
             ScrollView {
                 Text(incident.issueBody)
-                    .font(.system(size: rem(12), design: .monospaced))
+                    .font(MuesliTheme.font(size: DiagnosticIncidentReportMetrics.bodyFontSize, design: .monospaced))
                     .foregroundStyle(MuesliTheme.textSecondary)
                     .textSelection(.enabled)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -111,4 +111,11 @@ struct DiagnosticIncidentReportView: View {
             Spacer(minLength: 0)
         }
     }
+}
+
+// MARK: - DIAGNOSTIC INCIDENT REPORT VIEW METRICS
+/// Local monospaced body size for the diagnostic incident report. The theme applies the window
+/// zoom when it builds the font.
+private enum DiagnosticIncidentReportMetrics {
+    static let bodyFontSize: CGFloat = 12
 }
