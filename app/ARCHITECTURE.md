@@ -251,3 +251,7 @@ The numbers in this table are local to it. No other file carries them.
 - [ai-elements-swift/scripts/README.md](ai-elements-swift/scripts/README.md): the scripts that maintain the icon source.
 - [scripts/fixtures/README.md](scripts/fixtures/README.md): the termination probe program.
 - [scripts/indic_mel_parity/README.md](scripts/indic_mel_parity/README.md): the mel spectrogram comparison scripts.
+
+## Sidebar, Empty States and Compact Rail
+
+The sidebar update capsule is `MuesliUpdateBadge` in `design-system/atoms/muesli-update-badge.swift`, sized from `SidebarUpdateRowLogic` in `sidebar-order.swift` so the Settings row keeps its whole label and the badge drops to its indicator first. `MuesliKeyCap` adds the raised prompt size for the Dictations gesture and `MuesliNotice` adds the raised blocker card for blocked pages. `TimeTurnerPageLogic`, `VidshotsPageLogic`, `DictationsEmptyStateLogic`, `PeopleEmptyStateLogic`, `MeetingsEmptyLibraryLogic` and `MeetingsCompactRailLogic` hold the pure state and copy behind the screens, with `DesignReviewExperimentalTests` covering them. Renders live under `app/assets/screenshots/`.

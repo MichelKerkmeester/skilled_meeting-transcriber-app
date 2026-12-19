@@ -137,6 +137,32 @@
       "gallery": "badge"
     },
     {
+      "name": "Update badge",
+      "tier": 1,
+      "swiftType": "MuesliUpdateBadge",
+      "file": "design-system/atoms/muesli-update-badge.swift",
+      "axes": [
+        {
+          "property": "size",
+          "swiftEnum": "MuesliUpdateBadge.Size",
+          "values": [
+            "label",
+            "indicator"
+          ]
+        }
+      ],
+      "slots": [
+        "glyph",
+        "label"
+      ],
+      "parts": [],
+      "model": [],
+      "readme": "README.md#update-badge",
+      "html": "muesli-design-system.html#update-badge",
+      "page": "components/update-badge/README.md",
+      "gallery": "update-badge"
+    },
+    {
       "name": "Icon",
       "tier": 1,
       "swiftType": "MuesliIcon",
@@ -203,7 +229,16 @@
       "tier": 1,
       "swiftType": "MuesliKeyCap",
       "file": "design-system/atoms/muesli-key-cap.swift",
-      "axes": [],
+      "axes": [
+        {
+          "property": "size",
+          "swiftEnum": "MuesliKeyCap.Size",
+          "values": [
+            "inline",
+            "prompt"
+          ]
+        }
+      ],
       "slots": [
         "glyph"
       ],
@@ -1668,7 +1703,8 @@
             "panel",
             "bar",
             "banner",
-            "toast"
+            "toast",
+            "blocker"
           ]
         }
       ],

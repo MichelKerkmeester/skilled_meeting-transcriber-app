@@ -12,6 +12,8 @@ version: 1.0.0.0
 
 This scenario checks the merged meetings browser. Column 1 always lists All meetings, Unfiled and the top-level folders. All meetings shows every meeting in day groups with a folder chip, and a folder shows its subfolders and then its meetings in week and month groups. Columns is the default on a wide window and List on a narrow one. One header row holds back and forward, the full path, the meta figure and the view switch. Meeting rows show their people as initials avatars, and a hover opens a person card. It also checks the view keys Control-Command-1, 2 and 3, the sort keys, the icon-size slider and the per-place memory with Use as defaults. A wrong default view, a native menu, a second path bar or a person card that runs the wrong person's actions misleads every later step.
 
+Design wave check: at compact width the browser drops to one title-first list level beside the 243 point preview, the preview hides before titles squeeze, the path keeps the whole scope and the footer shows the total with Open meeting, Ask and Actions while an explicit Columns choice keeps horizontal navigation.
+
 ---
 
 ## 2. SCENARIO CONTRACT

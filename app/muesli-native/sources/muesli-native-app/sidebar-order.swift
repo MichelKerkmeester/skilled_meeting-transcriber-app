@@ -146,15 +146,52 @@ enum SidebarRowAccessory: Equatable {
     case count(Int)
     case shortcut(MuesliShortcut)
 
-    /// The View menu key while the pointer is over the row, else the count of a row that has
-    /// one: Dictations counts its dictations and Dictionary its words. Meetings and its folders
-    /// keep their own counts.
-    static func accessory(for tab: DashboardTab, isHovered: Bool, dictationCount: Int, dictionaryCount: Int = 0,
+    /// The fixed trailing column that the count and the shortcut hint share, so revealing a key
+    /// on pointer hover or keyboard focus never shifts the row.
+    static let trailingColumnWidth: CGFloat = 28
+
+    /// The View menu key while the pointer is over the row or the keyboard rests on it, else
+    /// the count of a row that has one: Dictations counts its dictations and Dictionary its
+    /// words. Meetings and its folders keep their own counts.
+    static func accessory(for tab: DashboardTab, isHovered: Bool, isFocused: Bool = false,
+                          dictationCount: Int, dictionaryCount: Int = 0,
                           savedOrder: String = "") -> SidebarRowAccessory {
-        if isHovered, let shortcut = SidebarShortcuts.shortcut(for: tab, in: savedOrder) { return .shortcut(shortcut) }
+        if (isHovered || isFocused), let shortcut = SidebarShortcuts.shortcut(for: tab, in: savedOrder) {
+            return .shortcut(shortcut)
+        }
         if tab == .dictations, dictationCount > 0 { return .count(dictationCount) }
         if tab == .dictionary, dictionaryCount > 0 { return .count(dictionaryCount) }
         return .none
+    }
+}
+
+/// The Settings row's update badge sizing: the icon and the whole label are reserved before
+/// the badge, and the badge drops from its word to the indicator before the label could wrap
+/// or truncate.
+enum SidebarUpdateRowLogic {
+    enum BadgeSize: Equatable {
+        case label
+        case indicator
+    }
+
+    static let iconColumnWidth: CGFloat = 20
+    static let rowGap: CGFloat = 8
+
+    static func badgeSize(available: CGFloat, labelWidth: CGFloat, badgeLabelWidth: CGFloat,
+                          badgeIndicatorWidth: CGFloat) -> BadgeSize {
+        let reserved = iconColumnWidth + rowGap + labelWidth + rowGap
+        return reserved + badgeLabelWidth <= available ? .label : .indicator
+    }
+
+    static func fitsIndicator(available: CGFloat, labelWidth: CGFloat, badgeIndicatorWidth: CGFloat) -> Bool {
+        iconColumnWidth + rowGap + labelWidth + rowGap + badgeIndicatorWidth <= available
+    }
+
+    /// The Accessibility value the row carries while an update is waiting, so the availability is
+    /// announced on the Settings row itself.
+    static func accessibilityValue(updateLabel: String?, tooltip: String?) -> String {
+        guard let updateLabel else { return "" }
+        return [updateLabel, tooltip].compactMap { $0 }.joined(separator: ". ")
     }
 }
 

@@ -12,6 +12,8 @@ version: 1.0.0.0
 
 This scenario checks the Time Turner page, its three tabs and the day strip that moves one day at a time. It also checks that the pause button stops and restarts screen history. These controls sit above every history view, so a broken tab or a broken day strip hides the whole feature.
 
+Design wave check: with the Screen history switch off and no history, the page shows the Screen history off chip beside the centered 564 point setup card ("Find something you saw earlier") with its three explanation rows and Set up Time Turner, and the footer keeps the privacy note, Ask Command-J and Actions Command-K. Cancelling the setup sheets returns focus to Set up Time Turner.
+
 ---
 
 ## 2. SCENARIO CONTRACT

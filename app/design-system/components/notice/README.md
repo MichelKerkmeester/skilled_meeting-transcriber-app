@@ -2,9 +2,9 @@
 
 One notice model for the four in-window notices and the action-bar toast. Tier 1, a single component. Follows Untitled UI's Alert and Toast primitives, translated into the Raycast surface roles.
 
-**Anatomy.** A style, an optional title, a message and optional actions. The panel style draws a tinted tag with an optional leading glyph. The failure panel adds the warning glyph and the stronger red-tint edge. The warning panel adds the warning glyph, the warning tint and border and an optional trailing Retry action. The progress banner draws a small `ProgressView`, a semibold title, a caption status line, a cancel action and the raised card chrome. The bar style draws one line with an optional leading glyph, an inline title in primary ink, an optional secondary action and an optional close button.
+**Anatomy.** A style, an optional title, a message and optional actions. The blocker style draws a raised 472 point card with a leading status glyph, a semibold title, a secondary message and an optional primary action. The panel style draws a tinted tag with an optional leading glyph. The failure panel adds the warning glyph and the stronger red-tint edge. The warning panel adds the warning glyph, the warning tint and border and an optional trailing Retry action. The progress banner draws a small `ProgressView`, a semibold title, a caption status line, a cancel action and the raised card chrome. The bar style draws one line with an optional leading glyph, an inline title in primary ink, an optional secondary action and an optional close button.
 
-**Variants and sizes.** One axis, `style`, with `info`, `success`, `failure`, `warning` and `progress`. `presentation` picks `panel`, `bar`, `banner` or `toast`. `actionTitle` and `action` add one action, including a trailing Retry on failure, warning and progress panels, `onDismiss` adds the close button and `dismissHelp` names it. `symbol` overrides the leading glyph. There is one text size per presentation from the type ramp.
+**Variants and sizes.** One axis, `style`, with `info`, `success`, `failure`, `warning` and `progress`. `presentation` picks `panel`, `bar`, `banner`, `toast` or `blocker`. `actionTitle` and `action` add one action, including a trailing Retry on failure, warning and progress panels, `onDismiss` adds the close button and `dismissHelp` names it. `symbol` overrides the leading glyph. There is one text size per presentation from the type ramp.
 
 **States.** Rest only. An enabled or disabled action follows the shared secondary button style. A progress notice is moving by nature and is announced as a status.
 
@@ -12,7 +12,7 @@ One notice model for the four in-window notices and the action-bar toast. Tier 1
 
 **Usage.**
 
-- Use `MuesliNotice` for an inline update, error, success or progress notice and for an action-bar toast or invitation.
+- Use `MuesliNotice` for an inline update, error, success or progress notice, for an action-bar toast or invitation and for a blocker card that states why a surface cannot act beside its one remedy.
 - Use `MuesliBadge` for a small static state label and `MuesliCallout` for a guided-form callout with rich content.
 - Do not build a new notice view per screen.
 

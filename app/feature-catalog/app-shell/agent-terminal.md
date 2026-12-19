@@ -59,7 +59,7 @@ The allowed start builds an `AgentTerminalLaunchPlan`: a login shell (`-l -i`) i
 | `muesli-native/sources/muesli-native-app/agent-terminal-view.swift` | Handler | line 91: endForPrivateMode ends a running shell when private mode turns on |
 | `muesli-native/sources/muesli-native-app/agent-terminal-launch-plan.swift` | Shared | line 52: make builds the login shell plan and refuses a missing folder |
 | `muesli-native/sources/muesli-core/content-privacy.swift` | Shared | line 12: didChangeNotification posts every real change of the private mode |
-| `muesli-native/sources/muesli-native-app/sidebar-view.swift` | Handler | line 708: sidebarItemVisible hides the Terminal row in the full sidebar while private mode is on |
+| `muesli-native/sources/muesli-native-app/agent-terminal-start-policy.swift` | Shared | line 111: sidebarItemVisible hides the Terminal row in the full sidebar while private mode is on |
 
 ### Validation And Tests
 

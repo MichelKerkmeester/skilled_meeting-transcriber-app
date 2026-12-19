@@ -6,6 +6,54 @@
 import SwiftUI
 import MuesliCore
 
+// MARK: - 1b. EMPTY PEOPLE STATE
+/// The pure decisions of the empty People page: when the collection is truly empty, the two
+/// starting points that can produce a transcript, and the optional route to a meeting whose
+/// speakers are still unnamed.
+enum PeopleEmptyStateLogic {
+    enum Route: Equatable {
+        case newMeeting
+        case importAudio
+        case unnamedMeeting(Int64)
+    }
+
+    static let title = "No people yet"
+    static let detail = "Name speakers in a meeting to add them here."
+    static let newMeetingTitle = "New meeting"
+    static let importAudioTitle = "Import audio"
+    static let unnamedMeetingTitle = "Review unnamed speakers"
+    static let voiceSampleNote = "Naming a speaker keeps a voice sample on this Mac to recognize them later."
+    static let privacyDetail = "Voice samples stay on this Mac"
+    static let commandHelp = "An agent can name speakers too, with muesli-cli speakers assign."
+
+    static func isPristine(people: Int, unnamed: Int, loaded: Bool) -> Bool {
+        loaded && people == 0 && unnamed == 0
+    }
+
+    static func routes(hasTranscripts: Bool, firstUnnamedMeetingID: Int64?) -> [Route] {
+        var routes: [Route] = [.newMeeting, .importAudio]
+        if hasTranscripts, let id = firstUnnamedMeetingID { routes.append(.unnamedMeeting(id)) }
+        return routes
+    }
+
+    /// The first meeting that has a transcript and still has no named speaker link.
+    static func unnamedSpeakerMeeting(in meetings: [MeetingRecord]) -> Int64? {
+        meetings.first { meeting in
+            !meeting.rawTranscript.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        }?.id
+    }
+
+    static func hidesScopeAndSort(isPristine: Bool) -> Bool { isPristine }
+
+    static func emptyStateTitle(voiceMemoryEnabled: Bool) -> String {
+        voiceMemoryEnabled ? title : "Voice memory is off"
+    }
+
+    static func emptyStateDetail(voiceMemoryEnabled: Bool) -> String {
+        voiceMemoryEnabled ? detail : "Turn on Remember voices in Settings, under Meetings, to keep voice samples."
+    }
+}
+
 // MARK: - 2. PEOPLE VIEW
 /// Everyone with a stored voice as a Finder list: the search bar with its scope and sort chips on
 /// top, a table whose headers sort it, the voices nobody named pinned above the people, and the
@@ -89,6 +137,8 @@ struct PeopleView: View {
                 await Task.yield()
                 list.selection = PeopleListLogic.personItemID(person.personID)
                 list.scrollTarget = list.selection
+                searchFocused = false
+                cellFocus = PeopleCell(row: person.personID, column: .name)
                 if destination.rename { beginRename(person) }
                 else { fold(.person(person), open: true) }
             }
@@ -119,11 +169,21 @@ struct PeopleView: View {
             }
     }
 
+    /// The collection is truly empty when nothing has loaded a person or an unnamed voice.
+    private var isEmptyCollection: Bool {
+        PeopleEmptyStateLogic.isPristine(people: model.people.count, unnamed: model.unnamedVoices.count,
+                                         loaded: model.hasLoaded)
+    }
+
     private func content(_ state: ListState) -> some View {
         MuesliListScreen(search: {
-            searchRow
-                .onGeometryChange(for: Bool.self) { $0.size.width < rem(DashboardWindowLayout.minimumContentWidth) }
-                    action: { compactLayout = $0 }
+            if isEmptyCollection {
+                emptyPeopleHeader
+            } else {
+                searchRow
+                    .onGeometryChange(for: Bool.self) { $0.size.width < rem(DashboardWindowLayout.minimumContentWidth) }
+                        action: { compactLayout = $0 }
+            }
         }, content: {
             tableColumn(state)
         })
@@ -247,6 +307,24 @@ struct PeopleView: View {
     // MARK: - 3. TABLE
 
     @State private var compactLayout = false
+
+    /// The page header an empty People collection carries in place of the search field and its
+    /// scope and sort chips: nothing is filtered or sorted before a first person exists.
+    private var emptyPeopleHeader: some View {
+        MuesliPaneHeader(title: "People", leading: {
+            MuesliStoredIcon(symbol: DashboardTab.people.sidebarIcon, size: MuesliTheme.glyphLarge)
+                .foregroundStyle(MuesliTheme.textPrimary)
+        }) { EmptyView() }
+        .padding(.horizontal, MuesliTheme.spacing24)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(height: rem(55))
+        .overlay(alignment: .bottom) {
+            Rectangle().fill(MuesliTheme.listHairline).frame(height: MuesliTheme.hairline)
+                .allowsHitTesting(false)
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
+    }
 
     private var searchRow: some View {
         MuesliSearchBar(compactLayout ? "Search" : "Search people or emails…", text: $search, isFocused: $searchFocused,
@@ -775,6 +853,11 @@ struct PeopleView: View {
         case nil: false
         }
         let hint = PeopleTable.playbackHint(available: plays, playing: isPlaying(item), query: search, editing: editing)
+        if isEmptyCollection {
+            return MeetingsActionBarContent(title: "People",
+                                            detail: PeopleEmptyStateLogic.privacyDetail,
+                                            toast: list.toast)
+        }
         return MeetingsActionBarContent(title: "People",
                                         detail: compactLayout ? PeopleListLogic.count(count, "voice")
                                             : PeopleTable.barDetail(people: model.people.count, unnamed: model.unnamedVoices.count),
@@ -901,38 +984,77 @@ struct PeopleView: View {
     }
 
     private var emptyVoices: some View {
-        VStack(spacing: MuesliTheme.spacing16) {
-            MuesliIcon(.userSound, size: MuesliTheme.glyphLarge)
-                .foregroundStyle(MuesliTheme.textSecondary)
-                .frame(width: rem(56), height: rem(56))
-                .background(MuesliTheme.backgroundBase, in: RoundedRectangle(cornerRadius: MuesliTheme.cornerLarge))
-                .overlay {
-                    RoundedRectangle(cornerRadius: MuesliTheme.cornerLarge)
-                        .strokeBorder(MuesliTheme.surfaceBorder, lineWidth: 1)
-                }
-                .accessibilityHidden(true)
-            VStack(spacing: MuesliTheme.spacing8) {
-                Text(appState.config.speakerVoiceMemoryEnabled ? "No voices yet" : "Voice memory is off")
-                    .font(MuesliTheme.headline())
-                    .foregroundStyle(MuesliTheme.textPrimary)
-                    .accessibilityAddTraits(.isHeader)
-                Text(emptyVoicesNote)
-                    .font(MuesliTheme.callout())
-                    .foregroundStyle(MuesliTheme.textSecondary)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-                if appState.config.speakerVoiceMemoryEnabled {
-                    Text("An agent can name speakers too, with muesli-cli speakers assign.")
-                        .font(MuesliTheme.caption())
-                        .foregroundStyle(MuesliTheme.textSecondary)
-                        .multilineTextAlignment(.center)
-                        .fixedSize(horizontal: false, vertical: true)
+        let voiceMemory = appState.config.speakerVoiceMemoryEnabled
+        return VStack(spacing: MuesliTheme.spacing12) {
+            Spacer(minLength: 0)
+            MuesliEmptyState(symbol: "person.wave.2",
+                             title: PeopleEmptyStateLogic.emptyStateTitle(voiceMemoryEnabled: voiceMemory),
+                             detail: PeopleEmptyStateLogic.emptyStateDetail(voiceMemoryEnabled: voiceMemory)) {
+                VStack(spacing: MuesliTheme.spacing12) {
+                    HStack(spacing: MuesliTheme.spacing8) {
+                        emptyPeopleNewMeetingButton
+                        emptyPeopleImportButton
+                    }
+                    if let meetingID = PeopleEmptyStateLogic.unnamedSpeakerMeeting(in: appState.meetingRows) {
+                        Button {
+                            controller.showMeetingDocument(id: meetingID)
+                        } label: {
+                            Text(PeopleEmptyStateLogic.unnamedMeetingTitle)
+                                .font(MuesliTheme.caption().weight(.semibold))
+                                .padding(.horizontal, MuesliTheme.spacing12)
+                                .frame(minHeight: MuesliTheme.controlHeight)
+                        }
+                        .buttonStyle(.muesli(.secondary))
+                        .accessibilityHint("Opens a meeting whose speakers still need names")
+                    }
+                    if voiceMemory {
+                        Text(PeopleEmptyStateLogic.voiceSampleNote)
+                            .font(MuesliTheme.caption())
+                            .foregroundStyle(MuesliTheme.textSecondary)
+                            .multilineTextAlignment(.center)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
             }
-            .frame(maxWidth: rem(440))
+            .help(PeopleEmptyStateLogic.commandHelp)
+            Spacer(minLength: 0)
         }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, MuesliTheme.spacing24)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .padding(.horizontal, MuesliTheme.spacing24)
+    }
+
+    private var emptyPeopleNewMeetingButton: some View {
+        Button {
+            controller.startQuickNoteMeeting(folderID: nil)
+        } label: {
+            HStack(spacing: MuesliTheme.spacing6) {
+                MuesliIcon(.plus, size: MuesliTheme.glyphSmall)
+                Text(PeopleEmptyStateLogic.newMeetingTitle)
+                MuesliKeyCap(glyph: "⌘N")
+            }
+            .font(MuesliTheme.caption().weight(.semibold))
+            .padding(.horizontal, MuesliTheme.spacing12)
+            .frame(minHeight: MuesliTheme.controlHeight)
+        }
+        .buttonStyle(.muesli(.primary))
+        .disabled(appState.isMeetingRecording || appState.isMeetingStarting)
+        .accessibilityHint("Starts a new meeting with a quick note")
+    }
+
+    private var emptyPeopleImportButton: some View {
+        Button {
+            controller.importAudioFile(folderID: nil)
+        } label: {
+            HStack(spacing: MuesliTheme.spacing6) {
+                MuesliIcon(.trayArrowDown, size: MuesliTheme.glyphSmall)
+                Text(PeopleEmptyStateLogic.importAudioTitle)
+            }
+            .font(MuesliTheme.caption().weight(.semibold))
+            .padding(.horizontal, MuesliTheme.spacing12)
+            .frame(minHeight: MuesliTheme.controlHeight)
+        }
+        .buttonStyle(.muesli(.secondary))
+        .accessibilityHint("Imports an audio file as a meeting transcript")
     }
 
     private var reviewSection: some View {

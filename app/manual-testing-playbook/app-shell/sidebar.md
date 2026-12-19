@@ -12,6 +12,8 @@ version: 1.0.0.0
 
 This scenario checks the sidebar as the navigation of the app. Each row must change the screen, the **Meetings** row must hold the folder list and the toggle must collapse the sidebar to icons and bring it back.
 
+Design wave check: the Settings row keeps the icon and whole word Settings on one line with the compact Update capsule beside it, which drops to its indicator arrow before the label truncates. Hover and keyboard focus show the same shortcut hint in the fixed count column, and a New tag retires after its destination is visited.
+
 ---
 
 ## 2. SCENARIO CONTRACT

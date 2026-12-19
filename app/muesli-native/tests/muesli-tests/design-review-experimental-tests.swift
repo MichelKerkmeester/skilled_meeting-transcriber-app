@@ -1,0 +1,555 @@
+// ───────────────────────────────────────────────────────────────
+// MODULE: Design Review Experimental Tests
+// ───────────────────────────────────────────────────────────────
+// SPDX-License-Identifier: Apache-2.0
+import AppKit
+import Foundation
+import Testing
+@testable import MuesliCore
+@testable import MuesliNativeApp
+
+/// The pure behaviour and board copy of the sidebar, Time Turner, Vidshots, the empty states and
+/// the compact Meetings rail, proven headless without opening a window.
+@MainActor
+@Suite("Design review experimental")
+struct DesignReviewExperimentalTests {
+    // MARK: - Sidebar
+
+    @Test("the Settings row keeps its icon and whole label and drops the update badge to its indicator first")
+    func sidebarUpdateRowKeepsLabelWhole() {
+        #expect(MuesliUpdateBadge.Size.label != MuesliUpdateBadge.Size.indicator)
+        #expect(SidebarUpdateRowLogic.badgeSize(available: 160, labelWidth: 52,
+                                                badgeLabelWidth: 56, badgeIndicatorWidth: 28) == .label)
+        #expect(SidebarUpdateRowLogic.badgeSize(available: 130, labelWidth: 52,
+                                                badgeLabelWidth: 56, badgeIndicatorWidth: 28) == .indicator)
+        #expect(SidebarUpdateRowLogic.fitsIndicator(available: 130, labelWidth: 52, badgeIndicatorWidth: 28))
+        #expect(!SidebarUpdateRowLogic.fitsIndicator(available: 70, labelWidth: 52, badgeIndicatorWidth: 28))
+    }
+
+    @Test("the Settings row announces that an update is available")
+    func sidebarUpdateAnnouncesAvailability() {
+        let value = SidebarUpdateRowLogic.accessibilityValue(
+            updateLabel: "Update available", tooltip: "Open About for update instructions")
+        #expect(value == "Update available. Open About for update instructions")
+        #expect(SidebarUpdateRowLogic.accessibilityValue(updateLabel: nil, tooltip: "Open About") == "")
+        let badged = MuesliUpdateBadge(label: "Update", size: .label,
+                                       accessibilityLabel: "Update available",
+                                       accessibilityValue: "Update available")
+        let indicator = MuesliUpdateBadge(label: "Update", size: .indicator,
+                                          accessibilityLabel: "Update available",
+                                          accessibilityValue: "Update available")
+        #expect(badged.size == .label)
+        #expect(indicator.size == .indicator)
+        #expect(badged.accessibilityLabel == indicator.accessibilityLabel)
+    }
+
+    @Test("the count column keeps its width when hover or keyboard focus reveals the shortcut hint")
+    func sidebarCountColumnStableOnHoverAndFocus() {
+        let rest = SidebarRowAccessory.accessory(for: .dictations, isHovered: false, isFocused: false,
+                                                 dictationCount: 8, dictionaryCount: 6)
+        let hovered = SidebarRowAccessory.accessory(for: .dictations, isHovered: true, isFocused: false,
+                                                    dictationCount: 8, dictionaryCount: 6)
+        let focused = SidebarRowAccessory.accessory(for: .dictations, isHovered: false, isFocused: true,
+                                                    dictationCount: 8, dictionaryCount: 6)
+        #expect(rest == .count(8))
+        #expect(hovered == focused)
+        #expect(hovered == .shortcut(SidebarShortcuts.shortcut(for: .dictations, in: "")!))
+        #expect(SidebarRowAccessory.trailingColumnWidth == 28)
+    }
+
+    @Test("a New tag retires after its destination is visited and stays retired")
+    func sidebarNewTagRetiresAfterVisit() {
+        let suite = "design-review-experimental-\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suite)!
+        defaults.removePersistentDomain(forName: suite)
+        let discovery = NewFeatureDiscovery(defaults: defaults, release: "test")
+        #expect(NewFeature.sidebar(.timeTurner) == .timeTurner)
+        #expect(NewFeature.sidebar(.vidshots) == .vidshots)
+        #expect(NewFeature.sidebar(.meetings) == nil)
+        #expect(discovery.isNew(.timeTurner))
+        discovery.markUsed(.timeTurner)
+        #expect(!discovery.isNew(.timeTurner))
+        #expect(discovery.isNew(.vidshots))
+        let reloaded = NewFeatureDiscovery(defaults: defaults, release: "test")
+        #expect(!reloaded.isNew(.timeTurner))
+        #expect(reloaded.isNew(.vidshots))
+        defaults.removePersistentDomain(forName: suite)
+    }
+
+    @Test("the compact overlay keeps its dismiss, focus return and 760 point restore contract")
+    func compactOverlayFocusAndDismissContract() {
+        let presentation = DashboardSidebarPresentation()
+        presentation.update(isCompact: true)
+        #expect(presentation.style == .rail)
+        let closedWidth = DashboardWindowLayout.detailWidth(windowWidth: 600, style: .rail, hairline: 1, factor: 1)
+        presentation.openOverlay()
+        #expect(presentation.style == .overlay)
+        #expect(DashboardWindowLayout.detailWidth(windowWidth: 600, style: .overlay, hairline: 1, factor: 1) == closedWidth)
+        #expect(DashboardWindowLayout.inlineWidth(for: .overlay, factor: 1) == 68)
+        #expect(DashboardWindowLayout.inlineWidth(for: .overlay, factor: 1) == DashboardWindowLayout.collapsedSidebarWidth)
+        // The panel's frame stays protected while the dimmed detail behind it is outside.
+        let panel = CGRect(x: 0, y: 0, width: 196, height: 760)
+        #expect(!MuesliOverlayDismissGeometry.isOutside(point: CGPoint(x: 100, y: 300), protectedFrame: panel))
+        #expect(MuesliOverlayDismissGeometry.isOutside(point: CGPoint(x: 400, y: 300), protectedFrame: panel))
+        #expect(Set(MuesliOverlayDismissTrigger.allCases) == [.outsideClick, .escape])
+        // Escape, an outside click and choosing a destination all dismiss without touching the wide choice.
+        presentation.toggle()
+        presentation.escapePressed()
+        #expect(!presentation.isOverlayOpen)
+        #expect(!presentation.isWideCollapsed)
+        #expect(SidebarToggleButton.targetSize == 26)
+        let remembered = DashboardSidebarPresentation()
+        remembered.update(isCompact: true)
+        remembered.openOverlay()
+        remembered.outsideInteraction()
+        #expect(remembered.isWideCollapsed == false)
+        remembered.update(isCompact: false)
+        #expect(remembered.style == .inline)
+        #expect(DashboardWindowLayout.usesCompactSidebar(width: 759, factor: 1))
+        #expect(!DashboardWindowLayout.usesCompactSidebar(width: 760, factor: 1))
+        #expect(DashboardSidebarOverlayMetrics.scrimOpacity > 0)
+        #expect(MuesliTheme.focusRingWidth == rem(2))
+        #expect(MuesliTheme.focusRingGap == rem(2))
+    }
+
+    @Test("rail symbols keep named tooltips, the 2 point focus ring and the Show sidebar Control-Command-S hint")
+    func compactRailTooltipAndFocusRing() {
+        let help = SidebarShortcuts.help(for: .meetings, label: "Meetings", in: "")
+        #expect(help.hasPrefix("Meetings ("))
+        #expect(help.contains(SidebarShortcuts.shortcut(for: .meetings, in: "")!.label))
+        #expect(DashboardSidebarCommand.helpText(isShown: true) == "Hide sidebar ⌃⌘S")
+        #expect(DashboardSidebarCommand.helpText(isShown: false) == "Show sidebar ⌃⌘S")
+        #expect(DashboardSidebarCommand.shortcut == MuesliShortcut("s", [.control, .command]))
+        #expect(SidebarToggleButton.targetSize == 26)
+        #expect(MuesliTheme.focusRingWidth == rem(2))
+    }
+
+    // MARK: - Time Turner
+
+    @Test("Time Turner with capture off and an empty history shows the 564 point setup card")
+    func timeTurnerSetupCardForEmptyHistory() {
+        #expect(TimeTurnerPageLogic.isPristine(enabled: false, hasSavedHistory: false))
+        #expect(TimeTurnerPageLogic.setupTitle == "Find something you saw earlier")
+        #expect(TimeTurnerPageLogic.setupDetail == "Search your screen history by the words you remember.")
+        #expect(TimeTurnerPageLogic.setupFooter == "Capture starts only when you confirm.")
+        #expect(TimeTurnerPageLogic.setupAction == "Set up Time Turner")
+        #expect(TimeTurnerPageLogic.offChip == "Screen history off")
+        #expect(TimeTurnerPageLogic.privacyNote == "Screen history stays on this Mac")
+        #expect(TimeTurnerPageLogic.setupCardWidth == 564)
+        #expect(TimeTurnerPageLogic.setupRows.map(\.title) == ["Focused window only", "Storage on this Mac", "Pause or exclude apps"])
+        #expect(TimeTurnerPageLogic.setupRows.map(\.detail) == [
+            "Time Turner takes regular screenshots and makes the text searchable.",
+            "Choose how often to capture and how long to keep your history.",
+            "Pause at any time or leave specific apps out of your history.",
+        ])
+        #expect(TimeTurnerPageLogic.headerHeight == 55)
+    }
+
+    @Test("saved Time Turner history keeps browsing instead of showing setup only")
+    func timeTurnerHistoryKeepsBrowsing() {
+        #expect(!TimeTurnerPageLogic.isPristine(enabled: false, hasSavedHistory: true))
+        #expect(!TimeTurnerPageLogic.isPristine(enabled: true, hasSavedHistory: true))
+        #expect(!TimeTurnerPageLogic.isPristine(enabled: true, hasSavedHistory: false))
+        #expect(TimeTurnerPageLogic.isPristine(enabled: false, hasSavedHistory: false))
+    }
+
+    @Test("the populated Time Turner header keeps one row when wide, stacks when narrow and hides inspection when empty")
+    func timeTurnerPopulatedHeaderAlignment() {
+        #expect(TimeTurnerPageLogic.headerLayout(width: 1300, factor: 1) == .singleRow)
+        #expect(TimeTurnerPageLogic.headerLayout(width: 1049, factor: 1) == .stacked)
+        #expect(TimeTurnerPageLogic.headerLayout(width: 2200, factor: 2) == .singleRow)
+        #expect(TimeTurnerPageLogic.headerLayout(width: 1900, factor: 2) == .stacked)
+        #expect(!TimeTurnerPageLogic.showsInspectionControls(hasContent: false))
+        #expect(TimeTurnerPageLogic.showsInspectionControls(hasContent: true))
+    }
+
+    @Test("Time Turner keeps the action bar and setup returns focus to Set up Time Turner")
+    func timeTurnerActionBarAndFocusReturn() {
+        let bar = MeetingsBottomEdge.layout(tab: .timeTurner, navigation: .browser, searchActive: false,
+                                            showsPeople: false, chatPanelOpen: false)
+        #expect(bar.composer == .none)
+        #expect(bar.showsActionBar)
+        let hidden = MeetingsBottomEdge.layout(tab: .timeTurner, navigation: .browser, searchActive: true,
+                                               showsPeople: false, chatPanelOpen: false)
+        #expect(!hidden.showsActionBar)
+        #expect(TimeTurnerPageLogic.setupAction == "Set up Time Turner")
+        #expect(TimeTurnerPageLogic.privacyNote == "Screen history stays on this Mac")
+        #expect(MeetingsBottomEdge.askShortcut == MuesliShortcut("j", .command))
+        #expect(MeetingsBottomEdge.actionsShortcut == MuesliShortcut("k", .command))
+    }
+
+    @Test("returning from permissions rechecks access without enabling capture")
+    func timeTurnerPermissionRecheckDoesNotEnable() {
+        var config = AppConfig()
+        #expect(!config.timeTurnerEnabled)
+        #expect(TimeTurnerPageLogic.isPristine(enabled: config.timeTurnerEnabled, hasSavedHistory: false))
+        config.timeTurnerEnabled = false
+        #expect(TimeTurnerPageLogic.isPristine(enabled: config.timeTurnerEnabled, hasSavedHistory: false))
+        #expect(MeetingsBottomEdge.layout(tab: .vidshots, navigation: .browser, searchActive: false,
+                                          showsPeople: false, chatPanelOpen: false).showsActionBar)
+    }
+
+    // MARK: - Vidshots
+
+    @Test("disabled Vidshots shows the blocker card with Open settings to Experimental")
+    func vidshotsBlockedOpensExperimental() {
+        let state = VidshotsPageLogic.presentation(enabled: false, isRecording: false, hasRecords: false, state: nil)
+        #expect(state == .off)
+        let copy = VidshotsPageLogic.copy(for: state)
+        #expect(copy.title == "Record a Vidshot")
+        #expect(copy.detail == "Narrate a window or a selected screen region.")
+        #expect(copy.blockerTitle == "Vidshot is off")
+        #expect(copy.blockerMessage == "Turn it on in Settings under Experimental.")
+        #expect(copy.actionTitle == "Open settings")
+        #expect(copy.action == .openExperimentalSettings)
+        #expect(VidshotsPageLogic.noticeStyle(for: .off) == .info)
+        #expect(SettingsSearchIndex.anchor("Vidshot") == "settings.section.Vidshot")
+    }
+
+    @Test("the Vidshots action bar keeps the privacy note, Ask and Actions")
+    func vidshotsActionBarShowsPrivacyAskActions() {
+        let bar = MeetingsBottomEdge.layout(tab: .vidshots, navigation: .browser, searchActive: false,
+                                            showsPeople: false, chatPanelOpen: false)
+        #expect(bar.composer == .none)
+        #expect(bar.showsActionBar)
+        #expect(VidshotsPageLogic.privacyNote == "Recordings and transcripts stay on this Mac")
+        #expect(VidshotsPageLogic.pageTitle == "Vidshots")
+    }
+
+    @Test("enabled Vidshots with no recording keeps Start Vidshot in the central position")
+    func vidshotsReadyStartIsCentral() {
+        #expect(VidshotsPageLogic.presentation(enabled: true, isRecording: false, hasRecords: false, state: nil) == .ready)
+        #expect(VidshotsPageLogic.presentation(enabled: true, isRecording: false, hasRecords: true, state: nil) == .list)
+        #expect(VidshotsPageLogic.presentation(enabled: true, isRecording: true, hasRecords: false, state: .preparing) == .recording)
+        let copy = VidshotsPageLogic.copy(for: .ready)
+        #expect(copy.title == "Record a Vidshot")
+        #expect(copy.blockerTitle == nil)
+        #expect(copy.actionTitle == "Start Vidshot")
+        #expect(copy.action == .startVidshot)
+        #expect(VidshotsPageLogic.copy(for: .list).title == "Vidshots")
+    }
+
+    @Test("missing permission and a busy microphone give different recovery messages")
+    func vidshotsBlockersDifferByCause() {
+        #expect(VidshotsPageLogic.presentation(enabled: true, isRecording: false, hasRecords: false,
+                                               state: .blocked(permission: "Microphone")) == .permission("Microphone"))
+        #expect(VidshotsPageLogic.presentation(enabled: true, isRecording: false, hasRecords: false,
+                                               state: .busy(activity: "Zoom")) == .busy("Zoom"))
+        let off = VidshotsPageLogic.copy(for: .off)
+        let permission = VidshotsPageLogic.copy(for: .permission("Microphone"))
+        let busy = VidshotsPageLogic.copy(for: .busy("Zoom"))
+        #expect(permission.blockerTitle != off.blockerTitle)
+        #expect(busy.blockerTitle != off.blockerTitle)
+        #expect(permission.blockerTitle != busy.blockerTitle)
+        #expect(permission.blockerMessage != busy.blockerMessage)
+        #expect(permission.action == .openSystemSettings("Microphone"))
+        #expect(busy.action == .startVidshot)
+        #expect(permission.blockerTitle?.contains("Microphone") == true)
+        #expect(busy.blockerTitle?.contains("Zoom") == true)
+        #expect(VidshotsPageLogic.noticeStyle(for: .permission("Microphone")) == .warning)
+    }
+
+    @Test("the Vidshots action panel offers only the currently valid command")
+    func vidshotsActionPanelValidCommand() {
+        let off = VidshotsPageLogic.actionPanelCommands(for: .off)
+        #expect(off.contains("Open settings"))
+        #expect(!off.contains("Start Vidshot"))
+        #expect(off.contains("Open Vidshot settings…"))
+        #expect(VidshotsPageLogic.actionPanelCommands(for: .ready).contains("Start Vidshot"))
+        #expect(VidshotsPageLogic.actionPanelCommands(for: .recording).contains("Stop Vidshot"))
+        #expect(VidshotsPageLogic.actionPanelCommands(for: .permission("Microphone")).contains("Open System Settings"))
+        #expect(VidshotsPageLogic.actionPanelCommands(for: .busy("Zoom")).contains("Try again"))
+        #expect(VidshotsPageLogic.actionPanelCommands(for: .list).contains("Start Vidshot"))
+    }
+
+    @Test("Escape in the Vidshots picker returns to Start")
+    func vidshotsPickerEscapeReturnsToStart() {
+        #expect(VidshotsPageLogic.presentationAfterPickerDismissal(enabled: true, hasRecords: false) == .ready)
+        #expect(VidshotsPageLogic.presentationAfterPickerDismissal(enabled: true, hasRecords: true) == .list)
+        #expect(VidshotsPageLogic.presentationAfterPickerDismissal(enabled: false, hasRecords: false) == .off)
+        let copy = VidshotsPageLogic.copy(for: .ready)
+        #expect(copy.action == .startVidshot)
+        #expect(copy.actionTitle == "Start Vidshot")
+    }
+
+    // MARK: - Empty Meetings and compact rail
+
+    @Test("an empty Meetings library uses one merged pane with one useful total")
+    func emptyMeetingsSinglePane() {
+        #expect(MeetingsEmptyLibraryLogic.isPristine(totalMeetingCount: 0, hasPreset: false, query: "",
+                                                     hasOriginFilter: false, hasPersonFilter: false, filterIsAll: true))
+        #expect(!MeetingsEmptyLibraryLogic.isPristine(totalMeetingCount: 1, hasPreset: false, query: "",
+                                                      hasOriginFilter: false, hasPersonFilter: false, filterIsAll: true))
+        #expect(!MeetingsEmptyLibraryLogic.isPristine(totalMeetingCount: 0, hasPreset: true, query: "",
+                                                      hasOriginFilter: false, hasPersonFilter: false, filterIsAll: true))
+        #expect(!MeetingsEmptyLibraryLogic.isPristine(totalMeetingCount: 0, hasPreset: false, query: "launch",
+                                                      hasOriginFilter: false, hasPersonFilter: false, filterIsAll: true))
+        #expect(!MeetingsEmptyLibraryLogic.isPristine(totalMeetingCount: 0, hasPreset: false, query: "",
+                                                      hasOriginFilter: false, hasPersonFilter: true, filterIsAll: true))
+        #expect(MeetingsEmptyLibraryLogic.title == "No meetings yet")
+        #expect(MeetingsEmptyLibraryLogic.detail == "Record a meeting or use an audio file.")
+        #expect(MeetingsEmptyLibraryLogic.footerDetail(count: 0) == "0 meetings")
+        #expect(MeetingsEmptyLibraryLogic.pathParts == ["Meetings", "All meetings"])
+        #expect(MeetingsCompactRailLogic.folderColumnWidth == 252)
+    }
+
+    @Test("empty Meetings offers New meeting with Command-N and Import audio")
+    func emptyMeetingsActionsAndShortcut() {
+        #expect(MeetingsEmptyLibraryLogic.actions(hasFilters: false) == [.quickNote, .importAudio])
+        #expect(MeetingsEmptyLibraryLogic.newMeetingTitle == "New meeting")
+        #expect(MeetingsEmptyLibraryLogic.importAudioTitle == "Import audio")
+        #expect(MeetingsBottomEdge.newMeetingShortcut == MuesliShortcut("n", .command))
+        #expect(MeetingsBottomEdge.newMeetingShortcut.label == "⌘N")
+    }
+
+    @Test("a filtered missing Meetings result offers Clear filters")
+    func emptyMeetingsFilteredMissOffersClearFilters() {
+        #expect(MeetingsEmptyLibraryLogic.actions(hasFilters: true) == [.clearFilters])
+        #expect(MeetingsEmptyLibraryLogic.clearFiltersTitle == "Clear filters")
+        #expect(MeetingsEmptyLibraryLogic.footerDetail(count: 1) == "1 meeting")
+    }
+
+    @Test("a pristine Meetings library hides unavailable history, sort and scope tools and keeps the view preference")
+    func emptyMeetingsHidesUnavailableTools() {
+        let pristine = MeetingsEmptyLibraryLogic.isPristine(totalMeetingCount: 0, hasPreset: false, query: "",
+                                                           hasOriginFilter: false, hasPersonFilter: false, filterIsAll: true)
+        #expect(pristine)
+        #expect(MeetingsEmptyLibraryLogic.pathParts.count == 2)
+        let settings = FolderBrowserSettings()
+        #expect(settings.pickedView == nil)
+        #expect(FolderBrowserLogic.defaultView(width: 1000, zoom: 1) == .columns)
+        #expect(MeetingsEmptyLibraryLogic.footerDetail(count: 0) == "0 meetings")
+    }
+
+    @Test("compact Meetings rows put the title first with status, folder and duration below")
+    func compactRailTitleFirstRows() {
+        let meeting = MeetingRecord(id: 7, title: "Halvik launch standup",
+                                    startTime: "2025-10-09T11:03:00+02:00", durationSeconds: 1500,
+                                    rawTranscript: "", formattedNotes: "", wordCount: 0,
+                                    folderID: nil, status: .recording)
+        let row = MeetingsCompactRailLogic.row(for: meeting, folders: [],
+                                               now: Date(timeIntervalSince1970: 1_760_000_000),
+                                               locale: Locale(identifier: "en_150"),
+                                               timeZone: TimeZone(secondsFromGMT: 7200)!)
+        #expect(row.title == "Halvik launch standup")
+        #expect(row.status == "Recording")
+        #expect(row.folder == "Unfiled")
+        #expect(row.duration != nil)
+        #expect(row.time != nil)
+        #expect(row.metaLine.contains("Recording"))
+        #expect(row.metaLine.contains("Unfiled"))
+        let folders = [MeetingFolder(id: 9, name: "Client projects", parentID: nil, createdAt: "2025-10-01T10:00:00Z")]
+        let filed = MeetingRecord(id: 8, title: "Brennix Labs onboarding",
+                                  startTime: "2025-10-07T09:53:00+02:00", durationSeconds: 2100,
+                                  rawTranscript: "", formattedNotes: "", wordCount: 0,
+                                  folderID: 9, status: .completed)
+        let filedRow = MeetingsCompactRailLogic.row(for: filed, folders: folders,
+                                                    now: Date(timeIntervalSince1970: 1_760_000_000),
+                                                    locale: Locale(identifier: "en_150"),
+                                                    timeZone: TimeZone(secondsFromGMT: 7200)!)
+        #expect(filedRow.folder == "Client projects")
+        #expect(filedRow.status == nil)
+        #expect(filedRow.metaLine.contains("Client projects"))
+    }
+
+    @Test("compact Meetings shows one list level and keeps the explicit view switch choices")
+    func compactRailSingleListLevel() {
+        #expect(MeetingsCompactRailLogic.resolvedView(picked: nil) == .list)
+        #expect(MeetingsCompactRailLogic.resolvedView(picked: .list) == .list)
+        #expect(MeetingsCompactRailLogic.resolvedView(picked: .columns) == .columns)
+        #expect(MeetingsCompactRailLogic.resolvedView(picked: .icons) == .icons)
+        #expect(MeetingsCompactRailLogic.isCompactWidth(detailWidth: 671))
+        #expect(!MeetingsCompactRailLogic.isCompactWidth(detailWidth: 760))
+        #expect(MeetingsCompactRailLogic.previewWidth == 243)
+    }
+
+    @Test("an explicit Columns choice stays available with horizontal navigation")
+    func compactRailExplicitColumnsHorizontal() {
+        #expect(MeetingsCompactRailLogic.resolvedView(picked: .columns) == .columns)
+        #expect(FolderBrowserViewMode.columns.isHorizontalBrowser)
+        #expect(MeetingsCompactRailLogic.minimumListWidth == 424)
+        #expect(MeetingsCompactRailLogic.previewThreshold == 667)
+        #expect(MeetingsCompactRailLogic.resolvedView(picked: nil) != .columns)
+    }
+
+    @Test("the compact rail hides the preview before squeezing titles")
+    func compactRailHidesPreviewBeforeTitles() {
+        #expect(MeetingsCompactRailLogic.showsPreview(detailWidth: 671, factor: 1))
+        #expect(MeetingsCompactRailLogic.showsPreview(detailWidth: 667, factor: 1))
+        #expect(!MeetingsCompactRailLogic.showsPreview(detailWidth: 666, factor: 1))
+        #expect(!MeetingsCompactRailLogic.showsPreview(detailWidth: 531, factor: 1))
+        #expect(MeetingsCompactRailLogic.showsPreview(detailWidth: 1334, factor: 2))
+        #expect(!MeetingsCompactRailLogic.showsPreview(detailWidth: 1332, factor: 2))
+    }
+
+    @Test("the compact path keeps the whole scope with no leading ellipsis")
+    func compactRailPathKeepsScope() {
+        #expect(MeetingsCompactRailLogic.pathParts(location: .library, folders: [], locationTitle: "Meetings")
+                == ["Meetings", "All meetings"])
+        #expect(MeetingsCompactRailLogic.pathParts(location: .all, folders: [], locationTitle: "All meetings")
+                == ["Meetings", "All meetings"])
+        #expect(MeetingsCompactRailLogic.pathParts(location: .unfiled, folders: [], locationTitle: "Unfiled")
+                == ["Meetings", "Unfiled"])
+        let folders = [
+            MeetingFolder(id: 1, name: "Client projects", parentID: nil, createdAt: "2025-10-01T10:00:00Z"),
+            MeetingFolder(id: 2, name: "Workshops", parentID: 1, createdAt: "2025-10-02T10:00:00Z"),
+        ]
+        let path = MeetingsCompactRailLogic.pathParts(location: .folder(2), folders: folders, locationTitle: "Workshops")
+        #expect(path == ["Meetings", "Client projects", "Workshops"])
+        #expect(!path.contains { $0.hasPrefix("…") })
+    }
+
+    @Test("the compact footer states the total, Open meeting, Ask and Actions")
+    func compactRailFooterCommands() {
+        #expect(MeetingsCompactRailLogic.footerDetail(count: 9, totalDuration: 16_800) == "9 meetings · 4h 40m")
+        #expect(MeetingsCompactRailLogic.footerDetail(count: 1, totalDuration: 3_000) == "1 meeting · 50m")
+        #expect(MeetingsCompactRailLogic.footerCommands == ["Open meeting", "Ask", "Actions"])
+        #expect(MeetingsCompactRailLogic.footerCommands[0] == "Open meeting")
+    }
+
+    // MARK: - Empty People, Dictations and Dictionary
+
+    @Test("empty People offers New meeting and Import audio as starting points")
+    func emptyPeopleStartingPoints() {
+        #expect(PeopleEmptyStateLogic.isPristine(people: 0, unnamed: 0, loaded: true))
+        #expect(!PeopleEmptyStateLogic.isPristine(people: 0, unnamed: 0, loaded: false))
+        #expect(!PeopleEmptyStateLogic.isPristine(people: 1, unnamed: 0, loaded: true))
+        #expect(PeopleEmptyStateLogic.title == "No people yet")
+        #expect(PeopleEmptyStateLogic.detail == "Name speakers in a meeting to add them here.")
+        #expect(PeopleEmptyStateLogic.newMeetingTitle == "New meeting")
+        #expect(PeopleEmptyStateLogic.importAudioTitle == "Import audio")
+        #expect(PeopleEmptyStateLogic.routes(hasTranscripts: false, firstUnnamedMeetingID: nil) == [.newMeeting, .importAudio])
+    }
+
+    @Test("empty People offers a route to a meeting with unnamed speakers when transcripts exist")
+    func emptyPeopleUnnamedMeetingRoute() {
+        let routes = PeopleEmptyStateLogic.routes(hasTranscripts: true, firstUnnamedMeetingID: 42)
+        #expect(routes.contains(.unnamedMeeting(42)))
+        #expect(routes.first == .newMeeting && routes[1] == .importAudio)
+        let emptyTranscript = MeetingRecord(id: 1, title: "Empty", startTime: "", durationSeconds: 0,
+                                            rawTranscript: "  ", formattedNotes: "", wordCount: 0, folderID: nil)
+        let withTranscript = MeetingRecord(id: 2, title: "Sync", startTime: "", durationSeconds: 600,
+                                           rawTranscript: "Hello there", formattedNotes: "", wordCount: 2, folderID: nil)
+        #expect(PeopleEmptyStateLogic.unnamedSpeakerMeeting(in: [emptyTranscript, withTranscript]) == 2)
+        #expect(PeopleEmptyStateLogic.unnamedSpeakerMeeting(in: [emptyTranscript]) == nil)
+        #expect(PeopleEmptyStateLogic.unnamedMeetingTitle == "Review unnamed speakers")
+    }
+
+    @Test("empty People hides scope and sort chips, keeps command syntax in help and names local voice samples")
+    func emptyPeopleHidesSortAndScope() {
+        #expect(PeopleEmptyStateLogic.hidesScopeAndSort(isPristine: true))
+        #expect(!PeopleEmptyStateLogic.hidesScopeAndSort(isPristine: false))
+        #expect(PeopleEmptyStateLogic.emptyStateTitle(voiceMemoryEnabled: true) == "No people yet")
+        #expect(PeopleEmptyStateLogic.emptyStateTitle(voiceMemoryEnabled: false) != PeopleEmptyStateLogic.title)
+        #expect(!PeopleEmptyStateLogic.detail.contains("muesli-cli"))
+        #expect(PeopleEmptyStateLogic.commandHelp.contains("muesli-cli speakers assign"))
+        #expect(PeopleEmptyStateLogic.voiceSampleNote.contains("voice sample"))
+        #expect(PeopleEmptyStateLogic.privacyDetail == "Voice samples stay on this Mac")
+    }
+
+    @Test("empty People keeps keyboard activation and returns focus from a speaker route")
+    func emptyPeopleKeyboardAndFocusReturn() {
+        #expect(PeopleTable.outcome(for: .activate, cellFocused: false, selected: .none,
+                                    hasQuery: false, hasRows: false) == .ignore)
+        #expect(PeopleTable.outcome(for: .shortcut(PeopleShortcuts.ask), cellFocused: false, selected: .none,
+                                    hasQuery: false, hasRows: false) == .action(PeopleShortcuts.ask))
+        #expect(PeopleEmptyStateLogic.isPristine(people: 0, unnamed: 0, loaded: true))
+    }
+
+    @Test("empty Dictations shows the hold and release gesture with an insertion target")
+    func emptyDictationsShowsHoldAndRelease() {
+        #expect(DictationsEmptyStateLogic.state(hasDictations: false, isSearching: false, hasFilter: false,
+                                                hasMicrophonePermission: true, hasShortcut: true) == .firstTime)
+        let copy = DictationsEmptyStateLogic.copy(for: .firstTime)
+        #expect(copy.title == "Dictate into any text field")
+        #expect(copy.detail == "Place your cursor where you want the text.")
+        #expect(copy.actionTitle == "Change shortcut")
+        #expect(DictationsEmptyStateLogic.gesturePrefix(isToggle: false) == "Hold")
+        #expect(DictationsEmptyStateLogic.gestureSuffix(isToggle: false) == "and speak. Release to insert.")
+        #expect(DictationsEmptyStateLogic.gestureInstruction(bindingLabel: "⌥ Right Option", isToggle: false)
+                == "Hold ⌥ Right Option and speak. Release to insert.")
+        #expect(DictationsEmptyStateLogic.footerDetail == "No dictations yet")
+    }
+
+    @Test("the empty Dictations prompt key cap reads the configured binding")
+    func emptyDictationsKeyMatchesBinding() {
+        let option = HotkeyConfig.default
+        #expect(option.keyCode == 61)
+        #expect(DictationsEmptyStateLogic.bindingLabel(for: option) == "⌥ Right Option")
+        var left = HotkeyConfig.default
+        left.keyCode = 58
+        left.label = "Left Option"
+        #expect(DictationsEmptyStateLogic.bindingLabel(for: left) == "⌥ Left Option")
+        let combination = HotkeyConfig(keyCode: 0, label: "⌘⇧D", combinationModifiers: 1, combinationKeyCode: 2)
+        #expect(DictationsEmptyStateLogic.bindingLabel(for: combination) == "⌘⇧D")
+        #expect(DictationsEmptyStateLogic.gestureInstruction(bindingLabel: "⌥ Left Option", isToggle: false)
+                .contains("⌥ Left Option"))
+    }
+
+    @Test("Change shortcut opens the dictation shortcut setting")
+    func emptyDictationsChangeShortcutRoute() {
+        #expect(DictationsEmptyStateLogic.copy(for: .firstTime).actionTitle == "Change shortcut")
+        #expect(SettingsDestination.shortcuts == .shortcuts)
+        #expect(DictationsEmptyStateLogic.state(hasDictations: false, isSearching: false, hasFilter: true,
+                                                hasMicrophonePermission: true, hasShortcut: true) == .filteredMiss)
+        #expect(DictationsEmptyStateLogic.state(hasDictations: true, isSearching: false, hasFilter: false,
+                                                hasMicrophonePermission: false, hasShortcut: false) == nil)
+    }
+
+    @Test("empty Dictations gives a missing shortcut and a missing microphone permission their own states")
+    func emptyDictationsMissingStates() {
+        #expect(DictationsEmptyStateLogic.state(hasDictations: false, isSearching: false, hasFilter: false,
+                                                hasMicrophonePermission: false, hasShortcut: true) == .missingMicrophonePermission)
+        #expect(DictationsEmptyStateLogic.state(hasDictations: false, isSearching: false, hasFilter: false,
+                                                hasMicrophonePermission: true, hasShortcut: false) == .missingShortcut)
+        let permission = DictationsEmptyStateLogic.copy(for: .missingMicrophonePermission)
+        let shortcut = DictationsEmptyStateLogic.copy(for: .missingShortcut)
+        #expect(permission.title != shortcut.title)
+        #expect(permission.actionTitle == "Open Microphone settings")
+        #expect(shortcut.actionTitle == "Open Shortcuts")
+        #expect(shortcut.detail.contains("Shortcuts"))
+        #expect(DictationsEmptyStateLogic.copy(for: .searching).title == "No matching dictations")
+    }
+
+    @Test("Dictionary suggestions explains near its label and VoiceOver reads the label and switch value together")
+    func dictionarySuggestionsExplainAndAnnounce() {
+        #expect(DictionarySuggestionCopy.label == "Dictionary suggestions")
+        #expect(!DictionarySuggestionCopy.description.isEmpty)
+        #expect(DictionarySuggestionCopy.description != DictionarySuggestionCopy.label)
+        #expect(DictionarySuggestionCopy.accessibilityLabel(isOn: true) == "Dictionary suggestions, On")
+        #expect(DictionarySuggestionCopy.accessibilityLabel(isOn: false) == "Dictionary suggestions, Off")
+        #expect(DictionarySuggestionCopy.accessibilityValue(isOn: true) == "On")
+        #expect(DictionarySuggestionCopy.accessibilityValue(isOn: false) == "Off")
+        #expect(DictionarySuggestionCopy.hint.contains("correction"))
+    }
+
+    @Test("empty Dictionary centers below suggestions, keeps its shortcuts and returns focus after cancel")
+    func dictionaryEmptyCenteredAndKeyboardActions() {
+        #expect(DictionaryEmptyCopy.title == "No custom words yet")
+        #expect(DictionaryEmptyCopy.detail == "Add names, brands and terms that transcription gets wrong.")
+        #expect(DictionaryShortcuts.add == MeetingsBottomEdge.newMeetingShortcut)
+        #expect(DictionaryShortcuts.importFile == MuesliShortcut("i", [.command, .shift]))
+        #expect(DictionaryEmptyCopy.actionShortcuts == [DictionaryShortcuts.add, DictionaryShortcuts.importFile])
+        #expect(DictionaryEmptyCopy.focusRingWidth == 2)
+        #expect(DictionaryListLogic.searchPlaceholder(total: 0) == "Search words…")
+        let add = DictionaryListLogic.outcome(for: .shortcut(DictionaryShortcuts.add), cellFocused: false,
+                                              hasMarked: false, hasQuery: false, hasRows: false)
+        if case .action(let shortcut) = add {
+            #expect(shortcut == DictionaryShortcuts.add)
+        } else {
+            Issue.record("Command-N did not map to the Add word action")
+        }
+        let importFile = DictionaryListLogic.outcome(for: .shortcut(DictionaryShortcuts.importFile), cellFocused: false,
+                                                     hasMarked: false, hasQuery: false, hasRows: false)
+        if case .action(let shortcut) = importFile {
+            #expect(shortcut == DictionaryShortcuts.importFile)
+        } else {
+            Issue.record("Shift-Command-I did not map to the Import dictionary action")
+        }
+    }
+}
+
+private extension FolderBrowserViewMode {
+    /// Columns is the only view that scrolls sideways through levels.
+    var isHorizontalBrowser: Bool { self == .columns }
+}

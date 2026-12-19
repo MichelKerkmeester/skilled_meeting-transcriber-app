@@ -12,6 +12,8 @@ version: 1.0.0.0
 
 This scenario checks the Meetings page of a library that already holds the fixture recording and the way one row opens the meeting page. Every other meeting view is reached from this list, so a row that does not open leaves the rest of the library out of reach.
 
+Design wave check: a pristine Meetings library shows one merged pane beside the 252 point folder column with No meetings yet, Record a meeting or use an audio file., New meeting Command-N and Import audio, the footer 0 meetings once and no Nothing selected pane. A compact window shows one title-first list beside the 243 point preview with the footer total, Open meeting, Ask and Actions.
+
 ---
 
 ## 2. SCENARIO CONTRACT

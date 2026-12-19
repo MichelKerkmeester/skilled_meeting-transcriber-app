@@ -12,6 +12,8 @@ version: 1.0.0.0
 
 This scenario checks that a dictation lands in the history list as one line under the day it was made, and that Command-Y shows it in full, Return copies it and the action panel deletes it. The row has no buttons of its own, so a key that does nothing leaves the text out of reach. It uses one fixture take so no earlier dictation is touched.
 
+Design wave check: with no dictation yet, the page hides counts, filters and formatting tips and centers Dictate into any text field, the cursor line, the Hold and Release to insert gesture row with the configured binding in the prompt key cap, Change shortcut, and the footer No dictations yet with Ask and Actions.
+
 ---
 
 ## 2. SCENARIO CONTRACT
