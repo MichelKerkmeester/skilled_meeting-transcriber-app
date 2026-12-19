@@ -125,7 +125,7 @@ struct MuesliStoredIcon: View {
                        badge: glyph.badge?.iconBadge, isDecorative: label == nil)
             } else {
                 Image(systemName: symbol)
-                    .font(.system(size: size / Self.sfOpticalScale))
+                    .font(MuesliTheme.symbolFont(size: size / Self.sfOpticalScale))
                     .frame(width: size, height: size)
             }
         }

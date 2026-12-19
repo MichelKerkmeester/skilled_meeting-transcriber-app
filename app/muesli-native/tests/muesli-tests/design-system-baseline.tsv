@@ -1,7 +1,7 @@
 # Design-system ratchet baseline, refreshed on 2026-12-19 for the rebased component-library lane.
 # rule is one of font, radius, padding, spacing, color, plain or divider, and count is matching lines over the main-window sources.
 # A rule fails when a file's count rises above its row here; a rule with no row starts at zero.
-# Totals: font 9, radius 2, padding 22, spacing 25, color 10 = 68 raw literals, plain 75, divider 24.
+# Totals: font 8, radius 2, padding 22, spacing 25, color 10 = 67 raw literals, plain 75, divider 24.
 rule	file	count
 color	muesli-list-components.swift	1
 color	muesli-menu-panel.swift	1
@@ -24,7 +24,6 @@ divider	meeting-screen-source-picker.swift	1
 divider	onboarding-view.swift	2
 divider	people-view.swift	1
 divider	search-results-view.swift	1
-font	muesli-icon.swift	1
 font	muesli-menu-panel.swift	1
 font	muesli-sort-chip.swift	1
 font	new-meeting-contact-view.swift	1
