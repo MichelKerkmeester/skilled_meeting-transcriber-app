@@ -34,7 +34,7 @@ contextType: "implementation"
 | **Predecessor** | `../004-library-pages/spec.md` |
 | **Successor** | `../006-floating-surfaces/spec.md` |
 | **Design** | Six approved boards, `DESIGN-NOTES.md` and `AUDIT.md` from `/Users/michelkerkmeester/muesli-recovery/builds/audit-sheets/`, approved by the operator picks of 2026-12-19 |
-| **Handoff Criteria** | 011 is landed and consumed by name, every approved board matches its re-rendered screen, the shared search highlight replaces all private tinting in this child, every High, Medium and Low finding is a met requirement, two full gates pass at or above the recorded baseline with equal counts, `validate.sh --strict --no-recursive` prints `RESULT: PASSED`, and `scripts/done-check.sh` has no automated FAIL |
+| **Handoff Criteria** | 011 is landed and consumed by name, every approved board matches its re-rendered screen, the shared search highlight replaces all private tinting in this child, every High, Medium and Low finding is a met requirement, common actions stay always visible and clickable with Command-K as the power path, the six board rows and 22 finding rows are written to `../board-ledger.json` and set equal to the approved source set, two full gates pass at or above the recorded baseline with equal counts, `validate.sh --strict --no-recursive` prints `RESULT: PASSED`, and `scripts/done-check.sh` has no automated FAIL |
 <!-- /ANCHOR:metadata -->
 
 ---
@@ -118,6 +118,8 @@ The audit source counts, the six approved boards, the private global search high
 - **Shared search highlight and counts**: adopt the 011 shared search highlight component, theme token and `MuesliMatchCount` style in global search and legacy search results, delete the private `SearchExcerptHighlight` enum in `global-search-panel.swift` and the private `snippetText` helper in `search-results-view.swift`, keep the FTS marker boundary and count plumbing in `global-search-match-text.swift`, `global-search-index.swift`, `global-search-service.swift` and `global-search-worker.swift` aligned with the shared term and count rules. Requirements REQ-022 and REQ-023.
 - **Design system first**: update `components.json`, the component page, README entry, HTML catalogue and `app/design-system/DESIGN.md` sections for every component this child changes, add any new token through the token pipeline with `tokens.json` export, keep `DesignSystemManifestTests` enforced with zero findings and keep `DesignSystemConventionTests` and its ratchet at zero new violations. Requirement REQ-024.
 - **Docs, renders and verification**: update the feature catalog, manual testing playbook, changelog, ARCHITECTURE and READMEs this change touches and keep the four checkers at baseline, re-render the changed screens at the approved sizes and record a side-by-side check against each approved board, pass the fork build, two full gate runs, strict validation and the done-check, and run a Mistral review of component architecture, code style and comments. Requirements REQ-025, REQ-026, REQ-027 and REQ-028.
+- **Visible common actions**: common actions stay always visible and clickable in their footer or action bar, Command-K stays the power path, no common action is reachable only through a shortcut menu, and Return stays reserved for typing. Requirement REQ-043.
+- **Board ledger**: write this child's six board rows for Import, Actions, Speaker, Results, Review and Templates and its 22 finding rows into `../board-ledger.json`, set equal to the approved source set in `builds/audit-sheets` and preserving the other children's rows. Requirement REQ-044.
 
 ### Out of Scope
 
@@ -135,7 +137,7 @@ The audit source counts, the six approved boards, the private global search high
 |-----------|-------------|-------------|
 | `app/muesli-native/sources/muesli-native-app/global-search-panel.swift` | Modify | Delete the private `SearchExcerptHighlight` enum and use the 011 shared highlight in titles and excerpts, the shared count style, the `All history` pre-search state, the sort trigger title, the no-match copy and Clear filters action, the bounded action panel and the foreground-only key and focus checks |
 | `app/muesli-native/sources/muesli-native-app/global-search-layout.swift` | Modify | Sort trigger shows both current choices (`All kinds · By date` and `All kinds · By matches`), count line returns `All history` before the first completed search, row accessories keep the count and date fixed trailing columns, empty-state and action-logic tests |
-| `app/muesli-native/sources/muesli-native-app/global-search-match-text.swift` | Modify | Keep the FTS marker boundary and count plumbing, centre the excerpt window on the first hit, trim the beginning first when a sentence must be cut, align the shared term and count wording |
+| `app/muesli-native/sources/muesli-core/global-search-match-text.swift` | Modify | Keep the FTS marker boundary and count plumbing, centre the excerpt window on the first hit, trim the beginning first when a sentence must be cut, align the shared term and count wording |
 | `app/muesli-native/sources/muesli-core/global-search-index.swift` | Modify | Keep the FTS5 `highlight` marker boundary, adopt the shared term matching rules and count wording in the summary call |
 | `app/muesli-native/sources/muesli-core/global-search-service.swift` | Modify | Keep the count and excerpt plumbing, align screen history and summary application with the shared highlight terms, count wording and title match rule |
 | `app/muesli-native/sources/muesli-native-app/global-search-worker.swift` | Modify | Keep the match summary boundary and adopt the shared count style where summaries cross the worker |
@@ -163,6 +165,7 @@ The audit source counts, the six approved boards, the private global search high
 | `app/feature-catalog/`, `app/manual-testing-playbook/`, `app/changelog/`, `app/ARCHITECTURE.md` | Modify | Feature catalog pages, playbook scenarios, changelog entry and architecture notes for the surfaces this child changes |
 | `app/assets/screenshots/` | Modify | Re-rendered screens, `index.md`, the component index and `contact-sheet.html` updated for the changed pictures |
 | `app/muesli-native/tests/muesli-tests/design-system-baseline.tsv` | Modify | Update the convention ratchet counts only for values this change removes, never add a new raw value |
+| `specs/system/010-app-fork-improvements/115-design-review-wave/board-ledger.json` | Modify | Add this child's six board rows Import, Actions, Speaker, Results, Review and Templates and its 22 finding rows set equal to the approved source set in `builds/audit-sheets`, preserving the other children's rows |
 <!-- /ANCHOR:scope -->
 
 ---
@@ -218,6 +221,8 @@ Every approved board and every High, Medium and Low finding in `audit-sheets/AUD
 | REQ-040 | No em dashes and no semicolons appear in prose, docs, notes or copy. | P1 | Parent CC-9 |
 | REQ-041 | Code comments explain the durable why only and never name packet, task, requirement or acceptance ids. | P1 | Parent CC-10 |
 | REQ-042 | Existing accessibility, keyboard, focus, input method, undo and Reduce Motion behaviour is preserved. Any motion or animation honours `accessibilityReduceMotion`. | P1 | Parent CC-11 |
+| REQ-043 | Common actions are always visible and clickable. Command-K stays as the power path, and no common action is reachable only through a shortcut menu. Return stays reserved for typing. | P1 | Parent CC-14, operator amendment A7 |
+| REQ-044 | Board ledger: this child's six board rows for `Import`, `Actions`, `Speaker`, `Results`, `Review` and `Templates` and its 22 audit finding rows are written into the machine-readable board ledger at `specs/system/010-app-fork-improvements/115-design-review-wave/board-ledger.json`, set equal to the approved source set in `builds/audit-sheets` and preserving the other children's rows. Each board row records its unique source id and source hash, exact viewport, proposed region for comparisons, fixture and state, production route, owner, test, actual render and render hash, code SHA, side-by-side decision and fixes. Each finding row records its own finding id, severity, surface, requirement and test evidence, covering the 3 High, 12 Medium and 7 Low findings. | P0 | Parent CC-13, parent section 5.4 item 7 |
 <!-- /ANCHOR:requirements -->
 
 ---
@@ -225,7 +230,7 @@ Every approved board and every High, Medium and Low finding in `audit-sheets/AUD
 <!-- ANCHOR:coverage -->
 ## 4.1 SOURCE COVERAGE
 
-Every approved board and every High, Medium and Low finding in `audit-sheets/AUDIT.md` maps to at least one requirement. Counts match the parent section 5.5 row: 6 boards, 3 High, 12 Medium and 7 Low.
+Every approved board and every High, Medium and Low finding in `audit-sheets/AUDIT.md` maps to at least one requirement. Counts match the parent section 5.5 row: 6 boards, 3 High, 12 Medium and 7 Low. The same 6 boards and 22 findings are the approved source set this child writes as its 6 board rows and 22 finding rows in `../board-ledger.json` under REQ-044.
 
 ### Approved boards
 
@@ -288,6 +293,8 @@ No Low finding is dropped or replaced. Every approved board and all 22 findings 
 - **SC-003**: The shared 011 highlight and `MuesliMatchCount` style replace every private tint and count implementation in this child, and no `SearchExcerptHighlight` or `snippetText` remains in `global-search-panel.swift` or `search-results-view.swift`.
 - **SC-004**: The design-system manifest, token export and convention ratchet pass with zero new findings and the touched docs and checkers stay at baseline.
 - **SC-005**: The build prints `ok`, two gate runs pass with zero failures and equal counts at or above 3234 tests, `validate.sh --strict --no-recursive` prints `RESULT: PASSED`, and `scripts/done-check.sh` has only Manual and VoiceOver FAILs.
+- **SC-006**: Common actions stay always visible and clickable, Command-K remains the power path, no common action is reachable only through a shortcut menu, and Return stays reserved for typing.
+- **SC-007**: This child's 6 board rows and 22 finding rows are complete in `../board-ledger.json` and set equal to the approved source set in `builds/audit-sheets`, with source and render hashes, viewports, code SHA and Pass side-by-side decisions.
 <!-- /ANCHOR:success-criteria -->
 
 ---
@@ -332,6 +339,7 @@ Open questions for the operator:
 - **Approved boards and audit**: `/Users/michelkerkmeester/muesli-recovery/builds/audit-sheets/AUDIT.md`, `DESIGN-NOTES.md`, `png/` and `project/`
 - **Operator picks**: `/Users/michelkerkmeester/muesli-recovery/proposals/astra-2026-12-19/operator-picks.md`
 - **Shared highlight owner**: `../011-component-library-and-search-highlight/spec.md`
+- **Board ledger**: `../board-ledger.json` with this child's six board rows and 22 finding rows, populated before the child closes
 - **Next phase**: `../006-floating-surfaces/spec.md`
 - **Current renders**: `app/assets/screenshots/screens/index.md` and `app/assets/screenshots/screens/dark/`
 - **Design system**: `app/design-system/README.md`, `components.json`, `tokens/tokens.json` and `components/`
