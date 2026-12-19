@@ -69,8 +69,15 @@ struct TranscriptPendingView: View {
             .tint(MuesliTheme.textSecondary)
             .padding(.top, MuesliTheme.spacing4)
         }
-        .padding(.top, rem(64))
+        .padding(.top, TranscriptPendingViewMetrics.emptyStateTopInset)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .accessibilityIdentifier("meeting.transcript.pending")
     }
+}
+
+// MARK: - TRANSCRIPT PENDING VIEW METRICS
+/// Top inset for the transcript pending view. The theme applies the window zoom when it reads
+/// a length.
+private enum TranscriptPendingViewMetrics {
+    static var emptyStateTopInset: CGFloat { rem(64) }
 }
