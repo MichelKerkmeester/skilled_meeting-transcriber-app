@@ -52,6 +52,8 @@ _memory:
 | D11 | Every design-system component is one folder with its page, links to its real Swift code and its gallery render (operator, 2026-12-19) |
 | D12 | Identity values (operator, 2026-12-19): the reverse-DNS prefix is com.skilled.transcriber for the app, its channels and its helper, and signing stays on team PYJLSWYJ2N, which becomes the build default. Existing data is copied non-destructively from the current production profile. Remote contracts (model hosts, catalog URLs, signed manifests, any iCloud container) keep their names under a reviewed compatibility map |
 | D13 | Notes editing and visible actions (operator, 2026-12-19): child 012 makes meeting notes an always-editable Notion-style block editor over Markdown with a persistent toolbar, drag handles, block menu, slash inserter and selection bubble, and every child keeps common actions visible and clickable with Command-K as the power path |
+| D14 | The meeting overlay port has the lowest priority (operator, 2026-12-19): its lane pauses after phase 100, and phases 101 to 106 build only after the design wave and the identity cleanup land, rebased onto the renamed tree, before the second review pass |
+| D15 | The newly approved design mockups build first (operator, 2026-12-19): the design wave takes the DeepSeek capacity ahead of every other lane, the first whole-app deep review waits until the design wave lands so it reviews the new screens, and the identity cleanup and the overlay follow |
 <!-- /ANCHOR:directive -->
 
 ---
