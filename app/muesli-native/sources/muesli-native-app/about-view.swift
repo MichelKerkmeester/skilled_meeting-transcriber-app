@@ -41,7 +41,7 @@ struct AboutView: View {
                 aboutSection("App info") {
                     aboutRow("Version") {
                         Text(version)
-                            .font(MuesliTheme.font(size: 15, weight: .semibold, design: .monospaced))
+                            .font(MuesliTheme.font(size: AboutViewMetrics.versionCodeFontSize, weight: .semibold, design: .monospaced))
                             .foregroundStyle(MuesliTheme.textPrimary)
                     }
 
@@ -116,7 +116,7 @@ struct AboutView: View {
 
                         HStack {
                             Text(appDataPath)
-                                .font(.system(size: rem(12), design: .monospaced))
+                                .font(MuesliTheme.font(size: AboutViewMetrics.pathCodeFontSize, design: .monospaced))
                                 .foregroundStyle(MuesliTheme.textTertiary)
                                 .lineLimit(2)
                                 .truncationMode(.middle)
@@ -202,7 +202,7 @@ struct AboutView: View {
             Text(title)
                 .font(MuesliTheme.sectionHeading())
                 .foregroundStyle(MuesliTheme.textTertiary)
-                .padding(.leading, rem(2))
+                .padding(.leading, AboutViewMetrics.sectionHeadingLeadingInset)
                 .accessibilityAddTraits(.isHeader)
             aboutCard(content: content)
         }
@@ -387,7 +387,7 @@ struct AboutView: View {
     private func acknowledgement(_ entry: AboutAcknowledgement) -> some View {
         VStack(alignment: .leading, spacing: MuesliTheme.spacing4) {
             Text(entry.name)
-                .font(MuesliTheme.font(size: 14, weight: .semibold))
+                .font(MuesliTheme.headline())
                 .foregroundStyle(MuesliTheme.textPrimary)
             Text(entry.summary)
                 .font(MuesliTheme.callout())
@@ -411,7 +411,7 @@ struct AboutView: View {
                     MuesliStoredIcon(symbol: icon, size: MuesliTheme.glyphSmall)
                 }
                 Text(title)
-                    .font(MuesliTheme.font(size: 13, weight: .medium))
+                    .font(MuesliTheme.calloutMedium())
             }
             .padding(.horizontal, MuesliTheme.spacing16)
             .padding(.vertical, MuesliTheme.spacing8)
@@ -420,4 +420,14 @@ struct AboutView: View {
         }
         .buttonStyle(.muesli(.secondary))
     }
+}
+
+// MARK: - ABOUT VIEW METRICS
+/// Local text sizes and insets for the About page. The theme applies the window zoom when it
+/// builds a font or reads a length.
+private enum AboutViewMetrics {
+    static let versionCodeFontSize: CGFloat = 15
+    static let pathCodeFontSize: CGFloat = 12
+
+    static var sectionHeadingLeadingInset: CGFloat { rem(2) }
 }

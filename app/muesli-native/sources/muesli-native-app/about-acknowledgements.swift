@@ -859,7 +859,7 @@ struct AboutNoticesView: View {
             Text(title)
                 .font(MuesliTheme.sectionHeading())
                 .foregroundStyle(MuesliTheme.textTertiary)
-                .padding(.leading, rem(2))
+                .padding(.leading, AboutAcknowledgementsMetrics.sectionHeadingLeadingInset)
                 .accessibilityAddTraits(.isHeader)
             MuesliCard(inset: MuesliTheme.spacing16) {
                 VStack(alignment: .leading, spacing: 0) {
@@ -875,7 +875,7 @@ struct AboutNoticesView: View {
             Text(document.title)
                 .font(MuesliTheme.sectionHeading())
                 .foregroundStyle(MuesliTheme.textTertiary)
-                .padding(.leading, rem(2))
+                .padding(.leading, AboutAcknowledgementsMetrics.sectionHeadingLeadingInset)
                 .accessibilityAddTraits(.isHeader)
             MuesliCard(inset: MuesliTheme.spacing16) {
                 VStack(alignment: .leading, spacing: MuesliTheme.spacing8) {
@@ -883,7 +883,7 @@ struct AboutNoticesView: View {
                         .font(MuesliTheme.body())
                         .foregroundStyle(MuesliTheme.textPrimary)
                     Text(AboutAcknowledgements.reflowedForDisplay(document.body))
-                        .font(MuesliTheme.font(size: 12, design: .monospaced))
+                        .font(MuesliTheme.font(size: AboutAcknowledgementsMetrics.documentBodyFontSize, design: .monospaced))
                         .foregroundStyle(MuesliTheme.textSecondary)
                         .textSelection(.enabled)
                         .fixedSize(horizontal: false, vertical: true)
@@ -901,7 +901,7 @@ struct AboutNoticesView: View {
                 if let text = noticeTexts[bundledNotice.resourcePath] {
                     DisclosureGroup("Full license text: \(bundledNotice.resourcePath)", isExpanded: expansion(of: bundledNotice.resourcePath)) {
                         Text(text)
-                            .font(MuesliTheme.font(size: 11, design: .monospaced))
+                            .font(MuesliTheme.font(size: AboutAcknowledgementsMetrics.noticePathFontSize, design: .monospaced))
                             .foregroundStyle(MuesliTheme.textSecondary)
                             .textSelection(.enabled)
                             .fixedSize(horizontal: false, vertical: true)
@@ -923,7 +923,7 @@ struct AboutNoticesView: View {
         VStack(alignment: .leading, spacing: MuesliTheme.spacing4) {
             HStack(alignment: .firstTextBaseline, spacing: MuesliTheme.spacing8) {
                 Text(entry.name)
-                    .font(MuesliTheme.font(size: 14, weight: .semibold))
+                    .font(MuesliTheme.headline())
                     .foregroundStyle(MuesliTheme.textPrimary)
                 Spacer(minLength: MuesliTheme.spacing8)
                 Text(entry.license)
@@ -940,7 +940,7 @@ struct AboutNoticesView: View {
                 .fixedSize(horizontal: false, vertical: true)
             if let noticePath = entry.noticePath {
                 Text("Notice: \(noticePath)")
-                    .font(MuesliTheme.font(size: 11, design: .monospaced))
+                    .font(MuesliTheme.font(size: AboutAcknowledgementsMetrics.noticePathFontSize, design: .monospaced))
                     .foregroundStyle(MuesliTheme.textTertiary)
                     .textSelection(.enabled)
             }
@@ -954,13 +954,13 @@ struct AboutNoticesView: View {
         HStack(alignment: .top, spacing: MuesliTheme.spacing12) {
             VStack(alignment: .leading, spacing: MuesliTheme.spacing4) {
                 Text(term.name)
-                    .font(MuesliTheme.font(size: 14, weight: .semibold))
+                    .font(MuesliTheme.headline())
                     .foregroundStyle(MuesliTheme.textPrimary)
                 Text(term.terms)
                     .font(MuesliTheme.callout())
                     .foregroundStyle(MuesliTheme.textSecondary)
                 Text(term.urlString)
-                    .font(MuesliTheme.font(size: 11, design: .monospaced))
+                    .font(MuesliTheme.font(size: AboutAcknowledgementsMetrics.noticePathFontSize, design: .monospaced))
                     .foregroundStyle(MuesliTheme.textTertiary)
                     .textSelection(.enabled)
             }
@@ -975,4 +975,14 @@ struct AboutNoticesView: View {
         }
         .padding(.vertical, MuesliTheme.spacing8)
     }
+}
+
+// MARK: - ABOUT ACKNOWLEDGEMENTS METRICS
+/// Local text sizes and insets for the acknowledgements list. The theme applies the window zoom
+/// when it builds a font or reads a length.
+private enum AboutAcknowledgementsMetrics {
+    static let documentBodyFontSize: CGFloat = 12
+    static let noticePathFontSize: CGFloat = 11
+
+    static var sectionHeadingLeadingInset: CGFloat { rem(2) }
 }
