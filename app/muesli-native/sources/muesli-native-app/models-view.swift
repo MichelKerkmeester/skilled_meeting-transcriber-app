@@ -157,8 +157,6 @@ struct ModelsView: View {
     /// "Search models…" with the category menu as its scope chip.
     private var settingsContent: some View {
         SettingsPageLayout(
-            appState: appState,
-            current: .models(appState.selectedModelsCategory),
             search: SettingsPageSearch(placeholder: "Search models…", accessibilityLabel: "Search models",
                                        identifier: "models.search", text: $query, scope: AnyView(scopeMenu()))
         ) {
