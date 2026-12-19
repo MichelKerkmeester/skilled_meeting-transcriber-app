@@ -46,13 +46,13 @@ Preconditions:
 ### Expected Signals
 
 - Step 1: the Terminal page opens in the chat window.
-- Step 2: the notice sits at the top of the page and names the provider, muesli-cli, the agent folder and what the agent probably and cannot do. The Start button is shown and no shell is running.
-- Step 3: the chosen folder path appears on the page and the folder is prepared.
-- Step 4: the page still shows the start face with the Start button and no shell has opened. Preparing the folder alone never starts a shell.
+- Step 2: the notice sits at the top of the page and leads with **Agents send files and muesli-cli output to their own model provider.** The second sentence names the summary model setting, inherited microphone, contacts, calendar and automation permissions and that the notice cannot restrict shell commands. The page centers on **Agent terminal** and **Run claude, opencode or pi from your agent folder.** The separate card row reads **Link your entire meeting library** with **This adds AGENTS.md and links the skill and all saved meetings. Agents in this folder can read every meeting.** and its own **Prepare folder** button. The **Start shell** button is shown with **Opens a shell in the agent folder. You choose which agent to run.** and no shell is running.
+- Step 3: the chosen folder path appears on the page and the folder is prepared by the separate **Prepare folder** action.
+- Step 4: the page still shows the start face with the **Start shell** button and no shell has opened. Preparing the folder alone never starts a shell.
 - Step 5: the shell opens in the terminal surface and answers input.
 - Step 6: the same notice is still visible above the running shell.
 - Step 7: the Privacy switch is lit.
-- Step 8: the running shell has ended, the page shows the disabled message instead of the shell, the notice is still visible, and the **Terminal** row has disappeared from the sidebar.
+- Step 8: the running shell has ended, the page shows **Private mode is on** with **Terminal is unavailable. Review Private mode in Settings.** instead of the shell, no setup or Start control remains in the tab order, the notice is still visible, and the **Terminal** row has disappeared from the sidebar.
 - Step 9: the Privacy switch is no longer lit.
 - Step 10: the **Terminal** row is back in the sidebar and the page shows the start face again with the notice and the Start button.
 
