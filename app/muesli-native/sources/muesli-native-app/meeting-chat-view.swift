@@ -1315,7 +1315,7 @@ struct MeetingChatView: View {
     @ViewBuilder private func answerActions(_ turn: MeetingChatTurn) -> some View {
         if let session = coordinator.sessions.first(where: { $0.id == turn.sessionID }) {
             HStack(spacing: rem(16)) {
-                MeetingChatCopyButton(text: MeetingChatExporter.clipboardText(turn: turn), selectionAware: true)
+                MeetingChatCopyButton(text: MeetingChatExporter.clipboardText(turn: turn))
                 MuesliMenuTrigger(itemID: "chat.answer.export", title: "Export answer",
                                   sections: answerExportSections(turn: turn, session: session),
                                   keepsSectionTitles: true, help: "Export", variant: .list) {
@@ -1694,21 +1694,13 @@ private struct HoverMessageActions<Message: View, Actions: View>: View {
 // MARK: - 6. MEETING CHAT COPY BUTTON
 private struct MeetingChatCopyButton: View {
     let text: String
-    var selectionAware = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var copyID: UUID?
 
-    private static func selectedAnswerText() -> String? {
-        guard let editor = NSApp.keyWindow?.firstResponder as? NSTextView, editor.selectedRange().length > 0 else { return nil }
-        return (editor.string as NSString).substring(with: editor.selectedRange())
-    }
-
     var body: some View {
         Button {
-            let copied = MeetingChatAnswerSelection.clipboardText(whole: text,
-                                                                  selected: selectionAware ? Self.selectedAnswerText() : nil)
             NSPasteboard.general.clearContents()
-            if NSPasteboard.general.setString(copied, forType: .string) {
+            if NSPasteboard.general.setString(text, forType: .string) {
                 ProductAnalytics.event(.chat, .result_action, fields: [.action: .copy])
                 copyID = UUID()
             }

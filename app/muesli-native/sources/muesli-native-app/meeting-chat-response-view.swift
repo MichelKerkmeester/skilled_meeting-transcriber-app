@@ -24,20 +24,6 @@ struct MeetingChatAnswerView: View {
     }
 }
 
-/// The text the Copy action takes from an answer: the selected answer text when there is a
-/// selection, otherwise the whole answer.
-enum MeetingChatAnswerSelection {
-    static func clipboardText(whole: String, selected: String?) -> String {
-        guard let selected, !selected.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return whole }
-        return selected
-    }
-
-    static func hasSelection(_ selected: String?) -> Bool {
-        guard let selected else { return false }
-        return !selected.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-    }
-}
-
 // Preserve the app's parser-facing tests while keeping implementation in the reusable package.
 typealias MeetingChatMarkdownBlock = AIMarkdownBlock
 
