@@ -205,7 +205,9 @@ if '#### Stats line\n' not in readme:
     sys.exit(1)
 if 'id="stats-line"' not in html:
     sys.exit(1)
-if not os.path.isfile(os.path.join(ds, 'components', 'stats-line.md')):
+if not os.path.isfile(os.path.join(ds, 'components', 'stats-line', 'README.md')):
+    sys.exit(1)
+if os.path.exists(os.path.join(ds, 'components', 'stats-line.md')):
     sys.exit(1)
 design = os.path.join(ds, 'DESIGN.md')
 if not os.path.isfile(design):

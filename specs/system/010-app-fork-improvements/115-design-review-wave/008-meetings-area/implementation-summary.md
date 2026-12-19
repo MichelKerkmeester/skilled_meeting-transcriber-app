@@ -41,7 +41,7 @@ _memory:
 <!-- ANCHOR:metadata -->
 ## Status
 
-Done: closed on 2026-12-19 in the design lane at commit df45b2206120f984f7ced82b8f23c6bf4bec4a97 with the wave parent test floor met. The build prints its fork ok line and exit 0, two gate runs passed with 3282 tests in 300 suites and zero failures, the checkers hold at catalog violations=1 (the known agent-terminal row), playbook violations=0, convention violations=0 and readme images PASS, `scripts/check_set.py` prints `RESULT: PASS` and the validator prints `RESULT: PASSED`. Manual checks in the running app and VoiceOver checks are deferred to the operator.
+Done: closed on 2026-12-19 in the design lane at commit df45b2206120f984f7ced82b8f23c6bf4bec4a97 with review round 2 fixed at commit 3a936d7444029f8881241ccfe4f87bada1792a6a and the wave parent test floor met. The build prints its fork ok line and exit 0, two gate runs passed with 3284 tests in 300 suites and zero failures, the checkers hold at catalog violations=1 (the known agent-terminal row), playbook violations=0, convention violations=0 and readme images PASS, `scripts/check_set.py` prints `RESULT: PASS` and the validator prints `RESULT: PASSED`. Manual checks in the running app and VoiceOver checks are deferred to the operator.
 <!-- /ANCHOR:metadata -->
 
 ---
@@ -59,7 +59,7 @@ Done: closed on 2026-12-19 in the design lane at commit df45b2206120f984f7ced82b
 
 ### Title-first rows and the browser views
 
-- `design-system/molecules/muesli-list-row.swift:97` adds the `subtitleLine` and `subtitleLineHighlights` slots and the stacked title cell at line 197. Meeting rows use it through `meetings-view.swift:2690` (`browserMeeting`): the title takes the first line, the folder and match count sit on the secondary line, status tags stay visible, faces stay trailing and collapse to a count first.
+- `design-system/molecules/muesli-list-row.swift:97` adds the `subtitleLine` and `subtitleLineHighlights` slots and the stacked title cell at line 197. The title-first title carries higher layout priority than the flexible trailing accessory stack, so the faces collapse to a count and the other accessories yield before the title truncates. Meeting rows use it through `meetings-view.swift:2690` (`browserMeeting`): the title takes the first line, the folder and match count sit on the secondary line, status tags stay visible, faces stay trailing and collapse to a count first. `MuesliAvatarStack` collapses under width pressure through `ViewThatFits` to one count carrying the meeting's total people, covered by the width-based `avatarStackCollapsesToCountUnderWidthPressure` test.
 - `meetings-list-layout.swift:308` adds `MeetingsListLogic.rowSubtitle`, and `accessories` gains `showsFolder`, `showsMatchCount` and `recordingIsLive`.
 - `meetings-list-layout.swift:301` adds `MeetingsListLogic.folderFact` so preview facts say `Unfiled` instead of `None`.
 - `meetings-list-layout.swift:2353`, `2359`, `2369`, `2375` and `2381` add the pure `crumbOpenTitle` (`Open library root`), `primaryActionTitle` (`Open All meetings` until rows appear), `folderDirectLabel` (`N directly in Folder`), `iconSizeControlTitle` (`Folder icon size` inside a folder icon view) and `visibleListColumns` (collapses non-sortable Latest first on tight widths).
@@ -80,7 +80,7 @@ Done: closed on 2026-12-19 in the design lane at commit df45b2206120f984f7ced82b
 ### Stats line, Privacy and activity
 
 - `design-system/molecules/muesli-stats-line.swift:16` defines `MuesliPrivacyLogic`, line 31 `MuesliStatsLine`, line 59 `MuesliPrivacyControl` and line 106 `MuesliPrivacyNote`. The Privacy explanation anchors to the leading edge of the Privacy label, appears on hover and focus before toggling, names Time Turner and Cotypist, announces each toggle to VoiceOver and keeps the persistent note on while Privacy is on.
-- `activity-list-layout.swift` and `activity-list-components.swift` keep only typealiases to the shared family.
+- `activity-list-layout.swift`, `activity-list-components.swift`, `meetings-view.swift`, `activity-feed-view.swift` and `dictations-view.swift` consume `MuesliStatsLine`, `MuesliPrivacyControl` and `MuesliPrivacyNote` directly with no page-local copy or alias.
 - `meetings-list-layout.swift:974` `MeetingsActivityActions.showActivity` is titled `Activity type` and carries `valueText` with the current activity.
 
 ### Global search route
@@ -90,9 +90,19 @@ Done: closed on 2026-12-19 in the design lane at commit df45b2206120f984f7ced82b
 ### Tests, design system and docs
 
 - `app/muesli-native/tests/muesli-tests/meetings-area-design-tests.swift` declares `@Suite("Meetings area design")` with 42 tests covering the named cases and the browser, row, highlight, ownership, Privacy, rail, Ask shell, route and empty-library rules. `scripts/fork.sh` registers `MeetingsAreaDesignTests` in `TEST_FILTERS`.
-- `app/design-system/components.json` gains the Stats line entry with parts `MuesliPrivacyControl` and `MuesliPrivacyNote`. `app/design-system/components/stats-line/` holds README.md and the relative Swift and PNG symlinks; `components/stats-line.md` keeps the flat path. `app/design-system/README.md` has `#### Stats line`, `muesli-design-system.html` has `id="stats-line"`, `DESIGN.md` names the columns browser and the stats line, and `app/assets/screenshots/components/index.md` moves stats-line into Tier 1.
+- `app/design-system/components.json` gains the Stats line entry with parts `MuesliPrivacyControl` and `MuesliPrivacyNote`. `app/design-system/components/stats-line/` holds README.md and the relative Swift and PNG symlinks, the one folder for the component. `app/design-system/README.md` has `#### Stats line`, `muesli-design-system.html` has `id="stats-line"`, `DESIGN.md` names the columns browser and the stats line, and `app/assets/screenshots/components/index.md` moves stats-line into Tier 1.
 - `app/changelog/v0.1.1.0.md` has the Meetings Area Design Review section, `app/changelog/README.md` names it, three feature catalog entries and three playbook scenarios describe the changed behavior, and the catalog line anchors were re-pointed to the moved sources.
-- 57 pictures were re-rendered (six approved board renders, the changed meeting and activity screens and the changed component galleries). `app/assets/screenshots/screens/index.md` and `contact-sheet.html` link all six new shots, `check_set.py` passes and `scratch/side-by-side.md` records the check against each approved board.
+- 57 pictures were re-rendered at the round 2 fix head (six approved board renders, the changed meeting and activity screens and the changed component galleries). `app/assets/screenshots/screens/index.md` and `contact-sheet.html` link all six board shots and carry the fix head, `check_set.py` passes and `scratch/side-by-side.md` records the check against each approved board.
+### Review round 2 fixes
+
+- Title-first rows give the title `.layoutPriority(2)` and the trailing accessory stack `.layoutPriority(1)` with `.fixedSize(horizontal: subtitleLine == nil, vertical: false)`, so faces and accessories yield before the title. Both README sentences now state that order.
+- `MuesliAvatarStack` collapses under width pressure through `ViewThatFits` to one count carrying the meeting's people. `avatarStackCollapsesToCountUnderWidthPressure` lays the real view out at wide and narrow proposals and `titleFirstRowGivesTheTitleHigherLayoutPriority` pins the row contract.
+- The Stats line call sites use `MuesliStatsLine`, `MuesliPrivacyControl` and `MuesliPrivacyNote` directly. The typealiases are deleted and `activityCountsUseSharedStyle` checks the page-local names are absent.
+- The raw layout literals are `MuesliTheme.hairline`, `MuesliStatsMetrics.explanationWidth` and `explanationOffset`, `MuesliBrowserMetrics.control`, `MuesliTheme.controlHeight` and `MuesliBrowserMetrics.listTightWidth`.
+- `app/design-system/components/stats-line.md` is deleted, the folder page is the one page, and done-check requires the folder README and no flat stub.
+- `MuesliSortChip.help(title:ascending:)` and `orderWord(_:)` compose the tooltip from the same field and order parts as the announcement, with no prefix stripping.
+- The feature catalog anchors for the shifted activity, stats line and person card lines are updated and the four documentation checkers hold their baselines.
+
 <!-- /ANCHOR:what-built -->
 
 ---
@@ -100,15 +110,15 @@ Done: closed on 2026-12-19 in the design lane at commit df45b2206120f984f7ced82b
 <!-- ANCHOR:verification -->
 ## Verification evidence
 
-- **Build**: `scratch/build.log` carries `head=df45b2206120f984f7ced82b8f23c6bf4bec4a97`, the fork ok line with signature, com.muesli.app, no update feed, LocalVQE, fork settings, fork markers and Shortcuts metadata, and `build exit=0`.
-- **Gates**: `scratch/gate1.log` and `scratch/gate2.log` carry `head=df45b2206120f984f7ced82b8f23c6bf4bec4a97`, end `gate exit=0` and both report `Test run with 3282 tests in 300 suites passed` with zero failures, equal counts and above the 3240 build-start baseline recorded in `scratch/baseline.md`.
-- **Renders**: `scratch/render.log` carries `head=df45b2206120f984f7ced82b8f23c6bf4bec4a97`, `SCREENSHOT-RENDER wrote 57 pictures`, no recorded issue and `render exit=0`. `scratch/check-set.log` records `RESULT: PASS` for 277 pictures.
+- **Build**: `scratch/build.log` carries `head=3a936d7444029f8881241ccfe4f87bada1792a6a`, the fork ok line with signature, com.muesli.app, no update feed, LocalVQE, fork settings, fork markers and Shortcuts metadata, and `build exit=0`.
+- **Gates**: `scratch/gate1.log` and `scratch/gate2.log` carry `head=3a936d7444029f8881241ccfe4f87bada1792a6a`, end `gate exit=0` at 189 and 245 seconds and both report `Test run with 3284 tests in 300 suites passed` with zero failures, equal counts and above the 3240 build-start baseline recorded in `scratch/baseline.md`.
+- **Renders**: `scratch/render.log` carries `head=3a936d7444029f8881241ccfe4f87bada1792a6a`, `SCREENSHOT-RENDER wrote 57 pictures`, no recorded issue and `render exit=0`. `scratch/check-set.log` records `RESULT: PASS` for 277 pictures.
 - **Checkers**: `scratch/checkers.log` records catalog entries=280 anchors=1114 violations=1 (the known agent-terminal row), playbook scenarios=280 entries=280 violations=0, convention violations=0, readme_images=15 missing=0 unlisted=0 moving=0 stale=0 `RESULT: PASS`.
-- **Board ledger**: the six 008 rows for Browser, Nested, Rail, Today, Matches and Search in `../board-ledger.json` carry the approved source ids and SHA-256 hashes, exact viewports, render paths and SHA-256 hashes, bound code SHA `df45b2206120f984f7ced82b8f23c6bf4bec4a97`, Pass side-by-side decisions and fixes naming REQ-001 to REQ-048.
-- **Review**: `scratch/review.md` records the Mistral review of component architecture, code style and comments with no open P0 or P1 finding.
+- **Board ledger**: the six 008 rows for Browser, Nested, Rail, Today, Matches and Search in `../board-ledger.json` carry the approved source ids and SHA-256 hashes, exact viewports, render paths and SHA-256 hashes, bound code SHA `3a936d7444029f8881241ccfe4f87bada1792a6a`, Pass side-by-side decisions and fixes naming REQ-001 to REQ-048.
+- **Review**: `scratch/review.md` records the round 2 review of `c15b6179..191c6b5a` at fix head `3a936d7444029f8881241ccfe4f87bada1792a6a`, all applied findings and the component architecture, code style and comments sections with no open P0 or P1 finding.
 - **Done-check**: `scratch/done-check.log` reports OK for every automated leg; only the unchecked operator Manual and VoiceOver rows in `scratch/manual.md` report FAIL.
 - **Validator**: `validate.sh <packet> --strict --no-recursive` prints `RESULT: PASSED`.
-- **Commit**: `df45b2206120f984f7ced82b8f23c6bf4bec4a97` carries the code, tests, design system, docs, renders and catalog anchors with a body and the packet Spec trailer; the records commit carries this summary and the ledger. Nothing was pushed and the app was not installed.
+- **Commit**: `3a936d7444029f8881241ccfe4f87bada1792a6a` carries the code, tests, design system, docs and catalog anchor changes with a body and the packet Spec trailer; the records commit carries this summary, the refreshed renders, indexes, ledger, logs and packet records. Nothing was pushed and the app was not installed.
 
 ### Recorded gaps
 
@@ -134,7 +144,7 @@ of the browser rows, Privacy switch, Capture mode trigger and search highlight.
 ## Integrator requests
 
 - Merge the six 008 rows in `specs/system/010-app-fork-improvements/115-design-review-wave/board-ledger.json` with the other children's rows without dropping them.
-- Update the parent 115 phase map row for `008-meetings-area` from Planned to Done at commit `df45b2206120f984f7ced82b8f23c6bf4bec4a97`.
+- Update the parent 115 phase map row for `008-meetings-area` from Planned to Done at commit `3a936d7444029f8881241ccfe4f87bada1792a6a`.
 - Land the updated `app/assets/screenshots/screens/index.md`, `contact-sheet.html`, `app/assets/screenshots/components/index.md` and the 57 re-rendered PNGs after parallel children settle the shared screenshot tree.
 - Child 005 owns retiring `app/muesli-native/sources/muesli-native-app/search-results-view.swift` and its `snippetText`; 008 only removed the meetings route to it.
 - The packet `scripts/done-check.sh` paths for the moved design-system files (`design-system/organisms/muesli-person-card.swift`, `meetings-folder-browser.swift`, `muesli-sort-chip.swift`) were updated to the landed 011 tier folders.
@@ -145,7 +155,7 @@ of the browser rows, Privacy switch, Capture mode trigger and search highlight.
 <!-- ANCHOR:how-delivered -->
 ## How It Was Delivered
 
-The meetings-area code, tests, design-system changes, docs and re-rendered pictures landed in commit df45b2206120f984f7ced82b8f23c6bf4bec4a97 on the build branch. The fork build ran in the lane cache, the two gate runs and the render ran on the tree at that commit, and the packet records and six board ledger rows were written after. Nothing was pushed and the application was not installed.
+The meetings-area code, tests, design-system changes, docs and re-rendered pictures landed in commit df45b2206120f984f7ced82b8f23c6bf4bec4a97 and the review round 2 fixes landed in commit 3a936d7444029f8881241ccfe4f87bada1792a6a on the build branch. The fork build ran in the lane cache, the two gate runs and the render ran on the tree at the fix commit, and the packet records and six board ledger rows were written after. Nothing was pushed and the application was not installed.
 <!-- /ANCHOR:how-delivered -->
 
 ---
@@ -154,8 +164,9 @@ The meetings-area code, tests, design-system changes, docs and re-rendered pictu
 ## Key Decisions
 
 - Column widths are role-aware in one pure function: places 268, ancestors 220 and the active level remainder, instead of an even share between a floor and a ceiling.
-- The title-first row is a variant of the shared MuesliListRow, not a second row type, so selection, focus, context menu and accessibility stay shared.
-- The Stats line family lives in the design system as MuesliStatsLine, MuesliPrivacyControl and MuesliPrivacyNote with pure MuesliPrivacyLogic wording; activity keeps typealiases instead of copies.
+- The title-first row is a variant of the shared MuesliListRow, not a second row type, so selection, focus, context menu and accessibility stay shared. Its title carries higher layout priority than the flexible accessory stack, and the avatar stack collapses through `ViewThatFits` to one count under width pressure.
+- The raw layout lengths in the changed surfaces are named metrics or theme roles: `MuesliTheme.hairline` for the Privacy explanation and Capture mode trigger edges, `MuesliStatsMetrics.explanationWidth` and `explanationOffset`, `MuesliBrowserMetrics.control`, `MuesliTheme.controlHeight` and `MuesliBrowserMetrics.listTightWidth`.
+- The Stats line family lives in the design system as MuesliStatsLine, MuesliPrivacyControl and MuesliPrivacyNote with pure MuesliPrivacyLogic wording, consumed directly at every meeting and activity call site with no alias.
 - Live recording controls follow the active session through MeetingsRecordingOwnership, never the fixture's stored status alone.
 - The meetings-area search route opens the shared global search panel from 005, and the legacy SearchResultsView branch was removed from dashboard-root-view.swift.
 - The missing preview notes highlight inside the markdown renderer and the 620 point global panel width are child 001 and child 005 ownership, recorded as gaps rather than duplicated here.

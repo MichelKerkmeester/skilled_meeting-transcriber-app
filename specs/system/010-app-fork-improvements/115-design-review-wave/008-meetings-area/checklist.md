@@ -17,7 +17,7 @@ One line per thing that had to be true. A line is ticked only when the command o
 - [x] CHK-001 [P0] The Browser board at 1440 by 900 matches its approved sizes, copy and structure. Verify: `scratch/side-by-side.md` row for Browser and render `01z-meetings-browser-all`.
 - [x] CHK-002 [P0] The Nested board at 1440 by 900 caps the root and ancestor columns at 220 points, gives the active level the remainder, keeps ancestor dates and week grouping, keeps the path through Workshops and previews the pane header with people chips and notes. Verify: render `01z1-meetings-browser-nested` and `nestedColumnsKeepDatesAndPath`.
 - [x] CHK-003 [P0] Column widths at 1440, 1225, 860, 740, 600 and 200 percent zoom reserve the 268 point places column, cap ancestors at 220 points, give the active level the remainder and remove the 330 point cap from browser columns. Verify: `columnWidthsGiveTheActiveLevelTheRemainder`.
-- [x] CHK-004 [P0] Meeting rows are 44 points, title first, folder and match count on the secondary line, status labels kept, faces collapsing to a count before text shortens, section headers 28 points. Verify: `rowTitleSurvivesBeforeAvatarsCollapse`, `narrowWindowKeepsTitleWithPreview`, render `01z-meetings-browser-all`.
+- [x] CHK-004 [P0] Meeting rows are 44 points, title first, folder and match count on the secondary line, status labels kept, faces collapsing to a count before text shortens, section headers 28 points. Verify: `rowTitleSurvivesBeforeAvatarsCollapse`, `avatarStackCollapsesToCountUnderWidthPressure`, `titleFirstRowGivesTheTitleHigherLayoutPriority`, `narrowWindowKeepsTitleWithPreview`, render `01z-meetings-browser-all`.
 - [x] CHK-005 [P1] Root focus differs from an opened place, Return reads `Open All meetings` until rows appear, preview facts say `Unfiled` and never `None`, and library facts stay. Verify: `rootFocusDiffersFromOpenedPlace`, `previewFactsSayUnfiled`.
 - [x] CHK-006 [P1] The person card rings its source face, lets focus enter its actions and restores focus to that source face on Escape. Verify: `personCardFocusReturnsToSource`.
 - [x] CHK-007 [P1] The preview notes keep nested list spacing and monospaced code, the table and code block have intrinsic overflow with visible keyboard access, the folded people count names hidden people, the copy glyph names exactly what it copies and note-only previews show Notes and Add notes. Verify: `previewNotesExposeOverflowAndLabels`, `noteOnlyPreviewOffersAddNotes`.
@@ -69,9 +69,9 @@ One line per thing that had to be true. A line is ticked only when the command o
 - [x] CHK-032 [P0] Two full gate runs pass with zero failures, equal counts at or above the build-start baseline. Verify: `scratch/gate1.log`, `scratch/gate2.log` and done-check leg 3.
 - [x] CHK-033 [P0] `scripts/done-check.sh` passes every automated leg and fails only on operator rows. Verify: `scratch/done-check.log` and done-check run.
 - [x] CHK-034 [P0] `validate.sh P --strict --no-recursive` prints `RESULT: PASSED`. Verify: validator output in `implementation-summary.md`.
-- [x] CHK-035 [P1] Mistral review of component architecture is recorded and its findings applied. Verify: `scratch/review.md` Component architecture section with no open P0 or P1 finding.
-- [x] CHK-036 [P1] Mistral review of code style is recorded and its findings applied. Verify: `scratch/review.md` Code style section with no open P0 or P1 finding.
-- [x] CHK-037 [P1] Mistral review of comments is recorded and its findings applied. Verify: `scratch/review.md` Comments section with no open P0 or P1 finding.
+- [x] CHK-035 [P1] Mistral review of component architecture is recorded and its findings applied. Verify: `scratch/review.md` Component architecture section with no open P0 or P1 finding at the recorded review head.
+- [x] CHK-036 [P1] Mistral review of code style is recorded and its findings applied. Verify: `scratch/review.md` Code style section with no open P0 or P1 finding at the recorded review head.
+- [x] CHK-037 [P1] Mistral review of comments is recorded and its findings applied. Verify: `scratch/review.md` Comments section with no open P0 or P1 finding at the recorded review head.
 
 ## Operator rows
 
