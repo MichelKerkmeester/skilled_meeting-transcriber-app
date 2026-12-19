@@ -174,11 +174,12 @@ added_comments="$(git diff "$BASE_SHA" HEAD -- "$SRC" "$TESTS" 2>/dev/null | gre
 [ -z "$added_comments" ] || leg_wiring=0
 report "$leg_wiring" "chart and board roles, focus metrics and DESIGN.md motion values are wired, no native dropdown is added and new comments name no packet or task id"
 
-# 6. Design system manifest, component pages, README, HTML, gallery and token export.
+# 6. Design system manifest, component folders, symlinks, README, HTML, gallery, DESIGN pointer and token export.
 leg_ds=1
-python3 - "$DS" "$APP/assets/screenshots/components" <<'PY' || leg_ds=0
-import json, os, re, sys
-ds, compshots = sys.argv[1], sys.argv[2]
+python3 - "$DS" "$APP/assets/screenshots/components" "$APP" <<'PY' || leg_ds=0
+import json, os, re, subprocess, sys
+ds, compshots, app_dir = sys.argv[1], sys.argv[2], sys.argv[3]
+repo = os.getcwd()
 manifest = json.load(open(os.path.join(ds, 'components.json')))
 readme = open(os.path.join(ds, 'README.md')).read()
 html = open(os.path.join(ds, 'muesli-design-system.html')).read()
@@ -195,33 +196,77 @@ if not search or not search.get('swiftType') or search.get('tier') not in (1, 2)
     sys.exit(1)
 if len(manifest['components']) < 60:
     sys.exit(1)
+if len({c.get('gallery') for c in manifest['components']}) != len(manifest['components']):
+    sys.exit(1)
 ok = True
 headings = ['**Anatomy.**', '**Variants and sizes.**', '**States.**', '**Keyboard and accessibility.**', '**Usage.**']
+index = open(os.path.join(compshots, 'index.md')).read()
+sheet = open(os.path.join(compshots, 'contact-sheet.html')).read()
+component_dirs = {e for e in os.listdir(os.path.join(ds, 'components'))
+                  if os.path.isdir(os.path.join(ds, 'components', e))}
+expected_dirs = set()
+def mode_of(path):
+    out = subprocess.run(['git', 'ls-files', '-s', '--', os.path.relpath(path, repo)],
+                         capture_output=True, text=True).stdout
+    return out.split(' ', 1)[0] if out else ''
+def check_symlink(link, expected_target, allowed_root):
+    if not os.path.islink(link):
+        return False
+    if os.readlink(link) != expected_target:
+        return False
+    if mode_of(link) != '120000':
+        return False
+    resolved = os.path.normpath(os.path.join(os.path.dirname(link), expected_target))
+    if not resolved.startswith(allowed_root + os.sep):
+        return False
+    return os.path.exists(resolved)
 for c in manifest['components']:
     r = c.get('readme') or ''
     h = c.get('html') or ''
     ok &= r.startswith('README.md#') and r.split('#', 1)[1] in anchors
     ok &= h.startswith('muesli-design-system.html#') and h.split('#', 1)[1] in ids
-    page = c.get('page')
-    if not page:
+    page = c.get('page') or ''
+    if not (page.startswith('components/') and page.endswith('/README.md')):
         ok = False
         continue
+    parts = page.split('/')
+    if len(parts) != 3:
+        ok = False
+        continue
+    expected_dirs.add(parts[1])
+    folder = os.path.join(ds, 'components', parts[1])
     path = os.path.join(ds, page)
-    if not os.path.exists(path):
+    if not os.path.isfile(path):
         ok = False
         continue
     text = open(path).read()
     ok &= all(hd in text for hd in headings)
-gallery = search.get('gallery') or ''
-if not gallery:
-    ok = False
-else:
-    if not os.path.exists(os.path.join(compshots, 'dark', gallery + '.png')):
+    rel_file = c.get('file') or ''
+    real_source = os.path.join(app_dir, 'muesli-native', 'sources', 'muesli-native-app', rel_file)
+    if not rel_file or not os.path.isfile(real_source) or os.path.islink(real_source):
         ok = False
-    index = open(os.path.join(compshots, 'index.md')).read()
-    sheet = open(os.path.join(compshots, 'contact-sheet.html')).read()
-    ok &= ('./dark/' + gallery + '.png') in index
-    ok &= ('src="dark/' + gallery + '.png"') in sheet
+    else:
+        source_rel = os.path.relpath(real_source, folder)
+        source_link = os.path.join(folder, os.path.basename(rel_file))
+        ok &= check_symlink(source_link, source_rel, os.path.join(app_dir, 'muesli-native', 'sources', 'muesli-native-app', 'design-system'))
+        ok &= source_rel in text
+    gallery = c.get('gallery') or ''
+    real_png = os.path.join(compshots, 'dark', gallery + '.png')
+    if not gallery or not os.path.isfile(real_png):
+        ok = False
+    else:
+        png_rel = os.path.relpath(real_png, folder)
+        png_link = os.path.join(folder, gallery + '.png')
+        ok &= check_symlink(png_link, png_rel, os.path.join(app_dir, 'assets', 'screenshots', 'components', 'dark'))
+        ok &= png_rel in text
+        with open(real_png, 'rb') as handle:
+            ok &= handle.read(8) == b'\x89PNG\r\n\x1a\n'
+        ok &= ('./dark/' + gallery + '.png') in index
+        ok &= ('src="dark/' + gallery + '.png"') in sheet
+if component_dirs != expected_dirs:
+    ok = False
+if any(name.endswith('.md') for name in os.listdir(os.path.join(ds, 'components'))):
+    ok = False
 tokens = json.load(open(os.path.join(ds, 'tokens', 'tokens.json')))
 keys = set()
 def walk(node):
@@ -235,14 +280,23 @@ need = {'searchHighlight', 'chartGrid', 'chartAxisLabel', 'chartCrosshair', 'cha
         'warningTintRest', 'warningBorder'}
 ok &= need <= keys
 ok &= not ({'searchMatch', 'searchMatchOpacity'} & keys)
-# DESIGN.md required content.
+# DESIGN.md required content and the app pointer.
 design = open(os.path.join(ds, 'DESIGN.md')).read()
 for term in ['searchHighlight', '1100', '450', '900', '1.4', '300', '30', '20', '120', '500',
-             'accessibilityReduceMotion', 'cubic-bezier(0.85, 0, 0.15, 1)']:
+             'accessibilityReduceMotion', 'cubic-bezier(0.85, 0, 0.15, 1)', 'palette', 'molecule',
+             'organism', 'one owner', 'slots', 'variants', 'accessibility', 'sk-code', 'unscanned helpers']:
     ok &= term in design
+pointer = os.path.join(app_dir, 'DESIGN.md')
+if not os.path.isfile(pointer):
+    ok = False
+else:
+    ok &= 'design-system/DESIGN.md' in open(pointer).read()
+app_readme = os.path.join(app_dir, 'README.md')
+if not os.path.isfile(app_readme) or 'DESIGN.md' not in open(app_readme).read():
+    ok = False
 sys.exit(0 if ok else 1)
 PY
-report "$leg_ds" "the manifest, component pages, README, HTML, gallery and tokens export cover Search highlight and every changed component, and DESIGN.md records the motion contract"
+report "$leg_ds" "the manifest, component folders, relative symlinks, README embeds and source links, HTML, dedicated galleries and tokens export cover every component, the app DESIGN.md pointer exists, and DESIGN.md records the motion and review contract"
 
 # 7. Docs, privacy and checkers at baseline.
 leg_docs=1

@@ -47,9 +47,11 @@
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
+      "app/README.md",
       "app/assets/screenshots/screens/index.md",
-      "app/design-system/tokens/tokens.json",
+      "app/muesli-native/Package.swift",
       "app/design-system/components.json",
+      "app/design-system/tokens/tokens.json",
       "scripts/fork.sh",
       "app/muesli-native/sources/muesli-native-app/design-system/tokens/muesli-theme.swift",
       "app/muesli-native/sources/muesli-native-app/muesli-control-styles.swift",
@@ -60,9 +62,7 @@
       "app/muesli-native/sources/muesli-native-app/design-system/molecules/muesli-notice.swift",
       "app/muesli-native/sources/muesli-native-app/muesli-form-parts.swift",
       "app/muesli-native/sources/muesli-native-app/sidebar-view.swift",
-      "app/muesli-native/tests/muesli-tests/search-excerpt-highlight-tests.swift",
-      "app/muesli-native/tests/muesli-tests/muesli-search-bar-tests.swift",
-      "app/changelog/v0.1.1.0.md"
+      "app/muesli-native/tests/muesli-tests/search-excerpt-highlight-tests.swift"
     ],
     "entities": [
       {
@@ -90,21 +90,33 @@
         "source": "derived"
       },
       {
+        "name": "README.md",
+        "kind": "doc",
+        "path": "app/README.md",
+        "source": "derived"
+      },
+      {
         "name": "index.md",
         "kind": "doc",
         "path": "app/assets/screenshots/screens/index.md",
         "source": "derived"
       },
       {
-        "name": "tokens.json",
-        "kind": "config",
-        "path": "app/design-system/tokens/tokens.json",
+        "name": "Package.swift",
+        "kind": "file",
+        "path": "app/muesli-native/Package.swift",
         "source": "derived"
       },
       {
         "name": "components.json",
         "kind": "config",
         "path": "app/design-system/components.json",
+        "source": "derived"
+      },
+      {
+        "name": "tokens.json",
+        "kind": "config",
+        "path": "app/design-system/tokens/tokens.json",
         "source": "derived"
       },
       {
@@ -174,18 +186,6 @@
         "source": "derived"
       },
       {
-        "name": "muesli-search-bar-tests.swift",
-        "kind": "file",
-        "path": "app/muesli-native/tests/muesli-tests/muesli-search-bar-tests.swift",
-        "source": "derived"
-      },
-      {
-        "name": "v0.1.1.0.md",
-        "kind": "doc",
-        "path": "app/changelog/v0.1.1.0.md",
-        "source": "derived"
-      },
-      {
         "name": "Feature Specification",
         "kind": "proper_noun",
         "path": "spec.md",
@@ -212,7 +212,7 @@
     ],
     "causal_summary": "The component audit of the 66 Dark component galleries at 1x recorded 67 findings across recording alerts, capture mode, buttons and keyboard feedback, fields and editors, menus and navigation, lists and identity, headers, notices and playback",
     "created_at": "2026-12-19T12:00:00Z",
-    "last_save_at": "2026-12-19T07:13:50.397Z",
+    "last_save_at": "2026-12-19T07:31:09.504Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -221,12 +221,12 @@
       "tasks.md",
       "acceptance-criteria.md"
     ],
-    "source_fingerprint": "sha256:d415de0decc3e2d82f59aeb475f966b5f32e104ff4cea8d5500ef052b3e4042b",
+    "source_fingerprint": "sha256:064e1256a44e84835449530acc87b429b96c989be5f5d2d5a3f52c33ab0e9169",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "f836fe7849f633b66b967f9527aa2e680a42bee4d9da0ee1c07b39b1ce0c2236",
-      "plan.md": "ba9fe9dccda6d7ee589208be5074b6f50157537d1710ae36a516f3b4a7abff67",
-      "tasks.md": "4d6f474d84484571b62cd4db7c066996c715ffd7b96defbf8b26b06aae55bf6d"
+      "spec.md": "afbc4da4b8609e7b5624a8cd0c23bcbc993e8a555529cb3fac2a6e3b631c678c",
+      "plan.md": "6994f69fe17f659b3611cf9e32a8fa84a34cc8b6533caef23806495ce101f3a8",
+      "tasks.md": "2164d280f203ebdebe8a42e5fb9a29b4c6c940731515f361b19d2c1824991340"
     },
     "last_active_child_id": null,
     "last_active_at": null
