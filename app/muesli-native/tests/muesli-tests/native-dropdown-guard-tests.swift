@@ -46,7 +46,7 @@ struct NativeDropdownGuardTests {
         .picker: [:],
         .pickerStyleMenu: [:],
         .popover: [
-            "dictionary-view.swift": 1, "insights-view.swift": 1, "meeting-chat-view.swift": 1,
+            "dictionary-view.swift": 1, "meeting-chat-view.swift": 1,
             "meeting-detail-view.swift": 1, "meeting-participants-view.swift": 2,
             "time-turner-recap-view.swift": 1, "time-turner-view.swift": 1,
         ],
