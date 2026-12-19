@@ -22,7 +22,7 @@ SCRATCH="$PKT/scratch"
 CODE_PATHS=("$SRC" "$TESTS" "$APP/muesli-native/Package.swift" "scripts/fork.sh" "$APP/design-system" "$APP/feature-catalog" "$APP/manual-testing-playbook" "$APP/changelog" "$APP/ARCHITECTURE.md" "$APP/fork/features.tsv")
 # The phase parent commit this planned child was authored on. The build lane starts from this
 # branch, and every build commit carries this child's Spec trailer.
-# The build branch starts from the design branch head recorded at T001. Without that record,
+# The build branch starts from the design branch head recorded in the scratch base-sha file. Without that record,
 # use the merge base with origin/design so sibling planning commits are never counted as build
 # commits. The phase parent commit remains the last-resort fallback.
 BRANCH_BASE=""

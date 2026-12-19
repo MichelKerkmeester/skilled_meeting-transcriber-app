@@ -567,10 +567,6 @@ enum OnboardingSetupState {
         return "\(glyph) \(label)"
     }
 
-    static func shortcutName(for hotkey: HotkeyConfig) -> String {
-        hotkey.label
-    }
-
     static func practiceSubtitle(for hotkey: HotkeyConfig) -> String {
         if hotkey.isCombination {
             return "Press \(hotkey.label) and say a sentence. Release to finish."
