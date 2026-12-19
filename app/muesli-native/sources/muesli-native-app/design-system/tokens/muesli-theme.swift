@@ -523,6 +523,19 @@ extension MuesliTheme {
     /// read the SwiftUI role directly.
     static func nsHex(_ hex: Int) -> NSColor { NSColor.muesliHex(hex) }
 
+    /// AppKit's generic gray white for layer borders, tints and text that were drawn with
+    /// `NSColor.white`, so the color space and rendered bytes stay exact.
+    static var appKitWhiteNSColor: NSColor { .white }
+    /// AppKit's generic gray black for layer fills, strokes and text that were drawn with
+    /// `NSColor.black`, so the color space and rendered bytes stay exact.
+    static var appKitBlackNSColor: NSColor { .black }
+
+    /// The dictionary suggestion countdown bar in the original AppKit RGB floats, so its
+    /// rendered blue keeps the exact value the countdown state drew.
+    static var suggestionProgressNSColor: NSColor {
+        NSColor(red: 0.24, green: 0.56, blue: 1.0, alpha: 1.0)
+    }
+
     /// The feedback export backdrop, a device-space dark that keeps the exported pixel bytes.
     static let feedbackCaptureBackdrop = NSColor.muesliHex(MuesliPalette.feedbackBackdropHex).cgColor
     /// The red ink of feedback export strokes and pins.
