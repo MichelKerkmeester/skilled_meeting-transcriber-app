@@ -1,6 +1,6 @@
 # Design-system ratchet baseline, refreshed on 2026-12-19 for the rebased component-library lane.
 # rule is one of font, radius, padding, spacing, color, plain or divider, and count is matching lines over the main-window sources.
-# Totals: font 179, radius 42, padding 262, spacing 235, color 90 = 808 raw literals, plain 75, divider 24.
+# Totals: font 165, radius 40, padding 246, spacing 227, color 89 = 767 raw literals, plain 75, divider 24.
 # A rule fails when a file's count rises above its row here; a rule with no row starts at zero.
 rule	file	count
 color	activity-feed-view.swift	1
@@ -21,7 +21,6 @@ color	meeting-chat-view.swift	3
 color	meeting-exporter.swift	1
 color	meeting-notification-controller.swift	18
 color	meeting-recording-player-view.swift	2
-color	meetings-folder-browser.swift	1
 color	models-list-layout.swift	1
 color	muesli-custom-panel.swift	1
 color	muesli-date-field.swift	2
@@ -75,7 +74,6 @@ font	meeting-speaker-assignment-view.swift	1
 font	meeting-split-confirmation-view.swift	1
 font	meeting-templates-manager-view.swift	2
 font	meeting-templates-view.swift	7
-font	meetings-folder-browser.swift	14
 font	meetings-list-layout.swift	6
 font	meetings-today-overview.swift	12
 font	meetings-view.swift	3
@@ -124,7 +122,6 @@ padding	meeting-speaker-assignment-view.swift	1
 padding	meeting-templates-manager-view.swift	2
 padding	meeting-templates-view.swift	10
 padding	meetings-column.swift	4
-padding	meetings-folder-browser.swift	16
 padding	meetings-list-layout.swift	14
 padding	meetings-today-overview.swift	13
 padding	meetings-view.swift	18
@@ -202,7 +199,6 @@ radius	meeting-chat-scope-picker.swift	1
 radius	meeting-recording-player-view.swift	2
 radius	meeting-screen-source-picker.swift	3
 radius	meeting-speaker-assignment-view.swift	2
-radius	meetings-folder-browser.swift	2
 radius	meetings-view.swift	3
 radius	muesli-custom-panel.swift	3
 radius	muesli-date-field.swift	2
@@ -243,7 +239,6 @@ spacing	meeting-screen-source-picker.swift	4
 spacing	meeting-split-confirmation-view.swift	1
 spacing	meeting-templates-manager-view.swift	9
 spacing	meeting-templates-view.swift	9
-spacing	meetings-folder-browser.swift	8
 spacing	meetings-list-layout.swift	6
 spacing	meetings-today-overview.swift	11
 spacing	meetings-view.swift	10
