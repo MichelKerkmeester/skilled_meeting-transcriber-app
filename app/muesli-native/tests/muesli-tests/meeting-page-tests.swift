@@ -161,6 +161,50 @@ struct MeetingPageTests {
         #expect(MeetingNotesStructure.actionItemsCompletionForHeading("Summary", in: structure) == nil)
     }
 
+    @Test("The page editor renders canonical chapter markers as pills and keeps mark times plain")
+    @MainActor
+    func pageEditorChapterMarkerSyntax() {
+        let source = """
+        00:00 Partner feedback
+        3:45 Short title
+        03:60 Not a chapter
+        [14:03:20] Mark moment
+        [03:45] Bracketed text
+        ## 08:24 Heading chapter
+        """
+        var boundMarkdown = source
+        let coordinator = MarkdownRichTextEditor.Coordinator(
+            text: Binding(get: { boundMarkdown }, set: { boundMarkdown = $0 }),
+            command: .constant(nil),
+            onTextChange: nil,
+            usesPageType: true
+        )
+        let textView = NSTextView(frame: .zero)
+        coordinator.apply(markdown: source, to: textView)
+
+        let lines = textView.string.components(separatedBy: "\n")
+        #expect(lines[0] == " ▶ 00:00 Partner feedback")
+        #expect(lines[1] == " ▶ 03:45 Short title")
+        #expect(lines[2] == "03:60 Not a chapter")
+        #expect(lines[3] == "[14:03:20] Mark moment")
+        #expect(lines[4] == "[03:45] Bracketed text")
+        #expect(lines[5] == " ▶ 08:24 Heading chapter")
+        #expect(coordinator.serializedMarkdown(from: textView) == """
+        00:00 Partner feedback
+        03:45 Short title
+        03:60 Not a chapter
+        [14:03:20] Mark moment
+        [03:45] Bracketed text
+        08:24 Heading chapter
+        """)
+        #expect(MeetingNotesStructure.parse(source).chapters.map(\.title) == [
+            "Partner feedback", "Short title", "Heading chapter",
+        ])
+        #expect(ContextRailModel.chapters(fromNotes: source).map(\.title) == [
+            "Partner feedback", "Short title", "Heading chapter",
+        ])
+    }
+
     @Test("Decision time links carry a Seek label and map their source time to the turn and player")
     func decisionTimeLinksSeek() {
         let structure = MeetingNotesStructure.parse(Self.approvedNotes)

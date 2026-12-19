@@ -1023,14 +1023,14 @@ final class Fixture {
     ## Friday rollout
     Start with the six design partners Riley confirmed. Keep the public release date open.
 
-    [08:24] Export fallback
+    08:24 Export fallback
     Keep both options in the File menu until migration is done. Make the new exporter the default.
 
     ## Before we send invites
     - [ ] Avery to add a sample file to the release note
     - [ ] Jordan to test import on a clean Mac
 
-    [20:36] Partner feedback
+    20:36 Partner feedback
     Ask for one real project from each team
     """
 
@@ -1038,7 +1038,7 @@ final class Fixture {
     ## Friday rollout
     Start with the six design partners Riley confirmed. Keep the public release date open.
 
-    [08:24] Export fallback
+    08:24 Export fallback
     Keep both options in the File menu until migration is done. Make the new exporter the default.
 
     ## Before we send invites
@@ -1046,7 +1046,7 @@ final class Fixture {
     - [ ] Jordan to test import on a clean Mac
     - [ ] Sam to book the 24 October review
 
-    [20:36] Partner feedback
+    20:36 Partner feedback
     Collect one real project from each team and compare both exports on 24 October.
     """
 

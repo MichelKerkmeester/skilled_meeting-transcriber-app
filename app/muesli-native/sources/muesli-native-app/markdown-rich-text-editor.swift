@@ -477,20 +477,23 @@ struct MarkdownRichTextEditor: NSViewRepresentable {
         }
 
         private func renderedLine(from markdown: String) -> NSAttributedString {
-            if usesPageType, let chapter = Self.pageChapterParts(in: markdown) {
+            if usesPageType, let chapter = ContextRailModel.chapter(inLine: markdown) {
                 let result = NSMutableAttributedString()
-                let token = " ▶ \(chapter.time) "
+                let timeLabel = chapter.timeLabel
+                let token = " ▶ \(timeLabel) "
                 let tokenAttributes: [NSAttributedString.Key: Any] = [
                     .font: AppFonts.font(size: MeetingPageMetrics.timeLinkFontSize * scale, weight: .medium),
                     .foregroundColor: MuesliTheme.pageBodyTextNSColor,
                     .backgroundColor: MuesliTheme.pageTokenBackgroundNSColor,
-                    .muesliMarkdownTimeToken: chapter.time,
+                    .muesliMarkdownTimeToken: timeLabel,
                     .paragraphStyle: paragraphStyle(spacing: MeetingPageMetrics.readingParagraphSpacing, lineHeightMultiple: 1.08)
                 ]
                 result.append(NSAttributedString(string: token, attributes: tokenAttributes))
                 let titleAttributes: [NSAttributedString.Key: Any] = [
                     .font: pageTokenTitleFont,
                     .foregroundColor: headingColor,
+                    // The pill title draws semibold by style, not as an inline strong span.
+                    .muesliMarkdownStrong: false,
                     .paragraphStyle: paragraphStyle(spacing: MeetingPageMetrics.readingParagraphSpacing, lineHeightMultiple: 1.08)
                 ]
                 result.append(NSAttributedString(string: chapter.title, attributes: titleAttributes))
@@ -581,17 +584,6 @@ struct MarkdownRichTextEditor: NSViewRepresentable {
                         || line.contains("`")
                         || line.contains("[")
                 }
-        }
-
-        private static func pageChapterParts(in line: String) -> (time: String, title: String)? {
-            guard line.hasPrefix("["), let close = line.firstIndex(of: "]") else { return nil }
-            let time = String(line[line.index(after: line.startIndex)..<close])
-            let parts = time.split(separator: ":", omittingEmptySubsequences: false)
-            guard parts.count == 2 || parts.count == 3,
-                  parts.allSatisfy({ !$0.isEmpty && $0.count <= 2 && $0.allSatisfy(\.isNumber) }) else { return nil }
-            let title = line[line.index(after: close)...].trimmingCharacters(in: .whitespaces)
-            guard !title.isEmpty else { return nil }
-            return (time, title)
         }
 
         private func parseLine(_ line: String) -> (displayText: String, attributes: [NSAttributedString.Key: Any]) {
@@ -815,7 +807,7 @@ struct MarkdownRichTextEditor: NSViewRepresentable {
                 let dropCount = raw.hasPrefix(renderedPrefix) ? (renderedPrefix as NSString).length : 0
                 let titleRange = NSRange(location: range.location + dropCount,
                                          length: max(0, range.length - dropCount))
-                return "[\(token)] " + markdownInline(from: storage, contentRange: titleRange)
+                return "\(token) " + markdownInline(from: storage, contentRange: titleRange)
             }
             let prefix: String
             let content: String
@@ -846,8 +838,8 @@ struct MarkdownRichTextEditor: NSViewRepresentable {
             storage.enumerateAttributes(in: contentRange) { attrs, range, _ in
                 let substring = (storage.string as NSString).substring(with: range)
                 let font = attrs[.font] as? NSFont ?? bodyFont
-                let isStrong = attrs[.muesliMarkdownStrong] as? Bool == true
-                    || (!isHeading && isBold(font))
+                let explicitStrong = attrs[.muesliMarkdownStrong] as? Bool
+                let isStrong = explicitStrong ?? (!isHeading && isBold(font))
                 let isEmphasized = attrs[.muesliMarkdownEmphasis] as? Bool == true
                 let isCode = attrs[.muesliMarkdownCode] as? Bool == true
 
