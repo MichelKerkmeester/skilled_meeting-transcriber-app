@@ -4,7 +4,17 @@
   "spec_folder": "system/010-app-fork-improvements/115-design-review-wave",
   "parent_id": "system/010-app-fork-improvements",
   "children_ids": [
-    "system/010-app-fork-improvements/115-design-review-wave/009-chat-window"
+    "system/010-app-fork-improvements/115-design-review-wave/009-chat-window",
+    "system/010-app-fork-improvements/115-design-review-wave/001-meeting-page",
+    "system/010-app-fork-improvements/115-design-review-wave/002-insights-bklit-charts",
+    "system/010-app-fork-improvements/115-design-review-wave/003-onboarding",
+    "system/010-app-fork-improvements/115-design-review-wave/004-library-pages",
+    "system/010-app-fork-improvements/115-design-review-wave/005-sheets-and-global-search",
+    "system/010-app-fork-improvements/115-design-review-wave/006-floating-surfaces",
+    "system/010-app-fork-improvements/115-design-review-wave/007-sidebar-empty-and-experimental",
+    "system/010-app-fork-improvements/115-design-review-wave/008-meetings-area",
+    "system/010-app-fork-improvements/115-design-review-wave/010-settings-shortcuts-models",
+    "system/010-app-fork-improvements/115-design-review-wave/011-component-library-and-search-highlight"
   ],
   "manual": {
     "depends_on": [],
@@ -39,6 +49,7 @@
     "key_files": [
       "spec.md",
       "specs/system/010-app-fork-improvements/112-merged-meetings-browser/scripts/done-check.sh",
+      "scripts/fork.sh",
       "specs/system/010-app-fork-improvements/115-design-review-wave/spec.md",
       "specs/system/010-app-fork-improvements/115-design-review-wave/description.json",
       "specs/system/010-app-fork-improvements/115-design-review-wave/graph-metadata.json",
@@ -60,6 +71,12 @@
         "name": "done-check.sh",
         "kind": "script",
         "path": "specs/system/010-app-fork-improvements/112-merged-meetings-browser/scripts/done-check.sh",
+        "source": "derived"
+      },
+      {
+        "name": "fork.sh",
+        "kind": "script",
+        "path": "scripts/fork.sh",
         "source": "derived"
       },
       {
@@ -137,16 +154,16 @@
     ],
     "causal_summary": "The operator reviewed 60 approved design boards on 2026-12-19 and marked every board Build",
     "created_at": "2026-12-19T06:45:26Z",
-    "last_save_at": "2026-12-19T06:48:56.066Z",
+    "last_save_at": "2026-12-19T07:30:48.481Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md"
     ],
-    "source_fingerprint": "sha256:ed139e651c6f4b5a2249a9b85c3549590456fe0e3baddd4cd7b64e37353b181c",
+    "source_fingerprint": "sha256:6e2918a7415ebc757d766f05ab9fdbc41e4da10420414b5949de34574e645f06",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "6906971bbd4f05c4cd4e426edf650322597a91834378529b84d24bd15ebfd790"
+      "spec.md": "ae363bc964b0a68c75a8538993705a9ac47e5b02b800595291faaf8e86c3c47d"
     },
     "last_active_child_id": null,
     "last_active_at": null
