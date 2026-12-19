@@ -50,7 +50,7 @@ _memory:
 | **Completed** | 2026-12-19 |
 | **Level** | 2 |
 | **Status** | Done: closed on 2026-12-19 in the design lane, manual checks in the running app and VoiceOver deferred to the operator |
-| **Code commit** | `CODE_SHA_PLACEHOLDER` |
+| **Code commit** | `b7a6e996dcda3001a3d3c2ea94ac240d7f11931d` |
 <!-- /ANCHOR:metadata -->
 
 ---
@@ -92,6 +92,12 @@ _memory:
 ### Review
 
 `scratch/mistral-review.md` records the component architecture, code style and comments review. P1 fixes moved welcome and model card chrome onto shared `MuesliCard`, removed a recursive accessory dispatch in `MuesliListRow`, restored the theme NSColor role in the window controller and made the shared access view scroll. No P0 or P1 finding remains open.
+
+### Review round 1 fixes
+
+- Restored the shared boxed focus ring on the Welcome name field by removing the ring suppression from `muesliField` (`app/muesli-native/sources/muesli-native-app/design-system/atoms/muesli-field-style.swift:111`) and moving the field sizing into `MuesliFieldStyle.SetupMetrics` at line 20.
+- Removed the page-local `OnboardingType`, `OnboardingLayout` and `OnboardingSetupMetrics` tables. The view reads `MuesliTheme` type, spacing, radius and glyph roles, the onboarding type roles and setup length roles are exported in `tokens.json` through `muesli-theme.swift:31` and `:104`, and shared components own their metrics (`MuesliFieldStyle.SetupMetrics`, `MuesliListMetrics.setupControlRowHeight` at `muesli-list-row.swift:46`, `MuesliListMetrics.setupRowHeight`, `MuesliSetupStepsLogic`, `MuesliActionBar.SetupMetrics` and `MuesliPaneHeaderSetupMetrics`).
+- The meeting setup card now composes `MuesliListRow` with the `setup` layout and its `trailing` slot (`onboarding-view.swift:1452`). `MuesliSetupSteps.Metrics` drops its two unread constants. The dead `shouldSchedulePermissionAdvance`, `canGoBack`, `completionButtonTitle(for:)` and unused onboarding metrics are deleted. The shortcut preview derives cap indices, key names and cap labels from `HotkeyConfig` (`onboarding-setup-state.swift:521` and `:539`), the modifier helpers live beside the recorder (`hotkey-shortcut-recorder.swift:87`) and the Finish label follows `OnboardingFlow.completionTab` (`onboarding-view.swift:2026`).
 <!-- /ANCHOR:what-built -->
 
 ---
@@ -99,11 +105,11 @@ _memory:
 <!-- ANCHOR:verification -->
 ## Verification Evidence
 
-- Build: `scratch/build.log` carries `head=89abfcf669364a9a6e74d642bcf7384a35dcd393`, the fork `ok` line with signature, `com.muesli.app`, no update feed, LocalVQE, fork settings, fork markers and Shortcuts metadata, and `build exit=0`.
-- Gates: `scratch/gate1.log` and `scratch/gate2.log` carry `head=89abfcf669364a9a6e74d642bcf7384a35dcd393` and both end with `gate exit=0`, `Test run with 3307 tests in 302 suites passed` in both runs, zero failures and the `OnboardingFlow`, `OnboardingProgress` and `OnboardingRedesign` suites passed.
-- Renders: `scratch/render.log` carries `head=89abfcf669364a9a6e74d642bcf7384a35dcd393`, `SCREENSHOT-RENDER wrote 14 pictures`, `render exit=0` and no recorded issue. `scratch/check-set.log` prints `pngs=274 linked=274 missing_links=0 unlinked=0`, `contact_sheet_images=274 contact_sheet_missing=0`, `blank=0` and `RESULT: PASS`. `scratch/board-check.md` records the six side-by-side Pass rows.
+- Build: `scratch/build.log` carries `head=b7a6e996dcda3001a3d3c2ea94ac240d7f11931d`, the fork `ok` line with signature, `com.muesli.app`, no update feed, LocalVQE, fork settings, fork markers and Shortcuts metadata, and `build exit=0`.
+- Gates: `scratch/gate1.log` and `scratch/gate2.log` carry `head=b7a6e996dcda3001a3d3c2ea94ac240d7f11931d` and both end with `gate exit=0`, `Test run with 3306 tests in 302 suites passed` in both runs, zero failures and the `OnboardingFlow`, `OnboardingProgress` and `OnboardingRedesign` suites passed.
+- Renders: `scratch/render.log` carries `head=b7a6e996dcda3001a3d3c2ea94ac240d7f11931d`, `SCREENSHOT-RENDER wrote 14 pictures`, `render exit=0` and no recorded issue. `scratch/check-set.log` prints `pngs=274 linked=274 missing_links=0 unlinked=0`, `contact_sheet_images=274 contact_sheet_missing=0`, `blank=0` and `RESULT: PASS`. `scratch/board-check.md` records the six side-by-side Pass rows.
 - Checkers: `scratch/checkers.log` records catalog entries=280 anchors=1123 violations=1 (known agent-terminal row), playbook scenarios=280 entries=280 violations=0, convention violations=0 and README images `RESULT: PASS`.
-- Board ledger: `specs/system/010-app-fork-improvements/115-design-review-wave/board-ledger.json` holds the six complete `003-onboarding` rows for Welcome, Model, Shortcut, Access, Try and Done with source and render SHA-256 hashes, 800 by 560 viewport, and code SHA `89abfcf669364a9a6e74d642bcf7384a35dcd393`.
+- Board ledger: `specs/system/010-app-fork-improvements/115-design-review-wave/board-ledger.json` holds the six complete `003-onboarding` rows for Welcome, Model, Shortcut, Access, Try and Done with source and render SHA-256 hashes, 800 by 560 viewport, and code SHA `b7a6e996dcda3001a3d3c2ea94ac240d7f11931d`.
 - Done-check and validation: `scratch/done-check.log` reports OK for all automated legs with only the operator Manual and VoiceOver rows open. The strict validator log prints `RESULT: PASSED`.
 <!-- /ANCHOR:verification -->
 
@@ -124,7 +130,7 @@ _memory:
 <!-- ANCHOR:how-delivered -->
 ## How It Was Delivered
 
-The implementation landed on branch `bd-003` from design base `c15b6179ad05baff023bf8b5a7064246c2f98e87` in code commit `89abfcf669364a9a6e74d642bcf7384a35dcd393`. Renders, board ledger rows and packet records landed in follow-up commits with the same child Spec trailer. The fork build ran with the dedicated bd-003 cache, the render and both gate runs used the recovery app cache, and the lane never pushed or installed.
+The implementation landed on branch `bd-003` from design base `c15b6179ad05baff023bf8b5a7064246c2f98e87` in code commit `b7a6e996dcda3001a3d3c2ea94ac240d7f11931d`, after review round 1 fixed the focus ring, metric tokens, shared meeting row and dead helpers. Renders, board ledger rows and packet records landed in follow-up commits with the same child Spec trailer. The fork build ran with the dedicated bd-003 cache, the render and both gate runs used the recovery app cache, and the lane never pushed or installed.
 <!-- /ANCHOR:how-delivered -->
 
 ---
