@@ -150,7 +150,8 @@ enum NotesInlineParser {
         while index < limit {
             let unit = source.character(at: index)
 
-            if unit == 92 { // backslash
+            // Backslash escapes and hard breaks stay unmodeled so their slice is never rewritten.
+            if unit == 92 {
                 if index + 1 < limit {
                     let next = source.character(at: index + 1)
                     if next == 10 || next == 13 || isASCIIPunctuation(next) {
@@ -164,7 +165,8 @@ enum NotesInlineParser {
                 continue
             }
 
-            if unit == 33, index + 1 < limit, source.character(at: index + 1) == 91 { // ![
+            // An image is unmodeled inline syntax and keeps its source slice.
+            if unit == 33, index + 1 < limit, source.character(at: index + 1) == 91 {
                 if let end = imageEnd(source, from: index, limit: limit) {
                     content.containsUnmodeledSyntax = true
                     buffer += source.substring(with: NSRange(location: index, length: end - index))
@@ -173,7 +175,8 @@ enum NotesInlineParser {
                 }
             }
 
-            if unit == 60 { // <
+            // Angle bracket tokens cover anchors, underline, color and raw tags.
+            if unit == 60 {
                 if hasPrefix("<a id=\"", in: source, at: index, limit: limit),
                    let close = find("\"></a>", in: source, from: index + 7, limit: limit),
                    close.location > index + 7 {
@@ -216,7 +219,8 @@ enum NotesInlineParser {
                 continue
             }
 
-            if unit == 96 { // backtick
+            // Inline code content stays literal between single backticks.
+            if unit == 96 {
                 if let close = find("`", in: source, from: index + 1, limit: limit), close.location > index + 1 {
                     flush()
                     let inner = NSRange(location: index + 1, length: close.location - (index + 1))
@@ -229,7 +233,8 @@ enum NotesInlineParser {
                 }
             }
 
-            if unit == 42, index + 2 < limit, hasPrefix("***", in: source, at: index, limit: limit) { // ***
+            // Combined bold and italic uses the triple star delimiter.
+            if unit == 42, index + 2 < limit, hasPrefix("***", in: source, at: index, limit: limit) {
                 if let close = find("***", in: source, from: index + 3, limit: limit), close.location > index + 3 {
                     flush()
                     let inner = NSRange(location: index + 3, length: close.location - (index + 3))
@@ -241,7 +246,8 @@ enum NotesInlineParser {
                 }
             }
 
-            if unit == 42, index + 1 < limit, source.character(at: index + 1) == 42 { // **
+            // Strong emphasis wraps its inner range recursively.
+            if unit == 42, index + 1 < limit, source.character(at: index + 1) == 42 {
                 if let close = find("**", in: source, from: index + 2, limit: limit),
                    close.location > index + 2,
                    !isWhitespace(source.character(at: index + 2)),
@@ -256,7 +262,8 @@ enum NotesInlineParser {
                 }
             }
 
-            if unit == 126, index + 1 < limit, source.character(at: index + 1) == 126 { // ~~
+            // Strikethrough uses a double tilde pair.
+            if unit == 126, index + 1 < limit, source.character(at: index + 1) == 126 {
                 if let close = find("~~", in: source, from: index + 2, limit: limit),
                    close.location > index + 2,
                    !isWhitespace(source.character(at: index + 2)),
@@ -271,7 +278,8 @@ enum NotesInlineParser {
                 }
             }
 
-            if unit == 42 { // *
+            // Emphasis uses a single star pair with no space inside the delimiters.
+            if unit == 42 {
                 if let close = find("*", in: source, from: index + 1, limit: limit),
                    close.location > index + 1,
                    !isWhitespace(source.character(at: index + 1)),
@@ -286,10 +294,11 @@ enum NotesInlineParser {
                 }
             }
 
-            if unit == 91 { // [
+            // A link label parses recursively while the destination stays raw text.
+            if unit == 91 {
                 if let closeBracket = find("]", in: source, from: index + 1, limit: limit),
                    closeBracket.location + 1 < limit,
-                   source.character(at: closeBracket.location + 1) == 40, // (
+                   source.character(at: closeBracket.location + 1) == 40,
                    let closeParen = find(")", in: source, from: closeBracket.location + 2, limit: limit) {
                     let destination = source.substring(
                         with: NSRange(location: closeBracket.location + 2, length: closeParen.location - (closeBracket.location + 2))
