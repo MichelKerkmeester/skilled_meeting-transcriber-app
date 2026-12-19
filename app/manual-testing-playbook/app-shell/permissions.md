@@ -1,10 +1,10 @@
 ---
-title: "MUE-214 -- Permissions settings"
-description: "This scenario checks Permissions settings for MUE-214: the Permissions section lists each system permission with Granted or a Grant button, opens its own System Settings pane from the arrow beside it and offers a restart."
+title: "MUE-212 -- Permissions settings"
+description: "This scenario checks Permissions settings for MUE-212: the Permissions section lists each system permission with Granted or a Grant button, opens its own System Settings pane from the arrow beside it and offers a restart."
 version: 1.0.0.0
 ---
 
-# MUE-214 -- Permissions settings
+# MUE-212 -- Permissions settings
 
 ---
 
@@ -23,7 +23,7 @@ Preconditions:
 - At least one listed permission is still missing for muesli, so that one row shows a **Grant** button. **Screen Recording** is a usual one.
 - Note the state of each row before step 4, so that the run changes nothing.
 
-- Feature ID: MUE-214
+- Feature ID: MUE-212
 - Feature Name: Permissions settings
 - Scenario Objective: Each permission row reports its state, the arrow beside a row opens that permission pane in System Settings and the restart row offers a choice.
 - Exact Prompt: `I want to check which permissions muesli has and open the right System Settings pane for one that is missing.`
@@ -85,6 +85,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: App shell
-- Playbook ID: MUE-214
+- Playbook ID: MUE-212
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `app-shell/permissions.md`

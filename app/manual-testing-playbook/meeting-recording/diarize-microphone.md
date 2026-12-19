@@ -1,10 +1,10 @@
 ---
-title: "MUE-048 -- Identify in-room speakers"
-description: "This scenario checks Identify in-room speakers for MUE-048: with the option on, the microphone lines of an in-room meeting carry a label for each local speaker."
+title: "MUE-047 -- Identify in-room speakers"
+description: "This scenario checks Identify in-room speakers for MUE-047: with the option on, the microphone lines of an in-room meeting carry a label for each local speaker."
 version: 1.0.0.0
 ---
 
-# MUE-048 -- Identify in-room speakers
+# MUE-047 -- Identify in-room speakers
 
 ---
 
@@ -26,7 +26,7 @@ Preconditions:
 - **Identify in-room speakers** is off in Settings.
 - No meeting is recording.
 
-- Feature ID: MUE-048
+- Feature ID: MUE-047
 - Feature Name: Identify in-room speakers
 - Scenario Objective: A meeting with two in-room voices splits the microphone lines into **Local speaker 1** and **Local speaker 2**.
 - Exact Prompt: `I want my in-person meeting to show which of the two people in the room said each line.`
@@ -85,6 +85,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Meeting recording
-- Playbook ID: MUE-048
+- Playbook ID: MUE-047
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `meeting-recording/diarize-microphone.md`

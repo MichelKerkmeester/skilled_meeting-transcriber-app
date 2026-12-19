@@ -1,10 +1,10 @@
 ---
-title: "MUE-254 -- Undo a speaker review batch"
-description: "This scenario checks Undo a speaker review batch for MUE-254: the dry run lists what the undo removes, the undo removes the batch with its rows and the meeting is offered to the next review again"
+title: "MUE-252 -- Undo a speaker review batch"
+description: "This scenario checks Undo a speaker review batch for MUE-252: the dry run lists what the undo removes, the undo removes the batch with its rows and the meeting is offered to the next review again"
 version: 1.0.0.0
 ---
 
-# MUE-254 -- Undo a speaker review batch
+# MUE-252 -- Undo a speaker review batch
 
 ---
 
@@ -23,10 +23,10 @@ Preconditions:
 - In one Terminal window, `S` holds the path of that lane folder and `D` the path of its library file. Type `S=`, drag the lane folder from Finder into the window and press Return. Type `D=`, drag the library file of that folder, the file whose name ends in `.db` and that is not a backup, and press Return. Every `muesli-cli` step carries `--db-path "$D" --support-dir "$S"`, and no step runs without them.
 - `muesli-cli speakers --help` lists `people`, `show`, `assign` and `review`, so the installed tool has the speaker commands.
 - Each write runs first with `--dry-run`, and the real write follows only when the dry run printed what this scenario expects.
-- In the lane, one review batch exists whose suggestions nobody decided: [MUE-249](speakers-review-run.md) up to its step 4 makes one. `muesli-cli speakers review list --db-path "$D" --support-dir "$S"` then lists it first.
+- In the lane, one review batch exists whose suggestions nobody decided: [MUE-247](speakers-review-run.md) up to its step 4 makes one. `muesli-cli speakers review list --db-path "$D" --support-dir "$S"` then lists it first.
 - No meeting records and no model download runs in the lane.
 
-- Feature ID: MUE-254
+- Feature ID: MUE-252
 - Feature Name: Undo a speaker review batch
 - Scenario Objective: The dry run lists the rows it would remove and writes nothing, the undo removes the batch, the list no longer shows it and the next review counts the meeting again.
 - Exact Prompt: `I want to take back one speaker review completely.`
@@ -64,7 +64,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ### Failure Triage
 
 1. Run step 1 again. If `supportDirectory` does not end with the lane name, `S` and `D` point at the wrong folder: set them again before any other step.
-2. If step 7 counts 0 meetings, check that no other run left a voice sample on that meeting, then run [MUE-249](speakers-review-run.md) again.
+2. If step 7 counts 0 meetings, check that no other run left a voice sample on that meeting, then run [MUE-247](speakers-review-run.md) again.
 
 ---
 
@@ -72,7 +72,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
 - Skip: record `SKIP` when a precondition is missing and name that blocker, for example no review batch could be made in the lane.
-- Undo: This undo has no undo. Make a new batch with [MUE-249](speakers-review-run.md) if you need one, and delete the fixture meetings in the lane when your run is over.
+- Undo: This undo has no undo. Make a new batch with [MUE-247](speakers-review-run.md) if you need one, and delete the fixture meetings in the lane when your run is over.
 
 ---
 
@@ -88,6 +88,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Command line
-- Playbook ID: MUE-254
+- Playbook ID: MUE-252
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `command-line/speakers-review-undo.md`

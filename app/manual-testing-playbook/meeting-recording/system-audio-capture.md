@@ -1,10 +1,10 @@
 ---
-title: "MUE-039 -- System audio capture"
-description: "This scenario checks System audio capture for MUE-039: sound played by another app reaches the meeting as system audio."
+title: "MUE-038 -- System audio capture"
+description: "This scenario checks System audio capture for MUE-038: sound played by another app reaches the meeting as system audio."
 version: 1.0.0.0
 ---
 
-# MUE-039 -- System audio capture
+# MUE-038 -- System audio capture
 
 ---
 
@@ -26,7 +26,7 @@ Preconditions:
 - The fixture audio file holds Part B of the fixture script.
 - The fixture script is open and ready to read aloud.
 
-- Feature ID: MUE-039
+- Feature ID: MUE-038
 - Feature Name: System audio capture
 - Scenario Objective: A meeting that records a played file and a live voice saves a transcript with words from both sources.
 - Exact Prompt: `I want a meeting to capture the sound another app plays as well as my own microphone.`
@@ -84,6 +84,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Meeting recording
-- Playbook ID: MUE-039
+- Playbook ID: MUE-038
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `meeting-recording/system-audio-capture.md`

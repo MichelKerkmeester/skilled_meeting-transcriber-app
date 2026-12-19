@@ -1,10 +1,10 @@
 ---
-title: "MUE-230 -- Voice memory"
-description: "This scenario checks Voice memory for MUE-230: the Remember voices switch keeps one voice sample per speaker of an imported meeting and a second import of the same file adds none while the switch is off."
+title: "MUE-228 -- Voice memory"
+description: "This scenario checks Voice memory for MUE-228: the Remember voices switch keeps one voice sample per speaker of an imported meeting and a second import of the same file adds none while the switch is off."
 version: 1.0.0.0
 ---
 
-# MUE-230 -- Voice memory
+# MUE-228 -- Voice memory
 
 ---
 
@@ -27,7 +27,7 @@ Preconditions:
 - Neither person holds a voice sample. If one does, open the person on **People** and right-click each sample row, choose **Delete sample…** and confirm **Delete sample**.
 - No meeting is recording and no model download is running.
 
-- Feature ID: MUE-230
+- Feature ID: MUE-228
 - Feature Name: Voice memory
 - Scenario Objective: The first imported meeting keeps one voice sample for each named speaker and a second import of the same file with the switch off adds no sample.
 - Exact Prompt: `I want muesli to remember the voices of my meetings so it can recognize the people who spoke later.`
@@ -96,6 +96,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Meeting recording
-- Playbook ID: MUE-230
+- Playbook ID: MUE-228
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `meeting-recording/voice-memory.md`

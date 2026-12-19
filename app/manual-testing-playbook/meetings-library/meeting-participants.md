@@ -1,10 +1,10 @@
 ---
-title: "MUE-086 -- Meeting participants"
-description: "This scenario checks Meeting participants for MUE-086: a name typed into the people popover shows under the meeting title and can be taken off again."
+title: "MUE-085 -- Meeting participants"
+description: "This scenario checks Meeting participants for MUE-085: a name typed into the people popover shows under the meeting title and can be taken off again."
 version: 1.0.0.0
 ---
 
-# MUE-086 -- Meeting participants
+# MUE-085 -- Meeting participants
 
 ---
 
@@ -23,7 +23,7 @@ Preconditions:
 - The fixture recording is in the library with the title `Lantern Orchard check-in` and it is finished. Record the fixture script through the app if no such recording is there yet and set that title on the meeting.
 - No person is attached to that meeting.
 
-- Feature ID: MUE-086
+- Feature ID: MUE-085
 - Feature Name: Meeting participants
 - Scenario Objective: A typed name shows in the gray line under the title and in the people list. Removing it then restores the empty wording.
 - Exact Prompt: `I want to add a colleague's name to a meeting and then take it off again.`
@@ -85,6 +85,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Meetings library
-- Playbook ID: MUE-086
+- Playbook ID: MUE-085
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `meetings-library/meeting-participants.md`

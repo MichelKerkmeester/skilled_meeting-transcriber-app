@@ -1,10 +1,10 @@
 ---
-title: "MUE-125 -- Custom word matching"
-description: "This scenario checks Custom word matching for MUE-125: two dictionary entries rewrite the words of a meeting transcript"
+title: "MUE-123 -- Custom word matching"
+description: "This scenario checks Custom word matching for MUE-123: two dictionary entries rewrite the words of a meeting transcript"
 version: 1.0.0.0
 ---
 
-# MUE-125 -- Custom word matching
+# MUE-123 -- Custom word matching
 
 ---
 
@@ -24,7 +24,7 @@ Preconditions:
 - The **Microphone** and **System Audio** rows under **Settings** and **General** show that access is granted.
 - No word in the dictionary is spelled `lantern` and no word is spelled `south path`.
 
-- Feature ID: MUE-125
+- Feature ID: MUE-123
 - Feature Name: Custom word matching
 - Scenario Objective: The finished transcript of a meeting recorded with these two entries reads `lantern frame` and `south walk` where the audio said the lanterns and the south path.
 - Exact Prompt: `I want my dictionary to fix the same words every time I record a meeting.`
@@ -85,6 +85,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Dictionary
-- Playbook ID: MUE-125
+- Playbook ID: MUE-123
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `dictionary/word-matching.md`

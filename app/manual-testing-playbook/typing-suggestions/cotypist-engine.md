@@ -1,10 +1,10 @@
 ---
-title: "MUE-162 -- Suggestion model"
-description: "This scenario checks Suggestion model for MUE-162: the model chosen in the list becomes the active one in the list and in Settings while suggestions keep coming."
+title: "MUE-160 -- Suggestion model"
+description: "This scenario checks Suggestion model for MUE-160: the model chosen in the list becomes the active one in the list and in Settings while suggestions keep coming."
 version: 1.0.0.0
 ---
 
-# MUE-162 -- Suggestion model
+# MUE-160 -- Suggestion model
 
 ---
 
@@ -25,7 +25,7 @@ Preconditions:
 - TextEdit is open with an empty document.
 - The **Privacy** switch in the gray line of **Meetings** is off.
 
-- Feature ID: MUE-162
+- Feature ID: MUE-160
 - Feature Name: Suggestion model
 - Scenario Objective: Choosing the second downloaded model moves the active state in the model list and in Settings and suggestions still arrive.
 - Exact Prompt: `I want to try the other typeahead model and check that the app still suggests words with it.`
@@ -88,6 +88,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Typing suggestions
-- Playbook ID: MUE-162
+- Playbook ID: MUE-160
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `typing-suggestions/cotypist-engine.md`

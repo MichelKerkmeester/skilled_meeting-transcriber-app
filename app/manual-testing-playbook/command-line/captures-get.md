@@ -1,10 +1,10 @@
 ---
-title: "MUE-197 -- Get a Vidshot capture"
-description: "This scenario checks Get a Vidshot capture for MUE-197: the saved summary, the artifact paths that exist and the recorded failures come back for one capture and the manifest appears only when it is asked for."
+title: "MUE-195 -- Get a Vidshot capture"
+description: "This scenario checks Get a Vidshot capture for MUE-195: the saved summary, the artifact paths that exist and the recorded failures come back for one capture and the manifest appears only when it is asked for."
 version: 1.0.0.0
 ---
 
-# MUE-197 -- Get a Vidshot capture
+# MUE-195 -- Get a Vidshot capture
 
 ---
 
@@ -25,7 +25,7 @@ Preconditions:
 - Muesli holds the Screen Recording, Microphone, Accessibility and Input Monitoring permissions.
 - A TextEdit window with an empty document is open behind Muesli.
 
-- Feature ID: MUE-197
+- Feature ID: MUE-195
 - Feature Name: Get a Vidshot capture
 - Scenario Objective: One saved capture is read twice, once without the manifest and once with it. Both payloads carry the saved summary and the available paths.
 - Exact Prompt: `I want to read back the summary and the saved file paths of one Vidshot capture from the command line.`
@@ -85,6 +85,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Command line
-- Playbook ID: MUE-197
+- Playbook ID: MUE-195
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `command-line/captures-get.md`

@@ -1,10 +1,10 @@
 ---
-title: "MUE-187 -- List meetings"
-description: "This scenario checks List meetings for MUE-187: the command prints recent meetings newest first with the id and fields the other meeting commands need."
+title: "MUE-185 -- List meetings"
+description: "This scenario checks List meetings for MUE-185: the command prints recent meetings newest first with the id and fields the other meeting commands need."
 version: 1.0.0.0
 ---
 
-# MUE-187 -- List meetings
+# MUE-185 -- List meetings
 
 ---
 
@@ -26,7 +26,7 @@ Preconditions:
 - A fixture recording is in the library. Make one by reading the fixture script through Muesli, or use an earlier fixture recording.
 - The fixture recording is fully transcribed and the newest meeting.
 
-- Feature ID: MUE-187
+- Feature ID: MUE-185
 - Feature Name: List meetings
 - Scenario Objective: The list shows the fixture meeting first with a numeric id and a word count above zero, while `--limit 1` returns only that row and `--limit 0` is refused.
 - Exact Prompt: `I want to find the number of my latest meeting so I can read its details.`
@@ -82,6 +82,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Command line
-- Playbook ID: MUE-187
+- Playbook ID: MUE-185
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `command-line/meetings-list.md`

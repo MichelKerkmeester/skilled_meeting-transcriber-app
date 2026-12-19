@@ -1,10 +1,10 @@
 ---
-title: "MUE-052 -- Chunk cut waits for the speech end"
-description: "This scenario checks Chunk cut waits for the speech end for MUE-052: a live transcript line ends where the speech ends rather than at the maximum audio chunk length."
+title: "MUE-051 -- Chunk cut waits for the speech end"
+description: "This scenario checks Chunk cut waits for the speech end for MUE-051: a live transcript line ends where the speech ends rather than at the maximum audio chunk length."
 version: 1.0.0.0
 ---
 
-# MUE-052 -- Chunk cut waits for the speech end
+# MUE-051 -- Chunk cut waits for the speech end
 
 ---
 
@@ -25,7 +25,7 @@ Preconditions:
 - The fixture script is in front of you, so you can read without a pause.
 - No meeting is recording.
 
-- Feature ID: MUE-052
+- Feature ID: MUE-051
 - Feature Name: Chunk cut waits for the speech end
 - Scenario Objective: A reading that lasts longer than five seconds without a pause stays in one **You** line that ends when the reading ends.
 - Exact Prompt: `I want my live transcript to break at my pauses, not in the middle of a sentence.`
@@ -82,6 +82,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Meeting recording
-- Playbook ID: MUE-052
+- Playbook ID: MUE-051
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `meeting-recording/forced-chunk-rotation.md`

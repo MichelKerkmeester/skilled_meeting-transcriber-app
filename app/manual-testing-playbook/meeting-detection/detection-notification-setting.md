@@ -1,10 +1,10 @@
 ---
-title: "MUE-065 -- Detected meeting notifications"
-description: "This scenario checks Detected meeting notifications for MUE-065: the switch turns the detected meeting card off and hides the muted app list."
+title: "MUE-064 -- Detected meeting notifications"
+description: "This scenario checks Detected meeting notifications for MUE-064: the switch turns the detected meeting card off and hides the muted app list."
 version: 1.0.0.0
 ---
 
-# MUE-065 -- Detected meeting notifications
+# MUE-064 -- Detected meeting notifications
 
 ---
 
@@ -26,7 +26,7 @@ Preconditions:
 - No card is on screen when you start.
 - No calendar event starts within the next five minutes.
 
-- Feature ID: MUE-065
+- Feature ID: MUE-064
 - Feature Name: Detected meeting notifications
 - Scenario Objective: The switch hides the muted app list and stops the card while it is off and restores both when it is switched on again.
 - Exact Prompt: `I want to turn the detected meeting card off for a while and back on when I need it.`
@@ -88,6 +88,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Meeting detection
-- Playbook ID: MUE-065
+- Playbook ID: MUE-064
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `meeting-detection/detection-notification-setting.md`

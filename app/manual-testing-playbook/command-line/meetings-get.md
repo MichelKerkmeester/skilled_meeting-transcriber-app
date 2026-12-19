@@ -1,10 +1,10 @@
 ---
-title: "MUE-188 -- Get a meeting"
-description: "This scenario checks Get a meeting for MUE-188: the command returns one meeting with the raw transcript and the applied template fields."
+title: "MUE-186 -- Get a meeting"
+description: "This scenario checks Get a meeting for MUE-186: the command returns one meeting with the raw transcript and the applied template fields."
 version: 1.0.0.0
 ---
 
-# MUE-188 -- Get a meeting
+# MUE-186 -- Get a meeting
 
 ---
 
@@ -26,7 +26,7 @@ Preconditions:
 - A fixture recording is in the library. Make one by reading the fixture script through Muesli, or use an earlier fixture recording.
 - The fixture recording is fully transcribed and the newest meeting.
 
-- Feature ID: MUE-188
+- Feature ID: MUE-186
 - Feature Name: Get a meeting
 - Scenario Objective: The detail payload matches the newest meeting and holds a transcript with the fixture words, while an unknown id returns a not-found error that points at the list command.
 - Exact Prompt: `I want to read the full transcript of my latest meeting from the terminal.`
@@ -82,6 +82,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Command line
-- Playbook ID: MUE-188
+- Playbook ID: MUE-186
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `command-line/meetings-get.md`

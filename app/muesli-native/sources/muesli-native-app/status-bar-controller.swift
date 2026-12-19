@@ -303,29 +303,6 @@ final class StatusBarController: NSObject {
                 }
             }, kind: .radio))
         }
-        if hostedVisibility.shows(.openRouter) {
-            controller.loadOpenRouterModels(.transcription)
-            let presets = OpenRouterModelSelection.presetsIncludingConfiguredModel(
-                controller.appState.openRouterTranscriptionModels,
-                configuredModel: controller.config.openRouterDictationModel
-            ).sorted { $0.label.localizedCaseInsensitiveCompare($1.label) == .orderedAscending }
-            let rows: [MuesliAction]
-            if presets.isEmpty {
-                rows = [MuesliAction(id: "dictation-openrouter-empty", title: "Choose a model in Settings…",
-                                     symbol: "cloud", isEnabled: false)]
-            } else {
-                rows = presets.map { preset in
-                    let isSelected = controller.selectedDictationProvider == .openRouter
-                        && controller.config.openRouterDictationModel == preset.id
-                    return MuesliAction(id: "dictation-openrouter-\(preset.id)", title: preset.label, symbol: "cloud",
-                                        mark: isSelected ? .on : .off) { [weak self] in
-                        self?.performMenuItem(#selector(MuesliController.selectOpenRouterDictationModelFromMenu(_:)),
-                                              represented: preset.id)
-                    }
-                }
-            }
-            sections.append(MuesliActionSection(id: "dictation-openrouter", title: "OpenRouter", actions: rows, kind: .radio))
-        }
         sections.append(MuesliActionSection(id: "dictation-configure", actions: [
             MuesliAction(id: "dictation-configure-row", title: "Configure in Settings…", symbol: "gearshape") { [weak self] in
                 self?.performMenuItem(#selector(MuesliController.openSettingsTab))

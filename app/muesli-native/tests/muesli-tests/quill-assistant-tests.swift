@@ -187,27 +187,26 @@ struct QuillAssistantTests {
                 "name": "replace_selection", "arguments": args]
             let payload: [String: Any] = ["status": "completed", "output": [item]]
             let data = try JSONSerialization.data(withJSONObject: payload)
-            for provider in [MeetingSummaryBackendOption.openAI, .openRouter] {
-                var config = AppConfig()
-                config.meetingSummaryBackend = provider.backend
-                config[keyPath: provider.modelKeyPath] = provider == .openRouter ? "openai/gpt-5.4" : "gpt-5.4"
-                let client = MeetingTextGenerationClient(credentialResolver: { _ in "synthetic" }, load: { wire in
-                    (data, HTTPURLResponse(url: wire.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!)
-                })
-                var wire = MeetingNativeToolRequest(base: .init(system: "test", user: "test", config: config),
-                    inputItems: Data("[]".utf8), tools: Data("[]".utf8), allowTools: true)
-                #expect(wire.maximumArgumentBytes == 16_384)
-                await #expect(throws: MeetingNativeToolTransportError.self) { try await client.generateNative(wire) }
-                wire.maximumArgumentBytes = QuillAssistantRequest.maximumArgumentBytes
-                let response = try await client.generateNative(wire)
-                let call = try #require(response.calls.first)
-                #expect(try request(selection: "Old").decode(name: call.name, arguments: call.arguments) == .replace(text))
-            }
-            var stream = MeetingNativeResponseAccumulator(maximumArgumentBytes: QuillAssistantRequest.maximumArgumentBytes)
-            _ = try stream.apply(["type": "response.output_item.done", "output_index": 0, "item": item])
-            let response = try #require(try stream.apply(["type": "response.completed", "response": ["status": "completed"]]))
+            let provider = MeetingSummaryBackendOption.openAI
+            var config = AppConfig()
+            config.meetingSummaryBackend = provider.backend
+            config[keyPath: provider.modelKeyPath] = "gpt-5.4"
+            let client = MeetingTextGenerationClient(credentialResolver: { _ in "synthetic" }, load: { wire in
+                (data, HTTPURLResponse(url: wire.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!)
+            })
+            var wire = MeetingNativeToolRequest(base: .init(system: "test", user: "test", config: config),
+                inputItems: Data("[]".utf8), tools: Data("[]".utf8), allowTools: true)
+            #expect(wire.maximumArgumentBytes == 16_384)
+            await #expect(throws: MeetingNativeToolTransportError.self) { try await client.generateNative(wire) }
+            wire.maximumArgumentBytes = QuillAssistantRequest.maximumArgumentBytes
+            let response = try await client.generateNative(wire)
             let call = try #require(response.calls.first)
             #expect(try request(selection: "Old").decode(name: call.name, arguments: call.arguments) == .replace(text))
+            var stream = MeetingNativeResponseAccumulator(maximumArgumentBytes: QuillAssistantRequest.maximumArgumentBytes)
+            _ = try stream.apply(["type": "response.output_item.done", "output_index": 0, "item": item])
+            let streamed = try #require(try stream.apply(["type": "response.completed", "response": ["status": "completed"]]))
+            let streamedCall = try #require(streamed.calls.first)
+            #expect(try request(selection: "Old").decode(name: streamedCall.name, arguments: streamedCall.arguments) == .replace(text))
         }
     }
 

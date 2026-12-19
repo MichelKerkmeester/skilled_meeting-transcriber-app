@@ -1,10 +1,10 @@
 ---
-title: "MUE-276 -- Item context menu"
-description: "This scenario checks the anchored item context menu for MUE-276: right-click, Control-click and Shift-F10 open one item's actions below it, the menu flips above near the bottom, and outside click, Escape, scroll, resize and window resign close it and return focus."
+title: "MUE-274 -- Item context menu"
+description: "This scenario checks the anchored item context menu for MUE-274: right-click, Control-click and Shift-F10 open one item's actions below it, the menu flips above near the bottom, and outside click, Escape, scroll, resize and window resign close it and return focus."
 version: 1.0.0.0
 ---
 
-# MUE-276 -- Item context menu
+# MUE-274 -- Item context menu
 
 ---
 
@@ -23,7 +23,7 @@ Preconditions:
 - The fixture meetings are present and the Meetings list shows at least three rows.
 - Note the selected page so Undo can return to it.
 
-- Feature ID: MUE-276
+- Feature ID: MUE-274
 - Feature Name: Item context menu
 - Scenario Objective: A right click, Control-click or Shift-F10 on an item opens one anchored action panel with only that item's actions, it flips and clamps inside the window, closes on the named triggers, ignores a disabled row and is reachable with VoiceOver.
 - Exact Prompt: `I want to right-click a meeting and see its own actions in the action panel below it, not the menu bar or the whole page.`
@@ -92,6 +92,6 @@ The verdict and one line of reason. Copy no meeting title, note text, name or ke
 ## 5. SOURCE METADATA
 
 - Group: App shell
-- Playbook ID: MUE-276
+- Playbook ID: MUE-274
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `app-shell/item-context-menu.md`

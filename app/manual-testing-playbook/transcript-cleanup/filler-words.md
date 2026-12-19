@@ -1,10 +1,10 @@
 ---
-title: "MUE-134 -- Filler word removal"
-description: "This scenario checks Filler word removal for MUE-134: spoken fillers are removed from dictated text before it is inserted."
+title: "MUE-132 -- Filler word removal"
+description: "This scenario checks Filler word removal for MUE-132: spoken fillers are removed from dictated text before it is inserted."
 version: 1.0.0.0
 ---
 
-# MUE-134 -- Filler word removal
+# MUE-132 -- Filler word removal
 
 ---
 
@@ -25,7 +25,7 @@ Preconditions:
 - The words you dictate come from the fixture script.
 - You know your dictation shortcut. The **Dictation** section of **Shortcuts** shows **Hold to record, release to transcribe**.
 
-- Feature ID: MUE-134
+- Feature ID: MUE-132
 - Feature Name: Filler word removal
 - Scenario Objective: A dictated sentence with spoken fillers is inserted without `uh`, `um` or `hmm` and with a capital first letter.
 - Exact Prompt: `I want to dictate a sentence with filler sounds and see them disappear from the text.`
@@ -81,6 +81,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Transcript cleanup
-- Playbook ID: MUE-134
+- Playbook ID: MUE-132
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `transcript-cleanup/filler-words.md`

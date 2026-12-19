@@ -1,10 +1,10 @@
 ---
-title: "MUE-224 -- Local storage usage"
-description: "This scenario checks Local storage usage for MUE-224: the Local storage section of Settings measures the app data and the downloaded models and gives each category its own row"
+title: "MUE-222 -- Local storage usage"
+description: "This scenario checks Local storage usage for MUE-222: the Local storage section of Settings measures the app data and the downloaded models and gives each category its own row"
 version: 1.0.0.0
 ---
 
-# MUE-224 -- Local storage usage
+# MUE-222 -- Local storage usage
 
 ---
 
@@ -22,7 +22,7 @@ Preconditions:
 - Muesli is installed and its dashboard window is open.
 - At least one local model is downloaded from the Models page.
 
-- Feature ID: MUE-224
+- Feature ID: MUE-222
 - Feature Name: Local storage usage
 - Scenario Objective: The Local storage section shows a total size, one row per category and a named list of the downloaded models.
 - Exact Prompt: `I want to see how much disk space muesli and its downloaded models use.`
@@ -82,6 +82,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: App shell
-- Playbook ID: MUE-224
+- Playbook ID: MUE-222
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `app-shell/storage-usage.md`

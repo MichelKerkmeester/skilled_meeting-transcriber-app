@@ -1,10 +1,10 @@
 ---
-title: "MUE-247 -- Accept a speaker suggestion"
-description: "This scenario checks Accept a speaker suggestion for MUE-247: the waiting suggestion on one label becomes a locked user name and a second accept changes nothing"
+title: "MUE-245 -- Accept a speaker suggestion"
+description: "This scenario checks Accept a speaker suggestion for MUE-245: the waiting suggestion on one label becomes a locked user name and a second accept changes nothing"
 version: 1.0.0.0
 ---
 
-# MUE-247 -- Accept a speaker suggestion
+# MUE-245 -- Accept a speaker suggestion
 
 ---
 
@@ -28,7 +28,7 @@ Preconditions:
 - The second meeting shows a suggestion chip that names `Captain Teasel` above its transcript, and you did not click it.
 - No meeting records and no model download runs in the lane.
 
-- Feature ID: MUE-247
+- Feature ID: MUE-245
 - Feature Name: Accept a speaker suggestion
 - Scenario Objective: The dry run predicts `Captain Teasel` and writes nothing, an accept on another route is refused, the accept makes a locked user name of the suggestion and prints no undo, and a second accept changes nothing.
 - Exact Prompt: `I want to accept the name muesli suggests for one speaker from the command line.`
@@ -91,6 +91,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Command line
-- Playbook ID: MUE-247
+- Playbook ID: MUE-245
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `command-line/speakers-accept.md`

@@ -1,10 +1,10 @@
 ---
-title: "MUE-067 -- Auto-record detected meetings"
-description: "This scenario checks Auto-record detected meetings for MUE-067: a detected meeting on a listed platform starts recording by itself with no prompt"
+title: "MUE-066 -- Auto-record detected meetings"
+description: "This scenario checks Auto-record detected meetings for MUE-066: a detected meeting on a listed platform starts recording by itself with no prompt"
 version: 1.0.0.0
 ---
 
-# MUE-067 -- Auto-record detected meetings
+# MUE-066 -- Auto-record detected meetings
 
 ---
 
@@ -27,7 +27,7 @@ Preconditions:
 - No meeting is recording.
 - No calendar event in muesli carries the fixture meeting link, so the new recording takes the platform name.
 
-- Feature ID: MUE-067
+- Feature ID: MUE-066
 - Feature Name: Auto-record detected meetings
 - Scenario Objective: A detected Google Meet call starts a recording with no prompt and the new meeting shows in the library as recording.
 - Exact Prompt: `I want a call on a platform I trust to start recording by itself without asking me first.`
@@ -85,6 +85,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Meeting detection
-- Playbook ID: MUE-067
+- Playbook ID: MUE-066
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `meeting-detection/auto-record-detected.md`

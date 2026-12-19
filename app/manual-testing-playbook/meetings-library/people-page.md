@@ -1,10 +1,10 @@
 ---
-title: "MUE-238 -- People page"
-description: "This scenario checks People page for MUE-238: the table lists the voice this Mac remembers for the fixture person with every field on its row, sorts by a header, edits the name in place, plays the voice on Space, folds out the meetings, points to the speaker name switches in Settings and keeps the stored voices when the forget dialog is cancelled."
+title: "MUE-236 -- People page"
+description: "This scenario checks People page for MUE-236: the table lists the voice this Mac remembers for the fixture person with every field on its row, sorts by a header, edits the name in place, plays the voice on Space, folds out the meetings, points to the speaker name switches in Settings and keeps the stored voices when the forget dialog is cancelled."
 version: 1.0.0.0
 ---
 
-# MUE-238 -- People page
+# MUE-236 -- People page
 
 ---
 
@@ -28,7 +28,7 @@ Preconditions:
 - `Speaker 1` carries the name `Captain Teasel`. With **Transcript** open, click the `Speaker 1` label above a transcript line, then type `Teasel` in **Search people** and click `Captain Teasel`, if it does not.
 - That meeting is the only meeting on this Mac that names a voice.
 
-- Feature ID: MUE-238
+- Feature ID: MUE-236
 - Feature Name: People page
 - Scenario Objective: The table lists the fixture person with one stored voice and every field on the row, a header click sorts it, Return edits the name and Escape puts it back, Space plays the voice, the right arrow folds out the meetings, its voice settings sheet leads to the switches in Settings and to the review, and a cancelled forget dialog leaves the voices in place.
 - Exact Prompt: `Show me the voices this Mac remembers and where the speaker name switches are.`
@@ -101,6 +101,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Meetings library
-- Playbook ID: MUE-238
+- Playbook ID: MUE-236
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `meetings-library/people-page.md`

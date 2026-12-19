@@ -1,10 +1,10 @@
 ---
-title: "MUE-199 -- Render a capture span"
-description: "This scenario checks Render a capture span for MUE-199: a short span of one saved capture renders into new frames and a contact sheet, once around a timestamp and once around a numbered mark."
+title: "MUE-197 -- Render a capture span"
+description: "This scenario checks Render a capture span for MUE-197: a short span of one saved capture renders into new frames and a contact sheet, once around a timestamp and once around a numbered mark."
 version: 1.0.0.0
 ---
 
-# MUE-199 -- Render a capture span
+# MUE-197 -- Render a capture span
 
 ---
 
@@ -26,7 +26,7 @@ Preconditions:
 - **Draw modifier** under **Experimental** is Shift.
 - A TextEdit window with an empty document is open behind Muesli.
 
-- Feature ID: MUE-199
+- Feature ID: MUE-197
 - Feature Name: Render a capture span
 - Scenario Objective: Both selectors render frames with a span and a contact sheet. A call with no selector is refused before anything renders.
 - Exact Prompt: `I want to pull a few seconds out of a Vidshot capture as images, once around a time I choose and once around a mark I made.`
@@ -87,6 +87,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Command line
-- Playbook ID: MUE-199
+- Playbook ID: MUE-197
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `command-line/captures-zoom.md`

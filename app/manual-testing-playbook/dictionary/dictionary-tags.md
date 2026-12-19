@@ -1,10 +1,10 @@
 ---
-title: "MUE-131 -- Dictionary tags"
-description: "This scenario checks Dictionary tags for MUE-131: a tag added to one word shows on its row and narrows the word list."
+title: "MUE-129 -- Dictionary tags"
+description: "This scenario checks Dictionary tags for MUE-129: a tag added to one word shows on its row and narrows the word list."
 version: 1.0.0.0
 ---
 
-# MUE-131 -- Dictionary tags
+# MUE-129 -- Dictionary tags
 
 ---
 
@@ -22,7 +22,7 @@ Preconditions:
 - Muesli is installed and open.
 - No dictionary word is spelled `Velmoor` and no word carries the tag `lantern`.
 
-- Feature ID: MUE-131
+- Feature ID: MUE-129
 - Feature Name: Dictionary tags
 - Scenario Objective: A tag added to the fixture word shows as a chip on its row and the tag filter then shows only that word.
 - Exact Prompt: `I want to tag a word in my dictionary and then see only the words with that tag.`
@@ -83,6 +83,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Dictionary
-- Playbook ID: MUE-131
+- Playbook ID: MUE-129
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `dictionary/dictionary-tags.md`

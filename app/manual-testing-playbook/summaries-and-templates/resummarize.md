@@ -1,10 +1,10 @@
 ---
-title: "MUE-107 -- Re-summarize a meeting"
-description: "This scenario checks Re-summarize a meeting for MUE-107: a saved meeting keeps its stored template instructions when it is summarized again after the template text changes."
+title: "MUE-105 -- Re-summarize a meeting"
+description: "This scenario checks Re-summarize a meeting for MUE-105: a saved meeting keeps its stored template instructions when it is summarized again after the template text changes."
 version: 1.0.0.0
 ---
 
-# MUE-107 -- Re-summarize a meeting
+# MUE-105 -- Re-summarize a meeting
 
 ---
 
@@ -26,7 +26,7 @@ Preconditions:
 - No OpenAI API key is stored in Muesli, so the **API Key** row reads **No API key configured** when **OpenAI** is selected.
 - An OpenAI API key is at hand.
 
-- Feature ID: MUE-107
+- Feature ID: MUE-105
 - Feature Name: Re-summarize a meeting
 - Scenario Objective: A saved meeting keeps the template instructions it was summarized with after the template text is edited and the meeting is summarized again.
 - Exact Prompt: `I want to summarize my saved meeting again and have it keep the template instructions it was saved with.`
@@ -88,6 +88,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Summaries and templates
-- Playbook ID: MUE-107
+- Playbook ID: MUE-105
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `summaries-and-templates/resummarize.md`

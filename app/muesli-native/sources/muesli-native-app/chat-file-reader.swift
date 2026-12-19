@@ -25,7 +25,7 @@ enum ChatFileError: Error, LocalizedError, Equatable {
         case .tooMany: "Attach up to five files, including up to three images."
         case .unreadablePDF: "This PDF is locked or has no readable text. Choose an unlocked document or an image."
         case .unreadableText: "This text file is empty or unreadable. Save it as UTF-8 and attach it again."
-        case .unsupportedProvider: "Image attachments need a vision-capable model through ChatGPT, OpenAI, OpenRouter or Anthropic. PDF, Markdown and plain text work with your current provider."
+        case .unsupportedProvider: "Image attachments need a vision-capable model through ChatGPT, OpenAI or Anthropic. PDF, Markdown and plain text work with your current provider."
         }
     }
 }
@@ -159,7 +159,7 @@ enum ChatFileReader {
     static func prepareNonPDF(_ files: [ChatFileReference], config: AppConfig) throws -> PreparedChatFiles {
         try validateLimits(files)
         let provider = MeetingSummaryBackendOption.resolved(config.meetingSummaryBackend)
-        if files.contains(where: { $0.kind == .image }), ![.chatGPT, .openAI, .openRouter, .anthropic].contains(provider) {
+        if files.contains(where: { $0.kind == .image }), ![.chatGPT, .openAI, .anthropic].contains(provider) {
             throw ChatFileError.unsupportedProvider
         }
         var prepared = PreparedChatFiles()

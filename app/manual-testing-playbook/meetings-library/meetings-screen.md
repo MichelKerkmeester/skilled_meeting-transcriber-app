@@ -1,10 +1,10 @@
 ---
-title: "MUE-079 -- Meetings screen"
-description: "This scenario checks Meetings screen for MUE-079: a row in the meeting list opens the meeting page from the keyboard, Escape returns to the list and the pane copies the meeting's summary."
+title: "MUE-078 -- Meetings screen"
+description: "This scenario checks Meetings screen for MUE-078: a row in the meeting list opens the meeting page from the keyboard, Escape returns to the list and the pane copies the meeting's summary."
 version: 1.0.0.0
 ---
 
-# MUE-079 -- Meetings screen
+# MUE-078 -- Meetings screen
 
 ---
 
@@ -22,7 +22,7 @@ Preconditions:
 - Muesli is open.
 - The fixture recording is in the library with the title `Lantern Orchard check-in`. Record the fixture script through the app if no such recording is there yet and set that title on the meeting.
 
-- Feature ID: MUE-079
+- Feature ID: MUE-078
 - Feature Name: Meetings screen
 - Scenario Objective: The fixture row opens its meeting page from the keyboard and Escape brings the list back, while the scope menu and the switch change what the page shows and the pane copies the meeting's summary.
 - Exact Prompt: `I want to open a meeting from my list and then come back to the list.`
@@ -95,6 +95,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Meetings library
-- Playbook ID: MUE-079
+- Playbook ID: MUE-078
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `meetings-library/meetings-screen.md`

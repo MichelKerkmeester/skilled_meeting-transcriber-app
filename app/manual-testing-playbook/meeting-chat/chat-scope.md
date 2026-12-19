@@ -1,10 +1,10 @@
 ---
-title: "MUE-113 -- Chat scope"
-description: "This scenario checks Chat scope for MUE-113: the scope picker narrows a conversation to chosen meetings and dates and the chat header reports it."
+title: "MUE-111 -- Chat scope"
+description: "This scenario checks Chat scope for MUE-111: the scope picker narrows a conversation to chosen meetings and dates and the chat header reports it."
 version: 1.0.0.0
 ---
 
-# MUE-113 -- Chat scope
+# MUE-111 -- Chat scope
 
 ---
 
@@ -22,7 +22,7 @@ Preconditions:
 - Muesli is installed and open.
 - The fixture recording is in the library and its transcript is ready.
 
-- Feature ID: MUE-113
+- Feature ID: MUE-111
 - Feature Name: Chat scope
 - Scenario Objective: Cancel leaves the earlier scope unchanged and Apply then narrows the composer to the ticked meeting and the chosen dates.
 - Exact Prompt: `I want to limit a chat to one meeting and a date range.`
@@ -83,6 +83,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Meeting chat
-- Playbook ID: MUE-113
+- Playbook ID: MUE-111
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `meeting-chat/chat-scope.md`

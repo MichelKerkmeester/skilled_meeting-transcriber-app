@@ -1,10 +1,10 @@
 ---
-title: "MUE-149 -- Time Turner screen history"
-description: "This scenario checks Time Turner screen history for MUE-149: the page, its three tabs, the day strip and the pause button"
+title: "MUE-147 -- Time Turner screen history"
+description: "This scenario checks Time Turner screen history for MUE-147: the page, its three tabs, the day strip and the pause button"
 version: 1.0.0.0
 ---
 
-# MUE-149 -- Time Turner screen history
+# MUE-147 -- Time Turner screen history
 
 ---
 
@@ -25,7 +25,7 @@ Preconditions:
 - Time Turner was started before today, so an earlier day exists.
 - No meeting or dictation recording is running.
 
-- Feature ID: MUE-149
+- Feature ID: MUE-147
 - Feature Name: Time Turner screen history
 - Scenario Objective: Each tab switches its pane and the day strip moves one day at a time, with the pause button swapping to resume and back.
 - Exact Prompt: `I want to open my screen history, look at yesterday and then pause and resume it.`
@@ -87,6 +87,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Screen memory
-- Playbook ID: MUE-149
+- Playbook ID: MUE-147
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `screen-memory/time-turner.md`

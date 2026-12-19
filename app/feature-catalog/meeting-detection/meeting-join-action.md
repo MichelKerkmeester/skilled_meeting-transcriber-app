@@ -39,7 +39,7 @@ A person sets it in Settings, on the "Meetings" pane under "Meeting notification
 | `muesli-native/sources/muesli-native-app/meeting-notification-controller.swift` | Handler | line 139: show arms the primary button and fills the chevron dropdown |
 | `muesli-native/sources/muesli-native-app/meetings-view.swift` | Handler | line 848: eventPrimary arms the Up next line and an upcoming event with the resolved action |
 | `muesli-native/sources/muesli-native-app/meetings-today-overview.swift` | Shared | line 206: TodayEventPrimary picks the card's action from the default and the recording state |
-| `muesli-native/sources/muesli-native-app/models.swift` | Shared | line 2330: meetingJoinDefaultAction stores the chosen action |
+| `muesli-native/sources/muesli-native-app/models.swift` | Shared | line 2179: meetingJoinDefaultAction stores the chosen action |
 | `muesli-native/sources/muesli-native-app/muesli-settings-definitions.swift` | Shared | Declares the `meeting_join_action` menu labelled "Default meeting join action" |
 | `muesli-native/sources/muesli-native-app/settings-view.swift` | Handler | Renders the "Default action" row in the "Meeting notifications" section |
 

@@ -1,10 +1,10 @@
 ---
-title: "MUE-058 -- Microphone recovery"
-description: "This scenario checks Microphone recovery for MUE-058: a silent microphone during a meeting raises a warning banner that clears once the voice returns."
+title: "MUE-057 -- Microphone recovery"
+description: "This scenario checks Microphone recovery for MUE-057: a silent microphone during a meeting raises a warning banner that clears once the voice returns."
 version: 1.0.0.0
 ---
 
-# MUE-058 -- Microphone recovery
+# MUE-057 -- Microphone recovery
 
 ---
 
@@ -26,7 +26,7 @@ Preconditions:
 - The Mac speakers are loud enough for the meeting to hear the played file.
 - No meeting is recording.
 
-- Feature ID: MUE-058
+- Feature ID: MUE-057
 - Feature Name: Microphone recovery
 - Scenario Objective: Silencing the microphone while the Mac plays audio raises the silent microphone banner and speaking again clears it.
 - Exact Prompt: `I want to see the warning when my microphone stops picking up my voice during a meeting.`
@@ -86,6 +86,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Meeting recording
-- Playbook ID: MUE-058
+- Playbook ID: MUE-057
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `meeting-recording/microphone-recovery.md`

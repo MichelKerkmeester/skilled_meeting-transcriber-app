@@ -1,10 +1,10 @@
 ---
-title: "MUE-083 -- Meeting notes editing"
-description: "This scenario checks Meeting notes editing for MUE-083: a checkbox line typed into the notes renders as a checkbox row and survives a reopen, and a table, a code block and a rule render as blocks."
+title: "MUE-082 -- Meeting notes editing"
+description: "This scenario checks Meeting notes editing for MUE-082: a checkbox line typed into the notes renders as a checkbox row and survives a reopen, and a table, a code block and a rule render as blocks."
 version: 1.0.0.0
 ---
 
-# MUE-083 -- Meeting notes editing
+# MUE-082 -- Meeting notes editing
 
 ---
 
@@ -24,7 +24,7 @@ Preconditions:
 - That meeting was never summarized, so its notes still hold the transcript. It is one of your ten newest meetings, so step 8 lists it.
 - The `muesli-cli` binary is available as the root playbook describes.
 
-- Feature ID: MUE-083
+- Feature ID: MUE-082
 - Feature Name: Meeting notes editing
 - Scenario Objective: A checkbox line typed into the notes shows as a checkbox row and stays there after the meeting is reopened while the command reports `structured_notes`, and a table, a fenced code block and a rule typed below it render as blocks.
 - Exact Prompt: `I want to add a checkbox line to a meeting's notes and find it there later.`
@@ -102,6 +102,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Meetings library
-- Playbook ID: MUE-083
+- Playbook ID: MUE-082
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `meetings-library/meeting-notes.md`

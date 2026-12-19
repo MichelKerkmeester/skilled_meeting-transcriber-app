@@ -1,10 +1,10 @@
 ---
-title: "MUE-198 -- Read capture frames"
-description: "This scenario checks Read capture frames for MUE-198: the screenshots of one saved capture come back with their timestamps and full file paths that match the frame paths of the capture payload."
+title: "MUE-196 -- Read capture frames"
+description: "This scenario checks Read capture frames for MUE-196: the screenshots of one saved capture come back with their timestamps and full file paths that match the frame paths of the capture payload."
 version: 1.0.0.0
 ---
 
-# MUE-198 -- Read capture frames
+# MUE-196 -- Read capture frames
 
 ---
 
@@ -25,7 +25,7 @@ Preconditions:
 - Muesli holds the Screen Recording, Microphone, Accessibility and Input Monitoring permissions.
 - A TextEdit window with an empty document is open behind Muesli.
 
-- Feature ID: MUE-198
+- Feature ID: MUE-196
 - Feature Name: Read capture frames
 - Scenario Objective: The frame list of a finished capture carries timestamps and absolute paths that match the frame paths of the same capture in the capture payload.
 - Exact Prompt: `I want to list the saved screenshots of one Vidshot capture so I can pick one and open it.`
@@ -83,6 +83,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Command line
-- Playbook ID: MUE-198
+- Playbook ID: MUE-196
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `command-line/captures-frames.md`

@@ -1,10 +1,10 @@
 ---
-title: "MUE-139 -- Per-app dictation formatting"
-description: "This scenario checks Per-app dictation formatting for MUE-139: a dictated pronoun loses its capital in an app with a formatting rule and keeps it in an app without one."
+title: "MUE-137 -- Per-app dictation formatting"
+description: "This scenario checks Per-app dictation formatting for MUE-137: a dictated pronoun loses its capital in an app with a formatting rule and keeps it in an app without one."
 version: 1.0.0.0
 ---
 
-# MUE-139 -- Per-app dictation formatting
+# MUE-137 -- Per-app dictation formatting
 
 ---
 
@@ -27,7 +27,7 @@ Preconditions:
 - The words you dictate come from the fixture script.
 - You know your dictation shortcut. The **Dictation** section of **Shortcuts** shows **Hold to record, release to transcribe**.
 
-- Feature ID: MUE-139
+- Feature ID: MUE-137
 - Feature Name: Per-app dictation formatting
 - Scenario Objective: The TextEdit insertion starts with a lowercase `i` and no final period, while the Notes insertion keeps the capital `I`.
 - Exact Prompt: `I want one app to write my dictation in lowercase and leave the other apps alone.`
@@ -84,6 +84,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Transcript cleanup
-- Playbook ID: MUE-139
+- Playbook ID: MUE-137
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `transcript-cleanup/app-formatting.md`

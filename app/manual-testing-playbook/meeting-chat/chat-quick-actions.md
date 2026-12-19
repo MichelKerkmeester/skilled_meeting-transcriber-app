@@ -1,10 +1,10 @@
 ---
-title: "MUE-117 -- Chat quick actions"
-description: "This scenario checks Chat quick actions for MUE-117: the plus menu in the Chat composer writes a prepared question into the composer and sends nothing."
+title: "MUE-115 -- Chat quick actions"
+description: "This scenario checks Chat quick actions for MUE-115: the plus menu in the Chat composer writes a prepared question into the composer and sends nothing."
 version: 1.0.0.0
 ---
 
-# MUE-117 -- Chat quick actions
+# MUE-115 -- Chat quick actions
 
 ---
 
@@ -22,7 +22,7 @@ Preconditions:
 - Muesli is installed and open.
 - The chat window is idle, with no answer being written.
 
-- Feature ID: MUE-117
+- Feature ID: MUE-115
 - Feature Name: Chat quick actions
 - Scenario Objective: A prepared question chosen from the plus menu appears in the composer and stays unsent.
 - Exact Prompt: `I want to drop a prepared question into the chat box and read it before I send anything.`
@@ -80,6 +80,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Meeting chat
-- Playbook ID: MUE-117
+- Playbook ID: MUE-115
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `meeting-chat/chat-quick-actions.md`

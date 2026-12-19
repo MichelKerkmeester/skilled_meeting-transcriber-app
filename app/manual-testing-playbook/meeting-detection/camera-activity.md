@@ -1,10 +1,10 @@
 ---
-title: "MUE-061 -- Camera activity detection"
-description: "This scenario checks Camera activity detection for MUE-061: a running camera turns a near calendar event into a detected meeting."
+title: "MUE-060 -- Camera activity detection"
+description: "This scenario checks Camera activity detection for MUE-060: a running camera turns a near calendar event into a detected meeting."
 version: 1.0.0.0
 ---
 
-# MUE-061 -- Camera activity detection
+# MUE-060 -- Camera activity detection
 
 ---
 
@@ -27,7 +27,7 @@ Preconditions:
 - Photo Booth is closed. No meeting app is running. The microphone is idle.
 - No card is on screen when you start.
 
-- Feature ID: MUE-061
+- Feature ID: MUE-060
 - Feature Name: Camera activity detection
 - Scenario Objective: A running camera plus a near calendar event is reported as a detected meeting, while the same calendar event without the camera is not.
 - Exact Prompt: `I want muesli to notice a video call from my camera and a near calendar event.`
@@ -84,6 +84,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Meeting detection
-- Playbook ID: MUE-061
+- Playbook ID: MUE-060
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `meeting-detection/camera-activity.md`

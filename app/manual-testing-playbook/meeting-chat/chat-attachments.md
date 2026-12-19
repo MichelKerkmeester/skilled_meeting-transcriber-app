@@ -1,10 +1,10 @@
 ---
-title: "MUE-115 -- Chat attachments"
-description: "This scenario checks Chat attachments for MUE-115: a picked file shows one chip with its name and size and the original stays where it is."
+title: "MUE-113 -- Chat attachments"
+description: "This scenario checks Chat attachments for MUE-113: a picked file shows one chip with its name and size and the original stays where it is."
 version: 1.0.0.0
 ---
 
-# MUE-115 -- Chat attachments
+# MUE-113 -- Chat attachments
 
 ---
 
@@ -23,7 +23,7 @@ Preconditions:
 - Screenshots are saved as files to the Desktop, not to the clipboard.
 - No file is attached to the composer in the chat window.
 
-- Feature ID: MUE-115
+- Feature ID: MUE-113
 - Feature Name: Chat attachments
 - Scenario Objective: One picked file shows one chip with its name, kind and size, a second pick of the same file adds no chip and the x removes it.
 - Exact Prompt: `I want to attach a file to my question and check that the original stays where it is.`
@@ -83,6 +83,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Meeting chat
-- Playbook ID: MUE-115
+- Playbook ID: MUE-113
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `meeting-chat/chat-attachments.md`

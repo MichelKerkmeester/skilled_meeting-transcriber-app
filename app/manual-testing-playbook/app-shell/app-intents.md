@@ -1,10 +1,10 @@
 ---
-title: "MUE-228 -- Shortcuts app actions"
-description: "This scenario checks Shortcuts app actions for MUE-228: the Shortcuts app lists the six muesli actions and a read action returns the newest dictation"
+title: "MUE-226 -- Shortcuts app actions"
+description: "This scenario checks Shortcuts app actions for MUE-226: the Shortcuts app lists the six muesli actions and a read action returns the newest dictation"
 version: 1.0.0.0
 ---
 
-# MUE-228 -- Shortcuts app actions
+# MUE-226 -- Shortcuts app actions
 
 ---
 
@@ -23,7 +23,7 @@ Preconditions:
 - Microphone and Accessibility access are granted, so a dictation can paste into another app, and a dictation model is downloaded.
 - The Shortcuts app is installed.
 
-- Feature ID: MUE-228
+- Feature ID: MUE-226
 - Feature Name: Shortcuts app actions
 - Scenario Objective: The Shortcuts app lists all six muesli actions and **Get Last Dictation** returns the words of the newest dictation.
 - Exact Prompt: `I want to run muesli actions from a shortcut and read back my last dictation.`
@@ -84,6 +84,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: App shell
-- Playbook ID: MUE-228
+- Playbook ID: MUE-226
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `app-shell/app-intents.md`

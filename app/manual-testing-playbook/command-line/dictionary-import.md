@@ -1,10 +1,10 @@
 ---
-title: "MUE-260 -- Import a dictionary file"
-description: "This scenario checks Import a dictionary file for MUE-260: a file exported from the lane imports back with one added, one updated and the rest skipped, the dry run writes nothing, the write makes a dated backup, and a missing or bad file is refused"
+title: "MUE-258 -- Import a dictionary file"
+description: "This scenario checks Import a dictionary file for MUE-258: a file exported from the lane imports back with one added, one updated and the rest skipped, the dry run writes nothing, the write makes a dated backup, and a missing or bad file is refused"
 version: 1.0.0.0
 ---
 
-# MUE-260 -- Import a dictionary file
+# MUE-258 -- Import a dictionary file
 
 ---
 
@@ -27,7 +27,7 @@ Preconditions:
 - Your Desktop holds no file named `lantern-words.json` and none named `lantern-missing.json`.
 - The lane app is open on its **Dictionary** page, with no text in the search field at the top of the page.
 
-- Feature ID: MUE-260
+- Feature ID: MUE-258
 - Feature Name: Import a dictionary file
 - Scenario Objective: The exported file imports back with one added, one updated and every other word skipped, the dry run writes nothing, the write merges them with `verified` set to `true` and a dated backup, a second import changes nothing, and the missing and bad files are refused.
 - Exact Prompt: `I want to import a list of words into my muesli dictionary from the command line and see what it adds and changes first.`
@@ -103,6 +103,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key, 
 ## 5. SOURCE METADATA
 
 - Group: Command line
-- Playbook ID: MUE-260
+- Playbook ID: MUE-258
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `command-line/dictionary-import.md`

@@ -1,10 +1,10 @@
 ---
-title: "MUE-219 -- App updates"
-description: "This scenario checks App updates for MUE-219: the update command stays disabled and the About page says where to check."
+title: "MUE-217 -- App updates"
+description: "This scenario checks App updates for MUE-217: the update command stays disabled and the About page says where to check."
 version: 1.0.0.0
 ---
 
-# MUE-219 -- App updates
+# MUE-217 -- App updates
 
 ---
 
@@ -23,7 +23,7 @@ Preconditions:
 - The installed app is a local development build, which leaves the update feed unset and creates no updater.
 - Preproduction and release builds carry a feed, so this scenario does not apply to them.
 
-- Feature ID: MUE-219
+- Feature ID: MUE-217
 - Feature Name: App updates
 - Scenario Objective: Confirm that **Check for Updates…** is disabled in both menus and that **About** points to the menu bar.
 - Exact Prompt: `I want to check for an app update and see what this build offers.`
@@ -83,6 +83,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: App shell
-- Playbook ID: MUE-219
+- Playbook ID: MUE-217
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `app-shell/updates.md`

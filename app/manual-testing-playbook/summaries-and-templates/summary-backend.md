@@ -1,10 +1,10 @@
 ---
-title: "MUE-095 -- Meeting summary backend"
-description: "This scenario checks Meeting summary backend for MUE-095: the Summary backend pop-up changes which service writes meeting notes and the menu bar offers the same list"
+title: "MUE-094 -- Meeting summary backend"
+description: "This scenario checks Meeting summary backend for MUE-094: the Summary backend pop-up changes which service writes meeting notes and the menu bar offers the same list"
 version: 1.0.0.0
 ---
 
-# MUE-095 -- Meeting summary backend
+# MUE-094 -- Meeting summary backend
 
 ---
 
@@ -22,7 +22,7 @@ Preconditions:
 - Muesli is installed and open.
 - The service named in the **Summary backend** pop-up is written down for Undo.
 
-- Feature ID: MUE-095
+- Feature ID: MUE-094
 - Feature Name: Meeting summary backend
 - Scenario Objective: Choosing **Ollama** in the **Summary backend** pop-up shows the **Ollama** rows and marks **Ollama** in the **Meetings Backend** submenu.
 - Exact Prompt: `I want to switch which service writes my meeting notes and see that the menu bar offers the same list.`
@@ -80,6 +80,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Summaries and templates
-- Playbook ID: MUE-095
+- Playbook ID: MUE-094
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `summaries-and-templates/summary-backend.md`

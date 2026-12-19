@@ -1,10 +1,10 @@
 ---
-title: "MUE-072 -- Upcoming meetings window"
-description: "This scenario checks Upcoming meetings window for MUE-072: an event set for tomorrow stays out of the list under Today only and appears under Three days"
+title: "MUE-071 -- Upcoming meetings window"
+description: "This scenario checks Upcoming meetings window for MUE-071: an event set for tomorrow stays out of the list under Today only and appears under Three days"
 version: 1.0.0.0
 ---
 
-# MUE-072 -- Upcoming meetings window
+# MUE-071 -- Upcoming meetings window
 
 ---
 
@@ -25,7 +25,7 @@ Preconditions:
 - The fixture calendar event exists with a start tomorrow and not today. Fewer than five events start earlier on that same day, because the menu draws at most five rows for a day.
 - No meeting is recording.
 
-- Feature ID: MUE-072
+- Feature ID: MUE-071
 - Feature Name: Upcoming meetings window
 - Scenario Objective: An event set for tomorrow is absent under **Today only**, appears under **Three days** and is absent again once the value returns.
 - Exact Prompt: `I want to see how far ahead muesli lists my meetings and change that range.`
@@ -83,6 +83,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Meeting detection
-- Playbook ID: MUE-072
+- Playbook ID: MUE-071
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `meeting-detection/upcoming-meetings-window.md`

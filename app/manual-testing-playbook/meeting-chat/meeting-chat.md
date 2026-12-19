@@ -1,10 +1,10 @@
 ---
-title: "MUE-112 -- Chat about meetings"
-description: "This scenario checks Chat about meetings for MUE-112: a question typed in the composer runs and leaves an answer under it."
+title: "MUE-110 -- Chat about meetings"
+description: "This scenario checks Chat about meetings for MUE-110: a question typed in the composer runs and leaves an answer under it."
 version: 1.0.0.0
 ---
 
-# MUE-112 -- Chat about meetings
+# MUE-110 -- Chat about meetings
 
 ---
 
@@ -23,7 +23,7 @@ Preconditions:
 - The fixture recording is in the library and its transcript is ready.
 - A meeting AI provider is connected and can answer a question from the chat window.
 
-- Feature ID: MUE-112
+- Feature ID: MUE-110
 - Feature Name: Chat about meetings
 - Scenario Objective: Two questions about the fixture recording are sent, a progress line shows while each runs and an answer appears under each question.
 - Exact Prompt: `I want to ask a question about my recorded meeting and see the answer under it.`
@@ -85,6 +85,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Meeting chat
-- Playbook ID: MUE-112
+- Playbook ID: MUE-110
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `meeting-chat/meeting-chat.md`

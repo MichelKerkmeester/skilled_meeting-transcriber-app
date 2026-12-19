@@ -1,10 +1,10 @@
 ---
-title: "MUE-258 -- Edit dictionary words"
-description: "This scenario checks Edit dictionary words for MUE-258: a dry run predicts a new threshold and tag, the write keeps the word's id with a dated backup, an edit that changes nothing writes nothing, eight bad edits are refused, a loosely typed tag is removed and a rename keeps the id"
+title: "MUE-256 -- Edit dictionary words"
+description: "This scenario checks Edit dictionary words for MUE-256: a dry run predicts a new threshold and tag, the write keeps the word's id with a dated backup, an edit that changes nothing writes nothing, eight bad edits are refused, a loosely typed tag is removed and a rename keeps the id"
 version: 1.0.0.0
 ---
 
-# MUE-258 -- Edit dictionary words
+# MUE-256 -- Edit dictionary words
 
 ---
 
@@ -26,7 +26,7 @@ Preconditions:
 - In the lane app, the **Dictionary** page lists none of the words `Caivex`, `Plinthwick`, `Plinthwick Glass` and `Quillmere`, and no word carries the tag `lantern` or `orchard`.
 - The lane app is open on its **Dictionary** page, with no text in the search field at the top of the page.
 
-- Feature ID: MUE-258
+- Feature ID: MUE-256
 - Feature Name: Edit dictionary words
 - Scenario Objective: The dry run predicts `Caivex` at 90 percent with the tag `orchard` and writes nothing, the write keeps its id with `verified` set to `true` and a dated backup, the open lane app shows the new tag, a repeated edit writes nothing, eight bad edits are refused, one word named by text and by id renames, a tag typed with other case and spaces is removed and a rename keeps the id.
 - Exact Prompt: `I want to change the threshold, tags and spelling of a word in my muesli dictionary from the command line.`
@@ -115,6 +115,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key, 
 ## 5. SOURCE METADATA
 
 - Group: Command line
-- Playbook ID: MUE-258
+- Playbook ID: MUE-256
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `command-line/dictionary-edit.md`

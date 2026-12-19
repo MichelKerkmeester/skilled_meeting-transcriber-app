@@ -1,10 +1,10 @@
 ---
-title: "MUE-194 -- Get a screen capture"
-description: "This scenario checks Get a screen capture for MUE-194: one capture comes back with its text, and an output path writes a new PNG of that moment"
+title: "MUE-192 -- Get a screen capture"
+description: "This scenario checks Get a screen capture for MUE-192: one capture comes back with its text, and an output path writes a new PNG of that moment"
 version: 1.0.0.0
 ---
 
-# MUE-194 -- Get a screen capture
+# MUE-192 -- Get a screen capture
 
 ---
 
@@ -26,7 +26,7 @@ Preconditions:
 - No file named `lantern-capture.png` is on the Desktop.
 - The muesli-cli tool you run comes from the same install as the app you are testing.
 
-- Feature ID: MUE-194
+- Feature ID: MUE-192
 - Feature Name: Get a screen capture
 - Scenario Objective: One capture returns its text without an export, then with an output path writes a PNG and refuses a second write to the same file.
 - Exact Prompt: `I want to read one screen capture and save its picture as a file I can look at.`
@@ -84,6 +84,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Command line
-- Playbook ID: MUE-194
+- Playbook ID: MUE-192
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `command-line/time-turner-get.md`

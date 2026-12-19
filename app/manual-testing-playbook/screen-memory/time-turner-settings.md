@@ -1,10 +1,10 @@
 ---
-title: "MUE-153 -- Time Turner settings"
-description: "This scenario checks Time Turner settings for MUE-153: the capture, exclusion and storage rows of the settings sheet and a switch that survives reopening"
+title: "MUE-151 -- Time Turner settings"
+description: "This scenario checks Time Turner settings for MUE-151: the capture, exclusion and storage rows of the settings sheet and a switch that survives reopening"
 version: 1.0.0.0
 ---
 
-# MUE-153 -- Time Turner settings
+# MUE-151 -- Time Turner settings
 
 ---
 
@@ -24,7 +24,7 @@ Preconditions:
 - Time Turner is on. In Settings the **Screen history** row shows its switch on.
 - Screen Recording and Accessibility are granted to muesli, so no **Capture needs permission** row appears.
 
-- Feature ID: MUE-153
+- Feature ID: MUE-151
 - Feature Name: Time Turner settings
 - Scenario Objective: The gear opens a sheet with the capture, exclusion and storage rows and a changed switch stays changed after the sheet is reopened.
 - Exact Prompt: `I want to look at the screen history settings and turn off the pause while I am away.`
@@ -86,6 +86,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Screen memory
-- Playbook ID: MUE-153
+- Playbook ID: MUE-151
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `screen-memory/time-turner-settings.md`

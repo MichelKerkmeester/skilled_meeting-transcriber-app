@@ -1,10 +1,10 @@
 ---
-title: "MUE-203 -- Get a skill"
-description: "This scenario checks Get a skill for MUE-203: the instructions of one task, the shared guide, one meeting template and a Markdown export come back and an unknown id is refused."
+title: "MUE-201 -- Get a skill"
+description: "This scenario checks Get a skill for MUE-201: the instructions of one task, the shared guide, one meeting template and a Markdown export come back and an unknown id is refused."
 version: 1.0.0.0
 ---
 
-# MUE-203 -- Get a skill
+# MUE-201 -- Get a skill
 
 ---
 
@@ -22,7 +22,7 @@ Needs: none
 Preconditions:
 - Muesli is installed.
 
-- Feature ID: MUE-203
+- Feature ID: MUE-201
 - Feature Name: Get a skill
 - Scenario Objective: A built-in task and a template both return instructions, the Markdown flag prints plain Markdown and an unknown id is refused as not found.
 - Exact Prompt: `I want to read the instructions of one history task and one template and get a Markdown copy I could hand to another tool.`
@@ -78,6 +78,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Command line
-- Playbook ID: MUE-203
+- Playbook ID: MUE-201
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `command-line/skills-get.md`

@@ -1,10 +1,10 @@
 ---
-title: "MUE-068 -- Stop recording when a meeting ends"
-description: "This scenario checks Stop recording when a meeting ends for MUE-068: the switch turns on and a lost call signal raises the stop prompt"
+title: "MUE-067 -- Stop recording when a meeting ends"
+description: "This scenario checks Stop recording when a meeting ends for MUE-067: the switch turns on and a lost call signal raises the stop prompt"
 version: 1.0.0.0
 ---
 
-# MUE-068 -- Stop recording when a meeting ends
+# MUE-067 -- Stop recording when a meeting ends
 
 ---
 
@@ -26,7 +26,7 @@ Preconditions:
 - No meeting is recording.
 - No calendar event in muesli carries the fixture meeting link.
 
-- Feature ID: MUE-068
+- Feature ID: MUE-067
 - Feature Name: Stop recording when a meeting ends
 - Scenario Objective: With the switch on, losing the meeting tab raises the **Meeting signal lost** prompt and **Stop Transcribing** ends the recording.
 - Exact Prompt: `I want muesli to notice when my call ends and offer to stop the recording.`
@@ -99,6 +99,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Meeting detection
-- Playbook ID: MUE-068
+- Playbook ID: MUE-067
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `meeting-detection/auto-stop-meeting.md`

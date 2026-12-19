@@ -38,7 +38,6 @@ struct TranscriptCleanupResult {
 enum TranscriptCleanupClient {
     private static let openAIResponsesURL = URL(string: "https://api.openai.com/v1/responses")!
     private static let anthropicURL = URL(string: "https://api.anthropic.com/v1/messages")!
-    private static let openRouterURL = URL(string: "https://openrouter.ai/api/v1/chat/completions")!
     private static let defaultOllamaBaseURL = URL(string: "http://localhost:11434")!
     private static let requestTimeout: TimeInterval = 120
     private static let defaultMaxOutputTokens = 1000
@@ -55,8 +54,6 @@ enum TranscriptCleanupClient {
             return SummaryModelPreset.openAIModels.first?.id ?? "gpt-6.1-sol"
         case .some(.anthropic):
             return SummaryModelPreset.anthropicModels.first?.id ?? "claude-sonnet-5-5"
-        case .some(.openRouter):
-            return SummaryModelPreset.openRouterModels.first?.id ?? "openrouter/free"
         case .some(.ollama):
             return "qwen3.5"
         case .some(.lmStudio), .some(.customLLM):
@@ -80,8 +77,6 @@ enum TranscriptCleanupClient {
             raw = config.postProcessorOpenAIModel
         case .some(.anthropic):
             raw = config.postProcessorAnthropicModel
-        case .some(.openRouter):
-            raw = config.postProcessorOpenRouterModel
         case .some(.ollama):
             raw = config.postProcessorOllamaModel
         case .some(.lmStudio):
@@ -109,8 +104,6 @@ enum TranscriptCleanupClient {
             return !MeetingSummaryClient.resolvedOpenAIAPIKey(config: config).isEmpty
         case .some(.anthropic):
             return !MeetingSummaryClient.resolvedAnthropicAPIKey(config: config).isEmpty
-        case .some(.openRouter):
-            return !resolvedOpenRouterAPIKey(config: config).isEmpty
         case .some(.ollama):
             return resolveConfiguredOllamaURL(config: config) != nil
         case .some(.lmStudio):
@@ -218,17 +211,6 @@ enum TranscriptCleanupClient {
                 backend: "Anthropic",
                 workspaceID: MeetingSummaryClient.resolvedAnthropicWorkspaceID(config: config)
             )
-        case .openRouter:
-            let apiKey = resolvedOpenRouterAPIKey(config: config)
-            return try await cleanWithChatCompletions(
-                backend: "OpenRouter",
-                requestURL: openRouterURL,
-                apiKey: apiKey,
-                systemPrompt: systemPrompt,
-                userPrompt: userPrompt,
-                model: model,
-                maxOutputTokens: maxOutputTokens ?? defaultMaxOutputTokens
-            )
         case .ollama:
             return try await cleanWithOllama(systemPrompt: systemPrompt, userPrompt: userPrompt, model: model, config: config, maxOutputTokens: maxOutputTokens ?? defaultMaxOutputTokens)
         case .lmStudio:
@@ -321,18 +303,6 @@ enum TranscriptCleanupClient {
     }
 
     private static let appContextGuidance = "The user input may include an <APP-CONTEXT> section with focused app, document, URL, selected text, or OCR screen text. Use it only to resolve obvious transcription errors, names, acronyms, and formatting intent. Never copy app context into the output unless the user dictated it."
-
-    static func resolvedOpenRouterAPIKey(
-        config: AppConfig,
-        environment: [String: String] = ProcessInfo.processInfo.environment,
-        credentialStore: OpenRouterCredentialStore = OpenRouterCredentialStore()
-    ) -> String {
-        OpenRouterCredentialResolver.resolvedAPIKey(
-            legacyAPIKey: config.openRouterAPIKey,
-            environment: environment,
-            credentialStore: credentialStore
-        )
-    }
 
     private static func cleanupConfig(_ config: AppConfig, model: String) -> AppConfig {
         var copy = config

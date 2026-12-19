@@ -1,10 +1,10 @@
 ---
-title: "MUE-049 -- Speaker labeling failure signal"
-description: "This scenario checks Speaker labeling failure signal for MUE-049: when speaker labeling of the system audio finds no speaker, every remote line keeps the fallback label and the meeting still finishes."
+title: "MUE-048 -- Speaker labeling failure signal"
+description: "This scenario checks Speaker labeling failure signal for MUE-048: when speaker labeling of the system audio finds no speaker, every remote line keeps the fallback label and the meeting still finishes."
 version: 1.0.0.0
 ---
 
-# MUE-049 -- Speaker labeling failure signal
+# MUE-048 -- Speaker labeling failure signal
 
 ---
 
@@ -25,7 +25,7 @@ Preconditions:
 - A fixture audio file of part B exists and plays through the Mac's speakers.
 - No meeting is recording.
 
-- Feature ID: MUE-049
+- Feature ID: MUE-048
 - Feature Name: Speaker labeling failure signal
 - Scenario Objective: A meeting whose system speaker labeling finds no speaker still finishes with a transcript in which every remote line carries a label.
 - Exact Prompt: `I want to know what the transcript shows when speaker labeling of the other side does not find a speaker.`
@@ -86,6 +86,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Meeting recording
-- Playbook ID: MUE-049
+- Playbook ID: MUE-048
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `meeting-recording/system-diarization-failure.md`

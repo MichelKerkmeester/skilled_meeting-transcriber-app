@@ -1,10 +1,10 @@
 ---
-title: "MUE-120 -- Chat passage retrieval"
-description: "This scenario checks Chat passage retrieval for MUE-120: a Dutch question about the fixture recording is answered from the budget passage and that passage is listed as a numbered source."
+title: "MUE-118 -- Chat passage retrieval"
+description: "This scenario checks Chat passage retrieval for MUE-118: a Dutch question about the fixture recording is answered from the budget passage and that passage is listed as a numbered source."
 version: 1.0.0.0
 ---
 
-# MUE-120 -- Chat passage retrieval
+# MUE-118 -- Chat passage retrieval
 
 ---
 
@@ -24,7 +24,7 @@ Preconditions:
 - The fixture recording of the fixture script is in the library.
 - No date filter is set in the chat scope.
 
-- Feature ID: MUE-120
+- Feature ID: MUE-118
 - Feature Name: Chat passage retrieval
 - Scenario Objective: A Dutch question returns an answer built on the budget passage and lists that passage as a numbered source.
 - Exact Prompt: `I want to ask about the budget in Dutch and still get the right part of my meeting back.`
@@ -82,6 +82,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Meeting chat
-- Playbook ID: MUE-120
+- Playbook ID: MUE-118
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `meeting-chat/chat-retrieval.md`

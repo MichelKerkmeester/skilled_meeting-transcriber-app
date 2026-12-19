@@ -1,10 +1,10 @@
 ---
-title: "MUE-229 -- Clear history"
-description: "This scenario checks Clear history for MUE-229: each history button opens its own confirmation and only the confirmed button removes the saved items"
+title: "MUE-227 -- Clear history"
+description: "This scenario checks Clear history for MUE-227: each history button opens its own confirmation and only the confirmed button removes the saved items"
 version: 1.0.0.0
 ---
 
-# MUE-229 -- Clear history
+# MUE-227 -- Clear history
 
 ---
 
@@ -24,7 +24,7 @@ Preconditions:
 - The library holds a dictation of the fixture script.
 - No dictation, recovery or audio import is running.
 
-- Feature ID: MUE-229
+- Feature ID: MUE-227
 - Feature Name: Clear history
 - Scenario Objective: Both buttons ask for confirmation, cancel changes nothing and the confirmed dictation button empties the dictation list.
 - Exact Prompt: `I want to clear my saved dictations and check the warning before anything is deleted.`
@@ -85,6 +85,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: App shell
-- Playbook ID: MUE-229
+- Playbook ID: MUE-227
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `app-shell/clear-history.md`

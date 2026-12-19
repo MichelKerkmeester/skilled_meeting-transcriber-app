@@ -1,10 +1,10 @@
 ---
-title: "MUE-091 -- People directory"
-description: "This scenario checks People directory for MUE-091: the People side of the meetings picker searches the people of the library and opens the meetings a person attended."
+title: "MUE-090 -- People directory"
+description: "This scenario checks People directory for MUE-090: the People side of the meetings picker searches the people of the library and opens the meetings a person attended."
 version: 1.0.0.0
 ---
 
-# MUE-091 -- People directory
+# MUE-090 -- People directory
 
 ---
 
@@ -23,7 +23,7 @@ Preconditions:
 - A fixture recording of the fixture script exists in **Meetings** and it is completed. Record the fixture script through the app first if the library has none.
 - The fixture recording lists `Captain Teasel` and `Doctor Bramble` as people. Add both with **Edit people…** (Shift-Command-P) on the meeting page if they are missing.
 
-- Feature ID: MUE-091
+- Feature ID: MUE-090
 - Feature Name: People directory
 - Scenario Objective: A search narrows the people list and a meeting opens from the person who attended it.
 - Exact Prompt: `I want to find the meetings I had with one of the people in my library.`
@@ -84,6 +84,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Meetings library
-- Playbook ID: MUE-091
+- Playbook ID: MUE-090
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `meetings-library/people-directory.md`

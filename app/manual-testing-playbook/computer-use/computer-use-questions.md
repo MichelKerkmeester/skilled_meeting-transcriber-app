@@ -1,10 +1,10 @@
 ---
-title: "MUE-169 -- Questions during a run"
-description: "This scenario checks Questions during a run for MUE-169: a spoken settings request with a missing choice shows a question in the floating indicator and Cancel or an option answer closes it."
+title: "MUE-167 -- Questions during a run"
+description: "This scenario checks Questions during a run for MUE-167: a spoken settings request with a missing choice shows a question in the floating indicator and Cancel or an option answer closes it."
 version: 1.0.0.0
 ---
 
-# MUE-169 -- Questions during a run
+# MUE-167 -- Questions during a run
 
 ---
 
@@ -26,7 +26,7 @@ Preconditions:
 - On **Settings**, then **Experimental**, **Computer Use** shows **Enable planner** on, **Planner backend** set to **ChatGPT** and **Signed in** on its **Account** row.
 - The floating indicator is the classic one, so the question opens beside it.
 
-- Feature ID: MUE-169
+- Feature ID: MUE-167
 - Feature Name: Questions during a run
 - Scenario Objective: The question appears for an ambiguous shortcut request, Submit stays disabled while the answer field is empty, Cancel ends the run and an option answer ends it as well.
 - Exact Prompt: `I want muesli to ask me which side of the Command key to use before it changes my computer use shortcut.`
@@ -87,6 +87,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Computer use
-- Playbook ID: MUE-169
+- Playbook ID: MUE-167
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `computer-use/computer-use-questions.md`

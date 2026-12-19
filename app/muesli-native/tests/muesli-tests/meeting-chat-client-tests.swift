@@ -73,7 +73,7 @@ struct MeetingChatClientTests {
     @Test func nativeCapabilityFollowsProviderNotModelSubstring() {
         let client = MeetingTextGenerationClient()
         var config = AppConfig()
-        for backend in ["chatgpt", "openai", "ollama", "custom_llm", "openrouter", "anthropic"] {
+        for backend in ["chatgpt", "openai", "ollama", "custom_llm", "anthropic"] {
             config.meetingSummaryBackend = backend
             #expect(client.supportsNativeTools(config: config) == ["chatgpt", "openai"].contains(backend))
         }
@@ -513,10 +513,10 @@ struct MeetingChatClientTests {
         #expect(long.totalUTF8Bytes <= 24_000)
     }
 
-    @Test(arguments: ["openai", "anthropic", "openrouter", "ollama", "lmstudio", "custom_llm"])
+    @Test(arguments: ["openai", "anthropic", "ollama", "lmstudio", "custom_llm"])
     func buildsRequestForSelectedProvider(backend: String) throws {
         var config = AppConfig(); config.meetingSummaryBackend = backend
-        config.openAIModel = "test-model"; config.openRouterModel = "test-model"; config.ollamaModel = "test-model"
+        config.openAIModel = "test-model"; config.ollamaModel = "test-model"
         config.anthropicModel = "test-model"
         config.lmStudioModel = "test-model"; config.customLLMModel = "test-model"; config.customLLMURL = "http://localhost:1234"
         let request = try MeetingTextGenerationClient.makeRequest(.init(system: "System", user: "User", config: config), credential: "synthetic-test-key")
@@ -591,7 +591,7 @@ struct MeetingChatClientTests {
         #expect(try await generator.generate(.init(system: "System", user: "User", config: config)) == "reply")
     }
 
-    @Test(arguments: ["openai", "openrouter", "ollama", "lmstudio", "custom_llm"])
+    @Test(arguments: ["openai", "ollama", "lmstudio", "custom_llm"])
     func parsesProviderRepliesWithoutLiveNetwork(backend: String) async throws {
         var config = AppConfig(); config.meetingSummaryBackend = backend
         config.lmStudioModel = "test"; config.customLLMModel = "test"

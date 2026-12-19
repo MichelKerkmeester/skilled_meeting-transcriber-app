@@ -1,10 +1,10 @@
 ---
-title: "MUE-126 -- Matching threshold"
-description: "This scenario checks Matching threshold for MUE-126: a typed percentage is clamped to the range the threshold control offers"
+title: "MUE-124 -- Matching threshold"
+description: "This scenario checks Matching threshold for MUE-124: a typed percentage is clamped to the range the threshold control offers"
 version: 1.0.0.0
 ---
 
-# MUE-126 -- Matching threshold
+# MUE-124 -- Matching threshold
 
 ---
 
@@ -22,7 +22,7 @@ Preconditions:
 - Muesli is installed and open.
 - No word in the dictionary is spelled `Kestrelite`.
 
-- Feature ID: MUE-126
+- Feature ID: MUE-124
 - Feature Name: Matching threshold
 - Scenario Objective: A typed `99` lands on `95`, a typed `10` lands on `70` and the saved word shows the percentage that was kept.
 - Exact Prompt: `I want to set how close a word has to be before my dictionary replaces it.`
@@ -84,6 +84,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Dictionary
-- Playbook ID: MUE-126
+- Playbook ID: MUE-124
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `dictionary/matching-threshold.md`

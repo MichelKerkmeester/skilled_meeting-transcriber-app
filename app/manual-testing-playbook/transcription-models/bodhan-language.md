@@ -1,10 +1,10 @@
 ---
-title: "MUE-036 -- Bodhan language"
-description: "This scenario checks Bodhan language for MUE-036: the language row offers only the languages the selected Bodhan model can decode and keeps the choice across models."
+title: "MUE-035 -- Bodhan language"
+description: "This scenario checks Bodhan language for MUE-035: the language row offers only the languages the selected Bodhan model can decode and keeps the choice across models."
 version: 1.0.0.0
 ---
 
-# MUE-036 -- Bodhan language
+# MUE-035 -- Bodhan language
 
 ---
 
@@ -24,7 +24,7 @@ Preconditions:
 - The variant shown in the **Bodhan Core** card and the variant shown in the **Bodhan Flex** card are downloaded and no download is running.
 - The dictation model is not a Bodhan model, so the **Bodhan Core** card offers **Set Active**.
 
-- Feature ID: MUE-036
+- Feature ID: MUE-035
 - Feature Name: Bodhan language
 - Scenario Objective: The **Bodhan language** row offers only the languages of the active Bodhan model and keeps **Tamil** across a model change.
 - Exact Prompt: `I want the language menu to match the Bodhan model I picked and to keep my choice when I switch models.`
@@ -85,6 +85,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Transcription models
-- Playbook ID: MUE-036
+- Playbook ID: MUE-035
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `transcription-models/bodhan-language.md`

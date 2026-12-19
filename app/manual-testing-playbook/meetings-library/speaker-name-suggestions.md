@@ -1,10 +1,10 @@
 ---
-title: "MUE-234 -- Speaker name suggestions"
-description: "This scenario checks Speaker name suggestions for MUE-234: a name the voice matcher is not sure about waits as a chip above the transcript until the runner accepts or rejects it."
+title: "MUE-232 -- Speaker name suggestions"
+description: "This scenario checks Speaker name suggestions for MUE-232: a name the voice matcher is not sure about waits as a chip above the transcript until the runner accepts or rejects it."
 version: 1.0.0.0
 ---
 
-# MUE-234 -- Speaker name suggestions
+# MUE-232 -- Speaker name suggestions
 
 ---
 
@@ -26,7 +26,7 @@ Preconditions:
 - **Remember voices** is **On** in Settings under **Meetings**. It is **On** by default.
 - No meeting is recording and no model download is running.
 
-- Feature ID: MUE-234
+- Feature ID: MUE-232
 - Feature Name: Speaker name suggestions
 - Scenario Objective: A second import of the same two voices shows one waiting name per voice, the accepted name replaces that label in the transcript and the rejected name leaves its label generic.
 - Exact Prompt: `I want muesli to offer a name for a speaker it thinks it knows instead of naming them without asking.`
@@ -96,6 +96,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Meetings library
-- Playbook ID: MUE-234
+- Playbook ID: MUE-232
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `meetings-library/speaker-name-suggestions.md`

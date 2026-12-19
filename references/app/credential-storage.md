@@ -44,11 +44,11 @@ Taken from `app/docs/credential-storage.md` on 2026-12-04.
 
 - **Stored items:** Provider keys and OAuth tokens live in the user's login Keychain. `AppConfig` remains the hydrated runtime configuration, but its saved JSON has empty credential fields. Custom request headers and credential commands also live in the Keychain because either can contain secrets. Environment variables keep their existing precedence and are not imported into persistent storage.
 - **Service name:** `com.muesli.credentials.` followed by the SHA-256 of the standardized support-directory path.
-- **Accounts:** `provider-config`, `openrouter-auth`, `chatgpt-auth` and `google-calendar-auth`.
+- **Accounts:** `provider-config`, `chatgpt-auth` and `google-calendar-auth`.
 - **Lane separation:** The service name keeps stable, preproduction and fixed development lanes separate. Do not change the namespace as part of branding cleanup, and do not rename the `com.muesli.credentials.` prefix: the user-facing product is Skilled Transcriber, while the bundle ID `com.muesli.app` and this Keychain identity stay stable. Moving a support directory changes its namespace.
 - **Trusted clients:** New items trust the signed app and its signed bundled `muesli-cli`, rather than all applications. Command-line builds outside the app bundle use their own creator trust, and a separately signed or rebuilt executable may be denied access.
 - **No prompt loops:** Keychain queries suppress interactive authorization, so a background API request never starts a recurring permission-prompt loop. A locked or inaccessible Keychain causes an actionable storage or authentication failure.
-- **Standalone CLI:** The standalone CLI reads existing OpenRouter credentials without migrating or deleting the legacy file; only the bundled CLI may perform that migration.
+- **Standalone CLI:** The standalone CLI reads stored provider credentials without modifying the Keychain or legacy files; only the app or its bundled CLI writes the Keychain item.
 
 ---
 

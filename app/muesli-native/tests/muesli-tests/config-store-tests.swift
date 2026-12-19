@@ -29,28 +29,20 @@ struct ConfigStoreTests {
         var config = AppConfig()
         config.openAIAPIKey = "sk-test-roundtrip"
         config.openAIModel = "gpt-5.4-pro"
-        config.openRouterAPIKey = "sk-or-test-roundtrip"
-        config.openRouterModel = "nvidia/nemotron-3-super-120b-a12b:free"
         config.cohereLanguage = CohereTranscribeLanguage.german.rawValue
         config.whisperLanguage = WhisperKitLanguage.german.rawValue
         config.appleSpeechLanguage = "en-US"
-        config.meetingSummaryBackend = "openrouter"
+        config.meetingSummaryBackend = "anthropic"
         config.meetingAutoStopEnabled = true
         store.save(config)
 
         let loaded = store.load()
         #expect(loaded.openAIAPIKey == "sk-test-roundtrip")
         #expect(loaded.openAIModel == "gpt-5.4-pro")
-        #expect(loaded.openRouterAPIKey.isEmpty)
-        #expect(
-            try makeTestOpenRouterCredentialStore(supportDirectory: supportDirectory).load()?.apiKey ==
-                "sk-or-test-roundtrip"
-        )
-        #expect(loaded.openRouterModel == "nvidia/nemotron-3-super-120b-a12b:free")
         #expect(loaded.cohereLanguage == CohereTranscribeLanguage.german.rawValue)
         #expect(loaded.whisperLanguage == WhisperKitLanguage.german.rawValue)
         #expect(loaded.appleSpeechLanguage == "en-US")
-        #expect(loaded.meetingSummaryBackend == "openrouter")
+        #expect(loaded.meetingSummaryBackend == "anthropic")
         #expect(loaded.meetingAutoStopEnabled)
     }
 
@@ -96,36 +88,83 @@ struct ConfigStoreTests {
         #expect(permissions?.intValue == 0o600)
     }
 
-    @Test("legacy migration preserves an existing dedicated credential")
-    func legacyMigrationPreservesExistingCredential() throws {
-        let supportDirectory = makeSupportDirectory(label: "migration-existing")
+    @Test("old OpenRouter config loads with a supported backend and keeps unrelated settings")
+    func openRouterConfigMigratesToSupportedDefault() throws {
+        let supportDirectory = makeSupportDirectory(label: "openrouter-migration")
         defer { try? FileManager.default.removeItem(at: supportDirectory) }
-        try FileManager.default.createDirectory(
-            at: supportDirectory,
-            withIntermediateDirectories: true
-        )
-
-        let credentialStore = makeTestOpenRouterCredentialStore(supportDirectory: supportDirectory)
-        let existingCredential = OpenRouterCredential(
-            apiKey: "sk-or-new-oauth",
-            userID: "user-new"
-        )
-        try credentialStore.save(existingCredential)
-
-        var staleConfig = AppConfig()
-        staleConfig.openRouterAPIKey = "sk-or-stale-legacy"
+        try FileManager.default.createDirectory(at: supportDirectory, withIntermediateDirectories: true)
+        let raw = """
+        {
+          "meeting_summary_backend": "openrouter",
+          "openrouter_model": "nvidia/nemotron-3-super-120b-a12b:free",
+          "openrouter_api_key": "sk-or-legacy",
+          "openrouter_dictation_model": "provider/transcribe",
+          "post_processor_openrouter_model": "provider/cleanup",
+          "post_processor_backend": "openrouter",
+          "dictation_provider": "openRouter",
+          "openai_model": "gpt-6.1-sol",
+          "anthropic_model": "claude-opus-5-5",
+          "chat_default": {"backend": "openrouter", "model": "openrouter/free", "instructions": "Keep it brief"},
+          "recap_model_selection": {"backend": "openrouter", "model": "openrouter/free"},
+          "cohere_language": "\(CohereTranscribeLanguage.german.rawValue)",
+          "meeting_auto_stop_enabled": true
+        }
+        """
         let configURL = supportDirectory.appendingPathComponent("config.json")
-        try JSONEncoder().encode(staleConfig).write(to: configURL, options: .atomic)
+        try Data(raw.utf8).write(to: configURL)
 
         let loaded = makeTestConfigStore(supportDirectory: supportDirectory).load()
 
-        #expect(loaded.openRouterAPIKey.isEmpty)
-        #expect(try credentialStore.load() == existingCredential)
-        let persistedConfig = try JSONDecoder().decode(
-            AppConfig.self,
-            from: Data(contentsOf: configURL)
+        #expect(loaded.meetingSummaryBackend == "chatgpt")
+        #expect(loaded.openAIModel == "gpt-6.1-sol")
+        #expect(loaded.anthropicModel == "claude-opus-5-5")
+        #expect(loaded.cohereLanguage == CohereTranscribeLanguage.german.rawValue)
+        #expect(loaded.meetingAutoStopEnabled)
+        #expect(loaded.dictationProvider == DictationProvider.local.rawValue)
+        #expect(loaded.postProcessorBackend == TranscriptCleanupBackendOption.local.backend)
+        #expect(loaded.chatDefault?.backend == nil)
+        #expect(loaded.chatDefault?.model == nil)
+        #expect(loaded.chatDefault?.instructions == "Keep it brief")
+        #expect(loaded.recapModelSelection == nil)
+
+        let persisted = try #require(
+            JSONSerialization.jsonObject(with: Data(contentsOf: configURL)) as? [String: Any]
         )
-        #expect(persistedConfig.openRouterAPIKey.isEmpty)
+        #expect(persisted["meeting_summary_backend"] as? String == "chatgpt")
+        #expect(persisted["openrouter_api_key"] == nil)
+        #expect(persisted["openrouter_model"] == nil)
+        #expect(persisted["openrouter_dictation_model"] == nil)
+        #expect(persisted["post_processor_openrouter_model"] == nil)
+        #expect(persisted["openai_model"] as? String == "gpt-6.1-sol")
+        #expect(persisted["anthropic_model"] as? String == "claude-opus-5-5")
+        #expect(persisted["cohere_language"] as? String == CohereTranscribeLanguage.german.rawValue)
+        let chatDefault = try #require(persisted["chat_default"] as? [String: Any])
+        #expect(chatDefault["instructions"] as? String == "Keep it brief")
+        #expect(chatDefault["backend"] == nil)
+        #expect(persisted["recap_model_selection"] == nil)
+    }
+
+    @Test("stored OpenRouter credential is deleted on load")
+    func storedOpenRouterCredentialDeletedOnLoad() throws {
+        let supportDirectory = makeSupportDirectory(label: "openrouter-vault")
+        defer { try? FileManager.default.removeItem(at: supportDirectory) }
+        try FileManager.default.createDirectory(at: supportDirectory, withIntermediateDirectories: true)
+        let vault = TestCredentialVault()
+        try vault.write(Data(#"{"api_key":"sk-or-stored","user_id":"synthetic-user"}"#.utf8), account: "openrouter-auth")
+        let legacyURL = supportDirectory.appendingPathComponent("openrouter-auth.json")
+        try Data(#"{"api_key":"sk-or-legacy"}"#.utf8).write(to: legacyURL)
+        var stored = ConfigCredentials()
+        stored.openAI = "synthetic-openai"
+        try vault.write(try JSONEncoder().encode(stored), account: ConfigCredentials.account)
+
+        let store = ConfigStore(supportDirectory: supportDirectory, vault: vault)
+        let loaded = store.load()
+
+        #expect(try vault.read("openrouter-auth") == nil)
+        #expect(!FileManager.default.fileExists(atPath: legacyURL.path))
+        #expect(loaded.openAIAPIKey == "synthetic-openai")
+        #expect(try vault.read(ConfigCredentials.account) != nil)
+        #expect(store.credentialStorageError == nil)
     }
 
     private func makeSupportDirectory(label: String) -> URL {

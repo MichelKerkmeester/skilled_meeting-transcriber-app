@@ -376,23 +376,13 @@ struct MeetingSummaryClientTests {
         let selected = provider.summaryConfiguration(from: config, model: "chosen/model")
         let fields = ["gemma_mlx": "gemma_chat_model", "chatgpt": "chatgpt_model", "openai": "openai_model", "anthropic": "anthropic_model",
                       "claude_code": "claude_code_model",
-                      "openrouter": "openrouter_model", "ollama": "ollama_model",
-                      "lmstudio": "lmstudio_model", "custom_llm": "custom_llm_model"]
+                      "ollama": "ollama_model", "lmstudio": "lmstudio_model", "custom_llm": "custom_llm_model"]
         var original = try #require(JSONSerialization.jsonObject(with: JSONEncoder().encode(config)) as? [String: Any])
         let encoded = try #require(JSONSerialization.jsonObject(with: JSONEncoder().encode(selected)) as? [String: Any])
         original["meeting_summary_backend"] = provider.backend
         original[try #require(fields[provider.backend])] = "chosen/model"
         #expect(NSDictionary(dictionary: original).isEqual(to: encoded))
-        #expect(provider.summaryModels(config: selected, openRouterModels: []).contains { $0.id == "chosen/model" })
-    }
-
-    @Test("re-summary catalog retains stable router and custom model with or without cached results",
-          arguments: [[], [SummaryModelPreset(id: "openrouter/free", label: "Router")]])
-    func resummaryCatalogRetention(catalog: [SummaryModelPreset]) {
-        var config = AppConfig()
-        config.openRouterModel = "custom/model"
-        let models = MeetingSummaryBackendOption.openRouter.summaryModels(config: config, openRouterModels: catalog)
-        #expect(models.map(\.id) == ["openrouter/free", "custom/model"])
+        #expect(provider.summaryModels(config: selected).contains { $0.id == "chosen/model" })
     }
 
     private let customTemplate = MeetingTemplateSnapshot(
@@ -1201,33 +1191,10 @@ struct MeetingSummaryClientTests {
         #expect(prompt.contains("Raw transcript:\nTranscript body"))
     }
 
-    @Test("OpenRouter without a key fails instead of replacing existing notes")
-    func openRouterWithoutKeyPreservesNotes() async {
-        var config = AppConfig()
-        config.openRouterAPIKey = ""
-        config.meetingSummaryBackend = "openrouter"
-        do {
-            _ = try await MeetingSummaryClient.summarize(
-                transcript: "Test transcript",
-                meetingTitle: "My Meeting",
-                config: config,
-                existingNotes: "## Existing notes",
-                openRouterAPIKeyOverride: ""
-            )
-            Issue.record("Expected a missing-configuration error")
-        } catch {
-            guard case .notConfigured(let backend) = error as? MeetingSummaryError else {
-                Issue.record("Unexpected error: \(error)")
-                return
-            }
-            #expect(backend == "OpenRouter")
-        }
-    }
-
     @Test("summary failure notes make backend failure visible")
     func summaryFailureNotesAreExplicit() {
         let error = MeetingSummaryError.backendFailed(
-            backend: "OpenRouter",
+            backend: "Anthropic",
             statusCode: 400,
             message: "No endpoints found for model retired/example"
         )
@@ -1240,7 +1207,7 @@ struct MeetingSummaryClientTests {
         )
 
         #expect(result.contains("## Summary failed"))
-        #expect(result.contains("OpenRouter could not generate meeting notes."))
+        #expect(result.contains("Anthropic could not generate meeting notes."))
         #expect(result.contains("Status 400"))
         #expect(result.contains("selected model may be unavailable or retired"))
         #expect(result.contains("### Written notes"))
@@ -1251,9 +1218,9 @@ struct MeetingSummaryClientTests {
 
     @Test("summary backend errors describe retired or unavailable models")
     func summaryBackendErrorDescriptionMentionsModelAvailability() {
-        let error = MeetingSummaryError.emptyResponse(backend: "OpenRouter")
+        let error = MeetingSummaryError.emptyResponse(backend: "Anthropic")
 
-        #expect(error.localizedDescription.contains("OpenRouter returned an empty response"))
+        #expect(error.localizedDescription.contains("Anthropic returned an empty response"))
         #expect(error.localizedDescription.contains("unavailable or incompatible"))
     }
 
@@ -1421,7 +1388,7 @@ struct MeetingSummaryClientTests {
                 sleep: { _ in }
             ) { _ in
                 attempts += 1
-                throw MeetingSummaryError.emptyResponse(backend: "OpenRouter")
+                throw MeetingSummaryError.emptyResponse(backend: "Anthropic")
             }
             #expect(Bool(false), "Expected summary retries to exhaust and throw")
         } catch {
@@ -1430,7 +1397,7 @@ struct MeetingSummaryClientTests {
                 #expect(Bool(false), "Expected emptyResponse, got \(String(describing: error))")
                 return
             }
-            #expect(backend == "OpenRouter")
+            #expect(backend == "Anthropic")
         }
     }
 
@@ -1508,7 +1475,7 @@ struct MeetingSummaryClientTests {
             MeetingSummaryError.backendFailed(backend: "Custom LLM", statusCode: nil, message: "No model selected")
         ))
         #expect(!MeetingSummaryRetryPolicy.shouldRetry(
-            MeetingSummaryError.backendFailed(backend: "OpenRouter", statusCode: 400, message: "Bad request")
+            MeetingSummaryError.backendFailed(backend: "Anthropic", statusCode: 400, message: "Bad request")
         ))
         #expect(!MeetingSummaryRetryPolicy.shouldRetry(
             MeetingSummaryError.requestFailed(backend: "Ollama", underlying: URLError(.cannotConnectToHost))
@@ -1520,7 +1487,7 @@ struct MeetingSummaryClientTests {
             MeetingSummaryError.requestFailed(backend: "OpenAI", underlying: URLError(.cannotConnectToHost))
         ))
         #expect(MeetingSummaryRetryPolicy.shouldRetry(
-            MeetingSummaryError.backendFailed(backend: "OpenRouter", statusCode: 429, message: "Rate limited")
+            MeetingSummaryError.backendFailed(backend: "Anthropic", statusCode: 429, message: "Rate limited")
         ))
         #expect(MeetingSummaryRetryPolicy.shouldRetry(
             MeetingSummaryError.backendFailed(backend: "OpenAI", statusCode: 503, message: "Unavailable")
@@ -1554,7 +1521,7 @@ struct MeetingSummaryClientTests {
         ) == 0)
         #expect(MeetingSummaryRetryPolicy.effectiveRetryCount(
             configuredCount: 99,
-            after: MeetingSummaryError.backendFailed(backend: "OpenRouter", statusCode: 429, message: "Rate limited")
+            after: MeetingSummaryError.backendFailed(backend: "Anthropic", statusCode: 429, message: "Rate limited")
         ) == MeetingSummaryRetryPolicy.maximumRetryCount)
     }
 
@@ -1597,21 +1564,6 @@ struct MeetingSummaryClientTests {
         let excerpt = MeetingSummaryClient.titleTranscriptExcerpt(from: transcript, segmentLength: 120)
 
         #expect(excerpt == transcript)
-    }
-
-    @Test("generateTitle returns nil for OpenRouter without key")
-    func titleOpenRouterWithoutKey() async {
-        var config = AppConfig()
-        config.openRouterAPIKey = ""
-        config.meetingSummaryBackend = "openrouter"
-
-        let title = await MeetingSummaryClient.generateTitle(
-            transcript: "Sprint planning discussion",
-            config: config,
-            openRouterAPIKeyOverride: ""
-        )
-
-        #expect(title == nil)
     }
 
     @Test("empty summary backend resolves to ChatGPT")

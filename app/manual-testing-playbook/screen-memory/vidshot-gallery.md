@@ -1,10 +1,10 @@
 ---
-title: "MUE-157 -- Vidshot gallery"
-description: "This scenario checks Vidshot gallery for MUE-157: a finished capture opens from the Vidshots list with its video, its narration transcript and its copy actions."
+title: "MUE-155 -- Vidshot gallery"
+description: "This scenario checks Vidshot gallery for MUE-155: a finished capture opens from the Vidshots list with its video, its narration transcript and its copy actions."
 version: 1.0.0.0
 ---
 
-# MUE-157 -- Vidshot gallery
+# MUE-155 -- Vidshot gallery
 
 ---
 
@@ -25,7 +25,7 @@ Preconditions:
 - An on-device speech model is downloaded, so that the narration of the capture is transcribed. Without one a capture shows a **No transcript** line.
 - The **Vidshots** list holds at least one finished capture, recorded in this run or an earlier one.
 
-- Feature ID: MUE-157
+- Feature ID: MUE-155
 - Feature Name: Vidshot gallery
 - Scenario Objective: A saved capture opens from the list with its video, its narration transcript and a working copy action.
 - Exact Prompt: `I want to open one of my saved screen recordings and read what I said over it.`
@@ -84,6 +84,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Screen memory
-- Playbook ID: MUE-157
+- Playbook ID: MUE-155
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `screen-memory/vidshot-gallery.md`

@@ -1,10 +1,10 @@
 ---
-title: "MUE-145 -- Share insights"
-description: "This scenario checks Share insights for MUE-145: the card repeats the Insights numbers and both copy and save report a confirmation."
+title: "MUE-143 -- Share insights"
+description: "This scenario checks Share insights for MUE-143: the card repeats the Insights numbers and both copy and save report a confirmation."
 version: 1.0.0.0
 ---
 
-# MUE-145 -- Share insights
+# MUE-143 -- Share insights
 
 ---
 
@@ -23,7 +23,7 @@ Preconditions:
 - The fixture recording exists in the library and its meeting shows **Completed**.
 - A dictation exists that holds the word `lantern`.
 
-- Feature ID: MUE-145
+- Feature ID: MUE-143
 - Feature Name: Share insights
 - Scenario Objective: The share card repeats the Insights figures and both actions confirm themselves.
 - Exact Prompt: `I want to save a picture of my activity numbers to show someone.`
@@ -84,6 +84,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Search and insights
-- Playbook ID: MUE-145
+- Playbook ID: MUE-143
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `search-and-insights/insights-share.md`

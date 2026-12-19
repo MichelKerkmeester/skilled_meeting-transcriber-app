@@ -1,10 +1,10 @@
 ---
-title: "MUE-213 -- Onboarding permission gate"
-description: "This scenario checks Onboarding permission gate for MUE-213: the permission step asks for one system permission at a time, keeps the primary button disabled until the last one is granted and lets Set up later end setup without it."
+title: "MUE-211 -- Onboarding permission gate"
+description: "This scenario checks Onboarding permission gate for MUE-211: the permission step asks for one system permission at a time, keeps the primary button disabled until the last one is granted and lets Set up later end setup without it."
 version: 1.0.0.0
 ---
 
-# MUE-213 -- Onboarding permission gate
+# MUE-211 -- Onboarding permission gate
 
 ---
 
@@ -24,7 +24,7 @@ Preconditions:
 - The transcription model on the first card of the model step is already on disk, so that step offers **Continue** rather than **Download & Continue**.
 - No meeting is recording and no dictation is running.
 
-- Feature ID: MUE-213
+- Feature ID: MUE-211
 - Feature Name: Onboarding permission gate
 - Scenario Objective: Grant the microphone permission inside setup and check that the gate keeps the primary button disabled while the other permissions are still missing.
 - Exact Prompt: `I want to see how muesli asks for microphone access before it lets me continue setup.`
@@ -87,6 +87,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: App shell
-- Playbook ID: MUE-213
+- Playbook ID: MUE-211
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `app-shell/onboarding-permissions.md`

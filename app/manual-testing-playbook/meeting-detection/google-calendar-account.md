@@ -1,10 +1,10 @@
 ---
-title: "MUE-077 -- Google Calendar account"
-description: "This scenario checks Google Calendar account for MUE-077: muesli lists the calendars macOS provides and sends a person to Internet Accounts, with no Google sign-in of its own."
+title: "MUE-076 -- Google Calendar account"
+description: "This scenario checks Google Calendar account for MUE-076: muesli lists the calendars macOS provides and sends a person to Internet Accounts, with no Google sign-in of its own."
 version: 1.0.0.0
 ---
 
-# MUE-077 -- Google Calendar account
+# MUE-076 -- Google Calendar account
 
 ---
 
@@ -24,7 +24,7 @@ Preconditions:
 - The fixture calendar event exists with a start five minutes from now and the link in its location field.
 - **Only show events with a meeting link** is on.
 
-- Feature ID: MUE-077
+- Feature ID: MUE-076
 - Feature Name: Google Calendar account
 - Scenario Objective: The **Calendars** section lists the calendars of this Mac by account with two links into macOS, and no Google sign-in control exists anywhere in the app.
 - Exact Prompt: `I want to see my Google calendar meetings in muesli and I am looking for where to connect that account.`
@@ -84,6 +84,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Meeting detection
-- Playbook ID: MUE-077
+- Playbook ID: MUE-076
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `meeting-detection/google-calendar-account.md`

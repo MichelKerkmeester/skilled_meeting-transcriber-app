@@ -1,10 +1,10 @@
 ---
-title: "MUE-106 -- Export and import templates"
-description: "This scenario checks Export and import templates for MUE-106: a custom structured template survives an export and a delete when it is imported back from the versioned v2 file."
+title: "MUE-104 -- Export and import templates"
+description: "This scenario checks Export and import templates for MUE-104: a custom structured template survives an export and a delete when it is imported back from the versioned v2 file."
 version: 1.0.0.0
 ---
 
-# MUE-106 -- Export and import templates
+# MUE-104 -- Export and import templates
 
 ---
 
@@ -24,7 +24,7 @@ Preconditions:
 - No file named `muesli-templates.json` exists on the Desktop.
 - The Desktop is available for the exported file.
 
-- Feature ID: MUE-106
+- Feature ID: MUE-104
 - Feature Name: Export and import templates
 - Scenario Objective: A custom structured template exported to a v2 file comes back when imported, a second import restores an edited skeleton and a version 3 file is refused without changing the list.
 - Exact Prompt: `I want to export my meeting templates to a file, delete one and then import the file back.`
@@ -90,6 +90,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Summaries and templates
-- Playbook ID: MUE-106
+- Playbook ID: MUE-104
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `summaries-and-templates/template-export-import.md`

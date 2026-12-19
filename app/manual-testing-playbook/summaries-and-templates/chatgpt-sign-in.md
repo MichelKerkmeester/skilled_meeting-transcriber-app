@@ -1,10 +1,10 @@
 ---
-title: "MUE-096 -- Sign in with ChatGPT"
-description: "This scenario checks Sign in with ChatGPT for MUE-096: signing in to a ChatGPT account turns the Account row into Signed in and makes ChatGPT the summary backend"
+title: "MUE-095 -- Sign in with ChatGPT"
+description: "This scenario checks Sign in with ChatGPT for MUE-095: signing in to a ChatGPT account turns the Account row into Signed in and makes ChatGPT the summary backend"
 version: 1.0.0.0
 ---
 
-# MUE-096 -- Sign in with ChatGPT
+# MUE-095 -- Sign in with ChatGPT
 
 ---
 
@@ -24,7 +24,7 @@ Preconditions:
 - muesli holds no ChatGPT sign-in, so the **Account** row shows **Sign in with ChatGPT** once ChatGPT is the backend.
 - The service named in the **Summary backend** pop-up is written down for Undo.
 
-- Feature ID: MUE-096
+- Feature ID: MUE-095
 - Feature Name: Sign in with ChatGPT
 - Scenario Objective: A successful browser sign-in turns the **Account** row into **Signed in** with a **Sign Out** button and leaves **ChatGPT** as the summary backend.
 - Exact Prompt: `I want to sign in to my ChatGPT account so muesli can write meeting notes with it.`
@@ -85,6 +85,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Summaries and templates
-- Playbook ID: MUE-096
+- Playbook ID: MUE-095
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `summaries-and-templates/chatgpt-sign-in.md`

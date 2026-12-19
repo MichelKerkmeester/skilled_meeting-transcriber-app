@@ -268,47 +268,6 @@ struct ChatGPTResponsesTransportTests {
     }
 
 
-    @Test("OpenRouter GPT and o-series use native tools; other families retain fallback")
-    func openRouterNativeCapability() {
-        let client = MeetingTextGenerationClient()
-        var config = AppConfig()
-        config.meetingSummaryBackend = "openrouter"
-        for model in ["openai/gpt-5.4", "openai/gpt-5-mini", "openai/o1", "openai/o3-mini", "openai/o4-mini:free"] {
-            config.openRouterModel = model
-            #expect(client.supportsNativeTools(config: config))
-        }
-        for model in ["openrouter/free", "anthropic/claude-sonnet-4", "google/gemini-2.5-pro", "openai/o10", "custom/gpt-5"] {
-            config.openRouterModel = model
-            #expect(!client.supportsNativeTools(config: config))
-        }
-    }
-
-    @Test("OpenRouter native requests retain routing ID and existing authentication headers")
-    func openRouterNativeRequest() async throws {
-        var config = AppConfig()
-        config.meetingSummaryBackend = "openrouter"
-        config.openRouterModel = "openai/gpt-5.4"
-        config.meetingSummaryReasoningEffort = .medium
-        let client = MeetingTextGenerationClient(credentialResolver: { _ in "test-key" }, load: { request in
-            #expect(request.url?.absoluteString == "https://openrouter.ai/api/v1/responses")
-            #expect(request.httpMethod == "POST")
-            #expect(request.value(forHTTPHeaderField: "Authorization") == "Bearer test-key")
-            #expect(request.value(forHTTPHeaderField: "X-OpenRouter-Title") != nil)
-            let requestData = try #require(request.httpBody)
-            let body = try #require(JSONSerialization.jsonObject(with: requestData) as? [String: Any])
-            #expect(body["model"] as? String == "openai/gpt-5.4")
-            #expect(body["messages"] == nil)
-            #expect(body["tool_choice"] as? String == "auto")
-            #expect(body["reasoning"] as? [String: String] != nil)
-            #expect((body["max_output_tokens"] as? Int ?? 0) >= 32_768)
-            let payload: [String: Any] = ["status": "completed", "output": [["type": "message", "role": "assistant", "content": [["type": "output_text", "text": #"{"status":"insufficient_evidence","markdown":"No evidence"}"#]]]]]
-            return (try JSONSerialization.data(withJSONObject: payload), HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!)
-        })
-        let response = try await client.generateNative(.init(base: .init(system: "Meeting instructions", user: "", config: config), inputItems: Data("[]".utf8), tools: Data("[]".utf8), allowTools: true))
-        #expect(response.text.contains("insufficient_evidence"))
-    }
-
-
     @Test("native SSE retains completed tool calls when terminal output is explicitly empty")
     func nativeStreamEmptyTerminalRetainsToolCall() throws {
         var accumulator = MeetingNativeResponseAccumulator()

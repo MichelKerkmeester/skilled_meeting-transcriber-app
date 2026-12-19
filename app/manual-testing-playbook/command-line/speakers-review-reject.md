@@ -1,10 +1,10 @@
 ---
-title: "MUE-253 -- Reject a speaker review batch"
-description: "This scenario checks Reject a speaker review batch for MUE-253: a dry run names what it would reject, the reject records the rejection and the review undo removes it"
+title: "MUE-251 -- Reject a speaker review batch"
+description: "This scenario checks Reject a speaker review batch for MUE-251: a dry run names what it would reject, the reject records the rejection and the review undo removes it"
 version: 1.0.0.0
 ---
 
-# MUE-253 -- Reject a speaker review batch
+# MUE-251 -- Reject a speaker review batch
 
 ---
 
@@ -23,10 +23,10 @@ Preconditions:
 - In one Terminal window, `S` holds the path of that lane folder and `D` the path of its library file. Type `S=`, drag the lane folder from Finder into the window and press Return. Type `D=`, drag the library file of that folder, the file whose name ends in `.db` and that is not a backup, and press Return. Every `muesli-cli` step carries `--db-path "$D" --support-dir "$S"`, and no step runs without them.
 - `muesli-cli speakers --help` lists `people`, `show`, `assign` and `review`, so the installed tool has the speaker commands.
 - Each write runs first with `--dry-run`, and the real write follows only when the dry run printed what this scenario expects.
-- In the lane, one review batch exists whose suggestions nobody decided: [MUE-249](speakers-review-run.md) up to its step 4 makes one. `muesli-cli speakers review list --db-path "$D" --support-dir "$S"` then lists it first.
+- In the lane, one review batch exists whose suggestions nobody decided: [MUE-247](speakers-review-run.md) up to its step 4 makes one. `muesli-cli speakers review list --db-path "$D" --support-dir "$S"` then lists it first.
 - No meeting records and no model download runs in the lane.
 
-- Feature ID: MUE-253
+- Feature ID: MUE-251
 - Feature Name: Reject a speaker review batch
 - Scenario Objective: The dry run reports one item it would reject and writes nothing, the reject lists `Captain Teasel` as rejected on the label, and the review undo removes that rejection.
 - Exact Prompt: `I want to say no to everything one speaker review suggested.`
@@ -64,7 +64,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ### Failure Triage
 
 1. Run step 1 again. If `supportDirectory` does not end with the lane name, `S` and `D` point at the wrong folder: set them again before any other step.
-2. If the item reads `skipped: the suggestion changed` or `skipped: the label was named meanwhile`, the label was decided or named in the lane between the steps, `changed` is 0, and `undo` is `null` with the `undoNote` `Nothing changed, so there is nothing to undo.` Make a fresh batch with [MUE-249](speakers-review-run.md).
+2. If the item reads `skipped: the suggestion changed` or `skipped: the label was named meanwhile`, the label was decided or named in the lane between the steps, `changed` is 0, and `undo` is `null` with the `undoNote` `Nothing changed, so there is nothing to undo.` Make a fresh batch with [MUE-247](speakers-review-run.md).
 
 ---
 
@@ -88,6 +88,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Command line
-- Playbook ID: MUE-253
+- Playbook ID: MUE-251
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `command-line/speakers-review-reject.md`

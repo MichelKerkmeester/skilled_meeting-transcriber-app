@@ -1,10 +1,10 @@
 ---
-title: "MUE-155 -- Screen history capture"
-description: "This scenario checks Screen history capture for MUE-155: a change on screen in a TextEdit window is saved with its recognized text and a search for the word Velmoor finds that capture again."
+title: "MUE-153 -- Screen history capture"
+description: "This scenario checks Screen history capture for MUE-153: a change on screen in a TextEdit window is saved with its recognized text and a search for the word Velmoor finds that capture again."
 version: 1.0.0.0
 ---
 
-# MUE-155 -- Screen history capture
+# MUE-153 -- Screen history capture
 
 ---
 
@@ -24,7 +24,7 @@ Preconditions:
 - TextEdit is not in the **Excluded apps** list.
 - Screen history is running, not paused, and no meeting is recording, because either state stops capture.
 
-- Feature ID: MUE-155
+- Feature ID: MUE-153
 - Feature Name: Screen history capture
 - Scenario Objective: A window with the word Velmoor in it is captured within one interval and a search for that word returns the capture.
 - Exact Prompt: `I want to see what my screen looked like a few minutes ago and find the word Velmoor in it.`
@@ -84,6 +84,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Screen memory
-- Playbook ID: MUE-155
+- Playbook ID: MUE-153
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `screen-memory/screen-history-capture.md`

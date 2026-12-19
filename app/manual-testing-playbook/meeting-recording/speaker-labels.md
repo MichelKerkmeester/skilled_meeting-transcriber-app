@@ -1,10 +1,10 @@
 ---
-title: "MUE-047 -- Speaker labels"
-description: "This scenario checks Speaker labels for MUE-047: every transcript line carries a speaker label, and the microphone voice and the played-back voice get different labels."
+title: "MUE-046 -- Speaker labels"
+description: "This scenario checks Speaker labels for MUE-046: every transcript line carries a speaker label, and the microphone voice and the played-back voice get different labels."
 version: 1.0.0.0
 ---
 
-# MUE-047 -- Speaker labels
+# MUE-046 -- Speaker labels
 
 ---
 
@@ -26,7 +26,7 @@ Preconditions:
 - **Identify in-room speakers** is off in Settings.
 - No meeting is recording.
 
-- Feature ID: MUE-047
+- Feature ID: MUE-046
 - Feature Name: Speaker labels
 - Scenario Objective: The transcript of a meeting with one microphone voice and one played-back voice labels every line with its speaker.
 - Exact Prompt: `I want each line of my meeting transcript to tell me who spoke it.`
@@ -86,6 +86,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Meeting recording
-- Playbook ID: MUE-047
+- Playbook ID: MUE-046
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `meeting-recording/speaker-labels.md`

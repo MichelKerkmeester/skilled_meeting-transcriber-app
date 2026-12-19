@@ -1,10 +1,10 @@
 ---
-title: "MUE-133 -- AI transcript cleanup"
-description: "This scenario checks AI transcript cleanup for MUE-133: a dictation that corrects itself out loud is replaced by the cleaned reply once the switch is on."
+title: "MUE-131 -- AI transcript cleanup"
+description: "This scenario checks AI transcript cleanup for MUE-131: a dictation that corrects itself out loud is replaced by the cleaned reply once the switch is on."
 version: 1.0.0.0
 ---
 
-# MUE-133 -- AI transcript cleanup
+# MUE-131 -- AI transcript cleanup
 
 ---
 
@@ -26,7 +26,7 @@ Preconditions:
 - The words you dictate come from the fixture script.
 - You know your dictation shortcut. The **Dictation** section of **Shortcuts** shows **Hold to record, release to transcribe**.
 
-- Feature ID: MUE-133
+- Feature ID: MUE-131
 - Feature Name: AI transcript cleanup
 - Scenario Objective: A dictation with a spoken correction is inserted as a cleaned sentence without that correction once **AI transcript cleanup** is on.
 - Exact Prompt: `I want the words I dictate to come out clean, without the correction I say out loud.`
@@ -86,6 +86,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Transcript cleanup
-- Playbook ID: MUE-133
+- Playbook ID: MUE-131
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `transcript-cleanup/transcript-cleanup.md`

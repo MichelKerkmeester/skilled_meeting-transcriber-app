@@ -1,10 +1,10 @@
 ---
-title: "MUE-245 -- Rename a speaker label"
-description: "This scenario checks Rename a speaker label for MUE-245: a named label moves to the other fixture person, an unnamed label is refused, the printed undo restores the first person, a --create dry run makes no person and --create with --remove-person is refused"
+title: "MUE-243 -- Rename a speaker label"
+description: "This scenario checks Rename a speaker label for MUE-243: a named label moves to the other fixture person, an unnamed label is refused, the printed undo restores the first person, a --create dry run makes no person and --create with --remove-person is refused"
 version: 1.0.0.0
 ---
 
-# MUE-245 -- Rename a speaker label
+# MUE-243 -- Rename a speaker label
 
 ---
 
@@ -30,7 +30,7 @@ Preconditions:
 - **Speaker 1** of the fixture meeting reads `Captain Teasel` and **Speaker 2** holds no name. Set them in the lane with the speaker chip and **Clear name**.
 - No person in the lane is called `Ada Synthetic`.
 
-- Feature ID: MUE-245
+- Feature ID: MUE-243
 - Feature Name: Rename a speaker label
 - Scenario Objective: The dry run predicts `Doctor Bramble` and writes nothing, the write moves **Speaker 1** to `Doctor Bramble`, an unnamed label is refused and the undo restores `Captain Teasel`. A `--create` dry run predicts `Ada Synthetic` without making the person, and `--create` with `--remove-person` is refused.
 - Exact Prompt: `I named the wrong person on a speaker and want to change it to the right one from the command line.`
@@ -100,6 +100,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Command line
-- Playbook ID: MUE-245
+- Playbook ID: MUE-243
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `command-line/speakers-rename.md`

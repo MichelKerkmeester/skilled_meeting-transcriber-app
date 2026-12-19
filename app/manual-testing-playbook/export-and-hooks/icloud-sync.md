@@ -1,10 +1,10 @@
 ---
-title: "MUE-180 -- iCloud sync"
-description: "This scenario checks iCloud sync for MUE-180: the setup action opens its window and leaves sync off, with no sync time and no error."
+title: "MUE-178 -- iCloud sync"
+description: "This scenario checks iCloud sync for MUE-178: the setup action opens its window and leaves sync off, with no sync time and no error."
 version: 1.0.0.0
 ---
 
-# MUE-180 -- iCloud sync
+# MUE-178 -- iCloud sync
 
 ---
 
@@ -22,7 +22,7 @@ Preconditions:
 - Muesli is open.
 - No iPhone or iPad is linked to this Mac.
 
-- Feature ID: MUE-180
+- Feature ID: MUE-178
 - Feature Name: iCloud sync
 - Scenario Objective: The app keeps iCloud sync off without an error and offers the setup action only.
 - Exact Prompt: `I want to see what muesli says about iCloud sync and whether it can turn it on in this build.`
@@ -81,6 +81,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Export and hooks
-- Playbook ID: MUE-180
+- Playbook ID: MUE-178
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `export-and-hooks/icloud-sync.md`

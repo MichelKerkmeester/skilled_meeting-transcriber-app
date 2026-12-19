@@ -1,10 +1,10 @@
 ---
-title: "MUE-208 -- Reorder sidebar items"
-description: "This scenario checks Reorder sidebar items for MUE-208: a row moved with its context menu keeps the new place after a quit and a relaunch."
+title: "MUE-206 -- Reorder sidebar items"
+description: "This scenario checks Reorder sidebar items for MUE-206: a row moved with its context menu keeps the new place after a quit and a relaunch."
 version: 1.0.0.0
 ---
 
-# MUE-208 -- Reorder sidebar items
+# MUE-206 -- Reorder sidebar items
 
 ---
 
@@ -23,7 +23,7 @@ Preconditions:
 - The sidebar is expanded, not the narrow icon rail.
 - **Open dashboard on launch** is on, so the window returns after a relaunch.
 
-- Feature ID: MUE-208
+- Feature ID: MUE-206
 - Feature Name: Reorder sidebar items
 - Scenario Objective: Moving **Dictations** up with the row menu puts it above **Time Turner** and the new order survives a quit and a relaunch.
 - Exact Prompt: `I want to put the Dictations row higher in the sidebar and have it stay there after I restart muesli.`
@@ -87,6 +87,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: App shell
-- Playbook ID: MUE-208
+- Playbook ID: MUE-206
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `app-shell/sidebar-order.md`

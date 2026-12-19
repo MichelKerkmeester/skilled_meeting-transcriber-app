@@ -1,10 +1,10 @@
 ---
-title: "MUE-240 -- Forget stored voices"
-description: "This scenario checks Forget stored voices for MUE-240: the People screen forgets the stored voice of one fixture person, the labels the app named by voice lose that name and the name you confirmed stays."
+title: "MUE-238 -- Forget stored voices"
+description: "This scenario checks Forget stored voices for MUE-238: the People screen forgets the stored voice of one fixture person, the labels the app named by voice lose that name and the name you confirmed stays."
 version: 1.0.0.0
 ---
 
-# MUE-240 -- Forget stored voices
+# MUE-238 -- Forget stored voices
 
 ---
 
@@ -25,7 +25,7 @@ Preconditions:
 - **Meetings** holds an earlier import of that fixture audio file whose two labels were named with the speaker chip: `Captain Teasel` on the label of part A and `Doctor Bramble` on the label of part B. **People** lists both under **Voices**. Press Command-K and choose **Import audio file…** to import the file, and name its two labels first if the library has no such import. Add both people with Shift-Command-P (**Edit people…**), which opens the popover under the meta line.
 - A meeting transcription model is downloaded and selected in Settings.
 
-- Feature ID: MUE-240
+- Feature ID: MUE-238
 - Feature Name: Forget stored voices
 - Scenario Objective: Forgetting one fixture person's voice takes that person out of **Voices**, takes the name the app set by voice off its label and leaves the confirmed name in place, while the cancelled **Forget all voices** confirmation changes nothing.
 - Exact Prompt: `I want muesli to forget the voice it keeps for one of the people in my meetings, and I want to read what clearing every voice would remove before I decide.`
@@ -93,6 +93,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Meetings library
-- Playbook ID: MUE-240
+- Playbook ID: MUE-238
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `meetings-library/forget-voices.md`

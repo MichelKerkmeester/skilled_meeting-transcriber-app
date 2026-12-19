@@ -135,7 +135,7 @@ struct MeetingChatView: View {
     }
     private var modelName: String {
         ChatModelCatalog.displayName(provider: requestProvider, model: MeetingTextGenerationClient.model(requestConfig),
-                                     config: requestConfig, openRouterModels: appState.openRouterSummaryModels)
+                                     config: requestConfig)
     }
     private var headerTitle: String {
         selectedSessionTitle ?? "New chat"
@@ -176,7 +176,7 @@ struct MeetingChatView: View {
         let defaultConfig = ChatRequestOverlay.config(base: base, session: nil)
         let defaultProvider = MeetingSummaryBackendOption.resolved(defaultConfig.meetingSummaryBackend)
         return ChatModelPickerContext(
-            groups: ChatModelCatalog.groups(config: base, openRouterModels: appState.openRouterSummaryModels,
+            groups: ChatModelCatalog.groups(config: base,
                                             isConnected: { provider in
                                                 provider == requestProvider || controller.canUseSummaryProvider(provider)
                                             }),
@@ -1060,8 +1060,8 @@ struct MeetingChatView: View {
     }
 
     private var modelContextWindow: Int? {
-        guard requestProvider == .openRouter else { return nil }
-        return appState.openRouterSummaryModels.first { $0.id == requestConfig.openRouterModel }?.contextWindowTokens
+        let model = MeetingTextGenerationClient.model(requestConfig)
+        return requestProvider.summaryModels(config: requestConfig).first { $0.id == model }?.contextWindowTokens
     }
 
     private func send() {

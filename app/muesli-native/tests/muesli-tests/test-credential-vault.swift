@@ -51,9 +51,6 @@ final class TestCredentialVault: CredentialVault, @unchecked Sendable {
 func makeTestConfigStore(supportDirectory: URL = FileManager.default.temporaryDirectory.appendingPathComponent("synthetic-config-" + UUID().uuidString)) -> ConfigStore {
     ConfigStore(supportDirectory: supportDirectory, vault: TestCredentialVault.forDirectory(supportDirectory))
 }
-func makeTestOpenRouterCredentialStore(supportDirectory: URL = FileManager.default.temporaryDirectory.appendingPathComponent("synthetic-openrouter-" + UUID().uuidString)) -> OpenRouterCredentialStore {
-    OpenRouterCredentialStore(supportDirectory: supportDirectory, vault: TestCredentialVault.forDirectory(supportDirectory))
-}
 
 @MainActor func makeTestChatGPTAuthManager() -> ChatGPTAuthManager {
     ChatGPTAuthManager(supportDirectory: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString), vault: TestCredentialVault())

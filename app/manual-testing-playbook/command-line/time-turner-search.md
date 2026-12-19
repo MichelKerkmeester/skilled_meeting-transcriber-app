@@ -1,10 +1,10 @@
 ---
-title: "MUE-193 -- Search screen history"
-description: "This scenario checks Search screen history for MUE-193: a word from a screen capture is found by the command and by the app search"
+title: "MUE-191 -- Search screen history"
+description: "This scenario checks Search screen history for MUE-191: a word from a screen capture is found by the command and by the app search"
 version: 1.0.0.0
 ---
 
-# MUE-193 -- Search screen history
+# MUE-191 -- Search screen history
 
 ---
 
@@ -25,7 +25,7 @@ Preconditions:
 - Screen history is not paused and the app in front is not excluded from capture.
 - The muesli-cli tool you run comes from the same install as the app you are testing.
 
-- Feature ID: MUE-193
+- Feature ID: MUE-191
 - Feature Name: Search screen history
 - Scenario Objective: A capture of a window holding the word lantern comes back as the first JSON row and also shows in the app search.
 - Exact Prompt: `I want to find the moment a word was on my screen by searching the captured text.`
@@ -80,6 +80,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Command line
-- Playbook ID: MUE-193
+- Playbook ID: MUE-191
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `command-line/time-turner-search.md`

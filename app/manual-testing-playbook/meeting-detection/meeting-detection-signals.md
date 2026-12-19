@@ -1,10 +1,10 @@
 ---
-title: "MUE-059 -- Meeting detection"
-description: "This scenario checks Meeting detection for MUE-059: a call on a listed platform starts a meeting recording with no card on screen."
+title: "MUE-058 -- Meeting detection"
+description: "This scenario checks Meeting detection for MUE-058: a call on a listed platform starts a meeting recording with no card on screen."
 version: 1.0.0.0
 ---
 
-# MUE-059 -- Meeting detection
+# MUE-058 -- Meeting detection
 
 ---
 
@@ -27,7 +27,7 @@ Preconditions:
 - The Google Meet platform is listed for automatic recording of detected meetings. No screen in the app edits that list, so record `SKIP` when it is not listed.
 - No calendar event starts within the next five minutes.
 
-- Feature ID: MUE-059
+- Feature ID: MUE-058
 - Feature Name: Meeting detection
 - Scenario Objective: A detected call on the listed platform starts a meeting recording and shows no detected meeting card.
 - Exact Prompt: `I want a call on my usual platform to start recording by itself, with no card to click.`
@@ -83,6 +83,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Meeting detection
-- Playbook ID: MUE-059
+- Playbook ID: MUE-058
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `meeting-detection/meeting-detection-signals.md`

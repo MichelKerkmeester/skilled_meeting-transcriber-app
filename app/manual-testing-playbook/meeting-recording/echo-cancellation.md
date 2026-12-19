@@ -1,10 +1,10 @@
 ---
-title: "MUE-046 -- Echo cancellation"
-description: "This scenario checks Echo cancellation for MUE-046: the speaker playback that the microphone hears is removed before the transcript is written."
+title: "MUE-045 -- Echo cancellation"
+description: "This scenario checks Echo cancellation for MUE-045: the speaker playback that the microphone hears is removed before the transcript is written."
 version: 1.0.0.0
 ---
 
-# MUE-046 -- Echo cancellation
+# MUE-045 -- Echo cancellation
 
 ---
 
@@ -27,7 +27,7 @@ Preconditions:
 - **Identify in-room speakers** is off in Settings.
 - No meeting is recording.
 
-- Feature ID: MUE-046
+- Feature ID: MUE-045
 - Feature Name: Echo cancellation
 - Scenario Objective: Speaker playback that the microphone hears does not appear a second time on the microphone lines of the transcript.
 - Exact Prompt: `I want to play the other speaker through my Mac speakers and still get a transcript where their words are not repeated as mine.`
@@ -89,6 +89,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Meeting recording
-- Playbook ID: MUE-046
+- Playbook ID: MUE-045
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `meeting-recording/echo-cancellation.md`

@@ -1,10 +1,10 @@
 ---
-title: "MUE-053 -- Quick note meeting"
-description: "This scenario checks the no-invite start path for MUE-053: Command-N on the Meetings list starts a meeting at once and the new row joins the list."
+title: "MUE-052 -- Quick note meeting"
+description: "This scenario checks the no-invite start path for MUE-052: Command-N on the Meetings list starts a meeting at once and the new row joins the list."
 version: 1.0.0.0
 ---
 
-# MUE-053 -- Quick note meeting
+# MUE-052 -- Quick note meeting
 
 ---
 
@@ -25,7 +25,7 @@ Preconditions:
 - No meeting is recording and no meeting is being prepared.
 - No meeting titled `Meeting` is in the library that you need to keep.
 
-- Feature ID: MUE-053
+- Feature ID: MUE-052
 - Feature Name: Quick note meeting
 - Scenario Objective: Command-N on the **Meetings** list starts a recording at once, shows live lines as you speak and leaves one finished meeting row behind.
 - Exact Prompt: `I want to start a meeting right now without an invite and see the new meeting in my list.`
@@ -88,6 +88,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Meeting recording
-- Playbook ID: MUE-053
+- Playbook ID: MUE-052
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `meeting-recording/quick-note.md`

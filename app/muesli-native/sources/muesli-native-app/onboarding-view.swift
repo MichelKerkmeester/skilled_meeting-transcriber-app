@@ -25,10 +25,6 @@ struct OnboardingView: View {
     @State private var isSigningInChatGPT = false
     @State private var chatGPTSignInDone = false
     @State private var chatGPTSignInError: String?
-    @State private var isSigningInOpenRouter = false
-    @State private var openRouterSignInDone = false
-    @State private var openRouterSignInError: String?
-    @State private var isEnteringOpenRouterAPIKey = false
     @State private var claudeCodeAuthStatus: ClaudeCodeAuthenticationStatus?
     @State private var claudeCodeSignInError: String?
     @State private var isWaitingForClaudeCodeSignIn = false
@@ -1756,10 +1752,6 @@ struct OnboardingView: View {
                         apiKey = ""
                     }
                 }
-                providerTab("OpenRouter", selected: summaryBackend == .openRouter) {
-                    summaryBackend = .openRouter
-                    apiKey = ""
-                }
                 providerTab("Ollama", selected: summaryBackend == .ollama) {
                     summaryBackend = .ollama
                     apiKey = ""
@@ -1906,80 +1898,6 @@ struct OnboardingView: View {
                         Text("No authentication required")
                             .font(MuesliTheme.font(size: 11))
                             .foregroundStyle(MuesliTheme.successText)
-                    }
-                }
-            } else if summaryBackend == .openRouter {
-                Text("Connect OpenRouter in your browser. \(AppIdentity.displayName) receives a dedicated API key after you approve access.")
-                    .font(MuesliTheme.caption())
-                    .foregroundStyle(MuesliTheme.textSecondary)
-                    .multilineTextAlignment(.center)
-
-                if appState.isOpenRouterAuthenticated || openRouterSignInDone {
-                    HStack(spacing: rem(6)) {
-                        MuesliIcon(.shareNetwork, size: MuesliTheme.glyphMedium)
-                        Text("OpenRouter connected")
-                            .font(MuesliTheme.font(size: 13, weight: .medium))
-                    }
-                    .foregroundStyle(MuesliTheme.onSuccess)
-                    .padding(.horizontal, rem(16))
-                    .padding(.vertical, rem(8))
-                    .background(MuesliTheme.success)
-                    .clipShape(RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall))
-                } else if isSigningInOpenRouter {
-                    HStack(spacing: rem(8)) {
-                        ProgressView()
-                            .controlSize(MuesliTheme.controlSize(.small))
-                        Text("Connecting...")
-                            .font(MuesliTheme.font(size: 12))
-                            .foregroundStyle(MuesliTheme.textSecondary)
-                    }
-                    .padding(.horizontal, rem(16))
-                    .padding(.vertical, rem(8))
-                } else {
-                    Button {
-                        isSigningInOpenRouter = true
-                        openRouterSignInError = nil
-                        apiKey = ""
-                        isEnteringOpenRouterAPIKey = false
-                        Task {
-                            let error = await controller.signInWithOpenRouter()
-                            isSigningInOpenRouter = false
-                            openRouterSignInDone = OpenRouterAuthManager.shared.isAuthenticated
-                            openRouterSignInError = error
-                        }
-                    } label: {
-                        HStack(spacing: rem(6)) {
-                            MuesliIcon(.shareNetwork, size: MuesliTheme.glyphMedium)
-                            Text("Connect OpenRouter")
-                                .font(MuesliTheme.font(size: 13, weight: .medium))
-                        }
-                        .padding(.horizontal, rem(16))
-                        .padding(.vertical, rem(8))
-                    }
-                    .buttonStyle(.muesli(.primary))
-
-                    Button(isEnteringOpenRouterAPIKey ? "Cancel manual key" : "Enter API key manually") {
-                        isEnteringOpenRouterAPIKey.toggle()
-                        apiKey = ""
-                        openRouterSignInError = nil
-                    }
-                    .buttonStyle(.link)
-                    .font(MuesliTheme.font(size: 11))
-
-                    if isEnteringOpenRouterAPIKey {
-                        PastableSecureField(
-                            text: apiKey,
-                            placeholder: "sk-or-...",
-                            onChange: { apiKey = $0 }
-                        )
-                        .frame(width: rem(320), height: rem(28))
-                    }
-
-                    if let openRouterSignInError {
-                        Text(openRouterSignInError)
-                            .font(MuesliTheme.font(size: 11))
-                            .foregroundStyle(MuesliTheme.destructiveText)
-                            .lineLimit(2)
                     }
                 }
             } else {

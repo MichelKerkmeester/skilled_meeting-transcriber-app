@@ -1,10 +1,10 @@
 ---
-title: "MUE-140 -- Formatting by app settings"
-description: "This scenario checks Formatting by app settings for MUE-140: an app rule is added, styled with a template, saved as a named template and removed again."
+title: "MUE-138 -- Formatting by app settings"
+description: "This scenario checks Formatting by app settings for MUE-138: an app rule is added, styled with a template, saved as a named template and removed again."
 version: 1.0.0.0
 ---
 
-# MUE-140 -- Formatting by app settings
+# MUE-138 -- Formatting by app settings
 
 ---
 
@@ -24,7 +24,7 @@ Preconditions:
 - No **App formatting** rule exists for TextEdit.
 - No saved template is named `Lantern style`.
 
-- Feature ID: MUE-140
+- Feature ID: MUE-138
 - Feature Name: Formatting by app settings
 - Scenario Objective: A TextEdit rule takes the **Lowercase chat** template, shows its preview, saves a named template and removes it again.
 - Exact Prompt: `I want to give one app a lowercase writing style and keep that style as a template I can reuse.`
@@ -87,6 +87,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Transcript cleanup
-- Playbook ID: MUE-140
+- Playbook ID: MUE-138
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `transcript-cleanup/app-formatting-settings.md`

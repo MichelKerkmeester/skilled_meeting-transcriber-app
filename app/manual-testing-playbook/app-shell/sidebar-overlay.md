@@ -1,10 +1,10 @@
 ---
-title: "MUE-281 -- Responsive sidebar overlay"
-description: "This scenario checks the responsive sidebar for MUE-281: a narrow window starts as the icon rail, opens the full sidebar as an overlay above the detail and closes it on each path."
+title: "MUE-279 -- Responsive sidebar overlay"
+description: "This scenario checks the responsive sidebar for MUE-279: a narrow window starts as the icon rail, opens the full sidebar as an overlay above the detail and closes it on each path."
 version: 1.0.0.0
 ---
 
-# MUE-281 -- Responsive sidebar overlay
+# MUE-279 -- Responsive sidebar overlay
 
 ---
 
@@ -24,7 +24,7 @@ Preconditions:
 - Nothing is recording.
 - The window is wider than 760 points at actual size and the sidebar is expanded.
 
-- Feature ID: MUE-281
+- Feature ID: MUE-279
 - Feature Name: Responsive sidebar overlay
 - Scenario Title: Responsive sidebar overlay
 - Scenario Objective: Confirm that a narrow window shows the rail by default, opens the full sidebar above the detail as an overlay and closes it on every path while the wide choice is remembered.
@@ -94,6 +94,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: App shell
-- Playbook ID: MUE-281
+- Playbook ID: MUE-279
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `app-shell/sidebar-overlay.md`

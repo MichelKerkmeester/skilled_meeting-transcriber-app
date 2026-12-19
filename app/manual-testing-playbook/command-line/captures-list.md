@@ -1,10 +1,10 @@
 ---
-title: "MUE-196 -- List Vidshot captures"
-description: "This scenario checks List Vidshot captures for MUE-196: the newest Vidshot captures come back with their state, length and title"
+title: "MUE-194 -- List Vidshot captures"
+description: "This scenario checks List Vidshot captures for MUE-194: the newest Vidshot captures come back with their state, length and title"
 version: 1.0.0.0
 ---
 
-# MUE-196 -- List Vidshot captures
+# MUE-194 -- List Vidshot captures
 
 ---
 
@@ -24,7 +24,7 @@ Preconditions:
 - **Vidshot** is on in **Settings** → **Experimental**.
 - The muesli-cli tool you run comes from the same install as the app you are testing.
 
-- Feature ID: MUE-196
+- Feature ID: MUE-194
 - Feature Name: List Vidshot captures
 - Scenario Objective: A capture made for this run is the first row, with its state, length, title and bundle path.
 - Exact Prompt: `I want to see my recent Vidshot recordings listed with their state and title.`
@@ -82,6 +82,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Command line
-- Playbook ID: MUE-196
+- Playbook ID: MUE-194
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `command-line/captures-list.md`

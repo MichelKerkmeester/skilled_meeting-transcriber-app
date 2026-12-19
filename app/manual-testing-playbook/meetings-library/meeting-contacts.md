@@ -1,10 +1,10 @@
 ---
-title: "MUE-087 -- Save a participant as a contact"
-description: "This scenario checks Save a participant as a contact for MUE-087: a contact created from the participants menu is written to Apple Contacts and attached to the meeting."
+title: "MUE-086 -- Save a participant as a contact"
+description: "This scenario checks Save a participant as a contact for MUE-086: a contact created from the participants menu is written to Apple Contacts and attached to the meeting."
 version: 1.0.0.0
 ---
 
-# MUE-087 -- Save a participant as a contact
+# MUE-086 -- Save a participant as a contact
 
 ---
 
@@ -24,7 +24,7 @@ Preconditions:
 - Contacts access for muesli is granted in System Settings.
 - No contact named `Captain Teasel` exists in Apple Contacts.
 
-- Feature ID: MUE-087
+- Feature ID: MUE-086
 - Feature Name: Save a participant as a contact
 - Scenario Objective: A new contact typed into the sheet is saved to Apple Contacts and then listed as a person of the meeting.
 - Exact Prompt: `I want to add the person I met with as a new contact on this Mac.`
@@ -85,6 +85,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Meetings library
-- Playbook ID: MUE-087
+- Playbook ID: MUE-086
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `meetings-library/meeting-contacts.md`

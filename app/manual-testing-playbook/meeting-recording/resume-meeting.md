@@ -1,10 +1,10 @@
 ---
-title: "MUE-055 -- Resume a finished meeting"
-description: "This scenario checks Resume a finished meeting for MUE-055: a finished meeting reopens for more recording and the new words join the earlier transcript on the same meeting."
+title: "MUE-054 -- Resume a finished meeting"
+description: "This scenario checks Resume a finished meeting for MUE-054: a finished meeting reopens for more recording and the new words join the earlier transcript on the same meeting."
 version: 1.0.0.0
 ---
 
-# MUE-055 -- Resume a finished meeting
+# MUE-054 -- Resume a finished meeting
 
 ---
 
@@ -25,7 +25,7 @@ Preconditions:
 - **Microphone** and **System Audio** are granted in the **Permissions** section of Settings.
 - No meeting is recording and no meeting is being re-transcribed.
 
-- Feature ID: MUE-055
+- Feature ID: MUE-054
 - Feature Name: Resume a finished meeting
 - Scenario Objective: Resume adds a new spoken part to the earlier transcript of the same meeting and leaves one meeting row with a longer duration.
 - Exact Prompt: `I want to add a second part to a meeting I already finished, without losing the first part.`
@@ -87,6 +87,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Meeting recording
-- Playbook ID: MUE-055
+- Playbook ID: MUE-054
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `meeting-recording/resume-meeting.md`

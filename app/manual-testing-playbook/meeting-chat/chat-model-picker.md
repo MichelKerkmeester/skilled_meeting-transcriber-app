@@ -1,10 +1,10 @@
 ---
-title: "MUE-116 -- Chat model choice"
-description: "This scenario checks Chat model choice for MUE-116: the model chip picks a model for this chat only, Command-Return sets the chat default, and the chat settings panel opens and closes."
+title: "MUE-114 -- Chat model choice"
+description: "This scenario checks Chat model choice for MUE-114: the model chip picks a model for this chat only, Command-Return sets the chat default, and the chat settings panel opens and closes."
 version: 1.1.0.0
 ---
 
-# MUE-116 -- Chat model choice
+# MUE-114 -- Chat model choice
 
 ---
 
@@ -22,7 +22,7 @@ Preconditions:
 - Skilled Transcriber is installed and open.
 - At least one connected provider lists two or more models in the picker.
 
-- Feature ID: MUE-116
+- Feature ID: MUE-114
 - Feature Name: Chat model choice
 - Scenario Objective: A model chosen from the chat's model chip shows on the header and carries the check in the picker, the summary model in **Settings** stays as it was, and Command-Return sets **Chat default model**.
 - Exact Prompt: `I want to choose which model answers this chat without changing my meeting summaries.`
@@ -84,6 +84,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Meeting chat
-- Playbook ID: MUE-116
+- Playbook ID: MUE-114
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `meeting-chat/chat-model-picker.md`

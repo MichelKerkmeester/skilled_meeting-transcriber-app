@@ -111,6 +111,7 @@ readonly TEST_FILTERS=(
   MeetingNowOverlayTimerTests
   GoogleCalendarTests
   MeetingSummaryClientTests
+  HostedDictationPolicyTests
   MeetingMarkdownAutoExporterTests
   MeetingSessionDiagnosticsTests
   TranscriptFormatterTests

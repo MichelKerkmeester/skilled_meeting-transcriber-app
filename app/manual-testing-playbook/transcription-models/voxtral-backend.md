@@ -1,10 +1,10 @@
 ---
-title: "MUE-267 -- Voxtral backend"
-description: "This scenario checks Voxtral backend for MUE-267: the experimental Voxtral Mini model installs from its card, becomes the Final transcript model and re-transcribes the fixture recording."
+title: "MUE-265 -- Voxtral backend"
+description: "This scenario checks Voxtral backend for MUE-265: the experimental Voxtral Mini model installs from its card, becomes the Final transcript model and re-transcribes the fixture recording."
 version: 1.0.0.0
 ---
 
-# MUE-267 -- Voxtral backend
+# MUE-265 -- Voxtral backend
 
 ---
 
@@ -28,7 +28,7 @@ Preconditions:
 - The Mac has a working internet connection and about 3.2 GB of free disk space.
 - No meeting retranscription and no dictation is running.
 
-- Feature ID: MUE-267
+- Feature ID: MUE-265
 - Feature Name: Voxtral backend
 - Scenario Objective: The **Voxtral Mini** card installs the model, the **Final transcript** menu takes it and the re-transcription returns a transcript of the fixture recording.
 - Exact Prompt: `I want to try the experimental Voxtral model on a finished meeting and check the transcript it writes.`
@@ -92,6 +92,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Transcription models
-- Playbook ID: MUE-267
+- Playbook ID: MUE-265
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `transcription-models/voxtral-backend.md`

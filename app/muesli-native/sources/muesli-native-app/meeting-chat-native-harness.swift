@@ -76,7 +76,7 @@ enum MeetingChatNativeHarness {
         var pending: MeetingChatToolResult?
         var readPages: [Int64: Set<Int>] = [:]
         var fullyRead = Set<Int64>()
-        let vision = [.chatGPT, .openAI, .openRouter, .anthropic].contains(MeetingSummaryBackendOption.resolved(config.meetingSummaryBackend))
+        let vision = [.chatGPT, .openAI, .anthropic].contains(MeetingSummaryBackendOption.resolved(config.meetingSummaryBackend))
         let skillTools = ChatSkillToolSession(skill, catalog: skillCatalog)
         var hasLibraryEvidence = false
         instructions += skillTools.guidance

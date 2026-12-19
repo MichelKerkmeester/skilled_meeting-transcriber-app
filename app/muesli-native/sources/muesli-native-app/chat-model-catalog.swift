@@ -46,14 +46,6 @@ enum ChatCreativityPolicy {
             return "Gemma on this Mac answers with fixed, repeatable sampling."
         case .openAI:
             return ReasoningEffortPolicy.selectableEfforts(for: model).isEmpty ? nil : "Reasoning models set their own sampling."
-        case .openRouter:
-            let lowered = model.lowercased()
-            guard lowered.hasPrefix("openai/") else { return nil }
-            let underlying = String(model.dropFirst("openai/".count))
-            if lowered.hasPrefix("openai/o") || !ReasoningEffortPolicy.selectableEfforts(for: underlying).isEmpty {
-                return "Reasoning models set their own sampling."
-            }
-            return nil
         default:
             return nil
         }
@@ -121,7 +113,7 @@ struct ChatModelGroup: Equatable, Identifiable {
 enum ChatModelCatalog {
     /// The order providers are listed in: the hosted ones people pick most, then the local ones.
     static let providerOrder: [MeetingSummaryBackendOption] = [
-        .chatGPT, .openAI, .anthropic, .openRouter, .claudeCode, .gemmaMLX, .ollama, .lmStudio, .customLLM,
+        .chatGPT, .openAI, .anthropic, .claudeCode, .gemmaMLX, .ollama, .lmStudio, .customLLM,
     ]
 
     static func key(provider: MeetingSummaryBackendOption, model: String) -> String {
@@ -139,9 +131,8 @@ enum ChatModelCatalog {
     }
 
     /// The models a provider offers, with the configured one kept even when the list lacks it.
-    static func models(provider: MeetingSummaryBackendOption, config: AppConfig,
-                       openRouterModels: [SummaryModelPreset]) -> [SummaryModelPreset] {
-        var presets = provider.summaryModels(config: config, openRouterModels: openRouterModels)
+    static func models(provider: MeetingSummaryBackendOption, config: AppConfig) -> [SummaryModelPreset] {
+        var presets = provider.summaryModels(config: config)
         let configured = config[keyPath: provider.modelKeyPath].trimmingCharacters(in: .whitespacesAndNewlines)
         if presets.isEmpty {
             let model = configured.isEmpty ? MeetingTextGenerationClient.model(provider.summaryConfiguration(from: config, model: "")) : configured
@@ -152,8 +143,7 @@ enum ChatModelCatalog {
 
     /// The name a person reads for a model: the preset's label without its "(default)" or
     /// context note, so "sonnet" reads "Claude Sonnet". An empty model is the provider default.
-    static func displayName(provider: MeetingSummaryBackendOption, model: String, config: AppConfig = AppConfig(),
-                            openRouterModels: [SummaryModelPreset] = []) -> String {
+    static func displayName(provider: MeetingSummaryBackendOption, model: String, config: AppConfig = AppConfig()) -> String {
         let trimmed = model.trimmingCharacters(in: .whitespacesAndNewlines)
         let resolved = trimmed.isEmpty
             ? MeetingTextGenerationClient.model(provider.summaryConfiguration(from: config, model: ""))
@@ -162,7 +152,7 @@ enum ChatModelCatalog {
         if provider == .gemmaMLX, let gemma = Gemma4LiteRTModel.generalPurpose.first(where: { $0.nativeChatModelID == resolved }) {
             return cleaned(gemma.label)
         }
-        let presets = provider.summaryModels(config: config, openRouterModels: openRouterModels)
+        let presets = provider.summaryModels(config: config)
         if let preset = presets.first(where: { $0.id == resolved }) { return cleaned(preset.label) }
         return resolved.isEmpty ? provider.label : resolved
     }
@@ -183,25 +173,23 @@ enum ChatModelCatalog {
     /// context window from the preset when it is known.
     static func badges(provider: MeetingSummaryBackendOption, model: String, contextTokens: Int?) -> [ChatModelBadge] {
         var result: [ChatModelBadge] = []
-        let policyModel = provider == .openRouter && model.lowercased().hasPrefix("openai/")
-            ? String(model.dropFirst("openai/".count)) : model
-        if [.chatGPT, .openAI, .openRouter].contains(provider), !ReasoningEffortPolicy.selectableEfforts(for: policyModel).isEmpty {
+        if [.chatGPT, .openAI].contains(provider), !ReasoningEffortPolicy.selectableEfforts(for: model).isEmpty {
             result.append(.thinking)
         }
-        if provider == .chatGPT || provider == .openAI || (provider == .openRouter && model.lowercased().hasPrefix("openai/gpt-")) {
+        if provider == .chatGPT || provider == .openAI {
             result.append(.tools)
         }
-        if [.chatGPT, .openAI, .openRouter, .anthropic].contains(provider) { result.append(.vision) }
+        if [.chatGPT, .openAI, .anthropic].contains(provider) { result.append(.vision) }
         if [.gemmaMLX, .ollama, .lmStudio].contains(provider) { result.append(.onThisMac) }
         if let contextTokens, contextTokens > 0 { result.append(.context(contextTokens)) }
         return result
     }
 
     /// The connected providers, each with its models, in `providerOrder`.
-    static func groups(config: AppConfig, openRouterModels: [SummaryModelPreset],
+    static func groups(config: AppConfig,
                        isConnected: (MeetingSummaryBackendOption) -> Bool) -> [ChatModelGroup] {
         providerOrder.filter(isConnected).map { provider in
-            let choices = models(provider: provider, config: config, openRouterModels: openRouterModels).map { preset in
+            let choices = models(provider: provider, config: config).map { preset in
                 ChatModelChoice(provider: provider, modelID: preset.id, name: cleaned(preset.label),
                                 badges: badges(provider: provider, model: preset.id, contextTokens: preset.contextWindowTokens))
             }
@@ -246,10 +234,13 @@ enum ChatRequestOverlay {
     static func config(base: AppConfig, session: MeetingChatSettings?) -> AppConfig {
         let settings = effective(session: session, chatDefault: base.chatDefault)
         var config = base
-        if let backend = settings.backend, MeetingSummaryBackendOption.all.contains(where: { $0.backend == backend }) {
-            let provider = MeetingSummaryBackendOption.resolved(backend)
-            config.meetingSummaryBackend = backend
-            if let model = settings.model { config[keyPath: provider.modelKeyPath] = model }
+        if let backend = settings.backend {
+            // A backend this build no longer knows is ignored with its model, so the
+            // request falls back to the configured summary provider.
+            if let provider = MeetingSummaryBackendOption.all.first(where: { $0.backend == backend }) {
+                config.meetingSummaryBackend = provider.backend
+                if let model = settings.model { config[keyPath: provider.modelKeyPath] = model }
+            }
         } else if let model = settings.model {
             let provider = MeetingSummaryBackendOption.resolved(base.meetingSummaryBackend)
             config[keyPath: provider.modelKeyPath] = model
@@ -299,12 +290,12 @@ enum ChatDefaultSettingsCopy {
     static let resetLabel = "Use summary model"
     static let sameAsSummaries = "Same as meeting summaries"
 
-    static func label(config: AppConfig, openRouterModels: [SummaryModelPreset] = []) -> String {
+    static func label(config: AppConfig) -> String {
         guard let chatDefault = config.chatDefault, chatDefault.backend != nil || chatDefault.model != nil else { return sameAsSummaries }
         let resolved = ChatRequestOverlay.config(base: config, session: nil)
         let provider = MeetingSummaryBackendOption.resolved(resolved.meetingSummaryBackend)
         let name = ChatModelCatalog.displayName(provider: provider, model: MeetingTextGenerationClient.model(resolved),
-                                                config: resolved, openRouterModels: openRouterModels)
+                                                config: resolved)
         return name + " · " + provider.label
     }
 }

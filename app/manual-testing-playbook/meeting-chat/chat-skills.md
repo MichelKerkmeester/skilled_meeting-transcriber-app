@@ -1,10 +1,10 @@
 ---
-title: "MUE-277 -- Chat skills"
-description: "This scenario checks Chat skills for MUE-277: the sparkle opens a grouped, searchable skills menu, a skill hidden in Manage skills leaves the menu and still answers a search, and picking a skill sends nothing."
+title: "MUE-275 -- Chat skills"
+description: "This scenario checks Chat skills for MUE-275: the sparkle opens a grouped, searchable skills menu, a skill hidden in Manage skills leaves the menu and still answers a search, and picking a skill sends nothing."
 version: 1.0.0.0
 ---
 
-# MUE-277 -- Chat skills
+# MUE-275 -- Chat skills
 
 ---
 
@@ -22,7 +22,7 @@ Preconditions:
 - Skilled Transcriber is installed and open.
 - Chat opens and the composer is empty.
 
-- Feature ID: MUE-277
+- Feature ID: MUE-275
 - Feature Name: Chat skills
 - Scenario Objective: The sparkle opens a grouped skills menu with a line per skill, a skill hidden in **Manage skills** leaves the menu and the empty "/" list but a search still finds it marked **Hidden**, and picking a skill tags the draft without sending.
 - Exact Prompt: `I want to see what each chat skill does, hide one I never use and still find it when I search.`
@@ -87,6 +87,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Meeting chat
-- Playbook ID: MUE-277
+- Playbook ID: MUE-275
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `meeting-chat/chat-skills.md`

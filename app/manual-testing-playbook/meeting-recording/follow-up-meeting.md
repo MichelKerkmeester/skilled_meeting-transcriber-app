@@ -1,10 +1,10 @@
 ---
-title: "MUE-054 -- Follow-up meeting"
-description: "This scenario checks Follow-up meeting for MUE-054: a finished meeting starts a linked follow-up meeting that carries its title and leaves the earlier meeting intact."
+title: "MUE-053 -- Follow-up meeting"
+description: "This scenario checks Follow-up meeting for MUE-053: a finished meeting starts a linked follow-up meeting that carries its title and leaves the earlier meeting intact."
 version: 1.0.0.0
 ---
 
-# MUE-054 -- Follow-up meeting
+# MUE-053 -- Follow-up meeting
 
 ---
 
@@ -25,7 +25,7 @@ Preconditions:
 - **Microphone** and **System Audio** are granted in the **Permissions** section of Settings.
 - No meeting is recording and no meeting is being re-transcribed.
 
-- Feature ID: MUE-054
+- Feature ID: MUE-053
 - Feature Name: Follow-up meeting
 - Scenario Objective: A follow-up started from a finished meeting becomes a new meeting named after the earlier one and leaves the earlier meeting and its transcript in place.
 - Exact Prompt: `I want to start the next meeting from the one I finished, so the two stay connected.`
@@ -87,6 +87,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Meeting recording
-- Playbook ID: MUE-054
+- Playbook ID: MUE-053
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `meeting-recording/follow-up-meeting.md`

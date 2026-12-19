@@ -16,7 +16,9 @@ struct ProductAnalyticsModelTests {
         for option in BackendOption.catalog(appleSpeechAvailable: true).all {
             #expect(AnalyticsModel.catalog(provider: option.backend, model: option.model).model == option.model)
         }
-        #expect(AnalyticsModel.catalog(provider: "openrouter", model: "private/team-model").model == "custom")
+        let unknown = AnalyticsModel.catalog(provider: "removed-provider", model: "private/team-model")
+        #expect(unknown.provider == "custom")
+        #expect(unknown.model == "custom")
         #expect(AnalyticsModel.catalog(provider: "openai", model: "gpt-6.1-sol").model == "gpt-6.1-sol")
     }
 }

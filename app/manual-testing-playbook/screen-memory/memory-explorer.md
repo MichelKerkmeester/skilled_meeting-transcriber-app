@@ -1,10 +1,10 @@
 ---
-title: "MUE-150 -- Memory explorer"
-description: "This scenario checks Memory explorer for MUE-150: the scrub track, the moment buttons and the captured text panel"
+title: "MUE-148 -- Memory explorer"
+description: "This scenario checks Memory explorer for MUE-148: the scrub track, the moment buttons and the captured text panel"
 version: 1.0.0.0
 ---
 
-# MUE-150 -- Memory explorer
+# MUE-148 -- Memory explorer
 
 ---
 
@@ -24,7 +24,7 @@ Preconditions:
 - Screen Recording and Accessibility are granted to muesli.
 - Today holds at least three captures from two different apps. Working in two apps for a minute with Time Turner on creates them.
 
-- Feature ID: MUE-150
+- Feature ID: MUE-148
 - Feature Name: Memory explorer
 - Scenario Objective: Dragging the track and the moment buttons change the shown screenshot and the expanded window lists the text captured with it.
 - Exact Prompt: `I want to move through the screenshots of today and read the text that was captured with one of them.`
@@ -88,6 +88,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Screen memory
-- Playbook ID: MUE-150
+- Playbook ID: MUE-148
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `screen-memory/memory-explorer.md`

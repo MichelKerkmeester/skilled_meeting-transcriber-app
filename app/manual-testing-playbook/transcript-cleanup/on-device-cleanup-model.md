@@ -1,10 +1,10 @@
 ---
-title: "MUE-137 -- On-device cleanup model"
-description: "This scenario checks On-device cleanup model for MUE-137: a downloaded cleanup model shows its pinned size, becomes active and cleans a dictation once its files pass the check."
+title: "MUE-135 -- On-device cleanup model"
+description: "This scenario checks On-device cleanup model for MUE-135: a downloaded cleanup model shows its pinned size, becomes active and cleans a dictation once its files pass the check."
 version: 1.0.0.0
 ---
 
-# MUE-137 -- On-device cleanup model
+# MUE-135 -- On-device cleanup model
 
 ---
 
@@ -26,7 +26,7 @@ Preconditions:
 - The words you dictate come from the fixture script.
 - You know your dictation shortcut. The **Dictation** section of **Shortcuts** shows **Hold to record, release to transcribe**.
 
-- Feature ID: MUE-137
+- Feature ID: MUE-135
 - Feature Name: On-device cleanup model
 - Scenario Objective: The **Skilled Transcriber Cleanup Lite** card turns to **Cleanup Active**, the **Cleanup model** row follows it and a dictation is cleaned after the files load.
 - Exact Prompt: `I want to pick a downloaded cleanup model and see it clean my dictation.`
@@ -84,6 +84,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Transcript cleanup
-- Playbook ID: MUE-137
+- Playbook ID: MUE-135
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `transcript-cleanup/on-device-cleanup-model.md`

@@ -118,12 +118,7 @@ struct MeetingTextGenerationClient: MeetingTextGenerating {
         if LocalChatToolTransport.supportsProvider(config) { return localChatCapabilities?.matches(config) == true && localChatCapabilities?.nativeTools == true }
         if provider == .gemmaMLX { return gemmaCapabilities?.model.nativeChatModelID == Self.model(config) && gemmaCapabilities?.nativeTools == true }
         if provider == .chatGPT || provider == .openAI { return true }
-        guard provider == .openRouter else { return false }
-        let model = Self.model(config).lowercased()
-        if model.hasPrefix("openai/gpt-") { return true }
-        return ["openai/o1", "openai/o3", "openai/o4"].contains { family in
-            model == family || model.hasPrefix(family + "-") || model.hasPrefix(family + ":")
-        }
+        return false
     }
 
     func generateNative(_ request: MeetingNativeToolRequest) async throws -> MeetingNativeToolResponse {
@@ -150,7 +145,6 @@ struct MeetingTextGenerationClient: MeetingTextGenerating {
         var headerOnly = request.base
         headerOnly.images = []
         var urlRequest = try Self.makeRequest(headerOnly, credential: credential)
-        if provider == .openRouter { urlRequest.url = URL(string: "https://openrouter.ai/api/v1/responses")! }
         urlRequest.httpBody = try ChatFileReader.requestData(MeetingNativeToolTransport.requestBody(request, stream: false))
         let (data, response) = try await load(urlRequest)
         try Task.checkCancellation()
@@ -193,7 +187,7 @@ struct MeetingTextGenerationClient: MeetingTextGenerating {
         case .anthropic: text = MeetingSummaryClient.extractAnthropicText(from: json)
         case .customLLM where request.config.customLLMFormat == CustomLLMFormat.anthropic.rawValue:
             text = MeetingSummaryClient.extractAnthropicText(from: json)
-        default: text = MeetingSummaryClient.extractOpenRouterText(from: json)
+        default: text = MeetingSummaryClient.extractChatCompletionsText(from: json)
         }
         guard let text, !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { throw MeetingTextGenerationError.emptyResponse }
         return text
@@ -212,7 +206,6 @@ struct MeetingTextGenerationClient: MeetingTextGenerating {
         case .openAI: return SummaryModelPreset.openAIModels.first?.id ?? "gpt-5.4-mini"
         case .anthropic: return SummaryModelPreset.anthropicModels.first?.id ?? "claude-sonnet-5-5"
         case .claudeCode: return "CLI default"
-        case .openRouter: return "openrouter/free"
         case .ollama: return "qwen3.5"
         default: return ""
         }
@@ -221,7 +214,6 @@ struct MeetingTextGenerationClient: MeetingTextGenerating {
         switch MeetingSummaryBackendOption.resolved(config.meetingSummaryBackend) {
         case .openAI: return MeetingSummaryClient.resolvedOpenAIAPIKey(config: config)
         case .anthropic: return MeetingSummaryClient.resolvedAnthropicAPIKey(config: config)
-        case .openRouter: return OpenRouterCredentialResolver.resolvedAPIKey(legacyAPIKey: config.openRouterAPIKey)
         case .customLLM: return config.customLLMAPIKey
         default: return ""
         }
@@ -232,8 +224,7 @@ struct MeetingTextGenerationClient: MeetingTextGenerating {
         let provider = MeetingSummaryBackendOption.resolved(config.meetingSummaryBackend)
         let model = model(config)
         guard !model.isEmpty else { throw MeetingTextGenerationError.missingConnection }
-        let content: Any = input.images.isEmpty || provider != .openRouter ? input.user : ([["type": "text", "text": input.user]] + input.images.map(\.chatContent))
-        let messages: [[String: Any]] = [["role": "system", "content": input.system], ["role": "user", "content": content]]
+        let messages: [[String: Any]] = [["role": "system", "content": input.system], ["role": "user", "content": input.user]]
         var body: [String: Any] = ["model": model, "messages": messages, "max_tokens": input.maxOutputTokens]
         let url: URL
         var anthropic = false
@@ -252,9 +243,6 @@ struct MeetingTextGenerationClient: MeetingTextGenerating {
                 body["input"] = [["role": "user", "content": [["type": "input_text", "text": input.user]] + input.images.map(\.responsesContent)]]
             }
             if let effort { body["reasoning"] = ["effort": effort] }
-        case .openRouter:
-            guard !credential.isEmpty else { throw MeetingTextGenerationError.missingConnection }
-            url = URL(string: "https://openrouter.ai/api/v1/chat/completions")!
         case .anthropic:
             guard !credential.isEmpty else { throw MeetingTextGenerationError.missingConnection }
             url = URL(string: "https://api.anthropic.com/v1/messages")!
@@ -292,7 +280,7 @@ struct MeetingTextGenerationClient: MeetingTextGenerating {
             }
         }
         if !input.images.isEmpty {
-            guard [.openAI, .openRouter, .anthropic].contains(provider) else { throw ChatFileError.unsupportedProvider }
+            guard [.openAI, .anthropic].contains(provider) else { throw ChatFileError.unsupportedProvider }
             if anthropic {
                 body["messages"] = [["role": "user", "content": [["type": "text", "text": input.user]] + input.images.map(\.anthropicContent)]]
             }
@@ -301,7 +289,6 @@ struct MeetingTextGenerationClient: MeetingTextGenerating {
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         if anthropic { request.setValue("2023-06-01", forHTTPHeaderField: "anthropic-version") }
         if !credential.isEmpty { request.setValue(anthropic ? credential : "Bearer \(credential)", forHTTPHeaderField: anthropic ? "x-api-key" : "Authorization") }
-        if provider == .openRouter { request.setValue(AppIdentity.displayName, forHTTPHeaderField: "X-OpenRouter-Title") }
         if provider == .anthropic {
             let anthropicRequest = try AnthropicAPIRequest.make(url: url, apiKey: credential,
                 workspaceID: MeetingSummaryClient.resolvedAnthropicWorkspaceID(config: config), body: body, timeout: request.timeoutInterval)

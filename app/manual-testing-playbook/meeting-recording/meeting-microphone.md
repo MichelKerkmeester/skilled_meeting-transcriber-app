@@ -1,10 +1,10 @@
 ---
-title: "MUE-038 -- Meeting microphone capture"
-description: "This scenario checks Meeting microphone capture for MUE-038: the meeting microphone records through a system input change and both parts reach the transcript."
+title: "MUE-037 -- Meeting microphone capture"
+description: "This scenario checks Meeting microphone capture for MUE-037: the meeting microphone records through a system input change and both parts reach the transcript."
 version: 1.0.0.0
 ---
 
-# MUE-038 -- Meeting microphone capture
+# MUE-037 -- Meeting microphone capture
 
 ---
 
@@ -26,7 +26,7 @@ Preconditions:
 - In the **Meetings** settings pane the **Microphone** row reads **Automatic**.
 - The fixture script is open and ready to read aloud.
 
-- Feature ID: MUE-038
+- Feature ID: MUE-037
 - Feature Name: Meeting microphone capture
 - Scenario Objective: The meeting records from the system input, a change of the system input keeps recording and the transcript holds words from both inputs.
 - Exact Prompt: `I want to record a meeting and switch from the Mac microphone to my headset while it records.`
@@ -86,6 +86,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Meeting recording
-- Playbook ID: MUE-038
+- Playbook ID: MUE-037
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `meeting-recording/meeting-microphone.md`

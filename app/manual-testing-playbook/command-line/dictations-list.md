@@ -1,10 +1,10 @@
 ---
-title: "MUE-191 -- List dictations"
-description: "This scenario checks List dictations for MUE-191: the command returns recent dictations as rows with their time, length, word count and app"
+title: "MUE-189 -- List dictations"
+description: "This scenario checks List dictations for MUE-189: the command returns recent dictations as rows with their time, length, word count and app"
 version: 1.0.0.0
 ---
 
-# MUE-191 -- List dictations
+# MUE-189 -- List dictations
 
 ---
 
@@ -25,7 +25,7 @@ Preconditions:
 - No dictation with the sentence used in step 3 was made today.
 - The muesli-cli tool you run comes from the same install as the app you are testing.
 
-- Feature ID: MUE-191
+- Feature ID: MUE-189
 - Feature Name: List dictations
 - Scenario Objective: A dictation made for this run is the first row, with its time, length, word count and app context, and no transcript text.
 - Exact Prompt: `I want to see my recent dictations as rows with their basic details and no transcript text.`
@@ -81,6 +81,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Command line
-- Playbook ID: MUE-191
+- Playbook ID: MUE-189
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `command-line/dictations-list.md`

@@ -58,7 +58,6 @@ case "${shard}" in
       ChatGPTAuthTests
       ChatGPTResponsesTransportTests
       ChatGPTTokenStorageTests
-      OpenRouterAuthTests
       SettingsPermissionRefreshReasonTests
       InteractionPermissionMonitorTests
       PermissionRestartRecoveryTests
@@ -221,7 +220,7 @@ case "${shard}" in
       QuilDirectAudioTests
       BackendOptionTests
       OpenAIDictationProviderTests
-      OpenRouterTranscriptionClientTests
+      HostedDictationPolicyTests
       SummaryModelPresetTests
       HotkeyMonitorTests
       PushToTalkEnablementPolicyTests

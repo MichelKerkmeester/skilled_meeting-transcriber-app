@@ -1,10 +1,10 @@
 ---
-title: "MUE-209 -- Settings window and panes"
-description: "This scenario checks Settings window and panes for MUE-209: Command-comma opens a separate Settings window with a toolbar of eight tabs, Escape or Command-W closes it, it reopens on the last tab, a search finds settings and shortcuts, and links from other screens open it on their tab."
+title: "MUE-207 -- Settings window and panes"
+description: "This scenario checks Settings window and panes for MUE-207: Command-comma opens a separate Settings window with a toolbar of eight tabs, Escape or Command-W closes it, it reopens on the last tab, a search finds settings and shortcuts, and links from other screens open it on their tab."
 version: 1.1.0.0
 ---
 
-# MUE-209 -- Settings window and panes
+# MUE-207 -- Settings window and panes
 
 ---
 
@@ -22,7 +22,7 @@ Preconditions:
 - Skilled Transcriber is open and onboarding is finished.
 - The main window shows the Meetings page.
 
-- Feature ID: MUE-209
+- Feature ID: MUE-207
 - Feature Name: Settings window and panes
 - Scenario Objective: Command-comma opens the Settings window over the main window, the toolbar tabs switch in place, Escape or Command-W closes it, it reopens on the tab chosen last, a search lists matching settings and shortcuts, and Chat's **Connect a provider…** link opens it on Meetings.
 - Exact Prompt: `I want settings in a window I can open and close quickly, like Raycast, without losing my place in the main window.`
@@ -92,6 +92,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: App shell
-- Playbook ID: MUE-209
+- Playbook ID: MUE-207
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `app-shell/settings-window.md`

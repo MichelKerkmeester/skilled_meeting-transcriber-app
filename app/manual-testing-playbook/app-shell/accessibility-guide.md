@@ -1,10 +1,10 @@
 ---
-title: "MUE-215 -- Permission drag guide"
-description: "This scenario checks Permission drag guide for MUE-215: a floating panel sits over System Settings with a draggable row for muesli and reports the drop while the access is still missing."
+title: "MUE-213 -- Permission drag guide"
+description: "This scenario checks Permission drag guide for MUE-213: a floating panel sits over System Settings with a draggable row for muesli and reports the drop while the access is still missing."
 version: 1.0.0.0
 ---
 
-# MUE-215 -- Permission drag guide
+# MUE-213 -- Permission drag guide
 
 ---
 
@@ -25,7 +25,7 @@ Preconditions:
 - At least one transcription model is already on disk, and the model on the first card of the model step is that one, so the step offers **Continue**.
 - The System Settings window is at its normal size, because the guide places itself only over a large enough window.
 
-- Feature ID: MUE-215
+- Feature ID: MUE-213
 - Feature Name: Permission drag guide
 - Scenario Objective: The guide appears over System Settings with a draggable app row, and after a drop inside the permission list it shows the turn-on message with **If it appears above, turn on its switch**.
 - Exact Prompt: `I want to add muesli to the accessibility list by dragging the row the app shows me.`
@@ -88,6 +88,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: App shell
-- Playbook ID: MUE-215
+- Playbook ID: MUE-213
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `app-shell/accessibility-guide.md`

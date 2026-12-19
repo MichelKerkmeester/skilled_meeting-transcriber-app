@@ -1,10 +1,10 @@
 ---
-title: "MUE-246 -- Clear a speaker name"
-description: "This scenario checks Clear a speaker name for MUE-246: the name of a label goes, its voice sample stops teaching, a second clear changes nothing, the printed undo names it again and a --remove-person dry run predicts the removal while a wrong id is refused"
+title: "MUE-244 -- Clear a speaker name"
+description: "This scenario checks Clear a speaker name for MUE-244: the name of a label goes, its voice sample stops teaching, a second clear changes nothing, the printed undo names it again and a --remove-person dry run predicts the removal while a wrong id is refused"
 version: 1.0.0.0
 ---
 
-# MUE-246 -- Clear a speaker name
+# MUE-244 -- Clear a speaker name
 
 ---
 
@@ -29,7 +29,7 @@ Preconditions:
 - No meeting records and no model download runs in the lane.
 - **Speaker 1** of the fixture meeting reads `Captain Teasel`. Set it in the lane with the speaker chip.
 
-- Feature ID: MUE-246
+- Feature ID: MUE-244
 - Feature Name: Clear a speaker name
 - Scenario Objective: The dry run predicts an empty label and writes nothing, the clear leaves **Speaker 1** without a name and an unconfirmed sample, a second clear changes nothing and the undo names it again. A `--remove-person` dry run predicts removing `Captain Teasel` with a warning and keeps the person, and a `--remove-person` id that is not the label's person is refused.
 - Exact Prompt: `I want to take a speaker name back from the command line.`
@@ -98,6 +98,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Command line
-- Playbook ID: MUE-246
+- Playbook ID: MUE-244
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `command-line/speakers-clear.md`

@@ -1,10 +1,10 @@
 ---
-title: "MUE-041 -- Live transcript"
-description: "This scenario checks Live transcript for MUE-041: the Live tab fills with captions and the dictionary correction shows in them."
+title: "MUE-040 -- Live transcript"
+description: "This scenario checks Live transcript for MUE-040: the Live tab fills with captions and the dictionary correction shows in them."
 version: 1.0.0.0
 ---
 
-# MUE-041 -- Live transcript
+# MUE-040 -- Live transcript
 
 ---
 
@@ -25,7 +25,7 @@ Preconditions:
 - The dictionary holds an entry that matches `vel more` and replaces it with `Velmoor`. Add it with Command-N in **Dictionary** before step 1 when it is missing.
 - The fixture script is open and ready to read aloud.
 
-- Feature ID: MUE-041
+- Feature ID: MUE-040
 - Feature Name: Live transcript
 - Scenario Objective: The **Live** tab shows captions while speech arrives, its copy control confirms and the dictionary spelling appears in the live captions and the saved transcript.
 - Exact Prompt: `I want to watch the live captions during a meeting and see my dictionary spelling in them.`
@@ -91,6 +91,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Meeting recording
-- Playbook ID: MUE-041
+- Playbook ID: MUE-040
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `meeting-recording/live-transcript.md`

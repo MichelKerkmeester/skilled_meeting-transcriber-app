@@ -1,10 +1,10 @@
 ---
-title: "MUE-110 -- OpenAI API summaries"
-description: "This scenario checks OpenAI API summaries for MUE-110: a saved meeting gets new notes from the OpenAI Responses API with a saved key."
+title: "MUE-108 -- OpenAI API summaries"
+description: "This scenario checks OpenAI API summaries for MUE-108: a saved meeting gets new notes from the OpenAI Responses API with a saved key."
 version: 1.0.0.0
 ---
 
-# MUE-110 -- OpenAI API summaries
+# MUE-108 -- OpenAI API summaries
 
 ---
 
@@ -25,7 +25,7 @@ Preconditions:
 - This Mac has a working network connection.
 - A fixture recording of the Lantern Orchard script, recorded through the app, is in the library with generated notes.
 
-- Feature ID: MUE-110
+- Feature ID: MUE-108
 - Feature Name: OpenAI API summaries
 - Scenario Objective: A saved meeting receives new notes through the OpenAI Responses API after the key is saved.
 - Exact Prompt: `I want to regenerate my meeting notes with my OpenAI API key.`
@@ -85,6 +85,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Summaries and templates
-- Playbook ID: MUE-110
+- Playbook ID: MUE-108
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `summaries-and-templates/openai-api.md`

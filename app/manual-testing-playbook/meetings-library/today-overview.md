@@ -1,10 +1,10 @@
 ---
-title: "MUE-268 -- Today overview"
-description: "This scenario checks Today overview for MUE-268: the Up next line at All meetings names the next event with its armed action on Command-T, steps aside for a search and other places, and a live meeting row keeps Stop behind its warning."
+title: "MUE-266 -- Today overview"
+description: "This scenario checks Today overview for MUE-266: the Up next line at All meetings names the next event with its armed action on Command-T, steps aside for a search and other places, and a live meeting row keeps Stop behind its warning."
 version: 1.0.0.0
 ---
 
-# MUE-268 -- Today overview
+# MUE-266 -- Today overview
 
 ---
 
@@ -24,7 +24,7 @@ Preconditions:
 - The fixture calendar event starts 30 minutes from now. Create it if it is not there yet, with a disposable test URL that opens nothing real.
 - No meeting is recording.
 
-- Feature ID: MUE-268
+- Feature ID: MUE-266
 - Feature Name: Today overview
 - Scenario Objective: The Up next line at All meetings names the next event with its time range, the count of more events today and the armed action on Command-T, its context menu carries the event's actions and capture mode, it steps aside for a search, a person filter and other places, and a live meeting row keeps Stop behind its warning.
 - Exact Prompt: `I want to see what is coming up next at the top of my meetings.`
@@ -92,6 +92,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Meetings library
-- Playbook ID: MUE-268
+- Playbook ID: MUE-266
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `meetings-library/today-overview.md`

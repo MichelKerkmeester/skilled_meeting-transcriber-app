@@ -1,10 +1,10 @@
 ---
-title: "MUE-179 -- Import from Granola"
-description: "This scenario checks Import from Granola for MUE-179: a Granola CSV adds its document as a meeting in the Granola folder and a second import of the same file skips it."
+title: "MUE-177 -- Import from Granola"
+description: "This scenario checks Import from Granola for MUE-177: a Granola CSV adds its document as a meeting in the Granola folder and a second import of the same file skips it."
 version: 1.0.0.0
 ---
 
-# MUE-179 -- Import from Granola
+# MUE-177 -- Import from Granola
 
 ---
 
@@ -23,7 +23,7 @@ Preconditions:
 - No meeting from a Granola import is in the library.
 - No file named `lantern-orchard.csv` is on your Desktop.
 
-- Feature ID: MUE-179
+- Feature ID: MUE-177
 - Feature Name: Import from Granola
 - Scenario Objective: A Granola CSV import adds its document as one meeting in the **Granola** folder and a repeat import of the same file reports the meeting as already there.
 - Exact Prompt: `I want to bring one old Granola meeting into muesli from its CSV export and see that a second import of that file does not add it twice.`
@@ -84,6 +84,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Export and hooks
-- Playbook ID: MUE-179
+- Playbook ID: MUE-177
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `export-and-hooks/granola-import.md`

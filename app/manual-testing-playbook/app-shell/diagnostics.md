@@ -1,10 +1,10 @@
 ---
-title: "MUE-223 -- Diagnostic incident reports"
-description: "This scenario checks Diagnostic incident reports for MUE-223: the manual report sheet shows an anonymized issue to review before a browser opens."
+title: "MUE-221 -- Diagnostic incident reports"
+description: "This scenario checks Diagnostic incident reports for MUE-221: the manual report sheet shows an anonymized issue to review before a browser opens."
 version: 1.0.0.0
 ---
 
-# MUE-223 -- Diagnostic incident reports
+# MUE-221 -- Diagnostic incident reports
 
 ---
 
@@ -22,7 +22,7 @@ Preconditions:
 - Muesli is installed and open.
 - A default web browser is set in macOS.
 
-- Feature ID: MUE-223
+- Feature ID: MUE-221
 - Feature Name: Diagnostic incident reports
 - Scenario Objective: Confirm that the manual report sheet shows an anonymized report and that both buttons close it.
 - Exact Prompt: `I want to open a problem report from the About page and read what it would send.`
@@ -81,6 +81,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: App shell
-- Playbook ID: MUE-223
+- Playbook ID: MUE-221
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `app-shell/diagnostics.md`

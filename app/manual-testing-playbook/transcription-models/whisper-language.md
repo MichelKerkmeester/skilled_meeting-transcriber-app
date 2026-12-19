@@ -1,10 +1,10 @@
 ---
-title: "MUE-035 -- Whisper language"
-description: "This scenario checks Whisper language for MUE-035: the language row shows for a multilingual Whisper model and pins the language it decodes."
+title: "MUE-034 -- Whisper language"
+description: "This scenario checks Whisper language for MUE-034: the language row shows for a multilingual Whisper model and pins the language it decodes."
 version: 1.0.0.0
 ---
 
-# MUE-035 -- Whisper language
+# MUE-034 -- Whisper language
 
 ---
 
@@ -24,7 +24,7 @@ Preconditions:
 - **Whisper Large Turbo Multilingual** and **Whisper Tiny English** are both downloaded from **Models** and neither download is running.
 - The dictation model is not a Whisper model. The **Variant** picker of the **Whisper** card then starts on **Whisper Small Multilingual**, so its button may read **Download** until a step selects a downloaded variant.
 
-- Feature ID: MUE-035
+- Feature ID: MUE-034
 - Feature Name: Whisper language
 - Scenario Objective: The **Whisper language** row shows only for a multilingual Whisper model, offers **Cantonese**, keeps the choice and disappears for an English-only model.
 - Exact Prompt: `I want to pin the language my Whisper model decodes and see the row follow the model I pick.`
@@ -84,6 +84,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Transcription models
-- Playbook ID: MUE-035
+- Playbook ID: MUE-034
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `transcription-models/whisper-language.md`

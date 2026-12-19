@@ -1,10 +1,10 @@
 ---
-title: "MUE-099 -- Ollama and LM Studio servers"
-description: "This scenario checks Ollama and LM Studio servers for MUE-099: the Ollama and LM Studio rows show their default server addresses and a re-summary reaches the local Ollama server"
+title: "MUE-097 -- Ollama and LM Studio servers"
+description: "This scenario checks Ollama and LM Studio servers for MUE-097: the Ollama and LM Studio rows show their default server addresses and a re-summary reaches the local Ollama server"
 version: 1.0.0.0
 ---
 
-# MUE-099 -- Ollama and LM Studio servers
+# MUE-097 -- Ollama and LM Studio servers
 
 ---
 
@@ -24,7 +24,7 @@ Preconditions:
 - A fixture recording is in the library. Record the fixture script through the app or use the fixture recording.
 - The service named in the **Summary backend** pop-up is written down for Undo.
 
-- Feature ID: MUE-099
+- Feature ID: MUE-097
 - Feature Name: Ollama and LM Studio servers
 - Scenario Objective: Both local server rows show their defaults and a re-summary of the fixture recording with **Ollama** finishes without an alert.
 - Exact Prompt: `I want to send meeting notes to the Ollama server on my Mac and see the notes it writes.`
@@ -84,6 +84,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Summaries and templates
-- Playbook ID: MUE-099
+- Playbook ID: MUE-097
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `summaries-and-templates/local-llm-servers.md`

@@ -1,10 +1,10 @@
 ---
-title: "MUE-127 -- Word replacements"
-description: "This scenario checks Word replacements for MUE-127: an edited replacement survives an import that carries no replacement for that word"
+title: "MUE-125 -- Word replacements"
+description: "This scenario checks Word replacements for MUE-125: an edited replacement survives an import that carries no replacement for that word"
 version: 1.0.0.0
 ---
 
-# MUE-127 -- Word replacements
+# MUE-125 -- Word replacements
 
 ---
 
@@ -23,7 +23,7 @@ Preconditions:
 - No word in the dictionary is spelled `lantern`.
 - A folder you can write to is open in Finder for the exported file.
 
-- Feature ID: MUE-127
+- Feature ID: MUE-125
 - Feature Name: Word replacements
 - Scenario Objective: A replacement typed into a saved word stays in place after a dictionary file that has no replacement for that word is imported.
 - Exact Prompt: `I want the replacement I typed to survive when I import an older copy of my dictionary.`
@@ -83,6 +83,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Dictionary
-- Playbook ID: MUE-127
+- Playbook ID: MUE-125
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `dictionary/replacements.md`

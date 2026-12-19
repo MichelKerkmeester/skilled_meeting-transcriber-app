@@ -1,10 +1,10 @@
 ---
-title: "MUE-130 -- Dictionary search, sort and filters"
-description: "This scenario checks Dictionary search, sort and filters for MUE-130: search text, a column header, the sort chip and a replacement filter narrow and reorder the word table without changing the words, and the shared search bar tints matches and clears with one click."
+title: "MUE-128 -- Dictionary search, sort and filters"
+description: "This scenario checks Dictionary search, sort and filters for MUE-128: search text, a column header, the sort chip and a replacement filter narrow and reorder the word table without changing the words, and the shared search bar tints matches and clears with one click."
 version: 1.0.0.0
 ---
 
-# MUE-130 -- Dictionary search, sort and filters
+# MUE-128 -- Dictionary search, sort and filters
 
 ---
 
@@ -23,7 +23,7 @@ Preconditions:
 - No dictionary word is spelled `Velmoor` or `Kestrelite` and no other word or replacement contains `lantern`.
 - The Dictionary screen shows no active filter and the filter chip reads **All words**.
 
-- Feature ID: MUE-130
+- Feature ID: MUE-128
 - Feature Name: Dictionary search, sort and filters
 - Scenario Objective: A search for `lantern` leaves the two fixture rows, a column header and the sort chip order them both ways and the replacement filter hides both until the filters are cleared, and the clear button empties the search field.
 - Exact Prompt: `I want to narrow my dictionary to a few words and change the order they appear in.`
@@ -91,6 +91,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Dictionary
-- Playbook ID: MUE-130
+- Playbook ID: MUE-128
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `dictionary/dictionary-search-sort.md`

@@ -1,10 +1,10 @@
 ---
-title: "MUE-225 -- About screen"
-description: "This scenario checks About screen for MUE-225: the About page shows the version and the update guidance, opens the report and notices sheets and reveals the app data folder in Finder"
+title: "MUE-223 -- About screen"
+description: "This scenario checks About screen for MUE-223: the About page shows the version and the update guidance, opens the report and notices sheets and reveals the app data folder in Finder"
 version: 1.0.0.0
 ---
 
-# MUE-225 -- About screen
+# MUE-223 -- About screen
 
 ---
 
@@ -22,7 +22,7 @@ Preconditions:
 - Skilled Transcriber is installed and its dashboard window is open.
 - No report or notices sheet is open.
 
-- Feature ID: MUE-225
+- Feature ID: MUE-223
 - Feature Name: About screen
 - Scenario Objective: The About page shows the version and the update guidance, opens the report and notices sheets, shows the licenses and acknowledgements and reveals the app data folder in Finder.
 - Exact Prompt: `I want to read the app version, check the licenses and open the folder that holds my app data.`
@@ -92,6 +92,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: App shell
-- Playbook ID: MUE-225
+- Playbook ID: MUE-223
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `app-shell/about-screen.md`

@@ -35,8 +35,8 @@ When the transcript is longer than the limit, the function keeps the start and t
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/meeting-summary-client.swift` | Shared | line 255: transcriptCap cuts the transcript and counts the omitted characters |
-| `muesli-native/sources/muesli-native-app/models.swift` | Shared | line 2434: meetingSummaryMaxTranscriptCharacters declares the key and its decoding |
+| `muesli-native/sources/muesli-native-app/meeting-summary-client.swift` | Shared | line 253: transcriptCap cuts the transcript and counts the omitted characters |
+| `muesli-native/sources/muesli-native-app/models.swift` | Shared | line 2281: meetingSummaryMaxTranscriptCharacters declares the key and its decoding |
 | `muesli-native/sources/muesli-native-app/config-store.swift` | Shared | Reads and writes `config.json` |
 
 ### Validation And Tests

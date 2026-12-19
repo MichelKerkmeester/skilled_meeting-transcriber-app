@@ -1,10 +1,10 @@
 ---
-title: "MUE-069 -- Calendar monitoring"
-description: "This scenario checks Calendar monitoring for MUE-069: an event created, renamed or deleted in Apple Calendar reaches the meeting list without a restart"
+title: "MUE-068 -- Calendar monitoring"
+description: "This scenario checks Calendar monitoring for MUE-068: an event created, renamed or deleted in Apple Calendar reaches the meeting list without a restart"
 version: 1.0.0.0
 ---
 
-# MUE-069 -- Calendar monitoring
+# MUE-068 -- Calendar monitoring
 
 ---
 
@@ -26,7 +26,7 @@ Preconditions:
 - No event titled `Lantern Orchard check-in` exists today.
 - No meeting is recording.
 
-- Feature ID: MUE-069
+- Feature ID: MUE-068
 - Feature Name: Calendar monitoring
 - Scenario Objective: An event created, renamed and deleted in Apple Calendar appears, changes and leaves the **Up next** line while muesli stays open.
 - Exact Prompt: `I want to see a meeting I just added to my calendar in muesli without restarting it.`
@@ -86,6 +86,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Meeting detection
-- Playbook ID: MUE-069
+- Playbook ID: MUE-068
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `meeting-detection/calendar-monitor.md`

@@ -1,10 +1,10 @@
 ---
-title: "MUE-045 -- Choose the screen to record"
-description: "This scenario checks Choose the screen to record for MUE-045: a screen recording starts only after you pick a window or a display in the confirmation sheet."
+title: "MUE-044 -- Choose the screen to record"
+description: "This scenario checks Choose the screen to record for MUE-044: a screen recording starts only after you pick a window or a display in the confirmation sheet."
 version: 1.0.0.0
 ---
 
-# MUE-045 -- Choose the screen to record
+# MUE-044 -- Choose the screen to record
 
 ---
 
@@ -27,7 +27,7 @@ Preconditions:
 - At least 2 GB of disk space is free, which a screen recording requires.
 - No meeting is recording.
 
-- Feature ID: MUE-045
+- Feature ID: MUE-044
 - Feature Name: Choose the screen to record
 - Scenario Objective: A screen recording of a chosen window starts only after the source is picked in the confirmation sheet.
 - Exact Prompt: `I want to record a window in my meeting and see that nothing is captured until I confirm the window.`
@@ -91,6 +91,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Meeting recording
-- Playbook ID: MUE-045
+- Playbook ID: MUE-044
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `meeting-recording/screen-source-picker.md`

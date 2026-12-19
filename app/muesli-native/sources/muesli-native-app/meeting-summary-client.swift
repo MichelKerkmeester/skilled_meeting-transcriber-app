@@ -202,12 +202,10 @@ enum MeetingSummaryClient {
     private static let logger = Logger(subsystem: "com.muesli.native", category: "MeetingSummary")
     private static let openAIURL = URL(string: "https://api.openai.com/v1/responses")!
     private static let anthropicURL = URL(string: "https://api.anthropic.com/v1/messages")!
-    private static let openRouterURL = URL(string: "https://openrouter.ai/api/v1/chat/completions")!
     private static let defaultOllamaBaseURL = URL(string: "http://localhost:11434")!
     private static let defaultLMStudioBaseURL = URL(string: "http://localhost:1234")!
     private static let defaultOpenAIModel = "gpt-6.1-sol"
     private static let defaultAnthropicModel = "claude-sonnet-5-5"
-    private static let defaultOpenRouterModel = "openrouter/free"
     private static let defaultChatGPTModel = "gpt-6.1-sol"
     private static let defaultOllamaModel = "qwen3.5"
     private static let participantPromptNameCharacterLimit = 200
@@ -297,7 +295,6 @@ enum MeetingSummaryClient {
         participantNames: [String] = [],
         visualContext: String? = nil,
         previousMeetingNotes: String? = nil,
-        openRouterAPIKeyOverride: String? = nil,
         meetingStartDate: Date? = nil,
         templateContext: MeetingTemplateFillContext? = nil
     ) async throws -> String {
@@ -332,7 +329,6 @@ enum MeetingSummaryClient {
                 participantNames: participantNames,
                 visualContext: visualContext,
                 previousMeetingNotes: previousMeetingNotes,
-                openRouterAPIKeyOverride: openRouterAPIKeyOverride,
                 templateContext: resolvedTemplateContext,
                 remainingSummaryTime: remainingTime
             )
@@ -386,7 +382,6 @@ enum MeetingSummaryClient {
         participantNames: [String],
         visualContext: String?,
         previousMeetingNotes: String?,
-        openRouterAPIKeyOverride: String?,
         templateContext: MeetingTemplateFillContext = MeetingTemplateFillContext(),
         remainingSummaryTime: TimeInterval?
     ) async throws -> String {
@@ -414,22 +409,6 @@ enum MeetingSummaryClient {
                 template: template,
                 visualContext: visualContext,
                 previousMeetingNotes: previousMeetingNotes,
-                templateContext: templateContext
-            )
-            return notesByRetainingManualNotes(generatedNotes: generatedNotes, manualNotes: manualNotesToRetain)
-        }
-        if backend == MeetingSummaryBackendOption.openRouter.backend {
-            generatedNotes = try await summarizeWithOpenRouter(
-                transcript: transcript,
-                meetingTitle: meetingTitle,
-                existingNotes: existingNotes,
-                manualNotes: manualNotesToRetain,
-                participantNames: participantNames,
-                config: config,
-                template: template,
-                visualContext: visualContext,
-                previousMeetingNotes: previousMeetingNotes,
-                apiKeyOverride: openRouterAPIKeyOverride,
                 templateContext: templateContext
             )
             return notesByRetainingManualNotes(generatedNotes: generatedNotes, manualNotes: manualNotesToRetain)
@@ -986,75 +965,6 @@ enum MeetingSummaryClient {
         }
     }
 
-    private static func summarizeWithOpenRouter(
-        transcript: String,
-        meetingTitle: String,
-        existingNotes: String?,
-        manualNotes: String?,
-        participantNames: [String],
-        config: AppConfig,
-        template: MeetingTemplateSnapshot,
-        visualContext: String? = nil,
-        previousMeetingNotes: String? = nil,
-        apiKeyOverride: String? = nil,
-        templateContext: MeetingTemplateFillContext = MeetingTemplateFillContext()
-    ) async throws -> String {
-        let apiKey = apiKeyOverride ?? OpenRouterCredentialResolver.resolvedAPIKey(
-            legacyAPIKey: config.openRouterAPIKey
-        )
-        guard !apiKey.isEmpty else {
-            throw MeetingSummaryError.notConfigured(backend: "OpenRouter")
-        }
-
-        let configuredModel = config.openRouterModel.trimmingCharacters(in: .whitespacesAndNewlines)
-        let model = configuredModel.isEmpty ? defaultOpenRouterModel : configuredModel
-        let instructions = summaryInstructions(for: template, existingNotes: existingNotes, manualNotes: manualNotes, previousMeetingNotes: previousMeetingNotes, templateContext: templateContext)
-        let userPrompt = summaryUserPrompt(
-            transcript: transcript,
-            meetingTitle: meetingTitle,
-            existingNotes: existingNotes,
-            manualNotes: manualNotes,
-            participantNames: participantNames,
-            visualContext: visualContext,
-            previousMeetingNotes: previousMeetingNotes
-        )
-        var body: [String: Any] = [
-            "model": model,
-            "messages": [
-                ["role": "system", "content": instructions],
-                ["role": "user", "content": userPrompt],
-            ],
-        ]
-
-        if let limit = MeetingSummaryOutputPolicy.normalizedLimit(config.meetingSummaryMaxOutputTokens) {
-            body["max_tokens"] = limit
-        }
-        var request = URLRequest(url: openRouterURL)
-        request.httpMethod = "POST"
-        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        request.setValue("Bearer \(apiKey)", forHTTPHeaderField: "Authorization")
-        request.setValue(AppIdentity.displayName, forHTTPHeaderField: "X-OpenRouter-Title")
-        request.httpBody = try? JSONSerialization.data(withJSONObject: body)
-
-        do {
-            let (data, response) = try await URLSession.shared.data(for: request)
-            try validateHTTPResponse(response, data: data, backend: "OpenRouter")
-            guard
-                let json = try JSONSerialization.jsonObject(with: data) as? [String: Any],
-                let text = extractOpenRouterText(from: json),
-                !text.isEmpty
-            else {
-                if let message = extractErrorMessage(from: data) {
-                    throw MeetingSummaryError.backendFailed(backend: "OpenRouter", statusCode: nil, message: message)
-                }
-                throw MeetingSummaryError.emptyResponse(backend: "OpenRouter")
-            }
-            return text
-        } catch {
-            throw summaryRequestError(backend: "OpenRouter", error: error)
-        }
-    }
-
     private static func summarizeWithChatGPT(
         transcript: String,
         meetingTitle: String,
@@ -1391,7 +1301,7 @@ enum MeetingSummaryClient {
             try validateHTTPResponse(response, data: data, backend: backend)
             guard
                 let json = try JSONSerialization.jsonObject(with: data) as? [String: Any],
-                let text = extractOpenRouterText(from: json),
+                let text = extractChatCompletionsText(from: json),
                 !text.isEmpty
             else {
                 if backend != "Custom LLM", let message = extractErrorMessage(from: data) {
@@ -1560,7 +1470,7 @@ enum MeetingSummaryClient {
         return MeetingSummaryError.requestFailed(backend: backend, underlying: error)
     }
 
-    static func extractOpenRouterText(from payload: [String: Any]) -> String? {
+    static func extractChatCompletionsText(from payload: [String: Any]) -> String? {
         let choices = payload["choices"] as? [[String: Any]] ?? []
         guard let message = choices.first?["message"] as? [String: Any] else {
             return nil
@@ -1680,22 +1590,19 @@ enum MeetingSummaryClient {
 
     static func generateTitle(
         transcript: String,
-        config: AppConfig,
-        openRouterAPIKeyOverride: String? = nil
+        config: AppConfig
     ) async -> String? {
         await generateTitle(
             transcript: transcript,
             manualNotes: nil,
-            config: config,
-            openRouterAPIKeyOverride: openRouterAPIKeyOverride
+            config: config
         )
     }
 
     static func generateTitle(
         transcript: String,
         manualNotes: String?,
-        config: AppConfig,
-        openRouterAPIKeyOverride: String? = nil
+        config: AppConfig
     ) async -> String? {
         guard !hasNothingToSummarize(transcript: transcript, manualNotes: manualNotes) else { return nil }
         let backend = (config.meetingSummaryBackend.isEmpty ? MeetingSummaryBackendOption.chatGPT.backend : config.meetingSummaryBackend).lowercased()
@@ -1704,24 +1611,6 @@ enum MeetingSummaryClient {
 
         if backend == MeetingSummaryBackendOption.chatGPT.backend {
             return await generateTitleWithChatGPT(transcript: excerpt, config: config)
-        }
-
-        if backend == MeetingSummaryBackendOption.openRouter.backend {
-            let apiKey = openRouterAPIKeyOverride ?? OpenRouterCredentialResolver.resolvedAPIKey(
-                legacyAPIKey: config.openRouterAPIKey
-            )
-            guard !apiKey.isEmpty else { return nil }
-            let configuredModel = config.openRouterModel.trimmingCharacters(in: .whitespacesAndNewlines)
-            let model = configuredModel.isEmpty ? defaultOpenRouterModel : configuredModel
-            return await callChatCompletions(
-                url: openRouterURL,
-                apiKey: apiKey,
-                model: model,
-                systemPrompt: titleInstructions,
-                userPrompt: excerpt,
-                maxTokens: nil,
-                extraHeaders: ["X-OpenRouter-Title": AppIdentity.displayName]
-            )
         }
 
         if backend == MeetingSummaryBackendOption.anthropic.backend {
@@ -1840,7 +1729,7 @@ enum MeetingSummaryClient {
             ],
         ]
         if let maxTokens {
-            // OpenAI newer models require max_completion_tokens; OpenRouter uses max_tokens
+            // OpenAI newer models require max_completion_tokens; chat-completions endpoints use max_tokens
             body[isOpenAI ? "max_completion_tokens" : "max_tokens"] = maxTokens
         }
         if isOpenAI, let effort = ReasoningEffortPolicy.apiValue(for: model, preferred: reasoningEffort) {
@@ -1878,7 +1767,7 @@ enum MeetingSummaryClient {
                 return nil
             }
             // Try chat completions format first, then responses API format
-            let result = (extractOpenRouterText(from: json) ?? extractOpenAIText(from: json))?
+            let result = (extractChatCompletionsText(from: json) ?? extractOpenAIText(from: json))?
                 .trimmingCharacters(in: .whitespacesAndNewlines.union(.init(charactersIn: "\"")))
             if result == nil { fputs("[summary] title generation returned no title\n", stderr) }
             return result

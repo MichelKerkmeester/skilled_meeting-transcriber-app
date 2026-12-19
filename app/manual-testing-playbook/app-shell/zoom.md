@@ -1,10 +1,10 @@
 ---
-title: "MUE-263 -- Main window zoom"
-description: "This scenario checks Main window zoom for MUE-263: the View menu zooms the main window from 67 to 200 percent without disturbing a recording, an input method composition, the notes undo stack or the layout at the window minimum."
+title: "MUE-261 -- Main window zoom"
+description: "This scenario checks Main window zoom for MUE-261: the View menu zooms the main window from 67 to 200 percent without disturbing a recording, an input method composition, the notes undo stack or the layout at the window minimum."
 version: 1.0.0.0
 ---
 
-# MUE-263 -- Main window zoom
+# MUE-261 -- Main window zoom
 
 ---
 
@@ -26,7 +26,7 @@ Preconditions:
 - Under **System Settings**, **Keyboard**, **Text Input**, the input sources hold the US layout, one non-US layout such as German, and Japanese Romaji. Note which of them you added for this run.
 - The fixture script is open and ready to read aloud.
 
-- Feature ID: MUE-263
+- Feature ID: MUE-261
 - Feature Name: Main window zoom
 - Scenario Objective: A zoom scales the main window and nothing else, keeps a running recording, an input method composition and the notes undo stack intact, answers its shortcuts on both layouts and leaves a usable page at 200 percent at the window minimum.
 - Exact Prompt: `I want to make the muesli window larger and smaller like a web page, also while a meeting records.`
@@ -96,6 +96,6 @@ The verdict, one line of reason and which non-US layout was used. Copy no transc
 ## 5. SOURCE METADATA
 
 - Group: App shell
-- Playbook ID: MUE-263
+- Playbook ID: MUE-261
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `app-shell/zoom.md`

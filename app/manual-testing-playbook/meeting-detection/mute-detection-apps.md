@@ -1,10 +1,10 @@
 ---
-title: "MUE-066 -- Mute detection for an app"
-description: "This scenario checks Mute detection for an app for MUE-066: a meeting in a muted app raises no prompt and the prompt returns once the app is unmuted"
+title: "MUE-065 -- Mute detection for an app"
+description: "This scenario checks Mute detection for an app for MUE-065: a meeting in a muted app raises no prompt and the prompt returns once the app is unmuted"
 version: 1.0.0.0
 ---
 
-# MUE-066 -- Mute detection for an app
+# MUE-065 -- Mute detection for an app
 
 ---
 
@@ -25,7 +25,7 @@ Preconditions:
 - Chrome is open and no tab is on a meeting link.
 - No calendar event in muesli carries the fixture meeting link, so the detected call takes the platform name.
 
-- Feature ID: MUE-066
+- Feature ID: MUE-065
 - Feature Name: Mute detection for an app
 - Scenario Objective: A meeting in a muted app raises no prompt and the same meeting raises the prompt after the app is unmuted.
 - Exact Prompt: `I want muesli to stop asking me about calls in an app I have muted and to ask again when I unmute it.`
@@ -83,6 +83,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Meeting detection
-- Playbook ID: MUE-066
+- Playbook ID: MUE-065
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `meeting-detection/mute-detection-apps.md`

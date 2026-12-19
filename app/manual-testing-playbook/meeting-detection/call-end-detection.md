@@ -1,10 +1,10 @@
 ---
-title: "MUE-275 -- Call-end detection for every call source"
+title: "MUE-273 -- Call-end detection for every call source"
 description: "This scenario checks that call-end detection reads each source's own signal, stops a reliable source at once with Undo, counts down an unreliable source and prints the diagnostic signal row"
 version: 1.0.0.0
 ---
 
-# MUE-275 -- Call-end detection for every call source
+# MUE-273 -- Call-end detection for every call source
 
 ---
 
@@ -26,7 +26,7 @@ Preconditions:
 - No meeting is recording.
 - No calendar event in muesli carries the fixture meeting link.
 
-- Feature ID: MUE-275
+- Feature ID: MUE-273
 - Feature Name: Call-end detection for every call source
 - Scenario Objective: A reliable source stops at once with Undo, an unreliable source counts down with Keep recording and Stop now, and the diagnostic command prints the signals before and after the call ends.
 - Exact Prompt: `I want muesli to stop each call when its own source says the call ended and show me the signals it read.`
@@ -87,6 +87,6 @@ The verdict and one line of reason. Copy no transcript, note text, name, URL tex
 ## 5. SOURCE METADATA
 
 - Group: Meeting detection
-- Playbook ID: MUE-275
+- Playbook ID: MUE-273
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `meeting-detection/call-end-detection.md`

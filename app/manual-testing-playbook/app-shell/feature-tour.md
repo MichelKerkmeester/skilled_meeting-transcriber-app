@@ -1,10 +1,10 @@
 ---
-title: "MUE-226 -- Feature tour"
-description: "This scenario checks Feature tour for MUE-226: a tour started from the menu bar dims the dashboard, points at one control per step and moves on with the step buttons"
+title: "MUE-224 -- Feature tour"
+description: "This scenario checks Feature tour for MUE-224: a tour started from the menu bar dims the dashboard, points at one control per step and moves on with the step buttons"
 version: 1.0.0.0
 ---
 
-# MUE-226 -- Feature tour
+# MUE-224 -- Feature tour
 
 ---
 
@@ -22,7 +22,7 @@ Preconditions:
 - Muesli is open and has finished onboarding, so the dashboard opens.
 - No tour overlay and no tour invitation is on screen.
 
-- Feature ID: MUE-226
+- Feature ID: MUE-224
 - Feature Name: Feature tour
 - Scenario Objective: The menu bar item starts the tour, the callout counts its steps and the skip and close buttons end it.
 - Exact Prompt: `I want to replay the walkthrough and move through its steps.`
@@ -84,6 +84,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: App shell
-- Playbook ID: MUE-226
+- Playbook ID: MUE-224
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `app-shell/feature-tour.md`

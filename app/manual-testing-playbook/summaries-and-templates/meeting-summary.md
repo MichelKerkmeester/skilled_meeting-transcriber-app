@@ -1,10 +1,10 @@
 ---
-title: "MUE-094 -- Meeting notes by a model"
-description: "This scenario checks Meeting notes by a model for MUE-094: a finished meeting recording shows model-written notes under Notes and the Meeting Summaries section offers a limit for the summary output"
+title: "MUE-093 -- Meeting notes by a model"
+description: "This scenario checks Meeting notes by a model for MUE-093: a finished meeting recording shows model-written notes under Notes and the Meeting Summaries section offers a limit for the summary output"
 version: 1.0.0.0
 ---
 
-# MUE-094 -- Meeting notes by a model
+# MUE-093 -- Meeting notes by a model
 
 ---
 
@@ -25,7 +25,7 @@ Preconditions:
 - In **Meeting summaries**, the **Summary backend** reads **OpenAI** and its **API Key** row holds a working key.
 - A post-meeting hook or an automatic export, if either is configured, also acts on the fixture recording. Leave both settings as they are.
 
-- Feature ID: MUE-094
+- Feature ID: MUE-093
 - Feature Name: Meeting notes by a model
 - Scenario Objective: A finished fixture recording shows model-written notes under **Notes** and **Meeting summaries** offers an output token limit for the summary.
 - Exact Prompt: `I want to record a meeting and see the notes the model writes for it.`
@@ -86,6 +86,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Summaries and templates
-- Playbook ID: MUE-094
+- Playbook ID: MUE-093
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `summaries-and-templates/meeting-summary.md`

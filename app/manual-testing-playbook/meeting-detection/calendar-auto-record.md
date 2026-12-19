@@ -1,10 +1,10 @@
 ---
-title: "MUE-074 -- Calendar auto-record"
-description: "This scenario checks Calendar auto-record for MUE-074: turning the switch on starts a recording for a fixture calendar meeting that already began."
+title: "MUE-073 -- Calendar auto-record"
+description: "This scenario checks Calendar auto-record for MUE-073: turning the switch on starts a recording for a fixture calendar meeting that already began."
 version: 1.0.0.0
 ---
 
-# MUE-074 -- Calendar auto-record
+# MUE-073 -- Calendar auto-record
 
 ---
 
@@ -26,7 +26,7 @@ Preconditions:
 - No browser call or meeting app is running and no meeting recording is running.
 - Any post-meeting hook or automatic export you have configured stays as it is and also acts on this recording.
 
-- Feature ID: MUE-074
+- Feature ID: MUE-073
 - Feature Name: Calendar auto-record
 - Scenario Objective: Turning on **Auto-record calendar meetings** starts a meeting recording for the fixture event that began three minutes earlier, with no confirmation panel in the way.
 - Exact Prompt: `I want muesli to start recording a calendar meeting by itself even when I open the app a few minutes late.`
@@ -85,6 +85,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Meeting detection
-- Playbook ID: MUE-074
+- Playbook ID: MUE-073
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `meeting-detection/calendar-auto-record.md`

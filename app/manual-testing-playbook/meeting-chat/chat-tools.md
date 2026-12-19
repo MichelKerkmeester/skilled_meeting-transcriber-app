@@ -1,10 +1,10 @@
 ---
-title: "MUE-118 -- Chat library and document tools"
-description: "This scenario checks Chat library and document tools for MUE-118: a chat with no meeting attached searches saved history with the search tool and lists that step under the answer."
+title: "MUE-116 -- Chat library and document tools"
+description: "This scenario checks Chat library and document tools for MUE-116: a chat with no meeting attached searches saved history with the search tool and lists that step under the answer."
 version: 1.0.0.0
 ---
 
-# MUE-118 -- Chat library and document tools
+# MUE-116 -- Chat library and document tools
 
 ---
 
@@ -23,7 +23,7 @@ Preconditions:
 - A meeting AI provider answers: open **Settings**, choose **Meetings** and check that **Summary backend** names a provider that is signed in or keyed.
 - The fixture recording of the fixture script is in the library.
 
-- Feature ID: MUE-118
+- Feature ID: MUE-116
 - Feature Name: Chat library and document tools
 - Scenario Objective: A general chat reaches the fixture recording through a history search step and answers from it.
 - Exact Prompt: `I want to ask my chat about a meeting without attaching that meeting first.`
@@ -84,6 +84,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Meeting chat
-- Playbook ID: MUE-118
+- Playbook ID: MUE-116
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `meeting-chat/chat-tools.md`

@@ -1207,10 +1207,8 @@ struct CLISummaryConfig: Decodable {
     var openAIAPIKey = ""
     var anthropicAPIKey = ""
     var anthropicWorkspaceID = ""
-    var openRouterAPIKey = ""
     var openAIModel = ""
     var anthropicModel = ""
-    var openRouterModel = ""
     var ollamaURL = "http://localhost:11434"
     var ollamaModel = "qwen3.5"
     var lmStudioURL = "http://localhost:1234"
@@ -1229,10 +1227,8 @@ struct CLISummaryConfig: Decodable {
         case openAIAPIKey = "openai_api_key"
         case anthropicAPIKey = "anthropic_api_key"
         case anthropicWorkspaceID = "anthropic_workspace_id"
-        case openRouterAPIKey = "openrouter_api_key"
         case openAIModel = "openai_model"
         case anthropicModel = "anthropic_model"
-        case openRouterModel = "openrouter_model"
         case ollamaURL = "ollama_url"
         case ollamaModel = "ollama_model"
         case lmStudioURL = "lmstudio_url"
@@ -1250,17 +1246,17 @@ struct CLISummaryConfig: Decodable {
 
     init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
-        meetingSummaryBackend = try container.decodeIfPresent(String.self, forKey: .meetingSummaryBackend) ?? meetingSummaryBackend
+        let decodedBackend = try container.decodeIfPresent(String.self, forKey: .meetingSummaryBackend) ?? meetingSummaryBackend
+        meetingSummaryBackend = decodedBackend.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() == "openrouter"
+            ? "chatgpt" : decodedBackend
         meetingSummaryMaxOutputTokens = MeetingSummaryOutputPolicy.normalizedLimit(
             try? container.decode(Int.self, forKey: .meetingSummaryMaxOutputTokens)
         )
         openAIAPIKey = try container.decodeIfPresent(String.self, forKey: .openAIAPIKey) ?? openAIAPIKey
         anthropicAPIKey = try container.decodeIfPresent(String.self, forKey: .anthropicAPIKey) ?? anthropicAPIKey
         anthropicWorkspaceID = try container.decodeIfPresent(String.self, forKey: .anthropicWorkspaceID) ?? anthropicWorkspaceID
-        openRouterAPIKey = try container.decodeIfPresent(String.self, forKey: .openRouterAPIKey) ?? openRouterAPIKey
         openAIModel = try container.decodeIfPresent(String.self, forKey: .openAIModel) ?? openAIModel
         anthropicModel = try container.decodeIfPresent(String.self, forKey: .anthropicModel) ?? anthropicModel
-        openRouterModel = try container.decodeIfPresent(String.self, forKey: .openRouterModel) ?? openRouterModel
         ollamaURL = try container.decodeIfPresent(String.self, forKey: .ollamaURL) ?? ollamaURL
         ollamaModel = try container.decodeIfPresent(String.self, forKey: .ollamaModel) ?? ollamaModel
         lmStudioURL = try container.decodeIfPresent(String.self, forKey: .lmStudioURL) ?? lmStudioURL
@@ -1284,32 +1280,6 @@ struct CLISummaryConfig: Decodable {
             config.openAIAPIKey = secrets.openAI; config.anthropicAPIKey = secrets.anthropic
             config.customLLMAPIKey = secrets.custom; config.customLLMHeaders = secrets.customHeaders
         }
-        if config.openRouterAPIKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-            struct StoredOpenRouterCredential: Decodable {
-                let apiKey: String
-
-                enum CodingKeys: String, CodingKey {
-                    case apiKey = "api_key"
-                }
-            }
-            let credentialURL = supportDirectory.appendingPathComponent("openrouter-auth.json")
-            let credential: StoredOpenRouterCredential? = {
-                if appBundleURL != nil {
-                    let migration = CredentialFileMigration(legacyURL: credentialURL, account: "openrouter-auth", vault: vault)
-                    guard let data = try? migration.load(validating: { _ = try JSONDecoder().decode(StoredOpenRouterCredential.self, from: $0) }) else { return nil }
-                    return try? JSONDecoder().decode(StoredOpenRouterCredential.self, from: data)
-                }
-                // A standalone CLI cannot create an item with the app/CLI ACL.
-                // Read without migrating or deleting the app's working copy.
-                if let data = try? vault.read("openrouter-auth"),
-                   let stored = try? JSONDecoder().decode(StoredOpenRouterCredential.self, from: data) { return stored }
-                guard let data = try? Data(contentsOf: credentialURL) else { return nil }
-                return try? JSONDecoder().decode(StoredOpenRouterCredential.self, from: data)
-            }()
-            if let credential {
-                config.openRouterAPIKey = credential.apiKey
-            }
-        }
         return config
     }
 }
@@ -1332,11 +1302,6 @@ enum CLISummaryError: LocalizedError {
 enum CLISummaryClient {
     private static let defaultOpenAIModel = "gpt-6.1-sol"
     private static let defaultAnthropicModel = "claude-sonnet-5-5"
-    private static let defaultOpenRouterModel = "openrouter/free"
-
-    static func resolvedOpenRouterModel(_ configuredModel: String) -> String {
-        configuredModel.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? defaultOpenRouterModel : configuredModel
-    }
 
     static func summarize(transcript: String, title: String, config: CLISummaryConfig) async throws -> String {
         let backend = config.meetingSummaryBackend.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
@@ -1386,20 +1351,6 @@ enum CLISummaryClient {
                 maxOutputTokens: config.meetingSummaryMaxOutputTokens,
                 backend: "Anthropic",
                 workspaceID: workspaceID
-            )
-        case "openrouter":
-            let key = ProcessInfo.processInfo.environment["OPENROUTER_API_KEY"] ?? config.openRouterAPIKey
-            guard !key.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
-                throw CLISummaryError.unavailable("OpenRouter summary settings are missing an API key.")
-            }
-            return try await chatCompletionsSummary(
-                backend: "OpenRouter",
-                url: URL(string: "https://openrouter.ai/api/v1/chat/completions")!,
-                apiKey: key,
-                model: resolvedOpenRouterModel(config.openRouterModel),
-                transcript: transcript,
-                title: title,
-                maxOutputTokens: config.meetingSummaryMaxOutputTokens
             )
         case "ollama":
             let baseURL = URL(string: config.ollamaURL.isEmpty ? "http://localhost:11434" : config.ollamaURL)
@@ -1473,7 +1424,7 @@ enum CLISummaryClient {
                 extraHeaders: extraHeaders
             )
         default:
-            throw CLISummaryError.unavailable("The configured ChatGPT session summary backend is app-only in headless CLI mode. Select Claude Code, OpenAI, Anthropic, OpenRouter, Ollama, LM Studio, or Custom LLM in Skilled Transcriber settings for `muesli-cli transcribe --summarize`.")
+            throw CLISummaryError.unavailable("The configured ChatGPT session summary backend is app-only in headless CLI mode. Select Claude Code, OpenAI, Anthropic, Ollama, LM Studio, or Custom LLM in Skilled Transcriber settings for `muesli-cli transcribe --summarize`.")
         }
     }
 

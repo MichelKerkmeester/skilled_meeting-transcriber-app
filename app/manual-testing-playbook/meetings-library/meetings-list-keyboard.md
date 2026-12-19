@@ -1,10 +1,10 @@
 ---
-title: "MUE-269 -- Meetings list keyboard and actions"
-description: "This scenario checks Meetings list keyboard and actions for MUE-269: the arrow keys, Return, the Command-K action panel and the Command-J composer drive the Meetings list without the mouse."
+title: "MUE-267 -- Meetings list keyboard and actions"
+description: "This scenario checks Meetings list keyboard and actions for MUE-267: the arrow keys, Return, the Command-K action panel and the Command-J composer drive the Meetings list without the mouse."
 version: 1.0.0.0
 ---
 
-# MUE-269 -- Meetings list keyboard and actions
+# MUE-267 -- Meetings list keyboard and actions
 
 ---
 
@@ -23,7 +23,7 @@ Preconditions:
 - The fixture recording is in the library with the title `Lantern Orchard check-in`.
 - A folder named `Lantern Orchard` exists. Create it with the plus button beside **Folders** in column 1 of the browser if it is missing.
 
-- Feature ID: MUE-269
+- Feature ID: MUE-267
 - Feature Name: Meetings list keyboard and actions
 - Scenario Objective: The fixture row moves to a folder and back through the action panel and its shortcut, and Command-J opens and closes the composer, all without the mouse.
 - Exact Prompt: `I want to move a meeting into a folder and ask a question without touching the mouse.`
@@ -92,6 +92,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Meetings library
-- Playbook ID: MUE-269
+- Playbook ID: MUE-267
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `meetings-library/meetings-list-keyboard.md`

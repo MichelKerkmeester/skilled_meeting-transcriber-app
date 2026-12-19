@@ -1,10 +1,10 @@
 ---
-title: "MUE-280 -- Custom Menu panel"
-description: "This scenario checks the custom Menu panel family for MUE-280: every dropdown, chip, context menu, status panel and date field opens a custom panel with marks, pages, type-to-select and keys, and no native dropdown remains outside the menu bar exceptions."
+title: "MUE-278 -- Custom Menu panel"
+description: "This scenario checks the custom Menu panel family for MUE-278: every dropdown, chip, context menu, status panel and date field opens a custom panel with marks, pages, type-to-select and keys, and no native dropdown remains outside the menu bar exceptions."
 version: 1.0.0.0
 ---
 
-# MUE-280 -- Custom Menu panel
+# MUE-278 -- Custom Menu panel
 
 ---
 
@@ -23,7 +23,7 @@ Preconditions:
 - The library has at least one meeting and one folder.
 - Nothing is recording.
 
-- Feature ID: MUE-280
+- Feature ID: MUE-278
 - Feature Name: Custom Menu panel
 - Scenario Title: Custom Menu panel across the app
 - Scenario Objective: Confirm that every dropdown, picker, chip, context menu, the status panel and the date field use the custom Menu panel family with the mark column, drill-in pages, type-to-select, the full keyboard table and a VoiceOver menu role.
@@ -95,6 +95,6 @@ The verdict and one line of reason. Copy no meeting content, name or key.
 ## 5. SOURCE METADATA
 
 - Group: App shell
-- Playbook ID: MUE-280
+- Playbook ID: MUE-278
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `app-shell/custom-menu-panel.md`

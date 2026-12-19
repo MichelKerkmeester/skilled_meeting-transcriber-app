@@ -1,10 +1,10 @@
 ---
-title: "MUE-062 -- Microphone activity detection"
-description: "This scenario checks Microphone activity detection for MUE-062: a microphone in use by another app becomes a detected meeting only with a near calendar event."
+title: "MUE-061 -- Microphone activity detection"
+description: "This scenario checks Microphone activity detection for MUE-061: a microphone in use by another app becomes a detected meeting only with a near calendar event."
 version: 1.0.0.0
 ---
 
-# MUE-062 -- Microphone activity detection
+# MUE-061 -- Microphone activity detection
 
 ---
 
@@ -28,7 +28,7 @@ Preconditions:
 - The camera is idle and no meeting app is running.
 - No card is on screen when you start.
 
-- Feature ID: MUE-062
+- Feature ID: MUE-061
 - Feature Name: Microphone activity detection
 - Scenario Objective: A microphone that runs alone stays quiet and the same microphone activity with a calendar event about to start produces the detected meeting card.
 - Exact Prompt: `I talk in another app and I want muesli to tell me when that talk is a meeting.`
@@ -84,6 +84,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Meeting detection
-- Playbook ID: MUE-062
+- Playbook ID: MUE-061
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `meeting-detection/microphone-activity.md`

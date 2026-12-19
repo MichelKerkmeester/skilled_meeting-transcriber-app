@@ -52,11 +52,11 @@ An older one-channel recording still transcribes. `RecordingAudioWindowReader` w
 | `muesli-native/sources/muesli-native-app/meeting-session.swift` | Handler | line 274: MeetingRecordingWriter opens the retained writer with two channels |
 | `muesli-native/sources/muesli-native-app/meeting-recording-transcriber.swift` | Shared | line 16: RecordingAudioWindowReader writes mono chunks from a stereo or mono file |
 | `muesli-native/sources/muesli-native-app/meeting-recording-transcriber.swift` | Shared | line 152: DiarizationPCMWindowReader averages or picks a channel before resampling |
-| `muesli-native/sources/muesli-native-app/models.swift` | Shared | line 2343: meetingRecordingFileFormat stores the choice and defaults to wav |
-| `muesli-native/sources/muesli-native-app/models.swift` | Shared | line 3167: resolvedMeetingRecordingFileFormat resolves the stored value |
-| `muesli-native/sources/muesli-native-app/muesli-settings-definitions.swift` | Handler | line 700: recording_format exposes the format menu |
-| `muesli-native/sources/muesli-native-app/settings-view.swift` | Handler | line 3474: settingsRow renders the "Recording format" menu |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 11321: persistTemporaryRecordingAsync receives the resolved format on the stop path |
+| `muesli-native/sources/muesli-native-app/models.swift` | Shared | line 2192: meetingRecordingFileFormat stores the choice and defaults to wav |
+| `muesli-native/sources/muesli-native-app/models.swift` | Shared | line 3015: resolvedMeetingRecordingFileFormat resolves the stored value |
+| `muesli-native/sources/muesli-native-app/muesli-settings-definitions.swift` | Handler | line 697: recording_format exposes the format menu |
+| `muesli-native/sources/muesli-native-app/settings-view.swift` | Handler | line 3288: settingsRow renders the "Recording format" menu |
+| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 11088: persistTemporaryRecordingAsync receives the resolved format on the stop path |
 
 ### Validation And Tests
 

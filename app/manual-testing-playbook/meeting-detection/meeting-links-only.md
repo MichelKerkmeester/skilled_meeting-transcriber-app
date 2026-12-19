@@ -1,10 +1,10 @@
 ---
-title: "MUE-078 -- Meetings with a link only"
-description: "This scenario checks Meetings with a link only for MUE-078: an event without a join link leaves the calendar lists while the switch is on and comes back when it is off."
+title: "MUE-077 -- Meetings with a link only"
+description: "This scenario checks Meetings with a link only for MUE-077: an event without a join link leaves the calendar lists while the switch is on and comes back when it is off."
 version: 1.0.0.0
 ---
 
-# MUE-078 -- Meetings with a link only
+# MUE-077 -- Meetings with a link only
 
 ---
 
@@ -24,7 +24,7 @@ Preconditions:
 - **Only show events with a meeting link** is on.
 - No other calendar event starts in the next hour.
 
-- Feature ID: MUE-078
+- Feature ID: MUE-077
 - Feature Name: Meetings with a link only
 - Scenario Objective: With the switch on, removing the join link from the fixture event takes its card out of **Today** and its row out of the menu bar list, and turning the switch off brings the card back.
 - Exact Prompt: `I added a calendar event without a link and I want to know why muesli does not list it.`
@@ -84,6 +84,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Meeting detection
-- Playbook ID: MUE-078
+- Playbook ID: MUE-077
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `meeting-detection/meeting-links-only.md`

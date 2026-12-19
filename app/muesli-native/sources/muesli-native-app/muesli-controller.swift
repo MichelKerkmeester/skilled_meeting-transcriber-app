@@ -552,8 +552,6 @@ public final class MuesliController: NSObject {
 
     private let chatGPTAuth: ChatGPTAuthManager
     private var authCredentialError: String?
-    private let openRouterAuth: OpenRouterAuthManager
-    private let openRouterModelCatalogClient: OpenRouterModelCatalogClient
     private var calendarCheckTimer: Timer?
     private var calendarMonitoringStarted = false
     private var meetingStartingNowTimers = [String: Timer]()
@@ -578,9 +576,6 @@ public final class MuesliController: NSObject {
         screenRoot: configStore.supportDirectory().appendingPathComponent("visual-memory"))
     private var searchTask: Task<Void, Never>?
     private var onboardingModelPreparationTask: Task<Void, Never>?
-    private var openRouterSummaryCatalogTask: Task<Void, Never>?
-    private var openRouterTranscriptionCatalogTask: Task<Void, Never>?
-    private var openRouterTranscriptionCatalogGeneration = 0
     private var maraudersMapCountdown: MaraudersMapCountdownController?
 
     private var statusBarController: StatusBarController?
@@ -1072,8 +1067,6 @@ public final class MuesliController: NSObject {
         launchAtLoginManager: LaunchAtLoginManaging = SystemLaunchAtLoginManager(),
         audioDuckingController: AudioDuckingManaging = AudioDuckingController(),
         dictationAudioRoutingController: DictationAudioRouting = DictationAudioRouteController(),
-        openRouterAuth: OpenRouterAuthManager? = nil,
-        openRouterModelCatalogClient: OpenRouterModelCatalogClient = OpenRouterModelCatalogClient(),
         downloadedBackendOptions: @escaping () -> [BackendOption] = { BackendOption.downloaded },
         modelOSVersion: OperatingSystemVersion = BackendOption.currentOSVersion,
         hotkeyMonitor: HotkeyMonitor = HotkeyMonitor(),
@@ -1094,8 +1087,6 @@ public final class MuesliController: NSObject {
             BackendOption.compatibleOptions(downloadedBackendOptions(), currentOSVersion: modelOSVersion)
         }
         self.chatGPTAuth = ChatGPTAuthManager(supportDirectory: configStore.supportDirectory(), vault: configStore.credentialVault)
-        self.openRouterAuth = openRouterAuth ?? OpenRouterAuthManager(credentialStore: OpenRouterCredentialStore(supportDirectory: configStore.supportDirectory(), vault: configStore.credentialVault))
-        self.openRouterModelCatalogClient = openRouterModelCatalogClient
         var loadedConfig = configStore.load()
         let repairedModelSelection = BackendOption.normalizeRestoredSelections(
             in: &loadedConfig,
@@ -2154,9 +2145,6 @@ public final class MuesliController: NSObject {
         appState.activeMeetingAudioWarning = activeMeetingAudioWarning
         indicator.setMeetingRecordingPaused(appState.isMeetingRecordingPaused, config: config)
         appState.isChatGPTAuthenticated = chatGPTAuth.isAuthenticated
-        appState.isOpenRouterAuthenticated = openRouterAuth.isAuthenticated
-        appState.isOpenRouterEnvironmentManaged = openRouterAuth.hasEnvironmentCredential
-        appState.hasStoredOpenRouterCredential = openRouterAuth.hasStoredCredential
         refreshICloudBridgeStateForConfig()
         // Keep appState in sync with persisted hidden event IDs
         let persisted = Set(config.hiddenCalendarEventIDs)
@@ -2491,9 +2479,6 @@ public final class MuesliController: NSObject {
         appState.selectedPostProcessorBackend = selectedPostProcessorBackend
         publishConfig()
         appState.isChatGPTAuthenticated = chatGPTAuth.isAuthenticated
-        appState.isOpenRouterAuthenticated = openRouterAuth.isAuthenticated
-        appState.isOpenRouterEnvironmentManaged = openRouterAuth.hasEnvironmentCredential
-        appState.hasStoredOpenRouterCredential = openRouterAuth.hasStoredCredential
         syncCalendarMonitor()
         syncMeetingDetectionMonitor()
         updateMeetingNotificationVisibility()
@@ -3870,10 +3855,6 @@ public final class MuesliController: NSObject {
         updateConfig { $0.dictationProvider = provider.rawValue }
         if provider.isHosted {
             _ = beginDictationBackendPreparation()
-            if provider == .openRouter,
-               hostedDictationModelVisibility.shows(.openRouter) {
-                loadOpenRouterModels(.transcription)
-            }
             statusBarController?.refresh()
             return
         }
@@ -3916,11 +3897,6 @@ public final class MuesliController: NSObject {
         updateConfig { $0.openaiDictationModel = OpenAITranscriptionClient.normalizeModel(model) }
     }
 
-    func selectOpenRouterDictationModel(_ model: String) {
-        let normalizedModel = OpenRouterTranscriptionClient.normalizedModel(model)
-        updateConfig { $0.openRouterDictationModel = normalizedModel }
-    }
-
     func testOpenAIConnection() async throws {
         try await OpenAITranscriptionClient.testConnection(configuration: OpenAIDictationConfiguration(
             apiKey: resolvedOpenAIAPIKey(),
@@ -3937,12 +3913,7 @@ public final class MuesliController: NSObject {
     }
 
     var hostedDictationModelVisibility: HostedDictationModelVisibility {
-        HostedDictationModelVisibility.resolve(
-            openAIAPIKey: resolvedOpenAIAPIKey(),
-            openRouterAPIKey: openRouterAuth.resolvedAPIKey(
-                legacyAPIKey: config.openRouterAPIKey
-            )
-        )
+        HostedDictationModelVisibility.resolve(openAIAPIKey: resolvedOpenAIAPIKey())
     }
 
     @discardableResult
@@ -4236,27 +4207,20 @@ public final class MuesliController: NSObject {
 
     private func presentQuilAccountSetupPrompt(backend: TranscriptCleanupBackendOption) {
         let needsChatGPTSignIn = backend == .hosted(.chatGPT) && !chatGPTAuth.isAuthenticated
-        let needsOpenRouterSignIn = backend == .hosted(.openRouter)
-            && TranscriptCleanupClient.resolvedOpenRouterAPIKey(config: config).isEmpty
-        let action = needsChatGPTSignIn ? "Sign in with ChatGPT"
-            : needsOpenRouterSignIn ? "Connect OpenRouter" : "Open Quill Settings"
+        let action = needsChatGPTSignIn ? "Sign in with ChatGPT" : "Open Quill Settings"
         let alert = NSAlert()
         alert.messageText = "Set up \(backend.label) for Quill"
         alert.informativeText = needsChatGPTSignIn
             ? "Sign in with ChatGPT before enabling Quill. After signing in, enable Quill again."
-            : needsOpenRouterSignIn
-                ? "Connect OpenRouter before enabling Quill. After connecting, enable Quill again."
-                : "Complete the model and connection settings for \(backend.label) before enabling Quill."
+            : "Complete the model and connection settings for \(backend.label) before enabling Quill."
         alert.addButton(withTitle: action)
         alert.addButton(withTitle: "Cancel")
         presentAlert(alert, fallbackLogContext: "Quill account setup") { [weak self] response in
             guard response == .alertFirstButtonReturn, let self else { return }
             self.openSettings(.pane(.experimental))
-            guard needsChatGPTSignIn || needsOpenRouterSignIn else { return }
+            guard needsChatGPTSignIn else { return }
             Task { @MainActor in
-                let error = needsChatGPTSignIn
-                    ? await self.signInWithChatGPT(selectMeetingSummaryBackend: false)
-                    : await self.signInWithOpenRouter(selectMeetingSummaryBackend: false)
+                let error = await self.signInWithChatGPT(selectMeetingSummaryBackend: false)
                 if let error {
                     self.presentErrorAlert(title: "Quill connection failed", message: error)
                 }
@@ -4356,8 +4320,6 @@ public final class MuesliController: NSObject {
                 config.postProcessorOpenAIModel = model
             case .some(.anthropic):
                 config.postProcessorAnthropicModel = model
-            case .some(.openRouter):
-                config.postProcessorOpenRouterModel = model
             case .some(.ollama):
                 config.postProcessorOllamaModel = model
             case .some(.lmStudio):
@@ -4616,168 +4578,6 @@ public final class MuesliController: NSObject {
             selectMeetingSummaryBackend(.openAI)
         }
         syncAppState()
-    }
-
-    /// Returns nil on success, or an error message on failure.
-    func signInWithOpenRouter(
-        selectMeetingSummaryBackend shouldSelectMeetingSummaryBackend: Bool = true
-    ) async -> String? {
-        do {
-            try await openRouterAuth.signIn()
-            if shouldSelectMeetingSummaryBackend {
-                selectMeetingSummaryBackend(.openRouter)
-            }
-            syncAppState()
-            return nil
-        } catch {
-            fputs("[muesli-native] OpenRouter sign-in failed: \(error.localizedDescription)\n", stderr)
-            return error.localizedDescription
-        }
-    }
-
-    /// Stores a legacy/manual OpenRouter key in the same protected credential
-    /// file used by the browser sign-in flow.
-    func storeManualOpenRouterAPIKey(
-        _ apiKey: String,
-        selectMeetingSummaryBackend shouldSelectMeetingSummaryBackend: Bool = true
-    ) -> String? {
-        do {
-            try openRouterAuth.storeManualAPIKey(apiKey)
-            if shouldSelectMeetingSummaryBackend {
-                selectMeetingSummaryBackend(.openRouter)
-            }
-            syncAppState()
-            return nil
-        } catch {
-            return error.localizedDescription
-        }
-    }
-
-    func signOutOpenRouter() -> String? {
-        do {
-            try openRouterAuth.signOut()
-        } catch {
-            syncAppState()
-            return error.localizedDescription
-        }
-
-        guard !openRouterAuth.isAuthenticated else {
-            syncAppState()
-            return nil
-        }
-
-        clearOpenRouterTranscriptionCatalog()
-
-        if selectedMeetingSummaryBackend == .openRouter {
-            // Match ChatGPT sign-out: move summaries to the existing API-key fallback.
-            selectMeetingSummaryBackend(.openAI)
-        }
-        if selectedPostProcessorBackend == .hosted(.openRouter) {
-            // Reuse the cleanup selector so local-model availability and the
-            // enabled state are normalized exactly as for a manual switch.
-            selectPostProcessorBackend(.local)
-        }
-        if TranscriptCleanupBackendOption.resolved(config.quilBackend) == .hosted(.openRouter) {
-            let fallback = Gemma4LiteRTModel.allCases.first {
-                !$0.isCleanupOnly && Gemma4LiteRTModelStore.isAvailableLocally(model: $0)
-            }
-            updateConfig { QuillAssistantModelPolicy.applyDisconnectedProviderFallback(to: &$0, availableModel: fallback) }
-            if fallback == nil {
-                statusBarController?.setStatus("Quill disabled — download a local Quill model or choose another provider")
-                indicator.showWarning("Quill disabled — choose or download a model", duration: 4, preferNotch: true)
-            }
-        }
-        if selectedDictationProvider == .openRouter {
-            // The active dictation already captured its provider, model, and
-            // credential when recording began. Preserve that session just like
-            // any other mid-dictation provider change; disconnect applies to
-            // subsequent dictations only.
-            //
-            // Keep the selected OpenRouter model for a future reconnect, but
-            // never leave future dictation pointed at an unauthenticated provider.
-            updateConfig { $0.dictationProvider = DictationProvider.local.rawValue }
-            prepareSelectedLocalDictationBackend()
-        }
-        syncAppState()
-        return nil
-    }
-
-    func manageOpenRouterKey() {
-        guard let url = openRouterAuth.manageKeyURL else { return }
-        NSWorkspace.shared.open(url)
-    }
-
-    func loadOpenRouterModels(_ scope: OpenRouterModelCatalogScope, force: Bool = false) {
-        switch scope {
-        case .text:
-            guard force || (
-                appState.openRouterSummaryModels.isEmpty
-                    && appState.openRouterSummaryCatalogState == .idle
-            ) else { return }
-            guard openRouterSummaryCatalogTask == nil else { return }
-            appState.openRouterSummaryCatalogState = .loading
-            openRouterSummaryCatalogTask = Task { [weak self] in
-                guard let self else { return }
-                defer { self.openRouterSummaryCatalogTask = nil }
-                do {
-                    let models = try await self.openRouterModelCatalogClient.load(.text)
-                    self.appState.openRouterSummaryModels = models
-                    self.appState.openRouterSummaryCatalogState = models.isEmpty
-                        ? .failed("No free text models found")
-                        : .loaded
-                } catch is CancellationError {
-                    self.appState.openRouterSummaryCatalogState = .idle
-                } catch {
-                    self.appState.openRouterSummaryCatalogState = .failed("Could not load")
-                }
-            }
-        case .transcription:
-            guard hostedDictationModelVisibility.shows(.openRouter) else {
-                clearOpenRouterTranscriptionCatalog()
-                return
-            }
-            guard force || (
-                appState.openRouterTranscriptionModels.isEmpty
-                    && appState.openRouterTranscriptionCatalogState == .idle
-            ) else { return }
-            guard openRouterTranscriptionCatalogTask == nil else { return }
-            openRouterTranscriptionCatalogGeneration &+= 1
-            let catalogGeneration = openRouterTranscriptionCatalogGeneration
-            appState.openRouterTranscriptionCatalogState = .loading
-            openRouterTranscriptionCatalogTask = Task { [weak self] in
-                guard let self else { return }
-                defer {
-                    if self.openRouterTranscriptionCatalogGeneration == catalogGeneration {
-                        self.openRouterTranscriptionCatalogTask = nil
-                    }
-                }
-                do {
-                    let models = try await self.openRouterModelCatalogClient.load(.transcription)
-                    guard self.openRouterTranscriptionCatalogGeneration == catalogGeneration,
-                          self.hostedDictationModelVisibility.shows(.openRouter) else { return }
-                    self.appState.openRouterTranscriptionModels = models
-                    self.appState.openRouterTranscriptionCatalogState = models.isEmpty
-                        ? .failed("No transcription models found")
-                        : .loaded
-                } catch is CancellationError {
-                    guard self.openRouterTranscriptionCatalogGeneration == catalogGeneration else { return }
-                    self.appState.openRouterTranscriptionCatalogState = .idle
-                } catch {
-                    guard self.openRouterTranscriptionCatalogGeneration == catalogGeneration else { return }
-                    self.appState.openRouterTranscriptionCatalogState = .failed("Could not load")
-                }
-                guard self.openRouterTranscriptionCatalogGeneration == catalogGeneration else { return }
-                self.statusBarController?.refresh()
-            }
-        }
-    }
-
-    private func clearOpenRouterTranscriptionCatalog() {
-        openRouterTranscriptionCatalogGeneration &+= 1
-        openRouterTranscriptionCatalogTask?.cancel()
-        openRouterTranscriptionCatalogTask = nil
-        appState.openRouterTranscriptionModels = []
-        appState.openRouterTranscriptionCatalogState = .idle
     }
 
     /// Refresh the EventKit-available calendars list without making the main
@@ -6650,15 +6450,6 @@ public final class MuesliController: NSObject {
         apiKey: String?,
         anthropicWorkspaceID: String? = nil
     ) {
-        var shouldRetainLegacyOpenRouterKey = false
-        if summaryBackend == .openRouter,
-           let apiKey,
-           !apiKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-            shouldRetainLegacyOpenRouterKey = storeManualOpenRouterAPIKey(
-                apiKey,
-                selectMeetingSummaryBackend: false
-            ) != nil
-        }
         updateConfig { config in
             config.hasCompletedOnboarding = true
             config.userName = userName
@@ -6684,11 +6475,6 @@ public final class MuesliController: NSObject {
                     config.openAIAPIKey = apiKey
                 } else if summaryBackend == .anthropic {
                     config.anthropicAPIKey = apiKey
-                } else if summaryBackend == .openRouter,
-                          shouldRetainLegacyOpenRouterKey {
-                    // ConfigStore retries the migration and preserves this
-                    // fallback if protected credential storage remains unavailable.
-                    config.openRouterAPIKey = apiKey
                 }
             }
         }
@@ -7435,20 +7221,6 @@ public final class MuesliController: NSObject {
         statusBarController?.refresh()
     }
 
-    @objc func selectOpenRouterDictationModelFromMenu(_ sender: NSMenuItem) {
-        guard let model = sender.representedObject as? String else { return }
-        let normalizedModel = OpenRouterTranscriptionClient.normalizedModel(model)
-        guard !normalizedModel.isEmpty else { return }
-        guard selectedDictationProvider != .openRouter
-            || config.openRouterDictationModel != normalizedModel else { return }
-        guard canChangePrimaryDictationModel() else { return }
-        updateConfig {
-            OpenRouterDictationModelSelection.applyStatusMenuSelection(normalizedModel, to: &$0)
-        }
-        _ = beginDictationBackendPreparation()
-        statusBarController?.refresh()
-    }
-
     @objc func selectMeetingSummaryBackendFromMenu(_ sender: NSMenuItem) {
         guard let label = sender.representedObject as? String,
               let option = MeetingSummaryBackendOption.all.first(where: { $0.label == label }) else { return }
@@ -7469,8 +7241,6 @@ public final class MuesliController: NSObject {
         case .chatGPT: return appState.isChatGPTAuthenticated
         case .openAI: return !MeetingSummaryClient.resolvedOpenAIAPIKey(config: summaryConfig).isEmpty
         case .anthropic: return !MeetingSummaryClient.resolvedAnthropicAPIKey(config: summaryConfig).isEmpty
-        case .openRouter:
-            return !openRouterAuth.resolvedAPIKey(legacyAPIKey: summaryConfig.openRouterAPIKey).isEmpty
         case .ollama: return true
         case .claudeCode: return ClaudeCodeSummarizer.executableURL(configuredPath: summaryConfig.claudeCodeExecutablePath) != nil
         case .lmStudio: return MeetingSummaryClient.lmStudioHasRequiredSettings(config: summaryConfig)
@@ -7527,7 +7297,6 @@ public final class MuesliController: NSObject {
             completion(.failure(MeetingSummaryError.notConfigured(backend: provider.label)))
             return
         }
-        let openRouterKey = openRouterAuth.resolvedAPIKey(legacyAPIKey: summaryConfig.openRouterAPIKey)
         runMeetingResummary(operation: { [self] in
             let plan = MeetingResummarizationPolicy.plan(for: meeting)
             let participantNames = await summaryParticipantNames(meetingID: meeting.id)
@@ -7541,7 +7310,6 @@ public final class MuesliController: NSObject {
                 existingNotes: notesContextForResummary(meeting),
                 manualNotesToRetain: meeting.manualNotes,
                 participantNames: participantNames,
-                openRouterAPIKeyOverride: openRouterKey,
                 meetingStartDate: MeetingBrowserLogic.parseDate(meeting.startTime)
             )
             let generatedTitle: String?
@@ -7549,8 +7317,7 @@ public final class MuesliController: NSObject {
                 generatedTitle = await MeetingSummaryClient.generateTitle(
                     transcript: namedTranscript,
                     manualNotes: meeting.manualNotes,
-                    config: summaryConfig,
-                    openRouterAPIKeyOverride: openRouterKey
+                    config: summaryConfig
                 )
             } else {
                 generatedTitle = nil
@@ -14051,15 +13818,11 @@ public final class MuesliController: NSObject {
         if let message = HostedDictationActivationPolicy.blockingMessage(
             provider: selectedDictationProvider,
             openAIAPIKey: resolvedOpenAIAPIKey(),
-            openRouterAPIKey: openRouterAuth.resolvedAPIKey(legacyAPIKey: config.openRouterAPIKey),
-            openRouterModel: config.openRouterDictationModel,
             requiresTranscript: !(forQuill && quillUsesDirectAudio)
         ) {
             return blockHostedDictationStart(
                 status: message,
-                warning: selectedDictationProvider == .openRouter
-                    ? "OpenRouter not ready"
-                    : "OpenAI not configured",
+                warning: "OpenAI not configured",
                 forQuill: forQuill
             )
         }
@@ -14723,11 +14486,6 @@ public final class MuesliController: NSObject {
             return OpenAIHostedDictationSession(configuration: OpenAIDictationConfiguration(
                 apiKey: resolvedOpenAIAPIKey(),
                 model: config.openaiDictationModel
-            ))
-        case .openRouter:
-            return OpenRouterHostedDictationSession(configuration: OpenRouterDictationConfiguration(
-                apiKey: openRouterAuth.resolvedAPIKey(legacyAPIKey: config.openRouterAPIKey),
-                model: config.openRouterDictationModel
             ))
         }
     }

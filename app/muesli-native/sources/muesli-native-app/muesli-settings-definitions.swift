@@ -122,9 +122,6 @@ extension MuesliController {
         presets("cleanup_anthropic_model", "Anthropic cleanup model", SummaryModelPreset.anthropicModels, \.postProcessorAnthropicModel) {
             self.updatePostProcessorModel($0, for: .hosted(.anthropic))
         }
-        presets("cleanup_openrouter_model", "OpenRouter cleanup model", SummaryModelPreset.openRouterModels, \.postProcessorOpenRouterModel) {
-            self.updatePostProcessorModel($0, for: .hosted(.openRouter))
-        }
 
         let allLocalCleanup = PostProcessorOption.all.map(OnDeviceCleanupModel.gguf)
             + Gemma4LiteRTModel.allCases.map(OnDeviceCleanupModel.gemma4)
@@ -282,7 +279,7 @@ extension MuesliController {
                 }
             }
         add("recap_model", "Time Turner model",
-            recapProvider.summaryModels(config: recapConfig, openRouterModels: appState.openRouterSummaryModels).map { Choice(id: $0.id, label: $0.label) },
+            recapProvider.summaryModels(config: recapConfig).map { Choice(id: $0.id, label: $0.label) },
             read: { MeetingTextGenerationClient.model($0.timeTurnerGenerationConfig) }, unavailable: { value in
                 guard self.config.recapModelSelection != nil else { return "Choose a Time Turner backend first." }
                 if self.config.recapModelSelection?.backend == MeetingSummaryBackendOption.gemmaMLX.backend {
@@ -775,9 +772,6 @@ extension MuesliController {
             read: { $0.claudeCodeModel.trimmingCharacters(in: .whitespacesAndNewlines) }) { value in
             self.updateConfig { $0.claudeCodeModel = value }
         }
-        textMenu("summary_openrouter_model", "OpenRouter meeting summary model", appState.openRouterSummaryModels.map { .init(id: $0.id, label: $0.label) }, \.openRouterModel)
-        add("openrouter_dictation_model", "OpenRouter dictation model", appState.openRouterTranscriptionModels.map { .init(id: $0.id, label: $0.label) },
-            read: { $0.openRouterDictationModel }) { self.selectOpenRouterDictationModel($0) }
         textMenu("custom_llm_format", "Custom LLM API format", CustomLLMFormat.allCases.map { .init(id: $0.rawValue, label: $0.label) }, \.customLLMFormat)
 
         let templates = [Choice(id: MeetingTemplates.autoID, label: MeetingTemplates.auto.title)]

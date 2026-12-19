@@ -1,10 +1,10 @@
 ---
-title: "MUE-243 -- Show the speakers of a meeting"
-description: "This scenario checks Show the speakers of a meeting for MUE-243: the speaker labels of the fixture meeting come back with their line counts and an unknown meeting is refused"
+title: "MUE-241 -- Show the speakers of a meeting"
+description: "This scenario checks Show the speakers of a meeting for MUE-241: the speaker labels of the fixture meeting come back with their line counts and an unknown meeting is refused"
 version: 1.0.0.0
 ---
 
-# MUE-243 -- Show the speakers of a meeting
+# MUE-241 -- Show the speakers of a meeting
 
 ---
 
@@ -28,7 +28,7 @@ Preconditions:
 - No meeting records and no model download runs in the lane.
 - No label of the fixture meeting holds a name. In the lane, click a named label, then **Clear name**, if one does.
 
-- Feature ID: MUE-243
+- Feature ID: MUE-241
 - Feature Name: Show the speakers of a meeting
 - Scenario Objective: The fixture meeting lists **Speaker 1** and **Speaker 2** with line counts and no name, the unknown meeting fails with `not_found`, and a missing library and a call without a meeting ID each print a failure envelope with their own exit status.
 - Exact Prompt: `I want to see who speaks in one meeting and which speakers still have no name.`
@@ -88,6 +88,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Command line
-- Playbook ID: MUE-243
+- Playbook ID: MUE-241
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `command-line/speakers-show.md`

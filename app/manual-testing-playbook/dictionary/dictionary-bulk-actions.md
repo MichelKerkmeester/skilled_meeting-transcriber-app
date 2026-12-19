@@ -1,10 +1,10 @@
 ---
-title: "MUE-132 -- Dictionary bulk actions"
-description: "This scenario checks Dictionary bulk actions for MUE-132: two selected words take one tag, the count follows a filter and one confirmation deletes both."
+title: "MUE-130 -- Dictionary bulk actions"
+description: "This scenario checks Dictionary bulk actions for MUE-130: two selected words take one tag, the count follows a filter and one confirmation deletes both."
 version: 1.0.0.0
 ---
 
-# MUE-132 -- Dictionary bulk actions
+# MUE-130 -- Dictionary bulk actions
 
 ---
 
@@ -22,7 +22,7 @@ Preconditions:
 - Muesli is installed and open.
 - No dictionary word is spelled `Velmoor` or `Kestrelite` and no word carries the tag `lantern`.
 
-- Feature ID: MUE-132
+- Feature ID: MUE-130
 - Feature Name: Dictionary bulk actions
 - Scenario Objective: Two selected fixture words take one tag, the count follows a filter and the delete dialog removes both after it names them.
 - Exact Prompt: `I want to tag several dictionary words at once and then delete them together.`
@@ -85,6 +85,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Dictionary
-- Playbook ID: MUE-132
+- Playbook ID: MUE-130
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `dictionary/dictionary-bulk-actions.md`

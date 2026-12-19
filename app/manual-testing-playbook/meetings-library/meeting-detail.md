@@ -1,10 +1,10 @@
 ---
-title: "MUE-082 -- Meeting detail view"
-description: "This scenario checks Meeting detail view for MUE-082: one meeting page shows a slim header, copies what it shows on Return, lists every action under Command-K and goes back on Escape."
+title: "MUE-081 -- Meeting detail view"
+description: "This scenario checks Meeting detail view for MUE-081: one meeting page shows a slim header, copies what it shows on Return, lists every action under Command-K and goes back on Escape."
 version: 1.0.0.0
 ---
 
-# MUE-082 -- Meeting detail view
+# MUE-081 -- Meeting detail view
 
 ---
 
@@ -25,7 +25,7 @@ Preconditions:
 - No folder holds that meeting.
 - No person is attached to that meeting.
 
-- Feature ID: MUE-082
+- Feature ID: MUE-081
 - Feature Name: Meeting detail view
 - Scenario Objective: The header shows the crumb, the title and a gray line with the start time and the length. Return copies the shown document, Option-Command-1 and Option-Command-2 swap it, Command-K lists every action, the meetings column resizes with the mouse and Escape goes back.
 - Exact Prompt: `I want to read one meeting and drive its page from the keyboard.`
@@ -93,6 +93,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Meetings library
-- Playbook ID: MUE-082
+- Playbook ID: MUE-081
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `meetings-library/meeting-detail.md`

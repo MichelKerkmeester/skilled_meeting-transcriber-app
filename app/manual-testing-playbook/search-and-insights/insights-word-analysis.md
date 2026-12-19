@@ -1,10 +1,10 @@
 ---
-title: "MUE-147 -- Insights word analysis"
-description: "This scenario checks Insights word analysis for MUE-147: the meeting cloud keeps the fixture content words and drops speaker labels, and a Dutch question still reaches the fixture meeting."
+title: "MUE-145 -- Insights word analysis"
+description: "This scenario checks Insights word analysis for MUE-145: the meeting cloud keeps the fixture content words and drops speaker labels, and a Dutch question still reaches the fixture meeting."
 version: 1.0.0.0
 ---
 
-# MUE-147 -- Insights word analysis
+# MUE-145 -- Insights word analysis
 
 ---
 
@@ -26,7 +26,7 @@ Preconditions:
 - The range picker is left at its default **90 days**.
 - The fixture recording and that dictation are the only records inside the range, so the clouds are built from them alone.
 
-- Feature ID: MUE-147
+- Feature ID: MUE-145
 - Feature Name: Insights word analysis
 - Scenario Objective: The meeting cloud carries the fixture content words and no label, and the Dutch question is answered from the fixture meeting.
 - Exact Prompt: `I want to see which words come up most in my meetings and then ask about them in Dutch.`
@@ -90,6 +90,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Search and insights
-- Playbook ID: MUE-147
+- Playbook ID: MUE-145
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `search-and-insights/insights-word-analysis.md`

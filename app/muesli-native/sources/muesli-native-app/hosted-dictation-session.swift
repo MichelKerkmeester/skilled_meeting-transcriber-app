@@ -43,46 +43,6 @@ final class OpenAIHostedDictationSession: HostedDictationSession {
     }
 }
 
-final class OpenRouterHostedDictationSession: HostedDictationSession, @unchecked Sendable {
-    private let configuration: OpenRouterDictationConfiguration
-    private let client: OpenRouterTranscriptionClient
-    private let lock = NSLock()
-    private var task: Task<OpenRouterTranscriptionResult, Error>?
-    private var cancelled = false
-
-    let acceptsLiveAudio = false
-
-    init(
-        configuration: OpenRouterDictationConfiguration,
-        client: OpenRouterTranscriptionClient = OpenRouterTranscriptionClient()
-    ) {
-        self.configuration = configuration
-        self.client = client
-    }
-
-    func append(_: [Float]) {}
-
-    func finish(recordedWAVURL: URL) async throws -> HostedDictationResult {
-        let task = Task { try await client.transcribe(wavURL: recordedWAVURL, configuration: configuration) }
-        lock.withLock {
-            self.task = task
-            if cancelled { task.cancel() }
-        }
-        defer { lock.withLock { self.task = nil } }
-        let result = try await task.value
-        return HostedDictationResult(text: result.text, backend: "openrouter-stt",
-            model: OpenRouterTranscriptionClient.normalizedModel(configuration.model),
-            endpoint: OpenRouterTranscriptionClient.endpoint.absoluteString)
-    }
-
-    func cancel() {
-        lock.withLock {
-            cancelled = true
-            task?.cancel()
-        }
-    }
-}
-
 enum HostedDictationFallbackPolicy {
     static func shouldFallback(
         after error: Error,
@@ -100,8 +60,6 @@ enum HostedDictationActivationPolicy {
     static func blockingMessage(
         provider: DictationProvider,
         openAIAPIKey: String,
-        openRouterAPIKey: String,
-        openRouterModel: String,
         requiresTranscript: Bool = true
     ) -> String? {
         // Direct-audio Quill can answer without its optional question transcript.
@@ -112,13 +70,6 @@ enum HostedDictationActivationPolicy {
         case .openAI:
             return openAIAPIKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
                 ? "OpenAI API key not configured. Add one in Settings → Dictation."
-                : nil
-        case .openRouter:
-            if openRouterAPIKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                return "OpenRouter is not connected. Connect it in Settings → Dictation."
-            }
-            return OpenRouterTranscriptionClient.normalizedModel(openRouterModel).isEmpty
-                ? "Choose an OpenRouter transcription model in Settings → Dictation."
                 : nil
         }
     }

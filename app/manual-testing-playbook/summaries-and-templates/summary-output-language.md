@@ -1,10 +1,10 @@
 ---
-title: "MUE-102 -- Summary output language"
-description: "This scenario checks Summary output language for MUE-102: the meeting notes come back in the language the run sets while the transcript stays in English."
+title: "MUE-100 -- Summary output language"
+description: "This scenario checks Summary output language for MUE-100: the meeting notes come back in the language the run sets while the transcript stays in English."
 version: 1.0.0.0
 ---
 
-# MUE-102 -- Summary output language
+# MUE-100 -- Summary output language
 
 ---
 
@@ -24,7 +24,7 @@ Preconditions:
 - The fixture recording of the fixture script is in the library with its notes.
 - The `meeting_summary_output_language` setting is already `German`. Muesli has no control for it and the playbook edits no file, so record `SKIP` when it is not set.
 
-- Feature ID: MUE-102
+- Feature ID: MUE-100
 - Feature Name: Summary output language
 - Scenario Objective: A new summary of the fixture recording writes its notes in German and leaves the stored transcript in English.
 - Exact Prompt: `I want my meeting notes written in another language while the transcript stays as it was.`
@@ -79,6 +79,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Summaries and templates
-- Playbook ID: MUE-102
+- Playbook ID: MUE-100
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `summaries-and-templates/summary-output-language.md`

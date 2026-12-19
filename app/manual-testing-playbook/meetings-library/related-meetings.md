@@ -1,10 +1,10 @@
 ---
-title: "MUE-092 -- Related meetings"
-description: "This scenario checks Related meetings for MUE-092: the notes of a meeting end with the other meetings that share a person and a click opens one of them."
+title: "MUE-091 -- Related meetings"
+description: "This scenario checks Related meetings for MUE-091: the notes of a meeting end with the other meetings that share a person and a click opens one of them."
 version: 1.0.0.0
 ---
 
-# MUE-092 -- Related meetings
+# MUE-091 -- Related meetings
 
 ---
 
@@ -24,7 +24,7 @@ Preconditions:
 - Both recordings list the same `Captain Teasel` contact as a person. Create the contact once with **Create New Contact…** and add it to the other recording with **Choose from Contacts…**.
 - Contacts access for muesli is granted in System Settings.
 
-- Feature ID: MUE-092
+- Feature ID: MUE-091
 - Feature Name: Related meetings
 - Scenario Objective: The shared people section lists the other meeting with the shared name and the chosen row opens that meeting.
 - Exact Prompt: `I want to see the other meetings I had with the person in this one.`
@@ -82,6 +82,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Meetings library
-- Playbook ID: MUE-092
+- Playbook ID: MUE-091
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `meetings-library/related-meetings.md`

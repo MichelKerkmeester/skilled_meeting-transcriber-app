@@ -1,10 +1,10 @@
 ---
-title: "MUE-200 -- Sample history"
-description: "This scenario checks Sample history for MUE-200: a fixed interval samples the selected source and refuses an unknown source name or a timestamp without a zone."
+title: "MUE-198 -- Sample history"
+description: "This scenario checks Sample history for MUE-198: a fixed interval samples the selected source and refuses an unknown source name or a timestamp without a zone."
 version: 1.0.0.0
 ---
 
-# MUE-200 -- Sample history
+# MUE-198 -- Sample history
 
 ---
 
@@ -24,7 +24,7 @@ Preconditions:
 - Muesli holds the Microphone, Accessibility and Input Monitoring permissions.
 - Note the day of your dictation. In every command below, replace `2026-02-01` with the day before it and `2026-02-04` with the day after it.
 
-- Feature ID: MUE-200
+- Feature ID: MUE-198
 - Feature Name: Sample history
 - Scenario Objective: A dictation falls inside the sampled interval and is returned when its source is selected, while an unknown source and a timestamp without a zone are refused.
 - Exact Prompt: `I want to pull a bounded sample of my own saved history for a time range and see which source names the command accepts.`
@@ -83,6 +83,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Command line
-- Playbook ID: MUE-200
+- Playbook ID: MUE-198
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `command-line/history-sample.md`

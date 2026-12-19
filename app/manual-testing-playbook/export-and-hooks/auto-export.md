@@ -1,10 +1,10 @@
 ---
-title: "MUE-177 -- Automatic Markdown export"
-description: "This scenario checks Automatic Markdown export for MUE-177: a finished meeting lands in the chosen folder and a second export of the same meeting replaces that file instead of adding a copy."
+title: "MUE-175 -- Automatic Markdown export"
+description: "This scenario checks Automatic Markdown export for MUE-175: a finished meeting lands in the chosen folder and a second export of the same meeting replaces that file instead of adding a copy."
 version: 1.0.0.0
 ---
 
-# MUE-177 -- Automatic Markdown export
+# MUE-175 -- Automatic Markdown export
 
 ---
 
@@ -24,7 +24,7 @@ Preconditions:
 - A transcription model is downloaded and a fixture recording of the fixture script is in the library.
 - **Auto-export meetings** is off and no export folder is set for this run.
 
-- Feature ID: MUE-177
+- Feature ID: MUE-175
 - Feature Name: Automatic Markdown export
 - Scenario Objective: One completed meeting writes one Markdown file to the chosen folder and a second completion of the same meeting replaces that file.
 - Exact Prompt: `I want each finished meeting to land in a folder as a Markdown file and a later recording of the same meeting to update that file instead of adding a second one.`
@@ -86,6 +86,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Export and hooks
-- Playbook ID: MUE-177
+- Playbook ID: MUE-175
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `export-and-hooks/auto-export.md`

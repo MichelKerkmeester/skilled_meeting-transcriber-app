@@ -1,10 +1,10 @@
 ---
-title: "MUE-088 -- Recording player"
-description: "This scenario checks Recording player for MUE-088: the saved audio of a completed meeting plays in the media bar and a drag on its waveform moves the position."
+title: "MUE-087 -- Recording player"
+description: "This scenario checks Recording player for MUE-087: the saved audio of a completed meeting plays in the media bar and a drag on its waveform moves the position."
 version: 1.0.0.0
 ---
 
-# MUE-088 -- Recording player
+# MUE-087 -- Recording player
 
 ---
 
@@ -23,7 +23,7 @@ Preconditions:
 - **Save meeting recording** in **Settings** under **Meetings** is set to **Always**. The default is **Never**, which keeps no audio. Note your value first.
 - A fixture recording of the fixture script exists in **Meetings**, it is completed, it kept its audio and it was captured without a screen recording. Record the fixture script through the app after the setting above if the library has none.
 
-- Feature ID: MUE-088
+- Feature ID: MUE-087
 - Feature Name: Recording player
 - Scenario Objective: The saved audio plays from the media bar, pauses and seeks to another time by a drag on the waveform.
 - Exact Prompt: `I want to play back the recording of my meeting and jump to a later part.`
@@ -91,6 +91,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Meetings library
-- Playbook ID: MUE-088
+- Playbook ID: MUE-087
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `meetings-library/recording-player.md`

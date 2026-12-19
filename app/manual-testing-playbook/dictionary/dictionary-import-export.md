@@ -1,10 +1,10 @@
 ---
-title: "MUE-128 -- Import and export the dictionary"
-description: "This scenario checks Import and export the dictionary for MUE-128: the word list goes out to a JSON file and the same file brings a deleted fixture word back with a count of what it added."
+title: "MUE-126 -- Import and export the dictionary"
+description: "This scenario checks Import and export the dictionary for MUE-126: the word list goes out to a JSON file and the same file brings a deleted fixture word back with a count of what it added."
 version: 1.0.0.0
 ---
 
-# MUE-128 -- Import and export the dictionary
+# MUE-126 -- Import and export the dictionary
 
 ---
 
@@ -24,7 +24,7 @@ Preconditions:
 - A folder the tester can write to is open, for example the Desktop.
 - The Dictionary screen shows no active filter.
 
-- Feature ID: MUE-128
+- Feature ID: MUE-126
 - Feature Name: Import and export the dictionary
 - Scenario Objective: A save writes a JSON file that holds every word, and importing it after one word is deleted restores that word and reports one new entry.
 - Exact Prompt: `I want to save my dictionary to a file and load it back so a word I removed returns.`
@@ -83,6 +83,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Dictionary
-- Playbook ID: MUE-128
+- Playbook ID: MUE-126
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `dictionary/dictionary-import-export.md`

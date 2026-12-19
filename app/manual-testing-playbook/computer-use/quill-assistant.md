@@ -1,10 +1,10 @@
 ---
-title: "MUE-173 -- Quill assistant window"
-description: "This scenario checks Quill assistant window for MUE-173: a spoken question opens the Quill panel at the top of the screen with the answer, a Copy button and a Follow up button."
+title: "MUE-171 -- Quill assistant window"
+description: "This scenario checks Quill assistant window for MUE-171: a spoken question opens the Quill panel at the top of the screen with the answer, a Copy button and a Follow up button."
 version: 1.0.0.0
 ---
 
-# MUE-173 -- Quill assistant window
+# MUE-171 -- Quill assistant window
 
 ---
 
@@ -25,7 +25,7 @@ Preconditions:
 - **Microphone** and **Accessibility** are granted for Muesli in System Settings.
 - Muesli is not recording a meeting or a dictation.
 
-- Feature ID: MUE-173
+- Feature ID: MUE-171
 - Feature Name: Quill assistant window
 - Scenario Objective: One spoken question opens the **Quill** panel with the answer, **Copy** turns into **Copied**, **Follow up** starts a second turn that keeps the earlier answer in view and the pen button closes the panel.
 - Exact Prompt: `I want to ask my Mac a question out loud and read the answer in a small window on screen.`
@@ -87,6 +87,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Computer use
-- Playbook ID: MUE-173
+- Playbook ID: MUE-171
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `computer-use/quill-assistant.md`

@@ -1,10 +1,10 @@
 ---
-title: "MUE-076 -- Upcoming meetings in the menu bar"
-description: "This scenario checks Upcoming meetings in the menu bar for MUE-076: the muesli menu lists the next calendar meeting in a time group with its own submenu and the menu bar title carries that meeting."
+title: "MUE-075 -- Upcoming meetings in the menu bar"
+description: "This scenario checks Upcoming meetings in the menu bar for MUE-075: the muesli menu lists the next calendar meeting in a time group with its own submenu and the menu bar title carries that meeting."
 version: 1.0.0.0
 ---
 
-# MUE-076 -- Upcoming meetings in the menu bar
+# MUE-075 -- Upcoming meetings in the menu bar
 
 ---
 
@@ -25,7 +25,7 @@ Preconditions:
 - **Show next meeting in menu bar** is on.
 - No other calendar event starts in the next hour.
 
-- Feature ID: MUE-076
+- Feature ID: MUE-075
 - Feature Name: Upcoming meetings in the menu bar
 - Scenario Objective: The muesli menu lists the fixture event under a **Starts in** header with its submenu, and the menu bar title carries that meeting until the title switch is turned off.
 - Exact Prompt: `I want to see my next meeting in the menu bar and open its details from the menu.`
@@ -85,6 +85,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Meeting detection
-- Playbook ID: MUE-076
+- Playbook ID: MUE-075
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `meeting-detection/upcoming-in-menu-bar.md`

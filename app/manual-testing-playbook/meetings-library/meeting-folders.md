@@ -1,10 +1,10 @@
 ---
-title: "MUE-080 -- Meeting folders"
-description: "This scenario checks Meeting folders for MUE-080: a new folder starts empty in column 1, takes a moved meeting, lists it in the folder's date groups and gives the meeting back to Unfiled when it is deleted."
+title: "MUE-079 -- Meeting folders"
+description: "This scenario checks Meeting folders for MUE-079: a new folder starts empty in column 1, takes a moved meeting, lists it in the folder's date groups and gives the meeting back to Unfiled when it is deleted."
 version: 1.0.0.0
 ---
 
-# MUE-080 -- Meeting folders
+# MUE-079 -- Meeting folders
 
 ---
 
@@ -24,7 +24,7 @@ Preconditions:
 - No meeting folder named `Lantern Orchard` exists.
 - The browser shows the Columns view. Press Control-Command-3 if it does not.
 
-- Feature ID: MUE-080
+- Feature ID: MUE-079
 - Feature Name: Meeting folders
 - Scenario Objective: A new folder shows an empty column and a count of `0`. Moving the meeting into it raises the count to `1` and lists the meeting in the folder's week groups, a search narrows the folder, deleting the folder leaves the meeting in Unfiled, and the narrow window and VoiceOver checks pass.
 - Exact Prompt: `I want to put a meeting into a new folder, see it there and then remove the folder again.`
@@ -107,6 +107,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Meetings library
-- Playbook ID: MUE-080
+- Playbook ID: MUE-079
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `meetings-library/meeting-folders.md`

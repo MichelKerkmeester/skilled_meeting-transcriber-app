@@ -1,10 +1,10 @@
 ---
-title: "MUE-111 -- On-device summary model"
-description: "This scenario checks On-device summary model for MUE-111: a saved meeting gets new notes from a downloaded Gemma 4 model that runs on this Mac."
+title: "MUE-109 -- On-device summary model"
+description: "This scenario checks On-device summary model for MUE-109: a saved meeting gets new notes from a downloaded Gemma 4 model that runs on this Mac."
 version: 1.0.0.0
 ---
 
-# MUE-111 -- On-device summary model
+# MUE-109 -- On-device summary model
 
 ---
 
@@ -24,7 +24,7 @@ Preconditions:
 - **Gemma 4 E2B** is downloaded in **Models**.
 - A fixture recording of the Lantern Orchard script, recorded through the app, is in the library with generated notes.
 
-- Feature ID: MUE-111
+- Feature ID: MUE-109
 - Feature Name: On-device summary model
 - Scenario Objective: A saved meeting receives new notes from a downloaded Gemma 4 model while the on-device backend is selected.
 - Exact Prompt: `I want to regenerate my meeting notes with the Gemma model that runs on this Mac.`
@@ -84,6 +84,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Summaries and templates
-- Playbook ID: MUE-111
+- Playbook ID: MUE-109
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `summaries-and-templates/on-device-summary-model.md`

@@ -1,10 +1,10 @@
 ---
-title: "MUE-154 -- Screenshot retention"
-description: "This scenario checks Screenshot retention for MUE-154: the two retention limits, the confirmation before a lower limit and the history that survives it"
+title: "MUE-152 -- Screenshot retention"
+description: "This scenario checks Screenshot retention for MUE-152: the two retention limits, the confirmation before a lower limit and the history that survives it"
 version: 1.0.0.0
 ---
 
-# MUE-154 -- Screenshot retention
+# MUE-152 -- Screenshot retention
 
 ---
 
@@ -26,7 +26,7 @@ Preconditions:
 - No capture on this Mac is older than `7 days`, so the lower limit removes nothing. This run can delete older captures for good, so record `SKIP` when you are not sure.
 - The **Keep searchable history for** setting is above its shortest value, so a lower choice exists.
 
-- Feature ID: MUE-154
+- Feature ID: MUE-152
 - Feature Name: Screenshot retention
 - Scenario Objective: A lower history limit asks for confirmation, shows the new value and leaves today's captures in place.
 - Exact Prompt: `I want to shorten how long my searchable screen history is kept and see that today's screenshots stay.`
@@ -88,6 +88,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Screen memory
-- Playbook ID: MUE-154
+- Playbook ID: MUE-152
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `screen-memory/time-turner-retention.md`

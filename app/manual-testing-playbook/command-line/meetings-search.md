@@ -1,10 +1,10 @@
 ---
-title: "MUE-189 -- Search meetings"
-description: "This scenario checks Search meetings for MUE-189: the command finds a stored meeting from the search index by words that need not sit together."
+title: "MUE-187 -- Search meetings"
+description: "This scenario checks Search meetings for MUE-187: the command finds a stored meeting from the search index by words that need not sit together."
 version: 1.0.0.0
 ---
 
-# MUE-189 -- Search meetings
+# MUE-187 -- Search meetings
 
 ---
 
@@ -26,7 +26,7 @@ Preconditions:
 - A fixture recording is in the library. Make one by reading the fixture script through Muesli, or use an earlier fixture recording.
 - The fixture recording is fully transcribed and the newest meeting.
 
-- Feature ID: MUE-189
+- Feature ID: MUE-187
 - Feature Name: Search meetings
 - Scenario Objective: A word search returns the fixture meeting with an excerpt, while a three-word search returns the same meeting although the words are apart and a limit of zero is refused.
 - Exact Prompt: `I want to find the meeting where we talked about the budget.`
@@ -84,6 +84,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Command line
-- Playbook ID: MUE-189
+- Playbook ID: MUE-187
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `command-line/meetings-search.md`

@@ -1,10 +1,10 @@
 ---
-title: "MUE-160 -- Excluded apps"
-description: "This scenario checks Excluded apps for MUE-160: the app in front joins the exclusion list from the menu bar and stops adding screen history until it is removed."
+title: "MUE-158 -- Excluded apps"
+description: "This scenario checks Excluded apps for MUE-158: the app in front joins the exclusion list from the menu bar and stops adding screen history until it is removed."
 version: 1.0.0.0
 ---
 
-# MUE-160 -- Excluded apps
+# MUE-158 -- Excluded apps
 
 ---
 
@@ -25,7 +25,7 @@ Preconditions:
 - TextEdit is not in the **Excluded apps** list.
 - The Muesli item is visible in the menu bar.
 
-- Feature ID: MUE-160
+- Feature ID: MUE-158
 - Feature Name: Excluded apps
 - Scenario Objective: The frontmost app joins the exclusion list from the menu bar, shows under **Excluded apps** and stops adding captures while it is listed.
 - Exact Prompt: `I want to keep one app out of my screen history and see that it is on the skip list.`
@@ -86,6 +86,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Screen memory
-- Playbook ID: MUE-160
+- Playbook ID: MUE-158
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `screen-memory/time-turner-exclusions.md`

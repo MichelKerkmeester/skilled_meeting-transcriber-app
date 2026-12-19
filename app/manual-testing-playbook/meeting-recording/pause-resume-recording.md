@@ -1,10 +1,10 @@
 ---
-title: "MUE-043 -- Pause and resume a recording"
-description: "This scenario checks Pause and resume a recording for MUE-043: the Pause control holds a recording and the same control resumes it into one meeting."
+title: "MUE-042 -- Pause and resume a recording"
+description: "This scenario checks Pause and resume a recording for MUE-042: the Pause control holds a recording and the same control resumes it into one meeting."
 version: 1.0.0.0
 ---
 
-# MUE-043 -- Pause and resume a recording
+# MUE-042 -- Pause and resume a recording
 
 ---
 
@@ -25,7 +25,7 @@ Preconditions:
 - The meeting window stays open while the meeting records.
 - The fixture script is open and ready to read aloud.
 
-- Feature ID: MUE-043
+- Feature ID: MUE-042
 - Feature Name: Pause and resume a recording
 - Scenario Objective: The action panel entry swaps between **Pause recording** and **Resume recording**, the menu bar offers the resume item while paused and one saved transcript holds the words from before and after the pause.
 - Exact Prompt: `I want to pause a meeting recording for a moment and then carry on in the same meeting.`
@@ -86,6 +86,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Meeting recording
-- Playbook ID: MUE-043
+- Playbook ID: MUE-042
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `meeting-recording/pause-resume-recording.md`

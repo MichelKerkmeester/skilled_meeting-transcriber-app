@@ -1,10 +1,10 @@
 ---
-title: "MUE-217 -- Theme and appearance"
+title: "MUE-215 -- Theme and appearance"
 description: "This scenario checks the Dark-only, Raycast-styled theme: no theme or accent choice, neutral gray controls, coral only for live state, Inter text, and a window that stays dark when the Mac is set to Light."
 version: 1.1.0.0
 ---
 
-# MUE-217 -- Theme and appearance
+# MUE-215 -- Theme and appearance
 
 ---
 
@@ -22,7 +22,7 @@ Preconditions:
 - Muesli is installed and open, and setup is finished.
 - At least one switch in the **Appearance** section is on, for example **Play sound effects**, so that the on state is visible.
 
-- Feature ID: MUE-217
+- Feature ID: MUE-215
 - Feature Name: Theme and appearance
 - Scenario Objective: The **Appearance** pane offers no theme or accent choice, the window stays dark when the Mac is set to Light, and controls are neutral while color marks only meaning.
 - Exact Prompt: `I want to check that muesli is always dark and looks like Raycast, with gray controls and no blue.`
@@ -82,6 +82,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: App shell
-- Playbook ID: MUE-217
+- Playbook ID: MUE-215
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `app-shell/theme.md`

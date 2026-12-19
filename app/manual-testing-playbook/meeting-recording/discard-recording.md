@@ -1,10 +1,10 @@
 ---
-title: "MUE-056 -- Discard a recording"
-description: "This scenario checks Discard a recording for MUE-056: Stop and discard with Option-Command-period stops a live recording without processing, Return cancels the sheet and a typed note can stay on a Note only meeting."
+title: "MUE-055 -- Discard a recording"
+description: "This scenario checks Discard a recording for MUE-055: Stop and discard with Option-Command-period stops a live recording without processing, Return cancels the sheet and a typed note can stay on a Note only meeting."
 version: 1.1.0.0
 ---
 
-# MUE-056 -- Discard a recording
+# MUE-055 -- Discard a recording
 
 ---
 
@@ -24,7 +24,7 @@ Preconditions:
 - **Microphone** and **System Audio** are granted in the **Permissions** section of Settings.
 - No meeting is recording.
 
-- Feature ID: MUE-056
+- Feature ID: MUE-055
 - Feature Name: Discard a recording
 - Scenario Objective: Stop and discard on a live recording asks first, Return cancels, and with the keep box ticked the typed note stays on a Note only row with nothing processed.
 - Exact Prompt: `I want to stop a meeting I just started and throw the audio away but keep the note I typed.`
@@ -87,6 +87,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Meeting recording
-- Playbook ID: MUE-056
+- Playbook ID: MUE-055
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `meeting-recording/discard-recording.md`

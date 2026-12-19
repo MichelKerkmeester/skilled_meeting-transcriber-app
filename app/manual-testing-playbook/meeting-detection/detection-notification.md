@@ -1,10 +1,10 @@
 ---
-title: "MUE-064 -- Detected meeting prompt"
-description: "This scenario checks Detected meeting prompt for MUE-064: the card names the call, pauses its countdown under the pointer and starts a recording."
+title: "MUE-063 -- Detected meeting prompt"
+description: "This scenario checks Detected meeting prompt for MUE-063: the card names the call, pauses its countdown under the pointer and starts a recording."
 version: 1.0.0.0
 ---
 
-# MUE-064 -- Detected meeting prompt
+# MUE-063 -- Detected meeting prompt
 
 ---
 
@@ -26,7 +26,7 @@ Preconditions:
 - No platform is listed for automatic recording of detected meetings. No screen in the app edits that list, so record `SKIP` when a platform is listed.
 - No calendar event starts within the next five minutes.
 
-- Feature ID: MUE-064
+- Feature ID: MUE-063
 - Feature Name: Detected meeting prompt
 - Scenario Objective: The detected meeting card names the platform, holds while the pointer rests on it and starts a meeting recording from its button.
 - Exact Prompt: `I want to see what muesli offers when it notices a call by itself.`
@@ -85,6 +85,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Meeting detection
-- Playbook ID: MUE-064
+- Playbook ID: MUE-063
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `meeting-detection/detection-notification.md`

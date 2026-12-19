@@ -11,7 +11,6 @@ import Foundation
 enum DictationProvider: String, CaseIterable, Codable, Sendable {
     case local
     case openAI
-    case openRouter
 
     static let defaultProvider: Self = .local
 
@@ -21,8 +20,6 @@ enum DictationProvider: String, CaseIterable, Codable, Sendable {
             return "Local"
         case .openAI:
             return "OpenAI"
-        case .openRouter:
-            return "OpenRouter"
         }
     }
 
@@ -43,26 +40,15 @@ enum DictationProvider: String, CaseIterable, Codable, Sendable {
     }
 }
 
-enum OpenRouterDictationModelSelection {
-    static func applyStatusMenuSelection(_ model: String, to config: inout AppConfig) {
-        config.dictationProvider = DictationProvider.openRouter.rawValue
-        config.openRouterDictationModel = OpenRouterTranscriptionClient.normalizedModel(model)
-    }
-}
-
 struct HostedDictationModelVisibility: Equatable {
     let visibleProviders: [DictationProvider]
 
     static func resolve(
-        openAIAPIKey: String,
-        openRouterAPIKey: String
+        openAIAPIKey: String
     ) -> Self {
         var providers: [DictationProvider] = []
         if !openAIAPIKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
             providers.append(.openAI)
-        }
-        if !openRouterAPIKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-            providers.append(.openRouter)
         }
         return Self(visibleProviders: providers)
     }

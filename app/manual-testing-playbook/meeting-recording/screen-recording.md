@@ -1,10 +1,10 @@
 ---
-title: "MUE-044 -- Screen recording of a meeting"
-description: "This scenario checks Screen recording of a meeting for MUE-044: a meeting records the screen into a clip that stays with the meeting and plays back."
+title: "MUE-043 -- Screen recording of a meeting"
+description: "This scenario checks Screen recording of a meeting for MUE-043: a meeting records the screen into a clip that stays with the meeting and plays back."
 version: 1.0.0.0
 ---
 
-# MUE-044 -- Screen recording of a meeting
+# MUE-043 -- Screen recording of a meeting
 
 ---
 
@@ -26,7 +26,7 @@ Preconditions:
 - At least `2 GB` of free disk space.
 - Another app window is open on the display you will record.
 
-- Feature ID: MUE-044
+- Feature ID: MUE-043
 - Feature Name: Screen recording of a meeting
 - Scenario Objective: The meeting records the chosen display into a clip, the clip stays with the meeting and it plays back what the screen showed.
 - Exact Prompt: `I want to record my screen during a meeting and watch the clip again afterwards.`
@@ -89,6 +89,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Meeting recording
-- Playbook ID: MUE-044
+- Playbook ID: MUE-043
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `meeting-recording/screen-recording.md`

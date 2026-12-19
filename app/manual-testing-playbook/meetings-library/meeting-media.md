@@ -1,10 +1,10 @@
 ---
-title: "MUE-093 -- Meeting video playback"
-description: "This scenario checks Meeting video playback for MUE-093: a screen capture recorded with a meeting pauses, resumes, stops and then plays back in the media area."
+title: "MUE-092 -- Meeting video playback"
+description: "This scenario checks Meeting video playback for MUE-092: a screen capture recorded with a meeting pauses, resumes, stops and then plays back in the media area."
 version: 1.0.0.0
 ---
 
-# MUE-093 -- Meeting video playback
+# MUE-092 -- Meeting video playback
 
 ---
 
@@ -24,7 +24,7 @@ Preconditions:
 - Screen Recording permission for muesli is granted in System Settings.
 - A meeting transcription model is downloaded in **Models**.
 
-- Feature ID: MUE-093
+- Feature ID: MUE-092
 - Feature Name: Meeting video playback
 - Scenario Objective: A confirmed screen capture starts, pauses, resumes, stops and the finished clip plays in the media area.
 - Exact Prompt: `I want to record my screen during a meeting and then watch that clip back.`
@@ -86,6 +86,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Meetings library
-- Playbook ID: MUE-093
+- Playbook ID: MUE-092
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `meetings-library/meeting-media.md`

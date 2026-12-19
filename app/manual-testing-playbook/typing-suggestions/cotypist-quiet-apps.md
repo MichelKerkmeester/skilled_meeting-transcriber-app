@@ -1,10 +1,10 @@
 ---
-title: "MUE-164 -- Keep suggestions quiet in apps"
-description: "This scenario checks Keep suggestions quiet in apps for MUE-164: an app added to the quiet list gets no ghost text and gets it back when it is removed."
+title: "MUE-162 -- Keep suggestions quiet in apps"
+description: "This scenario checks Keep suggestions quiet in apps for MUE-162: an app added to the quiet list gets no ghost text and gets it back when it is removed."
 version: 1.0.0.0
 ---
 
-# MUE-164 -- Keep suggestions quiet in apps
+# MUE-162 -- Keep suggestions quiet in apps
 
 ---
 
@@ -25,7 +25,7 @@ Preconditions:
 - TextEdit is open with an empty document.
 - The **Privacy** switch in the gray line of **Meetings** is off.
 
-- Feature ID: MUE-164
+- Feature ID: MUE-162
 - Feature Name: Keep suggestions quiet in apps
 - Scenario Objective: An app on the quiet list gets no suggestion and gets suggestions again once its chip is removed.
 - Exact Prompt: `I want to stop the suggestions in one app and get them back when I remove that app from the list.`
@@ -88,6 +88,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Typing suggestions
-- Playbook ID: MUE-164
+- Playbook ID: MUE-162
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `typing-suggestions/cotypist-quiet-apps.md`

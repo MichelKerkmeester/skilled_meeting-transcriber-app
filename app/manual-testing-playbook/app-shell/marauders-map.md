@@ -1,10 +1,10 @@
 ---
-title: "MUE-227 -- Marauder's Map countdown"
-description: "This scenario checks Marauder's Map countdown for MUE-227: a spoken phrase unlocks the countdown, its clip plays on preview and the menu bar counts the seconds before a calendar meeting"
+title: "MUE-225 -- Marauder's Map countdown"
+description: "This scenario checks Marauder's Map countdown for MUE-225: a spoken phrase unlocks the countdown, its clip plays on preview and the menu bar counts the seconds before a calendar meeting"
 version: 1.0.0.0
 ---
 
-# MUE-227 -- Marauder's Map countdown
+# MUE-225 -- Marauder's Map countdown
 
 ---
 
@@ -24,7 +24,7 @@ Preconditions:
 - **Show next meeting in menu bar** is on in the Appearance pane of Settings.
 - The Appearance pane shows no countdown section yet, so the feature is still locked.
 
-- Feature ID: MUE-227
+- Feature ID: MUE-225
 - Feature Name: Marauder's Map countdown
 - Scenario Objective: The spoken phrase reveals the countdown row, the preview plays the clip and the menu bar counts the seconds before the fixture event starts.
 - Exact Prompt: `I want to unlock the secret meeting countdown and hear it before my next meeting starts.`
@@ -85,6 +85,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: App shell
-- Playbook ID: MUE-227
+- Playbook ID: MUE-225
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `app-shell/marauders-map.md`

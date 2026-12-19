@@ -1,10 +1,10 @@
 ---
-title: "MUE-205 -- Menu bar icon"
-description: "This scenario checks Menu bar icon for MUE-205: the tile chosen in the Appearance pane replaces the mark in the menu bar and in the sidebar header."
+title: "MUE-203 -- Menu bar icon"
+description: "This scenario checks Menu bar icon for MUE-203: the tile chosen in the Appearance pane replaces the mark in the menu bar and in the sidebar header."
 version: 1.0.0.0
 ---
 
-# MUE-205 -- Menu bar icon
+# MUE-203 -- Menu bar icon
 
 ---
 
@@ -22,7 +22,7 @@ Preconditions:
 - muesli is open and its icon shows in the menu bar.
 - The dashboard window is open and its sidebar is expanded, not the narrow icon rail.
 
-- Feature ID: MUE-205
+- Feature ID: MUE-203
 - Feature Name: Menu bar icon
 - Scenario Objective: The tile chosen under **Menu bar icon** becomes the menu bar mark and the earlier tile restores the old mark.
 - Exact Prompt: `I want to change the little symbol muesli shows in the menu bar and then put it back.`
@@ -85,6 +85,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: App shell
-- Playbook ID: MUE-205
+- Playbook ID: MUE-203
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `app-shell/menu-bar-icon.md`

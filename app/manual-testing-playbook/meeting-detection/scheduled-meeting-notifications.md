@@ -1,10 +1,10 @@
 ---
-title: "MUE-073 -- Scheduled meeting reminders"
-description: "This scenario checks Scheduled meeting reminders for MUE-073: a reminder panel appears before the fixture calendar meeting starts and offers the three join actions."
+title: "MUE-072 -- Scheduled meeting reminders"
+description: "This scenario checks Scheduled meeting reminders for MUE-072: a reminder panel appears before the fixture calendar meeting starts and offers the three join actions."
 version: 1.0.0.0
 ---
 
-# MUE-073 -- Scheduled meeting reminders
+# MUE-072 -- Scheduled meeting reminders
 
 ---
 
@@ -26,7 +26,7 @@ Preconditions:
 - **Default action** reads **Join & transcribe**.
 - No meeting recording is running and no other calendar event starts in the next ten minutes.
 
-- Feature ID: MUE-073
+- Feature ID: MUE-072
 - Feature Name: Scheduled meeting reminders
 - Scenario Objective: A panel titled **Upcoming meeting** appears before the fixture event starts once **Reminder timing** is set to `3 minutes before`.
 - Exact Prompt: `I want muesli to remind me a few minutes before a calendar meeting starts.`
@@ -83,6 +83,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Meeting detection
-- Playbook ID: MUE-073
+- Playbook ID: MUE-072
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `meeting-detection/scheduled-meeting-notifications.md`

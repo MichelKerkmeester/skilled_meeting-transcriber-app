@@ -1,10 +1,10 @@
 ---
-title: "MUE-114 -- Chat citations"
-description: "This scenario checks Chat citations for MUE-114: every numbered marker in an answer opens the passage it used and the meeting behind it."
+title: "MUE-112 -- Chat citations"
+description: "This scenario checks Chat citations for MUE-112: every numbered marker in an answer opens the passage it used and the meeting behind it."
 version: 1.0.0.0
 ---
 
-# MUE-114 -- Chat citations
+# MUE-112 -- Chat citations
 
 ---
 
@@ -23,7 +23,7 @@ Preconditions:
 - The fixture recording is in the library and its transcript is ready.
 - A meeting AI provider is connected and can answer a question in the chat window.
 
-- Feature ID: MUE-114
+- Feature ID: MUE-112
 - Feature Name: Chat citations
 - Scenario Objective: A marker in the answer and a row in the source list both open the cited excerpt, and **Open in meeting** shows that passage in the meeting.
 - Exact Prompt: `I want to see where an answer comes from and open that part of the meeting.`
@@ -86,6 +86,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Meeting chat
-- Playbook ID: MUE-114
+- Playbook ID: MUE-112
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `meeting-chat/chat-citations.md`

@@ -1,10 +1,10 @@
 ---
-title: "MUE-170 -- Computer use settings"
-description: "This scenario checks Computer use settings for MUE-170: the Computer Use section shows the planner, backend, model, thinking and timeout controls, a timeout change survives a pane switch and the planner switch stops spoken commands when it is off."
+title: "MUE-168 -- Computer use settings"
+description: "This scenario checks Computer use settings for MUE-168: the Computer Use section shows the planner, backend, model, thinking and timeout controls, a timeout change survives a pane switch and the planner switch stops spoken commands when it is off."
 version: 1.0.0.0
 ---
 
-# MUE-170 -- Computer use settings
+# MUE-168 -- Computer use settings
 
 ---
 
@@ -26,7 +26,7 @@ Preconditions:
 - The **Computer Use** section shows **Signed in** on its **Account** row.
 - You know the current value of **Execution timeout**, so you can put it back.
 
-- Feature ID: MUE-170
+- Feature ID: MUE-168
 - Feature Name: Computer use settings
 - Scenario Objective: The section shows its rows, the timeout keeps a new value after leaving the pane and a command ends on Failed while Enable planner is off.
 - Exact Prompt: `I want to look at the computer use settings, shorten the timeout and see what happens when I switch the planner off.`
@@ -90,6 +90,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Computer use
-- Playbook ID: MUE-170
+- Playbook ID: MUE-168
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `computer-use/computer-use-settings.md`

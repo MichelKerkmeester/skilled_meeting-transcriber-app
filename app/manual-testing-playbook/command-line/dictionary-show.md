@@ -1,10 +1,10 @@
 ---
-title: "MUE-256 -- Show a dictionary word"
-description: "This scenario checks Show a dictionary word for MUE-256: one invented word of a lane dictionary comes back by its id or by its text with case and runs of spaces ignored, an unknown word is refused with a fix that names both list commands, and an unreadable dictionary refuses a word it cannot show"
+title: "MUE-254 -- Show a dictionary word"
+description: "This scenario checks Show a dictionary word for MUE-254: one invented word of a lane dictionary comes back by its id or by its text with case and runs of spaces ignored, an unknown word is refused with a fix that names both list commands, and an unreadable dictionary refuses a word it cannot show"
 version: 1.0.0.0
 ---
 
-# MUE-256 -- Show a dictionary word
+# MUE-254 -- Show a dictionary word
 
 ---
 
@@ -25,7 +25,7 @@ Preconditions:
 - Each write runs first with `--dry-run`, and the real write follows only when the dry run printed what this scenario expects.
 - In the lane app, the **Dictionary** page lists none of the words `Caivex`, `Zentrabox Arch` and `Quillmere`.
 
-- Feature ID: MUE-256
+- Feature ID: MUE-254
 - Feature Name: Show a dictionary word
 - Scenario Objective: `Caivex` comes back by its id and by `  CAIVEX `, `Zentrabox Arch` comes back by `zentrabox   arch`, `Quillmere` fails with `not_found` and a fix that names both list commands, and a temporary folder whose dictionary cannot be read refuses `Caivex` with `invalid_input` and still shows `muesli`.
 - Exact Prompt: `I want to look up one word in my muesli dictionary from the command line and see its replacement, threshold and tags.`
@@ -96,6 +96,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key, 
 ## 5. SOURCE METADATA
 
 - Group: Command line
-- Playbook ID: MUE-256
+- Playbook ID: MUE-254
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `command-line/dictionary-show.md`

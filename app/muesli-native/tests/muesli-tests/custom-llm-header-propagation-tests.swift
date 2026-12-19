@@ -43,8 +43,7 @@ private final class CustomLLMHeaderPropagationURLProtocol: URLProtocol {
         lock.lock()
         defer { lock.unlock() }
         guard provider != nil else { return false }
-        return (url.host == "api.openai.com" && url.path == "/v1/responses")
-            || (url.host == "openrouter.ai" && url.path == "/api/v1/chat/completions")
+        return url.host == "api.openai.com" && url.path == "/v1/responses"
     }
 
     override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
@@ -157,8 +156,8 @@ struct CustomLLMHeaderPropagationTests {
         #expect(cliNotes == appNotes)
     }
 
-    @Test("hosted OpenAI and OpenRouter app and CLI requests honor optional output limits",
-          arguments: ["openai", "openrouter"], [0, 5_000])
+    @Test("hosted OpenAI and Custom LLM app and CLI requests honor optional output limits",
+          arguments: ["openai", "custom_llm"], [0, 5_000])
     func hostedSummaryOutputLimits(backend: String, cap: Int) async throws {
         let limit: Int? = cap == 0 ? nil : cap
         var requests = 0
@@ -175,8 +174,8 @@ struct CustomLLMHeaderPropagationTests {
                 #expect(body?["max_tokens"] == nil)
                 return .init(data: Data(#"{"output":[{"type":"message","content":[{"type":"output_text","text":"Complete notes"}]}]}"#.utf8))
             }
-            #expect(request.url?.absoluteString == "https://openrouter.ai/api/v1/chat/completions")
-            #expect(body?["model"] as? String == "anthropic/claude-sonnet-5.5")
+            #expect(request.url?.absoluteString == "https://headers.example.test/v1/chat/completions")
+            #expect(body?["model"] as? String == "custom/sonnet")
             #expect(body?["messages"] != nil)
             #expect(body?["max_tokens"] as? Int == limit)
             #expect(body?["max_output_tokens"] == nil)
@@ -187,8 +186,8 @@ struct CustomLLMHeaderPropagationTests {
         config.meetingSummaryBackend = backend
         config.openAIAPIKey = "test-openai-key"
         config.openAIModel = "gpt-6.1-sol"
-        config.openRouterAPIKey = "test-openrouter-key"
-        config.openRouterModel = "anthropic/claude-sonnet-5.5"
+        config.customLLMURL = "https://headers.example.test/v1"
+        config.customLLMModel = "custom/sonnet"
         config.meetingSummaryMaxOutputTokens = limit
         #expect(try await MeetingSummaryClient.summarize(transcript: "Transcript", meetingTitle: "Test", config: config) == "Complete notes")
         #expect(requests == 1)

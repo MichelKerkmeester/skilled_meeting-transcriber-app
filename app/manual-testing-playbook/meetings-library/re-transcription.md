@@ -1,10 +1,10 @@
 ---
-title: "MUE-089 -- Re-transcribe a recording"
-description: "This scenario checks Re-transcribe a recording for MUE-089: a downloaded meeting model reads the saved audio again, the new transcript carries the dictionary spelling, and a two-channel recording keeps each side apart."
+title: "MUE-088 -- Re-transcribe a recording"
+description: "This scenario checks Re-transcribe a recording for MUE-088: a downloaded meeting model reads the saved audio again, the new transcript carries the dictionary spelling, and a two-channel recording keeps each side apart."
 version: 1.0.0.0
 ---
 
-# MUE-089 -- Re-transcribe a recording
+# MUE-088 -- Re-transcribe a recording
 
 ---
 
@@ -26,7 +26,7 @@ Preconditions:
 - The fixture recording is a two-channel WAV, as a recording made with the default **WAV (lossless)** format is. An older one-channel recording takes the mixed path and still passes the product name check.
 - **Dictionary** holds an entry whose **Heard as** is `vel more` and whose **Write as** is `Velmoor`.
 
-- Feature ID: MUE-089
+- Feature ID: MUE-088
 - Feature Name: Re-transcribe a recording
 - Scenario Objective: A confirmed re-transcription ends with the new transcript saved and the product name spelled `Velmoor`.
 - Exact Prompt: `I want to run my saved recording through the model again so the transcript spells the product name right.`
@@ -91,6 +91,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Meetings library
-- Playbook ID: MUE-089
+- Playbook ID: MUE-088
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `meetings-library/re-transcription.md`

@@ -1,10 +1,10 @@
 ---
-title: "MUE-060 -- Browser call detection"
-description: "This scenario checks Browser call detection for MUE-060: a meeting page in the front browser window is detected by its address alone."
+title: "MUE-059 -- Browser call detection"
+description: "This scenario checks Browser call detection for MUE-059: a meeting page in the front browser window is detected by its address alone."
 version: 1.0.0.0
 ---
 
-# MUE-060 -- Browser call detection
+# MUE-059 -- Browser call detection
 
 ---
 
@@ -26,7 +26,7 @@ Preconditions:
 - No platform is listed for automatic recording of detected meetings. No screen in the app edits that list, so record `SKIP` when a platform is listed.
 - No calendar event starts within the next five minutes.
 
-- Feature ID: MUE-060
+- Feature ID: MUE-059
 - Feature Name: Browser call detection
 - Scenario Objective: A meeting page in the front browser window is reported as a detected meeting, while an empty page in the same window is not.
 - Exact Prompt: `I keep my calls in a browser tab and I want muesli to notice the call by itself.`
@@ -81,6 +81,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Meeting detection
-- Playbook ID: MUE-060
+- Playbook ID: MUE-059
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `meeting-detection/browser-meeting-activity.md`

@@ -1,10 +1,10 @@
 ---
-title: "MUE-207 -- Sidebar navigation"
-description: "This scenario checks Sidebar navigation for MUE-207: every sidebar row opens its screen, the Meetings tree folds and the toggle collapses the sidebar to an icon rail."
+title: "MUE-205 -- Sidebar navigation"
+description: "This scenario checks Sidebar navigation for MUE-205: every sidebar row opens its screen, the Meetings tree folds and the toggle collapses the sidebar to an icon rail."
 version: 1.0.0.0
 ---
 
-# MUE-207 -- Sidebar navigation
+# MUE-205 -- Sidebar navigation
 
 ---
 
@@ -22,7 +22,7 @@ Preconditions:
 - muesli is open and the dashboard window is in front.
 - The sidebar is expanded, not the narrow icon rail.
 
-- Feature ID: MUE-207
+- Feature ID: MUE-205
 - Feature Name: Sidebar navigation
 - Scenario Objective: The sidebar rows open their screens, the Meetings tree folds and unfolds and the toggle collapses the sidebar to a rail and restores it.
 - Exact Prompt: `I want to move between the muesli screens from the sidebar and fold the sidebar away when I need the space.`
@@ -104,6 +104,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: App shell
-- Playbook ID: MUE-207
+- Playbook ID: MUE-205
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `app-shell/sidebar.md`

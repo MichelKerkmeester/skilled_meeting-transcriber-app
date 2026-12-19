@@ -43,8 +43,8 @@ Stopping sets the phase to `stopping`. The microphone and the system audio drive
 |---|---|---|
 | `muesli-native/sources/muesli-native-app/meeting-capture-lifecycle.swift` | Shared | line 24: MeetingCaptureLifecycle owns the capture lifetime and orders the two drivers |
 | `muesli-native/sources/muesli-native-app/meeting-session.swift` | Shared | line 494: start prepares the audio pipeline and calls the lifecycle |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 9043: startMeetingRecording creates the live meeting and installs capture |
-| `muesli-native/sources/muesli-native-app/meeting-detail-view.swift` | Handler | line 1636: stopRecordingButton sends the "Stop" control to the controller |
+| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 8810: startMeetingRecording creates the live meeting and installs capture |
+| `muesli-native/sources/muesli-native-app/meeting-detail-view.swift` | Handler | line 1633: stopRecordingButton sends the "Stop" control to the controller |
 | `muesli-native/sources/muesli-native-app/meeting-capture-shutdown.swift` | Shared | line 10: MeetingCaptureShutdown runs both driver stops under one deadline |
 
 ### Validation And Tests

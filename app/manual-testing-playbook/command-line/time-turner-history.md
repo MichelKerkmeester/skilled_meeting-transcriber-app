@@ -1,10 +1,10 @@
 ---
-title: "MUE-195 -- Read screen history"
-description: "This scenario checks Read screen history for MUE-195: a fixed time range comes back oldest first with the range it used and a paging field"
+title: "MUE-193 -- Read screen history"
+description: "This scenario checks Read screen history for MUE-193: a fixed time range comes back oldest first with the range it used and a paging field"
 version: 1.0.0.0
 ---
 
-# MUE-195 -- Read screen history
+# MUE-193 -- Read screen history
 
 ---
 
@@ -25,7 +25,7 @@ Preconditions:
 - Today's screen history holds at least three captures from the last fifteen minutes.
 - The muesli-cli tool you run comes from the same install as the app you are testing.
 
-- Feature ID: MUE-195
+- Feature ID: MUE-193
 - Feature Name: Read screen history
 - Scenario Objective: The last fifteen minutes come back with observations in ascending time order inside the reported range and with a paging field.
 - Exact Prompt: `I want to read what was on my screen in the last minutes in the order it happened.`
@@ -82,6 +82,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Command line
-- Playbook ID: MUE-195
+- Playbook ID: MUE-193
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `command-line/time-turner-history.md`

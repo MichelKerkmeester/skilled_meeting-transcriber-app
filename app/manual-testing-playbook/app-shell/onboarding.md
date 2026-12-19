@@ -1,10 +1,10 @@
 ---
-title: "MUE-212 -- Onboarding"
-description: "This scenario checks Onboarding for MUE-212: the setup window collects a name and a use case, counts one dot per step that the use case needs and opens the dashboard on Meetings when setup ends."
+title: "MUE-210 -- Onboarding"
+description: "This scenario checks Onboarding for MUE-210: the setup window collects a name and a use case, counts one dot per step that the use case needs and opens the dashboard on Meetings when setup ends."
 version: 1.0.0.0
 ---
 
-# MUE-212 -- Onboarding
+# MUE-210 -- Onboarding
 
 ---
 
@@ -24,7 +24,7 @@ Preconditions:
 - No system permission is granted to this Skilled Transcriber copy yet, so the permission step waits for you and keeps **Set up later** on screen.
 - No meeting is recording and no dictation is running.
 
-- Feature ID: MUE-212
+- Feature ID: MUE-210
 - Feature Name: Onboarding
 - Scenario Objective: Setup counts five steps for a meetings user, offers **Continue** for a model already on disk, and ends on the **Meetings** page of the dashboard.
 - Exact Prompt: `I am starting Skilled Transcriber for the first time and want setup for meeting notes without granting every permission now.`
@@ -86,6 +86,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: App shell
-- Playbook ID: MUE-212
+- Playbook ID: MUE-210
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `app-shell/onboarding.md`

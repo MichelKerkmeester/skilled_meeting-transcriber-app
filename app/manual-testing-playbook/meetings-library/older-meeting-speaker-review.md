@@ -1,10 +1,10 @@
 ---
-title: "MUE-237 -- Review older meetings for speaker names"
-description: "This scenario checks Review older meetings for speaker names for MUE-237: a meeting imported without a stored voice is diarized again and proposes a name taught by a second import, which the runner accepts and then undoes from the sheet, and a later pass the runner undoes from the People voice settings after its sheet closed."
+title: "MUE-235 -- Review older meetings for speaker names"
+description: "This scenario checks Review older meetings for speaker names for MUE-235: a meeting imported without a stored voice is diarized again and proposes a name taught by a second import, which the runner accepts and then undoes from the sheet, and a later pass the runner undoes from the People voice settings after its sheet closed."
 version: 1.0.0.0
 ---
 
-# MUE-237 -- Review older meetings for speaker names
+# MUE-235 -- Review older meetings for speaker names
 
 ---
 
@@ -25,7 +25,7 @@ Preconditions:
 - **Remember voices** is on in **Settings**, under **Meetings**, in **Transcription**. The **Speaker names** row on **People** links there. Note your value first.
 - No meeting is recording and no model download is running.
 
-- Feature ID: MUE-237
+- Feature ID: MUE-235
 - Feature Name: Review older meetings for speaker names
 - Scenario Objective: The one older fixture meeting is offered to the review, a name from the stored voice is accepted and the undo of the review removes it, and a later pass stays undoable from the People voice settings after its sheet closed.
 - Exact Prompt: `I want muesli to listen again to an older meeting and suggest which person each speaker was.`
@@ -101,6 +101,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Meetings library
-- Playbook ID: MUE-237
+- Playbook ID: MUE-235
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `meetings-library/older-meeting-speaker-review.md`

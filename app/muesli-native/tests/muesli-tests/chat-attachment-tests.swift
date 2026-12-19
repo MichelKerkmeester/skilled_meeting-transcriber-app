@@ -214,7 +214,7 @@ struct ChatAttachmentTests {
 
     @Test func providerPayloadsUseInlineImagesAndKeepTextOnlyCallsCompatible() throws {
         let image = ChatImageInput(name: "fixture.png", data: Data([1, 2, 3]))
-        for backend in ["openai", "openrouter", "anthropic"] {
+        for backend in ["openai", "anthropic"] {
             var config = AppConfig(); config.meetingSummaryBackend = backend
             config.openAIModel = "gpt-4o"
             let request = MeetingTextGenerationRequest(system: "fixture", user: "describe", config: config, images: [image])

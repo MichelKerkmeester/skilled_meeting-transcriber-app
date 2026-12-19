@@ -1,10 +1,10 @@
 ---
-title: "MUE-090 -- Rename a meeting"
-description: "This scenario checks Rename a meeting for MUE-090: a new name typed into the title of a meeting is saved and still shows after the meeting is closed and reopened."
+title: "MUE-089 -- Rename a meeting"
+description: "This scenario checks Rename a meeting for MUE-089: a new name typed into the title of a meeting is saved and still shows after the meeting is closed and reopened."
 version: 1.0.0.0
 ---
 
-# MUE-090 -- Rename a meeting
+# MUE-089 -- Rename a meeting
 
 ---
 
@@ -22,7 +22,7 @@ Preconditions:
 - Muesli is installed and open.
 - A fixture recording of the fixture script exists in **Meetings** and it is completed. Record the fixture script through the app first if the library has none.
 
-- Feature ID: MUE-090
+- Feature ID: MUE-089
 - Feature Name: Rename a meeting
 - Scenario Objective: A new title typed into the header is written to the meeting and survives closing and reopening it.
 - Exact Prompt: `I want to give this meeting a clearer name so I can find it again.`
@@ -81,6 +81,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Meetings library
-- Playbook ID: MUE-090
+- Playbook ID: MUE-089
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `meetings-library/meeting-title-edit.md`

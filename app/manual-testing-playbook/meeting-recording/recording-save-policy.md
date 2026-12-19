@@ -1,10 +1,10 @@
 ---
-title: "MUE-050 -- Save the meeting recording"
-description: "This scenario checks Save the meeting recording for MUE-050: the save choice decides whether the audio of a meeting is kept, dropped or asked about at the end."
+title: "MUE-049 -- Save the meeting recording"
+description: "This scenario checks Save the meeting recording for MUE-049: the save choice decides whether the audio of a meeting is kept, dropped or asked about at the end."
 version: 1.0.0.0
 ---
 
-# MUE-050 -- Save the meeting recording
+# MUE-049 -- Save the meeting recording
 
 ---
 
@@ -25,7 +25,7 @@ Preconditions:
 - No meeting is recording.
 - No screen recording will be started for this meeting, because an attached screen recording keeps the audio without the alert.
 
-- Feature ID: MUE-050
+- Feature ID: MUE-049
 - Feature Name: Save the meeting recording
 - Scenario Objective: With the asking value set, the end of a meeting shows **Keep meeting audio?** and **Keep Audio** leaves a playable recording on the meeting.
 - Exact Prompt: `I want muesli to ask me at the end of a meeting whether it should keep the audio.`
@@ -87,6 +87,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Meeting recording
-- Playbook ID: MUE-050
+- Playbook ID: MUE-049
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `meeting-recording/recording-save-policy.md`

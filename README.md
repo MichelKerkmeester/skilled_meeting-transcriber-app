@@ -135,7 +135,7 @@ Every list screen shares the same keyboard model. Command K opens a filterable a
 
 Skilled Transcriber is local-first. On-device speech recognition is the default, no bot joins your call, and recordings and transcripts stay on your Mac. Screen capture for Time Turner is off by default and never starts unless you turn it on.
 
-Hosted providers are optional. If you choose a hosted dictation provider, a hosted cleanup model or a hosted summary backend, the app sends the content needed for that task to the provider you selected. OpenAI, Anthropic, OpenRouter, a custom endpoint or your chosen local server each carry their own terms. The Privacy switch and its note under the Meetings figures line describe what is stored.
+Hosted providers are optional. If you choose a hosted dictation provider, a hosted cleanup model or a hosted summary backend, the app sends the content needed for that task to the provider you selected. OpenAI, Anthropic, a custom endpoint or your chosen local server each carry their own terms. The Privacy switch and its note under the Meetings figures line describe what is stored.
 
 iCloud sync carries text and sync metadata only, never audio, and stays off unless you turn it on. The app sends no network analytics. The local word counts in Insights come from the database on this Mac.
 

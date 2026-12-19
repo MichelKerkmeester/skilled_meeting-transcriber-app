@@ -1,10 +1,10 @@
 ---
-title: "MUE-146 -- Word analytics"
-description: "This scenario checks Word analytics for MUE-146: the local dictated word total rises after a dictation and the About page shows no analytics switch."
+title: "MUE-144 -- Word analytics"
+description: "This scenario checks Word analytics for MUE-144: the local dictated word total rises after a dictation and the About page shows no analytics switch."
 version: 1.0.0.0
 ---
 
-# MUE-146 -- Word analytics
+# MUE-144 -- Word analytics
 
 ---
 
@@ -23,7 +23,7 @@ Preconditions:
 - **Microphone** access is granted to Skilled Transcriber in the macOS privacy settings.
 - The fixture script is ready to read aloud as one dictation.
 
-- Feature ID: MUE-146
+- Feature ID: MUE-144
 - Feature Name: Word analytics
 - Scenario Objective: The local dictated word total rises by the words of one dictation and no analytics switch appears in About.
 - Exact Prompt: `I want to see my dictated word count go up without any network analytics.`
@@ -83,6 +83,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Search and insights
-- Playbook ID: MUE-146
+- Playbook ID: MUE-144
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `search-and-insights/word-analytics.md`

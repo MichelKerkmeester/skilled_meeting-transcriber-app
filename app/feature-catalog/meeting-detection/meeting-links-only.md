@@ -33,11 +33,11 @@ The menu bar section built by `upcomingSections` and the Up next line of the Mee
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 3610: updateCalendarMeetingLinkFilter saves the switch and refreshes the calendar surfaces |
-| `muesli-native/sources/muesli-native-app/app-state.swift` | Shared | line 299: visibleUpcomingCalendarEvents applies the link filter to the cached events |
-| `muesli-native/sources/muesli-native-app/models.swift` | Shared | line 2459: calendarMeetingLinksOnly stores the switch |
+| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 3595: updateCalendarMeetingLinkFilter saves the switch and refreshes the calendar surfaces |
+| `muesli-native/sources/muesli-native-app/app-state.swift` | Shared | line 284: visibleUpcomingCalendarEvents applies the link filter to the cached events |
+| `muesli-native/sources/muesli-native-app/models.swift` | Shared | line 2306: calendarMeetingLinksOnly stores the switch |
 | `muesli-native/sources/muesli-native-app/scheduled-meeting-notification-policy.swift` | Shared | line 158: isJoinableMeeting keeps the link requirement for prompts and auto-record |
-| `muesli-native/sources/muesli-native-app/status-bar-controller.swift` | Handler | line 520: upcomingSections builds the status panel event sections from the filtered list |
+| `muesli-native/sources/muesli-native-app/status-bar-controller.swift` | Handler | line 497: upcomingSections builds the status panel event sections from the filtered list |
 | `muesli-native/sources/muesli-native-app/muesli-settings-definitions.swift` | Shared | Declares the `calendar_meeting_links_only` toggle labelled "Only show events with a meeting link" |
 | `muesli-native/sources/muesli-native-app/settings-view.swift` | Handler | Renders the "Only show events with a meeting link" row in the "Calendars" section |
 

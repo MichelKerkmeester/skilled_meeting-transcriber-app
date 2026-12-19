@@ -40,7 +40,7 @@ The "You" fallback is what made microphone bleed read as the local user. `Transc
 | `muesli-native/sources/muesli-native-app/speaker-attribution.swift` | Shared | line 11: SpeakerAttribution matches a recognized segment to a diarized speaker and decides when the microphone channel holds several voices |
 | `muesli-native/sources/muesli-native-app/transcript-formatter.swift` | Shared | line 11: TranscriptFormatter turns diarizer IDs into the labels written on each transcript line |
 | `muesli-native/sources/muesli-native-app/transcript-reconciler.swift` | Shared | line 26: TranscriptReconciler keeps microphone turns apart when the local speaker changes |
-| `muesli-native/sources/muesli-native-app/meeting-detail-view.swift` | Handler | line 3192: TranscriptChatMessage splits each stored line into the speaker and the text the meeting screen shows |
+| `muesli-native/sources/muesli-native-app/meeting-detail-view.swift` | Handler | line 3184: TranscriptChatMessage splits each stored line into the speaker and the text the meeting screen shows |
 | `muesli-native/sources/muesli-native-app/meeting-speaker-assignment-view.swift` | Handler | `MeetingSpeakerChip` shows the name assigned to a label and opens the person picker |
 | `muesli-native/sources/muesli-native-app/audio-file-import-controller.swift` | Handler | Passes the conservative attribution mode when it builds the transcript of an imported file |
 

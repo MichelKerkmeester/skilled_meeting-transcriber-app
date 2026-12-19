@@ -1,10 +1,10 @@
 ---
-title: "MUE-109 -- Anthropic API summaries"
-description: "This scenario checks Anthropic API summaries for MUE-109: a saved meeting gets new notes from the Anthropic Messages API with a saved key."
+title: "MUE-107 -- Anthropic API summaries"
+description: "This scenario checks Anthropic API summaries for MUE-107: a saved meeting gets new notes from the Anthropic Messages API with a saved key."
 version: 1.0.0.0
 ---
 
-# MUE-109 -- Anthropic API summaries
+# MUE-107 -- Anthropic API summaries
 
 ---
 
@@ -25,7 +25,7 @@ Preconditions:
 - This Mac has a working network connection.
 - A fixture recording of the Lantern Orchard script, recorded through the app, is in the library with generated notes.
 
-- Feature ID: MUE-109
+- Feature ID: MUE-107
 - Feature Name: Anthropic API summaries
 - Scenario Objective: A saved meeting receives new notes through the Anthropic Messages API after the key is saved.
 - Exact Prompt: `I want to regenerate my meeting notes with my Anthropic API key.`
@@ -85,6 +85,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Summaries and templates
-- Playbook ID: MUE-109
+- Playbook ID: MUE-107
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `summaries-and-templates/anthropic-api.md`

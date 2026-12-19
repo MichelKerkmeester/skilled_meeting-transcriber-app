@@ -1,10 +1,10 @@
 ---
-title: "MUE-143 -- Meetings activity feed"
-description: "This scenario checks the Meetings activity feed for MUE-143: the Meetings scope menu turns the page into one keyboard list of the fixture meeting and the fixture dictation by day, its search, scope and date menu narrow it, and a meeting opens with the meetings column."
+title: "MUE-141 -- Meetings activity feed"
+description: "This scenario checks the Meetings activity feed for MUE-141: the Meetings scope menu turns the page into one keyboard list of the fixture meeting and the fixture dictation by day, its search, scope and date menu narrow it, and a meeting opens with the meetings column."
 version: 1.0.0.0
 ---
 
-# MUE-143 -- Meetings activity feed
+# MUE-141 -- Meetings activity feed
 
 ---
 
@@ -25,7 +25,7 @@ Preconditions:
 - A dictation exists that holds the word `lantern`.
 - The Meetings scope menu right of the search field shows **All meetings**, and the date menu at the end of the gray line shows no label beside its icon.
 
-- Feature ID: MUE-143
+- Feature ID: MUE-141
 - Feature Name: Meetings activity feed
 - Scenario Objective: The feed shows both fixture records by day, the search, the scope and the date menu each narrow it, Return opens the meeting with its column and the sidebar has no Timeline row.
 - Exact Prompt: `I want to see everything I recorded in one list and narrow it down to one word or one day.`
@@ -91,6 +91,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Meetings library
-- Playbook ID: MUE-143
+- Playbook ID: MUE-141
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `meetings-library/meetings-activity.md`

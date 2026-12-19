@@ -1,10 +1,10 @@
 ---
-title: "MUE-158 -- Draw on a capture"
-description: "This scenario checks Draw on a capture for MUE-158: a line drawn over the recorded window while the Draw modifier is held is saved with the capture as a mark."
+title: "MUE-156 -- Draw on a capture"
+description: "This scenario checks Draw on a capture for MUE-156: a line drawn over the recorded window while the Draw modifier is held is saved with the capture as a mark."
 version: 1.0.0.0
 ---
 
-# MUE-158 -- Draw on a capture
+# MUE-156 -- Draw on a capture
 
 ---
 
@@ -25,7 +25,7 @@ Preconditions:
 - **Draw modifier** is set to Shift, which is the default.
 - A TextEdit window with the text `Velmoor lanterns` is open.
 
-- Feature ID: MUE-158
+- Feature ID: MUE-156
 - Feature Name: Draw on a capture
 - Scenario Objective: Ink follows the pointer over the recorded window, Command-Z removes the last line and the saved capture lists the mark.
 - Exact Prompt: `I want to draw on the window while I record it and point at the spot I am describing.`
@@ -86,6 +86,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Screen memory
-- Playbook ID: MUE-158
+- Playbook ID: MUE-156
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `screen-memory/vidshot-annotation.md`

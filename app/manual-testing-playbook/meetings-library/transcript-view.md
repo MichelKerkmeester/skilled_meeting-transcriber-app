@@ -1,10 +1,10 @@
 ---
-title: "MUE-085 -- Meeting transcript view"
-description: "This scenario checks Meeting transcript view for MUE-085: a finished meeting opens on its transcript as one bubble per turn with a speaker chip, keeps a line added to the end, and a meeting being processed shows both tabs."
+title: "MUE-084 -- Meeting transcript view"
+description: "This scenario checks Meeting transcript view for MUE-084: a finished meeting opens on its transcript as one bubble per turn with a speaker chip, keeps a line added to the end, and a meeting being processed shows both tabs."
 version: 1.0.0.0
 ---
 
-# MUE-085 -- Meeting transcript view
+# MUE-084 -- Meeting transcript view
 
 ---
 
@@ -24,7 +24,7 @@ Preconditions:
 - That meeting was never summarized, so it has no written notes of its own.
 - One more meeting in the library holds typed notes and no transcript.
 
-- Feature ID: MUE-085
+- Feature ID: MUE-084
 - Feature Name: Meeting transcript view
 - Scenario Objective: The page opens on **Transcript** with one bubble per turn and a speaker chip apart from the words. A line typed into the transcript editor is still the last bubble after reopening, and a meeting being processed shows both tabs.
 - Exact Prompt: `I want to read a meeting transcript and add a line to the end of it.`
@@ -102,6 +102,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Meetings library
-- Playbook ID: MUE-085
+- Playbook ID: MUE-084
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `meetings-library/transcript-view.md`

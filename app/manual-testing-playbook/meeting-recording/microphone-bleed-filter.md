@@ -1,10 +1,10 @@
 ---
-title: "MUE-272 -- Repair a stored meeting transcript"
+title: "MUE-270 -- Repair a stored meeting transcript"
 description: "This scenario checks the guarded transcript repair command from the microphone bleed filter playbook: dry run, filter mode, sidecar backup and a second apply that changes nothing."
 version: 1.0.0.0
 ---
 
-# MUE-272 -- Repair a stored meeting transcript
+# MUE-270 -- Repair a stored meeting transcript
 
 ---
 
@@ -23,7 +23,7 @@ Preconditions:
 - A fixture meeting holds an invented transcript with one repeated You line over a matching Speaker line.
 - No meeting is recording.
 
-- Feature ID: MUE-272
+- Feature ID: MUE-270
 - Feature Name: Repair a stored meeting transcript
 - Scenario Objective: A dry run reports the counts without writing, an apply writes one backup and one transcript change, and a second apply is a no-op.
 - Exact Prompt: `Repair the repeated You lines in this fixture meeting transcript without recording it again.`
@@ -81,6 +81,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Meeting recording
-- Playbook ID: MUE-272
+- Playbook ID: MUE-270
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `meeting-recording/microphone-bleed-filter.md`

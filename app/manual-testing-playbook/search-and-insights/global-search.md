@@ -1,10 +1,10 @@
 ---
-title: "MUE-141 -- Global search panel"
-description: "This scenario checks Global search panel for MUE-141: a two-word query finds the fixture meeting wherever its words sit, while the same words in quotes find nothing."
+title: "MUE-139 -- Global search panel"
+description: "This scenario checks Global search panel for MUE-139: a two-word query finds the fixture meeting wherever its words sit, while the same words in quotes find nothing."
 version: 1.0.0.0
 ---
 
-# MUE-141 -- Global search panel
+# MUE-139 -- Global search panel
 
 ---
 
@@ -24,7 +24,7 @@ Preconditions:
 - The fixture meeting shows **Completed** in **Meetings**, so its transcript is stored.
 - No other meeting or dictation in the library holds `Kestrelite` or `south`.
 
-- Feature ID: MUE-141
+- Feature ID: MUE-139
 - Feature Name: Global search panel
 - Scenario Objective: A two-word query shows the fixture meeting in any word order and the same words in quotes show no match.
 - Exact Prompt: `I want to find the meeting where we talked about the Kestrelite frames and the south path.`
@@ -104,6 +104,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Search and insights
-- Playbook ID: MUE-141
+- Playbook ID: MUE-139
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `search-and-insights/global-search.md`

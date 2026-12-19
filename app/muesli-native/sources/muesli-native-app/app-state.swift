@@ -175,15 +175,7 @@ struct ActiveMeetingAudioWarning: Equatable {
     let message: String
 }
 
-// MARK: - 14. OPEN ROUTER MODEL CATALOG LOAD STATE
-enum OpenRouterModelCatalogLoadState: Equatable {
-    case idle
-    case loading
-    case loaded
-    case failed(String)
-}
-
-// MARK: - 15. APP STATE
+// MARK: - 14. APP STATE
 @MainActor
 @Observable
 final class AppState {
@@ -283,13 +275,6 @@ final class AppState {
     var dictationState: DictationState = .idle
     var isVoiceNoteRecording: Bool = false
     var isChatGPTAuthenticated: Bool = false
-    var isOpenRouterAuthenticated: Bool = false
-    var isOpenRouterEnvironmentManaged: Bool = false
-    var hasStoredOpenRouterCredential: Bool = false
-    var openRouterSummaryModels: [SummaryModelPreset] = []
-    var openRouterSummaryCatalogState: OpenRouterModelCatalogLoadState = .idle
-    var openRouterTranscriptionModels: [SummaryModelPreset] = []
-    var openRouterTranscriptionCatalogState: OpenRouterModelCatalogLoadState = .idle
     var upcomingCalendarEvents: [UnifiedCalendarEvent] = []
     var hiddenCalendarEventIDs: Set<String> = []
     /// The meeting the full-window overlay shows right now, nil when none is due.

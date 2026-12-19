@@ -1,10 +1,10 @@
 ---
-title: "MUE-103 -- Transcript length guard"
-description: "This scenario checks Transcript length guard for MUE-103: a long transcript is cut for the summary and the notes end with one line that states how many characters were left out."
+title: "MUE-101 -- Transcript length guard"
+description: "This scenario checks Transcript length guard for MUE-101: a long transcript is cut for the summary and the notes end with one line that states how many characters were left out."
 version: 1.0.0.0
 ---
 
-# MUE-103 -- Transcript length guard
+# MUE-101 -- Transcript length guard
 
 ---
 
@@ -24,7 +24,7 @@ Preconditions:
 - The fixture recording of the fixture script is in the library with its notes.
 - The `meeting_summary_max_transcript_characters` setting is already `200`. Muesli has no control for it and the playbook edits no file, so record `SKIP` when it is not set.
 
-- Feature ID: MUE-103
+- Feature ID: MUE-101
 - Feature Name: Transcript length guard
 - Scenario Objective: A new summary of the fixture recording stays inside the set limit and its notes end with one line that counts the characters that were not sent.
 - Exact Prompt: `I want to keep a long transcript small before it goes to the model and see what was left out.`
@@ -79,6 +79,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Summaries and templates
-- Playbook ID: MUE-103
+- Playbook ID: MUE-101
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `summaries-and-templates/summary-transcript-cap.md`

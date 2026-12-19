@@ -1,10 +1,10 @@
 ---
-title: "MUE-136 -- Cleanup model source"
-description: "This scenario checks Cleanup model source for MUE-136: the cleanup model in use is marked active in the Cleanup category and an update is offered only with a newer signed release."
+title: "MUE-134 -- Cleanup model source"
+description: "This scenario checks Cleanup model source for MUE-134: the cleanup model in use is marked active in the Cleanup category and an update is offered only with a newer signed release."
 version: 1.0.0.0
 ---
 
-# MUE-136 -- Cleanup model source
+# MUE-134 -- Cleanup model source
 
 ---
 
@@ -24,7 +24,7 @@ Preconditions:
 - **AI transcript cleanup** is on.
 - Muesli has network access, so it can read the cleanup model catalog.
 
-- Feature ID: MUE-136
+- Feature ID: MUE-134
 - Feature Name: Cleanup model source
 - Scenario Objective: The selected cleanup model is marked **Cleanup Active** in the **Cleanup** category and any **Update** offer names the download size and the model it keeps running.
 - Exact Prompt: `I want to see which cleanup model my dictations use and whether a newer build is waiting.`
@@ -79,6 +79,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Transcript cleanup
-- Playbook ID: MUE-136
+- Playbook ID: MUE-134
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `transcript-cleanup/cleanup-source.md`

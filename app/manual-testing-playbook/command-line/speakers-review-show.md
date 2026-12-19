@@ -1,10 +1,10 @@
 ---
-title: "MUE-251 -- Show a speaker review batch"
-description: "This scenario checks Show a speaker review batch for MUE-251: the suggestion of the batch is listed with its meeting, label, person and confidence, and an unknown batch is refused"
+title: "MUE-249 -- Show a speaker review batch"
+description: "This scenario checks Show a speaker review batch for MUE-249: the suggestion of the batch is listed with its meeting, label, person and confidence, and an unknown batch is refused"
 version: 1.0.0.0
 ---
 
-# MUE-251 -- Show a speaker review batch
+# MUE-249 -- Show a speaker review batch
 
 ---
 
@@ -22,10 +22,10 @@ Preconditions:
 - Run this scenario only against a scratch library that holds fixture data alone, never against your own library. Use a fixed dev lane of this fork, for example `MuesliDevB`, installed with `./scripts/dev-test.sh --lane B` from `app/` and opened once. A lane keeps its own support folder, named after the lane, beside the folder of your own Muesli.
 - In one Terminal window, `S` holds the path of that lane folder and `D` the path of its library file. Type `S=`, drag the lane folder from Finder into the window and press Return. Type `D=`, drag the library file of that folder, the file whose name ends in `.db` and that is not a backup, and press Return. Every `muesli-cli` step carries `--db-path "$D" --support-dir "$S"`, and no step runs without them.
 - `muesli-cli speakers --help` lists `people`, `show`, `assign` and `review`, so the installed tool has the speaker commands.
-- In the lane, one review batch exists whose suggestions nobody decided: [MUE-249](speakers-review-run.md) up to its step 4 makes one. `muesli-cli speakers review list --db-path "$D" --support-dir "$S"` then lists it first.
+- In the lane, one review batch exists whose suggestions nobody decided: [MUE-247](speakers-review-run.md) up to its step 4 makes one. `muesli-cli speakers review list --db-path "$D" --support-dir "$S"` then lists it first.
 - No meeting records and no model download runs in the lane.
 
-- Feature ID: MUE-251
+- Feature ID: MUE-249
 - Feature Name: Show a speaker review batch
 - Scenario Objective: The batch lists one suggested row of `Captain Teasel` with a confidence word, and an unknown id fails with `not_found`.
 - Exact Prompt: `I want to see what one speaker review suggested before I decide on it.`
@@ -80,6 +80,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Command line
-- Playbook ID: MUE-251
+- Playbook ID: MUE-249
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `command-line/speakers-review-show.md`

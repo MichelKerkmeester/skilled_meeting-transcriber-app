@@ -1,10 +1,10 @@
 ---
-title: "MUE-259 -- Remove dictionary words"
-description: "This scenario checks Remove dictionary words for MUE-259: a dry run predicts the removal, the write removes two words by id and by text with a dated backup and the open lane app drops them, an unknown word is refused and an add brings them back"
+title: "MUE-257 -- Remove dictionary words"
+description: "This scenario checks Remove dictionary words for MUE-257: a dry run predicts the removal, the write removes two words by id and by text with a dated backup and the open lane app drops them, an unknown word is refused and an add brings them back"
 version: 1.0.0.0
 ---
 
-# MUE-259 -- Remove dictionary words
+# MUE-257 -- Remove dictionary words
 
 ---
 
@@ -26,7 +26,7 @@ Preconditions:
 - In the lane app, the **Dictionary** page lists none of the words `Caivex`, `Plinthwick`, `Zentrabox` and `Quillmere`, and no word carries the tag `lantern`.
 - The lane app is open on its **Dictionary** page, with no text in the search field at the top of the page.
 
-- Feature ID: MUE-259
+- Feature ID: MUE-257
 - Feature Name: Remove dictionary words
 - Scenario Objective: The dry run predicts the removal of `Zentrabox` and `Plinthwick` and writes nothing, the write leaves `Caivex` alone with `verified` set to `true` and a dated backup, the open lane app drops both rows, the unknown word fails with `not_found` and exit status 3, a call without a word fails with `invalid_input` and exit status 4, and an add brings both words back.
 - Exact Prompt: `I want to remove words from my muesli dictionary from the command line and know I can get them back.`
@@ -100,6 +100,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key, 
 ## 5. SOURCE METADATA
 
 - Group: Command line
-- Playbook ID: MUE-259
+- Playbook ID: MUE-257
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `command-line/dictionary-remove.md`

@@ -590,24 +590,6 @@ Upstream feature. It starts at `OpenAITranscriptionClient` in `openai-transcript
 
 See [`transcription-models/openai-dictation-backend.md`](transcription-models/openai-dictation-backend.md) for full implementation and test file listings.
 
----
-
-### OpenRouter dictation backend
-
-#### Description
-
-The OpenRouter dictation backend sends the finished recording to OpenRouter and uses the returned text as the dictation result.
-
-#### Current Reality
-
-Upstream feature. It starts at `OpenRouterTranscriptionClient` in `open-router-transcription-client.swift`.
-
-#### Source Files
-
-See [`transcription-models/openrouter-dictation-backend.md`](transcription-models/openrouter-dictation-backend.md) for full implementation and test file listings.
-
----
-
 ### Whisper language
 
 #### Description
@@ -1957,24 +1939,6 @@ Upstream feature. It starts at `ChatGPTAuthManager` in `chatgpt-auth-manager.swi
 #### Source Files
 
 See [`summaries-and-templates/chatgpt-sign-in.md`](summaries-and-templates/chatgpt-sign-in.md) for full implementation and test file listings.
-
----
-
-### Connect OpenRouter
-
-#### Description
-
-The OpenRouter account row signs in through the browser or stores a manual API key for meeting summaries.
-
-#### Current Reality
-
-Upstream feature. It starts at `OpenRouterAuthManager` in `open-router-auth-manager.swift`.
-
-#### Source Files
-
-See [`summaries-and-templates/openrouter-connect.md`](summaries-and-templates/openrouter-connect.md) for full implementation and test file listings.
-
----
 
 ### Custom LLM endpoint
 

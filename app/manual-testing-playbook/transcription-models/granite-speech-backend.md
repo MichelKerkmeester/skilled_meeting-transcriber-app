@@ -1,10 +1,10 @@
 ---
-title: "MUE-266 -- Granite Speech backend"
-description: "This scenario checks Granite Speech backend for MUE-266: the experimental Granite Speech 4.1 model installs from its card, becomes the Final transcript model and re-transcribes the fixture recording."
+title: "MUE-264 -- Granite Speech backend"
+description: "This scenario checks Granite Speech backend for MUE-264: the experimental Granite Speech 4.1 model installs from its card, becomes the Final transcript model and re-transcribes the fixture recording."
 version: 1.0.0.0
 ---
 
-# MUE-266 -- Granite Speech backend
+# MUE-264 -- Granite Speech backend
 
 ---
 
@@ -28,7 +28,7 @@ Preconditions:
 - The Mac has a working internet connection and about 4.6 GB of free disk space.
 - No meeting retranscription and no dictation is running.
 
-- Feature ID: MUE-266
+- Feature ID: MUE-264
 - Feature Name: Granite Speech backend
 - Scenario Objective: The **Granite Speech 4.1** card installs the model, the **Final transcript** menu takes it and the re-transcription returns a transcript of the fixture recording.
 - Exact Prompt: `I want to try the experimental Granite model on a finished meeting and check the transcript it writes.`
@@ -92,6 +92,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Transcription models
-- Playbook ID: MUE-266
+- Playbook ID: MUE-264
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `transcription-models/granite-speech-backend.md`

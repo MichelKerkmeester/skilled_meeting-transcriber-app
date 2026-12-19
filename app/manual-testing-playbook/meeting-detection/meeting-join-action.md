@@ -1,10 +1,10 @@
 ---
-title: "MUE-075 -- Default join action"
-description: "This scenario checks Default join action for MUE-075: the chosen action becomes the join action on the Up next line of the Meetings page, while the other two stay in the action panel."
+title: "MUE-074 -- Default join action"
+description: "This scenario checks Default join action for MUE-074: the chosen action becomes the join action on the Up next line of the Meetings page, while the other two stay in the action panel."
 version: 1.0.0.0
 ---
 
-# MUE-075 -- Default join action
+# MUE-074 -- Default join action
 
 ---
 
@@ -25,7 +25,7 @@ Preconditions:
 - Microphone access is granted to muesli.
 - **Default action** reads **Join & transcribe** and no meeting recording is running.
 
-- Feature ID: MUE-075
+- Feature ID: MUE-074
 - Feature Name: Default join action
 - Scenario Objective: After **Default action** is set to **Transcribe only**, the **Up next** line shows **Transcribe only** as its action, its menu keeps the other two actions, and Command-T starts a recording without opening a browser.
 - Exact Prompt: `I join my calls in another app and I want the join button in muesli to record without opening a browser.`
@@ -86,6 +86,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Meeting detection
-- Playbook ID: MUE-075
+- Playbook ID: MUE-074
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `meeting-detection/meeting-join-action.md`

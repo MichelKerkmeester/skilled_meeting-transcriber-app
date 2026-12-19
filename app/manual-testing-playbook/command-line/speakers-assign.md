@@ -1,10 +1,10 @@
 ---
-title: "MUE-244 -- Name a speaker label"
-description: "This scenario checks Name a speaker label for MUE-244: a dry run predicts the name, the write names the label in the open lane app, the printed undo clears it, and --create adds a new person whose printed undo clears the label and keeps the person while something else uses them, and removes them once nothing does"
+title: "MUE-242 -- Name a speaker label"
+description: "This scenario checks Name a speaker label for MUE-242: a dry run predicts the name, the write names the label in the open lane app, the printed undo clears it, and --create adds a new person whose printed undo clears the label and keeps the person while something else uses them, and removes them once nothing does"
 version: 1.0.0.0
 ---
 
-# MUE-244 -- Name a speaker label
+# MUE-242 -- Name a speaker label
 
 ---
 
@@ -31,7 +31,7 @@ Preconditions:
 - No person in the lane is called `Ada Synthetic`.
 - The fixture meeting is open in the lane app with **Transcript** selected.
 
-- Feature ID: MUE-244
+- Feature ID: MUE-242
 - Feature Name: Name a speaker label
 - Scenario Objective: The dry run predicts `Captain Teasel` and writes nothing, the write names **Speaker 1** in the open lane app, a second assign is refused, the printed undo clears the name and an unknown address is refused without being printed back. Then `--create` makes `Ada Synthetic` only in the real run, a second `--create` reuses that person, the printed undo clears **Speaker 1** but keeps the person with a warning while **Speaker 2** still uses them, and removes the person once nothing does. Then `--create` with that deleted id is not found, and an address with `--create` is refused without being printed back.
 - Exact Prompt: `I want to name the first speaker of a meeting from the command line and see the name in the app at once.`
@@ -129,6 +129,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Command line
-- Playbook ID: MUE-244
+- Playbook ID: MUE-242
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `command-line/speakers-assign.md`

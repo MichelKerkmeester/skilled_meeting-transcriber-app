@@ -1,10 +1,10 @@
 ---
-title: "MUE-084 -- Rich text notes editor"
-description: "This scenario checks Rich text notes editor for MUE-084: the notes commands give one line a heading, one word bold and two more lines a bullet marker and a checkbox marker."
+title: "MUE-083 -- Rich text notes editor"
+description: "This scenario checks Rich text notes editor for MUE-083: the notes commands give one line a heading, one word bold and two more lines a bullet marker and a checkbox marker."
 version: 1.0.0.0
 ---
 
-# MUE-084 -- Rich text notes editor
+# MUE-083 -- Rich text notes editor
 
 ---
 
@@ -25,7 +25,7 @@ Preconditions:
 - The fixture script is at hand, so the meeting you start in step 2 is a fixture recording.
 - No meeting is recording.
 
-- Feature ID: MUE-084
+- Feature ID: MUE-083
 - Feature Name: Rich text notes editor
 - Scenario Objective: The commands give the first line a large bold heading, one word bold, the third line a bullet marker and the last line a checkbox marker.
 - Exact Prompt: `I want to take notes in a live meeting and shape them with the formatting buttons.`
@@ -92,6 +92,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Meetings library
-- Playbook ID: MUE-084
+- Playbook ID: MUE-083
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `meetings-library/rich-text-editor.md`

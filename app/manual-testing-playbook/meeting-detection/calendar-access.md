@@ -1,10 +1,10 @@
 ---
-title: "MUE-070 -- Calendar access"
-description: "This scenario checks Calendar access for MUE-070: the row reports the macOS permission and follows a change made in System Settings"
+title: "MUE-069 -- Calendar access"
+description: "This scenario checks Calendar access for MUE-069: the row reports the macOS permission and follows a change made in System Settings"
 version: 1.0.0.0
 ---
 
-# MUE-070 -- Calendar access
+# MUE-069 -- Calendar access
 
 ---
 
@@ -24,7 +24,7 @@ Preconditions:
 - At least one calendar exists in Apple Calendar.
 - No calendar is hidden in the **Calendars** section.
 
-- Feature ID: MUE-070
+- Feature ID: MUE-069
 - Feature Name: Calendar access
 - Scenario Objective: The row shows **Granted** with access, turns to **Open Settings** without access, opens the right system pane and returns to **Granted** after access comes back.
 - Exact Prompt: `I want to see whether muesli can read my calendar and get to the setting that controls it.`
@@ -82,6 +82,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Meeting detection
-- Playbook ID: MUE-070
+- Playbook ID: MUE-069
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `meeting-detection/calendar-access.md`

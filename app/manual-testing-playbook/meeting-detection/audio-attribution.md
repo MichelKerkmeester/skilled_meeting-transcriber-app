@@ -1,10 +1,10 @@
 ---
-title: "MUE-063 -- App audio attribution"
-description: "This scenario checks App audio attribution for MUE-063: the meeting app that holds the microphone is the app named on the detected meeting."
+title: "MUE-062 -- App audio attribution"
+description: "This scenario checks App audio attribution for MUE-062: the meeting app that holds the microphone is the app named on the detected meeting."
 version: 1.0.0.0
 ---
 
-# MUE-063 -- App audio attribution
+# MUE-062 -- App audio attribution
 
 ---
 
@@ -27,7 +27,7 @@ Preconditions:
 - No browser has a meeting page in front. No other meeting app is running.
 - No card is on screen when you start.
 
-- Feature ID: MUE-063
+- Feature ID: MUE-062
 - Feature Name: App audio attribution
 - Scenario Objective: The detected meeting card carries the name of the desktop app that holds the microphone.
 - Exact Prompt: `I want muesli to name the app I am calling from, not just say that a call is going on.`
@@ -80,6 +80,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Meeting detection
-- Playbook ID: MUE-063
+- Playbook ID: MUE-062
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `meeting-detection/audio-attribution.md`

@@ -1,10 +1,10 @@
 ---
-title: "MUE-182 -- Record origin badge"
-description: "This scenario checks Record origin badge for MUE-182: an imported Granola meeting carries its badge in the list and in its header while a meeting recorded here carries no origin badge in the Meetings activity feed."
+title: "MUE-180 -- Record origin badge"
+description: "This scenario checks Record origin badge for MUE-180: an imported Granola meeting carries its badge in the list and in its header while a meeting recorded here carries no origin badge in the Meetings activity feed."
 version: 1.0.0.0
 ---
 
-# MUE-182 -- Record origin badge
+# MUE-180 -- Record origin badge
 
 ---
 
@@ -20,10 +20,10 @@ Needs: recording
 
 Preconditions:
 - Muesli is open.
-- A meeting imported from the fixture Granola CSV is in the library, as MUE-179 leaves it.
+- A meeting imported from the fixture Granola CSV is in the library, as MUE-177 leaves it.
 - A fixture recording of the fixture script, made on this Mac, is in the library.
 
-- Feature ID: MUE-182
+- Feature ID: MUE-180
 - Feature Name: Record origin badge
 - Scenario Objective: The imported meeting shows **Imported from Granola** in the list and in its header and the local recording shows no origin badge in the Meetings activity feed.
 - Exact Prompt: `I want to see where each meeting came from, both the one I imported from Granola and the one I recorded here.`
@@ -82,6 +82,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Export and hooks
-- Playbook ID: MUE-182
+- Playbook ID: MUE-180
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `export-and-hooks/sync-origin.md`

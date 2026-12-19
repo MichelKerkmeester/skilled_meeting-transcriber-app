@@ -1,10 +1,10 @@
 ---
-title: "MUE-241 -- Voice match calibration"
-description: "This scenario checks Voice match calibration for MUE-241: two imported fixture meetings give the Calibration card confirmed voice samples from more than one meeting, and the card replays eight naming thresholds over them as right, wrong and unnamed rates with no name."
+title: "MUE-239 -- Voice match calibration"
+description: "This scenario checks Voice match calibration for MUE-239: two imported fixture meetings give the Calibration card confirmed voice samples from more than one meeting, and the card replays eight naming thresholds over them as right, wrong and unnamed rates with no name."
 version: 1.0.0.0
 ---
 
-# MUE-241 -- Voice match calibration
+# MUE-239 -- Voice match calibration
 
 ---
 
@@ -25,7 +25,7 @@ Preconditions:
 - **Remember voices** is on in **Settings**, under **Meetings**, in **Transcription**. The **Speaker names** row on **People** links there. An import keeps no voice sample while it is off. This scenario changes no setting.
 - No meeting is recording and no import, model download or re-transcription is running.
 
-- Feature ID: MUE-241
+- Feature ID: MUE-239
 - Feature Name: Voice match calibration
 - Scenario Objective: The Calibration card counts the confirmed samples of two meetings, replays the eight thresholds over them and keeps every name out of the table.
 - Exact Prompt: `I want to know how often each voice matching threshold would name my known people right, wrong or not at all.`
@@ -92,6 +92,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Meetings library
-- Playbook ID: MUE-241
+- Playbook ID: MUE-239
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `meetings-library/voice-match-calibration.md`

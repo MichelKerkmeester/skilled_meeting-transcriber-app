@@ -1,10 +1,10 @@
 ---
-title: "MUE-122 -- Dictionary in meeting transcripts"
-description: "This scenario checks Dictionary in meeting transcripts for MUE-122: a dictionary word reaches the live captions and the finished transcript of a recorded meeting"
+title: "MUE-120 -- Dictionary in meeting transcripts"
+description: "This scenario checks Dictionary in meeting transcripts for MUE-120: a dictionary word reaches the live captions and the finished transcript of a recorded meeting"
 version: 1.0.0.0
 ---
 
-# MUE-122 -- Dictionary in meeting transcripts
+# MUE-120 -- Dictionary in meeting transcripts
 
 ---
 
@@ -24,7 +24,7 @@ Preconditions:
 - The **Microphone** and **System Audio** rows under **Settings** and **General** show that access is granted.
 - No word in the dictionary is spelled `lantern`.
 
-- Feature ID: MUE-122
+- Feature ID: MUE-120
 - Feature Name: Dictionary in meeting transcripts
 - Scenario Objective: A meeting recorded with the entry `lantern` shows `lantern frame` in a live caption and in the finished transcript while the speaker and the time of each line stay where they were.
 - Exact Prompt: `I want the words my meetings get wrong fixed in the captions and in the transcript.`
@@ -86,6 +86,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Dictionary
-- Playbook ID: MUE-122
+- Playbook ID: MUE-120
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `dictionary/meeting-custom-words.md`

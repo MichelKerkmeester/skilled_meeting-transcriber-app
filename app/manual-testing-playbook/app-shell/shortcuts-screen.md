@@ -1,10 +1,10 @@
 ---
-title: "MUE-216 -- Shortcuts screen"
-description: "This scenario checks Shortcuts screen for MUE-216: the table lists every shortcut, a click records into the key cap, Escape keeps the saved key and a taken key shows a conflict note."
+title: "MUE-214 -- Shortcuts screen"
+description: "This scenario checks Shortcuts screen for MUE-214: the table lists every shortcut, a click records into the key cap, Escape keeps the saved key and a taken key shows a conflict note."
 version: 1.0.1.0
 ---
 
-# MUE-216 -- Shortcuts screen
+# MUE-214 -- Shortcuts screen
 
 ---
 
@@ -25,7 +25,7 @@ Preconditions:
 - The **Vidshot shortcut** switch under **Options** is off, and its key cap shows `⌥⇧S`.
 - Note the key cap of the **Hold to dictate** row before step 3, so that Undo can put it back.
 
-- Feature ID: MUE-216
+- Feature ID: MUE-214
 - Feature Name: Shortcuts screen
 - Scenario Objective: Escape during a capture keeps the saved dictation key, a captured chord replaces it in its cell, a taken key gets a conflict note and the search finds rows by key.
 - Exact Prompt: `I want to give dictation a different key and see what happens when I change my mind halfway.`
@@ -97,6 +97,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: App shell
-- Playbook ID: MUE-216
+- Playbook ID: MUE-214
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `app-shell/shortcuts-screen.md`

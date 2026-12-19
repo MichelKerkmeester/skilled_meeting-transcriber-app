@@ -1,10 +1,10 @@
 ---
-title: "MUE-249 -- Run the older meetings speaker review"
-description: "This scenario checks Run the older meetings speaker review for MUE-249: the dry run counts one older meeting, the run stores one suggestion and names nothing, with one progress line on stderr"
+title: "MUE-247 -- Run the older meetings speaker review"
+description: "This scenario checks Run the older meetings speaker review for MUE-247: the dry run counts one older meeting, the run stores one suggestion and names nothing, with one progress line on stderr"
 version: 1.0.0.0
 ---
 
-# MUE-249 -- Run the older meetings speaker review
+# MUE-247 -- Run the older meetings speaker review
 
 ---
 
@@ -28,7 +28,7 @@ Preconditions:
 - The lane has opened once since it was installed, so the speaker model is on this Mac.
 - No meeting records and no model download runs in the lane.
 
-- Feature ID: MUE-249
+- Feature ID: MUE-247
 - Feature Name: Run the older meetings speaker review
 - Scenario Objective: The dry run counts one meeting and its audio and writes nothing, the run reviews that meeting with one progress line and stores one suggestion of `Captain Teasel`, no label is named, the printed undo removes the batch and a `--limit` of 0 is refused.
 - Exact Prompt: `I want muesli to check my older meetings for speakers it already knows, from the command line, without naming anyone yet.`
@@ -93,6 +93,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Command line
-- Playbook ID: MUE-249
+- Playbook ID: MUE-247
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `command-line/speakers-review-run.md`

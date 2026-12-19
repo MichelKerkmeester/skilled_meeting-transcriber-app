@@ -1,10 +1,10 @@
 ---
-title: "MUE-040 -- Core Audio tap capture"
-description: "This scenario checks Core Audio tap capture for MUE-040: the System Audio permission row reports access and the default tap records another app."
+title: "MUE-039 -- Core Audio tap capture"
+description: "This scenario checks Core Audio tap capture for MUE-039: the System Audio permission row reports access and the default tap records another app."
 version: 1.0.0.0
 ---
 
-# MUE-040 -- Core Audio tap capture
+# MUE-039 -- Core Audio tap capture
 
 ---
 
@@ -26,7 +26,7 @@ Preconditions:
 - The fixture audio file holds Part B of the fixture script.
 - The fixture script is open and ready to read aloud.
 
-- Feature ID: MUE-040
+- Feature ID: MUE-039
 - Feature Name: Core Audio tap capture
 - Scenario Objective: The General pane reports System Audio access and a meeting that starts in silence captures a file another app plays.
 - Exact Prompt: `I want to check that muesli has system audio access and that my meeting records what another app plays.`
@@ -86,6 +86,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Meeting recording
-- Playbook ID: MUE-040
+- Playbook ID: MUE-039
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `meeting-recording/core-audio-tap.md`

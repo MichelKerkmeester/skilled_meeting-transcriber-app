@@ -1,10 +1,10 @@
 ---
-title: "MUE-037 -- Start and stop a meeting recording"
-description: "This scenario checks Start and stop a meeting recording for MUE-037: a meeting started from the menu bar records and stops into a saved transcript."
+title: "MUE-036 -- Start and stop a meeting recording"
+description: "This scenario checks Start and stop a meeting recording for MUE-036: a meeting started from the menu bar records and stops into a saved transcript."
 version: 1.0.0.0
 ---
 
-# MUE-037 -- Start and stop a meeting recording
+# MUE-036 -- Start and stop a meeting recording
 
 ---
 
@@ -24,7 +24,7 @@ Preconditions:
 - Microphone access is granted for muesli in System Settings.
 - The fixture script is open and ready to read aloud.
 
-- Feature ID: MUE-037
+- Feature ID: MUE-036
 - Feature Name: Start and stop a meeting recording
 - Scenario Objective: The menu bar starts the meeting, the header shows the running controls, **Stop** saves the meeting and its **Transcript** holds the spoken words.
 - Exact Prompt: `I want to start a meeting recording from the menu bar and stop it when the meeting is over.`
@@ -82,6 +82,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Meeting recording
-- Playbook ID: MUE-037
+- Playbook ID: MUE-036
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `meeting-recording/start-stop-meeting.md`

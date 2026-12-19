@@ -1,10 +1,10 @@
 ---
-title: "MUE-101 -- Summary retries"
-description: "This scenario checks Summary retries for MUE-101: the retry count stays inside its range, switches between retry and retries and survives a restart."
+title: "MUE-099 -- Summary retries"
+description: "This scenario checks Summary retries for MUE-099: the retry count stays inside its range, switches between retry and retries and survives a restart."
 version: 1.0.0.0
 ---
 
-# MUE-101 -- Summary retries
+# MUE-099 -- Summary retries
 
 ---
 
@@ -22,7 +22,7 @@ Preconditions:
 - Muesli is installed and open.
 - The **Summary retries** field holds a number between `0` and `5` and that number is noted before step 3.
 
-- Feature ID: MUE-101
+- Feature ID: MUE-099
 - Feature Name: Summary retries
 - Scenario Objective: The retry field stops at 0 and at 5, names its unit correctly and keeps its value after a restart.
 - Exact Prompt: `I want to change how many times a failed meeting summary is tried again.`
@@ -82,6 +82,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Summaries and templates
-- Playbook ID: MUE-101
+- Playbook ID: MUE-099
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `summaries-and-templates/summary-retries.md`

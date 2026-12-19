@@ -152,8 +152,9 @@ delta. Row IDs stay in memory; the pending total survives history deletion.
 
 `ConfigStore` retains hydrated provider credentials in memory but serializes empty
 credential fields to `config.json`. OpenAI, Anthropic, custom API keys, custom
-credential commands and request headers share a typed Keychain item. OpenRouter,
-ChatGPT OAuth and Google Calendar OAuth use separate items. The service namespace
+credential commands and request headers share a typed Keychain item. ChatGPT
+OAuth and Google Calendar OAuth use separate items. A stored OpenRouter
+credential from an earlier version is removed on load. The service namespace
 is derived from the standardized application-support directory, separating stable
 and development lanes while allowing the app and its bundled CLI to share access.
 Environment-provided keys remain external to this migration.
@@ -167,9 +168,9 @@ credentials are local-only, not SQLite rows, CloudKit fields, chat exports or
 telemetry. See [credential storage](../references/app/credential-storage.md).
 Failed config credential reads leave the stored item unmodified: an existing
 item must be successfully hydrated before a later save may replace or clear it.
-Observer reads cannot hydrate the owner's save baseline. The standalone CLI
-reads OpenRouter credentials without migrating or deleting legacy files; migration
-requires the app or its bundled CLI. Rotated ChatGPT tokens remain only in memory
+Observer reads cannot hydrate the owner's save baseline. The standalone CLI reads stored
+provider credentials without modifying files; migration requires the app or its
+bundled CLI. Rotated ChatGPT tokens remain only in memory
 if Keychain persistence fails, with a retry on their next use.
 
 ### App formatting preferences outside SQLite

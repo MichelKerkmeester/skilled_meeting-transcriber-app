@@ -106,8 +106,6 @@ struct ChatModelSettingsTests {
         #expect(ChatModelCatalog.displayName(provider: .claudeCode, model: "sonnet") == "Claude Sonnet")
         #expect(ChatModelCatalog.displayName(provider: .anthropic, model: "claude-sonnet-5-5") == "Claude Sonnet 5.5")
         #expect(ChatModelCatalog.displayName(provider: .anthropic, model: "") == "Claude Sonnet 5.5")
-        #expect(ChatModelCatalog.displayName(provider: .openRouter, model: "stepfun/step-3.5-flash:free",
-                                             openRouterModels: SummaryModelPreset.openRouterModels) == "Step 3.5 Flash")
         #expect(ChatModelCatalog.displayName(provider: .claudeCode, model: "") == "Claude Code default")
         #expect(ChatModelCatalog.displayName(provider: .customLLM, model: "my-model") == "my-model")
         #expect(ChatModelCatalog.cleaned("GPT-6.1 Sol (default)") == "GPT-6.1 Sol")
@@ -122,7 +120,6 @@ struct ChatModelSettingsTests {
         #expect(ChatCreativityPolicy.unsupportedReason(provider: .gemmaMLX, model: "") != nil)
         #expect(ChatCreativityPolicy.unsupportedReason(provider: .anthropic, model: "claude-opus-5-5") == nil)
         #expect(ChatCreativityPolicy.unsupportedReason(provider: .ollama, model: "qwen3.5") == nil)
-        #expect(ChatCreativityPolicy.unsupportedReason(provider: .openRouter, model: "openai/o3") != nil)
         for preset in SummaryModelPreset.openAIModels {
             let reasoning = !ReasoningEffortPolicy.selectableEfforts(for: preset.id).isEmpty
             #expect((ChatCreativityPolicy.unsupportedReason(provider: .openAI, model: preset.id) != nil) == reasoning)
@@ -209,7 +206,7 @@ struct ChatModelPickerTests {
 
     @Test("connected providers list in a fixed order with their models and capability badges")
     func groupsAndBadges() throws {
-        let groups = ChatModelCatalog.groups(config: AppConfig(), openRouterModels: [],
+        let groups = ChatModelCatalog.groups(config: AppConfig(),
                                              isConnected: { [.claudeCode, .anthropic].contains($0) })
         #expect(groups.map(\.provider) == [.anthropic, .claudeCode])
         let opus = try #require(groups[0].choices.first { $0.modelID == "claude-opus-5-5" })
@@ -227,7 +224,7 @@ struct ChatModelPickerTests {
     @Test("rows mark this chat's model and the default, Command-Return makes a default and Right opens settings")
     func sectionsAndRows() throws {
         let log = Log()
-        let groups = ChatModelCatalog.groups(config: AppConfig(), openRouterModels: [], isConnected: { $0 == .anthropic })
+        let groups = ChatModelCatalog.groups(config: AppConfig(), isConnected: { $0 == .anthropic })
         let opus = ChatModelCatalog.key(provider: .anthropic, model: "claude-opus-5-5")
         let sonnet = ChatModelCatalog.key(provider: .anthropic, model: "claude-sonnet-5-5")
         let sections = ChatModelPickerSections.make(context(groups, current: opus, defaultKey: sonnet), actions: actions(log))
@@ -257,7 +254,7 @@ struct ChatModelPickerTests {
     @Test("the panel searches provider and model ID and applies creativity in a single selection")
     func pickerSearchAndSelection() throws {
         let log = Log()
-        let groups = ChatModelCatalog.groups(config: AppConfig(), openRouterModels: [], isConnected: { $0 == .anthropic })
+        let groups = ChatModelCatalog.groups(config: AppConfig(), isConnected: { $0 == .anthropic })
         let choice = try #require(groups.first?.choices.first { $0.modelID == "claude-sonnet-5-5" })
         let rows = ChatModelPickerSections.make(context(groups, current: "", defaultKey: ""), actions: actions(log))
         let filtered = MuesliActionPanelLogic.filtered(rows, query: "ANTHROPIC sonnet-5-5")
@@ -281,7 +278,7 @@ struct ChatModelPickerTests {
 
     @Test("a model whose provider sets its own sampling shows why creativity is off")
     func creativityOffRow() throws {
-        let groups = ChatModelCatalog.groups(config: AppConfig(), openRouterModels: [], isConnected: { $0 == .claudeCode })
+        let groups = ChatModelCatalog.groups(config: AppConfig(), isConnected: { $0 == .claudeCode })
         let sonnet = try #require(groups.first?.choices.first)
         let page = ChatModelPickerSections.settingsPage(sonnet, context: context(groups, current: sonnet.id, defaultKey: ""),
                                                         actions: actions(Log()))

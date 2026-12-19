@@ -1,10 +1,10 @@
 ---
-title: "MUE-279 -- Phosphor icons"
-description: "This scenario checks Phosphor icons for MUE-279: every changeable glyph is a Phosphor vector in the right weight and size, composed badges keep the weak matches meaningful, stored template and menu bar names translate on read, the custom marks stay custom, and About credits Phosphor Icons."
+title: "MUE-277 -- Phosphor icons"
+description: "This scenario checks Phosphor icons for MUE-277: every changeable glyph is a Phosphor vector in the right weight and size, composed badges keep the weak matches meaningful, stored template and menu bar names translate on read, the custom marks stay custom, and About credits Phosphor Icons."
 version: 1.0.0.0
 ---
 
-# MUE-279 -- Phosphor icons
+# MUE-277 -- Phosphor icons
 
 ---
 
@@ -23,7 +23,7 @@ Preconditions:
 - The library has at least one meeting, or the empty state of a page is visible.
 - A meeting template exists in Templates (the built-in templates count).
 
-- Feature ID: MUE-279
+- Feature ID: MUE-277
 - Feature Name: Phosphor icons
 - Scenario Title: Phosphor icons across the app
 - Scenario Objective: Confirm that line glyphs draw in the Bold weight, state glyphs in Fill, display glyphs in Regular, weak matches carry their composed badge, stored symbol names translate on read, the custom marks stay custom and About credits Phosphor Icons under MIT.
@@ -98,6 +98,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: App shell
-- Playbook ID: MUE-279
+- Playbook ID: MUE-277
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `app-shell/phosphor-icons.md`

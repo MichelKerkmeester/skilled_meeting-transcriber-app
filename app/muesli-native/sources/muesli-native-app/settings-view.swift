@@ -145,16 +145,12 @@ struct SettingsView: View {
     @State private var chatGPTSignInError: String?
     @FocusState private var focusedIntegerLabel: String?
     @State private var isSigningInChatGPT = false
-    @State private var openRouterSignInError: String?
-    @State private var isSigningInOpenRouter = false
     @State private var claudeCodeAuthStatus: ClaudeCodeAuthenticationStatus?
     @State private var claudeCodeSignInError: String?
     @State private var isShowingInvalidClaudeCodeExecutableAlert = false
     @State private var isWaitingForClaudeCodeSignIn = false
     @State private var isShowingClaudeCodeAdvanced = false
     @State private var isShowingSummaryOutputAdvanced = false
-    @State private var isEnteringOpenRouterAPIKey = false
-    @State private var manualOpenRouterAPIKey = ""
     @State private var pendingDataDestruction: PendingDataDestruction?
     @State private var isShowingDictionaryAccessibilityPrompt = false
     @State private var isPreviewingClip = false
@@ -458,13 +454,6 @@ struct SettingsView: View {
                 refreshDownloadedModelOptions(force: true)
                 refreshAudioInputDevices()
                 startPermissionMonitoring()
-                if appState.selectedMeetingSummaryBackend == .openRouter {
-                    loadOpenRouterFreeModelsIfNeeded()
-                }
-                if appState.dictationProvider == .openRouter,
-                   controller.hostedDictationModelVisibility.shows(.openRouter) {
-                    loadOpenRouterTranscriptionModelsIfNeeded()
-                }
             }
             .onDisappear {
                 SoundController.stopMaraudersMapClip()
@@ -547,9 +536,7 @@ struct SettingsView: View {
                 refreshDownloadedModelOptions()
             }
             .onChange(of: appState.selectedMeetingSummaryBackend) { _, backend in
-                if backend == .openRouter {
-                    loadOpenRouterFreeModelsIfNeeded()
-                } else if backend == .claudeCode {
+                if backend == .claudeCode {
                     Task { await refreshClaudeCodeAuthStatus() }
                 }
             }
@@ -968,9 +955,6 @@ struct SettingsView: View {
             if appState.dictationProvider == .openAI {
                 openAIDictationSettingsRows
                 SettingsDivider()
-            } else if appState.dictationProvider == .openRouter {
-                openRouterDictationSettingsRows
-                SettingsDivider()
             }
             settingsRow(
                 appState.dictationProvider.isHosted ? "Fallback model" : "Dictation model",
@@ -1065,26 +1049,6 @@ struct SettingsView: View {
 
     private var openAIDictationModelPresets: [SummaryModelPreset] {
         OpenAITranscriptionClient.modelPresets.map { SummaryModelPreset(id: $0, label: $0) }
-    }
-
-    @ViewBuilder
-    private var openRouterDictationSettingsRows: some View {
-        settingsRow("Account", controlWidth: meetingControlWidth) {
-            openRouterAccountControl(selectMeetingSummaryBackend: false)
-        }
-        if controller.hostedDictationModelVisibility.shows(.openRouter) {
-            SettingsDivider()
-            settingsRow("Model", controlWidth: meetingControlWidth) {
-                openRouterTranscriptionModelMenu
-            }
-            SettingsDivider()
-            settingsRow("Custom model ID", controlWidth: meetingControlWidth) {
-                settingsModelTextField(
-                    currentModel: appState.config.openRouterDictationModel,
-                    placeholder: "provider/model"
-                ) { controller.selectOpenRouterDictationModel($0) }
-            }
-        }
     }
 
     @ViewBuilder
@@ -1392,11 +1356,6 @@ struct SettingsView: View {
                     onChange: { value in controller.updateConfig { $0.anthropicWorkspaceID = value } }
                 ).frame(height: rem(22))
             }
-        } else if backend == .hosted(.openRouter) {
-            SettingsDivider()
-            settingsRow("Account", controlWidth: meetingControlWidth) {
-                openRouterAccountControl(selectMeetingSummaryBackend: false)
-            }
         } else if backend == .hosted(.ollama) {
             SettingsDivider()
             settingsRow("Ollama URL", controlWidth: meetingControlWidth) {
@@ -1535,22 +1494,6 @@ struct SettingsView: View {
                 .frame(height: rem(22))
             }
             keyStatusRow(key: MeetingSummaryClient.resolvedAnthropicAPIKey(config: appState.config))
-        case .some(.openRouter):
-            SettingsDivider()
-            settingsRow("Account", controlWidth: meetingControlWidth) {
-                openRouterAccountControl(selectMeetingSummaryBackend: false)
-            }
-            SettingsDivider()
-            settingsRow("Model preset", controlWidth: meetingControlWidth) {
-                settingsControl("cleanup_openrouter_model")
-            }
-            SettingsDivider()
-            settingsRow("Custom model ID", controlWidth: meetingControlWidth) {
-                settingsModelTextField(
-                    currentModel: appState.config.postProcessorOpenRouterModel,
-                    placeholder: "provider/model"
-                ) { controller.updatePostProcessorModel($0, for: backend) }
-            }
         case .some(.ollama):
             SettingsDivider()
             settingsRow("Ollama URL", controlWidth: meetingControlWidth) {
@@ -1669,7 +1612,7 @@ struct SettingsView: View {
                 controlWidth: meetingControlWidth
             ) {
                 HStack(spacing: rem(8)) {
-                    Text(ChatDefaultSettingsCopy.label(config: appState.config, openRouterModels: appState.openRouterSummaryModels))
+                    Text(ChatDefaultSettingsCopy.label(config: appState.config))
                         .font(MuesliTheme.callout())
                         .foregroundStyle(MuesliTheme.textSecondary)
                         .lineLimit(1)
@@ -1825,21 +1768,6 @@ struct SettingsView: View {
             } else if appState.selectedMeetingSummaryBackend == .customLLM {
                 customLLMSettingsRows(model: appState.config.customLLMModel) {
                     val in controller.updateConfig { $0.customLLMModel = val }
-                }
-            } else {
-                settingsRow("Account", controlWidth: meetingControlWidth) {
-                    openRouterAccountControl()
-                }
-                SettingsDivider()
-                settingsRow("Model", controlWidth: meetingControlWidth) {
-                    openRouterFreeModelMenu
-                }
-                SettingsDivider()
-                settingsRow("Custom model ID", controlWidth: meetingControlWidth) {
-                    settingsModelTextField(
-                        currentModel: appState.config.openRouterModel,
-                        placeholder: "provider/model"
-                    ) { val in controller.updateConfig { $0.openRouterModel = val } }
                 }
             }
             if ![MeetingSummaryBackendOption.chatGPT, .claudeCode].contains(appState.selectedMeetingSummaryBackend) {
@@ -2935,120 +2863,6 @@ struct SettingsView: View {
         }
     }
 
-    @ViewBuilder
-    private func openRouterAccountControl(
-        selectMeetingSummaryBackend: Bool = true
-    ) -> some View {
-        if appState.isOpenRouterAuthenticated {
-            // Same shape as the ChatGPT account control: status, then compact actions.
-            VStack(alignment: .leading, spacing: rem(4)) {
-                HStack(spacing: MuesliTheme.spacing8) {
-                    Label { Text(appState.isOpenRouterEnvironmentManaged ? "Environment key" : "Connected") } icon: { MuesliIcon(.checkCircle, size: MuesliTheme.glyphMedium, weight: .state) }
-                    .font(MuesliTheme.captionMedium())
-                    .foregroundStyle(MuesliTheme.successText)
-                    .fixedSize(horizontal: false, vertical: true)
-                    Spacer(minLength: MuesliTheme.spacing8)
-                    MuesliTextButton("Manage key") { controller.manageOpenRouterKey() }
-                        .help("Manage this key at OpenRouter")
-                    if appState.hasStoredOpenRouterCredential {
-                        MuesliTextButton(appState.isOpenRouterEnvironmentManaged ? "Forget local" : "Disconnect") {
-                            openRouterSignInError = controller.signOutOpenRouter()
-                        }
-                        .padding(.trailing, rem(-6))
-                        .help("Remove the app's local copy of this OpenRouter key")
-                    } else {
-                        Text("Managed externally")
-                            .font(MuesliTheme.caption())
-                            .foregroundStyle(MuesliTheme.textSecondary)
-                            .fixedSize()
-                    }
-                }
-                .frame(minHeight: rem(28))
-
-                if let openRouterSignInError {
-                    SettingsNote(openRouterSignInError, tone: .error)
-                }
-            }
-        } else if isSigningInOpenRouter {
-            HStack(spacing: rem(6)) {
-                ProgressView()
-                    .controlSize(MuesliTheme.controlSize(.small))
-                Text("Connecting...")
-                    .font(MuesliTheme.captionMedium())
-                    .foregroundStyle(MuesliTheme.textSecondary)
-            }
-            .frame(maxWidth: .infinity)
-            .frame(height: rem(26))
-        } else {
-            VStack(alignment: .leading, spacing: rem(5)) {
-                Button {
-                    isSigningInOpenRouter = true
-                    openRouterSignInError = nil
-                    Task {
-                        let error = await controller.signInWithOpenRouter(
-                            selectMeetingSummaryBackend: selectMeetingSummaryBackend
-                        )
-                        isSigningInOpenRouter = false
-                        openRouterSignInError = error
-                        if error == nil, appState.dictationProvider == .openRouter {
-                            loadOpenRouterTranscriptionModelsIfNeeded()
-                        }
-                    }
-                } label: {
-                    HStack(spacing: rem(5)) {
-                        MuesliIcon(.shareNetwork, size: MuesliTheme.glyphSmall)
-                        Text("Connect OpenRouter")
-                            .font(MuesliTheme.captionMedium())
-                            .lineLimit(1)
-                    }
-                    .frame(maxWidth: .infinity)
-                    .padding(.horizontal, rem(10))
-                    .frame(height: rem(26))
-                }
-                .buttonStyle(.muesli(.primary))
-
-                Button(isEnteringOpenRouterAPIKey ? "Cancel manual key" : "Enter API key manually") {
-                    isEnteringOpenRouterAPIKey.toggle()
-                    manualOpenRouterAPIKey = ""
-                    openRouterSignInError = nil
-                }
-                .buttonStyle(.link)
-                .font(MuesliTheme.caption())
-
-                if isEnteringOpenRouterAPIKey {
-                    HStack(spacing: rem(6)) {
-                        PastableSecureField(
-                            text: manualOpenRouterAPIKey,
-                            placeholder: "sk-or-...",
-                            onChange: { manualOpenRouterAPIKey = $0 }
-                        )
-                        .frame(height: rem(22))
-
-                        Button("Save") {
-                            openRouterSignInError = controller.storeManualOpenRouterAPIKey(
-                                manualOpenRouterAPIKey,
-                                selectMeetingSummaryBackend: selectMeetingSummaryBackend
-                            )
-                            if openRouterSignInError == nil {
-                                manualOpenRouterAPIKey = ""
-                                isEnteringOpenRouterAPIKey = false
-                                if appState.dictationProvider == .openRouter {
-                                    loadOpenRouterTranscriptionModelsIfNeeded()
-                                }
-                            }
-                        }
-                        .disabled(manualOpenRouterAPIKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-                    }
-                }
-
-                if let openRouterSignInError {
-                    SettingsNote(openRouterSignInError, tone: .error)
-                }
-            }
-        }
-    }
-
-
     private var maraudersMapControl: some View {
         HStack(spacing: MuesliTheme.spacing8) {
             settingsControl("marauders_audio")
@@ -3932,73 +3746,6 @@ struct SettingsView: View {
             onBeginEditing: onBeginEditing,
             onChange: onChange
         )
-    }
-
-    @ViewBuilder
-    private var openRouterFreeModelMenu: some View {
-        if appState.openRouterSummaryCatalogState == .loading,
-           appState.openRouterSummaryModels.isEmpty {
-            HStack(spacing: rem(8)) {
-                ProgressView()
-                    .controlSize(MuesliTheme.controlSize(.small))
-                Text("Loading models")
-                    .font(MuesliTheme.captionMedium())
-                    .foregroundStyle(MuesliTheme.textSecondary)
-            }
-            .frame(maxWidth: .infinity, alignment: .trailing)
-        } else if !appState.openRouterSummaryModels.isEmpty {
-            HStack(spacing: rem(8)) {
-                settingsControl("summary_openrouter_model")
-                .frame(height: rem(24))
-                if case .failed = appState.openRouterSummaryCatalogState {
-                    Button("Retry") {
-                        controller.loadOpenRouterModels(.text, force: true)
-                    }
-                    .font(MuesliTheme.captionMedium())
-                }
-            }
-        } else {
-            HStack(spacing: rem(8)) {
-                if case .failed(let message) = appState.openRouterSummaryCatalogState {
-                    Text(message)
-                        .font(MuesliTheme.captionMedium())
-                        .foregroundStyle(MuesliTheme.destructiveText)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                Button(appState.openRouterSummaryCatalogState == .idle ? "Load" : "Retry") {
-                    controller.loadOpenRouterModels(.text, force: true)
-                }
-                .font(MuesliTheme.captionMedium())
-            }
-            .frame(maxWidth: .infinity, alignment: .trailing)
-        }
-    }
-
-    private func loadOpenRouterFreeModelsIfNeeded() {
-        controller.loadOpenRouterModels(.text)
-    }
-
-    @ViewBuilder
-    private var openRouterTranscriptionModelMenu: some View {
-        let presets = appState.openRouterTranscriptionModels
-        HStack(spacing: rem(8)) {
-            if appState.openRouterTranscriptionCatalogState == .loading, presets.isEmpty {
-                ProgressView().controlSize(MuesliTheme.controlSize(.small))
-            }
-            settingsControl("openrouter_dictation_model")
-            .frame(height: rem(24))
-
-            if case .failed = appState.openRouterTranscriptionCatalogState {
-                Button("Retry") {
-                    controller.loadOpenRouterModels(.transcription, force: true)
-                }
-                .font(MuesliTheme.captionMedium())
-            }
-        }
-    }
-
-    private func loadOpenRouterTranscriptionModelsIfNeeded() {
-        controller.loadOpenRouterModels(.transcription)
     }
 
     @ViewBuilder

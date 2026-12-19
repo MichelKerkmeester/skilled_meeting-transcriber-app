@@ -1,10 +1,10 @@
 ---
-title: "MUE-124 -- Dictionary screen"
-description: "This scenario checks Dictionary screen for MUE-124: adding two words in the new word row, editing a cell in place, then sorting by a column header, searching and filtering the table"
+title: "MUE-122 -- Dictionary screen"
+description: "This scenario checks Dictionary screen for MUE-122: adding two words in the new word row, editing a cell in place, then sorting by a column header, searching and filtering the table"
 version: 1.0.0.0
 ---
 
-# MUE-124 -- Dictionary screen
+# MUE-122 -- Dictionary screen
 
 ---
 
@@ -23,7 +23,7 @@ Preconditions:
 - No word in the dictionary is spelled `vel more` and no word is spelled `Kestrelite`.
 - The **Dictionary suggestions** switch on the **Dictionary** page is off.
 
-- Feature ID: MUE-124
+- Feature ID: MUE-122
 - Feature Name: Dictionary screen
 - Scenario Objective: Two words added in the new word row of the **Dictionary** table can be edited in their cells, tagged, sorted by a column header, searched and filtered while the count label follows each change.
 - Exact Prompt: `I want to sort and filter my dictionary so I can find one word quickly.`
@@ -86,6 +86,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Dictionary
-- Playbook ID: MUE-124
+- Playbook ID: MUE-122
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `dictionary/dictionary-screen.md`

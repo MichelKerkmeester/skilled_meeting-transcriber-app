@@ -1,10 +1,10 @@
 ---
-title: "MUE-138 -- Cleanup thinking level"
-description: "This scenario checks Cleanup thinking level for MUE-138: the Thinking row offers the levels of the chosen OpenAI cleanup model and keeps the chosen level."
+title: "MUE-136 -- Cleanup thinking level"
+description: "This scenario checks Cleanup thinking level for MUE-136: the Thinking row offers the levels of the chosen OpenAI cleanup model and keeps the chosen level."
 version: 1.0.0.0
 ---
 
-# MUE-138 -- Cleanup thinking level
+# MUE-136 -- Cleanup thinking level
 
 ---
 
@@ -28,7 +28,7 @@ Preconditions:
 - The words you dictate come from the fixture script.
 - You know your dictation shortcut. The **Dictation** section of **Shortcuts** shows **Hold to record, release to transcribe**.
 
-- Feature ID: MUE-138
+- Feature ID: MUE-136
 - Feature Name: Cleanup thinking level
 - Scenario Objective: The **Thinking** row shows the levels of the selected OpenAI model, keeps **High** across a model switch and cleanup still returns a cleaned reply.
 - Exact Prompt: `I want to raise the thinking level for my cleanup model and still get clean text.`
@@ -87,6 +87,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Transcript cleanup
-- Playbook ID: MUE-138
+- Playbook ID: MUE-136
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `transcript-cleanup/cleanup-thinking.md`

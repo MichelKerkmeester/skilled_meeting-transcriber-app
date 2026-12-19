@@ -1,10 +1,10 @@
 ---
-title: "MUE-057 -- Recording file format"
-description: "This scenario checks Recording file format for MUE-057: the Recording format choice decides whether the saved meeting audio ends in .wav or .m4a, and the default WAV keeps two channels."
+title: "MUE-056 -- Recording file format"
+description: "This scenario checks Recording file format for MUE-056: the Recording format choice decides whether the saved meeting audio ends in .wav or .m4a, and the default WAV keeps two channels."
 version: 1.0.0.0
 ---
 
-# MUE-057 -- Recording file format
+# MUE-056 -- Recording file format
 
 ---
 
@@ -24,7 +24,7 @@ Preconditions:
 - **Microphone** and **System Audio** are granted in the **Permissions** section of Settings.
 - No meeting is recording.
 
-- Feature ID: MUE-057
+- Feature ID: MUE-056
 - Feature Name: Recording file format
 - Scenario Objective: With the default format WAV, the next saved meeting recording is a two-channel .wav file that Finder shows selected after **Show recording in Finder**.
 - Exact Prompt: `I want to choose the file type of my meeting recordings and then confirm the saved file matches.`
@@ -87,6 +87,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Meeting recording
-- Playbook ID: MUE-057
+- Playbook ID: MUE-056
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `meeting-recording/recording-format.md`

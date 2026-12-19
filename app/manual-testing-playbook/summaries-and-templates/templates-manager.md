@@ -1,10 +1,10 @@
 ---
-title: "MUE-105 -- Templates manager"
-description: "This scenario checks Templates manager for MUE-105: the Auto and starter notes read, a custom template gets its output layout from headings and chips, is previewed against an invented fixture, duplicated, reordered, set as default and deleted."
+title: "MUE-103 -- Templates manager"
+description: "This scenario checks Templates manager for MUE-103: the Auto and starter notes read, a custom template gets its output layout from headings and chips, is previewed against an invented fixture, duplicated, reordered, set as default and deleted."
 version: 1.0.0.0
 ---
 
-# MUE-105 -- Templates manager
+# MUE-103 -- Templates manager
 
 ---
 
@@ -23,7 +23,7 @@ Preconditions:
 - No custom template is named `Orchard recap` or `Orchard recap Copy`.
 - The default template is noted before step 12 so it can be restored.
 
-- Feature ID: MUE-105
+- Feature ID: MUE-103
 - Feature Name: Templates manager
 - Scenario Objective: The page lists custom templates first and explains Auto and the starters. A new custom template builds its output layout from level-two and level-three headings, takes placeholders at the cursor, previews deterministically, duplicates with a unique name, moves within the custom list, becomes the default and disappears again on delete.
 - Exact Prompt: `I want to make my own structured meeting template on a Templates page and manage it there.`
@@ -100,6 +100,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Summaries and templates
-- Playbook ID: MUE-105
+- Playbook ID: MUE-103
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `summaries-and-templates/templates-manager.md`

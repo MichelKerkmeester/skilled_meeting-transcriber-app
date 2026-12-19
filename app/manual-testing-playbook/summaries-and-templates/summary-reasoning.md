@@ -1,10 +1,10 @@
 ---
-title: "MUE-100 -- Summary thinking level"
-description: "This scenario checks Summary thinking level for MUE-100: the chosen thinking level shows in Settings and again in the chat model menu."
+title: "MUE-098 -- Summary thinking level"
+description: "This scenario checks Summary thinking level for MUE-098: the chosen thinking level shows in Settings and again in the chat model menu."
 version: 1.0.0.0
 ---
 
-# MUE-100 -- Summary thinking level
+# MUE-098 -- Summary thinking level
 
 ---
 
@@ -24,7 +24,7 @@ Preconditions:
 - The **Model** row in **Meeting summaries** reads **GPT-6.1 Sol (default)**.
 - The level at the right of the **Thinking** row is noted before step 3.
 
-- Feature ID: MUE-100
+- Feature ID: MUE-098
 - Feature Name: Summary thinking level
 - Scenario Objective: A level moved on the **Thinking** row shows at once, appears with the same name in the meeting chat model menu and is still there after returning from Chat.
 - Exact Prompt: `I want to raise how much the summary model thinks about my meeting notes and see the same level in chat.`
@@ -84,6 +84,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Summaries and templates
-- Playbook ID: MUE-100
+- Playbook ID: MUE-098
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `summaries-and-templates/summary-reasoning.md`

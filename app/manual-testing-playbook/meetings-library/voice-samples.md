@@ -1,10 +1,10 @@
 ---
-title: "MUE-239 -- Voice samples of a person"
-description: "This scenario checks Voice samples of a person for MUE-239: a name confirmed on a speaker label becomes one stored sample, which opens with its meeting, plays its part of the kept recording and goes when the delete is confirmed."
+title: "MUE-237 -- Voice samples of a person"
+description: "This scenario checks Voice samples of a person for MUE-237: a name confirmed on a speaker label becomes one stored sample, which opens with its meeting, plays its part of the kept recording and goes when the delete is confirmed."
 version: 1.0.0.0
 ---
 
-# MUE-239 -- Voice samples of a person
+# MUE-237 -- Voice samples of a person
 
 ---
 
@@ -25,7 +25,7 @@ Preconditions:
 - A meeting transcription model is downloaded and selected in Settings.
 - `Captain Teasel` and `Doctor Bramble` hold no stored sample. The **Voices** list on the **People** page has no row for either name.
 
-- Feature ID: MUE-239
+- Feature ID: MUE-237
 - Feature Name: Voice samples of a person
 - Scenario Objective: A confirmed name stores one sample that opens with its meeting, plays its part of the kept recording and goes when **Delete sample** is confirmed.
 - Exact Prompt: `I want to hear the voice my Mac kept for a person and remove that sample when I no longer need it.`
@@ -93,6 +93,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Meetings library
-- Playbook ID: MUE-239
+- Playbook ID: MUE-237
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `meetings-library/voice-samples.md`

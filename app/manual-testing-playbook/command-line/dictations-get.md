@@ -1,10 +1,10 @@
 ---
-title: "MUE-192 -- Get a dictation"
-description: "This scenario checks Get a dictation for MUE-192: the command returns one dictation with its stored text, and an unknown id fails cleanly"
+title: "MUE-190 -- Get a dictation"
+description: "This scenario checks Get a dictation for MUE-190: the command returns one dictation with its stored text, and an unknown id fails cleanly"
 version: 1.0.0.0
 ---
 
-# MUE-192 -- Get a dictation
+# MUE-190 -- Get a dictation
 
 ---
 
@@ -24,7 +24,7 @@ Preconditions:
 - A dictation shortcut is set in the **Dictation** section of **Shortcuts** and a short sentence transcribes when you speak into it.
 - The muesli-cli tool you run comes from the same install as the app you are testing.
 
-- Feature ID: MUE-192
+- Feature ID: MUE-190
 - Feature Name: Get a dictation
 - Scenario Objective: The newest dictation comes back with its stored text and its list fields, and an unknown id returns a not-found error.
 - Exact Prompt: `I want to read the full text of one of my dictations by its id.`
@@ -81,6 +81,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Command line
-- Playbook ID: MUE-192
+- Playbook ID: MUE-190
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `command-line/dictations-get.md`

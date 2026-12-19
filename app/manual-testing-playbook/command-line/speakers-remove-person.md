@@ -1,10 +1,10 @@
 ---
-title: "MUE-264 -- Remove an unused person"
-description: "This scenario checks Remove an unused person for MUE-264 on a copy of a scratch library: a dry run predicts the removal and leaves the copy byte for byte, a person still in a meeting's people is refused with the kind and the meeting, and the real run removes the unused person"
+title: "MUE-262 -- Remove an unused person"
+description: "This scenario checks Remove an unused person for MUE-262 on a copy of a scratch library: a dry run predicts the removal and leaves the copy byte for byte, a person still in a meeting's people is refused with the kind and the meeting, and the real run removes the unused person"
 version: 1.0.0.0
 ---
 
-# MUE-264 -- Remove an unused person
+# MUE-262 -- Remove an unused person
 
 ---
 
@@ -28,7 +28,7 @@ Preconditions:
 - `muesli-cli speakers --help` lists `remove-person`, so the installed tool has the command.
 - The real removal runs only after the dry run printed what this scenario expects.
 
-- Feature ID: MUE-264
+- Feature ID: MUE-262
 - Feature Name: Remove an unused person
 - Scenario Objective: The dry run predicts removing `Ada Synthetic` with one typed-name identifier and leaves the copy byte for byte, `Captain Teasel` is refused with `meetingPeople` and the meeting id and nothing is written, and the real run removes `Ada Synthetic`, after which the name finds nobody.
 - Exact Prompt: `I want to delete a person that is left over in my library from the command line.`
@@ -97,6 +97,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Command line
-- Playbook ID: MUE-264
+- Playbook ID: MUE-262
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `command-line/speakers-remove-person.md`

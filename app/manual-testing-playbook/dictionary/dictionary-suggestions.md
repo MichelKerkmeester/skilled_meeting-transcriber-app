@@ -1,10 +1,10 @@
 ---
-title: "MUE-129 -- Word suggestions from corrections"
-description: "This scenario checks Word suggestions from corrections for MUE-129: a word fixed right after a dictation is offered on a small card and then stored as the newest dictionary entry."
+title: "MUE-127 -- Word suggestions from corrections"
+description: "This scenario checks Word suggestions from corrections for MUE-127: a word fixed right after a dictation is offered on a small card and then stored as the newest dictionary entry."
 version: 1.0.0.0
 ---
 
-# MUE-129 -- Word suggestions from corrections
+# MUE-127 -- Word suggestions from corrections
 
 ---
 
@@ -26,7 +26,7 @@ Preconditions:
 - No search text and no filter is active on the **Dictionary** page.
 - No dictionary word is spelled `Velmoor`.
 
-- Feature ID: MUE-129
+- Feature ID: MUE-127
 - Feature Name: Word suggestions from corrections
 - Scenario Objective: A correction made after one dictation shows on the card and in the **Suggestions** section, and **Add** stores it as the newest word.
 - Exact Prompt: `I want muesli to notice the word I keep fixing after a dictation and add it to my dictionary in one click.`
@@ -85,6 +85,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Dictionary
-- Playbook ID: MUE-129
+- Playbook ID: MUE-127
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `dictionary/dictionary-suggestions.md`

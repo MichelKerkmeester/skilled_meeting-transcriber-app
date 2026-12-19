@@ -1,10 +1,10 @@
 ---
-title: "MUE-231 -- Automatic speaker naming"
-description: "This scenario checks Automatic speaker naming for MUE-231: a second import of the same audio file carries the name of the person whose voice the first import taught."
+title: "MUE-229 -- Automatic speaker naming"
+description: "This scenario checks Automatic speaker naming for MUE-229: a second import of the same audio file carries the name of the person whose voice the first import taught."
 version: 1.0.0.0
 ---
 
-# MUE-231 -- Automatic speaker naming
+# MUE-229 -- Automatic speaker naming
 
 ---
 
@@ -26,7 +26,7 @@ Preconditions:
 - The person `Captain Teasel` holds no stored voice yet.
 - No meeting is recording and no import is running.
 
-- Feature ID: MUE-231
+- Feature ID: MUE-229
 - Feature Name: Automatic speaker naming
 - Scenario Objective: The second import of the same audio file carries `Captain Teasel` on the label of the voice that the first import taught.
 - Exact Prompt: `I want muesli to put a person's name on the speaker label when it hears that voice again.`
@@ -95,6 +95,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Meeting recording
-- Playbook ID: MUE-231
+- Playbook ID: MUE-229
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `meeting-recording/automatic-speaker-naming.md`

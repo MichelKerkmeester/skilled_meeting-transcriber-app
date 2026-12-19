@@ -1,10 +1,10 @@
 ---
-title: "MUE-142 -- Search results view"
-description: "This scenario checks Search results view for MUE-142: the dictation and meeting matches behind its two tabs answer to one search word, though no control in this build opens the view."
+title: "MUE-140 -- Search results view"
+description: "This scenario checks Search results view for MUE-140: the dictation and meeting matches behind its two tabs answer to one search word, though no control in this build opens the view."
 version: 1.0.0.0
 ---
 
-# MUE-142 -- Search results view
+# MUE-140 -- Search results view
 
 ---
 
@@ -24,7 +24,7 @@ Preconditions:
 - A dictation exists that holds the word `Kestrelite`: record the fixture words by voice through the app.
 - The fixture recording exists in the library and its meeting shows **Completed**.
 
-- Feature ID: MUE-142
+- Feature ID: MUE-140
 - Feature Name: Search results view
 - Scenario Objective: A dictation match and a meeting match for one search word are both visible and both open their record.
 - Exact Prompt: `I want to search my dictations and my meetings for one word and open what I find.`
@@ -83,6 +83,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Search and insights
-- Playbook ID: MUE-142
+- Playbook ID: MUE-140
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `search-and-insights/search-results.md`

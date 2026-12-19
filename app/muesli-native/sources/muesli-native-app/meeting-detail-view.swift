@@ -360,9 +360,6 @@ struct MeetingDetailView: View {
                     meeting: meeting), meeting: meeting)
                 .onAppear {
                     threadContext = controller.meetingThreadContext(for: meeting.id)
-                    if controller.canUseSummaryProvider(.openRouter) {
-                        controller.loadOpenRouterModels(.text)
-                    }
                 }
                 .onChange(of: meeting.id) { _, _ in
                     searchHighlight = nil
@@ -2752,15 +2749,10 @@ extension MeetingDetailView {
             })
         }
         let providers = MeetingSummaryBackendOption.all.filter { controller.canUseSummaryProvider($0) }.map { provider in
-            var models = provider.summaryModels(config: appState.config, openRouterModels: appState.openRouterSummaryModels).map { model in
+            var models = provider.summaryModels(config: appState.config).map { model in
                 MuesliAction(id: "summary-\(provider.backend)-\(model.id)", title: model.label, symbol: "cpu") {
                     beginSummary(for: meeting, summaryConfig: provider.summaryConfiguration(from: appState.config, model: model.id))
                 }
-            }
-            if provider == .openRouter, case .failed = appState.openRouterSummaryCatalogState {
-                models.append(MuesliAction(id: "summary-openrouter-retry", title: "Retry loading models", symbol: "arrow.clockwise") {
-                    controller.loadOpenRouterModels(.text, force: true)
-                })
             }
             return MuesliAction(id: "summary-provider-\(provider.backend)", title: provider.label, symbol: "server.rack",
                                 isEnabled: !models.isEmpty,

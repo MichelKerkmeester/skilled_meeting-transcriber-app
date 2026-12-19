@@ -1,10 +1,10 @@
 ---
-title: "MUE-121 -- Chat sessions"
-description: "This scenario checks Chat sessions for MUE-121: a chat is listed in the chat window's sidebar, renamed, reopened with its question and answer and then deleted."
+title: "MUE-119 -- Chat sessions"
+description: "This scenario checks Chat sessions for MUE-119: a chat is listed in the chat window's sidebar, renamed, reopened with its question and answer and then deleted."
 version: 1.0.0.0
 ---
 
-# MUE-121 -- Chat sessions
+# MUE-119 -- Chat sessions
 
 ---
 
@@ -24,7 +24,7 @@ Preconditions:
 - The fixture recording of the fixture script is in the library.
 - No chat is named `Lantern check-in`.
 
-- Feature ID: MUE-121
+- Feature ID: MUE-119
 - Feature Name: Chat sessions
 - Scenario Objective: A chat is listed, renamed to `Lantern check-in`, reopened with its question and answer and removed from the list.
 - Exact Prompt: `I want to find an old chat again, give it a better name and remove one I no longer need.`
@@ -85,6 +85,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Meeting chat
-- Playbook ID: MUE-121
+- Playbook ID: MUE-119
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `meeting-chat/chat-sessions.md`

@@ -1,10 +1,10 @@
 ---
-title: "MUE-119 -- Export a chat answer"
-description: "This scenario checks Export a chat answer for MUE-119: the clipboard holds the answer alone and the saved Markdown file adds the question, the provider, the model and the numbered sources."
+title: "MUE-117 -- Export a chat answer"
+description: "This scenario checks Export a chat answer for MUE-117: the clipboard holds the answer alone and the saved Markdown file adds the question, the provider, the model and the numbered sources."
 version: 1.0.0.0
 ---
 
-# MUE-119 -- Export a chat answer
+# MUE-117 -- Export a chat answer
 
 ---
 
@@ -24,7 +24,7 @@ Preconditions:
 - The fixture recording of the fixture script is in the library.
 - TextEdit is closed, so the paste lands in a new document.
 
-- Feature ID: MUE-119
+- Feature ID: MUE-117
 - Feature Name: Export a chat answer
 - Scenario Objective: The clipboard keeps the answer alone and the exported Markdown file keeps the question, the provider, the model and the numbered sources.
 - Exact Prompt: `I want to copy one answer and also save it as a file with its sources.`
@@ -84,6 +84,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Meeting chat
-- Playbook ID: MUE-119
+- Playbook ID: MUE-117
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `meeting-chat/chat-export.md`

@@ -1,10 +1,10 @@
 ---
-title: "MUE-081 -- Meeting list filters"
-description: "This scenario checks Meeting list filters for MUE-081: the order menu reverses the meeting list and the date menu narrows it to a shorter range."
+title: "MUE-080 -- Meeting list filters"
+description: "This scenario checks Meeting list filters for MUE-080: the order menu reverses the meeting list and the date menu narrows it to a shorter range."
 version: 1.0.0.0
 ---
 
-# MUE-081 -- Meeting list filters
+# MUE-080 -- Meeting list filters
 
 ---
 
@@ -23,7 +23,7 @@ Preconditions:
 - The library holds at least two meetings, including the fixture recording with the title `Lantern Orchard check-in`. Record the fixture script through the app if that recording is not there yet and set that title on the meeting.
 - At least one meeting in the library started more than a day ago, so **Date range** offers a range besides **All time**.
 
-- Feature ID: MUE-081
+- Feature ID: MUE-080
 - Feature Name: Meeting list filters
 - Scenario Objective: **Oldest first** reverses the row order and **Last 2 days** then shows as the chosen range while the rows older than two days leave the list.
 - Exact Prompt: `I want to sort my meeting list the other way round and then narrow it to a shorter time range.`
@@ -92,6 +92,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Meetings library
-- Playbook ID: MUE-081
+- Playbook ID: MUE-080
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `meetings-library/meeting-filters.md`

@@ -948,7 +948,7 @@ final class MeetingChatCoordinator {
                 }
                 attachments = try await worker.inheritedDocuments(attachments, turn: turn)
                 let documentTools = ChatDocumentTools(files: attachments.documents,
-                    supportsVision: [.chatGPT, .openAI, .openRouter, .anthropic].contains(MeetingSummaryBackendOption.resolved(config.meetingSummaryBackend)),
+                    supportsVision: [.chatGPT, .openAI, .anthropic].contains(MeetingSummaryBackendOption.resolved(config.meetingSummaryBackend)),
                     maximumTextBytes: min(256_000, max(256, budget.maximumInputTokens * 3 / 4)))
                 let (evidence, history) = try await worker.evidence(for: turn)
                 let savedSummary = try await worker.rollingSummary(for: turn)

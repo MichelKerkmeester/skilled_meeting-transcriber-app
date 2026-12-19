@@ -1,10 +1,10 @@
 ---
-title: "MUE-190 -- Update meeting notes"
-description: "This scenario checks Update meeting notes for MUE-190: the command replaces the notes of one meeting and the app shows the new body"
+title: "MUE-188 -- Update meeting notes"
+description: "This scenario checks Update meeting notes for MUE-188: the command replaces the notes of one meeting and the app shows the new body"
 version: 1.0.0.0
 ---
 
-# MUE-190 -- Update meeting notes
+# MUE-188 -- Update meeting notes
 
 ---
 
@@ -24,7 +24,7 @@ Preconditions:
 - The muesli-cli tool you run comes from the same install as the app you are testing.
 - No file named `lantern-notes.md` is on the Desktop.
 
-- Feature ID: MUE-190
+- Feature ID: MUE-188
 - Feature Name: Update meeting notes
 - Scenario Objective: The notes body passed on the command line shows in the app and in the command output, while the transcript and the manual notes stay as they were.
 - Exact Prompt: `I want to replace the notes of one meeting from a text file and then see the new notes in the app.`
@@ -84,6 +84,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Command line
-- Playbook ID: MUE-190
+- Playbook ID: MUE-188
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `command-line/meetings-update-notes.md`

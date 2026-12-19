@@ -1,10 +1,10 @@
 ---
-title: "MUE-152 -- Recap to-dos"
-description: "This scenario checks Recap to-dos for MUE-152: the follow-ups a saved recap turns into to-dos, the reminder menu and the delete prompt"
+title: "MUE-150 -- Recap to-dos"
+description: "This scenario checks Recap to-dos for MUE-150: the follow-ups a saved recap turns into to-dos, the reminder menu and the delete prompt"
 version: 1.0.0.0
 ---
 
-# MUE-152 -- Recap to-dos
+# MUE-150 -- Recap to-dos
 
 ---
 
@@ -22,7 +22,7 @@ Preconditions:
 - Muesli is installed and open.
 - A saved recap for today exists with at least one item under **Possible follow-ups**. The **Recap** scenario creates one.
 
-- Feature ID: MUE-152
+- Feature ID: MUE-150
 - Feature Name: Recap to-dos
 - Scenario Objective: A recap follow-up becomes a to-do whose bell menu sets and clears a reminder, whose trash button asks before it deletes and whose circle completes it.
 - Exact Prompt: `I want to set a reminder on the follow-up from my recap and then clear it again.`
@@ -88,6 +88,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Screen memory
-- Playbook ID: MUE-152
+- Playbook ID: MUE-150
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `screen-memory/time-turner-todos.md`

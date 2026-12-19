@@ -20,7 +20,7 @@ Needs: recording, network-backend, api-key, model-download, permission
 
 Preconditions:
 - Muesli is installed and open.
-- The **Provider** row in the **Dictations** pane of **Settings** is set to **OpenRouter** with a connected paid key and a transcription model chosen.
+- The **Provider** row in the **Dictations** pane of **Settings** is set to **OpenAI** with a saved API key and a transcription model chosen.
 - A local model listed in the **Fallback model** menu is downloaded and selected there.
 - Microphone and Accessibility are granted to muesli in System Settings.
 - The **Privacy** switch on the **Meetings** page is off.
@@ -43,7 +43,7 @@ Preconditions:
 
 ### Expected Signals
 
-- Step 2: the model row is titled **Fallback model** and its description reads **Used automatically if OpenRouter transcription fails.**
+- Step 2: the model row is titled **Fallback model** and its description reads **Used automatically if OpenAI transcription fails.**
 - Step 4: no text is typed into TextEdit while you speak.
 - Step 5: the words you read appear in TextEdit within a few seconds and no **Dictation failed. Your recording is saved.** alert shows.
 - Step 7: a new row sits under **Today** with the words you read.
@@ -68,7 +68,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 3. TEST EXECUTION
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
-- Skip: record `SKIP` when a precondition is missing and name that blocker, for example no OpenRouter key is held.
+- Skip: record `SKIP` when a precondition is missing and name that blocker, for example no OpenAI API key is held.
 - Undo: select the test dictation in **Dictations**, press Control-X and confirm **Delete** and close the TextEdit document without saving. If you changed the **Fallback model** for the setup, choose your earlier local model again. If you switched **Provider**, set it back to its earlier value.
 
 ---

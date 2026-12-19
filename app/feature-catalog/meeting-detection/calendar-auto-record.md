@@ -36,8 +36,8 @@ While a recording runs, `markLateAutoRecordEventsHandled` adds the events from `
 | File | Layer | Role |
 |---|---|---|
 | `muesli-native/sources/muesli-native-app/scheduled-meeting-notification-policy.swift` | Shared | line 105: lateAutoRecordEvents lists the late events a running recording marks as handled |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 5009: markLateAutoRecordEventsHandled marks the late events as handled while a recording runs |
-| `muesli-native/sources/muesli-native-app/models.swift` | Shared | line 2322: autoRecordMeetings stores the switch |
+| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 4809: markLateAutoRecordEventsHandled marks the late events as handled while a recording runs |
+| `muesli-native/sources/muesli-native-app/models.swift` | Shared | line 2171: autoRecordMeetings stores the switch |
 | `muesli-native/sources/muesli-native-app/muesli-settings-definitions.swift` | Shared | Declares the `auto_record_meetings` toggle labelled "Auto-record calendar meetings" |
 | `muesli-native/sources/muesli-native-app/settings-view.swift` | Handler | Renders the "Recording" section with the "Auto-record calendar meetings" row |
 

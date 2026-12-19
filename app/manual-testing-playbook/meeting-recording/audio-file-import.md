@@ -1,10 +1,10 @@
 ---
-title: "MUE-051 -- Import an audio file"
-description: "This scenario checks Import an audio file for MUE-051: an audio file chosen from the meeting browser becomes a meeting with a transcript and a saved recording, and the dictionary spelling is applied to the transcript."
+title: "MUE-050 -- Import an audio file"
+description: "This scenario checks Import an audio file for MUE-050: an audio file chosen from the meeting browser becomes a meeting with a transcript and a saved recording, and the dictionary spelling is applied to the transcript."
 version: 1.0.0.0
 ---
 
-# MUE-051 -- Import an audio file
+# MUE-050 -- Import an audio file
 
 ---
 
@@ -25,7 +25,7 @@ Preconditions:
 - No meeting is recording and no model download is running.
 - The Dictionary has no entry for `vel more` and no entry that replaces `Velmoor`.
 
-- Feature ID: MUE-051
+- Feature ID: MUE-050
 - Feature Name: Import an audio file
 - Scenario Objective: An imported audio file becomes a meeting whose transcript uses the dictionary spelling of the fixture product.
 - Exact Prompt: `I want to import an audio recording and have my dictionary spelling applied to its transcript.`
@@ -87,6 +87,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Meeting recording
-- Playbook ID: MUE-051
+- Playbook ID: MUE-050
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `meeting-recording/audio-file-import.md`

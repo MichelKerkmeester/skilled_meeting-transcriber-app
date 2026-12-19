@@ -132,7 +132,7 @@ chats keep their meeting tools; selecting All saved meetings is distinct from st
 
 Meeting chat uses a bounded inference → retrieval → inference loop. The model chooses retrieval for archive or folder requests, starting with no passages.
 Explicitly attached meetings supply transcript and summary context when the question has no lexical matches; standalone Markdown headings are excluded.
-Follow-ups with usable history start without fresh retrieval. ChatGPT, OpenAI, and OpenRouter OpenAI GPT/o-series models use native Responses function calling
+Follow-ups with usable history start without fresh retrieval. ChatGPT and OpenAI use native Responses function calling
 (up to twelve calls). Ollama, LM Studio and OpenAI-compatible custom endpoints use native HTTP tool calling after capability detection. Other transports retain
 the compatibility protocol. Available retrieval operations:
 
@@ -167,7 +167,7 @@ pending-attempt checks protect saves. Source edits, soft or hard deletion, parti
 call revalidates source dependencies before and after inference. Failed compaction preserves existing history and reports a recoverable error instead of
 silently omitting it.
 
-Budgeting uses selected OpenRouter catalog context sizes and verified direct-model presets where available, with conservative operational defaults for unknown
+Budgeting uses verified direct-model presets where available, with conservative operational defaults for unknown
 models (64K for native transports, 32K other cloud transports, 8K local or custom). These defaults are not claims about advertised model capacity. Input uses
 the selected model context minus output and reasoning reservation and any provider-specific input ceiling. Recent history remains bounded at 8K and rolling
 memory at 2K; history-compaction batches remain bounded separately at 32K. Token estimates use ASCII bytes/3 plus non-ASCII UTF-8 bytes and envelope overhead,
@@ -178,10 +178,10 @@ as portable memory.
 The persistent "Partial recap" footer is removed. Source disclosures remain; coverage limitations belong in the answer only when material to the question, such
 as unfinished reads or incomplete requested comparisons.
 
-Provider capability selects the transport each turn. ChatGPT OAuth, OpenAI, and OpenRouter OpenAI GPT/o-series models register strict native function schemas in
+Provider capability selects the transport each turn. ChatGPT OAuth and OpenAI register strict native function schemas in
 Responses `tools`, consume function-call events, and send results through `function_call_output`. Final answers use a native strict JSON response schema for
 status and Markdown; tool requests are never parsed from answer prose on this path. Ollama, LM Studio and OpenAI-compatible custom endpoints register native
-function tools when the selected endpoint or model advertises support or passes a synthetic API probe. Anthropic, Claude Code, other OpenRouter models, custom
+function tools when the selected endpoint or model advertises support or passes a synthetic API probe. Anthropic, Claude Code, custom
 Anthropic-format endpoints and local models without native capability retain the JSON compatibility loop. There is no silent downgrade after a native-provider
 error. See the [official Responses function-calling guide](https://developers.openai.com/api/docs/guides/function-calling). ChatGPT reuses `ChatGPTAuthManager`,
 `ChatGPTResponsesClient`, and a stable session UUID. No new credential store, shell, arbitrary file reader, or web tool is required to answer questions over the

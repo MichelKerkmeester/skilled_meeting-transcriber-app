@@ -1291,14 +1291,6 @@ struct SummaryModelPreset {
         SummaryModelPreset(id: "gpt-6-luna", label: "GPT-6 Luna"),
     ]
 
-    static let openRouterModels: [SummaryModelPreset] = [
-        SummaryModelPreset(id: "openrouter/free", label: "OpenRouter Free (default)"),
-        SummaryModelPreset(id: "stepfun/step-3.5-flash:free", label: "Step 3.5 Flash (256k ctx)"),
-        SummaryModelPreset(id: "nvidia/nemotron-3-super-120b-a12b:free", label: "Nemotron 3 Super 120B (262k ctx)"),
-        SummaryModelPreset(id: "nvidia/nemotron-3-nano-30b-a3b:free", label: "Nemotron 3 Nano 30B (256k ctx)"),
-        SummaryModelPreset(id: "arcee-ai/trinity-large-preview:free", label: "Trinity Large (131k ctx)"),
-    ]
-
     static func menuPresets(_ presets: [SummaryModelPreset], currentModel: String) -> [SummaryModelPreset] {
         let trimmedModel = currentModel.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmedModel.isEmpty else { return presets }
@@ -1318,147 +1310,13 @@ struct SummaryModelPreset {
     }
 }
 
-// MARK: - 11. OPEN ROUTER MODEL CATALOG
-struct OpenRouterModelCatalog: Decodable {
-    let data: [OpenRouterModel]
-}
-
-// MARK: - 12. OPEN ROUTER MODEL SELECTION
-enum OpenRouterModelSelection {
-    static func persistedModelID(for selectedID: String) -> String {
-        selectedID.trimmingCharacters(in: .whitespacesAndNewlines)
-    }
-
-    static func presetsIncludingConfiguredModel(
-        _ presets: [SummaryModelPreset],
-        configuredModel: String
-    ) -> [SummaryModelPreset] {
-        let model = persistedModelID(for: configuredModel)
-        guard !model.isEmpty, !presets.contains(where: { $0.id == model }) else {
-            return presets
-        }
-        return presets + [SummaryModelPreset(id: model, label: "Custom: \(model)")]
-    }
-}
-
-// MARK: - 13. OPEN ROUTER MODEL
-struct OpenRouterModel: Decodable {
-    let id: String
-    let name: String
-    let contextLength: Int?
-    let pricing: Pricing
-    let architecture: Architecture?
-
-    struct Pricing: Decodable {
-        let prompt: String?
-        let completion: String?
-        let request: String?
-
-        var isFreeForTextGeneration: Bool {
-            isExplicitZero(prompt)
-                && isExplicitZero(completion)
-                && isZeroOrMissing(request)
-        }
-
-        private func isExplicitZero(_ value: String?) -> Bool {
-            guard let value else { return false }
-            return Decimal(string: value, locale: Locale(identifier: "en_US_POSIX")) == 0
-        }
-
-        private func isZeroOrMissing(_ value: String?) -> Bool {
-            guard let value else { return true }
-            return Decimal(string: value, locale: Locale(identifier: "en_US_POSIX")) == 0
-        }
-    }
-
-    struct Architecture: Decodable {
-        let outputModalities: [String]?
-
-        enum CodingKeys: String, CodingKey {
-            case outputModalities = "output_modalities"
-        }
-    }
-
-    enum CodingKeys: String, CodingKey {
-        case id
-        case name
-        case contextLength = "context_length"
-        case pricing
-        case architecture
-    }
-}
-
-// MARK: - 14. OPEN ROUTER MODEL EXTENSION
-extension OpenRouterModel {
-    var producesOnlyText: Bool {
-        guard let outputModalities = architecture?.outputModalities else {
-            return false
-        }
-        return outputModalities == ["text"]
-    }
-
-    var producesTranscription: Bool {
-        architecture?.outputModalities?.contains("transcription") == true
-    }
-
-    var summaryPresetLabel: String {
-        if let contextLength, contextLength > 0 {
-            return "\(name) (\(Self.formatContextLength(contextLength)) ctx)"
-        }
-        return name
-    }
-
-    var transcriptionPresetLabel: String { name }
-
-    private static func formatContextLength(_ value: Int) -> String {
-        if value >= 1000 {
-            return "\(value / 1000)k"
-        }
-        return "\(value)"
-    }
-}
-
-// MARK: - 15. OPEN ROUTER MODEL CATALOG FILTER
-enum OpenRouterModelCatalogFilter {
-    private static let minimumSummaryContextLength = 100_000
-
-    static func freeTextSummaryPresets(from models: [OpenRouterModel]) -> [SummaryModelPreset] {
-        models
-            .filter { model in
-                model.producesOnlyText
-                    && model.pricing.isFreeForTextGeneration
-                    && (model.contextLength ?? 0) >= minimumSummaryContextLength
-            }
-            .sorted {
-                if $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedSame {
-                    return $0.id < $1.id
-                }
-                return $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending
-            }
-            .map { SummaryModelPreset(id: $0.id, label: $0.summaryPresetLabel, contextWindowTokens: $0.contextLength) }
-    }
-
-    static func transcriptionPresets(from models: [OpenRouterModel]) -> [SummaryModelPreset] {
-        models
-            .filter(\.producesTranscription)
-            .sorted {
-                if $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedSame {
-                    return $0.id < $1.id
-                }
-                return $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending
-            }
-            .map { SummaryModelPreset(id: $0.id, label: $0.transcriptionPresetLabel) }
-    }
-}
-
-// MARK: - 16. MEETING SUMMARY BACKEND OPTION EXTENSION
+// MARK: - 11. MEETING SUMMARY BACKEND OPTION EXTENSION
 extension MeetingSummaryBackendOption {
     var modelKeyPath: WritableKeyPath<AppConfig, String> {
         switch self {
         case .chatGPT: return \.chatGPTModel
         case .openAI: return \.openAIModel
         case .anthropic: return \.anthropicModel
-        case .openRouter: return \.openRouterModel
         case .ollama: return \.ollamaModel
         case .lmStudio: return \.lmStudioModel
         case .gemmaMLX: return \.gemmaChatModel
@@ -1475,7 +1333,7 @@ extension MeetingSummaryBackendOption {
         return snapshot
     }
 
-    func summaryModels(config: AppConfig, openRouterModels: [SummaryModelPreset]) -> [SummaryModelPreset] {
+    func summaryModels(config: AppConfig) -> [SummaryModelPreset] {
         let presets: [SummaryModelPreset]
         switch self {
         case .chatGPT: presets = SummaryModelPreset.chatGPTModels
@@ -1483,9 +1341,6 @@ extension MeetingSummaryBackendOption {
         case .anthropic: presets = SummaryModelPreset.anthropicModels
         case .gemmaMLX: presets = Gemma4LiteRTModel.generalPurpose.map { SummaryModelPreset(id: $0.nativeChatModelID, label: $0.label, contextWindowTokens: 131_072) }
         case .claudeCode: presets = SummaryModelPreset.claudeCodeModels
-        case .openRouter:
-            presets = [SummaryModelPreset.openRouterModels[0]]
-                + openRouterModels.filter { $0.id != "openrouter/free" }
         case .ollama: presets = [SummaryModelPreset(id: "qwen3.5", label: "qwen3.5 (default)")]
         default: presets = []
         }
@@ -1493,7 +1348,7 @@ extension MeetingSummaryBackendOption {
     }
 }
 
-// MARK: - 17. MEETING SUMMARY BACKEND OPTION
+// MARK: - 12. MEETING SUMMARY BACKEND OPTION
 struct MeetingSummaryBackendOption: Equatable {
     let backend: String
     let label: String
@@ -1506,11 +1361,6 @@ struct MeetingSummaryBackendOption: Equatable {
     static let anthropic = MeetingSummaryBackendOption(
         backend: "anthropic",
         label: "Anthropic"
-    )
-
-    static let openRouter = MeetingSummaryBackendOption(
-        backend: "openrouter",
-        label: "OpenRouter"
     )
 
     static let chatGPT = MeetingSummaryBackendOption(
@@ -1540,7 +1390,7 @@ struct MeetingSummaryBackendOption: Equatable {
 
     static let gemmaMLX = MeetingSummaryBackendOption(backend: "gemma_mlx", label: "Gemma 4 (on-device)")
 
-    static let all: [MeetingSummaryBackendOption] = [.gemmaMLX, .chatGPT, .openAI, .anthropic, .claudeCode, .openRouter, .ollama, .lmStudio, .customLLM]
+    static let all: [MeetingSummaryBackendOption] = [.gemmaMLX, .chatGPT, .openAI, .anthropic, .claudeCode, .ollama, .lmStudio, .customLLM]
 
     static func selectable(config: AppConfig, selected: MeetingSummaryBackendOption? = nil, claudeCodeAvailable: Bool? = nil) -> [MeetingSummaryBackendOption] {
         guard !(claudeCodeAvailable ?? (ClaudeCodeSummarizer.executableURL(configuredPath: config.claudeCodeExecutablePath) != nil)),
@@ -1556,7 +1406,7 @@ struct MeetingSummaryBackendOption: Equatable {
     }
 }
 
-// MARK: - 18. CUSTOM LLM FORMAT
+// MARK: - 13. CUSTOM LLM FORMAT
 enum CustomLLMFormat: String, Codable, CaseIterable {
     case openAI = "openai"
     case anthropic = "anthropic"
@@ -1571,7 +1421,7 @@ enum CustomLLMFormat: String, Codable, CaseIterable {
     }
 }
 
-// MARK: - 19. POST PROCESSOR OPTION
+// MARK: - 14. POST PROCESSOR OPTION
 struct PostProcessorOption: Identifiable, Equatable {
     enum InputFormat: Hashable {
         /// The existing Muesli/Qwen cleanup prompt, which users may customize.
@@ -1798,7 +1648,7 @@ struct PostProcessorOption: Identifiable, Equatable {
     }
 }
 
-// MARK: - 20. TRANSCRIPT CLEANUP PROMPT PRESET
+// MARK: - 15. TRANSCRIPT CLEANUP PROMPT PRESET
 struct TranscriptCleanupPromptPreset: Identifiable, Equatable {
     let id: String
     let name: String
@@ -1806,7 +1656,7 @@ struct TranscriptCleanupPromptPreset: Identifiable, Equatable {
     let isCustom: Bool
 }
 
-// MARK: - 21. CUSTOM TRANSCRIPT CLEANUP PROMPT
+// MARK: - 16. CUSTOM TRANSCRIPT CLEANUP PROMPT
 struct CustomTranscriptCleanupPrompt: Codable, Equatable, Identifiable {
     var id: String
     var name: String
@@ -1819,7 +1669,7 @@ struct CustomTranscriptCleanupPrompt: Codable, Equatable, Identifiable {
     }
 }
 
-// MARK: - 22. TRANSCRIPT CLEANUP PROMPTS
+// MARK: - 17. TRANSCRIPT CLEANUP PROMPTS
 enum TranscriptCleanupPrompts {
     static let defaultID = "default"
 
@@ -1843,7 +1693,7 @@ enum TranscriptCleanupPrompts {
     }
 }
 
-// MARK: - 23. DICTIONARY SUGGESTION
+// MARK: - 18. DICTIONARY SUGGESTION
 struct DictionarySuggestion: Codable, Equatable, Identifiable, Sendable {
     let id: UUID
     var observed: String
@@ -1933,7 +1783,7 @@ struct DictionarySuggestion: Codable, Equatable, Identifiable, Sendable {
     }
 }
 
-// MARK: - 24. INDICATOR HOVER STYLE
+// MARK: - 19. INDICATOR HOVER STYLE
 enum IndicatorHoverStyle: String, Codable, CaseIterable {
     case classic = "classic"
     case shortcutPill = "shortcut_pill"
@@ -1946,7 +1796,7 @@ enum IndicatorHoverStyle: String, Codable, CaseIterable {
     }
 }
 
-// MARK: - 25. INDICATOR ANCHOR
+// MARK: - 20. INDICATOR ANCHOR
 enum IndicatorAnchor: String, Codable, CaseIterable {
     case notch = "notch"
     case topLeading = "top_leading"
@@ -1975,7 +1825,7 @@ enum IndicatorAnchor: String, Codable, CaseIterable {
     }
 }
 
-// MARK: - 26. HOTKEY CONFIG
+// MARK: - 21. HOTKEY CONFIG
 struct HotkeyConfig: Codable, Equatable {
     var keyCode: UInt16 = 61
     var label: String = "Right Option"
@@ -2122,14 +1972,14 @@ struct HotkeyConfig: Codable, Equatable {
     }
 }
 
-// MARK: - 27. ONBOARDING CAPABILITY
+// MARK: - 22. ONBOARDING CAPABILITY
 enum OnboardingCapability: String, Codable, CaseIterable, Hashable {
     case voiceNotes = "voice_notes"
     case dictation
     case meetings
 }
 
-// MARK: - 28. ONBOARDING USE CASE
+// MARK: - 23. ONBOARDING USE CASE
 enum OnboardingUseCase: String, Codable, CaseIterable {
     case voiceNotes = "voice_notes"
     case dictation = "dictation"
@@ -2217,7 +2067,7 @@ enum OnboardingUseCase: String, Codable, CaseIterable {
     }
 }
 
-// MARK: - 29. COTYPIST SUGGESTION LENGTH
+// MARK: - 24. COTYPIST SUGGESTION LENGTH
 /// How much Cotypist suggests at once.
 enum CotypistSuggestionLength: String, Codable, CaseIterable {
     case word, phrase, sentence
@@ -2239,7 +2089,7 @@ enum CotypistSuggestionLength: String, Codable, CaseIterable {
     }
 }
 
-// MARK: - 30. COTYPIST FREQUENCY
+// MARK: - 25. COTYPIST FREQUENCY
 /// How sure the model must be before Cotypist shows anything.
 enum CotypistFrequency: String, Codable, CaseIterable {
     case fewer, balanced, more
@@ -2253,7 +2103,7 @@ enum CotypistFrequency: String, Codable, CaseIterable {
     }
 }
 
-// MARK: - 31. COTYPIST WORD PAUSE
+// MARK: - 26. COTYPIST WORD PAUSE
 /// How long a pause inside a word before Cotypist completes it.
 enum CotypistWordPause: String, Codable, CaseIterable {
     case fast, normal, relaxed
@@ -2275,12 +2125,12 @@ enum CotypistWordPause: String, Codable, CaseIterable {
     }
 }
 
-// MARK: - 32. LEGACY AUTO STOP CODING KEY
+// MARK: - 27. LEGACY AUTO STOP CODING KEY
 private enum LegacyAutoStopCodingKey: String, CodingKey {
     case zoomMeetingAutoStopEnabled = "zoom_meeting_auto_stop_enabled"
 }
 
-// MARK: - 33. APP CONFIG
+// MARK: - 28. APP CONFIG
 struct AppConfig: Codable, Equatable {
     var dictationHotkey: HotkeyConfig = .default
     var enablePushToTalk: Bool = true
@@ -2302,7 +2152,6 @@ struct AppConfig: Codable, Equatable {
     var sttModel: String = BackendOption.parakeetUnified.model
     var dictationProvider: String = DictationProvider.defaultProvider.rawValue
     var openaiDictationModel: String = OpenAITranscriptionClient.defaultModel
-    var openRouterDictationModel: String = ""
     var dictationInputDeviceUID: String? = nil
     var meetingInputDeviceUID: String? = nil
     var cohereLanguage: String = CohereTranscribeLanguage.defaultLanguage.rawValue
@@ -2387,10 +2236,8 @@ struct AppConfig: Codable, Equatable {
     var openAIAPIKey: String = ""
     var anthropicAPIKey: String = ""
     var anthropicWorkspaceID: String = ""
-    var openRouterAPIKey: String = ""
     var openAIModel: String = ""
     var anthropicModel: String = ""
-    var openRouterModel: String = ""
     var chatGPTModel: String = ""
     var gemmaChatModel: String = Gemma4LiteRTModel.e2b.nativeChatModelID
     var claudeCodeModel: String = ""
@@ -2467,7 +2314,6 @@ struct AppConfig: Codable, Equatable {
     var postProcessorOpenAIModel: String = ""
     var postProcessorAnthropicModel: String = ""
     var transcriptCleanupReasoningEffort: ReasoningEffort?
-    var postProcessorOpenRouterModel: String = ""
     var postProcessorOllamaModel: String = ""
     var postProcessorLMStudioModel: String = ""
     var postProcessorCustomLLMModel: String = ""
@@ -2561,7 +2407,6 @@ struct AppConfig: Codable, Equatable {
         case sttModel = "stt_model"
         case dictationProvider = "dictation_provider"
         case openaiDictationModel = "openai_dictation_model"
-        case openRouterDictationModel = "openrouter_dictation_model"
         case dictationInputDeviceUID = "dictation_input_device_uid"
         case meetingInputDeviceUID = "meeting_input_device_uid"
         case cohereLanguage = "cohere_language"
@@ -2627,10 +2472,8 @@ struct AppConfig: Codable, Equatable {
         case openAIAPIKey = "openai_api_key"
         case anthropicAPIKey = "anthropic_api_key"
         case anthropicWorkspaceID = "anthropic_workspace_id"
-        case openRouterAPIKey = "openrouter_api_key"
         case openAIModel = "openai_model"
         case anthropicModel = "anthropic_model"
-        case openRouterModel = "openrouter_model"
         case chatGPTModel = "chatgpt_model"
         case gemmaChatModel = "gemma_chat_model"
         case claudeCodeModel = "claude_code_model"
@@ -2691,7 +2534,6 @@ struct AppConfig: Codable, Equatable {
         case postProcessorOpenAIModel = "post_processor_openai_model"
         case postProcessorAnthropicModel = "post_processor_anthropic_model"
         case transcriptCleanupReasoningEffort = "transcript_cleanup_reasoning_effort"
-        case postProcessorOpenRouterModel = "post_processor_openrouter_model"
         case postProcessorOllamaModel = "post_processor_ollama_model"
         case postProcessorLMStudioModel = "post_processor_lmstudio_model"
         case postProcessorCustomLLMModel = "post_processor_custom_llm_model"
@@ -2795,8 +2637,6 @@ struct AppConfig: Codable, Equatable {
         sttModel = (try? c.decode(String.self, forKey: .sttModel)) ?? defaults.sttModel
         dictationProvider = DictationProvider.resolved(try? c.decode(String.self, forKey: .dictationProvider)).rawValue
         openaiDictationModel = (try? c.decode(String.self, forKey: .openaiDictationModel)) ?? defaults.openaiDictationModel
-        openRouterDictationModel = (try? c.decode(String.self, forKey: .openRouterDictationModel))
-            ?? defaults.openRouterDictationModel
         dictationInputDeviceUID = try? c.decode(String.self, forKey: .dictationInputDeviceUID)
         meetingInputDeviceUID = try? c.decode(String.self, forKey: .meetingInputDeviceUID)
         cohereLanguage = CohereTranscribeLanguage.resolvedCode(try? c.decode(String.self, forKey: .cohereLanguage))
@@ -2815,7 +2655,9 @@ struct AppConfig: Codable, Equatable {
         if let migrated = BackendOption.resolve(backend: meetingTranscriptionBackend, model: meetingTranscriptionModel) {
             meetingTranscriptionBackend = migrated.backend; meetingTranscriptionModel = migrated.model
         }
-        meetingSummaryBackend = (try? c.decode(String.self, forKey: .meetingSummaryBackend)) ?? defaults.meetingSummaryBackend
+        meetingSummaryBackend = MeetingSummaryBackendOption.resolved(
+            (try? c.decode(String.self, forKey: .meetingSummaryBackend)) ?? defaults.meetingSummaryBackend
+        ).backend
         defaultMeetingTemplateID = (try? c.decode(String.self, forKey: .defaultMeetingTemplateID)) ?? defaults.defaultMeetingTemplateID
         whisperModel = (try? c.decode(String.self, forKey: .whisperModel)) ?? defaults.whisperModel
         idleTimeout = (try? c.decode(Double.self, forKey: .idleTimeout)) ?? defaults.idleTimeout
@@ -2922,12 +2764,10 @@ struct AppConfig: Codable, Equatable {
         openAIAPIKey = (try? c.decode(String.self, forKey: .openAIAPIKey)) ?? defaults.openAIAPIKey
         anthropicAPIKey = (try? c.decode(String.self, forKey: .anthropicAPIKey)) ?? defaults.anthropicAPIKey
         anthropicWorkspaceID = (try? c.decode(String.self, forKey: .anthropicWorkspaceID)) ?? defaults.anthropicWorkspaceID
-        openRouterAPIKey = (try? c.decode(String.self, forKey: .openRouterAPIKey)) ?? defaults.openRouterAPIKey
         openAIModel = SummaryModelPreset.migratedFromGPT55(
             (try? c.decode(String.self, forKey: .openAIModel)) ?? defaults.openAIModel
         )
         anthropicModel = (try? c.decode(String.self, forKey: .anthropicModel)) ?? defaults.anthropicModel
-        openRouterModel = (try? c.decode(String.self, forKey: .openRouterModel)) ?? defaults.openRouterModel
         chatGPTModel = SummaryModelPreset.supportedChatGPTModel(
             SummaryModelPreset.migratedFromGPT55(
                 (try? c.decode(String.self, forKey: .chatGPTModel)) ?? defaults.chatGPTModel
@@ -2936,7 +2776,14 @@ struct AppConfig: Codable, Equatable {
         gemmaChatModel = (try? c.decode(String.self, forKey: .gemmaChatModel)) ?? defaults.gemmaChatModel
         claudeCodeModel = (try? c.decode(String.self, forKey: .claudeCodeModel)) ?? defaults.claudeCodeModel
         claudeCodeExecutablePath = (try? c.decode(String.self, forKey: .claudeCodeExecutablePath)) ?? defaults.claudeCodeExecutablePath
-        chatDefault = try? c.decodeIfPresent(MeetingChatSettings.self, forKey: .chatDefault)
+        chatDefault = (try? c.decodeIfPresent(MeetingChatSettings.self, forKey: .chatDefault)).flatMap { settings in
+            guard let backend = settings.backend,
+                  !MeetingSummaryBackendOption.all.contains(where: { $0.backend == backend }) else { return settings }
+            var cleaned = settings
+            cleaned.backend = nil
+            cleaned.model = nil
+            return cleaned
+        }
         meetingSummaryReasoningEffort = try? c.decode(
             ReasoningEffort.self,
             forKey: .meetingSummaryReasoningEffort
@@ -3039,7 +2886,6 @@ struct AppConfig: Codable, Equatable {
             ReasoningEffort.self,
             forKey: .transcriptCleanupReasoningEffort
         )
-        postProcessorOpenRouterModel = (try? c.decode(String.self, forKey: .postProcessorOpenRouterModel)) ?? defaults.postProcessorOpenRouterModel
         postProcessorOllamaModel = (try? c.decode(String.self, forKey: .postProcessorOllamaModel)) ?? defaults.postProcessorOllamaModel
         postProcessorLMStudioModel = (try? c.decode(String.self, forKey: .postProcessorLMStudioModel)) ?? defaults.postProcessorLMStudioModel
         postProcessorCustomLLMModel = (try? c.decode(String.self, forKey: .postProcessorCustomLLMModel)) ?? defaults.postProcessorCustomLLMModel
@@ -3059,7 +2905,9 @@ struct AppConfig: Codable, Equatable {
         timeTurnerBudget = (try? c.decode(String.self, forKey: .timeTurnerBudget)) ?? "10"
         timeTurnerScreenshotRetention = (try? c.decode(String.self, forKey: .timeTurnerScreenshotRetention)) ?? "7"
         timeTurnerHistoryRetention = (try? c.decode(String.self, forKey: .timeTurnerHistoryRetention)) ?? "30"
-        recapModelSelection = try? c.decode(FeatureTextModelSelection.self, forKey: .recapModelSelection)
+        recapModelSelection = (try? c.decode(FeatureTextModelSelection.self, forKey: .recapModelSelection)).flatMap { selection in
+            MeetingSummaryBackendOption.all.contains(where: { $0.backend == selection.backend }) ? selection : nil
+        }
         recapSchedule = (try? c.decode(String.self, forKey: .recapSchedule)) ?? "off"
         recapScheduleHour = (try? c.decode(String.self, forKey: .recapScheduleHour)) ?? "8"
         recapIncludeMeetings = (try? c.decode(Bool.self, forKey: .recapIncludeMeetings)) ?? true
@@ -3176,7 +3024,7 @@ struct AppConfig: Codable, Equatable {
     var callEndSilenceThresholdSeconds: Double = 600
 }
 
-// MARK: - 34. WINDOW FRAME
+// MARK: - 29. WINDOW FRAME
 struct WindowFrame: Codable, Equatable {
     let x: Double
     let y: Double
@@ -3184,7 +3032,7 @@ struct WindowFrame: Codable, Equatable {
     let height: Double
 }
 
-// MARK: - 35. CG POINT CODABLE
+// MARK: - 30. CG POINT CODABLE
 struct CGPointCodable: Codable, Equatable {
     let x: Double
     let y: Double
@@ -3219,7 +3067,7 @@ struct CGPointCodable: Codable, Equatable {
     }
 }
 
-// MARK: - 36. DICTATION STATE
+// MARK: - 31. DICTATION STATE
 enum DictationState: String {
     case idle
     case preparing
@@ -3227,7 +3075,7 @@ enum DictationState: String {
     case transcribing
 }
 
-// MARK: - 37. APP CONFIG EXTENSION
+// MARK: - 32. APP CONFIG EXTENSION
 extension AppConfig {
     var timeTurnerRetentionPolicy: VisualMemoryRetentionPolicy {
         VisualMemoryRetentionPolicy(screenshotDays: timeTurnerScreenshotRetention == "forever" ? nil : (Int(timeTurnerScreenshotRetention) ?? 7),

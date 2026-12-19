@@ -1,10 +1,10 @@
 ---
-title: "MUE-159 -- Scheduled recaps"
-description: "This scenario checks Scheduled recaps for MUE-159: the automatic recap schedule keeps the chosen day and hour and hides the hour until a mode is picked."
+title: "MUE-157 -- Scheduled recaps"
+description: "This scenario checks Scheduled recaps for MUE-157: the automatic recap schedule keeps the chosen day and hour and hides the hour until a mode is picked."
 version: 1.0.0.0
 ---
 
-# MUE-159 -- Scheduled recaps
+# MUE-157 -- Scheduled recaps
 
 ---
 
@@ -23,7 +23,7 @@ Preconditions:
 - Time Turner is on, with Screen Recording and Accessibility granted to Muesli.
 - A recap text model backend is chosen and reachable, so a recap can be written at all.
 
-- Feature ID: MUE-159
+- Feature ID: MUE-157
 - Feature Name: Scheduled recaps
 - Scenario Objective: The automatic recap mode and hour stay as chosen after the settings are reopened and the hour row follows the mode.
 - Exact Prompt: `I want a daily recap written for me at a fixed hour without asking for it.`
@@ -85,6 +85,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Screen memory
-- Playbook ID: MUE-159
+- Playbook ID: MUE-157
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `screen-memory/recap-schedule.md`

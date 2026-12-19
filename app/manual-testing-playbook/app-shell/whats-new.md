@@ -1,10 +1,10 @@
 ---
-title: "MUE-220 -- What's New in muesli"
-description: "This scenario checks What's New in muesli for MUE-220: the menu item opens the latest tour on its first step and moves through it."
+title: "MUE-218 -- What's New in muesli"
+description: "This scenario checks What's New in muesli for MUE-218: the menu item opens the latest tour on its first step and moves through it."
 version: 1.0.0.0
 ---
 
-# MUE-220 -- What's New in muesli
+# MUE-218 -- What's New in muesli
 
 ---
 
@@ -23,7 +23,7 @@ Preconditions:
 - Onboarding is finished, because the tour waits for a finished onboarding.
 - No feature tour is open.
 
-- Feature ID: MUE-220
+- Feature ID: MUE-218
 - Feature Name: What's New in muesli
 - Scenario Objective: Confirm that the menu command opens the tour at `1 of 12` and that **Next** and **Skip** work.
 - Exact Prompt: `I want to open the what's new tour from the menu and step through it.`
@@ -83,6 +83,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: App shell
-- Playbook ID: MUE-220
+- Playbook ID: MUE-218
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `app-shell/whats-new.md`

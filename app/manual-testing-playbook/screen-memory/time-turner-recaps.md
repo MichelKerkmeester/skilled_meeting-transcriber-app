@@ -1,10 +1,10 @@
 ---
-title: "MUE-151 -- Daily recaps"
-description: "This scenario checks Daily recaps for MUE-151: generating a daily recap, its source list and the copied summary"
+title: "MUE-149 -- Daily recaps"
+description: "This scenario checks Daily recaps for MUE-149: generating a daily recap, its source list and the copied summary"
 version: 1.0.0.0
 ---
 
-# MUE-151 -- Daily recaps
+# MUE-149 -- Daily recaps
 
 ---
 
@@ -26,7 +26,7 @@ Preconditions:
 - In **Recap settings** the **Backend** row reads **ChatGPT** and the ChatGPT account is signed in.
 - No recap exists for today.
 
-- Feature ID: MUE-151
+- Feature ID: MUE-149
 - Feature Name: Daily recaps
 - Scenario Objective: A generated recap shows its three sections with source buttons and the copy action puts the prose on the clipboard.
 - Exact Prompt: `I want a summary of my day from my screen history and I want to copy it into a note.`
@@ -90,6 +90,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Screen memory
-- Playbook ID: MUE-151
+- Playbook ID: MUE-149
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `screen-memory/time-turner-recaps.md`

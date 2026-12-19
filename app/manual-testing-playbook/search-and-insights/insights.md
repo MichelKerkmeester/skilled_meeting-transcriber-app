@@ -1,10 +1,10 @@
 ---
-title: "MUE-144 -- Insights"
-description: "This scenario checks Insights for MUE-144: the all-time totals, the four ranges, the daily activity heatmap and the word clouds all load from local history."
+title: "MUE-142 -- Insights"
+description: "This scenario checks Insights for MUE-142: the all-time totals, the four ranges, the daily activity heatmap and the word clouds all load from local history."
 version: 1.0.0.0
 ---
 
-# MUE-144 -- Insights
+# MUE-142 -- Insights
 
 ---
 
@@ -23,7 +23,7 @@ Preconditions:
 - The fixture recording exists in the library and its meeting shows **Completed**.
 - A dictation exists that holds the word `lantern`.
 
-- Feature ID: MUE-144
+- Feature ID: MUE-142
 - Feature Name: Insights
 - Scenario Objective: Every panel renders from local history and the range picker and the activity metric each change what they control.
 - Exact Prompt: `I want to see my totals and my daily activity and then look at the last thirty days instead.`
@@ -86,6 +86,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Search and insights
-- Playbook ID: MUE-144
+- Playbook ID: MUE-142
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `search-and-insights/insights.md`

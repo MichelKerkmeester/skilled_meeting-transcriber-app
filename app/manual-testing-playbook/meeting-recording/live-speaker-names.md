@@ -1,10 +1,10 @@
 ---
-title: "MUE-232 -- Live speaker names"
-description: "This scenario checks Live speaker names for MUE-232: a remote live caption carries the provisional name of a person whose voice is known while the meeting records, and the saved transcript keeps a label of its own."
+title: "MUE-230 -- Live speaker names"
+description: "This scenario checks Live speaker names for MUE-230: a remote live caption carries the provisional name of a person whose voice is known while the meeting records, and the saved transcript keeps a label of its own."
 version: 1.0.0.0
 ---
 
-# MUE-232 -- Live speaker names
+# MUE-230 -- Live speaker names
 
 ---
 
@@ -29,7 +29,7 @@ Preconditions:
 - The part B fixture audio file is open in QuickTime Player, ready to play through the Mac's speakers.
 - No meeting is recording.
 
-- Feature ID: MUE-232
+- Feature ID: MUE-230
 - Feature Name: Live speaker names
 - Scenario Objective: A remote caption in the **Live** tab shows `Doctor Bramble (provisional)` while the meeting records, and the saved transcript carries no provisional marking.
 - Exact Prompt: `I want to see the name of a person I know on the live captions while my meeting records.`
@@ -95,6 +95,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Meeting recording
-- Playbook ID: MUE-232
+- Playbook ID: MUE-230
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `meeting-recording/live-speaker-names.md`

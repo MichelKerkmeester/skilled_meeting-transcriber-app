@@ -1,10 +1,10 @@
 ---
-title: "MUE-042 -- Transcript beside the indicator"
-description: "This scenario checks Transcript beside the indicator for MUE-042: resting the pointer on the floating pill shows a live transcript panel beside it."
+title: "MUE-041 -- Transcript beside the indicator"
+description: "This scenario checks Transcript beside the indicator for MUE-041: resting the pointer on the floating pill shows a live transcript panel beside it."
 version: 1.0.0.0
 ---
 
-# MUE-042 -- Transcript beside the indicator
+# MUE-041 -- Transcript beside the indicator
 
 ---
 
@@ -26,7 +26,7 @@ Preconditions:
 - In **Settings** under **Meetings**, **Show transcript on hover** is on.
 - The fixture script is open and ready to read aloud.
 
-- Feature ID: MUE-042
+- Feature ID: MUE-041
 - Feature Name: Transcript beside the indicator
 - Scenario Objective: Resting the pointer on the pill shows a panel with the live captions and its header controls hide the panel without ending the meeting.
 - Exact Prompt: `I want to hover the recording pill during a meeting and read the transcript right there.`
@@ -84,6 +84,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Meeting recording
-- Playbook ID: MUE-042
+- Playbook ID: MUE-041
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `meeting-recording/floating-transcript.md`

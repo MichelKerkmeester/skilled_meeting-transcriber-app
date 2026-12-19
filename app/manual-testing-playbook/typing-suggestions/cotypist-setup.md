@@ -1,10 +1,10 @@
 ---
-title: "MUE-163 -- Add the Cotypist input source"
-description: "This scenario checks Add the Cotypist input source for MUE-163: the switch opens a floating guide, macOS gets the input source and Cotypist turns on by itself."
+title: "MUE-161 -- Add the Cotypist input source"
+description: "This scenario checks Add the Cotypist input source for MUE-161: the switch opens a floating guide, macOS gets the input source and Cotypist turns on by itself."
 version: 1.0.0.0
 ---
 
-# MUE-163 -- Add the Cotypist input source
+# MUE-161 -- Add the Cotypist input source
 
 ---
 
@@ -25,7 +25,7 @@ Preconditions:
 - TextEdit is open with an empty document.
 - The **Privacy** switch in the gray line of **Meetings** is off.
 
-- Feature ID: MUE-163
+- Feature ID: MUE-161
 - Feature Name: Add the Cotypist input source
 - Scenario Objective: Turning the switch on opens the setup guide and adding the input source finishes setup without another click.
 - Exact Prompt: `I want to add the Cotypist input source so the suggestions start working on this Mac.`
@@ -87,6 +87,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Typing suggestions
-- Playbook ID: MUE-163
+- Playbook ID: MUE-161
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `typing-suggestions/cotypist-setup.md`

@@ -1,10 +1,10 @@
 ---
-title: "MUE-168 -- Cursor overlay"
-description: "This scenario checks Cursor overlay for MUE-168: during a run the floating indicator keeps your spoken words and the stop control while no separate cursor marker takes their place."
+title: "MUE-166 -- Cursor overlay"
+description: "This scenario checks Cursor overlay for MUE-166: during a run the floating indicator keeps your spoken words and the stop control while no separate cursor marker takes their place."
 version: 1.0.0.0
 ---
 
-# MUE-168 -- Cursor overlay
+# MUE-166 -- Cursor overlay
 
 ---
 
@@ -27,7 +27,7 @@ Preconditions:
 - On **Settings**, then **Appearance**, the **Recording indicator** section shows **Classic** and **Keep visible when idle** is on.
 - A new TextEdit document is open with the line `Lantern Orchard` on it.
 
-- Feature ID: MUE-168
+- Feature ID: MUE-166
 - Feature Name: Cursor overlay
 - Scenario Objective: A run that clicks and types keeps the words and the stop control in the floating indicator while no marker bubble replaces them.
 - Exact Prompt: `I want to see where muesli is working, without losing the words I said or the button that stops it.`
@@ -84,6 +84,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Computer use
-- Playbook ID: MUE-168
+- Playbook ID: MUE-166
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `computer-use/computer-use-cursor.md`

@@ -7,18 +7,19 @@ import MuesliCore
 
 final class ConfigStore {
     private let configURL: URL
-    private let openRouterCredentialStore: OpenRouterCredentialStore
     let credentialVault: any CredentialVault
     private var savedCredentials: ConfigCredentials?
     private(set) var credentialStorageError: String?
     private let encoder = JSONEncoder()
     private let decoder = JSONDecoder()
+    private static let removedOpenRouterKeys: Set<String> = [
+        "openrouter_api_key", "openrouter_model", "openrouter_dictation_model", "post_processor_openrouter_model",
+    ]
 
     init(supportDirectory: URL = AppIdentity.supportDirectoryURL, vault: (any CredentialVault)? = nil) {
         let vault = vault ?? KeychainCredentialVault(supportDirectory: supportDirectory)
         self.credentialVault = vault
         self.configURL = supportDirectory.appendingPathComponent("config.json")
-        self.openRouterCredentialStore = OpenRouterCredentialStore(supportDirectory: supportDirectory, vault: vault)
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
     }
 
@@ -29,24 +30,21 @@ final class ConfigStore {
         savedCredentials = nil
         let data = try? Data(contentsOf: configURL)
         var config = data.flatMap { try? decoder.decode(AppConfig.self, from: $0) } ?? AppConfig()
-        let hadLegacyOpenRouterKey = !config.openRouterAPIKey
-            .trimmingCharacters(in: .whitespacesAndNewlines)
-            .isEmpty
-        migrateLegacyOpenRouterCredential(in: &config)
+        deleteRemovedOpenRouterCredential()
         let legacy = credentials(in: config)
+        let hadRemovedOpenRouterState = data.map(Self.containsRemovedOpenRouterState) ?? false
         do {
             if let data = try credentialVault.read(ConfigCredentials.account) {
                 let stored = try decoder.decode(ConfigCredentials.self, from: data)
                 apply(stored, to: &config)
                 savedCredentials = stored
-                if !legacy.isEmpty || hadLegacyOpenRouterKey { try writeSanitized(config) }
+                if !legacy.isEmpty || hadRemovedOpenRouterState { try writeSanitized(config) }
             } else if !legacy.isEmpty {
                 try storeCredentials(legacy)
                 try writeSanitized(config)
-            } else if hadLegacyOpenRouterKey, config.openRouterAPIKey.isEmpty {
+            } else if hadRemovedOpenRouterState {
                 try writeSanitized(config)
             }
-            guard config.openRouterAPIKey.isEmpty else { throw CredentialVaultError.unavailable }
             credentialStorageError = nil
         } catch {
             // Migration failure preserves the existing file and in-memory keys.
@@ -64,11 +62,8 @@ final class ConfigStore {
     @discardableResult
     func save(_ config: AppConfig) -> Bool {
         ensureDirectory()
-        var persistedConfig = config
-        migrateLegacyOpenRouterCredential(in: &persistedConfig)
+        let persistedConfig = config
         do {
-            // Never write a new credential to plaintext after migration is introduced.
-            guard persistedConfig.openRouterAPIKey.isEmpty else { throw CredentialVaultError.unavailable }
             try storeCredentials(credentials(in: persistedConfig))
         } catch {
             credentialStorageError = "Changes could not be saved. " + CredentialVaultError.unavailable.localizedDescription
@@ -120,7 +115,6 @@ final class ConfigStore {
     }
 
     private func writeSanitized(_ config: AppConfig) throws {
-        guard config.openRouterAPIKey.isEmpty else { throw CredentialVaultError.unavailable }
         var sanitized = config
         apply(ConfigCredentials(), to: &sanitized)
         let data = try encoder.encode(sanitized)
@@ -128,27 +122,34 @@ final class ConfigStore {
         try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: configURL.path)
     }
 
-    /// Moves the legacy config.json key into the scoped Keychain item. If that write fails, keep the old value in config so
-    /// migration can retry without losing the user's credential.
-    private func migrateLegacyOpenRouterCredential(in config: inout AppConfig) {
-        let legacyKey = config.openRouterAPIKey.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !legacyKey.isEmpty else { return }
+    /// Removes the credential a removed provider left in the vault or legacy file.
+    private func deleteRemovedOpenRouterCredential() {
+        let migration = CredentialFileMigration(
+            legacyURL: supportDirectory().appendingPathComponent("openrouter-auth.json"),
+            account: "openrouter-auth",
+            vault: credentialVault
+        )
         do {
-            if let existingCredential = try openRouterCredentialStore.load(),
-               !existingCredential.apiKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                // A dedicated credential may have been created after this stale
-                // config value was written. Keep the newer destination value and
-                // only remove the legacy duplicate from config.json.
-                config.openRouterAPIKey = ""
-                return
-            }
-            try openRouterCredentialStore.save(
-                OpenRouterCredential(apiKey: legacyKey, userID: nil)
-            )
-            config.openRouterAPIKey = ""
+            try migration.delete()
         } catch {
-            fputs("[config-store] failed to migrate OpenRouter credential\n", stderr)
+            // A locked vault retries on the next load; the rest of the config stays usable.
+            fputs("[config-store] failed to remove OpenRouter credential\n", stderr)
         }
+    }
+
+    /// True when config.json still carries state from the removed provider, so one
+    /// sanitized write clears those keys and selections from disk.
+    private static func containsRemovedOpenRouterState(_ data: Data) -> Bool {
+        guard let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return false }
+        if removedOpenRouterKeys.contains(where: { object[$0] != nil }) { return true }
+        for key in ["meeting_summary_backend", "post_processor_backend", "quil_backend", "dictation_provider"] {
+            if let value = object[key] as? String, value.lowercased() == "openrouter" { return true }
+        }
+        if let chatDefault = object["chat_default"] as? [String: Any],
+           let backend = chatDefault["backend"] as? String, backend.lowercased() == "openrouter" { return true }
+        if let recap = object["recap_model_selection"] as? [String: Any],
+           let backend = recap["backend"] as? String, backend.lowercased() == "openrouter" { return true }
+        return false
     }
 
     func configPath() -> URL {

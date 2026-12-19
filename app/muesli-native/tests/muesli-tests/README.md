@@ -139,6 +139,7 @@ No test puts a window or panel on the real screen. `HeadlessPresentationTestSupp
 | `global-search-worker-tests.swift` | Global search worker. |
 | `google-calendar-tests.swift` | Google Calendar decoding and video call fixtures. |
 | `granola-import-tests.swift` | Granola import. |
+| `hosted-dictation-policy-tests.swift` | Hosted dictation fallback and activation policy with the OpenAI provider. |
 | `hotkey-shortcut-recorder-tests.swift` | Hotkey shortcut recording. |
 | `icloud-sync-callback-deadline-tests.swift` | iCloud sync callback deadlines and bridge working copies. |
 | `insights-tests.swift` | Local insights snapshots and code-switch metrics. |
@@ -212,7 +213,7 @@ No test puts a window or panel on the real screen. `HeadlessPresentationTestSupp
 | `meeting-vocabulary-tests.swift` | Meeting vocabulary hints and traces. |
 | `meetings-activity-tests.swift` | The Meetings activity scope (`MeetingsActivityScopeTests`: the scopes, their store names, the app's first page), the Command-K entries moved from the Timeline (`MeetingsActivityActionTests`: Ask, Show activity, Date range, Open insights) and the Timeline redirects (`TimelineRedirectTests`: a stored or typed name, a saved sidebar order, the View menu, the Insights return). |
 | `meetings-list-layout-tests.swift` | The Meetings keyboard list: selection, key routing, menu shortcut collisions, the action panel filter, the Today overview, the bottom edge and the preview copy (`MeetingsPreviewCopyTests`: the summary section, its fallback, the button title and Shift-Command-C). |
-| `meetings-navigation-tests.swift` | Meetings navigation, browser logic, participant suggestions and OpenRouter probes. |
+| `meetings-navigation-tests.swift` | Meetings navigation, browser logic and participant suggestions. |
 | `mic-turn-normalizer-tests.swift` | Microphone turn normalization. |
 | `microphone-activity-monitor-tests.swift` | Microphone activity monitoring with a fake observer. |
 | `model-download-coordinator-tests.swift` | Model downloads with a URL protocol, trackers and completion flags. |
@@ -232,8 +233,6 @@ No test puts a window or panel on the real screen. `HeadlessPresentationTestSupp
 | `notch-indicator-tests.swift` | Notch indicator geometry, notices and pointer behavior. |
 | `onboarding-flow-tests.swift` | Onboarding resume steps and model gating. |
 | `onboarding-progress-tests.swift` | Onboarding progress. |
-| `open-router-auth-tests.swift` | OpenRouter authentication, deletion errors and request recording. |
-| `open-router-transcription-client-tests.swift` | OpenRouter transcription requests and cancellation. |
 | `parakeet-model-preparation-tests.swift` | Parakeet model preparation. |
 | `paste-controller-tests.swift` | Paste controller behavior. |
 | `paste-shortcut-tests.swift` | Paste shortcuts. |
@@ -262,7 +261,7 @@ No test puts a window or panel on the real screen. `HeadlessPresentationTestSupp
 | `standard-menu-shortcut-tests.swift` | Standard menu shortcuts with a meeting action probe. |
 | `streaming-vad-controller-tests.swift` | Streaming VAD boundaries and event scripts. |
 | `system-turn-normalizer-tests.swift` | System turn normalization. |
-| `test-credential-vault.swift` | Shared test vault and config, OpenRouter and ChatGPT factories. |
+| `test-credential-vault.swift` | Shared test vault and config and ChatGPT factories. |
 | `time-turner-pause-state-tests.swift` | Time Turner pause state. |
 | `time-turner-recap-source-tests.swift` | Time Turner recap sources. |
 | `time-turner-recap-tests.swift` | Time Turner recaps with immediate and reconciliation generators. |

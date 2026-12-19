@@ -1,10 +1,10 @@
 ---
-title: "MUE-123 -- Vocabulary prompt for meeting models"
-description: "This scenario checks Vocabulary prompt for meeting models for MUE-123: a Whisper meeting model spells the fixture product correctly in a recorded meeting"
+title: "MUE-121 -- Vocabulary prompt for meeting models"
+description: "This scenario checks Vocabulary prompt for meeting models for MUE-121: a Whisper meeting model spells the fixture product correctly in a recorded meeting"
 version: 1.0.0.0
 ---
 
-# MUE-123 -- Vocabulary prompt for meeting models
+# MUE-121 -- Vocabulary prompt for meeting models
 
 ---
 
@@ -25,7 +25,7 @@ Preconditions:
 - No word in the dictionary is spelled `vel more`.
 - The **Microphone** and **System Audio** rows under **Settings** and **General** show that access is granted.
 
-- Feature ID: MUE-123
+- Feature ID: MUE-121
 - Feature Name: Vocabulary prompt for meeting models
 - Scenario Objective: A meeting recorded with a Whisper meeting model and the entry `vel more` in the dictionary spells the product `Velmoor` in the finished transcript.
 - Exact Prompt: `I want my Whisper meeting model to know the names my meetings use.`
@@ -86,6 +86,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Dictionary
-- Playbook ID: MUE-123
+- Playbook ID: MUE-121
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `dictionary/whisper-meeting-vocabulary.md`

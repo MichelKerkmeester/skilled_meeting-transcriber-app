@@ -1,10 +1,10 @@
 ---
-title: "MUE-071 -- Include or hide calendars"
-description: "This scenario checks Include or hide calendars for MUE-071: hiding the calendar that holds the fixture event removes it from the meeting list"
+title: "MUE-070 -- Include or hide calendars"
+description: "This scenario checks Include or hide calendars for MUE-070: hiding the calendar that holds the fixture event removes it from the meeting list"
 version: 1.0.0.0
 ---
 
-# MUE-071 -- Include or hide calendars
+# MUE-070 -- Include or hide calendars
 
 ---
 
@@ -24,7 +24,7 @@ Preconditions:
 - The fixture calendar event exists in a calendar named `Lantern Orchard` that holds no other event, and it falls on today, since the **Up next** line shows only today's events, and only at **All meetings**: a folder does not show it, and a search hides it.
 - Every calendar is included before step 1.
 
-- Feature ID: MUE-071
+- Feature ID: MUE-070
 - Feature Name: Include or hide calendars
 - Scenario Objective: Hiding the `Lantern Orchard` calendar drops the fixture event from the meeting list and including the calendar again brings the event back.
 - Exact Prompt: `I want to keep one of my calendars out of the meeting list and put it back later.`
@@ -83,6 +83,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Meeting detection
-- Playbook ID: MUE-071
+- Playbook ID: MUE-070
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `meeting-detection/calendar-include-hide.md`

@@ -1,10 +1,10 @@
 ---
-title: "MUE-104 -- Meeting note templates"
-description: "This scenario checks Meeting note templates for MUE-104: a template chosen as the default and a template chosen on a meeting both decide the sections of the notes."
+title: "MUE-102 -- Meeting note templates"
+description: "This scenario checks Meeting note templates for MUE-102: a template chosen as the default and a template chosen on a meeting both decide the sections of the notes."
 version: 1.0.0.0
 ---
 
-# MUE-104 -- Meeting note templates
+# MUE-102 -- Meeting note templates
 
 ---
 
@@ -24,7 +24,7 @@ Preconditions:
 - The fixture recording of the fixture script is in the library with its notes.
 - The name in the **Default template** row is noted before step 2.
 
-- Feature ID: MUE-104
+- Feature ID: MUE-102
 - Feature Name: Meeting note templates
 - Scenario Objective: The default template row holds a chosen built-in template and applying another built-in template to the fixture recording rewrites its notes with the sections of that template.
 - Exact Prompt: `I want my meeting notes to follow the sections of a template I choose.`
@@ -86,6 +86,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Summaries and templates
-- Playbook ID: MUE-104
+- Playbook ID: MUE-102
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `summaries-and-templates/meeting-templates.md`

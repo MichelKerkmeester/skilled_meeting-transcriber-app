@@ -1,10 +1,10 @@
 ---
-title: "MUE-222 -- Privacy mode"
-description: "This scenario checks Privacy mode for MUE-222: the Meetings switch shows its notice, pauses Time Turner and survives a page change."
+title: "MUE-220 -- Privacy mode"
+description: "This scenario checks Privacy mode for MUE-220: the Meetings switch shows its notice, pauses Time Turner and survives a page change."
 version: 1.0.0.0
 ---
 
-# MUE-222 -- Privacy mode
+# MUE-220 -- Privacy mode
 
 ---
 
@@ -22,7 +22,7 @@ Preconditions:
 - Muesli is installed and open.
 - The **Privacy** switch in the gray line of **Meetings** is off.
 
-- Feature ID: MUE-222
+- Feature ID: MUE-220
 - Feature Name: Privacy mode
 - Scenario Objective: Confirm that the **Privacy** switch shows the notice about saved activity and pauses Time Turner.
 - Exact Prompt: `I want to turn on privacy mode and see what it says it will save.`
@@ -81,6 +81,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: App shell
-- Playbook ID: MUE-222
+- Playbook ID: MUE-220
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `app-shell/privacy-mode.md`

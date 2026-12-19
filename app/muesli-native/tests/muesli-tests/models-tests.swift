@@ -896,21 +896,6 @@ struct SummaryModelPresetTests {
         #expect(TranscriptCleanupClient.defaultModel(for: backend) == "claude-sonnet-5-5")
     }
 
-    @Test("OpenRouter presets default to the provider-managed free router")
-    func openRouterModels() {
-        #expect(!SummaryModelPreset.openRouterModels.isEmpty)
-        #expect(SummaryModelPreset.openRouterModels.first?.id == "openrouter/free")
-
-        for preset in SummaryModelPreset.openRouterModels {
-            #expect(!preset.id.isEmpty)
-            #expect(!preset.label.isEmpty)
-        }
-
-        let backend = TranscriptCleanupBackendOption.hosted(.openRouter)
-        #expect(TranscriptCleanupClient.defaultModel(for: backend) == "openrouter/free")
-        #expect(TranscriptCleanupClient.configuredModel(for: backend, config: AppConfig()) == "openrouter/free")
-    }
-
     @Test("Computer use planner presets use GPT-6.1 Sol by default")
     func computerUsePlannerModels() {
         #expect(SummaryModelPreset.computerUsePlannerModels.first?.id == "gpt-6.1-sol")
@@ -966,7 +951,7 @@ struct SummaryModelPresetTests {
     func modelMenuIncludesCustomConfiguredModel() {
         let customModel = "anthropic/claude-sonnet-4.5"
         let menuPresets = SummaryModelPreset.menuPresets(
-            SummaryModelPreset.openRouterModels,
+            SummaryModelPreset.anthropicModels,
             currentModel: customModel
         )
 
@@ -976,90 +961,15 @@ struct SummaryModelPresetTests {
 
     @Test("model menu does not duplicate known models")
     func modelMenuDoesNotDuplicateKnownModels() {
-        let knownModel = SummaryModelPreset.openRouterModels[0].id
+        let knownModel = SummaryModelPreset.anthropicModels[0].id
         let menuPresets = SummaryModelPreset.menuPresets(
-            SummaryModelPreset.openRouterModels,
+            SummaryModelPreset.anthropicModels,
             currentModel: knownModel
         )
 
-        #expect(menuPresets.count == SummaryModelPreset.openRouterModels.count)
+        #expect(menuPresets.count == SummaryModelPreset.anthropicModels.count)
     }
 
-    @Test("OpenRouter catalog selections always persist their exact model ID")
-    func openRouterCatalogSelectionPersistsModelID() {
-        let dynamicFirstModel = "provider/dynamic-first-model:free"
-
-        #expect(
-            OpenRouterModelSelection.persistedModelID(for: dynamicFirstModel) == dynamicFirstModel
-        )
-        #expect(
-            OpenRouterModelSelection.persistedModelID(for: "  \(dynamicFirstModel)  ") == dynamicFirstModel
-        )
-    }
-
-    @Test("OpenRouter catalog filters free text generation models")
-    func openRouterCatalogFiltersFreeTextModels() throws {
-        let payload = """
-        {
-          "data": [
-            {
-              "id": "openrouter/free",
-              "name": "Free Models Router",
-              "context_length": 200000,
-              "pricing": { "prompt": "0", "completion": "0", "request": "0" },
-              "architecture": { "output_modalities": ["text"] }
-            },
-            {
-              "id": "google/lyria-3-pro-preview",
-              "name": "Google: Lyria 3 Pro Preview",
-              "context_length": 1048576,
-              "pricing": { "prompt": "0", "completion": "0" },
-              "architecture": { "output_modalities": ["text", "audio"] }
-            },
-            {
-              "id": "missing/architecture",
-              "name": "Missing Architecture",
-              "context_length": 200000,
-              "pricing": { "prompt": "0", "completion": "0", "request": "0" }
-            },
-            {
-              "id": "free/small-context",
-              "name": "Free Small Context",
-              "context_length": 99999,
-              "pricing": { "prompt": "0", "completion": "0", "request": "0" },
-              "architecture": { "output_modalities": ["text"] }
-            },
-            {
-              "id": "paid/model",
-              "name": "Paid Model",
-              "context_length": 128000,
-              "pricing": { "prompt": "0.000001", "completion": "0", "request": "0" },
-              "architecture": { "output_modalities": ["text"] }
-            },
-            {
-              "id": "unknown/pricing",
-              "name": "Unknown Pricing",
-              "context_length": 4096,
-              "pricing": { "request": "0" },
-              "architecture": { "output_modalities": ["text"] }
-            },
-            {
-              "id": "free/image",
-              "name": "Free Image",
-              "context_length": 4096,
-              "pricing": { "prompt": "0", "completion": "0", "request": "0" },
-              "architecture": { "output_modalities": ["image"] }
-            }
-          ]
-        }
-        """.data(using: .utf8)!
-
-        let catalog = try JSONDecoder().decode(OpenRouterModelCatalog.self, from: payload)
-        let presets = OpenRouterModelCatalogFilter.freeTextSummaryPresets(from: catalog.data)
-
-        #expect(presets.map(\.id) == ["openrouter/free"])
-        #expect(presets[0].label == "Free Models Router (200k ctx)")
-    }
 }
 
 @Suite("MeetingSummaryBackendOption")
@@ -1067,11 +977,10 @@ struct MeetingSummaryBackendTests {
 
     @Test("all options listed")
     func allOptions() {
-        #expect(MeetingSummaryBackendOption.all.count == 9)
+        #expect(MeetingSummaryBackendOption.all.count == 8)
         #expect(MeetingSummaryBackendOption.all.contains(.openAI))
         #expect(MeetingSummaryBackendOption.all.contains(.anthropic))
         #expect(MeetingSummaryBackendOption.all.contains(.claudeCode))
-        #expect(MeetingSummaryBackendOption.all.contains(.openRouter))
         #expect(MeetingSummaryBackendOption.all.contains(.chatGPT))
         #expect(MeetingSummaryBackendOption.all.contains(.ollama))
         #expect(MeetingSummaryBackendOption.all.contains(.lmStudio))
@@ -1083,7 +992,6 @@ struct MeetingSummaryBackendTests {
         #expect(MeetingSummaryBackendOption.openAI.backend == "openai")
         #expect(MeetingSummaryBackendOption.anthropic.backend == "anthropic")
         #expect(MeetingSummaryBackendOption.claudeCode.backend == "claude_code")
-        #expect(MeetingSummaryBackendOption.openRouter.backend == "openrouter")
         #expect(MeetingSummaryBackendOption.ollama.backend == "ollama")
         #expect(MeetingSummaryBackendOption.lmStudio.backend == "lmstudio")
         #expect(MeetingSummaryBackendOption.customLLM.backend == "custom_llm")
@@ -1094,7 +1002,7 @@ struct MeetingSummaryBackendTests {
         #expect(MeetingSummaryBackendOption.resolved("chatgpt") == .chatGPT)
         #expect(MeetingSummaryBackendOption.resolved("anthropic") == .anthropic)
         #expect(MeetingSummaryBackendOption.resolved("claude_code") == .claudeCode)
-        #expect(MeetingSummaryBackendOption.resolved("openrouter") == .openRouter)
+        #expect(MeetingSummaryBackendOption.resolved("openrouter") == .chatGPT)
         #expect(MeetingSummaryBackendOption.resolved("ollama") == .ollama)
         #expect(MeetingSummaryBackendOption.resolved("lmstudio") == .lmStudio)
         #expect(MeetingSummaryBackendOption.resolved("custom_llm") == .customLLM)
@@ -1186,7 +1094,6 @@ struct AppConfigTests {
         #expect(config.openAIAPIKey.isEmpty)
         #expect(config.meetingRecordingFileFormat == MeetingRecordingFileFormat.wav.rawValue)
         #expect(config.resolvedMeetingRecordingFileFormat == .wav)
-        #expect(config.openRouterAPIKey.isEmpty)
         #expect(config.meetingSummaryRetryCount == MeetingSummaryRetryPolicy.defaultRetryCount)
         #expect(config.ollamaURL == "http://localhost:11434")
         #expect(config.ollamaModel == "qwen3.5")
@@ -1202,7 +1109,6 @@ struct AppConfigTests {
         #expect(config.postProcessorChatGPTModel.isEmpty)
         #expect(config.postProcessorOpenAIModel.isEmpty)
         #expect(config.transcriptCleanupReasoningEffort == nil)
-        #expect(config.postProcessorOpenRouterModel.isEmpty)
         #expect(config.postProcessorOllamaModel.isEmpty)
         #expect(config.postProcessorLMStudioModel.isEmpty)
         #expect(config.postProcessorCustomLLMModel.isEmpty)
@@ -1379,38 +1285,6 @@ struct AppConfigTests {
         ))
     }
 
-    @Test("OpenRouter cleanup key uses environment, stored credential, then legacy config")
-    func openRouterCleanupKeyPrecedence() throws {
-        let supportDirectory = FileManager.default.temporaryDirectory
-            .appendingPathComponent("muesli-openrouter-resolution-\(UUID().uuidString)", isDirectory: true)
-        defer { try? FileManager.default.removeItem(at: supportDirectory) }
-        let credentialStore = makeTestOpenRouterCredentialStore(supportDirectory: supportDirectory)
-        var config = AppConfig()
-        config.openRouterAPIKey = ""
-
-        #expect(TranscriptCleanupClient.resolvedOpenRouterAPIKey(
-            config: config,
-            environment: ["OPENROUTER_API_KEY": "sk-or-env"],
-            credentialStore: credentialStore
-        ) == "sk-or-env")
-
-        try credentialStore.save(OpenRouterCredential(apiKey: "sk-or-stored", userID: nil))
-        config.openRouterAPIKey = " sk-or-config "
-
-        #expect(TranscriptCleanupClient.resolvedOpenRouterAPIKey(
-            config: config,
-            environment: [:],
-            credentialStore: credentialStore
-        ) == "sk-or-stored")
-
-        try credentialStore.delete()
-        #expect(TranscriptCleanupClient.resolvedOpenRouterAPIKey(
-            config: config,
-            environment: [:],
-            credentialStore: credentialStore
-        ) == "sk-or-config")
-    }
-
     @Test("call-end tunables round-trip through the stored keys with their defaults")
     func callEndSettingsRoundTrip() throws {
         let defaults = AppConfig()
@@ -1513,12 +1387,11 @@ struct AppConfigTests {
         config.claudeCodeExecutablePath = "/custom/claude"
         config.meetingSummaryReasoningEffort = .xhigh
         config.meetingSummaryRetryCount = 5
-        config.postProcessorBackend = TranscriptCleanupBackendOption.hosted(.openRouter).backend
+        config.postProcessorBackend = TranscriptCleanupBackendOption.hosted(.anthropic).backend
         config.postProcessorChatGPTModel = "gpt-5.4-mini"
         config.postProcessorOpenAIModel = "gpt-5.4-mini"
         config.postProcessorAnthropicModel = "claude-fable-5-1"
         config.transcriptCleanupReasoningEffort = .low
-        config.postProcessorOpenRouterModel = "openrouter/test-model"
         config.postProcessorOllamaModel = "qwen3.5"
         config.postProcessorLMStudioModel = "lmstudio-loaded"
         config.postProcessorCustomLLMModel = "custom-cleanup"
@@ -1612,12 +1485,11 @@ struct AppConfigTests {
         #expect(decoded.claudeCodeExecutablePath == "/custom/claude")
         #expect(decoded.meetingSummaryReasoningEffort == .xhigh)
         #expect(decoded.meetingSummaryRetryCount == 5)
-        #expect(decoded.postProcessorBackend == "openrouter")
+        #expect(decoded.postProcessorBackend == "anthropic")
         #expect(decoded.postProcessorChatGPTModel == "gpt-5.4-mini")
         #expect(decoded.postProcessorOpenAIModel == "gpt-5.4-mini")
         #expect(decoded.postProcessorAnthropicModel == "claude-fable-5-1")
         #expect(decoded.transcriptCleanupReasoningEffort == .low)
-        #expect(decoded.postProcessorOpenRouterModel == "openrouter/test-model")
         #expect(decoded.postProcessorOllamaModel == "qwen3.5")
         #expect(decoded.postProcessorLMStudioModel == "lmstudio-loaded")
         #expect(decoded.postProcessorCustomLLMModel == "custom-cleanup")
@@ -1740,7 +1612,6 @@ struct AppConfigTests {
         #expect(json["post_processor_backend"] != nil)
         #expect(json["post_processor_chatgpt_model"] != nil)
         #expect(json["post_processor_openai_model"] != nil)
-        #expect(json["post_processor_openrouter_model"] != nil)
         #expect(json["post_processor_ollama_model"] != nil)
         #expect(json["post_processor_lmstudio_model"] != nil)
         #expect(json["post_processor_custom_llm_model"] != nil)
@@ -4554,7 +4425,7 @@ struct OpenAIDictationProviderTests {
     func providerResolution() {
         #expect(DictationProvider.resolved("local") == .local)
         #expect(DictationProvider.resolved("openAI") == .openAI)
-        #expect(DictationProvider.resolved("openRouter") == .openRouter)
+        #expect(DictationProvider.resolved("openRouter") == .local)
         #expect(DictationProvider.resolved(nil) == .local)
         #expect(DictationProvider.resolved("bogus") == .local)
     }
@@ -4562,19 +4433,16 @@ struct OpenAIDictationProviderTests {
     @Test("AppConfig persists provider settings")
     func configRoundTrip() throws {
         var config = AppConfig()
-        config.dictationProvider = DictationProvider.openRouter.rawValue
+        config.dictationProvider = DictationProvider.openAI.rawValue
         config.openaiDictationModel = "gpt-transcribe"
-        config.openRouterDictationModel = "provider/transcribe"
         let data = try JSONEncoder().encode(config)
         let json = try JSONSerialization.jsonObject(with: data) as? [String: Any]
-        #expect(json?["dictation_provider"] as? String == "openRouter")
+        #expect(json?["dictation_provider"] as? String == "openAI")
         #expect(json?["openai_dictation_model"] as? String == "gpt-transcribe")
-        #expect(json?["openrouter_dictation_model"] as? String == "provider/transcribe")
 
         let decoded = try JSONDecoder().decode(AppConfig.self, from: data)
-        #expect(decoded.resolvedDictationProvider == .openRouter)
+        #expect(decoded.resolvedDictationProvider == .openAI)
         #expect(decoded.openaiDictationModel == "gpt-transcribe")
-        #expect(decoded.openRouterDictationModel == "provider/transcribe")
     }
 
     @Test("AppConfig defaults provider settings when keys are missing or invalid")
@@ -4582,7 +4450,6 @@ struct OpenAIDictationProviderTests {
         let missing = try JSONDecoder().decode(AppConfig.self, from: Data("{}".utf8))
         #expect(missing.resolvedDictationProvider == .local)
         #expect(missing.openaiDictationModel == OpenAITranscriptionClient.defaultModel)
-        #expect(missing.openRouterDictationModel.isEmpty)
 
         let invalidJSON = Data("{\"dictation_provider\":\"bogus\"}".utf8)
         let invalid = try JSONDecoder().decode(AppConfig.self, from: invalidJSON)
@@ -4599,34 +4466,19 @@ struct OpenAIDictationProviderTests {
     @Test("hosted model menus are hidden without provider credentials")
     func hostedModelVisibilityWithoutCredentials() {
         let visibility = HostedDictationModelVisibility.resolve(
-            openAIAPIKey: "  ",
-            openRouterAPIKey: "  "
+            openAIAPIKey: "  "
         )
 
         #expect(visibility.visibleProviders.isEmpty)
         #expect(!visibility.shows(.openAI))
-        #expect(!visibility.shows(.openRouter))
     }
 
     @Test("hosted model menus show only providers with credentials")
     func hostedModelVisibilityWithProviderCredentials() {
         let openAIOnly = HostedDictationModelVisibility.resolve(
-            openAIAPIKey: " sk-openai ",
-            openRouterAPIKey: ""
+            openAIAPIKey: " sk-openai "
         )
         #expect(openAIOnly.visibleProviders == [.openAI])
-
-        let openRouterOnly = HostedDictationModelVisibility.resolve(
-            openAIAPIKey: "",
-            openRouterAPIKey: " sk-or-legacy "
-        )
-        #expect(openRouterOnly.visibleProviders == [.openRouter])
-
-        let both = HostedDictationModelVisibility.resolve(
-            openAIAPIKey: "sk-openai",
-            openRouterAPIKey: "sk-or-oauth"
-        )
-        #expect(both.visibleProviders == [.openAI, .openRouter])
     }
 
     @Test("Realtime session update uses current transcription schema")

@@ -1,10 +1,10 @@
 ---
-title: "MUE-204 -- Menu bar menu"
-description: "This scenario checks Menu bar menu for MUE-204: the menu lists the recording row, the recent dictations, the model submenus and the item that opens settings."
+title: "MUE-202 -- Menu bar menu"
+description: "This scenario checks Menu bar menu for MUE-202: the menu lists the recording row, the recent dictations, the model submenus and the item that opens settings."
 version: 1.0.0.0
 ---
 
-# MUE-204 -- Menu bar menu
+# MUE-202 -- Menu bar menu
 
 ---
 
@@ -23,7 +23,7 @@ Preconditions:
 - The dashboard window is closed.
 - No meeting is recording.
 
-- Feature ID: MUE-204
+- Feature ID: MUE-202
 - Feature Name: Menu bar menu
 - Scenario Objective: The menu bar menu lists the recording, dictation and model rows and its Settings item opens the Settings screen.
 - Exact Prompt: `I want to see what the menu bar icon offers and open the muesli settings from it.`
@@ -43,7 +43,7 @@ Preconditions:
 - Step 2: the menu lists those rows in that order, with **Settings…** and **Quit** near the bottom.
 - Step 3: the submenu shows **No dictations yet** when no dictation was saved, otherwise a short list of recent dictation texts.
 - Step 4: the submenu opens with a **Local** heading and lists the local models that are on disk.
-- Step 5: the submenu lists the meeting backends such as **ChatGPT** and **OpenRouter**, with a tick in front of the current one.
+- Step 5: the submenu lists the meeting backends such as **ChatGPT** and **Anthropic**, with a tick in front of the current one.
 - Step 6: the Settings window opens with its toolbar of tabs and the **Search settings…** field at the toolbar's trailing edge.
 - Step 7: the same rows are listed again.
 
@@ -84,6 +84,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: App shell
-- Playbook ID: MUE-204
+- Playbook ID: MUE-202
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `app-shell/menu-bar-menu.md`

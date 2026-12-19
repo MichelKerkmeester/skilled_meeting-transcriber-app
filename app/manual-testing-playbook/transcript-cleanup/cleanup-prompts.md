@@ -1,10 +1,10 @@
 ---
-title: "MUE-135 -- Cleanup prompts manager"
-description: "This scenario checks Cleanup prompts manager for MUE-135: a duplicated cleanup preset is renamed, made active, read in the settings row and deleted again."
+title: "MUE-133 -- Cleanup prompts manager"
+description: "This scenario checks Cleanup prompts manager for MUE-133: a duplicated cleanup preset is renamed, made active, read in the settings row and deleted again."
 version: 1.0.0.0
 ---
 
-# MUE-135 -- Cleanup prompts manager
+# MUE-133 -- Cleanup prompts manager
 
 ---
 
@@ -24,7 +24,7 @@ Preconditions:
 - **Cleanup source** is **Local Model** and **Cleanup model** is **Qwen Basic Cleanup**.
 - No cleanup preset is named `Lantern cleanup`.
 
-- Feature ID: MUE-135
+- Feature ID: MUE-133
 - Feature Name: Cleanup prompts manager
 - Scenario Objective: A duplicated preset becomes the active **Cleanup preset**, shows its text in the settings preview and is removed without touching the built-in preset.
 - Exact Prompt: `I want to keep my own cleanup instructions as a preset I can pick and remove later.`
@@ -84,6 +84,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Transcript cleanup
-- Playbook ID: MUE-135
+- Playbook ID: MUE-133
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `transcript-cleanup/cleanup-prompts.md`

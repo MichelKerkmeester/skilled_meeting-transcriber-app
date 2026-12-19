@@ -1,10 +1,10 @@
 ---
-title: "MUE-148 -- Contribution milestone prompt"
-description: "This scenario checks Contribution milestone prompt for MUE-148: a dictation that keeps the totals below the next milestone leaves the dashboard free of an alert."
+title: "MUE-146 -- Contribution milestone prompt"
+description: "This scenario checks Contribution milestone prompt for MUE-146: a dictation that keeps the totals below the next milestone leaves the dashboard free of an alert."
 version: 1.0.0.0
 ---
 
-# MUE-148 -- Contribution milestone prompt
+# MUE-146 -- Contribution milestone prompt
 
 ---
 
@@ -25,7 +25,7 @@ Preconditions:
 - No milestone alert is on screen when the run starts.
 - The fixture script is ready to read aloud as one dictation.
 
-- Feature ID: MUE-148
+- Feature ID: MUE-146
 - Feature Name: Contribution milestone prompt
 - Scenario Objective: The dashboard shows no milestone alert below the next milestone and keeps counting the dictated words.
 - Exact Prompt: `I want to be sure the app does not ask me for anything until I have actually reached a milestone.`
@@ -86,6 +86,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Search and insights
-- Playbook ID: MUE-148
+- Playbook ID: MUE-146
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `search-and-insights/contribution-milestone.md`

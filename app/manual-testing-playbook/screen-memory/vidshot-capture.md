@@ -1,10 +1,10 @@
 ---
-title: "MUE-156 -- Vidshot capture"
-description: "This scenario checks Vidshot capture for MUE-156: a chosen window is recorded with spoken narration and the finished capture lands in the Vidshots list with a ready notice."
+title: "MUE-154 -- Vidshot capture"
+description: "This scenario checks Vidshot capture for MUE-154: a chosen window is recorded with spoken narration and the finished capture lands in the Vidshots list with a ready notice."
 version: 1.0.0.0
 ---
 
-# MUE-156 -- Vidshot capture
+# MUE-154 -- Vidshot capture
 
 ---
 
@@ -26,7 +26,7 @@ Preconditions:
 - No meeting, dictation, Quill or computer use task is running.
 - A TextEdit window with the text `Lantern Orchard check-in` is open.
 
-- Feature ID: MUE-156
+- Feature ID: MUE-154
 - Feature Name: Vidshot capture
 - Scenario Objective: A picked window records with narration and the finished capture shows up as a new Vidshot with a ready notice.
 - Exact Prompt: `I want to record one window while I talk, then find the recording later.`
@@ -88,6 +88,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Screen memory
-- Playbook ID: MUE-156
+- Playbook ID: MUE-154
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `screen-memory/vidshot-capture.md`

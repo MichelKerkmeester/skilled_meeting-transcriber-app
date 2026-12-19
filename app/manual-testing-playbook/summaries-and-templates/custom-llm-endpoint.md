@@ -1,10 +1,10 @@
 ---
-title: "MUE-098 -- Custom LLM endpoint"
-description: "This scenario checks Custom LLM endpoint for MUE-098: the Custom LLM rows appear in Meeting Summaries and the API Format choice swaps the endpoint and key placeholders"
+title: "MUE-096 -- Custom LLM endpoint"
+description: "This scenario checks Custom LLM endpoint for MUE-096: the Custom LLM rows appear in Meeting Summaries and the API Format choice swaps the endpoint and key placeholders"
 version: 1.0.0.0
 ---
 
-# MUE-098 -- Custom LLM endpoint
+# MUE-096 -- Custom LLM endpoint
 
 ---
 
@@ -23,7 +23,7 @@ Preconditions:
 - **Custom LLM** holds no endpoint, no model and no key, so its fields show their placeholders.
 - The service named in the **Summary backend** pop-up is written down for Undo.
 
-- Feature ID: MUE-098
+- Feature ID: MUE-096
 - Feature Name: Custom LLM endpoint
 - Scenario Objective: The **Custom LLM** rows appear, a header row can be added and removed and **Anthropic Messages** swaps both placeholders.
 - Exact Prompt: `I want to point meeting notes at my own OpenAI-compatible server and see the fields I must fill.`
@@ -85,6 +85,6 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ## 5. SOURCE METADATA
 
 - Group: Summaries and templates
-- Playbook ID: MUE-098
+- Playbook ID: MUE-096
 - Canonical root source: `manual-testing-playbook.md`
 - Feature file path: `summaries-and-templates/custom-llm-endpoint.md`
