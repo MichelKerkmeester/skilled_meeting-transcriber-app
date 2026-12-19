@@ -310,8 +310,8 @@ struct SidebarView: View {
             .font(MuesliTheme.metadata())
             .foregroundStyle(MuesliTheme.textTertiary)
             .padding(.leading, sidebarRowOuterPadding + sidebarRowHorizontalPadding)
-            .padding(.top, rem(10))
-            .padding(.bottom, rem(3))
+            .padding(.top, SidebarViewMetrics.sectionHeaderTopInset)
+            .padding(.bottom, SidebarViewMetrics.sectionHeaderBottomInset)
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityAddTraits(.isHeader)
     }
@@ -337,7 +337,7 @@ struct SidebarView: View {
                 .fill(MuesliTheme.listHairline)
                 .frame(height: MuesliTheme.hairline)
                 .padding(.horizontal, sidebarRowOuterPadding + sidebarRowHorizontalPadding)
-                .padding(.vertical, rem(6))
+                .padding(.vertical, MuesliTheme.spacing6)
                 .accessibilityHidden(true)
             settingsFootItem
                 .padding(.bottom, MuesliTheme.spacing12)
@@ -346,25 +346,25 @@ struct SidebarView: View {
 
     @ViewBuilder
     private var sidebarHeader: some View {
-        HStack(alignment: .center, spacing: rem(8)) {
+        HStack(alignment: .center, spacing: MuesliTheme.spacing8) {
             // The brand mark is Raycast's coral diamond: a 10 point square, 2 point corners,
             // turned 45 degrees. It sits apart from any status, so its coral reads as the brand.
-            RoundedRectangle(cornerRadius: rem(2))
+            RoundedRectangle(cornerRadius: SidebarViewMetrics.brandMarkCorner)
                 .fill(MuesliTheme.recordingFill)
                 .frame(width: rem(10), height: rem(10))
                 .rotationEffect(.degrees(45))
                 .frame(width: rem(16), height: rem(16))
                 .accessibilityHidden(true)
             Text("Transcriber")
-                .font(MuesliTheme.font(size: 15, weight: .semibold))
+                .font(MuesliTheme.paneTitle())
                 .foregroundStyle(MuesliTheme.textPrimary)
             Spacer(minLength: MuesliTheme.spacing8)
             sidebarToggleButton
         }
         .padding(.leading, sidebarRowOuterPadding + sidebarRowHorizontalPadding)
         .padding(.trailing, sidebarRowOuterPadding)
-        .padding(.top, rem(4))
-        .padding(.bottom, rem(6))
+        .padding(.top, MuesliTheme.spacing4)
+        .padding(.bottom, MuesliTheme.spacing6)
     }
 
     @ViewBuilder
@@ -373,11 +373,11 @@ struct SidebarView: View {
             onDestinationChosen()
             appState.globalSearchPresented = true
         } label: {
-            HStack(spacing: rem(8)) {
+            HStack(spacing: MuesliTheme.spacing8) {
                 MuesliIcon(.magnifyingGlass, size: MuesliTheme.glyphMedium)
                     .frame(width: sidebarIconColumnWidth)
                 Text("Search")
-                    .font(MuesliTheme.font(size: 13))
+                    .font(MuesliTheme.callout())
                 Spacer(minLength: 0)
                 MuesliShortcutHint(shortcut: SidebarShortcuts.search)
             }
@@ -396,7 +396,7 @@ struct SidebarView: View {
 
     @ViewBuilder
     private var meetingsSection: some View {
-        VStack(alignment: .leading, spacing: rem(2)) {
+        VStack(alignment: .leading, spacing: SidebarViewMetrics.meetingsSectionSpacing) {
             let isSelected = appState.selectedTab == .meetings
             HStack(spacing: 0) {
                 Button {
@@ -408,12 +408,12 @@ struct SidebarView: View {
                     }
                     controller.showMeetingsHome()
                 } label: {
-                    HStack(spacing: rem(8)) {
+                    HStack(spacing: MuesliTheme.spacing8) {
                         MuesliIcon(.userSound, size: MuesliTheme.glyphMedium)
                             .foregroundStyle(isSelected ? MuesliTheme.accentText : MuesliTheme.textSecondary)
                             .frame(width: sidebarIconColumnWidth)
                         Text("Meetings")
-                            .font(MuesliTheme.font(size: 13))
+                            .font(MuesliTheme.callout())
                             .foregroundStyle(isSelected ? MuesliTheme.textPrimary : MuesliTheme.textSecondary)
                             .lineLimit(1)
                             .fixedSize()
@@ -422,7 +422,7 @@ struct SidebarView: View {
                             // untouched while the recording stays visible here. A pause shows
                             // the amber dot alone: the narrow sidebar has no room for a word
                             // beside the name and the count, and the meeting page names it.
-                            HStack(spacing: rem(6)) {
+                            HStack(spacing: MuesliTheme.spacing6) {
                                 Circle()
                                     .fill(appState.isMeetingRecordingPaused ? MuesliTheme.transcribing : MuesliTheme.recording)
                                     .frame(width: rem(7), height: rem(7))
@@ -432,7 +432,7 @@ struct SidebarView: View {
                                         .fixedSize()
                                 }
                             }
-                            .font(MuesliTheme.font(size: 12, weight: .medium))
+                            .font(MuesliTheme.captionMedium())
                             .monospacedDigit()
                             .foregroundStyle(MuesliTheme.textSecondary)
                             .accessibilityElement(children: .combine)
@@ -491,14 +491,14 @@ struct SidebarView: View {
                 }
                 .frame(width: sidebarIconColumnWidth, height: sidebarIconColumnWidth)
 
-                VStack(alignment: .leading, spacing: rem(1)) {
+                VStack(alignment: .leading, spacing: SidebarViewMetrics.preparationStatusLineSpacing) {
                     Text(title)
-                        .font(MuesliTheme.font(size: 11, weight: .semibold, design: .rounded))
+                        .font(MuesliTheme.sectionHeading())
                         .foregroundStyle(MuesliTheme.textSecondary)
                         .lineLimit(1)
                     if let detail = appState.modelPreparationDetail, !detail.isEmpty {
                         Text(detail)
-                            .font(MuesliTheme.font(size: 11, weight: .medium, design: .rounded))
+                            .font(MuesliTheme.metadata())
                             .foregroundStyle(MuesliTheme.textTertiary)
                             .lineLimit(1)
                     }
@@ -523,15 +523,15 @@ struct SidebarView: View {
 
     @ViewBuilder
     private func updateBadge(_ updateCTA: UpdateCTA) -> some View {
-        HStack(spacing: rem(4)) {
+        HStack(spacing: MuesliTheme.spacing4) {
             MuesliStoredIcon(symbol: updateCTA.icon, size: MuesliTheme.glyphSmall)
             Text(updateCTA.label)
-                .font(MuesliTheme.font(size: 11, weight: .bold))
+                .font(MuesliTheme.sectionHeading())
                 .lineLimit(1)
         }
         .foregroundStyle(MuesliTheme.onAccent)
-        .padding(.horizontal, rem(8))
-        .padding(.vertical, rem(4))
+        .padding(.horizontal, MuesliTheme.spacing8)
+        .padding(.vertical, MuesliTheme.spacing4)
         .background(MuesliTheme.accent)
         .clipShape(Capsule())
         // The badge keeps its whole word, so the row's label gives way first.
@@ -564,7 +564,7 @@ struct SidebarView: View {
                 }
             }
         } label: {
-            HStack(spacing: rem(8)) {
+            HStack(spacing: MuesliTheme.spacing8) {
                 Group {
                     if tab == .vidshots { VidshotIcon().frame(width: rem(14), height: rem(14)) }
                     else if tab == .timeTurner { Image(nsImage: TimeTurnerIcon.image(scale: MuesliTheme.zoom.factor)) }
@@ -573,7 +573,7 @@ struct SidebarView: View {
                     .foregroundStyle(isSelected ? MuesliTheme.accentText : MuesliTheme.textSecondary)
                     .frame(width: sidebarIconColumnWidth, height: sidebarIconColumnWidth, alignment: .center)
                 Text(label)
-                    .font(MuesliTheme.font(size: 13))
+                    .font(MuesliTheme.callout())
                     .foregroundStyle(isSelected ? MuesliTheme.textPrimary : MuesliTheme.textSecondary)
                 Spacer(minLength: 0)
                 if let feature = NewFeature.sidebar(tab) {
@@ -607,12 +607,12 @@ struct SidebarView: View {
             onDestinationChosen()
             openSettingsFromSidebar()
         } label: {
-            HStack(spacing: rem(8)) {
+            HStack(spacing: MuesliTheme.spacing8) {
                 MuesliStoredIcon(symbol: DashboardTab.settings.sidebarIcon, size: MuesliTheme.glyphMedium)
                     .foregroundStyle(MuesliTheme.textSecondary)
                     .frame(width: sidebarIconColumnWidth, height: sidebarIconColumnWidth, alignment: .center)
                 Text(DashboardTab.settings.sidebarLabel)
-                    .font(MuesliTheme.font(size: 13))
+                    .font(MuesliTheme.callout())
                     .foregroundStyle(MuesliTheme.textSecondary)
                 Spacer(minLength: 0)
                 if let settingsUpdateCTA {
@@ -682,12 +682,12 @@ struct SidebarView: View {
             onDestinationChosen()
             controller.showMeetingChatWindow(mode: mode)
         } label: {
-            HStack(spacing: rem(8)) {
+            HStack(spacing: MuesliTheme.spacing8) {
                 MuesliStoredIcon(symbol: icon, size: MuesliTheme.glyphMedium)
                     .foregroundStyle(MuesliTheme.textSecondary)
                     .frame(width: sidebarIconColumnWidth, height: sidebarIconColumnWidth, alignment: .center)
                 Text(label)
-                    .font(MuesliTheme.font(size: 13))
+                    .font(MuesliTheme.callout())
                     .foregroundStyle(MuesliTheme.textSecondary)
                 Spacer(minLength: 0)
             }
@@ -877,3 +877,14 @@ private struct SidebarToggleFocus: ViewModifier {
     return SidebarView(appState: library.controller.appState, controller: library.controller)
 }
 #endif
+
+// MARK: - 10. SIDEBAR VIEW METRICS
+/// Local lengths for the sidebar header, brand mark and status rows. The theme applies the window
+/// zoom when it reads a length.
+private enum SidebarViewMetrics {
+    static var sectionHeaderTopInset: CGFloat { rem(10) }
+    static var sectionHeaderBottomInset: CGFloat { rem(3) }
+    static var brandMarkCorner: CGFloat { rem(2) }
+    static var meetingsSectionSpacing: CGFloat { rem(2) }
+    static var preparationStatusLineSpacing: CGFloat { rem(1) }
+}
