@@ -325,6 +325,9 @@ final class FloatingIndicatorController: NSObject {
         },
         onSetCaptureMode: { [weak self] mode in
             self?.onSetMeetingCaptureMode?(mode)
+        },
+        onRetryCaptureMode: { [weak self] in
+            self?.onRetryMeetingCaptureMode?()
         }
     )
     private var glassView: NSVisualEffectView?
@@ -347,6 +350,7 @@ final class FloatingIndicatorController: NSObject {
     var onToggleMeetingPause: (() -> Void)?
     /// Asks the engine to switch the live meeting; the answer comes back through `setMeetingCaptureMode`.
     var onSetMeetingCaptureMode: ((MeetingCaptureMode) -> Void)?
+    var onRetryMeetingCaptureMode: (() -> Void)?
     var onOpenMeetingNotes: (() -> Void)?
     var onOpenHome: (() -> Void)?
     var onCancelDictation: (() -> Void)?
@@ -396,6 +400,7 @@ final class FloatingIndicatorController: NSObject {
         notchIndicator.onCancel = { [weak self] in self?.cancelNotchActivity() }
         notchIndicator.onToggleMeetingPause = { [weak self] in self?.toggleNotchMeetingPause() }
         notchIndicator.onSetMeetingCaptureMode = { [weak self] in self?.onSetMeetingCaptureMode?($0) }
+        notchIndicator.onRetryMeetingCaptureMode = { [weak self] in self?.onRetryMeetingCaptureMode?() }
         notchIndicator.onStopMeeting = { [weak self] in self?.stopNotchMeeting() }
         notchIndicator.onStopRecording = { [weak self] in
             guard let self, self.state == .recording, self.isToggleDictation || self.hasDictationOverlap else { return }

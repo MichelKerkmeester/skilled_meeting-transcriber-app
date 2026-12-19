@@ -85,9 +85,8 @@ enum MeetingCaptureModeControl {
         return stretches.map { "\($0.mode.label) \(clock($0.start)) to \(clock($0.end))" }.joined(separator: ", ")
     }
 
-    /// The copy of the capture mode panel: the pending request, the refusal and the Retry
+    /// The copy of the capture mode panel: the pending message, the refusal and the Retry
     /// action, and the recording source line each confirmed mode names.
-    static let pendingTitle = "Switching to Live meeting…"
     static let pendingMessage = "Waiting for call audio."
     static let refusalMessage = "Call audio is off."
     static let retryTitle = "Retry"

@@ -272,14 +272,6 @@ enum MeetingTemplatesPageLogic {
         return skeleton + "\n" + token
     }
 
-    /// The correction shown beside the output layout editor when a tag is unknown, naming the
-    /// offending tag and a valid replacement, with the plain-text alternative beneath it.
-    static func unknownTagMessage(token: String) -> String {
-        "Unknown tag \(token). Try {{attendees}} for a list of names."
-    }
-
-    static let unknownTagFallback = "To name one owner, type their name instead."
-
     /// The line under the skeleton editor that counts the placeholder errors, with the verb
     /// agreeing with the count.
     static func validationSummary(errorCount: Int) -> String {
@@ -1374,16 +1366,6 @@ struct TemplatesPage: View {
                         Text(diagnostic.message)
                             .font(MuesliTheme.caption())
                             .foregroundStyle(MuesliTheme.destructiveText)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    if let unknown = diagnostics.first(where: { $0.isUnknownPlaceholder }) {
-                        Text(MeetingTemplatesPageLogic.unknownTagMessage(token: unknown.token ?? "{{owner}}"))
-                            .font(MuesliTheme.caption())
-                            .foregroundStyle(MuesliTheme.destructiveText)
-                            .fixedSize(horizontal: false, vertical: true)
-                        Text(MeetingTemplatesPageLogic.unknownTagFallback)
-                            .font(MuesliTheme.caption())
-                            .foregroundStyle(MuesliTheme.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }

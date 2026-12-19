@@ -52,8 +52,7 @@ enum MuesliSearchHighlightLogic {
 
     /// The query's words of 2 or more letters, lowercased, without duplicates, longest first. A
     /// joined word such as "follow-up" also counts whole, so the text's own "follow-up" tints as
-    /// one run, while its parts still find "follow up" written apart. The public signature is
-    /// `func terms(in:) -> [String]`.
+    /// one run, while its parts still find "follow up" written apart.
     static func terms(in query: String) -> [String] {
         var seen = Set<String>()
         for word in query.split(whereSeparator: { !($0.isLetter || $0.isNumber) }) {
@@ -73,8 +72,7 @@ enum MuesliSearchHighlightLogic {
     }
 
     /// Ranges in `text` that match any term, case and diacritic insensitive, merged where they
-    /// overlap, touch or sit across one joining mark, in text order. The public signature is
-    /// `func ranges(in:terms:) -> [Range<String.Index>]`.
+    /// overlap, touch or sit across one joining mark, in text order.
     static func ranges(in text: String, terms: [String]) -> [Range<String.Index>] {
         var found: [Range<String.Index>] = []
         for term in terms where !term.isEmpty {
@@ -121,7 +119,6 @@ enum MuesliSearchHighlightLogic {
         attributed(text, ranges: ranges(in: text, terms: terms), font: font, background: background)
     }
 
-    /// The explicit range form of the attributed builder.
     static func attributed(_ text: String, ranges explicitRanges: [Range<String.Index>], font: Font? = nil,
                            background: Color = MuesliTheme.searchHighlight) -> AttributedString {
         var attributed = AttributedString(text)
@@ -151,7 +148,6 @@ enum MuesliSearchHighlightLogic {
         return result
     }
 
-    /// The explicit range form for attributed content.
     static func highlighted(_ attributed: AttributedString, explicitRanges: [Range<AttributedString.Index>],
                             background: Color = MuesliTheme.searchHighlight) -> AttributedString {
         var result = attributed

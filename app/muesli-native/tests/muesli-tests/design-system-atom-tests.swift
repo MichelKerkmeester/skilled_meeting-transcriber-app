@@ -46,6 +46,20 @@ struct DesignSystemAtomTests {
         #expect(!source.contains("opacity(0.06)") && !source.contains("opacity(0.11)"))
     }
 
+    @Test("the focus ring metrics scale once at every zoom")
+    func focusRingScalesOnce() throws {
+        #expect(MuesliMetrics.fixed.focusRingWidth == 2 && MuesliMetrics.fixed.focusRingGap == 2)
+        #expect(MuesliMetrics(factor: 2).focusRingWidth == 4 && MuesliMetrics(factor: 2).focusRingGap == 4)
+        for path in [
+            "design-system/atoms/muesli-button-style.swift",
+            "design-system/atoms/muesli-floating-glass-button-style.swift",
+        ] {
+            let source = try String(contentsOf: Self.appSourcesURL.appendingPathComponent(path), encoding: .utf8)
+            #expect(!source.contains("m.rem(MuesliTheme.focusRing"), "\(path) scales the focus ring twice")
+            #expect(source.contains("m.focusRingWidth") && source.contains("m.focusRingGap"))
+        }
+    }
+
     @Test("the icon button keeps a square target and the glyph ladder")
     func iconButtonSizes() {
         #expect(MuesliIconButtonStyle.Size.compact.side == 22)
