@@ -67,7 +67,7 @@ private struct ICloudLinkedDeviceRow: View {
                 .background(MuesliTheme.accentSubtle)
                 .clipShape(Circle())
 
-            VStack(alignment: .leading, spacing: rem(1)) {
+            VStack(alignment: .leading, spacing: SettingsViewMetrics.linkedDeviceLineSpacing) {
                 Text(device.name)
                     .font(MuesliTheme.captionMedium())
                     .foregroundStyle(MuesliTheme.textPrimary)
@@ -82,7 +82,7 @@ private struct ICloudLinkedDeviceRow: View {
                 .accessibilityHidden(true)
         }
         .padding(.horizontal, MuesliTheme.spacing8)
-        .padding(.vertical, rem(6))
+        .padding(.vertical, MuesliTheme.spacing6)
         .background(MuesliTheme.success.opacity(0.08))
         .clipShape(RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall))
         .overlay {
@@ -412,7 +412,7 @@ struct SettingsView: View {
             .safeAreaInset(edge: .top) {
                 if let issue = appState.credentialStorageError {
                     Text(issue).font(MuesliTheme.caption()).foregroundStyle(MuesliTheme.warningText)
-                        .padding(rem(12)).frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(MuesliTheme.spacing12).frame(maxWidth: .infinity, alignment: .leading)
                         .background(MuesliTheme.backgroundRaised)
                 }
             }
@@ -1062,7 +1062,7 @@ struct SettingsView: View {
                 }
             }
         case .testing:
-            HStack(spacing: rem(8)) {
+            HStack(spacing: MuesliTheme.spacing8) {
                 Spacer()
                 ProgressView()
                     .controlSize(MuesliTheme.controlSize(.small))
@@ -1071,7 +1071,7 @@ struct SettingsView: View {
                     .foregroundStyle(MuesliTheme.textSecondary)
             }
         case .success:
-            HStack(spacing: rem(6)) {
+            HStack(spacing: MuesliTheme.spacing6) {
                 Spacer()
                 Circle()
                     .fill(MuesliTheme.success)
@@ -1085,7 +1085,7 @@ struct SettingsView: View {
             }
         case .failed:
             // The failure message is shown in full beneath the row.
-            HStack(spacing: rem(6)) {
+            HStack(spacing: MuesliTheme.spacing6) {
                 Spacer()
                 Text("Failed")
                     .font(MuesliTheme.captionMedium())
@@ -1545,10 +1545,10 @@ struct SettingsView: View {
             }
 
             Text(appState.config.postProcessorSystemPrompt)
-                .font(.system(size: rem(12), design: .monospaced))
+                .font(MuesliTheme.font(size: SettingsViewMetrics.codeSampleSize, design: .monospaced))
                 .foregroundStyle(MuesliTheme.textSecondary)
                 .lineLimit(4)
-                .padding(rem(10))
+                .padding(SettingsViewMetrics.promptPreviewInset)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(MuesliTheme.surfacePrimary.opacity(0.7))
                 .clipShape(RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall))
@@ -1588,7 +1588,7 @@ struct SettingsView: View {
                 description: "Summaries may send transcripts, notes, screen context, and participant names to the selected backend.",
                 controlWidth: meetingControlWidth
             ) {
-                VStack(alignment: .trailing, spacing: rem(4)) {
+                VStack(alignment: .trailing, spacing: MuesliTheme.spacing4) {
                     settingsControl("summary_source")
                         .id(FeatureTourTarget.meetingSummaryProvider.rawValue)
                         .featureTourTarget(.meetingSummaryProvider)
@@ -1611,7 +1611,7 @@ struct SettingsView: View {
                 description: ChatDefaultSettingsCopy.description,
                 controlWidth: meetingControlWidth
             ) {
-                HStack(spacing: rem(8)) {
+                HStack(spacing: MuesliTheme.spacing8) {
                     Text(ChatDefaultSettingsCopy.label(config: appState.config))
                         .font(MuesliTheme.callout())
                         .foregroundStyle(MuesliTheme.textSecondary)
@@ -1847,7 +1847,7 @@ struct SettingsView: View {
         ) {
             VStack(alignment: .trailing, spacing: MuesliTheme.spacing8) {
                 ForEach(appState.config.customLLMHeaders) { header in
-                    HStack(spacing: rem(6)) {
+                    HStack(spacing: MuesliTheme.spacing6) {
                         PastableTextField(
                             text: header.name,
                             placeholder: "Header name",
@@ -1880,7 +1880,7 @@ struct SettingsView: View {
                 .disabled(appState.config.customLLMHeaders.count >= CustomLLMRequestHeaders.maximumCount)
                 .frame(maxWidth: .infinity, alignment: .center)
             }
-            .padding(.vertical, rem(2))
+            .padding(.vertical, SettingsViewMetrics.headerListVerticalInset)
         }
         if let message = customLLMHeadersValidationMessage {
             SettingsNote(message, tone: .error)
@@ -2054,9 +2054,9 @@ struct SettingsView: View {
         return HStack(spacing: MuesliTheme.spacing12) {
             MuesliIcon(.cpu, size: MuesliTheme.glyphMedium)
                 .foregroundStyle(MuesliTheme.accentText)
-            VStack(alignment: .leading, spacing: rem(4)) {
+            VStack(alignment: .leading, spacing: MuesliTheme.spacing4) {
                 Text("Typeahead model: \(model.label)")
-                    .font(MuesliTheme.font(size: 13, weight: .medium))
+                    .font(MuesliTheme.calloutMedium())
                     .foregroundStyle(MuesliTheme.textPrimary)
                 switch cotypist.modelState {
                 case .downloading(let fraction):
@@ -2108,17 +2108,17 @@ struct SettingsView: View {
     }
 
     private func cotypistKeyHint(_ keys: [String], _ action: String) -> some View {
-        HStack(spacing: rem(6)) {
-            HStack(spacing: rem(3)) {
+        HStack(spacing: MuesliTheme.spacing6) {
+            HStack(spacing: SettingsViewMetrics.keycapGroupSpacing) {
                 ForEach(keys, id: \.self) { key in
                     Text(key)
                         .font(MuesliTheme.metadata())
                         .foregroundStyle(MuesliTheme.textPrimary)
-                        .padding(.horizontal, rem(6))
+                        .padding(.horizontal, MuesliTheme.spacing6)
                         .frame(minWidth: rem(20), minHeight: rem(20))
                         .background(MuesliTheme.surfacePrimary)
-                        .clipShape(RoundedRectangle(cornerRadius: rem(5)))
-                        .overlay(RoundedRectangle(cornerRadius: rem(5)).strokeBorder(MuesliTheme.surfaceBorder, lineWidth: 1))
+                        .clipShape(RoundedRectangle(cornerRadius: SettingsViewMetrics.keycapCorner))
+                        .overlay(RoundedRectangle(cornerRadius: SettingsViewMetrics.keycapCorner).strokeBorder(MuesliTheme.surfaceBorder, lineWidth: 1))
                 }
             }
             Text(action)
@@ -2173,9 +2173,9 @@ struct SettingsView: View {
         HStack(spacing: MuesliTheme.spacing12) {
             MuesliIcon(.checkCircle, size: MuesliTheme.glyphLarge, weight: .state)
                 .foregroundStyle(MuesliTheme.accentText)
-            VStack(alignment: .leading, spacing: rem(2)) {
+            VStack(alignment: .leading, spacing: SettingsViewMetrics.emptyStateTextSpacing) {
                 Text("On in every app")
-                    .font(MuesliTheme.font(size: 13, weight: .medium))
+                    .font(MuesliTheme.calloutMedium())
                     .foregroundStyle(MuesliTheme.textPrimary)
                 SettingsNote("Add password managers, or apps with their own autocomplete like code editors.")
             }
@@ -2210,8 +2210,8 @@ struct SettingsView: View {
             .help("Turn Cotypist back on in \(name)")
             .accessibilityLabel("Remove \(name)")
         }
-        .padding(.leading, rem(10))
-        .padding(.trailing, rem(8))
+        .padding(.leading, SettingsViewMetrics.quietAppChipLeadingInset)
+        .padding(.trailing, MuesliTheme.spacing8)
         .frame(height: rem(36))
         .background(MuesliTheme.surfacePrimary)
         .clipShape(RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall))
@@ -2223,13 +2223,13 @@ struct SettingsView: View {
         return Button {
             controller.setSettingFromUI(CotypistQuietApps.settingID(bundleID), value: "on")
         } label: {
-            HStack(spacing: rem(5)) {
+            HStack(spacing: SettingsViewMetrics.recommendedAppButtonSpacing) {
                 cotypistAppIcon(bundleID, size: rem(14))
                 Text(name).lineLimit(1)
                 MuesliIcon(.plus, size: MuesliTheme.glyphSmall)
             }
-            .font(MuesliTheme.font(size: 12, weight: .medium))
-            .padding(.horizontal, rem(8))
+            .font(MuesliTheme.captionMedium())
+            .padding(.horizontal, MuesliTheme.spacing8)
             .frame(minHeight: rem(28))
             .contentShape(Rectangle())
         }
@@ -2259,12 +2259,12 @@ struct SettingsView: View {
         return MuesliMenuTrigger(itemID: "cotypist.add-app", title: "Add app", sections: sections,
                                  keepsSectionTitles: true, placeholder: "Search apps…", variant: .listWithField,
                                  kind: .secondary) {
-            HStack(spacing: rem(6)) {
+            HStack(spacing: MuesliTheme.spacing6) {
                 MuesliIcon(.plus, size: MuesliTheme.glyphSmall)
                 Text("Add app")
             }
-            .font(MuesliTheme.font(size: 12, weight: .medium))
-            .padding(.horizontal, rem(10))
+            .font(MuesliTheme.captionMedium())
+            .padding(.horizontal, SettingsViewMetrics.addAppTriggerHorizontalInset)
             .frame(minHeight: rem(28))
         }
         .fixedSize()
@@ -2592,7 +2592,7 @@ struct SettingsView: View {
                     VStack(alignment: .leading, spacing: MuesliTheme.spacing8) {
                         SettingsNote("The app runs the file directly, not through a shell, so it must already be runnable on its own. Runs, failures and their stderr are logged to meeting-hook.log in the app's support folder. The hook is stopped after the timeout.")
                         Text(verbatim: #"{"schemaVersion":1,"event":"meeting.completed","kind":"meeting","id":42,"completedAt":"2026-01-01T12:00:00Z"}"#)
-                            .font(.system(size: rem(12), design: .monospaced))
+                            .font(MuesliTheme.font(size: SettingsViewMetrics.codeSampleSize, design: .monospaced))
                             .foregroundStyle(MuesliTheme.textSecondary)
                             .textSelection(.enabled)
                             .fixedSize(horizontal: false, vertical: true)
@@ -2698,7 +2698,7 @@ struct SettingsView: View {
 
     private var menuBarIconPicker: some View {
         ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: rem(4)) {
+            HStack(spacing: MuesliTheme.spacing4) {
                 ForEach(MenuBarIconRenderer.options, id: \.id) { option in
                     let isSelected = appState.config.menuBarIcon == option.id
                     Button {
@@ -2718,7 +2718,7 @@ struct SettingsView: View {
                         .foregroundStyle(isSelected ? MuesliTheme.accentText : MuesliTheme.textSecondary)
                         .frame(width: rem(26), height: rem(26))
                         .overlay(
-                            RoundedRectangle(cornerRadius: rem(5))
+                            RoundedRectangle(cornerRadius: SettingsViewMetrics.menuBarIconCorner)
                                 .strokeBorder(
                                     isSelected ? MuesliTheme.accentText.opacity(0.6) : MuesliTheme.surfaceBorder,
                                     lineWidth: 1
@@ -2735,7 +2735,7 @@ struct SettingsView: View {
     }
 
     private func claudeCodeAccountControl() -> some View {
-        VStack(alignment: .center, spacing: rem(5)) {
+        VStack(alignment: .center, spacing: SettingsViewMetrics.accountControlSpacing) {
             switch claudeCodeAuthStatus {
             case .signedIn:
                 Label { Text("Connected to Claude Code") } icon: { MuesliIcon(.checkCircle, size: MuesliTheme.glyphMedium, weight: .state) }
@@ -2745,7 +2745,7 @@ struct SettingsView: View {
                     .foregroundStyle(MuesliTheme.textSecondary)
             case .signedOut, .unknown:
                 if isWaitingForClaudeCodeSignIn {
-                    HStack(spacing: rem(6)) {
+                    HStack(spacing: MuesliTheme.spacing6) {
                         ProgressView().controlSize(MuesliTheme.controlSize(.small))
                         Text("Finish sign-in in Terminal or your browser")
                     }
@@ -2755,7 +2755,7 @@ struct SettingsView: View {
                 }
                 MuesliTextButton("Check again", color: MuesliTheme.textPrimary) { Task { await refreshClaudeCodeAuthStatus() } }
             case nil:
-                HStack(spacing: rem(6)) {
+                HStack(spacing: MuesliTheme.spacing6) {
                     ProgressView().controlSize(MuesliTheme.controlSize(.small))
                     Text("Checking Claude Code…")
                 }
@@ -2810,7 +2810,7 @@ struct SettingsView: View {
     @ViewBuilder
     private func chatGPTAccountControl(selectMeetingSummaryBackend: Bool = true) -> some View {
         if appState.isChatGPTAuthenticated {
-            HStack(spacing: rem(10)) {
+            HStack(spacing: SettingsViewMetrics.signedInRowSpacing) {
                 Label { Text("Signed in") } icon: { MuesliIcon(.checkCircle, size: MuesliTheme.glyphMedium, weight: .state) }
                     .font(MuesliTheme.captionMedium())
                     .foregroundStyle(MuesliTheme.successText)
@@ -2821,7 +2821,7 @@ struct SettingsView: View {
             }
             .frame(minHeight: rem(28))
         } else if isSigningInChatGPT {
-            HStack(spacing: rem(6)) {
+            HStack(spacing: MuesliTheme.spacing6) {
                 ProgressView()
                     .controlSize(MuesliTheme.controlSize(.small))
                 Text("Signing in...")
@@ -2832,7 +2832,7 @@ struct SettingsView: View {
             .frame(maxWidth: .infinity)
             .frame(height: rem(26))
         } else {
-            VStack(alignment: .leading, spacing: rem(4)) {
+            VStack(alignment: .leading, spacing: MuesliTheme.spacing4) {
                 Button {
                     isSigningInChatGPT = true
                     chatGPTSignInError = nil
@@ -2842,7 +2842,7 @@ struct SettingsView: View {
                         chatGPTSignInError = error
                     }
                 } label: {
-                    HStack(spacing: rem(5)) {
+                    HStack(spacing: SettingsViewMetrics.signInButtonSpacing) {
                         OpenAILogoShape()
                             .fill(.foreground)
                             .frame(width: rem(10), height: rem(10))
@@ -2851,7 +2851,7 @@ struct SettingsView: View {
                             .lineLimit(1)
                     }
                     .frame(maxWidth: .infinity)
-                    .padding(.horizontal, rem(10))
+                    .padding(.horizontal, SettingsViewMetrics.buttonHorizontalInset)
                     .frame(height: rem(26))
                 }
                 .buttonStyle(.muesli(.primary))
@@ -3123,7 +3123,7 @@ struct SettingsView: View {
         action: @escaping () -> Void
     ) -> some View {
         if granted {
-            HStack(spacing: rem(6)) {
+            HStack(spacing: MuesliTheme.spacing6) {
                 Circle().fill(MuesliTheme.successText).frame(width: rem(8), height: rem(8))
                 Text("Granted").font(MuesliTheme.caption())
             }
@@ -3141,7 +3141,7 @@ struct SettingsView: View {
         action: @escaping () -> Void
     ) -> some View {
         Button(action: action) {
-            HStack(spacing: rem(6)) {
+            HStack(spacing: MuesliTheme.spacing6) {
                 if let systemImage {
                     MuesliStoredIcon(symbol: systemImage, size: MuesliTheme.glyphSmall)
                 }
@@ -3149,7 +3149,7 @@ struct SettingsView: View {
                     .lineLimit(1)
             }
             .font(MuesliTheme.captionMedium())
-            .padding(.horizontal, rem(10))
+            .padding(.horizontal, SettingsViewMetrics.buttonHorizontalInset)
             .frame(height: rem(26))
         }
         .buttonStyle(.muesli(.tinted))
@@ -3332,15 +3332,15 @@ struct SettingsView: View {
     ) -> some View {
         let isDestructive = role == .destructive
         Button(action: action) {
-            HStack(spacing: rem(6)) {
+            HStack(spacing: MuesliTheme.spacing6) {
                 if let systemImage {
                     MuesliStoredIcon(symbol: systemImage, size: MuesliTheme.glyphSmall)
                 }
                 Text(title)
                     .lineLimit(1)
             }
-            .font(MuesliTheme.font(size: 12, weight: .medium))
-            .padding(.horizontal, rem(10))
+            .font(MuesliTheme.captionMedium())
+            .padding(.horizontal, SettingsViewMetrics.buttonHorizontalInset)
             .frame(height: rem(26))
         }
         .buttonStyle(.muesli(isDestructive ? .destructive : .secondary))
@@ -3348,15 +3348,15 @@ struct SettingsView: View {
 
     private var mutedMeetingDetectionAppsControl: some View {
         let muted = Set(appState.config.mutedMeetingDetectionAppBundleIDs)
-        return VStack(alignment: .leading, spacing: rem(10)) {
+        return VStack(alignment: .leading, spacing: SettingsViewMetrics.mutedAppsSectionSpacing) {
             Text("Don't notify me when a call is detected in these apps:")
                 .font(MuesliTheme.body())
                 .foregroundStyle(MuesliTheme.textPrimary)
 
             LazyVGrid(columns: [
-                GridItem(.flexible(), spacing: rem(8)),
-                GridItem(.flexible(), spacing: rem(8)),
-            ], alignment: .leading, spacing: rem(8)) {
+                GridItem(.flexible(), spacing: MuesliTheme.spacing8),
+                GridItem(.flexible(), spacing: MuesliTheme.spacing8),
+            ], alignment: .leading, spacing: MuesliTheme.spacing8) {
                 ForEach(MuesliSettings.meetingDetectionAppOptions) { app in
                     mutedDetectionAppButton(app, isMuted: muted.contains(app.bundleID))
                 }
@@ -3374,7 +3374,7 @@ struct SettingsView: View {
         Button {
             updateMutedMeetingDetectionApp(app.bundleID, isMuted: !isMuted)
         } label: {
-            HStack(spacing: rem(8)) {
+            HStack(spacing: MuesliTheme.spacing8) {
                 MuesliIcon((isMuted) ? .checkSquare : .square, size: MuesliTheme.glyphMedium, weight: (isMuted) ? .state : .line)
                     .foregroundStyle(isMuted ? MuesliTheme.accentText : MuesliTheme.textTertiary)
                     .frame(width: rem(16))
@@ -3387,7 +3387,7 @@ struct SettingsView: View {
                     .lineLimit(1)
                 Spacer(minLength: 0)
             }
-            .padding(.horizontal, rem(8))
+            .padding(.horizontal, MuesliTheme.spacing8)
             .frame(height: rem(28))
             .overlay {
                 if isMuted {
@@ -3475,16 +3475,16 @@ struct SettingsView: View {
 
     @ViewBuilder
     private func calendarSourceGroupView(_ group: CalendarSourceGroup) -> some View {
-        VStack(alignment: .leading, spacing: rem(10)) {
-            HStack(spacing: rem(10)) {
+        VStack(alignment: .leading, spacing: SettingsViewMetrics.calendarSourceGroupSpacing) {
+            HStack(spacing: SettingsViewMetrics.calendarSourceHeaderSpacing) {
                 Image(nsImage: CalendarIntegration.calendarIcon)
                     .resizable()
                     .frame(width: rem(32), height: rem(32))
                     .accessibilityHidden(true)
 
-                VStack(alignment: .leading, spacing: rem(2)) {
+                VStack(alignment: .leading, spacing: SettingsViewMetrics.calendarSourceTitleSpacing) {
                     Text(group.title)
-                        .font(MuesliTheme.font(size: 12, weight: .semibold))
+                        .font(MuesliTheme.captionSemibold())
                         .foregroundStyle(MuesliTheme.textPrimary)
                         .lineLimit(1)
 
@@ -3498,9 +3498,9 @@ struct SettingsView: View {
             }
 
             LazyVGrid(columns: [
-                GridItem(.flexible(), spacing: rem(8)),
-                GridItem(.flexible(), spacing: rem(8)),
-            ], alignment: .leading, spacing: rem(8)) {
+                GridItem(.flexible(), spacing: MuesliTheme.spacing8),
+                GridItem(.flexible(), spacing: MuesliTheme.spacing8),
+            ], alignment: .leading, spacing: MuesliTheme.spacing8) {
                 ForEach(group.items) { item in
                     calendarToggleButton(item)
                 }
@@ -3531,12 +3531,12 @@ struct SettingsView: View {
         Button {
             updateDisabledCalendar(item.id, isDisabled: item.isEnabled)
         } label: {
-            HStack(spacing: rem(8)) {
+            HStack(spacing: MuesliTheme.spacing8) {
                 MuesliIcon((item.isEnabled) ? .checkSquare : .square, size: MuesliTheme.glyphMedium, weight: (item.isEnabled) ? .state : .line)
                     .foregroundStyle(item.isEnabled ? MuesliTheme.accentText : MuesliTheme.textTertiary)
                     .frame(width: rem(16))
                 Circle()
-                    .fill(item.colorHex.map { Color(hex: $0) } ?? MuesliTheme.textTertiary)
+                    .fill(item.colorHex.map { MuesliTheme.calendarColor(hexString: $0) } ?? MuesliTheme.textTertiary)
                     .frame(width: rem(8), height: rem(8))
                 Text(item.title)
                     .font(MuesliTheme.callout())
@@ -3544,7 +3544,7 @@ struct SettingsView: View {
                     .lineLimit(1)
                 Spacer(minLength: 0)
             }
-            .padding(.horizontal, rem(8))
+            .padding(.horizontal, MuesliTheme.spacing8)
             .frame(minHeight: rem(28))
         }
         .buttonStyle(.muesli(.secondary))
@@ -3575,8 +3575,8 @@ struct SettingsView: View {
 
     @ViewBuilder
     private var autoExportFolderPicker: some View {
-        HStack(spacing: rem(8)) {
-            HStack(spacing: rem(8)) {
+        HStack(spacing: MuesliTheme.spacing8) {
+            HStack(spacing: MuesliTheme.spacing8) {
                 MuesliIcon(.folderSimple, size: MuesliTheme.glyphSmall)
                     .foregroundStyle(MuesliTheme.textTertiary)
 
@@ -3595,7 +3595,7 @@ struct SettingsView: View {
 
                 Spacer(minLength: 0)
             }
-            .padding(.horizontal, rem(10))
+            .padding(.horizontal, SettingsViewMetrics.pathFieldHorizontalInset)
             .frame(height: rem(28))
             .background(MuesliTheme.surfacePrimary)
             .clipShape(RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall))
@@ -3631,8 +3631,8 @@ struct SettingsView: View {
 
     @ViewBuilder
     private var meetingHookPathPicker: some View {
-        HStack(spacing: rem(8)) {
-            HStack(spacing: rem(8)) {
+        HStack(spacing: MuesliTheme.spacing8) {
+            HStack(spacing: MuesliTheme.spacing8) {
                 MuesliIcon(.fileText, size: MuesliTheme.glyphSmall, badge: .gear)
                     .foregroundStyle(MuesliTheme.textTertiary)
 
@@ -3651,7 +3651,7 @@ struct SettingsView: View {
 
                 Spacer(minLength: 0)
             }
-            .padding(.horizontal, rem(10))
+            .padding(.horizontal, SettingsViewMetrics.pathFieldHorizontalInset)
             .frame(height: rem(28))
             .background(MuesliTheme.surfacePrimary)
             .clipShape(RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall))
@@ -3750,7 +3750,7 @@ struct SettingsView: View {
 
     @ViewBuilder
     private func keyStatusRow(key: String) -> some View {
-        HStack(spacing: rem(6)) {
+        HStack(spacing: MuesliTheme.spacing6) {
             Spacer()
             Circle()
                 .fill(key.isEmpty ? MuesliTheme.textTertiary : MuesliTheme.success)
@@ -3775,9 +3775,9 @@ struct SettingsView: View {
             // row reads as label and one plain button.
             Text(title)
                 .lineLimit(1)
-                .font(MuesliTheme.font(size: 12, weight: .medium))
+                .font(MuesliTheme.captionMedium())
                 .frame(maxWidth: .infinity)
-                .padding(.horizontal, rem(10))
+                .padding(.horizontal, SettingsViewMetrics.buttonHorizontalInset)
                 .frame(height: rem(26))
         }
         .buttonStyle(.muesli(isDestructive ? .destructive : .secondary))
@@ -4045,21 +4045,6 @@ struct PastableTextField: NSViewRepresentable {
     }
 }
 
-private extension Color {
-    init(hex: String) {
-        var h = hex.trimmingCharacters(in: .whitespacesAndNewlines)
-        h = h.hasPrefix("#") ? String(h.dropFirst()) : h
-        guard h.count == 6, let value = UInt64(h, radix: 16) else {
-            self = .black; return
-        }
-        self = Color(
-            red:   Double((value >> 16) & 0xFF) / 255,
-            green: Double((value >> 8)  & 0xFF) / 255,
-            blue:  Double( value        & 0xFF) / 255
-        )
-    }
-}
-
 private extension NSColor {
     func toHexString() -> String? {
         guard let rgb = usingColorSpace(.sRGB) else { return nil }
@@ -4068,4 +4053,31 @@ private extension NSColor {
         let b = Int((rgb.blueComponent  * 255).rounded())
         return String(format: "%02x%02x%02x", r, g, b)
     }
+}
+
+// MARK: - SETTINGS VIEW METRICS
+/// Unzoomed point sizes and local lengths for the settings controls, previews and field insets.
+/// The theme applies the window zoom when it builds a font or reads a length.
+private enum SettingsViewMetrics {
+    static let codeSampleSize: CGFloat = 12
+
+    static var linkedDeviceLineSpacing: CGFloat { rem(1) }
+    static var promptPreviewInset: CGFloat { rem(10) }
+    static var headerListVerticalInset: CGFloat { rem(2) }
+    static var keycapGroupSpacing: CGFloat { rem(3) }
+    static var keycapCorner: CGFloat { rem(5) }
+    static var emptyStateTextSpacing: CGFloat { rem(2) }
+    static var quietAppChipLeadingInset: CGFloat { rem(10) }
+    static var recommendedAppButtonSpacing: CGFloat { rem(5) }
+    static var addAppTriggerHorizontalInset: CGFloat { rem(10) }
+    static var menuBarIconCorner: CGFloat { rem(5) }
+    static var accountControlSpacing: CGFloat { rem(5) }
+    static var signInButtonSpacing: CGFloat { rem(5) }
+    static var signedInRowSpacing: CGFloat { rem(10) }
+    static var buttonHorizontalInset: CGFloat { rem(10) }
+    static var mutedAppsSectionSpacing: CGFloat { rem(10) }
+    static var calendarSourceGroupSpacing: CGFloat { rem(10) }
+    static var calendarSourceHeaderSpacing: CGFloat { rem(10) }
+    static var calendarSourceTitleSpacing: CGFloat { rem(2) }
+    static var pathFieldHorizontalInset: CGFloat { rem(10) }
 }
