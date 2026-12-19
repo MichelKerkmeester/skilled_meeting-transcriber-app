@@ -1250,7 +1250,7 @@ struct OnboardingView: View {
                         MuesliKeyCap(
                             glyph: cap.glyph,
                             name: cap.name.isEmpty ? nil : cap.name,
-                            width: rem(cap.width),
+                            width: cap.width,
                             style: .preview,
                             isPressed: pressedCapIndex == index
                         )
@@ -2164,17 +2164,7 @@ class EditableNSTextField: NSTextField {
     }
 }
 
-// MARK: - 12. CONTROLLER POWER BRIDGE
-
-extension MuesliController {
-    /// Live input power for the onboarding practice waveform, in the decibel range the floating
-    /// indicator uses. Kept in an extension so the controller's own layout stays stable.
-    func onboardingDictationTestPowerLevel() -> Float {
-        dictationAudioSessionManager.currentPower()
-    }
-}
-
-// MARK: - 13. OPENAI LOGO
+// MARK: - 12. OPENAI LOGO
 
 struct OpenAILogoShape: Shape {
     func path(in rect: CGRect) -> Path {

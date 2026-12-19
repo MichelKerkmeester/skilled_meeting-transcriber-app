@@ -33,6 +33,7 @@ struct MuesliKeyCap: View {
 
     let glyph: String
     var name: String? = nil
+    /// The preview cap's width in unzoomed points, scaled with `rem()` alongside the height.
     var width: CGFloat? = nil
     var style: Style = .inline
     var isPressed = false
@@ -99,7 +100,7 @@ struct MuesliKeyCap: View {
     }
 
     private var previewBody: some View {
-        let capWidth = width ?? Metrics.previewDefaultWidth
+        let capWidth = rem(width ?? Metrics.previewDefaultWidth)
         let ink = isPressed ? MuesliTheme.onAccent : MuesliTheme.textSecondary
         return ZStack(alignment: .top) {
             RoundedRectangle(cornerRadius: rem(Metrics.previewCornerRadius))

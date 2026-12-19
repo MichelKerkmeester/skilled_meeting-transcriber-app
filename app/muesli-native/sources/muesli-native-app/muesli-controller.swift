@@ -495,7 +495,7 @@ public final class MuesliController: NSObject {
     #if DEBUG
     private let dictationDevFaults = DictationDevFaults.fromProcess()
     #endif
-    lazy var dictationAudioSessionManager: DictationAudioSessionManager = {
+    private lazy var dictationAudioSessionManager: DictationAudioSessionManager = {
         let manager = DictationAudioSessionManager(
             recorder: dictationRecorder,
             duckingController: audioDuckingController,
@@ -16725,6 +16725,12 @@ public final class MuesliController: NSObject {
             presentErrorAlert(title: "Split recording", message: error.localizedDescription)
             return false
         }
+    }
+
+    /// Live dictation input power for the onboarding practice waveform, in the decibel range the
+    /// floating indicator uses. Reads the private session manager without exposing it.
+    func onboardingDictationTestPowerLevel() -> Float {
+        dictationAudioSessionManager.currentPower()
     }
 }
 

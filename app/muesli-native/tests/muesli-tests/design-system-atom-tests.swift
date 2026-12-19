@@ -149,6 +149,7 @@ struct DesignSystemAtomTests {
         #expect(MuesliKeyCap.Metrics.chipHorizontalPadding == 6)
         let source = try String(contentsOf: Self.appSourcesURL.appendingPathComponent("design-system/atoms/muesli-key-cap.swift"), encoding: .utf8)
         #expect(source.contains("case inline, preview, chip"))
+        #expect(source.contains("rem(width ?? Metrics.previewDefaultWidth)"))
         #expect(source.contains("isPressed ? MuesliTheme.accent : MuesliTheme.surfacePrimary"))
         #expect(source.contains("MuesliShortcutHint"))
         #expect(source.contains("spaced ? shortcut.glyphs.joined(separator: \" \") : shortcut.label"))
