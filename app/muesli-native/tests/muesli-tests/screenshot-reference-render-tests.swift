@@ -1974,7 +1974,7 @@ enum NotchCatalog {
 
     static func shots() -> [ScreenshotReferenceRenderTests.Shot] {
         [
-            surface("48-notch-quill-listening", "Notch instruction preview from Settings, Quill listening: the Preview state trigger in the action panel beside Mode, the sample-only caption, the stage top anchor and Selected text") {
+            surface("48-notch-quill-listening", "Notch instruction preview from Settings, Quill listening: the Preview state trigger in the action panel beside Mode, the sample-only caption, the stage top anchor and Selected text", width: 732) {
                 AnyView(NotchInstructionPreview(accent: MuesliTheme.accent))
             },
             surface("49-notch-live-instruction", "Notch, a spoken instruction in progress: the textSecondary spinner, the latest operation summary and the pinned Cancel") {
