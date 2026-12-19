@@ -12,15 +12,15 @@ version: 1.0.0.0
 
 # Skilled Transcriber screen captures
 
-Head: 20bf296b5fc5caf3d8741122e035160d7dcb58e4
-tree: that commit as committed, built in the test host, with nothing uncommitted beside these pictures
+Head: c0c92973f82936c69f4c02d32dfb713c85ffcd01
+tree: that commit as committed, built in the test host, with the new Insights renders committed beside it
 app: Skilled Transcriber 0.1.1.0 (the fork), drawn in the test host at 100 percent zoom, 1x pixels
 installed: not this tree: Skilled Transcriber is not installed yet, and /Applications/Muesli.app is the old upstream-named build
-taken: 2026-12-19, one full run at head 1b3886b6, all 252 pictures redrawn from the fixture home
+taken: 2026-12-19, the Insights screens and changed component galleries redrawn at head c0c92973, the earlier pictures kept, 190 screen pictures and 88 component pictures in the set
 font: Inter, bundled with the app; Phosphor icons for glyphs
 window: skipped
 
-This set shows the tree named above, with the one Dark appearance styled from the Raycast Style Reference in `app/design-system/styles/`. That tree is not installed yet. It holds 186 screen states, each drawn with the window in the dark appearance, the only one Skilled Transcriber has. The [contact sheet](./contact-sheet.html) shows every published picture on one page, the screens and the components.
+This set shows the tree named above, with the one Dark appearance styled from the Raycast Style Reference in `app/design-system/styles/`. That tree is not installed yet. It holds 190 screen states, each drawn with the window in the dark appearance, the only one Skilled Transcriber has. The [contact sheet](./contact-sheet.html) shows every published picture on one page, the screens and the components.
 
 Every picture is drawn from code by the render suite `ScreenshotReferenceRenderTests`, in `app/muesli-native/tests/muesli-tests/screenshot-reference-render-tests.swift`. It hosts each view in a borderless window with the theme's appearance, over a temporary store and config seeded with invented meetings, people, dictations and dictionary words, and keeps the first render that repeats pixel for pixel. No window of the running app was captured, so no real meeting, person or setting appears. The suite refuses to run while the home folder is the real one, so a view that scans the home folder reads an empty temporary home instead. It is off in the normal gate and runs only with `MUESLI_SCREENSHOT_RENDER=1`.
 
@@ -133,6 +133,10 @@ A picture marked moving in the table never drew the same pixels twice in a row, 
 | 19h-chat-answer-markdown | A chat answer that uses every markdown block, drawn by the shared block parser | 640x1751 | - | [dark](./dark/19h-chat-answer-markdown.png) |
 | 21-insights | Insights page | 1225x800 | - | [dark](./dark/21-insights.png) |
 | 21-insights-full | Insights page, the whole page | 1225x1790 | - | [dark](./dark/21-insights-full.png) |
+| 21b-insights-board-wide | Insights at the approved Wide board 1440 by 1200: the Meetings then Insights breadcrumb header with the period control, refresh and Save image, the Overview date range and four period totals, Daily activity with the Dictated switch, busiest day footer and active days, Dictation streaks with the numbered calendar, the paired app and meeting type meter rows, the separate word chips, the All time row, the collapsed Curiosities row and the privacy action bar | 1440x1200 | - | [dark](./dark/21b-insights-board-wide.png) |
+| 21c-insights-board-first-view | Insights at the approved FirstView board 1440 by 900: the first viewport without scrolling under the same Wide figures | 1440x900 | - | [dark](./dark/21c-insights-board-first-view.png) |
+| 21d-insights-board-first-dictation | Insights at the approved FirstDictation board 1440 by 900: the first dictation notice naming Notes and today, the single white bar with the First dictation today footer, one day current and all-time best streaks, the one-line app row, the empty meeting type card and the deferred words, All time and Curiosities sections | 1440x900 | - | [dark](./dark/21d-insights-board-first-dictation.png) |
+| 21e-insights-board-narrow | Insights at the approved Narrow board 740 by 900: the 68 point rail, the period control beside Overview, four compact totals in one row, the stacked Daily activity and Dictation streaks cards with the compact numbered calendar, and the breakdowns still side by side | 740x900 | - | [dark](./dark/21e-insights-board-narrow.png) |
 | 22-shortcuts | Shortcuts: search on top, every shortcut in one table grouped by area, the global ones with key-cap recorders and switches, the rest fixed | 940x640 | - | [dark](./dark/22-shortcuts.png) |
 | 22-shortcuts-full | Shortcuts: search on top, every shortcut in one table grouped by area, the global ones with key-cap recorders and switches, the rest fixed, the whole page | 940x3000 | - | [dark](./dark/22-shortcuts-full.png) |
 | 22b-shortcuts-recording | Shortcuts with the dictation shortcut recording, Control and Option held | 940x640 | - | [dark](./dark/22b-shortcuts-recording.png) |
