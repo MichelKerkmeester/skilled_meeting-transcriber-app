@@ -56,22 +56,24 @@ One line per thing that must be true. A line is ticked only when the command or 
 
 ## Design system, code and docs
 
-- [ ] CHK-024 The seven components are registered in `components.json` with pages, README entries, HTML anchors and references, and `DESIGN.md` carries the floating surface sections and six-board role map. Open: `T027` to `T029`, `DesignSystemManifestTests`, `DesignSystemCatalogTests`, `DesignTokenExportTests`.
-- [ ] CHK-025 No raw colour, radius, spacing, type or motion literal is added, the convention ratchet stays at or below baseline and every menu goes through `MuesliActionPanel`. Open: `T030`, `DesignSystemConventionTests`, `NativeDropdownGuardTests`.
+- [ ] CHK-024 The seven components are registered in `components.json` with A1 component folders holding five-heading README pages, relative symlinks with Git mode 120000 to their implementing Swift files and dedicated gallery PNGs, dedicated gallery renders, README entries, HTML anchors and references, and `DESIGN.md` carries the floating surface sections and six-board role map. Open: `T027` to `T030`, `DesignSystemManifestTests`, `DesignSystemCatalogTests`, `DesignTokenExportTests`.
+- [ ] CHK-025 No raw colour, radius, spacing, type or motion literal is added, the convention ratchet stays at or below baseline and every menu goes through `MuesliActionPanel`. Open: `T031`, `DesignSystemConventionTests`, `NativeDropdownGuardTests`.
 - [ ] CHK-026 Floating sources hold no private search highlight implementation and the parent ledger assigns no call site to 006. Open: `FloatingSurfacesTests.noSearchHighlightInFloatingSources`.
-- [ ] CHK-027 Catalog, playbook, changelog and ARCHITECTURE are aligned and the four checkers keep their baselines. Open: `T031`.
+- [ ] CHK-027 Catalog, playbook, changelog and ARCHITECTURE are aligned and the four checkers keep their baselines. Open: `T032`.
 - [ ] CHK-028 No colleague name, private meeting title, email address or board PNG is tracked in the packet, and everything remains local and Dark only. Open: done-check leg 7.
 
 ## Mistral review
 
-- [ ] CHK-029 Mistral review of component architecture recorded with every finding resolved. Open: `T034`, `scratch/review.md`.
-- [ ] CHK-030 Mistral review of code style recorded with every finding resolved. Open: `T034`, `scratch/review.md`.
-- [ ] CHK-031 Mistral review of inline comments recorded with every finding resolved. Open: `T034`, `scratch/review.md`.
+- [ ] CHK-029 Mistral review of component architecture recorded with every finding resolved. Open: `T035`, `scratch/review.md`.
+- [ ] CHK-030 Mistral review of code style recorded with every finding resolved. Open: `T035`, `scratch/review.md`.
+- [ ] CHK-031 Mistral review of inline comments recorded with every finding resolved. Open: `T035`, `scratch/review.md`.
 
 ## Verification
 
-- [ ] CHK-032 The 16 affected renders are re-taken, `check_set.py` passes with plain `python3` and the six-board side-by-side comparison is recorded. Open: `T032`, `T033`, `scratch/board-comparison.md`.
-- [ ] CHK-033 Build prints its `ok` line, two gates pass at or above the recorded baseline with zero failures and equal counts. Open: `T035`, `T036`, done-check legs 2 and 3.
-- [ ] CHK-034 The spec validator prints `RESULT: PASSED` and `scripts/done-check.sh` fails only on Manual and VoiceOver rows. Open: `T037`, `T038`.
-- [ ] CHK-035 `implementation-summary.md` names the changed files and verification evidence and completion metadata is reconciled. Open: `T039`.
+- [ ] CHK-032 The 16 affected renders and the seven dedicated component gallery renders are re-taken, `check_set.py` passes with plain `python3` and the six-board side-by-side comparison is recorded. Open: `T029`, `T033`, `T034`, `scratch/board-comparison.md`.
+- [ ] CHK-033 Build prints its `ok` line, two gates pass at or above the recorded baseline with zero failures and equal counts. Open: `T036`, `T037`, done-check legs 2 and 3.
+- [ ] CHK-034 The spec validator prints `RESULT: PASSED` and `scripts/done-check.sh` fails only on Manual and VoiceOver rows. Open: `T038`, `T039`.
+- [ ] CHK-035 `implementation-summary.md` names the changed files and verification evidence and completion metadata is reconciled. Open: `T040`.
 - [ ] CHK-036 Manual and VoiceOver rows in `scratch/manual.md`. Open: the operator's, after an install when nothing is recording.
+- [ ] CHK-037 Common actions stay always visible and clickable on every floating surface, Command-K stays the power path, no common action is reachable only through a shortcut menu and Return stays reserved for typing. Open: `R37`, `T042`, done-check leg 11.
+- [ ] CHK-038 The six board rows Signal, Meeting, Review, Vidshot, Answer and Indicator are complete in `../board-ledger.json`, set equal to the approved boards, with source and render hashes, exact viewports, bound code SHA, Pass side-by-side decisions and fixes covering R1 to R36. Open: `R38`, `T043`, done-check leg 10.

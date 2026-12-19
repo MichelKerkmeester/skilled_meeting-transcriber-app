@@ -140,39 +140,110 @@ added_comments="$(git diff "$BASE_SHA" HEAD -- "$SRC" "$TESTS" 2>/dev/null | gre
 [ -z "$added_comments" ] || leg_wiring=0
 report "$leg_wiring" "no native dropdown, menu, picker or context menu is added and new comments name no packet or task id"
 
-# 6. Design system entries, README entries, HTML anchors and reference links.
+# 6. Design system entries, A1 component folders, relative symlinks, dedicated galleries, README
+# entries, HTML anchors and reference links.
 leg_ds=1
-python3 - "$DS" <<'PY' || leg_ds=0
-import json, os, re, sys
-ds = sys.argv[1]
+python3 - "$DS" "$APP" <<'PY' || leg_ds=0
+import json, os, re, subprocess, sys
+ds, app_dir = sys.argv[1], sys.argv[2]
+repo = os.getcwd()
 m = json.load(open(os.path.join(ds, 'components.json')))
+compshots = os.path.join(app_dir, 'assets', 'screenshots', 'components')
 by_name = {c['name']: c for c in m['components']}
 want = {
-    'Call notice': (2, 'MuesliCallNotice', 'components/call-notice.md'),
-    'Capture mode switch': (1, 'MeetingCaptureModeSwitch', 'components/capture-mode-switch.md'),
-    'Meeting now overlay': (2, 'MeetingNowOverlay', 'components/meeting-now-overlay.md'),
-    'Notch instruction': (2, 'NotchLiveInstructionView', 'components/notch-instruction.md'),
-    'Quill answer panel': (2, 'QuillAssistantView', 'components/quill-answer-panel.md'),
-    'Recording indicator style picker': (2, 'RecordingIndicatorStylePicker', 'components/recording-indicator-style-picker.md'),
-    'Vidshot pill': (2, 'FeedbackCapturePillView', 'components/vidshot-pill.md'),
+    'Call notice': (2, 'MuesliCallNotice', 'call-notice'),
+    'Capture mode switch': (1, 'MeetingCaptureModeSwitch', 'capture-mode-switch'),
+    'Meeting now overlay': (2, 'MeetingNowOverlay', 'meeting-now-overlay'),
+    'Notch instruction': (2, 'NotchLiveInstructionView', 'notch-instruction'),
+    'Quill answer panel': (2, 'QuillAssistantView', 'quill-answer-panel'),
+    'Recording indicator style picker': (2, 'RecordingIndicatorStylePicker', 'recording-indicator-style-picker'),
+    'Vidshot pill': (2, 'FeedbackCapturePillView', 'vidshot-pill'),
 }
-for name, (tier, swift_type, page) in want.items():
+readme = open(os.path.join(ds, 'README.md')).read()
+html = open(os.path.join(ds, 'muesli-design-system.html')).read()
+index = open(os.path.join(compshots, 'index.md')).read()
+sheet = open(os.path.join(compshots, 'contact-sheet.html')).read()
+headings = ['**Anatomy.**', '**Variants and sizes.**', '**States.**', '**Keyboard and accessibility.**', '**Usage.**']
+def mode_of(path):
+    out = subprocess.run(['git', 'ls-files', '-s', '--', os.path.relpath(path, repo)],
+                         capture_output=True, text=True).stdout
+    return out.split(' ', 1)[0] if out else ''
+def check_symlink(link, expected_target, allowed_root):
+    if not os.path.islink(link):
+        return False
+    if os.readlink(link) != expected_target:
+        return False
+    if mode_of(link) != '120000':
+        return False
+    resolved = os.path.normpath(os.path.join(os.path.dirname(link), expected_target))
+    if not resolved.startswith(allowed_root + os.sep):
+        return False
+    return os.path.exists(resolved)
+for name, (tier, swift_type, slug) in want.items():
     c = by_name.get(name)
     if not c or c['tier'] != tier or c.get('swiftType') != swift_type:
         sys.exit(1)
     if tier == 2 and (not c.get('model') or not c.get('slots')):
         sys.exit(1)
+    if c.get('page') != 'components/' + slug + '/README.md':
+        sys.exit(1)
+    if c.get('gallery') != slug:
+        sys.exit(1)
     if not c.get('readme') or not c.get('html'):
         sys.exit(1)
-    if not os.path.isfile(os.path.join(ds, page)):
+    folder = os.path.join(ds, 'components', slug)
+    page = os.path.join(folder, 'README.md')
+    if not os.path.isdir(folder) or not os.path.isfile(page):
         sys.exit(1)
-readme = open(os.path.join(ds, 'README.md')).read()
-html = open(os.path.join(ds, 'muesli-design-system.html')).read()
+    text = open(page).read()
+    if not all(heading in text for heading in headings):
+        sys.exit(1)
+    rel_file = c.get('file') or ''
+    real_source = os.path.join(app_dir, 'muesli-native', 'sources', 'muesli-native-app', rel_file)
+    if not rel_file or not os.path.isfile(real_source) or os.path.islink(real_source):
+        sys.exit(1)
+    source_rel = os.path.relpath(real_source, folder)
+    source_link = os.path.join(folder, os.path.basename(rel_file))
+    if not check_symlink(source_link, source_rel, os.path.join(app_dir, 'muesli-native', 'sources')):
+        sys.exit(1)
+    if source_rel not in text:
+        sys.exit(1)
+    for entry in sorted(os.listdir(folder)):
+        if entry.endswith('.swift'):
+            link = os.path.join(folder, entry)
+            if not os.path.islink(link):
+                sys.exit(1)
+            target = os.readlink(link)
+            if os.path.isabs(target):
+                sys.exit(1)
+            resolved = os.path.normpath(os.path.join(folder, target))
+            if not resolved.startswith(os.path.join(app_dir, 'muesli-native', 'sources') + os.sep) or not os.path.isfile(resolved):
+                sys.exit(1)
+            if mode_of(link) != '120000':
+                sys.exit(1)
+            if os.path.relpath(resolved, folder) not in text:
+                sys.exit(1)
+    real_png = os.path.join(compshots, 'dark', slug + '.png')
+    if not os.path.isfile(real_png):
+        sys.exit(1)
+    with open(real_png, 'rb') as handle:
+        if handle.read(8) != b'\x89PNG\r\n\x1a\n':
+            sys.exit(1)
+    png_rel = os.path.relpath(real_png, folder)
+    png_link = os.path.join(folder, slug + '.png')
+    if not check_symlink(png_link, png_rel, os.path.join(app_dir, 'assets', 'screenshots', 'components', 'dark')):
+        sys.exit(1)
+    if png_rel not in text:
+        sys.exit(1)
+    if ('./dark/' + slug + '.png') not in index:
+        sys.exit(1)
+    if ('src="dark/' + slug + '.png"') not in sheet:
+        sys.exit(1)
 anchors = set()
 for line in readme.splitlines():
     if line.startswith('#'):
-        title = line.lstrip('#').strip().lower()
-        kept = ''.join(ch for ch in title if ch.isalnum() or ch in ' -')
+        heading = line.lstrip('#').strip().lower()
+        kept = ''.join(ch for ch in heading if ch.isalnum() or ch in ' -')
         anchors.add(kept.replace(' ', '-'))
 ids = set(re.findall(r'\sid="([^"]+)"', html))
 for c in m['components']:
@@ -208,7 +279,7 @@ for anchor in ['Floating surfaces', 'Call notice', 'Vidshot pill', 'Recording in
     if anchor not in design:
         sys.exit(1)
 PY
-report "$leg_ds" "design system registers the seven components with pages, README entries, HTML anchors, reference links and DESIGN.md sections"
+report "$leg_ds" "design system registers the seven components with A1 component folders, README pages, relative Swift and gallery symlinks, dedicated gallery renders, HTML anchors, reference links and DESIGN.md sections"
 
 # 7. Docs, privacy and checkers at or below baseline.
 leg_docs=1
@@ -263,14 +334,211 @@ for heading in Architecture 'Code style' Comments Verdict; do
 done
 report "$leg_records" "the six-board comparison and the Mistral review record for architecture, code style and comments exist"
 
-# 10. Manual and VoiceOver rows: the only allowed FAILs.
+# 10. Board ledger: 006's six approved board rows are complete, set equal to the six approved
+# audit-floating boards, and match source and render hashes, viewports, code SHA and decision.
+leg_ledger=1
+LEDGER="specs/system/010-app-fork-improvements/115-design-review-wave/board-ledger.json"
+[ -s "$LEDGER" ] || leg_ledger=0
+if [ -s "$LEDGER" ]; then
+  python3 - "$LEDGER" "$HEAD_SHA" "${CODE_PATHS[@]}" <<'PY' || leg_ledger=0
+import hashlib
+import json
+import os
+import re
+import subprocess
+import sys
+
+ledger_path = sys.argv[1]
+head = sys.argv[2]
+code_paths = sys.argv[3:]
+child = "006-floating-surfaces"
+expected_boards = {
+    "Signal": ("builds/audit-floating/project/Signal.dc.html", "58d-notice-call-end-signal-lost", 880, 140),
+    "Meeting": ("builds/audit-floating/project/Meeting.dc.html", "56d-meeting-now-narrow", 520, 600),
+    "Review": ("builds/audit-floating/project/Review.dc.html", "50-notch-live-instruction-review", 420, 184),
+    "Vidshot": ("builds/audit-floating/project/Vidshot.dc.html", "55-feedback-pill-failed", 420, 67),
+    "Answer": ("builds/audit-floating/project/Answer.dc.html", "52-quill-answer", 460, 242),
+    "Indicator": ("builds/audit-floating/project/Indicator.dc.html", "51-recording-indicator-styles", 560, 638),
+}
+expected_ids = {f"R{i}" for i in range(1, 37)}
+
+def fail():
+    sys.exit(1)
+
+try:
+    with open(ledger_path, encoding="utf-8") as handle:
+        data = json.load(handle)
+except Exception:
+    fail()
+boards = data.get("boards") if isinstance(data, dict) else None
+if not isinstance(boards, list):
+    fail()
+rows = [row for row in boards if isinstance(row, dict) and row.get("child") == child]
+if len(rows) != 6:
+    fail()
+by_board = {}
+for row in rows:
+    name = row.get("board")
+    if name not in expected_boards or name in by_board:
+        fail()
+    by_board[name] = row
+if set(by_board) != set(expected_boards):
+    fail()
+
+def sha256(path):
+    digest = hashlib.sha256()
+    with open(path, "rb") as handle:
+        for chunk in iter(lambda: handle.read(1 << 16), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+def find_source(source_id):
+    current = os.getcwd()
+    for _ in range(10):
+        candidate = os.path.join(current, source_id)
+        if os.path.isfile(candidate):
+            return candidate
+        parent = os.path.dirname(current)
+        if parent == current:
+            break
+        current = parent
+    candidate = os.path.join(os.path.expanduser("~"), "muesli-recovery", source_id)
+    return candidate if os.path.isfile(candidate) else None
+
+def commit_bound(sha):
+    if not isinstance(sha, str) or not re.fullmatch(r"[0-9a-f]{40}", sha):
+        return False
+    if subprocess.run(["git", "cat-file", "-e", sha + "^{commit}"], capture_output=True).returncode != 0:
+        return False
+    if sha == head:
+        return True
+    if subprocess.run(["git", "merge-base", "--is-ancestor", sha, head], capture_output=True).returncode != 0:
+        return False
+    return subprocess.run(["git", "diff", "--quiet", sha, head, "--"] + code_paths, capture_output=True).returncode == 0
+
+def viewport_ok(value, width, height):
+    if isinstance(value, dict):
+        return value.get("width") == width and value.get("height") == height
+    if isinstance(value, str):
+        numbers = re.findall(r"\d+", value)
+        return len(numbers) >= 2 and int(numbers[0]) == width and int(numbers[1]) == height
+    return False
+
+seen_ids = set()
+for name, (expected_source, shot, width, height) in expected_boards.items():
+    row = by_board[name]
+    for field in ("region", "fixture", "state", "route", "owner", "test"):
+        value = row.get(field)
+        if not isinstance(value, str) or not value.strip():
+            fail()
+    if row.get("source_id") != expected_source:
+        fail()
+    if not re.fullmatch(r"[0-9a-f]{64}", row.get("source_hash") or ""):
+        fail()
+    source_path = find_source(expected_source)
+    if source_path is None or sha256(source_path) != row["source_hash"]:
+        fail()
+    if not viewport_ok(row.get("viewport"), width, height):
+        fail()
+    expected_render = "app/assets/screenshots/screens/dark/" + shot + ".png"
+    if row.get("render_path") != expected_render:
+        fail()
+    if not os.path.isfile(expected_render):
+        fail()
+    with open(expected_render, "rb") as handle:
+        if handle.read(8) != b"\x89PNG\r\n\x1a\n":
+            fail()
+    if not re.fullmatch(r"[0-9a-f]{64}", row.get("render_hash") or "") or sha256(expected_render) != row["render_hash"]:
+        fail()
+    if not commit_bound(row.get("code_sha") or ""):
+        fail()
+    decision = row.get("side_by_side")
+    if not isinstance(decision, str) or not decision.strip().lower().startswith("pass"):
+        fail()
+    fixes = row.get("fixes")
+    if isinstance(fixes, str):
+        fixes_text = fixes
+    elif isinstance(fixes, list) and all(isinstance(item, str) for item in fixes):
+        fixes_text = "\n".join(fixes)
+    else:
+        fail()
+    if not fixes_text.strip():
+        fail()
+    seen_ids.update(re.findall(r"\bR(?:[1-9]|[12][0-9]|3[0-6])\b", fixes_text))
+if not expected_ids <= seen_ids:
+    fail()
+sys.exit(0)
+PY
+fi
+report "$leg_ledger" "board ledger holds 006's six complete rows for Signal, Meeting, Review, Vidshot, Answer and Indicator with source and render hashes, exact viewports, bound code SHA, Pass side-by-side decisions and fixes covering R1 to R36"
+
+# 11. Common actions stay visible and clickable, Command-K stays the power path,
+# no common action is reachable only through a shortcut menu and Return stays reserved for typing.
+leg_visible=1
+python3 - "$SRC" <<'PY' || leg_visible=0
+import os
+import re
+import sys
+src = sys.argv[1]
+
+def read(name):
+    with open(os.path.join(src, name), encoding='utf-8', errors='replace') as handle:
+        return handle.read()
+
+if 'static let actionsShortcut = MuesliShortcut("k", .command)' not in read('meetings-list-layout.swift'):
+    sys.exit(1)
+groups = {
+    'call notices': (['meeting-notification-controller.swift', 'muesli-controller.swift', 'design-system/organisms/muesli-call-notice.swift'], ['Keep recording', 'Stop now', 'Stop recording']),
+    'meeting now': (['meeting-now-overlay-view.swift', 'meeting-now-overlay-logic.swift', 'meeting-join-default-action.swift'], ['Join & transcribe', 'Snooze 1 min', 'Dismiss', 'Transcribe only', 'No meeting link']),
+    'notch instruction': (['notch-indicator-controller.swift', 'notch-instruction-logic.swift', 'notch-instruction-preview.swift'], ['Review needed', 'Review in app', 'Dismiss', 'Preview state', 'Done', 'MuesliActionPanel']),
+    'capture switch': (['meeting-capture-mode-control.swift'], ['Live meeting', 'In person']),
+    'recording indicator picker': (['recording-indicator-style-picker.swift'], ['Style', 'At rest', 'Recording', 'Classic', 'Minimal', 'Notch']),
+    'quill answer panel': (['quill-assistant-view.swift'], ['Copy', 'Copied', 'New conversation', 'Follow up']),
+    'vidshot pill': (['feedback-capture-pill-view.swift', 'feedback-capture-pill-state.swift', 'feedback-capture-pill-logic.swift'], ['Open Vidshot', 'Discard', 'Copy']),
+}
+all_text = {}
+for label, (names, terms) in groups.items():
+    joined = ''
+    for name in names:
+        path = os.path.join(src, name)
+        if os.path.isfile(path):
+            text = read(name)
+            all_text[name] = text
+            joined += '\n' + text
+    for term in terms:
+        if term not in joined:
+            sys.exit(1)
+buttons = ['meeting-notification-controller.swift', 'design-system/organisms/muesli-call-notice.swift', 'meeting-now-overlay-view.swift', 'meeting-capture-mode-control.swift', 'notch-indicator-controller.swift', 'notch-instruction-preview.swift', 'recording-indicator-style-picker.swift', 'quill-assistant-view.swift', 'feedback-capture-pill-view.swift']
+button = re.compile(r'\b(?:Button|actionButton|barButton|NSButton)\s*[\({]|MuesliActionBar\(|MuesliButtonStyle|MuesliMenuTrigger\(')
+for name in buttons:
+    text = all_text.get(name)
+    if text is None:
+        sys.exit(1)
+    if not button.search(text):
+        sys.exit(1)
+for name, text in all_text.items():
+    if re.search(r'\.contextMenu\s*[\{\(]', text) or re.search(r'\bNSMenu\s*\(', text) or re.search(r'\bNSPopUpButton\b', text):
+        sys.exit(1)
+    if re.search(r'\.keyboardShortcut\(\s*\.(return|defaultAction)', text):
+        sys.exit(1)
+    if re.search(r'MuesliShortcut\(\s*"k"', text):
+        sys.exit(1)
+sys.exit(0)
+PY
+report "$leg_visible" "common actions stay visible and clickable, Command-K remains the power path, no changed surface hides a common action behind a shortcut menu and Return stays reserved for typing"
+
+# 12. Manual and VoiceOver rows: the only allowed FAILs.
 manual_file="$SCRATCH/manual.md"
-while IFS= read -r line; do
-  case "$line" in
-    "- [x] "*) say OK "${line#- \[x\] }" ;;
-    "- [ ] Manual: "*) say FAIL "Manual: ${line#- \[ \] Manual: }" ;;
-    "- [ ] VoiceOver: "*) say FAIL "VoiceOver: ${line#- \[ \] VoiceOver: }" ;;
-  esac
-done < "$manual_file"
+if [ -s "$manual_file" ]; then
+  while IFS= read -r line; do
+    case "$line" in
+      "- [x] "*) say OK "${line#- \[x\] }" ;;
+      "- [ ] Manual: "*) say FAIL "Manual: ${line#- \[ \] Manual: }" ;;
+      "- [ ] VoiceOver: "*) say FAIL "VoiceOver: ${line#- \[ \] VoiceOver: }" ;;
+    esac
+  done < "$manual_file"
+else
+  say FAIL "Manual and VoiceOver rows await the operator in scratch/manual.md"
+fi
 
 exit "$fail"
