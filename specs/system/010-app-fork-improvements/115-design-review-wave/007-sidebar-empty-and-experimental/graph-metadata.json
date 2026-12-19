@@ -71,13 +71,13 @@
       "app/design-system/DESIGN.md",
       "app/muesli-native/sources/muesli-native-app/time-turner-view.swift",
       "app/design-system/components/pane-header/README.md",
+      "app/design-system/components/creation-actions/README.md",
       "app/muesli-native/tests/muesli-tests/design-review-experimental-tests.swift",
       "scripts/fork.sh",
       "app/changelog/v0.1.1.0.md",
       "app/ARCHITECTURE.md",
       "specs/system/010-app-fork-improvements/115-design-review-wave/board-ledger.json",
-      "scratch/build.log",
-      "scratch/gate1.log"
+      "scratch/build.log"
     ],
     "entities": [
       {
@@ -183,12 +183,6 @@
         "source": "derived"
       },
       {
-        "name": "gate1.log",
-        "kind": "file",
-        "path": "scratch/gate1.log",
-        "source": "derived"
-      },
-      {
         "name": "Feature Specification",
         "kind": "proper_noun",
         "path": "spec.md",
@@ -223,11 +217,17 @@
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
       }
     ],
     "causal_summary": "Eight surfaces in the audit-experimental group leave the operator without a clear next step or hide identifying content",
     "created_at": "2026-12-19T08:00:00.000Z",
-    "last_save_at": "2026-12-19T20:13:52.867Z",
+    "last_save_at": "2026-12-19T21:18:24.549Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -237,13 +237,13 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:9cfd8da1a811ec5a24b53bbfafc197ee631a7e460a22e042c162dd83f5ffb5b3",
+    "source_fingerprint": "sha256:cc0f2bbc191fc06c6e71e5155d66d72b1c29dac4ae2cf0298bb9549c63b4eed8",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "ab63a7afe56dc6be860e3e50cbbaaf20731776220b57188ab6cbd3567ce46d51",
-      "plan.md": "06c1768354042e5873129429bb8305dcd8be485498554c86f56d51e8bd5d461f",
-      "tasks.md": "86fc7fd534c9c5d7074d3737fb12c9a5ace5993e619afb257b7da86d1b9b6c83",
-      "implementation-summary.md": "7e1f1db308b59a94a68c705a5ad7eab9943180c75a36ca1e219f7d24d70a2458"
+      "plan.md": "59603a6264b651eaed78cc9b633a72c3c452264b6709f47b36b71d55bc9d368c",
+      "tasks.md": "878ebb5b87543a2f57801adbfc554e967f85bbdc145877ea52488fa6c8e56303",
+      "implementation-summary.md": "8aa4c81cec67439b0fcda7378cc40ec5261fd670fd57450a0640a6eb46a20249"
     },
     "last_active_child_id": null,
     "last_active_at": null

@@ -12,11 +12,11 @@ version: 1.0.0.0
 
 # Skilled Transcriber screen captures
 
-Head: cebd9d757c727fe7f2c62fb110eb3e91c826583c
+Head: 330d6f3a7917f223651a9f1cc0834d74c049e99d
 tree: that commit as committed, built in the test host, with nothing uncommitted beside these pictures
 app: Skilled Transcriber 0.1.1.0 (the fork), drawn in the test host at 100 percent zoom, 1x pixels
 installed: not this tree: Skilled Transcriber is not installed yet, and /Applications/Muesli.app is the old upstream-named build
-taken: 2026-12-19, one full run at head cebd9d75, all screens redrawn from the fixture home
+taken: 2026-12-19, the fixture renders at head 330d6f3a with the changed states re-taken in the review round
 font: Inter, bundled with the app; Phosphor icons for glyphs
 window: skipped
 
@@ -46,7 +46,7 @@ A picture marked moving in the table never drew the same pixels twice in a row, 
 | 01-meetings-list | Meetings opening on its default Columns view at All meetings: column 1 with All meetings, Unfiled and the folders, the Up next row, day-grouped meeting rows with a folder chip, an avatar stack, the time and the length, the one-row header with the full path, the meta figure and the view switch, and the preview pane | 1225x800 | stable | [dark](./dark/01-meetings-list.png) |
 | 01b-meetings-action-panel | Meetings list with the action panel open for the selected meeting | 1225x800 | stable | [dark](./dark/01b-meetings-action-panel.png) |
 | 01c-meetings-chat-panel | Meetings list with the floating Ask panel open over the action bar | 1225x800 | stable | [dark](./dark/01c-meetings-chat-panel.png) |
-| 01c-meetings-chat-panel-200 | Meetings list with the floating Ask panel at 200 percent zoom | 1225x800 | stable | [dark](./dark/01c-meetings-chat-panel-200.png) |
+| 01c-meetings-chat-panel-200 | Meetings at 200 percent zoom: the compact rail resolves to one title-first list level while the preview hides, with the floating Ask panel open over the action bar | 1225x800 | stable | [dark](./dark/01c-meetings-chat-panel-200.png) |
 | 01c-meetings-chat-panel-expanded | Meetings list with the floating Ask panel opened on a saved conversation: the 44 point header with its title and model, the gray question pill, the plain answer and the composer, inside one frame | 1225x800 | stable | [dark](./dark/01c-meetings-chat-panel-expanded.png) |
 | 01c-meetings-chat-panel-min | Meetings list with the floating Ask panel at the 520 point minimum window width | 520x760 | stable | [dark](./dark/01c-meetings-chat-panel-min.png) |
 | 01d-meetings-narrow | Meetings in a narrow window: the content cannot hold two 220 point columns, so the browser resolves to List at All meetings and the preview pane is hidden | 860x760 | stable | [dark](./dark/01d-meetings-narrow.png) |

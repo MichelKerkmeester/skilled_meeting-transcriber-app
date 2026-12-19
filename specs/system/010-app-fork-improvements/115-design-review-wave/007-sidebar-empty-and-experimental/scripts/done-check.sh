@@ -118,7 +118,7 @@ for suite in DesignReviewExperimentalTests ResponsiveSidebarTests SidebarSection
 done
 T="$TESTS/design-review-experimental-tests.swift"
 [ -s "$T" ] || leg_tests=0
-for term in '@Suite("Design review experimental")' 'sidebarUpdateRowKeepsLabelWhole' 'sidebarUpdateAnnouncesAvailability' 'sidebarCountColumnStableOnHoverAndFocus' 'sidebarNewTagRetiresAfterVisit' 'compactOverlayFocusAndDismissContract' 'compactRailTooltipAndFocusRing' 'timeTurnerSetupCardForEmptyHistory' 'timeTurnerHistoryKeepsBrowsing' 'timeTurnerPopulatedHeaderAlignment' 'timeTurnerActionBarAndFocusReturn' 'timeTurnerPermissionRecheckDoesNotEnable' 'vidshotsBlockedOpensExperimental' 'vidshotsActionBarShowsPrivacyAskActions' 'vidshotsReadyStartIsCentral' 'vidshotsBlockersDifferByCause' 'vidshotsActionPanelValidCommand' 'vidshotsPickerEscapeReturnsToStart' 'emptyMeetingsSinglePane' 'emptyMeetingsActionsAndShortcut' 'emptyMeetingsFilteredMissOffersClearFilters' 'emptyMeetingsHidesUnavailableTools' 'compactRailTitleFirstRows' 'compactRailSingleListLevel' 'compactRailExplicitColumnsHorizontal' 'compactRailHidesPreviewBeforeTitles' 'compactRailPathKeepsScope' 'compactRailFooterCommands' 'emptyPeopleStartingPoints' 'emptyPeopleUnnamedMeetingRoute' 'emptyPeopleHidesSortAndScope' 'emptyPeopleKeyboardAndFocusReturn' 'emptyDictationsShowsHoldAndRelease' 'emptyDictationsKeyMatchesBinding' 'emptyDictationsChangeShortcutRoute' 'emptyDictationsMissingStates' 'dictionarySuggestionsExplainAndAnnounce' 'dictionaryEmptyCenteredAndKeyboardActions'; do
+for term in '@Suite("Design review experimental")' 'sidebarUpdateRowKeepsLabelWhole' 'sidebarUpdateAnnouncesAvailability' 'sidebarCountColumnStableOnHoverAndFocus' 'sidebarNewTagRetiresAfterVisit' 'compactOverlayFocusAndDismissContract' 'compactRailTooltipAndFocusRing' 'timeTurnerSetupCardForEmptyHistory' 'timeTurnerHistoryKeepsBrowsing' 'timeTurnerPopulatedHeaderAlignment' 'timeTurnerActionBarAndFocusReturn' 'timeTurnerPermissionRecheckDoesNotEnable' 'vidshotsBlockedOpensExperimental' 'vidshotsActionBarShowsPrivacyAskActions' 'vidshotsReadyStartIsCentral' 'vidshotsBlockersDifferByCause' 'vidshotsActionPanelValidCommand' 'vidshotsPickerEscapeReturnsToStart' 'emptyMeetingsSinglePane' 'emptyMeetingsActionsAndShortcut' 'emptyMeetingsFilteredMissOffersClearFilters' 'emptyMeetingsHidesUnavailableTools' 'compactRailTitleFirstRows' 'compactRailSingleListLevel' 'compactRailExplicitColumnsHorizontal' 'compactRailHidesPreviewBeforeTitles' 'compactRailPathKeepsScope' 'compactRailFooterCommands' 'emptyPeopleStartingPoints' 'emptyPeopleUnnamedMeetingRoute' 'emptyPeopleHidesSortAndScope' 'emptyPeopleKeyboardAndFocusReturn' 'emptyDictationsShowsHoldAndRelease' 'emptyDictationsKeyMatchesBinding' 'emptyDictationsChangeShortcutRoute' 'emptyDictationsMissingStates' 'dictionarySuggestionsExplainAndAnnounce' 'dictionaryEmptyCenteredAndKeyboardActions' 'emptyStatesShareCreationActions'; do
   grep -Fq "$term" "$T" || leg_tests=0
 done
 for term in 'Find something you saw earlier' 'Focused window only' 'Storage on this Mac' 'Pause or exclude apps' 'Capture starts only when you confirm.' 'Screen history off' 'Set up Time Turner'; do
@@ -136,12 +136,17 @@ done
 grep -Fq 'struct MuesliUpdateBadge' "$DS/atoms/muesli-update-badge.swift" || leg_tests=0
 grep -Fq 'prompt' "$DS/atoms/muesli-key-cap.swift" || leg_tests=0
 grep -Fq 'blocker' "$DS/molecules/muesli-notice.swift" || leg_tests=0
+grep -Fq 'struct MuesliCreationActions' "$DS/molecules/muesli-creation-actions.swift" || leg_tests=0
+grep -Fq 'MuesliCreationActions(' "$SRC/people-view.swift" || leg_tests=0
+grep -Fq 'MuesliCreationActions(' "$SRC/meetings-view.swift" || leg_tests=0
 report "$leg_tests" "the new suite and its named tests are registered, the board copy is present and the shared component variants exist"
 
 # 5. Wiring, native dropdown boundary and comment hygiene.
 leg_wiring=1
 # 011 moved sidebar-view.swift into the design-system organisms tier before this lane started.
 grep -Fq 'MuesliUpdateBadge(' "$DS/organisms/sidebar-view.swift" || leg_wiring=0
+grep -Fq 'compactDetailWidthThreshold' "$SRC/meetings-list-layout.swift" || leg_wiring=0
+grep -Fq 'MuesliMetrics(factor: factor).rem(compactDetailWidthThreshold)' "$SRC/meetings-list-layout.swift" || leg_wiring=0
 grep -Fq 'TimeTurnerSetupCard' "$SRC/time-turner-page.swift" || leg_wiring=0
 grep -Fq '.blocker' "$SRC/activity-feed-view.swift" || leg_wiring=0
 grep -Fq 'chrome' "$SRC/dashboard-root-view.swift" || leg_wiring=0
@@ -213,30 +218,34 @@ if not key or not any(set(a['values']) == {'inline', 'prompt'} for a in key.get(
 notice = by_name.get('Notice')
 if not notice or not any('blocker' in a.get('values', []) for a in notice.get('axes', [])):
     sys.exit(1)
+creation = by_name.get('Creation actions')
+if not creation or creation['tier'] != 1 or creation['file'] != 'design-system/molecules/muesli-creation-actions.swift':
+    sys.exit(1)
 readme = open(os.path.join(ds, 'README.md')).read()
-for anchor in ['#### Update badge\n', '#### Key cap\n', '#### Notice\n']:
+for anchor in ['#### Update badge\n', '#### Key cap\n', '#### Notice\n', '#### Creation actions\n']:
     if anchor not in readme:
         sys.exit(1)
 html = open(os.path.join(ds, 'muesli-design-system.html')).read()
-for anchor in ['id="update-badge"', 'id="key-cap"', 'id="notice"']:
+for anchor in ['id="update-badge"', 'id="key-cap"', 'id="notice"', 'id="creation-actions"']:
     if anchor not in html:
         sys.exit(1)
 headings = ('**Anatomy.**', '**Variants and sizes.**', '**States.**', '**Keyboard and accessibility.**', '**Usage.**')
-for page in ['update-badge/README.md', 'key-cap/README.md', 'notice/README.md']:
+for page in ['update-badge/README.md', 'key-cap/README.md', 'notice/README.md', 'creation-actions/README.md']:
     text = open(os.path.join(ds, 'components', page)).read()
     if any(h not in text for h in headings):
         sys.exit(1)
-shot = os.path.join(comp, 'dark', 'update-badge.png')
-if not os.path.isfile(shot):
-    sys.exit(1)
-index = open(os.path.join(comp, 'index.md')).read()
-sheet = open(os.path.join(comp, 'contact-sheet.html')).read()
-if '[dark](./dark/update-badge.png)' not in index:
-    sys.exit(1)
-if 'src="dark/update-badge.png"' not in sheet:
-    sys.exit(1)
+for gallery in ['update-badge', 'creation-actions']:
+    shot = os.path.join(comp, 'dark', gallery + '.png')
+    if not os.path.isfile(shot):
+        sys.exit(1)
+    index = open(os.path.join(comp, 'index.md')).read()
+    sheet = open(os.path.join(comp, 'contact-sheet.html')).read()
+    if f'[dark](./dark/{gallery}.png)' not in index:
+        sys.exit(1)
+    if f'src="dark/{gallery}.png"' not in sheet:
+        sys.exit(1)
 PY
-report "$leg_ds" "design system registers Update badge, Key cap prompt size and Notice blocker with README entries, HTML anchors, component folder READMEs and the update-badge gallery shot"
+report "$leg_ds" "design system registers Update badge, Key cap prompt size, Notice blocker and Creation actions with README entries, HTML anchors, component folder READMEs and gallery shots"
 
 # 7. Docs, privacy and checkers at baseline.
 leg_docs=1
@@ -282,6 +291,7 @@ for shot in 24-time-turner 25-vidshots 03-meetings-empty 13-people-empty 16-dict
   grep -q "$shot" "$SHOTS/index.md" || leg_render=0
   grep -q "$shot" "$SHOTS/contact-sheet.html" || leg_render=0
 done
+[ -s "$APP/assets/screenshots/components/dark/creation-actions.png" ] || leg_render=0
 check_out="$(python3 "$PKT/scripts/check_set.py" "$APP/assets/screenshots" 2>&1 || true)"
 echo "$check_out" | tee "$SCRATCH/check-set.log" | grep -q '^RESULT: PASS$' || leg_render=0
 report "$leg_render" "render log is bound with no issues, the board renders and the compact rail render are indexed and the set passes check_set.py with plain python3"

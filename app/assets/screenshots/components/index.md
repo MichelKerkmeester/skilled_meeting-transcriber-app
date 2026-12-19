@@ -11,10 +11,10 @@ version: 1.2.0.0
 
 # Component reference
 
-Head: cebd9d757c727fe7f2c62fb110eb3e91c826583c
+Head: 330d6f3a7917f223651a9f1cc0834d74c049e99d
 tree: the working tree at that commit, drawn in the test host with the fixture harness
 app: Skilled Transcriber 0.1.1.0 (the fork), drawn at 100 percent zoom, 1x pixels
-pictures: 86 component galleries, grouped by tier and stored under `dark/`
+pictures: 87 component galleries, grouped by tier and stored under `dark/`
 font: Inter, bundled with the app; Phosphor icons for glyphs
 
 Each picture is one dedicated gallery of a shared component: every variant, size and state the component takes, including the forced hover, pressed, focused, disabled and selected looks read through `MuesliForcedInteractionState`. Shared sheets that remain from earlier sets stay listed under Extra galleries.
@@ -50,29 +50,30 @@ The component manifest in `app/design-system/components.json` names each compone
 | 23 | search-field | Search field | `app/design-system/components/search-field/README.md` | `app/muesli-native/sources/muesli-native-app/design-system/molecules/muesli-search-bar.swift` | [dark](./dark/search-field.png) |
 | 24 | search-bar | Search bar | `app/design-system/components/search-bar/README.md` | `app/muesli-native/sources/muesli-native-app/design-system/molecules/muesli-search-bar.swift` | [dark](./dark/search-bar.png) |
 | 25 | empty-state | Empty state | `app/design-system/components/empty-state/README.md` | `app/muesli-native/sources/muesli-native-app/design-system/molecules/muesli-empty-state.swift` | [dark](./dark/empty-state.png) |
-| 26 | switch | Switch | `app/design-system/components/switch/README.md` | `app/muesli-native/sources/muesli-native-app/design-system/atoms/muesli-switch-style.swift` | [dark](./dark/switch.png) |
-| 27 | setting-control | Setting control | `app/design-system/components/setting-control/README.md` | `app/muesli-native/sources/muesli-native-app/design-system/organisms/muesli-setting-control.swift` | [dark](./dark/setting-control.png) |
-| 28 | slider | Slider | `app/design-system/components/slider/README.md` | `app/muesli-native/sources/muesli-native-app/design-system/molecules/muesli-slider.swift` | [dark](./dark/slider.png) |
-| 29 | sort-chip | Sort chip | `app/design-system/components/sort-chip/README.md` | `app/muesli-native/sources/muesli-native-app/design-system/organisms/muesli-sort-chip.swift` | [dark](./dark/sort-chip.png) |
-| 30 | folder-tile | Folder tile | `app/design-system/components/folder-tile/README.md` | `app/muesli-native/sources/muesli-native-app/design-system/organisms/meetings-folder-browser.swift` | [dark](./dark/folder-tile.png) |
-| 31 | path-bar | Path bar | `app/design-system/components/path-bar/README.md` | `app/muesli-native/sources/muesli-native-app/design-system/organisms/meetings-folder-browser.swift` | [dark](./dark/path-bar.png) |
-| 32 | avatar-stack | Avatar stack | `app/design-system/components/avatar-stack/README.md` | `app/muesli-native/sources/muesli-native-app/design-system/organisms/muesli-person-card.swift` | [dark](./dark/avatar-stack.png) |
-| 33 | pop-up-button | Pop-up button | `app/design-system/components/pop-up-button/README.md` | `app/muesli-native/sources/muesli-native-app/design-system/organisms/muesli-menu-panel.swift` | [dark](./dark/pop-up-button.png) |
-| 34 | overlay-dismiss-layer | Overlay dismiss layer | `app/design-system/components/overlay-dismiss-layer/README.md` | `app/muesli-native/sources/muesli-native-app/design-system/molecules/muesli-overlay-dismiss-layer.swift` | [dark](./dark/overlay-dismiss-layer.png) |
-| 35 | editor | Text area | `app/design-system/components/text-area/README.md` | `app/muesli-native/sources/muesli-native-app/design-system/molecules/muesli-form-parts.swift` | [dark](./dark/editor.png) |
-| 36 | panel-button | Panel button | `app/design-system/components/panel-button/README.md` | `app/muesli-native/sources/muesli-native-app/design-system/organisms/muesli-item-context-menu.swift` | [dark](./dark/panel-button.png) |
-| 37 | settings-rows | Side panel | `app/design-system/components/side-panel/README.md` | `app/muesli-native/sources/muesli-native-app/design-system/organisms/muesli-side-panel.swift` | [dark](./dark/settings-rows.png) |
-| 38 | icon-button | Icon button | `app/design-system/components/icon-button/README.md` | `app/muesli-native/sources/muesli-native-app/design-system/atoms/muesli-icon-button.swift` | [dark](./dark/icon-button.png) |
-| 39 | icon-label | Icon label | `app/design-system/components/icon-label/README.md` | `app/muesli-native/sources/muesli-native-app/design-system/atoms/muesli-icon-button.swift` | [dark](./dark/icon-label.png) |
-| 40 | field | Field | `app/design-system/components/field/README.md` | `app/muesli-native/sources/muesli-native-app/design-system/atoms/muesli-field-style.swift` | [dark](./dark/field.png) |
-| 41 | divider | Divider | `app/design-system/components/divider/README.md` | `app/muesli-native/sources/muesli-native-app/design-system/atoms/muesli-divider.swift` | [dark](./dark/divider.png) |
-| 42 | pane-header | Pane header | `app/design-system/components/pane-header/README.md` | `app/muesli-native/sources/muesli-native-app/design-system/molecules/muesli-pane-header.swift` | [dark](./dark/pane-header.png) |
-| 43 | notice | Notice | `app/design-system/components/notice/README.md` | `app/muesli-native/sources/muesli-native-app/design-system/molecules/muesli-notice.swift` | [dark](./dark/notice.png) |
-| 44 | menu-label | Menu label | `app/design-system/components/menu-label/README.md` | `app/muesli-native/sources/muesli-native-app/design-system/molecules/muesli-menu-label.swift` | [dark](./dark/menu-label.png) |
-| 45 | card | Card | `app/design-system/components/card/README.md` | `app/muesli-native/sources/muesli-native-app/design-system/organisms/muesli-card.swift` | [dark](./dark/card.png) |
-| 46 | player-controls | Player controls | `app/design-system/components/player-controls/README.md` | `app/muesli-native/sources/muesli-native-app/design-system/organisms/muesli-player-controls.swift` | [dark](./dark/player-controls.png) |
-| 47 | list-screen | List screen | `app/design-system/components/list-screen/README.md` | `app/muesli-native/sources/muesli-native-app/design-system/organisms/muesli-list-screen.swift` | [dark](./dark/list-screen.png) |
-| 48 | search-highlight | Search highlight | `app/design-system/components/search-highlight/README.md` | `app/muesli-native/sources/muesli-native-app/design-system/molecules/muesli-search-highlight.swift` | [dark](./dark/search-highlight.png) |
+| 26 | creation-actions | Creation actions | `app/design-system/components/creation-actions/README.md` | `app/muesli-native/sources/muesli-native-app/design-system/molecules/muesli-creation-actions.swift` | [dark](./dark/creation-actions.png) |
+| 27 | switch | Switch | `app/design-system/components/switch/README.md` | `app/muesli-native/sources/muesli-native-app/design-system/atoms/muesli-switch-style.swift` | [dark](./dark/switch.png) |
+| 28 | setting-control | Setting control | `app/design-system/components/setting-control/README.md` | `app/muesli-native/sources/muesli-native-app/design-system/organisms/muesli-setting-control.swift` | [dark](./dark/setting-control.png) |
+| 29 | slider | Slider | `app/design-system/components/slider/README.md` | `app/muesli-native/sources/muesli-native-app/design-system/molecules/muesli-slider.swift` | [dark](./dark/slider.png) |
+| 30 | sort-chip | Sort chip | `app/design-system/components/sort-chip/README.md` | `app/muesli-native/sources/muesli-native-app/design-system/organisms/muesli-sort-chip.swift` | [dark](./dark/sort-chip.png) |
+| 31 | folder-tile | Folder tile | `app/design-system/components/folder-tile/README.md` | `app/muesli-native/sources/muesli-native-app/design-system/organisms/meetings-folder-browser.swift` | [dark](./dark/folder-tile.png) |
+| 32 | path-bar | Path bar | `app/design-system/components/path-bar/README.md` | `app/muesli-native/sources/muesli-native-app/design-system/organisms/meetings-folder-browser.swift` | [dark](./dark/path-bar.png) |
+| 33 | avatar-stack | Avatar stack | `app/design-system/components/avatar-stack/README.md` | `app/muesli-native/sources/muesli-native-app/design-system/organisms/muesli-person-card.swift` | [dark](./dark/avatar-stack.png) |
+| 34 | pop-up-button | Pop-up button | `app/design-system/components/pop-up-button/README.md` | `app/muesli-native/sources/muesli-native-app/design-system/organisms/muesli-menu-panel.swift` | [dark](./dark/pop-up-button.png) |
+| 35 | overlay-dismiss-layer | Overlay dismiss layer | `app/design-system/components/overlay-dismiss-layer/README.md` | `app/muesli-native/sources/muesli-native-app/design-system/molecules/muesli-overlay-dismiss-layer.swift` | [dark](./dark/overlay-dismiss-layer.png) |
+| 36 | editor | Text area | `app/design-system/components/text-area/README.md` | `app/muesli-native/sources/muesli-native-app/design-system/molecules/muesli-form-parts.swift` | [dark](./dark/editor.png) |
+| 37 | panel-button | Panel button | `app/design-system/components/panel-button/README.md` | `app/muesli-native/sources/muesli-native-app/design-system/organisms/muesli-item-context-menu.swift` | [dark](./dark/panel-button.png) |
+| 38 | settings-rows | Side panel | `app/design-system/components/side-panel/README.md` | `app/muesli-native/sources/muesli-native-app/design-system/organisms/muesli-side-panel.swift` | [dark](./dark/settings-rows.png) |
+| 39 | icon-button | Icon button | `app/design-system/components/icon-button/README.md` | `app/muesli-native/sources/muesli-native-app/design-system/atoms/muesli-icon-button.swift` | [dark](./dark/icon-button.png) |
+| 40 | icon-label | Icon label | `app/design-system/components/icon-label/README.md` | `app/muesli-native/sources/muesli-native-app/design-system/atoms/muesli-icon-button.swift` | [dark](./dark/icon-label.png) |
+| 41 | field | Field | `app/design-system/components/field/README.md` | `app/muesli-native/sources/muesli-native-app/design-system/atoms/muesli-field-style.swift` | [dark](./dark/field.png) |
+| 42 | divider | Divider | `app/design-system/components/divider/README.md` | `app/muesli-native/sources/muesli-native-app/design-system/atoms/muesli-divider.swift` | [dark](./dark/divider.png) |
+| 43 | pane-header | Pane header | `app/design-system/components/pane-header/README.md` | `app/muesli-native/sources/muesli-native-app/design-system/molecules/muesli-pane-header.swift` | [dark](./dark/pane-header.png) |
+| 44 | notice | Notice | `app/design-system/components/notice/README.md` | `app/muesli-native/sources/muesli-native-app/design-system/molecules/muesli-notice.swift` | [dark](./dark/notice.png) |
+| 45 | menu-label | Menu label | `app/design-system/components/menu-label/README.md` | `app/muesli-native/sources/muesli-native-app/design-system/molecules/muesli-menu-label.swift` | [dark](./dark/menu-label.png) |
+| 46 | card | Card | `app/design-system/components/card/README.md` | `app/muesli-native/sources/muesli-native-app/design-system/organisms/muesli-card.swift` | [dark](./dark/card.png) |
+| 47 | player-controls | Player controls | `app/design-system/components/player-controls/README.md` | `app/muesli-native/sources/muesli-native-app/design-system/organisms/muesli-player-controls.swift` | [dark](./dark/player-controls.png) |
+| 48 | list-screen | List screen | `app/design-system/components/list-screen/README.md` | `app/muesli-native/sources/muesli-native-app/design-system/organisms/muesli-list-screen.swift` | [dark](./dark/list-screen.png) |
+| 49 | search-highlight | Search highlight | `app/design-system/components/search-highlight/README.md` | `app/muesli-native/sources/muesli-native-app/design-system/molecules/muesli-search-highlight.swift` | [dark](./dark/search-highlight.png) |
 
 ## Tier 2
 
