@@ -11,10 +11,10 @@ version: 1.2.0.0
 
 # Component reference
 
-Head: 6f58998a1c8381110079af303ea3294d8147c53b
+Head: 28ee8ebbcd61e27743b2429b6da94339f7990647
 tree: the working tree at that commit, drawn in the test host with the fixture harness
 app: Skilled Transcriber 0.1.1.0 (the fork), drawn at 100 percent zoom, 1x pixels
-pictures: 85 component galleries, grouped by tier and stored under `dark/`
+pictures: 86 component galleries, grouped by tier and stored under `dark/`
 font: Inter, bundled with the app; Phosphor icons for glyphs
 
 Each picture is one dedicated gallery of a shared component: every variant, size and state the component takes, including the forced hover, pressed, focused, disabled and selected looks read through `MuesliForcedInteractionState`. Shared sheets that remain from earlier sets stay listed under Extra galleries.
@@ -90,6 +90,7 @@ The component manifest in `app/design-system/components.json` names each compone
 | 11 | calendar | Calendar | `app/design-system/components/calendar/README.md` | `app/muesli-native/sources/muesli-native-app/design-system/organisms/muesli-date-field.swift` | [dark](./dark/calendar.png) |
 | 12 | sidebar | Sidebar | `app/design-system/components/sidebar/README.md` | `app/muesli-native/sources/muesli-native-app/design-system/organisms/sidebar-view.swift` | [dark](./dark/sidebar.png) |
 | 13 | sidebar-overlay | Sidebar overlay | `app/design-system/components/sidebar-overlay/README.md` | `app/muesli-native/sources/muesli-native-app/design-system/organisms/dashboard-sidebar-overlay.swift` | [dark](./dark/sidebar-overlay.png) |
+| 14 | setup-steps | Setup steps | `app/design-system/components/setup-steps/README.md` | `app/muesli-native/sources/muesli-native-app/design-system/molecules/muesli-setup-steps.swift` | [dark](./dark/setup-steps.png) |
 
 ## Extra galleries
 

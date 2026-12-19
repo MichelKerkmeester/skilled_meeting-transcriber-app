@@ -12,7 +12,7 @@ version: 1.0.0.0
 
 # Skilled Transcriber screen captures
 
-Head: 6f58998a1c8381110079af303ea3294d8147c53b
+Head: 28ee8ebbcd61e27743b2429b6da94339f7990647
 tree: that commit as committed, built in the test host, with nothing uncommitted beside these pictures
 app: Skilled Transcriber 0.1.1.0 (the fork), drawn in the test host at 100 percent zoom, 1x pixels
 installed: not this tree: Skilled Transcriber is not installed yet, and /Applications/Muesli.app is the old upstream-named build
@@ -20,7 +20,7 @@ taken: 2026-12-19, one full run at head 1b3886b6, all 252 pictures redrawn from 
 font: Inter, bundled with the app; Phosphor icons for glyphs
 window: skipped
 
-This set shows the tree named above, with the one Dark appearance styled from the Raycast Style Reference in `app/design-system/styles/`. That tree is not installed yet. It holds 186 screen states, each drawn with the window in the dark appearance, the only one Skilled Transcriber has. The [contact sheet](./contact-sheet.html) shows every published picture on one page, the screens and the components.
+This set shows the tree named above, with the one Dark appearance styled from the Raycast Style Reference in `app/design-system/styles/`. That tree is not installed yet. It holds 188 screen states, each drawn with the window in the dark appearance, the only one Skilled Transcriber has. The [contact sheet](./contact-sheet.html) shows every published picture on one page, the screens and the components.
 
 Every picture is drawn from code by the render suite `ScreenshotReferenceRenderTests`, in `app/muesli-native/tests/muesli-tests/screenshot-reference-render-tests.swift`. It hosts each view in a borderless window with the theme's appearance, over a temporary store and config seeded with invented meetings, people, dictations and dictionary words, and keeps the first render that repeats pixel for pixel. No window of the running app was captured, so no real meeting, person or setting appears. The suite refuses to run while the home folder is the real one, so a view that scans the home folder reads an empty temporary home instead. It is off in the normal gate and runs only with `MUESLI_SCREENSHOT_RENDER=1`.
 
@@ -37,7 +37,7 @@ The two index files and the contact sheet are written from that manifest by `bui
 
 Folder: `dark/`, one picture per state. Main window pages are 1225 by 800 points, the size the UI build checked its pages at. A name ending in `-full` is the same state drawn at the page's whole height, so a long page shows in one picture. Sheets and floating surfaces are drawn at their own size.
 
-The fixtures carry fixed dates in October 2025, so the lists group by those days and the Insights heatmap, which counts back from today, stays empty. The Today band fixtures pin their own moment, so its cards do not move between runs. The About page reads the version from the app bundle; the test host has none, so it shows its fallback `v0.2.0` where the installed app shows 0.8.6. The permission rows of Settings, General and the onboarding permission step show the access macOS gives the test process, not the app's own grants. Calendars come from an invented reader, two under "Fixture account" (Work and Team) and Holidays under "Subscribed Calendars", with no events, so no picture lists the calendars or accounts of the Mac that draws it. The suite pins the region to English (Europe), so dates, times, sizes and the Apple Speech "System Language" label read the same on every Mac; the Calendars and permission rows still show the real access state of the Mac that draws them. The Welcome step shows a plain folder icon because the test host has no app icon.
+The fixtures carry fixed dates in October 2025, so the lists group by those days and the Insights heatmap, which counts back from today, stays empty. The Today band fixtures pin their own moment, so its cards do not move between runs. The About page reads the version from the app bundle; the test host has none, so it shows its fallback `v0.2.0` where the installed app shows 0.8.6. The permission rows of Settings and General show the access macOS gives the test process, not the app's own grants, while the onboarding permission rows draw their deterministic fixture states. Calendars come from an invented reader, two under "Fixture account" (Work and Team) and Holidays under "Subscribed Calendars", with no events, so no picture lists the calendars or accounts of the Mac that draws it. The suite pins the region to English (Europe), so dates, times, sizes and the Apple Speech "System Language" label read the same on every Mac; the Calendars and Settings permission rows still show the real access state of the Mac that draws them.
 
 A picture marked moving in the table never drew the same pixels twice in a row, for example because a spinner turns, so it shows one frame of the motion. This set has 1 such picture.
 
@@ -171,10 +171,12 @@ A picture marked moving in the table never drew the same pixels twice in a row, 
 | 33-models-postprocessing | Models: every model in one list by category, the first Cleanup model in the pane | 940x640 | - | [dark](./dark/33-models-postprocessing.png) |
 | 34-models-quill | Models: every model in one list by category, the first Quill model in the pane | 940x640 | - | [dark](./dark/34-models-quill.png) |
 | 35-models-cotypist | Models: every model in one list by category, the first Cotypist model in the pane | 940x640 | - | [dark](./dark/35-models-cotypist.png) |
-| 36-onboarding-welcome | Onboarding, step 1 of 7 (welcome), for dictation and meetings, with the shared tagline and the four use-case cards whose short subtitles stay inside their borders | 640x520 | - | [dark](./dark/36-onboarding-welcome.png) |
-| 37-onboarding-model | Onboarding, step 2 of 7 (model), for dictation and meetings | 640x520 | - | [dark](./dark/37-onboarding-model.png) |
-| 38-onboarding-hotkey | Onboarding, step 3 of 7 (hotkey), for dictation and meetings | 640x520 | - | [dark](./dark/38-onboarding-hotkey.png) |
-| 39-onboarding-permissions | Onboarding, step 4 of 7 (permissions), for dictation and meetings | 640x520 | - | [dark](./dark/39-onboarding-permissions.png) |
+| 36-onboarding-welcome | Onboarding Welcome at 800 by 560: the Setup rail with the coral diamond mark and 1 of 7, the Welcome heading and full-width name field with Avery, and the four use-case cards with Dictation and Meetings selected | 800x560 | - | [dark](./dark/36-onboarding-welcome.png) |
+| 37-onboarding-model | Onboarding Speech model at 800 by 560: the two compare cards with Parakeet Unified selected and Parakeet v3 beside it, and the real download block at 62 percent, 350 of 565 MB and about 18 seconds left | 800x560 | - | [dark](./dark/37-onboarding-model.png) |
+| 38-onboarding-shortcut | Onboarding Shortcut at 800 by 560: the recording panel with the enlarged keyboard preview, Right Option pressed and named, Release to set this key and the Supported keys chips | 800x560 | - | [dark](./dark/38-onboarding-shortcut.png) |
+| 39-onboarding-access | Onboarding Permissions and Meetings at 800 by 560 with 4–5 of 7: the permission rows Microphone and Accessibility Allowed and Screen Recording Off with Allow access, and the Meeting setup card with Ask me selected | 800x560 | - | [dark](./dark/39-onboarding-access.png) |
+| 39b-onboarding-try | Onboarding Try it at 800 by 560: the practice card listening with 00:04, the MacBook Pro Microphone, the live coral waveform, the provisional Halvik sentence, the held Right Option cap and the discard notice | 800x560 | - | [dark](./dark/39b-onboarding-try.png) |
+| 39c-onboarding-done | Onboarding Finish at 800 by 560: You’re ready, Avery, the Quick reference card with the four workflow shortcut rows and caps, Parakeet Unified is ready on this Mac and the Open Meetings footer | 800x560 | - | [dark](./dark/39c-onboarding-done.png) |
 | 40-sheet-meeting-templates | Meeting templates sheet, no custom template yet | 760x520 | - | [dark](./dark/40-sheet-meeting-templates.png) |
 | 41-sheet-cleanup-prompts | Cleanup presets sheet, the built-in preset | 1060x560 | - | [dark](./dark/41-sheet-cleanup-prompts.png) |
 | 42-sheet-new-contact | New contact sheet, empty | 430x276 | - | [dark](./dark/42-sheet-new-contact.png) |
