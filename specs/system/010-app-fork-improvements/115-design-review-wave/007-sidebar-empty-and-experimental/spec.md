@@ -25,7 +25,7 @@ contextType: "implementation"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1, all six audit-experimental boards approved to build on 2026-12-19 |
-| **Status** | Done: closed on 2026-12-19 in the design lane, manual checks in the running app deferred to the operator |
+| **Status** | Done: closed on 2026-12-19 in the design lane after three review fix rounds, manual checks in the running app deferred to the operator |
 | **Created** | 2026-12-19 |
 | **Branch** | `design-007` from the recorded 011 foundation commit |
 | **Parent Spec** | `../spec.md` |

@@ -162,7 +162,7 @@
       "test": "DesignReviewExperimentalTests.timeTurnerSetupCardForEmptyHistory",
       "render_path": "app/assets/screenshots/screens/dark/24-time-turner.png",
       "render_hash": "1a71423170325ad696d13410e98811406430e181fe6ac2c8d849a6343324068c",
-      "code_sha": "330d6f3a7917f223651a9f1cc0834d74c049e99d",
+      "code_sha": "1aa52231187370fc2f67218797a8e73c09cffac8",
       "side_by_side": "Pass",
       "fixes": [
         "REQ-001",
@@ -191,7 +191,7 @@
       "test": "DesignReviewExperimentalTests.vidshotsBlockedOpensExperimental",
       "render_path": "app/assets/screenshots/screens/dark/25-vidshots.png",
       "render_hash": "32ac29222a22556faa563ea53aba805f6994ebd3d39a0a5793f4c8b17ef9242e",
-      "code_sha": "330d6f3a7917f223651a9f1cc0834d74c049e99d",
+      "code_sha": "1aa52231187370fc2f67218797a8e73c09cffac8",
       "side_by_side": "Pass",
       "fixes": [
         "REQ-002",
@@ -217,7 +217,7 @@
       "test": "DesignReviewExperimentalTests.emptyMeetingsSinglePane",
       "render_path": "app/assets/screenshots/screens/dark/03-meetings-empty.png",
       "render_hash": "385383b30d5455ff3bba7c6d5fb2231f379d288d4a1452fd6066aa5f37254130",
-      "code_sha": "330d6f3a7917f223651a9f1cc0834d74c049e99d",
+      "code_sha": "1aa52231187370fc2f67218797a8e73c09cffac8",
       "side_by_side": "Pass",
       "fixes": [
         "REQ-003",
@@ -247,7 +247,7 @@
       "test": "DesignReviewExperimentalTests.emptyPeopleStartingPoints",
       "render_path": "app/assets/screenshots/screens/dark/13-people-empty.png",
       "render_hash": "25c5a9e0ea773bc82555fe1729ac1c95125eba012a1ea1cf234559a4f246f542",
-      "code_sha": "330d6f3a7917f223651a9f1cc0834d74c049e99d",
+      "code_sha": "1aa52231187370fc2f67218797a8e73c09cffac8",
       "side_by_side": "Pass",
       "fixes": [
         "REQ-004",
@@ -270,7 +270,7 @@
       "test": "DesignReviewExperimentalTests.emptyDictationsShowsHoldAndRelease",
       "render_path": "app/assets/screenshots/screens/dark/16-dictations-empty.png",
       "render_hash": "1df0bbd731b3f37e372213e9f35381b2602047ce6edc545c86e5607a69268279",
-      "code_sha": "330d6f3a7917f223651a9f1cc0834d74c049e99d",
+      "code_sha": "1aa52231187370fc2f67218797a8e73c09cffac8",
       "side_by_side": "Pass",
       "fixes": [
         "REQ-005",
@@ -293,7 +293,7 @@
       "test": "DesignReviewExperimentalTests.compactRailTitleFirstRows",
       "render_path": "app/assets/screenshots/screens/dark/01z-meetings-compact-rail-740.png",
       "render_hash": "9a966164f8921ed511d32b7fab538b8b1d4cc5a249a7f14cafc2ec66a19a29bf",
-      "code_sha": "330d6f3a7917f223651a9f1cc0834d74c049e99d",
+      "code_sha": "1aa52231187370fc2f67218797a8e73c09cffac8",
       "side_by_side": "Pass",
       "fixes": [
         "REQ-006",

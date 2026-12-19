@@ -227,7 +227,7 @@
     ],
     "causal_summary": "Eight surfaces in the audit-experimental group leave the operator without a clear next step or hide identifying content",
     "created_at": "2026-12-19T08:00:00.000Z",
-    "last_save_at": "2026-12-19T21:18:24.549Z",
+    "last_save_at": "2026-12-19T22:15:48.561Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -237,13 +237,13 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:cc0f2bbc191fc06c6e71e5155d66d72b1c29dac4ae2cf0298bb9549c63b4eed8",
+    "source_fingerprint": "sha256:1a3395d00e4db7a9898e99c3b319d506daf013310bde47162eaf7bd47e04e15b",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "ab63a7afe56dc6be860e3e50cbbaaf20731776220b57188ab6cbd3567ce46d51",
-      "plan.md": "59603a6264b651eaed78cc9b633a72c3c452264b6709f47b36b71d55bc9d368c",
-      "tasks.md": "878ebb5b87543a2f57801adbfc554e967f85bbdc145877ea52488fa6c8e56303",
-      "implementation-summary.md": "8aa4c81cec67439b0fcda7378cc40ec5261fd670fd57450a0640a6eb46a20249"
+      "spec.md": "be54979c495a65140967a08b97a0f26cea15de836a083079cf573393caa98e03",
+      "plan.md": "0c68ea7e57cce1c85e319b90c50ac3164942593dc821418a8f584c6c3ff0239e",
+      "tasks.md": "4adee8fb724ae9688ab1bb531f3ae9030b0b682812d15d795bd350942b7a4248",
+      "implementation-summary.md": "604505f671dc872f1b940c99625e89a26a49d176e305e569c10e2f1df9c5024b"
     },
     "last_active_child_id": null,
     "last_active_at": null
