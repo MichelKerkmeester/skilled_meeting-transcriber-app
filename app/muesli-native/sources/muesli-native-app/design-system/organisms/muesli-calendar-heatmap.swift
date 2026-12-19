@@ -36,11 +36,6 @@ enum MuesliCalendarHeatmapLogic {
     /// Ranges longer than this page by month instead of showing every week at once.
     static let monthPagingThresholdDays = 62
 
-    /// Monday is column zero and Sunday is column six, independent of the locale's first weekday.
-    static func columnIndex(for date: Date, calendar: Calendar) -> Int {
-        (calendar.component(.weekday, from: date) + 5) % 7
-    }
-
     /// The week rows of one page, each row holding seven columns Monday to Sunday with an empty
     /// slot for a day outside the data.
     static func weeks(from days: [MuesliCalendarHeatmapDay], calendar: Calendar) -> [[MuesliCalendarHeatmapDay?]] {
@@ -49,7 +44,7 @@ enum MuesliCalendarHeatmapLogic {
         let byDay = Dictionary(uniqueKeysWithValues: sorted.map { (calendar.startOfDay(for: $0.date), $0) })
         let firstDay = calendar.startOfDay(for: first.date)
         let lastDay = calendar.startOfDay(for: last.date)
-        let startOffset = columnIndex(for: firstDay, calendar: calendar)
+        let startOffset = MuesliDateFormatting.columnIndex(for: firstDay, calendar: calendar)
         guard let firstWeek = calendar.date(byAdding: .day, value: -startOffset, to: firstDay) else { return [] }
         var rows: [[MuesliCalendarHeatmapDay?]] = []
         var weekStart = firstWeek
@@ -95,7 +90,7 @@ enum MuesliCalendarHeatmapLogic {
     /// The sequential level from zero (empty neutral) to four (peak). The word bands follow the
     /// approved boards: quiet days under 400 words take the first step, 400 to 699 the second,
     /// 700 to 949 the third and 950 or more the peak.
-    static func levelIndex(value: Int, maximum: Int) -> Int {
+    static func levelIndex(value: Int) -> Int {
         guard value > 0 else { return 0 }
         if value < 400 { return 1 }
         if value < 700 { return 2 }
@@ -124,25 +119,20 @@ enum MuesliCalendarHeatmapLogic {
     }
 
     /// The in-surface tooltip line for a day, such as "9 Dec · 1,320 words".
-    static func tooltipText(for day: MuesliCalendarHeatmapDay, calendar: Calendar = .current) -> String {
-        "\(shortDate(day.date, calendar: calendar)) · \(valueText(day.value))"
+    static func tooltipText(for day: MuesliCalendarHeatmapDay, calendar: Calendar = .current,
+                            unitName: String = "words", singularUnitName: String = "word") -> String {
+        "\(MuesliDateFormatting.shortDate(day.date, calendar: calendar)) · \(valueText(day.value, unitName: unitName, singularUnitName: singularUnitName))"
     }
 
     /// The VoiceOver value for a day, naming the date and the count in words.
-    static func accessibilityValue(for day: MuesliCalendarHeatmapDay, calendar: Calendar = .current) -> String {
+    static func accessibilityValue(for day: MuesliCalendarHeatmapDay, calendar: Calendar = .current,
+                                   unitName: String = "words", singularUnitName: String = "word") -> String {
         let date = day.date.formatted(.dateTime.day().month(.abbreviated).year())
-        return "\(date), \(valueText(day.value))"
+        return "\(date), \(valueText(day.value, unitName: unitName, singularUnitName: singularUnitName))"
     }
 
-    static func shortDate(_ date: Date, calendar: Calendar = .current) -> String {
-        let parts = calendar.dateComponents([.day, .month], from: date)
-        let months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
-        let month = months[min(max((parts.month ?? 1) - 1, 0), 11)]
-        return "\(parts.day ?? 1) \(month)"
-    }
-
-    static func valueText(_ value: Int) -> String {
-        value == 1 ? "1 word" : "\(value.formatted()) words"
+    static func valueText(_ value: Int, unitName: String = "words", singularUnitName: String = "word") -> String {
+        value == 1 ? "1 \(singularUnitName)" : "\(value.formatted()) \(unitName)"
     }
 
     /// Current and longest runs of active days, counting today for the current streak only while
@@ -214,6 +204,12 @@ struct MuesliCalendarHeatmap: View {
     var width: CGFloat? = nil
     /// Resting day for the gallery and screenshot harness, since a render cannot hover.
     var restingDate: Date? = nil
+    /// VoiceOver label for the calendar grid.
+    var accessibilityLabel: String = "Dictation calendar"
+    /// Plural count unit named in tooltips, accessibility values and the legend.
+    var unitName: String = "words"
+    /// Singular count unit used when a day holds exactly one.
+    var singularUnitName: String = "word"
     @State private var hoveredDate: Date?
     @State private var focusedDate: Date?
     @State private var pageIndex = 0
@@ -238,10 +234,6 @@ struct MuesliCalendarHeatmap: View {
         return state.pages[min(max(pageIndex, 0), state.pages.count - 1)]
     }
 
-    private var maximum: Int {
-        max(1, days.map(\.value).max() ?? 1)
-    }
-
     private var activeDate: Date? {
         hoveredDate ?? focusedDate ?? restingDate
     }
@@ -257,8 +249,8 @@ struct MuesliCalendarHeatmap: View {
             }
             weekdayHeader
             WeeklyGrid(weeks: weeks, cellHeight: cellHeight, width: resolvedWidth,
-                       maximum: maximum, calendar: calendar, activeDate: activeDate,
-                       today: now, reduceMotion: reduceMotion,
+                       calendar: calendar, activeDate: activeDate, today: now, reduceMotion: reduceMotion,
+                       unitName: unitName, singularUnitName: singularUnitName,
                        onHover: { date in hoveredDate = date },
                        onActivate: { date in hoveredDate = date })
                 .overlay(alignment: .topTrailing) {
@@ -268,7 +260,7 @@ struct MuesliCalendarHeatmap: View {
                     }
                 }
             if showsLegend {
-                MuesliCalendarHeatmapLegend()
+                MuesliCalendarHeatmapLegend(unitName: unitName)
             }
         }
         .frame(width: resolvedWidth, alignment: .leading)
@@ -286,8 +278,9 @@ struct MuesliCalendarHeatmap: View {
         }
         .onAppear { pageIndex = state.defaultIndex }
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("Dictation calendar")
-        .accessibilityValue(activeDay.map { MuesliCalendarHeatmapLogic.accessibilityValue(for: $0, calendar: calendar) } ?? "No day selected")
+        .accessibilityLabel(accessibilityLabel)
+        .accessibilityValue(activeDay.map { MuesliCalendarHeatmapLogic.accessibilityValue(
+            for: $0, calendar: calendar, unitName: unitName, singularUnitName: singularUnitName) } ?? "No day selected")
         .accessibilityHint("Use the arrow keys to read daily counts")
     }
 
@@ -340,7 +333,8 @@ struct MuesliCalendarHeatmap: View {
     }
 
     private func tooltip(_ day: MuesliCalendarHeatmapDay) -> some View {
-        Text(MuesliCalendarHeatmapLogic.tooltipText(for: day, calendar: calendar))
+        Text(MuesliCalendarHeatmapLogic.tooltipText(for: day, calendar: calendar,
+                                                    unitName: unitName, singularUnitName: singularUnitName))
             .font(MuesliTheme.font(size: MuesliCalendarHeatmapMetrics.pagerTitleSize, weight: .medium))
             .foregroundStyle(MuesliTheme.textPrimary)
             .padding(.horizontal, MuesliCalendarHeatmapMetrics.tooltipPaddingHorizontal)
@@ -374,11 +368,12 @@ private struct WeeklyGrid: View {
     let weeks: [[MuesliCalendarHeatmapDay?]]
     let cellHeight: CGFloat
     let width: CGFloat
-    let maximum: Int
     let calendar: Calendar
     let activeDate: Date?
     let today: Date
     let reduceMotion: Bool
+    let unitName: String
+    let singularUnitName: String
     let onHover: (Date?) -> Void
     let onActivate: (Date) -> Void
 
@@ -393,11 +388,12 @@ private struct WeeklyGrid: View {
                 HStack(spacing: gap) {
                     ForEach(0..<MuesliCalendarHeatmapLogic.columnCount, id: \.self) { column in
                         if let day = week[column] {
-                            HeatmapCell(day: day, level: MuesliCalendarHeatmapLogic.levelIndex(value: day.value, maximum: maximum),
+                            HeatmapCell(day: day, level: MuesliCalendarHeatmapLogic.levelIndex(value: day.value),
                                         isToday: calendar.isDate(day.date, inSameDayAs: today),
                                         isDimmed: activeDate != nil && !calendar.isDate(day.date, inSameDayAs: activeDate ?? today),
                                         column: column, width: cellWidth, height: cellHeight,
                                         reduceMotion: reduceMotion, calendar: calendar,
+                                        unitName: unitName, singularUnitName: singularUnitName,
                                         onHover: { hovering in onHover(hovering ? day.date : nil) },
                                         onActivate: { onActivate(day.date) })
                         } else {
@@ -424,6 +420,8 @@ private struct HeatmapCell: View {
     let height: CGFloat
     let reduceMotion: Bool
     let calendar: Calendar
+    let unitName: String
+    let singularUnitName: String
     let onHover: (Bool) -> Void
     let onActivate: () -> Void
     @State private var settled = false
@@ -462,7 +460,8 @@ private struct HeatmapCell: View {
             .onHover { onHover($0) }
             .onTapGesture { onActivate() }
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(MuesliCalendarHeatmapLogic.accessibilityValue(for: day, calendar: calendar))
+            .accessibilityLabel(MuesliCalendarHeatmapLogic.accessibilityValue(
+                for: day, calendar: calendar, unitName: unitName, singularUnitName: singularUnitName))
             .accessibilityAddTraits(.isButton)
     }
 }
@@ -470,9 +469,11 @@ private struct HeatmapCell: View {
 // MARK: - 8. HEATMAP LEGEND
 /// The sequential scale key: Fewer words, the five steps from the empty neutral to the peak, More.
 struct MuesliCalendarHeatmapLegend: View {
+    var unitName: String = "words"
+
     var body: some View {
         HStack(spacing: MuesliCalendarHeatmapMetrics.legendGap) {
-            Text("Fewer words")
+            Text("Fewer \(unitName)")
             ForEach(0..<5, id: \.self) { step in
                 RoundedRectangle(cornerRadius: MuesliCalendarHeatmapMetrics.swatchRadius)
                     .fill(MuesliCalendarHeatmapLogic.color(level: step))
@@ -483,6 +484,6 @@ struct MuesliCalendarHeatmapLegend: View {
         .font(MuesliTheme.font(size: MuesliCalendarHeatmapMetrics.legendTextSize, weight: .medium))
         .foregroundStyle(MuesliTheme.textTertiary)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Fewer words to more words, five steps")
+        .accessibilityLabel("Fewer \(unitName) to more \(unitName), five steps")
     }
 }

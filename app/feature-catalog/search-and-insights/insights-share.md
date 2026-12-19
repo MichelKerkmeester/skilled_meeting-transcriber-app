@@ -1,6 +1,6 @@
 ---
 title: "Share insights"
-description: "Save image renders the current insights snapshot as a fixed-size local aggregate PNG of totals, streaks and aggregate breakdowns, with no transcript, person name, meeting title or email address."
+description: "Save image renders the current insights snapshot as a fixed-size local aggregate PNG of totals, streaks and aggregate breakdowns, with anonymous meeting type ranks and no transcript, person name, template name, meeting title or email address."
 trigger_phrases:
   - "save insights image"
   - "save image"
@@ -14,7 +14,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-Save image renders the current insights snapshot as a fixed-size local aggregate PNG of totals, streaks and aggregate breakdowns, with no transcript, person name, meeting title or email address.
+Save image renders the current insights snapshot as a fixed-size local aggregate PNG of totals, streaks and aggregate breakdowns, with anonymous meeting type ranks and no transcript, person name, template name, meeting title or email address.
 
 A person opens it with the Save image primary button in the Insights header. The saved image is written through a local save panel, and no sheet opens.
 
@@ -22,7 +22,7 @@ A person opens it with the Save image primary button in the Insights header. The
 
 ## 2. HOW IT WORKS
 
-`InsightsShareRenderer` draws the card with `ImageRenderer` at 1200 by 630 points, the value of its `size` constant, in fixed points independent of the window zoom. `InsightsShareContent.make` builds the card text from the snapshot's range label, period totals, streaks and aggregate app and meeting type names. The card shows the range label, the four period totals, the current and all-time streaks, the top aggregate apps and meeting types and the "Private by design. Made on this Mac." footer with the app name and repository link.
+`InsightsShareRenderer` draws the card with `ImageRenderer` at 1200 by 630 points, the value of its `size` constant, in fixed points independent of the window zoom. `InsightsShareContent.make` builds the card text from the snapshot's range label, period totals, streaks and aggregate app names, and ranks meeting types as numbered anonymous rows because template names are user-edited free text that may hold a person's name. The card shows the range label, the four period totals, the current and all-time streaks, the top aggregate apps and anonymous meeting type ranks and the "Private by design. Made on this Mac." footer with the app name and repository link.
 
 Save image renders the PNG, opens `NSSavePanel` for a PNG file and writes it with `InsightsShareFileWriter`. A saved file shows a Saved image toast in the action bar, and a failed write shows "The image couldn’t be saved". Copy Image, the Share sheet and `NSSharingServicePicker` are gone from Insights. No cloud, account, sharing or sync flow is added.
 
@@ -34,8 +34,8 @@ Save image renders the PNG, opens `NSSavePanel` for a PNG file and writes it wit
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/insights-share-view.swift` | Handler | line 98: InsightsShareRenderer draws the aggregate PNG, with InsightsShareContent and the PNG file writer |
-| `muesli-native/sources/muesli-native-app/insights-view.swift` | Handler | line 1187: InsightsShareRenderer renders and saves the aggregate PNG through the Save image button |
+| `muesli-native/sources/muesli-native-app/insights-share-view.swift` | Handler | line 89: InsightsShareRenderer draws the aggregate PNG, with InsightsShareContent and the PNG file writer |
+| `muesli-native/sources/muesli-native-app/insights-view.swift` | Handler | line 1176: InsightsShareRenderer renders and saves the aggregate PNG through the Save image button |
 | `muesli-native/sources/muesli-core/storage-models.swift` | Shared | line 946: InsightsSnapshot supplies the aggregate numbers |
 
 ### Validation And Tests

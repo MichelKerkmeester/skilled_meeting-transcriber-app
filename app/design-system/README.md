@@ -1864,7 +1864,7 @@ A numbered calendar of daily counts. Tier 2, a behaviour model and a Root with n
 
 **Anatomy.** Slots: numbered day cells, Monday to Sunday weekday labels, the month pager for long ranges, the in-surface tooltip and the `MuesliCalendarHeatmapLegend` key. Cells draw the five `chartSequential1` to `chartSequential5` steps and today takes the `textPrimary` outline.
 
-**Variants and sizes.** Axis `size`: `regular` (298 point grid, 24 point cells) and `compact` (266 point grid, 20 point cells). Corners and gaps are 4 points.
+**Variants and sizes.** Axis `size`: `regular` (298 point grid, 24 point cells) and `compact` (266 point grid, 20 point cells). Corners and gaps are 4 points. The default copy names dictation words, and `unitName`, `singularUnitName` and `accessibilityLabel` let another count reuse the same calendar.
 
 **States.** Rest, hover and keyboard focus on a day, today, dimmed neighbours at 0.3, the column sweep and Reduce Motion. Reduce Motion places the cells at once.
 
@@ -1876,7 +1876,7 @@ A numbered calendar of daily counts. Tier 2, a behaviour model and a Root with n
 - Use `MuesliBarChart` for a bar series and `MuesliStatStrip` for streak figures.
 - Keep week rows, paging, levels and streaks in `MuesliCalendarHeatmapLogic`.
 
-Swift: `MuesliCalendarHeatmap(days:now:calendar:size:showsLegend:width:restingDate:)` in `muesli-calendar-heatmap.swift`.
+Swift: `MuesliCalendarHeatmap(days:now:calendar:size:showsLegend:width:restingDate:accessibilityLabel:unitName:singularUnitName:)` in `muesli-calendar-heatmap.swift`.
 
 Component page: [Calendar heatmap](./components/calendar-heatmap/README.md)
 

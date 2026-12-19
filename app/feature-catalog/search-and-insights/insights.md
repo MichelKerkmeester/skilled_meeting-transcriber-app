@@ -34,7 +34,7 @@ Dictations by app and Meetings by type are paired cards of `MuesliListRow` meter
 
 Most-used words draws separate Dictations and Meetings chip rows and no mixed word cloud. Curiosities stays collapsed below All time and loads on expansion. With exactly one saved dictation in the lifetime, the FirstDictation state shows the day and destination notice with Open Dictations, the single bar, one-day streaks, the one-line app row and the empty meeting type card, and hides the word chips, All time and Curiosities.
 
-Save image renders a local aggregate PNG at 1200 by 630 with the range label, period totals, streaks and aggregate breakdowns, with no transcript, person name, meeting title or email address. It opens a save panel and writes the file locally. The sheet, Copy Image and system share picker are gone. The footer is `MuesliActionBar` with a lock glyph and "All stats stay on this Mac." on the left and Copy summary, Ask and Actions on the right. Actions opens `MuesliActionPanel`.
+Save image renders a local aggregate PNG at 1200 by 630 with the range label, period totals, streaks and aggregate breakdowns, ranking meeting types anonymously with no template names and no transcript, person name, meeting title or email address. It opens a save panel and writes the file locally. The sheet, Copy Image and system share picker are gone. The footer is `MuesliActionBar` with a lock glyph and "All stats stay on this Mac." on the left and Copy summary, Ask and Actions on the right. Actions opens `MuesliActionPanel`.
 
 The page adapts to the 740 point narrow layout: the period control sits beside Overview, the four compact totals stay in one row, Daily activity and Dictation streaks stack full width and the breakdowns stay side by side. The Cotypist and model usage snapshot fields stay in the model and tests while those panels stay off the default page until the operator places them.
 
@@ -46,15 +46,15 @@ The page adapts to the 740 point narrow layout: the period control sits beside O
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/insights-view.swift` | Handler | line 382: InsightsView declares the screen, its page logic, header, totals, chart, streaks, breakdowns, words and first-dictation state |
-| `muesli-native/sources/muesli-native-app/insights-share-view.swift` | Handler | line 98: InsightsShareRenderer draws the local aggregate PNG and the file writer saves it |
+| `muesli-native/sources/muesli-native-app/insights-view.swift` | Handler | line 372: InsightsView declares the screen, its page logic, header, totals, chart, streaks, breakdowns, words and first-dictation state |
+| `muesli-native/sources/muesli-native-app/insights-share-view.swift` | Handler | line 89: InsightsShareRenderer draws the local aggregate PNG and the file writer saves it |
 | `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | `insightsSnapshot` loads the data off the main actor and `closeInsights` returns to the origin tab |
 | `muesli-native/sources/muesli-core/dictation-store.swift` | Shared | line 3430: insightsSnapshot builds the totals, meeting type usage, first dictation and word rankings |
 | `muesli-native/sources/muesli-core/storage-models.swift` | Shared | line 946: InsightsSnapshot, `InsightsTotals`, `InsightsFirstDictation` and `InsightsRange` define the snapshot |
 | `muesli-native/sources/muesli-native-app/dashboard-root-view.swift` | Handler | line 699: InsightsView renders the screen for the Insights tab and wires the Ask and Open Dictations routes |
 | `muesli-native/sources/muesli-native-app/design-system/molecules/muesli-stat-strip.swift` | Design system | line 58: MuesliStatStrip draws the period cells and the inline All time row |
-| `muesli-native/sources/muesli-native-app/design-system/organisms/muesli-bar-chart.swift` | Design system | line 214: MuesliBarChart and `MuesliBarChartLogic` draw Daily activity |
-| `muesli-native/sources/muesli-native-app/design-system/organisms/muesli-calendar-heatmap.swift` | Design system | line 204: MuesliCalendarHeatmap and `MuesliCalendarHeatmapLogic` draw Dictation streaks |
+| `muesli-native/sources/muesli-native-app/design-system/organisms/muesli-bar-chart.swift` | Design system | line 219: MuesliBarChart and `MuesliBarChartLogic` draw Daily activity |
+| `muesli-native/sources/muesli-native-app/design-system/organisms/muesli-calendar-heatmap.swift` | Design system | line 194: MuesliCalendarHeatmap and `MuesliCalendarHeatmapLogic` draw Dictation streaks |
 
 ### Validation And Tests
 

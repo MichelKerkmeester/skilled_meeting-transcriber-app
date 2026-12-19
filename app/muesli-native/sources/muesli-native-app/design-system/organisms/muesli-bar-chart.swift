@@ -61,7 +61,7 @@ enum MuesliBarChartLogic {
             case .daily:
                 key = day
             case .weekly:
-                let offset = MuesliCalendarHeatmapLogic.columnIndex(for: day, calendar: calendar)
+                let offset = MuesliDateFormatting.columnIndex(for: day, calendar: calendar)
                 key = calendar.date(byAdding: .day, value: -offset, to: day) ?? day
             case .monthly:
                 let parts = calendar.dateComponents([.year, .month], from: day)
@@ -187,6 +187,7 @@ enum MuesliBarChartMetrics {
     static var xLabelArea: CGFloat { rem(24) }
     static var axisLabelSize: CGFloat { MuesliChartMetrics.axisLabelSize }
     static var axisLabelGap: CGFloat { MuesliChartMetrics.axisLabelGap }
+    static var axisLabelOffset: CGFloat { rem(5) }
     static var axisLabelWidth: CGFloat { rem(34) }
     static var cornerRadius: CGFloat { MuesliChartMetrics.barCornerRadius }
     static var zeroHeight: CGFloat { MuesliChartMetrics.zeroBarHeight }
@@ -199,7 +200,11 @@ enum MuesliBarChartMetrics {
     static var crosshairWidth: CGFloat { rem(1) }
     static var dotSize: CGFloat { rem(8) }
     static var datePillOffset: CGFloat { rem(8) }
+    static var datePillVerticalOffset: CGFloat { rem(8) }
+    static var datePillClamp: CGFloat { rem(40) }
     static var tooltipOffset: CGFloat { rem(10) }
+    static var tooltipClamp: CGFloat { rem(80) }
+    static var tooltipVerticalInset: CGFloat { rem(18) }
     static var tooltipCornerOffset: CGFloat { rem(8) }
     static var emptyLineWidth: CGFloat { rem(1) }
     static var emptyMessageSize: CGFloat { rem(12) }
@@ -364,7 +369,7 @@ struct MuesliBarChart: View {
                         .foregroundStyle(MuesliTheme.chartAxisLabel)
                         .fixedSize()
                         .position(x: MuesliBarChartMetrics.plotLeading + (CGFloat(index) + 0.5) * slotWidth,
-                                  y: MuesliBarChartMetrics.plotTop + plotHeight + MuesliBarChartMetrics.axisLabelGap + 5)
+                                  y: MuesliBarChartMetrics.plotTop + plotHeight + MuesliBarChartMetrics.axisLabelGap + MuesliBarChartMetrics.axisLabelOffset)
                         .accessibilityHidden(true)
                 }
             }
@@ -401,12 +406,12 @@ struct MuesliBarChart: View {
                         .padding(.vertical, MuesliBarChartMetrics.tooltipPaddingVertical)
                         .background(MuesliTheme.surfaceSelected, in: RoundedRectangle(cornerRadius: MuesliBarChartMetrics.tooltipCornerRadius))
                         .fixedSize()
-                        .position(x: min(max(x, rem(40)), plotWidthTotal - rem(40)),
-                                  y: top + plotHeight + MuesliBarChartMetrics.datePillOffset + rem(8))
+                        .position(x: min(max(x, MuesliBarChartMetrics.datePillClamp), plotWidthTotal - MuesliBarChartMetrics.datePillClamp),
+                                  y: top + plotHeight + MuesliBarChartMetrics.datePillOffset + MuesliBarChartMetrics.datePillVerticalOffset)
                         .accessibilityHidden(true)
                     tooltip(point)
-                        .position(x: min(max(x, rem(80)), plotWidthTotal - rem(80)),
-                                  y: max(rem(18), barTop - MuesliBarChartMetrics.tooltipOffset - rem(18)))
+                        .position(x: min(max(x, MuesliBarChartMetrics.tooltipClamp), plotWidthTotal - MuesliBarChartMetrics.tooltipClamp),
+                                  y: max(MuesliBarChartMetrics.tooltipVerticalInset, barTop - MuesliBarChartMetrics.tooltipOffset - MuesliBarChartMetrics.tooltipVerticalInset))
                         .accessibilityHidden(true)
                 }
             }

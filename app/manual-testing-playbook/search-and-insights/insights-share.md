@@ -1,6 +1,6 @@
 ---
 title: "MUE-143 -- Share insights"
-description: "This scenario checks Save image for MUE-143: the Insights Save image button writes a local 1200 by 630 aggregate PNG with no transcript, person name, meeting title or email address and reports the save in the action bar."
+description: "This scenario checks Save image for MUE-143: the Insights Save image button writes a local 1200 by 630 aggregate PNG with anonymous meeting type ranks and no transcript, person name, template name, meeting title or email address and reports the save in the action bar."
 version: 1.0.0.0
 ---
 
@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks that Save image on the Insights header writes a local PNG of aggregate figures only at 1200 by 630 points. The card carries the period totals, streaks and aggregate breakdowns, so it must carry the same numbers as the screen and no transcript, person name, meeting title or email address.
+This scenario checks that Save image on the Insights header writes a local PNG of aggregate figures only at 1200 by 630 points. The card carries the period totals, streaks and aggregate breakdowns, so it must carry the same numbers as the screen and no transcript, person name, template name, meeting title or email address.
 
 ---
 
@@ -41,7 +41,7 @@ Preconditions:
 
 - Step 3: a save panel opens for a PNG file named after the app, activity and period. No share sheet opens.
 - Step 4: the file saves and **Saved image** appears in the action bar.
-- Step 5: the file is a PNG of 1200 by 630 points showing the range label, the period totals, the current and all-time streaks and aggregate app and meeting type names, with no transcript, person name, meeting title or email address.
+- Step 5: the file is a PNG of 1200 by 630 points showing the range label, the period totals, the current and all-time streaks, aggregate app names and numbered anonymous meeting type ranks with no template names, and no transcript, person name, meeting title or email address.
 - Step 6: the action panel opens through MuesliActionPanel and **Copied summary** appears after Copy summary.
 
 ### Evidence
@@ -51,7 +51,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 ### Pass/Fail Criteria
 
 - PASS when the saved PNG repeats the aggregate figures at 1200 by 630 and carries no transcript, person name, meeting title or email address.
-- FAIL when the saved image has another size, contains private content, or no confirmation appears.
+- FAIL when the saved image has another size, contains private content such as a meeting template name, or no confirmation appears.
 
 ### Failure Triage
 

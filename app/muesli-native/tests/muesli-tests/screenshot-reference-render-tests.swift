@@ -3328,7 +3328,7 @@ enum ComponentCatalog {
             gallery("bar-chart", "Bar chart: Daily activity with thirty daily bars, the dashed grid and axis labels, the peak bar in white, the busiest bar crosshair, dot, date pill and tooltip, and the footer line", width: 760) { _ in
                 let snapshot = InsightsBoardFixture.wide
                 let points = InsightsPageLogic.chartPoints(snapshot: snapshot, range: .thirtyDays, metric: .words)
-                let footer = InsightsPageLogic.busiestFooter(points: points, firstDictation: nil, now: snapshot.generatedAt)
+                let footer = InsightsPageLogic.busiestFooter(points: points, firstDictation: nil, now: snapshot.generatedAt, unitName: InsightsMetric.words.unitName)
                 return AnyView(VStack(alignment: .leading, spacing: 12) {
                     MuesliBarChart(points: points, accessibilityLabel: "Daily words dictated chart", unitName: "words", restingIndex: 19)
                     HStack(spacing: 8) {

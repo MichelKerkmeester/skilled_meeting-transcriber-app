@@ -164,15 +164,11 @@ enum InsightsPageLogic {
     }
 
     static func startRangeText(_ date: Date, calendar: Calendar) -> String {
-        let parts = calendar.dateComponents([.day, .month], from: date)
-        let months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
-        return "\(parts.day ?? 1) \(months[min(max((parts.month ?? 1) - 1, 0), 11)])"
+        MuesliDateFormatting.shortDate(date, calendar: calendar)
     }
 
     static func endRangeText(_ date: Date, calendar: Calendar) -> String {
-        let parts = calendar.dateComponents([.day, .month, .year], from: date)
-        let months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
-        return "\(parts.day ?? 1) \(months[min(max((parts.month ?? 1) - 1, 0), 11)]) \(parts.year ?? 0)"
+        MuesliDateFormatting.fullDate(date, calendar: calendar)
     }
 
     static func sessionCaption(_ count: Int) -> String {
@@ -180,11 +176,7 @@ enum InsightsPageLogic {
     }
 
     static func durationCaption(_ seconds: Double) -> String {
-        let totalMinutes = Int((seconds / 60).rounded())
-        let hours = totalMinutes / 60
-        let minutes = totalMinutes % 60
-        if hours > 0 { return "\(hours)h \(minutes)m recorded" }
-        return "\(minutes) min recorded"
+        MuesliDateFormatting.durationText(seconds)
     }
 
     static func periodItems(_ snapshot: InsightsSnapshot) -> [MuesliStatStripItem] {
@@ -264,7 +256,7 @@ enum InsightsPageLogic {
         let dates = grouped.map(\.date)
         let ticks = Set(MuesliBarChartLogic.xTickIndices(dates: dates, calendar: calendar))
         return grouped.enumerated().map { index, sample in
-            let label = MuesliCalendarHeatmapLogic.shortDate(sample.date, calendar: calendar)
+            let label = MuesliDateFormatting.shortDate(sample.date, calendar: calendar)
             return MuesliBarChartPoint(id: "bar-\(index)", date: sample.date, value: sample.value,
                                        dateLabel: label, tickLabel: ticks.contains(index) ? label : nil)
         }
@@ -275,15 +267,16 @@ enum InsightsPageLogic {
     }
 
     static func busiestFooter(points: [MuesliBarChartPoint], firstDictation: InsightsFirstDictation?,
-                              now: Date, calendar: Calendar = .current) -> (label: String, value: String) {
+                              now: Date, calendar: Calendar = .current,
+                              unitName: String = InsightsMetric.words.unitName) -> (label: String, value: String) {
         if let first = firstDictation {
             let isToday = calendar.isDate(first.day, inSameDayAs: now)
-            let label = isToday ? "First dictation today" : "First dictation on \(MuesliCalendarHeatmapLogic.shortDate(first.day, calendar: calendar))"
+            let label = isToday ? "First dictation today" : "First dictation on \(MuesliDateFormatting.shortDate(first.day, calendar: calendar))"
             let value = first.words == 1 ? "1 word" : "\(first.words.formatted()) words"
             return (label, value)
         }
         if let peak = points.max(by: { $0.value < $1.value }), peak.value > 0 {
-            return ("Busiest day", "\(MuesliCalendarHeatmapLogic.shortDate(peak.date, calendar: calendar)) · \(Int(peak.value).formatted()) words")
+            return ("Busiest day", "\(MuesliDateFormatting.shortDate(peak.date, calendar: calendar)) · \(Int(peak.value).formatted()) \(unitName)")
         }
         return ("No activity yet", "")
     }
@@ -293,10 +286,7 @@ enum InsightsPageLogic {
     }
 
     static func fullDateText(_ date: Date, calendar: Calendar = .current) -> String {
-        let parts = calendar.dateComponents([.day, .month, .year], from: date)
-        let months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
-        let month = months[min(max((parts.month ?? 1) - 1, 0), 11)]
-        return "\(parts.day ?? 1) \(month) \(parts.year ?? 0)"
+        MuesliDateFormatting.fullDate(date, calendar: calendar)
     }
 
     static func firstDictationNotice(_ first: InsightsFirstDictation, now: Date, calendar: Calendar = .current) -> (title: String, message: String) {
@@ -337,10 +327,10 @@ enum InsightsPageLogic {
     }
 
     static func dayCount(_ days: Int) -> String {
-        days == 1 ? "1 day" : "\(days) days"
+        MuesliDateFormatting.dayCount(days)
     }
 
-    static func actionSections(range: InsightsRange, metric: InsightsMetric, snapshot: InsightsSnapshot?, originLabel: String,
+    static func actionSections(range: InsightsRange, metric: InsightsMetric, snapshot: InsightsSnapshot?,
                                firstDictation: InsightsFirstDictation?, refresh: @escaping () -> Void,
                                save: @escaping () -> Void, copy: @escaping () -> Void, ask: @escaping () -> Void,
                                openDictations: @escaping () -> Void, setRange: @escaping (InsightsRange) -> Void,
@@ -425,7 +415,7 @@ struct InsightsView: View {
 
     private var actionRoot: [MuesliActionSection] {
         InsightsPageLogic.actionSections(
-            range: range, metric: metric, snapshot: snapshot, originLabel: originLabel,
+            range: range, metric: metric, snapshot: snapshot,
             firstDictation: snapshot?.firstDictation,
             refresh: { isRefreshing = true; loadGeneration += 1 },
             save: { saveImage() },
@@ -642,7 +632,8 @@ struct InsightsView: View {
 
     private func dailyActivityCard(_ data: InsightsSnapshot, narrow: Bool) -> some View {
         let points = InsightsPageLogic.chartPoints(snapshot: data, range: range, metric: metric)
-        let footer = InsightsPageLogic.busiestFooter(points: points, firstDictation: data.firstDictation, now: data.generatedAt)
+        let footer = InsightsPageLogic.busiestFooter(points: points, firstDictation: data.firstDictation,
+                                                     now: data.generatedAt, unitName: metric.unitName)
         let cardHeight = narrow ? MuesliChartMetrics.chartCardHeightNarrow : MuesliChartMetrics.chartCardHeight
         let padding = narrow ? InsightsPageMetrics.narrowCardPadding : InsightsPageMetrics.cardPadding
         return MuesliCard(style: .inset, inset: padding) {
@@ -696,30 +687,28 @@ struct InsightsView: View {
         .frame(height: cardHeight)
     }
 
+    @ViewBuilder
     private func streaksCard(_ data: InsightsSnapshot, narrow: Bool) -> some View {
         let days = InsightsPageLogic.heatmapDays(data)
         if narrow {
-            return AnyView(
-                MuesliCard(style: .inset, inset: InsightsPageMetrics.narrowCardPadding) {
-                    HStack(alignment: .top, spacing: InsightsPageMetrics.narrowStreakGap) {
-                        VStack(alignment: .leading, spacing: 0) {
-                            Text("Dictation streaks")
-                                .font(MuesliTheme.font(size: InsightsPageMetrics.panelTitleSize, weight: .semibold))
-                                .foregroundStyle(MuesliTheme.textPrimary)
-                            Spacer(minLength: InsightsPageMetrics.streakTop)
-                            streakValues(data)
-                            Spacer(minLength: InsightsPageMetrics.streakTop)
-                            MuesliCalendarHeatmapLegend()
-                        }
-                        Spacer(minLength: 0)
-                        MuesliCalendarHeatmap(days: days, now: data.generatedAt, size: .compact, showsLegend: false)
+            MuesliCard(style: .inset, inset: InsightsPageMetrics.narrowCardPadding) {
+                HStack(alignment: .top, spacing: InsightsPageMetrics.narrowStreakGap) {
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text("Dictation streaks")
+                            .font(MuesliTheme.font(size: InsightsPageMetrics.panelTitleSize, weight: .semibold))
+                            .foregroundStyle(MuesliTheme.textPrimary)
+                        Spacer(minLength: InsightsPageMetrics.streakTop)
+                        streakValues(data)
+                        Spacer(minLength: InsightsPageMetrics.streakTop)
+                        MuesliCalendarHeatmapLegend()
                     }
-                    .frame(height: InsightsPageMetrics.narrowStreakInnerHeight, alignment: .topLeading)
+                    Spacer(minLength: 0)
+                    MuesliCalendarHeatmap(days: days, now: data.generatedAt, size: .compact, showsLegend: false)
                 }
-                .frame(height: InsightsPageMetrics.streakCardHeightNarrow)
-            )
-        }
-        return AnyView(
+                .frame(height: InsightsPageMetrics.narrowStreakInnerHeight, alignment: .topLeading)
+            }
+            .frame(height: InsightsPageMetrics.streakCardHeightNarrow)
+        } else {
             MuesliCard(style: .inset, inset: InsightsPageMetrics.cardPadding) {
                 VStack(alignment: .leading, spacing: 0) {
                     Text("Dictation streaks")
@@ -733,7 +722,7 @@ struct InsightsView: View {
                 .frame(height: InsightsPageMetrics.streakCardHeight - InsightsPageMetrics.cardPadding * 2, alignment: .topLeading)
             }
             .frame(width: InsightsPageMetrics.streakCardWidth, height: InsightsPageMetrics.streakCardHeight)
-        )
+        }
     }
 
     private func streakValues(_ data: InsightsSnapshot) -> some View {

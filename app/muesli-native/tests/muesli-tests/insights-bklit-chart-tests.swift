@@ -32,6 +32,25 @@ struct InsightsBklitChartTests {
         }
     }
 
+    private static func meetingActivity() -> [InsightsDailyActivity] {
+        let start = utc.date(from: DateComponents(year: 2026, month: 11, day: 20))!
+        let meetings = [0, 1, 0, 2, 0, 3, 0, 0, 1, 0, 0, 2, 0, 0, 0, 4, 0, 0, 1, 0, 0, 0, 2, 0, 0, 1, 0, 0, 0, 1]
+        return meetings.enumerated().map { index, value in
+            let date = utc.date(byAdding: .day, value: index, to: start)!
+            return InsightsDailyActivity(date: date, words: 0, meetings: value, meetingWords: 0)
+        }
+    }
+
+    private static func meetingsSnapshot() -> InsightsSnapshot {
+        let base = wideSnapshot()
+        return InsightsSnapshot(
+            range: base.range, generatedAt: base.generatedAt, lifetime: base.lifetime, selected: base.selected,
+            dailyActivity: meetingActivity(), currentStreakDays: base.currentStreakDays, longestStreakDays: base.longestStreakDays,
+            activeDaysInRange: base.activeDaysInRange, dictationWords: base.dictationWords, meetingWords: base.meetingWords,
+            modelUsage: base.modelUsage, appUsage: base.appUsage, meetingTypeUsage: base.meetingTypeUsage,
+            firstDictation: base.firstDictation, cotypist: base.cotypist)
+    }
+
     private static func wideSnapshot() -> InsightsSnapshot {
         let selected = InsightsTotals(dictationWords: 15755, dictationSessions: 184, meetingWords: 48360,
                                       meetings: 24, averageWPM: 138, meetingDurationSeconds: 45600)
@@ -154,7 +173,7 @@ struct InsightsBklitChartTests {
         #expect(view.contains("Save image"))
         #expect(view.contains("buttonStyle(.muesli(.primary))"))
         let sections = InsightsPageLogic.actionSections(
-            range: .thirtyDays, metric: .words, snapshot: Self.wideSnapshot(), originLabel: "Meetings",
+            range: .thirtyDays, metric: .words, snapshot: Self.wideSnapshot(),
             firstDictation: nil, refresh: {}, save: {}, copy: {}, ask: {}, openDictations: {},
             setRange: { _ in }, setMetric: { _ in })
         let period = try #require(sections.first { $0.id == "period" })
@@ -204,7 +223,7 @@ struct InsightsBklitChartTests {
         let peak = MuesliBarChartLogic.peakIndex(values: points.map(\.value))
         #expect(peak == 19)
         #expect(points[19].value == 1320)
-        #expect(MuesliCalendarHeatmapLogic.shortDate(points[19].date, calendar: calendar) == "9 Dec")
+        #expect(MuesliDateFormatting.shortDate(points[19].date, calendar: calendar) == "9 Dec")
 
         let dates = points.map(\.date)
         let ticks = MuesliBarChartLogic.xTickIndices(dates: dates, calendar: calendar)
@@ -224,7 +243,8 @@ struct InsightsBklitChartTests {
         #expect(MuesliBarChartLogic.barOpacity(index: 3, activeIndex: 19) == 0.3)
         #expect(MuesliBarChartLogic.barOpacity(index: 19, activeIndex: 19) == 1)
 
-        let footer = InsightsPageLogic.busiestFooter(points: points, firstDictation: nil, now: Self.now, calendar: calendar)
+        let footer = InsightsPageLogic.busiestFooter(points: points, firstDictation: nil, now: Self.now,
+                                                     calendar: calendar, unitName: InsightsMetric.words.unitName)
         #expect(footer.label == "Busiest day")
         #expect(footer.value == "9 Dec · \(1320.formatted()) words")
         #expect(InsightsPageLogic.activeDaysCaption(active: 24, total: 30) == "24 of 30 days active")
@@ -239,6 +259,16 @@ struct InsightsBklitChartTests {
         let meetings = InsightsPageLogic.chartPoints(snapshot: snapshot, range: .thirtyDays, metric: .meetings, calendar: calendar)
         #expect(meetings.allSatisfy { $0.value == 0 })
         #expect(MuesliBarChartLogic.domain(for: [24]).ticks == [0, 10, 20, 30])
+
+        let meetingPoints = InsightsPageLogic.chartPoints(snapshot: Self.meetingsSnapshot(), range: .thirtyDays,
+                                                          metric: .meetings, calendar: calendar)
+        let meetingFooter = InsightsPageLogic.busiestFooter(points: meetingPoints, firstDictation: nil, now: Self.now,
+                                                            calendar: calendar, unitName: InsightsMetric.meetings.unitName)
+        #expect(meetingFooter.label == "Busiest day")
+        #expect(meetingFooter.value == "5 Dec · 4 meetings")
+        #expect(!meetingFooter.value.contains("words"))
+        let view = try? Self.source("insights-view.swift")
+        #expect(view?.contains("unitName: metric.unitName") == true)
     }
 
     // MARK: - 5. Heatmap
@@ -256,12 +286,12 @@ struct InsightsBklitChartTests {
         #expect(weeks.allSatisfy { $0.count == 7 })
         #expect(MuesliCalendarHeatmapLogic.weekdayLabels == ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"])
 
-        #expect(MuesliCalendarHeatmapLogic.levelIndex(value: 0, maximum: 1320) == 0)
-        #expect(MuesliCalendarHeatmapLogic.levelIndex(value: 500, maximum: 1320) == 2)
-        #expect(MuesliCalendarHeatmapLogic.levelIndex(value: 800, maximum: 1320) == 3)
-        #expect(MuesliCalendarHeatmapLogic.levelIndex(value: 24, maximum: 24) == 1)
-        #expect(MuesliCalendarHeatmapLogic.levelIndex(value: 1320, maximum: 1320) == 4)
-        #expect(MuesliCalendarHeatmapLogic.levelIndex(value: 20, maximum: 1320) == 1)
+        #expect(MuesliCalendarHeatmapLogic.levelIndex(value: 0) == 0)
+        #expect(MuesliCalendarHeatmapLogic.levelIndex(value: 500) == 2)
+        #expect(MuesliCalendarHeatmapLogic.levelIndex(value: 800) == 3)
+        #expect(MuesliCalendarHeatmapLogic.levelIndex(value: 24) == 1)
+        #expect(MuesliCalendarHeatmapLogic.levelIndex(value: 1320) == 4)
+        #expect(MuesliCalendarHeatmapLogic.levelIndex(value: 20) == 1)
         #expect(MuesliCalendarHeatmapLogic.color(level: 0) == MuesliTheme.chartSequential1)
         #expect(MuesliCalendarHeatmapLogic.color(level: 4) == MuesliTheme.chartSequential5)
         #expect(MuesliCalendarHeatmapLogic.ink(level: 0) == MuesliTheme.textTertiary)
@@ -276,6 +306,16 @@ struct InsightsBklitChartTests {
         #expect(MuesliCalendarHeatmapLogic.tooltipText(for: peakDay, calendar: calendar) == "9 Dec · \(1320.formatted()) words")
         #expect(MuesliCalendarHeatmapLogic.accessibilityValue(for: peakDay, calendar: calendar).contains("\(1320.formatted()) words"))
         #expect(MuesliCalendarHeatmapLogic.valueText(1) == "1 word")
+        #expect(MuesliCalendarHeatmapLogic.tooltipText(for: peakDay, calendar: calendar,
+                                                       unitName: "meetings", singularUnitName: "meeting") == "9 Dec · \(1320.formatted()) meetings")
+        #expect(MuesliCalendarHeatmapLogic.valueText(1, unitName: "meetings", singularUnitName: "meeting") == "1 meeting")
+        #expect(MuesliDateFormatting.columnIndex(for: peakDay.date, calendar: calendar) == 2)
+        let heatmapSource = try? Self.source("design-system/organisms/muesli-calendar-heatmap.swift")
+        #expect(heatmapSource?.contains("var accessibilityLabel: String = \"Dictation calendar\"") == true)
+        #expect(heatmapSource?.contains("var unitName: String = \"words\"") == true)
+        #expect(heatmapSource?.contains("var singularUnitName: String = \"word\"") == true)
+        #expect(heatmapSource?.contains("MuesliDateFormatting.shortDate") == true)
+        #expect(heatmapSource?.contains("levelIndex(value: Int, maximum: Int)") == false)
 
         #expect(snapshot.currentStreakDays == 6)
         #expect(snapshot.longestStreakDays == 12)
@@ -467,7 +507,8 @@ struct InsightsBklitChartTests {
         #expect(items.map(\.value) == ["24", "0", "0", "96"])
         #expect(items.map(\.caption) == ["1 session", "No meetings yet", "0 min recorded", "Words per minute"])
         let points = InsightsPageLogic.chartPoints(snapshot: snapshot, range: .thirtyDays, metric: .words, calendar: calendar)
-        let footer = InsightsPageLogic.busiestFooter(points: points, firstDictation: snapshot.firstDictation, now: Self.now, calendar: calendar)
+        let footer = InsightsPageLogic.busiestFooter(points: points, firstDictation: snapshot.firstDictation,
+                                                     now: Self.now, calendar: calendar, unitName: InsightsMetric.words.unitName)
         #expect(footer.label == "First dictation today")
         #expect(footer.value == "24 words")
         #expect(InsightsPageLogic.dayCount(snapshot.currentStreakDays) == "1 day")
@@ -545,7 +586,8 @@ struct InsightsBklitChartTests {
             #expect(!text.contains(forbidden))
         }
         #expect(text.contains("Words dictated"))
-        #expect(text.contains("Standup"))
+        #expect(text.contains("Type 1"))
+        #expect(!text.contains("Standup"))
         #expect(InsightsShareRenderer.size == CGSize(width: 1200, height: 630))
         let image = try #require(InsightsShareRenderer.render(snapshot: snapshot, rangeLabel: "30 days"))
         #expect(image.size == InsightsShareRenderer.size)
@@ -570,6 +612,41 @@ struct InsightsBklitChartTests {
         #expect(share.contains("NSSavePanel") == false)
         #expect(share.contains("AppIdentity.displayName"))
         #expect(share.contains("AppIdentity.repositoryURL"))
+    }
+
+    // MARK: - 13. Save image template privacy
+
+    @MainActor
+    @Test("Save image replaces person-named meeting templates with anonymous type rows")
+    func saveImageSanitizesMeetingTemplateNames() throws {
+        let store = try makeStore()
+        let now = Date(timeIntervalSince1970: 1_784_092_800)
+        try store.insertMeeting(
+            title: "Roadmap sync", calendarEventID: nil,
+            startTime: now.addingTimeInterval(-2400), endTime: now,
+            rawTranscript: "invented transcript words", formattedNotes: "invented notes",
+            micAudioPath: nil, systemAudioPath: nil, selectedTemplateName: "Avery Quinn")
+        try store.insertMeeting(
+            title: "Design review", calendarEventID: nil,
+            startTime: now.addingTimeInterval(-1800), endTime: now,
+            rawTranscript: "more invented transcript words", formattedNotes: "more invented notes",
+            micAudioPath: nil, systemAudioPath: nil, selectedTemplateName: "Weekly planning")
+        let snapshot = try store.insightsSnapshot(range: .thirtyDays, now: now)
+        #expect(snapshot.meetingTypeUsage.map(\.name).sorted() == ["Avery Quinn", "Weekly planning"])
+
+        let content = InsightsShareRenderer.content(snapshot: snapshot, rangeLabel: "30 days")
+        let text = content.textLines.joined(separator: "\n")
+        #expect(content.meetingTypes.map(\.name) == ["Type 1", "Type 2"])
+        #expect(!text.contains("Avery Quinn"))
+        #expect(!text.contains("Weekly planning"))
+        #expect(text.contains("Type 1") && text.contains("Type 2"))
+        let image = try #require(InsightsShareRenderer.render(snapshot: snapshot, rangeLabel: "30 days"))
+        #expect(image.size == InsightsShareRenderer.size)
+        let share = try Self.source("insights-share-view.swift")
+        #expect(!share.contains("static func durationText"))
+        #expect(!share.contains("static func dayText"))
+        #expect(share.contains("MuesliDateFormatting.durationText"))
+        #expect(share.contains("MuesliDateFormatting.dayCount"))
     }
 }
 

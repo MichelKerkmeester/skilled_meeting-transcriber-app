@@ -9,7 +9,8 @@ import UniformTypeIdentifiers
 
 // MARK: - 1. SHARE CONTENT
 /// The aggregate-only text the Save image PNG carries. Built from the snapshot's totals, streaks
-/// and aggregate breakdown names, so no transcript, person, meeting title or address can reach it.
+/// and app names and anonymous meeting type ranks, so no transcript, person, template name,
+/// meeting title or address can reach it.
 struct InsightsShareContent: Equatable {
     struct Stat: Equatable {
         let label: String
@@ -44,33 +45,23 @@ struct InsightsShareContent: Equatable {
             Stat(label: "Words transcribed", value: selected.meetingWords.formatted(),
                  caption: selected.meetings == 0 ? "No meetings yet" : "In meetings"),
             Stat(label: "Meetings", value: selected.meetings.formatted(),
-                 caption: InsightsShareContent.durationText(selected.meetingDurationSeconds)),
+                 caption: MuesliDateFormatting.durationText(selected.meetingDurationSeconds)),
             Stat(label: "Dictation pace", value: "\(Int(selected.averageWPM.rounded()))",
                  caption: "Words per minute"),
         ]
         let streaks = [
-            Stat(label: "Current streak", value: dayText(snapshot.currentStreakDays), caption: ""),
-            Stat(label: "All-time best", value: dayText(snapshot.longestStreakDays), caption: ""),
+            Stat(label: "Current streak", value: MuesliDateFormatting.dayCount(snapshot.currentStreakDays), caption: ""),
+            Stat(label: "All-time best", value: MuesliDateFormatting.dayCount(snapshot.longestStreakDays), caption: ""),
         ]
         let apps = snapshot.appUsage.prefix(5).map { row in
             BreakdownRow(name: row.name, detail: "\(row.sessions.formatted()) sessions")
         }
-        let types = snapshot.meetingTypeUsage.prefix(5).map { row in
-            BreakdownRow(name: row.name, detail: "\(row.sessions.formatted()) meetings")
+        // Template names are user-edited free text and can hold a person's name, so the exported
+        // card ranks meeting types anonymously and never writes the names.
+        let types = snapshot.meetingTypeUsage.prefix(5).enumerated().map { index, row in
+            BreakdownRow(name: "Type \(index + 1)", detail: "\(row.sessions.formatted()) meetings")
         }
         return InsightsShareContent(rangeLabel: rangeLabel, stats: stats, streaks: streaks, apps: Array(apps), meetingTypes: Array(types))
-    }
-
-    static func dayText(_ days: Int) -> String {
-        days == 1 ? "1 day" : "\(days) days"
-    }
-
-    static func durationText(_ seconds: Double) -> String {
-        let totalMinutes = Int((seconds / 60).rounded())
-        let hours = totalMinutes / 60
-        let minutes = totalMinutes % 60
-        if hours > 0 { return "\(hours)h \(minutes)m recorded" }
-        return "\(minutes) min recorded"
     }
 }
 
