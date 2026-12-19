@@ -57,10 +57,12 @@ One line per thing that has to be true before packet 012 closes. A line is ticke
 
 - [ ] CHK-029 Build prints the fork ok line and `build exit=0` under a bound head. Met when built: done-check leg 2.
 - [ ] CHK-030 Two full gate runs pass with zero failures, equal counts and a count at or above the recorded baseline, never below 3182 tests, with the three new suites passed. Met when built: done-check leg 3.
-- [ ] CHK-031 `scripts/done-check.sh` has no automated FAIL, with only the operator manual and VoiceOver rows open. Met when built: done-check leg 9.
+- [ ] CHK-031 `scripts/done-check.sh` has no automated FAIL, with only the operator manual and VoiceOver rows open. Met when built: done-check leg 10.
 - [ ] CHK-032 `validate.sh <folder> --strict --no-recursive` prints `RESULT: PASSED`. Met when built: `scratch/validate.log`.
 - [ ] CHK-033 The packet holds `spec.md`, `plan.md`, `tasks.md`, `acceptance-criteria.md`, `checklist.md`, `description.json`, `graph-metadata.json`, `scripts/done-check.sh` and `implementation-summary.md`, and no image or email address is tracked in the packet. Met when built: done-check leg 7.
 - [ ] CHK-034 Mistral review of component architecture is recorded in `scratch/mistral-architecture-review.md` with verdict PASS and every finding closed. Met when built: task T042 evidence.
 - [ ] CHK-035 Mistral review of code style following `sk-code` is recorded in `scratch/mistral-style-review.md` with verdict PASS and every finding closed. Met when built: task T043 evidence.
 - [ ] CHK-036 Mistral review of code comments is recorded in `scratch/mistral-comments-review.md` with verdict PASS and every finding closed. Met when built: task T044 evidence.
 - [ ] CHK-037 Manual and VoiceOver rows in `scratch/manual.md` are the operator's, checked in the installed app when nothing is recording. Open: deferred to the operator.
+- [ ] CHK-038 Common actions stay always visible and clickable, Command-K stays the power path, no common action is reachable only through a shortcut menu and Return stays reserved for typing. Met when built: done-check leg 5 and renders `04p-notes-editor-1440`, `04w-notes-narrow-740` and `04x-notes-actions-840`.
+- [ ] CHK-039 The nine board ledger rows for Editor, Drag, Block, Slash, Select, Review, Tasks, Narrow and Actions are written into `../board-ledger.json`, set equal to the nine approved source boards, with source id and source hash, viewport, render path and render hash, code SHA and side-by-side decision. Met when built: done-check leg 9.
