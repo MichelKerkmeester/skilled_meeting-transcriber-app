@@ -112,7 +112,6 @@ enum InsightsPageMetrics {
     static var wordsRowLabelSize: CGFloat { rem(13) }
     static var emptyLineHeight: CGFloat { rem(16) }
     static var wordChipSpacing: CGFloat { rem(9) }
-    static var chipFlowDefaultWidth: CGFloat { rem(420) }
 }
 
 // MARK: - 4. Insights BREAKDOWN ROW
@@ -950,7 +949,7 @@ struct InsightsView: View {
                     .font(MuesliTheme.font(size: InsightsPageMetrics.captionSize, weight: .medium))
                     .foregroundStyle(MuesliTheme.textSecondary)
             } else {
-                InsightsChipFlowLayout(spacing: InsightsPageMetrics.chipGap) {
+                WordFlowLayout(spacing: InsightsPageMetrics.chipGap) {
                     ForEach(Array(words.prefix(5))) { item in
                         HStack(spacing: InsightsPageMetrics.chipGap) {
                             Text(item.word)
@@ -1339,48 +1338,7 @@ struct InsightsInitialScrollGate {
     }
 }
 
-// MARK: - 11. WORD CHIP FLOW LAYOUT
-/// Wraps word chips onto as many rows as the width needs, keeping each row as tall as its
-/// tallest chip.
-private struct InsightsChipFlowLayout: Layout {
-    let spacing: CGFloat
-
-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        layout(proposal: proposal, subviews: subviews).size
-    }
-
-    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        let result = layout(proposal: ProposedViewSize(width: bounds.width, height: proposal.height), subviews: subviews)
-        for (index, point) in result.points.enumerated() {
-            subviews[index].place(at: CGPoint(x: bounds.minX + point.x, y: bounds.minY + point.y), anchor: .topLeading, proposal: .unspecified)
-        }
-    }
-
-    func layout(sizes: [CGSize], width: CGFloat) -> (size: CGSize, points: [CGPoint]) {
-        var points: [CGPoint] = []
-        var x: CGFloat = 0
-        var y: CGFloat = 0
-        var rowHeight: CGFloat = 0
-        for size in sizes {
-            if x > 0, x + size.width > width {
-                x = 0
-                y += rowHeight + spacing
-                rowHeight = 0
-            }
-            points.append(CGPoint(x: x, y: y))
-            x += size.width + spacing
-            rowHeight = max(rowHeight, size.height)
-        }
-        return (CGSize(width: width, height: y + rowHeight), points)
-    }
-
-    private func layout(proposal: ProposedViewSize, subviews: Subviews) -> (size: CGSize, points: [CGPoint]) {
-        layout(sizes: subviews.map { $0.sizeThatFits(.unspecified) },
-               width: proposal.width ?? InsightsPageMetrics.chipFlowDefaultWidth)
-    }
-}
-
-// MARK: - 12. Insights CURIOSITY MODEL
+// MARK: - 11. Insights CURIOSITY MODEL
 /// Caches even an empty result for this snapshot, and rejects cancelled completions.
 @MainActor
 final class InsightsCuriosityModel: ObservableObject {
@@ -1406,7 +1364,7 @@ final class InsightsCuriosityModel: ObservableObject {
     }
 }
 
-// MARK: - 13. Insights CURIOSITIES VIEW
+// MARK: - 12. Insights CURIOSITIES VIEW
 private struct InsightsCuriositiesView: View {
     @Binding var isExpanded: Bool
     let load: () async throws -> Double?
