@@ -200,9 +200,9 @@ struct MeetingDroppedSpeakerNamesList: View {
                                  keepsSectionTitles: true,
                                  placeholder: usesField ? "Search speakers…" : "Search actions…",
                                  variant: usesField ? .listWithField : .list, kind: .quiet) {
-            HStack(spacing: rem(6)) {
+            HStack(spacing: MuesliTheme.spacing6) {
                 Text("Assign to…")
-                    .font(MuesliTheme.font(size: 13))
+                    .font(MuesliTheme.callout())
                 MuesliIcon(.caretDown, size: MuesliTheme.glyphSmall)
                     .foregroundStyle(MuesliTheme.textTertiary)
             }

@@ -22,7 +22,7 @@ struct MeetingNotesView: View {
     /// The room above and below the document; nil keeps the 16 point default.
     var verticalInset: CGFloat? = nil
 
-    private var bodyFont: Font { alignsToPageEdge ? MuesliTheme.font(size: 13) : MuesliTheme.reading() }
+    private var bodyFont: Font { alignsToPageEdge ? MuesliTheme.callout() : MuesliTheme.reading() }
     private var strongBodyFont: Font { MuesliTheme.font(size: alignsToPageEdge ? 13 : 16, weight: .semibold) }
     /// Code keeps the system monospaced face one step under the body text.
     private var codeFont: Font { MuesliTheme.font(size: alignsToPageEdge ? 12 : 14, design: .monospaced) }
@@ -265,8 +265,8 @@ struct MeetingNotesView: View {
                 .foregroundStyle(bodyInk)
                 .lineSpacing(bodyLineSpacing)
                 .fixedSize()
-                .padding(.horizontal, rem(12))
-                .padding(.vertical, rem(10))
+                .padding(.horizontal, MuesliTheme.spacing12)
+                .padding(.vertical, MeetingNotesViewMetrics.codeBlockVerticalInset)
         }
     }
 
@@ -318,7 +318,7 @@ struct MeetingNotesView: View {
             .lineSpacing(bodyLineSpacing)
             .multilineTextAlignment(alignment.textAlignment)
             .padding(.horizontal, Self.tableCellHorizontalPadding(compact: compact))
-            .padding(.vertical, rem(6))
+            .padding(.vertical, MuesliTheme.spacing6)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: Alignment(horizontal: alignment.horizontalAlignment, vertical: .top))
             .overlay(alignment: .top) {
                 if !isHeader { Rectangle().fill(MuesliTheme.listHairline).frame(height: 1) }
@@ -668,4 +668,11 @@ private struct PageRhythm: ViewModifier {
             content
         }
     }
+}
+
+// MARK: - MEETING NOTES VIEW METRICS
+/// Local inset for a code block's text. The theme applies the window zoom when it reads a
+/// length.
+private enum MeetingNotesViewMetrics {
+    static var codeBlockVerticalInset: CGFloat { rem(10) }
 }

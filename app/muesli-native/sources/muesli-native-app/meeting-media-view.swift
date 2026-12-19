@@ -30,7 +30,7 @@ struct MeetingMediaView: View {
     private var isActive: Bool { controller.activeLiveMeetingRecord()?.id == meeting.id }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: rem(12)) {
+        VStack(alignment: .leading, spacing: MuesliTheme.spacing12) {
             if isActive {
                 HStack {
                     if memory.recordingMeetingID == meeting.id {

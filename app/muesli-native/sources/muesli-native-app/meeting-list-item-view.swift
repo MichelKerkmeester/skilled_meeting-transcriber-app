@@ -81,7 +81,7 @@ struct MeetingListItemView: View {
 
                 Spacer(minLength: rem(4))
 
-                HStack(spacing: rem(6)) {
+                HStack(spacing: MuesliTheme.spacing6) {
                     relationshipIndicators
                     if !folders.isEmpty {
                         folderMenuButton
@@ -113,7 +113,7 @@ struct MeetingListItemView: View {
                     Text("\u{2022}")
                         .font(MuesliTheme.caption())
                         .foregroundStyle(MuesliTheme.textTertiary)
-                    HStack(spacing: rem(2)) {
+                    HStack(spacing: MeetingListItemMetrics.folderBadgeSpacing) {
                         MuesliIcon(.folderSimple, size: MuesliTheme.glyphSmall)
                         Text(name)
                             .font(MuesliTheme.caption())
@@ -152,7 +152,7 @@ struct MeetingListItemView: View {
     @ViewBuilder
     private var relationshipIndicators: some View {
         if record.followUpToID != nil || hasFollowUps {
-            HStack(spacing: rem(4)) {
+            HStack(spacing: MuesliTheme.spacing4) {
                 if record.followUpToID != nil {
                     relationshipIcon(
                         "arrow.turn.down.right",
@@ -334,4 +334,11 @@ private extension MeetingStatus {
         case .noteOnly: return .neutral
         }
     }
+}
+
+// MARK: - MEETING LIST ITEM METRICS
+/// Local spacing in the folder badge of a meeting list item. The theme applies the window zoom
+/// when it reads a length.
+private enum MeetingListItemMetrics {
+    static var folderBadgeSpacing: CGFloat { rem(2) }
 }
