@@ -7,7 +7,7 @@ import SwiftUI
 /// A wrapping flow layout for word and filter chips: items sit in reading order and wrap to the
 /// next row when the next item does not fit, with every row as tall as its tallest item. Shared
 /// by the Models page and the Insights word chip rows.
-struct WordFlowLayout: Layout {
+struct MuesliWordFlowLayout: Layout {
     let spacing: CGFloat
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {

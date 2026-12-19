@@ -72,8 +72,8 @@ enum MuesliBarChartLogic {
         return buckets.keys.sorted().map { MuesliBarChartSample(date: $0, value: buckets[$0] ?? 0) }
     }
 
-    /// The y domain: three even rows above zero with a 1, 2 or 5 step, so the board scale reads
-    /// 0, 500, 1,000 and 1,500 for a peak near 1,320.
+    /// The y domain: three even rows above zero with a 1, 2 or 5 step, because those steps give
+    /// round tick labels, such as 0, 500, 1,000 and 1,500 for a peak near 1,320.
     static func domain(for values: [Double], intervals: Int = 3) -> MuesliBarChartDomain {
         let peak = values.max() ?? 0
         guard peak > 0 else { return MuesliBarChartDomain(maximum: 1, ticks: [0, 1]) }

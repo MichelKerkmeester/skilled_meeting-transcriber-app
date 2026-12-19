@@ -608,10 +608,10 @@ enum MuesliChartMotion {
 }
 
 // MARK: - 10. CHART COMPONENT METRICS
-/// The chart geometry every chart component reads, in unzoomed points. The bklit chrome and the
-/// approved Insights boards set the values.
+/// The chart geometry every chart component reads, in unzoomed points. One fixed set of
+/// proportions keeps plots, cards and gaps aligned across every chart and window width.
 enum MuesliChartMetrics {
-    // The bklit chrome.
+    // The fixed plot and grid geometry.
     static var plotMargin: CGFloat { rem(40) }
     static let preferredAspect = 2.0
     static var gridDashOn: CGFloat { rem(4) }

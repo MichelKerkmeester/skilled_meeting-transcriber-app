@@ -87,9 +87,9 @@ enum MuesliCalendarHeatmapLogic {
         return (pages, defaultIndex)
     }
 
-    /// The sequential level from zero (empty neutral) to four (peak). The word bands follow the
-    /// approved boards: quiet days under 400 words take the first step, 400 to 699 the second,
-    /// 700 to 949 the third and 950 or more the peak.
+    /// The sequential level from zero (empty neutral) to four (peak). The fixed absolute word
+    /// bands keep the scale comparable across ranges: quiet days under 400 words take the first
+    /// step, 400 to 699 the second, 700 to 949 the third and 950 or more the peak.
     static func levelIndex(value: Int) -> Int {
         guard value > 0 else { return 0 }
         if value < 400 { return 1 }

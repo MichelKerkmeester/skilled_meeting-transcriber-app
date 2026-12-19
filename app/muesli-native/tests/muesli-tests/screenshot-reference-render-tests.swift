@@ -520,8 +520,8 @@ final class Fixture {
         controller.syncAppState()
     }
 
-    /// Opens the Insights page on a fixed board snapshot, so a board render does not depend on
-    /// the fixture store's figures.
+    /// Opens the Insights page on a fixed snapshot, so a render does not depend on the fixture
+    /// store's figures.
     func showInsights(_ snapshot: InsightsSnapshot) {
         controller.insightsRenderSnapshot = snapshot
         appState.insightsInitialSection = .words
@@ -3368,7 +3368,7 @@ enum ComponentCatalog {
     }
 }
 
-/// The fixed aggregate snapshots the four approved Insights boards draw.
+/// The fixed aggregate snapshots the Insights renders draw.
 enum InsightsBoardFixture {
     static var calendar: Calendar {
         var value = Calendar(identifier: .gregorian)

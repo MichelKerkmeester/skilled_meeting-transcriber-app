@@ -1025,7 +1025,7 @@ public struct InsightsSnapshot: Codable, Sendable, Equatable {
     }
 }
 
-// MARK: - 39. INSIGHTS COTYPIST TOTALS
+// MARK: - 40. INSIGHTS COTYPIST TOTALS
 /// Cotypist across an Insights range: what it wrote for the user, and how often a suggestion was taken.
 public struct InsightsCotypistTotals: Codable, Sendable, Equatable {
     public let wordsAccepted: Int
@@ -1043,7 +1043,7 @@ public struct InsightsCotypistTotals: Codable, Sendable, Equatable {
     }
 }
 
-// MARK: - 40. FOLDER MEETING ROW
+// MARK: - 41. FOLDER MEETING ROW
 /// One meeting as the folder browser reads it: the date, length and folder a folder summary,
 /// a list column and a sort need, without the notes or transcript a full record carries.
 public struct FolderMeetingRow: Identifiable, Equatable, Sendable {

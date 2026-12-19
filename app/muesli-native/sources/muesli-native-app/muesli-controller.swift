@@ -1937,8 +1937,8 @@ public final class MuesliController: NSObject {
         appState.selectedTab = appState.insightsReturnTab
     }
 
-    /// Set only by the screenshot harness so a board render draws a fixed aggregate snapshot
-    /// instead of reading the fixture store.
+    /// Set only by the screenshot harness, which injects a fixed aggregate snapshot so a render
+    /// draws the same figures instead of reading the fixture store.
     var insightsRenderSnapshot: InsightsSnapshot?
 
     func insightsSnapshot(range: InsightsRange) async throws -> InsightsSnapshot {

@@ -102,8 +102,8 @@ The tree shows the main entries. The folder holds more files than it lists.
 | `design-system/tokens/muesli-palette.swift` | Defines `MuesliPalette`, the raw values the semantic roles read. |
 | `design-system/tokens/muesli-theme.swift` | Defines `MuesliTheme` colors, chart roles and text styles, `MuesliChartMotion` and `MuesliChartMetrics` for the bklit chart motion and geometry, plus the one dark appearance name. |
 | `design-system/molecules/muesli-stat-strip.swift` | Defines `MuesliStatStrip`, the period cells and the inline All time strip. |
-| `design-system/molecules/muesli-flow-layout.swift` | Defines `WordFlowLayout`, the wrapping flow layout for word and filter chips. |
-| `design-system/molecules/muesli-date-formatting.swift` | Defines `MuesliDateFormatting`, the shared month, weekday, duration and day text rules. |
+| `muesli-flow-layout.swift` | Defines `MuesliWordFlowLayout`, the wrapping flow layout for word and filter chips. |
+| `muesli-date-formatting.swift` | Defines `MuesliDateFormatting`, the shared month, weekday, duration and day text rules. |
 | `design-system/organisms/muesli-bar-chart.swift` | Defines `MuesliBarChart` and `MuesliBarChartLogic`, the shared bar chart with aggregation, domain, ticks, hover and morph. |
 | `design-system/organisms/muesli-calendar-heatmap.swift` | Defines `MuesliCalendarHeatmap`, `MuesliCalendarHeatmapLogic` and `MuesliCalendarHeatmapLegend`, the numbered calendar heatmap. |
 | `muesli-page-layout.swift` | Defines `PageTitle`, `PageHeader` and `muesliPage`, the shared page column. |

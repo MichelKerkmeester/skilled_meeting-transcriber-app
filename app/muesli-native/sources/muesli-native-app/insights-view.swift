@@ -938,7 +938,7 @@ struct InsightsView: View {
                     .font(MuesliTheme.font(size: InsightsPageMetrics.captionSize, weight: .medium))
                     .foregroundStyle(MuesliTheme.textSecondary)
             } else {
-                WordFlowLayout(spacing: InsightsPageMetrics.chipGap) {
+                MuesliWordFlowLayout(spacing: InsightsPageMetrics.chipGap) {
                     ForEach(Array(words.prefix(5))) { item in
                         HStack(spacing: InsightsPageMetrics.chipGap) {
                             Text(item.word)

@@ -1236,7 +1236,7 @@ struct ModelsView: View {
                 )
             }
 
-            WordFlowLayout(spacing: MuesliTheme.spacing8) {
+            MuesliWordFlowLayout(spacing: MuesliTheme.spacing8) {
                 if let operation = appState.pendingModelFileOperations[MeetingLiveCaptionModelStore.modelID] {
                     modelOperationStatus(operation)
                 } else if isDownloadingLiveCaptionModel {
@@ -1400,7 +1400,7 @@ struct ModelsView: View {
                     .lineLimit(2)
             }
 
-            WordFlowLayout(spacing: MuesliTheme.spacing8) {
+            MuesliWordFlowLayout(spacing: MuesliTheme.spacing8) {
                 switch state {
                 case .downloading:
                     cotypistCardButton("Pause", prominent: false) { cotypist.cancelDownload(model) }
@@ -1523,7 +1523,7 @@ struct ModelsView: View {
                 )
             }
 
-            WordFlowLayout(spacing: MuesliTheme.spacing8) {
+            MuesliWordFlowLayout(spacing: MuesliTheme.spacing8) {
                 if let operation = appState.pendingModelFileOperations[option.id] {
                     modelOperationStatus(operation)
                 } else if isDownloading {
@@ -1789,7 +1789,7 @@ struct ModelsView: View {
         onSetActive: (() -> Void)? = nil
     ) -> some View {
         VStack(alignment: .leading, spacing: MuesliTheme.spacing8) {
-            WordFlowLayout(spacing: MuesliTheme.spacing8) {
+            MuesliWordFlowLayout(spacing: MuesliTheme.spacing8) {
                 // A delete/update in flight replaces Set Active and Delete, so neither can
                 // select or remove a model while its files are changing.
                 if let operation = appState.pendingModelFileOperations[option.model] {
