@@ -79,6 +79,7 @@ and findings belong here.
 | Goal authored | Done | `/create:goal` `:auto`, operation `child`, from this phase's `spec.md`, `plan.md` and `tasks.md` |
 | Convention suite, ratchet and decision record | Done | `design-system-convention-tests.swift`, `design-system-baseline.tsv`, `decision-record.md`, commit `d610f146` |
 | Raw-literal sweep to zero | Open | Fresh baseline holds 1190 raw font, radius, padding, spacing and color literals plus 73 allowlisted plain buttons and 24 dividers; the ratchet holds at the baseline and the worst-offender sweep is still open |
+| Rebased head | Done | `fdbea13d6392813de8d958807e58a3b4b32e6a7d` on `rc061`, see `implementation-summary.md` |
 
 ### Deviations and findings
 

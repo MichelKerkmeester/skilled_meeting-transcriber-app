@@ -209,7 +209,7 @@
     ],
     "causal_summary": "The Muesli fork already has a token file (`muesli-theme.swift`) and a shared style layer (`muesli-control-styles.swift`, `muesli-list-components.swift`, `muesli-search-bar.swift` and a few more), but most screens draw around it",
     "created_at": "2026-12-13T16:50:10Z",
-    "last_save_at": "2026-12-18T21:53:41.985Z",
+    "last_save_at": "2026-12-19T03:21:17.439Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -218,11 +218,11 @@
       "implementation-summary.md",
       "research.md"
     ],
-    "source_fingerprint": "sha256:0bfbf25207334ef3a9ce6f374c2ac6e74873a5cec1f1574e7b8c07f6735ae8ca",
+    "source_fingerprint": "sha256:f8696b0dfbe8f5f2001e158e378fb6114ed1523d83a3a6415dc2e4c0c3b66750",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "62a22a2e716e4a5f67924190367cb2129774879ae929bc8ecadd44c83037fa85",
-      "implementation-summary.md": "c5b8c650d2fb0de7c9e8ffac37f8879a9b0640e4dd2f4373749805fe10e92ed5",
+      "implementation-summary.md": "551ac8d91c8458ae805196fd7f4f37ca8030906f4f9a46214bedd8956b673b34",
       "research.md": "da3bcd8929e32c478cd03cf6b2d311e12928b6e07feba27eb534900ecd6ed156"
     },
     "last_active_child_id": null,

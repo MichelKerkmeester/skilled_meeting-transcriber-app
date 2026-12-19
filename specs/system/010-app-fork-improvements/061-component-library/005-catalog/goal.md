@@ -76,6 +76,7 @@ and findings belong here.
 |------|-------|----------|
 | Goal authored | Done | `/create:goal` `:auto`, operation `child`, from this phase's `spec.md`, `plan.md` and `tasks.md` |
 | Phase built and committed | Done | Commit `575dec87`, see `implementation-summary.md` |
+| Rebased head | Done | `fdbea13d6392813de8d958807e58a3b4b32e6a7d` on `rc061`, see `implementation-summary.md` |
 
 ### Deviations and findings
 

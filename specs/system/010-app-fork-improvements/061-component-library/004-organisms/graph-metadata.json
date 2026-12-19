@@ -192,7 +192,7 @@
     ],
     "causal_summary": "`muesliCard(inset:)` has one call site (`about-view.swift:206`) while 18 views in the main-window set paint a raised fill in a rounded rectangle themselves, at radii of 10, 12, 14 and 16, and six custom card or tile structs exist",
     "created_at": "2026-12-13T16:50:13Z",
-    "last_save_at": "2026-12-18T21:49:55.730Z",
+    "last_save_at": "2026-12-19T03:19:45.630Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -202,13 +202,13 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:85ebec5235132306eafa4aec925f58d97b0ab89d66c5623024341f5b1215fefb",
+    "source_fingerprint": "sha256:5f0a4bf23e8a3ca0b44662e6d2110cf5afd0a7dbbe215d2937576736c0df68d2",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "bc6e3f98cbb10b7d23c871872e1deba40846b19647b357ea5e06070463dc4095",
       "plan.md": "476642865c6a8e55331035ecf2f4cb4ca30888ce27c230ecd7fe9398ec6c034c",
       "tasks.md": "0363f441a98501fbe8b231b8d2023a3de9c465eaee8ae4a06a409e3e1feaf664",
-      "implementation-summary.md": "8af0d05e295fd8c13d512b6283f49548b5d25c86b730bf7268b1c46f94e7250b"
+      "implementation-summary.md": "24f8bfd71d2d47f87f522359eebea3340b6b468801befd8b9d9ebf691db788a6"
     },
     "last_active_child_id": null,
     "last_active_at": null

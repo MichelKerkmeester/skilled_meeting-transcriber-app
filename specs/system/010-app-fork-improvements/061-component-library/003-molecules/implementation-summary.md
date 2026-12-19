@@ -54,6 +54,8 @@ Commit `053ce296` moves the list row, selection plate, section header, search ba
 ## How It Was Delivered
 
 Committed locally as `053ce296`. The molecule, atom, manifest, UI-polish and accent suites ran green (41 tests in 5 suites passed at that head). Build, gates and renders are recorded in `c061-summary.md`.
+
+Rebased onto the integration head `c65d86fb` in the `rc061` lane as `bba8cfe2` (original `053ce296`). The rebased head `fdbea13d6392813de8d958807e58a3b4b32e6a7d` is the evidence head for the build, the preview build gate, both gate runs (3234 tests in 298 suites, zero failures), the 252-picture render set and strict validation.
 <!-- /ANCHOR:how-delivered -->
 
 ---

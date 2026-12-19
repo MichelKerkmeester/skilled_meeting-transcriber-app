@@ -59,6 +59,8 @@ The screens consume the shared components: Models uses `MuesliPaneHeader` and `M
 ## How It Was Delivered
 
 Commits on branch `c061`: `55cb2cb9` phase 002, `053ce296` phase 003, `d407bcea` phase 004, `575dec87` phase 005, `d610f146` phase 006. The render set and generated catalog index are in the closing records commit. The full build, gate and render results are recorded in `c061-summary.md` and `c061-work`.
+
+The lane is rebased onto the integration head `c65d86fb` on branch `rc061`. The replayed commits are `33885fd0` for 002, `bba8cfe2` for 003, `11280404` for 004, `ef55e06f` for 005, `6bee88a1` for 006, `ae5effce` for the phase records, `2a8a0fc4` for the badge fix, `5fe1d33f` and `44488749` for the refreshed catalog, `a897007d` for the shared overlay follow-up, `1b3886b6` for the carry fix, `fdbea13d` for the re-taken renders and `60132697` for the catalog anchors. The rebased head `fdbea13d6392813de8d958807e58a3b4b32e6a7d` is the evidence head: the build printed its `ok` line, `fork.sh previews` printed BUILD SUCCEEDED, both gate runs passed 3234 tests in 298 suites with zero failures, the 252-picture render set passed check_set.py and the strict validator printed RESULT: PASSED.
 <!-- /ANCHOR:how-delivered -->
 
 ---
@@ -87,7 +89,7 @@ See `c061-summary.md` for the build, both gate runs, render comparison, test fil
 <!-- ANCHOR:limitations -->
 ## Known Limitations and Operator Items
 
-- Phase 006 raw-literal zero sweep outside the allowlist is open. The fresh baseline holds 1190 raw font, radius, padding, spacing and color literals, 73 allowlisted plain buttons and 24 raw dividers.
+- Phase 006 raw-literal zero sweep outside the allowlist is open. The fresh baseline holds 1151 raw font, radius, padding, spacing and color literals (font 276, radius 56, padding 346, spacing 380, color 93), 75 allowlisted plain buttons across 42 files and 24 raw dividers.
 - Operator manual checks: review the re-taken renders and snapped card-radius pictures in the running app, check focus and hit targets on moved icon-button screens, open the debug Components screen in a debug build, and confirm the SwiftPM app-target default.
 - Operator-only steps: the hidden install and public or mirror pushes are not run from this lane. The closing `/local-skilled-alignment` report is not run here.
 <!-- /ANCHOR:limitations -->

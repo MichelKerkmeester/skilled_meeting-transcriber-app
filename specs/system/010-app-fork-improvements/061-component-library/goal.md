@@ -104,6 +104,7 @@ and findings belong here.
 | Phase 001 | Complete | Landed as `5056175`, verified in 001 implementation summary |
 | Phases 002 to 005 | Done | Commits `55cb2cb9`, `053ce296`, `d407bcea`, `575dec87`, see each phase summary |
 | Phase 006 | Partial | Convention suite, fresh ratchet baseline and `decision-record.md` in `d610f146`; raw-literal zero sweep remains open |
+| Rebased head | Done | `fdbea13d6392813de8d958807e58a3b4b32e6a7d` on `rc061`, see `implementation-summary.md` |
 
 ### Deviations and findings
 

@@ -54,6 +54,8 @@ Commit `575dec87` adds `MuesliForcedInteractionState` in `design-system/tokens/m
 ## How It Was Delivered
 
 Committed locally as `575dec87`; the re-taken render and generated index and contact sheets follow in a records commit in the same branch `c061`. The catalog suite and adjacent design suites pass once the render is generated; build and gates are recorded in `c061-summary.md`.
+
+Rebased onto the integration head `c65d86fb` in the `rc061` lane as `ef55e06f` (original `575dec87`). The refreshed catalog and screenshot records are `5fe1d33f` and `44488749`, and the re-taken renders are `fdbea13d`. The rebased head `fdbea13d6392813de8d958807e58a3b4b32e6a7d` is the evidence head for the build, the preview build gate, both gate runs (3234 tests in 298 suites, zero failures), the 252-picture render set and strict validation.
 <!-- /ANCHOR:how-delivered -->
 
 ---

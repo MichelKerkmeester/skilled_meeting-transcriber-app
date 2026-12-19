@@ -54,6 +54,8 @@ Commit `d407bcea` adds `MuesliCard` with raised (16 point) and inset (8 point) s
 ## How It Was Delivered
 
 Committed locally as `d407bcea`. The organism, molecule, atom, manifest, UI-polish and accent suites passed (47 tests in 6 suites). Build, gates and render comparison are recorded in `c061-summary.md`.
+
+Rebased onto the integration head `c65d86fb` in the `rc061` lane as `11280404` (original `d407bcea`). The shared action panel overlay follow-up is `a897007d`. The rebased head `fdbea13d6392813de8d958807e58a3b4b32e6a7d` is the evidence head for the build, the preview build gate, both gate runs (3234 tests in 298 suites, zero failures), the 252-picture render set and strict validation.
 <!-- /ANCHOR:how-delivered -->
 
 ---

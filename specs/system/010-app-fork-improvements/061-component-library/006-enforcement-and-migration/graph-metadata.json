@@ -195,7 +195,7 @@
     ],
     "causal_summary": "`UIPolishConventionTests` holds 13 rules, and they have kept raw colors in main-window views down to 30, but no rule covers font sizes, radii, padding, spacing or look-alike recipes",
     "created_at": "2026-12-13T16:50:15Z",
-    "last_save_at": "2026-12-18T21:53:42.085Z",
+    "last_save_at": "2026-12-19T03:19:48.575Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -206,14 +206,14 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:4cd9e7f6ec391d9cda309240bf9ee94f8c8873271574e53d499b2d2d9fa909ee",
+    "source_fingerprint": "sha256:e0616ee009fed099ce89fae20402818006eae4ae9774cc93109a08d103726138",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "46098e5fecbb82e0bf0be9957466e60b3475d8eef3db57e944b31e062d0b04b8",
       "plan.md": "23be187b5ab5b76704385e3dee1ee4fbf4803b095b76255236f11cb2435a86b0",
       "tasks.md": "0c356ea6898c4bfef2993ae2cddc839c553b14c4257d35e773c6c62ee7d92c90",
       "decision-record.md": "61e14eaa16dee15e4827966e22778bd98621c8ea87bb527345bc1b00da8b90ef",
-      "implementation-summary.md": "ce36498e544e5f8117b2db7849bd15680de46ef90adf4a207dfc1e1a8cf6c289"
+      "implementation-summary.md": "a7bf0a26129b6f59b6b2c6ce04a23a44d1ca16a34b3984f1922fe8dcac6f7fa2"
     },
     "last_active_child_id": null,
     "last_active_at": null

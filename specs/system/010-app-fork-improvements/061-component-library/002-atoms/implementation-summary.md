@@ -56,6 +56,8 @@ Commit `55cb2cb9` splits the shared styles into `design-system/atoms/`: `muesli-
 ## How It Was Delivered
 
 Committed locally on branch `c061` as `55cb2cb9`. Verification ran the atom, manifest, neutral-accent, UI-polish, token-tier and token-export suites (41 tests in 6 suites passed). The build, two gate runs and render comparison are recorded in `c061-summary.md` and scratch logs.
+
+Rebased onto the integration head `c65d86fb` in the `rc061` lane as `33885fd0` (original `55cb2cb9`). The replayed lane also includes the badge metrics fix `2a8a0fc4`. The rebased head `fdbea13d6392813de8d958807e58a3b4b32e6a7d` is the evidence head for the build, the preview build gate, both gate runs (3234 tests in 298 suites, zero failures), the 252-picture render set and strict validation.
 <!-- /ANCHOR:how-delivered -->
 
 ---

@@ -45,7 +45,7 @@ _memory:
 <!-- ANCHOR:what-built -->
 ## What Was Built
 
-Commit `d610f146` adds `DesignSystemConventionTests` with raw font, radius, padding, spacing and color rules over the main-window sources, a fresh `design-system-baseline.tsv`, look-alike badge and card recipe rules, private style detection, a plain-button allowlist with a reason per file, and a printed rule and allowlist report. The fresh baseline holds 1190 raw font, radius, padding, spacing and color literals (font 279, radius 58, padding 367, spacing 391, color 95) plus 73 plain buttons and 24 dividers, below the 1308 capture after the atom, molecule, organism and card migrations. `006-enforcement-and-migration/decision-record.md` records the default pending operator: keep the layer inside the app target, with the research reasons and revisit trigger.
+Commit `d610f146` adds `DesignSystemConventionTests` with raw font, radius, padding, spacing and color rules over the main-window sources, a fresh `design-system-baseline.tsv`, look-alike badge and card recipe rules, private style detection, a plain-button allowlist with a reason per file, and a printed rule and allowlist report. The fresh baseline holds 1151 raw font, radius, padding, spacing and color literals (font 276, radius 56, padding 346, spacing 380, color 93) plus 75 plain buttons across 42 allowlisted files and 24 dividers, below the 1308 capture after the atom, molecule, organism and card migrations and the rebased integration files. `006-enforcement-and-migration/decision-record.md` records the default pending operator: keep the layer inside the app target, with the research reasons and revisit trigger.
 <!-- /ANCHOR:what-built -->
 
 ---
@@ -54,6 +54,8 @@ Commit `d610f146` adds `DesignSystemConventionTests` with raw font, radius, padd
 ## How It Was Delivered
 
 Committed locally as `d610f146`. `DesignSystemConventionTests` passed 7 tests in 1 suite and the planted cornerRadius 9, badge recipe and card recipe checks failed as expected before removal. The full build, gate runs, render comparison and validator results are recorded in `c061-summary.md`.
+
+Rebased onto the integration head `c65d86fb` in the `rc061` lane as `6bee88a1` (original `d610f146`). The rebased head `fdbea13d6392813de8d958807e58a3b4b32e6a7d` is the evidence head for the build, the preview build gate, both gate runs (3234 tests in 298 suites, zero failures), the 252-picture render set and strict validation.
 <!-- /ANCHOR:how-delivered -->
 
 ---
