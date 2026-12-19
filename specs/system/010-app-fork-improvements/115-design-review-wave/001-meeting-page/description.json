@@ -1,0 +1,34 @@
+{
+  "level": "2",
+  "specFolder": "system/010-app-fork-improvements/115-design-review-wave/001-meeting-page",
+  "description": "Approved meeting page: header, player card, reading notes, context rail, speaker gutter transcript, shared highlight, recording and processing",
+  "keywords": [
+    "approved",
+    "meeting",
+    "page",
+    "header",
+    "player",
+    "card",
+    "reading",
+    "notes",
+    "context",
+    "rail",
+    "speaker",
+    "gutter",
+    "transcript",
+    "shared",
+    "highlight",
+    "recording",
+    "processing"
+  ],
+  "lastUpdated": "2026-12-19T07:06:17.843Z",
+  "specId": "001",
+  "folderSlug": "meeting-page",
+  "parentChain": [
+    "system",
+    "010-app-fork-improvements",
+    "115-design-review-wave"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}
