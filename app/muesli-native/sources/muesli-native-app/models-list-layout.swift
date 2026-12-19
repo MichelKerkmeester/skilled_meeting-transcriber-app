@@ -525,13 +525,13 @@ struct ModelsListChip: View {
                           keepsSectionTitles: true, help: chip.disabledReason ?? "\(chip.title): \(chip.value)",
                           variant: .list) {
             Text(chip.value)
-                .font(MuesliTheme.font(size: 11, weight: .medium))
+                .font(MuesliTheme.metadata())
                 .foregroundStyle(chip.isEnabled ? MuesliTheme.textSecondary : MuesliTheme.textTertiary)
                 .lineLimit(1)
                 .truncationMode(.tail)
         }
         .modifier(ModelsChipWidthCap(maxWidth: rem(ModelsListRowLayout.chipMaxWidth - 12)))
-        .padding(.trailing, rem(12))
+        .padding(.trailing, MuesliTheme.spacing12)
         .overlay(alignment: .trailing) {
             MuesliIcon(.caretDown, size: MuesliTheme.glyphSmall)
                 .foregroundStyle(MuesliTheme.textTertiary)
@@ -600,7 +600,7 @@ struct ModelsGlyph: View {
         Group {
             if logo == "apple-system-logo" {
                 Image(systemName: "apple.logo")
-                    .font(.system(size: rem(size * 0.72), weight: .medium))
+                    .font(MuesliTheme.symbolFont(size: rem(size * ModelsListLayoutMetrics.appleGlyphScale), weight: .medium))
                     .foregroundStyle(MuesliTheme.textPrimary)
             } else if logo == "openai-logo" {
                 OpenAILogoShape()
@@ -612,7 +612,7 @@ struct ModelsGlyph: View {
                     .interpolation(.high)
                     .scaledToFit()
                     .padding(rem(size * 0.12))
-                    .background(Color.white)
+                    .background(MuesliTheme.textPrimary)
             } else {
                 Text(ModelsGlyph.initials(title))
                     .font(MuesliTheme.font(size: max(9, size * 0.4), weight: .semibold))
@@ -675,7 +675,7 @@ struct ModelsListRow: View {
     }
 
     var body: some View {
-        HStack(spacing: rem(10)) {
+        HStack(spacing: ModelsListLayoutMetrics.rowSpacing) {
             MuesliBadge(
                 text: entry.status.chipLabel,
                 tone: .neutral,
@@ -729,7 +729,7 @@ struct ModelsListRow: View {
             .accessibilityHidden(true)
             .layoutPriority(1)
         }
-        .padding(.horizontal, rem(10))
+        .padding(.horizontal, ModelsListLayoutMetrics.rowHorizontalInset)
         .frame(maxWidth: .infinity, minHeight: rem(MuesliListMetrics.rowHeight), alignment: .leading)
         .background {
             ZStack {
@@ -772,7 +772,7 @@ struct ModelsPaneText: View {
 
     var body: some View {
         Text(text)
-            .font(MuesliTheme.font(size: 12))
+            .font(MuesliTheme.caption())
             .foregroundStyle(muted ? MuesliTheme.textTertiary : MuesliTheme.textSecondary)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -791,4 +791,14 @@ extension EnvironmentValues {
         get { self[ModelsListInitialSelectionKey.self] }
         set { self[ModelsListInitialSelectionKey.self] = newValue }
     }
+}
+
+// MARK: - 10. MODELS LIST LAYOUT METRICS
+/// Local lengths and glyph proportions for the Models list rows. The theme applies the window
+/// zoom when it reads a length.
+private enum ModelsListLayoutMetrics {
+    static let appleGlyphScale: CGFloat = 0.72
+
+    static var rowSpacing: CGFloat { rem(10) }
+    static var rowHorizontalInset: CGFloat { rem(10) }
 }
