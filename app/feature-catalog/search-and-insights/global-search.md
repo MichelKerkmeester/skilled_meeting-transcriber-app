@@ -46,7 +46,7 @@ A meeting row opens the meeting at the place the query matched. `MeetingSearchTa
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/global-search-panel.swift` | Handler | line 402: GlobalSearchPanel declares the panel, its request state and its result rows |
+| `muesli-native/sources/muesli-native-app/global-search-panel.swift` | Handler | line 313: GlobalSearchPanel declares the panel, its request state and its result rows |
 | `muesli-native/sources/muesli-native-app/global-search-layout.swift` | Shared | `GlobalSearchScope`, `GlobalSearchRowLogic` and `GlobalSearchActionLogic` define the scope menu, the one-line rows and the action panel |
 | `muesli-native/sources/muesli-native-app/global-search-worker.swift` | Shared | `GlobalSearchWorker` checks database revisions and validates chat and recap sources |
 | `muesli-native/sources/muesli-core/global-search-service.swift` | Shared | `GlobalSearchService` merges index hits with screen history and sorts them |

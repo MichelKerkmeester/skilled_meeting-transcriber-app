@@ -118,7 +118,7 @@ if grep -RqsE 'searchMatchOpacity|MuesliTheme\.searchMatch\b|static var searchMa
 grep -Fq 'MuesliSearchHighlight' "$SRC/design-system/molecules/muesli-list-row.swift" || leg_tests=0
 grep -Fq 'enum MuesliMatchCount' "$SRC/design-system/molecules/muesli-search-bar.swift" || leg_tests=0
 grep -Fq 'restingText' "$SRC/design-system/atoms/muesli-field-style.swift" || leg_tests=0
-grep -Fq 'restingText' "$SRC/muesli-inline-table.swift" || leg_tests=0
+grep -Fq 'restingText' "$SRC/design-system/organisms/muesli-editable-table.swift" || leg_tests=0
 grep -Fq 'MuesliMatchCount.accessory' "$SRC/activity-list-layout.swift" || leg_tests=0
 filters="$(awk '/^readonly TEST_FILTERS=\(/{f=1;next} f&&/^\)/{f=0} f{gsub(/[[:space:]]/,"");print}' scripts/fork.sh)"
 grep -qx 'MuesliSearchHighlightTests' <<< "$filters" || leg_tests=0

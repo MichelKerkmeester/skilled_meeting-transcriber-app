@@ -45,7 +45,7 @@ Command-K opens the action panel for the selected word: "Edit word", "Set thresh
 | `muesli-native/sources/muesli-native-app/dictionary-view.swift` | Handler | line 1381: DictionaryMatchCell shows the meter, percent and band and steps the threshold with the arrow keys |
 | `muesli-native/sources/muesli-native-app/dictionary-list-layout.swift` | Handler | line 13: DictionaryShortcuts names every key the table answers |
 | `muesli-native/sources/muesli-native-app/dictionary-list-layout.swift` | Handler | line 248: DictionaryTable names the columns, the cells Tab walks and what saving a cell stores |
-| `muesli-native/sources/muesli-native-app/muesli-inline-table-layout.swift` | Shared | line 115: MuesliInlineTableLayout fits the columns to the width and sorts on a header click |
+| `muesli-native/sources/muesli-native-app/muesli-inline-table-layout.swift` | Shared | line 116: MuesliInlineTableLayout fits the columns to the width and sorts on a header click |
 | `muesli-native/sources/muesli-native-app/design-system/organisms/muesli-editable-table.swift` | Shared | line 123: MuesliTableHeader draws the sortable column header |
 | `muesli-native/sources/muesli-native-app/dictionary-browser-views.swift` | Handler | The bulk edit calls on the controller live here |
 | `muesli-native/sources/muesli-core/dictionary-browser.swift` | Shared | `DictionaryBrowser.visible` filters and sorts the rows |

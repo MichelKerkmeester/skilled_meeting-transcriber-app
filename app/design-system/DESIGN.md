@@ -118,7 +118,7 @@ Every manifest component has one folder `app/design-system/components/<name>/` w
 
 ## 5. THE SHARED SEARCH HIGHLIGHT
 
-`MuesliSearchHighlight` and `MuesliSearchHighlightLogic` in `design-system/molecules/muesli-search-highlight.swift` are the one search highlight treatment of the app. No screen, table cell, layout or chat view keeps a private tint helper.
+`MuesliSearchHighlight` and `MuesliSearchHighlightLogic` in `design-system/molecules/muesli-search-highlight.swift` are the one search highlight treatment of the app. Every search surface routes its matches through this component. Children 001 to 010 replace the remaining screen-private helpers on the surfaces they own as they land, so no screen, table cell, layout or chat view keeps its own matching or tint implementation.
 
 - One background role `searchHighlight`, Mist at the hover tint over the palette. It replaces the earlier private pair and is exported to `tokens.json`.
 - One foreground `textPrimary` at medium weight. Title, subtitle, excerpt, note, answer and block text draw the same treatment.

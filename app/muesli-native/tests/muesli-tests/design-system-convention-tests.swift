@@ -139,7 +139,6 @@ struct DesignSystemConventionTests {
         AllowlistEntry(rule: "plain", file: "meetings-view.swift", reason: "chromeless hit area on the removable person filter chip"),
         AllowlistEntry(rule: "plain", file: "muesli-date-field.swift", reason: "chromeless hit area on a custom control that draws its own chrome"),
         AllowlistEntry(rule: "plain", file: "muesli-form-parts.swift", reason: "chromeless hit area on a custom control that draws its own chrome"),
-        AllowlistEntry(rule: "plain", file: "muesli-inline-table.swift", reason: "chromeless hit area inside a custom table or row cell"),
         AllowlistEntry(rule: "plain", file: "muesli-item-context-menu.swift", reason: "chromeless hit area on a custom control that draws its own chrome"),
         AllowlistEntry(rule: "plain", file: "muesli-person-card.swift", reason: "chromeless hit area on the person card trigger that draws its own ring"),
         AllowlistEntry(rule: "plain", file: "muesli-segmented-control.swift", reason: "chromeless hit area on a custom segmented control that draws its own track and indicator"),

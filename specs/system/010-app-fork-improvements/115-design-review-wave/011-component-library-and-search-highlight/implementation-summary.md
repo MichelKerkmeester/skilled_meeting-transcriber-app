@@ -57,7 +57,8 @@ Done: closed on 2026-12-19 in the design lane at commit 8b2355280938b12866e7895f
 - `app/muesli-native/sources/muesli-native-app/design-system/molecules/muesli-search-highlight.swift:43` defines `MuesliSearchHighlightLogic` with `terms(in:)`, `ranges(in:terms:)`, `ranges(in:explicit:)`, `attributed(_:terms:font:background:)`, `attributed(_:ranges:font:background:)`, `highlighted(_:terms:background:)`, `highlighted(_:explicitRanges:background:)`, `matchRanges(in:terms:)` and `occurrenceCount(in:terms:)`. `MuesliSearchHighlight` at line 215 is the SwiftUI view. The one treatment is `textPrimary` medium weight on `MuesliTheme.searchHighlight`.
 - `app/muesli-native/sources/muesli-native-app/design-system/tokens/muesli-theme.swift:307` replaces the old search match pair with `searchHighlightOpacity` and `searchHighlight` at line 308. The exported token file `app/design-system/tokens/tokens.json` carries `searchHighlight` and no old search match keys.
 - `app/muesli-native/sources/muesli-native-app/design-system/molecules/muesli-search-bar.swift:47` keeps `MuesliMatchCount` as the single count formatter with `1 match` and `N matches`. The file is unchanged from f23078e0 (blob `c299eb88`) and already carried `MuesliMatchCount` at the lane start. `app/muesli-native/sources/muesli-native-app/activity-list-layout.swift:99` uses `MuesliMatchCount.accessory`.
-- `app/muesli-native/sources/muesli-native-app/design-system/molecules/muesli-list-row.swift:95` adds title highlights, keeps subtitle highlights and adds an optional excerpt line and excerpt highlights, each built through `MuesliSearchHighlightLogic.attributed` at lines 184, 191 and 196. `app/muesli-native/sources/muesli-native-app/design-system/atoms/muesli-field-style.swift:93` and `app/muesli-native/sources/muesli-native-app/design-system/organisms/muesli-editable-table.swift:77` keep and document the `restingText` hook for shared highlight output. The root pointer `app/muesli-native/sources/muesli-native-app/muesli-inline-table.swift` is a header-only pointer to the moved table.
+- `app/muesli-native/sources/muesli-native-app/design-system/molecules/muesli-list-row.swift:95` adds title highlights, keeps subtitle highlights and adds an optional excerpt line and excerpt highlights, each built through `MuesliSearchHighlightLogic.attributed` at lines 184, 191 and 196. `app/muesli-native/sources/muesli-native-app/design-system/atoms/muesli-field-style.swift:93` and `app/muesli-native/sources/muesli-native-app/design-system/organisms/muesli-editable-table.swift:77` keep and document the `restingText` hook for shared highlight output. The header-only root pointer `muesli-inline-table.swift` was deleted in the review fix.
+- The shared highlight is the only excerpt implementation: `global-search-panel.swift` no longer defines `SearchExcerptHighlight`, and the global search, Dictionary, People, meeting detail bubble, chat response, chat find, settings results and settings shortcut rows call `MuesliSearchHighlightLogic` directly. `MeetingChatView.highlighted` in `meeting-chat-response-view.swift` delegates to `MuesliSearchHighlightLogic.highlighted`. `MuesliSearchHighlightTests.componentIsShared` rescan all app sources for the retired symbol.
 - `app/muesli-native/tests/muesli-tests/muesli-search-highlight-tests.swift:13` declares `@Suite("Muesli search highlight")` with `struct MuesliSearchHighlightTests` at line 14. It pins foreground, medium weight, background role, case and diacritic matching, joiner variants, merged ranges, explicit ranges, attributed content with links and styles, grapheme and emoji boundaries, truncated FTS snippets, no match, clearing, route parity and singular and plural count wording. `scripts/fork.sh:284` registers the suite and the old `search-excerpt-highlight-tests.swift` is deleted.
 
 ### Tokens and DESIGN.md
@@ -86,6 +87,13 @@ Done: closed on 2026-12-19 in the design lane at commit 8b2355280938b12866e7895f
 - Updated `app/feature-catalog/app-shell/theme.md` and `app/feature-catalog/search-and-insights/global-search.md`, re-pointed moved feature catalog anchors, and kept the known agent-terminal row as the one catalog violation baseline.
 - Updated `app/changelog/v0.1.1.0.md` and `app/changelog/README.md`, `app/ARCHITECTURE.md` and `app/muesli-native/sources/muesli-native-app/README.md`.
 - Checkers: `check_catalog_anchors.py` entries=280 anchors=1114 violations=1 (the known agent-terminal row), `check_playbook_scenarios.py` scenarios=280 entries=280 violations=0, `convention_check.py` violations=0, `check_readme_images.py` readme_images=15 missing=0 unlisted=0 moving=0 stale=0 RESULT: PASS.
+
+### Review round 2 fixes
+
+- Retired `SearchExcerptHighlight` from `global-search-panel.swift` and repointed every call site in global search, Dictionary, People, meeting detail, chat find, settings sections and settings windows to `MuesliSearchHighlightLogic`. `MeetingChatView.highlighted` in `meeting-chat-response-view.swift` delegates to `MuesliSearchHighlightLogic.highlighted` so plain and attributed answer paths share the joiner-aware matching. `MuesliSearchHighlightTests.componentIsShared` rescans app sources for the retired symbol.
+- `floating-meeting-transcript-panel.swift:409` uses `MuesliTheme.fixed.rem(6)` for the capture mode dot.
+- Deleted the header-only `muesli-inline-table.swift` pointer, removed its convention allowlist and baseline entries, and updated the layout comment, `muesli-design-system.html`, `styles/mapping.md`, `scripts/done-check.sh` and the packet records to name `design-system/organisms/muesli-editable-table.swift`.
+- `app/design-system/DESIGN.md` scopes the remaining child-owned adoption to children 001 to 010.
 
 <!-- /ANCHOR:what-built -->
 
@@ -117,6 +125,7 @@ Two paths named in the task plan are unchanged from f23078e0 because they alread
 - Board ledger: `specs/system/010-app-fork-improvements/115-design-review-wave/board-ledger.json` has four complete rows for child `011-component-library-and-search-highlight` for Recording, Capture, Buttons and Validation with source and render SHA-256 hashes, 1200 by 900 viewport, bound code SHA `8b2355280938b12866e7895fb9b0b1e15bbcfb0c`, Pass decisions and fixes covering all 4 board requirements and all 67 findings.
 - Done-check: `scratch/done-check.log` reports OK for all automated legs 1 to 9. The only FAIL lines are the unchecked operator Manual and VoiceOver rows in `scratch/manual.md`.
 - Validator: `scratch/validate.log` from `validate.sh <packet> --strict --no-recursive` prints `RESULT: PASSED`.
+- Round 2 fix verification reruns the fork build and both gate runs at the fix head with zero failures, equal test counts at or above the 3182 floor, the manifest parity and unlisted findings at zero and the done-check automated legs passing.
 
 <!-- /ANCHOR:verification -->
 
@@ -129,7 +138,7 @@ These are recorded honestly in `scratch/findings-coverage.md` and correspond to 
 
 - The Recording and Validation sheets keep the AppKit NSAlert and existing form host layouts rather than new static 520 by 342, 520 by 406, 520 by 206, 536 by 308 and 1104 by 230 card frames.
 - The six-column Button states matrix is represented by the existing gallery specimens rather than a rebuilt board sheet, and the icon button toggle glyph, date field and calendar, settings row chevron and failure placement, dictionary Add tag keyboard exposure, segmented disabled selection, sidebar sizes, overlay populated entries, meeting and folder rows, tile grid, people parts, list screen fixture, player controls and most Low polish items remain open as listed in `scratch/findings-coverage.md`.
-- Old private highlight helpers outside the design system stay for their owning children 001 to 010 to delete, as the parent consumer ledger assigns.
+- The Dictionary and People term extractors and the legacy results `snippetText` stay for their owning children 004 and 005 to delete, as the parent consumer ledger assigns. The retired `SearchExcerptHighlight` enum and the chat `highlighted` implementation already route through the shared component.
 
 <!-- /ANCHOR:gaps -->
 

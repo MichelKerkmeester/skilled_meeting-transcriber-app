@@ -189,7 +189,6 @@ plain	meetings-folder-browser.swift	1
 plain	meetings-view.swift	1
 plain	muesli-date-field.swift	4
 plain	muesli-form-parts.swift	2
-plain	muesli-inline-table.swift	3
 plain	muesli-item-context-menu.swift	2
 plain	muesli-person-card.swift	1
 plain	muesli-segmented-control.swift	1
@@ -266,7 +265,6 @@ spacing	meetings-view.swift	10
 spacing	models-list-layout.swift	1
 spacing	muesli-date-field.swift	4
 spacing	muesli-form-parts.swift	3
-spacing	muesli-inline-table.swift	2
 spacing	muesli-item-context-menu.swift	1
 spacing	muesli-list-components.swift	1
 spacing	muesli-menu-panel.swift	1

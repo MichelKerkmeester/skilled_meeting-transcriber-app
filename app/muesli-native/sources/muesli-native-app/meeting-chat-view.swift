@@ -151,7 +151,7 @@ struct MeetingChatView: View {
     /// The open find query's words, which the questions and answers tint; none while find is closed.
     private var findTerms: [String] {
         guard isFinding else { return [] }
-        return SearchExcerptHighlight.terms(in: findQuery)
+        return MuesliSearchHighlightLogic.terms(in: findQuery)
     }
     var body: some View {
         // Share one canonical catalog across every setting control on this surface.
@@ -1196,7 +1196,7 @@ struct MeetingChatView: View {
     @ViewBuilder
     private func questionLabel(_ text: String) -> some View {
         if !findTerms.isEmpty {
-            Text(SearchExcerptHighlight.attributed(text, terms: findTerms))
+            Text(MuesliSearchHighlightLogic.attributed(text, terms: findTerms))
                 .font(MuesliTheme.body()).lineSpacing(rem(4)).textSelection(.enabled)
         } else {
             Text(text).font(MuesliTheme.body()).lineSpacing(rem(4)).textSelection(.enabled)

@@ -406,7 +406,7 @@ struct FloatingMeetingTranscriptPanelView: View {
                     if capture.notice == nil {
                         Circle()
                             .fill(capture.isSwitching ? MuesliTheme.textTertiary : MuesliTheme.success)
-                            .frame(width: 6, height: 6)
+                            .frame(width: MuesliTheme.fixed.rem(6), height: MuesliTheme.fixed.rem(6))
                             .accessibilityHidden(true)
                     }
                     Text(mode.label)
