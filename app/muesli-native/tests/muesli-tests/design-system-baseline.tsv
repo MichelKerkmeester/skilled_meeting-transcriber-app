@@ -1,6 +1,6 @@
 # Design-system ratchet baseline, refreshed on 2026-12-19 for the rebased component-library lane.
 # rule is one of font, radius, padding, spacing, color, plain or divider, and count is matching lines over the main-window sources.
-# Totals: font 247, radius 48, padding 334, spacing 334, color 91 = 1054 raw literals, plain 75, divider 24.
+# Totals: font 210, radius 47, padding 312, spacing 311, color 91 = 971 raw literals, plain 75, divider 24.
 # A rule fails when a file's count rises above its row here; a rule with no row starts at zero.
 rule	file	count
 color	activity-feed-view.swift	1
@@ -88,7 +88,6 @@ font	muesli-icon.swift	1
 font	muesli-menu-panel.swift	1
 font	muesli-sort-chip.swift	1
 font	new-meeting-contact-view.swift	1
-font	onboarding-view.swift	37
 font	people-view.swift	1
 font	person-voice-detail-view.swift	1
 font	recording-pause-button.swift	1
@@ -142,7 +141,6 @@ padding	muesli-list-components.swift	3
 padding	muesli-menu-panel.swift	1
 padding	muesli-sort-chip.swift	1
 padding	muesli-underline-tabs.swift	1
-padding	onboarding-view.swift	22
 padding	people-table.swift	2
 padding	people-view.swift	10
 padding	person-voice-detail-view.swift	4
@@ -214,7 +212,6 @@ radius	meetings-folder-browser.swift	2
 radius	meetings-view.swift	3
 radius	muesli-custom-panel.swift	3
 radius	muesli-date-field.swift	2
-radius	onboarding-view.swift	1
 radius	person-voice-detail-view.swift	1
 radius	settings-view.swift	3
 radius	shortcuts-view.swift	7
@@ -270,7 +267,6 @@ spacing	muesli-sort-chip.swift	1
 spacing	muesli-tile-grid.swift	1
 spacing	muesli-underline-tabs.swift	1
 spacing	new-meeting-contact-view.swift	1
-spacing	onboarding-view.swift	23
 spacing	paste-shortcut-control.swift	1
 spacing	people-table.swift	5
 spacing	people-view.swift	1
