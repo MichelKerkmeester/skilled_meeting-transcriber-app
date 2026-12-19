@@ -39,12 +39,12 @@ A plain Stop registers a `MeetingStopInFlight` with a `MeetingStopPhase` per mee
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 9960: discardMeetingWithConfirmation opens the live discard sheet |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 9994: discardProcessingMeetingWithConfirmation opens the sheet for a stop still processing |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 10051: discardAlert builds the sheet with Cancel on Return and the destructive button last |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 10028: passMeetingStopPersistGate throws for a discarded stop in the same turn as the save |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 10143: discardMeetingRecording stops the capture and resolves the row |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 10672: resolveProcessingMeetingAfterDiscard removes the saved recording, the clips and the row |
+| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 9979: discardMeetingWithConfirmation opens the live discard sheet |
+| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 10013: discardProcessingMeetingWithConfirmation opens the sheet for a stop still processing |
+| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 10070: discardAlert builds the sheet with Cancel on Return and the destructive button last |
+| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 10047: passMeetingStopPersistGate throws for a discarded stop in the same turn as the save |
+| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 10162: discardMeetingRecording stops the capture and resolves the row |
+| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 10691: resolveProcessingMeetingAfterDiscard removes the saved recording, the clips and the row |
 | `muesli-native/sources/muesli-native-app/meeting-discard.swift` | Shared | line 14: MeetingDiscardCopy holds the one name in each casing |
 | `muesli-native/sources/muesli-native-app/meeting-discard.swift` | Shared | line 28: MeetingDiscardSheet holds the titles, buttons and answers |
 | `muesli-native/sources/muesli-native-app/meeting-discard.swift` | Shared | line 104: MeetingStopPhase decides whether a processing stop can still be discarded |
