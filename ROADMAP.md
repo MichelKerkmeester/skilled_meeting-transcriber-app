@@ -16,6 +16,10 @@ Skilled Transcriber is a native macOS app for private meeting transcription and 
 
 - **Private by default.** Keep on-device transcription the default path and make hosted providers an explicit choice for each task.
 - **A calmer, keyboard-first library.** Continue the Raycast-style list, action panel and keyboard model across every app page.
+- **A redesigned meeting page.** Bring notes, transcript, player and live recording onto one page with chapters, people and timestamps that jump to the moment they came from.
+- **Clearer stats and a better first run.** Rebuild Insights around animated charts and rework onboarding so setup, permissions and a first dictation feel guided.
+- **One design system everywhere.** Move every screen onto shared components and tokens, with one search highlight style and an app style guide kept current.
+- **A richer meeting overlay.** Add themes, widgets and calendar accounts to the overlay before a meeting, all kept on this Mac.
 - **Stronger meeting notes.** Improve templates, summaries, action items and the handoff from a finished recording to filed notes.
 - **A sharper agent skill.** Make daily recaps, open action items, filing rules and guarded edits work with less setup and clearer reports.
 - **A reliable public release.** Keep signed builds, release notes, third-party notices and the fixture-only screenshot library current.
