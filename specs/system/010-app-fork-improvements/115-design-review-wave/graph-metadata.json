@@ -14,7 +14,8 @@
     "system/010-app-fork-improvements/115-design-review-wave/007-sidebar-empty-and-experimental",
     "system/010-app-fork-improvements/115-design-review-wave/008-meetings-area",
     "system/010-app-fork-improvements/115-design-review-wave/010-settings-shortcuts-models",
-    "system/010-app-fork-improvements/115-design-review-wave/011-component-library-and-search-highlight"
+    "system/010-app-fork-improvements/115-design-review-wave/011-component-library-and-search-highlight",
+    "system/010-app-fork-improvements/115-design-review-wave/012-notes-block-editor"
   ],
   "manual": {
     "depends_on": [],
@@ -28,6 +29,7 @@
       "approved design boards",
       "bklit chart motion",
       "mobbin onboarding patterns",
+      "notes block editor",
       "shared search highlight"
     ],
     "key_topics": [
@@ -140,7 +142,7 @@
         "source": "derived"
       },
       {
-        "name": "Eleven Level",
+        "name": "Twelve Level",
         "kind": "proper_noun",
         "path": "spec.md",
         "source": "derived"
@@ -154,16 +156,16 @@
     ],
     "causal_summary": "The operator reviewed 60 approved design boards on 2026-12-19 and marked every board Build",
     "created_at": "2026-12-19T06:45:26Z",
-    "last_save_at": "2026-12-19T07:30:48.481Z",
+    "last_save_at": "2026-12-19T08:13:45.685Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md"
     ],
-    "source_fingerprint": "sha256:6e2918a7415ebc757d766f05ab9fdbc41e4da10420414b5949de34574e645f06",
+    "source_fingerprint": "sha256:096dc2804c6fa435738105ce86cac5c4fe012894d11e5ca4330a5d458a1df1b4",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "ae363bc964b0a68c75a8538993705a9ac47e5b02b800595291faaf8e86c3c47d"
+      "spec.md": "196f44d9c123cd615afe2a8549bb945164dffd6ccfe12bb8149980bef15dac0b"
     },
     "last_active_child_id": null,
     "last_active_at": null
