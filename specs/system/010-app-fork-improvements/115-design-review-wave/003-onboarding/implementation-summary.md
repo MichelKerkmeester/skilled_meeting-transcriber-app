@@ -1,0 +1,165 @@
+---
+title: "Implementation Summary: Phase 115/003-onboarding"
+description: "The approved onboarding redesign landed in the design lane: seven steps in six views at 800 by 560 with the Setup rail, four use-case cards, model compare cards with background download progress, live shortcut keyboard preview, shared permissions and meetings view, live practice dictation and Finish quick reference, with design-system components, tests, re-taken renders, board ledger rows and packet records."
+trigger_phrases:
+  - "onboarding redesign implementation summary"
+  - "phase 115 003 onboarding implementation summary"
+importance_tier: "normal"
+contextType: "general"
+_memory:
+  continuity:
+    packet_pointer: "system/010-app-fork-improvements/115-design-review-wave/003-onboarding"
+    last_updated_at: "2026-12-19T17:20:00Z"
+    last_updated_by: "design-003"
+    recent_action: "Implemented the approved onboarding redesign, rendered the six boards and recorded verification"
+    next_safe_action: "Operator runs the manual checks in the installed app after the integrator lands the branch"
+    blockers: []
+    key_files:
+      - "scratch/build.log"
+      - "scratch/gate1.log"
+      - "scratch/gate2.log"
+      - "scratch/render.log"
+      - "scratch/board-check.md"
+      - "scratch/manual.md"
+    completion_pct: 100
+    open_questions: []
+    answered_questions:
+      - "Model choices in first run: Parakeet Unified and Parakeet v3 only, other models stay on the Models page"
+      - "Old meeting summary and calendar steps: leave onboarding and live in Settings, Finish opens Meetings or Dictations"
+      - "Set up later: skips ungranted permissions and continues to the next active step or Finish"
+      - "Use-case-specific steps: active steps derive from the chosen capabilities with matching counts"
+      - "Permission rows: real OnboardingPermissionGate requirements in the shared row anatomy"
+      - "Practice result: discarded and never saved"
+      - "Progress schema: schema five migration maps old raw steps to the six-view flow"
+      - "Render names: six 800 by 560 pictures replace the four old renders and retire the two old rows"
+      - "Operator checks: deferred to the operator after an install"
+---
+<!-- SPECKIT_TEMPLATE_SOURCE: impl-summary-core | v2.4 -->
+# Implementation Summary: Phase 115/003-onboarding
+
+<!-- SPECKIT_LEVEL: 2 -->
+
+---
+
+<!-- ANCHOR:metadata -->
+## Metadata
+
+| Field | Value |
+|-------|-------|
+| **Spec Folder** | 003-onboarding |
+| **Completed** | 2026-12-19 |
+| **Level** | 2 |
+| **Status** | Done: closed on 2026-12-19 in the design lane, manual checks in the running app and VoiceOver deferred to the operator |
+| **Code commit** | `CODE_SHA_PLACEHOLDER` |
+<!-- /ANCHOR:metadata -->
+
+---
+
+<!-- ANCHOR:what-built -->
+## What Was Built
+
+### Flow, schema and window
+
+- `app/muesli-native/sources/muesli-native-app/onboarding-flow.swift:7` holds `OnboardingFlow` with the seven `Step` raw values at line 34, `orderedSteps` at line 151, six view mapping at line 179, shared setup steps model at line 208 and completion destination at line 242. Dictation and voice notes order `[0,1,2,3,5,6]`, meetings only orders `[0,1,3,4,6]` and the full use cases order `[0,1,2,3,4,5,6]`. The shared Permissions and Meetings pair counts `4–5 of 7` and `3–4 of 5`.
+- `app/muesli-native/sources/muesli-native-app/onboarding-progress.swift:90` stores `OnboardingProgress` with schema five at line 91, `meetingStartChoiceRawValue` at line 106 and old raw step migration at line 176 (`0->0`, `1->1`, `2->2`, `3->3`, `4->5`, `5->6`, `6->6`).
+- `app/muesli-native/sources/muesli-native-app/onboarding-window-controller.swift:30` opens the window at 800 by 560, passes the saved meeting start choice at line 175 and reads the prompt preference for a fresh setup at line 185.
+- `app/muesli-native/sources/muesli-native-app/muesli-controller.swift:6444` extends `completeOnboarding` with the meeting start choice, writes `showMeetingDetectionNotification` at line 6468 and opens the completion tab at line 6520. `dictationAudioSessionManager` at line 498 is internal for the practice level bridge in the onboarding view extension.
+
+### Six views and live state
+
+- `app/muesli-native/sources/muesli-native-app/onboarding-view.swift:101` composes the 196 point Setup rail and the six views. The view builders are Welcome at line 582, Speech model at line 739, Shortcut at line 1289, the shared access view at line 1483, Try it at line 1822 and Finish at line 2140. Completion is at line 2211 and the shared access view always scrolls at line 327 so four permission rows stay reachable.
+- `app/muesli-native/sources/muesli-native-app/onboarding-setup-state.swift:12` holds `OnboardingSetupMetrics`. `OnboardingMeetingStartChoice` is at line 28, `OnboardingRenderFixture` at line 253, `OnboardingSetupState` at line 286 and the finish quick reference rows at line 787.
+- Welcome and Speech model cards use the shared `MuesliCard` with selected fill and border roles. The Speech model view uses the real `controller.downloadModelForOnboarding` lifecycle with snapshot percentage, byte line, time left, pause that cancels the backend transfer, resume, failure Retry and background continuation after Finish.
+- Shortcut uses the existing `HotkeyConfig` and local key monitor with the enlarged `MuesliKeyCap` preview, pressed cap fill, left and right modifier distinction, Escape restore and release-to-set.
+- Permissions and Meetings share one view. Rows come from `OnboardingSetupState.permissionRows` and `OnboardingPermissionGate`, render through `MuesliListRow` setup rows with `Allowed` or `Off` and `Allow access`, poll every second, use the existing native prompts and guides, and persist the `Ask me` or `Manual` choice through the compact `MuesliSegmentedControl`.
+- Try it uses the existing dictation test lifecycle callbacks, live microphone power through the `onboardingDictationTestPowerLevel` extension, a static envelope under Reduce Motion, provisional transcript, held shortcut cap, `Finish test` and the discard `MuesliNotice`. It never writes practice audio or transcript to the library.
+- Finish shows the trimmed name, the quick reference rows through `MuesliListRow` and `MuesliShortcutHint` for the chosen workflows, the ready model line and `Open Meetings`.
+
+### Design system components and docs
+
+- `app/muesli-native/sources/muesli-native-app/design-system/molecules/muesli-setup-steps.swift:8` adds `MuesliSetupStep`, `MuesliSetupStepsModel` at line 37, `MuesliSetupStepsLogic` at line 56 and `MuesliSetupSteps` at line 103. Its manifest entry is tier 2 with the model names, all slots, its A1 folder `app/design-system/components/setup-steps/README.md`, relative symlinks and dedicated gallery.
+- `design-system/atoms/muesli-key-cap.swift:12` adds preview and chip styles with the glyph, name, width and pressed slots. `muesli-list-row.swift:64` adds setup accessories, layout at line 111 and setup row rendering at line 292.
+- `muesli-pane-header.swift:18` adds the setup heading metrics and style at line 28. `muesli-action-bar.swift:17` adds the setup footer metrics, style at line 13 and setup bar at line 88. `muesli-segmented-control.swift:46` adds the setup size. `muesli-field-style.swift:106` adds optional setup field sizing.
+- Updated `app/design-system/components.json` to 61 components, the component index and contact sheet generator, the README entries, HTML catalogue, `DESIGN.md` onboarding section and component pages. Updated the feature catalog onboarding and permissions entries, calendar access, the MUE-210 playbook scenario, the pending changelog and its index, `app/ARCHITECTURE.md`, the app READMEs and the test README. Repointed moved catalog anchors and fixed the checker baseline to one known agent-terminal violation.
+
+### Tests, renders and records
+
+- Extended `OnboardingFlowTests`, `OnboardingProgressTests`, the design-system component, atom, molecule, organism and manifest tests, the screenshot fixtures and the new `OnboardingRedesignTests`. Registered all three onboarding suites in `scripts/fork.sh` `TEST_FILTERS`.
+- Retook the six onboarding renders at 800 by 560, retired `38-onboarding-hotkey.png` and `39-onboarding-permissions.png`, added the `setup-steps.png` gallery and refreshed the changed component galleries, both indexes and both contact sheets.
+- Wrote the six board rows for child `003-onboarding` into `specs/system/010-app-fork-improvements/115-design-review-wave/board-ledger.json` and recorded the six side-by-side results in `scratch/board-check.md`.
+- Updated `spec.md`, `tasks.md`, `checklist.md`, `acceptance-criteria.md`, `description.json` and `graph-metadata.json`.
+
+### Review
+
+`scratch/mistral-review.md` records the component architecture, code style and comments review. P1 fixes moved welcome and model card chrome onto shared `MuesliCard`, removed a recursive accessory dispatch in `MuesliListRow`, restored the theme NSColor role in the window controller and made the shared access view scroll. No P0 or P1 finding remains open.
+<!-- /ANCHOR:what-built -->
+
+---
+
+<!-- ANCHOR:verification -->
+## Verification Evidence
+
+- Build: `scratch/build.log` carries `head=89abfcf669364a9a6e74d642bcf7384a35dcd393`, the fork `ok` line with signature, `com.muesli.app`, no update feed, LocalVQE, fork settings, fork markers and Shortcuts metadata, and `build exit=0`.
+- Gates: `scratch/gate1.log` and `scratch/gate2.log` carry `head=89abfcf669364a9a6e74d642bcf7384a35dcd393` and both end with `gate exit=0`, `Test run with 3307 tests in 302 suites passed` in both runs, zero failures and the `OnboardingFlow`, `OnboardingProgress` and `OnboardingRedesign` suites passed.
+- Renders: `scratch/render.log` carries `head=89abfcf669364a9a6e74d642bcf7384a35dcd393`, `SCREENSHOT-RENDER wrote 14 pictures`, `render exit=0` and no recorded issue. `scratch/check-set.log` prints `pngs=274 linked=274 missing_links=0 unlinked=0`, `contact_sheet_images=274 contact_sheet_missing=0`, `blank=0` and `RESULT: PASS`. `scratch/board-check.md` records the six side-by-side Pass rows.
+- Checkers: `scratch/checkers.log` records catalog entries=280 anchors=1123 violations=1 (known agent-terminal row), playbook scenarios=280 entries=280 violations=0, convention violations=0 and README images `RESULT: PASS`.
+- Board ledger: `specs/system/010-app-fork-improvements/115-design-review-wave/board-ledger.json` holds the six complete `003-onboarding` rows for Welcome, Model, Shortcut, Access, Try and Done with source and render SHA-256 hashes, 800 by 560 viewport, and code SHA `89abfcf669364a9a6e74d642bcf7384a35dcd393`.
+- Done-check and validation: `scratch/done-check.log` reports OK for all automated legs with only the operator Manual and VoiceOver rows open. The strict validator log prints `RESULT: PASSED`.
+<!-- /ANCHOR:verification -->
+
+---
+
+<!-- ANCHOR:decisions -->
+## Key Decisions
+
+- Seven steps run in six views at 800 by 560, with Permissions and Meetings sharing the access view and the count labels `4–5 of 7` and `3–4 of 5`.
+- Onboarding progress uses schema five, maps old raw steps to the six-view flow and persists the meeting start choice.
+- The shared Permissions and Meetings view always scrolls so four permission rows keep the Meeting setup card and footer reachable.
+- The window completion signature opens Meetings when the chosen use case includes meetings and Dictations otherwise.
+- Design-system setup pieces stay shared: `MuesliSetupSteps`, `MuesliKeyCap` preview and chip styles, `MuesliListRow` setup layout, `MuesliPaneHeader` setup style, `MuesliActionBar` setup footer, `MuesliSegmentedControl` setup size and configurable `MuesliFieldStyle`.
+<!-- /ANCHOR:decisions -->
+
+---
+
+<!-- ANCHOR:how-delivered -->
+## How It Was Delivered
+
+The implementation landed on branch `bd-003` from design base `c15b6179ad05baff023bf8b5a7064246c2f98e87` in code commit `89abfcf669364a9a6e74d642bcf7384a35dcd393`. Renders, board ledger rows and packet records landed in follow-up commits with the same child Spec trailer. The fork build ran with the dedicated bd-003 cache, the render and both gate runs used the recovery app cache, and the lane never pushed or installed.
+<!-- /ANCHOR:how-delivered -->
+
+---
+
+<!-- ANCHOR:limitations -->
+## Known Limitations
+
+- Manual checks in the running app and VoiceOver checks stay deferred to the operator after an install.
+- The render harness draws deterministic fixtures instead of the live permissions, microphone or model download of the machine.
+- The lane does not install, push or drive the live application.
+<!-- /ANCHOR:limitations -->
+
+---
+
+<!-- ANCHOR:gaps -->
+## Recorded Defaults and Gaps
+
+The defaults from `spec.md` section 8 are restated in the frontmatter above and were implemented as planned. There is no recorded blocking gap. Manual checks in the running app and VoiceOver checks are the only open items and belong to the operator after an install.
+<!-- /ANCHOR:gaps -->
+
+---
+
+<!-- ANCHOR:operator -->
+## Operator-Only Manual Checks
+
+The operator rows stay unticked in `scratch/manual.md`: confirm the window at 800 by 560 and its six views, native name field input, card multi-select and Everything restore, real model download and pause and retry, live shortcut preview and Escape, real permission prompts and polling and meeting choice persistence, live practice and discard behavior, Finish quick reference and completion destination, Reduce Motion behavior and VoiceOver reading of the rail, access rows, cards, key caps, segmented control and quick reference. The lane never installed, pushed or drove the live app.
+<!-- /ANCHOR:operator -->
+
+---
+
+<!-- ANCHOR:integrator -->
+## Integrator Requests
+
+- The wave board ledger now holds six rows for `003-onboarding` alongside the existing `011-component-library-and-search-highlight` rows. Keep both sets when the parent ledger is merged.
+- Update the parent 115 phase map row for `003-onboarding` from Planned to Done at the code commit when the phase parent records are aligned.
+- The parent and sibling docs that still mention the old four onboarding render names should point at the six new render names and the 800 by 560 window.
+- The packet `scripts/done-check.sh` leg 1 now starts its commit count from the design branch head recorded in `scratch/base-sha` or the `origin/design` merge base, so sibling planning commits are not counted as this child's build commits.
+<!-- /ANCHOR:integrator -->

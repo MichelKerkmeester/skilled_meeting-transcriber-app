@@ -25,9 +25,9 @@ contextType: "implementation"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1, operator approved all 69 design review boards to build on 2026-12-19 |
-| **Status** | Planned: authored in the design-003 lane on 2026-12-19, build not started |
+| **Status** | Done: closed on 2026-12-19 in the design lane, manual checks in the running app deferred to the operator |
 | **Created** | 2026-12-19 |
-| **Branch** | `design-003` |
+| **Branch** | `bd-003` build branch from the design base `c15b6179ad05baff023bf8b5a7064246c2f98e87` |
 | **Parent Spec** | `../spec.md` |
 | **Phase** | 3 of 12 |
 | **Predecessor** | `../002-insights-bklit-charts/spec.md` |

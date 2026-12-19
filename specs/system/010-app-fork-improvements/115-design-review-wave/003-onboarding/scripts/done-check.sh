@@ -22,7 +22,15 @@ SCRATCH="$PKT/scratch"
 CODE_PATHS=("$SRC" "$TESTS" "$APP/muesli-native/Package.swift" "scripts/fork.sh" "$APP/design-system" "$APP/feature-catalog" "$APP/manual-testing-playbook" "$APP/changelog" "$APP/ARCHITECTURE.md" "$APP/fork/features.tsv")
 # The phase parent commit this planned child was authored on. The build lane starts from this
 # branch, and every build commit carries this child's Spec trailer.
-BASE_SHA="bb70798c3de00e3d59e82845189a2fadf3da975f"
+# The build branch starts from the design branch head recorded at T001. Without that record,
+# use the merge base with origin/design so sibling planning commits are never counted as build
+# commits. The phase parent commit remains the last-resort fallback.
+BRANCH_BASE=""
+if [ -f "$SCRATCH/base-sha" ]; then BRANCH_BASE="$(tr -d '[:space:]' < "$SCRATCH/base-sha")"; fi
+if [ -z "$BRANCH_BASE" ] && git rev-parse --verify origin/design >/dev/null 2>&1; then
+  BRANCH_BASE="$(git merge-base HEAD origin/design 2>/dev/null || true)"
+fi
+BASE_SHA="${BRANCH_BASE:-bb70798c3de00e3d59e82845189a2fadf3da975f}"
 MIN_TESTS=3234
 # The catalog baseline at the planning head had 40 known stale anchors owned by earlier lanes.
 # A build may lower it. It may never raise it.
