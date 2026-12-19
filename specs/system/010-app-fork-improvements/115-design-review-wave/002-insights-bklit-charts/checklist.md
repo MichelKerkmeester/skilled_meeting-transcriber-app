@@ -41,7 +41,7 @@ One line per thing that has to be true. A line is ticked only when the command o
 
 ## Save image, action bar and rules
 
-- [ ] CHK-019 Save image writes a local aggregate PNG at fixed points, with no transcript, name, meeting title or email, and no share sheet, share picker or Copy Image remains. Met: aggregate renderer test, `rg` scan in done-check leg 5.
+- [ ] CHK-019 Save image writes a local aggregate PNG at fixed points, with no transcript, name, meeting title or email, and no share sheet, share picker or Copy Image remains. Met: `InsightsBklitChartTests.saveImageExcludesPrivateContent`, `rg` scan in done-check leg 5.
 - [ ] CHK-020 The footer is `MuesliActionBar` with the lock glyph and All stats stay on this Mac., Copy summary ⌘C, Ask ⌘J and Actions ⌘K opening `MuesliActionPanel`. Met: render `21b-insights-board-wide`, done-check leg 5.
 - [ ] CHK-021 No native menu, pop-up button, SwiftUI Menu, picker style menu, context menu or new popover is added. Met: done-check leg 5.
 - [ ] CHK-022 Design-system tokens only, dark only, everything stays on this Mac, invented fixtures only and no real names or email addresses. Met: `DesignSystemConventionTests`, done-check privacy leg.
@@ -50,8 +50,8 @@ One line per thing that has to be true. A line is ticked only when the command o
 
 ## Design system, docs and verification
 
-- [ ] CHK-025 Bar chart, Calendar heatmap and Stat strip are registered in `components.json` with tier, model, slots, refs and pages, List row has the meter accessory and Action bar and Pane header have their updated entries. Met: `DesignSystemManifestTests`, `DesignSystemComponentsTests`.
-- [ ] CHK-026 README five-heading entries, HTML anchors, component pages, `DESIGN.md` sections and `tokens.json` export are aligned and name their open-source references. Met: done-check leg 6.
+- [ ] CHK-025 Bar chart, Calendar heatmap and Stat strip are registered in `components.json` with tier, model, slots, refs and pages at `components/<name>/README.md`, List row has the meter accessory and Action bar and Pane header have their updated entries. Met: `DesignSystemManifestTests`, `DesignSystemComponentsTests`.
+- [ ] CHK-026 README five-heading entries, HTML anchors, component folder pages at `components/<name>/README.md`, `DESIGN.md` sections and `tokens.json` export are aligned and name their open-source references. Met: done-check leg 6.
 - [ ] CHK-027 Catalog, playbook, changelog, README and ARCHITECTURE are aligned and the four checkers are no worse than the recorded baseline. Met: done-check leg 7.
 - [ ] CHK-028 The four board renders plus `21-insights` and `21-insights-full` are indexed and `check_set.py` passes with plain `python3`. Met: done-check leg 8.
 - [ ] CHK-029 The side-by-side check against Wide, FirstView, FirstDictation and Narrow is recorded with render paths and result. Met: `scratch/board-check.md`.
@@ -61,3 +61,4 @@ One line per thing that has to be true. A line is ticked only when the command o
 - [ ] CHK-033 Mistral review of code style completed with no blocking finding. Met: `scratch/mistral-review.md`.
 - [ ] CHK-034 Mistral review of comments completed with no blocking finding and no packet or task ids in comments. Met: `scratch/mistral-review.md`, done-check comment scan.
 - [ ] CHK-035 Operator manual and VoiceOver checks in `scratch/manual.md` after an install when nothing is recording. Open: the operator's. This is the only allowed open item.
+- [ ] CHK-036 The four approved boards have complete rows in `specs/system/010-app-fork-improvements/115-design-review-wave/board-ledger.json` for Wide, FirstView, FirstDictation and Narrow, set equal to the four approved `proposals/astra-2026-12-19/insights` boards, each with source id and SHA-256 source hash, exact viewport (1440x1200 Wide, 1440x900 FirstView and FirstDictation, 740x900 Narrow), region, fixture and state, route, owner, test, render path to `21b-insights-board-wide`, `21c-insights-board-first-view`, `21d-insights-board-first-dictation` or `21e-insights-board-narrow` and SHA-256 render hash, code SHA bound to the rendered code, Pass side-by-side decision and fixes mapping REQ-001 to REQ-027. Met: REQ-028, parent CC-13, done-check leg 9, T030.

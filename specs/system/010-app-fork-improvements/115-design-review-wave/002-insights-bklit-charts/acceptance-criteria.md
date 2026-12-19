@@ -26,7 +26,7 @@ contextType: "implementation"
 | **Status** | Planned: child planned in the design wave on 2026-12-19, build not started |
 | **Date** | 2026-12-19 |
 | **Scope** | Approved Insights redesign, bklit chart port and motion tokens, reconciled counts, first-dictation state, narrow layout, local Save image, design system, docs, renders, tests and done-check |
-| **Evidence** | `scripts/done-check.sh`, `scratch/` logs, `InsightsBklitChartTests`, `InsightsTests`, the four board renders and `scratch/board-check.md` |
+| **Evidence** | `scripts/done-check.sh`, `scratch/` logs, `InsightsBklitChartTests`, `InsightsTests`, the four board renders, `scratch/board-check.md` and the four 002 rows in `../board-ledger.json` |
 <!-- /ANCHOR:metadata -->
 
 ---
@@ -46,7 +46,7 @@ contextType: "implementation"
 | AC-008 | REQ-008 | Given the wide page, When it reaches the word section, Then Dictations and Meetings chips sit in separate rows, the word cloud is gone and Curiosities stays collapsed below All time | `rg -n 'WordFlowLayout' insights-view.swift` prints none, render `21b-insights-board-wide` | Unmet | - | - |
 | AC-009 | REQ-009 | Given lifetime holds one saved dictation, When Insights opens, Then the FirstDictation board draws the day and destination notice, single bar, one-day streaks, one-line app row, empty meeting type panel and deferred sections | `InsightsBklitChartTests.firstDictationShowsDestinationAndNotice`, render `21d-insights-board-first-dictation` | Unmet | - | - |
 | AC-010 | REQ-010 | Given a 740 point window with the 68 point rail, When Insights draws, Then the period control sits beside Overview, four totals stay in one row, chart and streaks stack, breakdowns stay side by side and nothing clips | `InsightsBklitChartTests.narrowLayoutKeepsFourTotals`, render `21e-insights-board-narrow` | Unmet | - | - |
-| AC-011 | REQ-011 | Given Save image, When it runs, Then a local aggregate PNG is written at fixed points with no transcript, name, meeting title or email, the share picker and share sheet are gone, and the action bar shows the privacy line with Copy summary, Ask and Actions opening MuesliActionPanel | Save renderer test, done-check leg 5, render `21b-insights-board-wide` | Unmet | - | - |
+| AC-011 | REQ-011 | Given Save image, When it runs, Then a local aggregate PNG is written at fixed points with no transcript, name, meeting title or email, the share picker and share sheet are gone, and the action bar shows the privacy line with Copy summary, Ask and Actions opening MuesliActionPanel | `InsightsBklitChartTests.saveImageExcludesPrivateContent`, done-check leg 5, render `21b-insights-board-wide` | Unmet | - | - |
 | AC-012 | REQ-012 | Given chart reveal motion, When a chart loads, Then it uses 1100 ms cubic-bezier(0.85, 0, 0.15, 1), bar stagger ending about 1.2 s, heatmap sweep 1100 ms and 450 ms cell settle, sparkline 900 ms and pie tick 1.4 s ease-out | `InsightsBklitChartTests.dailyBarsStaggerToReveal`, `DesignTokenExportTests` | Unmet | - | - |
 | AC-013 | REQ-013 | Given a hovered bar or heatmap cell, When the pointer or focus enters, Then the crosshair and dot spring at stiffness 300 and damping 30, the tooltip follows with damping 20, fades in and out after 120 ms and other marks dim to 0.3 | `InsightsBklitChartTests.dailyBarsStaggerToReveal`, `heatmapSweepsAndShowsFocusCount` | Unmet | - | - |
 | AC-014 | REQ-014 | Given a period or data change, When values update, Then they morph over 500 ms with the y domain tweened, old labels fade out and new cascade in, totals roll and the reveal does not replay | `InsightsBklitChartTests.rangeMorphKeepsDomainAndRollsNumbers` | Unmet | - | - |
@@ -60,9 +60,10 @@ contextType: "implementation"
 | AC-022 | REQ-022 | Given the diff, When it is scanned, Then no native menu, pop-up button, picker style or context menu or popover is added, tokens only, dark only, local only, no real names or email addresses and no em dash or semicolon in prose, copy or notes, and comments name no id | Done-check leg 5, `DesignSystemConventionTests`, completed checklist row CHK-023 | Unmet | - | - |
 | AC-023 | REQ-023 | Given the Insights sources, When they are scanned for search highlight terms, Then no search highlight call site or private highlight helper exists and the parent ledger still lists zero for 002 | `rg -n -i 'highlight|searchMatch|tint' app/muesli-native/sources/muesli-native-app/insights-view.swift`, completed checklist row CHK-024 | Unmet | - | - |
 | AC-024 | REQ-024 | Given the snapshot fields, When InsightsTests run, Then Cotypist and model usage fields and tests still pass while their panels are absent from the default page until the operator places them | `InsightsTests`, render `21b-insights-board-wide` | Unmet | - | - |
-| AC-025 | REQ-025 | Given the packet, When the build closes, Then records, defaults, open questions and implementation-summary.md match the final tree and only operator manual and VoiceOver rows stay open | done-check legs 7 and 9, docs leg | Unmet | - | - |
+| AC-025 | REQ-025 | Given the packet, When the build closes, Then records, defaults, open questions and implementation-summary.md match the final tree and only operator manual and VoiceOver rows stay open | done-check legs 7 and 10, docs leg | Unmet | - | - |
 | AC-026 | REQ-026 | Given the build lane, When the checkers run at the end, Then results are no worse than scratch/checkers-baseline.txt | done-check leg 7 | Unmet | - | - |
 | AC-027 | REQ-027 | Given a lifetime with exactly one saved dictation, When Insights draws, Then the notice names its destination app and day, says today only when it is today, and Open Dictations opens Dictations, while more than one dictation does not trigger the state | `InsightsBklitChartTests.firstDictationShowsDestinationAndNotice` | Unmet | - | - |
+| AC-028 | REQ-028 | Given the parent board ledger at `specs/system/010-app-fork-improvements/115-design-review-wave/board-ledger.json`, When 002's rows are compared with the four approved boards in `proposals/astra-2026-12-19/insights`, Then the ledger holds exactly four rows for Wide, FirstView, FirstDictation and Narrow with source id and SHA-256 source hash, exact viewport (1440x1200 Wide, 1440x900 FirstView and FirstDictation, 740x900 Narrow), region, fixture and state, route, owner, test, render path to `21b-insights-board-wide`, `21c-insights-board-first-view`, `21d-insights-board-first-dictation` or `21e-insights-board-narrow` and SHA-256 render hash, code SHA bound to the rendered code, Pass side-by-side decision and fixes covering REQ-001 to REQ-027, the rows are set equal to the approved source boards and the done-check ledger leg passes | `board-ledger.json` 002 rows, done-check leg 9, T030 | Unmet | - | - |
 <!-- /ANCHOR:criteria -->
 
 ---
@@ -72,5 +73,5 @@ contextType: "implementation"
 
 **Closeable:** No
 
-The packet is planned and every criterion is Unmet until the build lane completes the tasks and records its evidence. No waiver is used and no decision record is required for closure.
+The packet is planned and every criterion is Unmet until the build lane completes the tasks and records its evidence. No waiver is used and no decision record is required for closure. AC-028 carries 002's four board ledger rows required by parent CC-13.
 <!-- /ANCHOR:closure -->
