@@ -212,7 +212,7 @@
     ],
     "causal_summary": "The approved meetings-area review covers six boards and 42 findings",
     "created_at": "2026-12-19T08:00:00Z",
-    "last_save_at": "2026-12-19T07:16:01.594Z",
+    "last_save_at": "2026-12-19T07:30:04.252Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -221,10 +221,10 @@
       "tasks.md",
       "acceptance-criteria.md"
     ],
-    "source_fingerprint": "sha256:b9c6eb7ad82574b25ebea4966d3b7f3ecb804cda48d12ec3625a2d0be4eb5c2d",
+    "source_fingerprint": "sha256:ae0d3a228dae4730dc1f30507afc65cd0b176a73946080557d63eee0274a9c72",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "c4a071d4ddb791e0623f9745bd4054c02dee12321ecb0b2b6bf6a577db02d4e6",
+      "spec.md": "b2a98e858fdb5ae6c612912af5b5a54024dc3958cbe946d68870da7cf579d7a8",
       "plan.md": "ce191ee6cff4108629623931690cfe708346e53428365730cb2c170446de9443",
       "tasks.md": "3cfcf4a37909e69c0cceca0d3557556fa723ba3cd12d635ec2eef61b72d32d46"
     },

@@ -32,8 +32,8 @@ contextType: "implementation"
 | **Branch** | `design-008` planning clone. Build starts after 011, 005 and 007 land, on the build lane branch chosen from that integration head |
 | **Parent Spec** | `../spec.md` |
 | **Parent Packet** | `system/010-app-fork-improvements/115-design-review-wave` |
-| **Phase** | 8 of 11 by number. Build order is 011 first, then 001 to 010 |
-| **Predecessor** | `../007-sidebar-empty-and-experimental/spec.md` by number. Build dependency is `../011-component-library-and-search-highlight/spec.md`, with `../005-sheets-and-global-search/spec.md` and `../007-sidebar-empty-and-experimental/spec.md` landed first |
+| **Phase** | 8 of 11 by number. Build order is 011 first, landed as a tested foundation commit, then 001 to 010 built in parallel from that commit, with one integrator for shared files (controllers, render routing, manifest, exports, indexes) |
+| **Predecessor** | `../007-sidebar-empty-and-experimental/spec.md` by number. Build dependency is `../011-component-library-and-search-highlight/spec.md` (foundation commit), with the `../005-sheets-and-global-search/spec.md` and `../007-sidebar-empty-and-experimental/spec.md` contracts read through the integrator |
 | **Successor** | `../009-chat-window/spec.md` |
 | **Source** | `builds/audit-browse` with `AUDIT.md`, `DESIGN-NOTES.md`, six boards in `png/` and `project/*.dc.html`, relative to the muesli-recovery root |
 | **Handoff Criteria** | Every P0 requirement is met, all acceptance rows are Met or deferred to the operator, the six approved boards are re-rendered at their approved sizes with a recorded side-by-side check, build and two full gates pass at or above the build-start baseline, `scripts/done-check.sh` passes every automated leg, the Mistral review of component architecture, code style and comments is recorded, and strict validation prints `RESULT: PASSED` |
