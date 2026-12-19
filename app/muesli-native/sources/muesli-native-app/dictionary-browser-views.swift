@@ -113,8 +113,8 @@ struct DictionaryTagEditor: View {
                             .help("Remove tag \(tag)")
                             .accessibilityLabel("Remove tag \(tag)")
                         }
-                        .padding(.horizontal, rem(8))
-                        .padding(.vertical, rem(4))
+                        .padding(.horizontal, MuesliTheme.spacing8)
+                        .padding(.vertical, MuesliTheme.spacing4)
                         .background(MuesliTheme.surfacePrimary)
                         .clipShape(Capsule())
                     }
@@ -131,7 +131,7 @@ struct DictionaryTagEditor: View {
                     .font(MuesliTheme.caption())
                     .foregroundStyle(MuesliTheme.textTertiary)
                 ScrollView {
-                    VStack(alignment: .leading, spacing: rem(2)) {
+                    VStack(alignment: .leading, spacing: DictionaryBrowserViewsMetrics.tagListSpacing) {
                         ForEach(unusedTags, id: \.self) { tag in
                             Button {
                                 onAdd(tag)
@@ -141,7 +141,7 @@ struct DictionaryTagEditor: View {
                                     .foregroundStyle(MuesliTheme.textPrimary)
                                     .lineLimit(1)
                                     .frame(maxWidth: .infinity, alignment: .leading)
-                                    .padding(.vertical, rem(4))
+                                    .padding(.vertical, MuesliTheme.spacing4)
                                     .contentShape(Rectangle())
                             }
                             .buttonStyle(.plain)
@@ -181,7 +181,7 @@ struct DictionaryFilterEmptyState: View {
             }
             Button(action: onClear) {
                 Text("Clear filters")
-                    .font(MuesliTheme.font(size: 12, weight: .medium))
+                    .font(MuesliTheme.captionMedium())
                     .padding(.horizontal, MuesliTheme.spacing12)
                     .frame(height: rem(28))
             }
@@ -247,8 +247,8 @@ struct DictionaryTagPickerPanel: View {
                 .textFieldStyle(.plain)
                 .focused($fieldFocused)
                 .muesliField("Search or create a tag", value: query, isFocused: fieldFocused,
-                             font: MuesliTheme.font(size: 13), accessibilityLabel: "Tag", chrome: .bare)
-                .padding(.horizontal, rem(10))
+                             font: MuesliTheme.callout(), accessibilityLabel: "Tag", chrome: .bare)
+                .padding(.horizontal, DictionaryBrowserViewsMetrics.pickerFieldInset)
                 .frame(height: rem(MuesliListMetrics.actionPanelSearchHeight))
             Rectangle().fill(MuesliTheme.listHairline).frame(height: MuesliListMetrics.actionPanelHairline)
             ScrollView {
@@ -304,4 +304,12 @@ extension View {
                 }
             }
     }
+}
+
+// MARK: - 9. DICTIONARY BROWSER VIEW METRICS
+/// Local lengths for the tag picker panel. The theme applies the window zoom when it reads a
+/// length.
+private enum DictionaryBrowserViewsMetrics {
+    static var tagListSpacing: CGFloat { rem(2) }
+    static var pickerFieldInset: CGFloat { rem(10) }
 }
