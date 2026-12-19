@@ -514,7 +514,9 @@
         "MuesliSegmentedControlLogic"
       ],
       "readme": "README.md#segmented-control",
-      "html": "muesli-design-system.html#segmented-control"
+      "html": "muesli-design-system.html#segmented-control",
+      "page": "components/segmented-control.md",
+      "gallery": "segmented-switch"
     },
     {
       "name": "Underline tabs",
@@ -1148,7 +1150,9 @@
         "FolderBrowserLogic"
       ],
       "readme": "README.md#columns-browser",
-      "html": "muesli-design-system.html#columns-browser"
+      "html": "muesli-design-system.html#columns-browser",
+      "page": "components/columns-browser.md",
+      "gallery": "folder-browser-parts"
     },
     {
       "name": "Path bar",
@@ -1197,7 +1201,9 @@
       ],
       "model": [],
       "readme": "README.md#avatar-stack",
-      "html": "muesli-design-system.html#avatar-stack"
+      "html": "muesli-design-system.html#avatar-stack",
+      "page": "components/avatar-stack.md",
+      "gallery": "meeting-row"
     },
     {
       "name": "Person card",
@@ -1233,7 +1239,9 @@
         "MuesliPersonLink"
       ],
       "readme": "README.md#person-card",
-      "html": "muesli-design-system.html#person-card"
+      "html": "muesli-design-system.html#person-card",
+      "page": "components/person-card.md",
+      "gallery": "people-parts"
     },
     {
       "name": "Pop-up button",
@@ -1429,7 +1437,9 @@
       "model": [],
       "readme": "README.md#text-area",
       "html": "muesli-design-system.html#text-area",
-      "note": "Applied through the muesliTextArea(isFocused:isInvalid:) view modifier."
+      "note": "Applied through the muesliTextArea(isFocused:isInvalid:) view modifier.",
+      "page": "components/text-area.md",
+      "gallery": "editor"
     },
     {
       "name": "Panel button",
@@ -1461,7 +1471,9 @@
         "MuesliMenuPanelModel"
       ],
       "readme": "README.md#panel-button",
-      "html": "muesli-design-system.html#panel-button"
+      "html": "muesli-design-system.html#panel-button",
+      "page": "components/panel-button.md",
+      "gallery": "form-parts"
     },
     {
       "name": "Side panel",
@@ -1478,7 +1490,9 @@
       "parts": [],
       "model": [],
       "readme": "README.md#side-panel",
-      "html": "muesli-design-system.html#side-panel"
+      "html": "muesli-design-system.html#side-panel",
+      "page": "components/side-panel.md",
+      "gallery": "settings-rows"
     },
     {
       "name": "Icon button",

@@ -1409,9 +1409,12 @@ struct MeetingsView: View {
             let mainWidth = width - (showsPane ? preview : 0)
             let context = makeFolderContext(width: mainWidth)
             let columns = context.columns
-            VStack(spacing: 0) {
-                browserHeader(context)
-                searchRow(compact: width < rem(940))
+            MuesliListScreen(search: {
+                VStack(spacing: 0) {
+                    browserHeader(context)
+                    searchRow(compact: width < rem(940))
+                }
+            }) {
                 // The figures line carries the Privacy switch and the date menu, so the merged
                 // browser keeps it under the search row as the date list did.
                 if MeetingsListLogic.showsStatsLine(meetings: appState.meetingStats, dictation: appState.dictationStats) {

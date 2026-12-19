@@ -2167,9 +2167,9 @@ private struct GallerySearchBar: View {
 private struct GalleryKeyedSegments: View {
     @State private var selection = "Notes"
     var body: some View {
-        MuesliKeyedSegments(options: ["Notes", "Transcript"], selection: $selection,
-                            accessibilityLabel: "Pane", title: { $0 },
-                            shortcut: { $0 == "Notes" ? MuesliShortcut(key: .character("1"), .command) : MuesliShortcut("2", .command) })
+        MuesliSegmentedControl(options: ["Notes", "Transcript"], selection: $selection,
+                               accessibilityLabel: "Pane", style: .keyed, title: { $0 },
+                               shortcut: { $0 == "Notes" ? MuesliShortcut(key: .character("1"), .command) : MuesliShortcut("2", .command) })
     }
 }
 

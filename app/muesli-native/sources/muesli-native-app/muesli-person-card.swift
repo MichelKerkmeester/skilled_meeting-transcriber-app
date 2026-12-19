@@ -47,7 +47,7 @@ struct MuesliPersonCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: MuesliTheme.spacing8) {
             HStack(spacing: MuesliTheme.spacing8) {
-                MuesliListAvatar(name: name, size: MuesliBrowserMetrics.place, fontSize: 12)
+                MuesliAvatar(name: name, size: MuesliBrowserMetrics.place, fontSize: 12)
                 VStack(alignment: .leading, spacing: 0) {
                     Text(name).font(MuesliTheme.headline()).foregroundStyle(MuesliTheme.textPrimary)
                     Text("\(FolderBrowserLogic.countLabel(count)) together")
@@ -154,7 +154,7 @@ struct MuesliPersonTrigger: View {
             link.open()
         } label: {
             HStack(spacing: rem(MuesliBrowserMetrics.overlap)) {
-                MuesliListAvatar(name: name, size: chip ? MuesliBrowserMetrics.chip : MuesliBrowserMetrics.avatar)
+                MuesliAvatar(name: name, size: chip ? MuesliBrowserMetrics.chip : MuesliBrowserMetrics.avatar)
                     .overlay(Circle().strokeBorder(hovering || presented ? MuesliTheme.borderStrong : MuesliTheme.backgroundBase,
                                                    lineWidth: MuesliListMetrics.actionPanelHairline))
                 if chip {

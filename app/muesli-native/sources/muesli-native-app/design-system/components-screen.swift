@@ -49,7 +49,7 @@ struct ComponentsScreen: View {
     }
 
     private var statePicker: some View {
-        MuesliSegmentedSwitch(
+        MuesliSegmentedControl(
             options: [MuesliForcedInteractionState.rest, .hover, .pressed, .focused, .disabled, .selected],
             selection: $state,
             accessibilityLabel: "Forced interaction state",

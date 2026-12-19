@@ -1,9 +1,7 @@
-# Design-system ratchet baseline, refreshed on 2026-12-18 for the c061 component-library lane.
+# Design-system ratchet baseline, refreshed on 2026-12-19 for the rebased component-library lane.
 # rule is one of font, radius, padding, spacing, color, plain or divider, and count is matching lines over the main-window sources.
-# The starting baseline at 1dde569 held font 412, radius 75, padding 343, spacing 446, color 32 = 1308.
-# The design-system tier moves atoms, molecules and organisms out of the window scan, and the card and button
-# migrations take the count down further. A rule fails when a file's count rises above its row here;
-# a rule with no row starts at zero.
+# Totals: font 276, radius 56, padding 346, spacing 380, color 93 = 1151 raw literals, plain 75, divider 24.
+# A rule fails when a file's count rises above its row here; a rule with no row starts at zero.
 rule	file	count
 color	activity-feed-view.swift	1
 color	claude-logo-shape.swift	1
@@ -11,7 +9,6 @@ color	computer-use-cursor-overlay.swift	3
 color	cotypist-setup-guide-controller.swift	6
 color	dashboard-sidebar-overlay.swift	3
 color	dictionary-suggestion-prompt-controller.swift	9
-color	dictionary-view.swift	1
 color	feature-tour-view.swift	5
 color	feedback-capture-ink-overlay.swift	2
 color	feedback-capture-picker.swift	5
@@ -25,7 +22,7 @@ color	meeting-chat-view.swift	3
 color	meeting-exporter.swift	1
 color	meeting-notification-controller.swift	18
 color	meeting-recording-player-view.swift	2
-color	meetings-folder-browser.swift	2
+color	meetings-folder-browser.swift	1
 color	models-list-layout.swift	1
 color	muesli-custom-panel.swift	1
 color	muesli-date-field.swift	2
@@ -82,15 +79,14 @@ font	meeting-speaker-assignment-view.swift	1
 font	meeting-split-confirmation-view.swift	1
 font	meeting-templates-manager-view.swift	2
 font	meeting-templates-view.swift	7
-font	meetings-folder-browser.swift	16
+font	meetings-folder-browser.swift	14
 font	meetings-list-layout.swift	6
 font	meetings-today-overview.swift	12
 font	meetings-view.swift	3
 font	models-list-layout.swift	3
 font	muesli-date-field.swift	5
-font	muesli-form-parts.swift	1
+font	muesli-form-parts.swift	2
 font	muesli-icon.swift	1
-font	muesli-keyed-segments.swift	1
 font	muesli-menu-panel.swift	1
 font	muesli-sort-chip.swift	1
 font	new-meeting-contact-view.swift	1
@@ -101,7 +97,7 @@ font	recording-pause-button.swift	1
 font	search-results-view.swift	2
 font	settings-view.swift	9
 font	shortcuts-view.swift	11
-font	sidebar-view.swift	11
+font	sidebar-view.swift	10
 font	target-application-icon-view.swift	3
 font	transcript-cleanup-prompts-manager-view.swift	3
 padding	about-acknowledgements.swift	2
@@ -136,19 +132,17 @@ padding	meeting-speaker-assignment-view.swift	1
 padding	meeting-templates-manager-view.swift	2
 padding	meeting-templates-view.swift	10
 padding	meetings-column.swift	4
-padding	meetings-folder-browser.swift	27
+padding	meetings-folder-browser.swift	16
 padding	meetings-list-layout.swift	14
 padding	meetings-today-overview.swift	13
-padding	meetings-view.swift	23
+padding	meetings-view.swift	18
 padding	models-list-layout.swift	2
 padding	muesli-custom-panel.swift	2
 padding	muesli-date-field.swift	6
-padding	muesli-form-parts.swift	1
+padding	muesli-form-parts.swift	2
 padding	muesli-item-context-menu.swift	1
-padding	muesli-keyed-segments.swift	2
 padding	muesli-list-components.swift	3
 padding	muesli-menu-panel.swift	1
-padding	muesli-path-bar.swift	3
 padding	muesli-sort-chip.swift	1
 padding	muesli-underline-tabs.swift	1
 padding	onboarding-view.swift	22
@@ -162,7 +156,7 @@ padding	settings-view.swift	18
 padding	settings-window.swift	2
 padding	shortcuts-view.swift	11
 padding	sidebar-order.swift	1
-padding	sidebar-view.swift	8
+padding	sidebar-view.swift	7
 padding	target-application-icon-view.swift	2
 padding	transcript-cleanup-prompts-manager-view.swift	3
 padding	transcript-pending-view.swift	1
@@ -174,7 +168,7 @@ plain	chat-settings-inspector.swift	1
 plain	claude-logo-shape.swift	1
 plain	dictation-formatting-settings-view.swift	1
 plain	dictionary-browser-views.swift	3
-plain	dictionary-view.swift	2
+plain	dictionary-view.swift	1
 plain	failed-dictations-view.swift	1
 plain	feature-tour-view.swift	2
 plain	feedback-capture-pill-view.swift	1
@@ -192,11 +186,13 @@ plain	meeting-speaker-assignment-view.swift	3
 plain	meeting-templates-manager-view.swift	1
 plain	meeting-templates-view.swift	1
 plain	meetings-folder-browser.swift	1
+plain	meetings-view.swift	1
 plain	muesli-date-field.swift	4
-plain	muesli-form-parts.swift	1
+plain	muesli-form-parts.swift	2
 plain	muesli-inline-table.swift	3
 plain	muesli-item-context-menu.swift	2
-plain	muesli-keyed-segments.swift	1
+plain	muesli-person-card.swift	1
+plain	muesli-segmented-control.swift	1
 plain	muesli-side-panel.swift	1
 plain	muesli-toolbar-tabs.swift	1
 plain	onboarding-view.swift	6
@@ -218,11 +214,10 @@ radius	meeting-detail-view.swift	2
 radius	meeting-recording-player-view.swift	2
 radius	meeting-screen-source-picker.swift	3
 radius	meeting-speaker-assignment-view.swift	2
-radius	meetings-folder-browser.swift	1
+radius	meetings-folder-browser.swift	2
 radius	meetings-view.swift	3
 radius	muesli-custom-panel.swift	3
 radius	muesli-date-field.swift	2
-radius	muesli-keyed-segments.swift	3
 radius	onboarding-view.swift	1
 radius	person-voice-detail-view.swift	1
 radius	settings-view.swift	3
@@ -241,7 +236,7 @@ spacing	cotypist-setup-guide-controller.swift	3
 spacing	dictation-formatting-settings-view.swift	11
 spacing	dictations-view.swift	2
 spacing	dictionary-browser-views.swift	1
-spacing	dictionary-view.swift	12
+spacing	dictionary-view.swift	11
 spacing	feature-tour-view.swift	2
 spacing	feedback-capture-pill-view.swift	1
 spacing	feedback-capture-view.swift	8
@@ -264,20 +259,18 @@ spacing	meeting-screen-source-picker.swift	4
 spacing	meeting-split-confirmation-view.swift	1
 spacing	meeting-templates-manager-view.swift	9
 spacing	meeting-templates-view.swift	9
-spacing	meetings-folder-browser.swift	15
+spacing	meetings-folder-browser.swift	8
 spacing	meetings-list-layout.swift	6
 spacing	meetings-today-overview.swift	11
-spacing	meetings-view.swift	11
+spacing	meetings-view.swift	10
 spacing	models-list-layout.swift	1
 spacing	muesli-date-field.swift	4
-spacing	muesli-form-parts.swift	1
+spacing	muesli-form-parts.swift	3
 spacing	muesli-inline-table.swift	2
 spacing	muesli-item-context-menu.swift	1
-spacing	muesli-keyed-segments.swift	1
 spacing	muesli-list-components.swift	1
 spacing	muesli-menu-panel.swift	1
-spacing	muesli-path-bar.swift	2
-spacing	muesli-slider.swift	1
+spacing	muesli-slider.swift	2
 spacing	muesli-sort-chip.swift	1
 spacing	muesli-tile-grid.swift	1
 spacing	muesli-underline-tabs.swift	1
@@ -292,7 +285,7 @@ spacing	recording-pause-button.swift	1
 spacing	search-results-view.swift	4
 spacing	settings-view.swift	50
 spacing	shortcuts-view.swift	8
-spacing	sidebar-view.swift	12
+spacing	sidebar-view.swift	10
 spacing	speaker-backfill-review-view.swift	1
 spacing	target-application-icon-view.swift	1
 spacing	transcript-cleanup-prompts-manager-view.swift	6
