@@ -1,6 +1,6 @@
 # Design-system ratchet baseline, refreshed on 2026-12-19 for the rebased component-library lane.
 # rule is one of font, radius, padding, spacing, color, plain or divider, and count is matching lines over the main-window sources.
-# Totals: font 58, radius 16, padding 94, spacing 83, color 53 = 304 raw literals, plain 75, divider 24.
+# Totals: font 57, radius 16, padding 84, spacing 82, color 53 = 292 raw literals, plain 75, divider 24.
 # A rule fails when a file's count rises above its row here; a rule with no row starts at zero.
 rule	file	count
 color	claude-logo-shape.swift	1
@@ -63,7 +63,6 @@ font	muesli-icon.swift	1
 font	muesli-menu-panel.swift	1
 font	muesli-sort-chip.swift	1
 font	new-meeting-contact-view.swift	1
-font	people-view.swift	1
 font	person-voice-detail-view.swift	1
 font	recording-pause-button.swift	1
 font	search-results-view.swift	2
@@ -96,7 +95,6 @@ padding	muesli-menu-panel.swift	1
 padding	muesli-sort-chip.swift	1
 padding	muesli-underline-tabs.swift	1
 padding	people-table.swift	2
-padding	people-view.swift	10
 padding	person-voice-detail-view.swift	4
 padding	recording-pause-button.swift	1
 padding	search-results-view.swift	4
@@ -191,7 +189,6 @@ spacing	muesli-underline-tabs.swift	1
 spacing	new-meeting-contact-view.swift	1
 spacing	paste-shortcut-control.swift	1
 spacing	people-table.swift	5
-spacing	people-view.swift	1
 spacing	person-voice-detail-view.swift	2
 spacing	quill-assistant-view.swift	3
 spacing	recording-pause-button.swift	1
