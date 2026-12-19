@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary: Phase 011 component library and search highlight"
-description: "The component-library foundation landed at commit 450496df: the shared MuesliSearchHighlight component and logic with explicit range and attributed content input, the searchHighlight theme role, the one MuesliMatchCount style, chart, warning and focus ring tokens, DESIGN.md with the app pointer, one component folder per component with relative symlinks and dedicated galleries, extended catalog tests, the four board ledger rows and the docs, renders and verification records."
+description: "The component-library foundation landed at commit 8b235528: the shared MuesliSearchHighlight component and logic with explicit range and attributed content input, the searchHighlight theme role, the one MuesliMatchCount style, chart, warning and focus ring tokens, DESIGN.md with the app pointer, one component folder per component with relative symlinks and dedicated galleries, extended catalog tests, the four board ledger rows and the docs, renders and verification records."
 trigger_phrases:
   - "component library and search highlight implementation summary"
   - "phase 011 implementation summary"
@@ -43,7 +43,7 @@ _memory:
 <!-- ANCHOR:metadata -->
 ## Status
 
-Done: closed on 2026-12-19 in the design lane at commit 7628795ac6d88c832fc46033aca12abec68cf1c9 with the wave parent test floor met. Manual checks in the running app and VoiceOver checks are deferred to the operator. The shared foundation, four boards and component library are built and proven. The partial board card layouts and remaining Medium and Low audit gaps are named in the Recorded gaps section and in `scratch/findings-coverage.md`.
+Done: closed on 2026-12-19 in the design lane at commit 8b2355280938b12866e7895fb9b0b1e15bbcfb0c with the wave parent test floor met. Manual checks in the running app and VoiceOver checks are deferred to the operator. The shared foundation, four boards and component library are built and proven. The partial board card layouts and remaining Medium and Low audit gaps are named in the Recorded gaps section and in `scratch/findings-coverage.md`.
 
 <!-- /ANCHOR:metadata -->
 
@@ -94,11 +94,11 @@ Done: closed on 2026-12-19 in the design lane at commit 7628795ac6d88c832fc46033
 <!-- ANCHOR:verification -->
 ## Verification evidence
 
-- Build: `scratch/build.log` carries `head=7628795ac6d88c832fc46033aca12abec68cf1c9`, the fork ok line with signature, `com.muesli.app`, no update feed, LocalVQE, fork settings, fork markers and Shortcuts metadata, and `build exit=0`.
+- Build: `scratch/build.log` carries `head=8b2355280938b12866e7895fb9b0b1e15bbcfb0c`, the fork ok line with signature, `com.muesli.app`, no update feed, LocalVQE, fork settings, fork markers and Shortcuts metadata, and `build exit=0`.
 - Gate runs: `scratch/gate1.log` and `scratch/gate2.log` both passed with zero failures, equal counts of 3236 tests in 299 suites at or above the 3182 floor, with `DESIGN-SYSTEM-MANIFEST parity: 0 finding(s)`, `DESIGN-SYSTEM-MANIFEST unlisted: 0 finding(s)`, `Suite "Muesli search highlight" passed`, `Suite "Design system manifest" passed` and `Suite "Design token export" passed`.
-- Renders: `scratch/render.log` has `head=7628795ac6d88c832fc46033aca12abec68cf1c9`, `SCREENSHOT-RENDER wrote 37 pictures`, `render exit=0` and no recorded issue. `check_set.py` on `app/assets/screenshots` printed `pngs=271 linked=271 missing_links=0 unlinked=0`, `contact_sheet_images=271 contact_sheet_missing=0`, `blank=0` and `RESULT: PASS`.
+- Renders: `scratch/render.log` has `head=8b2355280938b12866e7895fb9b0b1e15bbcfb0c`, `SCREENSHOT-RENDER wrote 37 pictures`, `render exit=0` and no recorded issue. `check_set.py` on `app/assets/screenshots` printed `pngs=271 linked=271 missing_links=0 unlinked=0`, `contact_sheet_images=271 contact_sheet_missing=0`, `blank=0` and `RESULT: PASS`.
 - Side-by-side check: `scratch/side-by-side.md` has the Recording, Capture, Buttons and Validation rows with board paths, re-rendered gallery paths, checked differences and Pass decisions.
-- Board ledger: `specs/system/010-app-fork-improvements/115-design-review-wave/board-ledger.json` has four complete rows for child `011-component-library-and-search-highlight` for Recording, Capture, Buttons and Validation with source and render SHA-256 hashes, 1200 by 900 viewport, bound code SHA `7628795ac6d88c832fc46033aca12abec68cf1c9`, Pass decisions and fixes covering all 4 board requirements and all 67 findings.
+- Board ledger: `specs/system/010-app-fork-improvements/115-design-review-wave/board-ledger.json` has four complete rows for child `011-component-library-and-search-highlight` for Recording, Capture, Buttons and Validation with source and render SHA-256 hashes, 1200 by 900 viewport, bound code SHA `8b2355280938b12866e7895fb9b0b1e15bbcfb0c`, Pass decisions and fixes covering all 4 board requirements and all 67 findings.
 - Done-check: `scratch/done-check.log` reports OK for all automated legs 1 to 9. The only FAIL lines are the unchecked operator Manual and VoiceOver rows in `scratch/manual.md`.
 - Validator: `scratch/validate.log` from `validate.sh <packet> --strict --no-recursive` prints `RESULT: PASSED`.
 
@@ -132,7 +132,7 @@ The operator rows are in `scratch/manual.md` and are not ticked by the lane: Tab
 ## Integrator requests
 
 - Merge the four 011 rows in `specs/system/010-app-fork-improvements/115-design-review-wave/board-ledger.json` with the other children's rows without dropping them.
-- Update the parent 115 phase map row for `011-component-library-and-search-highlight` from Planned to Done at commit `7628795ac6d88c832fc46033aca12abec68cf1c9`.
+- Update the parent 115 phase map row for `011-component-library-and-search-highlight` from Planned to Done at commit `8b2355280938b12866e7895fb9b0b1e15bbcfb0c`.
 - Note that nineteen legacy component Swift files moved into `app/muesli-native/sources/muesli-native-app/design-system/atoms`, `molecules` or `organisms` (`muesli-icon`, `muesli-form-parts`, `muesli-segmented-control`, `muesli-underline-tabs`, `muesli-toolbar-tabs`, `muesli-stepped-slider`, `muesli-item-context-menu`, `muesli-inline-table`, `muesli-tile-grid`, `muesli-slider`, `muesli-sort-chip`, `meetings-folder-browser`, `muesli-person-card`, `muesli-menu-panel`, `muesli-date-field`, `sidebar-view`, `dashboard-sidebar-overlay`, `muesli-overlay-dismiss-layer`, `muesli-side-panel`). Children 004, 007, 008 and 010 read and edit some of these files, so their plans should use the new paths.
 - The parent and child docs that cite flat `app/design-system/components/<name>.md` pages should point at `app/design-system/components/<name>/README.md`.
 
@@ -142,7 +142,7 @@ The operator rows are in `scratch/manual.md` and are not ticked by the lane: Tab
 <!-- ANCHOR:how-delivered -->
 ## How It Was Delivered
 
-The shared design-system foundation, the four board copy and state fixes, the component folder conversion, the dedicated gallery renders, the docs and the packet records landed in commit 450496df on branch bd-011. One commit carries the code, docs, renders, component folders and records with its body and the packet Spec trailer. The build ran in the bd-011 cache, the two gate runs ran in the recovery app cache, and the render ran in the recovery app cache between the build and the gates.
+The shared design-system foundation, the four board copy and state fixes, the component folder conversion, the dedicated gallery renders, the docs and the packet records landed in commit 8b235528 on branch bd-011. One commit carries the code, docs, renders, component folders and records with its body and the packet Spec trailer. The build ran in the bd-011 cache, the two gate runs ran in the recovery app cache, and the render ran in the recovery app cache between the build and the gates.
 
 <!-- /ANCHOR:how-delivered -->
 

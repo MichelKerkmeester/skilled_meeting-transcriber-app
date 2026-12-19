@@ -68,5 +68,5 @@ contextType: "implementation"
 <!-- ANCHOR:closure -->
 ## 3. CLOSURE STATEMENT
 
-The packet closed on 2026-12-19 in the design lane at commit 450496df. Every automated row is Met with its evidence in scratch/ logs, implementation-summary.md and findings-coverage.md. AC-020 is the operator's manual and VoiceOver pass on an installed build and stays Deferred to the operator. AC-001 to AC-009 record the shared component copy, metrics and tests built in this lane, with the custom sheet layout and remaining Medium and Low component gaps listed in scratch/findings-coverage.md for follow-up.
+The packet closed on 2026-12-19 in the design lane at commit 8b235528. Every automated row is Met with its evidence in scratch/ logs, implementation-summary.md and findings-coverage.md. AC-020 is the operator's manual and VoiceOver pass on an installed build and stays Deferred to the operator. AC-001 to AC-009 record the shared component copy, metrics and tests built in this lane, with the custom sheet layout and remaining Medium and Low component gaps listed in scratch/findings-coverage.md for follow-up.
 <!-- /ANCHOR:closure -->
