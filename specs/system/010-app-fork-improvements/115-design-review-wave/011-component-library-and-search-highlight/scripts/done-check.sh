@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Item completion check for phase 011: component library and search highlight.
+# Item completion check for the component library and search highlight packet.
 # Code, test, design-system and doc legs read the committed tree, and every build, gate and
 # render log must carry a full head=<sha> bound to the packet code. Read-only and fast: no
 # builds, no test suites, no gate runs and no network. Manual and VoiceOver rows are the only
