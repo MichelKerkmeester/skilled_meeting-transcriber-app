@@ -154,7 +154,7 @@ extension View {
     /// false for both.
     func muesliListSearchBar(dragsWindow: Bool = true) -> some View {
         self
-            .padding(.horizontal, rem(16))
+            .padding(.horizontal, MuesliTheme.spacing16)
             .frame(height: rem(48))
             .frame(maxWidth: .infinity)
             .muesliWindowDragArea(dragsWindow)
@@ -180,7 +180,7 @@ extension View {
     func muesliTopHighlight(radius: CGFloat) -> some View {
         overlay(alignment: .top) {
             Rectangle()
-                .fill(Color.white.opacity(MuesliListMetrics.topHighlightOpacity))
+                .fill(MuesliTheme.textPrimary.opacity(MuesliListMetrics.topHighlightOpacity))
                 .frame(height: 1)
                 .allowsHitTesting(false)
         }
@@ -208,7 +208,7 @@ struct MuesliReorderableRow: View {
     @State private var hovering = false
 
     var body: some View {
-        HStack(spacing: rem(6)) {
+        HStack(spacing: MuesliTheme.spacing6) {
             MuesliIcon(.list, size: MuesliTheme.glyphSmall)
                 .foregroundStyle(MuesliTheme.textTertiary)
                 .frame(width: rem(MuesliListMetrics.reorderHandleWidth), height: rem(MuesliListMetrics.actionPanelRowHeight))
@@ -225,10 +225,10 @@ struct MuesliReorderableRow: View {
                 .foregroundStyle(isChecked ? MuesliTheme.textPrimary : MuesliTheme.textSecondary)
                 .lineLimit(1)
                 .truncationMode(.tail)
-                .padding(.leading, rem(2))
+                .padding(.leading, MuesliListComponentsMetrics.rowTitleLeadingInset)
             Spacer(minLength: 0)
         }
-        .padding(.trailing, rem(8))
+        .padding(.trailing, MuesliTheme.spacing8)
         .frame(maxWidth: .infinity, minHeight: rem(MuesliListMetrics.actionPanelRowHeight), alignment: .leading)
         .background(MuesliSelectionPlate(isSelected: isSelected, isHovering: hovering, radius: rem(7)))
         .overlay(alignment: .top) {
@@ -267,4 +267,11 @@ struct WindowDragStrip: NSViewRepresentable {
             window.performDrag(with: event)
         }
     }
+}
+
+// MARK: - MUESLI LIST COMPONENTS METRICS
+/// Local inset for a reorderable row's title. The theme applies the window zoom when it reads a
+/// length.
+private enum MuesliListComponentsMetrics {
+    static var rowTitleLeadingInset: CGFloat { rem(2) }
 }
