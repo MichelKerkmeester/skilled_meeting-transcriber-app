@@ -103,7 +103,7 @@ for suite in InsightsTests InsightsBklitChartTests; do
 done
 T="$TESTS/insights-bklit-chart-tests.swift"
 [ -s "$T" ] || leg_tests=0
-for term in '@Suite("Insights bklit charts")' 'headerShowsOriginAndReturns' 'periodControls' 'periodTotals' 'dailyBarsStaggerToReveal' 'heatmapSweepsAndShowsFocusCount' 'reducedMotionSnapsBarsAndSkipsSprings' 'rangeMorphKeepsDomainAndRollsNumbers' 'sessionCountsAgreeAcrossOverviewAndApps' 'meetingTypesGroupUnclassified' 'firstDictationShowsDestinationAndNotice' 'narrowLayoutKeepsFourTotals'; do
+for term in '@Suite("Insights bklit charts")' 'headerShowsOriginAndReturns' 'periodControls' 'periodTotals' 'dailyBarsStaggerToReveal' 'heatmapSweepsAndShowsFocusCount' 'reducedMotionSnapsBarsAndSkipsSprings' 'rangeMorphKeepsDomainAndRollsNumbers' 'sessionCountsAgreeAcrossOverviewAndApps' 'meetingTypesGroupUnclassified' 'firstDictationShowsDestinationAndNotice' 'narrowLayoutKeepsFourTotals' 'saveImageExcludesPrivateContent'; do
   grep -Fq "$term" "$T" 2>/dev/null || leg_tests=0
 done
 for term in 'Back to Meetings' 'Back to Dictations' 'INSIGHTS' 'struct ActivityHeatmap' 'WordFlowLayout' 'Your time with'; do
@@ -127,7 +127,7 @@ grep -q 'MuesliListRow' "$SRC/insights-view.swift" || leg_wiring=0
 grep -q 'Save image' "$SRC/insights-view.swift" || leg_wiring=0
 grep -q 'All stats stay on this Mac' "$SRC/insights-view.swift" || leg_wiring=0
 grep -q 'Copy summary' "$SRC/insights-view.swift" || leg_wiring=0
-grep -q 'MuesliActionPanel' "$SRC/insights-view.swift" "$SRC/muesli-controller.swift" "$SRC/meeting-chat-view.swift" 2>/dev/null || leg_wiring=0
+grep -q 'MuesliActionPanel' "$SRC/insights-view.swift" || leg_wiring=0
 if grep -Rqs 'NSSharingServicePicker\|Copy Image\|Share…' "$SRC/insights-share-view.swift" "$SRC/insights-view.swift"; then leg_wiring=0; fi
 for term in 'Other apps' 'Unclassified' 'No completed meetings' 'First dictation today' 'Your first dictation is in'; do
   grep -Rqs "$term" "$SRC/insights-view.swift" || leg_wiring=0
@@ -141,7 +141,7 @@ files = ['insights-view.swift', 'insights-share-view.swift',
          'design-system/molecules/muesli-pane-header.swift',
          'design-system/organisms/muesli-bar-chart.swift',
          'design-system/organisms/muesli-calendar-heatmap.swift',
-         'design-system/organisms/muesli-stat-strip.swift']
+         'design-system/molecules/muesli-stat-strip.swift']
 pat = re.compile(r'NSMenu\(|NSPopUpButton|\bMenu\s*[\{\(]|\.pickerStyle\(\.menu\)|\.contextMenu|\.popover\(|DatePicker\(')
 for rel in files:
     p = os.path.join(src, rel)
@@ -151,10 +151,60 @@ for rel in files:
         if not line.lstrip().startswith('//') and pat.search(line):
             sys.exit(1)
 PY
-tokens_src="$SRC/design-system/tokens"
-for term in '0\.85' '0\.15' '1100|1\.1' '1\.2' '450|0\.45' '900|0\.9' '1400|1\.4' '500|0\.5' '120|0\.12' '300' '30' '20'; do
-  grep -RqsE "$term" "$tokens_src" || leg_wiring=0
-done
+python3 - "$SRC/design-system/tokens" <<'PY' || leg_wiring=0
+import os, re, sys
+
+tokens_dir = sys.argv[1]
+
+def strip_comments(text):
+    text = re.sub(r'/\*.*?\*/', ' ', text, flags=re.S)
+    return "\n".join(re.sub(r'//.*', '', line) for line in text.splitlines())
+
+def declaration_blocks(text):
+    blocks = []
+    for match in re.finditer(r'\b(?:enum|struct|class|extension)\s+MuesliChartMotion\b', text):
+        start = text.find('{', match.end())
+        if start < 0:
+            continue
+        depth = 0
+        for index in range(start, len(text)):
+            char = text[index]
+            if char == '{':
+                depth += 1
+            elif char == '}':
+                depth -= 1
+                if depth == 0:
+                    blocks.append(text[start + 1:index])
+                    break
+    return blocks
+
+bodies = []
+for entry in sorted(os.listdir(tokens_dir)):
+    if not entry.endswith('.swift'):
+        continue
+    with open(os.path.join(tokens_dir, entry), encoding='utf-8') as handle:
+        bodies.extend(declaration_blocks(strip_comments(handle.read())))
+if not bodies:
+    sys.exit(1)
+declarations = "\n".join(bodies)
+checks = {
+    'curve 0.85': r'(?<![0-9.])0\.85(?![0-9])',
+    'curve 0.15': r'(?<![0-9.])0\.15(?![0-9])',
+    'reveal 1100ms or 1.1s': r'(?<![0-9.])(?:1100|1\.1)(?![0-9])',
+    'bar stagger 1.2s': r'(?<![0-9.])1\.2(?![0-9])',
+    'cell settle 450ms or 0.45s': r'(?<![0-9.])(?:450|0\.45)(?![0-9])',
+    'sparkline 900ms or 0.9s': r'(?<![0-9.])(?:900|0\.9)(?![0-9])',
+    'pie tick 1400ms or 1.4s': r'(?<![0-9.])(?:1400|1\.4)(?![0-9])',
+    'morph 500ms or 0.5s': r'(?<![0-9.])(?:500|0\.5)(?![0-9])',
+    'tooltip delay 120ms or 0.12s': r'(?<![0-9.])(?:120|0\.12)(?![0-9])',
+    'crosshair stiffness 300': r'(?<![0-9.])300(?![0-9])',
+    'crosshair damping 30': r'(?<![0-9.])30(?![0-9])',
+    'tooltip damping 20': r'(?<![0-9.])20(?![0-9])',
+}
+for label, pattern in checks.items():
+    if not re.search(pattern, declarations):
+        sys.exit(1)
+PY
 if [ -n "$PLAN_SHA" ]; then
   added_comments="$(git diff "$PLAN_SHA" HEAD -- "$SRC" "$TESTS" 2>/dev/null | grep -E '^\+[^+]' | grep -E '//' | grep -Ei '(\b002\b|\b115\b|packet|\bT0[0-9]{2}\b|\bREQ-[0-9]|\bAC-[0-9]|\bCHK-[0-9]|specs/system)' || true)"
   [ -z "$added_comments" ] || leg_wiring=0
@@ -184,6 +234,21 @@ if 'meter' not in by_name.get('List row', {}).get('slots', []) and not any('mete
     readme = open(os.path.join(ds, 'README.md')).read()
     if 'meter' not in readme.lower():
         sys.exit(1)
+pages = {
+    'Bar chart': 'bar-chart',
+    'Calendar heatmap': 'calendar-heatmap',
+    'Stat strip': 'stat-strip',
+    'List row': 'list-row',
+    'Action bar': 'action-bar',
+    'Pane header': 'pane-header',
+}
+for name, slug in pages.items():
+    c = by_name.get(name)
+    if not c or c.get('page') != f'components/{slug}/README.md':
+        sys.exit(1)
+    page_path = os.path.join(ds, 'components', slug, 'README.md')
+    if not os.path.isfile(page_path) or os.path.getsize(page_path) <= 0:
+        sys.exit(1)
 readme = open(os.path.join(ds, 'README.md')).read()
 html = open(os.path.join(ds, 'muesli-design-system.html')).read()
 for anchor in ['#### Bar chart\n', '#### Calendar heatmap\n', '#### Stat strip\n', '#### List row\n', '#### Action bar\n', '#### Pane header\n']:
@@ -191,9 +256,6 @@ for anchor in ['#### Bar chart\n', '#### Calendar heatmap\n', '#### Stat strip\n
         sys.exit(1)
 for anchor in ['id="bar-chart"', 'id="calendar-heatmap"', 'id="stat-strip"', 'id="action-bar"', 'id="list-row"']:
     if anchor not in html:
-        sys.exit(1)
-for page in ['bar-chart.md', 'calendar-heatmap.md', 'stat-strip.md', 'action-bar.md', 'list-row.md', 'pane-header.md']:
-    if not os.path.getsize(os.path.join(ds, 'components', page)) > 0:
         sys.exit(1)
 design = open(os.path.join(ds, 'DESIGN.md')).read() if os.path.exists(os.path.join(ds, 'DESIGN.md')) else ''
 if not design:
@@ -275,7 +337,160 @@ check_out="$(python3 "$PKT/scripts/check_set.py" "$APP/assets/screenshots" 2>&1 
 echo "$check_out" | tee "$SCRATCH/check-set.log" | grep -q '^RESULT: PASS$' || leg_render=0
 report "$leg_render" "render log is bound with no issues, the four board renders and existing Insights states are indexed, the side-by-side check covers all four boards and the set passes check_set.py with plain python3"
 
-# 9. Manual and VoiceOver rows: the only allowed FAILs.
+# 9. Board ledger: 002's four approved board rows are complete, set equal to the four
+# approved insights boards, and match source and render hashes, viewport, code SHA and decision.
+leg_ledger=1
+LEDGER="specs/system/010-app-fork-improvements/115-design-review-wave/board-ledger.json"
+[ -s "$LEDGER" ] || leg_ledger=0
+if [ -s "$LEDGER" ]; then
+  python3 - "$LEDGER" "$HEAD_SHA" "${CODE_PATHS[@]}" <<'PY' || leg_ledger=0
+import hashlib
+import json
+import os
+import re
+import subprocess
+import sys
+
+ledger_path = sys.argv[1]
+head = sys.argv[2]
+code_paths = sys.argv[3:]
+child = "002-insights-bklit-charts"
+expected_boards = {
+    "Wide": {
+        "source_id": "proposals/astra-2026-12-19/insights/project/Wide.dc.html",
+        "viewport": (1440, 1200),
+        "render": "app/assets/screenshots/screens/dark/21b-insights-board-wide.png",
+    },
+    "FirstView": {
+        "source_id": "proposals/astra-2026-12-19/insights/project/FirstView.dc.html",
+        "viewport": (1440, 900),
+        "render": "app/assets/screenshots/screens/dark/21c-insights-board-first-view.png",
+    },
+    "FirstDictation": {
+        "source_id": "proposals/astra-2026-12-19/insights/project/FirstDictation.dc.html",
+        "viewport": (1440, 900),
+        "render": "app/assets/screenshots/screens/dark/21d-insights-board-first-dictation.png",
+    },
+    "Narrow": {
+        "source_id": "proposals/astra-2026-12-19/insights/project/Narrow.dc.html",
+        "viewport": (740, 900),
+        "render": "app/assets/screenshots/screens/dark/21e-insights-board-narrow.png",
+    },
+}
+expected_ids = {f"REQ-{i:03d}" for i in range(1, 28)}
+
+def fail():
+    sys.exit(1)
+
+try:
+    with open(ledger_path, encoding="utf-8") as handle:
+        data = json.load(handle)
+except Exception:
+    fail()
+boards = data.get("boards") if isinstance(data, dict) else None
+if not isinstance(boards, list):
+    fail()
+rows = [row for row in boards if isinstance(row, dict) and row.get("child") == child]
+if len(rows) != 4:
+    fail()
+by_board = {}
+for row in rows:
+    name = row.get("board")
+    if name not in expected_boards or name in by_board:
+        fail()
+    by_board[name] = row
+if set(by_board) != set(expected_boards):
+    fail()
+
+def sha256(path):
+    digest = hashlib.sha256()
+    with open(path, "rb") as handle:
+        for chunk in iter(lambda: handle.read(1 << 16), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+def find_source(source_id):
+    current = os.getcwd()
+    for _ in range(10):
+        candidate = os.path.join(current, source_id)
+        if os.path.isfile(candidate):
+            return candidate
+        parent = os.path.dirname(current)
+        if parent == current:
+            break
+        current = parent
+    candidate = os.path.join(os.path.expanduser("~"), "muesli-recovery", source_id)
+    return candidate if os.path.isfile(candidate) else None
+
+def commit_bound(sha):
+    if not isinstance(sha, str) or not re.fullmatch(r"[0-9a-f]{40}", sha):
+        return False
+    if subprocess.run(["git", "cat-file", "-e", sha + "^{commit}"], capture_output=True).returncode != 0:
+        return False
+    if sha == head:
+        return True
+    if subprocess.run(["git", "merge-base", "--is-ancestor", sha, head], capture_output=True).returncode != 0:
+        return False
+    return subprocess.run(["git", "diff", "--quiet", sha, head, "--"] + code_paths, capture_output=True).returncode == 0
+
+def viewport_ok(value, width, height):
+    if isinstance(value, dict):
+        return value.get("width") == width and value.get("height") == height
+    if isinstance(value, str):
+        numbers = re.findall(r"\d+", value)
+        return len(numbers) >= 2 and int(numbers[0]) == width and int(numbers[1]) == height
+    return False
+
+seen_ids = set()
+for name, spec in expected_boards.items():
+    row = by_board[name]
+    for field in ("region", "fixture", "state", "route", "owner", "test"):
+        value = row.get(field)
+        if not isinstance(value, str) or not value.strip():
+            fail()
+    if row.get("source_id") != spec["source_id"]:
+        fail()
+    if not re.fullmatch(r"[0-9a-f]{64}", row.get("source_hash") or ""):
+        fail()
+    source_path = find_source(spec["source_id"])
+    if source_path is None or sha256(source_path) != row["source_hash"]:
+        fail()
+    width, height = spec["viewport"]
+    if not viewport_ok(row.get("viewport"), width, height):
+        fail()
+    render_path = row.get("render_path")
+    if render_path != spec["render"]:
+        fail()
+    if not os.path.isfile(render_path):
+        fail()
+    with open(render_path, "rb") as handle:
+        if handle.read(8) != b"\x89PNG\r\n\x1a\n":
+            fail()
+    if not re.fullmatch(r"[0-9a-f]{64}", row.get("render_hash") or "") or sha256(render_path) != row["render_hash"]:
+        fail()
+    if not commit_bound(row.get("code_sha") or ""):
+        fail()
+    decision = row.get("side_by_side")
+    if not isinstance(decision, str) or not decision.strip().lower().startswith("pass"):
+        fail()
+    fixes = row.get("fixes")
+    if isinstance(fixes, str):
+        fixes_text = fixes
+    elif isinstance(fixes, list) and all(isinstance(item, str) for item in fixes):
+        fixes_text = "\n".join(fixes)
+    else:
+        fail()
+    if not fixes_text.strip():
+        fail()
+    seen_ids.update(re.findall(r"REQ-\d{3}", fixes_text))
+if not expected_ids <= seen_ids:
+    fail()
+sys.exit(0)
+PY
+fi
+report "$leg_ledger" "the board ledger holds 002's four complete rows for Wide, FirstView, FirstDictation and Narrow with source and render hashes, exact viewports, render paths, bound code SHAs, Pass side-by-side decisions and REQ-001 to REQ-027 mapped"
+
+# 10. Manual and VoiceOver rows: the only allowed FAILs.
 manual_file="$SCRATCH/manual.md"
 while IFS= read -r line; do
   case "$line" in

@@ -32,7 +32,7 @@ contextType: "implementation"
 
 ### Overview
 
-`insights-view.swift` becomes the composed Insights page: the shared `MuesliPaneHeader` breadcrumb header, Overview range and period `MuesliStatStrip`, the `MuesliBarChart` Daily activity card, the `MuesliCalendarHeatmap` Dictation streaks card, paired `MuesliListRow` breakdown cards, separate word chip rows, the first-dictation `MuesliNotice` and the shared `MuesliActionBar`. `muesli-bar-chart.swift` and `muesli-calendar-heatmap.swift` are new design-system organisms with pure behaviour models. `muesli-stat-strip.swift` is a new design-system molecule. The chart motion and component metrics join the theme tokens and `tokens.json`. `dictation-store.swift` and `storage-models.swift` gain meeting type usage, first-dictation destination and reconciled saved-dictation session counts. `insights-share-view.swift` becomes the local aggregate PNG renderer only. Tests live in `insights-bklit-chart-tests.swift`, added to `scripts/fork.sh`.
+`insights-view.swift` becomes the composed Insights page: the shared `MuesliPaneHeader` breadcrumb header, Overview range and period `MuesliStatStrip`, the `MuesliBarChart` Daily activity card, the `MuesliCalendarHeatmap` Dictation streaks card, paired `MuesliListRow` breakdown cards, separate word chip rows, the first-dictation `MuesliNotice` and the shared `MuesliActionBar`. `muesli-bar-chart.swift` and `muesli-calendar-heatmap.swift` are new design-system organisms with pure behaviour models. `muesli-stat-strip.swift` is a new design-system molecule (tier 1) at `design-system/molecules/muesli-stat-strip.swift`. The chart motion and component metrics join the theme tokens and `tokens.json`. `dictation-store.swift` and `storage-models.swift` gain meeting type usage, first-dictation destination and reconciled saved-dictation session counts. `insights-share-view.swift` becomes the local aggregate PNG renderer only. Tests live in `insights-bklit-chart-tests.swift`, added to `scripts/fork.sh`.
 <!-- /ANCHOR:summary -->
 
 ---
@@ -50,7 +50,7 @@ contextType: "implementation"
 
 - Build log has the fork ok line and `build exit=0` under a bound head.
 - Two gate runs pass with zero failures, equal counts and at or above 3194 tests, including `InsightsBklitChartTests`.
-- Four board-sized renders plus the updated `21-insights` and `21-insights-full` are indexed, `check_set.py` passes with plain `python3`, and the side-by-side check against each board is recorded.
+- Four board-sized renders plus the updated `21-insights` and `21-insights-full` are indexed, `check_set.py` passes with plain `python3`, the side-by-side check against each board is recorded, and the parent `board-ledger.json` holds 002's four complete rows for Wide, FirstView, FirstDictation and Narrow with source and render hashes, exact viewports, render paths, code SHA bound to the rendered code, Pass decisions and REQ-001 to REQ-027 mapped.
 - Design-system entries, component pages, README, HTML catalogue, `DESIGN.md`, `tokens.json`, feature catalog, playbook, changelog and architecture docs are aligned with checkers at baseline.
 - `scripts/done-check.sh` passes every automated leg and fails only on operator manual and VoiceOver rows, and `validate.sh --strict --no-recursive` prints `RESULT: PASSED`.
 <!-- /ANCHOR:quality-gates -->
@@ -63,7 +63,7 @@ contextType: "implementation"
 ### View and components
 
 - **Header.** `MuesliPaneHeader` gains a breadcrumb form with back and forward history, the origin crumb from `insightsReturnTab` (Meetings or Dictations), the Insights crumb and accessories for the period `MuesliSegmentedControl`, refresh and Save image. The page-local Back label, kicker and subtitle leave `insights-view.swift` and `app-state.swift`.
-- **Period and lifetime totals.** `MuesliStatStrip` draws one raised `MuesliCard` with four equal cells, dividers, a small icon and label, a large tabular number and a caption. Period totals use the Overview range heading. Lifetime totals use the All time row.
+- **Period and lifetime totals.** `MuesliStatStrip` is a tier 1 molecule at `design-system/molecules/muesli-stat-strip.swift` that draws one raised `MuesliCard` with four equal cells, dividers, a small icon and label, a large tabular number and a caption. Period totals use the Overview range heading. Lifetime totals use the All time row.
 - **Daily activity.** `MuesliBarChart` is a tier 2 organism with `MuesliBarChartLogic`: bar layout from daily points, aggregation to week or month for long spans, bar reveal order and stagger delay, hover index hit testing, other-bar dimming, crosshair and tooltip placement, y domain interpolation for the 500 ms morph, reduced-motion snapping and accessible labels. The view draws the grid, bars, crosshair, dot, date pill and tooltip on the card.
 - **Dictation streaks.** `MuesliCalendarHeatmap` is a tier 2 organism with `MuesliCalendarHeatmapLogic`: week rows and weekday columns, numbered cells, five-step sequential level mapping, today outline, month paging for long ranges, focus and hover count, dimming other cells and streak calculations. It uses the chart scale tokens from 011.
 - **Breakdowns.** `MuesliListRow` gains a `meter` accessory for the 6 point track and fill, count and percentage trailing columns. `InsightsSnapshot` gains `meetingTypeUsage: [InsightsUsage]`, derived from the applied template name with Unclassified as the fallback. Its `dictationSessions` uses the same saved non-deleted dictation rule as `appUsage`, excluding Quill and computer use.
@@ -74,6 +74,10 @@ contextType: "implementation"
 ### Motion and tokens
 
 `MuesliChartMotion` in the design-system token layer carries the exact bklit values as named roles: reveal 1.1 s, curve cubic-bezier(0.85, 0.0, 0.15, 1.0), bar stagger window about 1.2 s, heatmap sweep 1.1 s, cell settle 0.45 s, sparkline draw 0.9 s, pie tick 1.4 s ease-out, tooltip fade-out delay 0.12 s, morph 0.5 s, crosshair spring stiffness 300 and damping 30, tooltip damping 20 and the reduced-motion branches. Views read these tokens, never numeric literals. Chart role tokens (`chartGrid`, `chartAxisLabel`, `chartCrosshair`, `chartSeries` and the five sequential steps) come from 011, and 002 re-exports any added motion and metric roles into `tokens.json`.
+
+### Board ledger rows
+
+002 writes its four rows for Wide, FirstView, FirstDictation and Narrow into `../board-ledger.json` in the `boards` list with `child` set to `002-insights-bklit-charts`. Each row records its board name, source id and SHA-256 hash from `proposals/astra-2026-12-19/insights/project/`, exact viewport (1440x1200 for Wide, 1440x900 for FirstView and FirstDictation, 740x900 for Narrow), comparison region, fixture, state, production route, owner, test, re-rendered PNG path and SHA-256 hash under `app/assets/screenshots/screens/dark/`, code SHA bound to the rendered code, Pass side-by-side decision and fixes naming every requirement id the row covers. The four rows are set equal to the four approved source boards, map REQ-001 to REQ-027, and the done-check ledger leg verifies them.
 
 ### Navigation and handlers
 
@@ -87,7 +91,7 @@ contextType: "implementation"
 
 1. Setup: read the four approved boards and `DESIGN-NOTES.md`, confirm 011's landed token and highlight names, capture the baseline tests and checkers in `scratch/`.
 2. Implementation: build the shared header, stat strips, bar chart and heatmap organisms, motion tokens, reconciled snapshot counts, breakdown rows, word chips, first-dictation state, narrow layout, local Save image and action bar, then register components and align docs.
-3. Verification: add and register `InsightsBklitChartTests`, re-render the board-sized screens, record the side-by-side check, run build, two gate runs, done-check, Mistral reviews and validate.
+3. Verification: add and register `InsightsBklitChartTests`, re-render the board-sized screens, record the side-by-side check and the four 002 rows in `../board-ledger.json`, run build, two gate runs, done-check, Mistral reviews and validate.
 <!-- /ANCHOR:phases -->
 
 ---
@@ -95,14 +99,14 @@ contextType: "implementation"
 <!-- ANCHOR:testing -->
 ## 5. TESTING STRATEGY
 
-`InsightsBklitChartTests` covers `headerShowsOriginAndReturns`, `periodControls`, `periodTotals`, `dailyBarsStaggerToReveal`, `heatmapSweepsAndShowsFocusCount`, `reducedMotionSnapsBarsAndSkipsSprings`, `rangeMorphKeepsDomainAndRollsNumbers`, `sessionCountsAgreeAcrossOverviewAndApps`, `meetingTypesGroupUnclassified`, `firstDictationShowsDestinationAndNotice` and `narrowLayoutKeepsFourTotals`. `InsightsTests` covers the extended snapshot fields and the saved-dictation count rule against the SQLite store. `DesignSystemManifestTests`, `DesignSystemComponentsTests`, `DesignTokenExportTests` and `DesignSystemConventionTests` cover manifest entries, component behaviour, token export and the convention ratchet. Renders cover the four approved board sizes plus the existing Insights states.
+`InsightsBklitChartTests` covers `headerShowsOriginAndReturns`, `periodControls`, `periodTotals`, `dailyBarsStaggerToReveal`, `heatmapSweepsAndShowsFocusCount`, `reducedMotionSnapsBarsAndSkipsSprings`, `rangeMorphKeepsDomainAndRollsNumbers`, `sessionCountsAgreeAcrossOverviewAndApps`, `meetingTypesGroupUnclassified`, `firstDictationShowsDestinationAndNotice`, `narrowLayoutKeepsFourTotals` and `saveImageExcludesPrivateContent`. `InsightsTests` covers the extended snapshot fields and the saved-dictation count rule against the SQLite store. `DesignSystemManifestTests`, `DesignSystemComponentsTests`, `DesignSystemCatalogTests`, `DesignTokenExportTests` and `DesignSystemConventionTests` cover manifest entries, component folders and tiers, component behaviour, token export and the convention ratchet. Renders cover the four approved board sizes plus the existing Insights states, and the done-check ledger leg verifies the four 002 rows in `../board-ledger.json` with source and render hashes, exact viewports, render paths, bound code SHA, Pass side-by-side decisions and REQ-001 to REQ-027 mapped.
 
 | Test Type | Scope | Command |
 |-----------|-------|---------|
 | Unit | Chart geometry, aggregation, stagger timing, hover index, morph interpolation, heatmap levels, paging, counts, first-dictation rule | `swift test --package-path app/muesli-native --filter InsightsBklitChartTests` |
 | Store | Saved-dictation session count, meeting type usage and first-dictation destination | `swift test --package-path app/muesli-native --filter InsightsTests` |
 | Design system | Manifest entries, component tests, token export and convention ratchet | Gate via `scripts/fork.sh` |
-| Visual | Four board-sized renders and the existing Insights states plus `check_set.py` | Render suite and `python3 scripts/check_set.py app/assets/screenshots` |
+| Visual | Four board-sized renders and the existing Insights states plus `check_set.py` | Render suite and `python3 specs/system/010-app-fork-improvements/115-design-review-wave/002-insights-bklit-charts/scripts/check_set.py app/assets/screenshots` |
 <!-- /ANCHOR:testing -->
 
 ---
