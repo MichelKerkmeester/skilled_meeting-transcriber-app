@@ -12,7 +12,7 @@ import AIElementsSwift
 struct MeetingChatAnswerView: View {
     let answer: String
     let citations: [MeetingChatCitation]
-    /// Find in chat's words, marked in the answer as they are in the question; empty marks none.
+    /// Find in chat's words, marked in the answer as they are in the question. Empty marks none.
     var highlightTerms: [String] = []
 
     var body: some View {
