@@ -163,7 +163,7 @@ struct MuesliTableHeader<Key: Hashable>: View {
     @ViewBuilder
     private func label(_ column: MuesliTableColumn<Key>) -> some View {
         let isActive = column.key == activeKey
-        let text = HStack(spacing: rem(4)) {
+        let text = HStack(spacing: MuesliTheme.spacing4) {
             Text(column.title)
                 .lineLimit(1)
             if isActive && column.isSortable {
@@ -278,7 +278,7 @@ struct MuesliTableGroupHeader: View {
     var note: String? = nil
 
     var body: some View {
-        HStack(spacing: rem(6)) {
+        HStack(spacing: MuesliTheme.spacing6) {
             if needsAction {
                 Circle().fill(MuesliTheme.warningText)
                     .frame(width: rem(6), height: rem(6))

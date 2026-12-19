@@ -1001,7 +1001,7 @@ struct MuesliMenuChipLabel: View {
     @Environment(\.isEnabled) private var isEnabled
 
     var body: some View {
-        HStack(spacing: rem(3)) {
+        HStack(spacing: MuesliMenuChipMetrics.contentSpacing) {
             MuesliStoredIcon(symbol: glyph, size: MuesliTheme.glyphSmall)
                 .accessibilityHidden(true)
             Text(text)
@@ -1013,7 +1013,7 @@ struct MuesliMenuChipLabel: View {
                 .accessibilityHidden(true)
         }
         .foregroundStyle(isEnabled ? MuesliTheme.textSecondary : MuesliTheme.textTertiary)
-        .padding(.horizontal, rem(4))
+        .padding(.horizontal, MuesliTheme.spacing4)
         .frame(height: rem(16))
         .background(hovering && isEnabled ? MuesliTheme.backgroundHover : Color.clear,
                     in: RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall))
@@ -1037,4 +1037,11 @@ struct MuesliMenuIconLabel: View {
             .contentShape(RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium))
             .onHover { hovering = $0 }
     }
+}
+
+// MARK: - MUESLI MENU CHIP METRICS
+/// Local spacing inside the menu chip label. The theme applies the window zoom when it reads a
+/// length.
+private enum MuesliMenuChipMetrics {
+    static var contentSpacing: CGFloat { rem(3) }
 }
