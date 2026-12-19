@@ -228,6 +228,66 @@ struct OnboardingRedesignTests {
         #expect(OnboardingSetupState.practiceSubtitle(for: .default) == "Hold Right Option and say a sentence. Release the key to finish.")
     }
 
+    @Test("A held left modifier keeps its side and cap when a second key is pressed")
+    func shortcutPreviewKeepsHeldLeftModifier() {
+        let leftCommand = OnboardingSetupState.reconciledShortcutPreview(
+            pressedKeyCodes: [55],
+            previewKeyCode: 55,
+            flags: .command
+        )
+        #expect(leftCommand.pressedKeyCodes == [55])
+        #expect(leftCommand.previewKeyCode == 55)
+        #expect(OnboardingSetupState.pressedCapIndex(for: leftCommand.previewKeyCode) == 0)
+        #expect(OnboardingSetupState.shortcutKeyName(for: leftCommand.previewKeyCode) == "Left Cmd")
+
+        let leftOption = OnboardingSetupState.reconciledShortcutPreview(
+            pressedKeyCodes: [58],
+            previewKeyCode: 58,
+            flags: .option
+        )
+        #expect(leftOption.pressedKeyCodes == [58])
+        #expect(leftOption.previewKeyCode == 58)
+        #expect(OnboardingSetupState.pressedCapIndex(for: leftOption.previewKeyCode) == 3)
+        #expect(OnboardingSetupState.shortcutKeyName(for: leftOption.previewKeyCode) == "Left Option")
+
+        let leftShift = OnboardingSetupState.reconciledShortcutPreview(
+            pressedKeyCodes: [56],
+            previewKeyCode: 56,
+            flags: .shift
+        )
+        #expect(leftShift.pressedKeyCodes == [56])
+        #expect(leftShift.previewKeyCode == 56)
+        #expect(OnboardingSetupState.pressedCapIndex(for: leftShift.previewKeyCode) == nil)
+        #expect(OnboardingSetupState.shortcutKeyName(for: leftShift.previewKeyCode) == "Left Shift")
+    }
+
+    @Test("Reconciling the shortcut preview drops stale modifiers and never invents a right key")
+    func shortcutPreviewReconciliation() {
+        let stale = OnboardingSetupState.reconciledShortcutPreview(
+            pressedKeyCodes: [55, 58],
+            previewKeyCode: 58,
+            flags: .command
+        )
+        #expect(stale.pressedKeyCodes == [55])
+        #expect(stale.previewKeyCode == 55)
+
+        let untrackedFlag = OnboardingSetupState.reconciledShortcutPreview(
+            pressedKeyCodes: [55],
+            previewKeyCode: 55,
+            flags: [.command, .option]
+        )
+        #expect(untrackedFlag.pressedKeyCodes == [55])
+        #expect(untrackedFlag.previewKeyCode == 55)
+
+        let cleared = OnboardingSetupState.reconciledShortcutPreview(
+            pressedKeyCodes: [55],
+            previewKeyCode: 55,
+            flags: []
+        )
+        #expect(cleared.pressedKeyCodes.isEmpty)
+        #expect(cleared.previewKeyCode == nil)
+    }
+
     // MARK: Permissions and Meetings
 
     @Test("Permission rows follow the real gate requirements for each use case")

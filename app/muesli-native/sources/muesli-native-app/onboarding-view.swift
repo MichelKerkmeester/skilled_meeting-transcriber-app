@@ -1327,9 +1327,7 @@ struct OnboardingView: View {
             } else {
                 shortcutPressedKeyCodes.remove(event.keyCode)
                 if shortcutPreviewKeyCode == event.keyCode {
-                    shortcutPreviewKeyCode = shortcutPressedKeyCodes.first {
-                        OnboardingSetupState.pressedCapIndex(for: $0) != nil
-                    } ?? shortcutPressedKeyCodes.first
+                    shortcutPreviewKeyCode = OnboardingSetupState.preferredPreviewKeyCode(in: shortcutPressedKeyCodes)
                 }
             }
             hotkeyCaptureState.flagsChanged(keyCode: event.keyCode, flags: event.modifierFlags)
@@ -1346,9 +1344,13 @@ struct OnboardingView: View {
     }
 
     private func updateShortcutCombinationPreview(flags: NSEvent.ModifierFlags) {
-        let codes = HotkeyConfig.previewModifierKeyCodes(for: flags)
-        shortcutPressedKeyCodes = Set(codes)
-        shortcutPreviewKeyCode = codes.first
+        let preview = OnboardingSetupState.reconciledShortcutPreview(
+            pressedKeyCodes: shortcutPressedKeyCodes,
+            previewKeyCode: shortcutPreviewKeyCode,
+            flags: flags
+        )
+        shortcutPressedKeyCodes = preview.pressedKeyCodes
+        shortcutPreviewKeyCode = preview.previewKeyCode
     }
 
     // MARK: - 8. PERMISSIONS AND MEETINGS

@@ -175,6 +175,17 @@ struct OnboardingFlowTests {
         #expect(OnboardingFlow.previousStep(before: OnboardingFlow.dictationTestStep, for: .dictationAndMeetings) == OnboardingFlow.meetingsStep)
     }
 
+    @Test("Back collapses the shared Permissions and Meetings view to the previous distinct view")
+    func backSkipsDuplicateAccessStep() {
+        #expect(OnboardingFlow.previousStep(before: OnboardingFlow.meetingsStep, for: .dictationAndMeetings) == OnboardingFlow.Step.hotkey.rawValue)
+        #expect(OnboardingFlow.previousStep(before: OnboardingFlow.permissionsStep, for: .dictationAndMeetings) == OnboardingFlow.Step.hotkey.rawValue)
+        #expect(OnboardingFlow.previousStep(before: OnboardingFlow.meetingsStep, for: .meetings) == OnboardingFlow.Step.model.rawValue)
+        #expect(OnboardingFlow.previousStep(before: OnboardingFlow.permissionsStep, for: .meetings) == OnboardingFlow.Step.model.rawValue)
+        #expect(OnboardingFlow.previousStep(before: OnboardingFlow.finishStep, for: .meetings) == OnboardingFlow.meetingsStep)
+        #expect(OnboardingFlow.previousStep(before: OnboardingFlow.finishStep, for: .dictationAndMeetings) == OnboardingFlow.dictationTestStep)
+        #expect(OnboardingFlow.previousStep(before: OnboardingFlow.Step.welcome.rawValue, for: .dictationAndMeetings) == nil)
+    }
+
     @Test("Set up later continues to the next active step or Finish without ending setup")
     func setUpLaterDestination() {
         #expect(OnboardingFlow.setUpLaterDestination(from: OnboardingFlow.permissionsStep, for: .dictationAndMeetings) == OnboardingFlow.dictationTestStep)

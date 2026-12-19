@@ -213,7 +213,8 @@ enum OnboardingFlow {
     static func previousStep(before step: Int, for useCase: OnboardingUseCase) -> Int? {
         let steps = orderedSteps(for: useCase)
         guard let index = steps.firstIndex(of: step), index > 0 else { return nil }
-        return steps[index - 1]
+        let currentView = view(for: step)
+        return steps[..<index].last { view(for: $0) != currentView }
     }
 
     static func setUpLaterDestination(from step: Int, for useCase: OnboardingUseCase) -> Int {

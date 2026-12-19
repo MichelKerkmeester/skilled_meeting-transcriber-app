@@ -102,13 +102,16 @@ extension HotkeyConfig {
         return !flag.isEmpty && flags.contains(flag)
     }
 
-    /// The right-side modifier keys whose preview caps fill for a held modifier set.
-    static func previewModifierKeyCodes(for flags: NSEvent.ModifierFlags) -> [UInt16] {
-        var codes: [UInt16] = []
-        if flags.contains(.command) { codes.append(54) }
-        if flags.contains(.option) { codes.append(61) }
-        if flags.contains(.control) { codes.append(62) }
-        return codes
+    /// Keeps the tracked modifier key codes whose flags are still held so a combination
+    /// key press never replaces a real left or right modifier with a canonical one.
+    static func reconciledModifierKeyCodes(
+        _ pressedKeyCodes: Set<UInt16>,
+        flags: NSEvent.ModifierFlags
+    ) -> Set<UInt16> {
+        pressedKeyCodes.filter { keyCode in
+            let flag = modifierFlag(for: keyCode)
+            return !flag.isEmpty && flags.contains(flag)
+        }
     }
 }
 

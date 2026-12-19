@@ -477,7 +477,7 @@ enum OnboardingSetupState {
         return "\(bytes) B"
     }
 
-    /// The board shows one unit once after both figures, as in "350 of 565 MB".
+    /// One unit after both figures keeps the byte progress line compact, as in "350 of 565 MB".
     static func byteProgressLine(completedBytes: Int64, totalBytes: Int64) -> String? {
         guard totalBytes > 0 else { return nil }
         let completed = Double(max(completedBytes, 0))
@@ -517,6 +517,26 @@ enum OnboardingSetupState {
     ]
 
     static let supportedKeyChips = ["fn", "⌃ Control", "⌥ Option", "⇧ Shift", "⌘ Command"]
+
+    /// Prefers a modifier that fills a preview cap, falling back to the first held key.
+    static func preferredPreviewKeyCode(in pressedKeyCodes: Set<UInt16>) -> UInt16? {
+        let ordered = pressedKeyCodes.sorted()
+        return ordered.first { pressedCapIndex(for: $0) != nil } ?? ordered.first
+    }
+
+    /// Keeps the tracked modifier codes matching the current flags and holds the shown key
+    /// while it stays held, so a combination key press cannot rename a left modifier.
+    static func reconciledShortcutPreview(
+        pressedKeyCodes: Set<UInt16>,
+        previewKeyCode: UInt16?,
+        flags: NSEvent.ModifierFlags
+    ) -> (pressedKeyCodes: Set<UInt16>, previewKeyCode: UInt16?) {
+        let pressed = HotkeyConfig.reconciledModifierKeyCodes(pressedKeyCodes, flags: flags)
+        if let previewKeyCode, pressed.contains(previewKeyCode) {
+            return (pressed, previewKeyCode)
+        }
+        return (pressed, preferredPreviewKeyCode(in: pressed))
+    }
 
     static func pressedCapIndex(for keyCode: UInt16?) -> Int? {
         guard let keyCode,
