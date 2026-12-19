@@ -109,7 +109,7 @@ struct TargetApplicationFilterMenu: View {
     private var quietMenu: some View {
         MuesliMenuTrigger(itemID: "target-app-filter-quiet", title: "Destination application filter",
                           sections: sections, keepsSectionTitles: true, help: helpText, variant: .list) {
-            HStack(spacing: rem(6)) {
+            HStack(spacing: MuesliTheme.spacing6) {
                 if let selection {
                     TargetApplicationIconView(
                         appName: selection.name,
@@ -117,18 +117,18 @@ struct TargetApplicationFilterMenu: View {
                         size: rem(16)
                     )
                     Text(selection.name)
-                        .font(MuesliTheme.font(size: 11, weight: .medium))
+                        .font(MuesliTheme.metadata())
                         .lineLimit(1)
                 } else {
                     MuesliTheme.menuLabelSymbol("square.grid.2x2")
-                        .font(.system(size: rem(11)))
+                        .font(MuesliTheme.symbolFont(size: TargetApplicationIconMetrics.filterSymbolSize))
                     Text("Apps")
-                        .font(MuesliTheme.font(size: 11, weight: .medium))
+                        .font(MuesliTheme.metadata())
                 }
             }
             .foregroundStyle(selection == nil ? MuesliTheme.textTertiary : MuesliTheme.accentText)
-            .padding(.horizontal, rem(8))
-            .padding(.vertical, rem(4))
+            .padding(.horizontal, MuesliTheme.spacing8)
+            .padding(.vertical, MuesliTheme.spacing4)
             .background(selection == nil ? Color.clear : MuesliTheme.accent.opacity(MuesliTheme.opacitySubtle))
             .clipShape(Capsule())
             .fixedSize()
@@ -137,4 +137,11 @@ struct TargetApplicationFilterMenu: View {
         .accessibilityLabel("Destination application filter")
         .accessibilityValue(selection?.name ?? "All apps")
     }
+}
+
+// MARK: - TARGET APPLICATION ICON VIEW METRICS
+/// Local metrics for the destination application filter. The theme applies the window zoom when
+/// it reads a length.
+private enum TargetApplicationIconMetrics {
+    static var filterSymbolSize: CGFloat { rem(11) }
 }
