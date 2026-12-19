@@ -21,7 +21,9 @@ DS="$APP/design-system"
 PKT="specs/system/010-app-fork-improvements/115-design-review-wave/011-component-library-and-search-highlight"
 SCRATCH="$PKT/scratch"
 CODE_PATHS=("$SRC" "$CORE" "$TESTS" "$APP/muesli-native/Package.swift" "scripts/fork.sh" "$APP/design-system" "$APP/feature-catalog" "$APP/manual-testing-playbook" "$APP/changelog" "$APP/ARCHITECTURE.md" "$APP/fork/features.tsv")
-BASE_SHA="bb70798c3de00e3d59e82845189a2fadf3da975f"
+BASE_SHA=""
+if [ -f "$SCRATCH/base-sha" ]; then BASE_SHA="$(tr -d '[:space:]' < "$SCRATCH/base-sha")"; fi
+[ -n "$BASE_SHA" ] || BASE_SHA="bb70798c3de00e3d59e82845189a2fadf3da975f"
 MIN_TESTS=3182
 TRAILER="Spec: system/010-app-fork-improvements/115-design-review-wave/011-component-library-and-search-highlight"
 CHECK_SET="specs/system/010-app-fork-improvements/112-merged-meetings-browser/scripts/check_set.py"
@@ -124,7 +126,7 @@ grep -qx 'SearchExcerptHighlightTests' <<< "$filters" && leg_tests=0
 [ -s "$TESTS/muesli-search-highlight-tests.swift" ] || leg_tests=0
 [ -e "$TESTS/search-excerpt-highlight-tests.swift" ] && leg_tests=0
 if [ -s "$TESTS/muesli-search-highlight-tests.swift" ]; then
-  for term in 'MuesliSearchHighlight' 'textPrimary' 'searchHighlight' '1 match' 'matches'; do
+  for term in 'MuesliSearchHighlight' '@Suite("Muesli search highlight")' 'struct MuesliSearchHighlightTests' 'textPrimary' 'searchHighlight' '1 match' 'matches'; do
     grep -Fq "$term" "$TESTS/muesli-search-highlight-tests.swift" || leg_tests=0
   done
 fi
@@ -343,7 +345,147 @@ check_out="$(python3 "$CHECK_SET" "$APP/assets/screenshots" 2>&1 || true)"
 echo "$check_out" | tee "$SCRATCH/check-set.log" | grep -q '^RESULT: PASS$' || leg_render=0
 report "$leg_render" "render log is bound with no issues, the board surface galleries are indexed, the four side-by-side rows are recorded and the set passes check_set.py with plain python3"
 
-# 9. Manual and VoiceOver rows: the only allowed FAILs.
+# 9. Board ledger: 011's four approved board rows are complete, set equal to the four
+# approved audit-components boards, and match source and render hashes, viewport, code SHA and decision.
+leg_ledger=1
+LEDGER="specs/system/010-app-fork-improvements/115-design-review-wave/board-ledger.json"
+[ -s "$LEDGER" ] || leg_ledger=0
+if [ -s "$LEDGER" ]; then
+  python3 - "$LEDGER" "$HEAD_SHA" "${CODE_PATHS[@]}" <<'PY' || leg_ledger=0
+import hashlib
+import json
+import os
+import re
+import subprocess
+import sys
+
+ledger_path = sys.argv[1]
+head = sys.argv[2]
+code_paths = sys.argv[3:]
+child = "011-component-library-and-search-highlight"
+expected_boards = {
+    "Recording": "builds/audit-components/project/Recording.dc.html",
+    "Capture": "builds/audit-components/project/Capture.dc.html",
+    "Buttons": "builds/audit-components/project/Buttons.dc.html",
+    "Validation": "builds/audit-components/project/Validation.dc.html",
+}
+expected_ids = {f"REQ-B{i:02d}" for i in range(1, 5)}
+expected_ids |= {f"REQ-H{i:02d}" for i in range(1, 8)}
+expected_ids |= {f"REQ-M{i:02d}" for i in range(1, 30)}
+expected_ids |= {f"REQ-L{i:02d}" for i in range(1, 32)}
+
+def fail():
+    sys.exit(1)
+
+try:
+    with open(ledger_path, encoding="utf-8") as handle:
+        data = json.load(handle)
+except Exception:
+    fail()
+boards = data.get("boards") if isinstance(data, dict) else None
+if not isinstance(boards, list):
+    fail()
+rows = [row for row in boards if isinstance(row, dict) and row.get("child") == child]
+if len(rows) != 4:
+    fail()
+by_board = {}
+for row in rows:
+    name = row.get("board")
+    if name not in expected_boards or name in by_board:
+        fail()
+    by_board[name] = row
+if set(by_board) != set(expected_boards):
+    fail()
+
+def sha256(path):
+    digest = hashlib.sha256()
+    with open(path, "rb") as handle:
+        for chunk in iter(lambda: handle.read(1 << 16), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+def find_source(source_id):
+    current = os.getcwd()
+    for _ in range(10):
+        candidate = os.path.join(current, source_id)
+        if os.path.isfile(candidate):
+            return candidate
+        parent = os.path.dirname(current)
+        if parent == current:
+            break
+        current = parent
+    candidate = os.path.join(os.path.expanduser("~"), "muesli-recovery", source_id)
+    return candidate if os.path.isfile(candidate) else None
+
+def commit_bound(sha):
+    if not isinstance(sha, str) or not re.fullmatch(r"[0-9a-f]{40}", sha):
+        return False
+    if subprocess.run(["git", "cat-file", "-e", sha + "^{commit}"], capture_output=True).returncode != 0:
+        return False
+    if sha == head:
+        return True
+    if subprocess.run(["git", "merge-base", "--is-ancestor", sha, head], capture_output=True).returncode != 0:
+        return False
+    return subprocess.run(["git", "diff", "--quiet", sha, head, "--"] + code_paths, capture_output=True).returncode == 0
+
+def viewport_ok(value):
+    if isinstance(value, dict):
+        return value.get("width") == 1200 and value.get("height") == 900
+    if isinstance(value, str):
+        numbers = re.findall(r"\d+", value)
+        return len(numbers) >= 2 and numbers[0] == "1200" and numbers[1] == "900"
+    return False
+
+seen_ids = set()
+for name, expected_source in expected_boards.items():
+    row = by_board[name]
+    for field in ("region", "fixture", "state", "route", "owner", "test"):
+        value = row.get(field)
+        if not isinstance(value, str) or not value.strip():
+            fail()
+    source_id = row.get("source_id")
+    if source_id != expected_source:
+        fail()
+    if not re.fullmatch(r"[0-9a-f]{64}", row.get("source_hash") or ""):
+        fail()
+    source_path = find_source(source_id)
+    if source_path is None or sha256(source_path) != row["source_hash"]:
+        fail()
+    if not viewport_ok(row.get("viewport")):
+        fail()
+    render_path = row.get("render_path")
+    if not isinstance(render_path, str) or not render_path.startswith("app/assets/screenshots/components/dark/") or not render_path.endswith(".png"):
+        fail()
+    if not os.path.isfile(render_path):
+        fail()
+    with open(render_path, "rb") as handle:
+        if handle.read(8) != b"\x89PNG\r\n\x1a\n":
+            fail()
+    if not re.fullmatch(r"[0-9a-f]{64}", row.get("render_hash") or "") or sha256(render_path) != row["render_hash"]:
+        fail()
+    if not commit_bound(row.get("code_sha") or ""):
+        fail()
+    decision = row.get("side_by_side")
+    if not isinstance(decision, str) or not decision.strip().lower().startswith("pass"):
+        fail()
+    fixes = row.get("fixes")
+    if isinstance(fixes, str):
+        fixes_text = fixes
+    elif isinstance(fixes, list) and all(isinstance(item, str) for item in fixes):
+        fixes_text = "\n".join(fixes)
+    else:
+        fail()
+    if not fixes_text.strip():
+        fail()
+    seen_ids.update(re.findall(r"REQ-(?:B|H|M|L)\d{2}", fixes_text))
+if not expected_ids <= seen_ids:
+    fail()
+sys.exit(0)
+PY
+fi
+report "$leg_ledger" "the board ledger holds 011's four complete rows for Recording, Capture, Buttons and Validation with source and render hashes, 1200x900 viewport, bound code SHA, Pass side-by-side decisions and all 67 findings mapped"
+
+# 10. Manual and VoiceOver rows: the only allowed FAILs.
 manual_file="$SCRATCH/manual.md"
 if [ -f "$manual_file" ]; then
   while IFS= read -r line; do
