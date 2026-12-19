@@ -56,5 +56,7 @@ baseline: skip land-s075 because it landed and gated before the contract was pin
 baseline: skip land-110 because it landed and gated before the contract was pinned, and its verify passed at the integration head (operator approved 2026-12-19)
 baseline: skip land-l077 because it landed and gated before the contract was pinned, and its verify passed at the integration head (operator approved 2026-12-19)
 baseline: skip land-r086 because it landed and gated before the contract was pinned, and its verify passed at the integration head (operator approved 2026-12-19)
+baseline: skip land-111 because it landed before its start row, so the baseline verify ran after the landing; its after111 gate passed at 37a6ec9e (operator approved 2026-12-19)
+baseline: skip land-c061 because it landed and its afterc061 gate ran before land-111 made it ready, so its baseline verify runs after the landing (operator approved 2026-12-19)
 
 The final-head verify runs the recursive validator over the whole track, so record it with LOOP_VERIFY_TIMEOUT_MS=600000.
