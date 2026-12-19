@@ -86,6 +86,7 @@ One line per thing that had to be true. A line is ticked only when the command o
 - [x] CHK-081 [P0] Mistral review of code style: sk-code structure, naming, testability and duplication. Met: `scratch/mistral-review.md`.
 - [x] CHK-082 [P0] Mistral review of comments: durable why only, accurate and no packet, task, requirement or acceptance ids. Met: `scratch/mistral-review.md`.
 - [x] CHK-083 [P0] Every Mistral review finding is fixed and the affected checks, build, gates and done-check pass again. Met: `scratch/mistral-review.md` and final logs.
+- [x] CHK-084 [P0] Every P0 and P1 finding in the review round is fixed: the three page panels use `MuesliActionPanelOverlay`, the four empty pages share the full-width `MuesliPaneHeader`, the unwired page logic is deleted and its tests assert the shipped decision paths. Met: both gates print 3278 tests in 300 suites passed, refreshed renders, `scratch/check-set.log` and `scratch/done-check.log`.
 
 ## Operator rows
 

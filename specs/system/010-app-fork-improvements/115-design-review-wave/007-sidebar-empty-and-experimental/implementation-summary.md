@@ -44,7 +44,7 @@ _memory:
 <!-- ANCHOR:metadata -->
 ## Status
 
-Done: closed on 2026-12-19 in the design lane at code head e4fb98c24172b2e83839109b5ab93ddd57c7009c, with the wave parent floor met at 3277 tests. Manual checks in the running app and VoiceOver checks are deferred to the operator in `scratch/manual.md`. The six approved boards, 23 findings and three cross-cutting component variants are built and proven.
+Done: closed on 2026-12-19 in the design lane at code head cebd9d757c727fe7f2c62fb110eb3e91c826583c with the review fix round landed, with the wave parent floor met at 3278 tests. Manual checks in the running app and VoiceOver checks are deferred to the operator in `scratch/manual.md`. The six approved boards, 23 findings and three cross-cutting component variants are built and proven.
 
 <!-- /ANCHOR:metadata -->
 
@@ -91,12 +91,19 @@ Done: closed on 2026-12-19 in the design lane at code head e4fb98c24172b2e838391
 - `app/muesli-native/sources/muesli-native-app/meetings-list-layout.swift:375` lets Time Turner and Vidshots keep the bottom action bar without the chat composer. `app/muesli-native/sources/muesli-native-app/dashboard-root-view.swift:640` opens the chat window for their Ask and sends Actions to the page panel. `dashboard-root-view.swift:658` hides the Dictations formatting tip while the list is empty.
 - No search highlight call site is added. The diff from the foundation contains no added `highlighted`, `highlightTerms`, `snippetText`, `subtitleHighlights`, `searchMatch` or `MuesliMatchCount` line. Search stays with 004, 008, 009, 010 and 011.
 
+### Review fix round
+
+- Panels: Vidshots, Time Turner and the pristine Meetings library present their Command-K panels through `MuesliActionPanelOverlay` with `onQueryChanged` and `onDismiss` instead of private ZStack and `MuesliActionPanel` copies (`activity-feed-view.swift:745`, `time-turner-page.swift:372`, `meetings-view.swift:2833`). The Vidshots copy for the list state now carries Start Vidshot (`activity-feed-view.swift:509`) so the shipped panel names the valid capture command.
+- Header: `MuesliPaneHeader` extends to the full-width page header with the leading icon slot, `fixedHeight`, `horizontalInset`, `showsBottomHairline`, `combinesAccessibility` and `trailing` (`design-system/molecules/muesli-pane-header.swift:28`) plus `MuesliPaneHeaderMetrics.pageHeight` 55 and `pageInset` 24 (`:17`). Dictations (`dictations-view.swift:188`), People (`people-view.swift:299`), Vidshots (`activity-feed-view.swift:594`) and pristine Time Turner (`time-turner-page.swift:137`) consume it. The Time Turner status chip uses the shared `MuesliBadge` and the shared header supplies the `paneTitle` role.
+- Dead logic: removed `SidebarUpdateRowLogic.BadgeSize`, `badgeSize` and `fitsIndicator` (`sidebar-order.swift:172`), `TimeTurnerPageLogic.HeaderLayout`, `headerLayout` and the unused `headerHeight` with `singleRowMinimumWidth` wired into the ViewThatFits row (`time-turner-page.swift:45,248`), `VidshotsPageLogic.presentationAfterPickerDismissal` and `actionPanelCommands` (`activity-feed-view.swift:442`), `PeopleEmptyStateLogic.Route`, `routes` and `hidesScopeAndSort` (`people-view.swift:13`) and `DictionarySuggestionCopy.accessibilityLabel(isOn:)`, `DictionaryEmptyCopy.focusRingWidth` and `actionShortcuts` (`dictionary-view.swift:23,34`). `DesignReviewExperimentalTests` asserts the decision paths the views run, including `sharedPanelsAndPageHeaders` (`design-review-experimental-tests.swift:575`).
+- Docs and anchors: `app/design-system/components/pane-header/README.md` and `app/design-system/DESIGN.md` describe the page header form and shared overlay ownership, `components.json` records the trailing slot and the HTML catalogue entry matches. The feature catalog anchors and the generated metadata are refreshed.
+
 ### Tests, docs, renders and ledger
 
-- `app/muesli-native/tests/muesli-tests/design-review-experimental-tests.swift` holds `DesignReviewExperimentalTests` with the 37 named tests at `scripts/fork.sh` `TEST_FILTERS`.
+- `app/muesli-native/tests/muesli-tests/design-review-experimental-tests.swift` holds `DesignReviewExperimentalTests` with the 38 named tests at `scripts/fork.sh` `TEST_FILTERS`.
 - Feature catalog entries for sidebar, sidebar overlay, updates, Time Turner, Vidspot gallery, Dictations history, Dictionary suggestions, People, Meetings screen and folder browser are updated with anchors at violations 0. The manual testing playbook adds the design wave checks with scenarios at violations 0. `app/changelog/v0.1.1.0.md` and `app/ARCHITECTURE.md` name the changes. Convention violations are 0 and README images pass.
-- Renders are redrawn with the repo harness: 187 screen states and 86 component galleries, including the new `01z-meetings-compact-rail-740.png` and `update-badge.png`. Indexes and contact sheets are regenerated and `check_set.py` prints `RESULT: PASS`.
-- `specs/system/010-app-fork-improvements/115-design-review-wave/board-ledger.json` gains the six 007 rows for History, Vidshots, Library, People, Dictation and Rail with source and render SHA-256 hashes, exact viewports, bound code SHA, Pass side-by-side decisions and fixes covering REQ-001 to REQ-029 while preserving the four 011 rows.
+- Renders are redrawn with the repo harness: 187 screen states and 86 component galleries, including the new `01z-meetings-compact-rail-740.png` and `update-badge.png`. The review round re-took the changed states `24-time-turner.png`, `25-vidshots.png`, `03-meetings-empty.png`, `13-people-empty.png`, `16-dictations-empty.png` and the `pane-header.png` gallery. Indexes and contact sheets are regenerated with Head cebd9d757c727fe7f2c62fb110eb3e91c826583c and `check_set.py` prints `RESULT: PASS`.
+- `specs/system/010-app-fork-improvements/115-design-review-wave/board-ledger.json` gains the six 007 rows for History, Vidshots, Library, People, Dictation and Rail with source and render SHA-256 hashes, exact viewports, bound code SHA, Pass side-by-side decisions and fixes covering REQ-001 to REQ-029 while preserving the four 011 rows. The review round rebinds the six rows to code SHA cebd9d757c727fe7f2c62fb110eb3e91c826583c and the re-taken render hashes.
 
 <!-- /ANCHOR:what-built -->
 
@@ -105,10 +112,10 @@ Done: closed on 2026-12-19 in the design lane at code head e4fb98c24172b2e838391
 <!-- ANCHOR:verification -->
 ## Verification
 
-- Build: `scratch/build.log` starts with `head=e4fb98c24172b2e83839109b5ab93ddd57c7009c`, prints the fork `ok` line and ends `build exit=0`.
-- Gate 1: `scratch/gate1.log` head `e4fb98c24172b2e83839109b5ab93ddd57c7009c`, `Test run with 3277 tests in 300 suites passed`, zero failures, `gate exit=0 seconds=245`.
-- Gate 2: `scratch/gate2.log` head `e4fb98c24172b2e83839109b5ab93ddd57c7009c`, `Test run with 3277 tests in 300 suites passed`, zero failures, `gate exit=0 seconds=172`.
-- Render: `scratch/render.log` binds the code head, prints `SCREENSHOT-RENDER wrote 273 pictures` and `render exit=0` with no recorded issue. `scratch/check-set.log` prints `RESULT: PASS` with plain python3. `scratch/side-by-side.md` records the six board comparisons.
+- Build: `scratch/build.log` starts with `head=cebd9d757c727fe7f2c62fb110eb3e91c826583c`, prints the fork `ok` line and ends `build exit=0`.
+- Gate 1: `scratch/gate1.log` head `cebd9d757c727fe7f2c62fb110eb3e91c826583c`, `Test run with 3278 tests in 300 suites passed`, zero failures, `gate exit=0 seconds=296`.
+- Gate 2: `scratch/gate2.log` head `cebd9d757c727fe7f2c62fb110eb3e91c826583c`, `Test run with 3278 tests in 300 suites passed`, zero failures, `gate exit=0 seconds=104`.
+- Render: `scratch/render.log` binds the code head, prints `SCREENSHOT-RENDER wrote 6 pictures` for the re-taken `24-time-turner`, `25-vidshots`, `03-meetings-empty`, `13-people-empty`, `16-dictations-empty` and the `pane-header` gallery, and `render exit=0` with no recorded issue. `scratch/check-set.log` prints `RESULT: PASS` with plain python3 over 273 pictures, no blank and no missing link. `scratch/side-by-side.md` records the six board comparisons.
 - `scripts/done-check.sh` automated legs pass, with only the Manual and VoiceOver rows in `scratch/manual.md` open for the operator.
 - Validator: `validate.sh` on this packet with `--strict --no-recursive` prints one `RESULT: PASSED` with Errors 0 and Warnings 0.
 - Mistral review: `scratch/mistral-review.md` records the component architecture, code style and comment reviews with zero open findings after the fixes.
@@ -142,7 +149,7 @@ The seven rows in `scratch/manual.md` need the installed Skilled Transcriber bui
 <!-- ANCHOR:how-delivered -->
 ## How It Was Delivered
 
-The shared variants, sidebar work, Time Turner, Vidshots, empty states, compact rail, tests, design-system docs and the test catalog landed in commits 6d00114ef52c28eeeb8c6af236a17f88e40e363b and e4fb98c24172b2e83839109b5ab93ddd57c7009c on branch bd-007 from the 011 foundation commit c15b6179ad05baff023bf8b5a7064246c2f98e87. The renders, indexes and contact sheets landed in commits 537f7ee8bb863f698e340c04e9f72f2373d46d12 and 7edf1839fc8c49862628645eda52c1ab594ddec6. The packet records, board ledger rows and verification logs landed in the closing records commit. Every commit carries the packet Spec trailer and a body. The build ran in the bd-007 cache, the two gate runs ran in the recovery app cache, and the full render and the selective re-render ran in the recovery app cache.
+The shared variants, sidebar work, Time Turner, Vidshots, empty states, compact rail, tests, design-system docs and the test catalog landed in commits 6d00114ef52c28eeeb8c6af236a17f88e40e363b and e4fb98c24172b2e83839109b5ab93ddd57c7009c on branch bd-007 from the 011 foundation commit c15b6179ad05baff023bf8b5a7064246c2f98e87. The renders, indexes and contact sheets landed in commits 537f7ee8bb863f698e340c04e9f72f2373d46d12 and 7edf1839fc8c49862628645eda52c1ab594ddec6. The packet records, board ledger rows and verification logs landed in the closing records commit. The review fix round landed in code commit cebd9d757c727fe7f2c62fb110eb3e91c826583c with its refreshed renders, ledger bindings, logs and records in the review records commit. Every commit carries the packet Spec trailer and a body. The build ran in the bd-007 cache, the two gate runs ran in the recovery app cache, and the renders ran in the bd-007 render cache.
 
 <!-- /ANCHOR:how-delivered -->
 
@@ -155,6 +162,8 @@ The shared variants, sidebar work, Time Turner, Vidshots, empty states, compact 
 - Time Turner shows the pristine 564 point setup card only while capture is off and the history store has no saved moments. Any saved history keeps browsing, and permissions recheck on return without enabling capture.
 - Vidshots uses the shared `MuesliNotice` blocker presentation for recording off, missing permissions and a busy microphone, with distinct copy and remedies, and keeps Start Vidshot in the central position once ready.
 - Empty Meetings, People, Dictations and Dictionary reuse `MuesliEmptyState` and `MuesliKeyCap` prompt size. The compact Meetings rail resolves to one title-first List level beside the 243 point preview, hides the preview before squeezing titles and honors an explicit Columns pick with horizontal navigation.
+- `MuesliPaneHeader` owns both the detail pane header and the full-width 55 point page header with its leading icon, bottom hairline and trailing chip or control slot. The empty Dictations, People, Vidshots and pristine Time Turner pages consume it, and the Time Turner chip uses `MuesliBadge`.
+- Vidshots, Time Turner and the pristine Meetings library present their Command-K panels through `MuesliActionPanelOverlay` with its dismiss and query hooks. The page tests assert the shipped view paths rather than parallel width or command math.
 - No search highlight call site is added. The existing 004, 008, 009, 010 and 011 call sites stay untouched.
 
 <!-- /ANCHOR:decisions -->
