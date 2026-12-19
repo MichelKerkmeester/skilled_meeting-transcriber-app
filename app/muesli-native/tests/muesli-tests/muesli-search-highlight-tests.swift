@@ -208,11 +208,11 @@ struct MuesliSearchHighlightTests {
         #expect(table.contains("restingText"))
         #expect(table.contains("MuesliSearchHighlight"))
         let sources = repo.appendingPathComponent("muesli-native/sources/muesli-native-app")
-        let enumerator = FileManager.default.enumerator(at: sources, includingPropertiesForKeys: nil)
+        let paths = try FileManager.default.subpathsOfDirectory(atPath: sources.path).filter { $0.hasSuffix(".swift") }.sorted()
         var sharedCallSites = 0
-        while let file = enumerator?.nextObject() as? URL, file.pathExtension == "swift" {
-            let text = try String(contentsOf: file, encoding: .utf8)
-            #expect(!text.contains("SearchExcerptHighlight"), "\(file.lastPathComponent) keeps a private excerpt highlight")
+        for path in paths {
+            let text = try String(contentsOf: sources.appendingPathComponent(path), encoding: .utf8)
+            #expect(!text.contains("SearchExcerptHighlight"), "\(path) keeps a private excerpt highlight")
             if text.contains("MuesliSearchHighlightLogic") { sharedCallSites += 1 }
         }
         #expect(sharedCallSites >= 4)
