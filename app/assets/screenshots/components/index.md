@@ -11,7 +11,7 @@ version: 1.2.0.0
 
 # Component reference
 
-Head: 5acb35a8b7242431fcb71029dcabd0a646707758
+Head: d7198b485286a459adb1d52f193eed1c9e6e07b1
 tree: the working tree at that commit, drawn in the test host with the fixture harness
 app: Skilled Transcriber 0.1.1.0 (the fork), drawn at 100 percent zoom, 1x pixels
 pictures: 91 component galleries, grouped by tier and stored under `dark/`
