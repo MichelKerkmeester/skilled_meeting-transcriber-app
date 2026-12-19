@@ -62,7 +62,7 @@
       "model": [],
       "readme": "README.md#button",
       "html": "muesli-design-system.html#button",
-      "page": "components/button.md",
+      "page": "components/button/README.md",
       "gallery": "buttons"
     },
     {
@@ -88,7 +88,7 @@
       "model": [],
       "readme": "README.md#floating-glass-button",
       "html": "muesli-design-system.html#floating-glass",
-      "page": "components/floating-glass-button.md",
+      "page": "components/floating-glass-button/README.md",
       "gallery": "floating-glass-button"
     },
     {
@@ -104,7 +104,7 @@
       "model": [],
       "readme": "README.md#text-button",
       "html": "muesli-design-system.html#text-button",
-      "page": "components/text-button.md",
+      "page": "components/text-button/README.md",
       "gallery": "text-button"
     },
     {
@@ -133,14 +133,14 @@
       "model": [],
       "readme": "README.md#badge",
       "html": "muesli-design-system.html#badge",
-      "page": "components/badge.md",
+      "page": "components/badge/README.md",
       "gallery": "badge"
     },
     {
       "name": "Icon",
       "tier": 1,
       "swiftType": "MuesliIcon",
-      "file": "muesli-icon.swift",
+      "file": "design-system/atoms/muesli-icon.swift",
       "axes": [
         {
           "property": "weight",
@@ -179,14 +179,14 @@
       "model": [],
       "readme": "README.md#icon",
       "html": "muesli-design-system.html#icon",
-      "page": "components/icon.md",
-      "gallery": "phosphor-icons"
+      "page": "components/icon/README.md",
+      "gallery": "icon"
     },
     {
       "name": "Stored icon",
       "tier": 1,
       "swiftType": "MuesliStoredIcon",
-      "file": "muesli-icon.swift",
+      "file": "design-system/atoms/muesli-icon.swift",
       "axes": [],
       "slots": [
         "glyph"
@@ -195,8 +195,8 @@
       "model": [],
       "readme": "README.md#stored-icon",
       "html": "muesli-design-system.html#stored-icon",
-      "page": "components/stored-icon.md",
-      "gallery": "phosphor-icons"
+      "page": "components/stored-icon/README.md",
+      "gallery": "stored-icon"
     },
     {
       "name": "Key cap",
@@ -211,7 +211,7 @@
       "model": [],
       "readme": "README.md#key-cap",
       "html": "muesli-design-system.html#key-cap",
-      "page": "components/key-cap.md",
+      "page": "components/key-cap/README.md",
       "gallery": "key-cap"
     },
     {
@@ -227,7 +227,7 @@
       "model": [],
       "readme": "README.md#shortcut-hint",
       "html": "muesli-design-system.html#shortcut-hint",
-      "page": "components/shortcut-hint.md",
+      "page": "components/shortcut-hint/README.md",
       "gallery": "shortcut-hint"
     },
     {
@@ -241,8 +241,8 @@
       "model": [],
       "readme": "README.md#selection-plate",
       "html": "muesli-design-system.html#selection-plate",
-      "page": "components/selection-plate.md",
-      "gallery": "meeting-row"
+      "page": "components/selection-plate/README.md",
+      "gallery": "selection-plate"
     },
     {
       "name": "List row",
@@ -284,8 +284,8 @@
       "model": [],
       "readme": "README.md#list-row",
       "html": "muesli-design-system.html#list-row",
-      "page": "components/list-row.md",
-      "gallery": "meeting-row"
+      "page": "components/list-row/README.md",
+      "gallery": "list-row"
     },
     {
       "name": "Avatar",
@@ -300,7 +300,7 @@
       "model": [],
       "readme": "README.md#avatar",
       "html": "muesli-design-system.html#avatar",
-      "page": "components/avatar.md",
+      "page": "components/avatar/README.md",
       "gallery": "avatar"
     },
     {
@@ -318,7 +318,7 @@
       "model": [],
       "readme": "README.md#list-section-header",
       "html": "muesli-design-system.html#list-section-header",
-      "page": "components/section-header.md",
+      "page": "components/section-header/README.md",
       "gallery": "section-header"
     },
     {
@@ -335,7 +335,7 @@
       "model": [],
       "readme": "README.md#scope-chip",
       "html": "muesli-design-system.html#scope-chip",
-      "page": "components/scope-chip.md",
+      "page": "components/scope-chip/README.md",
       "gallery": "scope-chip"
     },
     {
@@ -360,14 +360,14 @@
       "model": [],
       "readme": "README.md#action-bar",
       "html": "muesli-design-system.html#action-bar",
-      "page": "components/action-bar.md",
+      "page": "components/action-bar/README.md",
       "gallery": "action-bar"
     },
     {
       "name": "Form section header",
       "tier": 1,
       "swiftType": "MuesliFormSectionHeader",
-      "file": "muesli-form-parts.swift",
+      "file": "design-system/molecules/muesli-form-parts.swift",
       "axes": [],
       "slots": [
         "title",
@@ -380,14 +380,14 @@
       "model": [],
       "readme": "README.md#form-section-header",
       "html": "muesli-design-system.html#form-section-header",
-      "page": "components/form-section-header.md",
-      "gallery": "form-parts"
+      "page": "components/form-section-header/README.md",
+      "gallery": "form-section-header"
     },
     {
       "name": "Callout",
       "tier": 1,
       "swiftType": "MuesliCallout",
-      "file": "muesli-form-parts.swift",
+      "file": "design-system/molecules/muesli-form-parts.swift",
       "axes": [
         {
           "property": "tone",
@@ -406,14 +406,14 @@
       "model": [],
       "readme": "README.md#callout",
       "html": "muesli-design-system.html#callout",
-      "page": "components/callout.md",
-      "gallery": "form-parts"
+      "page": "components/callout/README.md",
+      "gallery": "callout"
     },
     {
       "name": "Tag group",
       "tier": 1,
       "swiftType": "MuesliTagGroup",
-      "file": "muesli-form-parts.swift",
+      "file": "design-system/molecules/muesli-form-parts.swift",
       "axes": [
         {
           "property": "style",
@@ -445,14 +445,14 @@
       ],
       "readme": "README.md#tag-group",
       "html": "muesli-design-system.html#tag-group",
-      "page": "components/tag-group.md",
-      "gallery": "form-parts"
+      "page": "components/tag-group/README.md",
+      "gallery": "tag-group"
     },
     {
       "name": "Popover title",
       "tier": 1,
       "swiftType": "MuesliPopoverTitle",
-      "file": "muesli-form-parts.swift",
+      "file": "design-system/molecules/muesli-form-parts.swift",
       "axes": [],
       "slots": [
         "title",
@@ -462,14 +462,14 @@
       "model": [],
       "readme": "README.md#popover-title",
       "html": "muesli-design-system.html#popover-title",
-      "page": "components/popover-title.md",
-      "gallery": "form-parts"
+      "page": "components/popover-title/README.md",
+      "gallery": "popover-title"
     },
     {
       "name": "Segmented control",
       "tier": 1,
       "swiftType": "MuesliSegmentedControl",
-      "file": "muesli-segmented-control.swift",
+      "file": "design-system/molecules/muesli-segmented-control.swift",
       "axes": [
         {
           "property": "style",
@@ -515,14 +515,14 @@
       ],
       "readme": "README.md#segmented-control",
       "html": "muesli-design-system.html#segmented-control",
-      "page": "components/segmented-control.md",
+      "page": "components/segmented-control/README.md",
       "gallery": "segmented-switch"
     },
     {
       "name": "Underline tabs",
       "tier": 1,
       "swiftType": "MuesliUnderlineTabs",
-      "file": "muesli-underline-tabs.swift",
+      "file": "design-system/molecules/muesli-underline-tabs.swift",
       "axes": [],
       "slots": [
         "tabs",
@@ -536,14 +536,14 @@
       ],
       "readme": "README.md#underline-tabs",
       "html": "muesli-design-system.html#underline-tabs",
-      "page": "components/underline-tabs.md",
+      "page": "components/underline-tabs/README.md",
       "gallery": "underline-tabs"
     },
     {
       "name": "Toolbar tabs",
       "tier": 2,
       "swiftType": "MuesliToolbarTabs",
-      "file": "muesli-toolbar-tabs.swift",
+      "file": "design-system/molecules/muesli-toolbar-tabs.swift",
       "axes": [
         {
           "property": "badge",
@@ -571,14 +571,14 @@
       ],
       "readme": "README.md#toolbar-tabs",
       "html": "muesli-design-system.html#toolbar-tabs",
-      "page": "components/toolbar-tabs.md",
+      "page": "components/toolbar-tabs/README.md",
       "gallery": "toolbar-tabs"
     },
     {
       "name": "Stepped slider",
       "tier": 1,
       "swiftType": "MuesliSteppedSlider",
-      "file": "muesli-stepped-slider.swift",
+      "file": "design-system/molecules/muesli-stepped-slider.swift",
       "axes": [],
       "slots": [
         "label",
@@ -598,7 +598,7 @@
       ],
       "readme": "README.md#stepped-slider",
       "html": "muesli-design-system.html#stepped-slider",
-      "page": "components/stepped-slider.md",
+      "page": "components/stepped-slider/README.md",
       "gallery": "stepped-slider"
     },
     {
@@ -618,7 +618,7 @@
       ],
       "readme": "README.md#search-field",
       "html": "muesli-design-system.html#search-field",
-      "page": "components/search-field.md",
+      "page": "components/search-field/README.md",
       "gallery": "search-field"
     },
     {
@@ -636,7 +636,7 @@
       "model": [],
       "readme": "README.md#search-bar",
       "html": "muesli-design-system.html#search-bar",
-      "page": "components/search-bar.md",
+      "page": "components/search-bar/README.md",
       "gallery": "search-bar"
     },
     {
@@ -655,7 +655,7 @@
       "model": [],
       "readme": "README.md#empty-state",
       "html": "muesli-design-system.html#empty-state",
-      "page": "components/empty-state.md",
+      "page": "components/empty-state/README.md",
       "gallery": "empty-state"
     },
     {
@@ -682,7 +682,7 @@
       "model": [],
       "readme": "README.md#switch",
       "html": "muesli-design-system.html#switch",
-      "page": "components/switch.md",
+      "page": "components/switch/README.md",
       "gallery": "switch"
     },
     {
@@ -700,7 +700,7 @@
       "model": [],
       "readme": "README.md#setting-control",
       "html": "muesli-design-system.html#setting-control",
-      "page": "components/setting-control.md",
+      "page": "components/setting-control/README.md",
       "gallery": "setting-control"
     },
     {
@@ -814,14 +814,14 @@
       ],
       "readme": "README.md#component-pages",
       "html": "muesli-design-system.html#action-panel",
-      "page": "components/action-panel.md",
+      "page": "components/action-panel/README.md",
       "gallery": "action-panel"
     },
     {
       "name": "Pull-down button",
       "tier": 2,
       "swiftType": "MuesliMenuButton",
-      "file": "muesli-item-context-menu.swift",
+      "file": "design-system/organisms/muesli-item-context-menu.swift",
       "axes": [
         {
           "property": "kind",
@@ -854,14 +854,14 @@
       ],
       "readme": "README.md#pull-down-button",
       "html": "muesli-design-system.html#pull-down-button",
-      "page": "components/pull-down-button.md",
-      "gallery": "form-parts"
+      "page": "components/pull-down-button/README.md",
+      "gallery": "pull-down-button"
     },
     {
       "name": "Menu trigger",
       "tier": 2,
       "swiftType": "MuesliMenuTrigger",
-      "file": "muesli-item-context-menu.swift",
+      "file": "design-system/organisms/muesli-item-context-menu.swift",
       "axes": [],
       "slots": [
         "label",
@@ -887,14 +887,14 @@
       ],
       "readme": "README.md#menu-trigger",
       "html": "muesli-design-system.html#menu-trigger",
-      "page": "components/menu-trigger.md",
-      "gallery": "form-parts"
+      "page": "components/menu-trigger/README.md",
+      "gallery": "menu-trigger"
     },
     {
       "name": "Context menu",
       "tier": 2,
       "swiftType": "MuesliItemContextMenuPresenter",
-      "file": "muesli-item-context-menu.swift",
+      "file": "design-system/organisms/muesli-item-context-menu.swift",
       "axes": [],
       "slots": [
         "region",
@@ -921,14 +921,14 @@
       ],
       "readme": "README.md#context-menu",
       "html": "muesli-design-system.html#context-menu",
-      "page": "components/context-menu.md",
-      "gallery": "action-panel"
+      "page": "components/context-menu/README.md",
+      "gallery": "context-menu"
     },
     {
       "name": "Editable table",
       "tier": 2,
       "swiftType": "MuesliEditableTable",
-      "file": "muesli-inline-table.swift",
+      "file": "design-system/organisms/muesli-editable-table.swift",
       "axes": [
         {
           "property": "cellState",
@@ -990,14 +990,14 @@
       "readme": "README.md#editable-table",
       "html": "muesli-design-system.html#editable-table",
       "note": "The Root view renders the shared header over a page's rows; each page still composes the cell and group parts.",
-      "page": "components/editable-table.md",
+      "page": "components/editable-table/README.md",
       "gallery": "inline-table-parts"
     },
     {
       "name": "Tile grid",
       "tier": 2,
       "swiftType": "MuesliTileGrid",
-      "file": "muesli-tile-grid.swift",
+      "file": "design-system/organisms/muesli-tile-grid.swift",
       "axes": [
         {
           "property": "state",
@@ -1025,14 +1025,14 @@
       ],
       "readme": "README.md#tile-grid",
       "html": "muesli-design-system.html#tile-grid",
-      "page": "components/tile-grid.md",
+      "page": "components/tile-grid/README.md",
       "gallery": "tile-grid"
     },
     {
       "name": "Slider",
       "tier": 1,
       "swiftType": "MuesliSlider",
-      "file": "muesli-slider.swift",
+      "file": "design-system/molecules/muesli-slider.swift",
       "axes": [],
       "slots": [
         "track",
@@ -1049,14 +1049,14 @@
       "model": [],
       "readme": "README.md#slider",
       "html": "muesli-design-system.html#slider",
-      "page": "components/slider.md",
-      "gallery": "folder-browser-parts"
+      "page": "components/slider/README.md",
+      "gallery": "slider"
     },
     {
       "name": "Sort chip",
       "tier": 1,
       "swiftType": "MuesliSortChip",
-      "file": "muesli-sort-chip.swift",
+      "file": "design-system/atoms/muesli-sort-chip.swift",
       "axes": [],
       "slots": [
         "icon",
@@ -1068,14 +1068,14 @@
       "model": [],
       "readme": "README.md#sort-chip",
       "html": "muesli-design-system.html#sort-chip",
-      "page": "components/sort-chip.md",
-      "gallery": "folder-browser-parts"
+      "page": "components/sort-chip/README.md",
+      "gallery": "sort-chip"
     },
     {
       "name": "Folder tile",
       "tier": 1,
       "swiftType": "FolderTile",
-      "file": "meetings-folder-browser.swift",
+      "file": "design-system/organisms/meetings-folder-browser.swift",
       "axes": [
         {
           "property": "tier",
@@ -1108,14 +1108,14 @@
       "model": [],
       "readme": "README.md#folder-tile",
       "html": "muesli-design-system.html#folder-tile",
-      "page": "components/folder-tile.md",
+      "page": "components/folder-tile/README.md",
       "gallery": "folder-tile"
     },
     {
       "name": "Columns browser",
       "tier": 2,
       "swiftType": "MuesliBrowserColumns",
-      "file": "meetings-folder-browser.swift",
+      "file": "design-system/organisms/meetings-folder-browser.swift",
       "axes": [
         {
           "property": "view",
@@ -1151,14 +1151,14 @@
       ],
       "readme": "README.md#columns-browser",
       "html": "muesli-design-system.html#columns-browser",
-      "page": "components/columns-browser.md",
-      "gallery": "folder-browser-parts"
+      "page": "components/columns-browser/README.md",
+      "gallery": "columns-browser"
     },
     {
       "name": "Path bar",
       "tier": 1,
       "swiftType": "MuesliPathBar",
-      "file": "meetings-folder-browser.swift",
+      "file": "design-system/organisms/meetings-folder-browser.swift",
       "axes": [],
       "slots": [
         "back",
@@ -1180,14 +1180,14 @@
       ],
       "readme": "README.md#path-bar",
       "html": "muesli-design-system.html#path-bar",
-      "page": "components/path-bar.md",
-      "gallery": "folder-browser-parts"
+      "page": "components/path-bar/README.md",
+      "gallery": "path-bar"
     },
     {
       "name": "Avatar stack",
       "tier": 1,
       "swiftType": "MuesliAvatarStack",
-      "file": "muesli-person-card.swift",
+      "file": "design-system/molecules/muesli-person-card.swift",
       "axes": [],
       "slots": [
         "avatar",
@@ -1202,14 +1202,14 @@
       "model": [],
       "readme": "README.md#avatar-stack",
       "html": "muesli-design-system.html#avatar-stack",
-      "page": "components/avatar-stack.md",
-      "gallery": "meeting-row"
+      "page": "components/avatar-stack/README.md",
+      "gallery": "avatar-stack"
     },
     {
       "name": "Person card",
       "tier": 2,
       "swiftType": "MuesliPersonCard",
-      "file": "muesli-person-card.swift",
+      "file": "design-system/molecules/muesli-person-card.swift",
       "axes": [
         {
           "property": "trigger",
@@ -1240,14 +1240,14 @@
       ],
       "readme": "README.md#person-card",
       "html": "muesli-design-system.html#person-card",
-      "page": "components/person-card.md",
+      "page": "components/person-card/README.md",
       "gallery": "people-parts"
     },
     {
       "name": "Pop-up button",
       "tier": 1,
       "swiftType": "MuesliPopUpButton",
-      "file": "muesli-menu-panel.swift",
+      "file": "design-system/organisms/muesli-menu-panel.swift",
       "axes": [],
       "slots": [
         "label",
@@ -1262,14 +1262,14 @@
       ],
       "readme": "README.md#pop-up-button",
       "html": "muesli-design-system.html#pop-up-button",
-      "page": "components/pop-up-button.md",
+      "page": "components/pop-up-button/README.md",
       "gallery": "pop-up-button"
     },
     {
       "name": "Date field",
       "tier": 2,
       "swiftType": "MuesliDateField",
-      "file": "muesli-date-field.swift",
+      "file": "design-system/molecules/muesli-date-field.swift",
       "axes": [],
       "slots": [
         "date text",
@@ -1295,14 +1295,14 @@
       ],
       "readme": "README.md#date-field",
       "html": "muesli-design-system.html#date-field",
-      "page": "components/date-field.md",
+      "page": "components/date-field/README.md",
       "gallery": "date-field"
     },
     {
       "name": "Calendar",
       "tier": 2,
       "swiftType": "MuesliCalendarPanelView",
-      "file": "muesli-date-field.swift",
+      "file": "design-system/molecules/muesli-date-field.swift",
       "axes": [],
       "slots": [
         "month header",
@@ -1323,14 +1323,14 @@
       ],
       "readme": "README.md#calendar",
       "html": "muesli-design-system.html#calendar",
-      "page": "components/calendar.md",
+      "page": "components/calendar/README.md",
       "gallery": "calendar"
     },
     {
       "name": "Sidebar",
       "tier": 2,
       "swiftType": "SidebarView",
-      "file": "sidebar-view.swift",
+      "file": "design-system/organisms/sidebar-view.swift",
       "axes": [
         {
           "property": "presentation",
@@ -1367,14 +1367,14 @@
       ],
       "readme": "README.md#sidebar",
       "html": "muesli-design-system.html#sidebar",
-      "page": "components/sidebar.md",
+      "page": "components/sidebar/README.md",
       "gallery": "sidebar"
     },
     {
       "name": "Sidebar overlay",
       "tier": 2,
       "swiftType": "DashboardSidebarOverlay",
-      "file": "dashboard-sidebar-overlay.swift",
+      "file": "design-system/organisms/dashboard-sidebar-overlay.swift",
       "axes": [
         {
           "property": "state",
@@ -1398,14 +1398,14 @@
       ],
       "readme": "README.md#sidebar-overlay",
       "html": "muesli-design-system.html#sidebar-overlay",
-      "page": "components/sidebar-overlay.md",
+      "page": "components/sidebar-overlay/README.md",
       "gallery": "sidebar-overlay"
     },
     {
       "name": "Overlay dismiss layer",
       "tier": 1,
       "swiftType": "MuesliOverlayDismissLayer",
-      "file": "muesli-overlay-dismiss-layer.swift",
+      "file": "design-system/molecules/muesli-overlay-dismiss-layer.swift",
       "axes": [
         {
           "property": "trigger",
@@ -1423,14 +1423,14 @@
       ],
       "readme": "README.md#overlay-dismiss-layer",
       "html": "muesli-design-system.html#overlay-dismiss-layer",
-      "page": "components/overlay-dismiss-layer.md",
-      "gallery": "action-panel"
+      "page": "components/overlay-dismiss-layer/README.md",
+      "gallery": "overlay-dismiss-layer"
     },
     {
       "name": "Text area",
       "tier": 1,
       "swiftType": "MuesliTextAreaChrome",
-      "file": "muesli-form-parts.swift",
+      "file": "design-system/molecules/muesli-form-parts.swift",
       "axes": [],
       "slots": [],
       "parts": [],
@@ -1438,14 +1438,14 @@
       "readme": "README.md#text-area",
       "html": "muesli-design-system.html#text-area",
       "note": "Applied through the muesliTextArea(isFocused:isInvalid:) view modifier.",
-      "page": "components/text-area.md",
+      "page": "components/text-area/README.md",
       "gallery": "editor"
     },
     {
       "name": "Panel button",
       "tier": 1,
       "swiftType": "MuesliPanelButton",
-      "file": "muesli-item-context-menu.swift",
+      "file": "design-system/organisms/muesli-item-context-menu.swift",
       "axes": [
         {
           "property": "kind",
@@ -1472,14 +1472,14 @@
       ],
       "readme": "README.md#panel-button",
       "html": "muesli-design-system.html#panel-button",
-      "page": "components/panel-button.md",
-      "gallery": "form-parts"
+      "page": "components/panel-button/README.md",
+      "gallery": "panel-button"
     },
     {
       "name": "Side panel",
       "tier": 1,
       "swiftType": "MuesliSidePanel",
-      "file": "muesli-side-panel.swift",
+      "file": "design-system/molecules/muesli-side-panel.swift",
       "axes": [],
       "slots": [
         "title",
@@ -1491,7 +1491,7 @@
       "model": [],
       "readme": "README.md#side-panel",
       "html": "muesli-design-system.html#side-panel",
-      "page": "components/side-panel.md",
+      "page": "components/side-panel/README.md",
       "gallery": "settings-rows"
     },
     {
@@ -1536,7 +1536,7 @@
       "model": [],
       "readme": "README.md#component-pages",
       "html": "muesli-design-system.html#icon-button",
-      "page": "components/icon-button.md",
+      "page": "components/icon-button/README.md",
       "gallery": "icon-button"
     },
     {
@@ -1563,7 +1563,7 @@
       "model": [],
       "readme": "README.md#component-pages",
       "html": "muesli-design-system.html#icon-label",
-      "page": "components/icon-label.md",
+      "page": "components/icon-label/README.md",
       "gallery": "icon-label"
     },
     {
@@ -1591,7 +1591,7 @@
       "model": [],
       "readme": "README.md#component-pages",
       "html": "muesli-design-system.html#field",
-      "page": "components/field.md",
+      "page": "components/field/README.md",
       "gallery": "field"
     },
     {
@@ -1622,7 +1622,7 @@
       "model": [],
       "readme": "README.md#component-pages",
       "html": "muesli-design-system.html#divider",
-      "page": "components/divider.md",
+      "page": "components/divider/README.md",
       "gallery": "divider"
     },
     {
@@ -1641,7 +1641,7 @@
       "model": [],
       "readme": "README.md#component-pages",
       "html": "muesli-design-system.html#pane-header",
-      "page": "components/pane-header.md",
+      "page": "components/pane-header/README.md",
       "gallery": "pane-header"
     },
     {
@@ -1657,6 +1657,7 @@
             "info",
             "success",
             "failure",
+            "warning",
             "progress"
           ]
         },
@@ -1682,7 +1683,7 @@
       "model": [],
       "readme": "README.md#component-pages",
       "html": "muesli-design-system.html#notice",
-      "page": "components/notice.md",
+      "page": "components/notice/README.md",
       "gallery": "notice"
     },
     {
@@ -1716,7 +1717,7 @@
       "model": [],
       "readme": "README.md#component-pages",
       "html": "muesli-design-system.html#menu-label",
-      "page": "components/menu-label.md",
+      "page": "components/menu-label/README.md",
       "gallery": "menu-label"
     },
     {
@@ -1741,7 +1742,7 @@
       "model": [],
       "readme": "README.md#component-pages",
       "html": "muesli-design-system.html#card",
-      "page": "components/card.md",
+      "page": "components/card/README.md",
       "gallery": "card"
     },
     {
@@ -1759,7 +1760,7 @@
       "model": [],
       "readme": "README.md#component-pages",
       "html": "muesli-design-system.html#player-controls",
-      "page": "components/player-controls.md",
+      "page": "components/player-controls/README.md",
       "gallery": "player-controls"
     },
     {
@@ -1777,8 +1778,24 @@
       "model": [],
       "readme": "README.md#component-pages",
       "html": "muesli-design-system.html#list-screen",
-      "page": "components/list-screen.md",
+      "page": "components/list-screen/README.md",
       "gallery": "list-screen"
+    },
+    {
+      "name": "Search highlight",
+      "tier": 1,
+      "swiftType": "MuesliSearchHighlight",
+      "file": "design-system/molecules/muesli-search-highlight.swift",
+      "axes": [],
+      "slots": [
+        "text"
+      ],
+      "parts": [],
+      "model": [],
+      "readme": "README.md#search-highlight",
+      "html": "muesli-design-system.html#search-highlight",
+      "page": "components/search-highlight/README.md",
+      "gallery": "search-highlight"
     }
   ],
   "internals": [

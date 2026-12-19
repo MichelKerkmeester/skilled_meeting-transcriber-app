@@ -93,7 +93,7 @@ struct DesignSystemOrganismTests {
     @Test("every organism page keeps the five headings")
     func organismPages() throws {
         for slug in ["card", "action-bar", "action-panel", "player-controls", "list-screen"] {
-            let page = try Self.source("design-system/components/\(slug).md")
+            let page = try Self.source("design-system/components/\(slug)/README.md")
             for heading in ["**Anatomy.**", "**Variants and sizes.**", "**States.**", "**Keyboard and accessibility.**", "**Usage.**"] {
                 #expect(page.contains(heading), "\(slug) lacks \(heading)")
             }

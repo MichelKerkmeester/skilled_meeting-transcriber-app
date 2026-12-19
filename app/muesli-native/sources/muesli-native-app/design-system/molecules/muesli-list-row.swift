@@ -89,8 +89,14 @@ struct MuesliListRow: View {
     let icon: MuesliListIcon?
     let title: String
     var subtitle: String? = nil
-    /// Words of a search to tint in the subtitle, so a reader sees why a row came back.
+    /// Optional third line for a search result excerpt, hidden when nil.
+    var excerpt: String? = nil
+    /// Words of a search to highlight in the title, so a reader sees why a row came back.
+    var titleHighlights: [String] = []
+    /// Words of a search to highlight in the subtitle, so a reader sees why a row came back.
     var subtitleHighlights: [String] = []
+    /// Words of a search to highlight in the excerpt line.
+    var excerptHighlights: [String] = []
     /// A gray accessory before the icon in tabular figures, such as the time of an activity feed row.
     var leadingText: String? = nil
     var accessories: [MuesliListAccessory] = []
@@ -120,7 +126,7 @@ struct MuesliListRow: View {
             if let icon {
                 iconView(icon)
             }
-            Text(title)
+            titleText(String(title))
                 .font(MuesliTheme.font(size: MuesliListMetrics.titleSize, weight: .medium))
                 .foregroundStyle(titleInk)
                 .lineLimit(1)
@@ -128,6 +134,13 @@ struct MuesliListRow: View {
             if let subtitle, !subtitle.isEmpty {
                 subtitleText(subtitle)
                     .font(MuesliTheme.callout())
+                    .foregroundStyle(MuesliTheme.textSecondary)
+                    .lineLimit(1)
+                    .truncationMode(.tail)
+            }
+            if let excerpt, !excerpt.isEmpty {
+                excerptText(excerpt)
+                    .font(MuesliTheme.caption())
                     .foregroundStyle(MuesliTheme.textSecondary)
                     .lineLimit(1)
                     .truncationMode(.tail)
@@ -166,9 +179,21 @@ struct MuesliListRow: View {
         .accessibilityHint(accessibilityHint)
     }
 
+    private func titleText(_ title: String) -> Text {
+        guard !titleHighlights.isEmpty else { return Text(title) }
+        return Text(MuesliSearchHighlightLogic.attributed(
+            title, terms: titleHighlights,
+            font: MuesliTheme.font(size: MuesliListMetrics.titleSize, weight: .medium)))
+    }
+
     private func subtitleText(_ subtitle: String) -> Text {
         guard !subtitleHighlights.isEmpty else { return Text(subtitle) }
-        return Text(SearchExcerptHighlight.attributed(subtitle, terms: subtitleHighlights))
+        return Text(MuesliSearchHighlightLogic.attributed(subtitle, terms: subtitleHighlights, font: MuesliTheme.callout()))
+    }
+
+    private func excerptText(_ excerpt: String) -> Text {
+        guard !excerptHighlights.isEmpty else { return Text(excerpt) }
+        return Text(MuesliSearchHighlightLogic.attributed(excerpt, terms: excerptHighlights, font: MuesliTheme.caption()))
     }
 
     @ViewBuilder

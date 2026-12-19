@@ -69,6 +69,8 @@ python3 -I app/fork/conversion/check_readme_images.py --root .
 
 The Swift test gate runs the suite list `TEST_FILTERS` in `scripts/fork.sh`. The hand-written gate command and build details live in [the fork guide](fork/README.md). The database schema guide is [database-schema.md](database-schema.md).
 
+The app design system style reference is [design-system/DESIGN.md](design-system/DESIGN.md), reachable from the app root through [DESIGN.md](DESIGN.md). It records the token tiers, motion values, component tiers, the shared search highlight and the review contract for every lane.
+
 ---
 
 ## 5. CREDITS AND LICENSE

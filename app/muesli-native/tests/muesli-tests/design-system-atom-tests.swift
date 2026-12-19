@@ -83,6 +83,28 @@ struct DesignSystemAtomTests {
         #expect(!models.contains("struct ModelsStatusChip"))
     }
 
+
+    @Test("field and editor validation keeps a label, correction and simultaneous focus and invalid edges")
+    func fieldValidationStates() {
+        let invalid = MuesliFieldValidation.playbackSpeed("0.3x")
+        #expect(invalid.isInvalid)
+        #expect(invalid.message == "Enter a number without the x, such as 1.25.")
+        let corrected = MuesliFieldValidation.playbackSpeed("1.25")
+        #expect(!corrected.isInvalid)
+        #expect(corrected.confirmation == "Playback speed is 1.25×.")
+        let emptyDraft = MuesliFieldValidation.draftNotes("  ")
+        #expect(emptyDraft.isInvalid)
+        #expect(emptyDraft.message == "Write at least one line before saving.")
+        let draft = MuesliFieldValidation.draftNotes("Review the screenshots before Friday.")
+        #expect(!draft.isInvalid && draft.confirmation == "Ready to save.")
+        let simultaneous = MuesliFieldStyle.edges(chrome: .boxed, isFocused: true, isInvalid: true)
+        #expect(simultaneous.count == 2)
+        #expect(simultaneous.contains { $0.color == MuesliTheme.destructiveText && $0.width == 1 })
+        #expect(simultaneous.contains { $0.color == MuesliTheme.accentText && $0.width == rem(2) })
+        #expect(MuesliTheme.focusRingWidth == 2 && MuesliTheme.focusRingGap == 2)
+        #expect(MuesliTheme.warningTintRest > 0)
+    }
+
     @Test("the player button and the avatar use the atom styles")
     func movedAtoms() throws {
         let icon = try String(contentsOf: Self.appSourcesURL.appendingPathComponent("design-system/atoms/muesli-icon-button.swift"), encoding: .utf8)

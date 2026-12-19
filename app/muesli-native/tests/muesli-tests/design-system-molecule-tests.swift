@@ -62,7 +62,7 @@ struct DesignSystemMoleculeTests {
     @Test("the action bar notice and toast run through the notice model")
     func noticeModelFeedsTheActionBar() throws {
         let notice = try Self.source("muesli-native/sources/muesli-native-app/design-system/molecules/muesli-notice.swift")
-        for style in ["case info, success, failure, progress", "case panel", "case bar", "case banner", "case toast"] {
+        for style in ["case info, success, failure, warning, progress", "case panel", "case bar", "case banner", "case toast"] {
             #expect(notice.contains(style), "missing \(style)")
         }
         let bar = try Self.source("muesli-native/sources/muesli-native-app/design-system/organisms/muesli-action-bar.swift")
@@ -81,7 +81,7 @@ struct DesignSystemMoleculeTests {
 
     @Test("the menu button uses the shared menu label")
     func menuLabel() throws {
-        let menu = try Self.source("muesli-native/sources/muesli-native-app/muesli-item-context-menu.swift")
+        let menu = try Self.source("muesli-native/sources/muesli-native-app/design-system/organisms/muesli-item-context-menu.swift")
         #expect(menu.contains(".muesliMenuLabel(variant: .chip)"))
         let label = try Self.source("muesli-native/sources/muesli-native-app/design-system/molecules/muesli-menu-label.swift")
         #expect(label.contains("func muesliMenuLabel("))
@@ -90,7 +90,7 @@ struct DesignSystemMoleculeTests {
 
     @Test("the row page accounts for every custom row")
     func rowPageAccountsForCustomRows() throws {
-        let page = try Self.source("design-system/components/list-row.md")
+        let page = try Self.source("design-system/components/list-row/README.md")
         for name in [
             "ActivityRowView", "ModelsListRow", "SettingsSectionRow", "SearchMeetingRow", "SearchDictationRow",
             "DictionaryWordRow", "DictionaryEditRow", "DictionarySuggestionRow", "TimelineVidshotRow",
@@ -103,8 +103,8 @@ struct DesignSystemMoleculeTests {
 
     @Test("every molecule page keeps the five headings")
     func moleculePages() throws {
-        for slug in ["pane-header", "notice", "list-row", "section-header", "search-bar", "scope-chip", "menu-label", "empty-state", "setting-row"] {
-            let page = try Self.source("design-system/components/\(slug).md")
+        for slug in ["pane-header", "notice", "list-row", "section-header", "search-bar", "scope-chip", "menu-label", "empty-state"] {
+            let page = try Self.source("design-system/components/\(slug)/README.md")
             for heading in ["**Anatomy.**", "**Variants and sizes.**", "**States.**", "**Keyboard and accessibility.**", "**Usage.**"] {
                 #expect(page.contains(heading), "\(slug) lacks \(heading)")
             }

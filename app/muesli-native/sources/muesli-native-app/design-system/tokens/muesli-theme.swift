@@ -114,6 +114,10 @@ struct MuesliMetrics: Equatable {
     var compactControlHeight: CGFloat { rem(22) }
     /// A one point rule. Hairlines stay one point at every zoom.
     var hairline: CGFloat { 1 }
+    /// The shared keyboard focus ring: a two point `accentText` stroke outside a two point
+    /// gap, so the ring clears pale primary fills and selected plates on every surface.
+    var focusRingWidth: CGFloat { rem(2) }
+    var focusRingGap: CGFloat { rem(2) }
     /// Phosphor glyph frames are 1.2 times the SF point size they replace, so these four
     /// roles carry the optical size directly: 14 for menus and rows, 16 for the sidebar and
     /// fields, 20 for headers and sheet titles and 32 for empty states.
@@ -298,9 +302,10 @@ enum MuesliTheme {
     static let accentShadePressed: Double = 0.16
     /// The tint behind a search match in a result's text: Mist at the hover tint, so a match
     /// still stands out on a selected row's `surfaceSelected` plate, where a gray step would
-    /// vanish. The match itself is drawn in `textPrimary`.
-    static let searchMatchOpacity = accentTintHover
-    static var searchMatch: Color { accent.opacity(searchMatchOpacity) }
+    /// vanish. The match itself is drawn in `textPrimary` at medium weight by
+    /// `MuesliSearchHighlight`, the one search highlight treatment of the app.
+    static let searchHighlightOpacity = accentTintHover
+    static var searchHighlight: Color { accent.opacity(searchHighlightOpacity) }
 
     // MARK: - 5. SEMANTIC
 
@@ -344,6 +349,26 @@ enum MuesliTheme {
     static let successText = Color(hex: successTextHex)
     static let warningTextHex = MuesliPalette.amberHex
     static let warningText = Color(hex: warningTextHex)
+    /// The warning notice surface and edge: amber at a readable tint over the page, with a
+    /// border that names the refusal without relying on the hue alone.
+    static let warningTintRest: Double = 0.12
+    static var warningBorder: Color { warningText.opacity(opacityMedium) }
+
+    // MARK: - 5b. CHART ROLES
+
+    /// The chart roles every chart reads. They stay neutral, drawn from the app palette only,
+    /// so a chart belongs to the same Dark appearance as the rest of the window.
+    static let chartGrid = Color(hex: MuesliPalette.warmListHairlineHex)
+    static let chartAxisLabel = Color(hex: MuesliPalette.ashHex)
+    static let chartCrosshair = Color(hex: MuesliPalette.textSecondaryHex)
+    static let chartSeries = Color(hex: MuesliPalette.mistHex)
+    /// The five-step sequential scale, low to high: graphite through slate, iron and ash to mist.
+    static let chartSequential1 = Color(hex: MuesliPalette.warmGraphiteHex)
+    static let chartSequential2 = Color(hex: MuesliPalette.slateHex)
+    static let chartSequential3 = Color(hex: MuesliPalette.ironHex)
+    static let chartSequential4 = Color(hex: MuesliPalette.ashHex)
+    static let chartSequential5 = Color(hex: MuesliPalette.mistHex)
+
     /// Red-tint opacities for destructive control rest, hover and pressed states.
     static let destructiveTintRest: Double = 0.10
     static let destructiveTintHover: Double = 0.13
@@ -441,6 +466,10 @@ enum MuesliTheme {
     static var compactControlHeight: CGFloat { metrics.compactControlHeight }
     /// A one point rule. Hairlines do not follow the zoom.
     static var hairline: CGFloat { metrics.hairline }
+    /// The shared focus ring width and gap: a two point `accentText` stroke outside a two
+    /// point gap on every focusable control and selected plate.
+    static var focusRingWidth: CGFloat { metrics.focusRingWidth }
+    static var focusRingGap: CGFloat { metrics.focusRingGap }
     /// Phosphor glyph sizes and weights.
     static var glyphSmall: CGFloat { metrics.glyphSmall }
     static var glyphMedium: CGFloat { metrics.glyphMedium }

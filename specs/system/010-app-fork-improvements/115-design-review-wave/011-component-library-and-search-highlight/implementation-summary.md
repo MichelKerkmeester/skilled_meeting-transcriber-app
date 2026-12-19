@@ -1,0 +1,171 @@
+---
+title: "Implementation Summary: Phase 011 component library and search highlight"
+description: "The component-library foundation landed at commit 450496df: the shared MuesliSearchHighlight component and logic with explicit range and attributed content input, the searchHighlight theme role, the one MuesliMatchCount style, chart, warning and focus ring tokens, DESIGN.md with the app pointer, one component folder per component with relative symlinks and dedicated galleries, extended catalog tests, the four board ledger rows and the docs, renders and verification records."
+trigger_phrases:
+  - "component library and search highlight implementation summary"
+  - "phase 011 implementation summary"
+importance_tier: "normal"
+contextType: "general"
+_memory:
+  continuity:
+    packet_pointer: "system/010-app-fork-improvements/115-design-review-wave/011-component-library-and-search-highlight"
+    last_updated_at: "2026-12-19T11:25:00Z"
+    last_updated_by: "design-011"
+    recent_action: "Landed the foundation commit, build, two gates, renders, board ledger rows and packet records"
+    next_safe_action: "Land the foundation commit and hand the names in scratch/handoff-011.md to children 001 to 012"
+    blockers: []
+    key_files:
+      - "scratch/build.log"
+      - "scratch/gate1.log"
+      - "scratch/gate2.log"
+      - "scratch/render.log"
+      - "scratch/side-by-side.md"
+      - "scratch/manual.md"
+    session_dedup:
+      fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      session_id: "design-011-build-2026-12-19"
+      parent_session_id: null
+    completion_pct: 95
+    open_questions: []
+    answered_questions:
+      - "Shared search highlight treatment: textPrimary at medium weight on the searchHighlight background role"
+      - "Chart roles: chartGrid, chartAxisLabel, chartCrosshair, chartSeries and chartSequential1 to chartSequential5 from the app palette"
+      - "Component folders: one folder per component with relative Swift source and gallery symlinks and dedicated gallery renders"
+---
+<!-- SPECKIT_TEMPLATE_SOURCE: impl-summary-core | v2.4 -->
+# Implementation Summary: Phase 011 component library and search highlight
+
+<!-- SPECKIT_LEVEL: 2 -->
+<!-- HVR_REFERENCE: .skilled/skills/sk-doc/sk-create-with-human-voice/references/hvr-rules.md -->
+
+---
+
+<!-- ANCHOR:metadata -->
+## Status
+
+Done: closed on 2026-12-19 in the design lane at commit 7628795ac6d88c832fc46033aca12abec68cf1c9 with the wave parent test floor met. Manual checks in the running app and VoiceOver checks are deferred to the operator. The shared foundation, four boards and component library are built and proven. The partial board card layouts and remaining Medium and Low audit gaps are named in the Recorded gaps section and in `scratch/findings-coverage.md`.
+
+<!-- /ANCHOR:metadata -->
+
+---
+
+<!-- ANCHOR:what-built -->
+## What was built
+
+### Shared search highlight and count style
+
+- `app/muesli-native/sources/muesli-native-app/design-system/molecules/muesli-search-highlight.swift:43` defines `MuesliSearchHighlightLogic` with `terms(in:)`, `ranges(in:terms:)`, `ranges(in:explicit:)`, `attributed(_:terms:font:background:)`, `attributed(_:ranges:font:background:)`, `highlighted(_:terms:background:)`, `highlighted(_:explicitRanges:background:)`, `matchRanges(in:terms:)` and `occurrenceCount(in:terms:)`. `MuesliSearchHighlight` at line 215 is the SwiftUI view. The one treatment is `textPrimary` medium weight on `MuesliTheme.searchHighlight`.
+- `app/muesli-native/sources/muesli-native-app/design-system/tokens/muesli-theme.swift:307` replaces the old search match pair with `searchHighlightOpacity` and `searchHighlight` at line 308. The exported token file `app/design-system/tokens/tokens.json` carries `searchHighlight` and no old search match keys.
+- `app/muesli-native/sources/muesli-native-app/design-system/molecules/muesli-search-bar.swift:47` keeps `MuesliMatchCount` as the single count formatter with `1 match` and `N matches`. `app/muesli-native/sources/muesli-native-app/activity-list-layout.swift:99` uses `MuesliMatchCount.accessory`.
+- `app/muesli-native/sources/muesli-native-app/design-system/molecules/muesli-list-row.swift:95` adds title highlights, keeps subtitle highlights and adds an optional excerpt line and excerpt highlights, each built through `MuesliSearchHighlightLogic.attributed` at lines 183, 190 and 196. `app/muesli-native/sources/muesli-native-app/design-system/atoms/muesli-field-style.swift:93` and `app/muesli-native/sources/muesli-native-app/design-system/organisms/muesli-editable-table.swift:77` keep and document the `restingText` hook for shared highlight output.
+- `app/muesli-native/tests/muesli-tests/muesli-search-highlight-tests.swift:13` declares `@Suite("Muesli search highlight")` with `struct MuesliSearchHighlightTests` at line 14. It pins foreground, medium weight, background role, case and diacritic matching, joiner variants, merged ranges, explicit ranges, attributed content with links and styles, grapheme and emoji boundaries, truncated FTS snippets, no match, clearing, route parity and singular and plural count wording. `scripts/fork.sh:284` registers the suite and the old `search-excerpt-highlight-tests.swift` is deleted.
+
+### Tokens and DESIGN.md
+
+- `app/muesli-native/sources/muesli-native-app/design-system/tokens/muesli-theme.swift:354` adds `warningTintRest` and `warningBorder`, lines 361 to 370 add `chartGrid`, `chartAxisLabel`, `chartCrosshair`, `chartSeries` and `chartSequential1` to `chartSequential5`, and lines 119, 120, 471 and 472 add the shared `focusRingWidth` 2 and `focusRingGap` 2 metrics. All are exported in `app/design-system/tokens/tokens.json`.
+- `app/design-system/DESIGN.md` is the canonical app style reference with dark theme rules, token tiers, type scale, spacing, radii, motion including the exact bklit values (1100 ms, 450 ms, 900 ms, 1.4 s, stiffness 300, damping 30, damping 20 with 120 ms delay, 500 ms and `accessibilityReduceMotion`), component tiers, folder and gallery rules, the shared search highlight and the review contract. `app/DESIGN.md` is the relative pointer and `app/README.md` links it.
+- `app/design-system/styles/mapping.md` carries an appendix for the chart, warning and focus roles.
+
+### Component folders, galleries and catalog tests
+
+- Every component in `app/design-system/components.json` has one folder `app/design-system/components/<slug>/README.md` with the five headings preserved, a relative symlink to its real Swift source in `app/muesli-native/sources/muesli-native-app/design-system/<tier>/`, a relative symlink to its dedicated gallery PNG and the embedded gallery and source links in the README. 60 manifest components have 60 unique gallery names. Nineteen legacy implementations moved into the design system tier folders and their calls, tests and manifest paths were updated.
+- The three orphan flat pages `keyed-segments.md`, `segmented-switch.md` and `setting-row.md` were removed and reconciled out of the index and catalogue. `app/design-system/README.md` has the `#### Search highlight` entry, `app/design-system/muesli-design-system.html` has `id="search-highlight"` and component folder links, and the component index and contact sheet now list 85 component PNGs (60 dedicated galleries and 25 extra shared sheets). `scratch/build_component_index.py` regenerates both.
+- New dedicated galleries were rendered for `search-highlight`, `selection-plate`, `list-row`, `avatar-stack`, `icon`, `stored-icon`, `context-menu`, `overlay-dismiss-layer`, `slider`, `sort-chip`, `columns-browser`, `path-bar`, `form-section-header`, `callout`, `tag-group`, `popover-title`, `pull-down-button`, `menu-trigger` and `panel-button`, alongside the re-rendered board surfaces.
+- `app/muesli-native/tests/muesli-tests/design-system-catalog-tests.swift` enforces the actual atom, molecule and organism folder classification, exact folders, five headings, relative symlink target and resolution, image decode, embedded gallery and source links, index and contact sheet coverage, and rejection fixtures for escaped, swapped, dangling, orphan, duplicate-placeholder and missing entries.
+
+### Boards and shared component changes
+
+- Recording alerts board: `app/muesli-native/sources/muesli-native-app/meeting-discard.swift:46` holds the board copy and outcome lines, `app/muesli-native/sources/muesli-native-app/today-card-action.swift:156` names Stop and process with the hint line at line 159, and `app/muesli-native/sources/muesli-native-app/muesli-recording-confirmation.swift:47` puts Return and Escape on Cancel and Command Delete on the coral action, with the keep-notes checkbox hidden for processing discards.
+- Capture mode board: `app/muesli-native/sources/muesli-native-app/meeting-capture-mode-control.swift:90` holds pending and refusal copy and line 154 adds retry, line 169 fills the trailing source detail and lines 185 and 193 expose the notice copy. `app/muesli-native/sources/muesli-native-app/floating-meeting-transcript-panel.swift:401` shows the confirmed mode, trailing source and progress or warning notice with Retry above the transcript. `app/muesli-native/sources/muesli-native-app/design-system/molecules/muesli-notice.swift:12` adds the warning style at line 60 and the panel action at line 136. The misleading amber triangle was removed from the meeting page capture header.
+- Button states board: `app/muesli-native/sources/muesli-native-app/design-system/atoms/muesli-button-style.swift:181` draws the shared 2 pt accentText ring outside the 2 pt gap, line 223 uses one `textTertiary` disabled ink, line 267 uses `surfacePrimary` for disabled fills and the hover and press overlays follow the board values. The floating glass button uses the same ring metrics. `app/muesli-native/sources/muesli-native-app/design-system/atoms/muesli-text-button.swift` and `muesli-icon-button.swift` use disabled `textTertiary` once.
+- Fields and editors board: `app/muesli-native/sources/muesli-native-app/design-system/atoms/muesli-field-style.swift:39` draws simultaneous focus and invalid edges and line 50 adds `MuesliFieldValidation` with the playback speed and draft notes messages and corrected confirmations. `app/muesli-native/sources/muesli-native-app/meeting-templates-view.swift:277` adds the unknown tag message and line 281 the plain-text alternative, shown beside the editor at lines 1380 and 1384.
+- Tests updated and added in `meeting-discard-tests.swift`, `meetings-list-layout-tests.swift`, `meeting-capture-mode-control-tests.swift`, `design-system-atom-tests.swift`, `design-system-molecule-tests.swift`, `muesli-search-highlight-tests.swift` and `design-system-catalog-tests.swift`.
+
+### Docs and records
+
+- Updated `app/feature-catalog/app-shell/theme.md` and `app/feature-catalog/search-and-insights/global-search.md`, re-pointed moved feature catalog anchors, and kept the known agent-terminal row as the one catalog violation baseline.
+- Updated `app/changelog/v0.1.1.0.md` and `app/changelog/README.md`, `app/ARCHITECTURE.md` and `app/muesli-native/sources/muesli-native-app/README.md`.
+- Checkers: `check_catalog_anchors.py` entries=280 anchors=1114 violations=1 (the known agent-terminal row), `check_playbook_scenarios.py` scenarios=280 entries=280 violations=0, `convention_check.py` violations=0, `check_readme_images.py` readme_images=15 missing=0 unlisted=0 moving=0 stale=0 RESULT: PASS.
+
+<!-- /ANCHOR:what-built -->
+
+---
+
+<!-- ANCHOR:verification -->
+## Verification evidence
+
+- Build: `scratch/build.log` carries `head=7628795ac6d88c832fc46033aca12abec68cf1c9`, the fork ok line with signature, `com.muesli.app`, no update feed, LocalVQE, fork settings, fork markers and Shortcuts metadata, and `build exit=0`.
+- Gate runs: `scratch/gate1.log` and `scratch/gate2.log` both passed with zero failures, equal counts of 3236 tests in 299 suites at or above the 3182 floor, with `DESIGN-SYSTEM-MANIFEST parity: 0 finding(s)`, `DESIGN-SYSTEM-MANIFEST unlisted: 0 finding(s)`, `Suite "Muesli search highlight" passed`, `Suite "Design system manifest" passed` and `Suite "Design token export" passed`.
+- Renders: `scratch/render.log` has `head=7628795ac6d88c832fc46033aca12abec68cf1c9`, `SCREENSHOT-RENDER wrote 37 pictures`, `render exit=0` and no recorded issue. `check_set.py` on `app/assets/screenshots` printed `pngs=271 linked=271 missing_links=0 unlinked=0`, `contact_sheet_images=271 contact_sheet_missing=0`, `blank=0` and `RESULT: PASS`.
+- Side-by-side check: `scratch/side-by-side.md` has the Recording, Capture, Buttons and Validation rows with board paths, re-rendered gallery paths, checked differences and Pass decisions.
+- Board ledger: `specs/system/010-app-fork-improvements/115-design-review-wave/board-ledger.json` has four complete rows for child `011-component-library-and-search-highlight` for Recording, Capture, Buttons and Validation with source and render SHA-256 hashes, 1200 by 900 viewport, bound code SHA `7628795ac6d88c832fc46033aca12abec68cf1c9`, Pass decisions and fixes covering all 4 board requirements and all 67 findings.
+- Done-check: `scratch/done-check.log` reports OK for all automated legs 1 to 9. The only FAIL lines are the unchecked operator Manual and VoiceOver rows in `scratch/manual.md`.
+- Validator: `scratch/validate.log` from `validate.sh <packet> --strict --no-recursive` prints `RESULT: PASSED`.
+
+<!-- /ANCHOR:verification -->
+
+---
+
+<!-- ANCHOR:gaps -->
+## Recorded gaps
+
+These are recorded honestly in `scratch/findings-coverage.md` and correspond to the partial notes in the acceptance criteria Waiver column. The shared components, copy, models, tokens and tests needed by children 001 to 012 are in place. The following visual or host gaps remain for follow-up:
+
+- The Recording and Validation sheets keep the AppKit NSAlert and existing form host layouts rather than new static 520 by 342, 520 by 406, 520 by 206, 536 by 308 and 1104 by 230 card frames.
+- The six-column Button states matrix is represented by the existing gallery specimens rather than a rebuilt board sheet, and the icon button toggle glyph, date field and calendar, settings row chevron and failure placement, dictionary Add tag keyboard exposure, segmented disabled selection, sidebar sizes, overlay populated entries, meeting and folder rows, tile grid, people parts, list screen fixture, player controls and most Low polish items remain open as listed in `scratch/findings-coverage.md`.
+- Old private highlight helpers outside the design system stay for their owning children 001 to 010 to delete, as the parent consumer ledger assigns.
+
+<!-- /ANCHOR:gaps -->
+
+---
+
+<!-- ANCHOR:operator -->
+## Operator-only manual checks
+
+The operator rows are in `scratch/manual.md` and are not ticked by the lane: Tab focus rings on buttons and raised surfaces, the recording and discard sheets, capture refusal and Retry announcing once, field and editor error associations and VoiceOver reading, search highlight and match count reading across surfaces, and the changed component keyboard paths with Command-K and MuesliActionPanel.
+
+<!-- /ANCHOR:operator -->
+
+---
+
+<!-- ANCHOR:integrator -->
+## Integrator requests
+
+- Merge the four 011 rows in `specs/system/010-app-fork-improvements/115-design-review-wave/board-ledger.json` with the other children's rows without dropping them.
+- Update the parent 115 phase map row for `011-component-library-and-search-highlight` from Planned to Done at commit `7628795ac6d88c832fc46033aca12abec68cf1c9`.
+- Note that nineteen legacy component Swift files moved into `app/muesli-native/sources/muesli-native-app/design-system/atoms`, `molecules` or `organisms` (`muesli-icon`, `muesli-form-parts`, `muesli-segmented-control`, `muesli-underline-tabs`, `muesli-toolbar-tabs`, `muesli-stepped-slider`, `muesli-item-context-menu`, `muesli-inline-table`, `muesli-tile-grid`, `muesli-slider`, `muesli-sort-chip`, `meetings-folder-browser`, `muesli-person-card`, `muesli-menu-panel`, `muesli-date-field`, `sidebar-view`, `dashboard-sidebar-overlay`, `muesli-overlay-dismiss-layer`, `muesli-side-panel`). Children 004, 007, 008 and 010 read and edit some of these files, so their plans should use the new paths.
+- The parent and child docs that cite flat `app/design-system/components/<name>.md` pages should point at `app/design-system/components/<name>/README.md`.
+
+<!-- /ANCHOR:integrator -->
+---
+
+<!-- ANCHOR:how-delivered -->
+## How It Was Delivered
+
+The shared design-system foundation, the four board copy and state fixes, the component folder conversion, the dedicated gallery renders, the docs and the packet records landed in commit 450496df on branch bd-011. One commit carries the code, docs, renders, component folders and records with its body and the packet Spec trailer. The build ran in the bd-011 cache, the two gate runs ran in the recovery app cache, and the render ran in the recovery app cache between the build and the gates.
+
+<!-- /ANCHOR:how-delivered -->
+
+---
+
+<!-- ANCHOR:decisions -->
+## Key Decisions
+
+- One shared search highlight is named `MuesliSearchHighlight` with pure logic in `MuesliSearchHighlightLogic`, one theme role `searchHighlight` and one `MuesliMatchCount` wording.
+- Chart roles and the sequential scale come from app palette primitives only, never an external chart hue.
+- Legacy component implementations moved into the design-system atoms, molecules and organisms folders so every component folder relinks to real code inside the design system while the real Swift files stay tracked compiler inputs.
+- Every component has one unique dedicated gallery PNG, and the earlier shared sheets remain as indexed extras.
+- The four approved boards drive the shared component copy, keyboard roles, focus ring metrics and validation messages, with AppKit alert and form host differences recorded in `scratch/side-by-side.md`.
+
+<!-- /ANCHOR:decisions -->
+
+---
+
+<!-- ANCHOR:limitations -->
+## Known Limitations
+
+- The operator manual and VoiceOver checks in `scratch/manual.md` await an installed build and are not ticked.
+- Custom static card layouts for the Recording and Validation sheets, the rebuilt six-column Button matrix and the remaining Medium and Low component polish findings are listed as partial or open in `scratch/findings-coverage.md`.
+- Old private search highlight helpers outside the design system remain for children 001 to 010 to delete as the parent consumer ledger assigns.
+
+<!-- /ANCHOR:limitations -->

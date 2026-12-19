@@ -56,7 +56,7 @@ enum SearchExcerptHighlight {
     /// Builds an AttributedString of `text` with every matching range drawn in primary text on
     /// the search match tint, which stays visible on a selected row as well as on a plain one.
     static func attributed(_ text: String, terms: [String],
-                           background: Color = MuesliTheme.searchMatch) -> AttributedString {
+                           background: Color = MuesliTheme.searchHighlight) -> AttributedString {
         var attributed = AttributedString(text)
         for range in ranges(in: text, terms: terms) {
             guard let lower = AttributedString.Index(range.lowerBound, within: attributed),

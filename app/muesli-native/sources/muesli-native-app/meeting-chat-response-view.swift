@@ -67,7 +67,7 @@ extension MeetingChatView {
             while start < result.endIndex,
                   let match = result[start...].range(of: term, options: [.caseInsensitive, .diacriticInsensitive]) {
                 guard match.lowerBound < match.upperBound else { break }
-                result[match].backgroundColor = MuesliTheme.searchMatch
+                result[match].backgroundColor = MuesliTheme.searchHighlight
                 result[match].foregroundColor = MuesliTheme.textPrimary
                 start = match.upperBound
             }

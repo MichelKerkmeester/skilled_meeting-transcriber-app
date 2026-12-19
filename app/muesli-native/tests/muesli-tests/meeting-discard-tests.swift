@@ -18,9 +18,12 @@ struct MeetingDiscardSheetTests {
     @Test("The live sheet names the meeting and lists Cancel, Stop and process instead, then Stop and discard")
     func liveButtons() {
         let sheet = MeetingDiscardSheet(kind: .live, meetingTitle: "Fixture standup")
-        #expect(sheet.title == "Stop and discard \u{201C}Fixture standup\u{201D}?")
-        #expect(sheet.message.contains("nothing is processed"))
-        #expect(sheet.message.contains("cannot be undone"))
+        #expect(sheet.title == "Stop and discard?")
+        #expect(sheet.message.contains("Fixture standup"))
+        #expect(sheet.message.contains("Audio and the live transcript will be deleted permanently."))
+        #expect(sheet.message.contains("We\u{2019}ll skip the summary, notes export and meeting hook."))
+        #expect(sheet.title == "Stop and discard?")
+        #expect(MeetingDiscardSheet.footerHint.contains("Command Delete"))
         #expect(sheet.buttonTitles == ["Cancel", "Stop and process instead", "Stop and discard"])
     }
 
@@ -53,8 +56,9 @@ struct MeetingDiscardSheetTests {
     @Test("The processing sheet says notes are not saved and has Cancel then the discard")
     func processingSheet() {
         let sheet = MeetingDiscardSheet(kind: .processing, meetingTitle: "Fixture standup")
-        #expect(sheet.title == "Discard \u{201C}Fixture standup\u{201D} and stop processing?")
-        #expect(sheet.message.contains("before notes are saved"))
+        #expect(sheet.title == "Discard \u{201C}Fixture standup\u{201D}?")
+        #expect(sheet.message.contains("Processing stops before notes are saved."))
+        #expect(sheet.message.contains("Audio and transcript will be deleted permanently."))
         #expect(sheet.buttonTitles == ["Cancel", "Discard and stop processing"])
         #expect(sheet.answer(for: .alertFirstButtonReturn) == .cancel)
         #expect(sheet.answer(for: .alertSecondButtonReturn) == .discard)
@@ -90,8 +94,11 @@ struct MeetingDiscardSheetTests {
                 let built = MuesliController.discardAlert(for: sheet)
                 #expect(built.alert.window.initialFirstResponder === built.alert.buttons[0])
                 #expect(built.alert.buttons[0].keyEquivalentModifierMask.isEmpty)
-                #expect(built.alert.informativeText.contains("Written notes are deleted") == hasNotes)
-                #expect((built.keepNotes != nil) == hasNotes)
+                let offersNotes = hasNotes && kind == .live
+                #expect(built.alert.informativeText.contains("Unchecked, your written notes will also be deleted.") == offersNotes)
+                #expect(built.alert.buttons[0].keyEquivalent == "\r")
+                if offersNotes { #expect(built.keepNotes?.state == .off) }
+                #expect((built.keepNotes != nil) == offersNotes)
             }
         }
     }
@@ -99,9 +106,13 @@ struct MeetingDiscardSheetTests {
     @Test("The Stop warning gains a plain Discard instead button that hands over to the discard sheet once")
     func stopWarningDiscardInstead() {
         let alert = MuesliController.stopRecordingAlert(for: StopRecordingWarning(meetingTitle: "Fixture standup"))
-        #expect(alert.buttons.map(\.title) == ["Cancel", "Stop recording", "Discard instead…"])
+        #expect(alert.buttons.map(\.title) == ["Cancel", "Stop and process", "Discard instead…"])
+        #expect(alert.buttons[1].keyEquivalent == "\u{8}")
+        #expect(alert.buttons[1].keyEquivalentModifierMask == [.command])
+        #expect(alert.buttons[1].hasDestructiveAction == true)
         #expect(alert.buttons[2].keyEquivalent.isEmpty)
         #expect(alert.buttons[2].hasDestructiveAction == false)
+        #expect(alert.buttons[2].toolTip == "Opens a separate confirmation")
         #expect(MuesliController.stopWarningConfirmation(for: .alertThirdButtonReturn) == .discard)
         var stops = 0
         var discards = 0

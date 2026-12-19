@@ -9,7 +9,7 @@ import SwiftUI
 /// the four notice views leaves every screen looking the same.
 struct MuesliNotice: View {
     enum Style: Equatable {
-        case info, success, failure, progress
+        case info, success, failure, warning, progress
     }
 
     enum Presentation: Equatable {
@@ -54,30 +54,13 @@ struct MuesliNotice: View {
     private var panel: some View {
         switch style {
         case .failure:
-            HStack(alignment: .firstTextBaseline, spacing: MuesliTheme.spacing8) {
-                MuesliIcon(.warning, size: MuesliTheme.glyphSmall, weight: .state)
-                    .accessibilityHidden(true)
-                Text(message)
-                    .font(MuesliTheme.captionMedium())
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .foregroundStyle(MuesliTheme.destructiveText)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, MuesliTheme.spacing16)
-            .padding(.vertical, MuesliTheme.spacing12)
-            .background {
-                RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium)
-                    .fill(MuesliTheme.backgroundBase)
-                    .overlay {
-                        RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium)
-                            .fill(MuesliTheme.recording.opacity(MuesliTheme.destructiveTintRest))
-                    }
-            }
-            .overlay {
-                RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium)
-                    .strokeBorder(MuesliTheme.recording.opacity(MuesliTheme.opacityLight), lineWidth: 1)
-                    .allowsHitTesting(false)
-            }
+            actionPanel(ink: MuesliTheme.destructiveText,
+                        background: MuesliTheme.recording.opacity(MuesliTheme.destructiveTintRest),
+                        stroke: MuesliTheme.recording.opacity(MuesliTheme.opacityLight))
+        case .warning:
+            actionPanel(ink: MuesliTheme.warningText,
+                        background: MuesliTheme.warningText.opacity(MuesliTheme.warningTintRest),
+                        stroke: MuesliTheme.warningBorder)
         case .info:
             Text(message)
                 .font(MuesliTheme.font(size: 12))
@@ -124,6 +107,18 @@ struct MuesliNotice: View {
                         .foregroundStyle(MuesliTheme.textSecondary)
                         .lineLimit(2)
                 }
+                Spacer(minLength: MuesliTheme.spacing8)
+                if let actionTitle, let action {
+                    Button(action: action) {
+                        Text(actionTitle)
+                            .font(MuesliTheme.font(size: 11, weight: .medium))
+                            .padding(.horizontal, rem(9))
+                            .frame(minHeight: rem(22))
+                    }
+                    .buttonStyle(.muesli(.secondary))
+                    .fixedSize()
+                    .disabled(!actionIsEnabled)
+                }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(MuesliTheme.spacing12)
@@ -135,13 +130,64 @@ struct MuesliNotice: View {
         }
     }
 
+    /// A failure or warning notice with an optional title, message, Retry action and the
+    /// warning tint and border roles. Retry repeats the failed operation without dismissing any
+    /// standing context.
+    private func actionPanel(ink: Color, background: Color, stroke: Color) -> some View {
+        HStack(alignment: .top, spacing: MuesliTheme.spacing8) {
+            MuesliIcon(.warning, size: MuesliTheme.glyphSmall, weight: .state)
+                .foregroundStyle(ink)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: rem(2)) {
+                if let title {
+                    Text(title)
+                        .font(MuesliTheme.captionMedium())
+                        .foregroundStyle(MuesliTheme.textPrimary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Text(message)
+                    .font(MuesliTheme.captionMedium())
+                    .foregroundStyle(ink)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: MuesliTheme.spacing8)
+            if let actionTitle, let action {
+                Button(action: action) {
+                    Text(actionTitle)
+                        .font(MuesliTheme.font(size: 11, weight: .medium))
+                        .padding(.horizontal, rem(9))
+                        .frame(minHeight: rem(22))
+                }
+                .buttonStyle(.muesli(.secondary))
+                .fixedSize()
+                .disabled(!actionIsEnabled)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, MuesliTheme.spacing16)
+        .padding(.vertical, MuesliTheme.spacing12)
+        .background {
+            RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium)
+                .fill(MuesliTheme.backgroundBase)
+                .overlay {
+                    RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium)
+                        .fill(background)
+                }
+        }
+        .overlay {
+            RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium)
+                .strokeBorder(stroke, lineWidth: 1)
+                .allowsHitTesting(false)
+        }
+    }
+
     // MARK: - Bar styles
 
     private var barNotice: some View {
         HStack(spacing: rem(8)) {
             if let symbol {
                 MuesliStoredIcon(symbol: symbol, size: MuesliTheme.glyphSmall)
-                    .foregroundStyle(style == .failure ? MuesliTheme.warningText : MuesliTheme.textSecondary)
+                    .foregroundStyle(style == .failure || style == .warning ? MuesliTheme.warningText : MuesliTheme.textSecondary)
                     .accessibilityHidden(true)
             }
             titleText

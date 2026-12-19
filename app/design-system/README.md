@@ -610,7 +610,7 @@ holds that boundary and shrinks its allowlist as each conversion lands. See
 
 ### Editable tables
 
-When every field of an item should show and change where it sits, a page draws an editable table instead of a list with a separate edit row, as Finder's list view and the Mac's Text Replacements table do. The Dictionary was the first and People the second. The shared parts live in `muesli-inline-table.swift` and their rules in `muesli-inline-table-layout.swift`, and the visual reference is the **Editable Table** entry in `muesli-design-system.html`.
+When every field of an item should show and change where it sits, a page draws an editable table instead of a list with a separate edit row, as Finder's list view and the Mac's Text Replacements table do. The Dictionary was the first and People the second. The shared parts live in `design-system/organisms/muesli-editable-table.swift` and their rules in `muesli-inline-table-layout.swift`, and the visual reference is the **Editable Table** entry in `muesli-design-system.html`.
 
 - **Header.** 28pt on `backgroundBase` with the `listHairline` rule under it. Labels are 11 medium `textTertiary`, and the sorted column reads `textSecondary` with a small arrow. A click sorts, a second click reverses. Text columns start A to Z, numbers and dates start from the top.
 - **Rows.** 36pt, an 8pt inset and 8pt gaps, on `MuesliSelectionPlate` at a 7pt radius.
@@ -728,6 +728,8 @@ There is one size on purpose, so two badges side by side always weigh the same, 
 
 Swift: `MuesliBadge(text:tone:monospaced:symbol:neutralInk:)` in `muesli-control-styles.swift`.
 
+Component page: [Badge](./components/badge/README.md)
+
 #### Icon
 
 A Phosphor glyph drawn as a SwiftUI vector at one of the four design-system sizes. Tier 1, a single component. Follows Untitled UI's [Buttons](https://www.untitledui.com/react/components/buttons) for how a glyph sits in a control: it fills the `iconLeading` or `iconTrailing` slot of the control rather than being a control itself, and an icon-only control carries its own label because the icon does not speak. Follows Radix's [Accessible Icon](https://www.radix-ui.com/primitives/docs/utilities/accessible-icon), since Untitled UI has no icon primitive of its own, for the accessibility split: the glyph is hidden by default and one optional `label` turns it into an announced image with no visual change. The artwork and the three weights come from [Phosphor Icons](https://phosphoricons.com) 2.1.1 ([`@phosphor-icons/core`](https://github.com/phosphor-icons/core)).
@@ -750,6 +752,8 @@ A Phosphor glyph drawn as a SwiftUI vector at one of the four design-system size
 
 Swift: `MuesliIcon(_:size:weight:badge:label:)` in `muesli-icon.swift`, backed by `AIIcon(_:size:weight:badge:isDecorative:)`, `AIIconShape`, `AIIconBadgedShape` and `AIIconBadgeLayout` in `ai-icon.swift`.
 
+Component page: [Icon](./components/icon/README.md)
+
 #### Stored icon
 
 A Phosphor glyph for an SF Symbol name that comes from stored data, an imported template, a chat skill or a shared string table. Tier 1, a single component. Follows the same references as Icon: Untitled UI's [Buttons](https://www.untitledui.com/react/components/buttons) leading-icon slot and Radix's [Accessible Icon](https://www.radix-ui.com/primitives/docs/utilities/accessible-icon) for the optional `label`.
@@ -770,6 +774,8 @@ A Phosphor glyph for an SF Symbol name that comes from stored data, an imported 
 
 Swift: `MuesliStoredIcon(symbol:size:weight:label:)` in `muesli-icon.swift`, with `MuesliGlyphTranslation.descriptor(for:)` in `muesli-glyph-translation.swift` and `MuesliGlyphImage` for AppKit.
 
+Component page: [Stored icon](./components/stored-icon/README.md)
+
 #### Segmented control
 
 A row of two or three mutually exclusive choices, such as the folder browser's Icons, List and Columns or the settings window's toolbar. Tier 1, a single configurable component with two styles. Follows [Untitled UI's Button group](https://www.untitledui.com/react/components/button-groups) for the anatomy (a track holding the items, each with an optional leading icon and a label, icon-only items padded square), [React Aria's ToggleButtonGroup](https://react-spectrum.adobe.com/react-aria/ToggleButtonGroup.html) for single selection that cannot be emptied and the rule that an icon-only item carries its own accessible name, [Ark UI's Segment Group](https://ark-ui.com/react/docs/components/segment-group) for the radio group part model (Root, Item, Label, Indicator), and [Mantine's SegmentedControl](https://mantine.dev/core/segmented-control/) for the data-driven segments and the indicator that slides between them.
@@ -789,6 +795,8 @@ A row of two or three mutually exclusive choices, such as the folder browser's I
 - Use the Menu panel through `MuesliMenuButton` for four or more choices.
 
 Swift: `MuesliSegmentedControl(options:selection:accessibilityLabel:selectedKind:size:style:title:symbol:shortcut:accessibilityTitle:)` in `muesli-segmented-control.swift`, with the radio group model `MuesliSegmentedControlLogic`.
+
+Component page: [Segmented control](./components/segmented-control/README.md)
 
 #### Tile grid
 
@@ -812,6 +820,8 @@ The icon view's grid of selectable tiles, as Finder's icon view draws one: a med
 
 Swift: `MuesliTileGrid(items:selection:columns:itemWidth:spacing:rowSpacing:accessibilityLabel:media:label:meta:onOpen:)` in `muesli-tile-grid.swift`. The behaviour model is `MuesliTileGridLayout`.
 
+Component page: [Tile grid](./components/tile-grid/README.md)
+
 #### Slider
 
 The shared slider, in a step form and a range form. The step form is the folder browser's icon-size control: a short track whose thumb snaps to a small ordered set of steps. The range form is the Dictionary's matching threshold: a continuous value between bounds, with optional named marks at the presets. Tier 1, a single component. Follows [Untitled UI's Slider](https://www.untitledui.com/react/components/sliders) for the track, fill and thumb anatomy, [React Aria's Slider](https://react-spectrum.adobe.com/react-aria/Slider.html), which Untitled UI builds on, for the part split (`SliderTrack` and `SliderThumb`, here the shared `MuesliSliderTrack`), the arrow keys with Home and End, and a value read in words, and [Mantine's Slider](https://mantine.dev/core/slider/) for marks at the preset points, in the app's own tokens.
@@ -834,6 +844,8 @@ The shared slider, in a step form and a range form. The step form is the folder 
 
 Swift: `MuesliSlider(values:selection:label:valueLabel:trackWidth:)` and `MuesliSlider(value:in:marks:label:valueLabel:step:trackWidth:)` in `muesli-slider.swift`.
 
+Component page: [Slider](./components/slider/README.md)
+
 #### Sort chip
 
 The toolbar chip that names the current sort key and its direction and opens the Menu panel anchored under itself. Tier 1, a single component. Follows [Untitled UI's Dropdown](https://www.untitledui.com/react/components/dropdowns) for the trigger anatomy (a leading icon, the label and a trailing chevron on a bordered surface) and the grouped menu with section headers and a checked current item, and [React Aria's Menu](https://react-spectrum.adobe.com/react-aria/Menu.html) (`MenuTrigger` with `Menu`) for opening on a click, Return or Space, arrow navigation, Escape closing back to the trigger and a single chosen item. The menu itself is the shared Menu panel through `MuesliMenuTrigger`.
@@ -853,6 +865,8 @@ The toolbar chip that names the current sort key and its direction and opens the
 - Use `MuesliMenuButton` for a plain text menu button without a sort.
 
 Swift: `MuesliSortChip(itemID:title:ascending:sections:width:)` in `muesli-sort-chip.swift`.
+
+Component page: [Sort chip](./components/sort-chip/README.md)
 
 #### Folder tile
 
@@ -875,6 +889,8 @@ The timeline folder tile of the meetings browser: a flat dark plate whose lower 
 
 Swift: `FolderTile(summary:width:state:)` in `meetings-folder-browser.swift`. The summary comes from `FolderSummaryLogic.summaries(meetings:folders:participants:now:calendar:)`.
 
+Component page: [Folder tile](./components/folder-tile/README.md)
+
 #### Columns browser
 
 The meetings browser's column view: one level per column, from the fixed first column of places down to the place being browsed. Tier 2, a behaviour model and a Root with named slots. Follows the Finder column view for the layout, with the place and folder row anatomy of [Untitled UI sidebar navigations](https://www.untitledui.com/react/components/sidebar-navigations) (an icon, a label, a trailing count and a chevron for a level that opens) and React Aria's [GridList](https://react-spectrum.adobe.com/react-aria/GridList.html) for one selection walked by the arrow keys. Colours, type and spacing stay the app's own.
@@ -896,6 +912,8 @@ The meetings browser's column view: one level per column, from the fixed first c
 
 Swift: `MuesliBrowserColumns(columns:width:content:)` with `FolderBrowserColumnRow` in `meetings-folder-browser.swift`, over the model `FolderBrowserLogic.columns(location:folders:summaries:meetings:query:sort:)`.
 
+Component page: [Columns browser](./components/columns-browser/README.md)
+
 #### Path bar
 
 The browser's one header row: back and forward, the full path from Meetings to the selection, a quiet figure and the page's controls. Tier 1, a single component with a controls slot. Follows [Untitled UI breadcrumbs](https://www.untitledui.com/react/components/breadcrumbs) for the trail of icon and text parts with chevron separators and the current part in a stronger weight, and React Aria's [Breadcrumbs](https://react-spectrum.adobe.com/react-aria/Breadcrumbs.html) for the current part marked as the page. Each part's folder list is the Menu panel, as Untitled UI's breadcrumb dropdown does it.
@@ -916,6 +934,8 @@ The browser's one header row: back and forward, the full path from Meetings to t
 
 Swift: `MuesliPathBar(crumbs:meta:history:onBack:onForward:menuSections:controls:)` in `meetings-folder-browser.swift`, with the crumbs from `FolderBrowserLogic.crumbs(location:selection:folders:summaries:meetings:)`.
 
+Component page: [Path bar](./components/path-bar/README.md)
+
 #### Avatar stack
 
 The faces of a meeting's people on its row: up to three overlapping initials avatars and a +N count. Tier 1, a single component. Follows [Untitled UI avatar groups](https://www.untitledui.com/react/components/avatars) for the overlap, the ring that separates the faces and the trailing count, [shadcn/ui Avatar](https://ui.shadcn.com/docs/components/avatar) for the initials fallback, and React Aria's label rules so the group reads as names rather than letters.
@@ -935,6 +955,8 @@ The faces of a meeting's people on its row: up to three overlapping initials ava
 - Use the Person card chip style where the names should read, such as the preview pane.
 
 Swift: `MuesliAvatarStack(links:meetingID:)` in `muesli-person-card.swift`.
+
+Component page: [Avatar stack](./components/avatar-stack/README.md)
 
 #### Person card
 
@@ -958,6 +980,8 @@ A hover card for one person: who they are, what they share with the library and 
 Swift: `MuesliPersonTrigger(link:triggerID:style:)` presents `MuesliPersonCard(name:count:last:folders:)` in `muesli-person-card.swift`, from a `MuesliPersonLink` built over the shared people model.
 
 ---
+
+Component page: [Person card](./components/person-card/README.md)
 
 #### Menu panel
 
@@ -1005,6 +1029,8 @@ References: [Untitled UI Select](https://www.untitledui.com/react/components/sel
 
 Swift: `MuesliPopUpButton(itemID:label:choices:selectedIndex:width:isEnabled:dividerBeforeIndex:onSelect:)` in `muesli-menu-panel.swift`.
 
+Component page: [Pop-up button](./components/pop-up-button/README.md)
+
 #### Pull-down button
 
 The trigger that opens a List variant below itself and shows its action or filter. Tier 2, a behaviour model and a Root with named slots. Follows Untitled UI's Dropdown trigger (Button, Dropdown, Menu, Section, SectionHeader, Item, Separator) and React Aria's MenuTrigger.
@@ -1026,6 +1052,8 @@ The trigger that opens a List variant below itself and shows its action or filte
 References: [Untitled UI Dropdowns](https://www.untitledui.com/react/components/dropdowns) for the trigger and its parts and [React Aria Menu](https://react-aria.adobe.com/Menu) for the menu button keyboard and accessibility contract.
 
 Swift: `MuesliMenuButton(itemID:title:sections:kind:)`, `MuesliMenuTrigger(itemID:title:sections:...)` and the `muesliMenuButton(itemID:title:sections:...)` view modifier in `muesli-item-context-menu.swift`.
+
+Component page: [Pull-down button](./components/pull-down-button/README.md)
 
 #### Date field
 
@@ -1049,6 +1077,8 @@ References: [Untitled UI Date pickers](https://www.untitledui.com/react/componen
 
 Swift: `MuesliDateField(itemID:label:selection:range:width:locale:now:)` in `muesli-date-field.swift`, backed by `MuesliDatePickerModel` and `MuesliCalendarLogic`.
 
+Component page: [Date field](./components/date-field/README.md)
+
 #### Calendar
 
 The month grid and typed date panel the date field opens, also shown directly for a day picker button. Tier 2, a behaviour model plus a Root with named slots. Follows React Aria's Calendar and CalendarCell anatomy and Untitled UI's Date Picker popover panel, in the Menu panel surface and tokens.
@@ -1070,6 +1100,8 @@ The month grid and typed date panel the date field opens, also shown directly fo
 References: [React Aria Calendar](https://react-aria.adobe.com/Calendar) for the grid, cell states and keyboard and [Untitled UI Date pickers](https://www.untitledui.com/react/components/date-pickers) for the panel.
 
 Swift: `MuesliCalendarPanelView(model:)` in `muesli-date-field.swift`, with the model `MuesliDatePickerModel` and the pure rules `MuesliCalendarLogic`.
+
+Component page: [Calendar](./components/calendar/README.md)
 
 #### Sidebar
 
@@ -1093,6 +1125,8 @@ The dashboard navigation sidebar, drawn as the full 196 point column beside the 
 
 Swift: `SidebarView(appState:controller:isCollapsed:onToggleCollapsed:onDestinationChosen:surface:toggleFocus:toggleFocusValue:)` in `sidebar-view.swift`, with the model `DashboardSidebarPresentation` and the toggle command `DashboardSidebarCommand` in `dashboard-sidebar-presentation.swift`.
 
+Component page: [Sidebar](./components/sidebar/README.md)
+
 #### Sidebar overlay
 
 The compact-mode overlay that shows the full dashboard sidebar over the detail, on a raised surface with a scrim and the floating shadow. Tier 2, a behaviour model and a data-driven Root with named slots. Follows [shadcn/ui Sheet](https://ui.shadcn.com/docs/components/sheet), the host shadcn's Sidebar uses on narrow screens, for the side panel with an overlay behind it and its screen-reader title Sidebar. Follows the mobile drawer of [Untitled UI sidebar navigation](https://www.untitledui.com/react/components/sidebar-navigations) and [Untitled UI slideout menus](https://www.untitledui.com/react/components/slideout-menus) for the same navigation content in a leading drawer with a dimmed page and enter and exit motion. Follows React Aria [useModalOverlay](https://react-spectrum.adobe.com/react-aria/useModalOverlay.html) for hiding the page behind from assistive technology and blocking its interaction, and [FocusScope](https://react-spectrum.adobe.com/react-aria/FocusScope.html) for moving focus in on open and restoring it on close. Dismissal follows Radix Primitives DismissableLayer, through Overlay dismiss layer.
@@ -1113,6 +1147,8 @@ The compact-mode overlay that shows the full dashboard sidebar over the detail, 
 - Do not present it as a floating `NSWindow`. It stays in the window's z order above the detail.
 
 Swift: `DashboardSidebarOverlay(isOpen:titlebarHeight:protectedWidth:onDismiss:content:)` in `dashboard-sidebar-overlay.swift`, with the metrics `DashboardSidebarOverlayMetrics` and the model `DashboardSidebarPresentation`.
+
+Component page: [Sidebar overlay](./components/sidebar-overlay/README.md)
 
 #### Overlay dismiss layer
 
@@ -1135,6 +1171,8 @@ The reusable interaction layer that closes an in-window overlay when the person 
 
 Swift: `MuesliOverlayDismissLayer(isActive:triggers:protectedFrame:onDismiss:)` in `muesli-overlay-dismiss-layer.swift`, with `MuesliOverlayDismissTrigger` and `MuesliOverlayDismissGeometry`.
 
+Component page: [Overlay dismiss layer](./components/overlay-dismiss-layer/README.md)
+
 #### Button
 
 The action control every page and sheet uses, from the one main action of a dialog to a quiet bar action. Tier 1, a single configurable button style. Follows [Untitled UI's Buttons](https://www.untitledui.com/react/components/buttons) for the kind list, the leading icon slot and the rule that one surface has one primary action, and [shadcn/ui's Button](https://ui.shadcn.com/docs/components/button) for the variant and size split kept as one kind axis in the app's own tokens.
@@ -1156,6 +1194,8 @@ The action control every page and sheet uses, from the one main action of a dial
 
 Swift: `MuesliButtonStyle(kind:shape:)` through `.muesli(_:shape:)` in `muesli-control-styles.swift`.
 
+Component page: [Button](./components/button/README.md)
+
 #### Floating glass button
 
 The sidebar collapse and expand control on macOS 26 and later, the one place the app adopts native Liquid Glass. Tier 1, a single button style. Follows [Untitled UI's Buttons](https://www.untitledui.com/react/components/buttons) for the button label slot and reserved hit area, with the glass treatment coming from the platform rather than from web styling.
@@ -1175,6 +1215,8 @@ The sidebar collapse and expand control on macOS 26 and later, the one place the
 - Do not place it on reading surfaces, list rows or the chat editor.
 
 Swift: `MuesliFloatingGlassButtonStyle` through `.muesliFloatingGlass()` in `muesli-control-styles.swift`.
+
+Component page: [Floating glass button](./components/floating-glass-button/README.md)
 
 #### Text button
 
@@ -1196,6 +1238,8 @@ The shared text-only action, used where a plain word or phrase is the whole cont
 
 Swift: `MuesliTextButton` in `muesli-control-styles.swift`.
 
+Component page: [Text button](./components/text-button/README.md)
+
 #### Key cap
 
 The small drawn key that names a keyboard shortcut beside a label. Tier 1, a single static component. Follows [Untitled UI's Dropdowns](https://www.untitledui.com/react/components/dropdowns), whose item carries a shortcut addon at the trailing edge, and [React Aria's Menu](https://react-spectrum.adobe.com/react-aria/Menu.html), which reads the shortcut as part of the item.
@@ -1215,6 +1259,8 @@ The small drawn key that names a keyboard shortcut beside a label. Tier 1, a sin
 - Never use it as a clickable button. Wrap the action in a Button and let the cap draw inside its label.
 
 Swift: `MuesliKeyCap` in `muesli-list-components.swift`.
+
+Component page: [Key cap](./components/key-cap/README.md)
 
 #### Shortcut hint
 
@@ -1236,6 +1282,8 @@ A row of key caps naming a shortcut, used in tooltips, bar hints and the setting
 
 Swift: `MuesliShortcutHint(shortcut:)` in `muesli-list-components.swift`.
 
+Component page: [Shortcut hint](./components/shortcut-hint/README.md)
+
 #### Selection plate
 
 The rounded fill behind a selected, hovered or highlighted row, menu item or tile label. Tier 1, a single static background component. Follows [Untitled UI's Dropdowns](https://www.untitledui.com/react/components/dropdowns) for the highlighted item plate and [React Aria's Menu](https://react-spectrum.adobe.com/react-aria/Menu.html) for one highlight shared by pointer and keyboard.
@@ -1255,6 +1303,8 @@ The rounded fill behind a selected, hovered or highlighted row, menu item or til
 - Do not use it as a board or card fill. A card takes `muesliCard(inset:)`.
 
 Swift: `MuesliSelectionPlate(isSelected:isHovering:radius:)` in `muesli-list-components.swift`.
+
+Component page: [Selection plate](./components/selection-plate/README.md)
 
 #### List row
 
@@ -1276,6 +1326,8 @@ The Raycast-density row that lists meetings, people, folders and sidebar destina
 
 Swift: `MuesliListRow` with `MuesliListIcon` and `MuesliListAccessory` in `muesli-list-components.swift`.
 
+Component page: [List row](./components/list-row/README.md)
+
 #### Avatar
 
 A person's initials in a neutral circle, used in list rows and meeting rows where the name is already printed beside it. Tier 1, a single static component. Follows [Untitled UI's Avatars](https://www.untitledui.com/react/components/avatars) for the initials fallback and [shadcn/ui's Avatar](https://ui.shadcn.com/docs/components/avatar) and [Base UI's Avatar](https://base-ui.com/react/components/avatar) for the Root and Fallback split.
@@ -1295,6 +1347,8 @@ A person's initials in a neutral circle, used in list rows and meeting rows wher
 - Use a Person card chip when the person is named and clickable in reading text.
 
 Swift: `MuesliListAvatar(name:size:)` in `muesli-list-components.swift`.
+
+Component page: [Avatar](./components/avatar/README.md)
 
 #### List section header
 
@@ -1316,6 +1370,8 @@ The quiet label over a group of list rows, with an optional count and fold contr
 
 Swift: `MuesliListSectionHeader(title:count:disclosure:)` in `muesli-list-components.swift`.
 
+Component page: [List section header](./components/section-header/README.md)
+
 #### Scope chip
 
 The compact chip that names a filter scope or opens a small choice list from a toolbar or search bar. Tier 1, a single label component with a shared modifier. Follows [Untitled UI's Dropdowns](https://www.untitledui.com/react/components/dropdowns) for the trailing chevron and the quiet surface and [React Aria's MenuTrigger](https://react-spectrum.adobe.com/react-aria/Menu.html) for the menu button behaviour.
@@ -1335,6 +1391,8 @@ The compact chip that names a filter scope or opens a small choice list from a t
 - Use a plain Button for an action that runs at once, with no list.
 
 Swift: `MuesliScopeChipLabel` with `.muesliScopeChip()` in `muesli-list-components.swift`.
+
+Component page: [Scope chip](./components/scope-chip/README.md)
 
 #### Action bar
 
@@ -1356,6 +1414,8 @@ The top bar of a library page, naming the page and its count and holding its pri
 
 Swift: `MuesliActionBar(...)` in `muesli-list-components.swift`.
 
+Component page: [Action bar](./components/action-bar/README.md)
+
 #### Form section header
 
 The heading of one block in a guided editing form, with an optional tag, caption, help line and trailing control. Tier 1, a single component with a trailing slot. Follows [Untitled UI's Inputs](https://www.untitledui.com/react/components/inputs) for a label above a field with a persistent hint and a marker beside it, and [Untitled UI's Section headers](https://www.untitledui.com/react/components/section-headers) for the title above a group of controls.
@@ -1376,6 +1436,8 @@ The heading of one block in a guided editing form, with an optional tag, caption
 
 Swift: `MuesliFormSectionHeader(_:tag:caption:help:trailing:)` in `muesli-form-parts.swift`.
 
+Component page: [Form section header](./components/form-section-header/README.md)
+
 #### Callout
 
 An inline note inside a form, detail pane or panel that explains a rule or offers a next step without blocking the form. Tier 1, a single component with an optional action row. Follows [Untitled UI's Alerts](https://www.untitledui.com/react/components/alerts) for the leading icon, title, supporting text and action row, with the icon tone carrying the kind and no state hue.
@@ -1395,6 +1457,8 @@ An inline note inside a form, detail pane or panel that explains a rule or offer
 - Use `NSAlert` or a sheet for a confirmation that needs an explicit choice.
 
 Swift: `MuesliCallout(_:tone:actions:)` with `MuesliCallout.lead` in `muesli-form-parts.swift`.
+
+Component page: [Callout](./components/callout/README.md)
 
 #### Tag group
 
@@ -1417,6 +1481,8 @@ A labelled set of tags in one of two styles: insert tags that put a token at the
 
 Swift: `MuesliTagGroup(title:tags:onInsert:style:onRemove:onAdd:showsAdd:visibleLimit:)` with `MuesliTagGroup.Tag`, `MuesliInsertTag`, `MuesliRemovableTag` and the model `MuesliTagGroupLogic` in `muesli-form-parts.swift`.
 
+Component page: [Tag group](./components/tag-group/README.md)
+
 #### Popover title
 
 The heading of a popover that holds a picker, such as the icon grid, so VoiceOver says what opened. Tier 1, a single component with an optional detail. React Aria's [Popover](https://react-spectrum.adobe.com/react-aria/Popover.html) holding a [Dialog](https://react-spectrum.adobe.com/react-aria/Dialog.html) whose heading names it is the reference, since Untitled UI has no popover.
@@ -1436,6 +1502,8 @@ The heading of a popover that holds a picker, such as the icon grid, so VoiceOve
 - Do not use it as a page heading. Page titles use `PageTitle` or `MuesliActionBar`.
 
 Swift: `MuesliPopoverTitle(title:detail:)` in `muesli-form-parts.swift`.
+
+Component page: [Popover title](./components/popover-title/README.md)
 
 #### Underline tabs
 
@@ -1457,6 +1525,8 @@ Tabs over a document, in the ghost link treatment: Notes and Transcript directly
 
 Swift: `MuesliUnderlineTabs(options:selection:accessibilityLabel:title:shortcut:)` in `muesli-underline-tabs.swift`, with the model `MuesliUnderlineTabsLogic`.
 
+Component page: [Underline tabs](./components/underline-tabs/README.md)
+
 #### Toolbar tabs
 
 The tab list a window toolbar draws, as the Settings window does: an icon over a short label per tab, the open tab on the selected fill and an optional count or dot badge. Tier 2, a behaviour model and a Root with named slots. Follows [Untitled UI's Tabs](https://www.untitledui.com/react/components/tabs) in its `button-gray` type for the anatomy and states, [React Aria's Tabs](https://react-spectrum.adobe.com/react-aria/Tabs.html) for the arrow and Home and End keys with wrapping, and [Radix Primitives' Tabs](https://www.radix-ui.com/primitives/docs/components/tabs) for the Root, List, Trigger and Content split.
@@ -1476,6 +1546,8 @@ The tab list a window toolbar draws, as the Settings window does: an icon over a
 - Use `MuesliSegmentedControl` for an inline mode switch inside a page.
 
 Swift: `MuesliToolbarTabs(tabs:selection:accessibilityLabel:)` with `MuesliToolbarTab`, `MuesliToolbarTabButton` and the model `MuesliToolbarTabsKeys` in `muesli-toolbar-tabs.swift`.
+
+Component page: [Toolbar tabs](./components/toolbar-tabs/README.md)
 
 #### Stepped slider
 
@@ -1497,6 +1569,8 @@ A slider over a few named steps, such as None, Low, Medium, High and Maximum for
 
 Swift: `MuesliSteppedSlider(label:steps:selection:unsetTitle:disabledReason:)` in `muesli-stepped-slider.swift`, sharing `MuesliSliderTrack` with `MuesliSlider` and the model `MuesliSteppedSliderLogic`.
 
+Component page: [Stepped slider](./components/stepped-slider/README.md)
+
 #### Search field
 
 The bare one-line search field of every list screen, with its magnifier, optional clear button and shared Escape rule. Tier 1, a single configurable component. Follows [Untitled UI's Inputs](https://www.untitledui.com/react/components/inputs) for the leading search icon and clear action and [React Aria's SearchField](https://react-spectrum.adobe.com/react-aria/SearchField.html) for the searchbox role and Escape to clear.
@@ -1516,6 +1590,8 @@ The bare one-line search field of every list screen, with its magnifier, optiona
 - Use the Menu panel's filter field for a menu search, because the panel owns its keys.
 
 Swift: `MuesliSearchField(_:text:isFocused:accessibilityLabel:accessibilityIdentifier:onSubmit:onTab:onEmptyEscape:)` in `muesli-search-bar.swift`, with the model `MuesliSearchFieldLogic`.
+
+Component page: [Search field](./components/search-field/README.md)
 
 #### Search bar
 
@@ -1537,6 +1613,30 @@ The one search bar of every list screen and global search panel: the search fiel
 
 Swift: `MuesliSearchBar` in `muesli-search-bar.swift`.
 
+Component page: [Search bar](./components/search-bar/README.md)
+
+#### Search highlight
+
+The one search highlight of the app, with one term extractor, one range merger and one attributed treatment for every search result. Tier 1, a single component. Follows Untitled UI's text highlight treatment and Raycast's search result tint on the app's own neutral palette.
+
+**Anatomy.** One text slot holding plain text or existing attributed content. `MuesliSearchHighlightLogic` extracts terms, merges ranges, builds an attributed string and highlights attributed content. `MuesliSearchHighlight` draws the styled text on the `searchHighlight` background in `textPrimary` at medium weight.
+
+**Variants and sizes.** No variant axis. Inputs are a plain query, terms, explicit match ranges or existing attributed content. The component inherits the caller's text size and role.
+
+**States.** No interactive state. Applied while a query is active and absent when cleared or with no match. Selection, citation and playback tints remain separate states. No motion.
+
+**Keyboard and accessibility.** Static text with no focus stop or key. VoiceOver reads the text plainly and `MuesliMatchCount` announces the settled count separately.
+
+**Usage.**
+
+- Use `MuesliSearchHighlight` and `MuesliSearchHighlightLogic` for every search result, find bar, notes search, chat search and activity match.
+- Use `MuesliMatchCount` for `1 match` and `N matches`.
+- Never add a private tint helper or a second search background.
+
+Swift: `MuesliSearchHighlight` and `MuesliSearchHighlightLogic` in `design-system/molecules/muesli-search-highlight.swift`.
+
+Component page: [Search highlight](./components/search-highlight/README.md)
+
 #### Empty state
 
 The main window's empty and no-match state, centered in the content area with a display glyph, a title, one line of detail and at most one action group. Tier 1, a single component with an optional action slot. Follows [Untitled UI's Empty states](https://www.untitledui.com/react/components/empty-states) for the centered icon, title, description and action anatomy, in the app's own Inter hierarchy rather than the platform's default unavailable style.
@@ -1556,6 +1656,8 @@ The main window's empty and no-match state, centered in the content area with a 
 - Never use `ContentUnavailableView` in the main window.
 
 Swift: `MuesliEmptyState(symbol:title:detail:action:)` in `muesli-empty-state.swift`.
+
+Component page: [Empty state](./components/empty-state/README.md)
 
 #### Switch
 
@@ -1577,6 +1679,8 @@ The one on and off control of the app, a native `Toggle` with the app's track an
 
 Swift: `MuesliSwitchStyle` through `.toggleStyle(.muesliSwitch)` in `muesli-switch-style.swift`.
 
+Component page: [Switch](./components/switch/README.md)
+
 #### Setting control
 
 The one renderer of a settings row's control, driven by the canonical setting definition rather than by a per-screen binding. Tier 1, a single component with slots. Follows [Untitled UI's Inputs](https://www.untitledui.com/react/components/inputs) for a labelled setting control and [Untitled UI's Toggles](https://www.untitledui.com/react/components/toggles) for a switch row that keeps its label and hint, applied to the app's shared settings definitions.
@@ -1596,6 +1700,8 @@ The one renderer of a settings row's control, driven by the canonical setting de
 - Never build a per-screen switch or menu binding for a setting already in the definitions.
 
 Swift: `MuesliSettingControl(controller:id:)` in `muesli-setting-control.swift`.
+
+Component page: [Setting control](./components/setting-control/README.md)
 
 #### Menu trigger
 
@@ -1618,6 +1724,8 @@ The Menu panel's generic pull-down trigger: any label that opens the List or Lis
 
 Swift: `MuesliMenuTrigger(itemID:title:sections:...)` and the `muesliMenuButton(...)` modifier in `muesli-item-context-menu.swift`, over the models `MuesliMenuPanelModel` and `MuesliMenuPanelLayout`.
 
+Component page: [Menu trigger](./components/menu-trigger/README.md)
+
 #### Context menu
 
 The right-click menu of a row, region or item, drawn on the Menu panel's Context variant from the shared action rows. Tier 2, a behaviour model and a Root with named slots. Follows [Untitled UI's Dropdowns](https://www.untitledui.com/react/components/dropdowns) for the grouped rows, separators, leading glyph and trailing shortcut, [Base UI's Context Menu](https://base-ui.com/react/components/context-menu) for the menu anatomy anchored at the pointer and [Radix Primitives' Context Menu](https://www.radix-ui.com/primitives/docs/components/context-menu) for the Trigger, Content and Item part names.
@@ -1638,6 +1746,8 @@ The right-click menu of a row, region or item, drawn on the Menu panel's Context
 
 Swift: `muesliItemContextMenu(itemID:title:sections:onSelect:onClose:)` in `muesli-item-context-menu.swift`, with the models `MuesliContextMenuCoordinator`, `MuesliContextMenuLayout` and `MuesliMenuPanelModel`.
 
+Component page: [Context menu](./components/context-menu/README.md)
+
 #### Editable table
 
 A Finder-style table whose fields show and change in place, such as the Dictionary and the People directory. Tier 2, a behaviour model and a data-driven Root with named slots. Follows [Untitled UI's Table](https://www.untitledui.com/react/components/tables) for the header, row and cell structure and the sortable head, [React Aria's Table](https://react-spectrum.adobe.com/react-aria/Table.html) for the grid keyboard, sorting and column context, and [Ark UI's Editable](https://ark-ui.com/react/docs/components/editable) for the inline field and its submit and cancel flow.
@@ -1656,7 +1766,9 @@ A Finder-style table whose fields show and change in place, such as the Dictiona
 - Use `MuesliListRow` for a read-only list or a navigation list.
 - Use the shared cell, header, sort chip, meter, group header, disclosure and child row parts rather than drawing page-local copies.
 
-Swift: `MuesliEditableTable(columns:layout:rows:...)` with the parts above in `muesli-inline-table.swift`, the behaviour models `MuesliInlineEdit`, `MuesliInlineTableFocus`, `MuesliInlineTableLayout`, `MuesliTableMeasurement` and `MuesliTableSortMemory` in `muesli-inline-table-layout.swift`.
+Swift: `MuesliEditableTable(columns:layout:rows:...)` with the parts above in `design-system/organisms/muesli-editable-table.swift`, the behaviour models `MuesliInlineEdit`, `MuesliInlineTableFocus`, `MuesliInlineTableLayout`, `MuesliTableMeasurement` and `MuesliTableSortMemory` in `muesli-inline-table-layout.swift`.
+
+Component page: [Editable table](./components/editable-table/README.md)
 
 #### Text area
 
@@ -1678,6 +1790,8 @@ The well of a multi-line field and of read-only text shown in its place, such as
 
 Swift: `MuesliTextAreaChrome` applied with `.muesliTextArea(isFocused:isInvalid:)` in `muesli-form-parts.swift`.
 
+Component page: [Text area](./components/text-area/README.md)
+
 #### Panel button
 
 The trigger button that opens a Menu panel from a chip, a filter or a bar action, without the visual chrome of a plain label. Tier 1, a single configurable component with a label slot. Follows [Untitled UI's Dropdowns](https://www.untitledui.com/react/components/dropdowns) for the trigger anatomy and [React Aria's MenuTrigger](https://react-spectrum.adobe.com/react-aria/Menu.html) for opening the menu on click, Return or Space and announcing that it opens a menu.
@@ -1697,6 +1811,8 @@ The trigger button that opens a Menu panel from a chip, a filter or a bar action
 - Render a scope chip inside it rather than using a bare chip label as a click target.
 
 Swift: `MuesliPanelButton(title:sections:kind:label:)` in `muesli-item-context-menu.swift`.
+
+Component page: [Panel button](./components/panel-button/README.md)
 
 #### Side panel
 
@@ -1718,76 +1834,76 @@ The side panel of the chat window: a titled panel at the trailing edge with a cl
 
 Swift: `MuesliSidePanel(title:closeLabel:docks:onClose:content:footer:)` in `muesli-side-panel.swift`.
 
+Component page: [Side panel](./components/side-panel/README.md)
+
 ### Component pages
 
 Each shared component has a standalone page under [`components/`](./components/) that follows [`component-entry-template.md`](./component-entry-template.md): purpose and reference, anatomy, variants and sizes, states, keyboard and accessibility, and usage. The pages are grouped by tier. The render sheet and `DesignSystemCatalogTests` prove every listed component keeps a picture and a page.
 
 **Tier 1: Atoms and single components**
 
-- [Action bar](./components/action-bar.md)
-- [Avatar](./components/avatar.md)
-- [Avatar stack](./components/avatar-stack.md)
-- [Badge](./components/badge.md)
-- [Button](./components/button.md)
-- [Callout](./components/callout.md)
-- [Card](./components/card.md)
-- [Divider](./components/divider.md)
-- [Empty state](./components/empty-state.md)
-- [Field](./components/field.md)
-- [Floating glass button](./components/floating-glass-button.md)
-- [Folder tile](./components/folder-tile.md)
-- [Form section header](./components/form-section-header.md)
-- [Icon](./components/icon.md)
-- [Icon button](./components/icon-button.md)
-- [Icon label](./components/icon-label.md)
-- [Key cap](./components/key-cap.md)
-- [Keyed segments](./components/keyed-segments.md)
-- [List row](./components/list-row.md)
-- [List screen](./components/list-screen.md)
-- [List section header](./components/section-header.md)
-- [Menu label](./components/menu-label.md)
-- [Notice](./components/notice.md)
-- [Overlay dismiss layer](./components/overlay-dismiss-layer.md)
-- [Pane header](./components/pane-header.md)
-- [Panel button](./components/panel-button.md)
-- [Player controls](./components/player-controls.md)
-- [Pop-up button](./components/pop-up-button.md)
-- [Popover title](./components/popover-title.md)
-- [Scope chip](./components/scope-chip.md)
-- [Search bar](./components/search-bar.md)
-- [Search field](./components/search-field.md)
-- [Segmented control](./components/segmented-control.md)
-- [Segmented switch](./components/segmented-switch.md)
-- [Selection plate](./components/selection-plate.md)
-- [Setting control](./components/setting-control.md)
-- [Shortcut hint](./components/shortcut-hint.md)
-- [Side panel](./components/side-panel.md)
-- [Slider](./components/slider.md)
-- [Sort chip](./components/sort-chip.md)
-- [Stepped slider](./components/stepped-slider.md)
-- [Stored icon](./components/stored-icon.md)
-- [Switch](./components/switch.md)
-- [Tag group](./components/tag-group.md)
-- [Text button](./components/text-button.md)
-- [Text area](./components/text-area.md)
-- [Underline tabs](./components/underline-tabs.md)
+- [Action bar](./components/action-bar/README.md)
+- [Avatar](./components/avatar/README.md)
+- [Avatar stack](./components/avatar-stack/README.md)
+- [Badge](./components/badge/README.md)
+- [Button](./components/button/README.md)
+- [Callout](./components/callout/README.md)
+- [Card](./components/card/README.md)
+- [Divider](./components/divider/README.md)
+- [Empty state](./components/empty-state/README.md)
+- [Field](./components/field/README.md)
+- [Floating glass button](./components/floating-glass-button/README.md)
+- [Folder tile](./components/folder-tile/README.md)
+- [Form section header](./components/form-section-header/README.md)
+- [Icon](./components/icon/README.md)
+- [Icon button](./components/icon-button/README.md)
+- [Icon label](./components/icon-label/README.md)
+- [Key cap](./components/key-cap/README.md)
+- [List row](./components/list-row/README.md)
+- [List screen](./components/list-screen/README.md)
+- [List section header](./components/section-header/README.md)
+- [Menu label](./components/menu-label/README.md)
+- [Notice](./components/notice/README.md)
+- [Overlay dismiss layer](./components/overlay-dismiss-layer/README.md)
+- [Pane header](./components/pane-header/README.md)
+- [Panel button](./components/panel-button/README.md)
+- [Player controls](./components/player-controls/README.md)
+- [Pop-up button](./components/pop-up-button/README.md)
+- [Popover title](./components/popover-title/README.md)
+- [Scope chip](./components/scope-chip/README.md)
+- [Search bar](./components/search-bar/README.md)
+- [Search field](./components/search-field/README.md)
+- [Segmented control](./components/segmented-control/README.md)
+- [Selection plate](./components/selection-plate/README.md)
+- [Setting control](./components/setting-control/README.md)
+- [Shortcut hint](./components/shortcut-hint/README.md)
+- [Side panel](./components/side-panel/README.md)
+- [Slider](./components/slider/README.md)
+- [Sort chip](./components/sort-chip/README.md)
+- [Stepped slider](./components/stepped-slider/README.md)
+- [Stored icon](./components/stored-icon/README.md)
+- [Switch](./components/switch/README.md)
+- [Tag group](./components/tag-group/README.md)
+- [Text button](./components/text-button/README.md)
+- [Text area](./components/text-area/README.md)
+- [Underline tabs](./components/underline-tabs/README.md)
 
 **Tier 2: Collections and overlays**
 
-- [Action panel](./components/action-panel.md)
-- [Calendar](./components/calendar.md)
-- [Columns browser](./components/columns-browser.md)
-- [Context menu](./components/context-menu.md)
-- [Date field](./components/date-field.md)
-- [Editable table](./components/editable-table.md)
-- [Menu trigger](./components/menu-trigger.md)
-- [Path bar](./components/path-bar.md)
-- [Person card](./components/person-card.md)
-- [Pull-down button](./components/pull-down-button.md)
-- [Sidebar](./components/sidebar.md)
-- [Sidebar overlay](./components/sidebar-overlay.md)
-- [Tile grid](./components/tile-grid.md)
-- [Toolbar tabs](./components/toolbar-tabs.md)
+- [Action panel](./components/action-panel/README.md)
+- [Calendar](./components/calendar/README.md)
+- [Columns browser](./components/columns-browser/README.md)
+- [Context menu](./components/context-menu/README.md)
+- [Date field](./components/date-field/README.md)
+- [Editable table](./components/editable-table/README.md)
+- [Menu trigger](./components/menu-trigger/README.md)
+- [Path bar](./components/path-bar/README.md)
+- [Person card](./components/person-card/README.md)
+- [Pull-down button](./components/pull-down-button/README.md)
+- [Sidebar](./components/sidebar/README.md)
+- [Sidebar overlay](./components/sidebar-overlay/README.md)
+- [Tile grid](./components/tile-grid/README.md)
+- [Toolbar tabs](./components/toolbar-tabs/README.md)
 
 ## 5. SOURCE OF TRUTH
 

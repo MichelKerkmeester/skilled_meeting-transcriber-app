@@ -36,7 +36,7 @@ Rows outside `SidebarOrder.defaults` get no drag source and no reorder menu thro
 | File | Layer | Role |
 |---|---|---|
 | `muesli-native/sources/muesli-native-app/sidebar-order.swift` | Shared | line 12: SidebarOrder stores the saved order and computes moves and insertions |
-| `muesli-native/sources/muesli-native-app/sidebar-view.swift` | Handler | Reads the saved order and applies the drag and context menu modifiers |
+| `muesli-native/sources/muesli-native-app/design-system/organisms/sidebar-view.swift` | Handler | Reads the saved order and applies the drag and context menu modifiers |
 | `muesli-native/sources/muesli-native-app/app-state.swift` | Shared | Declares the `DashboardTab` ids that the order stores |
 
 ### Validation And Tests

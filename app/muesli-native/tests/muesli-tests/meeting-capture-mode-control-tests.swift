@@ -24,7 +24,10 @@ struct MeetingCaptureModeControlTests {
         let accepted1 = state.request(.inPerson, active: .call)
         #expect(accepted1)
         #expect(state.isSwitching)
-        #expect(state.displayed(active: .call) == .inPerson)
+        // The confirmed mode stays in the selector; the pending notice names the request.
+        #expect(state.displayed(active: .call) == .call)
+        #expect(state.presentation(active: .call).pendingTitle == "Switching to In person…")
+        #expect(state.presentation(active: .call).pendingMessage == "Waiting for call audio.")
         state.finish(applied: true)
         #expect(!state.isSwitching)
         #expect(state.notice == nil)
@@ -42,8 +45,13 @@ struct MeetingCaptureModeControlTests {
         #expect(state.displayed(active: .inPerson) == .inPerson)
         #expect(state.notice == "Couldn't switch to Live meeting")
         let presentation = state.presentation(active: .inPerson)
-        #expect(presentation == MeetingCaptureModePresentation(mode: .inPerson, isSwitching: false,
-                                                               notice: "Couldn't switch to Live meeting"))
+        #expect(presentation.mode == .inPerson)
+        #expect(presentation.notice == "Couldn't switch to Live meeting")
+        #expect(presentation.refusalMessage == "Call audio is off.")
+        #expect(presentation.trailingDetail == "Microphone only")
+        #expect(presentation.canRetry)
+        #expect(presentation.retryMode == .call)
+        #expect(MeetingCaptureModeControl.retryTitle == "Retry")
         state.clearNotice()
         #expect(state.notice == nil)
     }
@@ -58,6 +66,24 @@ struct MeetingCaptureModeControlTests {
         #expect(state.notice == nil)
     }
 
+    @Test("Retry repeats the refused request and clears the notice")
+    func retryRepeatsFailedRequest() {
+        var state = MeetingCaptureModeSwitchState()
+        _ = state.request(.call, active: .inPerson)
+        state.finish(applied: false)
+        #expect(state.notice == "Couldn't switch to Live meeting")
+        let retried = state.retry(active: .inPerson)
+        #expect(retried)
+        #expect(state.notice == nil)
+        #expect(state.isSwitching)
+        #expect(state.presentation(active: .inPerson).pendingTitle == "Switching to Live meeting…")
+        state.finish(applied: true)
+        #expect(state.displayed(active: .call) == .call)
+        #expect(state.presentation(active: .call).trailingDetail == "Microphone and call audio")
+        let noRetry = state.retry(active: .call)
+        #expect(!noRetry)
+    }
+
     @Test("no request while one runs, for the mode in force, or with nothing recording")
     func refusedRequests() {
         var state = MeetingCaptureModeSwitchState()
@@ -70,7 +96,9 @@ struct MeetingCaptureModeControlTests {
         let accepted7 = state.request(.call, active: .call)
         #expect(!accepted7)
         #expect(state.displayed(active: nil) == nil)
-        #expect(state.presentation(active: nil) == MeetingCaptureModePresentation(mode: nil, isSwitching: true, notice: nil))
+        #expect(state.presentation(active: nil).mode == nil)
+        #expect(state.presentation(active: nil).isSwitching)
+        #expect(state.presentation(active: nil).notice == nil)
     }
 
     // MARK: Copy and resolution

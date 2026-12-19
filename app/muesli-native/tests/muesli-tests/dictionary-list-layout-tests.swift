@@ -88,7 +88,7 @@ extension DictionaryBrowserTests {
         let replacement = word.replacement ?? ""
         #expect(SearchExcerptHighlight.ranges(in: replacement, terms: terms).map { String(replacement[$0]) } == ["Zoe"])
         let tinted = SearchExcerptHighlight.attributed(word.word, terms: terms)
-        #expect(tinted.runs.contains { $0.backgroundColor == MuesliTheme.searchMatch })
+        #expect(tinted.runs.contains { $0.backgroundColor == MuesliTheme.searchHighlight })
     }
 
     @Test("A click selects one word; Command marks and unmarks; Shift marks the run from the anchor")

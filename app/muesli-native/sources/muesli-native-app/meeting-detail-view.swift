@@ -2455,13 +2455,8 @@ extension MeetingDetailView {
         if meeting.status == .recording {
             HStack(spacing: MuesliTheme.spacing8) {
                 if let live = liveCaptureMode(for: meeting), let mode = live.mode {
-                    if let notice = live.notice {
-                        // The bar names the refusal; the header keeps only a mark, so the title
-                        // keeps its room.
-                        MuesliIcon(.warning, size: MuesliTheme.glyphSmall, weight: .state, label: notice)
-                            .foregroundStyle(MuesliTheme.warningText)
-                            .help(notice)
-                    }
+                    // The compact selector keeps the confirmed mode and names a refusal in
+                    // its tooltip and in the shared banner, without a second amber glyph.
                     MeetingCaptureModeSwitch(mode: mode, size: .compact, notice: live.notice) {
                         controller.setActiveMeetingCaptureMode($0)
                     }

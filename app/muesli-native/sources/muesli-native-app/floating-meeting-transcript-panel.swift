@@ -320,6 +320,7 @@ struct FloatingMeetingTranscriptPanelView: View {
             VStack(spacing: 0) {
                 header
                 Divider().background(MuesliTheme.surfaceBorder)
+                captureModeSection
                 transcript
             }
             .frame(
@@ -392,6 +393,55 @@ struct FloatingMeetingTranscriptPanelView: View {
         }
         .padding(.horizontal, MuesliTheme.fixed.spacing16)
         .frame(height: 42)
+    }
+
+    /// The confirmed mode and recording source, the pending progress notice and the refusal
+    /// notice with its Retry action sit above the scrolling transcript so none is hidden.
+    @ViewBuilder
+    private var captureModeSection: some View {
+        let capture = model.captureMode
+        if let mode = capture.mode {
+            VStack(spacing: 0) {
+                HStack(spacing: MuesliTheme.fixed.spacing6) {
+                    if capture.notice == nil {
+                        Circle()
+                            .fill(capture.isSwitching ? MuesliTheme.textTertiary : MuesliTheme.success)
+                            .frame(width: 6, height: 6)
+                            .accessibilityHidden(true)
+                    }
+                    Text(mode.label)
+                        .font(MuesliTheme.fixed.captionMedium())
+                        .foregroundStyle(MuesliTheme.textPrimary)
+                    Spacer(minLength: 0)
+                    Text(capture.trailingDetail ?? MeetingCaptureModeControl.sourceDetail(for: mode))
+                        .font(MuesliTheme.fixed.caption())
+                        .foregroundStyle(MuesliTheme.textSecondary)
+                }
+                .padding(.horizontal, MuesliTheme.fixed.spacing16)
+                .padding(.vertical, MuesliTheme.fixed.spacing6)
+
+                if capture.isSwitching {
+                    MuesliNotice(style: .progress, presentation: .panel,
+                                 title: capture.pendingTitle, message: capture.pendingMessage)
+                        .padding(.horizontal, MuesliTheme.fixed.spacing12)
+                        .padding(.bottom, MuesliTheme.fixed.spacing8)
+                } else if let notice = capture.notice {
+                    MuesliNotice(style: .warning, presentation: .panel,
+                                 title: notice, message: capture.refusalMessage ?? MeetingCaptureModeControl.refusalMessage,
+                                 actionTitle: MeetingCaptureModeControl.retryTitle, action: retryCaptureMode,
+                                 help: MeetingCaptureModeControl.refusalHelp)
+                        .padding(.horizontal, MuesliTheme.fixed.spacing12)
+                        .padding(.bottom, MuesliTheme.fixed.spacing8)
+                }
+            }
+            .accessibilityElement(children: .contain)
+        }
+    }
+
+    /// Retry repeats the failed request once and leaves focus on the selector.
+    private func retryCaptureMode() {
+        guard let target = model.captureMode.retryMode else { return }
+        onSetCaptureMode(target)
     }
 
     private var transcript: some View {

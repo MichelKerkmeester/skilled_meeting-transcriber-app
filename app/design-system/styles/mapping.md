@@ -320,3 +320,9 @@ The roles the audit found missing are now named, and they carry the values the s
 The Menu panel family reads its component sizes from `MuesliListMetrics` and `MuesliMenuPanelLayout` and its trigger sizes from `MuesliMenuTriggerLayout`: panel width 330 (220 to 330 fitted for the List variant), 260 for List with field, row height 32 (46 with a description line), scroll cap 340, panel padding 6, search height 34, back row 28, mark column 14 with 6 gap, icon slot 15, corner 12, shadow opacity 0.8 radius 25 y 18, trigger height 28 corner 7, pop-up indicator 9 and pull-down indicator 8. Every value is a component tier number or a `MuesliTheme` role, never a raw hex.
 
 Call sites move onto these roles screen by screen in later phases, where each move is a reviewed render diff. The off-scale radii and one-off sizes stay as they are until their screen's turn; that is the operator's "add few roles, snap rest" decision.
+
+---
+
+## 9. CHART, WARNING AND FOCUS ROLES
+
+The chart roles `chartGrid`, `chartAxisLabel`, `chartCrosshair`, `chartSeries` and the five-step sequential scale `chartSequential1` to `chartSequential5` are neutral roles drawn from palette primitives only, never a third-party chart hue. `warningTintRest` 0.12 and `warningBorder` amber at the medium opacity carry the warning notice fill and edge. The shared focus ring uses `focusRingWidth` 2 and `focusRingGap` 2 on `accentText` outside a dark gap, and `searchHighlight` is Mist at the hover tint over the palette replacing the earlier search match pair. All of them are exported in `tokens.json`.

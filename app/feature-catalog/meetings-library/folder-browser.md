@@ -52,18 +52,18 @@ The views live in `meetings-folder-browser.swift` and `muesli-person-card.swift`
 | `muesli-native/sources/muesli-native-app/meetings-list-layout.swift` | Shared | line 1532: FolderBrowserHistory keeps the back and forward stacks |
 | `muesli-native/sources/muesli-native-app/meetings-list-layout.swift` | Shared | line 1600: FolderBrowserLogic builds entries, columns, crumbs, menus and the keyboard order |
 | `muesli-native/sources/muesli-native-app/meetings-list-layout.swift` | Shared | line 2241: defaultView picks Columns or List from the width and zoom |
-| `muesli-native/sources/muesli-native-app/meetings-folder-browser.swift` | View | line 20: FolderTile draws the round-four timeline tile in three tiers and three states |
-| `muesli-native/sources/muesli-native-app/meetings-folder-browser.swift` | View | line 211: FolderSummaryDetail draws the folder or library preview with its facts and newest meetings |
-| `muesli-native/sources/muesli-native-app/meetings-folder-browser.swift` | View | line 393: MuesliPathBar draws the one header row and opens the Menu panel per folder part |
-| `muesli-native/sources/muesli-native-app/meetings-folder-browser.swift` | View | line 484: FolderBrowserTodayLine draws the Up next line |
-| `muesli-native/sources/muesli-native-app/meetings-folder-browser.swift` | View | line 707: MuesliBrowserColumns lays out the Miller columns |
-| `muesli-native/sources/muesli-native-app/muesli-person-card.swift` | View | line 102: MuesliAvatarStack draws up to three faces and the overflow count |
-| `muesli-native/sources/muesli-native-app/muesli-person-card.swift` | View | line 141: MuesliPersonTrigger opens the person card on hover or key and People on a click |
+| `muesli-native/sources/muesli-native-app/design-system/organisms/meetings-folder-browser.swift` | View | line 20: FolderTile draws the round-four timeline tile in three tiers and three states |
+| `muesli-native/sources/muesli-native-app/design-system/organisms/meetings-folder-browser.swift` | View | line 211: FolderSummaryDetail draws the folder or library preview with its facts and newest meetings |
+| `muesli-native/sources/muesli-native-app/design-system/organisms/meetings-folder-browser.swift` | View | line 393: MuesliPathBar draws the one header row and opens the Menu panel per folder part |
+| `muesli-native/sources/muesli-native-app/design-system/organisms/meetings-folder-browser.swift` | View | line 484: FolderBrowserTodayLine draws the Up next line |
+| `muesli-native/sources/muesli-native-app/design-system/organisms/meetings-folder-browser.swift` | View | line 707: MuesliBrowserColumns lays out the Miller columns |
+| `muesli-native/sources/muesli-native-app/design-system/molecules/muesli-person-card.swift` | View | line 102: MuesliAvatarStack draws up to three faces and the overflow count |
+| `muesli-native/sources/muesli-native-app/design-system/molecules/muesli-person-card.swift` | View | line 141: MuesliPersonTrigger opens the person card on hover or key and People on a click |
 | `muesli-native/sources/muesli-native-app/meetings-view.swift` | Handler | line 1403: folderBrowserPage draws the header, search row, views and preview pane |
 | `muesli-native/sources/muesli-native-app/meetings-view.swift` | Handler | line 2158: handleFolderKey routes the browser keys to navigation, views, opening and the person card |
 | `muesli-native/sources/muesli-native-app/meetings-view.swift` | Handler | line 2484: personLinks builds each person's card, People route, filter and rename |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 7127: openFolderBrowser moves the browser and keeps the selected folder in step |
-| `muesli-native/sources/muesli-native-app/sidebar-view.swift` | Handler | line 398: meetingsSection draws one Meetings row with no folder rows under it |
+| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 6913: openFolderBrowser moves the browser and keeps the selected folder in step |
+| `muesli-native/sources/muesli-native-app/design-system/organisms/sidebar-view.swift` | Handler | line 398: meetingsSection draws one Meetings row with no folder rows under it |
 
 ### Validation And Tests
 

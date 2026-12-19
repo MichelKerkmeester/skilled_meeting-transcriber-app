@@ -35,7 +35,7 @@ The choice is stored in `gemmaChatModel`. The `gemmaMLX` backend reads it as its
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/models.swift` | Shared | line 1464: gemmaChatModel stores the selected on-device Gemma model |
+| `muesli-native/sources/muesli-native-app/models.swift` | Shared | line 1322: gemmaChatModel stores the selected on-device Gemma model |
 | `muesli-native/sources/muesli-native-app/gemma4-litert-backend.swift` | Shared | Defines `Gemma4LiteRTModel` and the general-purpose model list |
 | `muesli-native/sources/muesli-native-app/gemma-meeting-chat.swift` | Shared | Defines `nativeChatModelID` and `GemmaChatCapabilities` |
 | `muesli-native/sources/muesli-native-app/meeting-text-generation-client.swift` | Shared | Routes the local backend to the native Gemma chat runtime |

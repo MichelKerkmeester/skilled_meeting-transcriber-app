@@ -25,7 +25,7 @@ contextType: "implementation"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1, operator approved all 60 design review boards to build on 2026-12-19 |
-| **Status** | Planned: child planned in the design wave on 2026-12-19, build not started |
+| **Status** | Done: closed on 2026-12-19 in the design lane, manual checks in the running app deferred to the operator, partial component findings recorded in scratch/findings-coverage.md |
 | **Created** | 2026-12-19 |
 | **Branch** | `design-011` planning clone, build lane starts from the wave branch `design` and records its lane start commit in `scratch/base-sha` |
 | **Parent Spec** | `../spec.md` |
