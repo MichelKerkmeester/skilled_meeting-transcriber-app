@@ -12,7 +12,7 @@ version: 1.0.0.0
 
 # Skilled Transcriber screen captures
 
-Head: 1b3886b67a4ee9013fdf389b56f17618102d4642
+Head: 3d89cc59431b9a563d584465f19ef7ac4c7b5f92
 tree: that commit as committed, built in the test host, with nothing uncommitted beside these pictures
 app: Skilled Transcriber 0.1.1.0 (the fork), drawn in the test host at 100 percent zoom, 1x pixels
 installed: not this tree: Skilled Transcriber is not installed yet, and /Applications/Muesli.app is the old upstream-named build
