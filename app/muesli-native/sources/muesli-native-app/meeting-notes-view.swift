@@ -515,12 +515,12 @@ enum MeetingNotesHeadingScale {
     static func readingStep(level: Int) -> Step {
         let level = min(max(level, 1), 6)
         switch level {
-        case 1: return Step(size: 18, weight: .medium, secondaryInk: false)
+        case 1: return Step(size: MeetingPageMetrics.readingHeading1Size, weight: .medium, secondaryInk: false)
         case 2: return Step(size: MeetingPageMetrics.sectionHeadingSize, weight: .semibold, secondaryInk: false)
-        case 3: return Step(size: 14, weight: .semibold, secondaryInk: false)
-        case 4: return Step(size: 13, weight: .semibold, secondaryInk: true)
-        case 5: return Step(size: 12, weight: .semibold, secondaryInk: true)
-        default: return Step(size: 11, weight: .medium, secondaryInk: true)
+        case 3: return Step(size: MeetingPageMetrics.readingHeading3Size, weight: .semibold, secondaryInk: false)
+        case 4: return Step(size: MeetingPageMetrics.readingHeading4Size, weight: .semibold, secondaryInk: true)
+        case 5: return Step(size: MeetingPageMetrics.readingHeading5Size, weight: .semibold, secondaryInk: true)
+        default: return Step(size: MeetingPageMetrics.readingHeading6Size, weight: .medium, secondaryInk: true)
         }
     }
 
@@ -824,26 +824,30 @@ enum MeetingNotesRhythm {
         case .blank:
             return (0, 0)
         case .heading:
-            let top: CGFloat = previous == nil ? 0 : 24
+            let top: CGFloat = previous == nil ? 0 : MeetingPageMetrics.readingHeadingTopGap
             let bottom: CGFloat
             switch next {
-            case .body: bottom = 10
-            case .list: bottom = 8
-            case .minorHeading: bottom = 8
+            case .body: bottom = MeetingPageMetrics.readingHeadingBottomGap
+            case .list: bottom = MeetingPageMetrics.readingHeadingListGap
+            case .minorHeading: bottom = MeetingPageMetrics.readingHeadingListGap
             case nil: bottom = 0
-            default: bottom = 10
+            default: bottom = MeetingPageMetrics.readingHeadingBottomGap
             }
             return (top, bottom)
         case .minorHeading:
-            return (previous == nil ? 0 : 18, 6)
+            return (previous == nil ? 0 : MeetingPageMetrics.readingMinorHeadingTopGap,
+                    MeetingPageMetrics.readingMinorHeadingBottomGap)
         case .list:
-            let top: CGFloat = previous == nil || previous?.inList == true || previous == .heading ? 0 : 8
+            let top: CGFloat = previous == nil || previous?.inList == true || previous == .heading
+                ? 0 : MeetingPageMetrics.readingListTopGap
             return (top, 0)
         case .body:
-            let top: CGFloat = previous == nil || previous == .heading || previous == .minorHeading ? 0 : 10
+            let top: CGFloat = previous == nil || previous == .heading || previous == .minorHeading
+                ? 0 : MeetingPageMetrics.readingBodyTopGap
             return (top, 0)
         case .box, .listBox:
-            return (previous == nil ? 0 : 10, next == nil ? 0 : 10)
+            return (previous == nil ? 0 : MeetingPageMetrics.readingBoxGap,
+                    next == nil ? 0 : MeetingPageMetrics.readingBoxGap)
         }
     }
 

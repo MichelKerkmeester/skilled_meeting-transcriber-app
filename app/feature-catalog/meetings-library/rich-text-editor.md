@@ -37,8 +37,8 @@ A recording meeting answers Command-Shift-M, also from inside its notes editor, 
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/markdown-rich-text-editor.swift` | Handler | line 55: MarkdownRichTextEditor wraps the text view and the command handling |
-| `muesli-native/sources/muesli-native-app/markdown-rich-text-editor.swift` | Handler | line 36: MeetingMark builds the clock prefix of a mark and the insertion that starts it on its own line |
+| `muesli-native/sources/muesli-native-app/markdown-rich-text-editor.swift` | Handler | line 53: MarkdownRichTextEditor wraps the text view and the command handling |
+| `muesli-native/sources/muesli-native-app/markdown-rich-text-editor.swift` | Handler | line 34: MeetingMark builds the clock prefix of a mark and the insertion that starts it on its own line |
 | `muesli-native/sources/muesli-native-app/meeting-detail-view.swift` | Handler | Provides the formatting toolbar and persists edited notes |
 | `muesli-native/sources/muesli-native-app/meeting-notes-view.swift` | Handler | Renders the same Markdown in read mode |
 

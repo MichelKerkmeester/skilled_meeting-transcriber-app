@@ -6,8 +6,6 @@
 import AppKit
 import SwiftUI
 
-private let markdownBodyParagraphSpacing: CGFloat = 8
-
 // MARK: - 2. NS ATTRIBUTED STRING KEY EXTENSION
 private extension NSAttributedString.Key {
     static let muesliMarkdownStrong = NSAttributedString.Key("com.muesli.markdown.strong")
@@ -72,10 +70,9 @@ struct MarkdownRichTextEditor: NSViewRepresentable {
 
     static let defaultHorizontalInset: CGFloat = 34
     static let verticalInset: CGFloat = 30
-    static let pageVerticalInset: CGFloat = 24
 
     static func verticalInset(usesPageType: Bool) -> CGFloat {
-        usesPageType ? pageVerticalInset : verticalInset
+        usesPageType ? MeetingPageMetrics.notesTopInset : verticalInset
     }
     /// AppKit's default line fragment padding, which the text container keeps.
     static let lineFragmentPadding: CGFloat = 5
@@ -194,9 +191,15 @@ struct MarkdownRichTextEditor: NSViewRepresentable {
         private var bodyFont: NSFont { AppFonts.font(size: 16 * scale) }
         private var boldFont: NSFont { AppFonts.bold(16 * scale) }
         private var headingFont: NSFont { AppFonts.font(size: 26 * scale, weight: .semibold) }
-        private var pageHeadingFont: NSFont { AppFonts.font(size: 15 * scale, weight: .semibold) }
-        private var pageTokenTitleFont: NSFont { AppFonts.font(size: 14 * scale, weight: .semibold) }
-        private var pageChecklistFont: NSFont { AppFonts.font(size: 14 * scale) }
+        private var pageHeadingFont: NSFont {
+            AppFonts.font(size: MeetingPageMetrics.sectionHeadingSize * scale, weight: .semibold)
+        }
+        private var pageTokenTitleFont: NSFont {
+            AppFonts.font(size: MeetingPageMetrics.actionTextSize * scale, weight: .semibold)
+        }
+        private var pageChecklistFont: NSFont {
+            AppFonts.font(size: MeetingPageMetrics.actionTextSize * scale)
+        }
         private var defaultTextColor: NSColor { NSColor.labelColor }
         private var bodyColor: NSColor {
             usesPageType ? MuesliTheme.pageBodyTextNSColor : defaultTextColor
@@ -428,7 +431,7 @@ struct MarkdownRichTextEditor: NSViewRepresentable {
             [
                 .font: bodyFont,
                 .foregroundColor: bodyColor,
-                .paragraphStyle: paragraphStyle(spacing: markdownBodyParagraphSpacing, lineHeightMultiple: 1.08)
+                .paragraphStyle: paragraphStyle(spacing: MeetingPageMetrics.readingParagraphSpacing, lineHeightMultiple: 1.08)
             ]
         }
 
@@ -436,7 +439,7 @@ struct MarkdownRichTextEditor: NSViewRepresentable {
             [
                 .font: pageHeadingFont,
                 .foregroundColor: headingColor,
-                .paragraphStyle: paragraphStyle(spacing: markdownBodyParagraphSpacing, lineHeightMultiple: 1.08)
+                .paragraphStyle: paragraphStyle(spacing: MeetingPageMetrics.readingParagraphSpacing, lineHeightMultiple: 1.08)
             ]
         }
 
@@ -444,17 +447,17 @@ struct MarkdownRichTextEditor: NSViewRepresentable {
             [
                 .font: pageChecklistFont,
                 .foregroundColor: MuesliTheme.pageHeadingTextNSColor,
-                .paragraphStyle: paragraphStyle(spacing: markdownBodyParagraphSpacing, lineHeightMultiple: 1.08)
+                .paragraphStyle: paragraphStyle(spacing: MeetingPageMetrics.readingParagraphSpacing, lineHeightMultiple: 1.08)
             ]
         }
 
         private func pageBlankLineAttributes() -> [NSAttributedString.Key: Any] {
             let style = NSMutableParagraphStyle()
             style.lineSpacing = 0
-            style.paragraphSpacing = 12 * scale
+            style.paragraphSpacing = MeetingPageMetrics.readingBlankLineParagraphSpacing * scale
             style.lineHeightMultiple = 1
             return [
-                .font: AppFonts.font(size: 1 * scale),
+                .font: AppFonts.font(size: MeetingPageMetrics.readingBlankLineFontSize * scale),
                 .foregroundColor: bodyColor,
                 .paragraphStyle: style
             ]
@@ -478,17 +481,17 @@ struct MarkdownRichTextEditor: NSViewRepresentable {
                 let result = NSMutableAttributedString()
                 let token = " ▶ \(chapter.time) "
                 let tokenAttributes: [NSAttributedString.Key: Any] = [
-                    .font: AppFonts.font(size: 12 * scale, weight: .medium),
+                    .font: AppFonts.font(size: MeetingPageMetrics.timeLinkFontSize * scale, weight: .medium),
                     .foregroundColor: MuesliTheme.pageBodyTextNSColor,
                     .backgroundColor: MuesliTheme.pageTokenBackgroundNSColor,
                     .muesliMarkdownTimeToken: chapter.time,
-                    .paragraphStyle: paragraphStyle(spacing: markdownBodyParagraphSpacing, lineHeightMultiple: 1.08)
+                    .paragraphStyle: paragraphStyle(spacing: MeetingPageMetrics.readingParagraphSpacing, lineHeightMultiple: 1.08)
                 ]
                 result.append(NSAttributedString(string: token, attributes: tokenAttributes))
                 let titleAttributes: [NSAttributedString.Key: Any] = [
                     .font: pageTokenTitleFont,
                     .foregroundColor: headingColor,
-                    .paragraphStyle: paragraphStyle(spacing: markdownBodyParagraphSpacing, lineHeightMultiple: 1.08)
+                    .paragraphStyle: paragraphStyle(spacing: MeetingPageMetrics.readingParagraphSpacing, lineHeightMultiple: 1.08)
                 ]
                 result.append(NSAttributedString(string: chapter.title, attributes: titleAttributes))
                 return result
