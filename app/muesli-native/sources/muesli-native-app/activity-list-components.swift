@@ -177,8 +177,8 @@ struct ActivityRowView: View {
                 ActivityDetailsView(entry: entry, controller: controller)
                     // Under the title: past the glyph on the feed, past the time column on Dictations.
                     .padding(.leading, rem(row.icon == nil ? 84 + 26 : 10 + 15 + 10))
-                    .padding(.trailing, rem(10))
-                    .padding(.vertical, rem(8))
+                    .padding(.trailing, ActivityListComponentsMetrics.detailsTrailingInset)
+                    .padding(.vertical, MuesliTheme.spacing8)
             }
         }
     }
@@ -195,7 +195,7 @@ struct ActivityDetailsView: View {
         case .dictation(let record):
             DictationDetailView(record: record)
         case .cotypist(let record):
-            VStack(alignment: .leading, spacing: rem(4)) {
+            VStack(alignment: .leading, spacing: MuesliTheme.spacing4) {
                 ForEach(Array(record.acceptances.enumerated()), id: \.offset) { _, acceptance in
                     (Text(acceptance.contextBefore).foregroundStyle(MuesliTheme.textTertiary)
                         + Text(acceptance.text).foregroundStyle(MuesliTheme.textPrimary).fontWeight(.semibold))
@@ -222,13 +222,13 @@ struct QuillConversationDetail: View {
     @State private var copiedTurn: UUID?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: rem(8)) {
+        VStack(alignment: .leading, spacing: MuesliTheme.spacing8) {
             if fullConversation == nil {
                 Text(loadFailed ? "Conversation unavailable" : "Loading conversation…")
                     .font(MuesliTheme.body()).foregroundStyle(MuesliTheme.textSecondary)
             }
             ForEach(fullConversation?.turns ?? []) { turn in
-                VStack(alignment: .leading, spacing: rem(8)) {
+                VStack(alignment: .leading, spacing: MuesliTheme.spacing8) {
                     Text(turn.question ?? "Question transcript unavailable")
                         .font(MuesliTheme.body()).foregroundStyle(MuesliTheme.textSecondary)
                         .textSelection(.enabled)
@@ -237,14 +237,14 @@ struct QuillConversationDetail: View {
                         NSPasteboard.general.clearContents()
                         if NSPasteboard.general.setString(turn.answer, forType: .string) { copiedTurn = turn.id }
                     } label: {
-                        HStack(spacing: rem(4)) {
+                        HStack(spacing: MuesliTheme.spacing4) {
                             MuesliIcon(copiedTurn == turn.id ? .check : .copy, size: MuesliTheme.glyphMedium)
                             Text(copiedTurn == turn.id ? "Copied" : "Copy answer")
                         }
                         .font(MuesliTheme.caption())
                         .frame(minHeight: rem(28))
                     }.buttonStyle(.muesli(.quiet))
-                }.padding(.vertical, rem(4))
+                }.padding(.vertical, MuesliTheme.spacing4)
                 if turn.id != fullConversation?.turns.last?.id { Divider() }
             }
         }
@@ -382,9 +382,9 @@ struct PrivacyStatlineControl: View {
     let controller: MuesliController
 
     var body: some View {
-        HStack(spacing: rem(6)) {
+        HStack(spacing: MuesliTheme.spacing6) {
             Label { Text("Privacy") } icon: { MuesliIcon(.eyeSlash, size: MuesliTheme.glyphMedium) }
-                .font(MuesliTheme.font(size: 12, weight: .medium))
+                .font(MuesliTheme.captionMedium())
                 .foregroundStyle(MuesliTheme.textSecondary)
             Toggle("Privacy mode", isOn: Binding(get: { appState.privateMode },
                                                  set: { controller.setPrivateMode($0) }))
@@ -401,7 +401,7 @@ struct PrivacyStatlineControl: View {
 struct PrivacyStatlineNote: View {
     var body: some View {
         Text("Only meetings and their recordings are saved on this Mac. Time Turner and Cotypist are paused.")
-            .font(MuesliTheme.font(size: 12))
+            .font(MuesliTheme.caption())
             .foregroundStyle(MuesliTheme.textSecondary)
             .fixedSize(horizontal: false, vertical: true)
     }
@@ -427,21 +427,28 @@ struct StatlineDateMenu<Filter: Hashable>: View {
         let narrowed = current != all
         MuesliMenuTrigger(itemID: "statline.date-range", title: "Date range", sections: sections,
                           keepsSectionTitles: true, help: "Date range", variant: .list) {
-            HStack(spacing: rem(4)) {
+            HStack(spacing: MuesliTheme.spacing4) {
                 MuesliTheme.menuLabelSymbol("line.3.horizontal.decrease",
                                             ink: narrowed ? MuesliTheme.accentText : MuesliTheme.textSecondary)
-                    .font(.system(size: rem(11)))
+                    .font(MuesliTheme.metadataRegular())
                 if narrowed {
                     Text(label(current))
-                        .font(MuesliTheme.font(size: 11))
+                        .font(MuesliTheme.metadataRegular())
                 }
             }
             .foregroundStyle(narrowed ? MuesliTheme.accentText : MuesliTheme.textTertiary)
             .padding(.horizontal, narrowed ? rem(8) : 0)
-            .padding(.vertical, rem(4))
+            .padding(.vertical, MuesliTheme.spacing4)
             .background(narrowed ? MuesliTheme.accent.opacity(MuesliTheme.opacitySubtle) : Color.clear)
             .clipShape(Capsule())
         }
         .fixedSize()
     }
+}
+
+// MARK: - 10. ACTIVITY LIST COMPONENT METRICS
+/// The expanded row's trailing inset beside the shared theme spacing roles. The theme applies
+/// the window zoom when it reads a length.
+private enum ActivityListComponentsMetrics {
+    static var detailsTrailingInset: CGFloat { rem(10) }
 }
