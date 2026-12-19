@@ -496,6 +496,23 @@ extension MuesliTheme {
     /// Full-strength black for shadow and scrim fills, drawn with the opacity roles.
     static let shadow = Color(hex: darkInkHex)
 
+    /// The system label ink for AppKit text views, kept dynamic so text follows the appearance
+    /// the view is drawn in.
+    static var systemLabelNSColor: NSColor { .labelColor }
+
+    /// A calendar's stored hex color, parsed into the same sRGB channels as the palette; a
+    /// malformed value draws black so a missing calendar color never reads as an accent.
+    static func calendarColor(hexString: String) -> Color {
+        var h = hexString.trimmingCharacters(in: .whitespacesAndNewlines)
+        h = h.hasPrefix("#") ? String(h.dropFirst()) : h
+        guard h.count == 6, let value = UInt64(h, radix: 16) else { return .black }
+        return Color(
+            red: Double((value >> 16) & 0xFF) / 255,
+            green: Double((value >> 8) & 0xFF) / 255,
+            blue: Double(value & 0xFF) / 255
+        )
+    }
+
     static func title3Semibold() -> Font { metrics.title3Semibold() }
     static func bodyMedium() -> Font { metrics.bodyMedium() }
     static func calloutMedium() -> Font { metrics.calloutMedium() }
