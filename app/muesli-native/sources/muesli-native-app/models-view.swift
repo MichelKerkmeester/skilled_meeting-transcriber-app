@@ -1523,7 +1523,7 @@ struct ModelsView: View {
             Text("Shared download · features")
                 .font(MuesliTheme.sectionHeading())
                 .foregroundStyle(MuesliTheme.textTertiary)
-            MuesliModelUseList(uses: ModelsUseLogic.listUses(uses))
+            MuesliModelUseList(uses: uses)
             SettingsDivider()
             Text(ModelsRemovalPolicy.removeTitle)
                 .font(MuesliTheme.captionMedium())

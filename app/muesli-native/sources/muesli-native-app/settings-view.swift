@@ -95,6 +95,11 @@ private struct ICloudLinkedDeviceRow: View {
 }
 
 struct SettingsView: View {
+    private enum Metrics {
+        static let jumpPanelWidth: CGFloat = 260
+        static let jumpPanelOffset: CGFloat = 30
+    }
+
     private enum PendingDataDestruction {
         case dictations
         case meetings
@@ -2676,8 +2681,8 @@ struct SettingsView: View {
                     }
                 )
                 .onExitCommand { isShowingMeetingsJump = false }
-                .frame(width: rem(260))
-                .offset(y: rem(30))
+                .frame(width: rem(Metrics.jumpPanelWidth))
+                .offset(y: rem(Metrics.jumpPanelOffset))
             }
         }
     }

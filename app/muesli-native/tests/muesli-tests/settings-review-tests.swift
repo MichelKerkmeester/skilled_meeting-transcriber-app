@@ -335,10 +335,9 @@ struct SettingsReviewTests {
             .init(id: "cleanup", title: "Cleanup", symbol: "sparkles", isDownloaded: true, isActive: false),
         ])
         #expect(uses.map(\.state) == [.active, .downloaded, .downloaded])
-        #expect(uses.map(\.state.label) == ["Active", "Downloaded", "Downloaded"])
-        let rows = ModelsUseLogic.listUses(uses)
-        #expect(rows.map(\.title) == ["Quill", "Dictation", "Cleanup"])
-        #expect(rows.map { $0.state.rawValue } == ["active", "downloaded", "downloaded"])
+        #expect(uses.map(\.stateLabel) == ["Active", "Downloaded", "Downloaded"])
+        #expect(uses.map(\.title) == ["Quill", "Dictation", "Cleanup"])
+        #expect(uses.map { $0.state.rawValue } == ["active", "downloaded", "downloaded"])
         let missed = ModelsUseLogic.uses(features: [
             .init(id: "cleanup", title: "Cleanup", symbol: "sparkles", isDownloaded: false, isActive: false),
         ])

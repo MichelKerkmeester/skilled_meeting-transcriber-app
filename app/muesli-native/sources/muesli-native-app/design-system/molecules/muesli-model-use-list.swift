@@ -59,7 +59,7 @@ struct MuesliModelUseList: View {
         let content = HStack(spacing: MuesliTheme.spacing8) {
             MuesliStoredIcon(symbol: use.symbol, size: MuesliTheme.glyphSmall)
                 .foregroundStyle(MuesliTheme.textSecondary)
-                .frame(width: rem(16))
+                .frame(width: MuesliTheme.spacing16)
                 .accessibilityHidden(true)
             Text(use.title)
                 .font(MuesliTheme.body())

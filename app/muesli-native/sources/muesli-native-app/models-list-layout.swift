@@ -795,30 +795,9 @@ extension EnvironmentValues {
 }
 
 // MARK: - 10. SHARED MODEL USES
-/// One feature that reads a downloaded model file: its glyph, its name and its state in the
-/// category that owns it. Active means the file currently runs for that feature, downloaded means
-/// the category holds the file without running it.
-struct ModelsUse: Identifiable, Equatable {
-    enum State: String, Equatable {
-        case active, downloaded, notDownloaded
-
-        var label: String {
-            switch self {
-            case .active: return "Active"
-            case .downloaded: return "Downloaded"
-            case .notDownloaded: return "Not downloaded"
-            }
-        }
-    }
-
-    let id: String
-    let title: String
-    let symbol: String
-    let state: State
-}
-
 /// Derives every use of a model file from the category states so the inspector's use list and
-/// the per-category status columns read one source.
+/// the per-category status columns read one source. The design-system use type is the one data
+/// model for a shared model feature.
 enum ModelsUseLogic {
     struct Feature: Equatable {
         let id: String
@@ -830,29 +809,21 @@ enum ModelsUseLogic {
 
     /// One use per feature in feature order. A feature is active only when it holds the file,
     /// otherwise downloaded when its category holds it, otherwise not downloaded.
-    static func uses(features: [Feature]) -> [ModelsUse] {
+    static func uses(features: [Feature]) -> [MuesliModelUseList.Use] {
         features.map { feature in
-            let state: ModelsUse.State = feature.isActive ? .active : (feature.isDownloaded ? .downloaded : .notDownloaded)
-            return ModelsUse(id: feature.id, title: feature.title, symbol: feature.symbol, state: state)
-        }
-    }
-
-    /// The component rows the inspector draws, one per use.
-    static func listUses(_ uses: [ModelsUse]) -> [MuesliModelUseList.Use] {
-        uses.map { use in
-            MuesliModelUseList.Use(id: use.id, title: use.title, symbol: use.symbol,
-                                   state: MuesliModelUseList.UseState(rawValue: use.state.rawValue) ?? .notDownloaded)
+            let state: MuesliModelUseList.UseState = feature.isActive ? .active : (feature.isDownloaded ? .downloaded : .notDownloaded)
+            return MuesliModelUseList.Use(id: feature.id, title: feature.title, symbol: feature.symbol, state: state)
         }
     }
 
     /// The titles of the features whose active use blocks removing the shared file.
-    static func activeUses(_ uses: [ModelsUse]) -> [ModelsUse] {
+    static func activeUses(_ uses: [MuesliModelUseList.Use]) -> [MuesliModelUseList.Use] {
         uses.filter { $0.state == .active }
     }
 
     /// The confirmation of a shared file deletion: the file, the features it affects and the
     /// disk space it frees.
-    static func removalConfirmation(title: String, size: String, uses: [ModelsUse]) -> ModelsRemovalConfirmation {
+    static func removalConfirmation(title: String, size: String, uses: [MuesliModelUseList.Use]) -> ModelsRemovalConfirmation {
         ModelsRemovalPolicy.confirmation(title: title, size: size, uses: uses)
     }
 }
@@ -874,7 +845,7 @@ enum ModelsRemovalPolicy {
     static let removeTitle = "Remove from this Mac"
 
     /// The sentence a blocked Delete download control carries beside its disabled reason.
-    static func blockedReason(uses: [ModelsUse]) -> String? {
+    static func blockedReason(uses: [MuesliModelUseList.Use]) -> String? {
         let active = uses.filter { $0.state == .active }
         guard !active.isEmpty else { return nil }
         let names = active.map(\.title).joined(separator: " and ")
@@ -882,12 +853,12 @@ enum ModelsRemovalPolicy {
     }
 
     /// Whether the delete action can run for a model with these uses.
-    static func canRemove(uses: [ModelsUse]) -> Bool {
+    static func canRemove(uses: [MuesliModelUseList.Use]) -> Bool {
         blockedReason(uses: uses) == nil
     }
 
     /// The confirmation content shown before any shared file is deleted.
-    static func confirmation(title: String, size: String, uses: [ModelsUse]) -> ModelsRemovalConfirmation {
+    static func confirmation(title: String, size: String, uses: [MuesliModelUseList.Use]) -> ModelsRemovalConfirmation {
         let features = uses.map(\.title)
         let list = features.count <= 1 ? (features.first ?? "") : features.dropLast().joined(separator: ", ") + " and " + (features.last ?? "")
         let message = "Deleting this shared file removes it from \(list) and frees \(size) on this Mac."
