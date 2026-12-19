@@ -3,6 +3,7 @@
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
 // MARK: - 1. IMPORTS
+import AIElementsSwift
 import AppKit
 import Combine
 import SwiftUI
@@ -206,7 +207,10 @@ struct MeetingDetailView: View {
     var extraActions: [MuesliAction] = []
     /// A control the screen around the page draws at the leading edge of the header line.
     var headerLeading: AnyView? = nil
+    /// Filters the Meetings browser to one of the header people and returns to the list.
+    var onFilterPerson: ((MeetingParticipantDraft) -> Void)? = nil
     @Environment(\.usesCompactQuickNotes) private var usesCompactQuickNotes
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.meetingsListOpenPanel) private var openPanelOnAppear
     @Environment(\.meetingsListOpenPanelQuery) private var openPanelQuery
     @State private var panel = MuesliActionPanelState()
@@ -226,6 +230,20 @@ struct MeetingDetailView: View {
     @State private var speakerNameChanges = 0
     @State private var hasNotesSelection = false
     @State private var showsMyNotes = false
+    /// The page width in points, read from the page container for the wide and narrow rules.
+    @State private var pageContentWidth: CGFloat = 0
+    /// The live notes and transcript layout chosen in the recording path bar.
+    @State private var recordingLayout: RecordingLayoutMode = .sideBySide
+    /// The words a notes search landed on, drawn through the shared highlight on the notes text.
+    @State private var notesSearchTerms: [String] = []
+    /// The source time a decision, chapter or note time link asked the transcript to reveal.
+    @State private var transcriptSeekRequest: TranscriptSeekRequest?
+    @State private var transcriptSeekSerial = 0
+    /// The People, Chapters and In folder sections of the finished meeting rail.
+    @State private var contextRail = ContextRailModel()
+    @Environment(\.meetingPlayerRenderPreview) private var playerRenderPreview
+    @Environment(\.meetingRecordingElapsedText) private var recordingElapsedText
+    @Environment(\.meetingPageRenderDocumentMode) private var renderDocumentMode
     private var isInProgress: Bool { meeting?.status == .recording || meeting?.status == .processing }
     @State private var isSummarizing = false
     private var isRetranscribing: Bool {
@@ -283,7 +301,8 @@ struct MeetingDetailView: View {
         backLabel: String = "Back to Meetings",
         chrome: MeetingsListChrome? = nil,
         extraActions: [MuesliAction] = [],
-        headerLeading: AnyView? = nil
+        headerLeading: AnyView? = nil,
+        onFilterPerson: ((MeetingParticipantDraft) -> Void)? = nil
     ) {
         self.meeting = meeting
         self.controller = controller
@@ -293,6 +312,7 @@ struct MeetingDetailView: View {
         self.chrome = chrome
         self.extraActions = extraActions
         self.headerLeading = headerLeading
+        self.onFilterPerson = onFilterPerson
         let sourceTarget = appState.meetingChatDocumentTarget
         let initialTemplateID = meeting.map { controller.meetingTemplateSnapshot(for: $0).id } ?? controller.defaultMeetingTemplate().id
         _editableTitle = State(initialValue: meeting?.title ?? "")
@@ -324,42 +344,22 @@ struct MeetingDetailView: View {
             if let meeting {
                 pageAlerts(pageKeyboard(
                     VStack(alignment: .leading, spacing: 0) {
-                        header(meeting)
-                            .muesliItemContextMenu(
-                                itemID: "meeting-page-\(meeting.id)",
-                                title: meeting.title,
-                                sections: pageActionSections(for: meeting)
-                            )
-
-                        retranscriptionStatus(for: meeting)
-
-                        if let target = appState.meetingChatDocumentTarget, target.citation.meetingID == meeting.id {
-                            VStack(alignment: .leading, spacing: rem(6)) {
-                                Text("Referenced passage · \(target.citation.kind.label)").font(MuesliTheme.font(.caption)).foregroundStyle(MuesliTheme.textSecondary)
-                                Text(SpeakerNameCitationText.excerpt(
-                                    for: target.citation,
-                                    currentTranscript: meeting.rawTranscript,
-                                    names: speakerNames?.meetingID == meeting.id ? (speakerNames?.names ?? [:]) : [:]
-                                )).textSelection(.enabled)
-                                if target.locate(in: citationText(meeting, kind: target.citation.kind)) == nil {
-                                    Text("The exact passage has changed. This is the original excerpt from the answer.").font(MuesliTheme.font(.caption)).foregroundStyle(MuesliTheme.warningText)
-                                }
-                            }.frame(maxWidth: .infinity, alignment: .leading).padding(rem(16)).background(MuesliTheme.surfaceSelected)
-                        }
-
-                        Rectangle()
-                            .fill(MuesliTheme.listHairline)
-                            .frame(height: 1)
-                            .accessibilityHidden(true)
-
-                        content(for: meeting)
-                            .contentShape(Rectangle())
-                            .clipped()
+                        meetingPageContent(meeting)
                     }
-                    .background(MuesliTheme.backgroundBase),
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                    .background(MuesliTheme.backgroundBase)
+                    .onGeometryChange(for: CGFloat.self) { geometry in
+                        geometry.size.width
+                    } action: { width in
+                        pageContentWidth = width
+                    },
                     meeting: meeting), meeting: meeting)
+                .task(id: "\(meeting.id)-\(speakerNameChanges)-\(appState.folders.count)-\(meeting.formattedNotes.count)") {
+                    await loadContextRail(for: meeting)
+                }
                 .onAppear {
                     threadContext = controller.meetingThreadContext(for: meeting.id)
+                    if let renderDocumentMode { documentMode = renderDocumentMode }
                 }
                 .onChange(of: meeting.id) { _, _ in
                     searchHighlight = nil
@@ -738,206 +738,6 @@ struct MeetingDetailView: View {
         }
     }
 
-    @ViewBuilder
-    private func content(for meeting: MeetingRecord) -> some View {
-        if showsManualNotesEditor(for: meeting) {
-            if meeting.status == .recording {
-                let isManualNotesEditable = canEditManualNotes(for: meeting)
-                let persistedNotes = Self.notesContent(for: meeting)
-                let hasPersistedNotes = !meeting.formattedNotes.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-                    || !meeting.rawTranscript.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-                Group {
-                    if recordingSideBySide {
-                        // Two columns split by a hairline, as Raycast splits a list from its
-                        // detail; the notes text sits on the page's 28 point inset.
-                        HStack(alignment: .top, spacing: usesCompactQuickNotes ? MuesliTheme.spacing16 : 0) {
-                            recordingNotes(
-                                for: meeting,
-                                persistedNotes: persistedNotes,
-                                hasPersistedNotes: hasPersistedNotes,
-                                isEditable: isManualNotesEditable
-                            )
-                            .frame(maxWidth: .infinity)
-
-                            if !usesCompactQuickNotes {
-                                Rectangle().fill(MuesliTheme.listHairline).frame(width: 1)
-                                    .frame(maxHeight: .infinity)
-                                    .accessibilityHidden(true)
-                            }
-
-                            LiveTranscriptSection(appState: appState, transcriptPrefix: meeting.rawTranscript)
-                                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                                .padding(.horizontal, usesCompactQuickNotes ? 0 : rem(16))
-                                .background(usesCompactQuickNotes ? MuesliTheme.backgroundRaised : Color.clear,
-                                            in: RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium))
-                        }
-                        .padding(.horizontal, usesCompactQuickNotes ? rem(24) : 0)
-                        .padding(.top, usesCompactQuickNotes ? 0 : rem(2))
-                        .padding(.bottom, rem(24))
-                    } else {
-                        ZStack {
-                            recordingNotes(
-                                for: meeting,
-                                persistedNotes: persistedNotes,
-                                hasPersistedNotes: hasPersistedNotes,
-                                isEditable: isManualNotesEditable
-                            )
-                            .padding(.horizontal, usesCompactQuickNotes ? rem(24) : 0)
-                            .padding(.top, usesCompactQuickNotes ? 0 : rem(2))
-                            .padding(.bottom, rem(24))
-                            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-                            .opacity(recordingMode == .notes ? 1 : 0)
-                            .allowsHitTesting(recordingMode == .notes)
-                            .accessibilityHidden(recordingMode != .notes)
-
-                            LiveTranscriptSection(appState: appState, transcriptPrefix: meeting.rawTranscript)
-                                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                                .opacity(recordingMode == .live ? 1 : 0)
-                                .allowsHitTesting(recordingMode == .live)
-                                .accessibilityHidden(recordingMode != .live)
-
-                        }
-                    }
-                }
-                .onGeometryChange(for: CGFloat.self) { geometry in
-                    geometry.size.width
-                } action: { width in
-                    recordingContentWidth = width
-                }
-            } else if MeetingDocumentTabsPolicy.showsTabs(status: meeting.status) {
-                processingDocument(for: meeting)
-            } else {
-                manualNotesPane(for: meeting)
-                    .padding(.horizontal, usesCompactQuickNotes ? rem(24) : rem(40))
-                    .padding(.top, usesCompactQuickNotes ? 0 : rem(12))
-                    .padding(.bottom, rem(24))
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-            }
-        } else if isEditingNotes {
-            VStack(alignment: .leading, spacing: MuesliTheme.spacing12) {
-                documentTabs(meeting)
-                contentToolbar(for: meeting)
-
-                TextEditor(text: $editableNotes)
-                    .font(.system(size: rem(13), design: .monospaced))
-                    .foregroundStyle(MuesliTheme.textPrimary)
-                    .scrollContentBackground(.hidden)
-                    .padding(.vertical, MuesliTheme.spacing16)
-                    // AppKit sets text 5 points into the editor; pulling the editor out by as
-                    // much puts the first letter where the read mode puts it.
-                    .padding(.horizontal, -rem(MarkdownRichTextEditor.lineFragmentPadding))
-                    .background(MuesliTheme.backgroundBase)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                    .onChange(of: editableNotes) { _, _ in
-                        debounceSaveNotes(for: meeting)
-                    }
-            }
-            // The same full-width frame at the 28 point inset as the read mode, so entering edit
-            // mode on a wide window leaves the text where it was.
-            .padding(.horizontal, rem(28))
-            .padding(.top, rem(2))
-            .padding(.bottom, rem(24))
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        } else if isEditingTranscript {
-            VStack(alignment: .leading, spacing: MuesliTheme.spacing12) {
-                documentTabs(meeting)
-                contentToolbar(for: meeting)
-
-                TextEditor(text: $editableTranscript)
-                    .font(MuesliTheme.reading())
-                    .foregroundStyle(MuesliTheme.textPrimary)
-                    .scrollContentBackground(.hidden)
-                    .padding(.vertical, MuesliTheme.spacing16)
-                    // AppKit sets text 5 points into the editor; pulling the editor out by as
-                    // much puts the first letter where the read mode puts it.
-                    .padding(.horizontal, -rem(MarkdownRichTextEditor.lineFragmentPadding))
-                    .background(MuesliTheme.backgroundBase)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                    .onChange(of: editableTranscript) { _, _ in
-                        debounceSaveTranscript(meetingID: meeting.id)
-                    }
-            }
-            // The same full-width frame at the 28 point inset as the read mode, so entering edit
-            // mode on a wide window leaves the text where it was.
-            .padding(.horizontal, rem(28))
-            .padding(.top, rem(2))
-            .padding(.bottom, rem(24))
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        } else {
-            let sourceTarget = citationTarget(for: meeting)
-            VStack(alignment: .leading, spacing: MuesliTheme.spacing12) {
-                documentTabs(meeting)
-                contentToolbar(for: meeting)
-
-                if meeting.source == .granolaImport, !meeting.manualNotes.isEmpty, !meeting.usesImportedManualNotes {
-                    DisclosureGroup("Original manual notes from Granola") {
-                        MeetingNotesView(markdown: meeting.manualNotes)
-                            .frame(height: rem(200))
-                    }
-                }
-                if meeting.source == .granolaImport, documentMode == .notes, meeting.formattedNotes.isEmpty {
-                    Text("No summary was included in this export.")
-                        .foregroundStyle(MuesliTheme.textSecondary)
-                }
-                if meeting.source == .granolaImport, documentMode == .transcript, meeting.rawTranscript.isEmpty {
-                    Text("No transcript was included in this export.")
-                        .foregroundStyle(MuesliTheme.textSecondary)
-                }
-
-                // Right after a meeting switch the models still hold the previous meeting until its read
-                // lands, and a label menu on them would write that meeting's names.
-                let shownNames = speakerNames?.meetingID == meeting.id ? speakerNames : nil
-                if documentMode == .transcript, let shownNames {
-                    MeetingSpeakerSuggestionChips(model: shownNames)
-                    if let droppedSpeakerNames, droppedSpeakerNames.meetingID == meeting.id {
-                        MeetingDroppedSpeakerNamesList(model: droppedSpeakerNames, speakerNames: shownNames)
-                    }
-                }
-                let notesMarkdown = Self.notesDisplayContent(for: meeting, citation: sourceTarget?.citation, speakerNames: shownNames?.names ?? [:], showsMyNotes: showsMyNotes)
-                // A cited passage owns the highlight; a search only tints the line it landed on.
-                let citationRange = sourceTarget.flatMap { $0.showsTranscript || $0.citation.kind == .title ? nil : $0.locate(in: citationText(meeting, kind: $0.citation.kind)) }
-                let _ = notesPaneProbe?(notesMarkdown)
-                // A tick writes the stored notes, so it is offered only while the pane shows the
-                // stored lines, no citation is narrowing the view to one passage, and the meeting
-                // is no longer being captured.
-                let togglesCheckbox = !isEditingNotes
-                    && sourceTarget == nil
-                    && (meeting.status == .completed || meeting.status == .noteOnly)
-                let toggleCheckbox: ((Int) -> Void)? = togglesCheckbox ? { index in
-                    // The shown and stored documents carry the same lines, so the clicked line
-                    // index names the same line in storage.
-                    let source = Self.notesSource(for: meeting, citation: nil, showsMyNotes: showsMyNotes)
-                    let stored = Self.notesContent(for: meeting, citation: nil, showsMyNotes: showsMyNotes)
-                    guard let updated = MeetingNotesCheckbox.toggled(stored, line: index) else { return }
-                    Self.saveNotes(for: meeting, notes: updated, source: source, controller: controller)
-                } : nil
-                ZStack(alignment: .topLeading) {
-                    MeetingNotesView(markdown: notesMarkdown,
-                        highlightedRange: citationRange ?? searchHighlight,
-                        footer: AnyView(RelatedMeetingsSection(meetingID: meeting.id, controller: controller)),
-                        onToggleCheckbox: toggleCheckbox,
-                        alignsToPageEdge: true)
-                        .opacity(documentMode == .notes ? 1 : 0)
-                        .allowsHitTesting(documentMode == .notes)
-                        .accessibilityHidden(documentMode != .notes)
-
-                    let _ = transcriptNamesProbe?(meeting.id, shownNames?.meetingID)
-                    MeetingTranscriptView(transcript: meeting.rawTranscript, highlightedRange: sourceTarget.flatMap { $0.showsTranscript ? $0.locate(in: meeting.rawTranscript) : nil }, speakerNames: shownNames, presetFindQuery: searchFindQuery, findFocusRequest: transcriptFindFocus, playback: transcriptPlayback(for: meeting), meetingStart: MeetingBrowserLogic.parseDate(meeting.startTime))
-                        .opacity(documentMode == .transcript ? 1 : 0)
-                        .allowsHitTesting(documentMode == .transcript)
-                        .accessibilityHidden(documentMode != .transcript)
-                }
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            }
-            // A Raycast document: the full width of the page from a 28 point inset, so a wide
-            // window never strands the notes in a narrow centered column.
-            .padding(.horizontal, rem(28))
-            .padding(.top, rem(2))
-            .padding(.bottom, rem(24))
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        }
-    }
-
     /// The notes editor of a meeting that is not finished: its formatting toolbar and the editor,
     /// editable only while the meeting can still take notes.
     @ViewBuilder
@@ -1042,14 +842,17 @@ struct MeetingDetailView: View {
         switch location {
         case .notes(let range):
             searchHighlight = range
+            notesSearchTerms = MuesliSearchHighlightLogic.terms(in: target.query)
             searchFindQuery = nil
             documentMode = .notes
         case .transcript(let text):
             searchHighlight = nil
+            notesSearchTerms = []
             searchFindQuery = text
             documentMode = .transcript
         case .none:
             searchHighlight = nil
+            notesSearchTerms = []
             searchFindQuery = nil
         }
         appState.meetingSearchTarget = nil
@@ -1084,7 +887,7 @@ struct MeetingDetailView: View {
     }
 
     private func canEditManualNotes(for meeting: MeetingRecord) -> Bool {
-        meeting.status == .recording || meeting.status == .noteOnly || meeting.status == .failed
+        MeetingPageStatusPolicy.manualNotesEditable(status: meeting.status)
     }
 
     private func isPreparingThisMeeting(_ meeting: MeetingRecord) -> Bool {
@@ -2223,6 +2026,9 @@ struct MeetingDetailView: View {
             hasNotesSelection = false
             showsMyNotes = false
             showRecordingDetails = false
+            notesSearchTerms = []
+            transcriptSeekRequest = nil
+            recordingLayout = .sideBySide
             documentMode = meeting.map(Self.defaultDocumentMode(for:)) ?? .notes
             isEditingNotes = false
             editingNotesCitation = nil
@@ -2376,7 +2182,7 @@ extension MeetingDetailView {
                         .opacity(MuesliTheme.opacitySubtle), in: RoundedRectangle(cornerRadius: rem(6)))
             }
         case .processing:
-            MuesliBadge(text: "Processing", tone: .warning)
+            EmptyView()
         case .failed:
             MuesliBadge(text: "Failed", tone: .destructive)
         case .completed, .noteOnly:
@@ -2608,13 +2414,7 @@ extension MeetingDetailView {
 
     func barContent(for meeting: MeetingRecord) -> MeetingsActionBarContent {
         let state = chromeState(for: meeting)
-        let title: String
-        switch meeting.status {
-        case .recording: title = "Live notes"
-        case .processing: title = "Processing"
-        case .completed: title = documentMode == .transcript ? "Transcript" : "Notes"
-        case .noteOnly, .failed: title = "Notes"
-        }
+        let title = MeetingPageStatusPolicy.actionBarTitle(status: meeting.status, documentMode: documentMode)
         return MeetingsActionBarContent(
             title: title,
             detail: nil,
@@ -3001,6 +2801,1001 @@ extension MeetingDetailView {
     }
 }
 
+// MARK: - 11b. APPROVED MEETING PAGE
+
+extension MeetingDetailView {
+    private var pageIsNarrow: Bool {
+        pageContentWidth > 0 && MeetingPageLayout.isNarrow(width: pageContentWidth)
+    }
+
+    @ViewBuilder
+    func meetingPageContent(_ meeting: MeetingRecord) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            pagePathBar(meeting)
+            pageHeader(meeting)
+                .muesliItemContextMenu(
+                    itemID: "meeting-page-\(meeting.id)",
+                    title: meeting.title,
+                    sections: pageActionSections(for: meeting)
+                )
+            retranscriptionStatus(for: meeting)
+            citationBanner(meeting)
+            pageBody(meeting)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            pageActionBar(meeting)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    }
+
+    // MARK: - Path bar
+
+    private func pagePathBar(_ meeting: MeetingRecord) -> some View {
+        var crumbs: [FolderBrowserCrumb] = [
+            FolderBrowserCrumb(kind: .root, title: "Meetings", symbol: "person.wave.2", isLocation: true, hasMenu: false),
+        ]
+        if let folderID = meeting.folderID,
+           let path = MeetingsListLogic.folderPath(folderID, folders: appState.folders) {
+            crumbs.append(FolderBrowserCrumb(kind: .folder(folderID), title: path, symbol: "folder",
+                                             isLocation: true, hasMenu: false))
+        }
+        crumbs.append(FolderBrowserCrumb(kind: .meeting(meeting.id), title: meeting.title, symbol: "waveform",
+                                         isLocation: false, hasMenu: false))
+        let history = FolderBrowserHistory(location: .all, back: onBack == nil ? [] : [.all], forward: [])
+        return MuesliPathBar(crumbs: crumbs, meta: "", history: history,
+                             onBack: { onBack?() }, onForward: {},
+                             menuSections: { _ in [] }) {
+            pathBarControls(meeting)
+        }
+    }
+
+    private func pathBarControls(_ meeting: MeetingRecord) -> some View {
+        HStack(spacing: MuesliTheme.spacing4) {
+            if meeting.status == .recording {
+                MuesliSegmentedControl(
+                    options: RecordingLayoutMode.allCases,
+                    selection: $recordingLayout,
+                    accessibilityLabel: "Recording layout",
+                    selectedKind: .tinted,
+                    size: .compact,
+                    title: { _ in "" },
+                    symbol: { $0.symbol },
+                    accessibilityTitle: { $0.title }
+                )
+                .fixedSize()
+            }
+            Button { togglePanel() } label: {
+                MuesliIcon(.dotsThree, size: MuesliTheme.glyphMedium)
+                    .frame(width: rem(MeetingPageMetrics.transcriptFindButtonSize), height: rem(MeetingPageMetrics.transcriptFindButtonSize))
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.muesli(.quiet))
+            .help("Actions (\(MeetingsBottomEdge.actionsShortcut.label))")
+            .accessibilityLabel("Actions")
+            .accessibilityIdentifier("meeting.actions.button")
+        }
+    }
+
+    // MARK: - Header
+
+    private func pageHeader(_ meeting: MeetingRecord) -> some View {
+        let padding = MeetingPageLayout.headerHorizontalPadding(width: pageContentWidth, factor: MuesliTheme.zoom.factor)
+        let people = headerPeople(for: meeting)
+        return VStack(alignment: .leading, spacing: MuesliTheme.spacing6) {
+            HStack(alignment: .center, spacing: MuesliTheme.spacing12) {
+                MarqueeTitleTextField(
+                    text: $editableTitle,
+                    titleSize: MeetingPageMetrics.titleSize,
+                    titleWeight: .medium,
+                    titleTracking: MeetingPageMetrics.titleTracking,
+                    onSubmit: { controller.updateMeetingTitle(id: meeting.id, title: editableTitle) },
+                    onTextChange: { debounceSaveTitle(meetingID: meeting.id) }
+                )
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .layoutPriority(1)
+                HeaderPeopleControl(links: personLinks(for: meeting), meetingID: meeting.id, people: people)
+                    .fixedSize()
+            }
+            HStack(spacing: rem(MeetingPageMetrics.metadataGap)) {
+                headerMetaItem(symbol: "calendar", text: MeetingHeaderText.dateAndTime(startTime: meeting.startTime))
+                if meeting.status != .recording, meeting.source != .granolaImport,
+                   let duration = MeetingHeaderText.duration(seconds: meeting.durationSeconds) {
+                    metadataDivider
+                    headerMetaItem(symbol: "clock", text: duration)
+                }
+                headerFolderChip(meeting)
+                if let captureMode = captureModeText(meeting) {
+                    Text(captureMode)
+                        .font(MuesliTheme.captionMedium())
+                        .foregroundStyle(MuesliTheme.textTertiary)
+                        .lineLimit(1)
+                }
+            }
+            .lineLimit(1)
+        }
+        .padding(.horizontal, padding)
+        .padding(.vertical, rem(MeetingPageMetrics.headerVerticalPadding))
+        .frame(minHeight: rem(MeetingPageMetrics.headerHeight), alignment: .center)
+        .muesliWindowDragArea()
+        .dashboardReachesTopEdge()
+        .overlay(alignment: .bottom) {
+            Rectangle()
+                .fill(MuesliTheme.listHairline)
+                .frame(height: MuesliTheme.hairline)
+                .accessibilityHidden(true)
+        }
+    }
+
+    private func headerMetaItem(symbol: String, text: String) -> some View {
+        HStack(spacing: rem(MeetingPageMetrics.metadataItemGap)) {
+            MuesliStoredIcon(symbol: symbol, size: rem(MeetingPageMetrics.metadataIconSize))
+            Text(text)
+                .font(MuesliTheme.font(size: MeetingPageMetrics.metadataSize))
+                .monospacedDigit()
+        }
+        .foregroundStyle(MuesliTheme.textSecondary)
+    }
+
+    @ViewBuilder
+    private func headerFolderChip(_ meeting: MeetingRecord) -> some View {
+        let current = meeting.folderID.flatMap { id in appState.folders.first { $0.id == id } }
+        MuesliMenuTrigger(
+            itemID: "meeting.folder-pill.\(meeting.id)",
+            title: current == nil ? "Add to folder" : "Change folder",
+            sections: folderPillSections(for: meeting),
+            keepsSectionTitles: true,
+            help: current == nil ? "Add to folder" : "Change folder",
+            variant: .list
+        ) {
+            HStack(spacing: MuesliTheme.spacing4) {
+                MuesliIcon(current == nil ? .folderSimplePlus : .folderSimple,
+                           size: rem(MeetingPageMetrics.metadataIconSize),
+                           weight: current == nil ? .line : .state)
+                Text(current?.name ?? "Add to folder")
+                    .font(MuesliTheme.font(size: MeetingPageMetrics.folderChipFontSize, weight: .medium))
+                    .lineLimit(1)
+                    .truncationMode(.tail)
+            }
+            .foregroundStyle(MuesliTheme.textSecondary)
+            .padding(.horizontal, rem(MeetingPageMetrics.folderChipPaddingX))
+            .frame(height: rem(MeetingPageMetrics.folderChipHeight))
+            .background(MuesliTheme.surfacePrimary, in: RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall))
+        }
+        .fixedSize()
+        .alert("New Folder", isPresented: $showNewFolderPrompt) {
+            TextField("Folder name", text: $newFolderName)
+            Button("Create") {
+                let trimmed = newFolderName.trimmingCharacters(in: .whitespacesAndNewlines)
+                guard !trimmed.isEmpty else { return }
+                controller.createFolderAndMoveMeeting(name: trimmed, meetingID: meeting.id)
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("Create a new folder and move this meeting into it.")
+        }
+    }
+
+    private func headerPeople(for meeting: MeetingRecord) -> [MeetingParticipantDraft] {
+        if let people = appState.browserPeople[meeting.id], !people.isEmpty { return people }
+        if !peopleNames.isEmpty {
+            return peopleNames.map { name in
+                MeetingParticipantDraft(participantIdentifier: "name:\(name)", displayName: name)
+            }
+        }
+        return []
+    }
+
+    private func personLinks(for meeting: MeetingRecord) -> [MuesliPersonLink] {
+        headerPeople(for: meeting).map { person in
+            let show: (Bool) -> Void = { rename in
+                appState.peopleDestination = (person, rename)
+                appState.selectedTab = .people
+            }
+            return MuesliPersonLink(person: person, card: {
+                personCard(for: person)
+            }, open: { show(false) }, filter: {
+                if let onFilterPerson { onFilterPerson(person) } else { show(false) }
+            }, rename: { show(true) })
+        }
+    }
+
+    private func personCard(for person: MeetingParticipantDraft) -> MuesliPersonCard {
+        let rows = FolderBrowserLogic.filtered(appState.folderBrowserMeetings, people: appState.browserPeople,
+                                               personID: person.personID)
+        let last = rows.compactMap { MeetingBrowserLogic.parseDate($0.startTime) }.max()
+        let counts = Dictionary(grouping: rows.compactMap(\.folderID), by: { $0 }).mapValues(\.count)
+        let folders = counts.keys.sorted { (counts[$0] ?? 0, $0) > (counts[$1] ?? 0, $1) }.compactMap { key -> String? in
+            guard let name = MeetingsListLogic.folderPath(key, folders: appState.folders) else { return nil }
+            return "\(name) · \(counts[key] ?? 0)"
+        }
+        return MuesliPersonCard(name: person.displayName, count: rows.count, last: last, folders: folders)
+    }
+
+    // MARK: - Citation banner and status
+
+    @ViewBuilder
+    private func citationBanner(_ meeting: MeetingRecord) -> some View {
+        if let target = appState.meetingChatDocumentTarget, target.citation.meetingID == meeting.id {
+            VStack(alignment: .leading, spacing: MuesliTheme.spacing6) {
+                Text("Referenced passage · \(target.citation.kind.label)")
+                    .font(MuesliTheme.font(.caption))
+                    .foregroundStyle(MuesliTheme.textSecondary)
+                Text(SpeakerNameCitationText.excerpt(
+                    for: target.citation,
+                    currentTranscript: meeting.rawTranscript,
+                    names: speakerNames?.meetingID == meeting.id ? (speakerNames?.names ?? [:]) : [:]
+                ))
+                .textSelection(.enabled)
+                if target.locate(in: citationText(meeting, kind: target.citation.kind)) == nil {
+                    Text("The exact passage has changed. This is the original excerpt from the answer.")
+                        .font(MuesliTheme.font(.caption))
+                        .foregroundStyle(MuesliTheme.warningText)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(MuesliTheme.spacing16)
+            .background(MuesliTheme.surfaceSelected)
+        }
+    }
+
+    // MARK: - Body switch
+
+    @ViewBuilder
+    private func pageBody(_ meeting: MeetingRecord) -> some View {
+        if meeting.status == .recording {
+            recordingPage(meeting)
+        } else if meeting.status == .processing {
+            processingPage(meeting)
+        } else if showsManualNotesEditor(for: meeting) {
+            manualNotesPage(meeting)
+        } else {
+            finishedPage(meeting)
+        }
+    }
+
+    // MARK: - Finished page
+
+    private func finishedPage(_ meeting: MeetingRecord) -> some View {
+        let factor = MuesliTheme.zoom.factor
+        let railVisible = MeetingPageLayout.contextRailVisible(width: pageContentWidth, status: meeting.status, factor: factor)
+        let railWidth = railVisible ? MeetingPageMetrics.contextRailWidth * factor : 0
+        let available = max(pageContentWidth - railWidth, 0)
+        let column = MeetingPageLayout.contentColumnWidth(available: available, factor: factor)
+        return HStack(alignment: .top, spacing: 0) {
+            VStack(alignment: .leading, spacing: 0) {
+                if let path = savedRecordingPath(for: meeting), !isInProgress {
+                    MeetingPlayerCard(recordingPath: path, playback: playback)
+                        .frame(width: column)
+                        .frame(maxWidth: .infinity, alignment: .center)
+                        .padding(.top, rem(MeetingPageMetrics.playerCardTopMargin))
+                        .padding(.bottom, rem(MeetingPageMetrics.playerCardBottomMargin))
+                }
+                documentTabsRow(meeting, columnWidth: column)
+                documentBody(meeting, columnWidth: column)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+            if railVisible {
+                contextRailView(meeting)
+                    .frame(width: rem(MeetingPageMetrics.contextRailWidth))
+                    .frame(maxHeight: .infinity, alignment: .top)
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+    }
+
+    private func savedRecordingPath(for meeting: MeetingRecord) -> String? {
+        guard !isInProgress,
+              let path = meeting.savedRecordingPath?.trimmingCharacters(in: .whitespacesAndNewlines),
+              !path.isEmpty,
+              FileManager.default.fileExists(atPath: path) else { return nil }
+        return path
+    }
+
+    @ViewBuilder
+    private func contextRailView(_ meeting: MeetingRecord) -> some View {
+        let model = contextRail
+        let seek: (ContextRailModel.Chapter) -> Void = { chapter in
+            seekToSourceTime(chapter.timeLabel, meeting: meeting)
+        }
+        let openRelated: (ContextRailModel.Related) -> Void = { related in
+            Task { await controller.showRelatedMeeting(id: related.meetingID, from: meeting.id) }
+        }
+        let openFolder: (() -> Void)? = meeting.folderID.map { folderID in
+            { controller.showMeetingsHome(folderID: folderID) }
+        }
+        if let previewTime = playerRenderPreview?.currentTime {
+            MuesliContextRail(
+                model: model,
+                activeChapterID: ContextRailModel.activeChapterID(in: model.chapters, at: previewTime),
+                onSeekChapter: seek,
+                onOpenRelated: openRelated,
+                onOpenFolder: openFolder
+            )
+        } else if transcriptPlayback(for: meeting) != nil {
+            ObservedContextRail(model: model, playback: playback, onSeekChapter: seek,
+                                onOpenRelated: openRelated, onOpenFolder: openFolder)
+        } else {
+            MuesliContextRail(
+                model: model,
+                activeChapterID: ContextRailModel.activeChapterID(in: model.chapters, at: playback.currentTime),
+                onSeekChapter: seek,
+                onOpenRelated: openRelated,
+                onOpenFolder: openFolder
+            )
+        }
+    }
+
+    private func documentTabsRow(_ meeting: MeetingRecord, columnWidth: CGFloat) -> some View {
+        HStack(alignment: .center, spacing: MuesliTheme.spacing12) {
+            MuesliUnderlineTabs(
+                options: [MeetingDocumentMode.notes, .transcript],
+                selection: $documentMode,
+                accessibilityLabel: "Notes or transcript",
+                title: { $0 == .notes ? "Notes" : "Transcript" },
+                shortcut: { $0 == .notes ? MeetingDetailShortcuts.notes : MeetingDetailShortcuts.transcript }
+            )
+            .disabled(isEditingNotes || isEditingTranscript)
+            .accessibilityIdentifier("meeting.documentTabs")
+            Spacer(minLength: 0)
+            Button { toggleEditing(for: meeting) } label: {
+                HStack(spacing: MuesliTheme.spacing6) {
+                    MuesliIcon(isEditingNotes || isEditingTranscript ? .checkCircle : .pencilSimple,
+                               size: MuesliTheme.glyphSmall,
+                               weight: isEditingNotes || isEditingTranscript ? .state : .line)
+                    Text(editActionLabel(for: meeting))
+                        .font(MuesliTheme.font(size: MeetingPageMetrics.tabActionSize))
+                }
+                .foregroundStyle(MuesliTheme.textSecondary)
+                .frame(minHeight: MuesliTheme.controlHeight)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.muesli(.quiet))
+            .disabled(isRetranscribing && !isEditingNotes && !isEditingTranscript)
+            .help(editActionLabel(for: meeting))
+            .accessibilityLabel(editActionLabel(for: meeting))
+        }
+        .frame(width: columnWidth)
+        .frame(maxWidth: .infinity, alignment: .center)
+    }
+
+    private func editActionLabel(for meeting: MeetingRecord) -> String {
+        if isEditingNotes || isEditingTranscript { return "Done editing" }
+        return documentMode == .transcript ? "Edit transcript" : "Edit notes"
+    }
+
+    @ViewBuilder
+    private func documentBody(_ meeting: MeetingRecord, columnWidth: CGFloat) -> some View {
+        if isEditingNotes {
+            VStack(alignment: .leading, spacing: MuesliTheme.spacing12) {
+                contentToolbar(for: meeting)
+                TextEditor(text: $editableNotes)
+                    .font(MuesliTheme.font(size: MeetingPageMetrics.editorFontSize, design: .monospaced))
+                    .foregroundStyle(MuesliTheme.textPrimary)
+                    .scrollContentBackground(.hidden)
+                    .padding(.vertical, MuesliTheme.spacing16)
+                    .padding(.horizontal, -rem(MarkdownRichTextEditor.lineFragmentPadding))
+                    .background(MuesliTheme.backgroundBase)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                    .onChange(of: editableNotes) { _, _ in
+                        debounceSaveNotes(for: meeting)
+                    }
+            }
+            .padding(.horizontal, rem(MeetingPageMetrics.notesContentPadding))
+            .frame(width: columnWidth, alignment: .leading)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        } else if isEditingTranscript {
+            VStack(alignment: .leading, spacing: MuesliTheme.spacing12) {
+                contentToolbar(for: meeting)
+                TextEditor(text: $editableTranscript)
+                    .font(MuesliTheme.reading())
+                    .foregroundStyle(MuesliTheme.textPrimary)
+                    .scrollContentBackground(.hidden)
+                    .padding(.vertical, MuesliTheme.spacing16)
+                    .padding(.horizontal, -rem(MarkdownRichTextEditor.lineFragmentPadding))
+                    .background(MuesliTheme.backgroundBase)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                    .onChange(of: editableTranscript) { _, _ in
+                        debounceSaveTranscript(meetingID: meeting.id)
+                    }
+            }
+            .padding(.horizontal, rem(MeetingPageMetrics.notesContentPadding))
+            .frame(width: columnWidth, alignment: .leading)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        } else {
+            documentReader(meeting, columnWidth: columnWidth)
+        }
+    }
+
+    @ViewBuilder
+    private func documentReader(_ meeting: MeetingRecord, columnWidth: CGFloat) -> some View {
+        let sourceTarget = citationTarget(for: meeting)
+        let shownNames = speakerNames?.meetingID == meeting.id ? speakerNames : nil
+        if meeting.source == .granolaImport, !meeting.manualNotes.isEmpty, !meeting.usesImportedManualNotes {
+            DisclosureGroup("Original manual notes from Granola") {
+                MeetingNotesView(markdown: meeting.manualNotes)
+                    .frame(height: rem(200))
+            }
+        }
+        if meeting.source == .granolaImport, documentMode == .notes, meeting.formattedNotes.isEmpty {
+            Text("No summary was included in this export.")
+                .foregroundStyle(MuesliTheme.textSecondary)
+        }
+        if meeting.source == .granolaImport, documentMode == .transcript, meeting.rawTranscript.isEmpty {
+            Text("No transcript was included in this export.")
+                .foregroundStyle(MuesliTheme.textSecondary)
+        }
+        let notesMarkdown = Self.notesDisplayContent(
+            for: meeting, citation: sourceTarget?.citation,
+            speakerNames: shownNames?.names ?? [:], showsMyNotes: showsMyNotes
+        )
+        let citationRange = sourceTarget.flatMap {
+            $0.showsTranscript || $0.citation.kind == .title
+                ? nil : $0.locate(in: citationText(meeting, kind: $0.citation.kind))
+        }
+        let _ = notesPaneProbe?(notesMarkdown)
+        let togglesCheckbox = !isEditingNotes && sourceTarget == nil
+            && (meeting.status == .completed || meeting.status == .noteOnly)
+        let toggleCheckbox: ((Int) -> Void)? = togglesCheckbox ? { index in
+            let source = Self.notesSource(for: meeting, citation: nil, showsMyNotes: showsMyNotes)
+            let stored = Self.notesContent(for: meeting, citation: nil, showsMyNotes: showsMyNotes)
+            guard let updated = MeetingNotesCheckbox.toggled(stored, line: index) else { return }
+            Self.saveNotes(for: meeting, notes: updated, source: source, controller: controller)
+        } : nil
+        let _ = transcriptNamesProbe?(meeting.id, shownNames?.meetingID)
+        ZStack(alignment: .topLeading) {
+            MeetingNotesView(
+                markdown: notesMarkdown,
+                citationRange: citationRange,
+                searchTerms: notesSearchTerms,
+                searchScrollRange: searchHighlight,
+                onToggleCheckbox: toggleCheckbox,
+                onSeekTime: { time in seekToSourceTime(time, meeting: meeting) },
+                alignsToPageEdge: true,
+                verticalInset: MeetingPageMetrics.notesTopInset
+            )
+            .padding(.horizontal, rem(pageIsNarrow ? 0 : MeetingPageMetrics.notesColumnInset))
+            .opacity(documentMode == .notes ? 1 : 0)
+            .allowsHitTesting(documentMode == .notes)
+            .accessibilityHidden(documentMode != .notes)
+
+            MeetingTranscriptView(
+                transcript: meeting.rawTranscript,
+                citationRange: sourceTarget.flatMap { $0.showsTranscript ? $0.locate(in: meeting.rawTranscript) : nil },
+                speakerNames: shownNames,
+                presetFindQuery: searchFindQuery,
+                findFocusRequest: transcriptFindFocus,
+                playback: transcriptPlayback(for: meeting),
+                meetingStart: MeetingBrowserLogic.parseDate(meeting.startTime),
+                seekRequest: transcriptSeekRequest,
+                wrapsFindControls: pageIsNarrow
+            )
+            .opacity(documentMode == .transcript ? 1 : 0)
+            .allowsHitTesting(documentMode == .transcript)
+            .accessibilityHidden(documentMode != .transcript)
+        }
+        .frame(width: columnWidth)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+    }
+
+    private func seekToSourceTime(_ time: String, meeting: MeetingRecord) {
+        guard let seconds = ContextRailModel.clockSeconds(time) else { return }
+        transcriptSeekSerial += 1
+        transcriptSeekRequest = TranscriptSeekRequest(serial: transcriptSeekSerial, seconds: seconds)
+        if documentMode != .transcript { documentMode = .transcript }
+        if let playback = transcriptPlayback(for: meeting) {
+            playback.seek(toTime: seconds)
+        }
+    }
+
+    // MARK: - Recording page
+
+    private func recordingPage(_ meeting: MeetingRecord) -> some View {
+        let effective = RecordingLayoutMode.effective(recordingLayout, width: pageContentWidth,
+                                                      factor: MuesliTheme.zoom.factor)
+        return VStack(spacing: 0) {
+            recordingBar(meeting)
+            HStack(alignment: .top, spacing: 0) {
+                if effective == .notesOnly || effective == .sideBySide {
+                    recordingNotesPane(meeting)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                }
+                if effective == .sideBySide {
+                    Rectangle()
+                        .fill(MuesliTheme.listHairline)
+                        .frame(width: MuesliTheme.hairline)
+                        .frame(maxHeight: .infinity)
+                        .accessibilityHidden(true)
+                }
+                if effective == .transcriptOnly || effective == .sideBySide {
+                    LiveRecordingTranscriptPane(appState: appState, transcriptPrefix: meeting.rawTranscript,
+                                                speakerNames: speakerNames)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+    }
+
+    @ViewBuilder
+    private func recordingBar(_ meeting: MeetingRecord) -> some View {
+        let paused = appState.isMeetingRecordingPaused
+        let captureMode = recordingCaptureModeLabel(for: meeting)
+        let togglePause = { controller.toggleMeetingRecordingPause() }
+        let stop = {
+            flushTitleSave(meetingID: meeting.id)
+            controller.requestStopMeetingRecording()
+        }
+        if let elapsed = recordingElapsedText {
+            MuesliRecordingBar(elapsed: elapsed, isPaused: paused, captureMode: captureMode,
+                               isEnabled: true, onTogglePause: togglePause, onStop: stop)
+        } else if let startedAt = controller.activeMeetingStartedAt {
+            TimelineView(.periodic(from: .now, by: 1)) { context in
+                MuesliRecordingBar(elapsed: Self.elapsedClock(from: startedAt, to: context.date),
+                                   isPaused: paused, captureMode: captureMode,
+                                   isEnabled: true, onTogglePause: togglePause, onStop: stop)
+            }
+        } else {
+            MuesliRecordingBar(elapsed: "00:00", isPaused: paused, captureMode: captureMode,
+                               isEnabled: true, onTogglePause: togglePause, onStop: stop)
+        }
+    }
+
+    private func recordingCaptureModeLabel(for meeting: MeetingRecord) -> String {
+        guard let mode = liveCaptureMode(for: meeting)?.mode else { return "" }
+        return mode == .call ? "Mic + system audio" : "Mic only"
+    }
+
+    private func recordingNotesPane(_ meeting: MeetingRecord) -> some View {
+        let editable = canEditManualNotes(for: meeting)
+        return VStack(alignment: .leading, spacing: 0) {
+            MuesliPaneHeader(
+                title: "My notes",
+                leading: {
+                    MuesliIcon(.fileText, size: MuesliTheme.glyphMedium)
+                        .foregroundStyle(MuesliTheme.textSecondary)
+                },
+                accessory: { notesFormattingAccessory(editable: editable) }
+            )
+            .padding(.horizontal, rem(MeetingPageMetrics.paneHeaderHorizontalPadding))
+            .frame(height: rem(MeetingPageMetrics.paneHeaderHeight))
+            .overlay(alignment: .bottom) { paneHairline }
+            MarkdownRichTextEditor(
+                text: $editableManualNotes,
+                command: $manualEditorCommand,
+                shouldFocus: false,
+                isEditable: editable,
+                onTextChange: { notes in
+                    guard editable else { return }
+                    saveManualNotes(meetingID: meeting.id, notes: notes)
+                },
+                onSelectionChange: { hasNotesSelection = $0 },
+                horizontalInset: MarkdownRichTextEditor.horizontalInset(forTextAt: 32),
+                usesPageType: true
+            )
+            .background(MuesliTheme.backgroundBase)
+            .accessibilityHint("Add a notes line with the current time (Command-Shift-M)")
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .overlay(alignment: .bottomLeading) { manualNotesSavingLabel }
+        }
+        .background(MuesliTheme.backgroundBase)
+    }
+
+    private func notesFormattingAccessory(editable: Bool) -> some View {
+        HStack(spacing: rem(MuesliTheme.spacing4)) {
+            noteFormatButton(icon: .textAa, label: "Heading") {
+                manualEditorCommand = MarkdownEditorCommand(kind: .heading)
+            }
+            noteFormatButton(icon: .textB, label: "Bold") {
+                manualEditorCommand = MarkdownEditorCommand(kind: .bold)
+            }
+            noteFormatButton(icon: .listBullets, label: "Bullet list") {
+                manualEditorCommand = MarkdownEditorCommand(kind: .bullet)
+            }
+            noteFormatButton(icon: .listChecks, label: "Checklist") {
+                manualEditorCommand = MarkdownEditorCommand(kind: .checkbox)
+            }
+        }
+        .disabled(!editable)
+    }
+
+    private func noteFormatButton(icon: AIIconName, label: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            MuesliIcon(icon, size: MuesliTheme.glyphSmall)
+                .foregroundStyle(MuesliTheme.textSecondary)
+                .frame(width: rem(MeetingPageMetrics.transcriptFindButtonSize), height: rem(MeetingPageMetrics.transcriptFindButtonSize))
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.muesli(.quiet))
+        .help(label)
+        .accessibilityLabel(label)
+    }
+
+    private var paneHairline: some View {
+        Rectangle()
+            .fill(MuesliTheme.listHairline)
+            .frame(height: MuesliTheme.hairline)
+            .allowsHitTesting(false)
+    }
+
+    @ViewBuilder
+    private var manualNotesSavingLabel: some View {
+        if manualNotesSaveStatus == .saving {
+            Text(manualNotesSaveStatus.label)
+                .font(MuesliTheme.font(.caption))
+                .foregroundStyle(MuesliTheme.textTertiary)
+                .padding(MuesliTheme.spacing8)
+        }
+    }
+
+    // MARK: - Processing page
+
+    private func processingRows(for meeting: MeetingRecord) -> [ProgressStatusRow] {
+        let transcriptExists = !meeting.rawTranscript.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        let notesExist = !meeting.formattedNotes.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        let state = MeetingProcessingBannerModel.summaryState(
+            transcriptExists: transcriptExists, isSummarizing: isSummarizing, notesExist: notesExist
+        )
+        return MeetingProcessingBannerModel.rows(
+            audioSeconds: meeting.durationSeconds,
+            progress: appState.meetingProcessingProgress[meeting.id],
+            transcriptExists: transcriptExists,
+            summaryState: state
+        )
+    }
+
+    private func processingPage(_ meeting: MeetingRecord) -> some View {
+        let factor = MuesliTheme.zoom.factor
+        let padding = MeetingPageLayout.headerHorizontalPadding(width: pageContentWidth, factor: factor)
+        let available = max(pageContentWidth - padding * 2, 0)
+        let bannerWidth = MeetingPageLayout.processingBannerWidth(available: available, factor: factor)
+        let notesWidth = MeetingPageLayout.processingNotesWidth(available: available, factor: factor)
+        let rows = processingRows(for: meeting)
+        return VStack(spacing: 0) {
+            MuesliNotice(
+                style: .progress,
+                presentation: .progressBanner,
+                title: MeetingProcessingBannerModel.title,
+                message: MeetingProcessingBannerModel.detail,
+                detail: MeetingProcessingBannerModel.detail,
+                statusRows: rows,
+                actionTitle: ProgressStatusRow.backToMeetingsTitle,
+                action: {
+                    if let onBack { onBack() } else { controller.showMeetingsHome(folderID: appState.selectedFolderID) }
+                },
+                help: "Return to Meetings while processing continues"
+            )
+            .frame(width: bannerWidth)
+            .padding(.top, rem(MeetingPageMetrics.processingBannerTopMargin))
+            .frame(maxWidth: .infinity, alignment: .center)
+            editableNotesPane(meeting, title: "My notes", maxWidth: notesWidth)
+                .padding(.top, rem(MeetingPageMetrics.processingNotesTopMargin))
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        }
+        .padding(.horizontal, padding)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+    }
+
+    private func manualNotesPage(_ meeting: MeetingRecord) -> some View {
+        let factor = MuesliTheme.zoom.factor
+        let padding = MeetingPageLayout.headerHorizontalPadding(width: pageContentWidth, factor: factor)
+        let available = max(pageContentWidth - padding * 2, 0)
+        let width = MeetingPageLayout.processingNotesWidth(available: available, factor: factor)
+        return VStack(spacing: 0) {
+            editableNotesPane(meeting, title: "My notes", maxWidth: width)
+                .padding(.top, rem(MeetingPageMetrics.processingNotesTopMargin))
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        }
+        .padding(.horizontal, padding)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+    }
+
+    private func editableNotesPane(_ meeting: MeetingRecord, title: String, maxWidth: CGFloat) -> some View {
+        let editable = canEditManualNotes(for: meeting)
+        return VStack(alignment: .leading, spacing: 0) {
+            MuesliPaneHeader(
+                title: title,
+                leading: {
+                    MuesliIcon(.fileText, size: MuesliTheme.glyphMedium)
+                        .foregroundStyle(MuesliTheme.textSecondary)
+                },
+                accessory: { notesFormattingAccessory(editable: editable) }
+            )
+            .padding(.horizontal, rem(MeetingPageMetrics.paneHeaderHorizontalPadding))
+            .frame(height: rem(MeetingPageMetrics.paneHeaderHeight))
+            .overlay(alignment: .bottom) { paneHairline }
+            MarkdownRichTextEditor(
+                text: $editableManualNotes,
+                command: $manualEditorCommand,
+                shouldFocus: false,
+                isEditable: editable,
+                onTextChange: { notes in
+                    guard editable else { return }
+                    saveManualNotes(meetingID: meeting.id, notes: notes)
+                },
+                onSelectionChange: { hasNotesSelection = $0 },
+                horizontalInset: MarkdownRichTextEditor.horizontalInset(forTextAt: 32),
+                usesPageType: true
+            )
+            .background(MuesliTheme.backgroundBase)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .overlay(alignment: .bottomLeading) { manualNotesSavingLabel }
+        }
+        .frame(width: maxWidth)
+        .background(MuesliTheme.backgroundBase)
+    }
+
+    // MARK: - Action bar
+
+    private func pageActionBar(_ meeting: MeetingRecord) -> some View {
+        let bar = barContent(for: meeting)
+        return MuesliActionBar(
+            title: bar.title,
+            detail: bar.detail,
+            toast: bar.toast,
+            toastActionLabel: bar.toastActionLabel,
+            onToastAction: { runToastAction() },
+            primaryLabel: bar.primaryLabel,
+            onPrimary: { runPrimary(for: meeting) },
+            onAsk: { controller.showMeetingChatWindow() },
+            onActions: { togglePanel() },
+            barHeight: rem(MeetingPageMetrics.actionBarHeight)
+        )
+    }
+
+    // MARK: - Context rail data
+
+    private func loadContextRail(for meeting: MeetingRecord) async {
+        let names = controller.speakerDisplayNames(meetingID: meeting.id)
+        let prints = (try? controller.speakerIdentityStore.speakerVoiceprints(meetingID: meeting.id)) ?? []
+        let shownNames = speakerNames?.meetingID == meeting.id ? speakerNames : nil
+        let durations: [(name: String, seconds: TimeInterval)] = prints.map { print in
+            let resolved = names[print.speakerLabel] ?? shownNames?.displayName(for: print.speakerLabel) ?? print.speakerLabel
+            return (name: resolved, seconds: print.speechSeconds)
+        }
+        var model = ContextRailModel()
+        model.people = ContextRailModel.people(from: durations)
+        let notes = Self.notesDisplayContent(
+            for: meeting, citation: nil,
+            speakerNames: shownNames?.names ?? names, showsMyNotes: showsMyNotes
+        )
+        model.chapters = ContextRailModel.chapters(fromNotes: notes)
+        if let folderID = meeting.folderID {
+            model.folderTitle = appState.folders.first { $0.id == folderID }?.name
+            let siblings = appState.folderBrowserMeetings
+                .filter { $0.folderID == folderID && $0.id != meeting.id }
+                .sorted { $0.startTime > $1.startTime }
+            model.related = ContextRailModel.relatedRows(from: siblings.map {
+                (meetingID: $0.id, title: $0.title, startTime: $0.startTime, durationSeconds: $0.durationSeconds)
+            })
+        } else {
+            model.relatedFallback = true
+            let related = (try? await controller.relatedMeetings(meetingID: meeting.id, limit: 2)) ?? []
+            model.related = ContextRailModel.relatedRows(from: related.map { entry in
+                let row = appState.folderBrowserMeetings.first { $0.id == entry.meetingID }
+                return (meetingID: entry.meetingID, title: entry.title, startTime: entry.startTime,
+                        durationSeconds: row?.durationSeconds ?? 0)
+            })
+        }
+        guard !Task.isCancelled, meeting.id == self.meeting?.id else { return }
+        contextRail = model
+    }
+
+    private static func elapsedClock(from start: Date, to end: Date) -> String {
+        let total = max(Int(end.timeIntervalSince(start)), 0)
+        let hours = total / 3600
+        let minutes = (total % 3600) / 60
+        let seconds = total % 60
+        if hours > 0 {
+            return String(format: "%d:%02d:%02d", hours, minutes, seconds)
+        }
+        return String(format: "%02d:%02d", minutes, seconds)
+    }
+}
+
+// MARK: - 11c. MEETING PAGE PARTS
+
+private struct HeaderPeopleControl: View {
+    let links: [MuesliPersonLink]
+    let meetingID: Int64
+    let people: [MeetingParticipantDraft]
+    @Environment(\.meetingPersonCardRender) private var renderCard
+    @State private var anchor = MuesliMenuAnchorModel()
+    @State private var presented = false
+
+    private var countText: String {
+        MeetingHeaderText.peopleCount(max(people.count, links.count))
+    }
+
+    var body: some View {
+        HStack(spacing: MuesliTheme.spacing6) {
+            if !links.isEmpty {
+                MuesliAvatarStack(links: links, meetingID: meetingID)
+            }
+            if !people.isEmpty {
+                Button { presentFirst() } label: {
+                    HStack(spacing: MuesliTheme.spacing4) {
+                        Text(countText)
+                            .font(MuesliTheme.font(size: MeetingPageMetrics.headerCountSize))
+                            .foregroundStyle(MuesliTheme.textSecondary)
+                        MuesliIcon(.caretDown, size: rem(MeetingPageMetrics.metadataIconSize))
+                            .foregroundStyle(MuesliTheme.textTertiary)
+                    }
+                    .frame(minHeight: MuesliTheme.controlHeight)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.muesli(.quiet))
+                .background(MuesliMenuAnchorReader(model: anchor, triggerItemID: "meeting-people-\(meetingID)",
+                                                  onOpen: presentFirst))
+                .help("People in this meeting")
+                .accessibilityLabel("\(countText), opens the person card")
+            }
+        }
+        .onChange(of: presented) { _, open in
+            if !open { MuesliMenuPanelHost.shared.close(notify: false) }
+        }
+        .task(id: "\(renderCard?.personIndex ?? -1)-\(renderCard?.meetingCount ?? -1)-\(links.count)-\(people.count)") {
+            guard let renderCard, links.indices.contains(renderCard.personIndex) else { return }
+            let chosen = links[renderCard.personIndex]
+            let link: MuesliPersonLink
+            if let meetingCount = renderCard.meetingCount {
+                let card = chosen.card()
+                link = MuesliPersonLink(person: chosen.person, card: {
+                    MuesliPersonCard(name: card.name, count: meetingCount, last: card.last, folders: card.folders)
+                }, open: chosen.open, filter: chosen.filter, rename: chosen.rename)
+            } else {
+                link = chosen
+            }
+            for _ in 0..<20 {
+                if let window = anchor.window {
+                    present(link: link, in: window)
+                    return
+                }
+                try? await Task.sleep(for: .milliseconds(50))
+            }
+        }
+    }
+
+    private func presentFirst() {
+        guard let link = links.first, let window = anchor.window else { return }
+        present(link: link, in: window)
+    }
+
+    private func present(link: MuesliPersonLink, in window: NSWindow) {
+        presented = true
+        let request = MuesliMenuPanelRequest(title: link.person.displayName, sections: link.actions,
+                                             variant: .list, width: MeetingPageMetrics.personCardWidth,
+                                             header: AnyView(link.card()), onClose: { presented = false })
+        MuesliMenuPanelHost.shared.present(request, anchor: .list(trigger: anchor.screenFrame), parent: window)
+    }
+}
+
+private struct MeetingPlayerCard: View {
+    let recordingPath: String
+    @ObservedObject var playback: MeetingPlaybackModel
+    @Environment(\.meetingPlayerRenderPreview) private var preview: MeetingPlayerRenderPreview?
+
+    var body: some View {
+        let isPlaying = preview?.isPlaying ?? playback.isPlaying
+        let isEnabled = preview != nil || playback.isLoaded
+        MuesliCard(style: .inset, inset: 0) {
+            HStack(spacing: MuesliTheme.spacing12) {
+                MuesliPlayerControls(
+                    isPlaying: isPlaying,
+                    isEnabled: isEnabled,
+                    onTogglePlayback: { playback.toggle() },
+                    onSkipBack: { playback.skip(by: -15) },
+                    onSkipForward: { playback.skip(by: 15) }
+                )
+                MeetingRecordingPlayerView(recordingPath: recordingPath, playback: playback,
+                                           showsChrome: false, showsControls: false)
+            }
+            .padding(.horizontal, rem(MeetingPageMetrics.playerCardPadding))
+            .frame(height: rem(MeetingPageMetrics.playerCardHeight))
+        }
+    }
+}
+
+private struct ObservedContextRail: View {
+    let model: ContextRailModel
+    @ObservedObject var playback: MeetingPlaybackModel
+    let onSeekChapter: (ContextRailModel.Chapter) -> Void
+    let onOpenRelated: (ContextRailModel.Related) -> Void
+    let onOpenFolder: (() -> Void)?
+
+    var body: some View {
+        MuesliContextRail(
+            model: model,
+            activeChapterID: ContextRailModel.activeChapterID(in: model.chapters, at: playback.currentTime),
+            onSeekChapter: onSeekChapter,
+            onOpenRelated: onOpenRelated,
+            onOpenFolder: onOpenFolder
+        )
+    }
+}
+
+private struct LiveRecordingTranscriptPane: View {
+    let appState: AppState
+    let transcriptPrefix: String
+    let speakerNames: MeetingSpeakerNamesModel?
+
+    private var combinedTranscript: String {
+        MeetingResumePolicy.combinedResumeTranscript(prior: transcriptPrefix, new: appState.liveMeetingTranscript)
+    }
+
+    var body: some View {
+        let turns = TranscriptTurns.turns(from: combinedTranscript)
+        let partialOthers = appState.liveMeetingPartialOthers.trimmingCharacters(in: .whitespacesAndNewlines)
+        let partialYou = appState.liveMeetingPartialYou.trimmingCharacters(in: .whitespacesAndNewlines)
+        VStack(alignment: .leading, spacing: 0) {
+            MuesliPaneHeader(
+                title: "Live transcript",
+                leading: {
+                    MuesliIcon(.waveform, size: MuesliTheme.glyphMedium)
+                        .foregroundStyle(MuesliTheme.textSecondary)
+                },
+                accessory: {
+                    HStack(spacing: MuesliTheme.spacing8) {
+                        Circle()
+                            .fill(MuesliTheme.recording)
+                            .frame(width: rem(MeetingPageMetrics.recordingDotSize),
+                                   height: rem(MeetingPageMetrics.recordingDotSize))
+                            .accessibilityHidden(true)
+                        Text("Live")
+                            .font(MuesliTheme.font(size: MeetingPageMetrics.railLabelSize, weight: .semibold))
+                            .foregroundStyle(MuesliTheme.destructiveText)
+                        Rectangle()
+                            .fill(MuesliTheme.surfaceBorder)
+                            .frame(width: 1, height: rem(MeetingPageMetrics.liveDividerHeight))
+                            .accessibilityHidden(true)
+                        Text("Following live")
+                            .font(MuesliTheme.font(size: MeetingPageMetrics.railLabelSize, weight: .medium))
+                            .foregroundStyle(MuesliTheme.textSecondary)
+                    }
+                }
+            )
+            .padding(.horizontal, rem(MeetingPageMetrics.paneHeaderHorizontalPadding))
+            .frame(height: rem(MeetingPageMetrics.paneHeaderHeight))
+            .overlay(alignment: .bottom) {
+                Rectangle()
+                    .fill(MuesliTheme.listHairline)
+                    .frame(height: MuesliTheme.hairline)
+                    .allowsHitTesting(false)
+            }
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: rem(MuesliTheme.spacing16)) {
+                    ForEach(Array(turns.enumerated()), id: \.element.id) { _, turn in
+                        MuesliTranscriptTurn(
+                            time: turn.timestamp,
+                            speaker: resolvedSpeaker(turn.speaker),
+                            text: turn.text,
+                            avatarName: resolvedSpeaker(turn.speaker),
+                            layout: .live
+                        )
+                    }
+                    if !partialOthers.isEmpty {
+                        MuesliTranscriptTurn(time: nil, speaker: "Others", text: partialOthers,
+                                             layout: .live, isPartial: true)
+                    }
+                    if !partialYou.isEmpty {
+                        MuesliTranscriptTurn(time: nil, speaker: "You", text: partialYou,
+                                             layout: .live, isPartial: true)
+                    }
+                }
+                .padding(.horizontal, rem(MeetingPageMetrics.paneHeaderHorizontalPadding))
+                .padding(.vertical, rem(MuesliTheme.spacing16))
+            }
+        }
+        .background(MuesliTheme.backgroundBase)
+    }
+
+    private func resolvedSpeaker(_ label: String?) -> String {
+        guard let label else { return MeetingSpeakerChip.unknownSpeaker }
+        if let name = speakerNames?.displayName(for: label), name != label { return name }
+        return label
+    }
+}
+
 // MARK: - 12. VIEW EXTENSION
 private extension View {
     func recordingControlsBackground() -> some View {
@@ -3032,6 +3827,8 @@ struct MarqueeTitleTextField: View {
     @Binding var text: String
     // A point size for MuesliTheme.font(size:), which applies the zoom itself.
     var titleSize: CGFloat = 30
+    var titleWeight: Font.Weight = .bold
+    var titleTracking: CGFloat = 0
     let onSubmit: () -> Void
     let onTextChange: () -> Void
 
@@ -3043,7 +3840,7 @@ struct MarqueeTitleTextField: View {
     @State private var marqueeRunID = UUID()
     @FocusState private var isTitleFocused: Bool
 
-    private var titleFont: Font { MuesliTheme.font(size: titleSize, weight: .bold) }
+    private var titleFont: Font { MuesliTheme.font(size: titleSize, weight: titleWeight) }
 
     var body: some View {
         // AppKit clips the custom font in the unfocused field cell, while its
@@ -3051,6 +3848,7 @@ struct MarqueeTitleTextField: View {
         // and keep the native field mounted for focus, selection, and undo.
         TextField("Meeting Title", text: $text)
             .font(titleFont)
+            .tracking(titleTracking)
             .foregroundStyle(isTitleFocused ? MuesliTheme.textPrimary : Color.clear)
             .textFieldStyle(.plain)
             .lineLimit(1)
@@ -3069,6 +3867,7 @@ struct MarqueeTitleTextField: View {
             .overlay(alignment: .leading) {
                 Text(text.isEmpty ? "Meeting Title" : text)
                     .font(titleFont)
+                    .tracking(titleTracking)
                     .foregroundStyle(MuesliTheme.textPrimary)
                     .lineLimit(1)
                     .fixedSize(horizontal: shouldShowMarquee, vertical: true)
@@ -3087,7 +3886,8 @@ struct MarqueeTitleTextField: View {
         .overlay(
             Text(text.isEmpty ? "Meeting Title" : text)
                 .font(titleFont)
-                .fontWeight(.bold)
+                .fontWeight(titleWeight)
+                .tracking(titleTracking)
                 .lineLimit(1)
                 .fixedSize(horizontal: true, vertical: false)
                 .hidden()
@@ -3340,88 +4140,13 @@ enum TranscriptFind {
     }
 }
 
-// MARK: - 17. RELATED MEETINGS SECTION
-private struct RelatedMeetingsSection: View {
-    let meetingID: Int64
-    let controller: MuesliController
-    @State private var meetings: [RelatedMeeting] = []
-    @State private var limit = 5
-    @State private var requestID = UUID()
-    @State private var navigationTask: Task<Void, Never>?
-    @State private var hasMore = false
-    @State private var loadingMore = false
-
-    var body: some View {
-        Group {
-            if !meetings.isEmpty {
-                VStack(alignment: .leading, spacing: MuesliTheme.spacing8) {
-                    Text("Meetings with shared people").font(MuesliTheme.title3())
-                    ForEach(meetings.prefix(limit)) { meeting in
-                        Button {
-                            navigationTask?.cancel()
-                            navigationTask = Task { await controller.showRelatedMeeting(id: meeting.meetingID, from: meetingID) }
-                        } label: {
-                            VStack(alignment: .leading, spacing: rem(4)) {
-                                Text(meeting.title).font(MuesliTheme.body())
-                                Text(meeting.sharedNames.joined(separator: ", ") + " · " + MeetingBrowserLogic.formatStartTime(meeting.startTime))
-                                    .font(MuesliTheme.caption()).foregroundStyle(MuesliTheme.textSecondary)
-                            }.frame(maxWidth: .infinity, minHeight: rem(28), alignment: .leading)
-                        }.buttonStyle(.muesli(.quiet))
-                    }
-                    if meetings.count > limit || hasMore {
-                        Button {
-                            if meetings.count > limit { limit += 10 }
-                            else { Task { await loadMore() } }
-                        } label: {
-                            Text("Show more")
-                                .frame(minHeight: rem(28))
-                        }
-                        .buttonStyle(.muesli(.quiet))
-                        .disabled(loadingMore)
-                    }
-                }.frame(maxWidth: .infinity, alignment: .leading)
-            }
-        }
-        .task(id: meetingID) { await reload() }
-        .onReceive(NotificationCenter.default.publisher(for: .meetingParticipantsDidChange)) { _ in
-            Task { await reload() }
-        }
-        .onDisappear { requestID = UUID(); navigationTask?.cancel() }
-    }
-
-    private func reload() async {
-        let token = UUID()
-        requestID = token
-        do {
-            let found = try await controller.relatedMeetings(meetingID: meetingID, limit: 100)
-            guard requestID == token, !Task.isCancelled else { return }
-            meetings = found; hasMore = found.count == 100; limit = 5
-        } catch {
-            guard requestID == token, !Task.isCancelled else { return }
-            meetings = []
-        }
-    }
-
-    private func loadMore() async {
-        guard !loadingMore else { return }
-        loadingMore = true
-        defer { loadingMore = false }
-        let token = requestID
-        do {
-            let found = try await controller.relatedMeetings(meetingID: meetingID, limit: 100, offset: meetings.count)
-            guard requestID == token, !Task.isCancelled else { return }
-            meetings.append(contentsOf: found); hasMore = found.count == 100; limit += 10
-        } catch { hasMore = false }
-    }
-}
-
 // MARK: - 18. MEETING TRANSCRIPT VIEW
 
-/// Places a transcript line inside the saved recording. A transcript time is a clock time
-/// stamped from the meeting start, so a line's place in the recording is the distance
-/// between two clocks on the meeting's day rather than a stored number of seconds.
+/// Places a transcript line inside the saved recording. A line stamped `mm:ss` is already a
+/// meeting-relative offset. A line stamped with a clock time such as `HH:mm:ss` sits at the
+/// distance between two clocks on the meeting's day.
 enum TranscriptPlayback {
-    /// Seconds into the recording for a transcript clock time, or nil when it cannot be placed.
+    /// Seconds into the recording for a transcript time, or nil when it cannot be placed.
     static func offset(
         lineTime: String,
         meetingStart: Date,
@@ -3437,6 +4162,20 @@ enum TranscriptPlayback {
         if delta < 0 { delta += 86_400 }
         guard delta >= 0, delta <= recordingDuration else { return nil }
         return delta
+    }
+
+    /// Seconds for a meeting-relative `mm:ss` timestamp such as `08:24`, or nil when the text
+    /// is not one. A clock time with hours keeps the clock arithmetic instead.
+    static func relativeOffset(_ text: String) -> TimeInterval? {
+        let parts = text.trimmingCharacters(in: .whitespaces).split(separator: ":", omittingEmptySubsequences: false)
+        guard parts.count == 2 else { return nil }
+        var values: [Int] = []
+        for part in parts {
+            guard part.count <= 2, part.allSatisfy(\.isNumber), let value = Int(part) else { return nil }
+            values.append(value)
+        }
+        guard values[1] < 60 else { return nil }
+        return TimeInterval(values[0] * 60 + values[1])
     }
 
     /// The message id being spoken at a playback time: the last line whose offset is at or before it.
@@ -3461,187 +4200,369 @@ enum TranscriptPlayback {
 
 private struct MeetingTranscriptView: View {
     let transcript: String
-    var highlightedRange: NSRange? = nil
+    var citationRange: NSRange? = nil
     var speakerNames: MeetingSpeakerNamesModel?
     // The words a search opened the meeting with, shown in the find bar so the reader
     // can step through the rest of the matches.
     var presetFindQuery: String?
     var findFocusRequest: Int = 0
     /// The recording's transport, shared with the player in the header above, and where the
-    /// meeting started, which turns a transcript clock time into a place in that recording.
+    /// meeting started, which turns a clock line into a place in that recording.
     var playback: MeetingPlaybackModel? = nil
     var meetingStart: Date? = nil
+    /// A source time a decision, chapter or note time link asked the transcript to reveal.
+    var seekRequest: TranscriptSeekRequest? = nil
+    /// The narrow page wraps the find controls onto a second row so nothing clips.
+    var wrapsFindControls = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.meetingPlayerRenderPreview) private var playerPreview
+    @Environment(\.meetingTranscriptRenderFind) private var renderFind
     @State private var messages: [TranscriptChatMessage]
     @State private var lineOffsets: [Int: TimeInterval] = [:]
     @State private var findQuery = ""
     @State private var findSpeaker: String?
     @State private var findIndex: Int?
+    @State private var pendingRenderFindIndex: Int?
+    @State private var following = TranscriptFollowingState()
+    @State private var activeTurnID: Int?
+    @State private var programmaticScrollUntil: Date = .distantPast
     @FocusState private var findFocused: Bool
 
     init(
         transcript: String,
-        highlightedRange: NSRange? = nil,
+        citationRange: NSRange? = nil,
         speakerNames: MeetingSpeakerNamesModel? = nil,
         presetFindQuery: String? = nil,
         findFocusRequest: Int = 0,
         playback: MeetingPlaybackModel? = nil,
-        meetingStart: Date? = nil
+        meetingStart: Date? = nil,
+        seekRequest: TranscriptSeekRequest? = nil,
+        wrapsFindControls: Bool = false
     ) {
         self.transcript = transcript
-        self.highlightedRange = highlightedRange
+        self.citationRange = citationRange
         self.speakerNames = speakerNames
         self.presetFindQuery = presetFindQuery
         self.findFocusRequest = findFocusRequest
         self.playback = playback
         self.meetingStart = meetingStart
+        self.seekRequest = seekRequest
+        self.wrapsFindControls = wrapsFindControls
         let parsed = TranscriptTurns.cachedTurns(from: transcript)
         _messages = State(initialValue: parsed)
-        _lineOffsets = State(initialValue: Self.lineOffsets(in: parsed, playback: playback, meetingStart: meetingStart))
+        _lineOffsets = State(initialValue: Self.lineOffsets(in: parsed, meetingStart: meetingStart))
     }
 
     var body: some View {
         ScrollViewReader { proxy in
-        VStack(spacing: MuesliTheme.spacing8) {
-            if !messages.isEmpty {
-                findBar(proxy: proxy)
-            }
-
-            ScrollView {
-                LazyVStack(alignment: .leading, spacing: 0) {
-                    if messages.isEmpty {
-                        Text("No transcript available")
-                            .font(MuesliTheme.body())
-                            .foregroundStyle(MuesliTheme.textTertiary)
-                            .frame(maxWidth: MuesliTheme.readingWidth, alignment: .leading)
-                            .padding(MuesliTheme.spacing24)
-                    } else {
-                        // A speaker filter changes which lines are adjacent, so it has to drive
-                        // the turn grouping as well as the rows it shows.
-                        let shownMessages = TranscriptFind.visibleMessages(messages, speaker: findSpeaker)
-                        // The line being heard is found among the lines on screen, so a speaker
-                        // filter narrows what counts as the line under the playback clock.
-                        let playbackLines: [(id: Int, offset: TimeInterval)] = shownMessages.compactMap { message in
-                            lineOffsets[message.id].map { (id: message.id, offset: $0) }
-                        }
-                        let currentMatch = currentMatchID
-                        let cited = highlightedMessageID
-                        ForEach(Array(shownMessages.enumerated()), id: \.element.id) { index, message in
-                            TranscriptChatBubble(
-                                message: message,
-                                speakerNames: speakerNames,
-                                startsTurn: TranscriptChatMessage.startsSpeakerTurn(at: index, in: shownMessages),
-                                playbackOffset: lineOffsets[message.id],
-                                playback: playback,
-                                findQuery: findQuery,
-                                isCurrentMatch: message.id == currentMatch,
-                                isCited: message.id == cited,
-                                playbackLines: playbackLines
-                            )
-                            .id(message.id)
+            VStack(alignment: .leading, spacing: 0) {
+                if !messages.isEmpty {
+                    findBar(proxy: proxy)
+                }
+                ScrollView {
+                    LazyVStack(alignment: .leading, spacing: 0) {
+                        if messages.isEmpty {
+                            Text("No transcript available")
+                                .font(MuesliTheme.body())
+                                .foregroundStyle(MuesliTheme.textTertiary)
+                                .frame(maxWidth: MuesliTheme.readingWidth, alignment: .leading)
+                                .padding(MuesliTheme.spacing24)
+                        } else {
+                            let shownMessages = TranscriptFind.visibleMessages(messages, speaker: findSpeaker)
+                            let cited = citedMessageID
+                            let active = effectiveActiveTurnID
+                            ForEach(shownMessages) { message in
+                                transcriptTurn(message, cited: cited, active: active)
+                                    .id(message.id)
+                            }
                         }
                     }
+                    .padding(.vertical, rem(MuesliTheme.spacing8))
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                .padding(.vertical, MuesliTheme.spacing16)
-                // The conversation spans the whole page column, so your own lines sit against
-                // its right edge as in a chat app; each bubble keeps the reading measure itself.
-                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(TranscriptScrollObserver { _ in
+                    handleScrollOffset()
+                })
+                .overlay(alignment: .topLeading) {
+                    if let playback, playerPreview == nil {
+                        TranscriptPlaybackObserver(playback: playback, lines: playbackLines) { id, playing in
+                            handleActiveTurn(id, playing: playing, proxy: proxy)
+                        }
+                        .frame(width: 0, height: 0)
+                    }
+                }
+                .onAppear {
+                    if let id = citedMessageID {
+                        markProgrammaticScroll()
+                        proxy.scrollTo(id, anchor: .center)
+                    }
+                    if let renderFind, findQuery.isEmpty {
+                        pendingRenderFindIndex = renderFind.matchIndex
+                        findQuery = renderFind.query
+                    } else {
+                        applyPresetFindQuery(proxy: proxy)
+                    }
+                }
+                .onChange(of: citationRange) { _, _ in
+                    if let id = citedMessageID {
+                        markProgrammaticScroll()
+                        proxy.scrollTo(id, anchor: .center)
+                    }
+                }
+                .onChange(of: presetFindQuery) { _, _ in applyPresetFindQuery(proxy: proxy) }
+                .onChange(of: transcript) { _, newTranscript in
+                    let parsed = TranscriptTurns.cachedTurns(from: newTranscript)
+                    messages = parsed
+                    lineOffsets = Self.lineOffsets(in: parsed, meetingStart: meetingStart)
+                }
+                .onChange(of: meetingStart) { _, newStart in
+                    lineOffsets = Self.lineOffsets(in: messages, meetingStart: newStart)
+                }
+                .onChange(of: seekRequest?.serial) { _, _ in
+                    applySeekRequest(proxy: proxy)
+                }
             }
-            .onAppear {
-                if let id = highlightedMessageID { proxy.scrollTo(id, anchor: .center) }
-                applyPresetFindQuery(proxy: proxy)
+            .onChange(of: findFocusRequest) { _, _ in findFocused = true }
+            // A new query or a narrower speaker list renumbers the matches, so the old
+            // position no longer names the same line. A render-only preset supplies the step
+            // that belongs to its own query as the query lands.
+            .onChange(of: findQuery) { _, _ in
+                if let pending = pendingRenderFindIndex {
+                    findIndex = pending
+                    pendingRenderFindIndex = nil
+                } else {
+                    findIndex = nil
+                }
             }
-            .onChange(of: highlightedRange) { _, _ in if let id = highlightedMessageID { proxy.scrollTo(id, anchor: .center) } }
-            .onChange(of: presetFindQuery) { _, _ in applyPresetFindQuery(proxy: proxy) }
-            .onChange(of: transcript) { _, newTranscript in
-                let parsed = TranscriptTurns.cachedTurns(from: newTranscript)
-                messages = parsed
-                lineOffsets = Self.lineOffsets(in: parsed, playback: playback, meetingStart: meetingStart)
-            }
-            .onChange(of: meetingStart) { _, newStart in
-                lineOffsets = Self.lineOffsets(in: messages, playback: playback, meetingStart: newStart)
-            }
-            // A recording arrives once it is saved, and the lines it can be played from
-            // have to be worked out again then.
-            .onChange(of: hasPlayback) { _, _ in refreshLineOffsets() }
-        }
-        .onChange(of: findFocusRequest) { _, _ in findFocused = true }
-        // A new query or a narrower speaker list renumbers the matches, so the old
-        // position no longer names the same line.
-        .onChange(of: findQuery) { _, _ in findIndex = nil }
-        .onChange(of: findSpeaker) { _, _ in findIndex = nil }
+            .onChange(of: findSpeaker) { _, _ in findIndex = nil }
         }
     }
 
-    /// The find row lives in the reading column above the text it searches, so the
-    /// field, the counter and the arrows sit where the reader is already looking.
-    private func findBar(proxy: ScrollViewProxy) -> some View {
-        HStack(spacing: MuesliTheme.spacing8) {
-            TextField("", text: $findQuery)
-                .textFieldStyle(.plain)
-                .focused($findFocused)
-                .muesliField("Find in transcript", value: findQuery, isFocused: findFocused, leadingSymbol: "magnifyingglass",
-                             chrome: .search)
-                .frame(maxWidth: rem(260))
-                .onSubmit { step(forward: true, proxy: proxy) }
-                .onKeyPress(.return, phases: .down) { press in
-                    // A bare Return is already handled by submit, so only the reverse
-                    // step is claimed here and everything else keeps its usual meaning.
-                    guard press.modifiers.contains(.shift) else { return .ignored }
-                    step(forward: false, proxy: proxy)
-                    return .handled
-                }
-                .onExitCommand { findQuery = "" }
+    // MARK: - Turns
 
-            if !findQuery.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                Text(TranscriptFind.counterLabel(index: findIndex, count: matchIDs.count))
-                    .font(MuesliTheme.font(size: 12, weight: .medium))
-                    .monospacedDigit()
-                    .foregroundStyle(MuesliTheme.textSecondary)
+    private var highlightTerms: [String] {
+        MuesliSearchHighlightLogic.terms(in: findQuery)
+    }
+
+    @ViewBuilder
+    private func transcriptTurn(_ message: TranscriptChatMessage, cited: Int?, active: Int?) -> some View {
+        let speakerTitle = MeetingSpeakerChip.title(label: message.speaker, model: speakerNames)
+        let offset = lineOffsets[message.id]
+        let timeAction: (() -> Void)? = {
+            guard let playback, let offset else { return nil }
+            if playerPreview == nil, playback.duration > 0, offset > playback.duration { return nil }
+            return {
+                markProgrammaticScroll()
+                playback.seek(toTime: offset)
+                if !playback.isPlaying { playback.toggle() }
             }
+        }()
+        let timeControl = message.timestamp.map { time in
+            AnyView(
+                MuesliTimeLink(time: time, verb: .play, isActive: message.id == active,
+                               showsGlyph: timeAction != nil, action: timeAction)
+            )
+        }
+        let turn = MuesliTranscriptTurn(
+            time: message.timestamp,
+            speaker: speakerTitle,
+            text: message.text,
+            avatarName: speakerTitle,
+            layout: .gutter,
+            highlightTerms: highlightTerms,
+            isActive: message.id == active,
+            isCited: message.id == cited,
+            timeVerb: .play,
+            timeAction: timeAction,
+            timeLink: timeControl
+        )
+        let title = message.timestamp.map { "\(speakerTitle) \($0)" } ?? speakerTitle
+        return turn.muesliItemContextMenu(
+            itemID: "transcript-bubble-\(message.id)",
+            title: title,
+            sections: [MuesliActionSection(id: "bubble", title: title, actions: [
+                MuesliAction(id: "copy", title: "Copy", symbol: "doc.on.doc") {
+                    let trimmed = message.text.trimmingCharacters(in: .whitespacesAndNewlines)
+                    guard !trimmed.isEmpty else { return }
+                    NSPasteboard.general.clearContents()
+                    NSPasteboard.general.setString(trimmed, forType: .string)
+                },
+            ])]
+        )
+    }
 
+    private var effectiveActiveTurnID: Int? {
+        guard let preview = playerPreview else { return activeTurnID }
+        guard preview.isPlaying else { return nil }
+        return TranscriptPlayback.activeLineID(at: preview.currentTime, lines: playbackLines)
+    }
+
+    private var playbackLines: [(id: Int, offset: TimeInterval)] {
+        messages.compactMap { message in lineOffsets[message.id].map { (id: message.id, offset: $0) } }
+    }
+
+    // MARK: - Find bar
+
+    @ViewBuilder
+    private func findBar(proxy: ScrollViewProxy) -> some View {
+        if wrapsFindControls {
+            VStack(alignment: .leading, spacing: MuesliTheme.spacing8) {
+                HStack(spacing: MuesliTheme.spacing8) {
+                    findField(proxy: proxy)
+                    findCounter
+                    findStepButtons(proxy: proxy)
+                }
+                HStack(spacing: MuesliTheme.spacing8) {
+                    speakerFilter
+                    Spacer(minLength: 0)
+                    followingIndicator(proxy: proxy)
+                }
+            }
+            .padding(.horizontal, rem(MeetingPageMetrics.transcriptRowPadding))
+            .padding(.vertical, MuesliTheme.spacing8)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        } else {
+            HStack(spacing: MuesliTheme.spacing8) {
+                findField(proxy: proxy)
+                findCounter
+                findStepButtons(proxy: proxy)
+                speakerFilter
+                Spacer(minLength: 0)
+                followingIndicator(proxy: proxy)
+            }
+            .padding(.horizontal, rem(MeetingPageMetrics.transcriptRowPadding))
+            .frame(minHeight: rem(MeetingPageMetrics.transcriptFindBarHeight))
+        }
+    }
+
+    private func findField(proxy: ScrollViewProxy) -> some View {
+        MuesliSearchField(
+            "Find in transcript",
+            text: $findQuery,
+            isFocused: $findFocused,
+            accessibilityLabel: "Find in transcript",
+            accessibilityIdentifier: "meeting.transcript.find",
+            onSubmit: { step(forward: true, proxy: proxy) }
+        )
+        .padding(.horizontal, MuesliTheme.spacing8)
+        .frame(width: rem(MeetingPageMetrics.transcriptSearchFieldWidth),
+               height: rem(MeetingPageMetrics.transcriptSearchFieldHeight))
+        .background(MuesliTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium))
+        .overlay {
+            RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium)
+                .strokeBorder(MuesliTheme.surfaceBorder, lineWidth: 1)
+                .allowsHitTesting(false)
+        }
+    }
+
+    @ViewBuilder
+    private var findCounter: some View {
+        if !findQuery.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            Text(MuesliMatchCount.findPosition(findIndex, count: matchIDs.count))
+                .font(MuesliTheme.font(size: MeetingPageMetrics.transcriptFindCounterSize, weight: .medium))
+                .monospacedDigit()
+                .foregroundStyle(MuesliTheme.textSecondary)
+                .lineLimit(1)
+                .fixedSize()
+        }
+    }
+
+    private func findStepButtons(proxy: ScrollViewProxy) -> some View {
+        HStack(spacing: MuesliTheme.spacing4) {
             Button {
                 step(forward: false, proxy: proxy)
             } label: {
                 MuesliIcon(.caretUp, size: MuesliTheme.glyphMedium)
-                    .frame(width: rem(28), height: rem(28))
+                    .frame(width: rem(MeetingPageMetrics.transcriptFindButtonSize),
+                           height: rem(MeetingPageMetrics.transcriptFindButtonSize))
                     .contentShape(Rectangle())
             }
             .buttonStyle(.muesli(.quiet))
             .help("Previous match")
+            .accessibilityLabel("Previous match")
             .disabled(matchIDs.isEmpty)
 
             Button {
                 step(forward: true, proxy: proxy)
             } label: {
                 MuesliIcon(.caretDown, size: MuesliTheme.glyphMedium)
-                    .frame(width: rem(28), height: rem(28))
+                    .frame(width: rem(MeetingPageMetrics.transcriptFindButtonSize),
+                           height: rem(MeetingPageMetrics.transcriptFindButtonSize))
                     .contentShape(Rectangle())
             }
             .buttonStyle(.muesli(.quiet))
             .help("Next match")
+            .accessibilityLabel("Next match")
             .disabled(matchIDs.isEmpty)
-
-            MuesliMenuTrigger(itemID: "transcript.find.speaker", title: "Speaker",
-                              sections: [MuesliActionSection(id: "find-speaker", actions:
-                                  [MuesliAction(id: "speaker-all", title: "All speakers", symbol: "person.2",
-                                                mark: findSpeaker == nil ? .on : .off) { findSpeaker = nil }]
-                                  + TranscriptFind.speakers(in: messages).map { speaker in
-                                      MuesliAction(id: "speaker-\(speaker)",
-                                                   title: speakerNames?.displayName(for: speaker) ?? speaker,
-                                                   symbol: "person", mark: findSpeaker == speaker ? .on : .off) {
-                                          findSpeaker = speaker
-                                      }
-                                  }, kind: .radio)],
-                              keepsSectionTitles: true, variant: .list) {
-                Text(findSpeaker.map { speakerNames?.displayName(for: $0) ?? $0 } ?? "All speakers")
-                    .font(MuesliTheme.font(size: 12, weight: .medium))
-            }
-            .fixedSize()
         }
-        .frame(maxWidth: MuesliTheme.readingWidth)
-        .padding(.top, MuesliTheme.spacing12)
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
+
+    private var speakerFilter: some View {
+        MuesliMenuTrigger(
+            itemID: "transcript.find.speaker",
+            title: "Speaker",
+            sections: [MuesliActionSection(id: "find-speaker", actions:
+                [MuesliAction(id: "speaker-all", title: "All speakers", symbol: "person.2",
+                              mark: findSpeaker == nil ? .on : .off) { findSpeaker = nil }]
+                + TranscriptFind.speakers(in: messages).map { speaker in
+                    MuesliAction(id: "speaker-\(speaker)",
+                                 title: speakerNames?.displayName(for: speaker) ?? speaker,
+                                 symbol: "person", mark: findSpeaker == speaker ? .on : .off) {
+                        findSpeaker = speaker
+                    }
+                }, kind: .radio)],
+            keepsSectionTitles: true,
+            variant: .list
+        ) {
+            HStack(spacing: MuesliTheme.spacing4) {
+                Text(findSpeaker.map { speakerNames?.displayName(for: $0) ?? $0 } ?? "All speakers")
+                    .font(MuesliTheme.font(size: MeetingPageMetrics.transcriptFindCounterSize, weight: .medium))
+                    .foregroundStyle(MuesliTheme.textSecondary)
+                MuesliIcon(.caretDown, size: rem(MeetingPageMetrics.metadataIconSize))
+                    .foregroundStyle(MuesliTheme.textTertiary)
+            }
+            .padding(.horizontal, MuesliTheme.spacing8)
+            .frame(height: MuesliTheme.controlHeight)
+            .background(MuesliTheme.surfacePrimary, in: RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall))
+        }
+        .fixedSize()
+    }
+
+    @ViewBuilder
+    private func followingIndicator(proxy: ScrollViewProxy) -> some View {
+        if playback != nil {
+            if following.isSuspended {
+                Button {
+                    following.resume()
+                    if let id = activeTurnID { scroll(to: id, proxy: proxy, force: true) }
+                } label: {
+                    HStack(spacing: MuesliTheme.spacing4) {
+                        MuesliIcon(.waveform, size: MuesliTheme.glyphSmall)
+                        Text(TranscriptFollowingState.resumeLabel)
+                            .font(MuesliTheme.font(size: MeetingPageMetrics.transcriptFindCounterSize, weight: .medium))
+                    }
+                    .foregroundStyle(MuesliTheme.accentText)
+                    .frame(minHeight: MuesliTheme.controlHeight)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.muesli(.quiet))
+                .help("Resume following the transcript")
+                .accessibilityLabel(TranscriptFollowingState.resumeLabel)
+            } else {
+                HStack(spacing: MuesliTheme.spacing4) {
+                    MuesliIcon(.waveform, size: MuesliTheme.glyphSmall)
+                    Text(TranscriptFollowingState.followingLabel)
+                        .font(MuesliTheme.font(size: MeetingPageMetrics.transcriptFindCounterSize, weight: .medium))
+                }
+                .foregroundStyle(MuesliTheme.textSecondary)
+                .lineLimit(1)
+                .fixedSize()
+                .accessibilityElement(children: .combine)
+            }
+        }
+    }
+
+    // MARK: - Matching, stepping and following
 
     private var matchIDs: [Int] {
         TranscriptFind.matchIDs(in: messages, query: findQuery, speaker: findSpeaker)
@@ -3654,36 +4575,26 @@ private struct MeetingTranscriptView: View {
 
     /// Offsets are read once per transcript, because parsing a clock time for every line on
     /// every render would run at the playback clock's own rate.
-    private static func lineOffsets(
-        in messages: [TranscriptChatMessage],
-        playback: MeetingPlaybackModel?,
-        meetingStart: Date?
-    ) -> [Int: TimeInterval] {
-        // Without a model there is nothing to play, so no line carries an offset.
-        guard playback != nil, let meetingStart else { return [:] }
+    private static func lineOffsets(in messages: [TranscriptChatMessage], meetingStart: Date?) -> [Int: TimeInterval] {
         var offsets: [Int: TimeInterval] = [:]
         offsets.reserveCapacity(messages.count)
         for message in messages {
             guard let timestamp = message.timestamp else { continue }
-            // The player's own length is the authority on where the recording ends, and it is
-            // only known once the player has loaded, so each line is placed here without that
-            // limit and the link asks the player before it offers itself.
-            guard let offset = TranscriptPlayback.offset(
-                lineTime: timestamp,
-                meetingStart: meetingStart,
-                recordingDuration: .infinity,
-                calendar: .current
-            ) else { continue }
+            if let relative = TranscriptPlayback.relativeOffset(timestamp) {
+                offsets[message.id] = relative
+                continue
+            }
+            guard let meetingStart,
+                  let offset = TranscriptPlayback.offset(
+                      lineTime: timestamp,
+                      meetingStart: meetingStart,
+                      recordingDuration: .infinity,
+                      calendar: .current
+                  ) else { continue }
             offsets[message.id] = offset
         }
         return offsets
     }
-
-    private func refreshLineOffsets() {
-        lineOffsets = Self.lineOffsets(in: messages, playback: playback, meetingStart: meetingStart)
-    }
-
-    private var hasPlayback: Bool { playback != nil }
 
     private func step(forward: Bool, proxy: ScrollViewProxy) {
         let ids = matchIDs
@@ -3692,7 +4603,36 @@ private struct MeetingTranscriptView: View {
             return
         }
         findIndex = next
-        proxy.scrollTo(ids[next], anchor: .center)
+        scroll(to: ids[next], proxy: proxy, force: true)
+    }
+
+    private func scroll(to id: Int, proxy: ScrollViewProxy, force: Bool = false) {
+        guard force || following.isFollowing else { return }
+        markProgrammaticScroll()
+        if TranscriptFollowingState.scrollMode(reduceMotion: reduceMotion) == .animated {
+            withAnimation(.easeOut(duration: 0.2)) {
+                proxy.scrollTo(id, anchor: .center)
+            }
+        } else {
+            proxy.scrollTo(id, anchor: .center)
+        }
+    }
+
+    private func markProgrammaticScroll() {
+        programmaticScrollUntil = Date().addingTimeInterval(0.35)
+    }
+
+    private func handleScrollOffset() {
+        guard Date() >= programmaticScrollUntil else { return }
+        guard playback?.isPlaying == true else { return }
+        if following.isFollowing { following.manualScroll() }
+    }
+
+    private func handleActiveTurn(_ id: Int?, playing: Bool, proxy: ScrollViewProxy) {
+        guard activeTurnID != id else { return }
+        activeTurnID = id
+        guard following.followsActiveTurn(isPlaying: playing), let id else { return }
+        scroll(to: id, proxy: proxy)
     }
 
     /// A preset query lands on its first match instead of leaving the reader at the top,
@@ -3707,197 +4647,98 @@ private struct MeetingTranscriptView: View {
         step(forward: true, proxy: proxy)
     }
 
+    private func applySeekRequest(proxy: ScrollViewProxy) {
+        guard let request = seekRequest else { return }
+        let lines = playbackLines
+        let target = lines.last { $0.offset <= request.seconds }?.id ?? lines.first?.id
+        if let target {
+            scroll(to: target, proxy: proxy, force: true)
+        }
+    }
+
     /// A citation names a stored line, and the first turn read from that line carries it.
-    private var highlightedMessageID: Int? {
-        guard let range = highlightedRange,
+    private var citedMessageID: Int? {
+        guard let range = citationRange,
               let line = MeetingChatDocumentTarget.transcriptMessageID(in: transcript, range: range)
         else { return nil }
         return TranscriptTurns.turnID(forLine: line, in: messages)
     }
 }
 
-// MARK: - 19. TRANSCRIPT CHAT BUBBLE
-/// One turn of a finished transcript as a message bubble, in the look of the live transcript:
-/// your lines on the right in the faint accent tint, everyone else's on the left on the chip
-/// fill. The speaker is a chip above the bubble, shown where the speaker changes, and the time
-/// sits beside the bubble so every turn keeps its own.
-struct TranscriptChatBubble: View {
-    let message: TranscriptChatMessage
-    var speakerNames: MeetingSpeakerNamesModel? = nil
-    /// Only the first bubble of a speaker's run repeats the speaker chip.
-    var startsTurn: Bool = true
-    /// Where this turn starts in the saved recording, when the meeting has one to play.
-    var playbackOffset: TimeInterval? = nil
-    var playback: MeetingPlaybackModel? = nil
-    /// The find bar's words, tinted inside the bubble wherever they occur.
-    var findQuery: String = ""
-    /// The match the find bar's arrows stand on, which takes the selection outline.
-    var isCurrentMatch = false
-    /// The passage a citation opened the meeting on.
-    var isCited = false
-    /// The turns on screen with their places in the recording, to tint the one being heard.
-    var playbackLines: [(id: Int, offset: TimeInterval)] = []
-    @State private var isHovering = false
-    private var m: MuesliMetrics { .live }
+// MARK: - 19. TRANSCRIPT PLAYBACK AND SCROLL OBSERVERS
 
-    var body: some View {
-        VStack(alignment: message.isUser ? .trailing : .leading, spacing: m.rem(2)) {
-            if startsTurn {
-                MeetingSpeakerChip(label: message.speaker, model: speakerNames)
-            }
-            HStack(alignment: .bottom, spacing: m.rem(6)) {
-                if message.isUser {
-                    Spacer(minLength: TranscriptBubbleStyle.gutter(m))
-                    copyButton
-                    time
-                }
-                bubble
-                if !message.isUser {
-                    time
-                    copyButton
-                    Spacer(minLength: TranscriptBubbleStyle.gutter(m))
-                }
-            }
-        }
-        .padding(.top, startsTurn ? m.rem(10) : m.rem(2))
-        .frame(maxWidth: .infinity, alignment: message.isUser ? .trailing : .leading)
-        .onHover { isHovering = $0 }
-    }
-
-    private var bubble: some View {
-        Text(attributedText)
-            .font(MuesliTheme.body())
-            .foregroundStyle(MuesliTheme.textPrimary)
-            .lineSpacing(m.rem(3))
-            .textSelection(.enabled)
-            .fixedSize(horizontal: false, vertical: true)
-            .modifier(TranscriptBubbleMeasure(maxWidth: MuesliTheme.readingWidth))
-            .transcriptBubbleSurface(isUser: message.isUser, isPartial: false, metrics: m) {
-                bubbleFill
-            }
-            .muesliSelectionOutline(isCurrentMatch)
-            .muesliItemContextMenu(
-                itemID: "transcript-bubble-\(message.id)",
-                title: menuTitle,
-                sections: [MuesliActionSection(id: "bubble", title: menuTitle, actions: [
-                    MuesliAction(id: "copy", title: "Copy", symbol: "doc.on.doc") {
-                        let trimmed = message.text.trimmingCharacters(in: .whitespacesAndNewlines)
-                        guard !trimmed.isEmpty else { return }
-                        NSPasteboard.general.clearContents()
-                        NSPasteboard.general.setString(trimmed, forType: .string)
-                    },
-                ])]
-            )
-    }
-
-    private var menuTitle: String {
-        TranscriptBubbleMenu.title(speaker: MeetingSpeakerChip.title(label: message.speaker, model: speakerNames),
-                                   timestamp: message.timestamp)
-    }
-
-    /// The citation outranks the line being heard, so one bubble never shows two states.
-    @ViewBuilder
-    private var bubbleFill: some View {
-        let base = TranscriptBubbleStyle.fill(isUser: message.isUser, isPartial: false)
-        if isCited {
-            MuesliTheme.surfaceSelected
-        } else if let playback, playbackOffset != nil {
-            ZStack {
-                base
-                TranscriptActiveLineBackground(playback: playback, lines: playbackLines, lineID: message.id, keepsOwnBackground: false)
-            }
-        } else {
-            base
-        }
-    }
-
-    private var attributedText: AttributedString {
-        let query = findQuery.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !query.isEmpty else { return AttributedString(message.text) }
-        return MuesliSearchHighlightLogic.attributed(message.text, terms: [query])
-    }
-
-    @ViewBuilder
-    private var time: some View {
-        if let timestamp = message.timestamp {
-            if let playback, let playbackOffset {
-                TranscriptTimeLink(time: timestamp, offset: playbackOffset, playback: playback)
-            } else {
-                Text(timestamp)
-                    .font(MuesliTheme.font(size: 11, weight: .medium))
-                    .monospacedDigit()
-                    .foregroundStyle(MuesliTheme.textTertiary)
-                    .textSelection(.enabled)
-                    .frame(minHeight: m.rem(28))
-            }
-        }
-    }
-
-    private var copyButton: some View {
-        TranscriptBubbleCopyButton(text: message.text, isVisible: isHovering, metrics: m)
-    }
-}
-
-// MARK: - 20. TRANSCRIPT PLAYBACK CHROME
-
-/// A transcript clock time that plays the recording from that moment. The playback clock
-/// publishes many times a second, so this small view owns the observation and the list
-/// above it stays still.
-private struct TranscriptTimeLink: View {
-    let time: String
-    let offset: TimeInterval
-    @ObservedObject var playback: MeetingPlaybackModel
-
-    var body: some View {
-        if isInsideRecording {
-            Button {
-                playback.seek(toTime: offset)
-                if !playback.isPlaying { playback.toggle() }
-            } label: {
-                label(plays: true)
-                    .frame(minHeight: rem(28))
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.muesli(.quiet))
-            .help("Play from \(time)")
-            .accessibilityLabel("Play from \(time)")
-        } else {
-            label(plays: false)
-        }
-    }
-
-    private func label(plays: Bool) -> some View {
-        Text(time)
-            .font(MuesliTheme.font(size: 11, weight: .medium))
-            .monospacedDigit()
-            .foregroundStyle(plays ? MuesliTheme.accentText : MuesliTheme.textSecondary)
-    }
-
-    /// A line past the end of the recording would only jump to that end, so it keeps plain
-    /// time. A length the player has not reported yet cannot rule a line out.
-    private var isInsideRecording: Bool {
-        playback.duration <= 0 || offset <= playback.duration
-    }
-}
-
-/// Tints the line being heard. Only this view reads the playback clock, which keeps the
-/// tint on one row instead of rebuilding every row on each tick.
-private struct TranscriptActiveLineBackground: View {
+/// Reports the active turn whenever the playback clock or play state changes, so the page's
+/// scroll view keeps only the active row id and never rebuilds the list on every tick.
+private struct TranscriptPlaybackObserver: View {
     @ObservedObject var playback: MeetingPlaybackModel
     let lines: [(id: Int, offset: TimeInterval)]
-    let lineID: Int
-    /// A find match or a citation already painted this row, and its state outranks the
-    /// line being heard.
-    let keepsOwnBackground: Bool
+    let onChange: (Int?, Bool) -> Void
 
     var body: some View {
-        Rectangle().fill(tint)
+        Color.clear
+            .onAppear { report() }
+            .onChange(of: playback.currentTime) { _, _ in report() }
+            .onChange(of: playback.isPlaying) { _, _ in report() }
     }
 
-    private var tint: Color {
-        guard !keepsOwnBackground, playback.isPlaying else { return .clear }
-        return TranscriptPlayback.activeLineID(at: playback.currentTime, lines: lines) == lineID
-            ? MuesliTheme.surfaceSelected
-            : .clear
+    private func report() {
+        let active = playback.isPlaying ? TranscriptPlayback.activeLineID(at: playback.currentTime, lines: lines) : nil
+        onChange(active, playback.isPlaying)
+    }
+}
+
+/// Observes the actual clip view of the transcript scroll view, which reports manual scrolling
+/// where a SwiftUI geometry preference does not.
+private struct TranscriptScrollObserver: NSViewRepresentable {
+    var onOffsetChanged: (CGFloat) -> Void
+
+    func makeNSView(context: Context) -> ObserverView { ObserverView() }
+
+    func updateNSView(_ view: ObserverView, context: Context) {
+        view.onOffsetChanged = onOffsetChanged
+        view.attach()
+    }
+
+    final class ObserverView: NSView {
+        var onOffsetChanged: ((CGFloat) -> Void)?
+        private weak var clip: NSClipView?
+        private var observation: NSObjectProtocol?
+
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            attach()
+        }
+
+        override func viewDidMoveToSuperview() {
+            super.viewDidMoveToSuperview()
+            attach()
+        }
+
+        func attach() {
+            let next = window == nil ? nil : enclosingScrollView?.contentView
+            guard next !== clip else { return }
+            if let observation { NotificationCenter.default.removeObserver(observation) }
+            observation = nil
+            clip = next
+            guard let next else { return }
+            next.postsBoundsChangedNotifications = true
+            observation = NotificationCenter.default.addObserver(
+                forName: NSView.boundsDidChangeNotification, object: next, queue: .main
+            ) { [weak self] _ in
+                MainActor.assumeIsolated { self?.report() }
+            }
+            report()
+        }
+
+        private func report() {
+            DispatchQueue.main.async { [weak self] in
+                guard let self, let clip = self.clip else { return }
+                self.onOffsetChanged?(-clip.bounds.minY)
+            }
+        }
+
+        deinit {
+            if let observation { NotificationCenter.default.removeObserver(observation) }
+        }
     }
 }

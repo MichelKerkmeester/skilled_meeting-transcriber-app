@@ -157,6 +157,14 @@ final class Fixture {
     var playerMeetingID: Int64 = 0
     var processingMeetingID: Int64 = 0
     var recordingPath: String = ""
+    /// Render-only pins for the approved meeting page boards. The running app never sets them.
+    var meetingPlayerPreview: MeetingPlayerRenderPreview?
+    var meetingRecordingElapsedText: String?
+    var meetingPageRenderDocumentMode: MeetingDocumentMode?
+    var meetingTranscriptRenderFind: MeetingTranscriptRenderFind?
+    var meetingPersonCardRender: MeetingPersonCardRender?
+    private var boardMeetingIDs: [Int64] = []
+    private var boardFolderIDs: [Int64] = []
     /// The moment the Meetings list treats as now, so the invented meetings fall on the drawn day.
     var todayNow: Date?
     /// Whether the finished group draws open for one picture; nil leaves the local state in charge.
@@ -419,7 +427,6 @@ final class Fixture {
         peopleSelection = nil
         peopleEdit = nil
         peopleExpanded = nil
-        UserDefaults.standard.removeObject(forKey: MeetingsColumnLogic.widthKey)
         modelsSelection = nil
         if seededModels {
             seededModels = false
@@ -452,6 +459,18 @@ final class Fixture {
             }
             seededShortcutConflict = false
         }
+        meetingPlayerPreview = nil
+        meetingRecordingElapsedText = nil
+        meetingPageRenderDocumentMode = nil
+        meetingTranscriptRenderFind = nil
+        meetingPersonCardRender = nil
+        state.meetingProcessingProgress = [:]
+        state.meetingRetranscriptions = [:]
+        for id in boardMeetingIDs { try? store.deleteMeeting(id: id) }
+        boardMeetingIDs = []
+        for id in boardFolderIDs.reversed() { try? store.deleteFolder(id: id) }
+        boardFolderIDs = []
+        controller.syncAppState()
     }
 
     /// Adds the two invented custom templates to the fixture config, one prompt-only and one
@@ -648,6 +667,11 @@ final class Fixture {
                 .environment(\.templatesPageRenderState, templatesRenderState)
                 .environment(\.muesliPresetSearch, listSearch)
                 .environment(\.globalSearchPresetSearch, panelSearch)
+                .environment(\.meetingPlayerRenderPreview, meetingPlayerPreview)
+                .environment(\.meetingRecordingElapsedText, meetingRecordingElapsedText)
+                .environment(\.meetingPageRenderDocumentMode, meetingPageRenderDocumentMode)
+                .environment(\.meetingTranscriptRenderFind, meetingTranscriptRenderFind)
+                .environment(\.meetingPersonCardRender, meetingPersonCardRender)
         )
     }
 
@@ -958,6 +982,258 @@ final class Fixture {
         try? store.updateMeetingStatus(id: id, status: .failed)
         failedMeetingID = id
         controller.syncAppState()
+    }
+
+    // MARK: - APPROVED MEETING PAGE FIXTURES
+
+    static let boardNotes = """
+    00:00 Partner feedback
+    03:45 Friday rollout
+    08:24 Export fallback
+    14:10 Dictionary import
+    20:36 Feedback window
+    26:52 Owners and next steps
+
+    ## Summary
+    Six design partners will get the Quillet beta on Friday, 10 October. The team will review two weeks of export tests before deciding on a wider rollout.
+
+    ## Decisions
+    - Limit Friday's release to the six partner teams. [03:45]
+    - Keep the old exporter available during migration. [08:24]
+    - Review partner feedback on 24 October. [20:36]
+
+    ## Action items
+    - [ ] Draft the release note {owner=Avery Quinn, due=Today}
+    - [ ] Check dictionary import on a clean Mac {owner=Jordan Vale, due=Fri 10 Oct}
+    - [ ] Schedule the feedback review {owner=Sam Ortega, due=Fri 24 Oct}
+    - [x] Confirm the six partner teams {owner=Riley Park, due=Done}
+    """
+
+    static let boardTranscript = """
+    [07:38] Avery Quinn: What happens if someone needs to get a file out halfway through the migration?
+    [07:51] Riley Park: Two of the teams still use the old format every day. They need a way back if the new one drops a column.
+    [08:09] Sam Ortega: Could we leave both exporter options in the File menu for now?
+    [08:24] Jordan Vale: Let's keep the old exporter available until the migration is done. We can make the new one the default on Friday.
+    [08:41] Avery Quinn: Okay. I'll put both exporter paths in the release note, with a sample file so they can compare the results.
+    [08:56] Riley Park: Can we use the workshop file? It's the one with the custom dictionary and all the accented names.
+    [09:12] Jordan Vale: Yes, I have a clean Mac here. I'll try the exporter on that first.
+    """
+
+    static let boardRecordingNotes = """
+    ## Friday rollout
+    Start with the six design partners Riley confirmed. Keep the public release date open.
+
+    [08:24] Export fallback
+    Keep both options in the File menu until migration is done. Make the new exporter the default.
+
+    ## Before we send invites
+    - [ ] Avery to add a sample file to the release note
+    - [ ] Jordan to test import on a clean Mac
+
+    [20:36] Partner feedback
+    Ask for one real project from each team
+    """
+
+    static let boardProcessingNotes = """
+    ## Friday rollout
+    Start with the six design partners Riley confirmed. Keep the public release date open.
+
+    [08:24] Export fallback
+    Keep both options in the File menu until migration is done. Make the new exporter the default.
+
+    ## Before we send invites
+    - [ ] Avery to add a sample file to the release note
+    - [ ] Jordan to test import on a clean Mac
+    - [ ] Sam to book the 24 October review
+
+    [20:36] Partner feedback
+    Collect one real project from each team and compare both exports on 24 October.
+    """
+
+    static let boardLiveTranscript = """
+    [19:42] Sam Ortega: If we only ask whether it worked, everyone is going to say yes. What do we actually want to see?
+    [19:56] Avery Quinn: I would like to know if they can use it for the work they do every Friday, without fixing the file by hand.
+    [20:12] Jordan Vale: Right. A blank sample will pass every time. We need the odd cases, like that workshop file.
+    [20:36] Riley Park: How about two weeks with the beta? We could sit down on the twenty-fourth and look at the results.
+    [20:51] Sam Ortega: That gives each team two full Fridays. I can put a review on the calendar.
+    """
+
+    static let boardPartialLine = "Let's ask each team for one real project and then we can compare"
+
+    static let boardPeople: [(name: String, seconds: Double)] = [
+        ("Avery Quinn", 642), ("Jordan Vale", 500), ("Riley Park", 378), ("Sam Ortega", 256),
+    ]
+
+    private func boardDate(hour: Int, minute: Int = 0, day: Int = 9, month: Int = 10, year: Int = 2025) -> Date {
+        var components = DateComponents()
+        components.year = year
+        components.month = month
+        components.day = day
+        components.hour = hour
+        components.minute = minute
+        return Calendar.current.date(from: components) ?? Date(timeIntervalSince1970: 1_759_993_800)
+    }
+
+    private func createBoardFolder(_ name: String, parentID: Int64? = nil) throws -> Int64 {
+        if let existing = appState.folders.first(where: { $0.name == name && $0.parentID == parentID }) {
+            return existing.id
+        }
+        let id = try store.createFolder(name: name, parentID: parentID)
+        boardFolderIDs.append(id)
+        controller.syncAppState()
+        return id
+    }
+
+    private func attachBoardPeople(to meetingID: Int64, names: [String] = Fixture.boardPeople.map(\.name)) throws {
+        for (index, name) in names.enumerated() {
+            let identifier = "contact:board-" + name.lowercased().replacingOccurrences(of: " ", with: "-")
+            func exactMatch() throws -> MeetingParticipantDraft? {
+                try store.searchMeetingPeople(query: name).first {
+                    $0.displayName.localizedCaseInsensitiveCompare(name) == .orderedSame
+                }
+            }
+            let existing = try exactMatch()
+            let participant = MeetingParticipantDraft(participantIdentifier: identifier, displayName: name,
+                                                       personID: existing?.personID)
+            try store.attachMeetingParticipant(meetingID: meetingID, participant: participant)
+            let resolvedPersonID: String?
+            if let existingPersonID = existing?.personID {
+                resolvedPersonID = existingPersonID
+            } else {
+                resolvedPersonID = try exactMatch()?.personID
+            }
+            guard let personID = resolvedPersonID else { continue }
+            let label = "Speaker \(index + 1)"
+            let seconds = Self.boardPeople.first { $0.name == name }?.seconds ?? 120
+            _ = try store.insertSpeakerVoiceprints([
+                SpeakerVoiceprint(
+                    meetingID: meetingID, route: .system, speakerLabel: label, speakerKey: "system:\(index + 1)",
+                    embedding: [Float](repeating: 0.2 + Float(index) * 0.05, count: SpeakerVoiceprintModel.dimension),
+                    modelKey: SpeakerVoiceprintModel.currentKey, speechSeconds: seconds,
+                    sampleStart: 1, sampleEnd: 9
+                )
+            ])
+            try store.confirmSpeaker(meetingID: meetingID, route: .system, label: label, personID: personID)
+        }
+    }
+
+    private func insertBoardMeeting(title: String, notes: String, transcript: String, day: Int, hour: Int,
+                                    minutes: Double, folderID: Int64?) throws -> Int64 {
+        let start = boardDate(hour: hour, day: day)
+        let id = try store.insertMeeting(
+            title: title, calendarEventID: nil, startTime: start,
+            endTime: start.addingTimeInterval(minutes * 60),
+            rawTranscript: transcript, formattedNotes: notes,
+            micAudioPath: nil, systemAudioPath: nil, savedRecordingPath: nil, folderID: folderID
+        )
+        boardMeetingIDs.append(id)
+        try attachBoardPeople(to: id)
+        return id
+    }
+
+    /// The folders and sibling meetings shared by every approved board picture, so the sidebar
+    /// count, folder chip and In folder rows carry the same invented library.
+    private func seedBoardLibrary() throws -> Int64 {
+        let product = try createBoardFolder("Product launch")
+        let design = try createBoardFolder("Design reviews")
+        let hiring = try createBoardFolder("Hiring")
+        let archive = try createBoardFolder("Archive")
+        let clientID: Int64
+        if let existing = appState.folders.first(where: { $0.name == SampleLibrary.clientFolderName })?.id {
+            clientID = existing
+        } else {
+            clientID = try createBoardFolder(SampleLibrary.clientFolderName)
+        }
+        let workshops = try createBoardFolder("Workshops", parentID: clientID)
+
+        _ = try insertBoardMeeting(title: "Quillet partner check-in", notes: "", transcript: "",
+                                   day: 7, hour: 10, minutes: 24, folderID: product)
+        _ = try insertBoardMeeting(title: "Beta readiness review", notes: "", transcript: "",
+                                   day: 3, hour: 10, minutes: 41, folderID: product)
+        for index in 0..<9 {
+            _ = try insertBoardMeeting(title: "Launch check-in \(index + 1)", notes: "", transcript: "",
+                                       day: 1 + index % 2, hour: 9, minutes: 25, folderID: product)
+        }
+        for index in 0..<8 {
+            _ = try insertBoardMeeting(title: "Design review \(index + 1)", notes: "", transcript: "",
+                                       day: 1 + index, hour: 11, minutes: 25, folderID: design)
+        }
+        for index in 0..<6 {
+            _ = try insertBoardMeeting(title: "Workshop \(index + 1)", notes: "", transcript: "",
+                                       day: 2 + index, hour: 14, minutes: 25, folderID: workshops)
+        }
+        _ = try insertBoardMeeting(title: "Hiring sync", notes: "", transcript: "",
+                                   day: 4, hour: 15, minutes: 25, folderID: hiring)
+        _ = try insertBoardMeeting(title: "Archive review", notes: "", transcript: "",
+                                   day: 5, hour: 16, minutes: 25, folderID: archive)
+        return product
+    }
+
+    /// Seeds the approved Quillet board folder, meeting, people, transcript, notes, chapters and
+    /// sibling rows, then opens the meeting.
+    @discardableResult
+    func prepareBoardNotesMeeting(open shouldOpen: Bool = true) throws -> Int64 {
+        let product = try seedBoardLibrary()
+
+        let start = boardDate(hour: 10, minute: 23, day: 9)
+        let meetingID = try store.insertMeeting(
+            title: "Quillet beta review", calendarEventID: nil, startTime: start,
+            endTime: start.addingTimeInterval(1_920),
+            rawTranscript: Self.boardTranscript, formattedNotes: Self.boardNotes,
+            micAudioPath: nil, systemAudioPath: nil,
+            savedRecordingPath: recordingPath, folderID: product
+        )
+        boardMeetingIDs.append(meetingID)
+        try attachBoardPeople(to: meetingID)
+        controller.syncAppState()
+        if shouldOpen { self.open(meeting: meetingID) }
+        return meetingID
+    }
+
+    /// Seeds and opens the approved live recording board meeting.
+    func prepareBoardRecordingMeeting() throws {
+        let product = try seedBoardLibrary()
+        let start = boardDate(hour: 10, minute: 23, day: 9)
+        let meetingID = try store.insertMeeting(
+            title: "Quillet beta review", calendarEventID: nil, startTime: start, endTime: start,
+            rawTranscript: "", formattedNotes: "", micAudioPath: nil, systemAudioPath: nil, folderID: product
+        )
+        boardMeetingIDs.append(meetingID)
+        try store.updateMeetingStatus(id: meetingID, status: .recording)
+        try store.updateMeetingManualNotes(id: meetingID, manualNotes: Self.boardRecordingNotes)
+        try attachBoardPeople(to: meetingID)
+        controller.syncAppState()
+        open(meeting: meetingID)
+        appState.isMeetingRecording = true
+        appState.isMeetingRecordingPaused = false
+        appState.liveMeetingTranscriptOwnerID = meetingID
+        appState.liveMeetingTranscript = Self.boardLiveTranscript
+        appState.liveMeetingPartialYou = ""
+        appState.liveMeetingPartialOthers = Self.boardPartialLine
+        appState.activeMeetingCaptureMode = .call
+        appState.activeMeetingCaptureID = meetingID
+        appState.meetingCaptureModeSwitch = MeetingCaptureModeSwitchState()
+        meetingRecordingElapsedText = "21:09"
+    }
+
+    /// Seeds and opens the approved processing board meeting with reported transcription progress.
+    func prepareBoardProcessingMeeting() throws {
+        let product = try seedBoardLibrary()
+        let start = boardDate(hour: 10, minute: 23, day: 9)
+        let meetingID = try store.insertMeeting(
+            title: "Quillet beta review", calendarEventID: nil, startTime: start,
+            endTime: start.addingTimeInterval(1_920),
+            rawTranscript: "", formattedNotes: "", micAudioPath: nil, systemAudioPath: nil, folderID: product
+        )
+        boardMeetingIDs.append(meetingID)
+        try store.updateMeetingStatus(id: meetingID, status: .processing)
+        try store.updateMeetingManualNotes(id: meetingID, manualNotes: Self.boardProcessingNotes)
+        try attachBoardPeople(to: meetingID)
+        controller.syncAppState()
+        open(meeting: meetingID)
+        appState.meetingProcessingProgress[meetingID] = MeetingProcessingProgress(
+            processedAudioSeconds: 252, totalAudioSeconds: 1_920
+        )
     }
 
     func meeting(_ id: Int64) -> MeetingRecord? {
@@ -1411,21 +1687,45 @@ enum ScreenCatalog {
                 fixture.open(meeting: fixture.openMeetingID)
                 fixture.openPanel = .chat
             },
-            page("04d-meeting-narrow-no-column", "A finished meeting in a narrow window: the meetings column steps aside for the document", size: narrow) {
+            page("04d-meeting-narrow-no-column", "A finished meeting in a narrow window: one pane fills the width and the context rail hides", size: narrow) {
                 $0.open(meeting: $0.openMeetingID)
             },
-            page("04e-meeting-column-resized", "A finished meeting with the meetings column dragged wider, its width remembered") { fixture in
-                UserDefaults.standard.set(360.0, forKey: MeetingsColumnLogic.widthKey)
-                fixture.open(meeting: fixture.openMeetingID)
+            page("04m-meeting-notes-1440", "Approved Notes board at 1440 by 900: path bar, 104 point header with the open person card, inset player card, Notes and Transcript tabs, reading notes with decisions and action items, context rail and action bar",
+                 size: NSSize(width: 1440, height: 900)) { fixture in
+                _ = try? fixture.prepareBoardNotesMeeting()
+                fixture.meetingPlayerPreview = MeetingPlayerRenderPreview(
+                    duration: 1_920, currentTime: 507, rate: 1, isPlaying: false, peaks: SampleLibrary.waveformPeaks
+                )
+                fixture.meetingPersonCardRender = MeetingPersonCardRender(personIndex: 1, meetingCount: 28)
+            },
+            page("04n-meeting-narrow-740", "Approved Narrow board at 740 by 900: 68 point icon rail, 24 point header padding, 624 point player card, one Notes pane, hidden context rail and action bar",
+                 size: NSSize(width: 740, height: 900)) { fixture in
+                _ = try? fixture.prepareBoardNotesMeeting()
+                fixture.meetingPlayerPreview = MeetingPlayerRenderPreview(
+                    duration: 1_920, currentTime: 507, rate: 1, isPlaying: false, peaks: SampleLibrary.waveformPeaks
+                )
+            },
+            page("05m-meeting-transcript-1440", "Approved Transcript board at 1440 by 900: the find bar with the exporter query and 2 of 4 count, speaker gutter turns with the active 08:24 row and shared search highlight, context rail and action bar",
+                 size: NSSize(width: 1440, height: 900)) { fixture in
+                _ = try? fixture.prepareBoardNotesMeeting()
+                fixture.meetingPageRenderDocumentMode = .transcript
+                fixture.meetingTranscriptRenderFind = MeetingTranscriptRenderFind(query: "exporter", matchIndex: 1)
+                fixture.meetingPlayerPreview = MeetingPlayerRenderPreview(
+                    duration: 1_920, currentTime: 507, rate: 1, isPlaying: true, peaks: SampleLibrary.waveformPeaks
+                )
+            },
+            page("07m-meeting-recording-1440", "Approved Recording board at 1440 by 900: path bar layout chooser, 104 point header, 68 point recording bar with 21:09, two panes My notes and Live transcript with Live and Following live, and Live notes action bar",
+                 size: NSSize(width: 1440, height: 900)) { fixture in
+                try? fixture.prepareBoardRecordingMeeting()
+            },
+            page("10m-meeting-processing-1440", "Approved Processing board at 1440 by 900: 960 point Processing on this Mac progress banner with Recording saved, Transcription 04:12 of 32:00 transcribed and Summary Waiting for transcript rows, 760 point editable My notes and My notes action bar",
+                 size: NSSize(width: 1440, height: 900)) { fixture in
+                try? fixture.prepareBoardProcessingMeeting()
             },
             page("04h-meeting-action-panel-view", "A meeting's action panel filtered by \"meeting\": the View rows that show, hide and search the meetings column and step through meetings") { fixture in
                 fixture.open(meeting: fixture.openMeetingID)
                 fixture.openPanel = .actions
                 fixture.openPanelQuery = "meeting"
-            },
-            page("04f-meeting-column-failed", "The meetings column with a live, a processing and a failed meeting: a coral dot, an amber dot and an open coral ring") { fixture in
-                fixture.failSecondMeeting()
-                fixture.open(meeting: fixture.openMeetingID)
             },
             page("04g-meeting-narrow-search", "A meeting in a narrow window with its action panel filtered by \"search\": Search meetings opens the app's search where the column has no room", size: narrow) { fixture in
                 fixture.open(meeting: fixture.openMeetingID)
@@ -2723,17 +3023,17 @@ enum ComponentCatalog {
             gallery("player", "Recording player with a synthetic recording", width: 760) { fixture in
                 AnyView(MeetingRecordingPlayerView(recordingPath: fixture.recordingPath))
             },
-            gallery("transcript-bubbles", "Finished transcript turns as bubbles: yours on the right, an unassigned Speaker 1 chip that opens the picker, two written names split into their own turns and an Unknown speaker line", width: 760) { fixture in
-                let turns = TranscriptTurns.turns(from: SampleLibrary.mixedTranscript)
-                let names = MeetingSpeakerNamesModel(meetingID: fixture.transcriptMeetingID, databaseURL: fixture.support.appendingPathComponent("muesli.db"))
-                return AnyView(VStack(alignment: .leading, spacing: 0) {
-                    ForEach(Array(turns.enumerated()), id: \.element.id) { index, turn in
-                        TranscriptChatBubble(
-                            message: turn,
-                            speakerNames: names,
-                            startsTurn: TranscriptChatMessage.startsSpeakerTurn(at: index, in: turns)
-                        )
-                    }
+            gallery("transcript-bubbles", "Finished transcript turns in the speaker gutter: time link, fixed speaker column, message text, the active playing row, a cited row, a shared search highlight match and a line with no time", width: 760) { _ in
+                AnyView(VStack(alignment: .leading, spacing: 0) {
+                    MuesliTranscriptTurn(time: "07:38", speaker: "Avery Quinn",
+                                         text: "What happens if someone needs to get a file out halfway through the migration?")
+                    MuesliTranscriptTurn(time: "08:24", speaker: "Jordan Vale",
+                                         text: "Let's keep the old exporter available until the migration is done.",
+                                         highlightTerms: ["exporter"], isActive: true)
+                    MuesliTranscriptTurn(time: "08:41", speaker: "Avery Quinn",
+                                         text: "Okay. I'll put both paths in the release note.", isCited: true)
+                    MuesliTranscriptTurn(time: nil, speaker: "Unknown speaker",
+                                         text: "A line with no time keeps plain time.")
                 })
             },
             gallery("live-transcript-bubbles", "Live transcript lines: final and in progress", width: 560) { _ in
@@ -3050,12 +3350,26 @@ enum ComponentCatalog {
                                      titleInk: MuesliTheme.textTertiary)
                 })
             },
-            gallery("notice", "Notice panel, banner and bar styles", width: 640) { _ in
+            gallery("notice", "Notice panel, progress banner, bar and toast styles with honest processing status rows", width: 640) { _ in
                 AnyView(VStack(alignment: .leading, spacing: 12) {
                     MuesliNotice(style: .info, message: "Update available: an improved version of this model.")
                     MuesliNotice(style: .success, message: "The dictionary was saved.")
                     MuesliNotice(style: .failure, message: "People could not be loaded.")
                     MuesliNotice(style: .progress, title: "Preparing transcription", message: "Loading the transcription model", actionTitle: "Cancel", action: {}, dismissHelp: "Cancel meeting preparation")
+                    MuesliNotice(
+                        style: .progress,
+                        presentation: .progressBanner,
+                        title: ProgressStatusRow.processingTitle,
+                        message: ProgressStatusRow.processingDetail,
+                        detail: ProgressStatusRow.processingDetail,
+                        statusRows: [
+                            ProgressStatusRow.recordingSaved(audioSeconds: 1_920),
+                            ProgressStatusRow.transcription(processedSeconds: 252, totalSeconds: 1_920),
+                            ProgressStatusRow.summary(transcriptExists: false, state: .queued),
+                        ],
+                        actionTitle: ProgressStatusRow.backToMeetingsTitle,
+                        action: {}
+                    )
                     MuesliNotice(style: .info, presentation: .bar, title: "Tip:", message: "format words per app", actionTitle: "Set up", action: {}, dismissHelp: "Skip app formatting", onDismiss: {})
                     MuesliNotice(style: .info, presentation: .toast, message: "Moved to Client projects", actionTitle: "Undo", action: {})
                 })
@@ -3280,6 +3594,75 @@ enum ComponentCatalog {
                     row("chip") { MuesliPanelButton(title: "All meetings", sections: []) { Text("All meetings").muesliMenuLabel(variant: .chip) } }
                     row("bar action") { MuesliPanelButton(title: "Actions", sections: [], kind: .secondary) { Text("Actions").padding(.horizontal, 10).frame(minHeight: 26) } }
                 })
+            },
+            gallery("time-link", "Time link pills: play, active play, seek, plain time and an hours span", width: 560) { _ in
+                AnyView(VStack(alignment: .leading, spacing: 10) {
+                    row("play") { MuesliTimeLink(time: "08:24", verb: .play, action: {}) }
+                    row("active") { MuesliTimeLink(time: "08:24", verb: .play, isActive: true, action: {}) }
+                    row("seek") { MuesliTimeLink(time: "03:45", verb: .seek, action: {}) }
+                    row("plain") { MuesliTimeLink(time: "09:12") }
+                    row("hours") { MuesliTimeLink(time: "1:02:05", verb: .play, action: {}) }
+                })
+            },
+            gallery("decision-row", "Decision rows: numbered decisions with source time links, a shared search highlight match and a row without a time", width: 760) { _ in
+                AnyView(VStack(alignment: .leading, spacing: 0) {
+                    MuesliDecisionRow(index: "01", text: "Limit Friday's release to the six partner teams.", time: "03:45", onSeek: {})
+                    MuesliDecisionRow(index: "02", text: "Keep the old exporter available during migration.", time: "08:24", highlightTerms: ["exporter"], onSeek: {})
+                    MuesliDecisionRow(index: "03", text: "Review partner feedback on 24 October.", time: "20:36", onSeek: {})
+                    MuesliDecisionRow(index: "04", text: "A decision with no source time.")
+                })
+            },
+            gallery("action-item-row", "Action item rows: open, completed and highlighted rows with fixed owner chips and due columns, and a row with no metadata", width: 760) { _ in
+                AnyView(VStack(alignment: .leading, spacing: 0) {
+                    MuesliActionItemRow(text: "Draft the release note", isDone: false, owner: "Avery Quinn", due: "Today", onToggle: {})
+                    MuesliActionItemRow(text: "Check dictionary import on a clean Mac", isDone: false, owner: "Jordan Vale", due: "Fri 10 Oct", onToggle: {})
+                    MuesliActionItemRow(text: "Schedule the feedback review", isDone: false, owner: "Sam Ortega", due: "Fri 24 Oct", highlightTerms: ["feedback"], onToggle: {})
+                    MuesliActionItemRow(text: "Confirm the six partner teams", isDone: true, owner: "Riley Park", due: "Done", onToggle: {})
+                    MuesliActionItemRow(text: "Plain task with no owner or due")
+                })
+            },
+            gallery("transcript-turn", "Transcript turns: saved speaker gutter rows, the active playing row, a cited row, a shared search highlight match and live turns with a partial ending", width: 760) { _ in
+                AnyView(VStack(alignment: .leading, spacing: 0) {
+                    MuesliTranscriptTurn(time: "07:38", speaker: "Avery Quinn",
+                                         text: "What happens if someone needs to get a file out halfway through the migration?")
+                    MuesliTranscriptTurn(time: "08:24", speaker: "Jordan Vale",
+                                         text: "Let's keep the old exporter available until the migration is done.",
+                                         highlightTerms: ["exporter"], isActive: true)
+                    MuesliTranscriptTurn(time: "08:41", speaker: "Avery Quinn",
+                                         text: "Okay. I'll put both paths in the release note.", isCited: true)
+                    MuesliTranscriptTurn(time: nil, speaker: "Unknown speaker",
+                                         text: "A line with no time keeps plain time.")
+                    MuesliTranscriptTurn(time: "20:12", speaker: "Jordan Vale",
+                                         text: "We need the odd cases, like that workshop file.", layout: .live)
+                    MuesliTranscriptTurn(time: "21:04", speaker: "Avery Quinn",
+                                         text: "Let's ask each team for one real project", layout: .live, isPartial: true)
+                })
+            },
+            gallery("recording-bar", "Recording bar: recording and paused states with the elapsed timer, capture mode label, waveform, Pause and Stop controls", width: 820) { _ in
+                AnyView(VStack(alignment: .leading, spacing: 12) {
+                    MuesliRecordingBar(elapsed: "21:09", isPaused: false, captureMode: "Mic + system audio", onTogglePause: {}, onStop: {})
+                    MuesliRecordingBar(elapsed: "21:09", isPaused: true, captureMode: "Mic only", onTogglePause: {}, onStop: {})
+                }.background(MuesliTheme.backgroundBase))
+            },
+            gallery("context-rail", "Context rail: People talk time, Chapters with the active Export fallback row and In Product launch related meetings", width: 420) { _ in
+                let people = ContextRailModel.people(from: [("Avery Quinn", 642), ("Jordan Vale", 500), ("Riley Park", 378), ("Sam Ortega", 256)] as [(name: String, seconds: Double)])
+                let chapters = [
+                    ContextRailModel.Chapter(title: "Partner feedback", seconds: 0),
+                    ContextRailModel.Chapter(title: "Friday rollout", seconds: 225),
+                    ContextRailModel.Chapter(title: "Export fallback", seconds: 504),
+                    ContextRailModel.Chapter(title: "Dictionary import", seconds: 850),
+                    ContextRailModel.Chapter(title: "Feedback window", seconds: 1_236),
+                    ContextRailModel.Chapter(title: "Owners and next steps", seconds: 1_612),
+                ]
+                let related = ContextRailModel.relatedRows(from: [
+                    (meetingID: 1, title: "Quillet partner check-in", startTime: "2025-10-07T10:00:00Z", durationSeconds: 1_440),
+                    (meetingID: 2, title: "Beta readiness review", startTime: "2025-10-03T10:00:00Z", durationSeconds: 2_460),
+                ] as [(meetingID: Int64, title: String, startTime: String, durationSeconds: Double)])
+                let model = ContextRailModel(folderTitle: "Product launch", people: people, chapters: chapters, related: related)
+                return AnyView(MuesliContextRail(model: model, activeChapterID: chapters[2].id,
+                                                 onSeekChapter: { _ in }, onOpenRelated: { _ in }, onOpenFolder: {})
+                    .frame(width: 344, height: 640)
+                    .background(MuesliTheme.backgroundBase))
             },
             gallery("list-screen", "List screen shell: search bar, content and empty action bar", width: 760) { _ in
                 AnyView(

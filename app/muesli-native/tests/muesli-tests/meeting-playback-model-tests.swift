@@ -22,10 +22,10 @@ struct MeetingPlaybackModelTests {
     @Test("rates stay in the offered order and label without trailing zeros")
     func ratesAndLabels() {
         #expect(MeetingPlaybackModel.rates == [1, 1.25, 1.5, 2])
-        #expect(MeetingPlaybackModel.rateLabel(1) == "1x")
-        #expect(MeetingPlaybackModel.rateLabel(1.25) == "1.25x")
-        #expect(MeetingPlaybackModel.rateLabel(1.5) == "1.5x")
-        #expect(MeetingPlaybackModel.rateLabel(2) == "2x")
+        #expect(MeetingPlaybackModel.rateLabel(1) == "1×")
+        #expect(MeetingPlaybackModel.rateLabel(1.25) == "1.25×")
+        #expect(MeetingPlaybackModel.rateLabel(1.5) == "1.5×")
+        #expect(MeetingPlaybackModel.rateLabel(2) == "2×")
     }
 
     @Test("space belongs to text views and toggles playback everywhere else")

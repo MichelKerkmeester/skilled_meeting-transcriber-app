@@ -2,7 +2,99 @@
 // MODULE: Muesli Notice
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
+import Foundation
 import SwiftUI
+
+// MARK: - PROGRESS STATUS ROW
+
+/// One status line of the processing progress banner. The factories hold the honest progress
+/// rule: the transcription row shows a fraction and a count only when the local engine reported
+/// processed audio seconds, and otherwise draws an indeterminate indicator with no made-up count.
+struct ProgressStatusRow: Equatable, Identifiable {
+    enum Kind: Equatable {
+        case complete
+        case progress
+        case indeterminate
+        case waiting
+        case active
+    }
+
+    enum SummaryState: Equatable {
+        case queued
+        case summarizing
+        case done
+        case failed
+    }
+
+    let id: String
+    let label: String
+    let detail: String
+    var fraction: Double? = nil
+    var kind: Kind = .waiting
+
+    static let processingTitle = "Processing on this Mac"
+    static let processingDetail = "Keep editing your notes or return to Meetings. Processing continues in the background."
+    static let backToMeetingsTitle = "Back to meetings"
+    static let recordingSavedLabel = "Recording saved"
+    static let transcriptionLabel = "Transcription"
+    static let summaryLabel = "Summary"
+    static let waitingForTranscript = "Waiting for transcript"
+    static let queuedSummary = "Queued"
+    static let summarizingSummary = "Summarizing"
+    static let doneSummary = "Done"
+    static let failedSummary = "Summary failed"
+    static let indeterminateTranscription = "Transcribing"
+
+    static func clock(_ seconds: TimeInterval) -> String {
+        let total = max(Int(seconds.rounded()), 0)
+        let hours = total / 3600
+        let minutes = (total % 3600) / 60
+        let secs = total % 60
+        if hours > 0 {
+            return String(format: "%d:%02d:%02d", hours, minutes, secs)
+        }
+        return String(format: "%02d:%02d", minutes, secs)
+    }
+
+    static func recordingSaved(audioSeconds: TimeInterval) -> ProgressStatusRow {
+        ProgressStatusRow(id: "recording", label: recordingSavedLabel,
+                          detail: "\(clock(audioSeconds)) of audio", fraction: nil, kind: .complete)
+    }
+
+    static func transcription(processedSeconds: TimeInterval?, totalSeconds: TimeInterval) -> ProgressStatusRow {
+        if let processedSeconds, totalSeconds > 0, processedSeconds.isFinite, processedSeconds >= 0 {
+            let clamped = min(processedSeconds, totalSeconds)
+            return ProgressStatusRow(
+                id: "transcription", label: transcriptionLabel,
+                detail: "\(clock(clamped)) of \(clock(totalSeconds)) transcribed",
+                fraction: clamped / totalSeconds, kind: .progress
+            )
+        }
+        return ProgressStatusRow(id: "transcription", label: transcriptionLabel,
+                                 detail: indeterminateTranscription, fraction: nil, kind: .indeterminate)
+    }
+
+    static func summary(transcriptExists: Bool, state: SummaryState) -> ProgressStatusRow {
+        guard transcriptExists else {
+            return ProgressStatusRow(id: "summary", label: summaryLabel,
+                                     detail: waitingForTranscript, fraction: nil, kind: .waiting)
+        }
+        switch state {
+        case .queued:
+            return ProgressStatusRow(id: "summary", label: summaryLabel, detail: queuedSummary,
+                                     fraction: nil, kind: .waiting)
+        case .summarizing:
+            return ProgressStatusRow(id: "summary", label: summaryLabel, detail: summarizingSummary,
+                                     fraction: nil, kind: .active)
+        case .done:
+            return ProgressStatusRow(id: "summary", label: summaryLabel, detail: doneSummary,
+                                     fraction: nil, kind: .complete)
+        case .failed:
+            return ProgressStatusRow(id: "summary", label: summaryLabel, detail: failedSummary,
+                                     fraction: nil, kind: .active)
+        }
+    }
+}
 
 /// One notice model for an inline update, error, success or progress state, for an action-bar
 /// invitation and for an action-bar toast. Each style keeps its existing chrome, so the move from
@@ -21,12 +113,16 @@ struct MuesliNotice: View {
         case banner
         /// One plain toast line inside the action bar.
         case toast
+        /// The raised processing banner with a detail line, an action and honest status rows.
+        case progressBanner
     }
 
     var style: Style = .info
     var presentation: Presentation = .panel
     var title: String? = nil
     let message: String
+    var detail: String? = nil
+    var statusRows: [ProgressStatusRow] = []
     var symbol: String? = nil
     var actionTitle: String? = nil
     var actionIsEnabled = true
@@ -39,6 +135,8 @@ struct MuesliNotice: View {
         switch presentation {
         case .banner:
             banner
+        case .progressBanner:
+            progressBanner
         case .bar:
             barNotice
         case .toast:
@@ -267,6 +365,153 @@ struct MuesliNotice: View {
             RoundedRectangle(cornerRadius: MuesliTheme.cornerLarge)
                 .strokeBorder(MuesliTheme.surfaceBorder, lineWidth: 1)
         )
+    }
+
+    // MARK: - Progress banner style
+
+    private var progressBanner: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .center, spacing: MuesliTheme.spacing12) {
+                ProgressView()
+                    .controlSize(MuesliTheme.controlSize(.small))
+                    .tint(MuesliTheme.warningText)
+                    .frame(width: rem(MeetingPageMetrics.processingSpinnerSize),
+                           height: rem(MeetingPageMetrics.processingSpinnerSize))
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: MuesliTheme.spacing2) {
+                    if let title {
+                        Text(title)
+                            .font(MuesliTheme.font(size: MeetingPageMetrics.processingTitleSize, weight: .semibold))
+                            .foregroundStyle(MuesliTheme.textPrimary)
+                            .accessibilityAddTraits(.isHeader)
+                    }
+                    Text(detail ?? message)
+                        .font(MuesliTheme.font(size: MeetingPageMetrics.processingDetailSize, weight: .medium))
+                        .foregroundStyle(MuesliTheme.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: MuesliTheme.spacing12)
+                if let actionTitle, let action {
+                    Button(action: action) {
+                        Text(actionTitle)
+                            .font(MuesliTheme.font(size: MeetingPageMetrics.processingDetailSize, weight: .medium))
+                            .foregroundStyle(MuesliTheme.textPrimary)
+                            .padding(.horizontal, MuesliTheme.spacing12)
+                            .frame(minHeight: rem(MeetingPageMetrics.processingActionHeight))
+                    }
+                    .buttonStyle(.muesli(.secondary, size: .regular))
+                    .disabled(!actionIsEnabled)
+                    .fixedSize()
+                }
+            }
+            Rectangle()
+                .fill(MuesliTheme.listHairline)
+                .frame(height: MuesliTheme.hairline)
+                .padding(.top, MuesliTheme.spacing12)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(statusRows) { row in
+                    progressStatusRow(row)
+                }
+            }
+            .padding(.top, MuesliTheme.spacing4)
+        }
+        .padding(.horizontal, rem(MeetingPageMetrics.processingBannerPaddingX))
+        .padding(.vertical, rem(MeetingPageMetrics.processingBannerPaddingY))
+        .background(MuesliTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: MuesliTheme.cornerLarge))
+        .overlay {
+            RoundedRectangle(cornerRadius: MuesliTheme.cornerLarge)
+                .strokeBorder(MuesliTheme.surfaceBorder, lineWidth: MuesliTheme.hairline)
+                .allowsHitTesting(false)
+        }
+        .accessibilityElement(children: .contain)
+    }
+
+    private func progressStatusRow(_ row: ProgressStatusRow) -> some View {
+        HStack(alignment: .center, spacing: MuesliTheme.spacing8) {
+            statusGlyph(for: row.kind)
+            Text(row.label)
+                .font(MuesliTheme.font(size: MeetingPageMetrics.processingStatusSize, weight: .medium))
+                .foregroundStyle(MuesliTheme.textPrimary)
+                .lineLimit(1)
+                .frame(width: rem(MeetingPageMetrics.processingLabelColumnWidth), alignment: .leading)
+            statusDetail(row)
+        }
+        .frame(minHeight: rem(MeetingPageMetrics.processingStatusRowHeight))
+        .accessibilityElement(children: .combine)
+    }
+
+    @ViewBuilder
+    private func statusGlyph(for kind: ProgressStatusRow.Kind) -> some View {
+        switch kind {
+        case .complete:
+            MuesliIcon(.check, size: MuesliTheme.glyphSmall, weight: .state)
+                .foregroundStyle(MuesliTheme.successText)
+        case .progress, .indeterminate:
+            MuesliIcon(.waveform, size: MuesliTheme.glyphSmall, weight: .state)
+                .foregroundStyle(MuesliTheme.warningText)
+        case .waiting, .active:
+            MuesliIcon(.clock, size: MuesliTheme.glyphSmall, weight: .line)
+                .foregroundStyle(MuesliTheme.textTertiary)
+        }
+    }
+
+    @ViewBuilder
+    private func statusDetail(_ row: ProgressStatusRow) -> some View {
+        switch row.kind {
+        case .complete:
+            Spacer(minLength: 0)
+            Text(row.detail)
+                .font(MuesliTheme.font(size: MeetingPageMetrics.processingStatusLabelSize, weight: .medium))
+                .monospacedDigit()
+                .foregroundStyle(MuesliTheme.textSecondary)
+                .lineLimit(1)
+        case .waiting:
+            Spacer(minLength: 0)
+            Text(row.detail)
+                .font(MuesliTheme.font(size: MeetingPageMetrics.processingStatusLabelSize, weight: .medium))
+                .monospacedDigit()
+                .foregroundStyle(MuesliTheme.textTertiary)
+                .lineLimit(1)
+        case .active:
+            Spacer(minLength: 0)
+            Text(row.detail)
+                .font(MuesliTheme.font(size: MeetingPageMetrics.processingStatusLabelSize, weight: .medium))
+                .foregroundStyle(MuesliTheme.warningText)
+                .lineLimit(1)
+        case .progress:
+            progressTrack(fraction: row.fraction ?? 0)
+            Text(row.detail)
+                .font(MuesliTheme.font(size: MeetingPageMetrics.processingStatusLabelSize, weight: .medium))
+                .monospacedDigit()
+                .foregroundStyle(MuesliTheme.warningText)
+                .lineLimit(1)
+                .fixedSize()
+        case .indeterminate:
+            ProgressView()
+                .controlSize(MuesliTheme.controlSize(.small))
+                .accessibilityHidden(true)
+            Spacer(minLength: 0)
+            Text(row.detail)
+                .font(MuesliTheme.font(size: MeetingPageMetrics.processingStatusLabelSize, weight: .medium))
+                .foregroundStyle(MuesliTheme.warningText)
+                .lineLimit(1)
+        }
+    }
+
+    private func progressTrack(fraction: Double) -> some View {
+        GeometryReader { proxy in
+            ZStack(alignment: .leading) {
+                Capsule()
+                    .fill(MuesliTheme.surfacePrimary)
+                Capsule()
+                    .fill(MuesliTheme.warningText)
+                    .frame(width: proxy.size.width * CGFloat(min(max(fraction, 0), 1)))
+            }
+        }
+        .frame(height: rem(MeetingPageMetrics.processingProgressTrackHeight))
+        .frame(maxWidth: .infinity)
+        .accessibilityHidden(true)
     }
 }
 

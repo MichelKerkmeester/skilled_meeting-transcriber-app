@@ -179,7 +179,6 @@ struct MeetingCaptureModeControlTests {
         #expect(!MeetingCaptureModeControl.shortcut.isOwned(by: menu))
         #expect(MeetingsBottomEdge.listShortcuts.contains(MeetingCaptureModeControl.shortcut))
         #expect(MeetingDetailShortcuts.pageShortcuts.contains(MeetingCaptureModeControl.shortcut))
-        #expect(MeetingCaptureModeControl.shortcut != MeetingsColumnLogic.toggleShortcut)
         #expect(MeetingCaptureModeControl.shortcut != MeetingsBottomEdge.todayShortcut)
         #expect(MuesliKeyRouting.command(for: MeetingCaptureModeControl.shortcut, focus: .none, menuOwnsShortcut: false)
             == .shortcut(MeetingCaptureModeControl.shortcut))

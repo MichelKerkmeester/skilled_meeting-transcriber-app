@@ -1,6 +1,6 @@
 ---
 title: "MUE-081 -- Meeting detail view"
-description: "This scenario checks Meeting detail view for MUE-081: one meeting page shows a slim header, copies what it shows on Return, lists every action under Command-K and goes back on Escape."
+description: "This scenario checks Meeting detail view for MUE-081: the approved meeting page shows the path bar, a title header with people, an inset player card, Notes and Transcript tabs, the context rail and the action bar, and drives the page from the keyboard."
 version: 1.0.0.0
 ---
 
@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks the slim header of one meeting page, the action bar on its bottom edge and the Command-K action panel that holds the actions the header buttons used to carry. It also checks that Return copies the document the switch shows and that Escape goes back, which is the quickest way to see that the page agrees with itself.
+This scenario checks the approved meeting page: the path bar, the 104 point header with the title, metadata, folder chip and people control, the inset player card, the Notes and Transcript tabs, the notes reading surface with decision and action item rows, the context rail and the action bar on its bottom edge. It also checks the Command-K action panel, Return to copy the shown document and Escape to go back.
 
 ---
 
@@ -19,7 +19,7 @@ This scenario checks the slim header of one meeting page, the action bar on its 
 Needs: recording
 
 Preconditions:
-- Muesli is open.
+- Skilled Transcriber is open.
 - The fixture recording is in the library with the title `Lantern Orchard check-in` and it is finished. Record the fixture script through the app if no such recording is there yet and set that title on the meeting.
 - That meeting was never summarized, so its notes still hold the transcript.
 - No folder holds that meeting.
@@ -27,33 +27,29 @@ Preconditions:
 
 - Feature ID: MUE-081
 - Feature Name: Meeting detail view
-- Scenario Objective: The header shows the crumb, the title and a gray line with the start time and the length. Return copies the shown document, Option-Command-1 and Option-Command-2 swap it, Command-K lists every action, the meetings column resizes with the mouse and Escape goes back.
+- Scenario Objective: The path bar and header show the trail, title, date, length and folder chip. The player card sits above the tabs, the tabs swap the document, the context rail shows People, Chapters and related meetings, Return copies the shown document, Command-K lists every action and Escape goes back.
 - Exact Prompt: `I want to read one meeting and drive its page from the keyboard.`
 
 ### Exact Command Sequence
 
 1. Click **Meetings** in the sidebar.
 2. Select the row of `Lantern Orchard check-in` and press Return.
-3. Read the top of the page and the bar along the bottom edge.
+3. Read the top of the page, the tabs, the notes surface, the rail and the bar along the bottom edge.
 4. Click an empty part of the page, press Return and read the bar.
 5. Press Option-Command-1 and read the pane and the bar.
 6. Press Command-K, read the panel, type `export` and read what is left, then press Escape twice.
-7. Read the column left of the page, press Option-Command-Down, then Option-Command-Up, then press Option-Command-L twice. Press Option-Command-F, type `lan`, then press Escape twice.
-8. Point at the hairline right of the column, drag it about 100 points to the right, then quit Muesli, reopen it and open `Lantern Orchard check-in` again. Double-click the hairline.
-9. Narrow the window until the column steps aside, press Option-Command-F and read what opens, press Escape, then widen the window again.
-10. Press Escape.
+7. Narrow the window below 760 points and read the header padding, the player card width and the rail.
+8. Widen the window again and press Escape.
 
 ### Expected Signals
 
 - Step 2: the list is replaced by the meeting page.
-- Step 3: a small crumb reads **Meetings ›** with an `esc` key cap, the title sits under it and a gray line below shows the calendar date and time and a length. Nothing sits on the right of the header line. Below the header, directly over the document, **Notes** and **Transcript** tabs carry `⌥⌘1` and `⌥⌘2` key caps; **Transcript** is white with a light rule under it and speaker bubbles fill the pane. No Resume, Export, folder, people, template, Regenerate or Copy button shows. The bar reads **Transcript** with a word count on the left and **Copy transcript** with a Return key cap, **Ask** `⌘J` and **Actions** `⌘K` on the right.
-- Step 4: the bar shows **Copied the transcript** for about three seconds.
-- Step 5: the **Notes** tab turns white with the light rule under it, the pane shows the meeting title as a large heading with the transcript text below it, and the bar's Return action reads **Copy notes**.
-- Step 6: the panel lists **Copy notes** `⇧⌘C`, **Show notes**, **Show transcript**, **Ask about this meeting**, then **Export…** `⌘E`, **Regenerate notes** `⌘R`, **Regenerate with…**, **Change template…** `⌘T`, **Edit notes**, then **Rename…**, **Move to folder…** `⇧⌘M`, **Edit people…** `⇧⌘P`, and **Delete meeting…** `⌃X` in coral as the last of the meeting's own rows. A **View** section follows with **Hide meetings list** `⌥⌘L`, **Search meetings list** `⌥⌘F`, **Previous meeting** and **Next meeting**. Typing `export` leaves **Export…** alone. The first Escape clears nothing and closes the panel, the second does nothing on the page.
-- Step 7: a column of meetings sits between the sidebar and the page, topped by a **Search meetings…** field, its rows grouped by day with `Lantern Orchard check-in` selected. Option-Command-Down opens the meeting listed below it and Option-Command-Up opens `Lantern Orchard check-in` again. The first Option-Command-L hides the column, the page takes its room and a small button appears before **Meetings ›**; Command-K then lists **Show meetings list** `⌥⌘L`. The second Option-Command-L brings the column back. Option-Command-F puts the caret in the column's search field, typing narrows the rows, the first Escape empties the field and the second leaves it, with the column still shown. With the column shown the header keeps the date and length in full, and the tabs over the document keep their key caps. This library holds no live, processing or failed meeting, so shot `04f-meeting-column-failed` of the screenshot reference stands in for their marks: a filled coral dot, an amber dot and an open coral ring before the time. This meeting has no people either, so the header tests stand in for the fold of a second name into the count.
-- Step 8: over the hairline the pointer turns into the left and right resize cursor and the line brightens. The column follows the drag and stops at its widest, so the page never gets cramped. After the relaunch the column opens at the width it was dragged to. The double-click puts it back at its first width.
-- Step 9: with no room for the column, the gray line keeps the date and length whole. Option-Command-F opens the search sheet over the dashboard with the caret in its field, and Command-K lists **Search meetings** `⌥⌘F` in its View section. Escape closes the sheet and the meeting page is still open. The column comes back once the window is wide again.
-- Step 10: the meeting list comes back.
+- Step 3: the path bar carries back, forward and the trail Meetings then the meeting title. The header gives the title its own line and one metadata line with the date and time, the length and the folder chip. The avatar stack sits at the trailing edge beside the people count. Below it the 58 point inset player card holds the transport, waveform, time, speed control and space key cap, directly above the **Notes** and **Transcript** tabs with `⌥⌘1` and `⌥⌘2` key caps and the trailing **Edit notes** action. The transcript opens as speaker gutter turns with a time link gutter, a fixed speaker column and message text. The bottom bar reads the open tab with **Copy notes** or **Copy transcript** on Return, **Ask** `⌘J` and **Actions** `⌘K`.
+- Step 4: the bar shows the copy confirmation toast for about three seconds.
+- Step 5: the **Notes** tab turns active with its indicator under the line and the pane shows the reading surface.
+- Step 6: the panel lists **Copy notes** `⇧⌘C`, **Show notes**, **Show transcript**, **Ask about this meeting**, then **Export…** `⌘E`, **Regenerate notes** `⌘R`, **Regenerate with…**, **Change template…** `⌘T`, **Edit notes**, then **Rename…**, **Move to folder…** `⇧⌘M`, **Edit people…** `⇧⌘P`, and **Delete meeting…** `⌃X` in coral as the last of the meeting's own rows. Typing `export` leaves **Export…** alone. The first Escape closes the panel and the second does nothing on the page.
+- Step 7: the sidebar collapses to the 68 point icon rail, the header padding narrows to 24 points, the player card narrows to 624 points and the context rail hides so one pane fills the width. Nothing clips or scrolls horizontally.
+- Step 8: the meeting list comes back.
 
 ### Evidence
 
@@ -61,15 +57,15 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Pass/Fail Criteria
 
-- PASS when the header is the crumb, the title and the gray line alone, the Notes and Transcript tabs sit directly over the document, Return copies the shown document with a toast, the tab keys swap the document, the panel lists the former header actions with their keys, the column's hairline resizes it and keeps the width across a relaunch, and Escape goes back.
-- FAIL when an old header button is still drawn, Return copies the other document or nothing, a listed key does nothing, the column cannot be dragged or forgets its width after a relaunch, or Escape stays on the page while no field holds the keyboard.
+- PASS when the page draws the path bar, the header with its people control, the inset player card, the Notes and Transcript tabs with their keys and Edit notes action, the notes reading surface, the context rail on a wide window, the narrow rules below 760 points and the action bar with Copy, Ask and Actions.
+- FAIL when an old date meetings column shows, the player card is missing above the tabs, Return copies the other document or nothing, a listed key does nothing, the context rail stays on a narrow window, or Escape stays on the page while no field holds the keyboard.
 
 ### Failure Triage
 
 1. Click an empty part of the page before Return or Escape, since the title field keeps both keys while it holds the caret.
-2. Check whether the meeting was summarized earlier, since a summarized meeting opens on **Notes** and its Return action is **Copy notes**.
-3. Widen the window past 600 points, since a narrower window keeps the compact quick notes header with its own buttons.
-4. Widen the window past about 1,100 points when the meetings column is missing, since a page under 900 points hides it, and press Option-Command-L in case it was folded away.
+2. Check whether the meeting was summarized earlier, since a summarized meeting shows AI notes and the My notes switch.
+3. Widen the window past 760 points when the context rail is missing, since the rail hides below the narrow breakpoint.
+4. Confirm the saved recording exists when the player card is missing, since the card shows only for a saved recording.
 
 ---
 

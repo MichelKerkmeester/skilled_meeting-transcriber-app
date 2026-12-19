@@ -31,7 +31,7 @@ final class MeetingPlaybackModel: ObservableObject {
     /// Reads a speed the way a listener says it: whole speeds drop the decimal, so 1.0 is "1x"
     /// rather than "1.00x", and a fractional speed keeps only the digits it needs.
     static func rateLabel(_ rate: Float) -> String {
-        String(format: "%g", Double(rate)) + "x"
+        String(format: "%g", Double(rate)) + "×"
     }
 
     /// Space is a character before it is a transport key. AppKit routes typing through a text

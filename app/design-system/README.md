@@ -2310,3 +2310,143 @@ the compact header sync control and Settings → General sync setup, status and
 recovery actions available. Background sync behavior and saved preferences are
 unchanged. Accent labels and tinted actions use the shared 6:1 `accentText` role;
 never use the raw saved accent as a label color on a neutral surface.
+
+#### Notice
+
+One notice model for the four in-window notices, the action-bar toast and the meeting page processing progress banner. Tier 1, a single component. Follows [Untitled UI alerts](https://www.untitledui.com/react/components/alerts) for the panel, bar and toast styles and the progress bar reference for the processing banner.
+
+**Anatomy.** A style, an optional title, a message, an optional detail line, an optional leading symbol, an optional action and optional status rows. The progress banner draws a spinner, the title, the detail line, the Back to meetings action, a hairline divider and `ProgressStatusRow` rows for Recording saved, Transcription and Summary. Each status row carries a leading glyph, a 140 point label column and an honest progress or status detail.
+
+**Variants and sizes.** `style` picks `info`, `success`, `failure`, `warning` or `progress`. `presentation` picks `panel`, `bar`, `banner`, `toast` or `progressBanner`. The progress banner caps at 960 points with the large corner, a 24 by 16 point inset and a one point border. `statusRows` supplies `ProgressStatusRow` values. `ProgressStatusRow.transcription(processedSeconds:totalSeconds:)` draws a determinate amber bar and count only when processed audio seconds are reported and otherwise draws an indeterminate indicator with no made-up count.
+
+**States.** Rest only. The progress banner spinner moves by nature. Buttons follow the shared secondary button states. A determinate transcription row shows the fill fraction and the time count. An indeterminate row shows a spinner and the word Transcribing. The Summary row reads Waiting for transcript, Queued, Summarizing, Done or Summary failed.
+
+**Keyboard and accessibility.** The action is a native button with its accessible title. The banner is a contained accessibility element whose status rows combine their label and detail. Spinners and progress tracks are hidden from VoiceOver because the text names the state. The status copy never rests on hue alone.
+
+**Usage.**
+
+- Use `MuesliNotice` for an inline update, error, success or progress notice, an action-bar toast or invitation and the meeting page processing banner.
+- Use `ProgressStatusRow` factories so the determinate or indeterminate rule stays in one place.
+- Do not build a private notice view or fabricate a progress fraction.
+
+Swift: `MuesliNotice` and `ProgressStatusRow` in `design-system/molecules/muesli-notice.swift`.
+
+#### Time link
+
+The one source-time control of the meeting page. Tier 1, a single atom. Follows the [Untitled UI button reference](https://www.untitledui.com/react/components/buttons) named in the approved design notes.
+
+**Anatomy.** A time string, a leading play glyph and a pill surface. `MuesliTimeLinkLogic` builds the spoken label and tooltip.
+
+**Variants and sizes.** One size. `verb` picks play or seek. `showsGlyph` hides the glyph. `isActive` marks the playing turn time.
+
+**States.** Rest, hover, focused and active. A time without an action draws as plain time. Focus draws the shared focus ring.
+
+**Keyboard and accessibility.** A Button with Return and Space activation and a label that names the time and verb. The glyph is decorative.
+
+**Usage.**
+
+- Use `MuesliTimeLink` for every source time on the meeting page.
+- Pass no action when a transcript line has no saved recording.
+- Never add a private time button.
+
+Swift: `MuesliTimeLink` and `MuesliTimeLinkLogic` in `design-system/atoms/muesli-time-link.swift`.
+
+#### Decision row
+
+A numbered decision in the meeting notes reading surface. Tier 1, a single molecule. Follows [Untitled UI list item patterns](https://www.untitledui.com/react/components/list-items) and the React Aria list keyboard rules.
+
+**Anatomy.** A tertiary ordinal index, the decision text and an optional trailing `MuesliTimeLink`. A hairline closes the row.
+
+**Variants and sizes.** One size at a 42 point minimum height. `time` is optional and `highlightTerms` draws shared search highlights.
+
+**States.** Rest with the time link carrying hover, focus and active. A cited block keeps its own surface. Activation seeks the source turn.
+
+**Keyboard and accessibility.** The time link is the only focus stop and announces its Seek label. Text stays selectable.
+
+**Usage.**
+
+- Use `MuesliDecisionRow` for every item under the Decisions heading.
+- Route `onSeek` to the transcript source turn.
+- Never number decisions with a private row.
+
+Swift: `MuesliDecisionRow` in `design-system/molecules/muesli-decision-row.swift`.
+
+#### Action item row
+
+One action item in the meeting notes reading surface. Tier 1, a single molecule. Follows [Untitled UI checkbox patterns](https://www.untitledui.com/react/components/checkboxes) and tag patterns.
+
+**Anatomy.** A checkbox, the task text, a fixed 110 point owner column with an 18 point avatar chip and a fixed 68 point due column.
+
+**Variants and sizes.** One size at a 42 point minimum height. `isDone` draws the checked success state and the Done label. `owner` and `due` are optional and keep the columns aligned. `highlightTerms` draws shared search highlights.
+
+**States.** Rest, hover, pressed, focused and completed. A completed row uses success ink, secondary struck text and the Done label. A row without an action is static.
+
+**Keyboard and accessibility.** The checkbox is a Button labelled Mark as done or Mark as not done. VoiceOver reads the task text, owner and due values.
+
+**Usage.**
+
+- Use `MuesliActionItemRow` for every checkbox item under the Action items heading.
+- Route `onToggle` to the existing notes checkbox path.
+- Never build a private task row.
+
+Swift: `MuesliActionItemRow` and `MuesliActionItemRowLogic` in `design-system/molecules/muesli-action-item-row.swift`.
+
+#### Transcript turn
+
+One speaker turn of a saved or live transcript. Tier 1, a single molecule. Follows [Untitled UI avatar and list patterns](https://www.untitledui.com/react/components/avatars) and the React Aria list semantics.
+
+**Anatomy.** A time gutter with a time link, a fixed 118 point speaker column and the message text. The live layout stacks the avatar, name and time above an indented message with an optional coral partial ellipsis.
+
+**Variants and sizes.** One size. `layout` picks gutter or live. `highlightTerms` draws shared search highlights. `timeAction` drives the time link.
+
+**States.** Rest, active playing row, cited row and partial live row. The active row uses the raised fill and primary text. A citation keeps its own fill and never imitates a search match.
+
+**Keyboard and accessibility.** The time link is a button with a Play label when the turn can play. VoiceOver reads time, speaker and message in order.
+
+**Usage.**
+
+- Use `MuesliTranscriptTurn` for saved transcript gutters and live recording panes.
+- Pass shared highlight terms from `MuesliSearchHighlightLogic`.
+- Never add a private transcript bubble.
+
+Swift: `MuesliTranscriptTurn` in `design-system/molecules/muesli-transcript-turn.swift`.
+
+#### Recording bar
+
+The live recording state row of the meeting page. Tier 1, a single molecule. Follows [Untitled UI button](https://www.untitledui.com/react/components/buttons) and badge patterns.
+
+**Anatomy.** A recording dot, state word, tabular timer, divider, capture mode label, decorative waveform and the Pause and Stop buttons.
+
+**Variants and sizes.** One size on a 68 point row. `isPaused` switches to amber Paused and Resume. `isEnabled` disables both buttons while preparing.
+
+**States.** Recording and paused, with the shared secondary and recording button states. Stop keeps the coral fill.
+
+**Keyboard and accessibility.** Native buttons with spoken labels. VoiceOver reads the state, timer, mode and button names. Decorative glyphs are hidden.
+
+**Usage.**
+
+- Use `MuesliRecordingBar` at the top of the live recording page.
+- Keep the capture mode switch, mark moment, screen record and discard in the page action panel.
+- Never build a private recording row.
+
+Swift: `MuesliRecordingBar` and `MuesliRecordingBarLogic` in `design-system/molecules/muesli-recording-bar.swift`.
+
+#### Context rail
+
+The right rail of a finished meeting page. Tier 2, an organism with slots and the pure `ContextRailModel`. Follows React Aria list and grid semantics and [Untitled UI list rows](https://www.untitledui.com/react/components/list-items).
+
+**Anatomy.** Named slots for the section heading, talk-time label, person row with a 68 by 4 point meter, chapter row and 44 point related meeting row. A hairline separates the rail and 16 point gaps separate sections.
+
+**Variants and sizes.** One 344 point rail. `ContextRailModel` derives sorted talk time, scaled meters, chapters from `mm:ss Title` markers, the active chapter and up to two related meetings.
+
+**States.** Rest, hover, pressed, focused and active chapter. The active chapter uses the raised fill. Empty sections hide and the talk meter hides with no durations.
+
+**Keyboard and accessibility.** Chapter and related rows are buttons in tab order with spoken names. VoiceOver reads section headings, people with talk time and related meetings.
+
+**Usage.**
+
+- Use `MuesliContextRail` on the finished meeting page at 760 points and wider.
+- Build its model from speaker durations, notes markers and folder siblings read-only.
+- Route chapter activation to the transcript and related rows to that meeting.
+
+Swift: `MuesliContextRail` and `ContextRailModel` in `design-system/organisms/muesli-context-rail.swift`.

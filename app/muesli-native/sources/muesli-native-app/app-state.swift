@@ -259,6 +259,9 @@ final class AppState {
     var meetingStartStatus: String?
     var liveMeetingTranscript: String = ""
     var meetingRetranscriptions: [Int64: MeetingRetranscriptionProgress] = [:]
+    /// Per-meeting transcription progress reported by the local engine while a stop is being
+    /// processed. A meeting with no entry keeps the processing banner indeterminate.
+    var meetingProcessingProgress: [Int64: MeetingProcessingProgress] = [:]
     var modelFileMutationCount = 0
     /// Model IDs with a delete or update in flight. Their cards stay inert until it settles;
     /// this outlives the Models view so returning to it cannot start a conflicting action.

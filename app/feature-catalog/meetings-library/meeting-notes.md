@@ -21,6 +21,8 @@ The user reads and edits notes in the meeting detail view.
 
 ## 2. HOW IT WORKS
 
+On the approved meeting page `MeetingNotesView` draws the reading surface with section headings at 15 point semibold, body text at 16 point regular with a 25 point line height, prose capped at 720 points and readable primary and secondary ink. `MeetingNotesStructure` parses decision source times, action item owner and due metadata and chapter markers from stored notes read-only. Each decision draws as a `MuesliDecisionRow` with its number, text and trailing `MuesliTimeLink` seek pill. Each action item draws as a `MuesliActionItemRow` with a checkbox, fixed 110 point owner chip and 68 point due column, while the Action items heading shows the completion count and meter. A source-time marker line feeds the context rail Chapters section and stays out of the prose. A search target highlights matching text through the shared `MuesliSearchHighlightLogic` while a citation keeps its own block tint.
+
 `MeetingNotesView` draws the blocks of the shared parser `AIMarkdownBlock.parseLocated` in the `ai-elements-swift` package, the same parser Chat answers use, so the Meetings list pane, the meeting page and an answer read one document alike. The parser walks the lines once and gives each block the source lines it came from:
 
 - Headings of all six levels, "#" to "######", and a line underlined by "===" or "---". Each level is a step of its own, built from sizes and inks the theme already has (`MeetingNotesHeadingScale`). On a page they run 16, 14 and 13 point semibold in the primary ink, then 13 and 12 point semibold and 12 point medium in the secondary ink. In the reading type no heading drops below the 16 point body: the 24 and 18 point titles lead, then 16 point semibold in the primary ink, then, as on a page, 16 and 14 point semibold and 14 point medium in the secondary ink, so the fourth level reads apart from the third by ink and no heading matches the body in both size and ink. Chat answers take the reading scale and its inks.
@@ -51,7 +53,11 @@ A click on a checkbox square in a finished meeting's notes ticks or unticks that
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/meeting-notes-view.swift` | Handler | line 9: MeetingNotesView draws the parsed blocks, `MeetingNotesDocument` keeps them and `MeetingNotesCheckbox` flips a checkbox line |
+| `muesli-native/sources/muesli-native-app/meeting-notes-view.swift` | Handler | line 9: MeetingNotesView draws the parsed blocks, decision rows, action item rows and shared search highlight, `MeetingNotesDocument` keeps them and `MeetingNotesCheckbox` flips a checkbox line |
+| `muesli-native/sources/muesli-native-app/design-system/molecules/muesli-decision-row.swift` | Shared | line 11: MuesliDecisionRow draws a numbered decision with its time link |
+| `muesli-native/sources/muesli-native-app/design-system/molecules/muesli-action-item-row.swift` | Shared | line 29: MuesliActionItemRow draws an action item with owner and due columns |
+| `muesli-native/sources/muesli-native-app/design-system/atoms/muesli-time-link.swift` | Shared | line 39: MuesliTimeLink draws the note source-time pill |
+| `muesli-native/sources/muesli-native-app/meeting-page-models.swift` | Shared | line 117: MeetingNotesStructure parses decisions, action items and chapter markers |
 | `ai-elements-swift/sources/ai-elements-swift/ai-markdown-block.swift` | Shared | line 12: AIMarkdownBlock parses the blocks for the notes and for Chat answers |
 | `ai-elements-swift/sources/ai-elements-swift/ai-markdown-layout.swift` | Shared | `AIMarkdownBox`, `AIMarkdownTableLayout` and `AIMarkdownQuoteBars` lay out code, tables and quotes for the notes and for Chat answers |
 | `muesli-native/sources/muesli-native-app/meeting-detail-view.swift` | Handler | `notesContent` chooses the notes source and hosts the editor |
@@ -67,6 +73,7 @@ A click on a checkbox square in a finished meeting's notes ticks or unticks that
 | `muesli-native/tests/muesli-tests/meeting-notes-switch-tests.swift` | Automated test | Checks when the My notes switch is offered and that content, copy, export and save follow it |
 | `muesli-native/tests/muesli-tests/meeting-regenerate-undo-tests.swift` | Automated test | Checks which meeting and which notes Restore previous notes puts back |
 | `muesli-native/tests/muesli-tests/meeting-notes-checkbox-tests.swift` | Automated test | Checks the tick and the untick of a notes line under each bullet marker, the indentation and line ending it keeps, the lines it leaves alone, the page rhythm of every block, the gap between two lists and the link underline |
+| `muesli-native/tests/muesli-tests/meeting-page-tests.swift` | Automated test | Checks the reading surface, decision rows, action item rows, owner and due metadata and shared highlight |
 
 ---
 

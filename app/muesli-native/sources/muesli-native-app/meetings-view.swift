@@ -386,10 +386,6 @@ struct MeetingsView: View {
     @State private var deleteTarget: MeetingRecord?
     @State private var newFolderTarget: MeetingRecord?
     @State private var newFolderName = ""
-    /// Folds the meetings column away beside an open meeting, remembered between launches.
-    @AppStorage(MeetingsColumnLogic.hiddenKey) private var columnHidden = false
-    /// The column's width as dragged, remembered between launches; 0 is the default width.
-    @AppStorage(MeetingsColumnLogic.widthKey) private var columnStoredWidth = 0.0
     @State private var personFilter: MeetingParticipantDraft?
     @State private var folderEdit: MuesliInlineEdit<Int64>?
     @FocusState private var folderFocus: Int64?
@@ -410,10 +406,6 @@ struct MeetingsView: View {
     @State private var folderSliderFocused = false
     /// The folder sections folded away in this view; every section opens again with a new view.
     @State private var collapsedSections: Set<String> = []
-    /// The width while a drag runs, stored once the drag ends.
-    @State private var columnLiveWidth: CGFloat?
-    @State private var columnQuery = ""
-    @FocusState private var columnQueryFocused: Bool
 
     /// Everything the keyboard, the action panel and the bottom bar read from one render.
     private var scopedMeetings: [MeetingRecord] {
@@ -449,53 +441,19 @@ struct MeetingsView: View {
                     if appState.meetingChatDocumentTarget != nil { controller.returnToMeetingChat() }
                     else { controller.showMeetingsHome(folderID: appState.selectedFolderID) }
                 }
-                GeometryReader { proxy in
-                    let width = proxy.size.width
-                    let allowed = appState.meetingChatDocumentTarget == nil
-                    let groups = columnGroups
-                    let pageWidth = width / MuesliTheme.zoom.factor
-                    let columnWidth = MeetingsColumnLogic.drawnWidth(live: columnLiveWidth, stored: columnStoredWidth,
-                                                                     pageWidth: pageWidth)
-                    HStack(spacing: 0) {
-                        if MeetingsColumnLogic.shows(width: width, hidden: columnHidden, allowed: allowed) {
-                            MeetingsColumn(groups: groups, currentID: meeting.id, placeholder: searchPlaceholder,
-                                           query: $columnQuery, queryFocused: $columnQueryFocused,
-                                           width: columnWidth,
-                                           onOpen: { controller.showMeetingDocument(id: $0) },
-                                           onHide: { toggleColumn(width: width) })
-                            MeetingsColumnResizeHandle(
-                                width: columnWidth,
-                                pageWidth: pageWidth,
-                                onResize: { columnLiveWidth = $0 },
-                                onCommit: { committed in
-                                    columnStoredWidth = MeetingsColumnLogic.storedValue(for: committed)
-                                    columnLiveWidth = nil
-                                },
-                                onReset: {
-                                    columnLiveWidth = nil
-                                    columnStoredWidth = 0
-                                }
-                            )
-                            // Above the page, so the handle's grab area reaches over the page's edge.
-                            .zIndex(1)
-                        }
-                        MeetingDetailView(
-                            meeting: meeting,
-                            controller: controller,
-                            appState: appState,
-                            onBack: onBack,
-                            backLabel: appState.meetingChatDocumentTarget != nil ? (appState.meetingSourceReturnsToTimeTurner ? "Back to Time Turner" : "Back to Chat") : "Back to Meetings",
-                            chrome: chrome,
-                            extraActions: allowed ? columnActions(width: width, current: meeting.id, groups: groups) : [],
-                            headerLeading: MeetingsColumnLogic.showsRevealButton(width: width, hidden: columnHidden, allowed: allowed)
-                                ? AnyView(columnRevealButton(width: width)) : nil
-                        )
-                        .id(meeting.id)
+                MeetingDetailView(
+                    meeting: meeting,
+                    controller: controller,
+                    appState: appState,
+                    onBack: onBack,
+                    backLabel: appState.meetingChatDocumentTarget != nil ? (appState.meetingSourceReturnsToTimeTurner ? "Back to Time Turner" : "Back to Chat") : "Back to Meetings",
+                    chrome: chrome,
+                    onFilterPerson: { person in
+                        personFilter = person
+                        controller.showMeetingsHome()
                     }
-                    .muesliKeyMonitor(isActive: allowed) { command, _ in
-                        handleColumnKey(command, current: meeting.id, width: width, groups: groups)
-                    }
-                }
+                )
+                .id(meeting.id)
             } else {
                 browserView
             }
@@ -504,110 +462,6 @@ struct MeetingsView: View {
         .background(MuesliTheme.backgroundBase)
         .sheet(isPresented: $isGranolaImportPresented) {
             GranolaImportView(controller: controller)
-        }
-    }
-
-    /// The column's rows: the library in the Meetings list's own filter and sort, kept to the
-    /// column's search, grouped by day.
-    private var columnGroups: [MeetingDayGroup] {
-        MeetingsColumnLogic.groups(scopedMeetings, filter: selectedFilter, sort: selectedSort,
-                                   query: columnQuery, now: fixedNow ?? Date())
-    }
-
-    /// Folds the column away or brings it back; a page too narrow to show it keeps the choice.
-    private func toggleColumn(width: CGFloat) {
-        guard let hidden = MeetingsColumnLogic.toggled(hidden: columnHidden, width: width) else { return }
-        // A hidden column's search would still narrow the step keys unseen, so it is cleared.
-        if hidden { columnQuery = ""; columnQueryFocused = false }
-        withAnimation(.easeInOut(duration: 0.18)) { columnHidden = hidden }
-    }
-
-    /// Brings the column back if needed and puts the keyboard in its search field. A page too
-    /// narrow for the column opens the app's search instead, which finds meetings too.
-    private func focusColumnSearch(width: CGFloat) {
-        switch MeetingsColumnLogic.searchTarget(width: width) {
-        case .appSearch:
-            appState.globalSearchPresented = true
-        case .column:
-            if columnHidden { toggleColumn(width: width) }
-            DispatchQueue.main.async { columnQueryFocused = true }
-        }
-    }
-
-    /// The column's rows in the Command-K panel. A page too narrow for the column keeps only the
-    /// search row, so the panel still names what Option-Command-F does there.
-    private func columnActions(width: CGFloat, current: Int64, groups: [MeetingDayGroup]) -> [MuesliAction] {
-        let search = MuesliAction(id: "meetingsColumnSearch", title: MeetingsColumnLogic.searchTitle(width: width),
-                                  symbol: "magnifyingglass", shortcut: MeetingsColumnLogic.searchShortcut,
-                                  perform: { focusColumnSearch(width: width) })
-        guard MeetingsColumnLogic.fits(width: width) else { return [search] }
-        return [
-            MuesliAction(id: "meetingsColumn", title: MeetingsColumnLogic.toggleTitle(hidden: columnHidden),
-                         symbol: MeetingsColumnLogic.toggleSymbol, shortcut: MeetingsColumnLogic.toggleShortcut,
-                         perform: { toggleColumn(width: width) }),
-            search,
-            MuesliAction(id: "meetingsColumnPrevious", title: "Previous meeting", symbol: "chevron.up",
-                         shortcut: MeetingsColumnLogic.previousShortcut,
-                         perform: { _ = handleColumnKey(.shortcut(MeetingsColumnLogic.previousShortcut), current: current, width: width, groups: groups) }),
-            MuesliAction(id: "meetingsColumnNext", title: "Next meeting", symbol: "chevron.down",
-                         shortcut: MeetingsColumnLogic.nextShortcut,
-                         perform: { _ = handleColumnKey(.shortcut(MeetingsColumnLogic.nextShortcut), current: current, width: width, groups: groups) }),
-        ]
-    }
-
-    /// The quiet button at the start of the header that brings a hidden column back.
-    private func columnRevealButton(width: CGFloat) -> some View {
-        Button { toggleColumn(width: width) } label: {
-            MuesliStoredIcon(symbol: MeetingsColumnLogic.toggleSymbol, size: MuesliTheme.glyphSmall)
-                .frame(width: rem(24), height: rem(24))
-        }
-        .buttonStyle(.muesli(.quiet))
-        .help("Show the meetings list (\(MeetingsColumnLogic.toggleShortcut.label))")
-        .accessibilityLabel("Show the meetings list")
-    }
-
-    /// Option-Command-Up and Down open the meeting before or after the open one in the order the
-    /// column draws; Option-Command-L folds the column. In the column's search field the plain
-    /// arrows step the same way and Return opens the first match.
-    private func handleColumnKey(_ command: MuesliListCommand, current: Int64, width: CGFloat,
-                                 groups: [MeetingDayGroup]) -> Bool {
-        if MuesliContextMenuCoordinator.isAnyOpen { return false }
-        let order = MeetingsColumnLogic.order(groups)
-        func step(_ offset: Int) -> Bool {
-            if let id = MeetingsColumnLogic.neighbour(of: current, in: order, step: offset), id != current {
-                controller.showMeetingDocument(id: id)
-            }
-            return true
-        }
-        switch command {
-        case .moveUp, .moveDown:
-            guard columnQueryFocused else { return false }
-            return step(command == .moveUp ? -1 : 1)
-        case .activate:
-            guard columnQueryFocused, let first = order.first else { return false }
-            if first != current { controller.showMeetingDocument(id: first) }
-            return true
-        case .escape:
-            guard columnQueryFocused else { return false }
-            switch MeetingsColumnLogic.escapeStep(query: columnQuery) {
-            case .clearQuery: columnQuery = ""
-            case .leaveField: columnQueryFocused = false
-            }
-            return true
-        case .itemMenu:
-            return false
-        case .shortcut(let shortcut):
-            switch shortcut {
-            case MeetingsColumnLogic.toggleShortcut:
-                toggleColumn(width: width)
-                return true
-            case MeetingsColumnLogic.searchShortcut:
-                focusColumnSearch(width: width)
-                return true
-            case MeetingsColumnLogic.previousShortcut: return step(-1)
-            case MeetingsColumnLogic.nextShortcut: return step(1)
-            default: return false
-            }
         }
     }
 

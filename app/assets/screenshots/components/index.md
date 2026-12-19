@@ -11,10 +11,10 @@ version: 1.2.0.0
 
 # Component reference
 
-Head: 6f58998a1c8381110079af303ea3294d8147c53b
+Head: eb68c87b674add98f5ecfe07d4c58f99200ffe70
 tree: the working tree at that commit, drawn in the test host with the fixture harness
 app: Skilled Transcriber 0.1.1.0 (the fork), drawn at 100 percent zoom, 1x pixels
-pictures: 85 component galleries, grouped by tier and stored under `dark/`
+pictures: 91 component galleries, grouped by tier and stored under `dark/`
 font: Inter, bundled with the app; Phosphor icons for glyphs
 
 Each picture is one dedicated gallery of a shared component: every variant, size and state the component takes, including the forced hover, pressed, focused, disabled and selected looks read through `MuesliForcedInteractionState`. Shared sheets that remain from earlier sets stay listed under Extra galleries.
@@ -72,6 +72,11 @@ The component manifest in `app/design-system/components.json` names each compone
 | 45 | player-controls | Player controls | `app/design-system/components/player-controls/README.md` | `app/muesli-native/sources/muesli-native-app/design-system/organisms/muesli-player-controls.swift` | [dark](./dark/player-controls.png) |
 | 46 | list-screen | List screen | `app/design-system/components/list-screen/README.md` | `app/muesli-native/sources/muesli-native-app/design-system/organisms/muesli-list-screen.swift` | [dark](./dark/list-screen.png) |
 | 47 | search-highlight | Search highlight | `app/design-system/components/search-highlight/README.md` | `app/muesli-native/sources/muesli-native-app/design-system/molecules/muesli-search-highlight.swift` | [dark](./dark/search-highlight.png) |
+| 48 | time-link | Time link | `app/design-system/components/time-link/README.md` | `app/muesli-native/sources/muesli-native-app/design-system/atoms/muesli-time-link.swift` | [dark](./dark/time-link.png) |
+| 49 | decision-row | Decision row | `app/design-system/components/decision-row/README.md` | `app/muesli-native/sources/muesli-native-app/design-system/molecules/muesli-decision-row.swift` | [dark](./dark/decision-row.png) |
+| 50 | action-item-row | Action item row | `app/design-system/components/action-item-row/README.md` | `app/muesli-native/sources/muesli-native-app/design-system/molecules/muesli-action-item-row.swift` | [dark](./dark/action-item-row.png) |
+| 51 | transcript-turn | Transcript turn | `app/design-system/components/transcript-turn/README.md` | `app/muesli-native/sources/muesli-native-app/design-system/molecules/muesli-transcript-turn.swift` | [dark](./dark/transcript-turn.png) |
+| 52 | recording-bar | Recording bar | `app/design-system/components/recording-bar/README.md` | `app/muesli-native/sources/muesli-native-app/design-system/molecules/muesli-recording-bar.swift` | [dark](./dark/recording-bar.png) |
 
 ## Tier 2
 
@@ -90,6 +95,7 @@ The component manifest in `app/design-system/components.json` names each compone
 | 11 | calendar | Calendar | `app/design-system/components/calendar/README.md` | `app/muesli-native/sources/muesli-native-app/design-system/organisms/muesli-date-field.swift` | [dark](./dark/calendar.png) |
 | 12 | sidebar | Sidebar | `app/design-system/components/sidebar/README.md` | `app/muesli-native/sources/muesli-native-app/design-system/organisms/sidebar-view.swift` | [dark](./dark/sidebar.png) |
 | 13 | sidebar-overlay | Sidebar overlay | `app/design-system/components/sidebar-overlay/README.md` | `app/muesli-native/sources/muesli-native-app/design-system/organisms/dashboard-sidebar-overlay.swift` | [dark](./dark/sidebar-overlay.png) |
+| 14 | context-rail | Context rail | `app/design-system/components/context-rail/README.md` | `app/muesli-native/sources/muesli-native-app/design-system/organisms/muesli-context-rail.swift` | [dark](./dark/context-rail.png) |
 
 ## Extra galleries
 
