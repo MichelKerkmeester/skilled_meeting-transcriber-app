@@ -246,7 +246,7 @@
     ],
     "causal_summary": "The floating surfaces are the app's least consistent layer",
     "created_at": "2026-12-19T08:30:00Z",
-    "last_save_at": "2026-12-19T07:15:08.550Z",
+    "last_save_at": "2026-12-19T07:29:59.131Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -255,10 +255,10 @@
       "tasks.md",
       "acceptance-criteria.md"
     ],
-    "source_fingerprint": "sha256:949e091667d8c66d0199bd56f2003268c59fde8ba4a3504cd7228a5b7a1f178f",
+    "source_fingerprint": "sha256:22e472485eb00bb720c4a52eec2a237212534e61729c5d84ab9bf82a891555cc",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "8c09cd6df7ce236f1661a6763596d6b3d516806f5de95e0a2f12a715aa321fec",
+      "spec.md": "7ebb33eaefe0503a33327ed5a8e539a53d680f44382ad7422bff8730de8c355e",
       "plan.md": "06c6fadb95439feeef050a539f508d0bb7a5addf711d2f183d9ff989f79d29d6",
       "tasks.md": "0ed64f809354b97c2d860ef768a1dd226c966bfe24242f31e8be04337c10b381"
     },

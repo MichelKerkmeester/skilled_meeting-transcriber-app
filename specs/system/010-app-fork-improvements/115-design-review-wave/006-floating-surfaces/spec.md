@@ -231,7 +231,7 @@ These rules apply to child 006 as copied from the parent 115 spec and the operat
 
 ### Build order and dependencies
 
-Child 011 lands first with the shared design-system foundation and `DESIGN.md`, then 001 to 010 in number order. Child 006 builds after 011, 001, 002, 003, 004 and 005. It consumes the shared tokens and component conventions they land and does not duplicate them. If a shared token or component owned by 011 or an earlier child is missing, 006 records the gap as a requirement for the owning child or a default, never as a private raw value.
+011 first, landed as a tested foundation commit, then 001 to 010 built in parallel from that commit, with one integrator for shared files (controllers, render routing, manifest, exports, indexes). Child 011 lands with the shared design-system foundation and `DESIGN.md`. Child 006 builds in parallel from that foundation commit, consumes the shared tokens and component conventions landed there and in merged lane deltas, and does not duplicate them. If a shared token or component owned by 011 or an earlier child is missing, 006 records the gap as a requirement for the owning child or a default, never as a private raw value.
 <!-- /ANCHOR:cross-cutting -->
 
 ---
