@@ -210,7 +210,7 @@
     ],
     "causal_summary": "The separate chat window still draws the earlier screens",
     "created_at": "2026-12-19T07:05:56Z",
-    "last_save_at": "2026-12-19T07:17:37.185Z",
+    "last_save_at": "2026-12-19T07:30:06.790Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -219,10 +219,10 @@
       "tasks.md",
       "acceptance-criteria.md"
     ],
-    "source_fingerprint": "sha256:f42a7368c116f348d4d747df5cd2d3db50ec167fbf2720a7f4d0ed7ee9d81c99",
+    "source_fingerprint": "sha256:d0d3fd0d117513a6642864ba2416d45280c7d1dcfd76775c9c643f42d45c7b87",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "5005d05786eae0c1d3d0237c79196afa3036f66cec360efd9eaf5115ee62f10f",
+      "spec.md": "e16edc2b86c121a01d21d0eb528fcaa1710e9b9502502ab51291a9704ff80b49",
       "plan.md": "1a34f9d01178508231c182af7fec39a17684a248f422fecc334d6b169617e050",
       "tasks.md": "1df36a3c655210caae98aa92474de135a0882b392d60f69a1fe365c1491b6dfe"
     },

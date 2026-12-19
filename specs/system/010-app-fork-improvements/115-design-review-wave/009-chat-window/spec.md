@@ -31,10 +31,10 @@ contextType: "implementation"
 | **Parent Spec** | `../spec.md` |
 | **Parent Packet** | system/010-app-fork-improvements |
 | **Phase** | 009 of 011 |
-| **Predecessor** | `../008-meetings-area/spec.md` by build order, with `011-component-library-and-search-highlight` first |
+| **Predecessor** | `../008-meetings-area/spec.md` by number, with `011-component-library-and-search-highlight` as the foundation commit |
 | **Successor** | `../010-settings-shortcuts-models/spec.md` |
 | **Design** | `builds/audit-chat` with six approved boards, `DESIGN-NOTES.md` and 30 findings (6 High, 15 Medium, 9 Low) |
-| **Build Order** | 011 lands the shared components, the search highlight, the match count style and the chart and other tokens first, then 001 to 010 in number order. 009 starts after 008 and reads the landed 011 contract |
+| **Build Order** | 011 first, landed as a tested foundation commit, then 001 to 010 built in parallel from that commit, with one integrator for shared files (controllers, render routing, manifest, exports, indexes). 011 lands the shared components, the search highlight, the match count style and the chart and other tokens first. 009 forks from that commit and reads the landed 011 contract |
 <!-- /ANCHOR:metadata -->
 
 ---
@@ -293,7 +293,7 @@ The six approved boards in `builds/audit-chat/project/` and their images in `bui
 Defaults taken in this non-interactive planning run, pending the operator:
 
 1. The exact Swift type and token names for the shared search highlight and match count come from 011 when it lands. 009 records them in `scratch/011-names.txt` and uses those names everywhere. If 011 differs from any example wording in this packet, 011's landed names win.
-2. Build order is 011 first, then 001 to 010. 009 starts after 008 and reads the landed diffs of 011 and 008 for every shared file it touches.
+2. 011 first, landed as a tested foundation commit, then 001 to 010 built in parallel from that commit, with one integrator for shared files (controllers, render routing, manifest, exports, indexes). 009 forks from that commit and reads the landed 011 contract and the integrator's merged 008 and 009 shared-file deltas for every shared file it touches.
 3. 009 owns the shared chat view answer tint wherever the chat answer is drawn, including the floating Ask panel. 008 owns only the floating panel shell from audit-browse.
 4. The boards are the copy source for the fresh draft and the settings panels: "What would you like to know?", "Use @ to add a meeting or / to choose a skill.", "This chat", "Use for new chats", "Can search all meetings", "This chat can search your entire meeting library, including unattached meetings.", "Keep /sum", "Insert skill", "Review before sending", "Link your entire meeting library" and "Opens a shell in the agent folder. You choose which agent to run.". The history header "Recent" is dropped to match the Draft board.
 5. Docking rule: the inspector docks when the window has room for the 268 pt history, at least a 420 pt conversation column and the 300 pt inspector (the approved Docked board at 1040 pt is the reference). Below that width it overlays, and at the default 720 pt width the overlay hides history temporarily so the conversation gets 420 pt. Dismissal restores the previous state.
