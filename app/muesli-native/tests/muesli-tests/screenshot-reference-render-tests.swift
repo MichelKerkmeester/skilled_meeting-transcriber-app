@@ -2007,30 +2007,53 @@ enum NotchCatalog {
                 .frame(width: NotchInstructionLogic.reviewPanelWidth, height: NotchInstructionLogic.reviewPanelHeight))
             },
             surface("51-recording-indicator-styles", "Recording indicator style picker at 560 by 638: the Recording indicator title, shared Style, At rest and Recording headers and three full-width radio rows with dark preview fields and Classic selected", width: 560) {
-                AnyView(RecordingIndicatorStylePicker(selection: .classic, onSelect: { _ in }))
+                AnyView(RecordingIndicatorStylePicker(selection: .classic, onSelect: { _ in })
+                    .frame(width: 528, height: 606, alignment: .topLeading))
             },
-            surface("52-quill-answer", "Quill answer panel at 460 by 242: the question, the two-line content-fitted answer, Copy with inline Copied feedback on the left and the labelled New conversation control apart from the bordered Follow up capsule", width: 460) {
+            .init(name: "52-quill-answer",
+                  state: "Quill answer panel at 460 by 242: the question, the two-line content-fitted answer, Copy with inline Copied feedback on the left and the labelled New conversation control apart from the bordered Follow up capsule",
+                  size: NSSize(width: 460, height: 242),
+                  view: { _ in
                 let answer = "The beta ships on Friday to the design partners, and the old export path stays until the migration finishes."
                 let question = "What did we decide about the beta?"
                 let natural = QuillAssistantLayout.contentHeight(answer: answer, question: question, width: 460)
                 let panelHeight = QuillAssistantLayout.height(contentHeight: natural)
-                return AnyView(QuillAssistantView(
-                    answer: answer,
-                    question: question,
-                    contentHeight: max(1, panelHeight - QuillAssistantLayout.chromeHeight),
-                    onFollowUp: {},
-                    onDismiss: {}
-                ))
-            },
+                return AnyView(
+                    ZStack(alignment: .top) {
+                        MuesliTheme.backgroundDeep
+                        QuillAssistantView(
+                            answer: answer,
+                            question: question,
+                            contentHeight: max(1, panelHeight - QuillAssistantLayout.chromeHeight),
+                            onFollowUp: {},
+                            onDismiss: {}
+                        )
+                        .frame(width: 460)
+                    }
+                    .frame(width: 460, height: 242)
+                    .environment(\.muesliZoomExempt, true)
+                )
+            }),
             surface("53-feedback-pill-recording", "Feedback capture pill, recording: the labelled Discard control with its consequence, the red dot, the quiet waveform, the elapsed time and Finish") {
                 AnyView(FeedbackCapturePillView(state: .recording(seconds: 42, deadMicrophone: false)))
             },
             surface("54-feedback-pill-ready", "Feedback capture pill, ready to copy: Ready beside the enabled Copy main action and Open next, with spacing between status and actions") {
                 AnyView(FeedbackCapturePillView(state: .readyToCopy(partial: nil), copy: {}))
             },
-            surface("55-feedback-pill-failed", "Feedback capture pill, failed at 420 by 67: the amber warning glyph, Vidshot saved without transcript over Transcription model isn't loaded. and the trailing Open Vidshot primary pill") {
-                AnyView(FeedbackCapturePillView(state: .failed(stage: "Transcription", message: "The model is not loaded.", retainedMedia: true)))
-            },
+            .init(name: "55-feedback-pill-failed",
+                  state: "Feedback capture pill, failed at 420 by 67: the amber warning glyph, Vidshot saved without transcript over Transcription model isn't loaded. and the trailing Open Vidshot primary pill",
+                  size: NSSize(width: 420, height: 67),
+                  view: { _ in
+                AnyView(
+                    ZStack {
+                        MuesliTheme.backgroundBase
+                        FeedbackCapturePillView(state: .failed(stage: "Transcription", message: "The model is not loaded.", retainedMedia: true))
+                            .frame(width: 404, height: 67)
+                    }
+                    .frame(width: 420, height: 67)
+                    .environment(\.muesliZoomExempt, true)
+                )
+            }),
         ]
     }
 }
