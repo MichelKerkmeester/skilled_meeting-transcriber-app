@@ -325,7 +325,6 @@ struct ShortcutsView: View {
             note: assignment.flatMap { displayedRecording == $0 ? nil : state.conflicts[$0] },
             detail: detail,
             rowAccessory: accessory,
-            reviewAccess: rowState.offersRecovery ? assignment.flatMap { permissionRequest(for: $0, definitions: state.definitions) } : nil,
             onSelect: { list.selection = entry.id },
             onActivate: {
                 list.selection = entry.id
@@ -567,6 +566,8 @@ struct ShortcutsView: View {
 
     private func actionBar(_ state: TableState) -> some View {
         let recording = displayedRecording
+        let selectedIsConflict = state.entry?.id == state.conflictSummary.firstRowID
+        let replacementTitle = selectedIsConflict ? state.conflictSummary.replacementTitle : nil
         return MuesliActionBar(
             title: "Shortcuts",
             detail: recording != nil ? "Recording: press the new keys" : "\(state.order.count) shortcuts",
@@ -575,7 +576,7 @@ struct ShortcutsView: View {
             secondaryLabel: recording != nil && !recorder.requiresCombination ? "Clear" : nil,
             secondaryShortcut: recording != nil && !recorder.requiresCombination ? MuesliShortcut(key: .delete) : nil,
             onSecondary: { if let recording { clearShortcut(recording) } },
-            primaryLabel: recording == nil && state.entry?.assignment != nil ? "Record shortcut" : nil,
+            primaryLabel: recording == nil && state.entry?.assignment != nil ? (replacementTitle ?? "Record shortcut") : nil,
             onPrimary: { if let entry = state.entry { runPrimary(entry) } },
             onActions: {
                 stopRecording()

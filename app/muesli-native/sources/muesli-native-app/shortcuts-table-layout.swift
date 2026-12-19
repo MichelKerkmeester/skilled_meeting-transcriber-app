@@ -605,7 +605,10 @@ enum ShortcutsTableMetrics {
     /// The trailing availability column: the availability word, the Review access recovery and
     /// the global row's enablement switch sit here, clear of the variable-width key caps.
     static let availabilityWidth: CGFloat = 190
-    static let fractions: (action: CGFloat, shortcut: CGFloat, scope: CGFloat) = (1.3, 1.5, 0.5)
+    /// The board's column split: a narrow key column, a short scope column, a fixed
+    /// availability column and the action name taking the remaining width.
+    static let shortcutFraction: CGFloat = 0.12
+    static let scopeFraction: CGFloat = 0.15
 
     struct Columns: Equatable {
         let shortcut: CGFloat
@@ -615,8 +618,7 @@ enum ShortcutsTableMetrics {
     /// The key and scope column widths of a table `tableWidth` wide; the action name takes the rest.
     static func columns(tableWidth: CGFloat) -> Columns {
         let inner = max(tableWidth - 2 * rem(horizontalInset) - 2 * rem(columnGap), 0)
-        let total = fractions.action + fractions.shortcut + fractions.scope
-        return Columns(shortcut: (inner * fractions.shortcut / total).rounded(),
-                       scope: (inner * fractions.scope / total).rounded())
+        return Columns(shortcut: (inner * shortcutFraction).rounded(),
+                       scope: (inner * scopeFraction).rounded())
     }
 }

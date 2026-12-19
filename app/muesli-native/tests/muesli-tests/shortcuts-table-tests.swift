@@ -55,12 +55,14 @@ struct ShortcutsTableTests {
         #expect(HotkeyConfig.quilDefault.listShortcut == nil)
     }
 
-    @Test("The columns split the row 1.3 : 1.5 : 0.5 between action, shortcut and scope")
+    @Test("The shortcut and scope columns stay narrow so the action name and availability read whole")
     func columns() {
         let columns = ShortcutsTableMetrics.columns(tableWidth: 1_029)
         let inner = 1_029 - 2 * rem(ShortcutsTableMetrics.horizontalInset) - 2 * rem(ShortcutsTableMetrics.columnGap)
-        #expect(abs(columns.shortcut - inner * 1.5 / 3.3) <= 0.5)
-        #expect(abs(columns.scope - inner * 0.5 / 3.3) <= 0.5)
+        #expect(abs(columns.shortcut - (inner * ShortcutsTableMetrics.shortcutFraction).rounded()) <= 0.5)
+        #expect(abs(columns.scope - (inner * ShortcutsTableMetrics.scopeFraction).rounded()) <= 0.5)
+        #expect(columns.shortcut <= rem(130))
+        #expect(columns.scope <= rem(160))
         #expect(ShortcutsTableMetrics.columns(tableWidth: 0) == .init(shortcut: 0, scope: 0))
     }
 
