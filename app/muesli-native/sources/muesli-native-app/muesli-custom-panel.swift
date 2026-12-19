@@ -19,21 +19,21 @@ struct MuesliFloatingPanelSurface<Content: View>: View {
     var body: some View {
         content()
             .frame(width: width.map { rem($0) })
-            .background(MuesliTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: rem(12)))
+            .background(MuesliTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: MuesliCustomPanelMetrics.panelCorner))
             .overlay {
-                RoundedRectangle(cornerRadius: rem(12))
+                RoundedRectangle(cornerRadius: MuesliCustomPanelMetrics.panelCorner)
                     .strokeBorder(MuesliTheme.listBorder, lineWidth: 1)
                     .allowsHitTesting(false)
             }
             .overlay(alignment: .top) {
                 Rectangle()
-                    .fill(Color.white.opacity(MuesliListMetrics.topHighlightOpacity))
+                    .fill(MuesliTheme.textPrimary.opacity(MuesliListMetrics.topHighlightOpacity))
                     .frame(height: 1)
-                    .padding(.top, 1)
-                    .padding(.horizontal, rem(12))
+                    .padding(.top, MuesliCustomPanelMetrics.topHighlightOffset)
+                    .padding(.horizontal, MuesliTheme.spacing12)
                     .allowsHitTesting(false)
             }
-            .clipShape(RoundedRectangle(cornerRadius: rem(12)))
+            .clipShape(RoundedRectangle(cornerRadius: MuesliCustomPanelMetrics.panelCorner))
             .shadow(color: .black.opacity(0.8), radius: rem(25), y: rem(18))
     }
 }
@@ -159,4 +159,13 @@ final class MuesliCustomPanelHost {
         if shouldRestore { restoreParent?.makeKey() }
         callback?()
     }
+}
+
+// MARK: - MUESLI CUSTOM PANEL METRICS
+/// Local metrics for the floating Menu panel surface. The theme applies the window zoom when it
+/// reads a zoomed length; the top highlight offset stays at actual size.
+private enum MuesliCustomPanelMetrics {
+    static let topHighlightOffset: CGFloat = 1
+
+    static var panelCorner: CGFloat { rem(12) }
 }
