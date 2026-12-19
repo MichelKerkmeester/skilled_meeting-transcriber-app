@@ -24,7 +24,7 @@ struct NewMeetingContactView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: MuesliTheme.spacing16) {
-            VStack(alignment: .leading, spacing: rem(4)) {
+            VStack(alignment: .leading, spacing: MuesliTheme.spacing4) {
                 Text("Create New Contact")
                     .font(MuesliTheme.title2())
                 Text("Save this person to Apple Contacts and add them to the meeting.")
@@ -58,7 +58,7 @@ struct NewMeetingContactView: View {
                     save()
                 } label: {
                     Text("Save Contact")
-                        .font(MuesliTheme.font(size: 12, weight: .semibold))
+                        .font(MuesliTheme.captionSemibold())
                         .padding(.horizontal, MuesliTheme.spacing12)
                         .frame(minHeight: rem(28))
                 }
