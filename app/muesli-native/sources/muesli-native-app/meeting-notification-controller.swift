@@ -865,7 +865,7 @@ enum MeetingNotificationCardBuilder {
         cardView.layer?.masksToBounds = true
         cardView.layer?.backgroundColor = MuesliTheme.nsHex(MuesliTheme.backgroundRaisedHex).withAlphaComponent(0.97).cgColor
         cardView.layer?.borderWidth = 1
-        cardView.layer?.borderColor = MuesliTheme.appKitWhiteNSColor.withAlphaComponent(CGFloat(MuesliTheme.opacitySubtle)).cgColor
+        cardView.layer?.borderColor = MuesliTheme.appKitWhite.withAlphaComponent(CGFloat(MuesliTheme.opacitySubtle)).cgColor
         contentView.addSubview(cardView)
 
         let fraction = min(max(spec.progressFraction, 0), 1)
@@ -908,7 +908,7 @@ enum MeetingNotificationCardBuilder {
 
         let subtitleLabel = NSTextField(labelWithString: spec.subtitle)
         subtitleLabel.font = subtitleFont
-        subtitleLabel.textColor = MuesliTheme.appKitWhiteNSColor.withAlphaComponent(0.55)
+        subtitleLabel.textColor = MuesliTheme.appKitWhite.withAlphaComponent(0.55)
         subtitleLabel.frame = NSRect(x: textX, y: subtitleY, width: 144, height: 16)
         cardView.addSubview(subtitleLabel)
 
@@ -993,7 +993,7 @@ enum MeetingNotificationCardBuilder {
             secondaryButton.layer?.backgroundColor = MuesliTheme.nsHex(MuesliTheme.surfacePrimaryHex).cgColor
             secondaryButton.layer?.cornerRadius = MuesliTheme.cornerMedium
             secondaryButton.layer?.borderWidth = 1
-            secondaryButton.layer?.borderColor = MuesliTheme.appKitWhiteNSColor.withAlphaComponent(MuesliTheme.surfaceBorderAlpha).cgColor
+            secondaryButton.layer?.borderColor = MuesliTheme.appKitWhite.withAlphaComponent(MuesliTheme.surfaceBorderAlpha).cgColor
             secondaryButton.isBordered = false
             MeetingNotificationController.applyTitleColor(MuesliTheme.nsHex(MuesliTheme.textPrimaryHex), to: secondaryButton)
             cardView.addSubview(secondaryButton)

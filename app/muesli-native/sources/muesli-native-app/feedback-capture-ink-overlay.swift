@@ -70,7 +70,7 @@ private final class FeedbackCaptureInkOverlayView: NSView {
         guard let context = NSGraphicsContext.current?.cgContext else { return }
         context.saveGState(); defer { context.restoreGState() }
         if showsBoundary, targetRect.width > 2, targetRect.height > 2 {
-            context.setStrokeColor(MuesliTheme.appKitBlackNSColor.withAlphaComponent(0.75).cgColor)
+            context.setStrokeColor(MuesliTheme.appKitBlack.withAlphaComponent(0.75).cgColor)
             context.setLineWidth(3)
             context.stroke(targetRect.insetBy(dx: 1.5, dy: 1.5))
             context.setStrokeColor(MuesliTheme.nsHex(MuesliTheme.recordingHex).cgColor)

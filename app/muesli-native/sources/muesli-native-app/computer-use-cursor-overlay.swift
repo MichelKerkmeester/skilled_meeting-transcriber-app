@@ -96,7 +96,7 @@ private final class ComputerUseCursorOverlayView: NSView {
         MuesliTheme.nsHex(MuesliTheme.infoHex).setStroke()
         ring.stroke()
 
-        MuesliTheme.appKitWhiteNSColor.setFill()
+        MuesliTheme.appKitWhite.setFill()
         NSBezierPath(ovalIn: bounds.insetBy(dx: 9, dy: 9)).fill()
     }
 }

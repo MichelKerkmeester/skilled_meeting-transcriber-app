@@ -525,14 +525,14 @@ extension MuesliTheme {
 
     /// AppKit's generic gray white for layer borders, tints and text that were drawn with
     /// `NSColor.white`, so the color space and rendered bytes stay exact.
-    static var appKitWhiteNSColor: NSColor { .white }
+    static var appKitWhite: NSColor { .white }
     /// AppKit's generic gray black for layer fills, strokes and text that were drawn with
     /// `NSColor.black`, so the color space and rendered bytes stay exact.
-    static var appKitBlackNSColor: NSColor { .black }
+    static var appKitBlack: NSColor { .black }
 
     /// The dictionary suggestion countdown bar in the original AppKit RGB floats, so its
     /// rendered blue keeps the exact value the countdown state drew.
-    static var suggestionProgressNSColor: NSColor {
+    static var suggestionProgressBar: NSColor {
         NSColor(red: 0.24, green: 0.56, blue: 1.0, alpha: 1.0)
     }
 

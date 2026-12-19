@@ -133,7 +133,7 @@ final class StatusBarController: NSObject {
         captureDot.layer?.backgroundColor = MuesliTheme.nsHex(MuesliTheme.successTextHex).cgColor
         captureDot.layer?.cornerRadius = 4
         captureDot.layer?.borderWidth = 1
-        captureDot.layer?.borderColor = MuesliTheme.appKitBlackNSColor.withAlphaComponent(0.65).cgColor
+        captureDot.layer?.borderColor = MuesliTheme.appKitBlack.withAlphaComponent(0.65).cgColor
         captureDot.translatesAutoresizingMaskIntoConstraints = false
         captureDot.isHidden = true
         button.addSubview(captureDot)
