@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary: Phase 011 component library and search highlight"
-description: "The component-library foundation landed at commit 8b235528: the shared MuesliSearchHighlight component and logic with explicit range and attributed content input, the searchHighlight theme role, the one MuesliMatchCount style, chart, warning and focus ring tokens, DESIGN.md with the app pointer, one component folder per component with relative symlinks and dedicated galleries, extended catalog tests, the four board ledger rows and the docs, renders and verification records."
+description: "The component-library foundation landed at commit 8b235528 with 340 files changed against f23078e0: the shared MuesliSearchHighlight component and logic with explicit range and attributed content input, the searchHighlight theme role, the one MuesliMatchCount style, chart, warning and focus ring tokens, DESIGN.md with the app pointer, one component folder per component with relative symlinks and dedicated galleries, extended catalog tests, the four board ledger rows at e66a8b65 and the docs, renders and verification records."
 trigger_phrases:
   - "component library and search highlight implementation summary"
   - "phase 011 implementation summary"
@@ -9,10 +9,10 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/115-design-review-wave/011-component-library-and-search-highlight"
-    last_updated_at: "2026-12-19T11:25:00Z"
+    last_updated_at: "2026-12-19T11:15:00Z"
     last_updated_by: "design-011"
-    recent_action: "Landed the foundation commit, build, two gates, renders, board ledger rows and packet records"
-    next_safe_action: "Land the foundation commit and hand the names in scratch/handoff-011.md to children 001 to 012"
+    recent_action: "Clarified the foundation commit provenance and task evidence in the packet records"
+    next_safe_action: "Hand the names in scratch/handoff-011.md to children 001 to 012"
     blockers: []
     key_files:
       - "scratch/build.log"
@@ -43,7 +43,7 @@ _memory:
 <!-- ANCHOR:metadata -->
 ## Status
 
-Done: closed on 2026-12-19 in the design lane at commit 8b2355280938b12866e7895fb9b0b1e15bbcfb0c with the wave parent test floor met. Manual checks in the running app and VoiceOver checks are deferred to the operator. The shared foundation, four boards and component library are built and proven. The partial board card layouts and remaining Medium and Low audit gaps are named in the Recorded gaps section and in `scratch/findings-coverage.md`.
+Done: closed on 2026-12-19 in the design lane at commit 8b2355280938b12866e7895fb9b0b1e15bbcfb0c with the wave parent test floor met. Commit 8b235528 changes 340 files against f23078e0 and carries the whole foundation. Manual checks in the running app and VoiceOver checks are deferred to the operator. The shared foundation, four boards and component library are built and proven. The partial board card layouts and remaining Medium and Low audit gaps are named in the Recorded gaps section and in `scratch/findings-coverage.md`.
 
 <!-- /ANCHOR:metadata -->
 
@@ -56,8 +56,8 @@ Done: closed on 2026-12-19 in the design lane at commit 8b2355280938b12866e7895f
 
 - `app/muesli-native/sources/muesli-native-app/design-system/molecules/muesli-search-highlight.swift:43` defines `MuesliSearchHighlightLogic` with `terms(in:)`, `ranges(in:terms:)`, `ranges(in:explicit:)`, `attributed(_:terms:font:background:)`, `attributed(_:ranges:font:background:)`, `highlighted(_:terms:background:)`, `highlighted(_:explicitRanges:background:)`, `matchRanges(in:terms:)` and `occurrenceCount(in:terms:)`. `MuesliSearchHighlight` at line 215 is the SwiftUI view. The one treatment is `textPrimary` medium weight on `MuesliTheme.searchHighlight`.
 - `app/muesli-native/sources/muesli-native-app/design-system/tokens/muesli-theme.swift:307` replaces the old search match pair with `searchHighlightOpacity` and `searchHighlight` at line 308. The exported token file `app/design-system/tokens/tokens.json` carries `searchHighlight` and no old search match keys.
-- `app/muesli-native/sources/muesli-native-app/design-system/molecules/muesli-search-bar.swift:47` keeps `MuesliMatchCount` as the single count formatter with `1 match` and `N matches`. `app/muesli-native/sources/muesli-native-app/activity-list-layout.swift:99` uses `MuesliMatchCount.accessory`.
-- `app/muesli-native/sources/muesli-native-app/design-system/molecules/muesli-list-row.swift:95` adds title highlights, keeps subtitle highlights and adds an optional excerpt line and excerpt highlights, each built through `MuesliSearchHighlightLogic.attributed` at lines 183, 190 and 196. `app/muesli-native/sources/muesli-native-app/design-system/atoms/muesli-field-style.swift:93` and `app/muesli-native/sources/muesli-native-app/design-system/organisms/muesli-editable-table.swift:77` keep and document the `restingText` hook for shared highlight output.
+- `app/muesli-native/sources/muesli-native-app/design-system/molecules/muesli-search-bar.swift:47` keeps `MuesliMatchCount` as the single count formatter with `1 match` and `N matches`. The file is unchanged from f23078e0 (blob `c299eb88`) and already carried `MuesliMatchCount` at the lane start. `app/muesli-native/sources/muesli-native-app/activity-list-layout.swift:99` uses `MuesliMatchCount.accessory`.
+- `app/muesli-native/sources/muesli-native-app/design-system/molecules/muesli-list-row.swift:95` adds title highlights, keeps subtitle highlights and adds an optional excerpt line and excerpt highlights, each built through `MuesliSearchHighlightLogic.attributed` at lines 184, 191 and 196. `app/muesli-native/sources/muesli-native-app/design-system/atoms/muesli-field-style.swift:93` and `app/muesli-native/sources/muesli-native-app/design-system/organisms/muesli-editable-table.swift:77` keep and document the `restingText` hook for shared highlight output. The root pointer `app/muesli-native/sources/muesli-native-app/muesli-inline-table.swift` is a header-only pointer to the moved table.
 - `app/muesli-native/tests/muesli-tests/muesli-search-highlight-tests.swift:13` declares `@Suite("Muesli search highlight")` with `struct MuesliSearchHighlightTests` at line 14. It pins foreground, medium weight, background role, case and diacritic matching, joiner variants, merged ranges, explicit ranges, attributed content with links and styles, grapheme and emoji boundaries, truncated FTS snippets, no match, clearing, route parity and singular and plural count wording. `scripts/fork.sh:284` registers the suite and the old `search-excerpt-highlight-tests.swift` is deleted.
 
 ### Tokens and DESIGN.md
@@ -93,6 +93,22 @@ Done: closed on 2026-12-19 in the design lane at commit 8b2355280938b12866e7895f
 
 <!-- ANCHOR:verification -->
 ## Verification evidence
+
+### Commit provenance
+
+The branch `bd-011` starts at `f23078e00f3379e24d65f1440ee0b766f40ff75d`. Commit `8b2355280938b12866e7895fb9b0b1e15bbcfb0c` adds the whole foundation. `git diff --shortstat f23078e0..8b235528` prints `340 files changed, 3986 insertions(+), 1390 deletions(-)`. The 340 paths include 38 Swift sources outside `app/design-system/components`, 60 component folder Swift symlinks, 18 test files under `app/muesli-native/tests`, `scripts/fork.sh`, `app/design-system/components.json`, 37 renders and the docs. `git diff --name-only 8b235528..e66a8b65` lists only the six records files and `git diff --shortstat 8b235528..e66a8b65` prints `6 files changed, 17 insertions(+), 17 deletions(-)`. The round 1 review commit changes packet records only.
+
+`git diff --numstat f23078e0..8b235528` and `git ls-tree` show the named foundation files:
+
+| Path | Blob at f23078e0 | Blob at 8b235528 | Delta |
+|------|------------------|------------------|-------|
+| `app/muesli-native/sources/muesli-native-app/design-system/tokens/muesli-theme.swift` | `113ff495` | `42c38811` | 32 additions, 3 deletions |
+| `app/muesli-native/sources/muesli-native-app/design-system/molecules/muesli-list-row.swift` | `597a1877` | `40992578` | 28 additions, 3 deletions |
+| `app/muesli-native/sources/muesli-native-app/design-system/atoms/muesli-button-style.swift` | `a708f584` | `3be6019c` | 27 additions, 16 deletions |
+| `app/design-system/DESIGN.md` | absent | `24e33a19` | 164 additions |
+| `app/design-system/tokens/tokens.json` | `9fd1775f` | `ae2c5d67` | 59 additions, 2 deletions |
+
+Two paths named in the task plan are unchanged from f23078e0 because they already carried the contract at the lane start. `app/muesli-native/sources/muesli-native-app/design-system/molecules/muesli-search-bar.swift` keeps blob `c299eb88` and `enum MuesliMatchCount` at line 47. `app/muesli-native/sources/muesli-native-app/muesli-control-styles.swift` keeps blob `5b66e528` and already carries `MuesliControlShape.capsule` at line 56 and `muesliSelectionOutline` at line 172. `git diff --numstat f23078e0..8b235528 -- <path>` is the direct check for any path.
 
 - Build: `scratch/build.log` carries `head=8b2355280938b12866e7895fb9b0b1e15bbcfb0c`, the fork ok line with signature, `com.muesli.app`, no update feed, LocalVQE, fork settings, fork markers and Shortcuts metadata, and `build exit=0`.
 - Gate runs: `scratch/gate1.log` and `scratch/gate2.log` both passed with zero failures, equal counts of 3236 tests in 299 suites at or above the 3182 floor, with `DESIGN-SYSTEM-MANIFEST parity: 0 finding(s)`, `DESIGN-SYSTEM-MANIFEST unlisted: 0 finding(s)`, `Suite "Muesli search highlight" passed`, `Suite "Design system manifest" passed` and `Suite "Design token export" passed`.
@@ -142,7 +158,7 @@ The operator rows are in `scratch/manual.md` and are not ticked by the lane: Tab
 <!-- ANCHOR:how-delivered -->
 ## How It Was Delivered
 
-The shared design-system foundation, the four board copy and state fixes, the component folder conversion, the dedicated gallery renders, the docs and the packet records landed in commit 8b235528 on branch bd-011. One commit carries the code, docs, renders, component folders and records with its body and the packet Spec trailer. The build ran in the bd-011 cache, the two gate runs ran in the recovery app cache, and the render ran in the recovery app cache between the build and the gates.
+The shared design-system foundation, the four board copy and state fixes, the component folder conversion, the dedicated gallery renders, the docs and the first packet records landed in commit 8b235528 on branch bd-011. Commit e66a8b65 aligned the remaining packet records and board ledger rows. Each commit carries the packet Spec trailer. The build ran in the bd-011 cache, the two gate runs ran in the recovery app cache, and the render ran in the recovery app cache between the build and the gates.
 
 <!-- /ANCHOR:how-delivered -->
 
