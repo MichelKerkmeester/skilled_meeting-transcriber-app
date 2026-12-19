@@ -19,18 +19,18 @@ struct LocalStorageUsageView: View {
         (.meetingAudio, "Meeting audio", "waveform", MuesliTheme.success),
         (.meetingVideo, "Meeting video", "video", MuesliTheme.transcribing),
         (.feedbackCaptures, "Vidshot captures", "camera.viewfinder", MuesliTheme.recording),
-        (.database, "Notes, transcripts & app database", "externaldrive", Color(hex: 0xE6E6E6)),
-        (.waveformCache, "Audio waveform cache", "waveform.path", Color(hex: 0x9C9C9D)),
-        (.other, "Other app data", "folder", Color(hex: 0x6A6B6C))
+        (.database, "Notes, transcripts & app database", "externaldrive", MuesliTheme.storageDatabase),
+        (.waveformCache, "Audio waveform cache", "waveform.path", MuesliTheme.storageWaveformCache),
+        (.other, "Other app data", "folder", MuesliTheme.storageOther)
     ]
 
     var body: some View {
-        VStack(alignment: .leading, spacing: rem(16)) {
+        VStack(alignment: .leading, spacing: MuesliTheme.spacing16) {
             // One form row: the label on the left, the total and refresh on the right. The
             // breakdown opens beneath it on demand.
-            HStack(alignment: .center, spacing: rem(8)) {
+            HStack(alignment: .center, spacing: MuesliTheme.spacing8) {
                 Button { showDetails.toggle() } label: {
-                    HStack(spacing: rem(6)) {
+                    HStack(spacing: MuesliTheme.spacing6) {
                         Text("\(AppIdentity.displayName) data and downloaded models")
                             .font(MuesliTheme.body())
                             .foregroundStyle(MuesliTheme.textPrimary)
@@ -70,8 +70,8 @@ struct LocalStorageUsageView: View {
                 .accessibilityHidden(true)
 
                 ForEach(categories, id: \.0) { category, title, icon, color in
-                    VStack(spacing: rem(12)) {
-                        HStack(spacing: rem(12)) {
+                    VStack(spacing: MuesliTheme.spacing12) {
+                        HStack(spacing: MuesliTheme.spacing12) {
                             if category == .feedbackCaptures {
                                 VidshotIcon().frame(width: rem(16), height: rem(16)).foregroundStyle(color).frame(width: rem(20))
                             } else {
@@ -79,7 +79,7 @@ struct LocalStorageUsageView: View {
                             }
                             if category == .models && !usage.models.isEmpty {
                                 Button { showModels.toggle() } label: {
-                                    HStack(spacing: rem(6)) {
+                                    HStack(spacing: MuesliTheme.spacing6) {
                                         Text(title)
                                         MuesliIcon(showModels ? .caretDown : .caretRight, size: MuesliTheme.glyphSmall)
                                     }
@@ -96,7 +96,7 @@ struct LocalStorageUsageView: View {
                                     Text(model.name).lineLimit(1).help(model.name)
                                     Spacer()
                                     Text(formatted(model.bytes)).monospacedDigit()
-                                }.font(MuesliTheme.font(.caption)).foregroundStyle(MuesliTheme.textSecondary).padding(.leading, rem(30))
+                                }.font(MuesliTheme.font(.caption)).foregroundStyle(MuesliTheme.textSecondary).padding(.leading, LocalStorageUsageMetrics.modelRowLeadingInset)
                             }
                         }
                     }
@@ -131,4 +131,11 @@ struct LocalStorageUsageView: View {
     private func formatted(_ bytes: Int64) -> String {
         ByteCountFormatter.string(fromByteCount: bytes, countStyle: .file)
     }
+}
+
+// MARK: - LOCAL STORAGE USAGE METRICS
+/// The nested model row leading inset beside the shared theme spacing roles. The theme applies
+/// the window zoom when it reads a length.
+private enum LocalStorageUsageMetrics {
+    static var modelRowLeadingInset: CGFloat { rem(30) }
 }

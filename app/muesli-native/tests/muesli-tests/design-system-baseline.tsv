@@ -1,6 +1,6 @@
 # Design-system ratchet baseline, refreshed on 2026-12-19 for the rebased component-library lane.
 # rule is one of font, radius, padding, spacing, color, plain or divider, and count is matching lines over the main-window sources.
-# Totals: font 51, radius 11, padding 64, spacing 71, color 51 = 248 raw literals, plain 75, divider 24.
+# Totals: font 51, radius 11, padding 63, spacing 65, color 48 = 238 raw literals, plain 75, divider 24.
 # A rule fails when a file's count rises above its row here; a rule with no row starts at zero.
 rule	file	count
 color	claude-logo-shape.swift	1
@@ -11,7 +11,6 @@ color	feedback-capture-ink-overlay.swift	2
 color	feedback-capture-picker.swift	5
 color	feedback-capture-renderer.swift	7
 color	feedback-capture-window-controller.swift	1
-color	local-storage-usage-view.swift	3
 color	markdown-rich-text-editor.swift	4
 color	meeting-exporter.swift	1
 color	models-list-layout.swift	1
@@ -71,7 +70,6 @@ padding	dictionary-browser-views.swift	4
 padding	feedback-capture-pill-view.swift	1
 padding	granola-import-view.swift	4
 padding	iphone-bridge-card.swift	1
-padding	local-storage-usage-view.swift	1
 padding	meeting-chat-citation-view.swift	3
 padding	meeting-chat-draft-view.swift	2
 padding	meeting-chat-scope-picker.swift	2
@@ -154,7 +152,6 @@ spacing	dictionary-browser-views.swift	1
 spacing	feedback-capture-pill-view.swift	1
 spacing	granola-import-view.swift	3
 spacing	iphone-bridge-card.swift	3
-spacing	local-storage-usage-view.swift	6
 spacing	markdown-rich-text-editor.swift	3
 spacing	meeting-chat-citation-view.swift	4
 spacing	meeting-chat-draft-view.swift	1
