@@ -258,7 +258,7 @@ struct ChatPopoverLayoutTests {
     func historyMetaSitsBelowTitle() {
         let date = Date(timeIntervalSince1970: 1_760_000_000)
         let line = ChatIndexLogic.metaLine(messages: 2, updatedAt: date, pending: nil,
-                                           now: date, locale: Locale(identifier: "en_150"),
+                                           locale: Locale(identifier: "en_150"),
                                            timeZone: TimeZone(identifier: "Europe/Amsterdam")!)
         #expect(line.hasPrefix("2 messages · "))
         #expect(line.count == "2 messages · 09:33".count || line.contains(":"))
@@ -269,6 +269,11 @@ struct ChatPopoverLayoutTests {
         let chrome = try? ChatPopoverTestSources.source("chat-popover-chrome.swift")
         #expect(chrome?.contains("metaLine: ChatIndexLogic.metaLine") == true)
         #expect(chrome?.contains("accessories: ChatIndexLogic.accessories") == false)
+        #expect(chrome?.contains("barHeight: MuesliChatLayout.historyFooterHeight") == true)
+        let layout = try? ChatPopoverTestSources.source("chat-index-layout.swift")
+        #expect(layout?.contains("static func accessories") == false)
+        let bar = try? ChatPopoverTestSources.source("design-system/organisms/muesli-action-bar.swift")
+        #expect(bar?.contains("var barHeight: CGFloat = MuesliActionBar.height") == true)
     }
 
     @Test("an empty library and a search with no matches show different copy")

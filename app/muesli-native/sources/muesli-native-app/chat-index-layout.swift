@@ -92,7 +92,6 @@ enum ChatIndexLogic {
         messages: Int?,
         updatedAt: Date,
         pending: MeetingChatPendingMutation?,
-        now: Date = Date(),
         locale: Locale = .current,
         timeZone: TimeZone = .current
     ) -> String {
@@ -101,40 +100,10 @@ enum ChatIndexLogic {
         if let pending {
             trailing = MeetingChatView.pendingLabel(pending)
         } else {
-            var calendar = Calendar(identifier: .gregorian)
-            calendar.timeZone = timeZone
             let style = Date.FormatStyle(locale: locale, timeZone: timeZone)
-            let today = calendar.isDate(updatedAt, inSameDayAs: now)
-            trailing = today
-                ? updatedAt.formatted(style.hour(.twoDigits(amPM: .omitted)).minute(.twoDigits))
-                : updatedAt.formatted(style.hour(.twoDigits(amPM: .omitted)).minute(.twoDigits))
+            trailing = updatedAt.formatted(style.hour(.twoDigits(amPM: .omitted)).minute(.twoDigits))
         }
         return [countPart, trailing].compactMap { $0 }.joined(separator: " · ")
-    }
-
-    /// The gray accessories on the right of a row. History rows place their count and time on the
-    /// secondary line instead, so this stays for callers that read the old accessory shape.
-    static func accessories(
-        messages: Int?,
-        updatedAt: Date,
-        pending: MeetingChatPendingMutation?,
-        now: Date = Date(),
-        locale: Locale = .current,
-        timeZone: TimeZone = .current
-    ) -> [MuesliListAccessory] {
-        var accessories: [MuesliListAccessory] = []
-        if let messages { accessories.append(.text(count(messages, "message"))) }
-        if let pending {
-            accessories.append(.text(MeetingChatView.pendingLabel(pending)))
-        } else {
-            var calendar = Calendar(identifier: .gregorian)
-            calendar.timeZone = timeZone
-            let style = Date.FormatStyle(locale: locale, timeZone: timeZone)
-            let today = calendar.isDate(updatedAt, inSameDayAs: now)
-            accessories.append(.text(today ? updatedAt.formatted(style.hour(.twoDigits(amPM: .omitted)).minute(.twoDigits))
-                                           : updatedAt.formatted(style.day().month(.abbreviated))))
-        }
-        return accessories
     }
 
     static func count(_ value: Int, _ noun: String) -> String {

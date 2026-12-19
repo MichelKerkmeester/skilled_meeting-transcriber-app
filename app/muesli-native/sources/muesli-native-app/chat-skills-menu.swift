@@ -216,10 +216,6 @@ enum ChatSkillsMenu {
         }
     }
 
-    /// Send is suppressed while the slash list is open, so Return inserts a choice for review
-    /// rather than sending the literal draft.
-    static func suppressesSend(hasSkillQuery: Bool) -> Bool { hasSkillQuery }
-
     /// The hidden list after showing or hiding one skill.
     static func settingHidden(_ id: String, _ isHidden: Bool, in hidden: [String]) -> [String] {
         let rest = hidden.filter { $0 != id }

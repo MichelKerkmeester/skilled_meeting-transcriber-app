@@ -347,7 +347,16 @@
       "tier": 1,
       "swiftType": "MuesliActionBar",
       "file": "design-system/organisms/muesli-action-bar.swift",
-      "axes": [],
+      "axes": [
+        {
+          "property": "barHeight",
+          "swiftType": "CGFloat",
+          "values": [
+            "38",
+            "36"
+          ]
+        }
+      ],
       "slots": [
         "title",
         "detail",
@@ -650,7 +659,16 @@
       "tier": 1,
       "swiftType": "MuesliEmptyState",
       "file": "design-system/molecules/muesli-empty-state.swift",
-      "axes": [],
+      "axes": [
+        {
+          "property": "showsGlyph",
+          "swiftType": "Bool",
+          "values": [
+            "true",
+            "false"
+          ]
+        }
+      ],
       "slots": [
         "icon",
         "title",
@@ -873,7 +891,10 @@
       "axes": [],
       "slots": [
         "label",
-        "indicator"
+        "indicator",
+        "header",
+        "selected row",
+        "footer actions"
       ],
       "parts": [
         {

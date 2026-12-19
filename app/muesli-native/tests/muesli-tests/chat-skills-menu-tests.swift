@@ -294,8 +294,6 @@ struct ChatSkillsPanelTests {
 
     @Test("the slash list suppresses Send, inserts a choice for review and keeps the literal draft on Escape")
     func slashSuppressesSendAndKeepsDraftOnEscape() {
-        #expect(ChatSkillsMenu.suppressesSend(hasSkillQuery: true))
-        #expect(!ChatSkillsMenu.suppressesSend(hasSkillQuery: false))
         #expect(MeetingChatComposerKeys.handlesSkillList(.escape, hasMatches: false))
         #expect(MeetingChatComposerKeys.handlesSkillList(.escape, hasMatches: true))
         #expect(MeetingChatComposerKeys.handlesSkillList(.choose, hasMatches: true))
@@ -307,7 +305,12 @@ struct ChatSkillsPanelTests {
         #expect(view?.contains("showsSend: skillQuery == nil") == true)
         #expect(view?.contains("case .escape: dismissedSkill = query") == true)
         #expect(view?.contains("Review before sending") == false || view?.contains("ChatSkillsMenu.slashReview") == true)
+        let chrome = try? ChatSkillsTestSources.source("chat-popover-chrome.swift")
+        #expect(chrome?.contains("let showsSend: Bool") == true)
+        #expect(chrome?.contains("if !showsSend {") == true)
+        #expect(chrome?.contains("Color.clear") == true)
         let menu = try? ChatSkillsTestSources.source("chat-skills-menu.swift")
+        #expect(menu?.contains("suppressesSend") == false)
         #expect(menu?.contains("static let slashReview = \"Review before sending\"") == true)
         #expect(menu?.contains("static let slashHeaderTitle = \"Insert skill\"") == true)
         #expect(menu?.contains("static let slashKeep = \"Keep /sum\"") == true)

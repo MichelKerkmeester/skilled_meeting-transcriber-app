@@ -71,12 +71,13 @@ struct ChatAnswerMarkdownTests {
         #expect(Set(padding).count == 6)
         #expect(AIMarkdownHeadingSpacing.topPadding(level: 0) == padding[0])
         #expect(AIMarkdownHeadingSpacing.topPadding(level: 9) == padding[5])
+        #expect((1...6).map { AIMarkdownHeadingSpacing.topPadding(level: $0, metric: { $0 * 2 }) } == padding.map { $0 * 2 })
         let steps = (1...6).map { MeetingNotesHeadingScale.step(level: $0, onPage: false) }
         let signatures = steps.map { "\($0.size)|\($0.weight)|\($0.secondaryInk)" }
         #expect(Set(signatures).count == 6)
         let response = try ChatMarkdownTestSources.packageSource("ai-response.swift")
-        #expect(response.contains("if case .heading") == false || response.contains(".padding(.top, AIMarkdownHeadingSpacing.topPadding(level: level))"))
-        #expect(response.contains(".padding(.top, AIMarkdownHeadingSpacing.topPadding(level: level))"))
+        #expect(response.contains("if case .heading") == false || response.contains(".padding(.top, AIMarkdownHeadingSpacing.topPadding(level: level, metric: theme.metric))"))
+        #expect(response.contains(".padding(.top, AIMarkdownHeadingSpacing.topPadding(level: level, metric: theme.metric))"))
     }
 
     @Test("long commands and wide tables wrap or scroll at the actual 420 point pane width")

@@ -6,17 +6,21 @@ import SwiftUI
 
 /// The space above a heading of each level. A parent heading takes more room than a child, so
 /// hierarchy is carried by space before shrinking another heading's type. Levels past six read as six.
+/// The values are design sizes in points, scaled through the host theme's metric so spacing follows
+/// the same zoom as the surrounding padding.
 public enum AIMarkdownHeadingSpacing {
-    public static func topPadding(level: Int) -> CGFloat {
+    public static func topPadding(level: Int, metric: (CGFloat) -> CGFloat = { $0 }) -> CGFloat {
         let clamped = min(max(level, 1), 6)
+        let designSize: CGFloat
         switch clamped {
-        case 1: return 16
-        case 2: return 14
-        case 3: return 12
-        case 4: return 10
-        case 5: return 8
-        default: return 6
+        case 1: designSize = 16
+        case 2: designSize = 14
+        case 3: designSize = 12
+        case 4: designSize = 10
+        case 5: designSize = 8
+        default: designSize = 6
         }
+        return metric(designSize)
     }
 }
 
@@ -110,7 +114,7 @@ public struct AIResponse: View {
                 .font(theme.headingFont(level))
                 // The lower levels read as quieter labels where the theme says, as in the host's notes.
                 .foregroundStyle(theme.headingIsSecondary(level) ? HierarchicalShapeStyle.secondary : HierarchicalShapeStyle.primary)
-                .padding(.top, AIMarkdownHeadingSpacing.topPadding(level: level))
+                .padding(.top, AIMarkdownHeadingSpacing.topPadding(level: level, metric: theme.metric))
         case .paragraph(let text):
             Text(attributed(text)).frame(maxWidth: .infinity, alignment: .leading)
         case .listItem(let item):

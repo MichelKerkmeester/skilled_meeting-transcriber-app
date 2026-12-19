@@ -556,8 +556,7 @@ struct ChatHistorySidebar: View {
             icon: nil,
             title: chat.title,
             titleHighlights: terms,
-            metaLine: ChatIndexLogic.metaLine(messages: messageCounts[chat.id], updatedAt: chat.updatedAt, pending: pending,
-                                              now: fixedNow ?? Date()),
+            metaLine: ChatIndexLogic.metaLine(messages: messageCounts[chat.id], updatedAt: chat.updatedAt, pending: pending),
             isSelected: selected,
             accessibilityHint: "Open chat",
             onSelect: { index.selection = ChatIndexLogic.itemID(chat.id) },
@@ -640,7 +639,7 @@ struct ChatHistorySidebar: View {
             detail: ChatIndexLogic.chatCount(state.order.count),
             toast: index.toast,
             onActions: { index.togglePanel(chrome: indexChrome) },
-            height: MuesliChatLayout.historyFooterHeight
+            barHeight: MuesliChatLayout.historyFooterHeight
         )
     }
 }

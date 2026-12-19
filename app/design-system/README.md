@@ -51,7 +51,7 @@ Inter is the app-wide text family, as the Raycast Style Reference sets it.
 Use `MuesliTheme.font` and semantic typography helpers in SwiftUI; use
 `AppFonts` in AppKit. This includes onboarding, chat, settings and auxiliary
 surfaces. Phosphor icons draw as SwiftUI vectors through `MuesliIcon` and its stored-name
-wrapper `MuesliStoredIcon`; code retains a system monospaced font, and rendered answers draw
+wrapper `MuesliStoredIcon`. Code retains a system monospaced font, and rendered answers draw
 inline code through the 14 point monospaced `inlineCode` role. The bundled regular,
 medium, semibold, bold, italic and bold italic faces use shared registration and caching,
 never per-render I/O.
@@ -302,8 +302,8 @@ title, 14pt body detail and semantic primary/secondary text colors. Glyphs draw
 through the Phosphor Icon like everywhere else. Do not use the platform's default empty-state
 text styling, which differs from the dashboard typography.
 
-Main window empty states use `MuesliEmptyState(symbol:title:detail:action:)`: a
-32pt Phosphor Regular glyph (`glyphDisplay`, display weight) in `textTertiary`, the title in `title3` and `textPrimary`, one
+Main window empty states use `MuesliEmptyState(symbol:title:detail:showsGlyph:action:)`: an
+optional 32pt Phosphor Regular glyph (`glyphDisplay`, display weight) in `textTertiary`, the title in `title3` and `textPrimary`, one
 `callout` line in `textSecondary` at most 320pt wide, and an optional action slot.
 `ContentUnavailableView` is not used in the main window.
 
@@ -1397,11 +1397,11 @@ Component page: [Scope chip](./components/scope-chip/README.md)
 
 #### Action bar
 
-The top bar of a library page, naming the page and its count and holding its primary, secondary and actions controls. Tier 1, a single configurable bar component. Follows [Untitled UI's Section headers](https://www.untitledui.com/react/components/section-headers) for the title, count and trailing actions and [React Aria's Toolbar](https://react-spectrum.adobe.com/react-aria/Toolbar.html) for one labelled group of actions with lower-priority controls that give way first.
+The bottom edge of a list screen: a count, toast or notice on the left and the item actions on the right. Tier 1, a single configurable bar component. Follows [Untitled UI's Section headers](https://www.untitledui.com/react/components/section-headers) for the title, count and trailing actions and [React Aria's Toolbar](https://react-spectrum.adobe.com/react-aria/Toolbar.html) for one labelled group of actions with lower-priority controls that give way first.
 
 **Anatomy.** Slots in drawing order: the `title` in the headline ink, the optional `detail` count line, an optional `toast` message, an optional `notice`, an optional `hint`, the optional `secondary`, `primary`, `ask` and `actions` controls, and the optional `close` control. It is one row at regular widths and a compact row at narrow widths that keeps the primary action and Actions while moving the rest into the action panel.
 
-**Variants and sizes.** One height and one tone on the page surface. The page supplies which optional slots exist. With `allowsCompactActions`, a narrow bar drops the less important controls before the primary action, and a toast or notice line sits under the title line.
+**Variants and sizes.** One axis, `barHeight`, in unzoomed points: 38 by default from `MuesliActionBar.height` and 36 for the chat history footer. The page supplies which optional slots exist. With `allowsCompactActions`, a narrow bar drops the less important controls before the primary action, and a toast or notice line sits under the title line.
 
 **States.** Rest and disabled for its controls through the shared Button style. The toast line shows a transient confirmation, the notice line explains a lasting state, and a hint line names a gesture. The bar itself is never focusable as a whole.
 
@@ -1409,11 +1409,11 @@ The top bar of a library page, naming the page and its count and holding its pri
 
 **Usage.**
 
-- Use it as the header of a library page that has a primary action and an actions panel.
+- Use it at the bottom edge of a keyboard list screen that has a primary action and an actions panel.
 - Use `MuesliPathBar` for a browsing page that owns a path and history.
 - Use `MuesliToolbarTabs` for a window toolbar's tab list.
 
-Swift: `MuesliActionBar(...)` in `muesli-list-components.swift`.
+Swift: `MuesliActionBar(title:detail:toast:toastActionLabel:onToastAction:notice:hintLabel:hintShortcut:onHint:secondaryLabel:secondaryShortcut:onSecondary:primaryLabel:onPrimary:onAsk:onActions:onClose:closeLabel:actionsShortcut:allowsCompactActions:barHeight:)` in `design-system/organisms/muesli-action-bar.swift`.
 
 Component page: [Action bar](./components/action-bar/README.md)
 
@@ -1640,11 +1640,11 @@ Component page: [Search highlight](./components/search-highlight/README.md)
 
 #### Empty state
 
-The main window's empty and no-match state, centered in the content area with a display glyph, a title, one line of detail and at most one action group. Tier 1, a single component with an optional action slot. Follows [Untitled UI's Empty states](https://www.untitledui.com/react/components/empty-states) for the centered icon, title, description and action anatomy, in the app's own Inter hierarchy rather than the platform's default unavailable style.
+The main window's empty and no-match state, centered in the content area with an optional display glyph, a title, one line of detail and at most one action group. Tier 1, a single component with an optional action slot. Follows [Untitled UI's Empty states](https://www.untitledui.com/react/components/empty-states) for the centered icon, title, description and action anatomy, in the app's own Inter hierarchy rather than the platform's default unavailable style.
 
-**Anatomy.** Slots in drawing order: the `icon`, a 32 point Phosphor Regular glyph in `textTertiary`, the `title` in `title3` `textPrimary`, one `detail` line in `callout` `textSecondary` at most 320 points wide, and the optional `action` slot holding one or two buttons. It centers in its container with generous top and bottom spacing, and never shows a card or border.
+**Anatomy.** Slots in drawing order: the optional `icon`, a 32 point Phosphor Regular glyph in `textTertiary`, the `title` in `title3` `textPrimary`, one `detail` line in `callout` `textSecondary` at most 320 points wide, and the optional `action` slot holding one or two buttons. It centers in its container with generous top and bottom spacing, and never shows a card or border.
 
-**Variants and sizes.** One size and one tone. A page uses the same component for "nothing yet" and "no matches", with the no-match copy always offering a way back to the full list. The action slot takes any view the page builds from shared buttons.
+**Variants and sizes.** One axis, `showsGlyph`, with `true` (the default, showing the glyph) and `false` (dropping it, as the chat window does at short heights before shrinking the composer). One size and one tone. A page uses the same component for "nothing yet" and "no matches", with the no-match copy always offering a way back to the full list. The action slot takes any view the page builds from shared buttons.
 
 **States.** Rest only. An empty state is static content beside its actions, so it has no hover, selected or disabled state. The buttons in the action slot keep their own states.
 
@@ -1656,7 +1656,7 @@ The main window's empty and no-match state, centered in the content area with a 
 - Use `MuesliActionPanelEmpty` inside a menu panel when a filter matches nothing.
 - Never use `ContentUnavailableView` in the main window.
 
-Swift: `MuesliEmptyState(symbol:title:detail:action:)` in `muesli-empty-state.swift`.
+Swift: `MuesliEmptyState(symbol:title:detail:showsGlyph:action:)` and `MuesliEmptyState(symbol:title:detail:showsGlyph:)` in `muesli-empty-state.swift`.
 
 Component page: [Empty state](./components/empty-state/README.md)
 
@@ -1708,9 +1708,9 @@ Component page: [Setting control](./components/setting-control/README.md)
 
 The Menu panel's generic pull-down trigger: any label that opens the List or List with field variant below itself, with the current value as its label. Tier 2, a behaviour model and a Root with named slots. Follows [Untitled UI's Dropdowns](https://www.untitledui.com/react/components/dropdowns) for the trigger and its chevron and [React Aria's Menu](https://react-spectrum.adobe.com/react-aria/Menu.html) for the menu button keyboard and accessibility contract.
 
-**Anatomy.** Slots: the `label`, any view the caller supplies such as a value chip, an icon button, a field label or a scope chip, and an optional `indicator` (`caretDown` in `textTertiary`) when the label has no glyph of its own. The trigger passes the same `MuesliActionSection` rows, width, footer, notice, placeholder and empty message to the shared `MuesliMenuPanelHost`.
+**Anatomy.** Slots: the `label`, any view the caller supplies such as a value chip, an icon button, a field label or a scope chip, an optional `indicator` (`caretDown` in `textTertiary`) when the label has no glyph of its own, an optional `header` above the panel list such as the model picker's pinned current model, the optional `selected row` highlighted when the panel opens, and optional `footer actions` of clickable buttons fixed in the panel footer. The trigger passes the same `MuesliActionSection` rows, width, footer, notice, placeholder and empty message to the shared `MuesliMenuPanelHost`.
 
-**Variants and sizes.** No visual axis. The trigger picks the `list` variant when it carries no field and the `listWithField` variant when it carries a placeholder, footer or tip. A caller may pass a wider width in unzoomed points. The label keeps its own chip, field or button styling, with an optional Muesli button kind applied through the modifier.
+**Variants and sizes.** No visual axis. The trigger picks the `list` variant when it carries no field and the `listWithField` variant when it carries a placeholder, footer or tip. A caller may pass a wider width in unzoomed points, `footerActions` for the fixed clickable footer, `selectedID` for the row highlighted on open, and `header` for content above the list. The label keeps its own chip, field or button styling, with an optional Muesli button kind applied through the modifier.
 
 **States.** The trigger keeps its label's own rest, hover, pressed, focused and disabled states. While its panel is open, the panel draws over the anchor and the surface keeps its trigger drawn. Disabled follows the label's own disabled drawing. The opened rows carry the Menu panel states.
 
@@ -1723,7 +1723,7 @@ The Menu panel's generic pull-down trigger: any label that opens the List or Lis
 - Use `MuesliPopUpButton` when the closed control must show a current choice and open its list over the trigger.
 - Never use a native SwiftUI `Menu`, `Picker`, `NSPopUpButton` or `.popover` for a choice list.
 
-Swift: `MuesliMenuTrigger(itemID:title:sections:...)` and the `muesliMenuButton(...)` modifier in `muesli-item-context-menu.swift`, over the models `MuesliMenuPanelModel` and `MuesliMenuPanelLayout`.
+Swift: `MuesliMenuTrigger(itemID:title:sections:keepsSectionTitles:placeholder:footer:footerActions:width:notice:selectedID:header:queryLabel:emptyMessage:help:variant:onOpen:onClose:kind:label:)` and the `muesliMenuButton(...)` modifier in `muesli-item-context-menu.swift`, over the models `MuesliMenuPanelModel` and `MuesliMenuPanelLayout`.
 
 Component page: [Menu trigger](./components/menu-trigger/README.md)
 

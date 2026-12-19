@@ -127,7 +127,9 @@ enum ChatModelPickerSections {
 }
 
 /// The pinned line above the model picker results: the model this chat uses now stays visible
-/// whichever page or filter the results show.
+/// whichever page or filter the results show. This is page-level chat chrome rather than a
+/// general design-system component: its copy and layout belong to `ChatModelPickerSections`, and
+/// the chat window's model chip and the chat settings inspector are its only two hosts.
 struct ChatModelPickerHeader: View {
     let name: String
 

@@ -105,6 +105,7 @@ Rules every lane follows:
 - There is one owner per pattern. One shared component per pattern, never a page-local copy or a private style outside the design system.
 - Slots and variants over copies. Add a named slot, a variant or a modifier input to the owner instead of cloning the view in a screen.
 - Every shared view uses the `Muesli` prefix and is listed in `components.json`.
+- Chat chrome shared only by the chat window and its settings inspector, such as `ChatModelPickerHeader` in `chat-model-picker.swift`, stays beside the chat copy and picker sections that own it. It is page chrome rather than a general design-system component because no non-chat surface uses it.
 - Every menu, dropdown and picker goes through `MuesliActionPanel` or the shared menu panel. Never a native `NSMenu`, `NSPopUpButton`, SwiftUI `Menu`, menu-style `Picker`, `.contextMenu` or `.popover` where a panel belongs.
 - Common actions stay always visible and clickable. Command-K stays the power path and no common action is reachable only through a shortcut menu. Return stays reserved for typing.
 - Dark only. Accessibility, keyboard, focus, input method, undo and Reduce Motion behaviour stay intact.
