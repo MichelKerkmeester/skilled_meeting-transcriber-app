@@ -11,10 +11,10 @@ version: 1.2.0.0
 
 # Component reference
 
-Head: 6f58998a1c8381110079af303ea3294d8147c53b
+Head: 00f27aa04275f30808bc0dac0249445cd3e3b9f0
 tree: the working tree at that commit, drawn in the test host with the fixture harness
 app: Skilled Transcriber 0.1.1.0 (the fork), drawn at 100 percent zoom, 1x pixels
-pictures: 85 component galleries, grouped by tier and stored under `dark/`
+pictures: 87 component galleries, grouped by tier and stored under `dark/`
 font: Inter, bundled with the app; Phosphor icons for glyphs
 
 Each picture is one dedicated gallery of a shared component: every variant, size and state the component takes, including the forced hover, pressed, focused, disabled and selected looks read through `MuesliForcedInteractionState`. Shared sheets that remain from earlier sets stay listed under Extra galleries.
@@ -72,6 +72,8 @@ The component manifest in `app/design-system/components.json` names each compone
 | 45 | player-controls | Player controls | `app/design-system/components/player-controls/README.md` | `app/muesli-native/sources/muesli-native-app/design-system/organisms/muesli-player-controls.swift` | [dark](./dark/player-controls.png) |
 | 46 | list-screen | List screen | `app/design-system/components/list-screen/README.md` | `app/muesli-native/sources/muesli-native-app/design-system/organisms/muesli-list-screen.swift` | [dark](./dark/list-screen.png) |
 | 47 | search-highlight | Search highlight | `app/design-system/components/search-highlight/README.md` | `app/muesli-native/sources/muesli-native-app/design-system/molecules/muesli-search-highlight.swift` | [dark](./dark/search-highlight.png) |
+| 48 | model-uses | Model uses | `app/design-system/components/model-uses/README.md` | `app/muesli-native/sources/muesli-native-app/design-system/molecules/muesli-model-use-list.swift` | [dark](./dark/model-uses.png) |
+| 49 | update-badge | Update badge | `app/design-system/components/update-badge/README.md` | `app/muesli-native/sources/muesli-native-app/design-system/atoms/muesli-update-badge.swift` | [dark](./dark/update-badge.png) |
 
 ## Tier 2
 
