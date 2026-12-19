@@ -70,19 +70,19 @@ struct FeedbackCaptureView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: rem(12)) {
+            VStack(alignment: .leading, spacing: MuesliTheme.spacing12) {
                 if loading { ProgressView("Loading captures…") }
                 if let selected {
                     if let onBack {
                         Button(action: onBack) {
                             Label { Text(backLabel) } icon: { MuesliIcon(.caretLeft, size: MuesliTheme.glyphMedium) }
-                                .padding(.horizontal, rem(8))
+                                .padding(.horizontal, MuesliTheme.spacing8)
                                 .frame(minHeight: rem(32))
                                 .contentShape(Rectangle())
                         }.buttonStyle(.plain)
                             .accessibilityLabel("Back to \(backLabel)")
                     } else {
-                        HStack(spacing: rem(8)) {
+                        HStack(spacing: MuesliTheme.spacing8) {
                             VidshotIcon().frame(width: rem(16), height: rem(16)).foregroundStyle(MuesliTheme.accentText)
                             let records = controller.records
                             let captureChoices = records.map { record in
@@ -99,19 +99,19 @@ struct FeedbackCaptureView: View {
                         }
                     }
                     HStack {
-                        Text(selected.title).font(MuesliTheme.font(size: 15, weight: .semibold))
+                        Text(selected.title).font(MuesliTheme.paneTitle())
                         Text(Date(timeIntervalSince1970: selected.createdAt).formatted()).foregroundStyle(MuesliTheme.textSecondary)
                         Spacer()
                         Text(String(format: "%d:%02d", selected.durationMs / 60_000, (selected.durationMs / 1000) % 60)).monospacedDigit()
                     }
                     ViewThatFits(in: .horizontal) {
                         HStack { copyButtons(selected) }
-                        VStack(alignment: .leading, spacing: rem(8)) { copyButtons(selected) }
+                        VStack(alignment: .leading, spacing: MuesliTheme.spacing8) { copyButtons(selected) }
                     }
                     .foregroundStyle(MuesliTheme.accentText)
-                    if let copyMessage { Text(copyMessage).font(MuesliTheme.font(size: 12)).foregroundStyle(MuesliTheme.textSecondary) }
+                    if let copyMessage { Text(copyMessage).font(MuesliTheme.caption()).foregroundStyle(MuesliTheme.textSecondary) }
                     Text("Paste support varies by destination app.")
-                        .font(MuesliTheme.font(size: 12)).foregroundStyle(MuesliTheme.textSecondary)
+                        .font(MuesliTheme.caption()).foregroundStyle(MuesliTheme.textSecondary)
                     if videoURL != nil && audioURL != nil {
                         // Tinted and compact: a media view option below the copy buttons.
                         HStack(spacing: MuesliTheme.spacing8) {
@@ -134,9 +134,9 @@ struct FeedbackCaptureView: View {
                         MuesliEmptyState(symbol: "video.slash", title: "Media unavailable", detail: "The saved media may be missing or still recording.")
                     }
                     if let manifest {
-                        VStack(alignment: .leading, spacing: rem(6)) {
+                        VStack(alignment: .leading, spacing: MuesliTheme.spacing6) {
                             HStack {
-                                Text("Narration").font(MuesliTheme.font(size: 15, weight: .semibold))
+                                Text("Narration").font(MuesliTheme.paneTitle())
                                 if manifest.audio != nil && (manifest.transcript == nil || manifest.transcript?.missing != nil) {
                                     Button(controller.retryingTranscriptionIDs.contains(selected.id) ? "Transcribing…" : "Retry transcription") {
                                         let id = selected.id
@@ -150,7 +150,7 @@ struct FeedbackCaptureView: View {
                             }
                             if let transcript = manifest.transcript, !transcript.text.isEmpty {
                                 Text(transcript.text)
-                                    .font(MuesliTheme.font(size: 14))
+                                    .font(MuesliTheme.body())
                                     .frame(maxWidth: .infinity, alignment: .leading)
                                     .textSelection(.enabled)
                             } else if let reason = FeedbackCaptureContext.unillustratedNarration(manifest).missingReason {
@@ -164,15 +164,15 @@ struct FeedbackCaptureView: View {
                     if let manifest, !manifest.keyframes.isEmpty {
                         DisclosureGroup("Frames and timestamps") {
                             ScrollView {
-                                LazyVStack(alignment: .leading, spacing: rem(12)) {
+                                LazyVStack(alignment: .leading, spacing: MuesliTheme.spacing12) {
                                     ForEach(manifest.keyframes, id: \.index) { frame in
-                                        HStack(alignment: .top, spacing: rem(12)) {
+                                        HStack(alignment: .top, spacing: MuesliTheme.spacing12) {
                                             if let image = frames[frame.file] {
                                                 Image(nsImage: image).resizable().scaledToFit().frame(width: rem(220))
                                                     .accessibilityLabel("Frame \(frame.index)")
                                             } else { Label { Text("Frame unavailable") } icon: { MuesliIcon(.image, size: MuesliTheme.glyphMedium) }.frame(width: rem(220)) }
-                                            VStack(alignment: .leading, spacing: rem(6)) {
-                                                Text(String(format: "#%d · %d:%02d", frame.index, frame.t / 60_000, (frame.t / 1000) % 60)).font(MuesliTheme.font(size: 15, weight: .semibold))
+                                            VStack(alignment: .leading, spacing: MuesliTheme.spacing6) {
+                                                Text(String(format: "#%d · %d:%02d", frame.index, frame.t / 60_000, (frame.t / 1000) % 60)).font(MuesliTheme.paneTitle())
                                                 Text(frame.said.isEmpty ? "No narration for this frame" : frame.said)
                                             }.frame(maxWidth: .infinity, alignment: .leading)
                                         }
@@ -182,14 +182,14 @@ struct FeedbackCaptureView: View {
                         }
                     }
                     if let manifest, !manifest.marks.isEmpty {
-                        VStack(alignment: .leading, spacing: rem(6)) {
+                        VStack(alignment: .leading, spacing: MuesliTheme.spacing6) {
                             ForEach(manifest.marks, id: \.id) { mark in
                                 Text("✎ \(mark.description)")
                             }
                         }.textSelection(.enabled)
                     }
                     if (manifest?.state ?? selected.state) != .ready {
-                        Text((manifest?.state ?? selected.state).rawValue.capitalized).font(MuesliTheme.font(size: 15, weight: .semibold))
+                        Text((manifest?.state ?? selected.state).rawValue.capitalized).font(MuesliTheme.paneTitle())
                     }
                     HStack {
                         Button("Show in Finder") {
@@ -201,7 +201,7 @@ struct FeedbackCaptureView: View {
                     if manifest?.audio == nil, manifest?.video != nil, manifest?.transcript?.missing != nil { Text("Narration unavailable").foregroundStyle(MuesliTheme.textSecondary) }
                     if manifest?.video == nil, manifest?.audio != nil { Text("Audio only · video unavailable").foregroundStyle(MuesliTheme.textSecondary) }
                     ForEach(Array((manifest?.failures ?? []).enumerated()), id: \.offset) { _, failure in
-                        Text("\(failure.stage): \(failure.message)").font(MuesliTheme.font(size: 12)).foregroundStyle(MuesliTheme.warningText)
+                        Text("\(failure.stage): \(failure.message)").font(MuesliTheme.caption()).foregroundStyle(MuesliTheme.warningText)
                     }
 
                 } else if !loading {
@@ -213,11 +213,11 @@ struct FeedbackCaptureView: View {
                 }
                 if let state = controller.state, controller.hasAttempt { Text(state.title).foregroundStyle(MuesliTheme.textSecondary) }
                 if let message { Text(message).foregroundStyle(MuesliTheme.warningText) }
-                if let error = controller.errorMessage { Text(error).font(MuesliTheme.font(size: 12)).foregroundStyle(MuesliTheme.warningText) }
+                if let error = controller.errorMessage { Text(error).font(MuesliTheme.caption()).foregroundStyle(MuesliTheme.warningText) }
             }
-            .padding(rem(24))
+            .padding(MuesliTheme.spacing24)
         }
-        .font(MuesliTheme.font(size: 14))
+        .font(MuesliTheme.body())
         .task(id: "\(selected?.id ?? "none")-\(selected?.state.rawValue ?? "none")-\(controller.hasAttempt)-\(controller.recoveryRevision)") {
             loading = true; player?.pause(); player = nil; manifest = nil; message = nil; bundleURL = nil
             videoURL = nil; audioURL = nil; mode = "Screen"

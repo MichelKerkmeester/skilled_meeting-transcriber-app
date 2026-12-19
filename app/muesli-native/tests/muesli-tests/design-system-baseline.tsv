@@ -1,6 +1,6 @@
 # Design-system ratchet baseline, refreshed on 2026-12-19 for the rebased component-library lane.
 # rule is one of font, radius, padding, spacing, color, plain or divider, and count is matching lines over the main-window sources.
-# Totals: font 137, radius 33, padding 209, spacing 188, color 86 = 653 raw literals, plain 75, divider 24.
+# Totals: font 127, radius 33, padding 207, spacing 180, color 86 = 633 raw literals, plain 75, divider 24.
 # A rule fails when a file's count rises above its row here; a rule with no row starts at zero.
 rule	file	count
 color	activity-feed-view.swift	1
@@ -57,7 +57,6 @@ font	dictation-row-view.swift	2
 font	dictations-view.swift	3
 font	dictionary-browser-views.swift	2
 font	feature-tour-view.swift	9
-font	feedback-capture-view.swift	10
 font	granola-import-view.swift	1
 font	iphone-bridge-card.swift	3
 font	meeting-chat-citation-view.swift	1
@@ -100,7 +99,6 @@ padding	dictation-formatting-settings-view.swift	6
 padding	dictations-view.swift	7
 padding	dictionary-browser-views.swift	4
 padding	feedback-capture-pill-view.swift	1
-padding	feedback-capture-view.swift	2
 padding	global-search-panel.swift	9
 padding	granola-import-view.swift	4
 padding	iphone-bridge-card.swift	1
@@ -212,7 +210,6 @@ spacing	dictations-view.swift	2
 spacing	dictionary-browser-views.swift	1
 spacing	feature-tour-view.swift	2
 spacing	feedback-capture-pill-view.swift	1
-spacing	feedback-capture-view.swift	8
 spacing	global-search-panel.swift	2
 spacing	granola-import-view.swift	3
 spacing	iphone-bridge-card.swift	3
