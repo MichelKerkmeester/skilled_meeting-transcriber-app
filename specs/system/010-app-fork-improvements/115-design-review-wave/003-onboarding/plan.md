@@ -32,7 +32,7 @@ contextType: "implementation"
 
 ### Overview
 
-The build replaces the old one-view-per-step onboarding with the six approved boards. Pure logic goes in `OnboardingFlow`, `OnboardingProgress` and a small view-state model so the tests need no running window. Shared visuals go in the design system first: `MuesliSetupSteps` for the 196 point rail with its brand, step rows and privacy block, an enlarged and pressed `MuesliKeyCap` preview, a trailing status and action accessory on `MuesliListRow`, and the setup header and action bar variants where the shared header or bar cannot express the board. `OnboardingView` then composes the six views from those shared pieces and the approved copy in `spec.md` section 7.
+The build replaces the old one-view-per-step onboarding with the six approved boards. Pure logic goes in `OnboardingFlow`, `OnboardingProgress` and a small view-state model so the tests need no running window. Shared visuals go in the design system first: `MuesliSetupSteps` for the 196 point rail with its brand, step rows and privacy block, an enlarged and pressed `MuesliKeyCap` preview, a trailing status and action accessory on `MuesliListRow`, and the setup header and action bar variants where the shared header or bar cannot express the board. Each new or changed component gets its A1 component folder with `README.md`, relative Swift and gallery symlinks and a dedicated gallery render. `OnboardingView` then composes the six views from those shared pieces and the approved copy in `spec.md` section 7.
 <!-- /ANCHOR:summary -->
 
 ---
@@ -48,8 +48,9 @@ The build replaces the old one-view-per-step onboarding with the six approved bo
 ### Definition of Done
 - [ ] Every P0 and P1 requirement in `spec.md` is met, with the Mistral review of component architecture, code style and comments recorded and its findings resolved.
 - [ ] The fork build prints its `ok` line and `build exit=0`, and two full gate runs pass with zero failures and equal counts at or above the baseline.
-- [ ] Six onboarding renders at 800 by 560 are re-taken, pass `check_set.py` with plain `python3`, and each has a side-by-side check against its approved board recorded.
-- [ ] The design-system manifest, component pages, README, HTML catalogue and DESIGN.md are updated and the manifest, token export and convention tests pass.
+- [ ] Six onboarding renders at 800 by 560 are re-taken, pass `check_set.py` with plain `python3`, each has a side-by-side check against its approved board recorded, and the six board ledger rows for Welcome, Model, Shortcut, Access, Try and Done are complete in `../board-ledger.json` and set equal to the six approved source boards.
+- [ ] Every onboarding action is a visible native button, no action is reachable only through a shortcut menu, no native dropdown or shortcut menu is added, Command-K stays the power path and Return stays reserved for typing.
+- [ ] The design-system manifest, A1 component folders with README pages, relative Swift and gallery symlinks and dedicated gallery renders, README, HTML catalogue and DESIGN.md are updated and the manifest, catalog, token export and convention tests pass.
 - [ ] The catalog, playbook, convention and README image checkers keep their baselines and moved anchors are re-pointed.
 - [ ] `tasks.md` checkboxes are ticked with evidence, `checklist.md` lines state their proof, `acceptance-criteria.md` rows are Met (with operator manual rows deferred), `implementation-summary.md` exists, `validate.sh --strict --no-recursive` prints `RESULT: PASSED`, and `scripts/done-check.sh` passes every automated leg.
 <!-- /ANCHOR:quality-gates -->
@@ -81,7 +82,7 @@ Pure step coordinator and view-state model plus shared design-system views. `Onb
 <!-- ANCHOR:phases -->
 ## 4. IMPLEMENTATION PHASES
 
-Setup reads the six boards, `DESIGN-NOTES.md`, the Mobbin research, child 011's landed design system and `DESIGN.md`, and the current onboarding sources and tests. Implementation adds `MuesliSetupSteps` and the shared component changes, rewrites the onboarding flow, progress migration and six views to the approved copy and structure, and updates the tests. Verification runs the focused suites, build, two full gates, the six re-taken renders with side-by-side checks, the four checkers, strict validation, the done-check and the Mistral review of component architecture, code style and comments. The ordered task checkboxes live in `tasks.md`.
+Setup reads the six boards, `DESIGN-NOTES.md`, the Mobbin research, child 011's landed design system and `DESIGN.md`, and the current onboarding sources and tests. Implementation adds `MuesliSetupSteps` and the shared component changes, rewrites the onboarding flow, progress migration and six views to the approved copy and structure, and updates the tests. Verification runs the focused suites, build, two full gates, the six re-taken renders with side-by-side checks, the six board ledger rows written to `../board-ledger.json`, the four checkers, strict validation, the done-check and the Mistral review of component architecture, code style and comments. The ordered task checkboxes live in `tasks.md`.
 
 The plan has three phases only because the work fits one packet: Setup, Implementation and Verification.
 <!-- /ANCHOR:phases -->
@@ -112,7 +113,7 @@ Setup ──► Implementation ──► Verification ──► Mistral review
 |-----------|-------|-------|
 | Unit | `OnboardingFlow` step order, active count, shared view pair and `4–5 of 7`, Back, Set up later, Finish destination, model-gated and permission-gated resume and progress schema migration | Swift Testing, `OnboardingFlowTests` and `OnboardingProgressTests` in `scripts/fork.sh` `TEST_FILTERS` |
 | Unit | Pure view state for the six boards, card selection and Everything toggle, model cards and download snapshot formatting and states, key mapping and Esc cancel, permission row status and action, meeting start choice, practice phases and discard, finish quick-reference rows per workflow, rail and window metrics | Swift Testing, new `OnboardingRedesignTests` in `TEST_FILTERS` |
-| Component and manifest | `MuesliSetupSteps` model and rendering, enlarged pressed key cap, list row accessory, manifest parity and unlisted views, token export golden, convention ratchet and mode style checks | `DesignSystemComponentsTests`, `DesignSystemManifestTests`, `DesignSystemCatalogTests`, `DesignTokenExportTests`, `DesignSystemConventionTests`, `MuesliModeStyleTests` |
+| Component and manifest | `MuesliSetupSteps` model and rendering, enlarged pressed key cap, shortcut hint, list row accessory, pane header and action bar setup metrics, manifest parity and unlisted views, A1 component folders with symlinks and dedicated galleries, token export golden, convention ratchet and mode style checks | `DesignSystemComponentsTests`, `DesignSystemAtomTests`, `DesignSystemMoleculeTests`, `DesignSystemOrganismTests`, `DesignSystemManifestTests`, `DesignSystemCatalogTests`, `DesignTokenExportTests`, `DesignSystemConventionTests`, `MuesliModeStyleTests` |
 | Render | Six onboarding screens at 800 by 560 from deterministic fixture states, screenshot index and contact sheet, `check_set.py` with plain `python3`, side-by-side check against each board | `ScreenshotReferenceRenderTests` under the synthetic home and `check_set.py` |
 | Gate and build | Focused suites, `scripts/fork.sh build` ok line, two full gate runs with equal counts at or above the baseline with the onboarding suites passing | `fork.sh` and the gate script |
 | Manual | Installed-app verification of the six views, keyboard, VoiceOver, real permission prompts, live microphone and model download | Operator rows, deferred and left unticked |
@@ -130,7 +131,7 @@ Setup ──► Implementation ──► Verification ──► Mistral review
 | Existing model catalog, download snapshot and preparation lifecycle | Internal | Present | Model cards and background download block cannot show real values |
 | Existing permission snapshot, native prompts, accessibility permission guide and system audio check | Internal | Present | Permission rows cannot show real status or grant flow |
 | Approved boards, `DESIGN-NOTES.md`, `mobbin-onboarding-research.md` | External reference outside the clone | Read and copied into `spec.md` section 7 | The build lane still reads the source boards for visual comparison |
-| Design-system manifest, component pages, README, HTML catalogue and DESIGN.md | Internal | Present, DESIGN.md created by 011 | Manifest and convention tests fail until new and changed entries are documented |
+| Design-system manifest, A1 component folders with README pages, relative symlinks, dedicated gallery renders, README, HTML catalogue and DESIGN.md | Internal | Present, DESIGN.md created by 011 | Manifest, catalog and convention tests fail until new and changed entries are documented |
 | Screenshot render harness and `check_set.py` | Internal | Present | Six renders and the side-by-side board check cannot be produced |
 | `scripts/fork.sh` gate and the gate script | Internal | Present | Build and two-gate evidence cannot be bound to the code head |
 <!-- /ANCHOR:dependencies -->
