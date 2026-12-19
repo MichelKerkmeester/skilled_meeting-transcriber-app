@@ -162,7 +162,7 @@
       "test": "InsightsBklitChartTests, InsightsTests, ScreenshotReferenceRenderTests",
       "render_path": "app/assets/screenshots/screens/dark/21b-insights-board-wide.png",
       "render_hash": "4c08e5c054cd83130b522dbc93c0843af381112fcb618796aefbfe2012aa0a30",
-      "code_sha": "17686fc972504897e8b5e260ffa2ff88cf0a2d4b",
+      "code_sha": "d8ad27d2e250e451298e68bf21b5ba21b122539e",
       "side_by_side": "Pass: the re-rendered Wide board matches the approved Wide board in section order, copy, four period totals, chart bars and ticks, numbered calendar, meter rows, word chips, All time row and action bar, with the chart role tokens standing for the board neutral greys and the sidebar showing fixture counts instead of the board sample counts",
       "fixes": [
         "REQ-001",
@@ -203,7 +203,7 @@
       "test": "InsightsBklitChartTests, ScreenshotReferenceRenderTests",
       "render_path": "app/assets/screenshots/screens/dark/21c-insights-board-first-view.png",
       "render_hash": "28e16368b4b691b5bf53c90179e2d11a8298efc166a19a9e2ac35e49ac084cbf",
-      "code_sha": "17686fc972504897e8b5e260ffa2ff88cf0a2d4b",
+      "code_sha": "d8ad27d2e250e451298e68bf21b5ba21b122539e",
       "side_by_side": "Pass: the re-rendered FirstView board matches the approved first viewport with the same header, totals, chart, streaks and breakdowns visible above the action bar",
       "fixes": [
         "REQ-001",
@@ -239,7 +239,7 @@
       "test": "InsightsBklitChartTests.firstDictationShowsDestinationAndNotice, InsightsTests.firstDictationRequiresOneLifetimeDictation, ScreenshotReferenceRenderTests",
       "render_path": "app/assets/screenshots/screens/dark/21d-insights-board-first-dictation.png",
       "render_hash": "c6cf59f22fe4ac7ef3b44c727b2c69a98e6033a0a073d42805a3ffc85bbc5035",
-      "code_sha": "17686fc972504897e8b5e260ffa2ff88cf0a2d4b",
+      "code_sha": "d8ad27d2e250e451298e68bf21b5ba21b122539e",
       "side_by_side": "Pass: the re-rendered FirstDictation board matches the approved board copy, single bar, one-day streaks, notice, one-line app row and empty meeting type card, with the deferred words, All time and Curiosities sections absent",
       "fixes": [
         "REQ-003",
@@ -269,7 +269,7 @@
       "test": "InsightsBklitChartTests.narrowLayoutKeepsFourTotals, ScreenshotReferenceRenderTests",
       "render_path": "app/assets/screenshots/screens/dark/21e-insights-board-narrow.png",
       "render_hash": "08749b2a63485e9acda4ee239c1a63e0522bbd0a5272ad77696bd94fb521efc3",
-      "code_sha": "17686fc972504897e8b5e260ffa2ff88cf0a2d4b",
+      "code_sha": "d8ad27d2e250e451298e68bf21b5ba21b122539e",
       "side_by_side": "Pass: the re-rendered Narrow board matches the approved narrow layout with the rail, period control beside Overview, four compact totals in one row, stacked chart and streaks and side-by-side breakdowns without clipping",
       "fixes": [
         "REQ-001",

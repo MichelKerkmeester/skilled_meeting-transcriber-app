@@ -218,7 +218,7 @@
     ],
     "causal_summary": "The Insights page carries its own Back to Meetings header with an INSIGHTS kicker that does not match the other main-window pages and loses the route when it opens from Dictations",
     "created_at": "2026-12-19T08:15:00Z",
-    "last_save_at": "2026-12-19T22:20:07.982Z",
+    "last_save_at": "2026-12-19T23:03:29.413Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -228,13 +228,13 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:9892a7c9ac6e1d9e81f3e8165904260aa6559b7563425f6123b101bbe204b218",
+    "source_fingerprint": "sha256:f273548c312a1741a5e7dd5a31ac4fb7b012e88aac30f6423404601d9c61a1de",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "12849e9458fc27fc63201c26a7924a4ae0921c91a939d1f04e0f5ae01c9054f7",
+      "spec.md": "2f703c3ebe26d07b0a7714047a18b0aa2a941c24fe2de3259f8f64e986c3b9af",
       "plan.md": "c76b4d6eae4b6ff2e7b8daeb19cc3facf5be46ab11e43cd2a1b74eac754c304e",
-      "tasks.md": "18b95ec1ef54c57b609da767bef5f20cde2e2b491624cc6275c4ebabe7e34f49",
-      "implementation-summary.md": "3ed174d83ca60fc5a0f09e70d49f94c8344d6b5d9ba31999ceeb84548aa6d622"
+      "tasks.md": "8f9aa69a994191d9ad0b3a1e137a3b52fe318ea95a4bc2e9196d814c4ebcf3a5",
+      "implementation-summary.md": "e14c3d6bec165447bd9dd617edcae38671f4391b77be78d347cffde941f20b22"
     },
     "last_active_child_id": null,
     "last_active_at": null

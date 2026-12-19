@@ -109,9 +109,13 @@ done
 for term in 'Back to Meetings' 'Back to Dictations' 'INSIGHTS' 'struct ActivityHeatmap' 'InsightsChipFlowLayout' 'Your time with'; do
   grep -Rqs "$term" "$SRC/insights-view.swift" "$SRC/app-state.swift" && leg_tests=0
 done
-grep -q 'WordFlowLayout' "$SRC/insights-view.swift" || leg_tests=0
-[ -s "$SRC/design-system/molecules/muesli-date-formatting.swift" ] || leg_tests=0
-grep -q 'enum MuesliDateFormatting' "$SRC/design-system/molecules/muesli-date-formatting.swift" || leg_tests=0
+grep -q 'MuesliWordFlowLayout' "$SRC/insights-view.swift" || leg_tests=0
+[ -s "$SRC/muesli-flow-layout.swift" ] || leg_tests=0
+grep -q 'struct MuesliWordFlowLayout: Layout' "$SRC/muesli-flow-layout.swift" || leg_tests=0
+if [ -e "$SRC/design-system/molecules/muesli-flow-layout.swift" ]; then leg_tests=0; fi
+[ -s "$SRC/muesli-date-formatting.swift" ] || leg_tests=0
+grep -q 'enum MuesliDateFormatting' "$SRC/muesli-date-formatting.swift" || leg_tests=0
+if [ -e "$SRC/design-system/molecules/muesli-date-formatting.swift" ]; then leg_tests=0; fi
 grep -q 'unitName: metric.unitName' "$SRC/insights-view.swift" || leg_tests=0
 for term in 'MuesliDateFormatting.shortDate' 'static func levelIndex(value: Int) -> Int' 'var accessibilityLabel: String' 'var unitName: String' 'var singularUnitName: String'; do
   grep -Fq "$term" "$SRC/design-system/organisms/muesli-calendar-heatmap.swift" || leg_tests=0
@@ -128,6 +132,10 @@ for term in 'struct MuesliBarChart' 'enum MuesliBarChartLogic' 'struct MuesliCal
   grep -Rqs "$term" "$SRC/design-system" || leg_tests=0
 done
 grep -Rqs 'MuesliChartMotion' "$SRC/design-system/tokens" || leg_tests=0
+for phrase in 'approved Insights boards' 'the approved boards' 'the board scale' 'board render' 'fixed board snapshot' 'four approved Insights boards'; do
+  if grep -RFq "$phrase" "$SRC/design-system/organisms/muesli-calendar-heatmap.swift" "$SRC/design-system/organisms/muesli-bar-chart.swift" "$SRC/design-system/tokens/muesli-theme.swift" "$SRC/muesli-controller.swift" "$TESTS/screenshot-reference-render-tests.swift"; then leg_tests=0; fi
+done
+if grep -Fq '39. INSIGHTS COTYPIST TOTALS' "$APP/muesli-native/sources/muesli-core/storage-models.swift"; then leg_tests=0; fi
 report "$leg_tests" "the InsightsBklitChartTests suite and its named tests are registered, the old header, heatmap, cloud, hero and private chip layout are gone, the shared word flow layout, date formatter, parameterized heatmap and bar metric clamps hold and the shared chart, heatmap, stat strip and motion types exist"
 
 # 5. Wiring, action bar, Save image privacy boundary and comment hygiene.
@@ -282,7 +290,13 @@ if not design:
 for term in ['Bar chart', 'Calendar heatmap', 'Motion', 'Search highlight', 'Dark']:
     if term.lower() not in design.lower():
         sys.exit(1)
-tokens_text = json.dumps(json.load(open(os.path.join(ds, 'tokens', 'tokens.json')))).lower()
+tokens_data = json.load(open(os.path.join(ds, 'tokens', 'tokens.json')))
+tokens_text = json.dumps(tokens_data).lower()
+for role in ['tooltipFadeOut', 'chartPlotLeadingMargin', 'chartPlotTrailingMargin', 'chartPlotTopMargin',
+             'chartAxisLabelGap', 'chartAxisLabelSize', 'chartCardHeight', 'chartCardHeightNarrow',
+             'chartCardPadding', 'chartTooltipCornerRadius', 'chartLegendGap']:
+    if role not in tokens_data.get('Motion', {}).get('chart', {}):
+        sys.exit(1)
 for term in ['grid', 'axis', 'crosshair', 'series']:
     if term not in tokens_text:
         sys.exit(1)
