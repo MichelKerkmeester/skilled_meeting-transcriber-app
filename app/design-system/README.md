@@ -1836,12 +1836,100 @@ Swift: `MuesliSidePanel(title:closeLabel:docks:onClose:content:footer:)` in `mue
 
 Component page: [Side panel](./components/side-panel/README.md)
 
+#### Bar chart
+
+The shared vertical bar chart for a measure over time. Tier 2, a behaviour model and a Root with named slots. Follows [Untitled UI's Bar charts](https://www.untitledui.com/react/components/charts) for the plot, axis labels and value rhythm and bklit's chart chrome and motion for the dashed grid, crosshair, reveal stagger and range morph.
+
+**Anatomy.** Slots: the points, the plot height, the dashed horizontal grid with y-axis labels, the bars, the active crosshair, series dot, date pill and tooltip, the x-axis ticks and the empty sentence. The peak bar draws in `textPrimary`, other non-zero bars in `chartSeries`, zero days as a 2 point baseline and the grid in `chartGrid`.
+
+**Variants and sizes.** No variant axis. The Root takes points, a plot height (`MuesliChartMetrics.plotHeight` regular, `plotHeightNarrow` compact), interval count, unit name and empty message. All motion values come from `MuesliChartMotion`.
+
+**States.** Rest, hover or keyboard focus on one bar, first-load reveal, data or range morph, empty range and Reduce Motion. Hover or focus dims the other bars to 0.3 and draws the crosshair, dot, date pill and tooltip. Reduce Motion snaps bars, skips springs and morphs and turns the reveal off.
+
+**Keyboard and accessibility.** The plot is one focusable adjustable element: the arrow keys move the active bar and the value names its date, value and unit or the total.
+
+**Usage.**
+
+- Use it for Daily activity on Insights and any later time series of one measure.
+- Use `MuesliCalendarHeatmap` for a calendar of daily counts and `MuesliStatStrip` for rows of totals.
+- Keep aggregation, domain, tick and hover rules in `MuesliBarChartLogic`.
+
+Swift: `MuesliBarChart(points:plotHeight:intervals:accessibilityLabel:emptyMessage:unitName:restingIndex:)` in `muesli-bar-chart.swift`.
+
+Component page: [Bar chart](./components/bar-chart/README.md)
+
+#### Calendar heatmap
+
+A numbered calendar of daily counts. Tier 2, a behaviour model and a Root with named slots. Follows [Untitled UI's Calendar](https://www.untitledui.com/react/components/calendars) for the weekday grid and numbered cells and bklit's heatmap for the sweep, sequential scale and dimming.
+
+**Anatomy.** Slots: numbered day cells, Monday to Sunday weekday labels, the month pager for long ranges, the in-surface tooltip and the `MuesliCalendarHeatmapLegend` key. Cells draw the five `chartSequential1` to `chartSequential5` steps and today takes the `textPrimary` outline.
+
+**Variants and sizes.** Axis `size`: `regular` (298 point grid, 24 point cells) and `compact` (266 point grid, 20 point cells). Corners and gaps are 4 points.
+
+**States.** Rest, hover and keyboard focus on a day, today, dimmed neighbours at 0.3, the column sweep and Reduce Motion. Reduce Motion places the cells at once.
+
+**Keyboard and accessibility.** The grid is one focusable element where the arrows move the focused day by a day or a week, and each cell reads its date and count in words.
+
+**Usage.**
+
+- Use it for Dictation streaks on Insights and any later calendar of daily counts.
+- Use `MuesliBarChart` for a bar series and `MuesliStatStrip` for streak figures.
+- Keep week rows, paging, levels and streaks in `MuesliCalendarHeatmapLogic`.
+
+Swift: `MuesliCalendarHeatmap(days:now:calendar:size:showsLegend:width:restingDate:)` in `muesli-calendar-heatmap.swift`.
+
+Component page: [Calendar heatmap](./components/calendar-heatmap/README.md)
+
+#### Stat strip
+
+One raised card of totals: four equal cells or one inline row under a span name. Tier 1, a single component. Follows [Untitled UI's metric cards](https://www.untitledui.com/react/components/metric-card) for the label, value and caption rhythm.
+
+**Anatomy.** Slots: the items with an optional leading glyph, label, value and caption, plus a title and glyph for the inline layout. The card uses `backgroundRaised` with a `surfaceBorder` hairline at `cornerMedium`.
+
+**Variants and sizes.** Axes: `size` (`regular` 136 point card with 32 point values, `compact` 112 point card with 24 point values) and `layout` (`cells`, `inline`).
+
+**States.** Rest only. Values roll with `contentTransition(.numericText())` when the period changes.
+
+**Keyboard and accessibility.** Static content. Each cell reads its label, value and caption in order and the inline row combines.
+
+**Usage.**
+
+- Use it for the period totals and the lifetime All time row on Insights.
+- Use `MuesliCard` for a free-form panel and `MuesliListRow` for a ranked breakdown.
+
+Swift: `MuesliStatStrip(items:size:layout:title:titleSymbol:accessibilityLabel:)` in `muesli-stat-strip.swift`.
+
+Component page: [Stat strip](./components/stat-strip/README.md)
+
+#### Pane header
+
+The top of a detail pane or a main-window page. Tier 1, a single component. Follows [Untitled UI's Page headers](https://www.untitledui.com/react/components/page-headers) for the title and breadcrumb forms and keeps the app's `paneTitle` role.
+
+**Anatomy.** Title form: leading icon, title and subtitle block, and accessory. Breadcrumb form: back and forward history buttons, the crumb trail with a glyph and separator per crumb, and the trailing accessory on one 55 point bar above a `listHairline` rule.
+
+**Variants and sizes.** No variant axis. The title form keeps `titleInk`, `subtitleInk`, `spacing` and `titleBottomPadding`. The breadcrumb form takes `crumbs` of `MuesliPaneCrumb` with back and forward callbacks.
+
+**States.** Rest, disabled history buttons and the trailing accessory's own states.
+
+**Keyboard and accessibility.** History buttons are labelled Back and Forward and disabled without history, the title carries the header trait and the accessory keeps its own labels.
+
+**Usage.**
+
+- Use the title form at the top of a detail pane and the breadcrumb form at the top of a main-window page such as Insights.
+- Use `MuesliListSectionHeader` inside a list and `PageHeader` for a simple page title.
+- Pass the item status through `titleInk` rather than a local styled Text.
+
+Swift: `MuesliPaneHeader(title:subtitle:titleInk:subtitleInk:spacing:titleBottomPadding:leading:accessory:)` and `MuesliPaneHeader(crumbs:canGoBack:canGoForward:onBack:onForward:accessory:)` in `muesli-pane-header.swift`.
+
+Component page: [Pane header](./components/pane-header/README.md)
+
 ### Component pages
 
 Each shared component has a standalone page under [`components/`](./components/) that follows [`component-entry-template.md`](./component-entry-template.md): purpose and reference, anatomy, variants and sizes, states, keyboard and accessibility, and usage. The pages are grouped by tier. The render sheet and `DesignSystemCatalogTests` prove every listed component keeps a picture and a page.
 
 **Tier 1: Atoms and single components**
 
+- [Stat strip](./components/stat-strip/README.md)
 - [Action bar](./components/action-bar/README.md)
 - [Avatar](./components/avatar/README.md)
 - [Avatar stack](./components/avatar-stack/README.md)
@@ -1891,7 +1979,9 @@ Each shared component has a standalone page under [`components/`](./components/)
 **Tier 2: Collections and overlays**
 
 - [Action panel](./components/action-panel/README.md)
+- [Bar chart](./components/bar-chart/README.md)
 - [Calendar](./components/calendar/README.md)
+- [Calendar heatmap](./components/calendar-heatmap/README.md)
 - [Columns browser](./components/columns-browser/README.md)
 - [Context menu](./components/context-menu/README.md)
 - [Date field](./components/date-field/README.md)

@@ -75,7 +75,7 @@ Shared motion lives in `MuesliMotion`. Color feedback uses `MuesliMotion.feedbac
 
 ### Chart motion
 
-The bklit chart reference sets the motion every chart in the app follows. Child 002 and every later chart implement these exact values.
+The bklit chart reference sets the motion every chart in the app follows. `MuesliChartMotion` in `design-system/tokens/muesli-theme.swift` carries these values as named roles and every chart reads them instead of numeric literals. Child 002 implements them in `MuesliBarChart` and `MuesliCalendarHeatmap` and every later chart follows the same roles.
 
 - Load reveal: line and area clip reveal left to right over 1100 ms with cubic-bezier(0.85, 0, 0.15, 1).
 - Bar stagger: bars grow from zero with a stagger that ends the whole set in about 1.2 s using the same easing.
@@ -87,7 +87,14 @@ The bklit chart reference sets the motion every chart in the app follows. Child 
 - Loading: a skeleton with a diagonal shimmer before the reveal.
 - Reduced motion: reveals go to zero or a short fade, bars snap, springs are skipped. Every chart reads `accessibilityReduceMotion` and never animates when it is on.
 
-Chart roles are in `MuesliTheme` and `tokens.json`: `chartGrid`, `chartAxisLabel`, `chartCrosshair`, `chartSeries` and the five-step sequential scale `chartSequential1` to `chartSequential5`. They use the app palette and never bklit's indigo series colour.
+Chart roles are in `MuesliTheme` and `tokens.json`: `chartGrid`, `chartAxisLabel`, `chartCrosshair`, `chartSeries` and the five-step sequential scale `chartSequential1` to `chartSequential5`. They use the app palette and never bklit's indigo series colour. `MuesliChartMetrics` carries the chart geometry: the 40 point plot margin, 2 to 1 aspect, dashed grid at (4, 4) with five rows, 4 point bar and cell corners, the 2 point zero baseline, the 0.3 dimmed opacity, the 24 and 20 point heatmap cells, the 4 point gaps, the 12 point legend swatches and the chart card sizes. `DesignTokenExportTests` exports both the motion roles and the chart metrics in the Motion collection of `tokens.json`.
+
+### Chart components
+
+- `MuesliBarChart` is a tier 2 organism in `design-system/organisms/muesli-bar-chart.swift` with the tested `MuesliBarChartLogic`: bar layout, week and month aggregation, the nice y domain, seven x ticks, hover index, dimming, crosshair, tooltip, the reveal stagger, the 500 ms domain morph and the Reduce Motion snap. It follows Untitled UI's bar chart and bklit's chrome.
+- `MuesliCalendarHeatmap` is a tier 2 organism in `design-system/organisms/muesli-calendar-heatmap.swift` with `MuesliCalendarHeatmapLogic`: Monday to Sunday columns, padded week rows, numbered cells, the five-step sequential level, month paging for long ranges, focus tooltip, dimmed neighbours, streaks and the sweep. Its legend part `MuesliCalendarHeatmapLegend` carries the Fewer words to More key.
+- `MuesliStatStrip` is a tier 1 molecule in `design-system/molecules/muesli-stat-strip.swift` for the period totals in four equal cells and the lifetime All time row in the inline layout.
+- `MuesliListRow` carries the meter, stat and percent accessories and a fixed title column for ranked breakdown rows. `MuesliActionBar` carries an optional leading detail glyph before its detail line. `MuesliPaneHeader` carries the breadcrumb form with history buttons and trailing accessories. `MuesliNotice` carries the titled info card with a trailing quiet action.
 
 ---
 

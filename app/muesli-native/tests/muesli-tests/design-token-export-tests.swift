@@ -154,6 +154,54 @@ struct DesignTokenExportTests {
         ]
     }
 
+    /// The chart motion and chart geometry roles, exported as one Motion collection so a designer
+    /// can read the exact bklit values the charts animate with.
+    static var motion: [(name: String, value: Double)] {
+        [
+            ("reveal", MuesliChartMotion.reveal),
+            ("barStaggerWindow", MuesliChartMotion.barStaggerWindow),
+            ("heatmapSweep", MuesliChartMotion.heatmapSweep),
+            ("cellSettle", MuesliChartMotion.cellSettle),
+            ("sparklineDraw", MuesliChartMotion.sparklineDraw),
+            ("pieTick", MuesliChartMotion.pieTick),
+            ("morph", MuesliChartMotion.morph),
+            ("tooltipFadeOutDelay", MuesliChartMotion.tooltipFadeOutDelay),
+            ("tooltipFadeIn", MuesliChartMotion.tooltipFadeIn),
+            ("reducedMotionFade", MuesliChartMotion.reducedMotionFade),
+            ("shimmerSweep", MuesliChartMotion.shimmerSweep),
+            ("curveX1", MuesliChartMotion.curveX1),
+            ("curveY1", MuesliChartMotion.curveY1),
+            ("curveX2", MuesliChartMotion.curveX2),
+            ("curveY2", MuesliChartMotion.curveY2),
+            ("crosshairStiffness", MuesliChartMotion.crosshairStiffness),
+            ("crosshairDamping", MuesliChartMotion.crosshairDamping),
+            ("tooltipStiffness", MuesliChartMotion.tooltipStiffness),
+            ("tooltipDamping", MuesliChartMotion.tooltipDamping),
+            ("chartPlotMargin", Double(MuesliChartMetrics.plotMargin)),
+            ("chartPreferredAspect", MuesliChartMetrics.preferredAspect),
+            ("chartGridDashOn", Double(MuesliChartMetrics.gridDashOn)),
+            ("chartGridDashOff", Double(MuesliChartMetrics.gridDashOff)),
+            ("chartGridRowCount", Double(MuesliChartMetrics.gridRowCount)),
+            ("chartBarCornerRadius", Double(MuesliChartMetrics.barCornerRadius)),
+            ("chartBarSlotInset", MuesliChartMetrics.barSlotInset),
+            ("chartZeroBarHeight", Double(MuesliChartMetrics.zeroBarHeight)),
+            ("chartDimmedOpacity", MuesliChartMetrics.dimmedOpacity),
+            ("chartPlotHeight", Double(MuesliChartMetrics.plotHeight)),
+            ("chartPlotHeightNarrow", Double(MuesliChartMetrics.plotHeightNarrow)),
+            ("chartCellHeight", Double(MuesliChartMetrics.cellHeight)),
+            ("chartCellHeightNarrow", Double(MuesliChartMetrics.cellHeightNarrow)),
+            ("chartCellGap", Double(MuesliChartMetrics.cellGap)),
+            ("chartCellCornerRadius", Double(MuesliChartMetrics.cellCornerRadius)),
+            ("chartHeatmapWidth", Double(MuesliChartMetrics.heatmapWidth)),
+            ("chartHeatmapWidthNarrow", Double(MuesliChartMetrics.heatmapWidthNarrow)),
+            ("chartHeatmapCardWidth", Double(MuesliChartMetrics.heatmapCardWidth)),
+            ("chartHeatmapCardHeight", Double(MuesliChartMetrics.heatmapCardHeight)),
+            ("chartHeatmapCardHeightNarrow", Double(MuesliChartMetrics.heatmapCardHeightNarrow)),
+            ("chartLegendSwatchSize", Double(MuesliChartMetrics.legendSwatchSize)),
+            ("chartLegendSwatchRadius", Double(MuesliChartMetrics.legendSwatchRadius)),
+        ]
+    }
+
     /// Colors that resolve through the app but stay outside the export, with the reason.
     static let skippedColors: [String: String] = [:]
 
@@ -263,12 +311,16 @@ struct DesignTokenExportTests {
                     ("fontWeight", .object([("$type", .string("number")), ("$value", .number(Double(style.weight)))])),
                 ]))
             }
+        let motionTokens: [(String, Node)] = motion.map { item in
+            (item.name, .object([("$type", .string("number")), ("$value", .number(item.value))]))
+        }
 
         return .object([
             ("$description", .string("Exported from app/muesli-native/sources/muesli-native-app/design-system/tokens by DesignTokenExportTests. Do not edit by hand: change the Swift theme and run the regenerate command the test prints.")),
             ("Primitives", .object([("color", .object(primitiveTokens))])),
             ("Roles", .object([("color", .object(roleTokens)), ("opacity", .object(opacityTokens))])),
             ("Metrics", .object(lengthGroups + [("type", .object(typeTokens))])),
+            ("Motion", .object([("chart", .object(motionTokens))])),
         ])
     }
 

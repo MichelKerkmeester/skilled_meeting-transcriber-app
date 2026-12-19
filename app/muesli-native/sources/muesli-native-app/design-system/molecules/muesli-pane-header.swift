@@ -2,7 +2,35 @@
 // MODULE: Muesli Pane Header
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
+import AIElementsSwift
 import SwiftUI
+
+// MARK: - PANE HEADER METRICS
+/// The geometry of the breadcrumb header form at actual size.
+enum MuesliPaneHeaderMetrics {
+    static var barHeight: CGFloat { rem(55) }
+    static var horizontalPadding: CGFloat { rem(20) }
+    static var gap: CGFloat { rem(12) }
+    static var crumbGap: CGFloat { rem(6) }
+    static var crumbSize: CGFloat { rem(12) }
+    static var currentCrumbSize: CGFloat { rem(13) }
+    static var separatorSize: CGFloat { rem(11) }
+    static var historyButtonSize: CGFloat { rem(28) }
+    static var historyIconSize: CGFloat { MuesliTheme.glyphSmall }
+}
+
+/// One step of a pane header's breadcrumb trail, such as the origin list or the open page.
+struct MuesliPaneCrumb: Equatable {
+    let title: String
+    let symbol: AIIconName
+    let isCurrentPage: Bool
+
+    init(title: String, symbol: AIIconName, isCurrentPage: Bool = false) {
+        self.title = title
+        self.symbol = symbol
+        self.isCurrentPage = isCurrentPage
+    }
+}
 
 /// The line box of a pane header: every line sets at 1.55 times its font size, so a pane title
 /// and its subtitle sit on the approved People and Models rhythm.
@@ -26,6 +54,13 @@ struct MuesliPaneHeader<Leading: View, Accessory: View>: View {
     var titleBottomPadding: CGFloat = 2
     let leading: Leading
     let accessory: Accessory
+    /// When set, the header draws the shared breadcrumb form: history buttons, the crumb trail
+    /// and the trailing accessory on one bar above a hairline.
+    var crumbs: [MuesliPaneCrumb]? = nil
+    var canGoBack = false
+    var canGoForward = false
+    var onBack: () -> Void = {}
+    var onForward: () -> Void = {}
 
     init(title: String,
          subtitle: String? = nil,
@@ -46,6 +81,61 @@ struct MuesliPaneHeader<Leading: View, Accessory: View>: View {
     }
 
     var body: some View {
+        if let crumbs {
+            breadcrumbBar(crumbs)
+        } else {
+            titleBody
+        }
+    }
+
+    private func breadcrumbBar(_ crumbs: [MuesliPaneCrumb]) -> some View {
+        HStack(spacing: MuesliPaneHeaderMetrics.gap) {
+            historyButton(symbol: .caretLeft, label: "Back", enabled: canGoBack, action: onBack)
+            historyButton(symbol: .caretRight, label: "Forward", enabled: canGoForward, action: onForward)
+            HStack(spacing: MuesliPaneHeaderMetrics.crumbGap) {
+                ForEach(Array(crumbs.enumerated()), id: \.offset) { index, crumb in
+                    HStack(spacing: MuesliPaneHeaderMetrics.crumbGap) {
+                        MuesliIcon(crumb.symbol, size: MuesliPaneHeaderMetrics.historyIconSize)
+                            .foregroundStyle(MuesliTheme.textSecondary)
+                        Text(crumb.title)
+                            .font(MuesliTheme.font(size: crumb.isCurrentPage ? MuesliPaneHeaderMetrics.currentCrumbSize : MuesliPaneHeaderMetrics.crumbSize,
+                                                  weight: crumb.isCurrentPage ? .semibold : .medium))
+                            .foregroundStyle(crumb.isCurrentPage ? MuesliTheme.textPrimary : MuesliTheme.textSecondary)
+                            .lineLimit(1)
+                        if index < crumbs.count - 1 {
+                            MuesliIcon(.caretRight, size: MuesliPaneHeaderMetrics.separatorSize)
+                                .foregroundStyle(MuesliTheme.textTertiary)
+                        }
+                    }
+                }
+            }
+            Spacer(minLength: MuesliTheme.spacing8)
+            accessory
+        }
+        .padding(.horizontal, MuesliPaneHeaderMetrics.horizontalPadding)
+        .frame(height: MuesliPaneHeaderMetrics.barHeight)
+        .overlay(alignment: .bottom) {
+            Rectangle()
+                .fill(MuesliTheme.listHairline)
+                .frame(height: MuesliTheme.hairline)
+                .allowsHitTesting(false)
+        }
+        .accessibilityElement(children: .contain)
+    }
+
+    private func historyButton(symbol: AIIconName, label: String, enabled: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            MuesliIcon(symbol, size: MuesliPaneHeaderMetrics.historyIconSize)
+                .foregroundStyle(enabled ? MuesliTheme.textSecondary : MuesliTheme.textTertiary)
+                .frame(width: MuesliPaneHeaderMetrics.historyButtonSize, height: MuesliPaneHeaderMetrics.historyButtonSize)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.muesli(.quiet))
+        .disabled(!enabled)
+        .accessibilityLabel(label)
+    }
+
+    private var titleBody: some View {
         HStack(alignment: .center, spacing: rem(spacing)) {
             leading
             VStack(alignment: .leading, spacing: 0) {
@@ -72,6 +162,22 @@ struct MuesliPaneHeader<Leading: View, Accessory: View>: View {
 }
 
 extension MuesliPaneHeader where Leading == EmptyView {
+    /// The shared breadcrumb header form: back and forward history, the crumb trail from the
+    /// originating list to the open page, and trailing accessories such as period and save controls.
+    init(crumbs: [MuesliPaneCrumb],
+         canGoBack: Bool = true,
+         canGoForward: Bool = false,
+         onBack: @escaping () -> Void = {},
+         onForward: @escaping () -> Void = {},
+         @ViewBuilder accessory: () -> Accessory) {
+        self.init(title: crumbs.last?.title ?? "", subtitle: nil, leading: { EmptyView() }, accessory: accessory)
+        self.crumbs = crumbs
+        self.canGoBack = canGoBack
+        self.canGoForward = canGoForward
+        self.onBack = onBack
+        self.onForward = onForward
+    }
+
     init(title: String,
          subtitle: String? = nil,
          titleInk: Color = MuesliTheme.textPrimary,

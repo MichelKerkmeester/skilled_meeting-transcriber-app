@@ -516,3 +516,136 @@ enum MuesliTheme {
     static var cornerLarge: CGFloat { metrics.cornerLarge }
     static var cornerXL: CGFloat { metrics.cornerXL }
 }
+
+// MARK: - 9. CHART MOTION
+/// The chart motion roles ported from the bklit reference. Every chart reads these values instead
+/// of numeric literals, and each role has a Reduce Motion branch that snaps or skips the motion.
+enum MuesliChartMotion {
+    // Durations in seconds.
+    static let reveal: TimeInterval = 1.1
+    static let barStaggerWindow: TimeInterval = 1.2
+    static let heatmapSweep: TimeInterval = 1.1
+    static let cellSettle: TimeInterval = 0.45
+    static let sparklineDraw: TimeInterval = 0.9
+    static let pieTick: TimeInterval = 1.4
+    static let morph: TimeInterval = 0.5
+    static let tooltipFadeOutDelay: TimeInterval = 0.12
+    static let tooltipFadeIn: TimeInterval = 0.16
+    static let tooltipFadeOut: TimeInterval = 0.12
+    static let reducedMotionFade: TimeInterval = 0.12
+    static let shimmerSweep: TimeInterval = 1.4
+
+    // The cubic-bezier(0.85, 0, 0.15, 1) curve.
+    static let curveX1 = 0.85
+    static let curveY1 = 0.0
+    static let curveX2 = 0.15
+    static let curveY2 = 1.0
+
+    // Spring roles: the crosshair and dot spring at stiffness 300 and damping 30, the tooltip
+    // follows with damping 20.
+    static let crosshairStiffness = 300.0
+    static let crosshairDamping = 30.0
+    static let tooltipStiffness = 300.0
+    static let tooltipDamping = 20.0
+
+    /// The shared cubic-bezier curve used by the reveal, bar stagger, heatmap sweep, sparkline
+    /// draw, morph and shimmer roles.
+    static func curve(duration: TimeInterval) -> Animation {
+        .timingCurve(curveX1, curveY1, curveX2, curveY2, duration: duration)
+    }
+
+    /// A reveal animates over 1100 ms, or snaps to its end state under Reduce Motion.
+    static func revealAnimation(reduceMotion: Bool) -> Animation? {
+        reduceMotion ? nil : curve(duration: reveal)
+    }
+
+    /// Each bar grows for the reveal duration after its stagger delay, and the whole set ends at
+    /// the stagger window. Reduce Motion snaps every bar.
+    static func barDelay(index: Int, count: Int) -> TimeInterval {
+        guard count > 1, index > 0 else { return 0 }
+        let spread = max(0, barStaggerWindow - reveal)
+        return (Double(min(index, count - 1)) / Double(count - 1)) * spread
+    }
+
+    static func barAnimation(index: Int, count: Int, reduceMotion: Bool) -> Animation? {
+        reduceMotion ? nil : curve(duration: reveal).delay(barDelay(index: index, count: count))
+    }
+
+    /// Heatmap columns sweep left to right over the sweep window, each cell fading in over the
+    /// cell settle time. Reduce Motion fades cells at once.
+    static func cellDelay(column: Int, columns: Int) -> TimeInterval {
+        guard columns > 1, column > 0 else { return 0 }
+        let spread = max(0, heatmapSweep - cellSettle)
+        return (Double(min(column, columns - 1)) / Double(columns - 1)) * spread
+    }
+
+    static func cellAnimation(column: Int, columns: Int, reduceMotion: Bool) -> Animation? {
+        reduceMotion ? nil : curve(duration: cellSettle).delay(cellDelay(column: column, columns: columns))
+    }
+
+    /// A data or range change morphs values and the y domain over 500 ms without replaying the
+    /// reveal. Reduce Motion snaps to the new values.
+    static func morphAnimation(reduceMotion: Bool) -> Animation? {
+        reduceMotion ? nil : curve(duration: morph)
+    }
+
+    /// The crosshair and dot spring, skipped under Reduce Motion.
+    static func crosshairAnimation(reduceMotion: Bool) -> Animation? {
+        guard !reduceMotion else { return nil }
+        return .interpolatingSpring(stiffness: crosshairStiffness, damping: crosshairDamping)
+    }
+
+    /// The tooltip panel follows the pointer and fades out after a 120 ms delay. Reduce Motion
+    /// skips the spring and uses a short fade.
+    static func tooltipAnimation(reduceMotion: Bool) -> Animation? {
+        reduceMotion ? .easeOut(duration: reducedMotionFade) : .interpolatingSpring(stiffness: tooltipStiffness, damping: tooltipDamping)
+    }
+
+    /// The loading skeleton shimmer is a diagonal sweep. Reduce Motion holds it still.
+    static func shimmerAnimation(reduceMotion: Bool) -> Animation? {
+        reduceMotion ? nil : .linear(duration: shimmerSweep).repeatForever(autoreverses: false)
+    }
+}
+
+// MARK: - 10. CHART COMPONENT METRICS
+/// The chart geometry every chart component reads, in unzoomed points. The bklit chrome and the
+/// approved Insights boards set the values.
+enum MuesliChartMetrics {
+    // The bklit chrome.
+    static var plotMargin: CGFloat { rem(40) }
+    static let preferredAspect = 2.0
+    static var gridDashOn: CGFloat { rem(4) }
+    static var gridDashOff: CGFloat { rem(4) }
+    static let gridRowCount = 5
+
+    // Bars.
+    static var barCornerRadius: CGFloat { rem(4) }
+    static let barSlotInset = 0.16
+    static var zeroBarHeight: CGFloat { rem(2) }
+    static let dimmedOpacity = 0.3
+    static var plotHeight: CGFloat { rem(156) }
+    static var plotHeightNarrow: CGFloat { rem(132) }
+    static var plotLeadingMargin: CGFloat { rem(36) }
+    static var plotTrailingMargin: CGFloat { rem(12) }
+    static var plotTopMargin: CGFloat { rem(24) }
+    static var axisLabelGap: CGFloat { rem(10) }
+    static var axisLabelSize: CGFloat { rem(11) }
+    static var chartCardHeight: CGFloat { rem(316) }
+    static var chartCardHeightNarrow: CGFloat { rem(284) }
+    static var chartCardPadding: CGFloat { rem(20) }
+    static var tooltipCornerRadius: CGFloat { rem(8) }
+
+    // Heatmap calendar.
+    static var cellHeight: CGFloat { rem(24) }
+    static var cellHeightNarrow: CGFloat { rem(20) }
+    static var cellGap: CGFloat { rem(4) }
+    static var cellCornerRadius: CGFloat { rem(4) }
+    static var heatmapWidth: CGFloat { rem(298) }
+    static var heatmapWidthNarrow: CGFloat { rem(266) }
+    static var heatmapCardWidth: CGFloat { rem(340) }
+    static var heatmapCardHeight: CGFloat { rem(316) }
+    static var heatmapCardHeightNarrow: CGFloat { rem(176) }
+    static var legendSwatchSize: CGFloat { rem(12) }
+    static var legendSwatchRadius: CGFloat { rem(3) }
+    static var legendGap: CGFloat { rem(4) }
+}
