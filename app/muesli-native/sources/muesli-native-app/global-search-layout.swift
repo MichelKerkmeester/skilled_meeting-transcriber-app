@@ -336,12 +336,6 @@ enum GlobalSearchFocusLogic {
     static func routesListKey(fieldFocused: Bool, composing: Bool) -> Bool {
         fieldFocused && !composing
     }
-
-    /// The background screens leave keys to the floating panel, so only the foreground panel
-    /// receives Command-K while the overlay is open.
-    static func backgroundMonitorsActive(panelPresented: Bool) -> Bool {
-        !panelPresented
-    }
 }
 
 enum GlobalSearchKeyLogic {

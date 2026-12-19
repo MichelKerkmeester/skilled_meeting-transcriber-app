@@ -36,7 +36,7 @@ The Meetings page draws one browser for every place, described in [folder-browse
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-core/dictation-store.swift` | Shared | line 5175: createFolder inserts a folder row with an optional parent |
+| `muesli-native/sources/muesli-core/dictation-store.swift` | Shared | line 5188: createFolder inserts a folder row with an optional parent |
 | `muesli-native/sources/muesli-native-app/meetings-view.swift` | Handler | line 2622: createFolder makes a folder in the browsed place and starts its inline name field |
 | `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | `createFolder`, `createSubfolder`, `moveMeeting` and `deleteFolder` call the store and refresh app state |
 | `muesli-native/sources/muesli-native-app/meetings-view.swift` | Handler | line 1024: folderSections lists the folders a meeting can move to and offers a new folder |

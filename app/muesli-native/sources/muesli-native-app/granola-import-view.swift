@@ -165,7 +165,7 @@ struct GranolaImportView: View {
     }
 
     private var footer: some View {
-        HStack(spacing: MuesliTheme.spacing8) {
+        MuesliSheetFooter(height: 60) {
             if busy {
                 ProgressView().controlSize(MuesliTheme.controlSize(.small))
                 Text("Processing export…")
@@ -208,12 +208,6 @@ struct GranolaImportView: View {
                 .keyboardShortcut(.defaultAction)
                 .disabled(busy)
             }
-        }
-        .padding(.horizontal, MuesliTheme.spacing24)
-        .frame(height: rem(60))
-        .background(MuesliTheme.backgroundRaised)
-        .overlay(alignment: .top) {
-            MuesliDivider(tone: .list)
         }
     }
 

@@ -662,6 +662,24 @@
       "gallery": "empty-state"
     },
     {
+      "name": "Sheet footer",
+      "tier": 1,
+      "swiftType": "MuesliSheetFooter",
+      "file": "design-system/molecules/muesli-sheet-footer.swift",
+      "axes": [],
+      "slots": [
+        "content",
+        "height",
+        "horizontal inset"
+      ],
+      "parts": [],
+      "model": [],
+      "readme": "README.md#sheet-footer",
+      "html": "muesli-design-system.html#sheet-footer",
+      "page": "components/sheet-footer/README.md",
+      "gallery": "sheet-footer"
+    },
+    {
       "name": "Switch",
       "tier": 1,
       "swiftType": "MuesliSwitchStyle",

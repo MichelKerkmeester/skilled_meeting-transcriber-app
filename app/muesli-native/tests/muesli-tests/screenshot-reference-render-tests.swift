@@ -209,12 +209,12 @@ final class Fixture {
     var templatesRenderState: TemplatesPageRenderState?
     /// Set while a Templates picture carries the invented custom templates, so reset clears them.
     var seededTemplates = false
-    /// The notes and transcripts replaced for the global search board pictures, restored by reset.
+    /// The notes and transcripts replaced for the global search result fixtures, restored by reset.
     private var betaSearchOriginals: [(id: Int64, notes: String, transcript: String)] = []
-    /// The synthetic database and explicit choice of the speaker picker board picture.
+    /// The synthetic database and explicit choice for the speaker picker fixture.
     var speakerPickerDatabaseURL: URL?
     var speakerPickerSelectedPersonID: String?
-    /// The review board's seeded recording meeting and the cleared recording path, put back by reset.
+    /// The review fixture's seeded recording meeting and the cleared recording path, put back by reset.
     private var reviewSeededMeetingID: Int64?
     private var reviewClearedRecordingID: Int64?
     /// The sidebar model a picture draws from. Reset replaces it so no compact state leaks.
@@ -478,8 +478,8 @@ final class Fixture {
         }
     }
 
-    /// Gives eight invented meetings the beta notes of the results board: exact match counts, a
-    /// distinguishing sentence after the hit and dates descending from 9 Oct to 2 Oct.
+    /// Gives eight invented meetings exact match counts, a distinguishing sentence after the hit
+    /// and dates descending from 9 Oct to 2 Oct, so the count column and order stay deterministic.
     func seedBetaSearchNotes() {
         let fixtures: [(title: String, notes: String)] = [
             ("Zorvane quarterly planning", "The team plans to ship the beta on Friday, 10 Oct. The beta budget is approved and the beta launch stays on track."),
@@ -500,8 +500,8 @@ final class Fixture {
         }
     }
 
-    /// Builds the speaker picker board database: three people, two of them sharing a display name,
-    /// each attached to a different meeting so their row carries a meeting cue.
+    /// Builds the speaker picker fixture database: three people, two of them sharing a display
+    /// name, each attached to a different meeting so their row carries a meeting cue.
     func seedSpeakerPickerBoard() {
         let url = support.appendingPathComponent("speaker-picker-board.db")
         try? FileManager.default.removeItem(at: url)
@@ -542,8 +542,8 @@ final class Fixture {
         speakerPickerSelectedPersonID = "person:picker-avery-1"
     }
 
-    /// Gives the review board its one eligible recording: Quillet design review on 8 Oct 2026 for
-    /// 32 minutes, while the library's own recording meeting sits aside for the shot.
+    /// Gives the review fixture its one eligible recording: Quillet design review on 8 Oct 2026
+    /// for 32 minutes, while the library's own recording meeting sits aside for the shot.
     func seedReviewBoardCandidate() {
         try? store.updateMeetingSavedRecordingPath(id: playerMeetingID, path: nil)
         reviewClearedRecordingID = playerMeetingID
@@ -2447,6 +2447,16 @@ enum ComponentCatalog {
         StateRow(label: label, content: content)
     }
 
+    /// One labeled footer sample, drawn full width under its label.
+    private static func footerSample<Footer: View>(_ label: String, @ViewBuilder _ footer: () -> Footer) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(label)
+                .font(MuesliTheme.metadata())
+                .foregroundStyle(MuesliTheme.textTertiary)
+            footer()
+        }
+    }
+
     /// The Today band at band width with one live card and one upcoming card, including the
     /// capture mode control beside the action row, so a render page shows the row states with a
     /// forced control state the screenshot harness cannot hover.
@@ -3118,6 +3128,65 @@ enum ComponentCatalog {
                 AnyView(VStack(alignment: .leading, spacing: 10) {
                     row("row") { HStack(spacing: 8) { ForEach(["Avery Quinn", "Jordan Vale", "Sam Ortega"], id: \.self) { MuesliAvatar(name: $0) } } }
                     row("header") { MuesliAvatar(name: "Avery Quinn", size: 32, fontSize: 12) }
+                })
+            },
+            gallery("sheet-footer", "Sheet footers: the 60 point bar with leading status and trailing actions, the 50 point picker bar at a 16 point inset and the 50 point review bar at a 20 point inset", width: 640) { _ in
+                AnyView(VStack(alignment: .leading, spacing: 14) {
+                    footerSample("60 point, status and actions") {
+                        MuesliSheetFooter(height: 60) {
+                            MuesliIcon(.lockSimple, size: MuesliTheme.glyphSmall)
+                                .foregroundStyle(MuesliTheme.textSecondary)
+                            Text("Imported meetings stay on this Mac")
+                                .font(MuesliTheme.caption())
+                                .foregroundStyle(MuesliTheme.textSecondary)
+                            Spacer(minLength: MuesliTheme.spacing8)
+                            Button {} label: {
+                                Text("Cancel")
+                                    .font(MuesliTheme.headline())
+                                    .padding(.horizontal, MuesliTheme.spacing12)
+                                    .frame(minHeight: 28)
+                            }
+                            .buttonStyle(.muesli(.secondary))
+                            Button {} label: {
+                                Text("Choose ZIP or CSV…")
+                                    .font(MuesliTheme.headline())
+                                    .padding(.horizontal, MuesliTheme.spacing12)
+                                    .frame(minHeight: 28)
+                            }
+                            .buttonStyle(.muesli(.primary))
+                        }
+                    }
+                    footerSample("50 point, picker inset and actions") {
+                        MuesliSheetFooter(height: 50, horizontalPadding: MuesliTheme.spacing16) {
+                            Spacer(minLength: 0)
+                            Button {} label: {
+                                Text("Cancel")
+                                    .font(MuesliTheme.headline())
+                                    .padding(.horizontal, MuesliTheme.spacing12)
+                                    .frame(minHeight: 28)
+                            }
+                            .buttonStyle(.muesli(.secondary))
+                            Button {} label: {
+                                Text("Assign")
+                                    .font(MuesliTheme.headline())
+                                    .padding(.horizontal, MuesliTheme.spacing12)
+                                    .frame(minHeight: 28)
+                            }
+                            .buttonStyle(.muesli(.primary))
+                        }
+                    }
+                    footerSample("50 point, review inset and action") {
+                        MuesliSheetFooter(height: 50, horizontalPadding: MuesliTheme.spacing20) {
+                            Spacer(minLength: 0)
+                            Button {} label: {
+                                Text("Cancel")
+                                    .font(MuesliTheme.headline())
+                                    .padding(.horizontal, MuesliTheme.spacing12)
+                                    .frame(minHeight: 28)
+                            }
+                            .buttonStyle(.muesli(.secondary))
+                        }
+                    }
                 })
             },
             gallery("divider", "Dividers: surface and list tone, horizontal and vertical", width: 420) { _ in

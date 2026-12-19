@@ -54,7 +54,7 @@ The page's Import opens a JSON file panel and reports added, updated and skipped
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/meeting-templates-manager-view.swift` | Handler | line 82: MeetingTemplatesManagerView draws the list, the editor and the file panels |
+| `muesli-native/sources/muesli-native-app/meeting-templates-manager-view.swift` | Handler | line 117: MeetingTemplatesManagerView draws the list, the editor and the file panels |
 | `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 4427: createCustomMeetingTemplate stores a new custom template |
 | `muesli-native/sources/muesli-native-app/meeting-templates-view.swift` | Handler | line 425: TemplatesPage draws the list, detail, editor, preview, file panels and banners |
 | `muesli-native/sources/muesli-native-app/meeting-templates-view.swift` | Handler | line 14: MeetingTemplatesPageLogic holds the pure duplicate, reorder, dirty, validation, selection, list order, heading and copy helpers |
@@ -64,7 +64,7 @@ The page's Import opens a JSON file panel and reports added, updated and skipped
 | `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 7020: showMeetingTemplatesManager selects the Templates destination |
 | `muesli-native/sources/muesli-native-app/meeting-template-file-operations.swift` | Handler | Runs the import and export tasks and reports the result |
 | `muesli-native/sources/muesli-native-app/sidebar-order.swift` | Handler | line 12: SidebarOrder places Templates under Library beside Meetings |
-| `muesli-native/sources/muesli-native-app/meeting-templates-manager-view.swift` | Handler | line 82: MeetingTemplatesManagerView remains the Chat skill editor sheet |
+| `muesli-native/sources/muesli-native-app/meeting-templates-manager-view.swift` | Handler | line 117: MeetingTemplatesManagerView remains the Chat skill editor sheet |
 
 ### Validation And Tests
 

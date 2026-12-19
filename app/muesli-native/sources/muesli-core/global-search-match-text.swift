@@ -101,6 +101,17 @@ public enum GlobalSearchMatchText {
         return plain.isEmpty ? nil : plain
     }
 
+    /// The text cut to the shared excerpt window around the first match of any term, at word
+    /// breaks, with an ellipsis where text was left out. A text that holds no match comes back
+    /// unchanged so its caller draws it plain.
+    public static func excerptWindow(_ text: String, terms: [String]) -> String {
+        guard !terms.isEmpty else { return text }
+        let markedText = marked(text, terms: terms)
+        guard let openIndex = markedText.firstIndex(of: open) else { return text }
+        let matchOffset = markedText.distance(from: markedText.startIndex, to: openIndex)
+        return String(shortened(Array(text), around: matchOffset))
+    }
+
     /// The sentence cut to a window of `excerptLead + excerptTrail` characters around the first
     /// hit, at word breaks, with an ellipsis where text was left out. The short lead trims opening
     /// words first so text after the match survives. When the window runs past either end of the

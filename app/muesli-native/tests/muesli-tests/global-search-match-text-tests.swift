@@ -104,6 +104,20 @@ struct GlobalSearchMatchTextTests {
         #expect(excerpt.count <= 185)
     }
 
+    @Test("An excerpt window keeps a hit deep in a long text visible and leaves a no-match text whole")
+    func excerptWindowCentresOnTheHit() {
+        let before = Array(repeating: "context", count: 60).joined(separator: " ")
+        let after = Array(repeating: "detail", count: 60).joined(separator: " ")
+        let text = before + " ships the Beta on Friday " + after
+        let window = GlobalSearchMatchText.excerptWindow(text, terms: ["beta"])
+        #expect(window.hasPrefix("… "))
+        #expect(window.hasSuffix(" …"))
+        #expect(window.lowercased().contains("beta"))
+        #expect(window.count < text.count)
+        #expect(GlobalSearchMatchText.excerptWindow("No match here", terms: ["beta"]) == "No match here")
+        #expect(GlobalSearchMatchText.excerptWindow("Ship the beta", terms: []) == "Ship the beta")
+    }
+
     @Test("Plain text is marked case and diacritic insensitively")
     func marking() {
         let marked = GlobalSearchMatchText.marked("Café notes, CAFE plan, cafeteria", terms: ["cafe"])

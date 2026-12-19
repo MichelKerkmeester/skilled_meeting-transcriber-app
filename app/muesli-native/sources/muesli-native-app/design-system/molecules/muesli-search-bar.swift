@@ -89,9 +89,9 @@ struct MuesliSearchFieldKeys {
 /// A search field drawn behind a magnifying glass, with a clear button at its trailing edge while
 /// it holds text. A bare field sits at the list's 14 point size and shows focus with its caret
 /// alone. A boxed field fills a sheet or popover and strokes the shared focus ring. Escape empties
-/// the field, then gives the keyboard back. A picker passes `keys` so Up, Down, Return and Escape
-/// drive its list while an input method keeps its own keys. A screen that must keep the keyboard,
-/// such as a floating panel, takes Tab with `onTab`.
+/// the field, then gives the keyboard back. A picker field takes the `keys` form, whose Up, Down,
+/// Return and Escape drive its list while an input method keeps its own keys. A screen that must
+/// keep the keyboard, such as a floating panel, takes Tab with `onTab`.
 struct MuesliSearchField: View {
     let placeholder: String
     @Binding var text: String
@@ -110,6 +110,8 @@ struct MuesliSearchField: View {
     /// resting text and the editing field stay one point size at every zoom.
     var font: MuesliTextFont
 
+    /// A plain field whose keys stay in the editor, with optional submit, tab and empty-Escape
+    /// callbacks. The picker callbacks belong to the `keys` initializer instead.
     init(
         _ placeholder: String,
         text: Binding<String>,
@@ -119,7 +121,6 @@ struct MuesliSearchField: View {
         onSubmit: (() -> Void)? = nil,
         onTab: (() -> Void)? = nil,
         onEmptyEscape: (() -> Void)? = nil,
-        keys: MuesliSearchFieldKeys? = nil,
         chrome: MuesliFieldStyle.Chrome = .bare,
         font: MuesliTextFont = .body
     ) {
@@ -131,6 +132,32 @@ struct MuesliSearchField: View {
         self.onSubmit = onSubmit
         self.onTab = onTab
         self.onEmptyEscape = onEmptyEscape
+        self.keys = nil
+        self.chrome = chrome
+        self.font = font
+    }
+
+    /// A picker field whose Up, Down, Return and Escape drive `keys` instead of the editor. The
+    /// picker callbacks live only in `keys`, so this form takes none of the plain field callbacks
+    /// and cannot pass one the picker branch would silently drop.
+    init(
+        _ placeholder: String,
+        text: Binding<String>,
+        isFocused: FocusState<Bool>.Binding,
+        accessibilityLabel: String? = nil,
+        accessibilityIdentifier: String? = nil,
+        keys: MuesliSearchFieldKeys,
+        chrome: MuesliFieldStyle.Chrome = .bare,
+        font: MuesliTextFont = .body
+    ) {
+        self.placeholder = placeholder
+        _text = text
+        self.isFocused = isFocused
+        self.accessibilityLabel = accessibilityLabel
+        self.accessibilityIdentifier = accessibilityIdentifier
+        self.onSubmit = nil
+        self.onTab = nil
+        self.onEmptyEscape = nil
         self.keys = keys
         self.chrome = chrome
         self.font = font

@@ -114,7 +114,11 @@ Rules every lane follows:
 
 A host that bounds a whole `MuesliActionPanel` passes `maximumHeight` in unzoomed points. `MuesliActionPanelLogic.listHeight` keeps the filter field, back row, preview and footer visible while only the command list scrolls, never below `MuesliListMetrics.minimumActionPanelListHeight`, and the list scrolls the highlighted action into view. This keeps the lower edge, filter row and footer inside a short floating surface such as global search.
 
-`MuesliSearchField` supports a `chrome` choice of `bare` or `boxed` and optional picker `keys` through the shared AppKit-backed field and `MuesliSearchFieldPickerCoordinator`. The picker delegate hands Up, Down, Return and Escape to its list only while no input method is composing marked text, so a picker inherits the shared field instead of keeping a private copy.
+`MuesliSearchField` supports a `chrome` choice of `bare` or `boxed` and optional picker `keys` through the shared AppKit-backed field and `MuesliSearchFieldPickerCoordinator`. The plain field takes submit, tab and empty-Escape callbacks, while the picker form takes only `keys`, so a callback cannot be passed where the picker branch would drop it. The picker delegate hands Up, Down, Return and Escape to its list only while no input method is composing marked text, so a picker inherits the shared field instead of keeping a private copy.
+
+### Sheet footer
+
+Sheets end in one fixed footer bar, `MuesliSheetFooter`, with a raised `backgroundRaised` surface, a `list` tone hairline along its top edge, a caller height in unzoomed points and a horizontal inset in unzoomed points. The content row holds leading status text or a spacer and trailing buttons. A sheet uses the shared footer instead of rebuilding the bar around its actions.
 
 ### Component folders and galleries
 

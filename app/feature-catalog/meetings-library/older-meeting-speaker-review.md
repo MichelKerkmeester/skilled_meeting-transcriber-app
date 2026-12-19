@@ -23,7 +23,7 @@ A user meets it on the "People" screen as "Review older meetings…" in the Comm
 
 ### Opening the review
 
-The "People" screen opens the review from its panel and draws it in the "Older meetings" section of its voice settings sheet. `reviewSection` puts the row label "Review older meetings" beside the description "Compare the recording with saved voices on this Mac. Names change only when you accept them." and the button "Review…". The button opens a sheet that holds `SpeakerBackfillReviewView` under the title "Review older meetings". The idle footer holds a quiet Cancel and the one primary Start review action, with no duplicate host Done; the host shows Done only once a finished report needs a clear exit. Closing the sheet during a run cancels that run. A finished review keeps its rows until the user undoes them, and the voice settings sheet keeps offering its undo after the review sheet closes.
+The "People" screen opens the review from its panel and draws it in the "Older meetings" section of its voice settings sheet. `reviewSection` puts the row label "Review older meetings" beside the description "Compare the recording with saved voices on this Mac. Names change only when you accept them." and the button "Review…". The button opens a sheet that holds `SpeakerBackfillReviewView` under the title "Review older meetings". The idle footer holds a quiet Cancel and the one primary Start review action, with no duplicate host Done. The host shows Done only once a finished report needs a clear exit. Closing the sheet during a run cancels that run. A finished review keeps its rows until the user undoes them, and the voice settings sheet keeps offering its undo after the review sheet closes.
 
 ### Candidates and skipped meetings
 

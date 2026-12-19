@@ -251,12 +251,13 @@ struct GlobalSearchActionTests {
             hasPreview: false, footerReserved: 0) == MuesliListMetrics.actionPanelScrollCap)
     }
 
-    @Test("Arrows and Return stay with the search field, and background monitors stand aside")
+    @Test("Arrows and Return stay with the search field, and a suspended monitor stands aside")
     func focusRules() {
         #expect(GlobalSearchFocusLogic.routesListKey(fieldFocused: true, composing: false))
         #expect(!GlobalSearchFocusLogic.routesListKey(fieldFocused: true, composing: true))
         #expect(!GlobalSearchFocusLogic.routesListKey(fieldFocused: false, composing: false))
-        #expect(!GlobalSearchFocusLogic.backgroundMonitorsActive(panelPresented: true))
-        #expect(GlobalSearchFocusLogic.backgroundMonitorsActive(panelPresented: false))
+        #expect(MuesliKeyMonitor.isActive(true, suspended: false))
+        #expect(!MuesliKeyMonitor.isActive(true, suspended: true))
+        #expect(!MuesliKeyMonitor.isActive(false, suspended: false))
     }
 }

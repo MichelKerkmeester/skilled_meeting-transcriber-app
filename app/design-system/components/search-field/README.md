@@ -4,7 +4,7 @@ The bare search field behind a magnifying glass with a clear button and Escape h
 
 **Anatomy.** A `muesliField` with a magnifying glass, the query text and a clear button while text is present. A bare field shows focus with its caret alone. A boxed field draws the raised fill, medium radius and shared focus ring in a sheet or popover.
 
-**Variants and sizes.** No numeric variant axis. A `chrome` choice of `bare` or `boxed` fits a list bar, floating panel, sheet or picker. `onSubmit`, `onTab`, `onEmptyEscape` and the picker `keys` customize keys. One height from the list search bar.
+**Variants and sizes.** No numeric variant axis. A `chrome` choice of `bare` or `boxed` fits a list bar, floating panel, sheet or picker. The plain field takes `onSubmit`, `onTab` and `onEmptyEscape`, while the picker field takes only `keys`, so the plain callbacks cannot be passed where the picker branch would drop them. One height from the list search bar.
 
 **States.** Rest, focused and filled. The clear button appears while the field holds text. Escape clears first and releases the keyboard second. A boxed field strokes the shared 2 point `accentText` focus ring.
 
@@ -15,7 +15,7 @@ The bare search field behind a magnifying glass with a clear button and Escape h
 - Use it inside `MuesliSearchBar` or alone in a floating panel or sheet.
 - Use `muesliField` for a non-search field.
 
-Swift: `MuesliSearchField(_:text:isFocused:accessibilityLabel:accessibilityIdentifier:onSubmit:onTab:onEmptyEscape:keys:chrome:font:)` and `MuesliSearchFieldPickerCoordinator` in `design-system/molecules/muesli-search-bar.swift`.
+Swift: `MuesliSearchField(_:text:isFocused:accessibilityLabel:accessibilityIdentifier:onSubmit:onTab:onEmptyEscape:chrome:font:)` for a plain field, `MuesliSearchField(_:text:isFocused:accessibilityLabel:accessibilityIdentifier:keys:chrome:font:)` for a picker field, and `MuesliSearchFieldPickerCoordinator` in `design-system/molecules/muesli-search-bar.swift`.
 
 ---
 

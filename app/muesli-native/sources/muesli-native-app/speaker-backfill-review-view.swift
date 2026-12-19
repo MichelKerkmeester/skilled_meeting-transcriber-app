@@ -560,10 +560,10 @@ struct SpeakerBackfillReviewView: View {
                         subtitle: SpeakerBackfillReviewCopy.meetingDetail(
                             startTime: meeting.startTime, durationSeconds: meeting.durationSeconds),
                         isSelected: false,
+                        isInteractive: false,
                         onSelect: {},
                         onActivate: {}
                     )
-                    .accessibilityElement(children: .combine)
                 }
             }
         }
@@ -573,7 +573,7 @@ struct SpeakerBackfillReviewView: View {
     private var bottomBar: some View {
         switch model.phase {
         case .idle:
-            HStack(spacing: MuesliTheme.spacing8) {
+            MuesliSheetFooter(height: 50, horizontalPadding: MuesliTheme.spacing20) {
                 Spacer(minLength: 0)
                 Button { onCancel?() } label: {
                     actionLabel("Cancel")
@@ -587,14 +587,8 @@ struct SpeakerBackfillReviewView: View {
                 .buttonStyle(.muesli(.primary))
                 .disabled(!model.canStart || !model.voiceMemoryEnabled)
             }
-            .padding(.horizontal, MuesliTheme.spacing20)
-            .frame(height: rem(50))
-            .background(MuesliTheme.backgroundRaised)
-            .overlay(alignment: .top) {
-                MuesliDivider(tone: .list)
-            }
         case .running:
-            HStack(spacing: MuesliTheme.spacing8) {
+            MuesliSheetFooter(height: 50, horizontalPadding: MuesliTheme.spacing20) {
                 Spacer(minLength: 0)
                 Button {
                     model.cancel()
@@ -602,12 +596,6 @@ struct SpeakerBackfillReviewView: View {
                     actionLabel("Cancel")
                 }
                 .buttonStyle(.muesli(.secondary))
-            }
-            .padding(.horizontal, MuesliTheme.spacing20)
-            .frame(height: rem(50))
-            .background(MuesliTheme.backgroundRaised)
-            .overlay(alignment: .top) {
-                MuesliDivider(tone: .list)
             }
         case .finished:
             EmptyView()

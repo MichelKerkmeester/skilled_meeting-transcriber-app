@@ -123,6 +123,9 @@ struct MuesliListRow: View {
     var rowHeight: CGFloat? = nil
     let isSelected: Bool
     var accessibilityHint: String = "Open"
+    /// A static row shows its content without click, double-tap, hover or button actions, for a
+    /// display-only list such as the review sheet's eligible recordings.
+    var isInteractive = true
     let onSelect: () -> Void
     let onActivate: () -> Void
     @State private var isHovering = false
@@ -132,6 +135,35 @@ struct MuesliListRow: View {
     private var showsHovering: Bool { isHovering || forced == .hover || forced == .pressed }
 
     var body: some View {
+        interactiveRow
+            .opacity(forced == .disabled ? 0.45 : 1)
+            .overlay {
+                if forced == .focused {
+                    RoundedRectangle(cornerRadius: rem(7))
+                        .strokeBorder(MuesliTheme.accentText, lineWidth: rem(2))
+                        .allowsHitTesting(false)
+                }
+            }
+            .accessibilityElement(children: avatars == nil ? .combine : .contain)
+    }
+
+    @ViewBuilder
+    private var interactiveRow: some View {
+        if isInteractive {
+            rowContent
+                .contentShape(Rectangle())
+                .onTapGesture(count: 2, perform: onActivate)
+                .simultaneousGesture(TapGesture().onEnded { onSelect() })
+                .onHover { isHovering = $0 }
+                .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
+                .accessibilityAction(.default, onActivate)
+                .accessibilityHint(accessibilityHint)
+        } else {
+            rowContent
+        }
+    }
+
+    private var rowContent: some View {
         HStack(spacing: rem(10)) {
             if let leadingText {
                 Text(leadingText)
@@ -197,22 +229,6 @@ struct MuesliListRow: View {
                minHeight: rem(rowHeight ?? (avatars == nil ? MuesliListMetrics.rowHeight : MuesliListMetrics.avatarRowHeight)),
                alignment: .leading)
         .background(MuesliSelectionPlate(isSelected: showsSelected, isHovering: showsHovering, radius: rem(7)))
-        .contentShape(Rectangle())
-        .onTapGesture(count: 2, perform: onActivate)
-        .simultaneousGesture(TapGesture().onEnded { onSelect() })
-        .onHover { isHovering = $0 }
-        .opacity(forced == .disabled ? 0.45 : 1)
-        .overlay {
-            if forced == .focused {
-                RoundedRectangle(cornerRadius: rem(7))
-                    .strokeBorder(MuesliTheme.accentText, lineWidth: rem(2))
-                    .allowsHitTesting(false)
-            }
-        }
-        .accessibilityElement(children: avatars == nil ? .combine : .contain)
-        .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
-        .accessibilityAction(.default, onActivate)
-        .accessibilityHint(accessibilityHint)
     }
 
     private func titleText(_ title: String, size: CGFloat = MuesliListMetrics.titleSize) -> Text {

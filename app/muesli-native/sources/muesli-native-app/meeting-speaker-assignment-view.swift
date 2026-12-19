@@ -370,7 +370,7 @@ struct MeetingSpeakerAssignmentView: View {
     }
 
     private var footer: some View {
-        HStack(spacing: MuesliTheme.spacing8) {
+        MuesliSheetFooter(height: 50, horizontalPadding: MuesliTheme.spacing16) {
             Spacer(minLength: 0)
             Button { onCancel() } label: { footerLabel("Cancel") }
                 .buttonStyle(.muesli(.secondary))
@@ -387,12 +387,6 @@ struct MeetingSpeakerAssignmentView: View {
             }
             .buttonStyle(.muesli(.primary))
             .disabled(assignTargetID == nil)
-        }
-        .padding(.horizontal, MuesliTheme.spacing16)
-        .frame(height: rem(50))
-        .background(MuesliTheme.backgroundRaised)
-        .overlay(alignment: .top) {
-            MuesliDivider(tone: .list)
         }
     }
 
@@ -696,7 +690,7 @@ struct MeetingSpeakerAssignmentView: View {
         return MuesliListRow(
             icon: .avatar(name),
             title: "Add \"\(name)\"",
-            rowHeight: Self.rowHeight,
+            rowHeight: MuesliListMetrics.avatarRowHeight,
             isSelected: isHighlighted,
             accessibilityHint: "Add \(name) as a new person",
             onSelect: { chooseAdd(name) },

@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import AppKit
 import Foundation
+import SwiftUI
 import Testing
 @testable import MuesliCore
 @testable import MuesliNativeApp
@@ -283,8 +284,11 @@ struct GlobalSearchPresentationTests {
 
     @Test("The overlay keeps keys in the foreground and restores the responder and meeting selection")
     @MainActor func overlayFocusAndSelection() {
-        // Background monitors stand aside while the foreground panel is presented.
-        #expect(!GlobalSearchFocusLogic.backgroundMonitorsActive(panelPresented: true))
+        // The screens beneath a presented panel read the suspension environment and stand aside.
+        var environment = EnvironmentValues()
+        #expect(!environment.muesliKeyMonitorsSuspended)
+        environment.muesliKeyMonitorsSuspended = true
+        #expect(!MuesliKeyMonitor.isActive(true, suspended: environment.muesliKeyMonitorsSuspended))
         // Command-K belongs to the foreground panel's key logic.
         #expect(GlobalSearchKeyLogic.outcome(for: .shortcut(GlobalSearchShortcuts.actions)) == .toggleActions)
         // Dismissal returns the keyboard to the plain view that held it.

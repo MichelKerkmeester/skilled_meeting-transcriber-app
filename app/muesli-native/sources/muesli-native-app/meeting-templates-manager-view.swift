@@ -74,15 +74,20 @@ enum MeetingTemplatesManagerLogic {
     /// creation actions. With custom templates the header offers Import, Export and New template.
     static func headerActions(hasCustomTemplates: Bool) -> [Action] {
         guard hasCustomTemplates else { return [] }
-        return [.importTemplates, .exportTemplates, .newTemplate]
+        var actions: [Action] = [.importTemplates]
+        if showsExport(hasCustomTemplates: hasCustomTemplates) { actions.append(.exportTemplates) }
+        actions.append(.newTemplate)
+        return actions
     }
 }
 
 // MARK: - 3c. EMPTY STATE ACTION LAYOUT
-/// Places the second subview leading and the first trailing, so Import draws left of New template
-/// while source order and focus keep New template first without flipping layout direction.
+/// Places the subviews in `visualOrder` from leading to trailing by their source index, so
+/// Import draws left of New template while source order and focus keep New template first.
 private struct EmptyStateActionsLayout: Layout {
     var spacing: CGFloat
+    /// Source indices drawn left to right, from `MeetingTemplatesManagerLogic.emptyStateVisualOrder`.
+    var visualOrder: [Int]
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         let sizes = subviews.map { $0.sizeThatFits(.unspecified) }
@@ -100,7 +105,7 @@ private struct EmptyStateActionsLayout: Layout {
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
         let sizes = subviews.map { $0.sizeThatFits(.unspecified) }
         var x = bounds.minX
-        for index in subviews.indices.reversed() {
+        for index in visualOrder where subviews.indices.contains(index) {
             subviews[index].place(at: CGPoint(x: x, y: bounds.midY), anchor: .leading,
                                   proposal: ProposedViewSize(width: sizes[index].width, height: sizes[index].height))
             x += sizes[index].width + spacing
@@ -302,22 +307,39 @@ struct MeetingTemplatesManagerView: View {
     }
 
     /// The visual order draws Import left of New template while source order, Tab and VoiceOver
-    /// reach New template first. The layout places the two buttons left to right and the sort
+    /// reach New template first. The layout places each button from that order and the sort
     /// priorities name the spoken order without flipping the layout direction.
     private var emptyStateActions: some View {
-        EmptyStateActionsLayout(spacing: MuesliTheme.spacing8) {
-            Button { beginCreatingTemplate() } label: {
-                actionLabel("New template", systemImage: "plus")
+        let focusOrder = MeetingTemplatesManagerLogic.emptyStateFocusOrder
+        let visualOrder = MeetingTemplatesManagerLogic.emptyStateVisualOrder.compactMap {
+            focusOrder.firstIndex(of: $0)
+        }
+        return EmptyStateActionsLayout(spacing: MuesliTheme.spacing8, visualOrder: visualOrder) {
+            ForEach(focusOrder, id: \.self) { action in
+                emptyStateButton(action)
             }
-            .buttonStyle(.muesli(.primary))
-            .accessibilitySortPriority(1)
+        }
+        .padding(.top, MuesliTheme.spacing8)
+    }
+
+    @ViewBuilder
+    private func emptyStateButton(_ action: MeetingTemplatesManagerLogic.Action) -> some View {
+        switch action {
+        case .importTemplates:
             Button { importTemplates() } label: {
                 actionLabel("Import…", systemImage: "square.and.arrow.down")
             }
             .buttonStyle(.muesli(.secondary))
             .accessibilitySortPriority(0)
+        case .newTemplate:
+            Button { beginCreatingTemplate() } label: {
+                actionLabel("New template", systemImage: "plus")
+            }
+            .buttonStyle(.muesli(.primary))
+            .accessibilitySortPriority(1)
+        case .exportTemplates:
+            EmptyView()
         }
-        .padding(.top, MuesliTheme.spacing8)
     }
 
     @ViewBuilder

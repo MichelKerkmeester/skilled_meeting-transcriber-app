@@ -111,10 +111,17 @@ struct SpeakerPickerKeyboardTests {
             try store.attachMeetingParticipant(meetingID: id, participant: MeetingParticipantDraft(
                 participantIdentifier: "synthetic-cue", displayName: "Avery Quinn", emailAddress: nil))
         }
+        let olderMeetingID = try #require(try store.recentMeetings(limit: 10).first { $0.title == "Telodo roadmap sync" }?.id)
+        try store.attachMeetingParticipant(meetingID: olderMeetingID, participant: MeetingParticipantDraft(
+            participantIdentifier: "synthetic-cue-b", displayName: "Nova Quilt", emailAddress: nil))
         let personID = try #require(try store.searchMeetingPeople(query: "Avery").first?.personID)
-        let cues = try store.meetingPersonCues(forPersonIDs: [personID])
+        let novaID = try #require(try store.searchMeetingPeople(query: "Nova").first?.personID)
+        let cues = try store.meetingPersonCues(forPersonIDs: [personID, novaID, personID, "person:missing"])
         #expect(cues[personID]?.title == "Brennix onboarding")
         #expect(cues[personID]?.startTime == newer)
+        #expect(cues[novaID]?.title == "Telodo roadmap sync")
+        #expect(cues[novaID]?.startTime == older)
+        #expect(cues["person:missing"] == nil)
     }
 
     private func find<T: NSView>(_ type: T.Type, in view: NSView) -> T? {

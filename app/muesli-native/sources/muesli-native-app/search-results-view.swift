@@ -164,13 +164,15 @@ private struct SearchDictationRow: View {
     @State private var isHovered = false
 
     var body: some View {
+        let terms = MuesliSearchHighlightLogic.terms(in: query)
         HStack(alignment: .top, spacing: MuesliTheme.spacing12) {
             VStack(alignment: .leading, spacing: rem(4)) {
                 Text(MeetingBrowserLogic.formatStartTime(record.timestamp))
                     .font(MuesliTheme.caption())
                     .foregroundStyle(MuesliTheme.textTertiary)
                 Text(MuesliSearchHighlightLogic.attributed(
-                    record.rawText, terms: MuesliSearchHighlightLogic.terms(in: query), font: MuesliTheme.callout()))
+                    GlobalSearchMatchText.excerptWindow(record.rawText, terms: terms),
+                    terms: terms, font: MuesliTheme.callout()))
                     .foregroundStyle(MuesliTheme.textSecondary)
                     .font(MuesliTheme.callout())
                     .lineLimit(3)
@@ -248,7 +250,9 @@ private struct SearchMeetingRow: View {
             }
             let matchField = bestMatchField()
             if !matchField.isEmpty {
-                Text(MuesliSearchHighlightLogic.attributed(matchField, terms: terms, font: MuesliTheme.callout()))
+                Text(MuesliSearchHighlightLogic.attributed(
+                    GlobalSearchMatchText.excerptWindow(matchField, terms: terms),
+                    terms: terms, font: MuesliTheme.callout()))
                     .font(MuesliTheme.callout())
                     .foregroundStyle(MuesliTheme.textSecondary)
                     .lineLimit(2)
