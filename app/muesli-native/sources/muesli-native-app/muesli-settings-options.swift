@@ -93,7 +93,9 @@ enum SettingsGeneralCopy {
     static let clearMeetingsScope = "Clears every saved meeting, note, transcript and retained recording on this Mac. Calendars, dictionary words and settings survive."
     static let clearDictationsConfirmation = "This permanently removes your dictation history and failed dictation recordings. Settings and dictionary words survive. This cannot be undone."
     static let clearMeetingsConfirmation = "This permanently removes your meeting history, notes, transcripts and retained recordings. Calendars, dictionary words and settings survive. This cannot be undone."
-    static let restartExplanation = "Already enabled access in System Settings? Restart Skilled Transcriber to apply permission changes. Restart is separate from the microphone prompt."
+    static var restartExplanation: String {
+        "Already enabled access in System Settings? Restart \(AppIdentity.displayName) to apply permission changes. Restart is separate from the microphone prompt."
+    }
 }
 
 /// The Meeting summaries disclosure: the provider named with the data that may leave this Mac and

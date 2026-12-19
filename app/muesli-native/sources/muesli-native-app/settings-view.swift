@@ -2323,7 +2323,7 @@ struct SettingsView: View {
                 if let modifier = SettingsExperimentalCopy.modifierDisclosure(
                     afterSetup: appState.config.enableFeedbackCapture,
                     modifier: appState.config.feedbackCaptureDrawModifier.label) {
-                    settingsCompactRow(SettingsExperimentalCopy.startModifierTitle, description: modifier) {
+                    settingsCompactRow("Draw modifier", description: modifier) {
                         settingsControl("feedback_capture_draw_modifier")
                     }
                 }
@@ -2351,7 +2351,7 @@ struct SettingsView: View {
                 SettingsDivider()
                 let plannerModel = ComputerUsePlannerClient.plannerModel(for: appState.config)
                 let isLocalPlanner = ComputerUseLocalPlanner.isLocal(plannerModel)
-                settingsRow(SettingsExperimentalCopy.readinessTitle, description: "Whether the selected planner backend can run on this Mac right now.", controlWidth: meetingControlWidth) {
+                settingsRow("Planner backend", description: "\(SettingsExperimentalCopy.readinessTitle): whether the selected planner backend can run on this Mac right now.", controlWidth: meetingControlWidth) {
                     settingsControl("cua_backend")
                 }
                 SettingsDivider()

@@ -966,7 +966,7 @@ enum ModelsPrecisionPolicy {
 
 /// The update notice of a model one build behind: it names the installed build as the
 /// alternative and says whether updating activates the new build.
-struct ModelsUpdateNotice: Equatable {
+struct ModelsUpdateResult: Equatable {
     let title: String
     let message: String
     let alternativeTitle: String
@@ -976,11 +976,11 @@ struct ModelsUpdateNotice: Equatable {
 }
 
 enum ModelsUpdateNoticeLogic {
-    static func notice(modelName: String, installedBuild: String, activeFeature: String, updateActivates: Bool) -> ModelsUpdateNotice {
+    static func notice(modelName: String, installedBuild: String, activeFeature: String, updateActivates: Bool) -> ModelsUpdateResult {
         let message = updateActivates
             ? "Updating switches \(activeFeature) to the new build. \(installedBuild) stays installed as the alternative."
             : "Updating keeps \(activeFeature) on \(installedBuild) until you switch it."
-        return ModelsUpdateNotice(title: "Update available for \(modelName)",
+        return ModelsUpdateResult(title: "Update available for \(modelName)",
                                   message: message,
                                   alternativeTitle: "Use \(installedBuild) for \(activeFeature)",
                                   updateTitle: "Update",

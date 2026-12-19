@@ -180,7 +180,7 @@ struct ShortcutsView: View {
                 Button {
                     showRow(first)
                 } label: {
-                    HStack(spacing: rem(6)) {
+                    HStack(spacing: MuesliTheme.spacing6) {
                         MuesliIcon(.warning, size: MuesliTheme.glyphSmall, weight: .state)
                             .foregroundStyle(MuesliTheme.warningText)
                         Text(state.conflictSummary.label)
@@ -1020,7 +1020,7 @@ struct ShortcutsTableRow<Shortcut: View>: View {
                     .foregroundStyle(MuesliTheme.listAsh)
                     .lineLimit(1)
                     .frame(width: columns.scope, alignment: .leading)
-                HStack(spacing: rem(8)) {
+                HStack(spacing: MuesliTheme.spacing8) {
                     if !availability.isEmpty {
                         Text(availability)
                             .font(MuesliTheme.font(size: 12))

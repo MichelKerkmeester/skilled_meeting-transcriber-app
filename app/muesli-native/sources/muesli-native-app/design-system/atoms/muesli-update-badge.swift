@@ -54,7 +54,7 @@ struct MuesliUpdateBadge: View {
                 Button(action: action) {
                     capsule
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.muesli(.quiet, compresses: false))
                 .help(help)
                 .accessibilityLabel(accessibleName)
             } else {
@@ -68,11 +68,12 @@ struct MuesliUpdateBadge: View {
 
     private var capsule: some View {
         Text(label)
-            .font(MuesliTheme.font(size: 11, weight: .bold))
+            .font(MuesliTheme.metadata())
+            .fontWeight(.bold)
             .lineLimit(1)
             .foregroundStyle(MuesliTheme.onAccent)
-            .padding(.horizontal, rem(8))
-            .padding(.vertical, rem(4))
+            .padding(.horizontal, MuesliTheme.spacing8)
+            .padding(.vertical, MuesliTheme.spacing4)
             .background(MuesliTheme.accent, in: Capsule())
             .contentShape(Capsule())
     }
