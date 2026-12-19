@@ -106,7 +106,9 @@ struct MuesliSearchField: View {
     /// Picker keys the list answers, or nil for a plain field whose keys stay in the editor.
     var keys: MuesliSearchFieldKeys?
     var chrome: MuesliFieldStyle.Chrome
-    var font: Font
+    /// The shared field's type role, carrying both its SwiftUI font and its AppKit face so the
+    /// resting text and the editing field stay one point size at every zoom.
+    var font: MuesliTextFont
 
     init(
         _ placeholder: String,
@@ -119,7 +121,7 @@ struct MuesliSearchField: View {
         onEmptyEscape: (() -> Void)? = nil,
         keys: MuesliSearchFieldKeys? = nil,
         chrome: MuesliFieldStyle.Chrome = .bare,
-        font: Font = MuesliTheme.body()
+        font: MuesliTextFont = .body
     ) {
         self.placeholder = placeholder
         _text = text
@@ -138,9 +140,10 @@ struct MuesliSearchField: View {
     var body: some View {
         HStack(spacing: rem(6)) {
             if let keys {
-                PickerFieldBridge(text: $text, isFocused: isFocused, keys: keys, zoom: MuesliTheme.zoom.factor)
+                PickerFieldBridge(text: $text, isFocused: isFocused, keys: keys,
+                                  font: font, zoom: MuesliTheme.zoom.factor)
                     .muesliPickerField(placeholder, value: text, isFocused: isFocused.wrappedValue,
-                                       leadingSymbol: "magnifyingglass", font: font,
+                                       leadingSymbol: "magnifyingglass", font: font.font,
                                        accessibilityLabel: accessibilityLabel, chrome: chrome)
                     .accessibilityIdentifier(accessibilityIdentifier ?? "")
             } else {
@@ -150,8 +153,8 @@ struct MuesliSearchField: View {
                     .focusEffectDisabled()
                     .accessibilityIdentifier(accessibilityIdentifier ?? "")
                     .muesliField(placeholder, value: text, isFocused: isFocused.wrappedValue,
-                                 leadingSymbol: "magnifyingglass", font: font,
-                                 accessibilityLabel: accessibilityLabel, chrome: .bare)
+                                 leadingSymbol: "magnifyingglass", font: font.font,
+                                 accessibilityLabel: accessibilityLabel, chrome: chrome)
                     .background(MuesliCaretAtEndOnFocus(isFocused: isFocused.wrappedValue).accessibilityHidden(true))
                     .onSubmit { onSubmit?() }
                     .onExitCommand {
@@ -187,8 +190,14 @@ struct PickerFieldBridge: NSViewRepresentable {
     @Binding var text: String
     var isFocused: FocusState<Bool>.Binding
     let keys: MuesliSearchFieldKeys
+    /// The shared field's type role, which supplies the AppKit face at the field's zoom.
+    var font: MuesliTextFont = .body
     /// A stored zoom value read when the parent builds this field, so a zoom change reaches update.
     var zoom: CGFloat = MuesliTheme.zoom.factor
+
+    private var nativeFont: NSFont {
+        font.nativeFont(scale: zoom)
+    }
 
     func makeCoordinator() -> MuesliSearchFieldPickerCoordinator {
         MuesliSearchFieldPickerCoordinator(keys: keys)
@@ -204,8 +213,8 @@ struct PickerFieldBridge: NSViewRepresentable {
         field.cell?.usesSingleLineMode = true
         field.setContentHuggingPriority(.defaultLow, for: .horizontal)
         field.delegate = context.coordinator
-        context.coordinator.appliedZoom = zoom
-        field.font = AppFonts.regular(13 * zoom)
+        field.font = nativeFont
+        context.coordinator.appliedFont = nativeFont
         DispatchQueue.main.async { [weak field] in
             guard let field, let window = field.window, isFocused.wrappedValue else { return }
             window.makeFirstResponder(field)
@@ -224,9 +233,9 @@ struct PickerFieldBridge: NSViewRepresentable {
         coordinator.onFocusChange = { focused in
             if focus.wrappedValue != focused { focus.wrappedValue = focused }
         }
-        if coordinator.appliedZoom != zoom {
-            field.font = AppFonts.regular(13 * zoom)
-            coordinator.appliedZoom = zoom
+        if coordinator.appliedFont != nativeFont {
+            field.font = nativeFont
+            coordinator.appliedFont = nativeFont
         }
         if field.stringValue != text, (field.currentEditor() as? NSTextView)?.hasMarkedText() != true {
             field.stringValue = text
@@ -251,7 +260,7 @@ final class MuesliSearchFieldPickerCoordinator: NSObject, NSTextFieldDelegate {
     var keys: MuesliSearchFieldKeys
     var onTextChange: ((String) -> Void)?
     var onFocusChange: ((Bool) -> Void)?
-    var appliedZoom: CGFloat?
+    var appliedFont: NSFont?
 
     init(keys: MuesliSearchFieldKeys = MuesliSearchFieldKeys()) {
         self.keys = keys

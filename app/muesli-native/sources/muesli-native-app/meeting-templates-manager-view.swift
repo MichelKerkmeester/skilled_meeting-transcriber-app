@@ -78,6 +78,36 @@ enum MeetingTemplatesManagerLogic {
     }
 }
 
+// MARK: - 3c. EMPTY STATE ACTION LAYOUT
+/// Places the second subview leading and the first trailing, so Import draws left of New template
+/// while source order and focus keep New template first without flipping layout direction.
+private struct EmptyStateActionsLayout: Layout {
+    var spacing: CGFloat
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let sizes = subviews.map { $0.sizeThatFits(.unspecified) }
+        var width: CGFloat = 0
+        for size in sizes {
+            width += size.width
+        }
+        if sizes.count > 1 {
+            width += spacing * CGFloat(sizes.count - 1)
+        }
+        let height = sizes.map(\.height).max() ?? 0
+        return CGSize(width: width, height: height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let sizes = subviews.map { $0.sizeThatFits(.unspecified) }
+        var x = bounds.minX
+        for index in subviews.indices.reversed() {
+            subviews[index].place(at: CGPoint(x: x, y: bounds.midY), anchor: .leading,
+                                  proposal: ProposedViewSize(width: sizes[index].width, height: sizes[index].height))
+            x += sizes[index].width + spacing
+        }
+    }
+}
+
 // MARK: - 4. MEETING TEMPLATES MANAGER VIEW
 struct MeetingTemplatesManagerView: View {
     let appState: AppState
@@ -271,22 +301,22 @@ struct MeetingTemplatesManagerView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
-    /// The drawn order keeps Import left and New template right, while the source order puts
-    /// creation first so Tab reaches New template before Import.
+    /// The visual order draws Import left of New template while source order, Tab and VoiceOver
+    /// reach New template first. The layout places the two buttons left to right and the sort
+    /// priorities name the spoken order without flipping the layout direction.
     private var emptyStateActions: some View {
-        HStack(spacing: MuesliTheme.spacing8) {
+        EmptyStateActionsLayout(spacing: MuesliTheme.spacing8) {
             Button { beginCreatingTemplate() } label: {
                 actionLabel("New template", systemImage: "plus")
             }
             .buttonStyle(.muesli(.primary))
-            .environment(\.layoutDirection, .leftToRight)
+            .accessibilitySortPriority(1)
             Button { importTemplates() } label: {
                 actionLabel("Import…", systemImage: "square.and.arrow.down")
             }
             .buttonStyle(.muesli(.secondary))
-            .environment(\.layoutDirection, .leftToRight)
+            .accessibilitySortPriority(0)
         }
-        .environment(\.layoutDirection, .rightToLeft)
         .padding(.top, MuesliTheme.spacing8)
     }
 

@@ -571,6 +571,14 @@ struct IPhoneBridgeQRCodeSheet: View {
     @Environment(\.dismiss) private var dismiss
     @State private var didCopySetupLink: Bool
     @State private var elapsedSeconds = 0
+    /// Bumped on Retry, where the discovery state can stay `.waiting`, so the countdown task's
+    /// identity changes even when `isWaitingForDevice` does not.
+    @State private var retryCount = 0
+
+    private struct CountdownKey: Equatable {
+        let isWaitingForDevice: Bool
+        let retryCount: Int
+    }
 
     init(deepLinkURL: URL, isWaitingForDevice: Bool, onRetry: (() -> Void)? = nil, initialCopied: Bool = false) {
         self.deepLinkURL = deepLinkURL
@@ -647,6 +655,7 @@ struct IPhoneBridgeQRCodeSheet: View {
                     if IPhoneBridgeWaitingLogic.isExpired(elapsed: elapsedSeconds) {
                         Button {
                             elapsedSeconds = 0
+                            retryCount += 1
                             onRetry?()
                         } label: {
                             Text("Retry")
@@ -686,7 +695,7 @@ struct IPhoneBridgeQRCodeSheet: View {
         .padding(MuesliTheme.spacing20)
         .frame(width: rem(430))
         .background(MuesliTheme.backgroundBase)
-        .task(id: isWaitingForDevice) {
+        .task(id: CountdownKey(isWaitingForDevice: isWaitingForDevice, retryCount: retryCount)) {
             elapsedSeconds = 0
             guard isWaitingForDevice, onRetry != nil else { return }
             while !Task.isCancelled {

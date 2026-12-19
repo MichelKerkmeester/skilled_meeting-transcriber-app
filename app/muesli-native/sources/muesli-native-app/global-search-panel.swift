@@ -707,7 +707,7 @@ struct GlobalSearchPanel: View {
                 .foregroundStyle(MuesliTheme.textSecondary)
                 .multilineTextAlignment(.center)
             if hasActiveFilters {
-                Button("Clear filters") { clearFilters() }
+                Button(GlobalSearchRowLogic.clearFiltersTitle) { clearFilters() }
                     .buttonStyle(.muesli(.secondary))
             }
         }
@@ -760,7 +760,7 @@ struct GlobalSearchPanel: View {
                 appFilterFocused = true
             })
         }
-        let filters = MuesliAction(id: "search-filters", title: "Search filters",
+        let filters = MuesliAction(id: "search-filters", title: GlobalSearchActionLogic.filtersTitle,
                                    symbol: "line.3.horizontal.decrease.circle",
                                    children: [MuesliActionSection(id: "search-filters-page", actions: filterRows)])
         return [

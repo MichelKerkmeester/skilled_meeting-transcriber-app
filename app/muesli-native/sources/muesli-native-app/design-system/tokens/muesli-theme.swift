@@ -167,6 +167,26 @@ private extension Font.TextStyle {
     }
 }
 
+/// A named type role in both faces the app draws: the SwiftUI font for chrome and text, and the
+/// AppKit face for a native field editing inside that chrome. One role keeps resting and editing
+/// text the same point size at every zoom.
+struct MuesliTextFont: Equatable {
+    let size: CGFloat
+    var weight: Font.Weight = .regular
+    var design: Font.Design = .default
+
+    static let body = MuesliTextFont(size: 14)
+    static let callout = MuesliTextFont(size: 13)
+
+    var font: Font {
+        MuesliTheme.metrics.font(size: size, weight: weight, design: design)
+    }
+
+    func nativeFont(scale: CGFloat) -> NSFont {
+        MuesliTheme.nativeFont(size: size, weight: weight, design: design, scale: scale)
+    }
+}
+
 /// Scales a point literal by the main window zoom. Not for hairlines (0.5 and 1 point),
 /// opacities, durations, counts, weights or any other number that is not a length. Never wrap a
 /// theme token or a `MuesliTheme.font(size:)` size: those already scale.
@@ -403,6 +423,17 @@ enum MuesliTheme {
         if design == .monospaced { return .system(size: size, weight: weight, design: .monospaced) }
         // The AppKit face carries the tabular figures, so SwiftUI and AppKit text match.
         return Font(AppFonts.font(size: size, weight: nsWeight(weight)) as CTFont)
+    }
+
+    /// The AppKit face matching a theme font's SwiftUI face, so a native field inside shared
+    /// chrome rests and edits at one point size.
+    static func nativeFont(size: CGFloat, weight: Font.Weight = .regular, design: Font.Design = .default,
+                           scale: CGFloat = MuesliTheme.zoom.factor) -> NSFont {
+        let pointSize = size * scale
+        if design == .monospaced {
+            return .monospacedSystemFont(ofSize: pointSize, weight: nsWeight(weight))
+        }
+        return AppFonts.font(size: pointSize, weight: nsWeight(weight))
     }
 
     /// A system text style that follows the zoom. Keep chained modifiers such as `.weight`.

@@ -343,7 +343,7 @@ struct MeetingSpeakerAssignmentView: View {
                         onEscape: onCancel
                     ),
                     chrome: .boxed,
-                    font: MuesliTheme.callout()
+                    font: .callout
                 )
                 .frame(maxWidth: .infinity)
                 .padding(.top, MuesliTheme.spacing12)
@@ -693,29 +693,19 @@ struct MeetingSpeakerAssignmentView: View {
     /// The row that adds the typed name as a new person, drawn as a person row so the list reads as one.
     private func addButton(_ name: String) -> some View {
         let isHighlighted = highlightedID == Self.addRowID
-        return Button {
-            chooseAdd(name)
-        } label: {
-            HStack(spacing: MuesliTheme.spacing8) {
-                MuesliAvatar(name: name)
-                Text("Add \"\(name)\"")
-                    .font(MuesliTheme.body())
-                    .foregroundStyle(MuesliTheme.textPrimary)
-                    .lineLimit(1)
-                    .truncationMode(.tail)
-                Spacer(minLength: MuesliTheme.spacing8)
-            }
-            .padding(.horizontal, MuesliTheme.spacing8)
-            .frame(maxWidth: .infinity, minHeight: Self.rowHeight, maxHeight: Self.rowHeight, alignment: .leading)
-            .background(MuesliSelectionPlate(isSelected: isHighlighted, radius: rem(7)))
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
+        return MuesliListRow(
+            icon: .avatar(name),
+            title: "Add \"\(name)\"",
+            rowHeight: Self.rowHeight,
+            isSelected: isHighlighted,
+            accessibilityHint: "Add \(name) as a new person",
+            onSelect: { chooseAdd(name) },
+            onActivate: { chooseAdd(name) }
+        )
+        .accessibilityLabel("Add \(name) as a new person")
         .onHover { inside in
             if inside { highlightedID = Self.addRowID }
         }
-        .accessibilityLabel("Add \(name) as a new person")
-        .accessibilityAddTraits(isHighlighted ? .isSelected : [])
     }
 
     /// A pause after the last keystroke keeps typing from starting one query per key.

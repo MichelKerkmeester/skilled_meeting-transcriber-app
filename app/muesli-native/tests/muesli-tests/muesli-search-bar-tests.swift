@@ -44,6 +44,16 @@ struct MuesliSearchBarTests {
         #expect(MuesliSearchFieldLogic.escape(text: "alex") == .clear)
     }
 
+    @Test("The picker field and the shared chrome keep one type role size at every zoom")
+    func pickerFieldFontMatchesSharedField() {
+        #expect(MuesliTextFont.body.size == 14)
+        #expect(MuesliTextFont.callout.size == 13)
+        #expect(MuesliTextFont.body.nativeFont(scale: 1).pointSize == 14)
+        #expect(MuesliTextFont.callout.nativeFont(scale: 1).pointSize == 13)
+        #expect(abs(MuesliTextFont.callout.nativeFont(scale: 1.25).pointSize - 16.25) < 0.01)
+        #expect(MuesliTextFont.body.nativeFont(scale: 1).fontName == AppFonts.regular(14).fontName)
+    }
+
     @Test("Only a boxed form field strokes a focus ring; a search field keeps its resting edge or none")
     func searchChromeDrawsNoFocusRing() {
         #expect(MuesliFieldStyle.edge(chrome: .bare, isFocused: true, isInvalid: false) == nil)

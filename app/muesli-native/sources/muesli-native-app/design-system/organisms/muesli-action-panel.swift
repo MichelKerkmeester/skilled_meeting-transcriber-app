@@ -117,8 +117,6 @@ struct MuesliActionSection: Identifiable {
 }
 
 enum MuesliActionPanelLogic {
-    /// The sections whose actions match every word of the query, in their own order. An empty
-    /// query keeps everything; a section left with no match is dropped.
     /// The list viewport height in unzoomed points. Without a cap it keeps the shared 340 point
     /// scroll cap, less any footer reserve. A host that bounds the whole panel passes its height so
     /// the filter field, back row, preview and footer stay visible while only the list scrolls.
@@ -133,6 +131,8 @@ enum MuesliActionPanelLogic {
         return max(MuesliListMetrics.minimumActionPanelListHeight, maximumHeight - chrome)
     }
 
+    /// The sections whose actions match every word of the query, in their own order. An empty
+    /// query keeps everything; a section left with no match is dropped.
     /// A row matches on its title and its description line, so a search can find a row by
     /// what it does. A search-only row is left out of an empty query.
     static func filtered(_ sections: [MuesliActionSection], query: String) -> [MuesliActionSection] {
