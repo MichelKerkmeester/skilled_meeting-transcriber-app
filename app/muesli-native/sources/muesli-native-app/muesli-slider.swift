@@ -73,7 +73,7 @@ struct MuesliSlider<Value: Hashable>: View {
     @ViewBuilder
     private func stepsBody(values: [Value], selection: Binding<Value>) -> some View {
         let index = values.firstIndex(of: selection.wrappedValue)
-        HStack(spacing: rem(8)) {
+        HStack(spacing: MuesliTheme.spacing8) {
             Circle()
                 .fill(MuesliTheme.textTertiary)
                 .frame(width: rem(4), height: rem(4))
@@ -127,7 +127,7 @@ struct MuesliSlider<Value: Hashable>: View {
         let clamped = Self.clamped(value.wrappedValue, in: bounds)
         let span = bounds.upperBound - bounds.lowerBound
         let fraction = span > 0 ? (clamped - bounds.lowerBound) / span : 0
-        HStack(spacing: rem(8)) {
+        HStack(spacing: MuesliTheme.spacing8) {
             Circle()
                 .fill(MuesliTheme.textTertiary)
                 .frame(width: rem(4), height: rem(4))
