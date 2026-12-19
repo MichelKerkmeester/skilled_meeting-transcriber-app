@@ -37,13 +37,13 @@ struct MuesliSortChip: View {
     }
 
     private var label: some View {
-        HStack(spacing: rem(5)) {
+        HStack(spacing: MuesliSortChipMetrics.labelSpacing) {
             MuesliIcon(.arrowsDownUp, size: MuesliTheme.glyphSmall)
                 .foregroundStyle(MuesliTheme.textSecondary)
                 .accessibilityHidden(true)
             if !compact {
                 Text(title)
-                    .font(MuesliTheme.font(size: 12, weight: .medium))
+                    .font(MuesliTheme.captionMedium())
                     .foregroundStyle(MuesliTheme.textPrimary)
                     .lineLimit(1)
             }
@@ -54,7 +54,7 @@ struct MuesliSortChip: View {
                 .foregroundStyle(MuesliTheme.textTertiary)
                 .accessibilityHidden(true)
         }
-        .padding(.horizontal, rem(10))
+        .padding(.horizontal, MuesliSortChipMetrics.labelHorizontalInset)
         .frame(height: rem(24))
         .background(MuesliTheme.surfacePrimary, in: RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall))
         .overlay {
@@ -64,4 +64,12 @@ struct MuesliSortChip: View {
         }
         .fixedSize()
     }
+}
+
+// MARK: - MUESLI SORT CHIP METRICS
+/// Local spacing and inset for the sort chip label. The theme applies the window zoom when it
+/// reads a length.
+private enum MuesliSortChipMetrics {
+    static var labelSpacing: CGFloat { rem(5) }
+    static var labelHorizontalInset: CGFloat { rem(10) }
 }
