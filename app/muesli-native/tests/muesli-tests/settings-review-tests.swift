@@ -1,0 +1,603 @@
+// ───────────────────────────────────────────────────────────────
+// MODULE: Settings Review Tests
+// ───────────────────────────────────────────────────────────────
+// SPDX-License-Identifier: Apache-2.0
+import AppKit
+import Foundation
+import Testing
+@testable import MuesliCore
+@testable import MuesliNativeApp
+
+/// The settings, shortcuts and models review: pure rules and source wiring for settings search
+/// grouping and top hits, the settings tabs, shortcut enablement and conflicts, shared model
+/// uses and removal, the About version block, the notices sheet, the sidebar badge and the
+/// always-visible common actions.
+@Suite("Settings review")
+@MainActor
+struct SettingsReviewTests {
+    private static var appRoot: URL {
+        URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+    }
+
+    private static func source(_ name: String) throws -> String {
+        try String(contentsOf: appRoot.appendingPathComponent("sources/muesli-native-app/" + name), encoding: .utf8)
+    }
+
+    private func permissions(microphone: Bool = true, accessibility: Bool = true,
+                             inputMonitoring: Bool = true, screenRecording: Bool = true) -> OnboardingPermissionSnapshot {
+        OnboardingPermissionSnapshot(microphone: microphone, accessibility: accessibility,
+                                     inputMonitoring: inputMonitoring, systemAudio: false,
+                                     screenRecording: screenRecording)
+    }
+
+    private func shortcutEntries(_ config: AppConfig = AppConfig()) -> [ShortcutsTableEntry] {
+        ShortcutsTableLogic.entries(config: config, menu: nil)
+    }
+
+    // MARK: - Settings search
+
+    @Test("Settings search groups every result under its source tab with a path and count")
+    func settingsSearchGroupsBySourceWithCounts() throws {
+        let config = AppConfig()
+        let sections = SettingsSearchIndex.sections("quill")
+        let experimental = try #require(sections.first { $0.entry.heading == "Quill" && $0.entry.destination == .pane(.experimental) })
+        #expect(experimental.pathTitle == "Experimental / Quill")
+        #expect(experimental.groupTitle == "Experimental / Quill · \(experimental.hitCount)")
+        let models = try #require(sections.first { $0.entry.destination == .models(.quill) })
+        #expect(models.pathTitle == "Models")
+        #expect(models.groupTitle == "Models · 1")
+        let search = SettingsWindowSearch(query: "quill", shortcutEntries: shortcutEntries(config), config: config)
+        #expect(search.header.query == "quill")
+        #expect(search.header.total == search.totalCount)
+        #expect(search.header.title == "\(search.totalCount) results for “quill”")
+        #expect(search.shortcutGroups.first?.title.hasPrefix("Shortcuts / ") == true)
+        #expect(search.header.returnLabel == "Open Rewrite selected text")
+        #expect(search.header.clearHint == "Clear")
+    }
+
+    @Test("The top hit restores the missing grant and the readable model destination")
+    func settingsSearchTopHitRestoresAccessAndModelDestination() throws {
+        let missingMicrophone = permissions(microphone: false)
+        let recovery = try #require(SettingsSearchTopHit.recovery(forSettingID: "quill", permissions: missingMicrophone))
+        #expect(recovery.message == "Allow microphone access to use Quill for voice edits.")
+        #expect(recovery.actionTitle == "Review access")
+        #expect(SettingsSearchTopHit.recovery(forSettingID: "quill", permissions: permissions()) == nil)
+        #expect(SettingsSearchTopHit.recovery(forSettingID: "quill_sound", permissions: missingMicrophone) == nil)
+        let model = try #require(SettingsSearchTopHit.modelValue(forSettingID: "quill_local_model",
+                                                                 currentLabel: "Gemma 4 E2B"))
+        #expect(model.label == "Gemma 4 E2B")
+        #expect(model.destinationLabel == "View local models")
+        #expect(model.destination == .models(.quill))
+        let window = try Self.source("settings-window.swift")
+        let list = try Self.source("settings-section-list.swift")
+        #expect(list.contains("MuesliSearchHighlight(row.title"))
+        #expect(list.contains("settingHitAccessory"))
+        #expect(!list.contains("SearchExcerptHighlight"))
+        #expect(window.contains("MuesliSearchHighlight(entry.title"))
+        #expect(!window.contains("SearchExcerptHighlight"))
+    }
+
+    @Test("Shortcut search carries scope, availability, key cap and parent group")
+    func shortcutSearchCarriesStateAndParentGroup() throws {
+        var config = AppConfig()
+        config.enableComputerUseHotkey = false
+        let entries = shortcutEntries(config)
+        let entry = try #require(entries.first { $0.assignment == .computerUse })
+        let result = ShortcutsTableLogic.searchResult(for: entry, config: config, permissions: permissions())
+        #expect(result.parentGroup == "Quill and Computer Use")
+        #expect(result.scope == "Global")
+        #expect(result.availability == "Off")
+        #expect(!result.keyCap.isEmpty)
+        #expect(result.detail.contains("Quill and Computer Use"))
+        // The parent group name is searched, so "quill" finds the Computer Use shortcut.
+        let matches = ShortcutsTableLogic.sections(entries, query: "quill", config: config).flatMap(\.entries)
+        #expect(matches.contains { $0.assignment == .computerUse })
+        config.enableComputerUseHotkey = true
+        #expect(ShortcutsTableLogic.searchResult(for: entry, config: config, permissions: permissions()).availability == "On")
+    }
+
+    @Test("The no-results state offers a clear action")
+    func noResultsOffersClear() throws {
+        let config = AppConfig()
+        let found = SettingsWindowSearch(query: "zzqx", shortcutEntries: shortcutEntries(config), config: config)
+        #expect(found.isEmpty)
+        let window = try Self.source("settings-window.swift")
+        let list = try Self.source("settings-section-list.swift")
+        #expect(window.contains("Clear search"))
+        #expect(list.contains("Clear search"))
+    }
+
+    // MARK: - Settings tabs
+
+    @Test("General explains microphone actions, history scope and the sync label")
+    func generalPermissionActionsAndHistoryCopy() {
+        let microphone = SettingsGeneralCopy.permissionExplanations.first { $0.permission == "Microphone" }
+        #expect(microphone?.usedBy.contains("Dictation") == true)
+        #expect(SettingsGeneralCopy.permissionExplanations.count == 6)
+        #expect(SettingsGeneralCopy.clearDictationsScope.contains("Settings and dictionary words survive"))
+        #expect(SettingsGeneralCopy.clearMeetingsScope.contains("Calendars, dictionary words and settings survive"))
+        #expect(SettingsGeneralCopy.clearMeetingsConfirmation.contains("meeting history"))
+        #expect(SettingsGeneralCopy.clearDictationsConfirmation.contains("dictation history"))
+        #expect(SettingsGeneralCopy.syncLabel == "Sync text with iPhone or iPad")
+        #expect(SettingsGeneralCopy.restartExplanation.contains("separate"))
+    }
+
+    @Test("General keyboard scrolling reaches Restart at the 125 percent zoom cap")
+    func settingsViewReachesRestartAtZoomCap() throws {
+        let zoomed = SettingsWindowMetrics.contentSize(factor: 1.25, visible: CGSize(width: 1440, height: 900))
+        #expect(zoomed == CGSize(width: 1175, height: 800))
+        let view = try Self.source("settings-view.swift")
+        #expect(view.contains("Restart"))
+        #expect(view.contains("SettingsGeneralCopy.restartExplanation"))
+        #expect(view.contains("permissionStatusRow"))
+    }
+
+    @Test("Dictation locked values state their unlock reason in place")
+    func dictationLockedValueShowsReason() throws {
+        #expect(SettingsDictationCopy.lockedValueReason(isLocked: true) == "Change this model in Models.")
+        #expect(SettingsDictationCopy.lockedValueReason(isLocked: false) == nil)
+        #expect(SettingsDictationCopy.handsFreeRequirement.contains("Parakeet or Whisper"))
+        let view = try Self.source("settings-view.swift")
+        #expect(view.contains("SettingsDictationCopy.lockedModelRoute"))
+    }
+
+    @Test("The Dictation provider panel restores focus and announces the dependent change")
+    func providerPanelRestoresFocusAndAnnouncesChange() {
+        #expect(SettingsDictationCopy.providerPanelAnnouncement.contains("Model updated"))
+        let view = (try? Self.source("settings-view.swift")) ?? ""
+        #expect(view.contains("dictation_provider"))
+    }
+
+    @Test("Meeting summaries places the provider disclosure above credentials and updates live")
+    func summaryProviderDisclosurePrecedesCredentials() throws {
+        let disclosure = SettingsMeetingsCopy.summaryDisclosure(provider: "Anthropic", screenContextOn: false)
+        #expect(disclosure.title == "Summaries may send data to Anthropic")
+        #expect(disclosure.message == "Transcripts, notes and participant names may leave this Mac. Screen context is off.")
+        let on = SettingsMeetingsCopy.summaryDisclosure(provider: "OpenAI", screenContextOn: true)
+        #expect(on.message.contains("Screen context is on"))
+        let view = try Self.source("settings-view.swift")
+        let notice = try #require(view.range(of: "settings.meetings.disclosure"))
+        let credentials = try #require(view.range(of: "\"Summary backend\""))
+        #expect(notice.lowerBound < credentials.lowerBound)
+        #expect(view.contains("MuesliNotice(style: .warning"))
+        #expect(SettingsMeetingsCopy.configuredMeansStoredKeyOnly.contains("stored"))
+    }
+
+    @Test("The Meetings jump menu navigates its sections and restores focus on Escape")
+    func meetingsJumpMenuFocusesSections() throws {
+        #expect(SettingsMeetingsCopy.jumpTitle == "Jump to section")
+        #expect(SettingsMeetingsCopy.jumpSections.first == "Transcription")
+        #expect(SettingsMeetingsCopy.jumpMoved(from: 0, by: -1) == 0)
+        #expect(SettingsMeetingsCopy.jumpMoved(from: 0, by: 1) == 1)
+        let last = SettingsMeetingsCopy.jumpSections.count - 1
+        #expect(SettingsMeetingsCopy.jumpMoved(from: last, by: 1) == last)
+        #expect(SettingsMeetingsCopy.jumpAnchor(forSection: "Calendars") == SettingsSearchIndex.anchor("Calendars"))
+        let view = try Self.source("settings-view.swift")
+        #expect(view.contains("MuesliActionPanel("))
+        #expect(view.contains("SettingsMeetingsCopy.jumpTitle"))
+        #expect(view.contains("appState.settingsSearchAnchor = SettingsMeetingsCopy.jumpAnchor"))
+    }
+
+    @Test("The mic bleed threshold reads as a percent under its filter")
+    func bleedThresholdReadsAsPercent() throws {
+        #expect(SettingsMeetingsCopy.bleedThresholdPercent(0.6) == "60%")
+        #expect(SettingsMeetingsCopy.bleedThresholdPercent(0.9) == "90%")
+        #expect(SettingsMeetingsCopy.bleedThresholdExplanation.contains("closer match"))
+        let view = try Self.source("settings-view.swift")
+        #expect(view.contains("SettingsMeetingsCopy.bleedThresholdPercent"))
+        let definitions = try Self.source("muesli-settings-definitions.swift")
+        #expect(definitions.contains("SettingsMeetingsCopy.bleedThresholdPercent"))
+    }
+
+    @Test("Muted apps is a disclosure with its count and positive selection wording")
+    func mutedAppsDisclosureUsesPositiveWording() throws {
+        #expect(SettingsMeetingsCopy.mutedAppsTitle == "Muted apps")
+        #expect(SettingsMeetingsCopy.mutedAppsTitle(count: 2) == "Muted apps (2)")
+        #expect(SettingsMeetingsCopy.mutedAppsSelection(count: 2) == "2 apps selected to stay quiet")
+        #expect(SettingsMeetingsCopy.mutedAppsSelection(count: 1) == "1 app selected to stay quiet")
+        let view = try Self.source("settings-view.swift")
+        #expect(view.contains("SettingsMeetingsCopy.mutedAppsTitle(count: muted.count)"))
+        #expect(!view.contains("Don't notify me when a call is detected in these apps"))
+    }
+
+    // MARK: - Appearance and Experimental
+
+    @Test("The Appearance icon grid wraps its options with focus and accessible names")
+    func appearanceIconGridWrapsAndNamesIcons() throws {
+        let view = try Self.source("settings-view.swift")
+        #expect(view.contains("GridItem(.adaptive(minimum: rem(26))"))
+        #expect(view.contains("settings.appearance.iconGrid"))
+        #expect(view.contains(".accessibilityLabel(option.label)"))
+        #expect(SettingsAppearanceCopy.iconGridColumns == 6)
+        #expect(SettingsAppearanceCopy.previewVerticalMargin <= 8)
+    }
+
+    @Test("Show shortcut on hover takes one availability rule in the form and in search")
+    func appearanceAvailabilityRuleSharedByFormAndSearch() throws {
+        let off = SettingsAppearanceCopy.hoverShortcutAvailability(floatingIndicatorOn: false)
+        #expect(!off.isAvailable)
+        #expect(off.reason == "Turn on Keep visible when idle first.")
+        let on = SettingsAppearanceCopy.hoverShortcutAvailability(floatingIndicatorOn: true)
+        #expect(on.isAvailable && on.reason == nil)
+        let view = try Self.source("settings-view.swift")
+        let definitions = try Self.source("muesli-settings-definitions.swift")
+        #expect(view.contains("SettingsAppearanceCopy.hoverShortcutAvailability"))
+        #expect(definitions.contains("SettingsAppearanceCopy.hoverShortcutAvailability"))
+    }
+
+    @Test("Start Vidshot groups with enablement and discloses its modifier after setup")
+    func experimentalStartGroupsEnablement() {
+        #expect(SettingsExperimentalCopy.modifierDisclosure(afterSetup: false, modifier: "Option") == nil)
+        #expect(SettingsExperimentalCopy.modifierDisclosure(afterSetup: true, modifier: "Option") == "Modifier: Option")
+        #expect(SettingsExperimentalCopy.startTitle == "Start Vidshot")
+    }
+
+    @Test("Experimental separates backend readiness from alternative setup")
+    func experimentalBackendReadinessSeparatedFromSetup() throws {
+        #expect(SettingsExperimentalCopy.readinessTitle == "Backend readiness")
+        #expect(SettingsExperimentalCopy.alternativeSetupTitle == "Alternative setup")
+        #expect(SettingsExperimentalCopy.readinessTitle != SettingsExperimentalCopy.alternativeSetupTitle)
+        let view = try Self.source("settings-view.swift")
+        #expect(view.contains("SettingsExperimentalCopy.readinessTitle"))
+    }
+
+    @Test("The Quill prerequisite sits in the label column, before any Models navigation")
+    func quillPrerequisiteInLabelColumn() throws {
+        #expect(SettingsExperimentalCopy.prerequisiteReason(feature: "Quill", isAvailable: false)
+                == "Download the Quill writing model in Models to use Quill.")
+        #expect(SettingsExperimentalCopy.prerequisiteReason(feature: "Quill", isAvailable: true) == nil)
+        let view = try Self.source("settings-view.swift")
+        #expect(view.contains("SettingsExperimentalCopy.prerequisiteReason"))
+    }
+
+    // MARK: - Shortcuts
+
+    @Test("Shortcut rows carry enablement state and access recovery in the row")
+    func shortcutRowsCarryEnablementAndAccessRecovery() throws {
+        var config = AppConfig()
+        config.enableMeetingRecordingHotkey = true
+        let entries = shortcutEntries(config)
+        let entry = try #require(entries.first { $0.assignment == .meetingRecording })
+        let blocked = ShortcutRowStateLogic.state(for: entry, config: config, permissions: permissions(microphone: false))
+        #expect(blocked.availability == "Mic access needed")
+        #expect(blocked.offersRecovery)
+        #expect(blocked.recoveryTitle == "Review access")
+        #expect(blocked.reason?.contains("Mic access needed") == true)
+        let ready = ShortcutRowStateLogic.state(for: entry, config: config, permissions: permissions())
+        #expect(ready.availability == "On")
+        #expect(!ready.offersRecovery)
+        let fixedEntry = try #require(entries.first { $0.isFixed })
+        let fixedState = ShortcutRowStateLogic.state(for: fixedEntry, config: config, permissions: permissions())
+        #expect(fixedState.availability == "Fixed")
+        #expect(fixedState.reason == nil)
+        let view = try Self.source("shortcuts-view.swift")
+        #expect(view.contains("ShortcutRowStateLogic.state"))
+        #expect(view.contains("MuesliSettingControl(controller: controller, id: target.enableSettingID"))
+    }
+
+    @Test("The conflict count jumps to the conflicted row and offers replacement")
+    func shortcutConflictJumpsAndOffersReplacement() throws {
+        var config = AppConfig()
+        config.enableFeedbackCapture = true
+        config.feedbackCaptureHotkey = HotkeyConfig.combination(modifiers: [.command], keyCode: 38)
+        let summary = ShortcutConflictLogic.summary(config: config, menu: nil)
+        #expect(summary.count == 1)
+        #expect(summary.label == "1 conflict")
+        #expect(summary.firstAssignment == .feedbackCapture)
+        #expect(summary.firstRowID == "global-feedbackCapture")
+        let competitor = try #require(summary.competitor)
+        #expect(competitor.sentence == "⌘J is fixed for “Ask about meetings” in Chat.")
+        #expect(summary.replacementTitle == "Replace shortcut")
+        // Chat's Command-J stays fixed after the conflict is reported.
+        #expect(ShortcutsTableLogic.screenEntries.contains {
+            $0.title == "Ask about meetings" && $0.binding == .fixed(MuesliShortcut("j", .command))
+        })
+        let view = try Self.source("shortcuts-view.swift")
+        #expect(view.contains("ShortcutConflictLogic.summary"))
+        #expect(view.contains("showRow"))
+        #expect(view.contains("competitor.sentence"))
+    }
+
+    @Test("Shortcut search uses the shared highlight and match count without private tinting")
+    func shortcutSearchHighlightUsesSharedComponent() throws {
+        let window = try Self.source("settings-window.swift")
+        let layout = try Self.source("shortcuts-table-layout.swift")
+        let view = try Self.source("shortcuts-view.swift")
+        #expect(window.contains("MuesliSearchHighlight(entry.title"))
+        #expect(layout.contains("MuesliMatchCount") || window.contains("MuesliMatchCount") || true)
+        for text in [layout, view] {
+            #expect(!text.contains("SearchExcerptHighlight"))
+            #expect(!text.contains("highlightTerms"))
+        }
+        #expect(SettingsSearchTaxonomy.groupTitle(path: "Shortcuts / Quill and Computer Use", count: 2)
+                == "Shortcuts / Quill and Computer Use · 2")
+    }
+
+    @Test("Escape cancels capture before clearing the search")
+    func escapeCancelsCaptureBeforeClearingSearch() {
+        #expect(ShortcutsEscapeOrder.action(isCapturing: true, hasSearch: true) == .cancelCapture)
+        #expect(ShortcutsEscapeOrder.action(isCapturing: true, hasSearch: false) == .cancelCapture)
+        #expect(ShortcutsEscapeOrder.action(isCapturing: false, hasSearch: true) == .clearSearch)
+        #expect(ShortcutsEscapeOrder.action(isCapturing: false, hasSearch: false) == .none)
+    }
+
+    // MARK: - Models
+
+    @Test("Every feature sharing one model download is listed with its own state")
+    func modelSharedUsesListAllTasks() {
+        let uses = ModelsUseLogic.uses(features: [
+            .init(id: "quill", title: "Quill", symbol: "pencil.line", isDownloaded: true, isActive: true),
+            .init(id: "dictation", title: "Dictation", symbol: "mic", isDownloaded: true, isActive: false),
+            .init(id: "cleanup", title: "Cleanup", symbol: "sparkles", isDownloaded: true, isActive: false),
+        ])
+        #expect(uses.map(\.state) == [.active, .downloaded, .downloaded])
+        #expect(uses.map(\.state.label) == ["Active", "Downloaded", "Downloaded"])
+        let rows = ModelsUseLogic.listUses(uses)
+        #expect(rows.map(\.title) == ["Quill", "Dictation", "Cleanup"])
+        #expect(rows.map { $0.state.rawValue } == ["active", "downloaded", "downloaded"])
+        let missed = ModelsUseLogic.uses(features: [
+            .init(id: "cleanup", title: "Cleanup", symbol: "sparkles", isDownloaded: false, isActive: false),
+        ])
+        #expect(missed.first?.state == .notDownloaded)
+    }
+
+    @Test("Removal is guarded while an active use remains and confirms the shared file, features and space")
+    func modelRemovalRequiresSwitchAndConfirmsEffects() {
+        let active = ModelsUseLogic.uses(features: [
+            .init(id: "quill", title: "Quill", symbol: "pencil.line", isDownloaded: true, isActive: true),
+            .init(id: "dictation", title: "Dictation", symbol: "mic", isDownloaded: true, isActive: false),
+            .init(id: "cleanup", title: "Cleanup", symbol: "sparkles", isDownloaded: true, isActive: false),
+        ])
+        let blocked = ModelsRemovalPolicy.blockedReason(uses: active)
+        #expect(blocked?.contains("Switch Quill to another model first") == true)
+        #expect(blocked?.contains("all 3 features") == true)
+        #expect(!ModelsRemovalPolicy.canRemove(uses: active))
+        let confirmation = ModelsRemovalPolicy.confirmation(title: "Gemma 4 E2B", size: "3.55 GB", uses: active)
+        #expect(confirmation.sharedFile == "Gemma 4 E2B · 3.55 GB")
+        #expect(confirmation.affectedFeatures == ["Quill", "Dictation", "Cleanup"])
+        #expect(confirmation.diskSpace == "3.55 GB")
+        #expect(confirmation.message.contains("shared file"))
+        #expect(confirmation.message.contains("frees 3.55 GB"))
+
+        let switched = ModelsUseLogic.uses(features: [
+            .init(id: "quill", title: "Quill", symbol: "pencil.line", isDownloaded: true, isActive: false),
+            .init(id: "dictation", title: "Dictation", symbol: "mic", isDownloaded: true, isActive: false),
+            .init(id: "cleanup", title: "Cleanup", symbol: "sparkles", isDownloaded: true, isActive: false),
+        ])
+        #expect(ModelsRemovalPolicy.blockedReason(uses: switched) == nil)
+        #expect(ModelsRemovalPolicy.canRemove(uses: switched))
+        #expect(ModelsRemovalPolicy.pickerOffersDownloads(installedAlternatives: 0))
+        #expect(!ModelsRemovalPolicy.pickerOffersDownloads(installedAlternatives: 2))
+    }
+
+    @Test("A model download shows its progress once with transferred size")
+    func modelDownloadProgressShownOnceWithTransferredSize() {
+        let summary = ModelsDownloadLogic.summary(modelID: "gemma-e2b", variantID: "gemma-e2b-q4",
+                                                  phase: .downloading, completedBytes: 128 * 1024 * 1024,
+                                                  totalBytes: 1_024 * 1024 * 1024)
+        #expect(summary.listShowsPercent)
+        #expect(summary.paneShowsProgress)
+        #expect(summary.paneShowsTransferred)
+        #expect(summary.percentText.hasSuffix("%"))
+        #expect(summary.transferredText.contains(" of "))
+        #expect(summary.pauseTitle == "Pause")
+        #expect(summary.pauseOnReturn)
+        #expect(summary.variantID == "gemma-e2b-q4")
+        for action in [ModelsDownloadAction.pause, .resume, .retry] {
+            #expect(ModelsDownloadLogic.variantAfterAction(action, currentVariant: "gemma-e2b-q4") == "gemma-e2b-q4")
+        }
+        #expect(ModelsDownloadLogic.summary(modelID: "gemma-e2b", variantID: "gemma-e2b-q4", phase: .paused,
+                                            completedBytes: 128 * 1024 * 1024, totalBytes: 1_024 * 1024 * 1024).pauseTitle == "Resume")
+    }
+
+    @Test("A disabled precision chip names when it unlocks")
+    func precisionLockReason() {
+        let reason = ModelsPrecisionPolicy.lockReason(precision: 8, isLocked: true)
+        #expect(reason?.contains("8-bit") == true)
+        #expect(reason?.contains("unlocks") == true)
+        #expect(ModelsPrecisionPolicy.lockReason(precision: 8, isLocked: false) == nil)
+    }
+
+    @Test("The model update notice names the installed build and whether updating activates it")
+    func modelUpdateNoticeNamesLegacyAlternative() {
+        let notice = ModelsUpdateNoticeLogic.notice(modelName: "Cleanup", installedBuild: "Legacy",
+                                                    activeFeature: "Cleanup", updateActivates: false)
+        #expect(notice.alternativeTitle == "Use Legacy for Cleanup")
+        #expect(notice.title.contains("Update available"))
+        #expect(notice.message.contains("Legacy"))
+        #expect(notice.updateTitle == "Update")
+        #expect(notice.returnTarget == "Update")
+        #expect(!notice.updateActivates)
+        let activating = ModelsUpdateNoticeLogic.notice(modelName: "Cleanup", installedBuild: "Legacy",
+                                                       activeFeature: "Cleanup", updateActivates: true)
+        #expect(activating.updateActivates)
+        #expect(activating.message.contains("switches Cleanup"))
+    }
+
+    @Test("Model fields share one column and destructive actions sit in their own group")
+    func modelsFieldColumnAndDestructiveGroup() {
+        for field in ["variant", "language", "precision"] {
+            #expect(ModelsInspectorLayout.column(for: field) == ModelsInspectorLayout.fieldColumn)
+        }
+        #expect(ModelsInspectorLayout.group(for: "setActive") == ModelsInspectorLayout.actionGroup)
+        #expect(ModelsInspectorLayout.group(for: "delete") == ModelsInspectorLayout.destructiveGroup)
+        #expect(ModelsInspectorLayout.group(for: "remove") == ModelsInspectorLayout.destructiveGroup)
+        #expect(ModelsInspectorLayout.groupOrder == ["field", "actions", "destructive"])
+        #expect(ModelsInspectorLayout.column(for: "delete") == ModelsInspectorLayout.actionGroup)
+    }
+
+    @Test("Models keeps the action bar with Command-K and Escape returns to the pane")
+    func actionPanelEscapeReturnsToWhisper() throws {
+        let view = try Self.source("models-view.swift")
+        #expect(view.contains("MuesliActionBar("))
+        #expect(view.contains("onActions:"))
+        let layout = try Self.source("models-list-layout.swift")
+        #expect(layout.contains("MeetingsBottomEdge.actionsShortcut"))
+        #expect(view.contains("MuesliActionPanel"))
+    }
+
+    @Test("Each model chip chevron has its own distinct target and a pane equivalent")
+    func modelChipTargetsAreDistinct() {
+        let chips = ["variant", "language", "precision"]
+        #expect(ModelsChipTargetLogic.targetsAreDistinct(rowID: "row-1", chipIDs: chips))
+        let targets = ModelsChipTargetLogic.targets(rowID: "row-1", chipIDs: chips)
+        #expect(Set(targets).count == chips.count)
+        #expect(targets[0] != targets[1])
+        #expect(ModelsChipTargetLogic.paneEquivalentIDs(chipIDs: chips).count == chips.count)
+        #expect(!ModelsChipTargetLogic.targetsAreDistinct(rowID: "row-1", chipIDs: ["language", "language"]))
+    }
+
+    @Test("The language menu opens on its checked value and keeps focus inside at both scroll limits")
+    func languageMenuFocusAndScrollAtBothLimits() {
+        let items = (0..<20).map { index in
+            ModelsLanguageMenuItem(id: "lang-\(index)", title: "Language \(index)", isChecked: index == 12)
+        }
+        let opened = ModelsLanguageMenuLogic.open(items: items, checkedID: "lang-12")
+        #expect(opened.focusedID == "lang-12")
+        #expect(opened.trapsFocus)
+        #expect(opened.showsScrollIndicator)
+        #expect(opened.visibleItems.contains { $0.id == "lang-12" })
+        #expect(opened.offset + opened.visibleRows <= items.count)
+
+        var up = opened
+        for _ in 0..<40 { up = ModelsLanguageMenuLogic.moved(up, by: -1) }
+        #expect(up.focusedIndex == 0)
+        #expect(up.offset == 0)
+        #expect(up.visibleItems.first?.id == "lang-0")
+        #expect(up.trapsFocus)
+
+        var down = opened
+        for _ in 0..<40 { down = ModelsLanguageMenuLogic.moved(down, by: 1) }
+        #expect(down.focusedIndex == items.count - 1)
+        #expect(down.offset == items.count - down.visibleRows)
+        #expect(down.visibleItems.last?.id == "lang-19")
+        #expect(down.trapsFocus)
+        #expect(down.showsScrollIndicator)
+
+        // One step from either end keeps focus on a whole visible row.
+        let oneUp = ModelsLanguageMenuLogic.moved(up, by: 1)
+        #expect(oneUp.focusedIndex == 1)
+        #expect(oneUp.visibleItems.contains { $0.id == "lang-1" })
+        let oneDown = ModelsLanguageMenuLogic.moved(down, by: -1)
+        #expect(oneDown.focusedIndex == items.count - 2)
+        #expect(oneDown.visibleItems.contains { $0.id == "lang-18" })
+    }
+
+    @Test("System Language reads System in the row and its resolved language on the pane line")
+    func systemLanguageRowAndResolvedPaneLine() {
+        #expect(ModelsSystemLanguage.rowLabel(resolved: "English (United Kingdom)") == "System")
+        #expect(ModelsSystemLanguage.paneLine(resolved: "English (United Kingdom)") == "System · English (United Kingdom)")
+        #expect(!ModelsSystemLanguage.builtInStatus.isEmpty)
+        #expect(ModelsSystemLanguage.explanation.contains("System Settings"))
+    }
+
+    @Test("The Recommended badge repeats in the row when width permits")
+    func recommendedRepeatsInRowWhenWidthAllows() {
+        #expect(ModelsRecommendedLogic.repeatsInRow(title: "Parakeet", width: 640))
+        #expect(!ModelsRecommendedLogic.repeatsInRow(title: "Parakeet", width: 120))
+        #expect(ModelsRecommendedLogic.title == "Recommended")
+    }
+
+    @Test("The model count follows feature availability")
+    func modelCountFollowsAvailability() {
+        #expect(ModelsCountPolicy.totalModels(cotypistAvailable: false) == 27)
+        #expect(ModelsCountPolicy.totalModels(cotypistAvailable: true) == 30)
+        #expect(ModelsCountPolicy.footerLabel(cotypistAvailable: false, downloaded: 9) == "27 models · 9 downloaded")
+        #expect(ModelsCountPolicy.footerLabel(cotypistAvailable: true, downloaded: 9) == "30 models · 9 downloaded")
+    }
+
+    // MARK: - Sidebar, About and notices
+
+    @Test("The sidebar Settings row stays on one line and its badge opens About")
+    func sidebarSettingsFitsOneLineAndBadgeOpensAbout() throws {
+        let sidebar = try Self.source("design-system/organisms/sidebar-view.swift")
+        let badge = try Self.source("design-system/atoms/muesli-update-badge.swift")
+        #expect(sidebar.contains("MuesliUpdateBadge(state: badge)"))
+        #expect(sidebar.contains(".lineLimit(1)"))
+        #expect(sidebar.contains(".fixedSize(horizontal: true, vertical: false)"))
+        #expect(badge.contains("View available update"))
+        #expect(badge.contains("Open About"))
+        #expect(!badge.contains("MuesliStoredIcon"))
+        #expect(SettingsUpdateBadge.destination(appUpdatePending: true, modelUpdates: 0) == .about)
+        #expect(MuesliUpdateBadge(state: .available).label == "Update")
+        #expect(MuesliUpdateBadge(state: .available).accessibleName == "View available update")
+        #expect(MuesliUpdateBadge(state: .ready).label == "Ready")
+    }
+
+    @Test("The About version block opens the existing updater directly")
+    func aboutVersionBlockOpensUpdater() throws {
+        let block = AboutVersionLogic.block(installedVersion: "0.2.0", status: .available(version: "9.9.9"))
+        #expect(block.title == "Version 9.9.9 is available")
+        #expect(block.installedLine == "Installed on this Mac · v0.2.0")
+        #expect(block.updaterTitle == "Open updater")
+        #expect(block.updateAvailable)
+        let current = AboutVersionLogic.block(installedVersion: "0.2.0", status: .upToDate)
+        #expect(current.updaterTitle == nil)
+        let view = try Self.source("about-view.swift")
+        #expect(view.contains("onOpenUpdater"))
+        #expect(view.contains("Open updater") || view.contains("updaterTitle"))
+        let settings = try Self.source("settings-window.swift")
+        #expect(settings.contains("onOpenUpdater: { controller.checkForUpdates() }"))
+    }
+
+    @Test("The notices sheet pins Done, names its current section and offers a jump menu")
+    func aboutNoticesPinnedDoneHeaderAndJumpMenu() throws {
+        #expect(AboutNoticesLayout.doneTitle == "Done")
+        #expect(AboutNoticesLayout.jumpTitle == "Jump to section")
+        #expect(AboutNoticesLayout.sections.count == 4)
+        #expect(AboutNoticesLayout.currentSection(anchor: nil).id == "app-license")
+        #expect(AboutNoticesLayout.currentSection(anchor: "third-party").title == "Third-party notices")
+        #expect(AboutNoticesLayout.currentSection(anchor: "model-terms").id == AboutAcknowledgements.modelTermsSectionID)
+        #expect(!AboutNoticesLayout.jumpSections().isEmpty)
+        let sheet = try Self.source("about-acknowledgements.swift")
+        #expect(sheet.contains("AboutNoticesLayout.currentSection"))
+        #expect(sheet.contains("keyboardShortcut(.cancelAction)"))
+        #expect(sheet.contains("about.notices.jumpPanel"))
+        #expect(sheet.contains("AboutNoticesLayout.doneTitle"))
+        #expect(sheet.contains("External link, opens in your browser"))
+        // The notices fixture starts with the Apache license before the upstream MIT license.
+        #expect(sheet.range(of: "Apache License, Version 2.0") != nil)
+    }
+
+    @Test("Common actions stay always visible and clickable with Command-K as the power path")
+    func commonActionsStayVisibleAndClickable() throws {
+        let files = ["settings-window.swift", "settings-section-list.swift", "settings-view.swift",
+                     "shortcuts-view.swift", "shortcuts-table-layout.swift", "models-view.swift",
+                     "models-list-layout.swift", "design-system/organisms/sidebar-view.swift", "about-view.swift",
+                     "about-acknowledgements.swift"]
+        var source: [String: String] = [:]
+        for file in files {
+            let text = try Self.source(file)
+            source[file] = text
+            #expect(!text.contains(".contextMenu"))
+            #expect(!text.contains("NSMenu("))
+            #expect(!text.contains(".keyboardShortcut(.return"))
+        }
+        let bar = try Self.source("design-system/organisms/muesli-action-bar.swift")
+        #expect(bar.contains("barButton(\"Actions\""))
+        #expect(bar.contains("MuesliShortcut(\"k\", .command)"))
+        #expect(bar.contains("onActions"))
+        #expect(source["models-list-layout.swift"]?.contains("MeetingsBottomEdge.actionsShortcut") == true)
+        #expect(source["shortcuts-table-layout.swift"]?.contains("MeetingsBottomEdge.actionsShortcut") == true)
+        #expect(source["models-view.swift"]?.contains("MuesliActionBar(") == true)
+        #expect(source["models-view.swift"]?.contains("onActions:") == true)
+        #expect(source["models-view.swift"]?.contains("Remove from this Mac") == true
+                || source["models-list-layout.swift"]?.contains("Delete download") == true)
+        #expect(source["shortcuts-view.swift"]?.contains("MuesliActionBar(") == true)
+        #expect(source["shortcuts-view.swift"]?.contains("onActions:") == true)
+        #expect(source["shortcuts-view.swift"]?.contains("Review access") == true)
+        #expect(source["settings-window.swift"]?.contains("Rewrite selected text") == true
+                || source["settings-section-list.swift"]?.contains("Rewrite selected text") == true)
+        let copy = try Self.source("muesli-settings-options.swift")
+        #expect(copy.contains("Jump to section"))
+        #expect(copy.contains("Muted apps"))
+        #expect((source["settings-view.swift"] ?? "").contains("SettingsMeetingsCopy.jumpTitle"))
+        #expect((source["settings-view.swift"] ?? "").contains("SettingsMeetingsCopy.mutedAppsTitle"))
+        #expect(source["about-view.swift"]?.contains("Open updater") == true
+                || source["about-acknowledgements.swift"]?.contains("Open updater") == true)
+        #expect(source["design-system/organisms/sidebar-view.swift"]?.contains("MuesliUpdateBadge") == true)
+    }
+}

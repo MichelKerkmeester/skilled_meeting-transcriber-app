@@ -61,6 +61,109 @@ struct SettingsSearchSection: Hashable, Identifiable {
     /// How many hits the section adds to its page's count: its rows, or one for a section
     /// without rows.
     var hitCount: Int { max(rows.count, 1) }
+
+    /// The tab and heading a result group is named by. A Models category group names its tab,
+    /// and a pane group names the tab then the heading when they differ.
+    var pathTitle: String {
+        switch entry.destination {
+        case .pane:
+            SettingsSearchTaxonomy.groupPath(tab: entry.destination.title, heading: entry.heading)
+        case .models, .shortcuts, .about:
+            entry.destination.title
+        }
+    }
+
+    /// The group heading a result list prints, such as "Experimental / Quill · 4".
+    var groupTitle: String {
+        SettingsSearchTaxonomy.groupTitle(path: pathTitle, count: hitCount)
+    }
+}
+
+/// The naming rule every settings search group shares, so the source path in a heading and the
+/// count beside it read the same in settings and shortcut results.
+enum SettingsSearchTaxonomy {
+    static func groupPath(tab: String, heading: String) -> String {
+        let trimmed = heading.trimmingCharacters(in: .whitespacesAndNewlines)
+        return trimmed.isEmpty || trimmed == tab ? tab : "\(tab) / \(trimmed)"
+    }
+
+    static func groupTitle(path: String, count: Int) -> String {
+        "\(path) · \(count)"
+    }
+}
+
+/// The one header a settings search prints: the query, the total result count, the title Return
+/// opens and the Clear hint. The view draws the Return and Escape key caps beside them.
+struct SettingsSearchHeader: Equatable {
+    let query: String
+    let total: Int
+    let returnTarget: String?
+    let clearHint: String
+
+    init(query: String, total: Int, returnTarget: String?) {
+        self.query = query
+        self.total = total
+        self.returnTarget = returnTarget
+        self.clearHint = "Clear"
+    }
+
+    /// The board wording: `7 results for “quill”`, with a singular form for one hit.
+    var title: String {
+        "\(total) \(total == 1 ? "result" : "results") for “\(query)”"
+    }
+
+    /// The Return action label, or nil when nothing can open.
+    var returnLabel: String? {
+        guard let returnTarget else { return nil }
+        return "Open \(returnTarget)"
+    }
+}
+
+/// The one recovery a settings search hit shows beside its definition: the actual missing grant
+/// in words and the one action that opens the permission it names.
+struct SettingsSearchRecovery: Equatable {
+    let message: String
+    let actionTitle: String
+}
+
+/// The readable value and destination a model-bearing search hit exposes in place of a raw
+/// repository identifier.
+struct SettingsSearchModelValue: Equatable {
+    let label: String
+    let destinationLabel: String
+    let destination: SettingsDestination
+}
+
+/// The recovery and model value a settings search hit derives from the live permission snapshot
+/// and the selected model, so a search result reads exactly as its tab does.
+enum SettingsSearchTopHit {
+    static let reviewAccessTitle = "Review access"
+
+    /// The missing grant that blocks `feature`, or nil when every required permission is held.
+    /// The order follows the onboarding gate so the first missing permission is named first.
+    static func missingGrant(feature: String, permissions: OnboardingPermissionSnapshot) -> String? {
+        if !permissions.microphone { return "Allow microphone access to use \(feature) for voice edits." }
+        if !permissions.accessibility { return "Allow Accessibility access to use \(feature) for voice edits." }
+        if !permissions.inputMonitoring { return "Allow Input Monitoring to use \(feature) for voice edits." }
+        return nil
+    }
+
+    /// The recovery pair for a setting that needs the voice-edit permissions, or nil when the
+    /// setting has every grant or takes no permission.
+    static func recovery(forSettingID settingID: String, permissions: OnboardingPermissionSnapshot?) -> SettingsSearchRecovery? {
+        guard settingID == "quill", let permissions else { return nil }
+        guard let message = missingGrant(feature: "Quill", permissions: permissions) else { return nil }
+        return SettingsSearchRecovery(message: message, actionTitle: reviewAccessTitle)
+    }
+
+    /// The readable model label and the destination that holds the model settings, for a setting
+    /// whose value names a model rather than a plain flag.
+    static func modelValue(forSettingID settingID: String, currentLabel: String) -> SettingsSearchModelValue? {
+        guard settingID == "quill_local_model" || settingID == "quill_source" else { return nil }
+        return SettingsSearchModelValue(label: currentLabel,
+                                        destinationLabel: "View local models",
+                                        destination: .models(.quill))
+    }
 }
 
 /// Row descriptions shared by the Settings page and its search index, so the two always read the same.
@@ -375,8 +478,15 @@ struct SettingsSearchResults: View {
     let onOpen: (SettingsDestination, String?) -> Void
     /// False when a host scrolls the results together with more rows below them.
     var scrolls = true
-
-    private var terms: [String] { MuesliSearchHighlightLogic.terms(in: query) }
+    /// Empties the query from the no-results state, which is the one action that state offers.
+    var onClear: (() -> Void)? = nil
+    /// The live permission snapshot the top hit's recovery reads, so a warning names the actual
+    /// missing grant rather than three permissions in a trailing block.
+    var permissions: OnboardingPermissionSnapshot? = nil
+    /// The readable current value of each setting definition, keyed by setting id.
+    var settingValues: [String: String] = [:]
+    /// Opens a destination from a model value's action such as View local models.
+    var onOpenModel: ((SettingsDestination) -> Void)? = nil
 
     var body: some View {
         if scrolls {
@@ -392,12 +502,17 @@ struct SettingsSearchResults: View {
         VStack(alignment: .leading, spacing: 0) {
             if sections.isEmpty {
                 MuesliEmptyState(symbol: "magnifyingglass", title: "No matching settings",
-                                 detail: "Try another word")
-                    .frame(maxWidth: .infinity)
-                    .padding(.top, rem(48))
+                                 detail: "Try another word") {
+                    if let onClear {
+                        Button("Clear search", action: onClear)
+                            .buttonStyle(.muesli(.secondary))
+                    }
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.top, rem(48))
             }
             ForEach(sections) { section in
-                MuesliListSectionHeader(title: "\(section.entry.heading) · \(section.entry.destination.title)")
+                MuesliListSectionHeader(title: section.groupTitle)
                     .accessibilityIdentifier("settings.result.\(section.entry.heading)")
                 if section.rows.isEmpty {
                     resultRow(SettingsSearchRow("Open \(section.entry.heading)"), in: section)
@@ -412,17 +527,19 @@ struct SettingsSearchResults: View {
     }
 
     private func resultRow(_ row: SettingsSearchRow, in section: SettingsSearchSection) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: rem(SettingsFormMetrics.resultColumnSpacing)) {
+        let highlightTerms = MuesliSearchHighlightLogic.terms(in: query)
+        return HStack(alignment: .firstTextBaseline, spacing: rem(SettingsFormMetrics.resultColumnSpacing)) {
             VStack(alignment: .leading, spacing: rem(SettingsFormMetrics.resultLineSpacing)) {
-                Text(MuesliSearchHighlightLogic.attributed(row.title, terms: terms))
+                MuesliSearchHighlight(row.title, terms: highlightTerms)
                     .font(MuesliTheme.body())
                     .foregroundStyle(MuesliTheme.textPrimary)
                 if let detail = SettingsSearchIndex.detail(for: row, query: query, settingLabels: settingLabels) {
-                    Text(MuesliSearchHighlightLogic.attributed(detail, terms: terms))
+                    MuesliSearchHighlight(detail, terms: highlightTerms)
                         .font(MuesliTheme.caption())
                         .foregroundStyle(MuesliTheme.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
+                settingHitAccessory(row)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .contentShape(Rectangle())
@@ -439,6 +556,35 @@ struct SettingsSearchResults: View {
         .accessibilityElement(children: .combine)
         .accessibilityAction(named: "Open in \(section.entry.destination.title)") {
             onOpen(section.entry.destination, section.entry.anchor)
+        }
+    }
+
+    /// The missing-grant recovery or the readable model value a setting hit shows beside its
+    /// definition, so a search result carries the same grant and destination as its tab.
+    @ViewBuilder
+    private func settingHitAccessory(_ row: SettingsSearchRow) -> some View {
+        if let id = row.settingID {
+            if let recovery = SettingsSearchTopHit.recovery(forSettingID: id, permissions: permissions) {
+                HStack(spacing: MuesliTheme.spacing8) {
+                    Text(recovery.message)
+                        .font(MuesliTheme.caption())
+                        .foregroundStyle(MuesliTheme.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Button(recovery.actionTitle) { controller?.requestSettingsPermissions() }
+                        .buttonStyle(.muesli(.secondary))
+                        .fixedSize()
+                }
+            } else if let current = settingValues[id],
+                      let model = SettingsSearchTopHit.modelValue(forSettingID: id, currentLabel: current) {
+                HStack(spacing: MuesliTheme.spacing8) {
+                    Text(model.label)
+                        .font(MuesliTheme.captionMedium())
+                        .foregroundStyle(MuesliTheme.textPrimary)
+                    Button(model.destinationLabel) { onOpenModel?(model.destination) }
+                        .buttonStyle(.muesli(.secondary))
+                        .fixedSize()
+                }
+            }
         }
     }
 }

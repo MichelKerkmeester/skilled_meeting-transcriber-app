@@ -332,7 +332,9 @@ extension MuesliController {
             self.updateConfig { $0.showFloatingIndicator = enabled }
             self.refreshIndicatorVisibility()
         }
-        toggle("show_hotkey_hover", "Show shortcut on floating indicator hover", \.showHotkeyOnFloatingIndicator)
+        toggle("show_hotkey_hover", "Show shortcut on floating indicator hover", \.showHotkeyOnFloatingIndicator,
+               unavailable: { _ in SettingsAppearanceCopy.hoverShortcutAvailability(
+                   floatingIndicatorOn: self.config.showFloatingIndicator).reason })
         add("indicator_style", "Recording indicator style", RecordingIndicatorStyle.allCases.map {
             Choice(id: $0.rawValue, label: $0 == .classic ? "Classic floating pill" : $0.title)
         }, read: { $0.recordingIndicatorStyle.rawValue }, unavailable: { _ in
@@ -667,7 +669,8 @@ extension MuesliController {
         toggle("microphone_bleed_filter", "Filter speaker bleed from mic lines", \.microphoneBleedFilterEnabled)
         add("microphone_bleed_filter_threshold", "Mic bleed overlap threshold",
             [0.4, 0.5, 0.6, 0.7, 0.8, 0.9].map { threshold in
-                Choice(id: String(format: "%.1f", threshold), label: String(format: "%.1f", threshold))
+                Choice(id: String(format: "%.1f", threshold),
+                       label: SettingsMeetingsCopy.bleedThresholdPercent(threshold))
             },
             read: { String(format: "%.1f", $0.microphoneBleedFilterThreshold) }) { value in
             guard let threshold = Double(value), (0.4...0.9).contains(threshold) else { return }

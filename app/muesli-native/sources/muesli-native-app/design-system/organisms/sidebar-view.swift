@@ -522,26 +522,6 @@ struct SidebarView: View {
     }
 
     @ViewBuilder
-    private func updateBadge(_ updateCTA: UpdateCTA) -> some View {
-        HStack(spacing: rem(4)) {
-            MuesliStoredIcon(symbol: updateCTA.icon, size: MuesliTheme.glyphSmall)
-            Text(updateCTA.label)
-                .font(MuesliTheme.font(size: 11, weight: .bold))
-                .lineLimit(1)
-        }
-        .foregroundStyle(MuesliTheme.onAccent)
-        .padding(.horizontal, rem(8))
-        .padding(.vertical, rem(4))
-        .background(MuesliTheme.accent)
-        .clipShape(Capsule())
-        // The badge keeps its whole word, so the row's label gives way first.
-        .fixedSize()
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(updateCTA.accessibilityLabel)
-        .help(updateCTA.tooltip)
-    }
-
-    @ViewBuilder
     private func sidebarItem(tab: DashboardTab, icon: String, label: String, updateCTA: UpdateCTA? = nil) -> some View {
         let isSelected = appState.selectedTab == tab
         Button {
@@ -580,9 +560,6 @@ struct SidebarView: View {
                     NewFeatureBadge(feature: feature)
                 }
                 rowAccessory(tab)
-                if let updateCTA {
-                    updateBadge(updateCTA)
-                }
             }
             .padding(.horizontal, sidebarRowHorizontalPadding)
             .frame(minHeight: sidebarRowHeight)
@@ -599,42 +576,69 @@ struct SidebarView: View {
         .modifier(OptionalSidebarReorderModifier(tab: tab, label: label, savedOrder: $savedSidebarOrder))
     }
 
+    /// The compact badge state beside Settings: an app update reads Update or Ready, and a
+    /// cleanup model update reads Update so the row stays one line.
+    private var settingsUpdateBadgeState: MuesliUpdateBadge.State? {
+        switch appState.sparkleUpdateStatus {
+        case .available: return .available
+        case .downloaded: return .ready
+        default: return appState.modelLibrary.cleanupModelUpdates.isEmpty ? nil : .available
+        }
+    }
+
+    /// The badge opens About for an app update and the cleanup models for a model update.
+    private func openUpdateBadge() {
+        let destination = SettingsUpdateBadge.destination(
+            appUpdatePending: SettingsUpdateBadge.appUpdatePending(appState.sparkleUpdateStatus),
+            modelUpdates: appState.modelLibrary.cleanupModelUpdates.count)
+        controller.openSettings(destination ?? .about)
+    }
+
     /// The one Settings row at the foot of the column. It opens the Settings window, which holds
-    /// Settings, Models, Shortcuts and About, so it is never the selected page, and it carries the
-    /// update badge of whichever of them holds one. Command-comma is its key.
+    /// Settings, Models, Shortcuts and About, so it is never the selected page. An app or model
+    /// update waiting draws the compact text-only update badge beside it as its own button, so
+    /// the Settings label stays on one line and the badge is the direct route to the update.
     private var settingsFootItem: some View {
-        Button {
-            onDestinationChosen()
-            openSettingsFromSidebar()
-        } label: {
-            HStack(spacing: rem(8)) {
-                MuesliStoredIcon(symbol: DashboardTab.settings.sidebarIcon, size: MuesliTheme.glyphMedium)
-                    .foregroundStyle(MuesliTheme.textSecondary)
-                    .frame(width: sidebarIconColumnWidth, height: sidebarIconColumnWidth, alignment: .center)
-                Text(DashboardTab.settings.sidebarLabel)
-                    .font(MuesliTheme.font(size: 13))
-                    .foregroundStyle(MuesliTheme.textSecondary)
-                Spacer(minLength: 0)
-                if let settingsUpdateCTA {
-                    updateBadge(settingsUpdateCTA)
-                } else if hoveredSettingsRow {
-                    MuesliShortcutHint(shortcut: SidebarShortcuts.settings)
-                        .accessibilityHidden(true)
+        HStack(spacing: rem(6)) {
+            Button {
+                onDestinationChosen()
+                openSettingsFromSidebar()
+            } label: {
+                HStack(spacing: rem(8)) {
+                    MuesliStoredIcon(symbol: DashboardTab.settings.sidebarIcon, size: MuesliTheme.glyphMedium)
+                        .foregroundStyle(MuesliTheme.textSecondary)
+                        .frame(width: sidebarIconColumnWidth, height: sidebarIconColumnWidth, alignment: .center)
+                    Text(DashboardTab.settings.sidebarLabel)
+                        .font(MuesliTheme.font(size: 13))
+                        .foregroundStyle(MuesliTheme.textSecondary)
+                        .lineLimit(1)
+                        .fixedSize(horizontal: true, vertical: false)
+                    Spacer(minLength: 0)
+                    if settingsUpdateBadgeState == nil, hoveredSettingsRow {
+                        MuesliShortcutHint(shortcut: SidebarShortcuts.settings)
+                            .accessibilityHidden(true)
+                    }
+                }
+                .padding(.horizontal, sidebarRowHorizontalPadding)
+                .frame(minHeight: sidebarRowHeight)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(SidebarRowButtonStyle(isSelected: false))
+            .onHover { hoveredSettingsRow = $0 }
+            .help(settingsUpdateCTA?.tooltip ?? "Settings (\(SidebarShortcuts.settings.label))")
+            .accessibilityLabel(DashboardTab.settings.sidebarLabel)
+            .accessibilityHint("Opens the Settings window")
+            .accessibilityIdentifier("sidebar.settings")
+            .featureTourTarget(DashboardTab.settings.sidebarFeatureTourTarget)
+            if let badge = settingsUpdateBadgeState {
+                MuesliUpdateBadge(state: badge) {
+                    onDestinationChosen()
+                    openUpdateBadge()
                 }
             }
-            .padding(.horizontal, sidebarRowHorizontalPadding)
-            .frame(minHeight: sidebarRowHeight)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .contentShape(Rectangle())
         }
-        .buttonStyle(SidebarRowButtonStyle(isSelected: false))
-        .onHover { hoveredSettingsRow = $0 }
-        .help(settingsUpdateCTA?.tooltip ?? "Settings (\(SidebarShortcuts.settings.label))")
-        .accessibilityLabel(DashboardTab.settings.sidebarLabel)
-        .accessibilityHint("Opens the Settings window")
-        .accessibilityIdentifier("sidebar.settings")
         .padding(.horizontal, sidebarRowOuterPadding)
-        .featureTourTarget(DashboardTab.settings.sidebarFeatureTourTarget)
     }
 
     private var collapsedSettingsItem: some View {

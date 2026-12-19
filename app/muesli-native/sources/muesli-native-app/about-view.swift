@@ -10,64 +10,48 @@ struct AboutView: View {
     let onShare: (ContributionMilestoneAction) -> Void
     let onOpenManualDiagnosticReport: () -> Void
     let onSetAutomaticDiagnosticIssuePrompts: (Bool) -> Void
+    /// Invokes the app's existing updater. The settings window wires the controller's own update
+    /// check here, so the version block opens the updater directly instead of naming a path.
+    var onOpenUpdater: (() -> Void)? = nil
 
     static let tagline = AppIdentity.tagline
 
     @State private var noticesFocus: AboutNoticesFocus?
+    @State private var showsAcknowledgements = false
     private let githubURL = "https://github.com/MichelKerkmeester/skilled_meeting-transcriber-app"
     private let coffeeURL = "https://www.buymeacoffee.com/michelkerkmeester"
     private var actionButtonWidth: CGFloat { rem(136) }
     private var appName: String { AppIdentity.displayName }
 
-    private var version: String {
-        let v = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.2.0"
-        return "v\(v)"
+    private var installedVersion: String {
+        Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.2.0"
     }
 
     private var appDataPath: String {
         AppIdentity.supportDirectoryURL.path
     }
 
+    private var versionBlock: AboutVersionBlock {
+        AboutVersionLogic.block(installedVersion: installedVersion, status: appState.sparkleUpdateStatus)
+    }
+
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: MuesliTheme.spacing32) {
-                PageHeader("About \(appName)", subtitle: Self.tagline)
+            VStack(alignment: .leading, spacing: MuesliTheme.spacing20) {
+                MuesliPaneHeader(title: "About \(appName)")
 
-                if let banner = updateBanner {
-                    updateBannerView(banner)
-                }
+                versionCard
 
-                // MARK: - 1. APP INFO
-                aboutSection("App info") {
-                    aboutRow("Version") {
-                        Text(version)
-                            .font(MuesliTheme.font(size: 15, weight: .semibold, design: .monospaced))
-                            .foregroundStyle(MuesliTheme.textPrimary)
-                    }
-
-                    Divider().background(MuesliTheme.surfaceBorder)
-
-                    aboutRow("Updates") {
-                        Text(updateRowGuidance)
-                            .font(MuesliTheme.callout())
-                            .foregroundStyle(MuesliTheme.textSecondary)
-                            .multilineTextAlignment(.trailing)
-                    }
-                }
-
-                // MARK: - 2. SUPPORT
+                // MARK: - 1. SUPPORT
                 aboutSection("Support") {
                     aboutRow("Support development") {
-                        actionButton("Coffee", icon: "cup.and.saucer") {
-                            if let url = URL(string: coffeeURL) { NSWorkspace.shared.open(url) }
-                        }
-                    }
-
-                    Divider().background(MuesliTheme.surfaceBorder)
-
-                    aboutRow("Source code") {
-                        actionButton("GitHub", icon: "arrow.up.right.square") {
-                            if let url = URL(string: githubURL) { NSWorkspace.shared.open(url) }
+                        HStack(spacing: MuesliTheme.spacing8) {
+                            actionButton("Coffee", icon: "cup.and.saucer") {
+                                if let url = URL(string: coffeeURL) { NSWorkspace.shared.open(url) }
+                            }
+                            actionButton("Source code", icon: "arrow.up.right.square") {
+                                if let url = URL(string: githubURL) { NSWorkspace.shared.open(url) }
+                            }
                         }
                     }
 
@@ -93,6 +77,99 @@ struct AboutView: View {
                     }
                 }
 
+                // MARK: - 2. LOCAL DATA AND LICENSES
+                aboutSection("Local data and licenses") {
+                    aboutRow("App data") {
+                        actionButton("Open data folder", icon: "folder") {
+                            NSWorkspace.shared.selectFile(nil, inFileViewerRootedAtPath: appDataPath)
+                        }
+                    }
+
+                    Divider().background(MuesliTheme.surfaceBorder)
+
+                    aboutRow("App licenses") {
+                        Button {
+                            noticesFocus = .top
+                        } label: {
+                            HStack(spacing: MuesliTheme.spacing8) {
+                                Text("Apache License 2.0 · Based on Muesli by Pranav Hari, MIT")
+                                    .font(MuesliTheme.callout())
+                                    .foregroundStyle(MuesliTheme.textSecondary)
+                                MuesliIcon(.caretRight, size: MuesliTheme.glyphSmall)
+                                    .foregroundStyle(MuesliTheme.textTertiary)
+                            }
+                        }
+                        .buttonStyle(.plain)
+                        .help("Open the license documents and third-party notices")
+                        .accessibilityLabel("App licenses, Apache 2.0 and Upstream Muesli MIT")
+                    }
+
+                    Divider().background(MuesliTheme.surfaceBorder)
+
+                    aboutRow("Third-party notices") {
+                        Button {
+                            noticesFocus = .top
+                        } label: {
+                            HStack(spacing: MuesliTheme.spacing8) {
+                                Text("Libraries and fonts")
+                                    .font(MuesliTheme.callout())
+                                    .foregroundStyle(MuesliTheme.textSecondary)
+                                MuesliIcon(.caretRight, size: MuesliTheme.glyphSmall)
+                                    .foregroundStyle(MuesliTheme.textTertiary)
+                            }
+                        }
+                        .buttonStyle(.plain)
+                        .help("Open third-party notices and the bundled licenses")
+                        .accessibilityLabel("Third-party notices, libraries and fonts")
+                    }
+
+                    Divider().background(MuesliTheme.surfaceBorder)
+
+                    aboutRow("Model terms") {
+                        Button {
+                            noticesFocus = .modelTerms
+                        } label: {
+                            HStack(spacing: MuesliTheme.spacing8) {
+                                Text("Model terms")
+                                    .font(MuesliTheme.callout())
+                                    .foregroundStyle(MuesliTheme.textSecondary)
+                                MuesliIcon(.caretRight, size: MuesliTheme.glyphSmall)
+                                    .foregroundStyle(MuesliTheme.textTertiary)
+                            }
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("Model terms")
+                    }
+
+                    Divider().background(MuesliTheme.surfaceBorder)
+
+                    aboutRow("Acknowledgements") {
+                        Button {
+                            showsAcknowledgements.toggle()
+                        } label: {
+                            HStack(spacing: MuesliTheme.spacing8) {
+                                Text("\(AboutAcknowledgements.acknowledgements.count) libraries and models")
+                                    .font(MuesliTheme.callout())
+                                    .foregroundStyle(MuesliTheme.textSecondary)
+                                MuesliIcon(.caretDown, size: MuesliTheme.glyphSmall)
+                                    .foregroundStyle(MuesliTheme.textTertiary)
+                                    .rotationEffect(.degrees(showsAcknowledgements ? 180 : 0))
+                            }
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("Acknowledgements")
+                        .accessibilityValue(showsAcknowledgements ? "Expanded" : "Collapsed")
+                    }
+                }
+
+                if showsAcknowledgements {
+                    aboutSection("Acknowledgements") {
+                        ForEach(Array(AboutAcknowledgements.aboutPageSections().enumerated()), id: \.element.id) { item in
+                            acknowledgementGroup(item.element, isFirst: item.offset == 0)
+                        }
+                    }
+                }
+
                 if ContributionSocialShare.completedWordMilestone(totalWords: appState.dictationStats.totalWords) != nil {
                     aboutSection("Spread the word") {
                         aboutRow("Share \(appName)") {
@@ -107,81 +184,7 @@ struct AboutView: View {
                     }
                 }
 
-                // MARK: - 3. DATA
-                aboutSection("Data") {
-                    VStack(alignment: .leading, spacing: MuesliTheme.spacing12) {
-                        Text("App data directory")
-                            .font(MuesliTheme.body())
-                            .foregroundStyle(MuesliTheme.textPrimary)
-
-                        HStack {
-                            Text(appDataPath)
-                                .font(.system(size: rem(12), design: .monospaced))
-                                .foregroundStyle(MuesliTheme.textTertiary)
-                                .lineLimit(2)
-                                .truncationMode(.middle)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-
-                            actionButton("Open", icon: "folder") {
-                                NSWorkspace.shared.selectFile(nil, inFileViewerRootedAtPath: appDataPath)
-                            }
-                        }
-                    }
-                }
-
-                // MARK: - 4. LICENSES
-                aboutSection("Licenses") {
-                    aboutRow("Skilled Transcriber") {
-                        VStack(alignment: .trailing, spacing: MuesliTheme.spacing4) {
-                            Text("Apache License 2.0")
-                                .font(MuesliTheme.body())
-                                .foregroundStyle(MuesliTheme.textPrimary)
-                            Text("Copyright (c) 2026 Michel Kerkmeester")
-                                .font(MuesliTheme.caption())
-                                .foregroundStyle(MuesliTheme.textSecondary)
-                        }
-                        .multilineTextAlignment(.trailing)
-                    }
-
-                    Divider().background(MuesliTheme.surfaceBorder)
-
-                    aboutRow("Upstream Muesli") {
-                        VStack(alignment: .trailing, spacing: MuesliTheme.spacing4) {
-                            Text("Based on Muesli by Pranav Hari, MIT")
-                                .font(MuesliTheme.body())
-                                .foregroundStyle(MuesliTheme.textPrimary)
-                            Text("Copyright (c) 2026 Pranav Hari")
-                                .font(MuesliTheme.caption())
-                                .foregroundStyle(MuesliTheme.textSecondary)
-                        }
-                        .multilineTextAlignment(.trailing)
-                    }
-
-                    Divider().background(MuesliTheme.surfaceBorder)
-
-                    aboutRow("Third-party notices") {
-                        actionButton("View notices", icon: "doc.text") {
-                            noticesFocus = .top
-                        }
-                    }
-
-                    Divider().background(MuesliTheme.surfaceBorder)
-
-                    aboutRow("Model terms") {
-                        actionButton("View terms", icon: "cpu") {
-                            noticesFocus = .modelTerms
-                        }
-                    }
-                }
-
-                // MARK: - 5. ACKNOWLEDGEMENTS
-                aboutSection("Acknowledgements") {
-                    ForEach(Array(AboutAcknowledgements.aboutPageSections().enumerated()), id: \.element.id) { item in
-                        acknowledgementGroup(item.element, isFirst: item.offset == 0)
-                    }
-                }
-
-                Spacer(minLength: MuesliTheme.spacing32)
+                Spacer(minLength: MuesliTheme.spacing24)
             }
             .muesliPage()
             .padding(.bottom, MuesliTheme.spacing32)
@@ -192,7 +195,49 @@ struct AboutView: View {
         }
     }
 
-    // MARK: - 6. COMPONENTS
+    // MARK: - VERSION BLOCK
+
+    /// One version card naming the available and installed versions together, with the one
+    /// Open updater action that invokes the app's existing updater directly.
+    @ViewBuilder
+    private var versionCard: some View {
+        let block = versionBlock
+        MuesliCard(inset: MuesliTheme.spacing16) {
+            HStack(alignment: .center, spacing: MuesliTheme.spacing12) {
+                MuesliStoredIcon(symbol: block.systemImage, size: MuesliTheme.glyphLarge)
+                    .foregroundStyle(block.updateAvailable ? MuesliTheme.info : MuesliTheme.successText)
+                    .frame(width: rem(32), height: rem(32))
+                VStack(alignment: .leading, spacing: MuesliTheme.spacing2) {
+                    Text(block.title)
+                        .font(MuesliTheme.headline())
+                        .foregroundStyle(MuesliTheme.textPrimary)
+                    Text(block.installedLine)
+                        .font(MuesliTheme.caption())
+                        .foregroundStyle(MuesliTheme.textSecondary)
+                }
+                Spacer(minLength: MuesliTheme.spacing12)
+                if let updaterTitle = block.updaterTitle {
+                    Button {
+                        if let onOpenUpdater { onOpenUpdater() }
+                    } label: {
+                        HStack(spacing: MuesliTheme.spacing6) {
+                            Text(updaterTitle)
+                                .font(MuesliTheme.font(size: 13, weight: .medium))
+                            MuesliIcon(.arrowRight, size: MuesliTheme.glyphSmall)
+                        }
+                        .padding(.horizontal, MuesliTheme.spacing12)
+                        .frame(minHeight: MuesliTheme.controlHeight)
+                    }
+                    .buttonStyle(.muesli(.secondary))
+                    .fixedSize()
+                    .help("Open the updater")
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    // MARK: - COMPONENTS
 
     /// A group heading in sentence case at the 11 point semibold of every Settings group heading,
     /// held close to the card it names so the gap between groups stays larger than the one inside.
@@ -210,124 +255,11 @@ struct AboutView: View {
 
     @ViewBuilder
     private func aboutCard(@ViewBuilder content: () -> some View) -> some View {
-        MuesliCard(inset: MuesliTheme.spacing20) {
+        MuesliCard(inset: MuesliTheme.spacing16) {
             VStack(alignment: .leading, spacing: 0) {
                 content()
             }
         }
-    }
-
-    private struct UpdateBanner {
-        let icon: String
-        let title: String
-        let message: String
-        let tint: Color
-    }
-
-    private var updateRowGuidance: String {
-        switch appState.sparkleUpdateStatus {
-        case .available:
-            return "Use the menu bar icon > Check for Updates..."
-        case .downloaded:
-            return "Use the menu bar updater to finish installation."
-        case .checking, .busy, .installing:
-            return "Checking..."
-        case .failed:
-            return "Use the menu bar icon > Check for Updates..."
-        case .idle, .upToDate, .disabled:
-            return "Use the menu bar icon > Check for Updates..."
-        }
-    }
-
-    private var updateBanner: UpdateBanner? {
-        switch appState.sparkleUpdateStatus {
-        case .idle:
-            return nil
-        case .checking:
-            return UpdateBanner(
-                icon: "arrow.triangle.2.circlepath",
-                title: "Checking for updates",
-                message: "\(appName) is checking the appcast for the latest version.",
-                tint: MuesliTheme.transcribing
-            )
-        case .busy(let message):
-            return UpdateBanner(
-                icon: "clock.arrow.circlepath",
-                title: "Updater is busy",
-                message: message,
-                tint: MuesliTheme.transcribing
-            )
-        case .available(let version):
-            return UpdateBanner(
-                icon: "exclamationmark.triangle.fill",
-                title: "\(appName) \(version) is available",
-                message: "An update is available. Use the menu bar icon > Check for Updates... to open the updater.",
-                tint: MuesliTheme.transcribing
-            )
-        case .downloaded(let version):
-            return UpdateBanner(
-                icon: "exclamationmark.triangle.fill",
-                title: "\(appName) \(version) is ready to install",
-                message: "The update is downloaded. Use the menu bar updater to finish installation.",
-                tint: MuesliTheme.transcribing
-            )
-        case .installing(let version):
-            return UpdateBanner(
-                icon: "arrow.down.circle.fill",
-                title: "Installing \(appName) \(version)",
-                message: "Sparkle is preparing the update. \(appName) may relaunch when installation finishes.",
-                tint: MuesliTheme.transcribing
-            )
-        case .upToDate:
-            return UpdateBanner(
-                icon: "checkmark.circle.fill",
-                title: "\(appName) is up to date",
-                message: "No newer version was found in the appcast.",
-                tint: MuesliTheme.success
-            )
-        case .disabled(let message):
-            return UpdateBanner(
-                icon: "minus.circle.fill",
-                title: "Updates are disabled",
-                message: message,
-                tint: MuesliTheme.textTertiary
-            )
-        case .failed(let message):
-            return UpdateBanner(
-                icon: "xmark.octagon.fill",
-                title: "Update check failed",
-                message: "\(message) Use the menu bar icon > Check for Updates... to try again.",
-                tint: MuesliTheme.recording
-            )
-        }
-    }
-
-    @ViewBuilder
-    private func updateBannerView(_ banner: UpdateBanner) -> some View {
-        HStack(alignment: .top, spacing: MuesliTheme.spacing12) {
-            MuesliStoredIcon(symbol: banner.icon, size: MuesliTheme.glyphLarge)
-                .foregroundStyle(banner.tint)
-                .frame(width: MuesliTheme.glyphLarge)
-
-            VStack(alignment: .leading, spacing: MuesliTheme.spacing4) {
-                Text(banner.title)
-                    .font(MuesliTheme.headline())
-                    .foregroundStyle(MuesliTheme.textPrimary)
-                Text(banner.message)
-                    .font(MuesliTheme.callout())
-                    .foregroundStyle(MuesliTheme.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-
-            Spacer(minLength: MuesliTheme.spacing16)
-        }
-        .padding(MuesliTheme.spacing16)
-        .background(banner.tint.opacity(MuesliTheme.opacitySubtle))
-        .clipShape(RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium))
-        .overlay(
-            RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium)
-                .strokeBorder(banner.tint.opacity(MuesliTheme.opacityMedium), lineWidth: MuesliTheme.hairline)
-        )
     }
 
     @ViewBuilder
@@ -341,7 +273,7 @@ struct AboutView: View {
             Spacer()
             control()
         }
-        .padding(.vertical, MuesliTheme.spacing8)
+        .padding(.vertical, MuesliTheme.spacing6)
     }
 
     /// One acknowledgement group inside the card: its heading, then its rows split by dividers.
@@ -350,7 +282,7 @@ struct AboutView: View {
         Text(section.group.rawValue)
             .font(MuesliTheme.sectionHeading())
             .foregroundStyle(MuesliTheme.textTertiary)
-            .padding(.top, isFirst ? 0 : MuesliTheme.spacing20)
+            .padding(.top, isFirst ? 0 : MuesliTheme.spacing16)
             .padding(.bottom, MuesliTheme.spacing4)
             .accessibilityAddTraits(.isHeader)
         ForEach(Array(section.entries.enumerated()), id: \.element.id) { item in
@@ -379,7 +311,7 @@ struct AboutView: View {
                 .foregroundStyle(MuesliTheme.textTertiary)
                 .multilineTextAlignment(.trailing)
         }
-        .padding(.vertical, MuesliTheme.spacing8)
+        .padding(.vertical, MuesliTheme.spacing6)
         .accessibilityElement(children: .combine)
     }
 
@@ -399,7 +331,7 @@ struct AboutView: View {
                 .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.vertical, MuesliTheme.spacing8)
+        .padding(.vertical, MuesliTheme.spacing6)
         .accessibilityElement(children: .combine)
     }
 
@@ -413,9 +345,9 @@ struct AboutView: View {
                 Text(title)
                     .font(MuesliTheme.font(size: 13, weight: .medium))
             }
-            .padding(.horizontal, MuesliTheme.spacing16)
-            .padding(.vertical, MuesliTheme.spacing8)
-            .frame(width: actionButtonWidth)
+            .padding(.horizontal, MuesliTheme.spacing12)
+            .padding(.vertical, MuesliTheme.spacing6)
+            .frame(minWidth: rem(84))
             .frame(minHeight: MuesliTheme.controlHeight)
         }
         .buttonStyle(.muesli(.secondary))

@@ -377,6 +377,7 @@ readonly TEST_FILTERS=(
   OverlayDismissLayerTests
   PasteShortcutTests
   SidebarToggleShortcutTests
+  SettingsReviewTests
 )
 
 run_checkers() {

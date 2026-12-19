@@ -1471,30 +1471,76 @@ struct ModelsView: View {
         let isCompatible = forQuill || TranscriptCleanupBackendOption.gemma4LiteRT
             .isCompatible(with: appState.selectedBackend)
 
-        return modelCard(
-            option: option,
-            entry: entry,
-            isActive: isDownloaded
-                && (forQuill
-                    ? appState.config.quilBackend == TranscriptCleanupBackendOption.gemma4LiteRT.backend && appState.config.quilModel == model.repoID
-                    : appState.selectedPostProcessorBackend == .gemma4LiteRT && appState.config.postProcessorGemmaModel == model.repoID),
-            onSetActive: {
-                if forQuill {
-                    selectQuillModel(backend: .gemma4LiteRT, model: model.repoID)
-                } else {
-                    controller.selectGemma4PostProcessor(model)
-                }
-            },
-            description: model.isCleanupOnly ? option.description : forQuill
-                ? "An experimental local model for rewriting and generating text with Quill. Shares its download with dictation and cleanup."
-                : "An experimental local option for filler removal, formatting, and obvious transcript errors. It shares the \(model.label) download with dictation and Quill.",
-            activeLabel: forQuill ? "Quill Selected" : "Cleanup Active",
-            downloadedLabel: isCompatible ? "Downloaded" : "Used for Dictation",
-            actionTitle: forQuill ? "Use for Quill" : "Use for Cleanup",
-            activationDisabledReason: isCompatible
-                ? nil
-                : "Unavailable while Gemma 4 is selected for dictation. Choose another dictation model first."
-        )
+        return VStack(alignment: .leading, spacing: MuesliTheme.spacing12) {
+            modelCard(
+                option: option,
+                entry: entry,
+                isActive: isDownloaded
+                    && (forQuill
+                        ? appState.config.quilBackend == TranscriptCleanupBackendOption.gemma4LiteRT.backend && appState.config.quilModel == model.repoID
+                        : appState.selectedPostProcessorBackend == .gemma4LiteRT && appState.config.postProcessorGemmaModel == model.repoID),
+                onSetActive: {
+                    if forQuill {
+                        selectQuillModel(backend: .gemma4LiteRT, model: model.repoID)
+                    } else {
+                        controller.selectGemma4PostProcessor(model)
+                    }
+                },
+                description: model.isCleanupOnly ? option.description : forQuill
+                    ? "An experimental local model for rewriting and generating text with Quill. Shares its download with dictation and cleanup."
+                    : "An experimental local option for filler removal, formatting, and obvious transcript errors. It shares the \(model.label) download with dictation and Quill.",
+                activeLabel: forQuill ? "Quill Selected" : "Cleanup Active",
+                downloadedLabel: isCompatible ? "Downloaded" : "Used for Dictation",
+                actionTitle: forQuill ? "Use for Quill" : "Use for Cleanup",
+                activationDisabledReason: isCompatible
+                    ? nil
+                    : "Unavailable while Gemma 4 is selected for dictation. Choose another dictation model first."
+            )
+            gemmaModelUsesCard(model: model, isDownloaded: isDownloaded)
+        }
+    }
+
+    /// Every feature sharing this Gemma download, drawn through the shared model use list, and
+    /// the removal block naming the shared file and why Delete download stays disabled until
+    /// every active feature switches away.
+    @ViewBuilder
+    private func gemmaModelUsesCard(model: Gemma4LiteRTModel, isDownloaded: Bool) -> some View {
+        let repo = model.repoID
+        let gemmaOption = BackendOption.gemma4LiteRT(model)
+        let uses = ModelsUseLogic.uses(features: [
+            ModelsUseLogic.Feature(id: "quill", title: "Quill", symbol: "pencil.line",
+                                   isDownloaded: isDownloaded,
+                                   isActive: isDownloaded && isGemmaActive(model, forQuill: true)),
+            ModelsUseLogic.Feature(id: "dictation", title: "Dictation", symbol: "mic",
+                                   isDownloaded: isDownloaded && appState.selectedBackend.backend == gemmaOption.backend,
+                                   isActive: isDownloaded && appState.selectedBackend.model == repo),
+            ModelsUseLogic.Feature(id: "cleanup", title: "Cleanup", symbol: "sparkles",
+                                   isDownloaded: isDownloaded,
+                                   isActive: isDownloaded && isGemmaActive(model, forQuill: false)),
+        ])
+        let blocked = ModelsRemovalPolicy.blockedReason(uses: uses)
+        VStack(alignment: .leading, spacing: MuesliTheme.spacing8) {
+            Text("Shared download · features")
+                .font(MuesliTheme.sectionHeading())
+                .foregroundStyle(MuesliTheme.textTertiary)
+            MuesliModelUseList(uses: ModelsUseLogic.listUses(uses))
+            SettingsDivider()
+            Text(ModelsRemovalPolicy.removeTitle)
+                .font(MuesliTheme.captionMedium())
+                .foregroundStyle(MuesliTheme.textPrimary)
+            if let blocked {
+                Text(blocked)
+                    .font(MuesliTheme.caption())
+                    .foregroundStyle(MuesliTheme.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            modelDeleteButton(ModelsRemovalPolicy.blockedTitle) {
+                modelToDelete = BackendOption.gemma4LiteRT(model)
+            }
+            .disabled(blocked != nil || !controller.canModifyModelFiles || appState.pendingModelFileOperations[repo] != nil)
+        }
+        .padding(MuesliTheme.spacing12)
+        .background(MuesliTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium))
     }
 
     private func postProcModelCard(_ option: PostProcessorOption, entry: ModelsListEntry) -> some View {

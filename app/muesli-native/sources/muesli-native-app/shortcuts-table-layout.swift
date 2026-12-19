@@ -414,7 +414,185 @@ enum ShortcutConflictLogic {
     }
 }
 
-// MARK: - 8. METRICS
+// MARK: - 8. ROW STATE AND AVAILABILITY
+/// One row of the Shortcuts page as the view draws it: its availability word, whether its switch
+/// is on, its blocked reason and the one recovery action that opens the missing permission, plus
+/// the conflict note and replacement offer the selected row carries.
+struct ShortcutRowState: Equatable {
+    let availability: String
+    let isEnabled: Bool
+    let isFixed: Bool
+    let reason: String?
+    let recoveryTitle: String?
+    let conflictNote: String?
+    let replacementTitle: String?
+
+    /// Whether the row offers a working access recovery action.
+    var offersRecovery: Bool { recoveryTitle != nil }
+}
+
+enum ShortcutRowStateLogic {
+    /// The availability word a row reads in its own column, in words so it never rests on a
+    /// colour or a switch position alone.
+    static func availability(for entry: ShortcutsTableEntry, config: AppConfig,
+                             permissions: OnboardingPermissionSnapshot?) -> String {
+        if entry.isFixed { return "Fixed" }
+        guard let assignment = entry.assignment else { return "Fixed" }
+        let enabled = config[keyPath: assignment.enableKeyPath]
+        if enabled, !missingGrants(for: assignment, permissions: permissions).isEmpty {
+            return "Mic access needed"
+        }
+        return enabled ? "On" : "Off"
+    }
+
+    /// The first missing permission a global shortcut needs for the feature it belongs to.
+    static func missingGrants(for assignment: ShortcutAssignment,
+                              permissions: OnboardingPermissionSnapshot?) -> [String] {
+        guard let permissions else { return [] }
+        switch assignment {
+        // Push to talk keeps its own permission profile and never blocks the row.
+        case .dictation: return []
+        case .meetingRecording, .feedbackCapture, .quil, .computerUse:
+            var missing: [String] = []
+            if !permissions.microphone { missing.append("Microphone") }
+            if !permissions.accessibility { missing.append("Accessibility") }
+            if !permissions.inputMonitoring { missing.append("Input Monitoring") }
+            return missing
+        }
+    }
+
+    /// The reason a missing grant blocks a feature, naming the first missing permission so the
+    /// reader knows which one to grant first.
+    static func reason(for assignment: ShortcutAssignment, permissions: OnboardingPermissionSnapshot?) -> String? {
+        guard let first = missingGrants(for: assignment, permissions: permissions).first else { return nil }
+        switch first {
+        case "Microphone": return "Mic access needed to use \(assignment.label)."
+        case "Accessibility": return "Accessibility access is needed to use \(assignment.label)."
+        default: return "Input Monitoring is needed to use \(assignment.label)."
+        }
+    }
+
+    /// The whole row state a global or fixed row draws.
+    static func state(for entry: ShortcutsTableEntry, config: AppConfig,
+                      permissions: OnboardingPermissionSnapshot?, conflictNote: String? = nil,
+                      replacementTitle: String? = nil) -> ShortcutRowState {
+        let assignment = entry.assignment
+        let enabled = assignment.map { config[keyPath: $0.enableKeyPath] } ?? false
+        let reason = assignment.flatMap { reason(for: $0, permissions: permissions) }
+        let recovery = assignment.flatMap { missingGrants(for: $0, permissions: permissions).isEmpty ? nil : "Review access" }
+        return ShortcutRowState(availability: availability(for: entry, config: config, permissions: permissions),
+                                isEnabled: enabled,
+                                isFixed: entry.isFixed,
+                                reason: assignment == nil ? nil : reason,
+                                recoveryTitle: assignment == nil ? nil : recovery,
+                                conflictNote: conflictNote,
+                                replacementTitle: replacementTitle)
+    }
+}
+
+/// The competing binding that already owns a global shortcut's chord: a fixed screen key or a
+/// menu item, with the words the selected conflicted row names it by.
+struct ShortcutFixedCompetitor: Equatable {
+    let shortcutLabel: String
+    let title: String
+    let area: String
+
+    /// The sentence the selected conflicted row prints, such as
+    /// `⌘J is fixed for “Ask about meetings” in Chat.`
+    var sentence: String {
+        "\(shortcutLabel) is fixed for “\(title)” in \(area)."
+    }
+}
+
+/// The amber conflict count and the replacement offer of the Shortcuts page.
+struct ShortcutConflictSummary: Equatable {
+    let count: Int
+    let label: String
+    let firstAssignment: ShortcutAssignment?
+    let competitor: ShortcutFixedCompetitor?
+    let replacementTitle: String?
+
+    static let none = ShortcutConflictSummary(count: 0, label: "", firstAssignment: nil, competitor: nil, replacementTitle: nil)
+
+    var firstRowID: String? { firstAssignment.map { "global-\($0.rawValue)" } }
+}
+
+extension ShortcutConflictLogic {
+    /// The fixed action that already owns the chord of `assignment`, in table order, or nil when
+    /// no fixed key competes.
+    static func fixedCompetitor(for assignment: ShortcutAssignment, config: AppConfig, menu: NSMenu?,
+                                screenEntries: [ShortcutsTableEntry] = ShortcutsTableLogic.screenEntries) -> ShortcutFixedCompetitor? {
+        guard config[keyPath: assignment.enableKeyPath] else { return nil }
+        let hotkey = config[keyPath: assignment.keyPath]
+        guard let shortcut = hotkey.listShortcut else { return nil }
+        for entry in screenEntries {
+            guard case .fixed(let fixed) = entry.binding, fixed == shortcut else { continue }
+            return ShortcutFixedCompetitor(shortcutLabel: shortcut.label, title: entry.title, area: entry.area.rawValue)
+        }
+        if let item = ShortcutsTableLogic.menuItem(owning: shortcut, in: menu) {
+            return ShortcutFixedCompetitor(shortcutLabel: shortcut.label,
+                                           title: ShortcutsTableLogic.rowTitle(of: item), area: "the menu bar")
+        }
+        return nil
+    }
+
+    /// The count the search bar shows and the replacement the selected conflicted row offers.
+    /// Replacing keeps the competing fixed action in place, so the offer names it and stays
+    /// available until the conflict clears.
+    static func summary(config: AppConfig, menu: NSMenu?,
+                        screenEntries: [ShortcutsTableEntry] = ShortcutsTableLogic.screenEntries) -> ShortcutConflictSummary {
+        let conflicted = ShortcutAssignment.tableOrder.filter { note(for: $0, config: config, menu: menu, screenEntries: screenEntries) != nil }
+        guard let first = conflicted.first else { return .none }
+        let competitor = fixedCompetitor(for: first, config: config, menu: menu, screenEntries: screenEntries)
+        let replacement = competitor == nil ? nil : "Replace shortcut"
+        return ShortcutConflictSummary(count: conflicted.count,
+                                       label: conflicted.count == 1 ? "1 conflict" : "\(conflicted.count) conflicts",
+                                       firstAssignment: first, competitor: competitor,
+                                       replacementTitle: replacement)
+    }
+}
+
+/// What Escape does in the Shortcuts page: it cancels an active capture before it clears the
+/// search, and a page with neither lets the key go.
+enum ShortcutsEscapeOrder {
+    enum Action: Equatable { case cancelCapture, clearSearch, none }
+
+    static func action(isCapturing: Bool, hasSearch: Bool) -> Action {
+        if isCapturing { return .cancelCapture }
+        if hasSearch { return .clearSearch }
+        return .none
+    }
+}
+
+// MARK: - 9. SEARCH RESULT
+extension ShortcutsTableLogic {
+    /// The parts one shortcut search result carries beside its highlighted title: its scope, its
+    /// parent group, its availability word and its key cap. Settings search draws all four so a
+    /// result reads as its row in the table does.
+    struct SearchResult: Equatable {
+        let title: String
+        let scope: String
+        let parentGroup: String
+        let availability: String
+        let keyCap: String
+
+        /// The one line VoiceOver and the result's detail read.
+        var detail: String {
+            [scope, parentGroup, availability].filter { !$0.isEmpty }.joined(separator: " · ")
+        }
+    }
+
+    static func searchResult(for entry: ShortcutsTableEntry, config: AppConfig,
+                             permissions: OnboardingPermissionSnapshot? = nil) -> SearchResult {
+        SearchResult(title: entry.title,
+                     scope: entry.scope,
+                     parentGroup: entry.area.rawValue,
+                     availability: ShortcutRowStateLogic.availability(for: entry, config: config, permissions: permissions),
+                     keyCap: keyCapText(for: entry, config: config))
+    }
+}
+
+// MARK: - 10. METRICS
 /// The numbers of the table: 36 point rows like every Raycast list, a 28 point column header,
 /// and the mockup's 1.3 : 1.5 : 0.5 split of the row between action, shortcut and scope.
 enum ShortcutsTableMetrics {
@@ -424,6 +602,9 @@ enum ShortcutsTableMetrics {
     /// The row's text inset from the page edge: the list's 6 point margin and the row's 10.
     static let horizontalInset: CGFloat = 16
     static let columnGap: CGFloat = 10
+    /// The trailing availability column: the availability word, the Review access recovery and
+    /// the global row's enablement switch sit here, clear of the variable-width key caps.
+    static let availabilityWidth: CGFloat = 190
     static let fractions: (action: CGFloat, shortcut: CGFloat, scope: CGFloat) = (1.3, 1.5, 0.5)
 
     struct Columns: Equatable {
