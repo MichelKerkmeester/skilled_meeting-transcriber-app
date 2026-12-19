@@ -481,3 +481,25 @@ enum MuesliTheme {
     static var cornerLarge: CGFloat { metrics.cornerLarge }
     static var cornerXL: CGFloat { metrics.cornerXL }
 }
+
+extension MuesliMetrics {
+    /// Weight variants of the type scale roles for headings, controls and compact metadata.
+    func title3Semibold() -> Font { font(size: 18, weight: .semibold) }
+    func bodyMedium() -> Font { font(size: 14, weight: .medium) }
+    func calloutMedium() -> Font { font(size: 13, weight: .medium) }
+    func calloutSemibold() -> Font { font(size: 13, weight: .semibold) }
+    func captionSemibold() -> Font { font(size: 12, weight: .semibold) }
+    func metadataRegular() -> Font { font(size: 11, weight: .regular) }
+}
+
+extension MuesliTheme {
+    /// Full-strength black for shadow and scrim fills, drawn with the opacity roles.
+    static let shadow = Color(hex: darkInkHex)
+
+    static func title3Semibold() -> Font { metrics.title3Semibold() }
+    static func bodyMedium() -> Font { metrics.bodyMedium() }
+    static func calloutMedium() -> Font { metrics.calloutMedium() }
+    static func calloutSemibold() -> Font { metrics.calloutSemibold() }
+    static func captionSemibold() -> Font { metrics.captionSemibold() }
+    static func metadataRegular() -> Font { metrics.metadataRegular() }
+}

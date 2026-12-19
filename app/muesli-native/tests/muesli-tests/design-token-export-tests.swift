@@ -105,7 +105,7 @@ struct DesignTokenExportTests {
             ("onSuccess", MuesliTheme.onSuccess), ("joinAction", MuesliTheme.joinAction),
             ("joinActionSecondary", MuesliTheme.joinActionSecondary), ("onJoinAction", MuesliTheme.onJoinAction),
             ("destructiveText", MuesliTheme.destructiveText), ("successText", MuesliTheme.successText),
-            ("warningText", MuesliTheme.warningText),
+            ("warningText", MuesliTheme.warningText), ("shadow", MuesliTheme.shadow),
         ]
     }
 
