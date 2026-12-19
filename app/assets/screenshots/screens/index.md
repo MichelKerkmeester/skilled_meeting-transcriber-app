@@ -12,15 +12,15 @@ version: 1.0.0.0
 
 # Skilled Transcriber screen captures
 
-Head: 0fc4258f7790c63dfb8d840b85d5fd63978fd121
+Head: f12ec960d91f6034184977a0473a4cec66cb93b4
 tree: that commit as committed, built in the test host, with nothing uncommitted beside these pictures
 app: Skilled Transcriber 0.1.1.0 (the fork), drawn in the test host at 100 percent zoom, 1x pixels
 installed: not this tree: Skilled Transcriber is not installed yet, and /Applications/Muesli.app is the old upstream-named build
-taken: 2026-12-18, one run from 22:49 to 23:02 UTC that drew all 223 pictures from this head
+taken: 2026-12-19, one run from 02:44 to 02:55 UTC that drew all 225 pictures from this head
 font: Inter, bundled with the app; Phosphor icons for glyphs
 window: skipped
 
-This set shows the tree named above, with the one Dark appearance styled from the Raycast Style Reference in `app/design-system/styles/`. That tree is not installed yet. It holds 184 screen states, each drawn with the window in the dark appearance, the only one Skilled Transcriber has. The [contact sheet](./contact-sheet.html) shows every published picture on one page, the screens and the components.
+This set shows the tree named above, with the one Dark appearance styled from the Raycast Style Reference in `app/design-system/styles/`. That tree is not installed yet. It holds 186 screen states, each drawn with the window in the dark appearance, the only one Skilled Transcriber has. The [contact sheet](./contact-sheet.html) shows every published picture on one page, the screens and the components.
 
 Every picture is drawn from code by the render suite `ScreenshotReferenceRenderTests`, in `app/muesli-native/tests/muesli-tests/screenshot-reference-render-tests.swift`. It hosts each view in a borderless window with the theme's appearance, over a temporary store and config seeded with invented meetings, people, dictations and dictionary words, and keeps the first render that repeats pixel for pixel. No window of the running app was captured, so no real meeting, person or setting appears. The suite refuses to run while the home folder is the real one, so a view that scans the home folder reads an empty temporary home instead. It is off in the normal gate and runs only with `MUESLI_SCREENSHOT_RENDER=1`.
 
@@ -228,6 +228,8 @@ A picture marked moving in the table never drew the same pixels twice in a row, 
 | 01x-browser-person | Person card open from a row's avatar inside Workshops: the initials avatar, name, meetings together, last meeting, shared folders, and Open in People, Meetings with the person and Rename speaker in the Menu panel | 1440x900 | - | [dark](./dark/01x-browser-person.png) |
 | 27b-settings-dictation-provider-menu | Settings window, Dictations tab, with the Provider pop-up button opened as the app's own Menu panel: the chosen row over the trigger with its title lined up, the mark column on the chosen row, and the pop-ups of the column sharing one width | 940x640 | - | [dark](./dark/27b-settings-dictation-provider-menu.png) |
 | 26f-settings-search-shortcuts | Settings window searched for "quill": the matching settings, then the matching shortcuts with the Shortcuts table's key caps, and the counts on their tabs | 940x640 | - | [dark](./dark/26f-settings-search-shortcuts.png) |
+| 19l-chat-window-terminal | The chat window in Terminal mode: the agent folder setup under the permanent notice about where an agent's content goes | 720x760 | - | [dark](./dark/19l-chat-window-terminal.png) |
+| 19m-chat-window-terminal-private | The chat window in Terminal mode with private mode on: the disabled message naming private mode first, under the same permanent notice | 720x760 | - | [dark](./dark/19m-chat-window-terminal-private.png) |
 ## Not captured
 
 | Surface | Reason |
