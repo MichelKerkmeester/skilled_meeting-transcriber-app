@@ -40,7 +40,7 @@ The Agent terminal resizes its font to the level. Its view and its shell stay, t
 
 A zoom change rebuilds no view, so drafts, scroll offsets, open sheets, focus and a running recording stay as they were. An open Time Turner focus viewer takes the new size in place: `reflow` moves its frame and writes the size to the `TimeTurnerFocusSize` the explorer reads, so the moment on screen stays.
 
-Image previews drawn in rem frames decode at a pixel budget that `zoomedPixelBudget` grows with the level, and the budget is part of the cache key, so a thumbnail stays sharp at 200 percent. The large Time Turner preview is framed by the window, which the screen caps at every level, so it keeps its fixed budget. The chat message bubble from `ai-elements-swift` takes its padding and corner radius through the theme's `metric`, which the main window maps to `rem`. The large Granola export guide grows with the level, and when it is wider than its sheet allows it scrolls inside the sheet.
+Image previews drawn in rem frames decode at a pixel budget that `zoomedPixelBudget` grows with the level, and the budget is part of the cache key, so a thumbnail stays sharp at 200 percent. The large Time Turner preview is framed by the window, which the screen caps at every level, so it keeps its fixed budget. The chat message bubble from `ai-elements-swift` takes its padding and corner radius through the theme's `metric`, which the main window maps to `rem`.
 
 When the sidebar column is shorter than its header, its footer and a few rows, the whole column scrolls as one, so every row stays reachable at 200 percent on a laptop. A taller column keeps the fixed footer it has at 100 percent.
 
@@ -71,7 +71,6 @@ A sheet or popover the main window opens is capped by `sheetContentSize` at 90 p
 | `muesli-native/sources/muesli-native-app/muesli-zoom.swift` | Shared | line 90: sheetContentSize caps a zoomed sheet at the screen share and at the presenting window |
 | `muesli-native/sources/muesli-native-app/dashboard-root-view.swift` | Shared | line 100: zoomPresentingContentSize carries the main window's content size to its sheets |
 | `muesli-native/sources/muesli-native-app/feedback-capture-window-controller.swift` | Handler | line 18: initialContentSize opens the Vidshot captures window at its zoomed design size |
-| `muesli-native/sources/muesli-native-app/granola-import-view.swift` | Handler | line 153: guideLayout widens the Granola guide with the level and scrolls it when the sheet is narrower |
 | `muesli-native/sources/muesli-native-app/time-turner-focus-presenter.swift` | Handler | line 135: reflow resizes an open focus viewer after a zoom without rebuilding it |
 | `muesli-native/sources/muesli-native-app/design-system/organisms/sidebar-view.swift` | Handler | line 289: pinnedFooterMinimumHeight is the column height below which the sidebar scrolls as one |
 | `ai-elements-swift/sources/ai-elements-swift/ai-elements-theme.swift` | Shared | line 26: metric maps a design size of the message bubble to the host's zoomed size |
@@ -96,7 +95,6 @@ A sheet or popover the main window opens is capped by `sheetContentSize` at 90 p
 | `muesli-native/tests/muesli-tests/zoom-preview-budget-tests.swift` | Automated test | Checks the preview budget at 100 and 200 percent, that it never shrinks and that two budgets never share a cache key |
 | `muesli-native/tests/muesli-tests/zoom-sheet-fit-tests.swift` | Automated test | Checks that every zoomed sheet fits its presenting window at 175 and 200 percent and keeps its size at 100 percent |
 | `muesli-native/tests/muesli-tests/feedback-window-zoom-tests.swift` | Automated test | Checks the Vidshot captures window opening size at 100 and 200 percent and its screen cap |
-| `muesli-native/tests/muesli-tests/granola-guide-zoom-tests.swift` | Automated test | Checks the Granola guide widths and when it scrolls |
 | `muesli-native/tests/muesli-tests/ai-bubble-zoom-tests.swift` | Automated test | Checks that the bubble padding follows the theme metric and that the default metric is the identity |
 | `muesli-native/tests/muesli-tests/time-turner-focus-zoom-tests.swift` | Automated test | Checks the focus viewer size, its floor, its frame and that a reflow writes the new size |
 | `muesli-native/tests/muesli-tests/markdown-editor-zoom-tests.swift` | Automated test | Checks that rescaling the notes editor keeps its markdown, headings, selection and undo stack and waits for an input method composition to end |

@@ -48,10 +48,10 @@ The command is safe while Muesli runs. `removeUnusedPerson` runs in one transact
 | `muesli-native/sources/muesli-cli/speakers-command.swift` | Shared | line 307: removalFix joins one sentence per kind of use |
 | `muesli-native/sources/muesli-cli/speakers-command.swift` | Shared | line 245: SpeakerRemovePersonPayload prints the removed person, the identifiers and the null undo |
 | `muesli-native/sources/muesli-cli/speakers-command.swift` | Shared | line 969: withoutPrivateValues hides the person of a parse error |
-| `muesli-native/sources/muesli-core/dictation-store.swift` | Shared | line 2495: personRemovalCheck reads whether the person exists, their uses and their typed-name identifiers |
-| `muesli-native/sources/muesli-core/dictation-store.swift` | Shared | line 2504: removeUnusedPerson checks again and removes in one transaction |
-| `muesli-native/sources/muesli-core/dictation-store.swift` | Shared | line 2532: personUses is the one query of everything that refers to a person |
-| `muesli-native/sources/muesli-core/dictation-store.swift` | Shared | line 2574: removeTypedNamePerson deletes the person and their identifiers when nothing refers to them |
+| `muesli-native/sources/muesli-core/dictation-store.swift` | Shared | line 2527: personRemovalCheck reads whether the person exists, their uses and their typed-name identifiers |
+| `muesli-native/sources/muesli-core/dictation-store.swift` | Shared | line 2536: removeUnusedPerson checks again and removes in one transaction |
+| `muesli-native/sources/muesli-core/dictation-store.swift` | Shared | line 2564: personUses is the one query of everything that refers to a person |
+| `muesli-native/sources/muesli-core/dictation-store.swift` | Shared | line 2606: removeTypedNamePerson deletes the person and their identifiers when nothing refers to them |
 
 ### Validation And Tests
 

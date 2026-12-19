@@ -110,6 +110,12 @@ Rules every lane follows:
 - No em dashes and no semicolons in prose, docs, notes and copy. Fixtures are invented and carry no colleague name, real meeting title, email address or third-party image.
 - Code follows the repository `sk-code` conventions: a module header, `MARK` sections, consistent naming, no dead code, and short inline reasons at non-obvious decisions that explain the durable why and never name a packet, task, requirement or acceptance id.
 
+### Bounded action panels and picker fields
+
+A host that bounds a whole `MuesliActionPanel` passes `maximumHeight` in unzoomed points. `MuesliActionPanelLogic.listHeight` keeps the filter field, back row, preview and footer visible while only the command list scrolls, never below `MuesliListMetrics.minimumActionPanelListHeight`, and the list scrolls the highlighted action into view. This keeps the lower edge, filter row and footer inside a short floating surface such as global search.
+
+`MuesliSearchField` supports a `chrome` choice of `bare` or `boxed` and optional picker `keys` through the shared AppKit-backed field and `MuesliSearchFieldPickerCoordinator`. The picker delegate hands Up, Down, Return and Escape to its list only while no input method is composing marked text, so a picker inherits the shared field instead of keeping a private copy.
+
 ### Component folders and galleries
 
 Every manifest component has one folder `app/design-system/components/<name>/` with its `README.md` and the five headings: Anatomy, Variants and sizes, States, Keyboard and accessibility, Usage. The folder holds relative symlinks with Git mode 120000 to its real Swift source files in `app/muesli-native/sources/muesli-native-app/design-system/<tier>/` and to its dedicated gallery PNG in `app/assets/screenshots/components/dark/`. The real Swift files stay in the SwiftPM target, the links point from docs to code only, and the README embeds the gallery by its real relative path and links each Swift file by its real relative path.

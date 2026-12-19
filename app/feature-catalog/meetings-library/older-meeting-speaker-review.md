@@ -23,7 +23,7 @@ A user meets it on the "People" screen as "Review older meetings…" in the Comm
 
 ### Opening the review
 
-The "People" screen opens the review from its panel and draws it in the "Older meetings" section of its voice settings sheet. `reviewSection` puts the row label "Review older meetings" beside the description "Listens again to meetings with a kept recording and suggests names from stored voices. Nothing is named until you accept it." and the button "Review…". The button opens a sheet that holds `SpeakerBackfillReviewView` under the title "Review older meetings". The button "Done" closes the sheet. Closing the sheet during a run cancels that run. A finished review keeps its rows until the user undoes them, and the voice settings sheet keeps offering its undo after the review sheet closes.
+The "People" screen opens the review from its panel and draws it in the "Older meetings" section of its voice settings sheet. `reviewSection` puts the row label "Review older meetings" beside the description "Compare the recording with saved voices on this Mac. Names change only when you accept them." and the button "Review…". The button opens a sheet that holds `SpeakerBackfillReviewView` under the title "Review older meetings". The idle footer holds a quiet Cancel and the one primary Start review action, with no duplicate host Done; the host shows Done only once a finished report needs a clear exit. Closing the sheet during a run cancels that run. A finished review keeps its rows until the user undoes them, and the voice settings sheet keeps offering its undo after the review sheet closes.
 
 ### Candidates and skipped meetings
 
@@ -31,7 +31,7 @@ The "People" screen opens the review from its panel and draws it in the "Older m
 
 ### Idle, running and cancelling
 
-Idle reads "No older meetings to review." when the list is empty and "1 meeting to review." when it holds one. A larger count reads the number, then "meetings to review." The button "Start review" stays off while nothing is offered. Running shows a progress bar and a line that begins with "Meeting" and counts the meeting in hand against the total. The button "Cancel" stops the run and removes the rows the run wrote, so the prints and the names of that pass go with it. The review then returns to idle. "Start review" stays off until that removal ends. A review reopened while an earlier removal still runs also keeps "Start review" off.
+Idle names each eligible recording before processing by title, date and duration, with the count at the top right reading "1 meeting to review" for one and the number then "meetings to review" for more. The button "Start review" stays off while nothing is offered. Running shows a progress bar and a line that begins with "Meeting" and counts the meeting in hand against the total. The button "Cancel" stops the run and removes the rows the run wrote, so the prints and the names of that pass go with it. The review then returns to idle. "Start review" stays off until that removal ends. A review reopened while an earlier removal still runs also keeps "Start review" off.
 
 ### Finished, decisions and undo
 
@@ -49,10 +49,10 @@ With voice memory off the sheet shows "Voice memory is off. Turn it on to review
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/people-view.swift` | Handler | line 938: reviewSection draws the "Older meetings" row with its description and the button that opens the sheet |
-| `muesli-native/sources/muesli-native-app/people-view.swift` | Handler | line 966: lastReviewRow draws "Undo last review" with the button "Undo", reads the entry of the last review for this database and shows the caption of a failed undo |
-| `muesli-native/sources/muesli-native-app/speaker-backfill-review-view.swift` | Handler | line 44: SpeakerBackfillLastReviews keeps the newest finished review and its decisions per database, so the page can undo it after the sheet closes |
-| `muesli-native/sources/muesli-native-app/speaker-backfill-review-view.swift` | Handler | line 110: SpeakerBackfillReviewModel counts the candidates, runs the pass and records each choice |
+| `muesli-native/sources/muesli-native-app/people-view.swift` | Handler | line 939: reviewSection draws the "Older meetings" row with its description and the button that opens the sheet |
+| `muesli-native/sources/muesli-native-app/people-view.swift` | Handler | line 967: lastReviewRow draws "Undo last review" with the button "Undo", reads the entry of the last review for this database and shows the caption of a failed undo |
+| `muesli-native/sources/muesli-native-app/speaker-backfill-review-view.swift` | Handler | line 91: SpeakerBackfillLastReviews keeps the newest finished review and its decisions per database, so the page can undo it after the sheet closes |
+| `muesli-native/sources/muesli-native-app/speaker-backfill-review-view.swift` | Handler | line 157: SpeakerBackfillReviewModel counts the candidates, runs the pass and records each choice |
 | `muesli-native/sources/muesli-core/speaker-backfill-service.swift` | Shared | line 134: candidates lists the finished meetings that kept a recording and carry no voice print |
 | `muesli-native/sources/muesli-core/speaker-backfill-service.swift` | Shared | line 450: undo drops every row one pass wrote and the rejections named with it |
 | `muesli-native/sources/muesli-core/speaker-identity-store.swift` | Shared | line 1332: deleteSpeakerRows removes the prints and the names of one batch |

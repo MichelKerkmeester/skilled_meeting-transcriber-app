@@ -36,7 +36,7 @@ Preconditions:
 2. In the panel titled **Import Audio File for Transcription** choose the fixture audio file and click Open.
 3. In the meeting that opens, press Shift-Command-P for **Edit people…**, choose **Add person** and then **Enter a name…**, type `Captain Teasel` and click **Add**.
 4. Click the control that shows `Captain Teasel`, choose **Add person** and then **Enter a name…**, type `Doctor Bramble` and click **Add**.
-5. Click **Transcript**, click the label **Speaker 1**, then pick `Captain Teasel` in **Search people**.
+5. Click **Transcript**, click the label **Speaker 1**, then pick `Captain Teasel` in **Search or add a name**.
 6. Click the label **Speaker 2**, then pick `Doctor Bramble`.
 7. Click **Meetings** in the sidebar, press Command-K and choose **Import audio file…**, then import the same fixture audio file again.
 8. In the second meeting click **Transcript**. The automatic pass may already show both names. Open each label, then pick the same person again so this meeting confirms its own samples.
@@ -48,7 +48,7 @@ Preconditions:
 - Step 2: the panel closes and the imported meeting opens once the transcription finishes.
 - Step 3: **Edit people…** opens a popover headed **People**. **Enter a name…** opens an alert titled **Add person** with a **Name** field and an **Add** button. After **Add** the control reads `Captain Teasel`.
 - Step 4: the popover lists `Captain Teasel` first. After **Add** the control shows `Captain Teasel` with `+1` beside it.
-- Step 5: the speaker chip opens the picker straight away. The popover is headed **Who is Speaker 1?** and holds the field **Search people**. After the pick the label reads `Captain Teasel`.
+- Step 5: the speaker chip opens the picker straight away. The popover is headed **Who is Speaker 1?** and holds the field **Search or add a name**. After the pick the label reads `Captain Teasel`.
 - Step 6: the label **Speaker 2** then reads `Doctor Bramble`.
 - Step 7: the panel titled **Import Audio File for Transcription** opens again and a second meeting opens.
 - Step 8: after you pick each name on its label, **Voices** on the **People** page shows two samples for each person, because only a pick confirms a sample.

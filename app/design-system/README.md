@@ -983,6 +983,30 @@ Swift: `MuesliPersonTrigger(link:triggerID:style:)` presents `MuesliPersonCard(n
 
 Component page: [Person card](./components/person-card/README.md)
 
+#### Action panel
+
+The searchable command list a screen opens from its action bar or Command-K: grouped actions, a filter field, optional child pages, a notice, a preview and a key footer over the shared Menu panel surface. Tier 2, a behaviour model plus a data-driven Root with named slots. Follows Raycast's ActionPanel and React Aria's Menu collection model.
+
+**Anatomy.** Slots in drawing order: the optional `page title` back row, the optional `filter` field, the optional `notice`, the scrolling `section` list, the optional `preview` and the optional `footer`. Each section holds an optional `label` and rows carrying a mark, icon, title, badges, subtitle, value and trailing key cap or chevron. `MuesliActionPanelOverlay` places the panel over the bottom trailing corner with a click-away layer.
+
+**Variants and sizes.** The state model `MuesliActionPanelState` holds the page stack, filter text and selection. The default list viewport keeps the shared 340 point scroll cap. A host that bounds the whole panel passes `maximumHeight` in unzoomed points, and `MuesliActionPanelLogic.listHeight` keeps the filter field, back row, preview and footer visible while only the command list scrolls, never below `MuesliListMetrics.minimumActionPanelListHeight`.
+
+**States.** Rest, hover, selected, pressed, focused, disabled and child page. The highlighted row takes the selection plate, hover fills the row, disabled rows use tertiary ink once and destructive rows use coral. A bounded list scrolls the highlighted action into view as the arrows move.
+
+**Keyboard and accessibility.** Up and Down move and wrap, Return runs, Right opens a child page, Left and Escape go back one level and close at the root, and Command-K toggles the panel. VoiceOver reads the menu roles, row title, value and state. A child page keeps its back row and Escape returns one page at a time before closing.
+
+**Usage.**
+
+- Use it for every menu, pop-up list, context menu and Command-K command list.
+- Use `maximumHeight` when the panel floats inside a short surface, so its lower edge and footer stay visible.
+- Use `MuesliActionPanelOverlay` for the floating placement over a screen.
+
+References: [Untitled UI Dropdowns](https://www.untitledui.com/react/components/dropdowns) for the parts and states, [Base UI Menu](https://base-ui.com/react/components/menu) for the anatomy, [React Aria Menu](https://react-aria.adobe.com/Menu) for the keyboard model and [Radix Primitives Dropdown Menu](https://www.radix-ui.com/primitives/docs/components/dropdown-menu) for the part names.
+
+Swift: `MuesliActionPanel(pageTitle:sections:selectedID:query:placeholder:footer:width:notice:header:queryLabel:emptyMessage:showsFilterField:onBack:drawsSurface:maximumHeight:onHover:onRun:)`, `MuesliActionPanelOverlay(...)`, `MuesliActionPanelState` and `MuesliActionPanelLogic` in `design-system/organisms/muesli-action-panel.swift`.
+
+Component page: [Action panel](./components/action-panel/README.md)
+
 #### Menu panel
 
 The app's custom menu list for every dropdown, context menu, pop-up button list, picker list and the status panel. Tier 2, a behaviour model plus a data-driven Root with named slots. Follows Untitled UI's Dropdown and Select compound parts, Base UI's Menu anatomy, React Aria's Menu keyboard and typeahead model and Radix Primitive's part names, rendered in the app's own tokens.
@@ -1312,7 +1336,7 @@ The Raycast-density row that lists meetings, people, folders and sidebar destina
 
 **Anatomy.** Slots in drawing order: the optional `leading text` (a section eyebrow), the `icon` (a symbol glyph, an initials avatar or a color swatch), the `title` in body weight, an optional `subtitle` in the metadata ink, and the `accessories` on the trailing edge. The row is 28 points high in density lists and 36 points where a meeting row holds a title and a second line, with the shared selection plate behind it.
 
-**Variants and sizes.** Two axes. `icon` has `symbol`, `avatar` and `swatch`. `accessory` has `tag`, `folder`, `text`, `symbol`, `shortcut`, `dot` and `ring`. A row may omit both slots for a plain text line. The same row serves the sidebar, a meeting list and a people list at their own heights.
+**Variants and sizes.** Two axes. `icon` has `symbol`, `avatar` and `swatch`. `accessory` has `tag`, `folder`, `text`, `column`, `symbol`, `shortcut`, `dot` and `ring`. The `column` accessory draws a metadata value such as a result date in a fixed right-aligned trailing column, `MuesliListMetrics.trailingDateWidth`, so dates line up across rows. A caller may pass `rowHeight` for a taller density, such as the 44 point speaker picker rows with a 22 point avatar. A row may omit both slots for a plain text line. The same row serves the sidebar, a meeting list and a people list at their own heights.
 
 **States.** Rest, hovered, pressed, selected, focused and disabled. Hover and press use the shared plates, a selected row takes `surfaceSelected` with `accentText` on its glyph, keyboard focus draws the 2 point ring and disabled rows draw in `textTertiary`. A row that hosts drag, a context menu or nested buttons stays a gesture with the shared row activation traits.
 
@@ -1577,11 +1601,11 @@ The bare one-line search field of every list screen, with its magnifier, optiona
 
 **Anatomy.** Slots: the `placeholder` in `textPlaceholder`, the typed `query`, and the clear `clear` button while text is present. The field draws bare at the list's 14 point size behind a `magnifyingglass` glyph with no border of any color, and focus shows only the caret. The clear button is a circled cross at the trailing edge.
 
-**Variants and sizes.** One size at the list's body size. The field takes a label, an identifier and optional submit, tab and empty-Escape callbacks. It is the field part of `MuesliSearchBar`, and a Menu panel or sheet may use it alone.
+**Variants and sizes.** One size at the list's body size, with a `chrome` choice: `bare` for a list bar or floating panel, and `boxed` for a sheet or popover field that draws the raised fill, medium radius and shared 2 point focus ring. The field takes a label, an identifier and optional submit, tab and empty-Escape callbacks. A picker field passes `keys` so the list answers Up, Down, Return and Escape through the shared AppKit-backed field while an input method keeps composing keys. It is the field part of `MuesliSearchBar`, and a Menu panel, sheet or picker may use it alone.
 
-**States.** Empty, typing, focused with a caret, and filled with the clear button. The clear button brightens under the pointer and never takes focus. There is no disabled or invalid state here, because a search field has no invalid query. Focus never draws a ring or border around a search field in a list.
+**States.** Empty, typing, focused with a caret or the boxed focus ring, and filled with the clear button. The clear button brightens under the pointer and never takes focus. There is no disabled or invalid state here, because a search field has no invalid query. A bare field never draws a ring or border in a list.
 
-**Keyboard and accessibility.** Maps to the WAI-ARIA searchbox pattern. Typing edits the query, Return submits when a callback is set, Escape clears a non-empty field and a second Escape gives the keyboard back to the list or closes the window through `onEmptyEscape`. Tab is passed to the page when `onTab` is set, and an input method composing marked text keeps its candidate keys. VoiceOver reads the field label and the clear button's "Clear search" label. The clear button is not a tab stop.
+**Keyboard and accessibility.** Maps to the WAI-ARIA searchbox pattern. Typing edits the query, Return submits when a callback is set, Escape clears a non-empty field and a second Escape gives the keyboard back to the list or closes the window through `onEmptyEscape`. Tab is passed to the page when `onTab` is set, and an input method composing marked text keeps its candidate keys. With `keys`, Up, Down, Return and Escape call the picker handlers only while no marked text is composing. VoiceOver reads the field label and the clear button's "Clear search" label. The clear button is not a tab stop.
 
 **Usage.**
 
@@ -1589,7 +1613,7 @@ The bare one-line search field of every list screen, with its magnifier, optiona
 - Use `MuesliSearchBar` when the count and scope chip sit beside the field.
 - Use the Menu panel's filter field for a menu search, because the panel owns its keys.
 
-Swift: `MuesliSearchField(_:text:isFocused:accessibilityLabel:accessibilityIdentifier:onSubmit:onTab:onEmptyEscape:)` in `muesli-search-bar.swift`, with the model `MuesliSearchFieldLogic`.
+Swift: `MuesliSearchField(_:text:isFocused:accessibilityLabel:accessibilityIdentifier:onSubmit:onTab:onEmptyEscape:keys:chrome:font:)` in `muesli-search-bar.swift`, with the model `MuesliSearchFieldLogic` and the picker delegate `MuesliSearchFieldPickerCoordinator`.
 
 Component page: [Search field](./components/search-field/README.md)
 

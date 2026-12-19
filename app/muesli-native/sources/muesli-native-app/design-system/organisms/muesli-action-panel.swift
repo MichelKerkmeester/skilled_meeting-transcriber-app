@@ -119,6 +119,20 @@ struct MuesliActionSection: Identifiable {
 enum MuesliActionPanelLogic {
     /// The sections whose actions match every word of the query, in their own order. An empty
     /// query keeps everything; a section left with no match is dropped.
+    /// The list viewport height in unzoomed points. Without a cap it keeps the shared 340 point
+    /// scroll cap, less any footer reserve. A host that bounds the whole panel passes its height so
+    /// the filter field, back row, preview and footer stay visible while only the list scrolls.
+    static func listHeight(maximumHeight: CGFloat?, showsFilterField: Bool, hasBackRow: Bool,
+                           hasPreview: Bool, footerReserved: CGFloat) -> CGFloat {
+        let sharedCap = MuesliListMetrics.actionPanelScrollCap - footerReserved
+        guard let maximumHeight else { return sharedCap }
+        var chrome = footerReserved
+        if showsFilterField { chrome += MuesliListMetrics.actionPanelSearchHeight + MuesliListMetrics.actionPanelHairline }
+        if hasBackRow { chrome += MuesliListMetrics.actionPanelBackRowHeight }
+        if hasPreview { chrome += MuesliListMetrics.actionPanelPreviewHeight }
+        return max(MuesliListMetrics.minimumActionPanelListHeight, maximumHeight - chrome)
+    }
+
     /// A row matches on its title and its description line, so a search can find a row by
     /// what it does. A search-only row is left out of an empty query.
     static func filtered(_ sections: [MuesliActionSection], query: String) -> [MuesliActionSection] {
@@ -378,6 +392,9 @@ struct MuesliActionPanel: View {
     var onBack: (() -> Void)? = nil
     /// Drawn by the floating host, which supplies the AppKit menu roles itself.
     var drawsSurface: Bool = true
+    /// The most height the whole panel may take in unzoomed points, or nil for the shared list cap.
+    /// A bounded panel keeps its filter field and footer and scrolls only its command list.
+    var maximumHeight: CGFloat? = nil
     /// Called when the pointer enters a row, so the pointer and the keyboard share one highlight.
     var onHover: ((String) -> Void)? = nil
     let onRun: (MuesliAction) -> Void
@@ -395,7 +412,9 @@ struct MuesliActionPanel: View {
     // Reserve the footer inside the same height the anchored presenter uses for placement.
     private var listHeight: CGFloat {
         let reserved = footer == nil ? 0 : MuesliListMetrics.actionPanelFooterHeight + MuesliListMetrics.actionPanelHairline
-        return rem(MuesliListMetrics.actionPanelScrollCap - reserved)
+        return rem(MuesliActionPanelLogic.listHeight(
+            maximumHeight: maximumHeight, showsFilterField: showsFilterField,
+            hasBackRow: pageTitle != nil, hasPreview: preview != nil, footerReserved: reserved))
     }
 
     private func keyHint(_ footer: String) -> String {

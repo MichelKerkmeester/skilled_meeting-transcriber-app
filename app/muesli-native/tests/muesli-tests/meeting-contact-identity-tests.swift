@@ -134,6 +134,21 @@ struct MeetingContactIdentityTests {
         #expect(draft.normalizedEmailAddress == "dana@example.test")
     }
 
+    @Test("The new contact sheet explains when Save enables and labels email optional")
+    func newContactSheetCopy() {
+        #expect(NewMeetingContactCopy.title == "New contact")
+        #expect(NewMeetingContactCopy.save == "Save contact")
+        #expect(NewMeetingContactCopy.nameHint == "Enter a first or last name")
+        #expect(NewMeetingContactCopy.emailLabel == "Email (optional)")
+        var draft = NewMeetingContactDraft()
+        #expect(!draft.canSave)
+        draft.givenName = "Dana"
+        #expect(draft.canSave)
+        var lastOnly = NewMeetingContactDraft()
+        lastOnly.familyName = "Sample"
+        #expect(lastOnly.canSave)
+    }
+
     @Test("email-only attendees use a compact local-part fallback")
     func compactEmailFallback() {
         #expect(

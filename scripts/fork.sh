@@ -244,7 +244,6 @@ readonly TEST_FILTERS=(
   ZoomPreviewBudgetTests
   ZoomMenuTests
   FeedbackWindowZoomTests
-  GranolaGuideZoomTests
   AIBubbleZoomTests
   MuesliMetricsTests
   MuesliColorRolesTests
@@ -374,6 +373,11 @@ readonly TEST_FILTERS=(
   FolderSectionsTests
   ActionCopyOrderTests
   ResponsiveSidebarTests
+  CleanupPresetRowTests
+  MuesliBridgeDeviceIdentityTests
+  MeetingContactIdentityTests
+  GranolaImportTests
+  GlobalSearchPresentationTests
   OverlayDismissLayerTests
   PasteShortcutTests
   SidebarToggleShortcutTests

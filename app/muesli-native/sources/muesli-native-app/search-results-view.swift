@@ -169,7 +169,9 @@ private struct SearchDictationRow: View {
                 Text(MeetingBrowserLogic.formatStartTime(record.timestamp))
                     .font(MuesliTheme.caption())
                     .foregroundStyle(MuesliTheme.textTertiary)
-                snippetText(from: record.rawText, highlighting: query)
+                Text(MuesliSearchHighlightLogic.attributed(
+                    record.rawText, terms: MuesliSearchHighlightLogic.terms(in: query), font: MuesliTheme.callout()))
+                    .foregroundStyle(MuesliTheme.textSecondary)
                     .font(MuesliTheme.callout())
                     .lineLimit(3)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -227,8 +229,9 @@ private struct SearchMeetingRow: View {
     @State private var isHovered = false
 
     var body: some View {
+        let terms = MuesliSearchHighlightLogic.terms(in: query)
         VStack(alignment: .leading, spacing: rem(4)) {
-            Text(record.title)
+            Text(MuesliSearchHighlightLogic.attributed(record.title, terms: terms, font: MuesliTheme.headline()))
                 .font(MuesliTheme.headline())
                 .foregroundStyle(MuesliTheme.textPrimary)
                 .lineLimit(1)
@@ -245,7 +248,7 @@ private struct SearchMeetingRow: View {
             }
             let matchField = bestMatchField()
             if !matchField.isEmpty {
-                snippetText(from: matchField, highlighting: query)
+                Text(MuesliSearchHighlightLogic.attributed(matchField, terms: terms, font: MuesliTheme.callout()))
                     .font(MuesliTheme.callout())
                     .foregroundStyle(MuesliTheme.textSecondary)
                     .lineLimit(2)
@@ -290,37 +293,6 @@ private struct SearchMeetingRow: View {
     }
 }
 
-// MARK: - 6. SNIPPET HIGHLIGHTING
-
-private func snippetText(from text: String, highlighting query: String) -> Text {
-    guard !query.isEmpty else { return Text(text) }
-
-    guard let matchRange = text.range(of: query, options: .caseInsensitive) else {
-        let truncated = text.count > 120 ? String(text.prefix(120)) + "..." : text
-        return Text(truncated).foregroundStyle(MuesliTheme.textSecondary)
-    }
-
-    let matchStart = text.distance(from: text.startIndex, to: matchRange.lowerBound)
-    let contextChars = 60
-    let snippetStart = max(0, matchStart - contextChars)
-    let snippetStartIndex = text.index(text.startIndex, offsetBy: snippetStart)
-    let matchEnd = text.distance(from: text.startIndex, to: matchRange.upperBound)
-    let snippetEnd = min(text.count, matchEnd + contextChars)
-    let snippetEndIndex = text.index(text.startIndex, offsetBy: snippetEnd)
-    let snippet = String(text[snippetStartIndex..<snippetEndIndex])
-
-    let prefix = snippetStart > 0 ? "..." : ""
-    let suffix = snippetEnd < text.count ? "..." : ""
-
-    guard let localRange = snippet.range(of: query, options: .caseInsensitive) else {
-        return Text(prefix + snippet + suffix).foregroundStyle(MuesliTheme.textSecondary)
-    }
-
-    let before = String(snippet[snippet.startIndex..<localRange.lowerBound])
-    let match = String(snippet[localRange])
-    let after = String(snippet[localRange.upperBound..<snippet.endIndex])
-
-    return Text(prefix + before).foregroundStyle(MuesliTheme.textSecondary)
-        + Text(match).bold().foregroundStyle(MuesliTheme.accentText)
-        + Text(after + suffix).foregroundStyle(MuesliTheme.textSecondary)
-}
+// MARK: - 6. SHARED HIGHLIGHT
+// Search results draw their matches through the shared MuesliSearchHighlight logic, so a match
+// reads the same here as in global search and every other list.

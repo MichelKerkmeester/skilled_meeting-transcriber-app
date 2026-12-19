@@ -48,6 +48,36 @@ extension SkillEditorDraft {
     }
 }
 
+// MARK: - 3b. MANAGER COPY AND ACTION ORDER
+/// The manager's copy and which actions each state offers. New template leads creation, Import
+/// sits beside it, and Export waits until a custom template exists to export.
+enum MeetingTemplatesManagerLogic {
+    enum Action: Equatable, Hashable {
+        case importTemplates, exportTemplates, newTemplate
+    }
+
+    static let title = "Meeting templates"
+    static let emptyTitle = "Create your first template"
+    static let emptyDetail = "Reuse instructions in Chat and meeting summaries, like “List decisions and next steps.”"
+    static let emptySymbol = "doc.on.doc"
+
+    /// The empty state's drawn order, left to right: Import secondary then New template primary.
+    static let emptyStateVisualOrder: [Action] = [.importTemplates, .newTemplate]
+    /// The empty state's keyboard order, so Tab reaches creation first.
+    static let emptyStateFocusOrder: [Action] = [.newTemplate, .importTemplates]
+
+    static func showsExport(hasCustomTemplates: Bool) -> Bool {
+        hasCustomTemplates
+    }
+
+    /// The header keeps only Done while the sheet is empty, because the empty state owns the
+    /// creation actions. With custom templates the header offers Import, Export and New template.
+    static func headerActions(hasCustomTemplates: Bool) -> [Action] {
+        guard hasCustomTemplates else { return [] }
+        return [.importTemplates, .exportTemplates, .newTemplate]
+    }
+}
+
 // MARK: - 4. MEETING TEMPLATES MANAGER VIEW
 struct MeetingTemplatesManagerView: View {
     let appState: AppState
@@ -71,83 +101,13 @@ struct MeetingTemplatesManagerView: View {
     @FocusState private var nameFocused: Bool
 
     var body: some View {
-        VStack(alignment: .leading, spacing: MuesliTheme.spacing20) {
-            HStack(alignment: .top) {
-                VStack(alignment: .leading, spacing: rem(4)) {
-                    Text(initialDraft == nil ? "Manage templates" : (initialDraft?.editID == nil ? "New skill" : "Edit skill"))
-                        .font(MuesliTheme.title2())
-                        .foregroundStyle(MuesliTheme.textPrimary)
-                    Text(initialDraft?.importNote ?? "Available in Chat and meeting summaries.")
-                        .font(MuesliTheme.callout())
-                        .foregroundStyle(MuesliTheme.textSecondary)
-                }
-
-                Spacer()
-
-                HStack(spacing: MuesliTheme.spacing8) {
-                    if initialDraft != nil {
-                        actionButton("Cancel", systemImage: "xmark", action: onClose)
-                    } else if isCreatingTemplate || editingTemplateID != nil {
-                        actionButton("Cancel", systemImage: "xmark") {
-                            resetTemplateEditor()
-                        }
-                    } else {
-                        actionButton("Import", systemImage: "square.and.arrow.down") {
-                            importTemplates()
-                        }
-                        actionButton("Export", systemImage: "square.and.arrow.up") {
-                            exportTemplates()
-                        }
-                        actionButton("New template", systemImage: "plus") {
-                            beginCreatingTemplate()
-                        }
-                    }
-
-                    if initialDraft == nil {
-                    actionButton("Done", systemImage: "checkmark") {
-                        onClose()
-                    }
-                    .disabled(isEditingTemplateInProgress)
-                    .help(isEditingTemplateInProgress ? "Finish or cancel template editing before closing." : "Close template manager")
-                    }
-                }
-            }
-
-            ScrollView {
-                VStack(alignment: .leading, spacing: MuesliTheme.spacing12) {
-                    if !isEditingTemplateInProgress && initialDraft == nil {
-                    if controller.customMeetingTemplates().isEmpty {
-                        emptyState
-                    } else {
-                        VStack(spacing: MuesliTheme.spacing8) {
-                            ForEach(controller.customMeetingTemplates()) { template in
-                                customTemplateRow(template)
-                            }
-                        }
-                    }
-
-                    }
-                    if isCreatingTemplate || editingTemplateID != nil {
-                        customTemplateEditor
-                    }
-                }
-                .padding(.bottom, MuesliTheme.spacing4)
-            }
-            .alert(
-                "Templates",
-                isPresented: Binding(
-                    get: { transferMessage != nil },
-                    set: { if !$0 { transferMessage = nil } }
-                )
-            ) {
-                Button("OK", role: .cancel) {
-                    transferMessage = nil
-                }
-            } message: {
-                Text(transferMessage ?? "")
+        Group {
+            if let initialDraft {
+                embeddedDraftSheet(initialDraft)
+            } else {
+                managerSheet
             }
         }
-        .padding(MuesliTheme.spacing24)
         .frame(minWidth: sheetMinimum.width, minHeight: sheetMinimum.height)
         .onAppear {
             if let initialDraft {
@@ -162,6 +122,19 @@ struct MeetingTemplatesManagerView: View {
         .background(MuesliTheme.backgroundBase)
         .overlay {
             MuesliItemContextMenuPresenter()
+        }
+        .alert(
+            "Templates",
+            isPresented: Binding(
+                get: { transferMessage != nil },
+                set: { if !$0 { transferMessage = nil } }
+            )
+        ) {
+            Button("OK", role: .cancel) {
+                transferMessage = nil
+            }
+        } message: {
+            Text(transferMessage ?? "")
         }
         .alert(
             "Delete \"\(templateToDelete?.name ?? "")\"?",
@@ -186,6 +159,94 @@ struct MeetingTemplatesManagerView: View {
         }
     }
 
+    private var managerSheet: some View {
+        VStack(spacing: 0) {
+            managerHeader
+            if isEditingTemplateInProgress {
+                ScrollView {
+                    customTemplateEditor
+                        .padding(MuesliTheme.spacing24)
+                }
+            } else if controller.customMeetingTemplates().isEmpty {
+                emptyState
+            } else {
+                ScrollView {
+                    VStack(spacing: MuesliTheme.spacing8) {
+                        ForEach(controller.customMeetingTemplates()) { template in
+                            customTemplateRow(template)
+                        }
+                    }
+                    .padding(MuesliTheme.spacing24)
+                }
+            }
+        }
+    }
+
+    private var managerHeader: some View {
+        let hasCustomTemplates = !controller.customMeetingTemplates().isEmpty
+        return HStack(spacing: MuesliTheme.spacing8) {
+            Text(MeetingTemplatesManagerLogic.title)
+                .font(MuesliTheme.title2())
+                .foregroundStyle(MuesliTheme.textPrimary)
+            Spacer()
+            if isEditingTemplateInProgress {
+                actionButton("Cancel", systemImage: "xmark") {
+                    resetTemplateEditor()
+                }
+                .keyboardShortcut(.cancelAction)
+            } else {
+                ForEach(MeetingTemplatesManagerLogic.headerActions(hasCustomTemplates: hasCustomTemplates), id: \.self) { action in
+                    switch action {
+                    case .importTemplates:
+                        actionButton("Import", systemImage: "square.and.arrow.down") {
+                            importTemplates()
+                        }
+                    case .exportTemplates:
+                        actionButton("Export", systemImage: "square.and.arrow.up") {
+                            exportTemplates()
+                        }
+                    case .newTemplate:
+                        actionButton("New template", systemImage: "plus", kind: .primary) {
+                            beginCreatingTemplate()
+                        }
+                    }
+                }
+            }
+            actionButton("Done") {
+                onClose()
+            }
+            .disabled(isEditingTemplateInProgress)
+            .keyboardShortcut(.cancelAction)
+            .help(isEditingTemplateInProgress ? "Finish or cancel template editing before closing." : "Close template manager")
+        }
+        .padding(.horizontal, MuesliTheme.spacing24)
+        .frame(height: rem(68))
+        .overlay(alignment: .bottom) {
+            MuesliDivider(tone: .list)
+        }
+    }
+
+    private func embeddedDraftSheet(_ draft: SkillEditorDraft) -> some View {
+        VStack(alignment: .leading, spacing: MuesliTheme.spacing20) {
+            HStack(alignment: .top) {
+                VStack(alignment: .leading, spacing: rem(4)) {
+                    Text(draft.editID == nil ? "New skill" : "Edit skill")
+                        .font(MuesliTheme.title2())
+                        .foregroundStyle(MuesliTheme.textPrimary)
+                    Text(draft.importNote ?? "Available in Chat and meeting summaries.")
+                        .font(MuesliTheme.callout())
+                        .foregroundStyle(MuesliTheme.textSecondary)
+                }
+                Spacer()
+                actionButton("Cancel", systemImage: "xmark", action: onClose)
+            }
+            ScrollView {
+                customTemplateEditor
+            }
+        }
+        .padding(MuesliTheme.spacing24)
+    }
+
     /// The sheet's minimum grows with the zoom as a window's does, but stays inside the window that
     /// presents it, falling back to the screen when there is none. The bases are in unzoomed points.
     private var sheetMinimum: CGSize {
@@ -196,23 +257,37 @@ struct MeetingTemplatesManagerView: View {
             presenting: presentingContentSize)
     }
 
-    @ViewBuilder
     private var emptyState: some View {
-        HStack(spacing: MuesliTheme.spacing8) {
-            MuesliStoredIcon(symbol: MeetingTemplates.customIconFallback, size: MuesliTheme.glyphSmall)
-                .foregroundStyle(MuesliTheme.textTertiary)
-            Text("No custom templates yet.")
-                .font(MuesliTheme.callout())
-                .foregroundStyle(MuesliTheme.textTertiary)
+        VStack(spacing: 0) {
+            Spacer(minLength: 0)
+            MuesliEmptyState(symbol: MeetingTemplatesManagerLogic.emptySymbol,
+                             title: MeetingTemplatesManagerLogic.emptyTitle,
+                             detail: MeetingTemplatesManagerLogic.emptyDetail) {
+                emptyStateActions
+            }
+            Spacer(minLength: 0)
         }
-        .padding(.horizontal, MuesliTheme.spacing12)
-        .padding(.vertical, rem(8))
-        .background(MuesliTheme.backgroundRaised)
-        .clipShape(RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall))
-        .overlay(
-            RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall)
-                .strokeBorder(MuesliTheme.surfaceBorder, lineWidth: 1)
-        )
+        .padding(.bottom, MuesliTheme.spacing32)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    /// The drawn order keeps Import left and New template right, while the source order puts
+    /// creation first so Tab reaches New template before Import.
+    private var emptyStateActions: some View {
+        HStack(spacing: MuesliTheme.spacing8) {
+            Button { beginCreatingTemplate() } label: {
+                actionLabel("New template", systemImage: "plus")
+            }
+            .buttonStyle(.muesli(.primary))
+            .environment(\.layoutDirection, .leftToRight)
+            Button { importTemplates() } label: {
+                actionLabel("Import…", systemImage: "square.and.arrow.down")
+            }
+            .buttonStyle(.muesli(.secondary))
+            .environment(\.layoutDirection, .leftToRight)
+        }
+        .environment(\.layoutDirection, .rightToLeft)
+        .padding(.top, MuesliTheme.spacing8)
     }
 
     @ViewBuilder
@@ -544,25 +619,33 @@ struct MeetingTemplatesManagerView: View {
     }
 
     @ViewBuilder
+    private func actionLabel(_ title: String, systemImage: String? = nil) -> some View {
+        HStack(spacing: rem(6)) {
+            if let systemImage {
+                MuesliStoredIcon(symbol: systemImage, size: MuesliTheme.glyphSmall)
+            }
+            Text(title)
+                .font(MuesliTheme.font(size: 13, weight: .medium))
+                .lineLimit(1)
+        }
+        .padding(.horizontal, MuesliTheme.spacing12)
+        .padding(.vertical, rem(6))
+        // A narrow sheet must never wrap a label inside its button.
+        .fixedSize()
+    }
+
+    @ViewBuilder
     private func actionButton(
         _ title: String,
-        systemImage: String,
+        systemImage: String? = nil,
         role: ButtonRole? = nil,
+        kind: MuesliButtonStyle.Kind = .secondary,
         action: @escaping () -> Void
     ) -> some View {
-        let isDestructive = role == .destructive
+        let style: MuesliButtonStyle.Kind = role == .destructive ? .destructiveTinted : kind
         Button(action: action) {
-            HStack(spacing: rem(6)) {
-                MuesliStoredIcon(symbol: systemImage, size: MuesliTheme.glyphSmall)
-                Text(title)
-                    .font(MuesliTheme.font(size: 13, weight: .medium))
-                    .lineLimit(1)
-            }
-            .padding(.horizontal, MuesliTheme.spacing12)
-            .padding(.vertical, rem(6))
-            // A narrow sheet must never wrap a label inside its button.
-            .fixedSize()
+            actionLabel(title, systemImage: systemImage)
         }
-        .buttonStyle(.muesli(isDestructive ? .destructiveTinted : .secondary))
+        .buttonStyle(.muesli(style))
     }
 }

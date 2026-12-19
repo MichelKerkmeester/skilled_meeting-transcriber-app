@@ -6,6 +6,53 @@
 import SwiftUI
 import MuesliCore
 
+// MARK: - 1b. COPY AND IDLE IDENTITY
+/// One eligible meeting, named before the review starts so the reader knows what will run.
+struct SpeakerBackfillIdleMeeting: Equatable, Sendable {
+    let id: Int64
+    let title: String
+    let startTime: String
+    let durationSeconds: Double
+}
+
+/// The review sheet's copy and formatting rules.
+enum SpeakerBackfillReviewCopy {
+    static let title = "Review older meetings"
+    static let detail = "Compare the recording with saved voices on this Mac. Names change only when you accept them."
+
+    static func countLabel(_ count: Int) -> String {
+        switch count {
+        case 0: return "No meetings to review"
+        case 1: return "1 meeting to review"
+        default: return "\(count) meetings to review"
+        }
+    }
+
+    static func durationLabel(_ seconds: Double) -> String {
+        "\(max(0, Int((seconds / 60).rounded()))) min"
+    }
+
+    /// A recording's date and length, such as "8 Oct 2026 · 32 min".
+    static func meetingDetail(startTime: String, durationSeconds: Double,
+                              locale: Locale = .current, timeZone: TimeZone = .current) -> String {
+        let standard = ISO8601DateFormatter()
+        let fractional = ISO8601DateFormatter()
+        fractional.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        let date = standard.date(from: startTime) ?? fractional.date(from: startTime)
+        var style = Date.FormatStyle().day().month(.abbreviated).year()
+        style.locale = locale
+        style.timeZone = timeZone
+        let dateText = date.map { $0.formatted(style) } ?? startTime
+        return dateText + " · " + durationLabel(durationSeconds)
+    }
+
+    /// The host shows its own Done only once a finished report needs a clear exit, never in the
+    /// idle state where the view already offers Cancel and Start review.
+    static func showsHostDone(_ phase: SpeakerBackfillReviewModel.Phase) -> Bool {
+        phase == .finished
+    }
+}
+
 // MARK: - 2. SPEAKER BACKFILL REVIEW MODEL
 
 /// Listing candidates and undoing a batch never diarize, yet the service only exists
@@ -116,6 +163,8 @@ final class SpeakerBackfillReviewModel {
 
     private(set) var phase: Phase = .idle
     private(set) var candidateCount: Int?
+    /// The eligible recordings with their title, date and length, kept until a run starts.
+    private(set) var idleMeetings: [SpeakerBackfillIdleMeeting] = []
     private(set) var report: SpeakerBackfillReport?
     private(set) var decisions: [String: Bool] = [:]
     private(set) var errorMessage: String?
@@ -177,22 +226,37 @@ final class SpeakerBackfillReviewModel {
         report.reviewedMeetingIDs.isEmpty ? "No meeting could be reviewed." : "No stored voice matched these meetings."
     }
 
-    /// Only the number reaches the idle state, so the candidates themselves are dropped.
+    /// The idle state keeps each eligible recording's title, date and length, so the reader sees
+    /// what will run before processing starts.
     func loadCandidates() async {
         let databaseURL = controller.speakerIdentityStore.resolvedDatabaseURL
         let config = controller.config
         do {
-            candidateCount = try await Task.detached(priority: .userInitiated) {
-                try SpeakerBackfillService(
-                    store: DictationStore(databaseURL: databaseURL),
+            let loaded = try await Task.detached(priority: .userInitiated) { () -> (count: Int, meetings: [SpeakerBackfillIdleMeeting]) in
+                let store = DictationStore(databaseURL: databaseURL)
+                let candidates = try SpeakerBackfillService(
+                    store: store,
                     config: { config },
                     diarize: inertDiarize
-                ).candidates().count
+                ).candidates()
+                let meetings = try candidates.compactMap { candidate -> SpeakerBackfillIdleMeeting? in
+                    guard let record = try store.meeting(id: candidate.meetingID) else { return nil }
+                    return SpeakerBackfillIdleMeeting(
+                        id: candidate.meetingID,
+                        title: record.title.isEmpty ? candidate.title : record.title,
+                        startTime: record.startTime,
+                        durationSeconds: record.durationSeconds
+                    )
+                }
+                return (candidates.count, meetings)
             }.value
+            candidateCount = loaded.count
+            idleMeetings = loaded.meetings
             errorMessage = nil
         } catch {
             // A count that can no longer be read must not keep Start enabled.
             candidateCount = nil
+            idleMeetings = []
             errorMessage = "Older meetings could not be listed."
         }
     }
@@ -400,45 +464,71 @@ final class SpeakerBackfillReviewModel {
 /// through its own store connection off the main actor.
 struct SpeakerBackfillReviewView: View {
     @State private var model: SpeakerBackfillReviewModel
+    private let onCancel: (() -> Void)?
+    private let onPhaseChange: ((SpeakerBackfillReviewModel.Phase) -> Void)?
 
-    init(controller: MuesliController) {
+    init(controller: MuesliController, onCancel: (() -> Void)? = nil,
+         onPhaseChange: ((SpeakerBackfillReviewModel.Phase) -> Void)? = nil) {
         _model = State(initialValue: SpeakerBackfillReviewModel(controller: controller))
+        self.onCancel = onCancel
+        self.onPhaseChange = onPhaseChange
     }
 
     /// Tests supply a model built with fixed diarization and undo closures.
-    init(model: SpeakerBackfillReviewModel) {
+    init(model: SpeakerBackfillReviewModel, onCancel: (() -> Void)? = nil,
+         onPhaseChange: ((SpeakerBackfillReviewModel.Phase) -> Void)? = nil) {
         _model = State(initialValue: model)
+        self.onCancel = onCancel
+        self.onPhaseChange = onPhaseChange
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: MuesliTheme.spacing12) {
-            Text("Review older meetings")
-                .font(MuesliTheme.title3())
-                .foregroundStyle(MuesliTheme.textPrimary)
-
-            Text("Listens again to meetings with a kept recording and suggests names from stored voices. Nothing is named until you accept it.")
-                .font(MuesliTheme.caption())
-                .foregroundStyle(MuesliTheme.textSecondary)
-                .fixedSize(horizontal: false, vertical: true)
-
-            if model.voiceMemoryEnabled {
-                phaseContent
-            } else {
-                Text("Voice memory is off. Turn it on to review older meetings.")
+        VStack(spacing: 0) {
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(alignment: .firstTextBaseline, spacing: MuesliTheme.spacing8) {
+                    Text(SpeakerBackfillReviewCopy.title)
+                        .font(MuesliTheme.title3())
+                        .foregroundStyle(MuesliTheme.textPrimary)
+                        .accessibilityAddTraits(.isHeader)
+                    Spacer(minLength: MuesliTheme.spacing8)
+                    if model.phase == .idle, let count = model.candidateCount {
+                        Text(SpeakerBackfillReviewCopy.countLabel(count))
+                            .font(MuesliTheme.captionMedium())
+                            .foregroundStyle(MuesliTheme.textSecondary)
+                    }
+                }
+                Text(SpeakerBackfillReviewCopy.detail)
                     .font(MuesliTheme.callout())
                     .foregroundStyle(MuesliTheme.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, MuesliTheme.spacing4)
+                if model.voiceMemoryEnabled {
+                    phaseContent
+                        .padding(.top, MuesliTheme.spacing4)
+                } else {
+                    Text("Voice memory is off. Turn it on to review older meetings.")
+                        .font(MuesliTheme.callout())
+                        .foregroundStyle(MuesliTheme.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, MuesliTheme.spacing12)
+                }
+                if let errorMessage = model.errorMessage {
+                    Text(errorMessage)
+                        .font(MuesliTheme.caption())
+                        .foregroundStyle(MuesliTheme.destructiveText)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
-
-            if let errorMessage = model.errorMessage {
-                Text(errorMessage)
-                    .font(MuesliTheme.caption())
-                    .foregroundStyle(MuesliTheme.destructiveText)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
+            .padding(.horizontal, MuesliTheme.spacing20)
+            .padding(.top, MuesliTheme.spacing12)
+            .padding(.bottom, MuesliTheme.spacing12)
+            Spacer(minLength: 0)
+            bottomBar
         }
+        .background(MuesliTheme.backgroundBase)
         .task { await model.loadCandidates() }
         .onDisappear { model.sheetClosed() }
+        .onChange(of: model.phase, initial: true) { _, phase in onPhaseChange?(phase) }
     }
 
     @ViewBuilder
@@ -455,19 +545,73 @@ struct SpeakerBackfillReviewView: View {
 
     @ViewBuilder
     private var idleControls: some View {
-        if let count = model.candidateCount {
-            Text(Self.summary(count))
-                .font(MuesliTheme.callout())
-                .foregroundStyle(MuesliTheme.textSecondary)
+        if model.idleMeetings.isEmpty {
+            if model.candidateCount == 0 {
+                Text(SpeakerBackfillReviewCopy.countLabel(0))
+                    .font(MuesliTheme.callout())
+                    .foregroundStyle(MuesliTheme.textSecondary)
+            }
+        } else {
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(model.idleMeetings, id: \.id) { meeting in
+                    MuesliListRow(
+                        icon: .symbol("waveform"),
+                        title: meeting.title,
+                        subtitle: SpeakerBackfillReviewCopy.meetingDetail(
+                            startTime: meeting.startTime, durationSeconds: meeting.durationSeconds),
+                        isSelected: false,
+                        onSelect: {},
+                        onActivate: {}
+                    )
+                    .accessibilityElement(children: .combine)
+                }
+            }
         }
+    }
 
-        Button {
-            model.start()
-        } label: {
-            actionLabel("Start review")
+    @ViewBuilder
+    private var bottomBar: some View {
+        switch model.phase {
+        case .idle:
+            HStack(spacing: MuesliTheme.spacing8) {
+                Spacer(minLength: 0)
+                Button { onCancel?() } label: {
+                    actionLabel("Cancel")
+                }
+                .buttonStyle(.muesli(.secondary))
+                Button {
+                    model.start()
+                } label: {
+                    actionLabel("Start review")
+                }
+                .buttonStyle(.muesli(.primary))
+                .disabled(!model.canStart || !model.voiceMemoryEnabled)
+            }
+            .padding(.horizontal, MuesliTheme.spacing20)
+            .frame(height: rem(50))
+            .background(MuesliTheme.backgroundRaised)
+            .overlay(alignment: .top) {
+                MuesliDivider(tone: .list)
+            }
+        case .running:
+            HStack(spacing: MuesliTheme.spacing8) {
+                Spacer(minLength: 0)
+                Button {
+                    model.cancel()
+                } label: {
+                    actionLabel("Cancel")
+                }
+                .buttonStyle(.muesli(.secondary))
+            }
+            .padding(.horizontal, MuesliTheme.spacing20)
+            .frame(height: rem(50))
+            .background(MuesliTheme.backgroundRaised)
+            .overlay(alignment: .top) {
+                MuesliDivider(tone: .list)
+            }
+        case .finished:
+            EmptyView()
         }
-        .buttonStyle(.muesli(.primary))
-        .disabled(!model.canStart)
     }
 
     @ViewBuilder
@@ -477,13 +621,6 @@ struct SpeakerBackfillReviewView: View {
         Text("Meeting \(min(done + 1, total)) of \(total)")
             .font(MuesliTheme.caption())
             .foregroundStyle(MuesliTheme.textSecondary)
-
-        Button {
-            model.cancel()
-        } label: {
-            actionLabel("Cancel")
-        }
-        .buttonStyle(.muesli(.secondary))
     }
 
     @ViewBuilder
@@ -614,13 +751,5 @@ struct SpeakerBackfillReviewView: View {
             .lineLimit(1)
             .padding(.horizontal, MuesliTheme.spacing12)
             .frame(minHeight: rem(28))
-    }
-
-    private static func summary(_ count: Int) -> String {
-        switch count {
-        case 0: return "No older meetings to review."
-        case 1: return "1 meeting to review."
-        default: return "\(count) meetings to review."
-        }
     }
 }

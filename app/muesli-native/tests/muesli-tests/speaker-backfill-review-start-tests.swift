@@ -183,6 +183,29 @@ struct SpeakerBackfillReviewStartTests {
         #expect(model.errorMessage == "The review could not be undone.")
     }
 
+    @Test("The idle model keeps each eligible recording's title, date and duration and shows the approved copy")
+    func idleIdentityAndCopy() async throws {
+        let fixture = try makeController()
+        try seedCandidate(in: fixture.store)
+        let model = SpeakerBackfillReviewModel(controller: fixture.controller)
+        await model.loadCandidates()
+        #expect(model.candidateCount == 1)
+        let idle = try #require(model.idleMeetings.first)
+        #expect(idle.title == "Backfill meeting")
+        #expect(idle.durationSeconds == 80)
+        #expect(!idle.startTime.isEmpty)
+        #expect(SpeakerBackfillReviewCopy.title == "Review older meetings")
+        #expect(SpeakerBackfillReviewCopy.detail == "Compare the recording with saved voices on this Mac. Names change only when you accept them.")
+        #expect(SpeakerBackfillReviewCopy.countLabel(1) == "1 meeting to review")
+        #expect(SpeakerBackfillReviewCopy.countLabel(2) == "2 meetings to review")
+        #expect(SpeakerBackfillReviewCopy.meetingDetail(startTime: "2026-10-08T10:00:00Z", durationSeconds: 1_920,
+                                                        locale: Locale(identifier: "en_GB"),
+                                                        timeZone: TimeZone(identifier: "UTC")!) == "8 Oct 2026 · 32 min")
+        #expect(!SpeakerBackfillReviewCopy.showsHostDone(.idle))
+        #expect(!SpeakerBackfillReviewCopy.showsHostDone(.running(done: 0, total: 1)))
+        #expect(SpeakerBackfillReviewCopy.showsHostDone(.finished))
+    }
+
     @Test("A reopened review keeps Start off until the earlier undo finishes")
     func reopenedReviewWaitsForEarlierUndo() async throws {
         let fixture = try makeController()

@@ -11,14 +11,22 @@ enum MuesliListMetrics {
     static let rowHeight: CGFloat = 36
     static let titleSize: CGFloat = 13
     static let leadingTextWidth: CGFloat = 56
+    /// The fixed trailing date column of a search result row, so dates line up across rows.
+    static let trailingDateWidth: CGFloat = 31
+    /// A stacked two-line row title, such as the speaker picker's person name.
+    static let stackedTitleSize: CGFloat = 14
     /// The white of the inset top highlight on a selected row and on the action panel.
     static let topHighlightOpacity: Double = 0.07
     /// The action panel's own numbers, shared by the panel and the anchored menu placement so
     /// the measured panel and its placement cannot drift apart.
     static let actionPanelWidth: CGFloat = 330
     static let actionPanelSearchHeight: CGFloat = 34
+    /// The back row of a panel child page, matching its 28 point minimum height.
+    static let actionPanelBackRowHeight: CGFloat = 28
     /// The key line under a panel's list, the height of a compact control.
     static let actionPanelFooterHeight: CGFloat = 26
+    /// The shortest a bounded command list may become while its filter and footer stay visible.
+    static let minimumActionPanelListHeight: CGFloat = 96
     /// The wider panel of a picker whose rows carry badges, such as the chat's model picker.
     static let pickerPanelWidth: CGFloat = 420
     static let actionPanelHairline: CGFloat = 1
@@ -53,6 +61,8 @@ enum MuesliListAccessory: Hashable {
     case tag(String, MuesliBadgeTone)
     case folder(String)
     case text(String)
+    /// A metadata value in a fixed right-aligned trailing column, such as a result's date.
+    case column(String)
     /// A small gray symbol, read to VoiceOver by its label.
     case symbol(String, label: String)
     case shortcut(MuesliShortcut)
@@ -99,6 +109,8 @@ struct MuesliListRow: View {
     var subtitleHighlights: [String] = []
     /// Words of a search to highlight in the excerpt line.
     var excerptHighlights: [String] = []
+    /// Draws the subtitle on a second line under the title, for a 44 point row with a meeting cue.
+    var stacksSubtitle = false
     /// A gray accessory before the icon in tabular figures, such as the time of an activity feed row.
     var leadingText: String? = nil
     var accessories: [MuesliListAccessory] = []
@@ -107,6 +119,8 @@ struct MuesliListRow: View {
     var avatars: AnyView? = nil
     /// The title ink. A row inside a detail pane takes the pane's softer text, as Raycast draws it.
     var titleInk: Color = MuesliTheme.textPrimary
+    /// The row's height in unzoomed points when a surface needs a taller row than the list default.
+    var rowHeight: CGFloat? = nil
     let isSelected: Bool
     var accessibilityHint: String = "Open"
     let onSelect: () -> Void
@@ -130,17 +144,33 @@ struct MuesliListRow: View {
             if let icon {
                 iconView(icon)
             }
-            titleText(String(title))
-                .font(MuesliTheme.font(size: MuesliListMetrics.titleSize, weight: .medium))
-                .foregroundStyle(titleInk)
-                .lineLimit(1)
-                .truncationMode(.tail)
-            if let subtitle, !subtitle.isEmpty {
-                subtitleText(subtitle)
-                    .font(MuesliTheme.callout())
-                    .foregroundStyle(MuesliTheme.textSecondary)
+            if stacksSubtitle, let subtitle, !subtitle.isEmpty {
+                VStack(alignment: .leading, spacing: MuesliTheme.spacing2) {
+                    titleText(String(title), size: MuesliListMetrics.stackedTitleSize)
+                        .font(MuesliTheme.font(size: MuesliListMetrics.stackedTitleSize, weight: .medium))
+                        .foregroundStyle(titleInk)
+                        .lineLimit(1)
+                        .truncationMode(.tail)
+                    subtitleText(subtitle, font: MuesliTheme.metadata())
+                        .font(MuesliTheme.metadata())
+                        .foregroundStyle(MuesliTheme.textSecondary)
+                        .lineLimit(1)
+                        .truncationMode(.tail)
+                }
+                .layoutPriority(2)
+            } else {
+                titleText(String(title))
+                    .font(MuesliTheme.font(size: MuesliListMetrics.titleSize, weight: .medium))
+                    .foregroundStyle(titleInk)
                     .lineLimit(1)
                     .truncationMode(.tail)
+                if let subtitle, !subtitle.isEmpty {
+                    subtitleText(subtitle)
+                        .font(MuesliTheme.callout())
+                        .foregroundStyle(MuesliTheme.textSecondary)
+                        .lineLimit(1)
+                        .truncationMode(.tail)
+                }
             }
             if let excerpt, !excerpt.isEmpty {
                 excerptText(excerpt)
@@ -163,7 +193,9 @@ struct MuesliListRow: View {
             .layoutPriority(1)
         }
         .padding(.horizontal, rem(10))
-        .frame(maxWidth: .infinity, minHeight: rem(avatars == nil ? MuesliListMetrics.rowHeight : MuesliListMetrics.avatarRowHeight), alignment: .leading)
+        .frame(maxWidth: .infinity,
+               minHeight: rem(rowHeight ?? (avatars == nil ? MuesliListMetrics.rowHeight : MuesliListMetrics.avatarRowHeight)),
+               alignment: .leading)
         .background(MuesliSelectionPlate(isSelected: showsSelected, isHovering: showsHovering, radius: rem(7)))
         .contentShape(Rectangle())
         .onTapGesture(count: 2, perform: onActivate)
@@ -183,16 +215,16 @@ struct MuesliListRow: View {
         .accessibilityHint(accessibilityHint)
     }
 
-    private func titleText(_ title: String) -> Text {
+    private func titleText(_ title: String, size: CGFloat = MuesliListMetrics.titleSize) -> Text {
         guard !titleHighlights.isEmpty else { return Text(title) }
         return Text(MuesliSearchHighlightLogic.attributed(
             title, terms: titleHighlights,
-            font: MuesliTheme.font(size: MuesliListMetrics.titleSize, weight: .medium)))
+            font: MuesliTheme.font(size: size, weight: .medium)))
     }
 
-    private func subtitleText(_ subtitle: String) -> Text {
+    private func subtitleText(_ subtitle: String, font: Font = MuesliTheme.callout()) -> Text {
         guard !subtitleHighlights.isEmpty else { return Text(subtitle) }
-        return Text(MuesliSearchHighlightLogic.attributed(subtitle, terms: subtitleHighlights, font: MuesliTheme.callout()))
+        return Text(MuesliSearchHighlightLogic.attributed(subtitle, terms: subtitleHighlights, font: font))
     }
 
     private func excerptText(_ excerpt: String) -> Text {
@@ -232,6 +264,13 @@ struct MuesliListRow: View {
                 .monospacedDigit()
                 .foregroundStyle(MuesliTheme.listAsh)
                 .lineLimit(1)
+        case .column(let text):
+            Text(text)
+                .font(MuesliTheme.metadata())
+                .monospacedDigit()
+                .foregroundStyle(MuesliTheme.listAsh)
+                .lineLimit(1)
+                .frame(width: rem(MuesliListMetrics.trailingDateWidth), alignment: .trailing)
         case .symbol(let name, let label):
             MuesliStoredIcon(symbol: name, size: MuesliTheme.glyphSmall, label: label)
                 .foregroundStyle(MuesliTheme.listAsh)

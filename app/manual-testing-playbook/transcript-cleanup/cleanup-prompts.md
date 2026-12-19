@@ -41,7 +41,7 @@ Preconditions:
 
 ### Expected Signals
 
-- Step 2: the sheet is titled **Manage Cleanup Presets** and offers **New preset** and **Done**.
+- Step 2: the sheet is titled **Manage cleanup presets** and offers **New preset** and **Done**.
 - Step 3: an editor opens with **Name** and **Prompt** already filled.
 - Step 4: `Lantern cleanup` appears under **Custom presets** with **Active**.
 - Step 6: the **Cleanup preset** row reads `Lantern cleanup` and the preview shows the typed instruction.

@@ -2,20 +2,20 @@
 
 The bare search field behind a magnifying glass with a clear button and Escape handling. Tier 1, a single component. Follows Raycast's search field.
 
-**Anatomy.** A bare `muesliField` with a magnifying glass, the query text and a clear button while text is present. Focus shows only the caret.
+**Anatomy.** A `muesliField` with a magnifying glass, the query text and a clear button while text is present. A bare field shows focus with its caret alone. A boxed field draws the raised fill, medium radius and shared focus ring in a sheet or popover.
 
-**Variants and sizes.** No variant axis. `onSubmit`, `onTab` and `onEmptyEscape` customize keys. One height from the list search bar.
+**Variants and sizes.** No numeric variant axis. A `chrome` choice of `bare` or `boxed` fits a list bar, floating panel, sheet or picker. `onSubmit`, `onTab`, `onEmptyEscape` and the picker `keys` customize keys. One height from the list search bar.
 
-**States.** Rest, focused and filled. The clear button appears while the field holds text. Escape clears first and releases the keyboard second.
+**States.** Rest, focused and filled. The clear button appears while the field holds text. Escape clears first and releases the keyboard second. A boxed field strokes the shared 2 point `accentText` focus ring.
 
-**Keyboard and accessibility.** Native text field semantics. The placeholder or label names the field. The clear button reads Clear search. Input method composition is respected before Escape and list keys.
+**Keyboard and accessibility.** Native text field semantics. The placeholder or label names the field. The clear button reads Clear search. Input method composition is respected before Escape and list keys. With `keys`, an AppKit-backed native field hands Up, Down, Return and Escape to the picker list only while no marked text is composing.
 
 **Usage.**
 
 - Use it inside `MuesliSearchBar` or alone in a floating panel or sheet.
 - Use `muesliField` for a non-search field.
 
-Swift: `MuesliSearchField(_:text:isFocused:accessibilityLabel:accessibilityIdentifier:onSubmit:onTab:onEmptyEscape:)` in `design-system/molecules/muesli-search-bar.swift`.
+Swift: `MuesliSearchField(_:text:isFocused:accessibilityLabel:accessibilityIdentifier:onSubmit:onTab:onEmptyEscape:keys:chrome:font:)` and `MuesliSearchFieldPickerCoordinator` in `design-system/molecules/muesli-search-bar.swift`.
 
 ---
 

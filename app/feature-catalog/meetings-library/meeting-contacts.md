@@ -21,9 +21,9 @@ A user meets it from the "Create New Contact…" item in the "Add person" menu o
 
 ## 2. HOW IT WORKS
 
-The people popover of a meeting, opened with "Edit people…" (Shift-Command-P), holds the participants control. Its "Add person" menu lists "Enter a name…", "Choose from Contacts…" and "Create New Contact…". The last item presents a sheet titled "Create New Contact" with a "First name", a "Last name" and an "Email" field.
+The people popover of a meeting, opened with "Edit people…" (Shift-Command-P), holds the participants control. Its "Add person" menu lists "Enter a name…", "Choose from Contacts…" and "Create New Contact…". The last item presents a sheet titled "New contact" with a "First name", a "Last name" and an "Email (optional)" field, and the line "Enter a first or last name" explains when Save enables.
 
-"Save Contact" stays disabled until the first or the last name holds a non-blank value. While the write runs the sheet shows "Saving to Contacts…" and blocks the interactive dismissal, while "Cancel" stays enabled.
+"Save contact" stays disabled until the first or the last name holds a non-blank value. While the write runs the sheet shows "Saving to Contacts…" and blocks the interactive dismissal, while "Cancel" stays enabled.
 
 `MeetingContactCreator.create` requests Contacts access, adds a `CNMutableContact` to the default container and returns a `MeetingParticipantDraft` built by `MeetingContactIdentity`. A refused permission shows the alert "Couldn't Save Contact" with an "Open System Settings" button. The participants view then attaches the returned person to the meeting.
 

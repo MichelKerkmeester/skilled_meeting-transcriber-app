@@ -52,6 +52,16 @@ struct MuesliBridgeDeviceIdentityTests {
         return record
     }
 
+    @Test("The pairing waiting line counts down and offers a retry once setup expires")
+    func pairingWaitingStatus() {
+        #expect(IPhoneBridgeWaitingLogic.statusText(elapsed: 0) == "Waiting for iPhone or iPad… 60s")
+        #expect(IPhoneBridgeWaitingLogic.statusText(elapsed: 45) == "Waiting for iPhone or iPad… 15s")
+        #expect(!IPhoneBridgeWaitingLogic.isExpired(elapsed: 59))
+        #expect(IPhoneBridgeWaitingLogic.isExpired(elapsed: 60))
+        #expect(IPhoneBridgeWaitingLogic.remainingSeconds(elapsed: 75) == 0)
+        #expect(IPhoneBridgeWaitingLogic.statusText(elapsed: 60).contains("Retry"))
+    }
+
     @Test("shouldRefresh returns true with no timestamp")
     func shouldRefreshReturnsTrueWithNoTimestamp() throws {
         let (defaults, suiteName) = try makeDefaults()

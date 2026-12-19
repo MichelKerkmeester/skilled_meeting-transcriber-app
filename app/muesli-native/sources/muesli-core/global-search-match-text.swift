@@ -28,11 +28,11 @@ public enum GlobalSearchMatchText {
     /// be typed into a transcript or a note, so a mark always means a match.
     public static let open: Character = "\u{1}"
     public static let close: Character = "\u{2}"
-    /// How much of the sentence an excerpt keeps before and after the first match. A row is one
-    /// line, so a sentence that starts far before the match is cut there, as the approved mockup
-    /// shows "…agreed to ship the Quillet beta on Friday…", and the match stays on screen.
-    static let excerptLead = 40
-    static let excerptTrail = 100
+    /// How much of the sentence an excerpt keeps around the first match. The short lead trims the
+    /// opening words first and reserves the window for the text after the hit, so the detail that
+    /// tells two results apart, such as a date after the match, survives in a one-line row.
+    static let excerptLead = 12
+    static let excerptTrail = 36
 
     /// The number of marked matches in `text`, read from its UTF-8 bytes.
     public static func markCount<S: StringProtocol>(_ text: S) -> Int {
@@ -101,9 +101,13 @@ public enum GlobalSearchMatchText {
         return plain.isEmpty ? nil : plain
     }
 
-    /// The sentence cut to `excerptLead` characters before the match and `excerptTrail` after it,
-    /// at word breaks, with an ellipsis where text was left out.
+    /// The sentence cut to a window of `excerptLead + excerptTrail` characters around the first
+    /// hit, at word breaks, with an ellipsis where text was left out. The short lead trims opening
+    /// words first so text after the match survives. When the window runs past either end of the
+    /// sentence it slides back inside, so a match near the start keeps as much text after it as
+    /// the window holds and a match near the end still shows the hit.
     private static func shortened(_ sentence: [Character], around match: Int) -> [Character] {
+        guard sentence.count > excerptLead + excerptTrail else { return sentence }
         var lower = max(0, match - excerptLead)
         var upper = min(sentence.count, match + excerptTrail)
         while lower > 0 && !sentence[lower - 1].isWhitespace { lower -= 1 }

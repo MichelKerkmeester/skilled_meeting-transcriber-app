@@ -5,6 +5,27 @@
 // MARK: - 1. IMPORTS
 import SwiftUI
 
+// MARK: - 1b. ROW ACTIONS AND COPY
+/// The actions a cleanup preset row offers, in the order they draw.
+enum CleanupPresetRowAction: Equatable, Hashable {
+    case use, duplicate, edit, delete
+}
+
+enum TranscriptCleanupPromptsManagerLogic {
+    static let title = "Manage cleanup presets"
+    static let detail = "Create reusable prompts for local and cloud dictation cleanup."
+    static let emptyGuidance = "Duplicate a built-in preset or start blank. New preset opens a prompt you can write from scratch."
+
+    /// Active keeps its badge and loses the dim Use control. Duplicate leads the built-in row so a
+    /// copy stays near the original, and Use is offered only on inactive presets.
+    static func actions(builtIn: Bool, isActive: Bool) -> [CleanupPresetRowAction] {
+        if builtIn {
+            return isActive ? [.duplicate] : [.duplicate, .use]
+        }
+        return isActive ? [.edit, .delete] : [.use, .edit, .delete]
+    }
+}
+
 // MARK: - 2. TRANSCRIPT CLEANUP PROMPTS MANAGER VIEW
 struct TranscriptCleanupPromptsManagerView: View {
     let appState: AppState
@@ -104,10 +125,10 @@ struct TranscriptCleanupPromptsManagerView: View {
     private var header: some View {
         HStack(alignment: .top) {
             VStack(alignment: .leading, spacing: rem(4)) {
-                Text("Manage Cleanup Presets")
+                Text(TranscriptCleanupPromptsManagerLogic.title)
                     .font(MuesliTheme.title2())
                     .foregroundStyle(MuesliTheme.textPrimary)
-                Text("Create reusable prompts for local and cloud dictation cleanup.")
+                Text(TranscriptCleanupPromptsManagerLogic.detail)
                     .font(MuesliTheme.callout())
                     .foregroundStyle(MuesliTheme.textSecondary)
             }
@@ -120,7 +141,7 @@ struct TranscriptCleanupPromptsManagerView: View {
                         resetPromptEditor()
                     }
                 } else {
-                    actionButton("New preset", systemImage: "plus") {
+                    actionButton("New preset", systemImage: "plus", kind: .primary) {
                         beginCreatingPrompt()
                     }
                 }
@@ -146,59 +167,63 @@ struct TranscriptCleanupPromptsManagerView: View {
     }
 
     private var emptyState: some View {
-        HStack(spacing: MuesliTheme.spacing8) {
-            MuesliIcon(.textAlignLeft, size: MuesliTheme.glyphSmall, badge: .plus)
-                .foregroundStyle(MuesliTheme.textTertiary)
-            Text("No custom cleanup presets yet.")
-                .font(MuesliTheme.callout())
-                .foregroundStyle(MuesliTheme.textTertiary)
-        }
-        .padding(.horizontal, MuesliTheme.spacing12)
-        .padding(.vertical, rem(8))
-        .background(MuesliTheme.backgroundRaised)
-        .clipShape(RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall))
-        .overlay(
-            RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall)
-                .strokeBorder(MuesliTheme.surfaceBorder, lineWidth: 1)
-        )
+        Text(TranscriptCleanupPromptsManagerLogic.emptyGuidance)
+            .font(MuesliTheme.callout())
+            .foregroundStyle(MuesliTheme.textSecondary)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func builtInPresetRow(_ preset: TranscriptCleanupPromptPreset) -> some View {
-        presetRow(
+        let isActive = activePromptID == preset.id
+        return presetRow(
             name: preset.name,
             prompt: preset.prompt,
-            isActive: activePromptID == preset.id,
+            isActive: isActive,
             systemImage: "sparkles"
         ) {
-            actionButton("Use", systemImage: "checkmark") {
-                controller.selectTranscriptCleanupPrompt(id: preset.id)
-            }
-            .disabled(activePromptID == preset.id)
-
-            actionButton("Duplicate", systemImage: "doc.on.doc") {
-                beginDuplicatingPrompt(name: preset.name, prompt: preset.prompt)
+            ForEach(TranscriptCleanupPromptsManagerLogic.actions(builtIn: true, isActive: isActive), id: \.self) { action in
+                switch action {
+                case .duplicate:
+                    actionButton("Duplicate", systemImage: "doc.on.doc") {
+                        beginDuplicatingPrompt(name: preset.name, prompt: preset.prompt)
+                    }
+                case .use:
+                    actionButton("Use", systemImage: "checkmark") {
+                        controller.selectTranscriptCleanupPrompt(id: preset.id)
+                    }
+                case .edit, .delete:
+                    EmptyView()
+                }
             }
         }
     }
 
     private func customPresetRow(_ preset: CustomTranscriptCleanupPrompt) -> some View {
-        presetRow(
+        let isActive = activePromptID == preset.id
+        return presetRow(
             name: preset.name,
             prompt: preset.prompt,
-            isActive: activePromptID == preset.id,
+            isActive: isActive,
             systemImage: "text.badge.checkmark"
         ) {
-            actionButton("Use", systemImage: "checkmark") {
-                controller.selectTranscriptCleanupPrompt(id: preset.id)
-            }
-            .disabled(activePromptID == preset.id)
-
-            actionButton("Edit", systemImage: "pencil") {
-                beginEditingPrompt(preset)
-            }
-
-            actionButton("Delete", systemImage: "trash", role: .destructive) {
-                promptToDelete = preset
+            ForEach(TranscriptCleanupPromptsManagerLogic.actions(builtIn: false, isActive: isActive), id: \.self) { action in
+                switch action {
+                case .use:
+                    actionButton("Use", systemImage: "checkmark") {
+                        controller.selectTranscriptCleanupPrompt(id: preset.id)
+                    }
+                case .edit:
+                    actionButton("Edit", systemImage: "pencil") {
+                        beginEditingPrompt(preset)
+                    }
+                case .delete:
+                    actionButton("Delete", systemImage: "trash", role: .destructive) {
+                        promptToDelete = preset
+                    }
+                case .duplicate:
+                    EmptyView()
+                }
             }
         }
     }
@@ -211,34 +236,34 @@ struct TranscriptCleanupPromptsManagerView: View {
         @ViewBuilder actions: () -> Actions
     ) -> some View {
         VStack(alignment: .leading, spacing: MuesliTheme.spacing8) {
-            HStack(alignment: .top, spacing: MuesliTheme.spacing12) {
-                VStack(alignment: .leading, spacing: rem(4)) {
-                    HStack(spacing: rem(6)) {
-                        MuesliStoredIcon(symbol: systemImage, size: MuesliTheme.glyphSmall)
+            HStack(alignment: .center, spacing: MuesliTheme.spacing12) {
+                HStack(spacing: rem(6)) {
+                    MuesliStoredIcon(symbol: systemImage, size: MuesliTheme.glyphSmall)
+                        .foregroundStyle(MuesliTheme.accentText)
+                    Text(name)
+                        .font(MuesliTheme.captionMedium())
+                        .foregroundStyle(MuesliTheme.textPrimary)
+                    if isActive {
+                        Text("Active")
+                            .font(MuesliTheme.font(size: 11, weight: .semibold))
                             .foregroundStyle(MuesliTheme.accentText)
-                        Text(name)
-                            .font(MuesliTheme.captionMedium())
-                            .foregroundStyle(MuesliTheme.textPrimary)
-                        if isActive {
-                            Text("Active")
-                                .font(MuesliTheme.font(size: 11, weight: .semibold))
-                                .foregroundStyle(MuesliTheme.accentText)
-                                .padding(.horizontal, rem(6))
-                                .padding(.vertical, rem(2))
-                                .background(MuesliTheme.accentSubtle)
-                                .clipShape(RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall))
-                        }
+                            .padding(.horizontal, rem(6))
+                            .padding(.vertical, rem(2))
+                            .background(MuesliTheme.accentSubtle)
+                            .clipShape(RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall))
                     }
-                    Text(prompt)
-                        .font(MuesliTheme.caption())
-                        .foregroundStyle(MuesliTheme.textSecondary)
-                        .lineLimit(2)
                 }
-                Spacer()
+                Spacer(minLength: MuesliTheme.spacing8)
                 HStack(spacing: MuesliTheme.spacing8) {
                     actions()
                 }
             }
+            Text(prompt)
+                .font(MuesliTheme.caption())
+                .foregroundStyle(MuesliTheme.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: MuesliTheme.metrics.readingWidth, alignment: .leading)
+                .textSelection(.enabled)
         }
         .padding(MuesliTheme.spacing12)
         .background(MuesliTheme.backgroundRaised)
@@ -429,9 +454,10 @@ struct TranscriptCleanupPromptsManagerView: View {
         _ title: String,
         systemImage: String? = nil,
         role: ButtonRole? = nil,
+        kind: MuesliButtonStyle.Kind = .secondary,
         action: @escaping () -> Void
     ) -> some View {
-        let isDestructive = role == .destructive
+        let style: MuesliButtonStyle.Kind = role == .destructive ? .destructiveTinted : kind
         return Button(role: role, action: action) {
             HStack(spacing: rem(6)) {
                 if let systemImage {
@@ -443,6 +469,6 @@ struct TranscriptCleanupPromptsManagerView: View {
             .padding(.horizontal, MuesliTheme.spacing12)
             .frame(height: rem(28))
         }
-        .buttonStyle(.muesli(isDestructive ? .destructiveTinted : .secondary))
+        .buttonStyle(.muesli(style))
     }
 }

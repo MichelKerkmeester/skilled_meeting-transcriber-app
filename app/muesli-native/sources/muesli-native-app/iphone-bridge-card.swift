@@ -182,6 +182,26 @@ enum ICloudSyncQRCodePresentationPolicy {
     }
 }
 
+// MARK: - 13b. PAIRING WAIT STATUS
+/// The waiting line of the pairing sheet is a timed status: it counts down and offers a retry once
+/// setup expires instead of spinning forever.
+enum IPhoneBridgeWaitingLogic {
+    static let timeoutSeconds = 60
+
+    static func remainingSeconds(elapsed: Int) -> Int {
+        max(0, timeoutSeconds - max(0, elapsed))
+    }
+
+    static func isExpired(elapsed: Int) -> Bool {
+        elapsed >= timeoutSeconds
+    }
+
+    static func statusText(elapsed: Int) -> String {
+        if isExpired(elapsed: elapsed) { return "Setup expired. Retry to connect your device." }
+        return "Waiting for iPhone or iPad… \(remainingSeconds(elapsed: elapsed))s"
+    }
+}
+
 // MARK: - 14. IPHONE BRIDGE CARD
 struct IPhoneBridgeCard: View {
     let appState: AppState
@@ -211,7 +231,8 @@ struct IPhoneBridgeCard: View {
         }) {
             IPhoneBridgeQRCodeSheet(
                 deepLinkURL: IPhoneBridgeLinks.iOSSyncDeepLinkURL,
-                isWaitingForDevice: appState.iCloudBridgeCompanionDiscoveryState == .waiting
+                isWaitingForDevice: appState.iCloudBridgeCompanionDiscoveryState == .waiting,
+                onRetry: { controller.beginIPhoneBridgeDeviceDiscovery() }
             )
         }
         .onChange(of: qrCodePresentationPhase) { _, phase in
@@ -546,8 +567,17 @@ struct IPhoneBridgeCard: View {
 struct IPhoneBridgeQRCodeSheet: View {
     let deepLinkURL: URL
     let isWaitingForDevice: Bool
+    var onRetry: (() -> Void)? = nil
     @Environment(\.dismiss) private var dismiss
-    @State private var didCopySetupLink = false
+    @State private var didCopySetupLink: Bool
+    @State private var elapsedSeconds = 0
+
+    init(deepLinkURL: URL, isWaitingForDevice: Bool, onRetry: (() -> Void)? = nil, initialCopied: Bool = false) {
+        self.deepLinkURL = deepLinkURL
+        self.isWaitingForDevice = isWaitingForDevice
+        self.onRetry = onRetry
+        _didCopySetupLink = State(initialValue: initialCopied)
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: MuesliTheme.spacing16) {
@@ -556,7 +586,7 @@ struct IPhoneBridgeQRCodeSheet: View {
                     Text("Connect iPhone or iPad")
                         .font(MuesliTheme.title3())
                         .foregroundStyle(MuesliTheme.textPrimary)
-                    Text("Scan once. This window closes when your device connects.")
+                    Text("Scan the code with the iPhone or iPad camera. This window closes when your device connects.")
                         .font(MuesliTheme.caption())
                         .foregroundStyle(MuesliTheme.textTertiary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -574,6 +604,7 @@ struct IPhoneBridgeQRCodeSheet: View {
                 .buttonStyle(.plain)
                 .help("Close")
                 .accessibilityLabel("Close")
+                .keyboardShortcut(.cancelAction)
             }
 
             HStack(alignment: .center, spacing: MuesliTheme.spacing16) {
@@ -593,37 +624,81 @@ struct IPhoneBridgeQRCodeSheet: View {
             }
 
             if isWaitingForDevice {
-                Divider().background(MuesliTheme.surfaceBorder)
-                HStack(spacing: MuesliTheme.spacing8) {
-                    ProgressView()
-                        .controlSize(MuesliTheme.controlSize(.small))
-                    Text("Waiting for iPhone or iPad…")
-                        .font(MuesliTheme.caption())
-                        .foregroundStyle(MuesliTheme.textSecondary)
+                MuesliDivider(tone: .surface)
+                VStack(alignment: .leading, spacing: MuesliTheme.spacing8) {
+                    HStack(spacing: MuesliTheme.spacing8) {
+                        if !IPhoneBridgeWaitingLogic.isExpired(elapsed: elapsedSeconds) {
+                            ProgressView()
+                                .controlSize(MuesliTheme.controlSize(.small))
+                        }
+                        Text(IPhoneBridgeWaitingLogic.statusText(elapsed: elapsedSeconds))
+                            .font(MuesliTheme.caption())
+                            .foregroundStyle(MuesliTheme.textSecondary)
+                            .monospacedDigit()
+                        if didCopySetupLink {
+                            Label { Text("Copied") } icon: {
+                                MuesliIcon(.check, size: MuesliTheme.glyphSmall, weight: .state)
+                            }
+                            .font(MuesliTheme.caption())
+                            .foregroundStyle(MuesliTheme.textSecondary)
+                            .accessibilityLabel("Setup link copied")
+                        }
+                    }
+                    if IPhoneBridgeWaitingLogic.isExpired(elapsed: elapsedSeconds) {
+                        Button {
+                            elapsedSeconds = 0
+                            onRetry?()
+                        } label: {
+                            Text("Retry")
+                                .font(MuesliTheme.captionMedium())
+                                .padding(.horizontal, MuesliTheme.spacing12)
+                                .frame(minHeight: rem(28))
+                        }
+                        .buttonStyle(.muesli(.secondary))
+                    }
                 }
             }
 
-            HStack(spacing: MuesliTheme.spacing8) {
-                Button {
-                    NSPasteboard.general.clearContents()
-                    NSPasteboard.general.setString(deepLinkURL.absoluteString, forType: .string)
-                    didCopySetupLink = true
-                    Task { @MainActor in
-                        try? await Task.sleep(for: .milliseconds(1500))
-                        didCopySetupLink = false
+            VStack(alignment: .leading, spacing: MuesliTheme.spacing8) {
+                HStack(spacing: MuesliTheme.spacing8) {
+                    Button {
+                        NSPasteboard.general.clearContents()
+                        NSPasteboard.general.setString(deepLinkURL.absoluteString, forType: .string)
+                        didCopySetupLink = true
+                        Task { @MainActor in
+                            try? await Task.sleep(for: .milliseconds(1500))
+                            didCopySetupLink = false
+                        }
+                    } label: {
+                        Text(didCopySetupLink ? "Copied!" : "Copy setup link")
+                            .font(MuesliTheme.font(size: 12, weight: .semibold))
+                            .padding(.horizontal, MuesliTheme.spacing12)
+                            .frame(minHeight: rem(28))
                     }
-                } label: {
-                    Text(didCopySetupLink ? "Copied!" : "Copy setup link")
-                        .font(MuesliTheme.font(size: 12, weight: .semibold))
-                        .padding(.horizontal, MuesliTheme.spacing12)
-                        .frame(minHeight: rem(28))
+                    .buttonStyle(.muesli(.secondary))
                 }
-                .buttonStyle(.muesli(.secondary))
+                Text("Open the copied link on your iPhone or iPad to finish setup.")
+                    .font(MuesliTheme.caption())
+                    .foregroundStyle(MuesliTheme.textTertiary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
         .padding(MuesliTheme.spacing20)
         .frame(width: rem(430))
         .background(MuesliTheme.backgroundBase)
+        .task(id: isWaitingForDevice) {
+            elapsedSeconds = 0
+            guard isWaitingForDevice, onRetry != nil else { return }
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(1))
+                guard !Task.isCancelled else { return }
+                if elapsedSeconds < IPhoneBridgeWaitingLogic.timeoutSeconds {
+                    elapsedSeconds += 1
+                } else {
+                    return
+                }
+            }
+        }
     }
 }
 

@@ -40,9 +40,9 @@ Preconditions:
 6. Click **Meetings** in the sidebar, press Command-K and choose **Import audio file…**, then pick the same fixture audio file again.
 7. Turn the **Remember voices** switch in **Settings**, under **Meetings**, back on. Click **People** in the sidebar, press Command-K and choose **Voice settings and calibration…**.
 8. Click **Review…** in the **Older meetings** section and read the line under the description.
-9. Click **Start review** only when that line reads **1 meeting to review.** With any other number, record `SKIP` and go to the Undo line.
-10. Click **Accept** on the row that names `Captain Teasel`, then click **Undo this review** and **Done**.
-11. Press Command-K, choose **Review older meetings…**, click **Start review** again, and when one row appears click **Accept** on it and click **Done**.
+9. Click **Start review** only when that line reads **1 meeting to review** With any other number, record `SKIP` and go to the Undo line.
+10. Click **Accept** on the row that names `Captain Teasel`, then click **Undo this review** and the host **Done**.
+11. Press Command-K, choose **Review older meetings…**, click **Start review** again, and when one row appears click **Accept** on it and click the host **Done**.
 12. Press Command-K, choose **Voice settings and calibration…**, read the **Older meetings** section, read the row **Undo last review** and click **Undo**.
 13. Click **Review…**, read the line under the description and click **Done**.
 
@@ -55,12 +55,12 @@ Preconditions:
 - Step 5: the switch on the **Remember voices** row is off.
 - Step 6: a second meeting opens with **Notes** selected and the gray line under its title names no people. Click **Transcript** and its lines start with **Speaker 1** and **Speaker 2**.
 - Step 7: the **Remember voices** switch is on again, and the voice settings sheet opens with its **Older meetings** section.
-- Step 8: a sheet opens with the heading **Review older meetings**, its description and the line **1 meeting to review.**. **Start review** is enabled.
+- Step 8: a sheet opens with the heading **Review older meetings**, its description and the line **1 meeting to review**. **Start review** is enabled.
 - Step 9: a progress bar and the line **Meeting 1 of 1** show with a **Cancel** button. When the run ends, one row appears whose first line is the title of the second imported meeting and whose second line reads **Speaker 1 may be Captain Teasel** or **Speaker 2 may be Captain Teasel**, beside **Accept** and **Not this person**. **Accept all**, **Undo this review** and the note **Undo also removes names you accepted in this review.** stand under the row.
-- Step 10: the row reads **Accepted**. **Undo this review** removes it and the line reads **1 meeting to review.** again, then **Done** closes the sheet.
-- Step 11: the sheet reopens on the line **1 meeting to review.**, the run ends with one row, **Accept** marks the row **Accepted** and **Done** closes the sheet.
+- Step 10: the row reads **Accepted**. **Undo this review** removes it and the line reads **1 meeting to review** again, then **Done** closes the sheet.
+- Step 11: the sheet reopens on the line **1 meeting to review**, the run ends with one row, **Accept** marks the row **Accepted** and **Done** closes the sheet.
 - Step 12: the row **Undo last review** is visible after the sheet closed and disappears after **Undo**.
-- Step 13: the line reads **1 meeting to review.** again.
+- Step 13: the line reads **1 meeting to review** again.
 
 ### Evidence
 
@@ -68,8 +68,8 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Pass/Fail Criteria
 
-- PASS when the sheet offers the one older fixture meeting, the run proposes `Captain Teasel` for a label, **Accept** marks the row **Accepted**, **Undo this review** removes the row and returns the sheet to **1 meeting to review.**, and the second pass stays undoable from the **People** page after its sheet closed.
-- FAIL when the sheet reads **No older meetings to review.** while the second import kept its recording or the run ends with **No stored voice matched these meetings.** after the label was named or **Accept** leaves the row undecided or **Undo this review** leaves the row on screen or the sheet shows **The review stopped: a meeting could not be read.** or closing the sheet removes the **Undo last review** row or **Undo** leaves that row on screen or the count does not come back to **1 meeting to review.**
+- PASS when the sheet offers the one older fixture meeting, the run proposes `Captain Teasel` for a label, **Accept** marks the row **Accepted**, **Undo this review** removes the row and returns the sheet to **1 meeting to review**, and the second pass stays undoable from the **People** page after its sheet closed.
+- FAIL when the sheet reads **No older meetings to review.** while the second import kept its recording or the run ends with **No stored voice matched these meetings.** after the label was named or **Accept** leaves the row undecided or **Undo this review** leaves the row on screen or the sheet shows **The review stopped: a meeting could not be read.** or closing the sheet removes the **Undo last review** row or **Undo** leaves that row on screen or the count does not come back to **1 meeting to review**
 
 ### Failure Triage
 
@@ -77,14 +77,14 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 2. Check the speech length: the named label and the match need several seconds of that voice. A short line teaches too little to match.
 3. Check **Remember voices**: with it **Off** at the first import that meeting keeps no sample, so the sheet counts two meetings and teaches nothing. With it **Off** at the review, the sheet shows the voice memory line in place of the count.
 4. Check that both imports are the same file and that both transcripts show **Speaker 1** and **Speaker 2**. Another file brings other voices and no row.
-5. Check the count itself: a meeting of yours with a kept recording and no stored voice adds to it. Record `SKIP` in that case.
+5. Check the count itself: a meeting of yours with a saved recording and no stored voice adds to it. Record `SKIP` in that case.
 
 ---
 
 ## 3. TEST EXECUTION
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
-- Skip: record `SKIP` when a precondition is missing, when the sheet shows another number than **1 meeting to review.** or when an import ends with an **Import Failed** alert. Name the blocker.
+- Skip: record `SKIP` when a precondition is missing, when the sheet shows another number than **1 meeting to review** or when an import ends with an **Import Failed** alert. Name the blocker.
 - Undo: choose your value on the **Remember voices** row in **Settings**, under **Meetings**. On **People**, select `Captain Teasel` under **Voices**, press Control-X for **Forget voice…** and confirm **Forget voice**, so the sample the naming kept is gone. Then open each imported meeting, press Command-K, choose **Delete meeting…** and confirm **Delete**. **Undo this review** and the **Undo** row on the page have already removed the names and the stored voices of both passes.
 
 ---

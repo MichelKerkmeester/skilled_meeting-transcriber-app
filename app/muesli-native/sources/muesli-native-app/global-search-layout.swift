@@ -97,9 +97,10 @@ enum GlobalSearchSort: String, CaseIterable, Hashable {
         }
     }
 
-    /// The scope chip's title with the sort named when it is not the default.
+    /// The scope trigger names both current choices, the kind and the sort, so the order is
+    /// visible before anyone opens the trigger.
     static func chipTitle(scope: String, sort: GlobalSearchSort) -> String {
-        sort == .date ? scope : scope + " · By matches"
+        scope + " · By " + sort.rawValue.lowercased()
     }
 }
 
@@ -125,7 +126,7 @@ enum GlobalSearchRowLogic {
         if !result.appName.isEmpty { accessories.append(.text(result.appName)) }
         if result.kind == .screenHistory && !result.mediaAvailable { accessories.append(.tag("Text only", .neutral)) }
         if let count = MuesliMatchCount.accessory(result.matchCount) { accessories.append(count) }
-        accessories.append(.text(shortDate(result.date, now: now, locale: locale, timeZone: timeZone)))
+        accessories.append(.column(shortDate(result.date, now: now, locale: locale, timeZone: timeZone)))
         let title = result.title.isEmpty ? result.kind.searchLabel : result.title
         return GlobalSearchRow(
             id: result.id,
@@ -149,25 +150,50 @@ enum GlobalSearchRowLogic {
     }
 
     /// The flattened excerpt without the title it repeats: nothing when the excerpt is the title
-    /// or a start of it, only what follows when it begins with the whole title.
+    /// or already shown inside it, only what follows when it begins with the whole title.
     static func subtitle(excerpt: String, title: String) -> String {
         let flat = excerpt.replacingOccurrences(of: "\n", with: " ").trimmingCharacters(in: .whitespaces)
         let plainTitle = title.trimmingCharacters(in: .whitespaces)
         guard !plainTitle.isEmpty else { return flat }
         let options: String.CompareOptions = [.caseInsensitive, .diacriticInsensitive, .anchored]
-        if plainTitle.range(of: flat, options: options) != nil { return "" }
+        if plainTitle.range(of: flat, options: [.caseInsensitive, .diacriticInsensitive]) != nil { return "" }
         if let range = flat.range(of: plainTitle, options: options) {
             return flat[range.upperBound...].trimmingCharacters(in: .whitespaces.union(.punctuationCharacters))
         }
         return flat
     }
 
-    /// The bar's left side: how many rows the list holds and whether there are more.
-    static func countLine(count: Int, showsPeopleList: Bool, hasPerson: Bool, hasMore: Bool) -> String {
+    /// The bar's left side: how many rows the list holds and whether there are more. Until the
+    /// first search completes the bar names the library instead of announcing zero results.
+    static func countLine(count: Int, showsPeopleList: Bool, hasPerson: Bool, hasMore: Bool,
+                          hasCompleted: Bool = true) -> String {
+        guard hasCompleted else { return "All history" }
         if hasPerson && hasMore { return "\(count) meetings · more available" }
         if !showsPeopleList && !hasPerson && count == 100 { return "Top 100 results · narrow your search for more" }
         if showsPeopleList { return count == 1 ? "1 person" : "\(count) people" }
         return count == 1 ? "1 result" : "\(count) results"
+    }
+
+    /// Copy shown before a query is typed, teaching that People can be browsed without one.
+    static let preSearchMessage = "Search your words, meetings, chats and screen history, or choose People to browse people without typing."
+    /// Copy shown when a complete search returned nothing and no filter narrows it.
+    static let noMatchUnfilteredMessage = "No matches. Try a shorter word."
+    /// Copy shown when a complete search returned nothing while a filter narrows it.
+    static let noMatchFilteredMessage = "No matches with these filters."
+    static let clearFiltersTitle = "Clear filters"
+
+    /// Whether a kind, date or app filter narrows the search, which decides whether a no-match
+    /// state offers Clear filters.
+    static func hasActiveFilters(scope: GlobalSearchScope, period: GlobalSearchPeriod, app: String) -> Bool {
+        if scope != .all { return true }
+        if period != .all { return true }
+        return !app.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
+    /// The no-match sentence for a complete response: a shorter term when nothing narrows the
+    /// search, and the filter notice when something does.
+    static func noMatchMessage(hasFilters: Bool) -> String {
+        hasFilters ? noMatchFilteredMessage : noMatchUnfilteredMessage
     }
 
     /// The results with each kind kept together, the kinds in the fixed section order and each
@@ -237,12 +263,19 @@ struct GlobalSearchActionContext: Equatable {
     var hasMore = false
     var isPreviewing = false
     var canCopyPreview = false
+    var appFilter = ""
 }
 
 enum GlobalSearchActionLogic {
     static let scopeTitle = "Search in"
     static let periodTitle = "Date range"
     static let appFilterTitle = "Filter by app…"
+    static let filtersTitle = "Search filters"
+
+    /// Whether a narrowing filter is active, so the search offers Clear filters on no matches.
+    static func hasActiveFilters(_ context: GlobalSearchActionContext) -> Bool {
+        GlobalSearchRowLogic.hasActiveFilters(scope: context.scope, period: context.period, app: context.appFilter)
+    }
 
     /// The first section: what Return does, then copy, more meetings and the ways back. A
     /// preview offers its copy first.
@@ -297,6 +330,20 @@ enum GlobalSearchActionLogic {
 }
 
 // MARK: - 6. KEYS
+/// Focus rules that keep typing and list movement apart: the list answers arrows and Return only
+/// while the search field holds the caret and no input method is composing text.
+enum GlobalSearchFocusLogic {
+    static func routesListKey(fieldFocused: Bool, composing: Bool) -> Bool {
+        fieldFocused && !composing
+    }
+
+    /// The background screens leave keys to the floating panel, so only the foreground panel
+    /// receives Command-K while the overlay is open.
+    static func backgroundMonitorsActive(panelPresented: Bool) -> Bool {
+        !panelPresented
+    }
+}
+
 enum GlobalSearchKeyLogic {
     enum Outcome: Equatable {
         /// Left to the search field.
@@ -376,11 +423,21 @@ enum GlobalSearchPanelLayout {
     static let actionPanelTopGap: CGFloat = 7
     static let actionPanelBottomGap: CGFloat = 6
 
+    /// The root action panel's height estimate before its first layout measure, so the sheet grows
+    /// to its 283 point open state instead of clamping the panel on the first frame.
+    static let rootActionPanelHeight: CGFloat = 184
+
     /// The height with an action panel of `panelHeight` open above the bar: the fitted height
     /// when the panel already fits, otherwise just enough, never past the cap.
     static func height(withActionPanel panelHeight: CGFloat, over fitted: CGFloat) -> CGFloat {
         let needed = searchLineHeight + actionPanelTopGap + panelHeight + actionPanelBottomGap + actionBarHeight
         return min(maximumHeight, max(fitted, needed))
+    }
+
+    /// The most height an open action panel may take between the search line and the action bar
+    /// at a given panel height, so its lower edge, filter row and footer stay visible.
+    static func actionPanelMaximumHeight(panelHeight: CGFloat) -> CGFloat {
+        max(120, panelHeight - searchLineHeight - actionPanelTopGap - actionBarHeight - actionPanelBottomGap)
     }
 
     /// `fillsCap` is for content with no row count to fit, such as a preview, an error or the

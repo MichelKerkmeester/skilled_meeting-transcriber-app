@@ -33,6 +33,22 @@ struct MeetingTemplatesPageTests {
         #expect(Array(restored.suffix(2)) == [.templates, .people])
     }
 
+    @Test("The manager empty state leads with New template and defers Export until a custom template exists")
+    func managerEmptyStateAndExportAvailability() {
+        #expect(MeetingTemplatesManagerLogic.title == "Meeting templates")
+        #expect(MeetingTemplatesManagerLogic.emptyTitle == "Create your first template")
+        #expect(MeetingTemplatesManagerLogic.emptyDetail.contains("Reuse instructions in Chat and meeting summaries"))
+        #expect(!MeetingTemplatesManagerLogic.emptySymbol.isEmpty)
+        // Drawn order keeps Import left and New template right; Tab reaches creation first.
+        #expect(MeetingTemplatesManagerLogic.emptyStateVisualOrder == [.importTemplates, .newTemplate])
+        #expect(MeetingTemplatesManagerLogic.emptyStateFocusOrder == [.newTemplate, .importTemplates])
+        // An empty sheet has only Done in the header, and Export waits for a custom template.
+        #expect(MeetingTemplatesManagerLogic.headerActions(hasCustomTemplates: false).isEmpty)
+        #expect(!MeetingTemplatesManagerLogic.showsExport(hasCustomTemplates: false))
+        #expect(MeetingTemplatesManagerLogic.showsExport(hasCustomTemplates: true))
+        #expect(MeetingTemplatesManagerLogic.headerActions(hasCustomTemplates: true) == [.importTemplates, .exportTemplates, .newTemplate])
+    }
+
     @Test("Duplicate naming makes unique copy names")
     func duplicateNamingMakesUniqueCopies() {
         #expect(MeetingTemplatesPageLogic.duplicatedName(for: "Fixture Follow-up", existingNames: []) == "Fixture Follow-up Copy")

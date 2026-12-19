@@ -30,9 +30,9 @@ The header holds the two tabs "Dictations" and "Meetings" with a count badge on 
 
 ### Rows
 
-A dictation row shows the start time and up to three lines of the raw text with the query highlighted. `snippetText` starts 60 characters before the first case-insensitive match and ends 60 characters after it. A text without a match shows its first 120 characters. Hovering reveals copy buttons, and a click copies the raw text. A dictation with a computer use trace also offers a trace copy button.
+A dictation row shows the start time and up to three lines of the raw text with the query highlighted through the shared `MuesliSearchHighlightLogic`. Hovering reveals copy buttons, and a click copies the raw text. A dictation with a computer use trace also offers a trace copy button.
 
-A meeting row shows the title, the start time and the duration, plus a two-line snippet from the formatted notes or the raw transcript when one of them holds the query. A click calls `showMeetingDocument`.
+A meeting row shows the title with the shared query highlight, the start time and the duration, plus a two-line snippet from the formatted notes or the raw transcript with the same shared highlight when one of them holds the query. A click calls `showMeetingDocument`.
 
 ---
 

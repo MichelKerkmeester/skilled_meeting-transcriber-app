@@ -73,7 +73,7 @@ struct GlobalSearchRowTests {
         #expect(row.subtitle == "Send the notes to finance")
         #expect(row.accessories.first == .text("Mail"))
         #expect(row.accessories.count == 2)
-        if case .text(let date) = row.accessories.last { #expect(date.contains("2025")) } else { Issue.record("no date") }
+        if case .column(let date) = row.accessories.last { #expect(date.contains("2025")) } else { Issue.record("no date column") }
     }
 
     @Test("A date in the current year reads as day and short month; another year adds the year")
@@ -134,6 +134,25 @@ struct GlobalSearchRowTests {
             == "Top 100 results · narrow your search for more")
         #expect(GlobalSearchRowLogic.countLine(count: 100, showsPeopleList: false, hasPerson: true, hasMore: true)
             == "100 meetings · more available")
+        // Before any query the bar names the library until the first search completes.
+        #expect(GlobalSearchRowLogic.countLine(count: 0, showsPeopleList: false, hasPerson: false, hasMore: false,
+                                               hasCompleted: false) == "All history")
+    }
+
+    @Test("The trigger names both choices, and the no-match copy follows the active filters")
+    func triggerAndNoMatchCopy() {
+        #expect(GlobalSearchSort.chipTitle(scope: "All kinds", sort: .date) == "All kinds · By date")
+        #expect(GlobalSearchSort.chipTitle(scope: "All kinds", sort: .matches) == "All kinds · By matches")
+        #expect(!GlobalSearchRowLogic.hasActiveFilters(scope: .all, period: .all, app: "  "))
+        #expect(GlobalSearchRowLogic.hasActiveFilters(scope: .kind(.meeting), period: .all, app: ""))
+        #expect(GlobalSearchRowLogic.hasActiveFilters(scope: .all, period: .week, app: ""))
+        #expect(GlobalSearchRowLogic.hasActiveFilters(scope: .all, period: .all, app: "Notes"))
+        #expect(GlobalSearchRowLogic.noMatchMessage(hasFilters: false).contains("shorter"))
+        #expect(GlobalSearchRowLogic.noMatchMessage(hasFilters: true) == GlobalSearchRowLogic.noMatchFilteredMessage)
+        #expect(GlobalSearchRowLogic.preSearchMessage.contains("People"))
+        #expect(GlobalSearchActionLogic.filtersTitle == "Search filters")
+        #expect(GlobalSearchActionLogic.hasActiveFilters(.init(scope: .all, period: .all, appFilter: "")) == false)
+        #expect(GlobalSearchActionLogic.hasActiveFilters(.init(scope: .all, period: .week, appFilter: "")) == true)
     }
 
     @Test("Results group by kind in a fixed order, meetings, dictations and recaps first, keeping their order inside")
@@ -211,5 +230,33 @@ struct GlobalSearchActionTests {
         for shortcut in GlobalSearchShortcuts.listShortcuts {
             #expect(!shortcut.isOwned(by: menu), "\(shortcut.label) belongs to a menu item")
         }
+    }
+
+    @Test("A bounded action panel keeps its filter and footer and only its list scrolls")
+    func boundedActionPanel() {
+        // At the short 283 point panel the open action panel has 184 points between header and footer.
+        #expect(GlobalSearchPanelLayout.actionPanelMaximumHeight(panelHeight: 283) == 184)
+        let cap = MuesliActionPanelLogic.listHeight(
+            maximumHeight: 184, showsFilterField: true, hasBackRow: false,
+            hasPreview: false, footerReserved: 0)
+        #expect(cap == 149)
+        #expect(cap < MuesliListMetrics.actionPanelScrollCap)
+        let withFooter = MuesliActionPanelLogic.listHeight(
+            maximumHeight: 184, showsFilterField: true, hasBackRow: true,
+            hasPreview: false, footerReserved: MuesliListMetrics.actionPanelFooterHeight + 1)
+        #expect(withFooter < cap && withFooter >= MuesliListMetrics.minimumActionPanelListHeight)
+        // Without a bound the shared scroll cap is unchanged for every existing caller.
+        #expect(MuesliActionPanelLogic.listHeight(
+            maximumHeight: nil, showsFilterField: true, hasBackRow: false,
+            hasPreview: false, footerReserved: 0) == MuesliListMetrics.actionPanelScrollCap)
+    }
+
+    @Test("Arrows and Return stay with the search field, and background monitors stand aside")
+    func focusRules() {
+        #expect(GlobalSearchFocusLogic.routesListKey(fieldFocused: true, composing: false))
+        #expect(!GlobalSearchFocusLogic.routesListKey(fieldFocused: true, composing: true))
+        #expect(!GlobalSearchFocusLogic.routesListKey(fieldFocused: false, composing: false))
+        #expect(!GlobalSearchFocusLogic.backgroundMonitorsActive(panelPresented: true))
+        #expect(GlobalSearchFocusLogic.backgroundMonitorsActive(panelPresented: false))
     }
 }

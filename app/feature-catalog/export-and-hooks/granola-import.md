@@ -15,7 +15,7 @@ version: 1.0.0.0
 
 Granola import reads a Granola CSV or ZIP export and adds each document as a meeting with its summary, notes and transcript.
 
-The user meets it on the "Meetings" list through "Import from Granola…" in the action panel (Command-K). A sheet titled "Import from Granola" then shows an export guide, a file picker and a preview.
+The user meets it on the "Meetings" list through "Import from Granola…" in the action panel (Command-K). A sheet titled "Import from Granola" then shows a three-step numbered export card in scalable text, a footer with the local-storage assurance and the Cancel and Choose ZIP or CSV actions, and a preview after files are chosen.
 
 ---
 
@@ -39,7 +39,7 @@ A CSV must carry the expected Granola header. The parser requires `document_id`,
 | `muesli-native/sources/muesli-native-app/meetings-view.swift` | Handler | line 994: screenActions opens the sheet from "Import from Granola…" in the action panel |
 | `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 1697: importGranolaMeetings stores the records and schedules a sync |
 | `muesli-native/sources/muesli-core/granola-import.swift` | Shared | line 39: GranolaImport parses CSV and ZIP exports and bounds their size |
-| `muesli-native/sources/muesli-core/dictation-store.swift` | Shared | line 7344: importGranola writes the meetings, reuses the "Granola" folder and skips known documents |
+| `muesli-native/sources/muesli-core/dictation-store.swift` | Shared | line 7376: importGranola writes the meetings, reuses the "Granola" folder and skips known documents |
 
 ### Validation And Tests
 

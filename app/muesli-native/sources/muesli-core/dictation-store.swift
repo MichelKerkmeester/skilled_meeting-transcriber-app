@@ -2180,6 +2180,38 @@ public final class DictationStore {
         try searchMeetingPeopleWithMeetingCounts(query: query, limit: limit).map(\.person)
     }
 
+    /// The newest meeting a person took part in, shown as a cue when two people share a name.
+    public func meetingPersonCues(forPersonIDs personIDs: [String]) throws -> [String: MeetingPersonCue] {
+        let ids = Array(Set(personIDs)).sorted()
+        guard !ids.isEmpty else { return [:] }
+        let db = try openDatabase()
+        defer { sqlite3_close(db) }
+        let sql = """
+        SELECT m.title, m.start_time
+        FROM meeting_participants p
+        JOIN meetings m ON m.id = p.meeting_id
+        WHERE p.person_id = ? AND p.is_suppressed = 0 AND m.deleted_at IS NULL
+        ORDER BY julianday(m.start_time) DESC, m.id DESC LIMIT 1
+        """
+        let standard = ISO8601DateFormatter()
+        let fractional = ISO8601DateFormatter()
+        fractional.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        let transient = unsafeBitCast(-1, to: sqlite3_destructor_type.self)
+        var cues: [String: MeetingPersonCue] = [:]
+        for id in ids {
+            var statement: OpaquePointer?
+            guard sqlite3_prepare_v2(db, sql, -1, &statement, nil) == SQLITE_OK else { throw lastError(db) }
+            defer { sqlite3_finalize(statement) }
+            sqlite3_bind_text(statement, 1, id, -1, transient)
+            guard sqlite3_step(statement) == SQLITE_ROW else { continue }
+            let title = sqlite3_column_text(statement, 0).map { String(cString: $0) } ?? ""
+            let raw = sqlite3_column_text(statement, 1).map { String(cString: $0) } ?? ""
+            guard let date = standard.date(from: raw) ?? fractional.date(from: raw) else { continue }
+            cues[id] = MeetingPersonCue(title: title, startTime: date)
+        }
+        return cues
+    }
+
     /// The people `searchMeetingPeople` finds, each with the number of meetings they are in, read
     /// in the same query so a search list can show the count without a read per row.
     public func searchMeetingPeopleWithMeetingCounts(query: String, limit: Int = 50) throws -> [MeetingPersonSearchHit] {

@@ -50,16 +50,16 @@ Preconditions:
 
 ### Expected Signals
 
-- Step 1: the panel fades in over the dimmed window, with no slide, and a scope menu that reads **All kinds** right of the search field. The field shows only a blinking caret, with no colored ring or border, and the bottom bar reads **Search** with **Actions** and its **⌘** **K** key caps.
+- Step 1: the panel fades in over the dimmed window, with no slide, and a scope menu that reads **All kinds · By date** right of the search field. The field shows only a blinking caret, with no colored ring or border, the centered line teaches that People can be browsed without typing, and the bottom bar reads **All history** with **Actions** and its **⌘** **K** key caps.
 - Step 2: after a moment one row appears, selected, with the two-person meeting icon on its left.
 - Step 3: the row is one line: the fixture meeting title, then one sentence that holds `Kestrelite` without a time stamp or speaker name, and on the right the match count in gray, such as **2 matches**, and the date. The row may show before its count, and the count fills in right after.
-- Step 4: the list is replaced by **No matches. Try another word or filter.**
+- Step 4: the list is replaced by **No matches. Try a shorter word.**
 - Step 5: the fixture meeting row is back.
 - Step 6: the first Escape empties the field and the panel stays. The second Escape fades the panel out.
 - Step 7: exit status 0 and the `data` array holds one row with a non-empty `excerpt`.
 - Step 8: the excerpt of the meeting row draws each matching word in white on a light gray fill while the rest of the line stays plain, and the fill still shows on the selected row.
 - Step 9: the chip reads **All kinds · By matches** and the row with the most matches is first in its section. A query typed with this sort on lists its rows once, already in that order, and no row moves when the counts fill in.
-- Step 10: the action panel lists **Open** with the return key cap, then **Search in…** and **Date range…**. Escape closes it and Return closes the panel and opens the meeting page.
+- Step 10: the action panel lists **Open** with the return key cap, **Copy text** and **Search filters**, which opens a child page holding **Search in**, **Date range** and **Filter by app…**. Escape steps back one level at a time and Return closes the panel and opens the meeting page.
 - Step 11: the notes line that holds the word is highlighted, or the **Transcript** segment is selected with the find bar filled with `Kestrelite`.
 - Step 12: the panel appears at once with no fade, and the field shows only its caret.
 - Step 13: the caret stays in the panel's search field after both keys, nothing behind the dimmed window takes the keyboard, and the typed word lists the fixture meeting row.
