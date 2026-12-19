@@ -162,7 +162,7 @@
       "test": "FloatingSurfacesTests, MeetingNotificationControllerTests",
       "render_path": "app/assets/screenshots/screens/dark/58d-notice-call-end-signal-lost.png",
       "render_hash": "41610908a6dd21d6d422664133a8229e035218e17d83d00a7de7363dddf8d7c8",
-      "code_sha": "90accbf083498ce2efbf51d8e6a21ab11dcd0f7c",
+      "code_sha": "6acc1a7f9aa3dd20ceeace582292dc4b2107c9d5",
       "side_by_side": "Pass: re-rendered screen checked side by side against the approved board in scratch/board-comparison.md",
       "fixes": [
         "R1",
@@ -194,7 +194,7 @@
       "test": "FloatingSurfacesTests, MeetingNowOverlayLogicTests, MeetingNowOverlayLifecycleTests, MeetingNowOverlayTimerTests, MeetingCaptureModeControlTests",
       "render_path": "app/assets/screenshots/screens/dark/56d-meeting-now-narrow.png",
       "render_hash": "d9bbd4afe2923b6cd7847fb533ec4e75b2271b80765cf867d76b4fac30cd94d3",
-      "code_sha": "90accbf083498ce2efbf51d8e6a21ab11dcd0f7c",
+      "code_sha": "6acc1a7f9aa3dd20ceeace582292dc4b2107c9d5",
       "side_by_side": "Pass: re-rendered screen checked side by side against the approved board in scratch/board-comparison.md",
       "fixes": [
         "R8",
@@ -231,7 +231,7 @@
       "test": "FloatingSurfacesTests, NotchIndicatorTests, ForkVisibleBrandTests",
       "render_path": "app/assets/screenshots/screens/dark/50-notch-live-instruction-review.png",
       "render_hash": "2f87a47ca312ec696f9ff2e0ccf411bf7ac35ab66556dc48da058abcab40e58b",
-      "code_sha": "90accbf083498ce2efbf51d8e6a21ab11dcd0f7c",
+      "code_sha": "6acc1a7f9aa3dd20ceeace582292dc4b2107c9d5",
       "side_by_side": "Pass: re-rendered screen checked side by side against the approved board in scratch/board-comparison.md",
       "fixes": [
         "R17",
@@ -263,7 +263,7 @@
       "test": "FloatingSurfacesTests, FeedbackCapturePillTests",
       "render_path": "app/assets/screenshots/screens/dark/55-feedback-pill-failed.png",
       "render_hash": "d681deae31ff393a44abd65ded52f2a2fa1dac4fdc8113dd7342ac8069d10b94",
-      "code_sha": "90accbf083498ce2efbf51d8e6a21ab11dcd0f7c",
+      "code_sha": "6acc1a7f9aa3dd20ceeace582292dc4b2107c9d5",
       "side_by_side": "Pass: re-rendered screen checked side by side against the approved board in scratch/board-comparison.md",
       "fixes": [
         "R30",
@@ -295,7 +295,7 @@
       "test": "FloatingSurfacesTests, QuillAssistantTests",
       "render_path": "app/assets/screenshots/screens/dark/52-quill-answer.png",
       "render_hash": "2cda1548aa91e9e87452692e7d9e94df9ef116f282996ca24133325812c49498",
-      "code_sha": "90accbf083498ce2efbf51d8e6a21ab11dcd0f7c",
+      "code_sha": "6acc1a7f9aa3dd20ceeace582292dc4b2107c9d5",
       "side_by_side": "Pass: re-rendered screen checked side by side against the approved board in scratch/board-comparison.md",
       "fixes": [
         "R27",
@@ -319,7 +319,7 @@
       "test": "FloatingSurfacesTests, RecordingIndicatorStyleTests",
       "render_path": "app/assets/screenshots/screens/dark/51-recording-indicator-styles.png",
       "render_hash": "2a589903d273a156e2f30407dc07e94832a27ee3a4d615a3f4a97048445e1e36",
-      "code_sha": "90accbf083498ce2efbf51d8e6a21ab11dcd0f7c",
+      "code_sha": "6acc1a7f9aa3dd20ceeace582292dc4b2107c9d5",
       "side_by_side": "Pass: re-rendered screen checked side by side against the approved board in scratch/board-comparison.md",
       "fixes": [
         "R24",

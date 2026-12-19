@@ -54,7 +54,7 @@ _memory:
 | **Level** | 2 |
 | **Status** | Done: closed on 2026-12-19 in the design lane, manual checks in the running app deferred to the operator |
 
-Done: closed on 2026-12-19 in the design lane at code head `90accbf083498ce2efbf51d8e6a21ab11dcd0f7c` and gate head `36093ff7ee2f51b283be06a3fd175547a792267e`. Manual checks in the running app and VoiceOver checks are deferred to the operator and stay open in `scratch/manual.md`. The six approved boards and the 30 findings are built, the seven design-system components carry component folders, relative symlinks and dedicated gallery renders, the six board ledger rows are in `../board-ledger.json`, and the packet closes on two passing gate runs, the strict validator and the done-check.
+Done: closed on 2026-12-19 in the design lane at code head `6acc1a7f9aa3dd20ceeace582292dc4b2107c9d5` and gate head `6acc1a7f9aa3dd20ceeace582292dc4b2107c9d5`. Manual checks in the running app and VoiceOver checks are deferred to the operator and stay open in `scratch/manual.md`. The six approved boards and the 30 findings are built, the seven design-system components carry component folders, relative symlinks and dedicated gallery renders, the six board ledger rows are in `../board-ledger.json`, and the packet closes on two passing gate runs, the strict validator and the done-check.
 <!-- /ANCHOR:metadata -->
 
 ---
@@ -144,12 +144,12 @@ Done: closed on 2026-12-19 in the design lane at code head `90accbf083498ce2efbf
 <!-- ANCHOR:verification -->
 ## Verification
 
-- Build: `scratch/build.log` at `head=90accbf083498ce2efbf51d8e6a21ab11dcd0f7c`, fork ok line present, `build exit=0`.
-- Gate 1: `scratch/gate1.log` at `head=36093ff7ee2f51b283be06a3fd175547a792267e`, `3338 tests in 304 suites passed`, zero failures, gate exit 0.
-- Gate 2: `scratch/gate2.log` at `head=36093ff7ee2f51b283be06a3fd175547a792267e`, `3338 tests in 304 suites passed`, zero failures, gate exit 0. Both counts equal and above the recorded 3236 test floor.
-- Render: `scratch/render.log` at `head=90accbf083498ce2efbf51d8e6a21ab11dcd0f7c` wrote 23 pictures, `render exit=0`, no recorded issue. `check_set.py` passes on the screen and component sets with plain python3.
+- Build: `scratch/build.log` at `head=6acc1a7f9aa3dd20ceeace582292dc4b2107c9d5`, fork ok line present, `build exit=0`.
+- Gate 1: `scratch/gate1.log` at `head=6acc1a7f9aa3dd20ceeace582292dc4b2107c9d5`, `3338 tests in 304 suites passed`, zero failures, gate exit 0.
+- Gate 2: `scratch/gate2.log` at `head=6acc1a7f9aa3dd20ceeace582292dc4b2107c9d5`, `3338 tests in 304 suites passed`, zero failures, gate exit 0. Both counts equal and above the recorded 3236 test floor.
+- Render: `scratch/render.log` at `head=6acc1a7f9aa3dd20ceeace582292dc4b2107c9d5` wrote 23 pictures, `render exit=0`, no recorded issue. `check_set.py` passes on the screen and component sets with plain python3.
 - Strict validator: `scratch/validate.log` prints `RESULT: PASSED`. Done-check: `scratch/done-check.log` reports OK for every automated leg and FAIL only for the 10 operator rows in `scratch/manual.md`.
-- Board ledger: `../board-ledger.json` holds the six rows Signal, Meeting, Review, Vidshot, Answer and Indicator for `006-floating-surfaces` with source and render SHA-256 hashes, exact viewports, bound code SHA `90accbf083498ce2efbf51d8e6a21ab11dcd0f7c` and Pass side-by-side decisions, covering R1 to R38 and all 30 findings while preserving the other children's rows.
+- Board ledger: `../board-ledger.json` holds the six rows Signal, Meeting, Review, Vidshot, Answer and Indicator for `006-floating-surfaces` with source and render SHA-256 hashes, exact viewports, bound code SHA `6acc1a7f9aa3dd20ceeace582292dc4b2107c9d5` and Pass side-by-side decisions, covering R1 to R38 and all 30 findings while preserving the other children's rows.
 - Mistral review: `scratch/review.md` records the component architecture, code style and comment review with every finding resolved.
 - Checkers: `check_catalog_anchors.py` prints `entries=280 anchors=1116 violations=1` (known agent-terminal row), `check_playbook_scenarios.py` prints `scenarios=280 entries=280 violations=0`, `convention_check.py` prints `violations=0` and `check_readme_images.py` prints `RESULT: PASS`.
 <!-- /ANCHOR:verification -->
@@ -178,7 +178,7 @@ The 10 open rows in `scratch/manual.md` await an installed build when nothing is
 ## Integrator requests
 
 - Merge the six 006 rows in `specs/system/010-app-fork-improvements/115-design-review-wave/board-ledger.json` with the other children's rows without dropping them.
-- Update the parent 115 phase map row for `006-floating-surfaces` from Planned to Done at code head `90accbf083498ce2efbf51d8e6a21ab11dcd0f7c`.
+- Update the parent 115 phase map row for `006-floating-surfaces` from Planned to Done at code head `6acc1a7f9aa3dd20ceeace582292dc4b2107c9d5`.
 - Re-point catalog entries and docs that name `meeting-now-overlay-view.swift` for `MeetingNowOverlay`, `quill-assistant-view.swift` for `QuillAssistantView` and `recording-indicator-style-picker.swift` for `RecordingIndicatorStylePicker` to their design-system tier files.
 - Note the catalog anchor line updates in 17 feature catalog files caused by the float surface edits to `muesli-controller.swift`, `meeting-notification-controller.swift`, `meeting-capture-mode-control.swift`, `meeting-now-overlay-view.swift`, `recording-indicator-style-picker.swift` and `quill-assistant-view.swift`.
 <!-- /ANCHOR:integrator -->
