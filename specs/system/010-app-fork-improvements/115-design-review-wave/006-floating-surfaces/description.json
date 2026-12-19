@@ -1,0 +1,28 @@
+{
+  "specFolder": "system/010-app-fork-improvements/115-design-review-wave/006-floating-surfaces",
+  "description": "Floating surfaces from audit-floating: call-end, undo and signal-lost notices, the Meeting now overlay with named capture modes, the live instruction review and preview, the recording indicator style picker, the Quill answer panel and the Vidshot feedback pill, from six approved boards and 30 findings with seven shared design-system components, docs, renders, build, two gates and done-check",
+  "keywords": [
+    "floating surfaces",
+    "call notice",
+    "call-end countdown",
+    "signal lost notice",
+    "meeting now overlay",
+    "capture mode switch",
+    "notch instruction",
+    "recording indicator style picker",
+    "quill answer panel",
+    "vidshot pill",
+    "design system"
+  ],
+  "lastUpdated": "2026-12-19T08:30:00.000Z",
+  "specId": "006",
+  "folderSlug": "floating-surfaces",
+  "parentChain": [
+    "system",
+    "010-app-fork-improvements",
+    "115-design-review-wave"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}
