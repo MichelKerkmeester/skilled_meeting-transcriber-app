@@ -27,13 +27,13 @@ struct RecordingControlLabel: View {
     let systemImage: String
 
     var body: some View {
-        HStack(spacing: rem(6)) {
+        HStack(spacing: MuesliTheme.spacing6) {
             MuesliStoredIcon(symbol: systemImage, size: MuesliTheme.glyphSmall)
             Text(title)
-                .font(MuesliTheme.font(size: 12, weight: .semibold))
+                .font(MuesliTheme.captionSemibold())
         }
         .fixedSize()
         .padding(.horizontal, MuesliTheme.spacing12)
-        .padding(.vertical, rem(6))
+        .padding(.vertical, MuesliTheme.spacing6)
     }
 }
