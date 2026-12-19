@@ -1,6 +1,6 @@
 ---
 title: "MUE-087 -- Recording player"
-description: "This scenario checks Recording player for MUE-087: the saved audio of a completed meeting plays in the media bar and a drag on its waveform moves the position."
+description: "This scenario checks Recording player for MUE-087: the saved audio of a completed meeting plays in the inset player card above the Notes and Transcript tabs and a drag on its waveform moves the position."
 version: 1.0.0.0
 ---
 
@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks the audio player that sits above the notes of a completed meeting. It plays the fixture recording, pauses it and seeks by dragging on the waveform. It matters because the saved audio is the only way back to a passage that the transcript got wrong.
+This scenario checks the inset player card that sits above the tabs of a completed meeting, with its controls, waveform, time readout, speed control and space key cap. It plays the fixture recording, pauses it and seeks by dragging on the waveform. It matters because the saved audio is the only way back to a passage that the transcript got wrong.
 
 ---
 

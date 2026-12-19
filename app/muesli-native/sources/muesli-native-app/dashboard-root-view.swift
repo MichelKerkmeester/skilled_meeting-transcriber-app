@@ -609,7 +609,7 @@ struct DashboardRootView: View {
                     .frame(maxWidth: floats ? panelWidth : .infinity)
                     .fixedSize(horizontal: false, vertical: floats)
                     .padding(.trailing, floats ? rem(8) : 0)
-                    .padding(.bottom, floats ? rem(6) : 0)
+                    .padding(.bottom, floats ? rem(6) + (showsMeetingDocument ? rem(MuesliActionBar.height) : 0) : 0)
                     // Trailing inside the part of the column the window shows, so the panel's
                     // trailing edge and Send stay on screen even when the column runs wider.
                     .frame(maxWidth: floats ? (visibleColumn ?? .infinity) : .infinity, alignment: .trailing)

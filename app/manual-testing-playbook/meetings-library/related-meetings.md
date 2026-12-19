@@ -1,6 +1,6 @@
 ---
 title: "MUE-091 -- Related meetings"
-description: "This scenario checks Related meetings for MUE-091: the notes of a meeting end with the other meetings that share a person and a click opens one of them."
+description: "This scenario checks Related meetings for MUE-091: the context rail lists up to two other meetings in the meeting folder, or meetings that share a person when the meeting is unfiled, and a click opens one of them."
 version: 1.0.0.0
 ---
 
@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks the shared people section under the notes of a meeting. It needs two fixture recordings that both list `Captain Teasel` and it opens the other one from the list. It matters because the people of a meeting are what link it to the rest of the library.
+This scenario checks the In folder section of the context rail beside the notes of a meeting, with its shared people fallback. It needs two fixture recordings that both list `Captain Teasel` and it opens the other one from the list. It matters because the people of a meeting are what link it to the rest of the library.
 
 ---
 

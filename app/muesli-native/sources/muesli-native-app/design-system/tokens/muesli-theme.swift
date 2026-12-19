@@ -218,6 +218,9 @@ enum MuesliTheme {
     /// material.
     static let backgroundRaisedHex = MuesliPalette.warmObsidianHex
     static let backgroundRaised = Color(hex: backgroundRaisedHex)
+    static var pageHeadingTextNSColor: NSColor { NSColor.muesliHex(textPrimaryHex) }
+    static var pageBodyTextNSColor: NSColor { NSColor.muesliHex(textSecondaryHex) }
+    static var pageTokenBackgroundNSColor: NSColor { NSColor.muesliHex(surfacePrimaryHex) }
     /// AppKit counterpart of `backgroundRaised`, for windows and panels drawn without SwiftUI.
     static let backgroundRaisedNSColor = NSColor.muesliHex(backgroundRaisedHex)
     static let backgroundHoverHex = MuesliPalette.warmHoverHex

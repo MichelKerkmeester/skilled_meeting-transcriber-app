@@ -12,15 +12,15 @@ version: 1.0.0.0
 
 # Skilled Transcriber screen captures
 
-Head: 6f58998a1c8381110079af303ea3294d8147c53b
-tree: that commit as committed, built in the test host, with nothing uncommitted beside these pictures
+Head: d7198b485286a459adb1d52f193eed1c9e6e07b1
+tree: the working tree at that commit, built in the test host with the fixture harness
 app: Skilled Transcriber 0.1.1.0 (the fork), drawn in the test host at 100 percent zoom, 1x pixels
 installed: not this tree: Skilled Transcriber is not installed yet, and /Applications/Muesli.app is the old upstream-named build
-taken: 2026-12-19, one full run at head 1b3886b6, all 252 pictures redrawn from the fixture home
+taken: 2026-12-19, oldest runs kept and the changed screen and component pictures redrawn at head 46feb5b6
 font: Inter, bundled with the app; Phosphor icons for glyphs
 window: skipped
 
-This set shows the tree named above, with the one Dark appearance styled from the Raycast Style Reference in `app/design-system/styles/`. That tree is not installed yet. It holds 186 screen states, each drawn with the window in the dark appearance, the only one Skilled Transcriber has. The [contact sheet](./contact-sheet.html) shows every published picture on one page, the screens and the components.
+This set shows the tree named above, with the one Dark appearance styled from the Raycast Style Reference in `app/design-system/styles/`. That tree is not installed yet. It holds 189 screen states, each drawn with the window in the dark appearance, the only one Skilled Transcriber has. The [contact sheet](./contact-sheet.html) shows every published picture on one page, the screens and the components.
 
 Every picture is drawn from code by the render suite `ScreenshotReferenceRenderTests`, in `app/muesli-native/tests/muesli-tests/screenshot-reference-render-tests.swift`. It hosts each view in a borderless window with the theme's appearance, over a temporary store and config seeded with invented meetings, people, dictations and dictionary words, and keeps the first render that repeats pixel for pixel. No window of the running app was captured, so no real meeting, person or setting appears. The suite refuses to run while the home folder is the real one, so a view that scans the home folder reads an empty temporary home instead. It is off in the normal gate and runs only with `MUESLI_SCREENSHOT_RENDER=1`.
 
@@ -78,8 +78,6 @@ A picture marked moving in the table never drew the same pixels twice in a row, 
 | 04b-meeting-action-panel | A finished meeting with the action panel open on every former header action | 1225x800 | - | [dark](./dark/04b-meeting-action-panel.png) |
 | 04c-meeting-chat-panel | A finished meeting with the floating Ask panel open over the action bar | 1225x800 | - | [dark](./dark/04c-meeting-chat-panel.png) |
 | 04d-meeting-narrow-no-column | A finished meeting in a narrow window: the meetings column steps aside for the document | 860x760 | - | [dark](./dark/04d-meeting-narrow-no-column.png) |
-| 04e-meeting-column-resized | A finished meeting with the meetings column dragged wider, its width remembered | 1225x800 | - | [dark](./dark/04e-meeting-column-resized.png) |
-| 04f-meeting-column-failed | The meetings column with a live, a processing and a failed meeting: a coral dot, an amber dot and an open coral ring | 1225x800 | - | [dark](./dark/04f-meeting-column-failed.png) |
 | 04g-meeting-narrow-search | A meeting in a narrow window with its action panel filtered by "search": Search meetings opens the app's search where the column has no room | 860x760 | - | [dark](./dark/04g-meeting-narrow-search.png) |
 | 04h-meeting-action-panel-view | A meeting's action panel filtered by "meeting": the View rows that show, hide and search the meetings column and step through meetings | 1225x800 | - | [dark](./dark/04h-meeting-action-panel-view.png) |
 | 04i-meeting-notes-reading-markdown | Notes with every markdown block in the reading type, as quick notes and imported manual notes draw them off the page edge | 640x2278 | - | [dark](./dark/04i-meeting-notes-reading-markdown.png) |
@@ -221,6 +219,11 @@ A picture marked moving in the table never drew the same pixels twice in a row, 
 
 | 01s-sidebar-compact-rail-600 | Meetings list at a 600 point compact width: the sidebar starts as the 68 point icon rail and the detail keeps its room beside it | 600x760 | - | [dark](./dark/01s-sidebar-compact-rail-600.png) |
 | 01t-sidebar-compact-overlay-600 | Meetings list at a 600 point compact width with the sidebar opened as the overlay: the full 196 point sidebar on a raised surface with a shadow, a scrim over the detail and the detail width unchanged | 600x760 | - | [dark](./dark/01t-sidebar-compact-overlay-600.png) |
+| 04m-meeting-notes-1440 | Approved Notes board at 1440 by 900: path bar, 104 point header with the open person card, inset player card, Notes and Transcript tabs, reading notes with decisions and action items, context rail and action bar | 1440x900 | - | [dark](./dark/04m-meeting-notes-1440.png) |
+| 04n-meeting-narrow-740 | Approved Narrow board at 740 by 900: 68 point icon rail, 24 point header padding, 624 point player card, one Notes pane, hidden context rail and action bar | 740x900 | - | [dark](./dark/04n-meeting-narrow-740.png) |
+| 05m-meeting-transcript-1440 | Approved Transcript board at 1440 by 900: the find bar with the exporter query and 2 of 4 count, speaker gutter turns with the active 08:24 row and shared search highlight, context rail and action bar | 1440x900 | - | [dark](./dark/05m-meeting-transcript-1440.png) |
+| 07m-meeting-recording-1440 | Approved Recording board at 1440 by 900: path bar layout chooser, 104 point header, 68 point recording bar with 21:09, two panes My notes and Live transcript with Live and Following live, and Live notes action bar | 1440x900 | - | [dark](./dark/07m-meeting-recording-1440.png) |
+| 10m-meeting-processing-1440 | Approved Processing board at 1440 by 900: 960 point Processing on this Mac progress banner with Recording saved, Transcription 04:12 of 32:00 transcribed and Summary Waiting for transcript rows, 760 point editable My notes and My notes action bar | 1440x900 | - | [dark](./dark/10m-meeting-processing-1440.png) |
 ## Not captured
 
 | Surface | Reason |

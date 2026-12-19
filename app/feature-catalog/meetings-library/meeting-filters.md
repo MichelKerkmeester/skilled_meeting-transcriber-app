@@ -39,7 +39,7 @@ The search field, "Search meetings…", narrows the rows through `titleQuery`, m
 |---|---|---|
 | `muesli-native/sources/muesli-native-app/meetings-view.swift` | Handler | line 9: MeetingBrowserFilter declares the date choices and their labels |
 | `muesli-native/sources/muesli-native-app/sync-origin-display.swift` | Handler | `RecordOriginFilter.label` names each source in the scope menu |
-| `muesli-native/sources/muesli-native-app/meetings-view.swift` | Handler | line 994: screenActions holds the date range in the action panel, while viewActions offers the sort order in the View section |
+| `muesli-native/sources/muesli-native-app/meetings-view.swift` | Handler | line 848: screenActions holds the date range in the action panel, while viewActions offers the sort order in the View section |
 | `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | `filterMeetings` stores the origin and refreshes the meeting rows |
 | `muesli-native/sources/muesli-native-app/app-state.swift` | Shared | `meetingOriginFilter` holds the selected source |
 

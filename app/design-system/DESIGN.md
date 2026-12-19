@@ -162,3 +162,15 @@ Review checks before a lane closes:
 - No unexported theme role or unexplained literal exception, and no ratchet pass by moving numbers into unscanned helpers.
 - The regenerated token export and generated docs match their sources.
 - A Mistral review of component architecture, code style following `sk-code`, and code comments is recorded with its findings closed.
+
+---
+
+## 8. Meeting page
+
+The approved Meeting page is one page for reading, listening, recording and processing. Its shared sizes live in `MeetingPageMetrics` in `design-system/tokens/muesli-meeting-page-metrics.swift`: 104 point header, 720 point reading width, 760 point content column, 624 point narrow column, 344 point context rail, 68 point recording bar, 960 point processing banner, 760 point processing notes, 760 point narrow breakpoint, 118 point transcript speaker column and 58 point player card. The same metrics hold the notes reading scale and vertical rhythm, from the heading sizes and the heading, list and box gaps to the paragraph and blank-line metrics the reading surface and `MarkdownRichTextEditor` read. The Time link atom, `MuesliTimeLink`, is the one source-time control. The page composes `MuesliPathBar`, `MuesliAvatarStack` with `MuesliPersonCard`, `MuesliCard` with `MuesliPlayerControls`, `MuesliUnderlineTabs`, `MuesliContextRail`, `MuesliTranscriptTurn`, `MuesliDecisionRow`, `MuesliActionItemRow`, `MuesliTimeLink`, `MuesliRecordingBar`, `MuesliPaneHeader`, `MuesliSegmentedControl`, `MuesliNotice` and `MuesliActionBar`.
+
+Search highlight consumption on the meeting page uses only `MuesliSearchHighlightLogic` and the shared `searchHighlight` role for transcript find and the notes search target. The playing transcript row uses `backgroundRaised`, a citation keeps its own surface and a selection plate stays the list selection role. None of those states imitates a search match.
+
+The Context rail derives its People talk time from stored speaker durations, its Chapters from notes source-time markers and its related meetings from folder siblings or shared people, all read-only. Its meter hides when no durations exist. The processing banner uses `ProgressStatusRow` so the transcription row shows a determinate bar and count only from reported processed audio seconds and otherwise stays indeterminate with no made-up fraction. Below 760 points the context rail hides, the sidebar becomes the 68 point rail and the page draws one pane.
+
+Use Design system tokens only. The meeting page adds no chart, no native menu, no light mode and no cloud flow.

@@ -11,6 +11,7 @@ private extension NSAttributedString.Key {
     static let muesliMarkdownStrong = NSAttributedString.Key("com.muesli.markdown.strong")
     static let muesliMarkdownEmphasis = NSAttributedString.Key("com.muesli.markdown.emphasis")
     static let muesliMarkdownCode = NSAttributedString.Key("com.muesli.markdown.code")
+    static let muesliMarkdownTimeToken = NSAttributedString.Key("com.muesli.markdown.time-token")
 }
 
 // MARK: - 3. MARKDOWN EDITOR COMMAND
@@ -60,12 +61,19 @@ struct MarkdownRichTextEditor: NSViewRepresentable {
     /// The room left and right of the text in unzoomed points, before the container's 5 point
     /// line fragment padding.
     var horizontalInset: CGFloat = Self.defaultHorizontalInset
+    /// The meeting page's reading type: section headings at 15 point semibold, body at 16 point
+    /// secondary ink and source-time tokens drawn as pills, while other editors keep their type.
+    var usesPageType = false
     // A stored property, read when the parent builds this value, so Observation rebuilds the
     // editor when the zoom changes. A read only inside updateNSView would not be tracked.
     var zoom: CGFloat = MuesliTheme.zoom.factor
 
     static let defaultHorizontalInset: CGFloat = 34
     static let verticalInset: CGFloat = 30
+
+    static func verticalInset(usesPageType: Bool) -> CGFloat {
+        usesPageType ? MeetingPageMetrics.notesTopInset : verticalInset
+    }
     /// AppKit's default line fragment padding, which the text container keeps.
     static let lineFragmentPadding: CGFloat = 5
 
@@ -76,7 +84,7 @@ struct MarkdownRichTextEditor: NSViewRepresentable {
 
     func makeCoordinator() -> Coordinator {
         Coordinator(text: $text, command: $command, onTextChange: onTextChange, scale: zoom,
-                    horizontalInset: horizontalInset)
+                    horizontalInset: horizontalInset, usesPageType: usesPageType)
     }
 
     func makeNSView(context: Context) -> NSScrollView {
@@ -100,7 +108,8 @@ struct MarkdownRichTextEditor: NSViewRepresentable {
         textView.allowsUndo = true
         textView.drawsBackground = false
         textView.insertionPointColor = NSColor.muesliHex(MuesliTheme.textPrimaryHex)
-        textView.textContainerInset = NSSize(width: horizontalInset * zoom, height: Self.verticalInset * zoom)
+        textView.textContainerInset = NSSize(width: horizontalInset * zoom,
+                                             height: Self.verticalInset(usesPageType: usesPageType) * zoom)
         textView.minSize = NSSize(width: 0, height: 0)
         textView.maxSize = NSSize(width: CGFloat.greatestFiniteMagnitude, height: CGFloat.greatestFiniteMagnitude)
         textView.isVerticallyResizable = true
@@ -126,7 +135,7 @@ struct MarkdownRichTextEditor: NSViewRepresentable {
         context.coordinator.horizontalInset = horizontalInset
         context.coordinator.applyZoom(zoom, to: textView)
         let inset = NSSize(width: horizontalInset * context.coordinator.scale,
-                           height: Self.verticalInset * context.coordinator.scale)
+                           height: Self.verticalInset(usesPageType: usesPageType) * context.coordinator.scale)
         if textView.textContainerInset != inset { textView.textContainerInset = inset }
         if context.coordinator.shouldApplyExternalMarkdown(text) {
             context.coordinator.apply(markdown: text, to: textView)
@@ -182,21 +191,39 @@ struct MarkdownRichTextEditor: NSViewRepresentable {
         private var bodyFont: NSFont { AppFonts.font(size: 16 * scale) }
         private var boldFont: NSFont { AppFonts.bold(16 * scale) }
         private var headingFont: NSFont { AppFonts.font(size: 26 * scale, weight: .semibold) }
-        private let bodyColor = NSColor.labelColor
+        private var pageHeadingFont: NSFont {
+            AppFonts.font(size: MeetingPageMetrics.sectionHeadingSize * scale, weight: .semibold)
+        }
+        private var pageTokenTitleFont: NSFont {
+            AppFonts.font(size: MeetingPageMetrics.actionTextSize * scale, weight: .semibold)
+        }
+        private var pageChecklistFont: NSFont {
+            AppFonts.font(size: MeetingPageMetrics.actionTextSize * scale)
+        }
+        private var defaultTextColor: NSColor { NSColor.labelColor }
+        private var bodyColor: NSColor {
+            usesPageType ? MuesliTheme.pageBodyTextNSColor : defaultTextColor
+        }
+        private var headingColor: NSColor {
+            usesPageType ? MuesliTheme.pageHeadingTextNSColor : defaultTextColor
+        }
         private let secondaryColor = NSColor.secondaryLabelColor
+        let usesPageType: Bool
 
         init(
             text: Binding<String>,
             command: Binding<MarkdownEditorCommand?>,
             onTextChange: ((String) -> Void)?,
             scale: CGFloat = 1,
-            horizontalInset: CGFloat = MarkdownRichTextEditor.defaultHorizontalInset
+            horizontalInset: CGFloat = MarkdownRichTextEditor.defaultHorizontalInset,
+            usesPageType: Bool = false
         ) {
             _text = text
             _command = command
             self.onTextChange = onTextChange
             self.scale = scale
             self.horizontalInset = horizontalInset
+            self.usesPageType = usesPageType
         }
 
         func textDidChange(_ notification: Notification) {
@@ -231,7 +258,7 @@ struct MarkdownRichTextEditor: NSViewRepresentable {
                 placeholderView.fontScale = newScale
             }
             textView.textContainerInset = NSSize(width: horizontalInset * newScale,
-                                                 height: MarkdownRichTextEditor.verticalInset * newScale)
+                                                 height: MarkdownRichTextEditor.verticalInset(usesPageType: usesPageType) * newScale)
 
             let selectedRanges = textView.selectedRanges
             let undoManager = textView.undoManager
@@ -404,7 +431,35 @@ struct MarkdownRichTextEditor: NSViewRepresentable {
             [
                 .font: bodyFont,
                 .foregroundColor: bodyColor,
-                .paragraphStyle: paragraphStyle(spacing: 8, lineHeightMultiple: 1.08)
+                .paragraphStyle: paragraphStyle(spacing: MeetingPageMetrics.readingParagraphSpacing, lineHeightMultiple: 1.08)
+            ]
+        }
+
+        private func pageHeadingAttributes() -> [NSAttributedString.Key: Any] {
+            [
+                .font: pageHeadingFont,
+                .foregroundColor: headingColor,
+                .paragraphStyle: paragraphStyle(spacing: MeetingPageMetrics.readingParagraphSpacing, lineHeightMultiple: 1.08)
+            ]
+        }
+
+        private func pageChecklistAttributes() -> [NSAttributedString.Key: Any] {
+            [
+                .font: pageChecklistFont,
+                .foregroundColor: MuesliTheme.pageHeadingTextNSColor,
+                .paragraphStyle: paragraphStyle(spacing: MeetingPageMetrics.readingParagraphSpacing, lineHeightMultiple: 1.08)
+            ]
+        }
+
+        private func pageBlankLineAttributes() -> [NSAttributedString.Key: Any] {
+            let style = NSMutableParagraphStyle()
+            style.lineSpacing = 0
+            style.paragraphSpacing = MeetingPageMetrics.readingBlankLineParagraphSpacing * scale
+            style.lineHeightMultiple = 1
+            return [
+                .font: AppFonts.font(size: MeetingPageMetrics.readingBlankLineFontSize * scale),
+                .foregroundColor: bodyColor,
+                .paragraphStyle: style
             ]
         }
 
@@ -414,13 +469,36 @@ struct MarkdownRichTextEditor: NSViewRepresentable {
             for (index, rawLine) in lines.enumerated() {
                 result.append(renderedLine(from: rawLine))
                 if index < lines.count - 1 {
-                    result.append(NSAttributedString(string: "\n", attributes: bodyAttributes()))
+                    let attributes = usesPageType && rawLine.isEmpty ? pageBlankLineAttributes() : bodyAttributes()
+                    result.append(NSAttributedString(string: "\n", attributes: attributes))
                 }
             }
             return result
         }
 
         private func renderedLine(from markdown: String) -> NSAttributedString {
+            if usesPageType, let chapter = ContextRailModel.chapter(inLine: markdown) {
+                let result = NSMutableAttributedString()
+                let timeLabel = chapter.timeLabel
+                let token = " ▶ \(timeLabel) "
+                let tokenAttributes: [NSAttributedString.Key: Any] = [
+                    .font: AppFonts.font(size: MeetingPageMetrics.timeLinkFontSize * scale, weight: .medium),
+                    .foregroundColor: MuesliTheme.pageBodyTextNSColor,
+                    .backgroundColor: MuesliTheme.pageTokenBackgroundNSColor,
+                    .muesliMarkdownTimeToken: timeLabel,
+                    .paragraphStyle: paragraphStyle(spacing: MeetingPageMetrics.readingParagraphSpacing, lineHeightMultiple: 1.08)
+                ]
+                result.append(NSAttributedString(string: token, attributes: tokenAttributes))
+                let titleAttributes: [NSAttributedString.Key: Any] = [
+                    .font: pageTokenTitleFont,
+                    .foregroundColor: headingColor,
+                    // The pill title draws semibold by style, not as an inline strong span.
+                    .muesliMarkdownStrong: false,
+                    .paragraphStyle: paragraphStyle(spacing: MeetingPageMetrics.readingParagraphSpacing, lineHeightMultiple: 1.08)
+                ]
+                result.append(NSAttributedString(string: chapter.title, attributes: titleAttributes))
+                return result
+            }
             let parsed = parseLine(markdown)
             // Keep an empty typed heading marker until the user enters its
             // first character. An empty attributed string cannot carry the
@@ -497,6 +575,7 @@ struct MarkdownRichTextEditor: NSViewRepresentable {
                 .components(separatedBy: .newlines)
                 .contains { line in
                     line.hasPrefix("# ")
+                        || line.hasPrefix("## ")
                         || line.hasPrefix("- ")
                         || line.hasPrefix("- [ ] ")
                         || line.hasPrefix("- [x] ")
@@ -508,21 +587,24 @@ struct MarkdownRichTextEditor: NSViewRepresentable {
         }
 
         private func parseLine(_ line: String) -> (displayText: String, attributes: [NSAttributedString.Key: Any]) {
+            if usesPageType, line.hasPrefix("## ") {
+                return (String(line.dropFirst(3)), pageHeadingAttributes())
+            }
             if line.hasPrefix("# ") {
                 return (
                     String(line.dropFirst(2)),
                     [
                         .font: headingFont,
-                        .foregroundColor: bodyColor,
+                        .foregroundColor: headingColor,
                         .paragraphStyle: paragraphStyle(spacing: 14, lineHeightMultiple: 1.02)
                     ]
                 )
             }
             if line.hasPrefix("- [ ] ") {
-                return ("☐ " + line.dropFirst(6), bodyAttributes())
+                return ("☐ " + line.dropFirst(6), usesPageType ? pageChecklistAttributes() : bodyAttributes())
             }
             if line.hasPrefix("- [x] ") || line.hasPrefix("- [X] ") {
-                return ("☑ " + line.dropFirst(6), bodyAttributes())
+                return ("☑ " + line.dropFirst(6), usesPageType ? pageChecklistAttributes() : bodyAttributes())
             }
             if line.hasPrefix("- ") {
                 return ("• " + line.dropFirst(2), bodyAttributes())
@@ -589,10 +671,12 @@ struct MarkdownRichTextEditor: NSViewRepresentable {
             for range in ranges {
                 if removeHeading {
                     storage.addAttributes(bodyAttributes(), range: range)
+                } else if usesPageType {
+                    storage.addAttributes(pageHeadingAttributes(), range: range)
                 } else {
                     storage.addAttributes([
                         .font: headingFont,
-                        .foregroundColor: bodyColor,
+                        .foregroundColor: headingColor,
                         .paragraphStyle: paragraphStyle(spacing: 14, lineHeightMultiple: 1.02)
                     ], range: range)
                 }
@@ -716,6 +800,15 @@ struct MarkdownRichTextEditor: NSViewRepresentable {
 
         private func markdownLine(from storage: NSTextStorage, range: NSRange) -> String {
             let raw = (storage.string as NSString).substring(with: range)
+            if usesPageType, range.length > 0,
+               let token = storage.attribute(.muesliMarkdownTimeToken, at: range.location,
+                                             effectiveRange: nil) as? String {
+                let renderedPrefix = " ▶ \(token) "
+                let dropCount = raw.hasPrefix(renderedPrefix) ? (renderedPrefix as NSString).length : 0
+                let titleRange = NSRange(location: range.location + dropCount,
+                                         length: max(0, range.length - dropCount))
+                return "\(token) " + markdownInline(from: storage, contentRange: titleRange)
+            }
             let prefix: String
             let content: String
             if raw.hasPrefix("☐ ") {
@@ -727,8 +820,8 @@ struct MarkdownRichTextEditor: NSViewRepresentable {
             } else if raw.hasPrefix("• ") {
                 prefix = "- "
                 content = String(raw.dropFirst(2))
-            } else if lineIsHeading(storage: storage, range: range) {
-                prefix = "# "
+            } else if let headingPrefix = headingPrefix(storage: storage, range: range) {
+                prefix = headingPrefix
                 content = raw
             } else {
                 prefix = ""
@@ -741,12 +834,12 @@ struct MarkdownRichTextEditor: NSViewRepresentable {
         private func markdownInline(from storage: NSTextStorage, contentRange: NSRange) -> String {
             guard contentRange.length > 0 else { return "" }
             var output = ""
-            let isHeading = lineIsHeading(storage: storage, range: contentRange)
+            let isHeading = headingPrefix(storage: storage, range: contentRange) != nil
             storage.enumerateAttributes(in: contentRange) { attrs, range, _ in
                 let substring = (storage.string as NSString).substring(with: range)
                 let font = attrs[.font] as? NSFont ?? bodyFont
-                let isStrong = attrs[.muesliMarkdownStrong] as? Bool == true
-                    || (!isHeading && isBold(font))
+                let explicitStrong = attrs[.muesliMarkdownStrong] as? Bool
+                let isStrong = explicitStrong ?? (!isHeading && isBold(font))
                 let isEmphasized = attrs[.muesliMarkdownEmphasis] as? Bool == true
                 let isCode = attrs[.muesliMarkdownCode] as? Bool == true
 
@@ -771,10 +864,17 @@ struct MarkdownRichTextEditor: NSViewRepresentable {
             return output
         }
 
-        private func lineIsHeading(storage: NSTextStorage, range: NSRange) -> Bool {
-            guard range.length > 0 else { return false }
+        private func headingPrefix(storage: NSTextStorage, range: NSRange) -> String? {
+            guard range.length > 0 else { return nil }
             let font = storage.attribute(.font, at: range.location, effectiveRange: nil) as? NSFont
-            return abs((font?.pointSize ?? 0) - headingFont.pointSize) < 0.1
+            let size = font?.pointSize ?? 0
+            if abs(size - headingFont.pointSize) < 0.1 { return "# " }
+            if usesPageType, abs(size - pageHeadingFont.pointSize) < 0.1 { return "## " }
+            return nil
+        }
+
+        private func lineIsHeading(storage: NSTextStorage, range: NSRange) -> Bool {
+            headingPrefix(storage: storage, range: range) != nil
         }
 
         private func selectionIsBold(in storage: NSTextStorage, range: NSRange) -> Bool {

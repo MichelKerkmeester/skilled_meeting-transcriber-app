@@ -1,6 +1,6 @@
 ---
 title: "MUE-276 -- Folder browser"
-description: "This scenario checks Folder browser for MUE-276: the merged meetings browser with column 1, the width-driven default view, the one-row path header, date-grouped rows, the avatar stack and person card, back and forward, the view keys, the icon-size slider and per-place memory."
+description: "This scenario checks Folder browser for MUE-276: the merged meetings browser with column 1, the width-driven default view, the one-row path header, date-grouped rows, the avatar stack and person card, back and forward returning to the same folder and selection, the retired meeting column, the view keys, the icon-size slider and per-place memory."
 version: 1.0.0.0
 ---
 
@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks the merged meetings browser. Column 1 always lists All meetings, Unfiled and the top-level folders. All meetings shows every meeting in day groups with a folder chip, and a folder shows its subfolders and then its meetings in week and month groups. Columns is the default on a wide window and List on a narrow one. One header row holds back and forward, the full path, the meta figure and the view switch. Meeting rows show their people as initials avatars, and a hover opens a person card. It also checks the view keys Control-Command-1, 2 and 3, the sort keys, the icon-size slider and the per-place memory with Use as defaults. A wrong default view, a native menu, a second path bar or a person card that runs the wrong person's actions misleads every later step.
+This scenario checks the merged meetings browser. Column 1 always lists All meetings, Unfiled and the top-level folders. All meetings shows every meeting in day groups with a folder chip, and a folder shows its subfolders and then its meetings in week and month groups. Columns is the default on a wide window and List on a narrow one. One header row holds back and forward, the full path, the meta figure and the view switch. Meeting rows show their people as initials avatars, and a hover opens a person card. It also checks that opening a meeting no longer shows a date meetings column and that Escape returns to the same folder and selection, the view keys Control-Command-1, 2 and 3, the sort keys, the icon-size slider and the per-place memory with Use as defaults. A wrong default view, a native menu, a second path bar or a person card that runs the wrong person's actions misleads every later step.
 
 ---
 

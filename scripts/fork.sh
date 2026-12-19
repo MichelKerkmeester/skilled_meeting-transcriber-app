@@ -316,7 +316,7 @@ readonly TEST_FILTERS=(
   MuesliActionPanelStateTests
   MeetingsListGapTests
   MeetingsPreviewCopyTests
-  MeetingsColumnWidthTests
+  MeetingPageTests
   MeetingsFiguresLineTests
   MeetingsActivityScopeTests
   MeetingsActivityActionTests

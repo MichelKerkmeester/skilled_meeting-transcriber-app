@@ -41,6 +41,9 @@ struct MuesliActionBar: View {
     /// The row already offers playback and Actions includes Ask, so these shortcuts can give
     /// way before the bar forces the last table column offscreen.
     var allowsCompactActions = false
+    /// A caller that needs a different bar height, such as the 37 point meeting page foot,
+    /// passes the zoomed height here. Other screens keep the shared 38 point bar.
+    var barHeight: CGFloat? = nil
 
     var body: some View {
         if allowsCompactActions {
@@ -95,7 +98,7 @@ struct MuesliActionBar: View {
         }
         .padding(.leading, rem(12))
         .padding(.trailing, rem(6))
-        .frame(height: rem(Self.height))
+        .frame(height: barHeight ?? rem(Self.height))
         .frame(maxWidth: .infinity)
         .background(MuesliTheme.backgroundRaised)
         .overlay(alignment: .top) {

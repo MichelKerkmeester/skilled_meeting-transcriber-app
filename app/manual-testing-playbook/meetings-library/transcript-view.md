@@ -1,6 +1,6 @@
 ---
 title: "MUE-084 -- Meeting transcript view"
-description: "This scenario checks Meeting transcript view for MUE-084: a finished meeting opens on its transcript as one bubble per turn with a speaker chip, keeps a line added to the end, and a meeting being processed shows both tabs."
+description: "This scenario checks Meeting transcript view for MUE-084: a finished meeting opens on its transcript as speaker gutter turns with time links, a find bar using the shared search highlight, a context rail and following playback, keeps a line added to the end, and a meeting being processed shows both tabs."
 version: 1.0.0.0
 ---
 
@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks the transcript side of a finished meeting: one bubble per turn, the speaker chip above a speaker's run and an edit that survives a reopen. It ends with a meeting that is still being processed, which shows the same tabs. The fixture meeting was never summarized, so the page opens on the transcript and the added line sits at the end of the text.
+This scenario checks the transcript side of a finished meeting: speaker gutter turns with a fixed time gutter and speaker column, the find bar with the shared search highlight and the speaker filter, following playback, the context rail and an edit that survives a reopen. It ends with a meeting that is still being processed, which shows the same tabs. The fixture meeting was never summarized, so the page opens on the transcript and the added line sits at the end of the text.
 
 ---
 

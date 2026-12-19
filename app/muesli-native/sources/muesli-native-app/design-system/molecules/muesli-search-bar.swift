@@ -61,6 +61,14 @@ enum MuesliMatchCount {
         guard let count, count > 0 else { return nil }
         return .text(label(count))
     }
+
+    /// The position counter of a stepped search, such as a transcript find bar: `2 of 4` for the
+    /// second of four matches and `No matches` when the query matches nothing.
+    static func findPosition(_ index: Int?, count: Int) -> String {
+        guard count > 0 else { return "No matches" }
+        let position = min(max((index ?? 0) + 1, 1), count)
+        return "\(position) of \(count)"
+    }
 }
 
 // MARK: - 3b. PRESET SEARCH
