@@ -33,7 +33,7 @@ _memory:
 <!-- ANCHOR:directive -->
 ## 1. DURABLE DIRECTIVE
 
-**Objective:** Land every open and planned packet of the Skilled Transcriber fork into the integration branch fully autonomously: the twelve audit lanes, packets 110 and 111, the Veil port phases, the design review wave (phase parent 115, eleven children planned and built from the operator's 2026-12-19 picks on all 38 mockup boards and the app-wide audit), two review and fix passes with no open P0 or P1 finding, and a final head that builds, gates, validates and is installed. No step waits for the operator.
+**Objective:** Land every open and planned packet of the Skilled Transcriber fork into the integration branch fully autonomously: the twelve audit lanes, packets 110 and 111, the Veil port phases, the design review wave (phase parent 115, twelve children planned and built from the operator's 2026-12-19 picks on all 60 mockup boards and the app-wide audit), the identity cleanup (packet 116), two review and fix passes with no open P0 or P1 finding, and a final head that builds, gates, validates and is installed. No step waits for the operator.
 
 ### Decisions
 
@@ -48,6 +48,10 @@ _memory:
 | D7 | From 2026-12-19 the operator directed DeepSeek V4.1 Flash max (1214) through cli-opencode and Mistral 5 Flash max through cli-mistral-vibe for the remaining work, the design wave included |
 | D8 | Maximal parallelism (operator, 2026-12-19): independent lanes run at once on DeepSeek V4.1 Flash max (1214) across both opencode-go accounts, while Mistral 5 Flash max runs one process at a time because the single Vibe pool cannot take two consumers. The design wave builds beside the Veil port instead of after it, and landings stay serial with conflicts resolved at landing |
 | D9 | Design system first (operator, 2026-12-19): every change uses and updates the design system (tokens, components.json, component pages, README, the HTML catalogue) and the app's own `app/design-system/DESIGN.md`, kept current. Components follow the atom, molecule and organism architecture with one shared component per pattern. Code follows sk-code style with inline comments that explain the durable why |
+| D10 | Identity cleanup (operator, 2026-12-19) is packet 116, built after the design wave and the Veil port land: app/fork is retired by relocating its live parts, all fork naming and the muesli prefix leave paths, assets, types, scripts and docs, and on-disk identifiers (bundle id, Keychain services, data folder, defaults domain) are renamed with a tested first-launch migration. The input method source moves from app/cotypist-input-method into the native sources folder. The local code skill is renamed sk-code-skilled-transcriber. The ai-elements-swift package is removed: its call sites move to our own design system, and only what it lacks (markdown rendering, icons, shimmer) is rebuilt there on our tokens, keeping its Apache-2.0 and Phosphor MIT notices. Upstream licence and attribution text keeps the Muesli name |
+| D11 | Every design-system component is one folder with its page, links to its real Swift code and its gallery render (operator, 2026-12-19) |
+| D12 | Identity values (operator, 2026-12-19): the reverse-DNS prefix is com.skilled.transcriber for the app, its channels and its helper, and signing stays on team PYJLSWYJ2N, which becomes the build default. Existing data is copied non-destructively from the current production profile. Remote contracts (model hosts, catalog URLs, signed manifests, any iCloud container) keep their names under a reviewed compatibility map |
+| D13 | Notes editing and visible actions (operator, 2026-12-19): child 012 makes meeting notes an always-editable Notion-style block editor over Markdown with a persistent toolbar, drag handles, block menu, slash inserter and selection bubble, and every child keeps common actions visible and clickable with Command-K as the power path |
 <!-- /ANCHOR:directive -->
 
 ---
@@ -58,6 +62,7 @@ _memory:
 - [ ] Every lane and planned packet is landed with its records closed and a strict validator pass
 - [ ] All eleven design wave children of 115 and the parent are landed, closed, validated and gated, each matching its approved mockup
 - [ ] The design system and the app's DESIGN.md are current with every landed change, with zero raw literals, a clean convention check and a passing architecture and code style review per design child
+- [ ] Packet 116 is landed: no fork layer, no inherited muesli naming outside licence text, and existing user data migrated on first launch
 - [ ] Both review passes end with no open P0 or P1 finding
 - [ ] The final head builds, gates twice, validates recursively and is installed
 <!-- /ANCHOR:completion -->

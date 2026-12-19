@@ -15,6 +15,10 @@ LANDED_LOG="$HOME/muesli-recovery/land/landed.log"
 VALIDATE=.skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh
 BASE=2a15bfa9
 CLOSED_RE='^(done|closed|complete|superseded|implemented|researched|landed)'
+# The source checkers move out of the fork layer in the identity cleanup, so resolve them where they live.
+CHK=app/fork/conversion; [ -d "$CHK" ] || CHK=scripts/checks
+FEAT=app/fork/features.tsv; [ -f "$FEAT" ] || FEAT=$(ls app/maintenance/features.tsv 2>/dev/null)
+
 fail() { echo "FAIL $*"; exit 1; }
 
 # A packet id is "NNN" for a top-level packet or "NNN/MMM" for a child phase.
@@ -112,7 +116,7 @@ land() { local tag="$1"; shift; for n in "$@"; do landed "$n"; closed "$n"; done
 VEIL="097 098 099 100 101 102 103 104 105 106"
 
 # The design review wave (2026-12-19) is phase parent 115 with one child per reviewed surface group.
-DESIGN="001 002 003 004 005 006 007 008 009 010 011"
+DESIGN="001 002 003 004 005 006 007 008 009 010 011 012"
 
 # Review summaries carry one REVIEWED-HEAD line, one COUNTS line and one FINDING line per P0 and P1.
 review_ok() {
@@ -254,7 +258,12 @@ case "${1:-}" in
     [ -s "$LANES/design-summary.md" ] || fail "design lane summary missing"
     for n in $DESIGN; do grep -qE "^## PHASE 115/$n-" "$LANES/design-summary.md" || fail "design summary does not report child $n"
       # Each child carries a Mistral review that read its component architecture and code style.
-      grep -qE "^REVIEW 115/$n sk-code=pass architecture=pass design-system=pass$" "$LANES/design-summary.md" || fail "child $n lacks a passing architecture and code style review line"
+      line=$(grep -E "^REVIEW 115/$n sk-code=pass architecture=pass design-system=pass head=[0-9a-f]{40}$" "$LANES/design-summary.md" | tail -1)
+      [ -n "$line" ] || fail "child $n lacks a passing architecture and code style review line bound to a head"
+      # The reviewed head must exist in the design lane and change production code for this child.
+      sha=${line##*head=}; D="$LANES/design/src"
+      git -C "$D" cat-file -e "$sha^{commit}" 2>/dev/null || fail "child $n review head $sha is not in the design lane"
+      git -C "$D" log --format=%H --grep="^Spec: system/010-app-fork-improvements/115-design-review-wave/$n-" "$sha" -- app/muesli-native/sources | grep -q . || fail "child $n has no production code commit at its reviewed head"
     done ;;
   land-115)
     for n in $DESIGN; do landed "115/$n"; closed "115/$n"; done; landed 115; closed 115
@@ -265,6 +274,11 @@ case "${1:-}" in
     for f in README.md components.json muesli-design-system.html DESIGN.md; do
       [ -n "$(git log --format=%H --grep='^Spec: system/010-app-fork-improvements/115-' -- "app/design-system/$f")" ] || fail "design wave never updated app/design-system/$f"
     done
+    [ -z "$(git status --porcelain --untracked-files=no)" ] || fail "integration tree has uncommitted changes"
+    # Count raw literals straight from the sources with the test's own rules, independent of the baseline.
+    scan=$(python3 -I -B "$(dirname "$0")/raw-literal-scan.py" . 2>&1 | tail -1)
+    [ "$scan" = "raw=0" ] || fail "independent raw-literal scan: $scan"
+    [ -s app/muesli-native/tests/muesli-tests/design-system-baseline.tsv ] || fail "design-system baseline missing"
     raw=$(awk -F'\t' '$1~/^(font|radius|padding|spacing|color)$/ {s+=$3} END{print s+0}' app/muesli-native/tests/muesli-tests/design-system-baseline.tsv)
     [ "$raw" = 0 ] || fail "design-system baseline still holds $raw raw literals"
     # The baseline is hand-maintained, so the zero only counts with the convention suite, which scans
@@ -272,9 +286,51 @@ case "${1:-}" in
     for suite in "Design system conventions" "Design system catalog" "Design system manifest"; do
       grep -q "Suite \"$suite\" passed" "$LOGS/gate-afterdesign.log" || fail "afterdesign gate did not pass the $suite suite"
     done
-    conv=$(python3 -I -B app/fork/conversion/convention_check.py app 2>&1 | tail -1)
+    conv=$(python3 -I -B "$CHK"/convention_check.py app 2>&1 | tail -1)
     [ "$conv" = "violations=0" ] || fail "convention check: $conv"
+    # Each component is one folder: its page, a resolving link to its Swift code and to its gallery render.
+    for d in app/design-system/components/*/; do
+      [ -s "$d/README.md" ] || fail "component folder $d has no README.md"
+      sw=0; im=0
+      for l in "$d"*; do [ -L "$l" ] || continue; [ -e "$l" ] || fail "broken link $l"
+        case "$l" in *.swift) sw=1 ;; *.png) im=1 ;; esac; done
+      [ $sw = 1 ] && [ $im = 1 ] || fail "component folder $d lacks a code or screenshot link"
+      grep -q '\.png' "$d/README.md" || fail "component page $d does not embed its render"
+    done
     echo "OK land-115" ;;
+  plan-116)
+    D="$LANES/identity/src"; [ -d "$D/.git" ] || fail "identity lane clone missing"
+    ( cd "$D" && d=$(ls -d "$S"/116-* 2>/dev/null | head -1); [ -n "$d" ] && [ -s "$d/plan.md" ] && [ -s "$d/tasks.md" ] || { echo "FAIL 116 not planned"; exit 1; }
+      strict_ok "$d" || { echo "FAIL 116 strict validation"; exit 1; } ) || exit 1
+    echo "OK plan-116" ;;
+  build-116)
+    line=$(grep -E '^PHASE 116-[a-z0-9-]+ closed head=[0-9a-f]{40}$' "$LANES/identity-summary.md" 2>/dev/null | tail -1)
+    [ -n "$line" ] || fail "identity lane summary missing or not closed with a bound head"
+    sha=${line##*head=}; D="$LANES/identity/src"
+    git -C "$D" cat-file -e "$sha^{commit}" 2>/dev/null || fail "identity head $sha is not in the identity lane"
+    # The closing head must already have the fork layer, the old skill name and the package gone.
+    for gone in app/fork app/ai-elements-swift app/cotypist-input-method local-skills/local-skilled-transcriber; do
+      git -C "$D" cat-file -e "$sha:$gone" 2>/dev/null && fail "identity head still has $gone"
+    done
+    echo "OK build-116" ;;
+  land-116)
+    landed 116; closed 116; gated afteridentity 116
+    # The fork layer and the inherited name are gone from every tracked path outside the spec records,
+    # and the data migration suite passed in the same gate run.
+    [ ! -e app/fork ] || fail "app/fork still exists"
+    [ ! -e app/cotypist-input-method ] && ls app/*/sources/cotypist-input-method/CotypistController.m >/dev/null 2>&1 || fail "input method not moved into the native sources"
+    [ ! -e app/ai-elements-swift ] || fail "app/ai-elements-swift still exists"
+    grep -q '^name: sk-code-skilled-transcriber$' local-skills/sk-code-skilled-transcriber/SKILL.md || fail "local code skill not renamed"
+    ! git grep -q 'local-skilled-transcriber' -- ':!specs' ':!*/changelog/*' || fail "old local skill name still referenced"
+    ! git grep -q 'ai-elements-swift\|import AIElementsSwift' -- 'app/*.swift' 'app/*/Package.swift' || fail "code still depends on ai-elements-swift"
+    grep -q 'Vercel' THIRD-PARTY-NOTICES && grep -qi 'phosphor' THIRD-PARTY-NOTICES || fail "AI Elements or Phosphor notice dropped"
+    # Any path naming muesli or fork anywhere fails. Today every such path is old naming (licence files
+    # only carry the name through their folders), so there are no exceptions. A needed exception is a
+    # change to this reviewed contract, never a list the identity lane writes for itself.
+    left=$(git ls-files | grep -v '^specs/' | grep -i -E 'muesli|fork' | head -3)
+    [ -z "$left" ] || fail "tracked paths still carry the old names: $left"
+    grep -q 'Suite "Identity migration" passed' "$LOGS/gate-afteridentity.log" || fail "afteridentity gate did not pass the Identity migration suite"
+    echo "OK land-116" ;;
   review-1) out=$(review_ok "$HOME/muesli-recovery/builds/dr1-summary.md") || { echo "$out"; exit 1; }; echo "OK review-1" ;;
   review-2)
     rh=$(review_ok "$LOOP/scratch/review-2-summary.md") || { echo "$rh"; exit 1; }
@@ -289,18 +345,20 @@ case "${1:-}" in
     closed 022
     full=$(git rev-parse HEAD); h=$(git rev-parse --short HEAD)
     # Re-run the cheap checks from the committed tree.
-    conv=$(python3 -I -B app/fork/conversion/convention_check.py app 2>&1 | tail -1)
+    conv=$(python3 -I -B "$CHK"/convention_check.py app 2>&1 | tail -1)
     [ "$conv" = "violations=0" ] || fail "convention check: $conv"
-    cat_out=$(python3 -I -B app/fork/conversion/check_catalog_anchors.py --catalog app/feature-catalog --root app --features app/fork/features.tsv 2>&1 | tail -1)
+    cat_out=$(python3 -I -B "$CHK"/check_catalog_anchors.py --catalog app/feature-catalog --root app --features "$FEAT" 2>&1 | tail -1)
     echo "$cat_out" | grep -qE 'violations=0$' || fail "catalog anchors: $cat_out"
-    play=$(python3 -I -B app/fork/conversion/check_playbook_scenarios.py --playbook app/manual-testing-playbook --catalog app/feature-catalog 2>&1 | tail -1)
+    play=$(python3 -I -B "$CHK"/check_playbook_scenarios.py --playbook app/manual-testing-playbook --catalog app/feature-catalog 2>&1 | tail -1)
     echo "$play" | grep -qE 'violations=0$' || fail "playbook scenarios: $play"
-    readme=$(python3 -I -B app/fork/conversion/check_readme_images.py --root . 2>&1 | tail -1)
+    readme=$(python3 -I -B "$CHK"/check_readme_images.py --root . 2>&1 | tail -1)
     [ "$readme" = "RESULT: PASS" ] || fail "README images: $readme"
     lic=$(bash scripts/check_licenses.sh 2>&1)
     echo "$lic" | grep -qx 'missing=0' && echo "$lic" | grep -qx 'notices=complete' || fail "check_licenses: $(echo "$lic" | tail -2 | tr '\n' ' ')"
     mit=$(git grep -l 'SPDX-License-Identifier: MIT' HEAD -- ':!specs' | sed 's/^HEAD://' | sort | tr '\n' ' ')
-    [ "$mit" = "app/fork/conversion/test_convention_check.py app/muesli-native/sources/muesli-llm/llm.swift app/muesli-native/sources/muesli-native-app/whisper-preview-segment-seeker.swift " ] || fail "first-party files still carry MIT headers: $mit"
+    # Compare by file name so the allowlist survives the identity cleanup's folder renames.
+    mitn=$(for f in $mit; do basename "$f"; done | grep -v '^test_convention_check.py$' | sort | tr '\n' ' ')
+    [ "$mitn" = "llm.swift whisper-preview-segment-seeker.swift " ] || fail "first-party files still carry MIT headers: $mit"
     T="$HOME/muesli-recovery/private-terms/terms.txt"; [ -s "$T" ] || fail "private term list missing"
     strong=$(mktemp); grep -v -E '^(Data|Alex|George|Side|Follow up|Quest|Mich[e]l)$' "$T" > "$strong"
     hits=$(git grep -I -F -w -l -f "$strong" HEAD 2>/dev/null | wc -l | tr -d ' '); rm -f "$strong"
@@ -322,6 +380,26 @@ case "${1:-}" in
     head -1 "$f" | grep -qx "head=$full" || fail "final-head log is not bound to $full"
     for k in 'done-checks only-manual-fails' 'renders check_set RESULT: PASS'; do
       grep -qF "$k" "$f" || fail "final-head log lacks: $k"
+    done
+    # The markers alone are the sweep's own claim, so check its content and re-run what can run here.
+    # Every FAIL line the done-check sweep recorded must be an operator-only manual check, and the
+    # log must carry one result line per packet that ships a done-check.
+    auto=$(grep -E '^FAIL ' "$f" | grep -vc 'operator:' || true)
+    [ "$auto" = 0 ] || fail "final-head log holds $auto automated done-check failures"
+    # Re-run every done-check here rather than trusting the sweep's lines. The sweep's job is to put
+    # each packet's local evidence (scratch logs, manual ticks) in place, and every FAIL that remains
+    # must be an operator-only manual check.
+    for dc in "$S"/[0-9][0-9][0-9]-*/scripts/done-check.sh "$S"/[0-9][0-9][0-9]-*/[0-9][0-9][0-9]-*/scripts/done-check.sh; do
+      [ -f "$dc" ] || continue; pk=$(basename "$(dirname "$(dirname "$dc")")")
+      out=$(bash "$dc" 2>&1); rc=$?
+      [ $rc = 0 ] && continue
+      echo "$out" | grep -q '^RESULT: FAIL' || fail "done-check for $pk did not finish (rc=$rc)"
+      left=$(echo "$out" | grep -E '^FAIL ' | grep -vc 'operator:' || true)
+      [ "$left" = 0 ] || fail "done-check for $pk has $left automated failures"
+    done
+    cs=$(ls -t "$S"/*/scripts/check_set.py "$S"/*/*/scripts/check_set.py 2>/dev/null | head -1)
+    for set in screens components; do
+      python3 -B "$cs" "app/assets/screenshots/$set" >/dev/null 2>&1 || fail "render set $set fails check_set"
     done
     exact=1 gated "final$h"
     open=$(for d in "$S"/[0-9][0-9][0-9]-*/ "$S"/[0-9][0-9][0-9]-*/[0-9][0-9][0-9]-*/; do
