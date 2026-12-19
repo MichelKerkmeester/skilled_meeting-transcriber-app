@@ -17,8 +17,8 @@ One line per thing that had to be true. A line is ticked only when the command o
 ## Planning
 
 - [x] CHK-001 Packet docs authored: `spec.md`, `plan.md`, `tasks.md`, `acceptance-criteria.md`, `checklist.md`, `description.json`, `graph-metadata.json` and `scripts/done-check.sh`. Met: the files exist in this packet and validate strictly.
-- [x] CHK-002 The six approved audit-experimental boards and all 23 findings are mapped to requirements REQ-001 to REQ-029. Met: section 4.3 of `spec.md`.
-- [x] CHK-003 Cross-cutting requirements CC-1 to CC-8 are recorded, with zero search highlight call sites owned by 007. Met: sections 4.2 and 4.4 of `spec.md`.
+- [x] CHK-002 The six approved audit-experimental boards and all 23 findings are mapped to requirements REQ-001 to REQ-029 and the board ledger requirement REQ-030. Met: section 4.3 of `spec.md`.
+- [x] CHK-003 Cross-cutting requirements CC-1 to CC-9 are recorded, with zero search highlight call sites owned by 007 and the CC-9 visible common actions rule recorded. Met: sections 4.2 and 4.4 of `spec.md`.
 - [x] CHK-004 Planning defaults are recorded as default, pending operator. Met: section 8 of `spec.md`.
 
 ## Shared design system
@@ -69,14 +69,16 @@ One line per thing that had to be true. A line is ticked only when the command o
 
 ## Cross-cutting, docs and verification
 
-- [ ] CHK-070 [P0] No private search highlight, tint, snippet helper or match count copy is added and the 004 and 008 call sites stay untouched. Met: done-check leg 5.
+- [ ] CHK-070 [P0] No private search highlight, tint, snippet helper or match count copy is added, done-check leg 5 rejects any added `highlighted`, `searchMatch` or `MuesliMatchCount` line and the 004 and 008 call sites stay untouched. Met: done-check leg 5.
 - [ ] CHK-071 [P0] Every new or changed menu goes through MuesliActionPanel and no native dropdown is added. Met: done-check leg 5.
-- [ ] CHK-072 [P0] No em dash and no semicolon appears in prose, docs, notes or copy and no real name or email is tracked. Met: done-check legs 7 and 8.
+- [ ] CHK-072 [P0] No em dash and no semicolon appears in prose, docs, notes or copy and no real name or email is tracked. Met: done-check leg 7.
 - [ ] CHK-073 [P0] Feature catalog, manual testing playbook, changelog, ARCHITECTURE, DESIGN.md and README image checks stay at baseline. Met: done-check leg 7.
 - [ ] CHK-074 [P0] The six approved boards are re-rendered and a side-by-side check records the render path and result. Met: `scratch/boards.md`, `scratch/render.log`, `scratch/check-set.log`.
 - [ ] CHK-075 [P0] Build prints its ok line and two gate runs pass at or above 3234 tests with zero failures and equal counts. Met: `scratch/build.log`, `scratch/gate1.log`, `scratch/gate2.log`.
 - [ ] CHK-076 [P0] `scripts/done-check.sh` has no automated FAIL and only Manual and VoiceOver rows remain open. Met: `scratch/done-check.log`.
 - [ ] CHK-077 [P0] `validate.sh --strict --no-recursive` prints `RESULT: PASSED`. Met: validator output.
+- [ ] CHK-078 [P0] The six board ledger rows for History, Vidshots, Library, People, Dictation and Rail are complete in `../board-ledger.json`, set equal to the six approved boards, with source id and SHA-256 hash, exact viewport, render path and SHA-256 hash, bound code SHA, Pass side-by-side decision and fixes covering REQ-001 to REQ-029 and all 23 findings. Met: done-check leg 9.
+- [ ] CHK-079 [P1] Common actions stay always visible and clickable on the Time Turner, Vidshots, empty Meetings, compact Rail and empty People and Dictations surfaces, Command-K stays the power path, no common action is reachable only through a shortcut menu and Return stays reserved for typing. Met: done-check legs 4 and 5, changed renders.
 
 ## Mistral review
 

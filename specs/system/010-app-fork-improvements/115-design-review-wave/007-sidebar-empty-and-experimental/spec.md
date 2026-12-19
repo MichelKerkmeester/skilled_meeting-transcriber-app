@@ -27,13 +27,13 @@ contextType: "implementation"
 | **Priority** | P1, all six audit-experimental boards approved to build on 2026-12-19 |
 | **Status** | Planned: child planned in the design wave on 2026-12-19, build not started |
 | **Created** | 2026-12-19 |
-| **Branch** | `design-007` from the parent phase commit `bb70798c` |
+| **Branch** | `design-007` from the recorded 011 foundation commit |
 | **Parent Spec** | `../spec.md` |
 | **Parent Packet** | system/010-app-fork-improvements/115-design-review-wave |
 | **Phase** | 7 of 11, builds in parallel from the 011 foundation commit |
 | **Predecessor** | `../006-floating-surfaces/` |
 | **Successor** | `../008-meetings-area/` |
-| **Handoff Criteria** | The child lands the shared design-system components, the sidebar update row, the Time Turner setup and populated states, the Vidshots blockers, the four empty states, the compact Meetings rail and overlay contract, its docs, tests, re-rendered screens, side-by-side board check, two passing gate runs and `scripts/done-check.sh` green except operator manual and VoiceOver rows |
+| **Handoff Criteria** | The child lands the shared design-system components, the sidebar update row, the Time Turner setup and populated states, the Vidshots blockers, the four empty states, the compact Meetings rail and overlay contract, its docs, tests, re-rendered screens, side-by-side board check, the six board ledger rows in `../board-ledger.json` set equal to the six approved boards, two passing gate runs and `scripts/done-check.sh` green except operator manual and VoiceOver rows |
 | **Design** | `/Users/michelkerkmeester/muesli-recovery/builds/audit-experimental/` boards `History.dc.html`, `Vidshots.dc.html`, `Library.dc.html`, `People.dc.html`, `Dictation.dc.html` and `Rail.dc.html`, with `AUDIT.md`, `DESIGN-NOTES.md` and `operator-picks.md` |
 <!-- /ANCHOR:metadata -->
 
@@ -110,15 +110,17 @@ The doc checkers at the planning head read: catalog anchors `entries=280 anchors
 - Empty People and Dictations: P1, P2, P3, D1, D2 and D3, shared borderless empty states, creation routes to an unnamed meeting, task-weight copy, the hold-and-release gesture with the real binding, the Change shortcut route and the missing shortcut or permission states.
 - Dictionary suggestions and empty Dictionary: W1 and W2, the short description near the label, the combined VoiceOver label and switch value, centered empty state below suggestions, visible Import focus ring and the Command-N and Shift-Command-I shortcuts.
 - Compact Meetings rail and overlay: R1, R2, R3 and O1, one list level beside the 243 point preview at 740 points, title-first rows, whole path scope, footer with Open meeting, Ask and Actions, the rail tooltip and focus ring contract, and the 26 point overlay toggle with its focus and restore tests.
-- Shared design-system work: a new `MuesliUpdateBadge` atom, a prompt size on `MuesliKeyCap`, a blocker presentation on `MuesliNotice`, reuse of `MuesliEmptyState`, `MuesliCard`, `MuesliListRow`, `MuesliActionBar` and `MuesliActionPanel`, their manifest entries, component pages, README and HTML entries, DESIGN.md sections, tokens and component renders.
+- Shared design-system work: a new `MuesliUpdateBadge` atom, a prompt size on `MuesliKeyCap`, a blocker presentation on `MuesliNotice`, reuse of `MuesliEmptyState`, `MuesliCard`, `MuesliListRow`, `MuesliActionBar` and `MuesliActionPanel`, their manifest entries, component folder READMEs at `app/design-system/components/<name>/README.md`, README index and HTML entries, DESIGN.md sections, tokens and component renders.
 - The search highlight boundary: no private search tint is introduced, and the call sites in shared files stay owned by 004, 008, 009, 010 and 011.
+- Common actions stay always visible and clickable with Command-K as the power path and no common action reachable only through a shortcut menu (CC-9).
+- Board ledger: this child's six board rows for History, Vidshots, Library, People, Dictation and Rail and the mapping of all 23 findings and REQ-001 to REQ-029 in `../board-ledger.json`, set equal to the approved source set in `builds/audit-experimental` and preserving the other children's rows. Requirement REQ-030.
 
 ### Out of Scope
 
 - Defining the shared search highlight component, token or test. Child 011 owns that definition and this child consumes or leaves it untouched.
 - Search result surfaces owned by other children: 001 transcript find, 004 Dictations and Dictionary match tint, 005 global search, 008 meetings search and activity counts, 009 chat find and answers, 010 settings and Shortcuts search.
 - Other audit-browse Meetings area findings owned by 008. This child lands the compact rail and pristine empty library contract, and 008 reads those landed names first.
-- Any child folder other than `007-sidebar-empty-and-experimental`, the parent phase map statuses, or any earlier closed packet.
+- Any child folder other than `007-sidebar-empty-and-experimental`, the parent phase map statuses, or any earlier closed packet. Writing the six 007 rows into the shared `../board-ledger.json` is the one parent file this child updates.
 - Light mode, any appearance other than Dark, any cloud, account, sharing or sync flow, any new native dropdown, menu, pop-up button or context menu, any transcript, meeting, recording or dictionary content, and any persistent user-data migration.
 - Installing or pushing anything. Manual and VoiceOver rows that need the installed app stay deferred to the operator.
 
@@ -144,10 +146,11 @@ The doc checkers at the planning head read: catalog anchors `entries=280 anchors
 | `app/muesli-native/sources/muesli-native-app/design-system/tokens/muesli-theme.swift` | Modify | Any shared role the new components need, exported through tokens.json |
 | `app/muesli-native/tests/muesli-tests/design-review-experimental-tests.swift` | Create | New suite covering every requirement and finding |
 | `app/muesli-native/tests/muesli-tests/responsive-sidebar-tests.swift`, `sidebar-layout-tests.swift`, `screenshot-reference-render-tests.swift` | Modify | Overlay, count, New tag, compact rail and render coverage |
-| `app/design-system/components.json`, `README.md`, `muesli-design-system.html`, `DESIGN.md`, `components/*.md`, `tokens/tokens.json` | Modify/Create | Manifest, five-heading entries, HTML catalogue, style reference and token export |
+| `app/design-system/components.json`, `README.md`, `muesli-design-system.html`, `DESIGN.md`, `components/update-badge/README.md`, `components/key-cap/README.md`, `components/notice/README.md`, `components/empty-state/README.md`, `components/sidebar/README.md`, `tokens/tokens.json` | Modify/Create | Manifest, five-heading component folder READMEs, HTML catalogue, style reference and token export |
 | `app/feature-catalog/`, `app/manual-testing-playbook/`, `app/changelog/v0.1.1.0.md`, `app/ARCHITECTURE.md` | Modify | Catalog and playbook entries for touched surfaces, changelog and architecture |
 | `app/assets/screenshots/screens/`, `app/assets/screenshots/components/` | Modify | Re-rendered screens and updated component gallery shots, indexes and contact sheets |
 | `scripts/fork.sh` | Modify | Register `DesignReviewExperimentalTests` in `TEST_FILTERS` |
+| `specs/system/010-app-fork-improvements/115-design-review-wave/board-ledger.json` | Modify | Add this child's six board rows History, Vidshots, Library, People, Dictation and Rail with source id and hash, viewport, render path and hash, code SHA and side-by-side decision, preserving the other children's rows |
 <!-- /ANCHOR:scope -->
 
 ---
@@ -188,6 +191,7 @@ The doc checkers at the planning head read: catalog anchors `entries=280 anchors
 | REQ-027 | The New tags on Time Turner, Vidshots and Chat retire after their destination is visited, the count column keeps its width when hover reveals a shortcut and the same shortcut hint appears on keyboard focus. | Low S2 | P2 |
 | REQ-028 | Rail symbols keep named tooltips on hover and focus, a 2 point focus ring and the Show sidebar Control-Command-S hint without adding permanent labels. | Low R3 | P2 |
 | REQ-029 | The compact overlay keeps the raised 196 point surface, shadow, scrim and unchanged detail geometry, keeps the collapse toggle at a 26 point target, reveals Hide sidebar with Control-Command-S on focus, dismisses on Escape and outside click without activating the dimmed meeting, keeps Tab inside, returns focus to the rail toggle and restores the remembered wide preference at 760 points. | Low O1 | P2 |
+| REQ-030 | Board ledger (parent CC-13): this child's six board rows for History, Vidshots, Library, People, Dictation and Rail and its mapping of all 23 findings are written into the machine-readable board ledger at `specs/system/010-app-fork-improvements/115-design-review-wave/board-ledger.json`, set equal to the approved source set in `builds/audit-experimental` and preserving the other children's rows. Each board row records its unique source id and SHA-256 source hash, exact viewport, proposed region for comparisons, fixture and state, production route, owner, test, actual render and render hash, code SHA, side-by-side decision and fixes. The six rows cover every requirement REQ-001 to REQ-029 so each of the 23 findings and six board requirements maps to a row. | Parent CC-13, parent section 5.4 item 7 | P0 |
 
 ### 4.2 Cross-cutting requirements
 
@@ -195,12 +199,13 @@ The doc checkers at the planning head read: catalog anchors `entries=280 anchors
 |----|-------------|----------|
 | CC-1 | Search highlight consistency: this child owns zero call sites in the parent ledger. The call sites in files it touches stay owned by 004 for People, Dictations and Dictionary, by 008 for Meetings and activity rows and by 011 for the list row, search bar, field hook and theme. 007 adds no private highlight, searchMatch tint, snippet helper or match count copy and consumes the 011 shared component and token if any new surface it builds shows search results. | P0 |
 | CC-2 | Every dropdown, picker or menu goes through the app's `MuesliActionPanel`. No native `NSMenu`, `NSPopUpButton`, SwiftUI `Menu`, `.pickerStyle(.menu)`, `.contextMenu` or new `.popover` is added. | P0 |
-| CC-3 | Design-system first: all new or changed components live in the atom, molecule and organism tiers under `app/design-system` with one shared component per pattern and no page-local copies. Tokens stay in `app/design-system/tokens` and export through `tokens.json`, manifest entries live in `components.json`, every new or changed component gets its five-heading page under `app/design-system/components/`, its README entry and its HTML catalogue anchor, and this child updates the sections it touches in `app/design-system/DESIGN.md` that 011 creates. | P0 |
+| CC-3 | Design-system first: all new or changed components live in the atom, molecule and organism tiers under `app/design-system` with one shared component per pattern and no page-local copies. Tokens stay in `app/design-system/tokens` and export through `tokens.json`, manifest entries live in `components.json`, every new or changed component gets its five-heading page at `app/design-system/components/<name>/README.md` per 011's A1 component folder layout, its README entry and its HTML catalogue anchor, and this child updates the sections it touches in `app/design-system/DESIGN.md` that 011 creates. | P0 |
 | CC-4 | Build order: 011 lands first. This child reads the landed shared highlight, chart roles, other new tokens and DESIGN.md before its first write and consumes those names without duplicating them. | P0 |
 | CC-5 | Dark only, local only, no cloud, account, sharing or sync flow. No real names, email addresses or private meeting content appear in tracked files. No em dashes and no semicolons appear in prose, docs, notes or copy. | P0 |
 | CC-6 | Code follows sk-code style with inline comments that explain the durable why and never name packet, task, requirement or acceptance ids. | P0 |
 | CC-7 | Accessibility, keyboard, focus, IME, undo and Reduce Motion behaviour is preserved. Any motion or transition honours `accessibilityReduceMotion`. | P1 |
 | CC-8 | Docs alignment and verification: feature catalog, manual testing playbook, changelog, ARCHITECTURE, DESIGN.md and screenshot set stay aligned with anchor, scenario, convention and README image checks at baseline. Acceptance includes re-rendering the screens with a side-by-side check against each approved board, the fork build ok line, two gate runs at zero failures with equal counts at or above 3234 tests, every automated done-check leg green and `validate.sh --strict --no-recursive` printing `RESULT: PASSED`. | P0 |
+| CC-9 | Common actions are always visible and clickable. Command-K stays as the power path, and no common action is reachable only through a shortcut menu. Return stays reserved for typing. Parent CC-14, operator amendment A7. | P1 |
 
 ### 4.3 Source coverage
 
@@ -236,11 +241,11 @@ The doc checkers at the planning head read: catalog anchors `entries=280 anchors
 | R3 | Low | REQ-028 |
 | O1 | Low | REQ-029 |
 
-Counts by source: 6 mockup boards, 6 High, 10 Medium and 7 Low findings, a total of 29 source requirements plus 8 cross-cutting requirements. Every one of the 23 findings in `AUDIT.md` is a requirement. No Low finding is waived or superseded because no later packet replaces these surfaces.
+Counts by source: 6 mockup boards, 6 High, 10 Medium and 7 Low findings, a total of 29 source requirements, the board ledger requirement REQ-030 and 9 cross-cutting requirements. Every one of the 23 findings in `AUDIT.md` is a requirement. The six approved boards and 23 findings are the approved source set this child writes as its six board rows in `../board-ledger.json`, with every requirement REQ-001 to REQ-029 mapped across the rows. No Low finding is waived or superseded because no later packet replaces these surfaces.
 
 ### 4.4 Search highlight call-site boundary
 
-The parent ledger at `../spec.md` section 5.1 lists every call site from `rg -n -i 'highlight|searchMatch|tint' app/muesli-native/sources`. This child owns none of them. It edits `people-view.swift`, `dictations-view.swift`, `dictionary-view.swift`, `meetings-view.swift`, `activity-feed-view.swift` and `sidebar-view.swift` for other reasons, and it leaves every existing search highlight call site in those files for its owning child: 004 owns People, Dictations and Dictionary match tint, 008 owns Meetings search and activity rows, 009 owns chat find and answers, 010 owns settings and Shortcuts search, and 011 owns the shared component, token and test. The child adds no `highlighted`, `highlightTerms`, `snippetText`, `subtitleHighlights` or `searchMatch` use of its own.
+The parent ledger at `../spec.md` section 5.1 lists every call site from `rg -n -i 'highlight|searchMatch|tint' app/muesli-native/sources`. This child owns none of them. It edits `people-view.swift`, `dictations-view.swift`, `dictionary-view.swift`, `meetings-view.swift`, `activity-feed-view.swift` and `sidebar-view.swift` for other reasons, and it leaves every existing search highlight call site in those files for its owning child: 004 owns People, Dictations and Dictionary match tint, 008 owns Meetings search and activity rows, 009 owns chat find and answers, 010 owns settings and Shortcuts search, and 011 owns the shared component, token and test. The child adds no `highlighted`, `highlightTerms`, `snippetText`, `subtitleHighlights`, `searchMatch` or `MuesliMatchCount` use of its own.
 
 ### 4.5 Board notes
 
@@ -252,8 +257,10 @@ The approved boards live at `/Users/michelkerkmeester/muesli-recovery/builds/aud
 <!-- ANCHOR:success-criteria -->
 ## 5. SUCCESS CRITERIA
 
-- Every requirement REQ-001 to REQ-029 and CC-1 to CC-8 is met and traced to an acceptance row, a task and a named test or render.
+- Every requirement REQ-001 to REQ-030 and CC-1 to CC-9 is met and traced to an acceptance row, a task and a named test or render.
 - The six approved boards are re-rendered at their sizes and a side-by-side check records the render path and result for each board.
+- The six 007 rows in `../board-ledger.json` are complete and set equal to the six approved boards History, Vidshots, Library, People, Dictation and Rail, with source and render hashes, exact viewports, bound code SHA and Pass side-by-side decisions covering REQ-001 to REQ-029.
+- Common actions stay always visible and clickable with Command-K as the power path, no common action is reachable only through a shortcut menu and Return stays reserved for typing.
 - `scripts/fork.sh build` prints its ok line and two full gate runs pass with zero failures, equal counts and at or above 3234 tests.
 - The new `DesignReviewExperimentalTests` suite passes in both gates, and the design-system manifest, catalog, token export and convention suites pass.
 - Every automated leg of `scripts/done-check.sh` passes. Only Manual and VoiceOver rows tied to the installed app remain open for the operator.
@@ -275,6 +282,7 @@ The approved boards live at `/Users/michelkerkmeester/muesli-recovery/builds/aud
 | The design-system ratchet counts raw literals in touched main-window files | New page code raises a baseline row and fails `DesignSystemConventionTests` | Use theme roles and existing component slots, keep component-local metrics in the design-system files and refresh the baseline only downward |
 | The audit-experimental workspace is outside the repository | The build lane could miss the approved boards | Read the six `.dc.html` boards, `AUDIT.md` and `DESIGN-NOTES.md` from `/Users/michelkerkmeester/muesli-recovery/builds/audit-experimental/` in Setup and record the board hashes in `scratch/` |
 | Manual checks need the installed app | The done-check cannot close those rows automatically | Keep manual and VoiceOver rows in `scratch/manual.md` as the only allowed FAILs and name them in acceptance criteria |
+| The six board ledger rows are incomplete, disagree with the approved boards or omit a hash or code SHA | The child cannot close under parent CC-13 | The ledger task writes the six rows into `../board-ledger.json` with source and render hashes, exact viewports, render paths, bound code SHA, Pass decisions and requirement ids, and done-check leg 9 asserts set equality with History, Vidshots, Library, People, Dictation and Rail |
 <!-- /ANCHOR:risks -->
 
 ---
@@ -282,7 +290,7 @@ The approved boards live at `/Users/michelkerkmeester/muesli-recovery/builds/aud
 <!-- ANCHOR:design -->
 ## 7. DESIGN
 
-The six boards in `/Users/michelkerkmeester/muesli-recovery/builds/audit-experimental/project/` are the visual source of truth, with `AUDIT.md` and `DESIGN-NOTES.md` naming the behavior the still boards cannot show. The child reuses `MuesliEmptyState`, `MuesliCard`, `MuesliListRow`, `MuesliActionBar`, `MuesliActionPanel`, `MuesliPaneHeader`, `MuesliKeyCap`, `MuesliNotice`, `MuesliBadge` and the sidebar components. The only new shared component is `MuesliUpdateBadge`, and the only changed shared components are the prompt size on `MuesliKeyCap` and the blocker presentation on `MuesliNotice`. All styling uses `MuesliTheme` roles, `rem` steps and the shared component metrics. The shared search highlight stays 011's single definition and this child adds no search match style.
+The six boards in `/Users/michelkerkmeester/muesli-recovery/builds/audit-experimental/project/` are the visual source of truth, with `AUDIT.md` and `DESIGN-NOTES.md` naming the behavior the still boards cannot show. The child reuses `MuesliEmptyState`, `MuesliCard`, `MuesliListRow`, `MuesliActionBar`, `MuesliActionPanel`, `MuesliPaneHeader`, `MuesliKeyCap`, `MuesliNotice`, `MuesliBadge` and the sidebar components. The only new shared component is `MuesliUpdateBadge`, and the only changed shared components are the prompt size on `MuesliKeyCap` and the blocker presentation on `MuesliNotice`. All styling uses `MuesliTheme` roles, `rem` steps and the shared component metrics. The shared search highlight stays 011's single definition and this child adds no search match style. The six 007 board rows in `../board-ledger.json` pin the approved source ids and hashes, viewports, render paths and hashes, code SHA and Pass side-by-side decisions, and map every requirement REQ-001 to REQ-029. Common actions stay always visible and clickable with Command-K as the power path and no common action reachable only through a shortcut menu.
 <!-- /ANCHOR:design -->
 
 ---
@@ -302,6 +310,8 @@ Defaults taken in this non-interactive planning run, pending the operator:
 8. The catalog anchor checker reports 40 pre-existing violations on unrelated entries at `bb70798c`. This child refreshes the anchors its own edits shift and does not raise that baseline.
 9. Manual and VoiceOver checks that need the installed app remain deferred to the operator and are the only allowed open items in the child done-check.
 10. Local planning commits use no `--no-verify`, no attribution lines and no push.
+11. The six 007 rows of `../board-ledger.json` use `child` `007-sidebar-empty-and-experimental` with snake_case `source_id`, `source_hash`, `viewport`, `region`, `fixture`, `state`, `route`, `owner`, `test`, `render_path`, `render_hash`, `code_sha`, `side_by_side` and `fixes`, with `code_sha` the build commit whose tree was rendered and `fixes` listing every requirement id the row covers.
+12. The build forks from the 011 foundation commit recorded in `scratch/011-contract.md` as `foundation=<40 hex commit>`, and done-check reads that SHA as its base and recaptures the native menu boundary counts from it.
 
 Open questions for the operator: none blocking. The manual and VoiceOver rows are recorded in the checklist and named at build time in `scratch/manual.md`.
 <!-- /ANCHOR:questions -->

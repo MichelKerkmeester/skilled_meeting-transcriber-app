@@ -19,28 +19,42 @@ TESTS="$APP/muesli-native/tests/muesli-tests"
 PKT="specs/system/010-app-fork-improvements/115-design-review-wave/007-sidebar-empty-and-experimental"
 SCRATCH="$PKT/scratch"
 MIN_TESTS=3234
-BASE_SHA="bb70798c3de00e3d59e82845189a2fadf3da975f"
 TRAILER="Spec: system/010-app-fork-improvements/115-design-review-wave/007-sidebar-empty-and-experimental"
 CODE_PATHS=("$SRC" "$TESTS" "$APP/muesli-native/Package.swift" "scripts/fork.sh" "$APP/design-system" "$APP/feature-catalog" "$APP/manual-testing-playbook" "$APP/changelog" "$APP/ARCHITECTURE.md" "$APP/fork/features.tsv")
 
+# The 007 build forks from the 011 foundation commit recorded in scratch/011-contract.md at T002.
+# When it is absent, fall back to the commit that added this packet so planning history is never
+# treated as build history. Only commits carrying the 007 Spec trailer are checked.
+PACKET_BASE="$(git log --diff-filter=A --format=%H -- "$PKT/spec.md" 2>/dev/null | tail -n 1 || true)"
+FOUNDATION_SHA=""
+if [ -f "$SCRATCH/011-contract.md" ]; then
+  FOUNDATION_SHA="$(sed -n 's/^foundation=//p' "$SCRATCH/011-contract.md" 2>/dev/null | head -n 1 | tr -d '[:space:]')"
+  if ! [[ "$FOUNDATION_SHA" =~ ^[0-9a-f]{40}$ ]] || ! git cat-file -e "${FOUNDATION_SHA}^{commit}" 2>/dev/null; then
+    FOUNDATION_SHA=""
+  fi
+fi
+BASE_SHA="${FOUNDATION_SHA:-$PACKET_BASE}"
+
 HEAD_SHA="$(git rev-parse HEAD 2>/dev/null || true)"
 
-# 1. Branch commits carry the packet trailer and a body.
+# 1. Build commits after the 011 foundation base carry the packet trailer and a body.
 leg_commits=1
-[ -n "$HEAD_SHA" ] || leg_commits=0
-if [ "$leg_commits" = 1 ]; then
-  count="$(git log --format=%B "$BASE_SHA..HEAD" 2>/dev/null | grep -Fxc "$TRAILER" || true)"
-  [ "${count:-0}" -ge 2 ] || leg_commits=0
-  total="$(git rev-list --count "$BASE_SHA..HEAD" 2>/dev/null || echo 0)"
-  [ "$total" = "$count" ] || leg_commits=0
+if [ -z "$HEAD_SHA" ] || [ -z "$BASE_SHA" ]; then
+  leg_commits=0
+else
+  count=0
   while IFS= read -r sha; do
     [ -n "$sha" ] || continue
-    body="$(git log --format=%B -n 1 "$sha" 2>/dev/null | grep -Fv 'Spec: ' | grep -v '^Commit-Id:' | grep -v '^$')"
-    lines="$(printf '%s\n' "$body" | grep -c . || true)"
-    [ "${lines:-0}" -ge 2 ] || leg_commits=0
+    body="$(git log --format=%B -n 1 "$sha" 2>/dev/null || true)"
+    if printf '%s\n' "$body" | grep -Fqx "$TRAILER"; then
+      count=$((count + 1))
+      lines="$(printf '%s\n' "$body" | grep -Fv 'Spec: ' | grep -v '^Commit-Id:' | grep -v '^$' | grep -c . || true)"
+      [ "${lines:-0}" -ge 2 ] || leg_commits=0
+    fi
   done < <(git rev-list "$BASE_SHA..HEAD" 2>/dev/null)
+  [ "$count" -ge 2 ] || leg_commits=0
 fi
-report "$leg_commits" "branch carries at least 2 commits with a body and the packet Spec trailer"
+report "$leg_commits" "branch carries at least 2 build commits after the 011 foundation commit with a body and the packet Spec trailer"
 
 # Log binding: a log head=<full sha> is bound when it is HEAD or an ancestor with no code diff to HEAD.
 log_head_sha() {
@@ -132,9 +146,11 @@ grep -Fq '.blocker' "$SRC/activity-feed-view.swift" || leg_wiring=0
 grep -Fq 'chrome' "$SRC/dashboard-root-view.swift" || leg_wiring=0
 grep -Fq 'timeTurner' "$SRC/meetings-list-layout.swift" || leg_wiring=0
 grep -Fq 'Open meeting' "$SRC/meetings-view.swift" || grep -Fq 'Open meeting' "$SRC/meetings-list-layout.swift" || grep -Fq 'Open meeting' "$SRC/meetings-folder-browser.swift" || leg_wiring=0
-python3 - "$SRC" <<'PY' || leg_wiring=0
-import glob, os, re, sys
-src = sys.argv[1]
+# Native menu boundary counts are recaptured from the recorded 011 foundation commit (BASE_SHA)
+# so the comparison is 011's landed tree, never the older planning head.
+python3 - "$SRC" "$BASE_SHA" <<'PY' || leg_wiring=0
+import glob, os, re, subprocess, sys
+src, base = sys.argv[1], sys.argv[2]
 patterns = {
     'appKitMenu': r'NSMenu\(',
     'popUpButton': r'NSPopUpButton',
@@ -146,26 +162,37 @@ patterns = {
     'statusItemMenu': r'statusItem\.menu\s*=',
     'contextMenu': r'\.contextMenu\s*[\{\(]',
 }
-counts = {}
-for path in sorted(glob.glob(os.path.join(src, '*.swift'))):
-    lines = open(path, encoding='utf-8', errors='replace').read().split('\n')
-    for k, p in patterns.items():
-        n = sum(1 for l in lines if not l.strip().startswith('//') and re.search(p, l))
-        if n:
-            counts.setdefault(k, {})[os.path.basename(path)] = n
-expected = {
-    'appKitMenu': {'app-delegate.swift': 7},
-    'popover': {'dictionary-view.swift': 1, 'insights-view.swift': 1, 'meeting-chat-view.swift': 1,
-                'meeting-detail-view.swift': 1, 'meeting-participants-view.swift': 2,
-                'time-turner-recap-view.swift': 1, 'time-turner-view.swift': 1},
-}
-sys.exit(0 if counts == expected else 1)
+def count_map(entries):
+    counts = {}
+    for name, text in entries:
+        lines = text.split('\n')
+        for k, p in patterns.items():
+            n = sum(1 for l in lines if not l.strip().startswith('//') and re.search(p, l))
+            if n:
+                counts.setdefault(k, {})[name] = n
+    return counts
+if not re.fullmatch(r'[0-9a-f]{40}', base or ''):
+    sys.exit(1)
+current = count_map((os.path.basename(path), open(path, encoding='utf-8', errors='replace').read()) for path in sorted(glob.glob(os.path.join(src, '*.swift'))))
+listed = subprocess.run(['git', 'ls-tree', '--name-only', f'{base}:{src}'], capture_output=True, text=True)
+if listed.returncode != 0:
+    sys.exit(1)
+baseline_entries = []
+for name in sorted(listed.stdout.split()):
+    if not name.endswith('.swift'):
+        continue
+    blob = subprocess.run(['git', 'show', f'{base}:{src}/{name}'], capture_output=True)
+    if blob.returncode != 0:
+        sys.exit(1)
+    baseline_entries.append((name, blob.stdout.decode('utf-8', errors='replace')))
+baseline = count_map(baseline_entries)
+sys.exit(0 if current == baseline else 1)
 PY
 added_comments="$(git diff "$BASE_SHA" HEAD -- "$SRC" "$TESTS" 2>/dev/null | grep -E '^\+[^+]' | grep -E '//' | grep -Ei '(\b007\b|packet|\bT0[0-9]{2}\b|\bREQ-[0-9]|\bAC-[0-9]|\bCHK-[0-9]|specs/system)' || true)"
 [ -z "$added_comments" ] || leg_wiring=0
-added_tint="$(git diff "$BASE_SHA" HEAD -- "$SRC" 2>/dev/null | grep -E '^\+[^+]' | grep -E 'SearchExcerptHighlight|highlightTerms|snippetText|subtitleHighlights|MuesliTheme\.searchMatch' || true)"
+added_tint="$(git diff "$BASE_SHA" HEAD -- "$SRC" 2>/dev/null | grep -E '^\+[^+]' | grep -E 'SearchExcerptHighlight|highlightTerms|snippetText|subtitleHighlights|highlighted|searchMatch|MuesliMatchCount' || true)"
 [ -z "$added_tint" ] || leg_wiring=0
-report "$leg_wiring" "the update badge, Time Turner setup card, Vidshots blocker, action bar wiring and compact rail names are wired, no native dropdown or private search tint is added and new comments name no packet or task id"
+report "$leg_wiring" "the update badge, Time Turner setup card, Vidshots blocker, action bar wiring and compact rail names are wired, no native dropdown over the 011 foundation baseline, private search highlight or match count is added and new comments name no packet or task id"
 
 # 6. Design-system entries, README headings, HTML anchors, pages and gallery shots.
 leg_ds=1
@@ -194,7 +221,7 @@ for anchor in ['id="update-badge"', 'id="key-cap"', 'id="notice"']:
     if anchor not in html:
         sys.exit(1)
 headings = ('**Anatomy.**', '**Variants and sizes.**', '**States.**', '**Keyboard and accessibility.**', '**Usage.**')
-for page in ['update-badge.md', 'key-cap.md', 'notice.md']:
+for page in ['update-badge/README.md', 'key-cap/README.md', 'notice/README.md']:
     text = open(os.path.join(ds, 'components', page)).read()
     if any(h not in text for h in headings):
         sys.exit(1)
@@ -208,7 +235,7 @@ if '[dark](./dark/update-badge.png)' not in index:
 if 'src="dark/update-badge.png"' not in sheet:
     sys.exit(1)
 PY
-report "$leg_ds" "design system registers Update badge, Key cap prompt size and Notice blocker with README entries, HTML anchors, component pages and the update-badge gallery shot"
+report "$leg_ds" "design system registers Update badge, Key cap prompt size and Notice blocker with README entries, HTML anchors, component folder READMEs and the update-badge gallery shot"
 
 # 7. Docs, privacy and checkers at baseline.
 leg_docs=1
@@ -216,6 +243,13 @@ for doc in spec.md plan.md tasks.md acceptance-criteria.md checklist.md descript
   [ -s "$PKT/$doc" ] || leg_docs=0
 done
 python3 -c 'import json,sys; json.load(open(sys.argv[1])); json.load(open(sys.argv[2]))' "$PKT/description.json" "$PKT/graph-metadata.json" || leg_docs=0
+python3 - "$PKT" <<'PY' || leg_docs=0
+import glob, os, sys
+for path in sorted(glob.glob(os.path.join(sys.argv[1], '*.md'))):
+    text = open(path, encoding='utf-8', errors='replace').read()
+    if '\u2014' in text or ';' in text:
+        sys.exit(1)
+PY
 git ls-files "$PKT" | grep -Eiq '\.(png|jpe?g|gif|webp|avif)$' && leg_docs=0
 git ls-files -z "$PKT" | xargs -0 grep -EIl '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}' 2>/dev/null | grep -q . && leg_docs=0
 [ -s "$APP/design-system/DESIGN.md" ] || leg_docs=0
@@ -251,14 +285,186 @@ check_out="$(python3 "$PKT/scripts/check_set.py" "$APP/assets/screenshots" 2>&1 
 echo "$check_out" | tee "$SCRATCH/check-set.log" | grep -q '^RESULT: PASS$' || leg_render=0
 report "$leg_render" "render log is bound with no issues, the board renders and the compact rail render are indexed and the set passes check_set.py with plain python3"
 
-# 9. Manual and VoiceOver rows: the only allowed FAILs.
+# 9. Board ledger: 007's six approved board rows are complete, set equal to the six
+# approved audit-experimental boards, and bind source and render hashes, viewports and the code SHA.
+leg_ledger=1
+LEDGER="$(dirname "$PKT")/board-ledger.json"
+[ -s "$LEDGER" ] || leg_ledger=0
+if [ -s "$LEDGER" ]; then
+  python3 - "$LEDGER" "$HEAD_SHA" "${CODE_PATHS[@]}" <<'PY' || leg_ledger=0
+import hashlib
+import json
+import os
+import re
+import subprocess
+import sys
+
+ledger_path = sys.argv[1]
+head = sys.argv[2]
+code_paths = sys.argv[3:]
+child = "007-sidebar-empty-and-experimental"
+expected_boards = {
+    "History": {
+        "source_id": "builds/audit-experimental/project/History.dc.html",
+        "viewport": (1440, 900),
+        "render": "app/assets/screenshots/screens/dark/24-time-turner.png",
+    },
+    "Vidshots": {
+        "source_id": "builds/audit-experimental/project/Vidshots.dc.html",
+        "viewport": (1440, 900),
+        "render": "app/assets/screenshots/screens/dark/25-vidshots.png",
+    },
+    "Library": {
+        "source_id": "builds/audit-experimental/project/Library.dc.html",
+        "viewport": (1440, 900),
+        "render": "app/assets/screenshots/screens/dark/03-meetings-empty.png",
+    },
+    "People": {
+        "source_id": "builds/audit-experimental/project/People.dc.html",
+        "viewport": (1440, 900),
+        "render": "app/assets/screenshots/screens/dark/13-people-empty.png",
+    },
+    "Dictation": {
+        "source_id": "builds/audit-experimental/project/Dictation.dc.html",
+        "viewport": (740, 900),
+        "render": "app/assets/screenshots/screens/dark/16-dictations-empty.png",
+    },
+    "Rail": {
+        "source_id": "builds/audit-experimental/project/Rail.dc.html",
+        "viewport": (740, 900),
+        "render": "app/assets/screenshots/screens/dark/01z-meetings-compact-rail-740.png",
+    },
+}
+expected_ids = {f"REQ-{i:03d}" for i in range(1, 30)}
+
+def fail():
+    sys.exit(1)
+
+try:
+    with open(ledger_path, encoding="utf-8") as handle:
+        data = json.load(handle)
+except Exception:
+    fail()
+if isinstance(data, dict):
+    boards = data.get("boards")
+elif isinstance(data, list):
+    boards = data
+else:
+    boards = None
+if not isinstance(boards, list):
+    fail()
+rows = [row for row in boards if isinstance(row, dict) and row.get("child") == child]
+if len(rows) != len(expected_boards):
+    fail()
+by_board = {}
+for row in rows:
+    name = row.get("board")
+    if name not in expected_boards or name in by_board:
+        fail()
+    by_board[name] = row
+if set(by_board) != set(expected_boards):
+    fail()
+
+def sha256(path):
+    digest = hashlib.sha256()
+    with open(path, "rb") as handle:
+        for chunk in iter(lambda: handle.read(1 << 16), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+def find_source(source_id):
+    current = os.getcwd()
+    for _ in range(10):
+        candidate = os.path.join(current, source_id)
+        if os.path.isfile(candidate):
+            return candidate
+        parent = os.path.dirname(current)
+        if parent == current:
+            break
+        current = parent
+    candidate = os.path.join(os.path.expanduser("~"), "muesli-recovery", source_id)
+    return candidate if os.path.isfile(candidate) else None
+
+def commit_bound(sha):
+    if not isinstance(sha, str) or not re.fullmatch(r"[0-9a-f]{40}", sha):
+        return False
+    if subprocess.run(["git", "cat-file", "-e", sha + "^{commit}"], capture_output=True).returncode != 0:
+        return False
+    if sha == head:
+        return True
+    if subprocess.run(["git", "merge-base", "--is-ancestor", sha, head], capture_output=True).returncode != 0:
+        return False
+    return subprocess.run(["git", "diff", "--quiet", sha, head, "--"] + code_paths, capture_output=True).returncode == 0
+
+def viewport_ok(value, width, height):
+    if isinstance(value, dict):
+        return value.get("width") == width and value.get("height") == height
+    if isinstance(value, str):
+        numbers = re.findall(r"\d+", value)
+        return len(numbers) >= 2 and int(numbers[0]) == width and int(numbers[1]) == height
+    return False
+
+seen_ids = set()
+for name, spec in expected_boards.items():
+    row = by_board[name]
+    for field in ("region", "fixture", "state", "route", "owner", "test"):
+        value = row.get(field)
+        if not isinstance(value, str) or not value.strip():
+            fail()
+    if row.get("source_id") != spec["source_id"]:
+        fail()
+    if not re.fullmatch(r"[0-9a-f]{64}", row.get("source_hash") or ""):
+        fail()
+    source_path = find_source(spec["source_id"])
+    if source_path is None or sha256(source_path) != row["source_hash"]:
+        fail()
+    width, height = spec["viewport"]
+    if not viewport_ok(row.get("viewport"), width, height):
+        fail()
+    render_path = row.get("render_path")
+    if render_path != spec["render"]:
+        fail()
+    if not os.path.isfile(render_path):
+        fail()
+    with open(render_path, "rb") as handle:
+        if handle.read(8) != b"\x89PNG\r\n\x1a\n":
+            fail()
+    if not re.fullmatch(r"[0-9a-f]{64}", row.get("render_hash") or "") or sha256(render_path) != row["render_hash"]:
+        fail()
+    if not commit_bound(row.get("code_sha") or ""):
+        fail()
+    decision = row.get("side_by_side")
+    if not isinstance(decision, str) or not decision.strip().lower().startswith("pass"):
+        fail()
+    fixes = row.get("fixes")
+    if isinstance(fixes, str):
+        fixes_text = fixes
+    elif isinstance(fixes, list) and all(isinstance(item, str) for item in fixes):
+        fixes_text = "\n".join(fixes)
+    else:
+        fail()
+    if not fixes_text.strip():
+        fail()
+    seen_ids.update(re.findall(r"REQ-\d{3}", fixes_text))
+if not expected_ids <= seen_ids:
+    fail()
+sys.exit(0)
+PY
+fi
+report "$leg_ledger" "board ledger rows for History, Vidshots, Library, People, Dictation and Rail are complete, set equal to the six approved boards, and bind source and render hashes and the code SHA"
+
+# 10. Manual and VoiceOver rows: the only allowed FAILs.
 manual_file="$SCRATCH/manual.md"
-while IFS= read -r line; do
-  case "$line" in
-    "- [x] "*) say OK "${line#- \[x\] }" ;;
-    "- [ ] Manual: "*) say FAIL "Manual: ${line#- \[ \] Manual: }" ;;
-    "- [ ] VoiceOver: "*) say FAIL "VoiceOver: ${line#- \[ \] VoiceOver: }" ;;
-  esac
-done < "$manual_file"
+if [ -s "$manual_file" ]; then
+  while IFS= read -r line; do
+    case "$line" in
+      "- [x] "*) say OK "${line#- \[x\] }" ;;
+      "- [ ] Manual: "*) say FAIL "Manual: ${line#- \[ \] Manual: }" ;;
+      "- [ ] VoiceOver: "*) say FAIL "VoiceOver: ${line#- \[ \] VoiceOver: }" ;;
+    esac
+  done < "$manual_file"
+else
+  say FAIL "Manual and VoiceOver rows await the operator in scratch/manual.md"
+fi
 
 exit "$fail"
