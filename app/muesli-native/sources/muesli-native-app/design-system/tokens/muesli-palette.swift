@@ -33,6 +33,8 @@ enum MuesliPalette {
     static let ironHex = 0x454647
     /// Ash: detail-pane labels and a compact switch's off knob.
     static let ashHex = 0x9C9C9D
+    /// Smoke: the storage usage bar's other-data category tag, kept at Raycast's value.
+    static let smokeHex = 0x6A6B6C
     /// Smoke lifted to the lowest gray that keeps 4.5:1 on every surface.
     static let liftedSmokeHex = 0x8C8D8D
     /// Pure White: the primary text step.
@@ -53,6 +55,8 @@ enum MuesliPalette {
     static let successGreenHex = 0x59D499
     /// Info Blue: agent activity on screen and an available update.
     static let infoBlueHex = 0x56C2FF
+    /// The dictionary suggestion card's countdown blue, kept at its original sRGB value.
+    static let progressBlueHex = 0x3D8FFF
     /// Dark ink on a coral or green fill.
     static let voidBlackHex = 0x000000
 
@@ -60,9 +64,9 @@ enum MuesliPalette {
     /// one of these rather than to a number of its own.
     static let allHexes = [
         warmVoidHex, warmInkHex, warmObsidianHex, warmHoverHex, warmGraphiteHex,
-        warmSelectedHex, warmListHairlineHex, slateHex, ironHex, ashHex,
+        warmSelectedHex, warmListHairlineHex, slateHex, ironHex, ashHex, smokeHex,
         liftedSmokeHex, whiteHex, textSecondaryHex, mistHex, joinSecondaryHex,
-        coralHex, amberHex, successGreenHex, infoBlueHex, voidBlackHex,
+        coralHex, amberHex, successGreenHex, infoBlueHex, progressBlueHex, voidBlackHex,
     ]
 }
 

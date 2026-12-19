@@ -75,12 +75,13 @@ struct DesignTokenExportTests {
         ("warmObsidian", MuesliPalette.warmObsidianHex), ("warmHover", MuesliPalette.warmHoverHex),
         ("warmGraphite", MuesliPalette.warmGraphiteHex), ("warmSelected", MuesliPalette.warmSelectedHex),
         ("warmListHairline", MuesliPalette.warmListHairlineHex), ("slate", MuesliPalette.slateHex),
-        ("iron", MuesliPalette.ironHex), ("ash", MuesliPalette.ashHex),
+        ("iron", MuesliPalette.ironHex), ("ash", MuesliPalette.ashHex), ("smoke", MuesliPalette.smokeHex),
         ("liftedSmoke", MuesliPalette.liftedSmokeHex), ("white", MuesliPalette.whiteHex),
         ("textSecondary", MuesliPalette.textSecondaryHex), ("mist", MuesliPalette.mistHex),
         ("joinSecondary", MuesliPalette.joinSecondaryHex), ("coral", MuesliPalette.coralHex),
         ("amber", MuesliPalette.amberHex), ("successGreen", MuesliPalette.successGreenHex),
-        ("infoBlue", MuesliPalette.infoBlueHex), ("voidBlack", MuesliPalette.voidBlackHex),
+        ("infoBlue", MuesliPalette.infoBlueHex), ("progressBlue", MuesliPalette.progressBlueHex),
+        ("voidBlack", MuesliPalette.voidBlackHex),
     ]
 
     /// Every color role a screen reads, in the theme's order. Each one is resolved the way the
@@ -101,6 +102,8 @@ struct DesignTokenExportTests {
             ("accentSubtle", MuesliTheme.accentSubtle), ("searchMatch", MuesliTheme.searchMatch),
             ("recording", MuesliTheme.recording), ("transcribing", MuesliTheme.transcribing),
             ("success", MuesliTheme.success), ("info", MuesliTheme.info),
+            ("storageDatabase", MuesliTheme.storageDatabase), ("storageWaveformCache", MuesliTheme.storageWaveformCache),
+            ("storageOther", MuesliTheme.storageOther), ("suggestionProgress", MuesliTheme.suggestionProgress),
             ("recordingFill", MuesliTheme.recordingFill), ("onRecordingFill", MuesliTheme.onRecordingFill),
             ("onSuccess", MuesliTheme.onSuccess), ("joinAction", MuesliTheme.joinAction),
             ("joinActionSecondary", MuesliTheme.joinActionSecondary), ("onJoinAction", MuesliTheme.onJoinAction),

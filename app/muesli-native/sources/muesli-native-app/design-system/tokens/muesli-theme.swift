@@ -322,6 +322,18 @@ enum MuesliTheme {
     static let infoHex = MuesliPalette.infoBlueHex
     static let info             = Color(hex: infoHex)
 
+    /// The storage usage bar's three gray category tags: the database, the waveform cache and
+    /// everything else, drawn in Raycast's Mist, Ash and Smoke so the bar stays mostly gray.
+    static let storageDatabaseHex = MuesliPalette.mistHex
+    static let storageDatabase = Color(hex: storageDatabaseHex)
+    static let storageWaveformCacheHex = MuesliPalette.ashHex
+    static let storageWaveformCache = Color(hex: storageWaveformCacheHex)
+    static let storageOtherHex = MuesliPalette.smokeHex
+    static let storageOther = Color(hex: storageOtherHex)
+    /// The dictionary suggestion card's countdown bar, the one progress fill outside the status palette.
+    static let suggestionProgressHex = MuesliPalette.progressBlueHex
+    static let suggestionProgress = Color(hex: suggestionProgressHex)
+
     static let darkInkHex = MuesliPalette.voidBlackHex
     static let recordingFillHex = MuesliPalette.coralHex
     /// Labelled stop/record buttons: coral, the one live color, with dark ink so the label reads.
@@ -499,6 +511,10 @@ extension MuesliTheme {
     /// The system label ink for AppKit text views, kept dynamic so text follows the appearance
     /// the view is drawn in.
     static var systemLabelNSColor: NSColor { .labelColor }
+
+    /// An AppKit color built from a theme hex constant, for layer and label chrome that cannot
+    /// read the SwiftUI role directly.
+    static func nsHex(_ hex: Int) -> NSColor { NSColor.muesliHex(hex) }
 
     /// A calendar's stored hex color, parsed into the same sRGB channels as the palette; a
     /// malformed value draws black so a missing calendar color never reads as an accent.
