@@ -116,7 +116,7 @@ struct ChatSkillsManagerView: View {
 
     // MARK: Header
     private var header: some View {
-        HStack(alignment: .center, spacing: rem(12)) {
+        HStack(alignment: .center, spacing: MuesliTheme.spacing12) {
             Text(ChatSkillsMenu.menuTitle)
                 .font(MuesliTheme.title2())
                 .foregroundStyle(MuesliTheme.textPrimary)
@@ -131,8 +131,8 @@ struct ChatSkillsManagerView: View {
             button("Done", kind: .quiet) { onClose() }
                 .keyboardShortcut(.cancelAction)
         }
-        .padding(.horizontal, rem(16))
-        .padding(.vertical, rem(12))
+        .padding(.horizontal, MuesliTheme.spacing16)
+        .padding(.vertical, MuesliTheme.spacing12)
     }
 
     // MARK: List
@@ -140,7 +140,7 @@ struct ChatSkillsManagerView: View {
         VStack(spacing: 0) {
             MuesliSearchField(ChatSkillsMenu.placeholder, text: $query, isFocused: $queryFocused,
                               accessibilityLabel: "Search skills")
-                .padding(rem(8))
+                .padding(MuesliTheme.spacing8)
             Rectangle().fill(MuesliTheme.listHairline).frame(height: MuesliTheme.hairline)
             ScrollViewReader { proxy in
                 ScrollView {
@@ -198,15 +198,15 @@ struct ChatSkillsManagerView: View {
     private var detail: some View {
         if let skill = selected {
             ScrollView {
-                VStack(alignment: .leading, spacing: rem(14)) {
-                    HStack(spacing: rem(10)) {
+                VStack(alignment: .leading, spacing: ChatSkillsManagerMetrics.detailSectionSpacing) {
+                    HStack(spacing: ChatSkillsManagerMetrics.detailHeaderSpacing) {
                         MuesliStoredIcon(symbol: skill.icon, size: MuesliTheme.glyphMedium)
                             .foregroundStyle(MuesliTheme.accentText)
                             .frame(width: rem(28), height: rem(28))
                             .background(MuesliTheme.surfacePrimary, in: RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall))
                             .accessibilityHidden(true)
                         Text(skill.title)
-                            .font(MuesliTheme.font(size: 17, weight: .semibold))
+                            .font(MuesliTheme.font(size: ChatSkillsManagerMetrics.detailTitleSize, weight: .semibold))
                             .foregroundStyle(MuesliTheme.textPrimary)
                             .lineLimit(1)
                             .accessibilityAddTraits(.isHeader)
@@ -217,11 +217,11 @@ struct ChatSkillsManagerView: View {
                         .font(MuesliTheme.callout())
                         .foregroundStyle(MuesliTheme.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
-                    VStack(alignment: .leading, spacing: rem(8)) {
+                    VStack(alignment: .leading, spacing: MuesliTheme.spacing8) {
                         fact("Shown in menu") {
                             // The app's switch draws no label of its own, so the state sentence
                             // sits beside it at the settings form's mini size.
-                            HStack(spacing: rem(8)) {
+                            HStack(spacing: MuesliTheme.spacing8) {
                                 Toggle("Show \(skill.title) in the menu",
                                        isOn: Binding(get: { !hidden.contains(skill.id) }, set: { setShown(skill, $0) }))
                                     .toggleStyle(.muesliSwitch)
@@ -233,7 +233,7 @@ struct ChatSkillsManagerView: View {
                         fact("Also used for") { factText(ChatSkillsMenu.alsoUsedFor(skill)) }
                         fact("Tag") {
                             Text(ChatSkillsMenu.tag(of: skill))
-                                .font(MuesliTheme.font(size: 13, weight: .semibold))
+                                .font(MuesliTheme.calloutSemibold())
                                 .foregroundStyle(MuesliTheme.textPrimary)
                                 .textSelection(.enabled)
                         }
@@ -246,12 +246,12 @@ struct ChatSkillsManagerView: View {
                     // pushing the actions below out of the pane.
                     ScrollView {
                         Text((try? skill.loadInstructions()) ?? "These instructions could not be read.")
-                            .font(MuesliTheme.font(size: 12, design: .monospaced))
+                            .font(MuesliTheme.font(size: ChatSkillsManagerMetrics.instructionsFontSize, design: .monospaced))
                             .foregroundStyle(MuesliTheme.textSecondary)
                             .textSelection(.enabled)
                             .fixedSize(horizontal: false, vertical: true)
                             .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(rem(10))
+                            .padding(ChatSkillsManagerMetrics.instructionsInset)
                     }
                     .id(skill.id)
                     .frame(height: rem(ChatSkillsManagerMetrics.instructionsHeight))
@@ -260,7 +260,7 @@ struct ChatSkillsManagerView: View {
                         .strokeBorder(MuesliTheme.surfaceBorder, lineWidth: MuesliTheme.hairline).allowsHitTesting(false))
                     actions(for: skill)
                 }
-                .padding(rem(18))
+                .padding(ChatSkillsManagerMetrics.detailInset)
             }
         } else {
             Text("No skill selected")
@@ -271,7 +271,7 @@ struct ChatSkillsManagerView: View {
     }
 
     private func fact<Content: View>(_ label: String, @ViewBuilder content: () -> Content) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: rem(12)) {
+        HStack(alignment: .firstTextBaseline, spacing: MuesliTheme.spacing12) {
             Text(label)
                 .font(MuesliTheme.callout())
                 .foregroundStyle(MuesliTheme.textTertiary)
@@ -290,8 +290,8 @@ struct ChatSkillsManagerView: View {
     }
 
     private func actions(for skill: MuesliHistoryTask) -> some View {
-        VStack(alignment: .leading, spacing: rem(8)) {
-            HStack(spacing: rem(8)) {
+        VStack(alignment: .leading, spacing: MuesliTheme.spacing8) {
+            HStack(spacing: MuesliTheme.spacing8) {
                 if skill.personal {
                     button("Edit…", kind: .secondary) { edit(skill, duplicate: false) }
                 }
@@ -314,9 +314,9 @@ struct ChatSkillsManagerView: View {
     private func button(_ title: String, kind: MuesliButtonStyle.Kind, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(title)
-                .font(MuesliTheme.font(size: 12, weight: .medium))
+                .font(MuesliTheme.captionMedium())
                 .lineLimit(1)
-                .padding(.horizontal, rem(10))
+                .padding(.horizontal, ChatSkillsManagerMetrics.buttonHorizontalInset)
                 .frame(minHeight: MuesliTheme.controlHeight)
         }
         .buttonStyle(.muesli(kind))
@@ -402,4 +402,15 @@ enum ChatSkillsManagerMetrics {
     static let factLabelWidth: CGFloat = 100
     /// The instructions box: about nine lines of 12 point mono and its padding, then it scrolls.
     static let instructionsHeight: CGFloat = 154
+
+    /// The detail pane's section and header spacing, the instructions box and its inset, the
+    /// detail inset and the button label inset, plus the title and instruction font sizes. The
+    /// theme applies the window zoom when it reads a length or builds a font.
+    static let detailTitleSize: CGFloat = 17
+    static let instructionsFontSize: CGFloat = 12
+    static var detailSectionSpacing: CGFloat { rem(14) }
+    static var detailHeaderSpacing: CGFloat { rem(10) }
+    static var instructionsInset: CGFloat { rem(10) }
+    static var detailInset: CGFloat { rem(18) }
+    static var buttonHorizontalInset: CGFloat { rem(10) }
 }

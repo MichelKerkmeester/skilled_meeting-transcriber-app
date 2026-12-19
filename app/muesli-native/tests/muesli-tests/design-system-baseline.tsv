@@ -1,6 +1,6 @@
 # Design-system ratchet baseline, refreshed on 2026-12-19 for the rebased component-library lane.
 # rule is one of font, radius, padding, spacing, color, plain or divider, and count is matching lines over the main-window sources.
-# Totals: font 75, radius 19, padding 133, spacing 117, color 79 = 423 raw literals, plain 75, divider 24.
+# Totals: font 71, radius 19, padding 127, spacing 109, color 79 = 405 raw literals, plain 75, divider 24.
 # A rule fails when a file's count rises above its row here; a rule with no row starts at zero.
 rule	file	count
 color	activity-feed-view.swift	1
@@ -49,7 +49,6 @@ font	activity-list-components.swift	4
 font	activity-list-layout.swift	1
 font	agent-terminal-screen.swift	5
 font	calendar-integration-views.swift	1
-font	chat-skills-manager-view.swift	4
 font	diagnostic-incident-report-view.swift	1
 font	dictation-row-view.swift	2
 font	dictations-view.swift	3
@@ -84,7 +83,6 @@ padding	activity-feed-view.swift	8
 padding	activity-list-components.swift	4
 padding	agent-terminal-screen.swift	1
 padding	chat-popover-chrome.swift	9
-padding	chat-skills-manager-view.swift	6
 padding	cotypist-setup-guide-controller.swift	3
 padding	dictations-view.swift	7
 padding	dictionary-browser-views.swift	4
@@ -181,7 +179,6 @@ spacing	activity-list-layout.swift	1
 spacing	agent-terminal-screen.swift	3
 spacing	calendar-integration-views.swift	1
 spacing	chat-popover-chrome.swift	1
-spacing	chat-skills-manager-view.swift	8
 spacing	claude-logo-shape.swift	1
 spacing	cotypist-setup-guide-controller.swift	3
 spacing	dictations-view.swift	2
