@@ -15,7 +15,7 @@ struct MeetingSplitConfirmationView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: MuesliTheme.spacing16) {
-            VStack(alignment: .leading, spacing: rem(4)) {
+            VStack(alignment: .leading, spacing: MuesliTheme.spacing4) {
                 Text("Split recording?")
                     .font(MuesliTheme.title2())
                     .foregroundStyle(MuesliTheme.textPrimary)
@@ -60,7 +60,7 @@ struct MeetingSplitConfirmationView: View {
                     Task { await confirm() }
                 } label: {
                     Text(isApplying ? "Splitting…" : "Split into \(plan.segmentCount)")
-                        .font(MuesliTheme.font(size: 12, weight: .semibold))
+                        .font(MuesliTheme.captionSemibold())
                         .padding(.horizontal, MuesliTheme.spacing12)
                         .frame(minHeight: rem(28))
                 }
