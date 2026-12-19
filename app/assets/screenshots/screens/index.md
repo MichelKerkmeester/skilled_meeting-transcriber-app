@@ -12,7 +12,7 @@ version: 1.0.0.0
 
 # Skilled Transcriber screen captures
 
-Head: 6f58998a1c8381110079af303ea3294d8147c53b
+Head: 49a3be62fedc265fa2b4e17015aaabaf43548a71
 tree: that commit as committed, built in the test host, with nothing uncommitted beside these pictures
 app: Skilled Transcriber 0.1.1.0 (the fork), drawn in the test host at 100 percent zoom, 1x pixels
 installed: not this tree: Skilled Transcriber is not installed yet, and /Applications/Muesli.app is the old upstream-named build
@@ -122,15 +122,15 @@ A picture marked moving in the table never drew the same pixels twice in a row, 
 | 18-dictionary-empty | Dictionary with no words | 1225x800 | - | [dark](./dark/18-dictionary-empty.png) |
 | 19-chat-window | The separate chat window: one frame, the 44 point header over the history sidebar and the composer | 720x202 | - | [dark](./dark/19-chat-window.png) |
 | 19b-chat-window-conversation | The separate chat window in a saved conversation: gray question pill, plain answer and the sidebar | 720x472 | - | [dark](./dark/19b-chat-window-conversation.png) |
-| 19c-chat-window-sidebar | The separate chat window with three saved chats in its sidebar | 720x313 | - | [dark](./dark/19c-chat-window-sidebar.png) |
+| 19c-chat-window-sidebar | The separate chat window at 720 by 313 as a fresh draft with three saved chats in its sidebar: search row, day headings, two-line rows and the empty pane invitation | 720x313 | - | [dark](./dark/19c-chat-window-sidebar.png) |
 | 19d-chat-window-answering | The separate chat window while an answer streams: the square Stop in place of Send | 720x298 | moving | [dark](./dark/19d-chat-window-answering.png) |
 | 19e-chat-model-picker | The chat window with the model picker open under the header's model chip: models grouped by provider with capability badges, the check on this chat's model and the key line | 720x620 | - | [dark](./dark/19e-chat-model-picker.png) |
 | 19f-chat-settings-docked | A wide chat window with the chat settings panel docked at its trailing edge: model, thinking, creativity, instructions, meeting context and tools | 1040x760 | - | [dark](./dark/19f-chat-settings-docked.png) |
 | 19g-chat-settings-overlay | The chat window at its default width with the chat settings panel over the conversation | 720x760 | - | [dark](./dark/19g-chat-settings-overlay.png) |
 | 19i-chat-skills-menu | The chat window with the skills menu open under the header's sparkle: the first-run tip, skills grouped as From your history, Meeting templates and Yours with a description line each, and the preview of the highlighted skill | 720x760 | - | [dark](./dark/19i-chat-skills-menu.png) |
 | 19j-chat-skills-slash | The chat window with /sum typed in the composer: the same groups filtered on title and description, the hidden Hiring template found by the search and marked Hidden | 720x620 | - | [dark](./dark/19j-chat-skills-slash.png) |
-| 19k-chat-skills-manager | The Manage skills sheet: every skill grouped by source with its Show in menu box and drag handle, and the 1 to 1 template's detail with what it reads, where else it is used, its instructions and the actions a built-in allows | 760x600 | - | [dark](./dark/19k-chat-skills-manager.png) |
-| 19h-chat-answer-markdown | A chat answer that uses every markdown block, drawn by the shared block parser | 640x1751 | - | [dark](./dark/19h-chat-answer-markdown.png) |
+| 19k-chat-skills-manager | The Manage skills sheet: the In menu column, grouped reorderable rows with Hiring hidden and selected, the hidden explanation box, taller scrollable instructions and Duplicate to edit… with the editing rule | 760x600 | - | [dark](./dark/19k-chat-skills-manager.png) |
+| 19h-chat-answer-markdown | A chat answer that uses every markdown block, drawn by the shared block parser | 640x1728 | - | [dark](./dark/19h-chat-answer-markdown.png) |
 | 21-insights | Insights page | 1225x800 | - | [dark](./dark/21-insights.png) |
 | 21-insights-full | Insights page, the whole page | 1225x1790 | - | [dark](./dark/21-insights-full.png) |
 | 22-shortcuts | Shortcuts: search on top, every shortcut in one table grouped by area, the global ones with key-cap recorders and switches, the rest fixed | 940x640 | - | [dark](./dark/22-shortcuts.png) |
@@ -239,5 +239,5 @@ A picture marked moving in the table never drew the same pixels twice in a row, 
 | 01w-browser-rail | Merged browser at 740 by 900 matching the Narrow artboard: the 68 point sidebar rail, List resolved because two 220 point columns do not fit, week groups and the preview pane | see picture | - | [dark](./dark/01w-browser-rail.png) |
 | 01x-browser-person | Person card open from a row's avatar inside Workshops: the initials avatar, name, meetings together, last meeting, shared folders, and Open in People, Meetings with the person and Rename speaker in the Menu panel | see picture | - | [dark](./dark/01x-browser-person.png) |
 | 01y-browser-columns-root | Columns view at the Meetings root: column 1 alone with All meetings selected, the Folders header with its add button, and the library summary in the preview pane | see picture | - | [dark](./dark/01y-browser-columns-root.png) |
-| 19l-chat-window-terminal | The chat window in Terminal mode: the agent folder setup under the permanent notice about where an agent's content goes | see picture | - | [dark](./dark/19l-chat-window-terminal.png) |
-| 19m-chat-window-terminal-private | The chat window in Terminal mode with private mode on: the disabled message naming private mode first, under the same permanent notice | see picture | - | [dark](./dark/19m-chat-window-terminal-private.png) |
+| 19l-chat-window-terminal | The chat window in Terminal mode: the provider-led permanent notice, folder card, separate Link your entire meeting library card row, Start shell caption and the agent folder setup | 720x760 | - | [dark](./dark/19l-chat-window-terminal.png) |
+| 19m-chat-window-terminal-private | The chat window in Terminal mode with private mode on: the disabled message naming private mode first, under the same permanent notice | 720x760 | - | [dark](./dark/19m-chat-window-terminal-private.png) |
