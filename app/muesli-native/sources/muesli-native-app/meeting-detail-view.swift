@@ -334,7 +334,7 @@ struct MeetingDetailView: View {
                         retranscriptionStatus(for: meeting)
 
                         if let target = appState.meetingChatDocumentTarget, target.citation.meetingID == meeting.id {
-                            VStack(alignment: .leading, spacing: rem(6)) {
+                            VStack(alignment: .leading, spacing: MuesliTheme.spacing6) {
                                 Text("Referenced passage · \(target.citation.kind.label)").font(MuesliTheme.font(.caption)).foregroundStyle(MuesliTheme.textSecondary)
                                 Text(SpeakerNameCitationText.excerpt(
                                     for: target.citation,
@@ -344,7 +344,7 @@ struct MeetingDetailView: View {
                                 if target.locate(in: citationText(meeting, kind: target.citation.kind)) == nil {
                                     Text("The exact passage has changed. This is the original excerpt from the answer.").font(MuesliTheme.font(.caption)).foregroundStyle(MuesliTheme.warningText)
                                 }
-                            }.frame(maxWidth: .infinity, alignment: .leading).padding(rem(16)).background(MuesliTheme.surfaceSelected)
+                            }.frame(maxWidth: .infinity, alignment: .leading).padding(MuesliTheme.spacing16).background(MuesliTheme.surfaceSelected)
                         }
 
                         Rectangle()
@@ -496,7 +496,7 @@ struct MeetingDetailView: View {
         if usesCompactQuickNotes {
             compactQuickNotesHeader(meeting)
             MeetingMediaView(meeting: meeting, controller: controller, appState: appState, showsStartControl: !isInProgress, playback: isInProgress ? nil : playback)
-                .padding(.horizontal, rem(20))
+                .padding(.horizontal, MuesliTheme.spacing20)
         } else {
             slimHeader(meeting)
         }
@@ -515,7 +515,7 @@ struct MeetingDetailView: View {
                     .accessibilityLabel(backLabel)
                 }
 
-                VStack(alignment: .leading, spacing: rem(2)) {
+                VStack(alignment: .leading, spacing: MeetingDetailMetrics.titleMetadataSpacing) {
                     MarqueeTitleTextField(
                         text: $editableTitle,
                         // A point size for MuesliTheme.font(size:), which applies the zoom itself.
@@ -528,7 +528,7 @@ struct MeetingDetailView: View {
                         }
                     )
 
-                    HStack(spacing: rem(6)) {
+                    HStack(spacing: MuesliTheme.spacing6) {
                         metadataItem(
                             systemImage: "calendar",
                             text: (meeting.source == .granolaImport ? "Created " : "") + MeetingBrowserLogic.formatStartTime(meeting.startTime)
@@ -576,8 +576,8 @@ struct MeetingDetailView: View {
             activeMeetingAudioWarningBanner(for: meeting)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, rem(20))
-        .padding(.vertical, rem(12))
+        .padding(.horizontal, MuesliTheme.spacing20)
+        .padding(.vertical, MuesliTheme.spacing12)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("meeting.header.compact")
     }
@@ -588,7 +588,7 @@ struct MeetingDetailView: View {
     }
 
     private var compactFormattingToolbar: some View {
-        HStack(spacing: rem(4)) {
+        HStack(spacing: MuesliTheme.spacing4) {
             markdownToolbarButton(systemImage: "textformat.size", label: "Heading") {
                 manualEditorCommand = MarkdownEditorCommand(kind: .heading)
             }
@@ -602,13 +602,13 @@ struct MeetingDetailView: View {
                 manualEditorCommand = MarkdownEditorCommand(kind: .checkbox)
             }
         }
-        .padding(rem(2))
+        .padding(MeetingDetailMetrics.formattingToolbarInset)
         .background(MuesliTheme.surfacePrimary, in: RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium))
         .fixedSize()
     }
 
     private func metadataItem(systemImage: String, text: String) -> some View {
-        HStack(spacing: rem(6)) {
+        HStack(spacing: MuesliTheme.spacing6) {
             MuesliStoredIcon(symbol: systemImage, size: MuesliTheme.glyphSmall)
             Text(text)
                 .font(MuesliTheme.callout())
@@ -727,9 +727,9 @@ struct MeetingDetailView: View {
                                 .accessibilityLabel("Format notes")
                             }
                         }
-                        .padding(rem(6))
-                        .background(MuesliTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: rem(8)))
-                        .padding(rem(6))
+                        .padding(MuesliTheme.spacing6)
+                        .background(MuesliTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium))
+                        .padding(MuesliTheme.spacing6)
                     }
                 }
             }
@@ -773,7 +773,7 @@ struct MeetingDetailView: View {
                         }
                         .padding(.horizontal, usesCompactQuickNotes ? rem(24) : 0)
                         .padding(.top, usesCompactQuickNotes ? 0 : rem(2))
-                        .padding(.bottom, rem(24))
+                        .padding(.bottom, MuesliTheme.spacing24)
                     } else {
                         ZStack {
                             recordingNotes(
@@ -784,7 +784,7 @@ struct MeetingDetailView: View {
                             )
                             .padding(.horizontal, usesCompactQuickNotes ? rem(24) : 0)
                             .padding(.top, usesCompactQuickNotes ? 0 : rem(2))
-                            .padding(.bottom, rem(24))
+                            .padding(.bottom, MuesliTheme.spacing24)
                             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
                             .opacity(recordingMode == .notes ? 1 : 0)
                             .allowsHitTesting(recordingMode == .notes)
@@ -810,7 +810,7 @@ struct MeetingDetailView: View {
                 manualNotesPane(for: meeting)
                     .padding(.horizontal, usesCompactQuickNotes ? rem(24) : rem(40))
                     .padding(.top, usesCompactQuickNotes ? 0 : rem(12))
-                    .padding(.bottom, rem(24))
+                    .padding(.bottom, MuesliTheme.spacing24)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             }
         } else if isEditingNotes {
@@ -819,7 +819,7 @@ struct MeetingDetailView: View {
                 contentToolbar(for: meeting)
 
                 TextEditor(text: $editableNotes)
-                    .font(.system(size: rem(13), design: .monospaced))
+                    .font(MuesliTheme.font(size: MeetingDetailMetrics.editorFontSize, design: .monospaced))
                     .foregroundStyle(MuesliTheme.textPrimary)
                     .scrollContentBackground(.hidden)
                     .padding(.vertical, MuesliTheme.spacing16)
@@ -834,9 +834,9 @@ struct MeetingDetailView: View {
             }
             // The same full-width frame at the 28 point inset as the read mode, so entering edit
             // mode on a wide window leaves the text where it was.
-            .padding(.horizontal, rem(28))
-            .padding(.top, rem(2))
-            .padding(.bottom, rem(24))
+            .padding(.horizontal, MeetingDetailMetrics.documentHorizontalInset)
+            .padding(.top, MeetingDetailMetrics.documentTopInset)
+            .padding(.bottom, MuesliTheme.spacing24)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         } else if isEditingTranscript {
             VStack(alignment: .leading, spacing: MuesliTheme.spacing12) {
@@ -859,9 +859,9 @@ struct MeetingDetailView: View {
             }
             // The same full-width frame at the 28 point inset as the read mode, so entering edit
             // mode on a wide window leaves the text where it was.
-            .padding(.horizontal, rem(28))
-            .padding(.top, rem(2))
-            .padding(.bottom, rem(24))
+            .padding(.horizontal, MeetingDetailMetrics.documentHorizontalInset)
+            .padding(.top, MeetingDetailMetrics.documentTopInset)
+            .padding(.bottom, MuesliTheme.spacing24)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         } else {
             let sourceTarget = citationTarget(for: meeting)
@@ -931,9 +931,9 @@ struct MeetingDetailView: View {
             }
             // A Raycast document: the full width of the page from a 28 point inset, so a wide
             // window never strands the notes in a narrow centered column.
-            .padding(.horizontal, rem(28))
-            .padding(.top, rem(2))
-            .padding(.bottom, rem(24))
+            .padding(.horizontal, MeetingDetailMetrics.documentHorizontalInset)
+            .padding(.top, MeetingDetailMetrics.documentTopInset)
+            .padding(.bottom, MuesliTheme.spacing24)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         }
     }
@@ -991,7 +991,7 @@ struct MeetingDetailView: View {
         }
         .padding(.horizontal, usesCompactQuickNotes ? rem(24) : rem(28))
         .padding(.top, usesCompactQuickNotes ? 0 : rem(2))
-        .padding(.bottom, rem(24))
+        .padding(.bottom, MuesliTheme.spacing24)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 
@@ -1107,9 +1107,9 @@ struct MeetingDetailView: View {
                 editButton(for: meeting)
             } else {
                 Button(action: togglePanel) {
-                    HStack(spacing: rem(6)) {
+                    HStack(spacing: MuesliTheme.spacing6) {
                         Text("Actions")
-                            .font(MuesliTheme.font(size: 12, weight: .semibold))
+                            .font(MuesliTheme.captionSemibold())
                         MuesliShortcutHint(shortcut: MeetingsBottomEdge.actionsShortcut)
                     }
                     .padding(.horizontal, MuesliTheme.spacing12)
@@ -1233,7 +1233,7 @@ struct MeetingDetailView: View {
     @ViewBuilder
     private func retranscriptionStatus(for meeting: MeetingRecord) -> some View {
         if appState.meetingRetranscriptions[meeting.id] != nil {
-            VStack(alignment: .leading, spacing: rem(8)) {
+            VStack(alignment: .leading, spacing: MuesliTheme.spacing8) {
                 HStack {
                     if let job = appState.meetingRetranscriptions[meeting.id] {
                         if job.isRunning { ProgressView().controlSize(MuesliTheme.controlSize(.small)) }
@@ -1260,7 +1260,7 @@ struct MeetingDetailView: View {
                 }
             }
             .padding(.horizontal, usesCompactQuickNotes ? rem(24) : rem(40))
-            .padding(.bottom, rem(12))
+            .padding(.bottom, MuesliTheme.spacing12)
             .accessibilityIdentifier("meeting.retranscription.status")
         }
     }
@@ -1274,7 +1274,7 @@ struct MeetingDetailView: View {
     }
 
     private func recordingStatus(for meeting: MeetingRecord) -> some View {
-        HStack(spacing: rem(6)) {
+        HStack(spacing: MuesliTheme.spacing6) {
             Circle()
                 .fill(appState.isMeetingRecordingPaused ? MuesliTheme.transcribing : MuesliTheme.recording)
                 .frame(width: rem(7), height: rem(7))
@@ -1286,27 +1286,27 @@ struct MeetingDetailView: View {
                 Text("Recording")
             }
         }
-        .font(MuesliTheme.font(size: 12))
+        .font(MuesliTheme.caption())
         .foregroundStyle(MuesliTheme.textSecondary)
         .accessibilityLabel(appState.isMeetingRecordingPaused ? "Recording paused" : "Recording")
     }
 
     private func recordingContextRow(for meeting: MeetingRecord) -> some View {
-        HStack(spacing: rem(16)) {
+        HStack(spacing: MuesliTheme.spacing16) {
             recordingTemplatePicker(for: meeting)
             Button { showRecordingDetails.toggle() } label: {
-                HStack(spacing: rem(6)) {
+                HStack(spacing: MuesliTheme.spacing6) {
                     Text("Details")
                     MuesliIcon(.caretDown, size: MuesliTheme.glyphSmall)
                 }
                 .foregroundStyle(MuesliTheme.textSecondary)
-                .padding(.horizontal, rem(6))
+                .padding(.horizontal, MuesliTheme.spacing6)
                 .frame(minHeight: rem(28))
                 .contentShape(Rectangle())
             }
             .buttonStyle(.muesli(.quiet))
             .popover(isPresented: $showRecordingDetails) {
-                VStack(alignment: .leading, spacing: rem(16)) {
+                VStack(alignment: .leading, spacing: MuesliTheme.spacing16) {
                     folderPill(for: meeting)
                     MeetingParticipantsView(meetingID: meeting.id, controller: controller)
                     if meeting.status == .recording, controller.visualMemory.recordingMeetingID != meeting.id {
@@ -1321,7 +1321,7 @@ struct MeetingDetailView: View {
                                   || appState.isMeetingRecordingPaused || isPreparingThisMeeting(meeting))
                     }
                 }
-                .padding(rem(20))
+                .padding(MuesliTheme.spacing20)
                 .frame(width: rem(280))
             }
             Spacer(minLength: 0)
@@ -1336,7 +1336,7 @@ struct MeetingDetailView: View {
                               sections: recordingTemplateSections(for: meeting, appliedTemplate: template),
                               keepsSectionTitles: true, variant: .list) {
                 Text("Template: \(template.name)")
-                    .font(MuesliTheme.font(size: 13))
+                    .font(MuesliTheme.callout())
                     .lineLimit(1)
                     .truncationMode(.tail)
             }
@@ -1420,7 +1420,7 @@ struct MeetingDetailView: View {
                 }
                 Spacer()
                 if isEditing {
-                    HStack(spacing: rem(6)) {
+                    HStack(spacing: MuesliTheme.spacing6) {
                         editButton(for: meeting)
                         MuesliShortcutHint(shortcut: MeetingDetailShortcuts.edit)
                     }
@@ -1435,7 +1435,7 @@ struct MeetingDetailView: View {
         HStack(spacing: MuesliTheme.spacing8) {
             if canEditManualNotes(for: meeting) {
                 Text(manualNotesSaveStatus.label)
-                    .font(MuesliTheme.font(size: 12, weight: .medium))
+                    .font(MuesliTheme.captionMedium())
                     .foregroundStyle(MuesliTheme.textTertiary)
             }
 
@@ -1463,16 +1463,16 @@ struct MeetingDetailView: View {
         let isPaused = meeting.status == .recording && appState.isMeetingRecordingPaused
         let label = isPreparing ? "Preparing" : isPaused ? "Paused" : meeting.status.displayLabel
         let color = isPreparing || isPaused ? MuesliTheme.transcribing : meeting.status.displayColor
-        HStack(spacing: rem(6)) {
+        HStack(spacing: MuesliTheme.spacing6) {
             Circle()
                 .fill(color)
                 .frame(width: rem(7), height: rem(7))
             Text(label)
-                .font(MuesliTheme.font(size: 11, weight: .medium))
+                .font(MuesliTheme.metadata())
                 .foregroundStyle(MuesliTheme.textSecondary)
         }
         .padding(.horizontal, MuesliTheme.spacing8)
-        .padding(.vertical, rem(6))
+        .padding(.vertical, MuesliTheme.spacing6)
         .background(MuesliTheme.surfacePrimary)
         .clipShape(Capsule())
         .overlay(
@@ -1552,10 +1552,10 @@ struct MeetingDetailView: View {
     @ViewBuilder
     private func iconButton(_ systemImage: String, label: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            HStack(spacing: rem(4)) {
+            HStack(spacing: MuesliTheme.spacing4) {
                 MuesliStoredIcon(symbol: systemImage, size: MuesliTheme.glyphSmall)
                 Text(label)
-                    .font(MuesliTheme.font(size: 12, weight: .medium))
+                    .font(MuesliTheme.captionMedium())
                     .lineLimit(1)
                     .fixedSize(horizontal: true, vertical: false)
             }
@@ -1573,18 +1573,18 @@ struct MeetingDetailView: View {
     }
 
     private var meetingPreparationStatus: some View {
-        HStack(spacing: rem(6)) {
+        HStack(spacing: MuesliTheme.spacing6) {
             ProgressView()
                 .controlSize(MuesliTheme.controlSize(.small))
                 .frame(width: rem(14), height: rem(14))
                 .accessibilityLabel("Preparing transcription")
             Text(appState.meetingStartStatus ?? "Meeting transcription will start shortly.")
-                .font(MuesliTheme.font(size: 12, weight: .semibold))
+                .font(MuesliTheme.captionSemibold())
                 .foregroundStyle(MuesliTheme.textSecondary)
                 .lineLimit(1)
         }
         .padding(.horizontal, MuesliTheme.spacing12)
-        .padding(.vertical, rem(6))
+        .padding(.vertical, MuesliTheme.spacing6)
         .background(MuesliTheme.surfacePrimary)
         .clipShape(RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall))
         .overlay(
@@ -1610,7 +1610,7 @@ struct MeetingDetailView: View {
                 recordingMode = .notes
             } label: {
                 Label { Text("Mark") } icon: { MuesliIcon(.bookmarkSimple, size: MuesliTheme.glyphMedium) }
-                    .font(MuesliTheme.font(size: 12, weight: .semibold))
+                    .font(MuesliTheme.captionSemibold())
                     .padding(.horizontal, MuesliTheme.spacing12)
                     .frame(minHeight: rem(28))
             }
@@ -1663,7 +1663,7 @@ struct MeetingDetailView: View {
     @ViewBuilder
     private var threadBreadcrumb: some View {
         if let threadContext {
-            VStack(alignment: .leading, spacing: rem(4)) {
+            VStack(alignment: .leading, spacing: MuesliTheme.spacing4) {
                 if let predecessor = threadContext.predecessor {
                     threadLink(
                         icon: "arrow.turn.left.up",
@@ -1672,7 +1672,7 @@ struct MeetingDetailView: View {
                     )
                 }
                 Text("Thread \u{00B7} \(threadContext.count) meetings")
-                    .font(MuesliTheme.font(size: 11, weight: .medium))
+                    .font(MuesliTheme.metadata())
                     .foregroundStyle(MuesliTheme.textTertiary)
                 switch threadContext.successors.count {
                 case 0:
@@ -1686,9 +1686,9 @@ struct MeetingDetailView: View {
                         )
                     }
                 default:
-                    VStack(alignment: .leading, spacing: rem(4)) {
+                    VStack(alignment: .leading, spacing: MuesliTheme.spacing4) {
                         Text("Follow-ups (\(threadContext.successors.count))")
-                            .font(MuesliTheme.font(size: 11, weight: .medium))
+                            .font(MuesliTheme.metadata())
                             .foregroundStyle(MuesliTheme.textTertiary)
                         ForEach(threadContext.successors) { successor in
                             threadLink(
@@ -1708,10 +1708,10 @@ struct MeetingDetailView: View {
             controller.showMeetingDocument(id: targetID)
         } label: {
             // Stacked links sit 3pt apart, so only close the icon/text gap rather than grow them.
-            HStack(spacing: rem(4)) {
+            HStack(spacing: MuesliTheme.spacing4) {
                 MuesliStoredIcon(symbol: icon, size: MuesliTheme.glyphSmall)
                 Text(text)
-                    .font(MuesliTheme.font(size: 11, weight: .medium))
+                    .font(MuesliTheme.metadata())
                     .lineLimit(1)
             }
             .foregroundStyle(MuesliTheme.accentText)
@@ -1733,10 +1733,10 @@ struct MeetingDetailView: View {
                           sections: folderPillSections(for: meeting), keepsSectionTitles: true,
                           help: hasFolder ? "Change folder" : "Add to folder", variant: .list,
                           kind: hasFolder ? .tinted : .secondary) {
-            HStack(spacing: rem(6)) {
+            HStack(spacing: MuesliTheme.spacing6) {
                 MuesliIcon((hasFolder) ? .folderSimple : .folderSimplePlus, size: MuesliTheme.glyphSmall, weight: (hasFolder) ? .state : .line)
                 Text(currentFolder?.name ?? "Add to folder")
-                    .font(MuesliTheme.font(size: 11, weight: .medium))
+                    .font(MuesliTheme.metadata())
                     .lineLimit(1)
                     .truncationMode(.tail)
             }
@@ -1782,7 +1782,7 @@ struct MeetingDetailView: View {
                     .font(MuesliTheme.callout())
                     .foregroundStyle(MuesliTheme.textSecondary)
                 Spacer()
-                MuesliTextButton("Open Settings", font: MuesliTheme.font(size: 12, weight: .medium), color: MuesliTheme.accentText) {
+                MuesliTextButton("Open Settings", font: MuesliTheme.captionMedium(), color: MuesliTheme.accentText) {
                     controller.openSettings(.pane(.meetings), anchor: SettingsSearchIndex.anchor("Meeting summaries"), source: "Meeting")
                 }
             }
@@ -2266,7 +2266,7 @@ extension MeetingDetailView {
     func slimHeader(_ meeting: MeetingRecord) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             // One 48 point line, as Raycast's detail header: crumb, title, state, meta.
-            HStack(alignment: .center, spacing: rem(10)) {
+            HStack(alignment: .center, spacing: MeetingDetailMetrics.headerSpacing) {
                 if let headerLeading {
                     headerLeading
                 }
@@ -2295,13 +2295,13 @@ extension MeetingDetailView {
                 headerControls(meeting)
                     .layoutPriority(-2)
             }
-            .padding(.horizontal, rem(16))
+            .padding(.horizontal, MuesliTheme.spacing16)
             .frame(minHeight: rem(MeetingDetailHeaderLogic.headerHeight))
             // The line asks to sit at the window's top edge, under the see-through titlebar.
             .muesliWindowDragArea()
             .dashboardReachesTopEdge()
 
-            VStack(alignment: .leading, spacing: rem(10)) {
+            VStack(alignment: .leading, spacing: MeetingDetailMetrics.headerSpacing) {
                 threadBreadcrumb
 
                 MeetingMediaView(meeting: meeting, controller: controller, appState: appState, showsStartControl: !isInProgress, playback: isInProgress ? nil : playback)
@@ -2312,7 +2312,7 @@ extension MeetingDetailView {
                     transcriptCTA
                 }
             }
-            .padding(.horizontal, rem(16))
+            .padding(.horizontal, MuesliTheme.spacing16)
             // Only a header with something under its line takes the extra room, so a plain
             // meeting's header stays one 48 point line.
             .padding(.bottom, headerHasExtras(meeting) ? rem(10) : 0)
@@ -2330,13 +2330,13 @@ extension MeetingDetailView {
     }
 
     private func backCrumb(_ onBack: @escaping () -> Void) -> some View {
-        HStack(spacing: rem(6)) {
+        HStack(spacing: MuesliTheme.spacing6) {
             Button(action: onBack) {
-                HStack(spacing: rem(4)) {
+                HStack(spacing: MuesliTheme.spacing4) {
                     Text(MeetingDetailHeaderLogic.crumb(forBackLabel: backLabel))
-                        .font(MuesliTheme.font(size: 13))
+                        .font(MuesliTheme.callout())
                     Text("›")
-                        .font(MuesliTheme.font(size: 13))
+                        .font(MuesliTheme.callout())
                 }
                 .foregroundStyle(MuesliTheme.textTertiary)
                 .frame(minHeight: rem(20))
@@ -2359,21 +2359,21 @@ extension MeetingDetailView {
             if isPreparingThisMeeting(meeting) {
                 MuesliBadge(text: "Preparing", tone: .warning)
             } else {
-                HStack(spacing: rem(6)) {
+                HStack(spacing: MuesliTheme.spacing6) {
                     recordingStatus(for: meeting)
                     // The live mode rides on the state pill, which never truncates, so a narrow
                     // header still says how the meeting listens.
                     if let mode = liveCaptureMode(for: meeting)?.mode {
                         Text("· \(mode.label)")
-                            .font(MuesliTheme.font(size: 12))
+                            .font(MuesliTheme.caption())
                             .foregroundStyle(MuesliTheme.textSecondary)
                             .accessibilityLabel("Capture mode \(mode.label)")
                     }
                 }
-                    .padding(.horizontal, rem(6))
-                    .padding(.vertical, rem(2))
+                    .padding(.horizontal, MuesliTheme.spacing6)
+                    .padding(.vertical, MeetingDetailMetrics.statusPillVerticalInset)
                     .background((appState.isMeetingRecordingPaused ? MuesliTheme.transcribing : MuesliTheme.recording)
-                        .opacity(MuesliTheme.opacitySubtle), in: RoundedRectangle(cornerRadius: rem(6)))
+                        .opacity(MuesliTheme.opacitySubtle), in: RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall))
             }
         case .processing:
             MuesliBadge(text: "Processing", tone: .warning)
@@ -2411,13 +2411,13 @@ extension MeetingDetailView {
                 peopleShown: peopleShown,
                 captureMode: captureMode
             ))
-            .font(MuesliTheme.font(size: 13))
+            .font(MuesliTheme.callout())
             .monospacedDigit()
             .foregroundStyle(MuesliTheme.textTertiary)
             .lineLimit(1)
             .truncationMode(.tail)
         }
-        return HStack(spacing: rem(8)) {
+        return HStack(spacing: MuesliTheme.spacing8) {
             // Two names, then one name and a count, then the date and length alone, and only
             // then a cut line.
             ViewThatFits(in: .horizontal) {
@@ -2850,8 +2850,8 @@ extension MeetingDetailView {
                 query: $panel.query,
                 onRun: { run($0) }
             )
-            .padding(.trailing, rem(8))
-            .padding(.bottom, rem(6))
+            .padding(.trailing, MuesliTheme.spacing8)
+            .padding(.bottom, MuesliTheme.spacing6)
         }
     }
 
@@ -3069,7 +3069,7 @@ struct MarqueeTitleTextField: View {
             .onChange(of: isTitleFocused) { _, _ in
                 restartMarqueeIfNeeded()
             }
-            .padding(.vertical, rem(4))
+            .padding(.vertical, MuesliTheme.spacing4)
             .frame(maxWidth: .infinity, alignment: .leading)
             .overlay(alignment: .leading) {
                 Text(text.isEmpty ? "Meeting Title" : text)
@@ -3366,7 +3366,7 @@ private struct RelatedMeetingsSection: View {
                             navigationTask?.cancel()
                             navigationTask = Task { await controller.showRelatedMeeting(id: meeting.meetingID, from: meetingID) }
                         } label: {
-                            VStack(alignment: .leading, spacing: rem(4)) {
+                            VStack(alignment: .leading, spacing: MuesliTheme.spacing4) {
                                 Text(meeting.title).font(MuesliTheme.body())
                                 Text(meeting.sharedNames.joined(separator: ", ") + " · " + MeetingBrowserLogic.formatStartTime(meeting.startTime))
                                     .font(MuesliTheme.caption()).foregroundStyle(MuesliTheme.textSecondary)
@@ -3599,7 +3599,7 @@ private struct MeetingTranscriptView: View {
 
             if !findQuery.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                 Text(TranscriptFind.counterLabel(index: findIndex, count: matchIDs.count))
-                    .font(MuesliTheme.font(size: 12, weight: .medium))
+                    .font(MuesliTheme.captionMedium())
                     .monospacedDigit()
                     .foregroundStyle(MuesliTheme.textSecondary)
             }
@@ -3639,7 +3639,7 @@ private struct MeetingTranscriptView: View {
                                   }, kind: .radio)],
                               keepsSectionTitles: true, variant: .list) {
                 Text(findSpeaker.map { speakerNames?.displayName(for: $0) ?? $0 } ?? "All speakers")
-                    .font(MuesliTheme.font(size: 12, weight: .medium))
+                    .font(MuesliTheme.captionMedium())
             }
             .fixedSize()
         }
@@ -3829,7 +3829,7 @@ struct TranscriptChatBubble: View {
                 TranscriptTimeLink(time: timestamp, offset: playbackOffset, playback: playback)
             } else {
                 Text(timestamp)
-                    .font(MuesliTheme.font(size: 11, weight: .medium))
+                    .font(MuesliTheme.metadata())
                     .monospacedDigit()
                     .foregroundStyle(MuesliTheme.textTertiary)
                     .textSelection(.enabled)
@@ -3873,7 +3873,7 @@ private struct TranscriptTimeLink: View {
 
     private func label(plays: Bool) -> some View {
         Text(time)
-            .font(MuesliTheme.font(size: 11, weight: .medium))
+            .font(MuesliTheme.metadata())
             .monospacedDigit()
             .foregroundStyle(plays ? MuesliTheme.accentText : MuesliTheme.textSecondary)
     }
@@ -3905,4 +3905,18 @@ private struct TranscriptActiveLineBackground: View {
             ? MuesliTheme.surfaceSelected
             : .clear
     }
+}
+
+// MARK: - 21. MEETING DETAIL METRICS
+/// Unzoomed point size for the notes editor and local lengths for the detail header, the document
+/// insets and compact controls. The theme applies the window zoom when it reads a length.
+private enum MeetingDetailMetrics {
+    static let editorFontSize: CGFloat = 13
+
+    static var titleMetadataSpacing: CGFloat { rem(2) }
+    static var formattingToolbarInset: CGFloat { rem(2) }
+    static var documentHorizontalInset: CGFloat { rem(28) }
+    static var documentTopInset: CGFloat { rem(2) }
+    static var statusPillVerticalInset: CGFloat { rem(2) }
+    static var headerSpacing: CGFloat { rem(10) }
 }

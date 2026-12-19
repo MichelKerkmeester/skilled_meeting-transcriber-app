@@ -1,6 +1,6 @@
 # Design-system ratchet baseline, refreshed on 2026-12-19 for the rebased component-library lane.
 # rule is one of font, radius, padding, spacing, color, plain or divider, and count is matching lines over the main-window sources.
-# Totals: font 210, radius 47, padding 312, spacing 311, color 91 = 971 raw literals, plain 75, divider 24.
+# Totals: font 188, radius 45, padding 280, spacing 285, color 91 = 889 raw literals, plain 75, divider 24.
 # A rule fails when a file's count rises above its row here; a rule with no row starts at zero.
 rule	file	count
 color	activity-feed-view.swift	1
@@ -68,7 +68,6 @@ font	meeting-chat-citation-view.swift	1
 font	meeting-chat-draft-view.swift	1
 font	meeting-chat-scope-picker.swift	3
 font	meeting-chat-view.swift	5
-font	meeting-detail-view.swift	22
 font	meeting-dropped-speaker-names-view.swift	1
 font	meeting-notes-view.swift	1
 font	meeting-recording-player-view.swift	2
@@ -119,7 +118,6 @@ padding	meeting-chat-citation-view.swift	3
 padding	meeting-chat-draft-view.swift	2
 padding	meeting-chat-scope-picker.swift	2
 padding	meeting-chat-view.swift	12
-padding	meeting-detail-view.swift	32
 padding	meeting-notes-view.swift	3
 padding	meeting-participants-view.swift	2
 padding	meeting-recording-player-view.swift	5
@@ -204,7 +202,6 @@ radius	granola-import-view.swift	1
 radius	meeting-chat-citation-view.swift	1
 radius	meeting-chat-draft-view.swift	1
 radius	meeting-chat-scope-picker.swift	1
-radius	meeting-detail-view.swift	2
 radius	meeting-recording-player-view.swift	2
 radius	meeting-screen-source-picker.swift	3
 radius	meeting-speaker-assignment-view.swift	2
@@ -242,7 +239,6 @@ spacing	meeting-chat-citation-view.swift	4
 spacing	meeting-chat-draft-view.swift	1
 spacing	meeting-chat-scope-picker.swift	1
 spacing	meeting-chat-view.swift	20
-spacing	meeting-detail-view.swift	26
 spacing	meeting-dropped-speaker-names-view.swift	1
 spacing	meeting-list-item-view.swift	3
 spacing	meeting-media-view.swift	1
