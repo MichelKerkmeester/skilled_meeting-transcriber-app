@@ -38,7 +38,7 @@ struct MuesliSidePanel<Content: View, Footer: View>: View {
             // Only the sheet casts a shadow. The fields must stay flat on the raised surface.
             Rectangle()
                 .fill(docks ? MuesliTheme.backgroundBase : MuesliTheme.backgroundRaised)
-                .shadow(color: Color(hex: MuesliTheme.darkInkHex).opacity(docks ? 0 : 0.45),
+                .shadow(color: MuesliTheme.shadow.opacity(docks ? 0 : 0.45),
                         radius: rem(18), x: -MuesliTheme.spacing4)
         }
         .overlay(alignment: .leading) {
