@@ -1,6 +1,6 @@
 # Design-system ratchet baseline, refreshed on 2026-12-19 for the rebased component-library lane.
 # rule is one of font, radius, padding, spacing, color, plain or divider, and count is matching lines over the main-window sources.
-# Totals: font 54, radius 16, padding 81, spacing 76, color 53 = 280 raw literals, plain 75, divider 24.
+# Totals: font 52, radius 14, padding 76, spacing 76, color 51 = 269 raw literals, plain 75, divider 24.
 # A rule fails when a file's count rises above its row here; a rule with no row starts at zero.
 rule	file	count
 color	claude-logo-shape.swift	1
@@ -14,7 +14,6 @@ color	feedback-capture-window-controller.swift	1
 color	local-storage-usage-view.swift	3
 color	markdown-rich-text-editor.swift	4
 color	meeting-exporter.swift	1
-color	meeting-recording-player-view.swift	2
 color	models-list-layout.swift	1
 color	muesli-custom-panel.swift	1
 color	muesli-list-components.swift	1
@@ -53,7 +52,6 @@ font	meeting-chat-draft-view.swift	1
 font	meeting-chat-scope-picker.swift	3
 font	meeting-dropped-speaker-names-view.swift	1
 font	meeting-notes-view.swift	1
-font	meeting-recording-player-view.swift	2
 font	meeting-screen-source-picker.swift	1
 font	meeting-speaker-assignment-view.swift	1
 font	meeting-split-confirmation-view.swift	1
@@ -81,7 +79,6 @@ padding	meeting-chat-draft-view.swift	2
 padding	meeting-chat-scope-picker.swift	2
 padding	meeting-notes-view.swift	3
 padding	meeting-participants-view.swift	2
-padding	meeting-recording-player-view.swift	5
 padding	meeting-screen-source-picker.swift	3
 padding	meeting-speaker-assignment-view.swift	1
 padding	meetings-column.swift	4
@@ -148,7 +145,6 @@ radius	granola-import-view.swift	1
 radius	meeting-chat-citation-view.swift	1
 radius	meeting-chat-draft-view.swift	1
 radius	meeting-chat-scope-picker.swift	1
-radius	meeting-recording-player-view.swift	2
 radius	meeting-screen-source-picker.swift	3
 radius	meeting-speaker-assignment-view.swift	2
 radius	muesli-custom-panel.swift	3
