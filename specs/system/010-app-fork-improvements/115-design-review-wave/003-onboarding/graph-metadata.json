@@ -212,7 +212,7 @@
     ],
     "causal_summary": "The current first-run setup opens a 640 by 520 window with no setup rail, no brand mark from the app's own coral diamond and a row of equal pagination dots that carries no meaning",
     "created_at": "2026-12-19T08:30:00Z",
-    "last_save_at": "2026-12-19T20:29:57.282Z",
+    "last_save_at": "2026-12-19T21:43:59.660Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -221,13 +221,13 @@
       "tasks.md",
       "acceptance-criteria.md"
     ],
-    "source_fingerprint": "sha256:c9821b209f25f0e2707653988876f69e25781673e92952b6a06514e8a820effb",
+    "source_fingerprint": "sha256:ca9ffa98c95601922991569da849ae5da483579ccd030f142a1e7503f7711cf9",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "aabb139e9eed513133ef1f94bc7266947c68982bc95e67a40bc8392e3c40278d",
       "plan.md": "428f43a9b59003138d358192a846d818a5e7b964867e5e1c46f69ecb720aaa6f",
       "tasks.md": "0f4954d2d597575b38de5d2d773c5bd6248b15a95ce2a6681dbb87de2264cf72",
-      "implementation-summary.md": "7605091d8fe6d5e495c6487a72a1c0c1ef19231ac5721a3d25d032791b78eaa6"
+      "implementation-summary.md": "4be4d3cb404b3e95d48b9d20665cdb928e805536d89eb60102aaac43958601b6"
     },
     "last_active_child_id": null,
     "last_active_at": null

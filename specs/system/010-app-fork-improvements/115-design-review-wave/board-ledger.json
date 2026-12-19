@@ -161,7 +161,7 @@
       "test": "OnboardingRedesignTests, OnboardingFlowTests, DesignSystemComponentsTests",
       "render": "app/assets/screenshots/screens/dark/36-onboarding-welcome.png",
       "renderHash": "fb5cea70e60f85e4626d38d8988894b90b285b9a8a12ad1842593b917cdbbf2b",
-      "codeSha": "c43daddaac8f7cc45dc6f7f43fc375f55ea93e7b",
+      "codeSha": "becb160c13b503b71ce5666db16709f8941d1665",
       "sideBySideDecision": "Pass: re-rendered at 800x560 and checked side by side against the approved board with notes in scratch/board-check.md",
       "fixes": []
     },
@@ -178,7 +178,7 @@
       "test": "OnboardingRedesignTests, OnboardingFlowTests, DesignSystemAtomTests",
       "render": "app/assets/screenshots/screens/dark/37-onboarding-model.png",
       "renderHash": "1e17c0cf66948f058868d30e363834ffae1e4fe0cdafdd57e94ac8b3c9141eb5",
-      "codeSha": "c43daddaac8f7cc45dc6f7f43fc375f55ea93e7b",
+      "codeSha": "becb160c13b503b71ce5666db16709f8941d1665",
       "sideBySideDecision": "Pass: re-rendered at 800x560 and checked side by side against the approved board with notes in scratch/board-check.md",
       "fixes": []
     },
@@ -195,7 +195,7 @@
       "test": "OnboardingRedesignTests, DesignSystemAtomTests, DesignSystemMoleculeTests",
       "render": "app/assets/screenshots/screens/dark/38-onboarding-shortcut.png",
       "renderHash": "6a387796a5712ab89e5c062d1b897c71b5cabe634c9142b5f5726415a8ac1520",
-      "codeSha": "c43daddaac8f7cc45dc6f7f43fc375f55ea93e7b",
+      "codeSha": "becb160c13b503b71ce5666db16709f8941d1665",
       "sideBySideDecision": "Pass: re-rendered at 800x560 and checked side by side against the approved board with notes in scratch/board-check.md",
       "fixes": []
     },
@@ -212,7 +212,7 @@
       "test": "OnboardingRedesignTests, OnboardingProgressTests, OnboardingFlowTests, DesignSystemMoleculeTests",
       "render": "app/assets/screenshots/screens/dark/39-onboarding-access.png",
       "renderHash": "d418642bacea0d7a91bae10396672d5fe0c0d4be99a664fe95093d8a18a3fc47",
-      "codeSha": "c43daddaac8f7cc45dc6f7f43fc375f55ea93e7b",
+      "codeSha": "becb160c13b503b71ce5666db16709f8941d1665",
       "sideBySideDecision": "Pass: re-rendered at 800x560 and checked side by side against the approved board with notes in scratch/board-check.md",
       "fixes": []
     },
@@ -229,7 +229,7 @@
       "test": "OnboardingRedesignTests, OnboardingFlowTests, DesignSystemMoleculeTests",
       "render": "app/assets/screenshots/screens/dark/39b-onboarding-try.png",
       "renderHash": "ede6bb4570d494a8fe3168a4fa9bf99cebafeaa950fb815f0fde7b792f251b60",
-      "codeSha": "c43daddaac8f7cc45dc6f7f43fc375f55ea93e7b",
+      "codeSha": "becb160c13b503b71ce5666db16709f8941d1665",
       "sideBySideDecision": "Pass: re-rendered at 800x560 and checked side by side against the approved board with notes in scratch/board-check.md",
       "fixes": []
     },
@@ -246,7 +246,7 @@
       "test": "OnboardingRedesignTests, OnboardingFlowTests, DesignSystemMoleculeTests",
       "render": "app/assets/screenshots/screens/dark/39c-onboarding-done.png",
       "renderHash": "76999eef5e0af40e0d8397998b072af0581b5e03b139ed713fafa662e74c5d16",
-      "codeSha": "c43daddaac8f7cc45dc6f7f43fc375f55ea93e7b",
+      "codeSha": "becb160c13b503b71ce5666db16709f8941d1665",
       "sideBySideDecision": "Pass: re-rendered at 800x560 and checked side by side against the approved board with notes in scratch/board-check.md",
       "fixes": []
     }
