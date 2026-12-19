@@ -96,7 +96,7 @@ extension MuesliTileState {
 
     var plateEdge: Color {
         switch self {
-        case .rest: return Color.white.opacity(MuesliTheme.opacitySubtle)
+        case .rest: return MuesliTheme.textPrimary.opacity(MuesliTheme.opacitySubtle)
         case .hover: return MuesliTheme.surfaceBorder
         case .selected: return MuesliTheme.borderStrong
         }
@@ -135,7 +135,7 @@ struct MuesliTileGridCell<Media: View, Label: View, Meta: View>: View {
     }
 
     var body: some View {
-        VStack(spacing: rem(6)) {
+        VStack(spacing: MuesliTheme.spacing6) {
             media(state)
             label(state)
             meta(state)
