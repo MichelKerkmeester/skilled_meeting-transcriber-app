@@ -12,7 +12,7 @@ version: 1.0.0.0
 
 # Skilled Transcriber screen captures
 
-Head: 98f90b19821f56cbf4da7c027c63f0e6bbab7eae
+Head: 7cbcb15bdfff7ee21cf94c1ff10a1cbca7a80df5
 tree: that commit as committed, built in the test host, with nothing uncommitted beside these pictures
 app: Skilled Transcriber 0.1.1.0 (the fork), drawn in the test host at 100 percent zoom, 1x pixels
 installed: not this tree: Skilled Transcriber is not installed yet, and /Applications/Muesli.app is the old upstream-named build
@@ -189,7 +189,7 @@ A picture marked moving in the table never drew the same pixels twice in a row, 
 | 46f-panel-global-search-no-matches | Global search panel, a word nothing holds | 620x229 | - | [dark](./dark/46f-panel-global-search-no-matches.png) |
 | 46g-panel-global-search-overlay | Global search floating over the dimmed Meetings list with "beta" typed, as it shows after its fade in | 1225x800 | - | [dark](./dark/46g-panel-global-search-overlay.png) |
 | 47-sheet-speaker-backfill | Review older meetings sheet, one meeting to review | 748x156 | - | [dark](./dark/47-sheet-speaker-backfill.png) |
-| 48-notch-quill-listening | Notch instruction preview from Settings, Quill listening: the Preview state trigger in the action panel beside Mode, the sample-only caption, the stage top anchor and Selected text | 420x555 | - | [dark](./dark/48-notch-quill-listening.png) |
+| 48-notch-quill-listening | Notch instruction preview from Settings, Quill listening: the Preview state trigger in the action panel beside Mode, the sample-only caption, the stage top anchor and Selected text | 732x555 | - | [dark](./dark/48-notch-quill-listening.png) |
 | 49-notch-live-instruction | Notch, a spoken instruction in progress: the textSecondary spinner, the latest operation summary and the pinned Cancel | 420x169 | - | [dark](./dark/49-notch-live-instruction.png) |
 | 50-notch-live-instruction-review | Notch review state at the 420 by 184 surface with the 388 by 152 panel: Notes header with quiet collapse chevron, the request, the amber Review needed lead line and Dismiss and Review in app grouped on one baseline | 420x184 | - | [dark](./dark/50-notch-live-instruction-review.png) |
 | 51-recording-indicator-styles | Recording indicator style picker at 560 by 638: the Recording indicator title, shared Style, At rest and Recording headers and three full-width radio rows with dark preview fields and Classic selected | 560x638 | - | [dark](./dark/51-recording-indicator-styles.png) |
