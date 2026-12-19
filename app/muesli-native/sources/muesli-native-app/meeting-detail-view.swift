@@ -21,12 +21,6 @@ enum MeetingNotesSource {
     case manual
 }
 
-// MARK: - 4. RECORDING CONTENT MODE
-private enum RecordingContentMode: Hashable {
-    case notes
-    case live
-}
-
 // MARK: - 5. MANUAL NOTES SAVE STATUS
 private enum ManualNotesSaveStatus {
     case saved
@@ -75,28 +69,6 @@ struct ResponsiveHorizontalLayout<Wide: View, Compact: View>: View {
                 .accessibilityElement(children: .contain)
                 .accessibilityIdentifier(compactIdentifier)
         }
-    }
-}
-
-// MARK: - 9. LIVE TRANSCRIPT SECTION
-// Wrapper views that isolate observation of liveMeetingTranscript.
-// Without these, MeetingDetailView.body would observe the property and
-// re-evaluate on every chunk (every ~5s), re-rendering the entire detail view.
-// Each wrapper is the sole observer — MeetingDetailView passes appState by
-// reference and never reads liveMeetingTranscript in its own body.
-private struct LiveTranscriptSection: View {
-    let appState: AppState
-    let transcriptPrefix: String
-
-    var body: some View {
-        LiveTranscriptView(
-            transcript: MeetingResumePolicy.combinedResumeTranscript(
-                prior: transcriptPrefix,
-                new: appState.liveMeetingTranscript
-            ),
-            partialYou: appState.liveMeetingPartialYou,
-            partialOthers: appState.liveMeetingPartialOthers
-        )
     }
 }
 
@@ -205,8 +177,6 @@ struct MeetingDetailView: View {
     var speakerNameChangeProbe: (@MainActor (Notification.Name, Bool) -> Void)? = nil
     /// Actions the screen around the page adds to its Command-K panel, such as the meetings column toggle.
     var extraActions: [MuesliAction] = []
-    /// A control the screen around the page draws at the leading edge of the header line.
-    var headerLeading: AnyView? = nil
     /// Filters the Meetings browser to one of the header people and returns to the list.
     var onFilterPerson: ((MeetingParticipantDraft) -> Void)? = nil
     @Environment(\.usesCompactQuickNotes) private var usesCompactQuickNotes
@@ -226,7 +196,6 @@ struct MeetingDetailView: View {
     @State private var panelNewFolder = false
     @State private var panelNewFolderName = ""
     @State private var peopleNames: [String] = []
-    @State private var showRecordingDetails = false
     @State private var speakerNameChanges = 0
     @State private var hasNotesSelection = false
     @State private var showsMyNotes = false
@@ -273,8 +242,6 @@ struct MeetingDetailView: View {
     // sits in the header above it. It is held, not observed: the player and the rows observe
     // it, so the clock ticks never re-evaluate this whole view.
     @State private var playback = MeetingPlaybackModel()
-    @State private var recordingMode: RecordingContentMode = .notes
-    @State private var recordingContentWidth: CGFloat = 0
     @State private var titleSaveTask: DispatchWorkItem?
     @State private var notesSaveTask: DispatchWorkItem?
     @State private var transcriptSaveTask: DispatchWorkItem?
@@ -289,7 +256,6 @@ struct MeetingDetailView: View {
     @State private var showFolderPopover = false
     @State private var showNewFolderPrompt = false
     @State private var newFolderName = ""
-    @State private var threadContext: MeetingThreadContext?
     @State private var speakerNames: MeetingSpeakerNamesModel?
     @State private var droppedSpeakerNames: MeetingDroppedSpeakerNamesModel?
 
@@ -301,7 +267,6 @@ struct MeetingDetailView: View {
         backLabel: String = "Back to Meetings",
         chrome: MeetingsListChrome? = nil,
         extraActions: [MuesliAction] = [],
-        headerLeading: AnyView? = nil,
         onFilterPerson: ((MeetingParticipantDraft) -> Void)? = nil
     ) {
         self.meeting = meeting
@@ -311,7 +276,6 @@ struct MeetingDetailView: View {
         self.backLabel = backLabel
         self.chrome = chrome
         self.extraActions = extraActions
-        self.headerLeading = headerLeading
         self.onFilterPerson = onFilterPerson
         let sourceTarget = appState.meetingChatDocumentTarget
         let initialTemplateID = meeting.map { controller.meetingTemplateSnapshot(for: $0).id } ?? controller.defaultMeetingTemplate().id
@@ -358,7 +322,6 @@ struct MeetingDetailView: View {
                     await loadContextRail(for: meeting)
                 }
                 .onAppear {
-                    threadContext = controller.meetingThreadContext(for: meeting.id)
                     if let renderDocumentMode { documentMode = renderDocumentMode }
                 }
                 .onChange(of: meeting.id) { _, _ in
@@ -368,9 +331,6 @@ struct MeetingDetailView: View {
                 }
                 .onChange(of: meeting.status) { _, _ in
                     syncLocalState(with: meeting)
-                }
-                .onChange(of: appState.meetingNotesFocusRequest) { _, _ in
-                    recordingMode = .notes
                 }
                 .onChange(of: meeting.manualNotes) { _, _ in
                     syncManualNotesState(with: meeting)
@@ -491,132 +451,6 @@ struct MeetingDetailView: View {
         }
     }
 
-    @ViewBuilder
-    private func header(_ meeting: MeetingRecord) -> some View {
-        if usesCompactQuickNotes {
-            compactQuickNotesHeader(meeting)
-            MeetingMediaView(meeting: meeting, controller: controller, appState: appState, showsStartControl: !isInProgress, playback: isInProgress ? nil : playback)
-                .padding(.horizontal, rem(20))
-        } else {
-            slimHeader(meeting)
-        }
-    }
-
-    private func compactQuickNotesHeader(_ meeting: MeetingRecord) -> some View {
-        VStack(alignment: .leading, spacing: MuesliTheme.spacing12) {
-            HStack(alignment: .center, spacing: MuesliTheme.spacing8) {
-                if let onBack {
-                    Button(action: onBack) {
-                        MuesliIcon(.caretLeft, size: MuesliTheme.glyphSmall)
-                            .frame(width: rem(30), height: rem(30))
-                    }
-                    .buttonStyle(.muesli(.secondary, shape: .circle))
-                    .help(backLabel)
-                    .accessibilityLabel(backLabel)
-                }
-
-                VStack(alignment: .leading, spacing: rem(2)) {
-                    MarqueeTitleTextField(
-                        text: $editableTitle,
-                        // A point size for MuesliTheme.font(size:), which applies the zoom itself.
-                        titleSize: 24,
-                        onSubmit: {
-                            controller.updateMeetingTitle(id: meeting.id, title: editableTitle)
-                        },
-                        onTextChange: {
-                            debounceSaveTitle(meetingID: meeting.id)
-                        }
-                    )
-
-                    HStack(spacing: rem(6)) {
-                        metadataItem(
-                            systemImage: "calendar",
-                            text: (meeting.source == .granolaImport ? "Created " : "") + MeetingBrowserLogic.formatStartTime(meeting.startTime)
-                        )
-                        if meeting.source != .granolaImport && !isInProgress {
-                            metadataDivider
-                            metadataItem(systemImage: "clock", text: formatDuration(meeting.durationSeconds))
-                        }
-                    }
-                    .lineLimit(1)
-                }
-                .layoutPriority(1)
-
-                if showsManualNotesEditor(for: meeting) {
-                    compactRecordingControls(for: meeting)
-                } else {
-                    compactHeaderActions(for: meeting)
-                }
-            }
-
-            if isInProgress {
-                recordingContextRow(for: meeting)
-                detailModePicker(for: meeting)
-            } else {
-                HStack(alignment: .center, spacing: MuesliTheme.spacing8) {
-                    folderPill(for: meeting)
-                        .frame(maxWidth: rem(150))
-                    if CompactMeetingFormattingPolicy.showsFormattingControls(
-                        for: meeting.status,
-                        isPreparing: isPreparingThisMeeting(meeting)
-                    ) {
-                        compactFormattingToolbar
-                            .disabled(!canEditManualNotes(for: meeting))
-                    } else {
-                        MeetingParticipantsView(meetingID: meeting.id, controller: controller)
-                            .frame(maxWidth: rem(150))
-                    }
-                    Spacer(minLength: 0)
-                    detailModePicker(for: meeting)
-                }
-            }
-
-            threadBreadcrumb
-
-            activeMeetingAudioWarningBanner(for: meeting)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, rem(20))
-        .padding(.vertical, rem(12))
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("meeting.header.compact")
-    }
-
-    @ViewBuilder
-    private func compactRecordingControls(for meeting: MeetingRecord) -> some View {
-        recordingControlGroup(for: meeting)
-    }
-
-    private var compactFormattingToolbar: some View {
-        HStack(spacing: rem(4)) {
-            markdownToolbarButton(systemImage: "textformat.size", label: "Heading") {
-                manualEditorCommand = MarkdownEditorCommand(kind: .heading)
-            }
-            markdownToolbarButton(systemImage: "bold", label: "Bold") {
-                manualEditorCommand = MarkdownEditorCommand(kind: .bold)
-            }
-            markdownToolbarButton(systemImage: "list.bullet", label: "Bullet") {
-                manualEditorCommand = MarkdownEditorCommand(kind: .bullet)
-            }
-            markdownToolbarButton(systemImage: "checklist", label: "Checkbox") {
-                manualEditorCommand = MarkdownEditorCommand(kind: .checkbox)
-            }
-        }
-        .padding(rem(2))
-        .background(MuesliTheme.surfacePrimary, in: RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium))
-        .fixedSize()
-    }
-
-    private func metadataItem(systemImage: String, text: String) -> some View {
-        HStack(spacing: rem(6)) {
-            MuesliStoredIcon(symbol: systemImage, size: MuesliTheme.glyphSmall)
-            Text(text)
-                .font(MuesliTheme.callout())
-                .monospacedDigit()
-        }
-        .foregroundStyle(MuesliTheme.textSecondary)
-    }
-
     private var metadataDivider: some View {
         Text("·")
             .font(MuesliTheme.callout())
@@ -634,167 +468,6 @@ struct MeetingDetailView: View {
         return contentWidth >= sideBySideMinimumContentWidth * zoomFactor
     }
 
-    /// Derived rather than stored, because a zoom step moves the threshold without changing this
-    /// container's width, and a stored answer would hold the old layout until the window resized.
-    private var recordingSideBySide: Bool {
-        Self.usesRecordingSideBySide(contentWidth: recordingContentWidth, zoomFactor: rem(1))
-    }
-
-    @ViewBuilder
-    private func detailModePicker(for meeting: MeetingRecord) -> some View {
-        if meeting.status == .recording, showsManualNotesEditor(for: meeting) {
-            // Side by side already shows both panes, so there is nothing to switch between.
-            if !recordingSideBySide {
-                recordingModePicker
-            }
-        } else if !showsManualNotesEditor(for: meeting) || MeetingDocumentTabsPolicy.showsTabs(status: meeting.status) {
-            documentModePicker
-        }
-    }
-
-    // Both recording layouts draw the same notes view, so the pane keeps its state and behavior
-    // whichever way it is laid out.
-    @ViewBuilder
-    private func recordingNotes(
-        for meeting: MeetingRecord,
-        persistedNotes: String,
-        hasPersistedNotes: Bool,
-        isEditable: Bool
-    ) -> some View {
-        VStack(alignment: .leading, spacing: MuesliTheme.spacing12) {
-            if hasPersistedNotes {
-                // A document above the live notes, set off by a hairline rather than a box, its
-                // text on the page's 28 point inset.
-                MeetingNotesView(markdown: persistedNotes, alignsToPageEdge: !usesCompactQuickNotes)
-                    .padding(.horizontal, usesCompactQuickNotes ? 0 : rem(28))
-                    .frame(maxWidth: usesCompactQuickNotes ? MuesliTheme.pageMaxWidth : .infinity,
-                           maxHeight: .infinity, alignment: .topLeading)
-                    .background(MuesliTheme.backgroundBase)
-                    .overlay(alignment: .bottom) {
-                        Rectangle().fill(MuesliTheme.listHairline).frame(height: 1).allowsHitTesting(false)
-                    }
-            }
-
-            VStack(alignment: .leading, spacing: MuesliTheme.spacing12) {
-                MarkdownRichTextEditor(
-                    text: $editableManualNotes,
-                    command: $manualEditorCommand,
-                    shouldFocus: isEditable,
-                    isEditable: isEditable,
-                    onTextChange: { notes in
-                        guard isEditable else { return }
-                        saveManualNotes(meetingID: meeting.id, notes: notes)
-                    },
-                    onSelectionChange: { hasNotesSelection = $0 },
-                    horizontalInset: usesCompactQuickNotes ? MarkdownRichTextEditor.defaultHorizontalInset
-                        : MarkdownRichTextEditor.horizontalInset(forTextAt: 28)
-                )
-                .background(MuesliTheme.backgroundBase)
-                .frame(maxHeight: hasPersistedNotes ? rem(260) : .infinity)
-                .manualNotesEditorChrome(compact: !usesCompactQuickNotes)
-                .overlay(alignment: .bottomLeading) {
-                    if manualNotesSaveStatus == .saving {
-                        Text(manualNotesSaveStatus.label)
-                            .font(MuesliTheme.font(.caption)).foregroundStyle(MuesliTheme.textTertiary)
-                    }
-                }
-                .overlay(alignment: .topTrailing) {
-                    if isEditable {
-                        Group {
-                            if hasNotesSelection {
-                                compactFormattingToolbar
-                            } else {
-                                MuesliMenuTrigger(itemID: "meeting.notes.format", title: "Format notes",
-                                                  sections: [MuesliActionSection(id: "format-notes", actions: [
-                                                      MuesliAction(id: "format-heading", title: "Heading", symbol: "textformat") {
-                                                          manualEditorCommand = MarkdownEditorCommand(kind: .heading)
-                                                      },
-                                                      MuesliAction(id: "format-bold", title: "Bold", symbol: "bold",
-                                                                   shortcut: MuesliShortcut("b", [.command])) {
-                                                          manualEditorCommand = MarkdownEditorCommand(kind: .bold)
-                                                      },
-                                                      MuesliAction(id: "format-bullet", title: "Bullet", symbol: "list.bullet") {
-                                                          manualEditorCommand = MarkdownEditorCommand(kind: .bullet)
-                                                      },
-                                                      MuesliAction(id: "format-checkbox", title: "Checkbox", symbol: "checkmark.square") {
-                                                          manualEditorCommand = MarkdownEditorCommand(kind: .checkbox)
-                                                      },
-                                                  ])],
-                                                  keepsSectionTitles: true, help: "Format notes", variant: .list) {
-                                    MuesliTheme.menuLabelSymbol("textformat")
-                                }
-                                .fixedSize()
-                                .accessibilityLabel("Format notes")
-                            }
-                        }
-                        .padding(rem(6))
-                        .background(MuesliTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: rem(8)))
-                        .padding(rem(6))
-                    }
-                }
-            }
-            .frame(maxWidth: usesCompactQuickNotes ? MuesliTheme.pageMaxWidth : .infinity,
-                   maxHeight: hasPersistedNotes ? nil : .infinity, alignment: .topLeading)
-        }
-    }
-
-    /// The notes editor of a meeting that is not finished: its formatting toolbar and the editor,
-    /// editable only while the meeting can still take notes.
-    @ViewBuilder
-    private func manualNotesPane(for meeting: MeetingRecord) -> some View {
-        let isManualNotesEditable = canEditManualNotes(for: meeting)
-        VStack(alignment: .leading, spacing: MuesliTheme.spacing12) {
-            if !usesCompactQuickNotes {
-                manualNotesToolbar(for: meeting)
-                    .disabled(!isManualNotesEditable)
-            }
-
-            MarkdownRichTextEditor(
-                text: $editableManualNotes,
-                command: $manualEditorCommand,
-                shouldFocus: false,
-                isEditable: isManualNotesEditable,
-                onTextChange: { notes in
-                    guard isManualNotesEditable else { return }
-                    saveManualNotes(meetingID: meeting.id, notes: notes)
-                }
-            )
-            .frame(maxWidth: MuesliTheme.pageMaxWidth, maxHeight: .infinity, alignment: .topLeading)
-            .background(MuesliTheme.backgroundBase)
-            .manualNotesEditorChrome(compact: usesCompactQuickNotes)
-        }
-    }
-
-    /// A meeting being processed keeps the Notes and Transcript tabs of a finished one, on the
-    /// same 28 point inset: Notes holds the editor and Transcript a waiting state until the
-    /// transcript is saved. The selected tab survives the switch, so it fills in place.
-    @ViewBuilder
-    private func processingDocument(for meeting: MeetingRecord) -> some View {
-        let pane = TranscriptPaneState.resolve(status: meeting.status, retranscription: appState.meetingRetranscriptions[meeting.id])
-        VStack(alignment: .leading, spacing: MuesliTheme.spacing12) {
-            documentTabs(meeting)
-            ZStack(alignment: .topLeading) {
-                manualNotesPane(for: meeting)
-                    .padding(.top, usesCompactQuickNotes ? 0 : rem(10))
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                    .opacity(documentMode == .notes ? 1 : 0)
-                    .allowsHitTesting(documentMode == .notes)
-                    .accessibilityHidden(documentMode != .notes)
-                if case .pending(let title, let detail, let fraction) = pane {
-                    TranscriptPendingView(title: title, detail: detail, fraction: fraction)
-                        .opacity(documentMode == .transcript ? 1 : 0)
-                        .allowsHitTesting(documentMode == .transcript)
-                        .accessibilityHidden(documentMode != .transcript)
-                }
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        }
-        .padding(.horizontal, usesCompactQuickNotes ? rem(24) : rem(28))
-        .padding(.top, usesCompactQuickNotes ? 0 : rem(2))
-        .padding(.bottom, rem(24))
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-    }
-
     /// A transcript line can only play a recording that is saved on disk, so the model is
     /// handed to the transcript on that condition alone.
     private func transcriptPlayback(for meeting: MeetingRecord) -> MeetingPlaybackModel? {
@@ -810,19 +483,6 @@ struct MeetingDetailView: View {
         guard let meeting, TranscriptFind.offersFind(status: meeting.status, transcript: meeting.rawTranscript) else { return }
         documentMode = .transcript
         transcriptFindFocus += 1
-    }
-
-    private var documentModePicker: some View {
-        // Tinted and compact: a view option inside the dense meeting context toolbar.
-        MuesliSegmentedControl(
-            options: [MeetingDocumentMode.notes, .transcript],
-            selection: $documentMode,
-            accessibilityLabel: "",
-            selectedKind: .tinted,
-            size: .compact,
-            title: { $0 == .notes ? "Notes" : "Transcript" }
-        )
-        .disabled(isEditingNotes || isEditingTranscript)
     }
 
     private func citationText(_ meeting: MeetingRecord, kind: MeetingChatSourceKind) -> String {
@@ -863,20 +523,6 @@ struct MeetingDetailView: View {
         return target
     }
 
-    private var recordingModePicker: some View {
-        HStack {
-            MuesliSegmentedControl(
-                options: [RecordingContentMode.notes, .live],
-                selection: $recordingMode,
-                accessibilityLabel: "",
-                selectedKind: .tinted,
-                size: .compact,
-                title: { $0 == .notes ? "Notes" : "Live" }
-            )
-            Spacer()
-        }
-    }
-
     private func showsManualNotesEditor(for meeting: MeetingRecord) -> Bool {
         switch meeting.status {
         case .recording, .processing, .noteOnly, .failed:
@@ -894,36 +540,6 @@ struct MeetingDetailView: View {
         meeting.status == .recording
             && appState.isMeetingStarting
             && !appState.isMeetingRecording
-    }
-
-    /// The narrow header's only menu control: the Actions button that opens the Command-K
-    /// panel, as the wide header's keys do. Editing keeps its Done button beside it.
-    @ViewBuilder
-    private func compactHeaderActions(for meeting: MeetingRecord) -> some View {
-        HStack(spacing: MuesliTheme.spacing8) {
-            if isSummarizing {
-                ProgressView()
-                    .controlSize(MuesliTheme.controlSize(.small))
-                    .help("Summarizing meeting")
-            }
-            if isEditingNotes || isEditingTranscript {
-                editButton(for: meeting)
-            } else {
-                Button(action: togglePanel) {
-                    HStack(spacing: rem(6)) {
-                        Text("Actions")
-                            .font(MuesliTheme.font(size: 12, weight: .semibold))
-                        MuesliShortcutHint(shortcut: MeetingsBottomEdge.actionsShortcut)
-                    }
-                    .padding(.horizontal, MuesliTheme.spacing12)
-                    .frame(minHeight: rem(28))
-                }
-                .buttonStyle(.muesli(.secondary))
-                .help("Actions (\(MeetingsBottomEdge.actionsShortcut.label))")
-                .accessibilityLabel("Actions, \(MeetingsBottomEdge.actionsShortcut.label)")
-                .accessibilityIdentifier("meeting.actions.button")
-            }
-        }
     }
 
     private func beginSummary(for meeting: MeetingRecord, summaryConfig: AppConfig? = nil) {
@@ -1001,39 +617,6 @@ struct MeetingDetailView: View {
     }
 
     @ViewBuilder
-    private func retranscribeAction(for meeting: MeetingRecord, accessibilityIdentifier: String) -> some View {
-        if meeting.savedRecordingPath?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false,
-           meeting.status != .recording, meeting.status != .noteOnly {
-            let models = BackendOption.downloadedMeetingTranscription.sorted {
-                $0.label.localizedCaseInsensitiveCompare($1.label) == .orderedAscending
-            }
-            let sections: [MuesliActionSection] = models.isEmpty
-                ? [MuesliActionSection(id: "retranscribe-none", actions: [
-                    MuesliAction(id: "retranscribe-download", title: "Download a meeting model in Settings",
-                                 symbol: "arrow.down.circle", isEnabled: false),
-                ])]
-                : [MuesliActionSection(id: "retranscribe-models", actions: models.map { model in
-                    MuesliAction(id: "retranscribe-\(model.model)", title: model.label, symbol: "waveform") {
-                        pendingRetranscriptionBackend = model
-                    }
-                })]
-            MuesliMenuTrigger(itemID: "meeting.retranscribe." + accessibilityIdentifier,
-                              title: "Re-transcribe", sections: sections, keepsSectionTitles: true,
-                              help: "Re-transcribe this meeting", variant: .list) {
-                Label { Text("Re-transcribe") } icon: { MuesliIcon(.waveform, size: MuesliTheme.glyphMedium) }
-            }
-            .disabled(!controller.canRetranscribeMeeting(meeting) || isSummarizing || isEditingNotes || isEditingTranscript)
-            .accessibilityIdentifier(accessibilityIdentifier)
-        }
-    }
-
-    @ViewBuilder
-    private func recordingRecoveryHeaderAction(for meeting: MeetingRecord) -> some View {
-        retranscribeAction(for: meeting, accessibilityIdentifier: "meeting.retranscription.header.models")
-            .featureTourTarget(.meetingRetranscription)
-    }
-
-    @ViewBuilder
     private func retranscriptionStatus(for meeting: MeetingRecord) -> some View {
         if appState.meetingRetranscriptions[meeting.id] != nil {
             VStack(alignment: .leading, spacing: rem(8)) {
@@ -1076,79 +659,6 @@ struct MeetingDetailView: View {
         "Repair transcript: kept \(result.keptMicLines) of \(result.totalMicLines) mic lines, dropped \(result.droppedLines) lines"
     }
 
-    private func recordingStatus(for meeting: MeetingRecord) -> some View {
-        HStack(spacing: rem(6)) {
-            Circle()
-                .fill(appState.isMeetingRecordingPaused ? MuesliTheme.transcribing : MuesliTheme.recording)
-                .frame(width: rem(7), height: rem(7))
-            if appState.isMeetingRecordingPaused {
-                Text("Paused")
-            } else if let startedAt = controller.activeMeetingStartedAt {
-                Text(startedAt, style: .timer).monospacedDigit()
-            } else {
-                Text("Recording")
-            }
-        }
-        .font(MuesliTheme.font(size: 12))
-        .foregroundStyle(MuesliTheme.textSecondary)
-        .accessibilityLabel(appState.isMeetingRecordingPaused ? "Recording paused" : "Recording")
-    }
-
-    private func recordingContextRow(for meeting: MeetingRecord) -> some View {
-        HStack(spacing: rem(16)) {
-            recordingTemplatePicker(for: meeting)
-            Button { showRecordingDetails.toggle() } label: {
-                HStack(spacing: rem(6)) {
-                    Text("Details")
-                    MuesliIcon(.caretDown, size: MuesliTheme.glyphSmall)
-                }
-                .foregroundStyle(MuesliTheme.textSecondary)
-                .padding(.horizontal, rem(6))
-                .frame(minHeight: rem(28))
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.muesli(.quiet))
-            .popover(isPresented: $showRecordingDetails) {
-                VStack(alignment: .leading, spacing: rem(16)) {
-                    folderPill(for: meeting)
-                    MeetingParticipantsView(meetingID: meeting.id, controller: controller)
-                    if meeting.status == .recording, controller.visualMemory.recordingMeetingID != meeting.id {
-                        Divider()
-                        Button {
-                            showRecordingDetails = false
-                            controller.startMeetingScreenRecording()
-                        } label: {
-                            Label { Text("Record Screen…") } icon: { MuesliIcon(.record, size: MuesliTheme.glyphMedium) }
-                        }
-                        .disabled(controller.visualMemory.isPreparing || controller.visualMemory.isFinalizing
-                                  || appState.isMeetingRecordingPaused || isPreparingThisMeeting(meeting))
-                    }
-                }
-                .padding(rem(20))
-                .frame(width: rem(280))
-            }
-            Spacer(minLength: 0)
-        }
-    }
-
-    @ViewBuilder
-    private func recordingTemplatePicker(for meeting: MeetingRecord) -> some View {
-        if meeting.status == .recording || meeting.status == .processing {
-            let template = controller.meetingTemplateSnapshot(for: meeting)
-            MuesliMenuTrigger(itemID: "meeting.recording.template", title: "Template: \(template.name)",
-                              sections: recordingTemplateSections(for: meeting, appliedTemplate: template),
-                              keepsSectionTitles: true, variant: .list) {
-                Text("Template: \(template.name)")
-                    .font(MuesliTheme.font(size: 13))
-                    .lineLimit(1)
-                    .truncationMode(.tail)
-            }
-            .fixedSize(horizontal: false, vertical: true)
-            .disabled(meeting.status != .recording || isPreparingThisMeeting(meeting))
-            .accessibilityIdentifier("meeting.recording.template")
-        }
-    }
-
     private func selectTemplate(_ id: String, for meeting: MeetingRecord) {
         if meeting.status == .recording || meeting.status == .processing {
             do {
@@ -1160,44 +670,6 @@ struct MeetingDetailView: View {
         } else {
             pendingTemplateID = id
         }
-    }
-
-    /// The recording template pull-down: Auto, the built-in templates, the custom templates
-    /// the person made, then Manage templates… apart.
-    private func recordingTemplateSections(for meeting: MeetingRecord,
-                                           appliedTemplate: MeetingTemplateSnapshot) -> [MuesliActionSection] {
-        var sections: [MuesliActionSection] = [
-            MuesliActionSection(id: "template-auto", actions: [
-                MuesliAction(id: "template-\(MeetingTemplates.autoID)", title: MeetingTemplates.auto.title,
-                             symbol: MeetingTemplates.auto.icon,
-                             mark: pendingTemplateID == MeetingTemplates.autoID ? .on : .off) {
-                    selectTemplate(MeetingTemplates.autoID, for: meeting)
-                },
-            ], kind: .radio),
-            MuesliActionSection(id: "template-builtin", title: "Built-in templates",
-                                actions: controller.builtInMeetingTemplates().map { template in
-                MuesliAction(id: "template-\(template.id)", title: template.title, symbol: template.icon,
-                             mark: pendingTemplateID == template.id ? .on : .off) {
-                    selectTemplate(template.id, for: meeting)
-                }
-            }, kind: .radio),
-        ]
-        let custom = controller.customMeetingTemplates()
-        if !custom.isEmpty {
-            sections.append(MuesliActionSection(id: "template-custom", title: "Your templates", actions: custom.map { template in
-                let resolved = MeetingTemplates.customDefinition(from: template)
-                return MuesliAction(id: "template-\(template.id)", title: template.name, symbol: resolved.icon,
-                                    mark: pendingTemplateID == template.id ? .on : .off) {
-                    selectTemplate(template.id, for: meeting)
-                }
-            }, kind: .radio))
-        }
-        sections.append(MuesliActionSection(id: "template-manage", actions: [
-            MuesliAction(id: "template-manage-row", title: "Manage templates…", symbol: "slider.horizontal.3") {
-                controller.showMeetingTemplatesManager()
-            },
-        ]))
-        return sections
     }
 
     /// The one row above the document that stays: the AI notes and My notes switch when the
@@ -1234,125 +706,6 @@ struct MeetingDetailView: View {
     }
 
     @ViewBuilder
-    private func manualNotesToolbar(for meeting: MeetingRecord) -> some View {
-        HStack(spacing: MuesliTheme.spacing8) {
-            if canEditManualNotes(for: meeting) {
-                Text(manualNotesSaveStatus.label)
-                    .font(MuesliTheme.font(size: 12, weight: .medium))
-                    .foregroundStyle(MuesliTheme.textTertiary)
-            }
-
-            Spacer()
-
-            markdownToolbarButton(systemImage: "textformat.size", label: "Heading") {
-                manualEditorCommand = MarkdownEditorCommand(kind: .heading)
-            }
-            markdownToolbarButton(systemImage: "bold", label: "Bold") {
-                manualEditorCommand = MarkdownEditorCommand(kind: .bold)
-            }
-            markdownToolbarButton(systemImage: "list.bullet", label: "Bullet") {
-                manualEditorCommand = MarkdownEditorCommand(kind: .bullet)
-            }
-            markdownToolbarButton(systemImage: "checklist", label: "Checkbox") {
-                manualEditorCommand = MarkdownEditorCommand(kind: .checkbox)
-            }
-        }
-        .frame(maxWidth: MuesliTheme.pageMaxWidth, alignment: .leading)
-    }
-
-    @ViewBuilder
-    private func statusChip(for meeting: MeetingRecord) -> some View {
-        let isPreparing = isPreparingThisMeeting(meeting)
-        let isPaused = meeting.status == .recording && appState.isMeetingRecordingPaused
-        let label = isPreparing ? "Preparing" : isPaused ? "Paused" : meeting.status.displayLabel
-        let color = isPreparing || isPaused ? MuesliTheme.transcribing : meeting.status.displayColor
-        HStack(spacing: rem(6)) {
-            Circle()
-                .fill(color)
-                .frame(width: rem(7), height: rem(7))
-            Text(label)
-                .font(MuesliTheme.font(size: 11, weight: .medium))
-                .foregroundStyle(MuesliTheme.textSecondary)
-        }
-        .padding(.horizontal, MuesliTheme.spacing8)
-        .padding(.vertical, rem(6))
-        .background(MuesliTheme.surfacePrimary)
-        .clipShape(Capsule())
-        .overlay(
-            Capsule()
-                .strokeBorder(MuesliTheme.surfaceBorder, lineWidth: 1)
-        )
-    }
-
-    @ViewBuilder
-    private func recordingControlGroup(for meeting: MeetingRecord) -> some View {
-        if meeting.status == .recording {
-            if isPreparingThisMeeting(meeting) {
-                meetingPreparationControlGroup(for: meeting)
-            } else {
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: MuesliTheme.spacing8) {
-                        recordingStatus(for: meeting)
-                        markMomentButton(for: meeting)
-                        pauseResumeRecordingButton
-                        stopRecordingButton
-                        discardRecordingButton
-                    }
-
-                    VStack(alignment: .trailing, spacing: MuesliTheme.spacing8) {
-                        recordingStatus(for: meeting)
-                        HStack(spacing: MuesliTheme.spacing8) {
-                            markMomentButton(for: meeting)
-                            pauseResumeRecordingButton
-                            stopRecordingButton
-                            discardRecordingButton
-                        }
-                    }
-                }
-            }
-        } else if controller.canDeleteMeeting(meeting), meeting.status == .noteOnly || meeting.status == .failed {
-            HStack(spacing: MuesliTheme.spacing8) {
-                statusChip(for: meeting)
-                deleteButton
-            }
-        } else {
-            statusChip(for: meeting)
-        }
-    }
-
-    @ViewBuilder
-    private func meetingPreparationControlGroup(for meeting: MeetingRecord) -> some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: MuesliTheme.spacing8) {
-                statusChip(for: meeting)
-                meetingPreparationStatus
-                cancelMeetingPreparationButton
-            }
-            .recordingControlsBackground()
-
-            VStack(alignment: .trailing, spacing: MuesliTheme.spacing8) {
-                statusChip(for: meeting)
-                HStack(spacing: MuesliTheme.spacing8) {
-                    meetingPreparationStatus
-                    cancelMeetingPreparationButton
-                }
-                .recordingControlsBackground()
-            }
-        }
-    }
-
-    @ViewBuilder
-    private func markdownToolbarButton(systemImage: String, label: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            MuesliStoredIcon(symbol: systemImage, size: MuesliTheme.glyphMedium)
-                .frame(width: rem(28), height: rem(28))
-        }
-        .buttonStyle(.muesli(.quiet))
-        .help(label)
-        .accessibilityLabel(label)
-    }
-
-    @ViewBuilder
     private func iconButton(_ systemImage: String, label: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: rem(4)) {
@@ -1369,197 +722,6 @@ struct MeetingDetailView: View {
         .buttonStyle(.muesli(.secondary))
     }
 
-    private var deleteButton: some View {
-        iconButton("trash", label: "Delete") {
-            showDeleteConfirmation = true
-        }
-    }
-
-    private var meetingPreparationStatus: some View {
-        HStack(spacing: rem(6)) {
-            ProgressView()
-                .controlSize(MuesliTheme.controlSize(.small))
-                .frame(width: rem(14), height: rem(14))
-                .accessibilityLabel("Preparing transcription")
-            Text(appState.meetingStartStatus ?? "Meeting transcription will start shortly.")
-                .font(MuesliTheme.font(size: 12, weight: .semibold))
-                .foregroundStyle(MuesliTheme.textSecondary)
-                .lineLimit(1)
-        }
-        .padding(.horizontal, MuesliTheme.spacing12)
-        .padding(.vertical, rem(6))
-        .background(MuesliTheme.surfacePrimary)
-        .clipShape(RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall))
-        .overlay(
-            RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall)
-                .strokeBorder(MuesliTheme.surfaceBorder, lineWidth: 1)
-        )
-    }
-
-    private var cancelMeetingPreparationButton: some View {
-        iconButton("xmark", label: "Cancel") {
-            controller.cancelMeetingPreparation()
-        }
-        .help("Cancel meeting preparation")
-    }
-
-    /// Marks the current moment in the notes with the clock time. Shown only while
-    /// the notes editor accepts typing so the caret always has somewhere to land.
-    @ViewBuilder
-    private func markMomentButton(for meeting: MeetingRecord) -> some View {
-        if canEditManualNotes(for: meeting) {
-            Button {
-                manualEditorCommand = MarkdownEditorCommand(kind: .mark)
-                recordingMode = .notes
-            } label: {
-                Label { Text("Mark") } icon: { MuesliIcon(.bookmarkSimple, size: MuesliTheme.glyphMedium) }
-                    .font(MuesliTheme.font(size: 12, weight: .semibold))
-                    .padding(.horizontal, MuesliTheme.spacing12)
-                    .frame(minHeight: rem(28))
-            }
-            .buttonStyle(.muesli(.secondary))
-            .keyboardShortcut("m", modifiers: [.command, .shift])
-            .accessibilityIdentifier("meeting.recording.mark")
-            .help("Add a notes line with the current time (Command-Shift-M)")
-        }
-    }
-
-    private var pauseResumeRecordingButton: some View {
-        let isPaused = appState.isMeetingRecordingPaused
-        return RecordingPauseButton(isPaused: isPaused) {
-            controller.toggleMeetingRecordingPause()
-        }
-        .disabled(!appState.isMeetingRecording)
-        .help(isPaused ? "Resume recording" : "Pause recording")
-    }
-
-    private var stopRecordingButton: some View {
-        Button {
-            if let meeting {
-                flushTitleSave(meetingID: meeting.id)
-            }
-            controller.requestStopMeetingRecording()
-        } label: {
-            RecordingControlLabel(title: "Stop", systemImage: "stop.fill")
-        }
-        .buttonStyle(.muesli(.recording))
-        .disabled(!appState.isMeetingRecording)
-        .help("Stop recording")
-    }
-
-    private var discardRecordingButton: some View {
-        Button { controller.discardMeetingWithConfirmation() } label: {
-            MuesliIcon(.x, size: MuesliTheme.glyphMedium)
-                .foregroundStyle(MuesliTheme.textSecondary)
-                .frame(width: rem(32), height: rem(32))
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.muesli(.quiet))
-        .help(MeetingDiscardCopy.help)
-        .accessibilityLabel(MeetingDiscardCopy.accessibilityLabel)
-        .disabled(!appState.isMeetingRecording)
-    }
-
-    /// Breadcrumb strip shown when this meeting is part of a follow-up thread:
-    /// a link to the direct predecessor, total thread size, and direct follow-ups
-    /// in chronological order. Root meetings show no predecessor link.
-    @ViewBuilder
-    private var threadBreadcrumb: some View {
-        if let threadContext {
-            VStack(alignment: .leading, spacing: rem(4)) {
-                if let predecessor = threadContext.predecessor {
-                    threadLink(
-                        icon: "arrow.turn.left.up",
-                        text: "Follow-up to: \(predecessor.title) \u{00B7} \(MeetingBrowserLogic.formatStartTime(predecessor.startTime))",
-                        targetID: predecessor.id
-                    )
-                }
-                Text("Thread \u{00B7} \(threadContext.count) meetings")
-                    .font(MuesliTheme.font(size: 11, weight: .medium))
-                    .foregroundStyle(MuesliTheme.textTertiary)
-                switch threadContext.successors.count {
-                case 0:
-                    EmptyView()
-                case 1:
-                    if let successor = threadContext.successors.first {
-                        threadLink(
-                            icon: "arrow.turn.left.down",
-                            text: "Followed by: \(successor.title) \u{00B7} \(MeetingBrowserLogic.formatStartTime(successor.startTime))",
-                            targetID: successor.id
-                        )
-                    }
-                default:
-                    VStack(alignment: .leading, spacing: rem(4)) {
-                        Text("Follow-ups (\(threadContext.successors.count))")
-                            .font(MuesliTheme.font(size: 11, weight: .medium))
-                            .foregroundStyle(MuesliTheme.textTertiary)
-                        ForEach(threadContext.successors) { successor in
-                            threadLink(
-                                icon: "arrow.turn.left.down",
-                                text: "\(successor.title) \u{00B7} \(MeetingBrowserLogic.formatStartTime(successor.startTime))",
-                                targetID: successor.id
-                            )
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    private func threadLink(icon: String, text: String, targetID: Int64) -> some View {
-        Button {
-            controller.showMeetingDocument(id: targetID)
-        } label: {
-            // Stacked links sit 3pt apart, so only close the icon/text gap rather than grow them.
-            HStack(spacing: rem(4)) {
-                MuesliStoredIcon(symbol: icon, size: MuesliTheme.glyphSmall)
-                Text(text)
-                    .font(MuesliTheme.font(size: 11, weight: .medium))
-                    .lineLimit(1)
-            }
-            .foregroundStyle(MuesliTheme.accentText)
-            .frame(minHeight: rem(28))
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.muesli(.quiet))
-        .help("Open this meeting")
-    }
-
-    @ViewBuilder
-    private func folderPill(for meeting: MeetingRecord) -> some View {
-        let currentFolder = meeting.folderID.flatMap { fid in
-            appState.folders.first(where: { $0.id == fid })
-        }
-        let hasFolder = currentFolder != nil
-        MuesliMenuTrigger(itemID: "meeting.folder-pill.\(meeting.id)",
-                          title: hasFolder ? "Change folder" : "Add to folder",
-                          sections: folderPillSections(for: meeting), keepsSectionTitles: true,
-                          help: hasFolder ? "Change folder" : "Add to folder", variant: .list,
-                          kind: hasFolder ? .tinted : .secondary) {
-            HStack(spacing: rem(6)) {
-                MuesliIcon((hasFolder) ? .folderSimple : .folderSimplePlus, size: MuesliTheme.glyphSmall, weight: (hasFolder) ? .state : .line)
-                Text(currentFolder?.name ?? "Add to folder")
-                    .font(MuesliTheme.font(size: 11, weight: .medium))
-                    .lineLimit(1)
-                    .truncationMode(.tail)
-            }
-            .padding(.horizontal, MuesliTheme.spacing8)
-            .frame(height: MeetingHeaderLayout.contextControlHeight)
-        }
-        .fixedSize()
-        .alert("New Folder", isPresented: $showNewFolderPrompt) {
-            TextField("Folder name", text: $newFolderName)
-            Button("Create") {
-                let trimmed = newFolderName.trimmingCharacters(in: .whitespacesAndNewlines)
-                guard !trimmed.isEmpty else { return }
-                controller.createFolderAndMoveMeeting(name: trimmed, meetingID: meeting.id)
-            }
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text("Create a new folder and move this meeting into it.")
-        }
-    }
-
     private func folderPillSections(for meeting: MeetingRecord) -> [MuesliActionSection] {
         MuesliFolderSections.sections(idPrefix: "meeting-pill", folders: appState.folders,
                                       selected: meeting.folderID, onPick: { folderID, _ in
@@ -1570,54 +732,6 @@ struct MeetingDetailView: View {
         })
     }
 
-    private var transcriptCTA: some View {
-        HStack(spacing: MuesliTheme.spacing8) {
-            if hasApiKey {
-                MuesliIcon(.sparkle, size: MuesliTheme.glyphMedium)
-                    .foregroundStyle(MuesliTheme.accentText)
-                Text("Use \(primarySummaryActionLabel) to turn this raw transcript into AI meeting notes and a cleaned-up title.")
-                    .font(MuesliTheme.callout())
-                    .foregroundStyle(MuesliTheme.textSecondary)
-            } else {
-                MuesliIcon(.key, size: MuesliTheme.glyphMedium, weight: .state)
-                    .foregroundStyle(MuesliTheme.accentText)
-                Text("Configure \(appState.selectedMeetingSummaryBackend.label) in Settings to generate meeting notes")
-                    .font(MuesliTheme.callout())
-                    .foregroundStyle(MuesliTheme.textSecondary)
-                Spacer()
-                MuesliTextButton("Open Settings", font: MuesliTheme.font(size: 12, weight: .medium), color: MuesliTheme.accentText) {
-                    controller.openSettings(.pane(.meetings), anchor: SettingsSearchIndex.anchor("Meeting summaries"), source: "Meeting")
-                }
-            }
-        }
-        .padding(MuesliTheme.spacing12)
-        .background(MuesliTheme.accentSubtle)
-        .clipShape(RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall))
-    }
-
-    @ViewBuilder
-    private func activeMeetingAudioWarningBanner(for meeting: MeetingRecord) -> some View {
-        if meeting.status == .recording,
-           let warning = appState.activeMeetingAudioWarning,
-           warning.meetingID == meeting.id {
-            HStack(alignment: .top, spacing: MuesliTheme.spacing8) {
-                MuesliIcon(.warning, size: MuesliTheme.glyphMedium, weight: .state)
-                    .foregroundStyle(MuesliTheme.warningText)
-                Text(warning.message)
-                    .font(MuesliTheme.callout())
-                    .foregroundStyle(MuesliTheme.textPrimary)
-                Spacer(minLength: MuesliTheme.spacing8)
-            }
-            .padding(MuesliTheme.spacing12)
-            .background(MuesliTheme.transcribing.opacity(MuesliTheme.opacitySubtle))
-            .clipShape(RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall))
-            .overlay(
-                RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall)
-                    .strokeBorder(MuesliTheme.transcribing.opacity(MuesliTheme.opacityMedium), lineWidth: 1)
-            )
-        }
-    }
-
     private var hasApiKey: Bool {
         controller.canUseSummaryProvider(appState.selectedMeetingSummaryBackend)
     }
@@ -1625,10 +739,6 @@ struct MeetingDetailView: View {
     private var primarySummaryActionLabel: String {
         guard let meeting else { return "Re-summarize" }
         return primarySummaryActionLabel(for: meeting)
-    }
-
-    private var copyButtonLabel: String {
-        "Copy"
     }
 
     private var editButtonLabel: String {
@@ -1694,38 +804,8 @@ struct MeetingDetailView: View {
         return MeetingExporter.metadataHeader(for: meeting, wordCount: wordCount) + "\n" + body
     }
 
-    private func isRawTranscript(_ meeting: MeetingRecord) -> Bool {
-        meeting.source != .granolaImport && meeting.notesState != .structuredNotes
-    }
-
     private func hasPendingTemplateChange(for meeting: MeetingRecord) -> Bool {
         resolvedPendingTemplateDefinition(for: meeting).id != controller.meetingTemplateSnapshot(for: meeting).id
-    }
-
-    private func labelForSelection(on meeting: MeetingRecord, appliedTemplate: MeetingTemplateSnapshot) -> String {
-        if pendingTemplateID == appliedTemplate.id {
-            return appliedTemplate.name
-        }
-        return resolvedPendingTemplateDefinition(for: meeting).title
-    }
-
-    private func iconName(forSelectionOn meeting: MeetingRecord, appliedTemplate: MeetingTemplateSnapshot) -> String {
-        if pendingTemplateID == appliedTemplate.id {
-            return iconName(for: appliedTemplate)
-        }
-        return resolvedPendingTemplateDefinition(for: meeting).icon
-    }
-
-    private func iconName(for snapshot: MeetingTemplateSnapshot) -> String {
-        switch snapshot.kind {
-        case .auto:
-            return MeetingTemplates.auto.icon
-        case .builtin, .custom:
-            return MeetingTemplates.resolveDefinition(
-                id: snapshot.id,
-                customTemplates: appState.config.customMeetingTemplates
-            ).icon
-        }
     }
 
     static func notesContent(
@@ -2003,7 +1083,6 @@ struct MeetingDetailView: View {
         let previousMeetingID = loadedMeetingID
         let meetingChanged = previousMeetingID != meeting?.id
         loadedMeetingID = meeting?.id
-        threadContext = meeting.flatMap { controller.meetingThreadContext(for: $0.id) }
         editableTitle = meeting?.title ?? ""
         if meetingChanged || !isEditingNotes {
             editableNotes = meeting.map { Self.notesContent(for: $0, citation: citationTarget(for: $0)?.citation, showsMyNotes: showsMyNotes) } ?? ""
@@ -2025,7 +1104,6 @@ struct MeetingDetailView: View {
         if meetingChanged {
             hasNotesSelection = false
             showsMyNotes = false
-            showRecordingDetails = false
             notesSearchTerms = []
             transcriptSeekRequest = nil
             recordingLayout = .sideBySide
@@ -2048,148 +1126,10 @@ struct MeetingDetailView: View {
         editableManualNotes = persistedManualNotes
         manualNotesSaveStatus = .saved
     }
-
-    private func formatDuration(_ seconds: Double) -> String {
-        let rounded = Int(seconds.rounded())
-        if rounded >= 3600 {
-            return "\(rounded / 3600)h \((rounded % 3600) / 60)m"
-        }
-        if rounded >= 60 {
-            let m = rounded / 60
-            let s = rounded % 60
-            return s == 0 ? "\(m)m" : "\(m)m \(s)s"
-        }
-        return "\(rounded)s"
-    }
 }
 
 // MARK: - 11. SLIM HEADER AND KEYBOARD CHROME
 extension MeetingDetailView {
-    /// The page header: a crumb back to where the meeting was opened from, the title (still
-    /// editable in place), a gray meta line, and on the right the Stop control of a live
-    /// recording. The document tabs sit over the document; every other action sits in the
-    /// action panel.
-    func slimHeader(_ meeting: MeetingRecord) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            // One 48 point line, as Raycast's detail header: crumb, title, state, meta.
-            HStack(alignment: .center, spacing: rem(10)) {
-                if let headerLeading {
-                    headerLeading
-                }
-                if let onBack {
-                    backCrumb(onBack)
-                        .fixedSize()
-                }
-                MarqueeTitleTextField(
-                    text: $editableTitle,
-                    // A point size for MuesliTheme.font(size:), which applies the zoom itself.
-                    titleSize: MeetingDetailHeaderLogic.titleSize,
-                    onSubmit: { controller.updateMeetingTitle(id: meeting.id, title: editableTitle) },
-                    onTextChange: { debounceSaveTitle(meetingID: meeting.id) }
-                )
-                .frame(maxWidth: MeetingDetailHeaderLogic.titleWidth(editableTitle, pointSize: rem(MeetingDetailHeaderLogic.titleSize)))
-                .fixedSize(horizontal: false, vertical: true)
-                .layoutPriority(2)
-                headerStatus(meeting)
-                    .fixedSize()
-                metaRow(meeting)
-                    .layoutPriority(-1)
-                // The spacer gives way before the meta line truncates, so a header beside the
-                // meetings column keeps its date, length and people.
-                Spacer(minLength: rem(12))
-                    .layoutPriority(-3)
-                headerControls(meeting)
-                    .layoutPriority(-2)
-            }
-            .padding(.horizontal, rem(16))
-            .frame(minHeight: rem(MeetingDetailHeaderLogic.headerHeight))
-            // The line asks to sit at the window's top edge, under the see-through titlebar.
-            .muesliWindowDragArea()
-            .dashboardReachesTopEdge()
-
-            VStack(alignment: .leading, spacing: rem(10)) {
-                threadBreadcrumb
-
-                MeetingMediaView(meeting: meeting, controller: controller, appState: appState, showsStartControl: !isInProgress, playback: isInProgress ? nil : playback)
-
-                activeMeetingAudioWarningBanner(for: meeting)
-
-                if !showsManualNotesEditor(for: meeting), isRawTranscript(meeting), documentMode == .notes {
-                    transcriptCTA
-                }
-            }
-            .padding(.horizontal, rem(16))
-            // Only a header with something under its line takes the extra room, so a plain
-            // meeting's header stays one 48 point line.
-            .padding(.bottom, headerHasExtras(meeting) ? rem(10) : 0)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("meeting.header.standard")
-    }
-
-    private func headerHasExtras(_ meeting: MeetingRecord) -> Bool {
-        threadContext != nil
-            || isInProgress
-            || MeetingsListLogic.hasSavedRecording(meeting)
-            || (!showsManualNotesEditor(for: meeting) && isRawTranscript(meeting) && documentMode == .notes)
-    }
-
-    private func backCrumb(_ onBack: @escaping () -> Void) -> some View {
-        HStack(spacing: rem(6)) {
-            Button(action: onBack) {
-                HStack(spacing: rem(4)) {
-                    Text(MeetingDetailHeaderLogic.crumb(forBackLabel: backLabel))
-                        .font(MuesliTheme.font(size: 13))
-                    Text("›")
-                        .font(MuesliTheme.font(size: 13))
-                }
-                .foregroundStyle(MuesliTheme.textTertiary)
-                .frame(minHeight: rem(20))
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            // Escape still goes back; the crumb's tooltip names the key the header no longer draws.
-            .help("\(backLabel) (esc)")
-            .accessibilityLabel(backLabel)
-            .accessibilityHint("Escape")
-        }
-    }
-
-    /// The live and working states keep their indicators: coral for a recording with its clock,
-    /// amber while it is paused, prepared or processed.
-    @ViewBuilder
-    private func headerStatus(_ meeting: MeetingRecord) -> some View {
-        switch meeting.status {
-        case .recording:
-            if isPreparingThisMeeting(meeting) {
-                MuesliBadge(text: "Preparing", tone: .warning)
-            } else {
-                HStack(spacing: rem(6)) {
-                    recordingStatus(for: meeting)
-                    // The live mode rides on the state pill, which never truncates, so a narrow
-                    // header still says how the meeting listens.
-                    if let mode = liveCaptureMode(for: meeting)?.mode {
-                        Text("· \(mode.label)")
-                            .font(MuesliTheme.font(size: 12))
-                            .foregroundStyle(MuesliTheme.textSecondary)
-                            .accessibilityLabel("Capture mode \(mode.label)")
-                    }
-                }
-                    .padding(.horizontal, rem(6))
-                    .padding(.vertical, rem(2))
-                    .background((appState.isMeetingRecordingPaused ? MuesliTheme.transcribing : MuesliTheme.recording)
-                        .opacity(MuesliTheme.opacitySubtle), in: RoundedRectangle(cornerRadius: rem(6)))
-            }
-        case .processing:
-            EmptyView()
-        case .failed:
-            MuesliBadge(text: "Failed", tone: .destructive)
-        case .completed, .noteOnly:
-            EmptyView()
-        }
-    }
-
     /// The live switch of this meeting as the controller reads it back, nil unless this meeting
     /// is the one capturing.
     func liveCaptureMode(for meeting: MeetingRecord) -> MeetingCaptureModePresentation? {
@@ -2203,113 +1143,6 @@ extension MeetingDetailView {
     private func captureModeText(_ meeting: MeetingRecord) -> String? {
         guard meeting.status != .recording else { return nil }
         return MeetingCaptureModeControl.summary(mode: meeting.captureMode, segments: meeting.captureModeSegments)
-    }
-
-    private func metaRow(_ meeting: MeetingRecord) -> some View {
-        let captureMode = captureModeText(meeting)
-        func line(_ peopleShown: Int, withPeople: Bool = true) -> some View {
-            Text(MeetingDetailHeaderLogic.metaLine(
-                startTime: meeting.startTime,
-                durationSeconds: meeting.durationSeconds,
-                showsDuration: !isInProgress,
-                isGranolaImport: meeting.source == .granolaImport,
-                people: withPeople ? peopleNames : [],
-                peopleShown: peopleShown,
-                captureMode: captureMode
-            ))
-            .font(MuesliTheme.font(size: 13))
-            .monospacedDigit()
-            .foregroundStyle(MuesliTheme.textTertiary)
-            .lineLimit(1)
-            .truncationMode(.tail)
-        }
-        return HStack(spacing: rem(8)) {
-            // Two names, then one name and a count, then the date and length alone, and only
-            // then a cut line.
-            ViewThatFits(in: .horizontal) {
-                line(2).fixedSize()
-                line(1).fixedSize()
-                line(1, withPeople: false).fixedSize()
-                line(1, withPeople: false)
-            }
-            .help(MeetingCaptureModeControl.segmentsHelp(meeting.captureModeSegments) ?? "")
-            .overlay(alignment: .bottomLeading) {
-                // The people control stays mounted, out of sight, so "Edit people…" opens its
-                // own popover under the meta line and the people it adds come back here.
-                MeetingParticipantsView(meetingID: meeting.id, controller: controller, openRequest: peopleOpenRequest)
-                    .frame(width: 1, height: 1)
-                    .opacity(0)
-                    .allowsHitTesting(false)
-                    .accessibilityHidden(true)
-            }
-            if let folderID = meeting.folderID, let path = MeetingsListLogic.folderPath(folderID, folders: appState.folders) {
-                MuesliBadge(text: path, tone: .neutral, neutralInk: MuesliTheme.textSecondary)
-                    .lineLimit(1)
-                    .accessibilityLabel("Folder \(path)")
-            }
-            if let label = SyncOriginDisplay.badgeLabel(forMeetingSource: meeting.source) {
-                SyncOriginBadge(label: label, help: SyncOriginDisplay.help(forMeetingSource: meeting.source))
-            }
-        }
-    }
-
-    /// At most one control beside the header: Stop on a live meeting so it never hides behind a
-    /// key, and Re-transcribe on a failed meeting whose recording was saved, which is the only
-    /// way back from that state. Notes and Transcript are tabs over the document instead.
-    @ViewBuilder
-    private func headerControls(_ meeting: MeetingRecord) -> some View {
-        if meeting.status == .recording {
-            HStack(spacing: MuesliTheme.spacing8) {
-                if let live = liveCaptureMode(for: meeting), let mode = live.mode {
-                    // The compact selector keeps the confirmed mode and names a refusal in
-                    // its tooltip and in the shared banner, without a second amber glyph.
-                    MeetingCaptureModeSwitch(mode: mode, size: .compact, notice: live.notice) {
-                        controller.setActiveMeetingCaptureMode($0)
-                    }
-                    .disabled(live.isSwitching || !appState.isMeetingRecording || isPreparingThisMeeting(meeting))
-                    .accessibilityIdentifier("meeting.recording.captureMode")
-                }
-                if showsManualNotesEditor(for: meeting), !recordingSideBySide {
-                    MuesliSegmentedControl(
-                        options: [RecordingContentMode.notes, .live],
-                        selection: $recordingMode,
-                        accessibilityLabel: "",
-                        selectedKind: .tinted,
-                        size: .compact,
-                        title: { $0 == .notes ? "Notes" : "Live" }
-                    )
-                    .fixedSize()
-                }
-                if isPreparingThisMeeting(meeting) {
-                    cancelMeetingPreparationButton
-                } else {
-                    stopRecordingButton
-                }
-            }
-            .fixedSize()
-        } else if showsManualNotesEditor(for: meeting), Self.showsRecordingRecoveryAction(for: meeting) {
-            recordingRecoveryHeaderAction(for: meeting)
-                .fixedSize()
-        }
-    }
-
-    /// Notes and Transcript as tabs directly over the document, below the player: each tab
-    /// carries its key cap, the selected one a Mist rule. Edit mode keeps them, dimmed, so the
-    /// page does not jump when an edit starts or ends.
-    @ViewBuilder
-    func documentTabs(_ meeting: MeetingRecord) -> some View {
-        if !usesCompactQuickNotes {
-            MuesliUnderlineTabs(
-                options: [MeetingDocumentMode.notes, .transcript],
-                selection: $documentMode,
-                accessibilityLabel: "Notes or transcript",
-                title: { $0 == .notes ? "Notes" : "Transcript" },
-                shortcut: { $0 == .notes ? MeetingDetailShortcuts.notes : MeetingDetailShortcuts.transcript }
-            )
-            .disabled(isEditingNotes || isEditingTranscript)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .accessibilityIdentifier("meeting.documentTabs")
-        }
     }
 
     /// The page's keyboard, its action panel and the bar it publishes to the dashboard.
@@ -2465,7 +1298,6 @@ extension MeetingDetailView {
             controller.requestStopMeetingRecording()
         case .markMoment:
             manualEditorCommand = MarkdownEditorCommand(kind: .mark)
-            recordingMode = .notes
         case .recordScreen: controller.startMeetingScreenRecording()
         case .discardRecording: controller.discardMeetingWithConfirmation()
         case .discardProcessing: controller.discardProcessingMeetingWithConfirmation(id: meeting.id)
@@ -3796,32 +2628,6 @@ private struct LiveRecordingTranscriptPane: View {
     }
 }
 
-// MARK: - 12. VIEW EXTENSION
-private extension View {
-    func recordingControlsBackground() -> some View {
-        padding(rem(4))
-            .background(MuesliTheme.backgroundRaised)
-            .clipShape(RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall))
-            .overlay(
-                RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall)
-                    .strokeBorder(MuesliTheme.surfaceBorder, lineWidth: 1)
-            )
-    }
-
-    @ViewBuilder
-    func manualNotesEditorChrome(compact: Bool) -> some View {
-        if compact {
-            self
-        } else {
-            clipShape(RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall))
-                .overlay(
-                    RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall)
-                        .strokeBorder(MuesliTheme.surfaceBorder, lineWidth: 1)
-                )
-        }
-    }
-}
-
 // MARK: - 13. MARQUEE TITLE TEXT FIELD
 struct MarqueeTitleTextField: View {
     @Binding var text: String
@@ -4566,11 +3372,6 @@ private struct MeetingTranscriptView: View {
 
     private var matchIDs: [Int] {
         TranscriptFind.matchIDs(in: messages, query: findQuery, speaker: findSpeaker)
-    }
-
-    private var currentMatchID: Int? {
-        guard let findIndex, matchIDs.indices.contains(findIndex) else { return nil }
-        return matchIDs[findIndex]
     }
 
     /// Offsets are read once per transcript, because parsing a clock time for every line on
