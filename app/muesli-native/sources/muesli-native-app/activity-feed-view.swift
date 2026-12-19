@@ -560,12 +560,14 @@ struct VidshotsPage: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(MuesliTheme.backgroundBase)
             .overlay(alignment: .bottomTrailing) {
-                if panel.isOpen { actionPanelOverlay }
+                if panel.isOpen {
+                    MuesliActionPanelState.overlay(root: actionSections, panel: $panel)
+                }
             }
             .onChange(of: barContent, initial: true) { _, content in
                 chrome.bar = content
             }
-            .onChange(of: chrome.actionsRequest) { _, _ in togglePanel() }
+            .onChange(of: chrome.actionsRequest) { _, _ in panel.toggle() }
             .onChange(of: chrome.chatPanelOpen) { _, open in
                 if !open { panel.close() }
             }
@@ -580,7 +582,7 @@ struct VidshotsPage: View {
             .muesliKeyMonitor(isActive: true, editorShortcuts: [MeetingsBottomEdge.askShortcut, MeetingsBottomEdge.actionsShortcut]) { command, _ in
                 guard case .shortcut(let shortcut) = command else { return false }
                 if shortcut == MeetingsBottomEdge.askShortcut { controller.showMeetingChatWindow(); return true }
-                if shortcut == MeetingsBottomEdge.actionsShortcut { togglePanel(); return true }
+                if shortcut == MeetingsBottomEdge.actionsShortcut { panel.toggle(); return true }
                 return false
             }
         }
@@ -740,25 +742,6 @@ struct VidshotsPage: View {
         var sections = [MuesliActionSection(id: "vidshots", title: "Vidshots", actions: actions)]
         sections.append(contentsOf: DashboardSidebarCommand.panelSections(dashboardSidebar))
         return sections
-    }
-
-    private var actionPanelOverlay: some View {
-        let root = actionSections
-        return MuesliActionPanelOverlay(
-            pageTitle: panel.pageTitle,
-            sections: panel.visibleSections(root: root),
-            selectedID: panel.selectedID(root: root),
-            query: $panel.query,
-            onQueryChanged: { panel.selection = nil },
-            onRun: { action in
-                if let resolved = panel.run(action) { resolved.perform() }
-            },
-            onDismiss: { panel.close() }
-        )
-    }
-
-    private func togglePanel() {
-        if panel.isOpen { panel.close() } else { panel.open() }
     }
 }
 

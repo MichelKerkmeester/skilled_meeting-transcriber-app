@@ -225,6 +225,27 @@ struct PeopleViewModelTests {
         #expect(row.meetingTitle == "Synthetic meeting 3")
     }
 
+    @Test("The People model reads the applied speaker names grouped by meeting")
+    func modelReadsAppliedSpeakerNames() async throws {
+        let store = try makeStore()
+        let model = PeopleViewModel(databaseURL: store.resolvedDatabaseURL)
+        let seeded = try seedVoice(
+            person: "Person A",
+            identifier: "contact:a",
+            in: store,
+            meetingTitle: "Synthetic meeting 1",
+            labels: ["Speaker 1"],
+            embedding: basisVector(at: 0)
+        )
+        let unnamedMeeting = try makeMeeting(in: store, title: "Synthetic meeting 2")
+
+        await model.reload()
+
+        #expect(model.speakerNamesByMeeting[seeded.meetingID] == ["Speaker 1": "Person A"])
+        #expect(model.speakerNamesByMeeting[unnamedMeeting] == nil)
+        #expect(try store.speakerDisplayNamesByMeeting() == [seeded.meetingID: ["Speaker 1": "Person A"]])
+    }
+
     @Test("Deleting a sample removes it from the page and from matching")
     func deletingSampleRemovesItEverywhere() async throws {
         let store = try makeStore()

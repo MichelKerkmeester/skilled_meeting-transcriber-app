@@ -2427,10 +2427,6 @@ enum MeetingsEmptyLibraryLogic {
             && !hasOriginFilter && !hasPersonFilter && filterIsAll
     }
 
-    static func actions(hasFilters: Bool) -> [MeetingBrowserLogic.MeetingsEmptyStateAction] {
-        MeetingBrowserLogic.emptyStateActions(hasFilters: hasFilters)
-    }
-
     static func footerDetail(count: Int) -> String {
         "\(count) meeting\(count == 1 ? "" : "s")"
     }

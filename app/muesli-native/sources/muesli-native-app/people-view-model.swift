@@ -138,6 +138,9 @@ final class PeopleViewModel {
     var linkedParticipant: MeetingParticipantDraft?
     private(set) var people: [PersonWithVoice] = []
     private(set) var unnamedVoices: [UnnamedVoiceRow] = []
+    /// Applied speaker names by meeting, so the empty page knows which transcripts still hold
+    /// an unnamed speaker label without reading the store for every render.
+    private(set) var speakerNamesByMeeting: [Int64: [String: String]] = [:]
     private(set) var unnamedTruncated = false
     private(set) var selectedPersonID: String?
     private(set) var samples: [PersonVoiceSample] = []
@@ -227,11 +230,12 @@ final class PeopleViewModel {
         // task: only these plain rows cross back, and no vector is kept on the model.
         do {
             let loaded = try await Task.detached(priority: .userInitiated) {
-                () -> ([PersonWithVoice], [UnnamedVoiceRow]) in
+                () -> ([PersonWithVoice], [UnnamedVoiceRow], [Int64: [String: String]]) in
                 let store = DictationStore(databaseURL: url)
                 let counts = try store.meetingCountsByPerson()
                 let contactNamed = try store.contactNamedPeople()
                 let facts = try store.meetingPersonFacts()
+                let speakerNames = try store.speakerDisplayNamesByMeeting()
                 var people = try store.peopleWithVoices().map { person in
                     PersonWithVoice(
                         personID: person.personID,
@@ -281,12 +285,13 @@ final class PeopleViewModel {
                             recordingPath: entry.recordingPath
                         )
                     }
-                return (people, unnamed)
+                return (people, unnamed, speakerNames)
             }.value
             guard run > peopleLanded else { return }
             peopleLanded = run
             people = loaded.0
             unnamedVoices = Array(loaded.1.prefix(Self.unnamedVoiceLimit))
+            speakerNamesByMeeting = loaded.2
             unnamedTruncated = loaded.1.count > Self.unnamedVoiceLimit
             errorMessage = nil
             hasLoaded = true

@@ -1165,7 +1165,7 @@ struct MeetingsView: View {
 
     private var emptyStateActions: some View {
         Group {
-            if MeetingsEmptyLibraryLogic.actions(hasFilters: emptyStateHasFilters).contains(.clearFilters) {
+            if MeetingBrowserLogic.emptyStateActions(hasFilters: emptyStateHasFilters).contains(.clearFilters) {
                 Button { clearMeetingFilters() } label: {
                     emptyStateActionLabel(MeetingsEmptyLibraryLogic.clearFiltersTitle)
                 }
@@ -1419,7 +1419,7 @@ struct MeetingsView: View {
             MuesliListScreen(search: {
                 VStack(spacing: 0) {
                     browserHeader(context)
-                    searchRow(compact: false)
+                    searchRow(compact: width < rem(940))
                 }
             }) {
                 // The figures line carries the Privacy switch and the date menu, so the merged
@@ -2726,7 +2726,9 @@ private extension MeetingsView {
         }
         .background(MuesliTheme.backgroundBase)
         .overlay(alignment: .bottomTrailing) {
-            if panel.isOpen { simpleActionPanelOverlay }
+            if panel.isOpen {
+                MuesliActionPanelState.overlay(root: pristineActionSections, panel: $panel)
+            }
         }
         .onChange(of: pristineBarContent, initial: true) { _, content in
             chrome.bar = content
@@ -2812,21 +2814,6 @@ private extension MeetingsView {
         }
         .buttonStyle(.muesli(.quiet))
         .accessibilityAddTraits(selected ? .isSelected : [])
-    }
-
-    var simpleActionPanelOverlay: some View {
-        let root = pristineActionSections
-        return MuesliActionPanelOverlay(
-            pageTitle: panel.pageTitle,
-            sections: panel.visibleSections(root: root),
-            selectedID: panel.selectedID(root: root),
-            query: $panel.query,
-            onQueryChanged: { panel.selection = nil },
-            onRun: { action in
-                if let resolved = panel.run(action) { resolved.perform() }
-            },
-            onDismiss: { panel.close() }
-        )
     }
 
     var pristineActionSections: [MuesliActionSection] {

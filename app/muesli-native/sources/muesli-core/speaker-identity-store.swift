@@ -2238,4 +2238,33 @@ extension DictationStore {
             }
         }
     }
+
+    /// Every applied speaker name grouped by meeting, so a screen can tell which transcripts
+    /// still hold an unnamed speaker label without reading the store once per meeting. The
+    /// most recent decision for a label wins, as `speakerDisplayNames` resolves it.
+    public func speakerDisplayNamesByMeeting() throws -> [Int64: [String: String]] {
+        try withChatDatabase { db in
+            let rows = try MeetingChatSQL.rows(
+                """
+                SELECT a.meeting_id, a.speaker_label, p.display_name
+                FROM meeting_speaker_assignments a
+                JOIN meeting_people p ON p.id = a.person_id
+                WHERE a.state = 'applied'
+                ORDER BY a.meeting_id, a.speaker_label, a.updated_at DESC, p.display_name
+                """,
+                db: db
+            ) { statement in
+                (
+                    sqlite3_column_int64(statement, 0),
+                    MeetingChatSQL.text(statement, 1),
+                    MeetingChatSQL.text(statement, 2)
+                )
+            }
+            var names: [Int64: [String: String]] = [:]
+            for (meetingID, label, displayName) in rows where names[meetingID]?[label] == nil {
+                names[meetingID, default: [:]][label] = displayName
+            }
+            return names
+        }
+    }
 }

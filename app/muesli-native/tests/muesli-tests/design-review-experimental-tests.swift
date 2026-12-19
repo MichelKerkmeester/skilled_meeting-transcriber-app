@@ -314,7 +314,7 @@ struct DesignReviewExperimentalTests {
 
     @Test("empty Meetings offers New meeting with Command-N and Import audio")
     func emptyMeetingsActionsAndShortcut() {
-        #expect(MeetingsEmptyLibraryLogic.actions(hasFilters: false) == [.quickNote, .importAudio])
+        #expect(MeetingBrowserLogic.emptyStateActions(hasFilters: false) == [.quickNote, .importAudio])
         #expect(MuesliCreationActions.newMeetingTitle == "New meeting")
         #expect(MuesliCreationActions.importAudioTitle == "Import audio")
         #expect(MeetingsBottomEdge.newMeetingShortcut == MuesliShortcut("n", .command))
@@ -324,9 +324,20 @@ struct DesignReviewExperimentalTests {
 
     @Test("a filtered missing Meetings result offers Clear filters")
     func emptyMeetingsFilteredMissOffersClearFilters() {
-        #expect(MeetingsEmptyLibraryLogic.actions(hasFilters: true) == [.clearFilters])
+        #expect(MeetingBrowserLogic.emptyStateActions(hasFilters: true) == [.clearFilters])
         #expect(MeetingsEmptyLibraryLogic.clearFiltersTitle == "Clear filters")
         #expect(MeetingsEmptyLibraryLogic.footerDetail(count: 1) == "1 meeting")
+    }
+
+    @Test("empty Meetings calls the shared empty state actions directly and keeps the compact sort chip band")
+    func emptyMeetingsSharesActionsAndCompactSearchBand() throws {
+        let layout = try Self.source("meetings-list-layout.swift")
+        #expect(!layout.contains("static func actions(hasFilters:"))
+        let view = try Self.source("meetings-view.swift")
+        #expect(view.contains("MeetingBrowserLogic.emptyStateActions(hasFilters: emptyStateHasFilters)"))
+        #expect(view.contains("searchRow(compact: width < rem(940))"))
+        #expect(view.contains("searchRow(compact: width < rem(600))"))
+        #expect(!view.contains("searchRow(compact: false)"))
     }
 
     @Test("a pristine Meetings library hides unavailable history, sort and scope tools and keeps the view preference")
@@ -465,17 +476,33 @@ struct DesignReviewExperimentalTests {
         #expect(!people.contains("\"Import audio\""))
     }
 
-    @Test("empty People offers a route to a meeting with unnamed speakers when transcripts exist")
+    @Test("empty People offers a route only to a meeting whose transcript speakers still need names")
     func emptyPeopleUnnamedMeetingRoute() throws {
         let emptyTranscript = MeetingRecord(id: 1, title: "Empty", startTime: "", durationSeconds: 0,
                                             rawTranscript: "  ", formattedNotes: "", wordCount: 0, folderID: nil)
+        let unlabelled = MeetingRecord(id: 3, title: "Plain", startTime: "", durationSeconds: 60,
+                                       rawTranscript: "Hello there", formattedNotes: "", wordCount: 2, folderID: nil)
         let withTranscript = MeetingRecord(id: 2, title: "Sync", startTime: "", durationSeconds: 600,
-                                           rawTranscript: "Hello there", formattedNotes: "", wordCount: 2, folderID: nil)
-        #expect(PeopleEmptyStateLogic.unnamedSpeakerMeeting(in: [emptyTranscript, withTranscript]) == 2)
+                                           rawTranscript: "[00:00] Speaker 1: Hello there", formattedNotes: "",
+                                           wordCount: 2, folderID: nil)
+        let allNamed = MeetingRecord(id: 4, title: "Named", startTime: "", durationSeconds: 300,
+                                     rawTranscript: "[00:00] Speaker 1: Hello there", formattedNotes: "",
+                                     wordCount: 2, folderID: nil)
+        #expect(PeopleEmptyStateLogic.unnamedSpeakerMeeting(in: [emptyTranscript, unlabelled, withTranscript],
+                                                          speakerNamesByMeeting: [:]) == 2)
         #expect(PeopleEmptyStateLogic.unnamedSpeakerMeeting(in: [emptyTranscript]) == nil)
+        #expect(PeopleEmptyStateLogic.unnamedSpeakerMeeting(in: [emptyTranscript, allNamed],
+                                                          speakerNamesByMeeting: [4: ["Speaker 1": "Ada Synthetic"]]) == nil)
+        let partlyNamed = MeetingRecord(id: 5, title: "Partial", startTime: "", durationSeconds: 300,
+                                        rawTranscript: "[00:00] Speaker 1: Hello\n[00:05] Speaker 2: Hi", formattedNotes: "",
+                                        wordCount: 4, folderID: nil)
+        #expect(PeopleEmptyStateLogic.unnamedSpeakerMeeting(in: [allNamed, partlyNamed],
+                                                          speakerNamesByMeeting: [4: ["Speaker 1": "Ada Synthetic"],
+                                                                                   5: ["Speaker 1": "Ada Synthetic"]]) == 5)
         #expect(PeopleEmptyStateLogic.unnamedMeetingTitle == "Review unnamed speakers")
         let view = try Self.source("people-view.swift")
-        #expect(view.contains("PeopleEmptyStateLogic.unnamedSpeakerMeeting(in: appState.meetingRows)"))
+        #expect(view.contains("PeopleEmptyStateLogic.unnamedSpeakerMeeting("))
+        #expect(view.contains("speakerNamesByMeeting: model.speakerNamesByMeeting"))
         #expect(view.contains("PeopleEmptyStateLogic.unnamedMeetingTitle"))
     }
 
@@ -597,20 +624,33 @@ struct DesignReviewExperimentalTests {
 
     // MARK: - Shared components
 
-    @Test("the page panels present through the shared overlay and the four library headers through the shared pane header")
+    @Test("the page panels present through the shared overlay builder and the four library headers through the shared pane header")
     func sharedPanelsAndPageHeaders() throws {
+        var panel = MuesliActionPanelState()
+        panel.toggle()
+        #expect(panel.isOpen)
+        panel.toggle()
+        #expect(!panel.isOpen)
+        let sharedPanel = try Self.source("design-system/organisms/muesli-action-panel.swift")
+        #expect(sharedPanel.contains("static func overlay(root: [MuesliActionSection],"))
+        #expect(sharedPanel.contains("mutating func toggle()"))
         let feed = try Self.source("activity-feed-view.swift")
-        #expect(feed.components(separatedBy: "MuesliActionPanelOverlay(").count - 1 >= 2)
+        #expect(feed.contains("MuesliActionPanelState.overlay(root: actionSections, panel: $panel)"))
+        #expect(!feed.contains("private var actionPanelOverlay"))
+        #expect(!feed.contains("private func togglePanel"))
         #expect(feed.contains("MuesliPaneHeader(title: VidshotsPageLogic.pageTitle"))
         #expect(feed.contains("MuesliPaneHeaderMetrics.pageHeight"))
         let turner = try Self.source("time-turner-page.swift")
-        #expect(turner.contains("MuesliActionPanelOverlay("))
+        #expect(turner.contains("MuesliActionPanelState.overlay(root: actionSections, panel: $panel)"))
+        #expect(!turner.contains("MuesliActionPanelOverlay("))
         #expect(!turner.contains("MuesliActionPanel("))
+        #expect(!turner.contains("private var actionPanelOverlay"))
+        #expect(!turner.contains("private func togglePanel"))
         #expect(turner.contains("MuesliPaneHeader(title: \"Time Turner\""))
         #expect(!turner.contains("font(size: 15"))
         let meetings = try Self.source("meetings-view.swift")
-        #expect(meetings.contains("simpleActionPanelOverlay"))
-        #expect(meetings.contains("MuesliActionPanelOverlay("))
+        #expect(meetings.contains("MuesliActionPanelState.overlay(root: pristineActionSections, panel: $panel)"))
+        #expect(!meetings.contains("simpleActionPanelOverlay"))
         for page in ["dictations-view.swift", "people-view.swift"] {
             let source = try Self.source(page)
             #expect(source.contains("MuesliPaneHeader("))

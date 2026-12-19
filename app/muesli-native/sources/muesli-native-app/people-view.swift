@@ -22,10 +22,16 @@ enum PeopleEmptyStateLogic {
         loaded && people == 0 && unnamed == 0
     }
 
-    /// The first meeting that has a transcript and still has no named speaker link.
-    static func unnamedSpeakerMeeting(in meetings: [MeetingRecord]) -> Int64? {
+    /// The first meeting whose transcript still holds a generic speaker label that no applied
+    /// speaker name resolves, so the empty page only routes where names still need review.
+    static func unnamedSpeakerMeeting(in meetings: [MeetingRecord],
+                                      speakerNamesByMeeting: [Int64: [String: String]] = [:]) -> Int64? {
         meetings.first { meeting in
-            !meeting.rawTranscript.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            let names = speakerNamesByMeeting[meeting.id] ?? [:]
+            return SpeakerNameLayer.transcriptLabels(in: meeting.rawTranscript).contains { label in
+                SpeakerNameLayer.isGenericSpeakerLabel(label)
+                    && SpeakerNameLayer.displayName(for: label, names: names) == label
+            }
         }?.id
     }
 
@@ -976,7 +982,10 @@ struct PeopleView: View {
                         onNewMeeting: { controller.startQuickNoteMeeting(folderID: nil) },
                         onImportAudio: { controller.importAudioFile(folderID: nil) }
                     )
-                    if let meetingID = PeopleEmptyStateLogic.unnamedSpeakerMeeting(in: appState.meetingRows) {
+                    if let meetingID = PeopleEmptyStateLogic.unnamedSpeakerMeeting(
+                        in: appState.meetingRows,
+                        speakerNamesByMeeting: model.speakerNamesByMeeting
+                    ) {
                         Button {
                             controller.showMeetingDocument(id: meetingID)
                         } label: {

@@ -98,7 +98,7 @@ struct TimeTurnerPage: View {
             panel.close()
         }
         .onChange(of: chrome.actionsRequest) { _, _ in
-            togglePanel()
+            panel.toggle()
         }
         .onChange(of: chrome.chatPanelOpen) { _, open in
             if !open { panel.close() }
@@ -127,7 +127,9 @@ struct TimeTurnerPage: View {
             }
         }
         .overlay(alignment: .bottomTrailing) {
-            if panel.isOpen { actionPanelOverlay }
+            if panel.isOpen {
+                MuesliActionPanelState.overlay(root: actionSections, panel: $panel)
+            }
         }
         .onChange(of: barContent, initial: true) { _, content in
             chrome.bar = content
@@ -217,7 +219,9 @@ struct TimeTurnerPage: View {
             .padding(.bottom, MuesliTheme.pageInset)
         }
         .overlay(alignment: .bottomTrailing) {
-            if panel.isOpen { actionPanelOverlay }
+            if panel.isOpen {
+                MuesliActionPanelState.overlay(root: actionSections, panel: $panel)
+            }
         }
         .onChange(of: barContent, initial: true) { _, content in
             chrome.bar = content
@@ -367,24 +371,5 @@ struct TimeTurnerPage: View {
         var sections = [MuesliActionSection(id: "time-turner", title: "Time Turner", actions: actions)]
         sections.append(contentsOf: DashboardSidebarCommand.panelSections(dashboardSidebar))
         return sections
-    }
-
-    private var actionPanelOverlay: some View {
-        let root = actionSections
-        return MuesliActionPanelOverlay(
-            pageTitle: panel.pageTitle,
-            sections: panel.visibleSections(root: root),
-            selectedID: panel.selectedID(root: root),
-            query: $panel.query,
-            onQueryChanged: { panel.selection = nil },
-            onRun: { action in
-                if let resolved = panel.run(action) { resolved.perform() }
-            },
-            onDismiss: { panel.close() }
-        )
-    }
-
-    private func togglePanel() {
-        if panel.isOpen { panel.close() } else { panel.open() }
     }
 }
