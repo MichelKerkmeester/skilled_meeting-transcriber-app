@@ -190,7 +190,7 @@
     ],
     "causal_summary": "[YOURVALUEHERE: What is broken, missing, or inefficient? 2-3 sentences describing the specific pain point.]",
     "created_at": "2026-12-18T21:04:56Z",
-    "last_save_at": "2026-12-18T21:30:31.648Z",
+    "last_save_at": "2026-12-19T21:41:07.357Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -200,7 +200,7 @@
       "goal.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:67ee1ffa94a2d190031db2f08a9304dd909db8719e0fee03c7cca808274e3840",
+    "source_fingerprint": "sha256:269d613769638b27feacf6871194d24898916c323e809a1d6020c1701989e664",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "975e3c26093d229cb4babf27385a8f6e696314b95e693224cc9688df888d756e",
