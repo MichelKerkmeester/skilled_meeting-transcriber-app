@@ -1,0 +1,25 @@
+{
+  "specFolder": "system/010-app-fork-improvements/115-design-review-wave/005-sheets-and-global-search",
+  "description": "Sheets and global search from audit-sheets: the six approved boards for Granola import, global search actions and results, speaker assignment, older meeting review and meeting templates, the shared search highlight and match count style in global search and legacy results, and all 22 audit findings across cleanup presets, new contact, device pairing and global search states",
+  "keywords": [
+    "sheets and global search",
+    "global search panel results",
+    "granola import steps",
+    "speaker assignment namesakes",
+    "meeting templates empty state",
+    "shared search highlight",
+    "design review wave",
+    "search highlight consistency"
+  ],
+  "lastUpdated": "2026-12-19T08:15:00.000Z",
+  "specId": "005",
+  "folderSlug": "sheets-and-global-search",
+  "parentChain": [
+    "system",
+    "010-app-fork-improvements",
+    "115-design-review-wave"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}
