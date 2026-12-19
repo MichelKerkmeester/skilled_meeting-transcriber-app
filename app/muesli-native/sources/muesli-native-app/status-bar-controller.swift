@@ -130,10 +130,10 @@ final class StatusBarController: NSObject {
     private func installCaptureIndicator() {
         guard let button = statusItem.button else { return }
         captureDot.wantsLayer = true
-        captureDot.layer?.backgroundColor = NSColor.muesliHex(MuesliTheme.successTextHex).cgColor
+        captureDot.layer?.backgroundColor = MuesliTheme.nsHex(MuesliTheme.successTextHex).cgColor
         captureDot.layer?.cornerRadius = 4
         captureDot.layer?.borderWidth = 1
-        captureDot.layer?.borderColor = NSColor.black.withAlphaComponent(0.65).cgColor
+        captureDot.layer?.borderColor = MuesliTheme.nsHex(MuesliTheme.darkInkHex).withAlphaComponent(0.65).cgColor
         captureDot.translatesAutoresizingMaskIntoConstraints = false
         captureDot.isHidden = true
         button.addSubview(captureDot)
