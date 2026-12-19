@@ -45,8 +45,8 @@
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
-      "scripts/fork.sh",
       "scripts/done-check.sh",
+      "scripts/fork.sh",
       "app/muesli-native/sources/muesli-native-app/meeting-chat-view.swift",
       "app/muesli-native/sources/muesli-native-app/meeting-chat-response-view.swift",
       "app/muesli-native/sources/muesli-native-app/chat-popover-chrome.swift",
@@ -88,15 +88,15 @@
         "source": "derived"
       },
       {
-        "name": "fork.sh",
-        "kind": "script",
-        "path": "scripts/fork.sh",
-        "source": "derived"
-      },
-      {
         "name": "done-check.sh",
         "kind": "script",
         "path": "scripts/done-check.sh",
+        "source": "derived"
+      },
+      {
+        "name": "fork.sh",
+        "kind": "script",
+        "path": "scripts/fork.sh",
         "source": "derived"
       },
       {
@@ -210,7 +210,7 @@
     ],
     "causal_summary": "The separate chat window still draws the earlier screens",
     "created_at": "2026-12-19T07:05:56Z",
-    "last_save_at": "2026-12-19T07:30:06.790Z",
+    "last_save_at": "2026-12-19T09:51:37.049Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -219,12 +219,12 @@
       "tasks.md",
       "acceptance-criteria.md"
     ],
-    "source_fingerprint": "sha256:d0d3fd0d117513a6642864ba2416d45280c7d1dcfd76775c9c643f42d45c7b87",
+    "source_fingerprint": "sha256:5f5ce856989ede9372eb72f39238b9dda01e15010aab714a18444b6a3eec9985",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "e16edc2b86c121a01d21d0eb528fcaa1710e9b9502502ab51291a9704ff80b49",
-      "plan.md": "1a34f9d01178508231c182af7fec39a17684a248f422fecc334d6b169617e050",
-      "tasks.md": "1df36a3c655210caae98aa92474de135a0882b392d60f69a1fe365c1491b6dfe"
+      "spec.md": "96443179734c27bca10b6aa3621bc356e98a39fea89676064f4be2b8bd61c75a",
+      "plan.md": "0b8a0202423a838c8837a5542681bfd7c998b551c9e129f0e4e821b88200c084",
+      "tasks.md": "4d042309ef0d0446df9e7f21521dfc75d0321ccd1a34ab01fb6c7d0fbf5e4e5a"
     },
     "last_active_child_id": null,
     "last_active_at": null

@@ -34,7 +34,8 @@ contextType: "implementation"
 | **Predecessor** | `../008-meetings-area/spec.md` by number, with `011-component-library-and-search-highlight` as the foundation commit |
 | **Successor** | `../010-settings-shortcuts-models/spec.md` |
 | **Design** | `builds/audit-chat` with six approved boards, `DESIGN-NOTES.md` and 30 findings (6 High, 15 Medium, 9 Low) |
-| **Build Order** | 011 first, landed as a tested foundation commit, then 001 to 010 built in parallel from that commit, with one integrator for shared files (controllers, render routing, manifest, exports, indexes). 011 lands the shared components, the search highlight, the match count style and the chart and other tokens first. 009 forks from that commit and reads the landed 011 contract |
+| **Build Order** | 011 first, landed as a tested foundation commit, then 001 to 010 built in parallel from that commit, with one integrator for shared files (controllers, render routing, manifest, exports, indexes). 011 lands the shared components, the search highlight, the match count style, the A1 component folders and the chart and other tokens first. 009 forks from that commit and reads the landed 011 contract |
+| **Handoff Criteria** | 011 is landed and consumed by name, the six approved boards are re-rendered and match side by side, every High, Medium and Low finding is a met requirement, common actions stay always visible and clickable with Command-K as the power path, 009's six board rows for Draft, Docked, Overlay, Slash, Manager and Terminal are written to `../board-ledger.json` and set equal to the approved source boards, two full gate runs pass at or above the recorded baseline with equal counts, `validate.sh --strict --no-recursive` prints `RESULT: PASSED`, and `scripts/done-check.sh` has no automated FAIL |
 <!-- /ANCHOR:metadata -->
 
 ---
@@ -98,9 +99,11 @@ These lines are the current behavior the requirements change: the chat answer an
 - The six approved boards in `builds/audit-chat`: Draft, Docked settings, Settings overlay, Slash search, Manage skills and Terminal, including the private-mode Terminal face.
 - All 30 audit findings for the chat window: 6 High (C1, F1, G1, J1, K1, L1), 15 Medium (A1, B1, C2, D1, E1, E2, F2, G2, H1, I1, J2, K2, K3, L2, M1) and 9 Low (A2, B2, D2, F3, H2, H3, I2, L3, M2). Every finding is a requirement, mocked or not.
 - Adopting the one shared design-system search highlight component, theme token and match count style that 011 lands across the chat answer, Find in chat, slash search and the skills manager, and deleting the private chat tinting in `meeting-chat-response-view.swift` and `meeting-chat-view.swift`.
-- Chat tokens and component updates in `app/design-system`: tokens exported to `tokens.json`, `components.json`, a component page per new or changed component, README entries, HTML specimens and the sections 011's `app/design-system/DESIGN.md` touches.
+- Chat tokens and component updates in `app/design-system`: tokens exported to `tokens.json`, `components.json`, the A1 component folder README page `app/design-system/components/<name>/README.md` per new or changed component as 011 landed it, README entries, HTML specimens and the sections 011's `app/design-system/DESIGN.md` touches.
 - Tests for the changed behavior in the existing chat suites and new tests named in `plan.md`, registered in `scripts/fork.sh` `TEST_FILTERS`.
 - Re-rendering the chat window screens and the chat component states, a side-by-side check against each approved board, the feature catalog, manual testing playbook, changelog, architecture docs and README updates, and the packet records and `scripts/done-check.sh`.
+- Visible common actions across the changed chat and Terminal surfaces per parent CC-14: common actions stay always visible and clickable, Command-K stays the power path, no common action is reachable only through a shortcut menu, and Return stays reserved for typing.
+- 009's six board ledger rows for Draft, Docked, Overlay, Slash, Manager and Terminal in `specs/system/010-app-fork-improvements/115-design-review-wave/board-ledger.json`, set equal to the six approved `builds/audit-chat` boards with source and render hashes, exact viewports, render paths, code SHA, Pass side-by-side decisions and all 30 findings mapped in `fixes`, preserving the other children's rows.
 
 ### Out of Scope
 
@@ -110,6 +113,7 @@ These lines are the current behavior the requirements change: the chat answer an
 - Installing, releasing or pushing anything.
 - Editing transcripts, meetings, recordings or any live library data.
 - Changing earlier closed packets or reopening their settled decisions. This packet cites them.
+- Editing or removing another child's rows in the shared wave board ledger. Writing 009's six rows into `../board-ledger.json` is the one parent-level file this child updates, and it preserves the other children's rows.
 
 ### Files to Change
 
@@ -139,16 +143,17 @@ The build lane changes these files and adds the tests and docs named below. The 
 | `app/muesli-native/tests/muesli-tests/chat-settings-and-model-selector-tests.swift` | Modify | Scope placement, overlay and scrim, live scope labels, creativity default, model picker tests |
 | `app/muesli-native/tests/muesli-tests/chat-skills-menu-tests.swift` | Modify | Prefix ranking, shared highlight, suppressed Send, Escape draft, hidden skill searchable, manager keys tests |
 | `app/muesli-native/tests/muesli-tests/agent-terminal-guardrail-tests.swift` | Modify | Notice, library link, Start caption, path truncation, private-mode tests |
-| `app/muesli-native/tests/muesli-tests/chat-markdown-answer-tests.swift` | Create | Markdown link focus, heading spacing, read-only task glyph accessibility, 420 pt wrapping |
+| `app/muesli-native/tests/muesli-tests/chat-markdown-answer-tests.swift` | Create | Markdown link focus, heading spacing, read-only task glyph accessibility, 420 pt wrapping and the Copy action for selected answer text |
 | `scripts/fork.sh` | Modify | Add any new chat test suites to `TEST_FILTERS` |
 | `app/design-system/tokens/tokens.json` | Modify | Regenerated token export with the chat roles and the 011 highlight token |
-| `app/design-system/components.json`, `app/design-system/components/*.md` | Modify | Register every new or changed chat component with its axes, slots, parts and model rules |
-| `app/design-system/README.md`, `app/design-system/muesli-design-system.html` | Modify | Component entries, chat sections and HTML specimens aligned with the code |
+| `app/design-system/components.json`, `app/design-system/components/list-row/README.md`, `app/design-system/components/side-panel/README.md`, `app/design-system/components/action-panel/README.md`, `app/design-system/components/stepped-slider/README.md`, `app/design-system/components/segmented-control/README.md` | Modify | Register every new or changed chat component with its axes, slots, parts and model rules and update each changed component's A1 component folder README page from 011 |
+| `app/design-system/README.md`, `app/design-system/muesli-design-system.html` | Modify | Component entries, chat sections and HTML specimens aligned with the code and the A1 component folders |
 | `app/design-system/DESIGN.md` | Modify | The chat layout, described list, side panel and search highlight sections 011 created |
 | `app/feature-catalog/meeting-chat/*`, `app/feature-catalog/app-shell/agent-terminal.md` | Modify | Feature entries for the changed chat surfaces |
 | `app/manual-testing-playbook/meeting-chat/*`, `app/manual-testing-playbook/app-shell/agent-terminal.md` | Modify | Scenarios for the changed chat surfaces |
 | `app/changelog/v0.1.1.0.md`, `app/changelog/README.md`, `app/ARCHITECTURE.md` | Modify | Changelog and architecture notes for the chat window redesign |
 | `app/assets/screenshots/screens/dark/*`, `app/assets/screenshots/screens/index.md`, `contact-sheet.html` | Modify | Re-taken chat renders, indexes and contact sheet |
+| `specs/system/010-app-fork-improvements/115-design-review-wave/board-ledger.json` | Modify | Add 009's six board rows Draft, Docked, Overlay, Slash, Manager and Terminal with source and render hashes, exact viewports, render paths, bound code SHA, Pass decisions and fixes mapping all 30 findings, preserving the other children's rows |
 | `specs/system/010-app-fork-improvements/115-design-review-wave/009-chat-window/*` | Modify | Packet docs, done-check and build evidence as the build lane closes the packet |
 <!-- /ANCHOR:scope -->
 
@@ -178,7 +183,7 @@ Every requirement carries its source: an approved board, an audit finding with i
 | REQ-008 | High F1, 19f-chat-settings-docked.png | The Search saved meetings switch sits directly under the Meeting context picker with the explanation "This chat can search your entire meeting library, including unattached meetings.". The wider scope is reflected beside the draft as a search glyph with "Can search all meetings", and the copy distinguishes permission to search saved meetings from the sources actually used in the answer. The old Tools placement and its buried explanation are removed. | P0 |
 | REQ-009 | High G1, 19g-chat-settings-overlay.png | With settings open at the default 720 pt width, history temporarily collapses or hides and the conversation reflows into 420 pt so the title, answer, meeting chip and editor are fully visible and never cut by an exposed strip. Dismissal restores the scroll position, sidebar state and focus on the Settings trigger. | P0 |
 | REQ-010 | High J1, 19j-chat-skills-slash.png | While the slash list is open, the active Return action is explicit in the panel header and footer ("Insert ↵" and "Review before sending"), the composer Send control is suppressed or clearly disabled and cannot send the literal draft, Return inserts the selected skill into the draft for review, and Escape keeps the literal draft the person typed. | P0 |
-| REQ-011 | High K1, 19k-chat-skills-manager.png | The skills manager and its checkbox column state precisely that hidden skills stay out of the Skills menu and the initial / list while remaining searchable, and one labeled In menu checkbox controls inclusion in the unfiltered lists. A hidden skill such as Hiring still appears in slash search and Skills search with the Hidden badge. No wording claims that the switch controls search visibility. | P0 |
+| REQ-011 | High K1, 19k-chat-skills-manager.png | The skills manager and its checkbox column state precisely that hidden skills stay out of the Skills menu and the initial / list while remaining searchable, and one labeled In menu checkbox controls inclusion in the unfiltered lists. The selected hidden skill's detail sentence uses the exact approved board copy "Hidden from the Skills menu and the initial / list. You can still find Hiring by typing /hir or searching Skills." A hidden skill such as Hiring still appears in slash search and Skills search with the Hidden badge. No wording claims that the switch controls search visibility. | P0 |
 | REQ-012 | High L1, 19l-chat-window-terminal.png | The folder preparation action repeats the whole-library consequence at the action: a separate Link your entire meeting library row states that it adds AGENTS.md, links the skill and all saved meetings, and that agents in the folder can read every meeting. Folder changes are separated from starting a shell so each click's effect is visible beside its control. | P0 |
 
 ### Medium findings
@@ -231,8 +236,10 @@ Every requirement carries its source: an approved board, an audit finding with i
 | REQ-046 | CC-10 | Code comments explain the durable why only and never name packet, task, requirement or acceptance ids. | P0 |
 | REQ-047 | CC-11 | Keep the existing accessibility, keyboard, focus, IME, undo and Reduce Motion behavior. Any motion honours `accessibilityReduceMotion`. | P0 |
 | REQ-048 | CC-12 | Update the design-system manifest and README entries, feature catalog, manual testing playbook, changelog and architecture docs the change touches, and keep the anchor, scenario, convention and README image checkers at their baselines. | P0 |
-| REQ-049 | CC-13 | Design system first: update the tokens in `app/design-system/tokens`, `components.json`, a component page per new or changed component, the README and the HTML catalogue `muesli-design-system.html`, and the sections of `app/design-system/DESIGN.md` the change touches. Components follow the atom, molecule and organism tiers with one shared component per pattern and no page-local copies. Code follows sk-code style with inline comments that explain the durable why. The tasks end with a Mistral review of the component architecture, code style and comments, and the checklist has a row for each. | P0 |
-| REQ-050 | CC-14 | The acceptance includes re-rendering the screens and a side-by-side check against each approved board with render paths and result recorded, the fork build printing its `ok` line and two full gate runs passing with zero failures and equal counts at or above the baseline, `scripts/done-check.sh` passing every automated leg with only Manual and VoiceOver rows open for the operator, `validate.sh <folder> --strict --no-recursive` printing `RESULT: PASSED`, and source coverage where every board and every High, Medium and Low finding is a requirement or has a cited later packet. | P0 |
+| REQ-049 | CC-15 | Design system first: update the tokens in `app/design-system/tokens`, `components.json`, a component page per new or changed component, the README and the HTML catalogue `muesli-design-system.html`, and the sections of `app/design-system/DESIGN.md` the change touches. Every new or changed component page uses the A1 component folder layout 011 lands at `app/design-system/components/<name>/README.md` with its five headings. Components follow the atom, molecule and organism tiers with one shared component per pattern and no page-local copies. Code follows sk-code style with inline comments that explain the durable why. The tasks end with a Mistral review of the component architecture, code style and comments, and the checklist has a row for each. | P0 |
+| REQ-050 | Parent section 5.4 | The acceptance includes re-rendering the screens and a side-by-side check against each approved board with render paths and result recorded, the fork build printing its `ok` line and two full gate runs passing with zero failures and equal counts at or above the baseline, `scripts/done-check.sh` passing every automated leg with only Manual and VoiceOver rows open for the operator, `validate.sh <folder> --strict --no-recursive` printing `RESULT: PASSED`, and source coverage where every board and every High, Medium and Low finding is a requirement or has a cited later packet. | P0 |
+| REQ-051 | CC-13 | Board ledger rows: 009's six board rows for `Draft`, `Docked`, `Overlay`, `Slash`, `Manager` and `Terminal` are written into the machine-readable wave board ledger at `specs/system/010-app-fork-improvements/115-design-review-wave/board-ledger.json` in the `boards` list with `child` set to `009-chat-window` and preserving the other children's rows. Each row records its `board` name and unique `source_id` `builds/audit-chat/project/<Board>.dc.html` with its SHA-256 `source_hash`, exact `viewport` (`720x313` Draft, `1040x760` Docked, `720x760` Overlay, `720x620` Slash, `760x600` Manager, `720x760` Terminal), proposed `region` for comparisons, `fixture`, `state`, production `route`, `owner`, `test`, actual `render_path` under `app/assets/screenshots/screens/dark/` (`19c-chat-window-sidebar.png`, `19f-chat-settings-docked.png`, `19g-chat-settings-overlay.png`, `19j-chat-skills-slash.png`, `19k-chat-skills-manager.png`, `19l-chat-window-terminal.png`) with its SHA-256 `render_hash`, `code_sha` bound to the rendered code, `side_by_side` decision and `fixes` naming every requirement id the row covers so the 6 board requirements and all 30 findings map across the six rows. The six rows are set equal to the six approved source boards. A collage, screenshot viewer, repeated render or deferred board cannot close 009. | P0 |
+| REQ-052 | CC-14 | Common actions are always visible and clickable. Command-K stays as the power path, and no common action is reachable only through a shortcut menu. Return stays reserved for typing. | P1 |
 
 ### Source coverage counts
 
@@ -242,10 +249,10 @@ Every requirement carries its source: an approved board, an audit finding with i
 | High findings | 6 | REQ-007 to REQ-012 |
 | Medium findings | 15 | REQ-013 to REQ-027 |
 | Low findings | 9 | REQ-028 to REQ-036 |
-| Cross-cutting rules | 14 | REQ-037 to REQ-050 |
-| **Total** | **50** | |
+| Cross-cutting rules | 16 | REQ-037 to REQ-052 |
+| **Total** | **52** | |
 
-The 30 findings map one to one: A1 REQ-013, A2 REQ-028, B1 REQ-014, B2 REQ-029, C1 REQ-007, C2 REQ-015, D1 REQ-016, D2 REQ-030, E1 REQ-017, E2 REQ-018, F1 REQ-008, F2 REQ-019, F3 REQ-031, G1 REQ-009, G2 REQ-020, H1 REQ-021, H2 REQ-032, H3 REQ-033, I1 REQ-022, I2 REQ-034, J1 REQ-010, J2 REQ-023, K1 REQ-011, K2 REQ-024, K3 REQ-025, L1 REQ-012, L2 REQ-026, L3 REQ-035, M1 REQ-027, M2 REQ-036. No Low finding is replaced by a later packet, so all nine stay requirements.
+The 30 findings map one to one: A1 REQ-013, A2 REQ-028, B1 REQ-014, B2 REQ-029, C1 REQ-007, C2 REQ-015, D1 REQ-016, D2 REQ-030, E1 REQ-017, E2 REQ-018, F1 REQ-008, F2 REQ-019, F3 REQ-031, G1 REQ-009, G2 REQ-020, H1 REQ-021, H2 REQ-032, H3 REQ-033, I1 REQ-022, I2 REQ-034, J1 REQ-010, J2 REQ-023, K1 REQ-011, K2 REQ-024, K3 REQ-025, L1 REQ-012, L2 REQ-026, L3 REQ-035, M1 REQ-027, M2 REQ-036. No Low finding is replaced by a later packet, so all nine stay requirements. The same 6 boards and 30 findings are the approved source set 009 writes as its six board rows in `../board-ledger.json` under REQ-051, with `fixes` mapping REQ-001 to REQ-036 across the six rows.
 <!-- /ANCHOR:requirements -->
 
 ---
@@ -258,6 +265,8 @@ The 30 findings map one to one: A1 REQ-013, A2 REQ-028, B1 REQ-014, B2 REQ-029, 
 - **SC-003**: No private search tint remains in the chat sources, and the chat answer, Find in chat, slash search and skills manager use the 011 shared highlight and count style.
 - **SC-004**: The design system records every new or changed chat component and token, the README, HTML catalogue and DESIGN.md agree with the code, and all doc checkers keep their baselines.
 - **SC-005**: The fork build prints its `ok` line, two gate runs pass with zero failures and equal counts at or above the captured baseline, `scripts/done-check.sh` shows no automated FAIL and `validate.sh` prints `RESULT: PASSED`.
+- **SC-006**: Common actions stay always visible and clickable across the changed chat and Terminal surfaces, Command-K remains the power path, no common action is reachable only through a shortcut menu and Return stays reserved for typing.
+- **SC-007**: 009's six board rows for Draft, Docked, Overlay, Slash, Manager and Terminal are complete in `../board-ledger.json` and set equal to the six approved `builds/audit-chat` boards, with source and render hashes, exact viewports, render paths, bound code SHA, Pass side-by-side decisions and all 30 findings mapped.
 <!-- /ANCHOR:success-criteria -->
 
 ---
@@ -302,6 +311,8 @@ Defaults taken in this non-interactive planning run, pending the operator:
 8. The test floor at planning is 3179 tests from the newest recorded gate count in the repository. The build lane records its own start baseline in `scratch/baseline.txt` and requires both runs at or above it with equal counts and zero failures.
 9. Manual and VoiceOver rows stay deferred to the operator in `scratch/manual.md` and are the only allowed open items.
 10. The planning commit touches only the 009 packet folder and the parent `graph-metadata.json` children entry needed to keep phase parent 115 validating. The parent spec.md phase map is not edited.
+11. The six 009 rows of `../board-ledger.json` use `child` `009-chat-window` and snake_case `source_id`, `source_hash`, `viewport`, `region`, `fixture`, `state`, `route`, `owner`, `test`, `render_path`, `render_hash`, `code_sha`, `side_by_side` and `fixes`, with `code_sha` the build commit whose tree was rendered and `fixes` naming every requirement id the row covers across REQ-001 to REQ-036.
+12. Common actions stay visible and clickable in each changed surface's footer or action bar per parent CC-14, with the chat history footer drawn through `MuesliActionBar` and its Command-K key cap, and bare Return reserved for typing rather than a common action.
 <!-- /ANCHOR:questions -->
 
 ---
@@ -313,6 +324,7 @@ Defaults taken in this non-interactive planning run, pending the operator:
 - **Audit findings**: `builds/audit-chat/AUDIT.md` and `builds/audit-chat/DESIGN-NOTES.md`
 - **Operator picks**: `proposals/astra-2026-12-19/operator-picks.md`
 - **Current renders**: `app/assets/screenshots/screens/dark/` and `app/assets/screenshots/screens/index.md`
-- **Design system**: `app/design-system/README.md`, `app/design-system/components.json`, `app/design-system/tokens/tokens.json` and `app/design-system/components/`
+- **Design system**: `app/design-system/README.md`, `app/design-system/components.json`, `app/design-system/tokens/tokens.json` and `app/design-system/components/<name>/README.md`
+- **Board ledger**: `../board-ledger.json` with 009's six board rows for Draft, Docked, Overlay, Slash, Manager and Terminal and all 30 findings mapped, populated before the child closes
 - **Model packets**: `../../112-merged-meetings-browser/` and `../../110-design-system-conformance/`
 - **Graph metadata**: `graph-metadata.json`
