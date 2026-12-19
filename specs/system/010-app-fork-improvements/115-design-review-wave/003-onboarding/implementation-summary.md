@@ -50,7 +50,7 @@ _memory:
 | **Completed** | 2026-12-19 |
 | **Level** | 2 |
 | **Status** | Done: closed on 2026-12-19 in the design lane, manual checks in the running app and VoiceOver deferred to the operator |
-| **Code commit** | `becb160c13b503b71ce5666db16709f8941d1665` |
+| **Code commit** | `c1583216296aecd5f0dadc4e200db8847daa8228` |
 <!-- /ANCHOR:metadata -->
 
 ---
@@ -63,7 +63,7 @@ _memory:
 - `app/muesli-native/sources/muesli-native-app/onboarding-flow.swift:7` holds `OnboardingFlow` with the seven `Step` raw values at line 34, `orderedSteps` at line 139, six view mapping at line 167, shared setup steps model at line 196, next and previous step navigation at lines 204 and 213 and completion destination at line 227. Dictation and voice notes order `[0,1,2,3,5,6]`, meetings only orders `[0,1,3,4,6]` and the full use cases order `[0,1,2,3,4,5,6]`. The shared Permissions and Meetings pair counts `4–5 of 7` and `3–4 of 5`.
 - `app/muesli-native/sources/muesli-native-app/onboarding-progress.swift:90` stores `OnboardingProgress` with schema five at line 91, `meetingStartChoiceRawValue` at line 106 and old raw step migration at line 176 (`0->0`, `1->1`, `2->2`, `3->3`, `4->5`, `5->6`, `6->6`).
 - `app/muesli-native/sources/muesli-native-app/onboarding-window-controller.swift:30` opens the window at 800 by 560, passes the saved meeting start choice at line 175 and reads the prompt preference for a fresh setup at line 185.
-- `app/muesli-native/sources/muesli-native-app/muesli-controller.swift:6444` extends `completeOnboarding` with the meeting start choice, writes `showMeetingDetectionNotification` at line 6468 and opens the completion tab at line 6520. `dictationAudioSessionManager` at line 498 is internal for the practice level bridge in the onboarding view extension.
+- `app/muesli-native/sources/muesli-native-app/muesli-controller.swift:6444` extends `completeOnboarding` with the meeting start choice, writes `showMeetingDetectionNotification` at line 6468 and opens the completion tab at line 6520. `dictationAudioSessionManager` at line 498 stays private, and `onboardingDictationTestPowerLevel()` at line 16732 reads its live power for the practice waveform.
 
 ### Six views and live state
 
@@ -72,7 +72,7 @@ _memory:
 - Welcome and Speech model cards use the shared `MuesliCard` with selected fill and border roles. The Speech model view uses the real `controller.downloadModelForOnboarding` lifecycle with snapshot percentage, byte line, time left, pause that cancels the backend transfer, resume, failure Retry and background continuation after Finish.
 - Shortcut uses the existing `HotkeyConfig` and local key monitor with the enlarged `MuesliKeyCap` preview, pressed cap fill, left and right modifier distinction, Escape restore and release-to-set.
 - Permissions and Meetings share one view. Rows come from `OnboardingSetupState.permissionRows` and `OnboardingPermissionGate`, render through `MuesliListRow` setup rows with `Allowed` or `Off` and `Allow access`, poll every second, use the existing native prompts and guides, and persist the `Ask me` or `Manual` choice through the compact `MuesliSegmentedControl`.
-- Try it uses the existing dictation test lifecycle callbacks, live microphone power through the `onboardingDictationTestPowerLevel` extension, a static envelope under Reduce Motion, provisional transcript, held shortcut cap, `Finish test` and the discard `MuesliNotice`. It never writes practice audio or transcript to the library.
+- Try it uses the existing dictation test lifecycle callbacks, live microphone power through `MuesliController.onboardingDictationTestPowerLevel()`, a static envelope under Reduce Motion, provisional transcript, held shortcut cap, `Finish test` and the discard `MuesliNotice`. It never writes practice audio or transcript to the library.
 - Finish shows the trimmed name, the quick reference rows through `MuesliListRow` and `MuesliShortcutHint` for the chosen workflows, the ready model line and `Open Meetings`.
 
 ### Design system components and docs
@@ -110,6 +110,12 @@ _memory:
 - Deleted the unused `OnboardingSetupState.shortcutName(for:)` pass-through, which had no call sites and only returned `hotkey.label` (`app/muesli-native/sources/muesli-native-app/onboarding-setup-state.swift:570` now holds `practiceSubtitle`). The shortcut preview reads `HotkeyConfig.label` through the remaining key name and cap label helpers at lines 554 and 559.
 - Reworded the done-check base comment to name the scratch base-sha file instead of a task id (`specs/system/010-app-fork-improvements/115-design-review-wave/003-onboarding/scripts/done-check.sh:25`), and confirmed `check-comment-hygiene.sh` exits 0 on the touched files.
 - Repointed the permissions catalog anchor from line 581 to the `permissionRows` declaration at line 577 (`app/feature-catalog/app-shell/onboarding-permissions.md:43`) and kept the catalog baseline at one known violation.
+
+### Review round 4 fixes
+
+- Scaled the preview `MuesliKeyCap` width with `rem(width ?? Metrics.previewDefaultWidth)` (`app/muesli-native/sources/muesli-native-app/design-system/atoms/muesli-key-cap.swift:103`) while the height already uses `rem()`. The onboarding shortcut preview passes raw points at `app/muesli-native/sources/muesli-native-app/onboarding-view.swift:1253`, the atom documents the unzoomed width at line 36, and the design-system README and component page describe the internal scaling, and `DesignSystemAtomTests` asserts the expression.
+- Reworded the plain-button allowlist reason for `onboarding-view.swift` to name the selectable card buttons that draw their own chrome (`app/muesli-native/tests/muesli-tests/design-system-convention-tests.swift:161`).
+- Kept `dictationAudioSessionManager` private (`app/muesli-native/sources/muesli-native-app/muesli-controller.swift:498`) and moved the power reading to the internal `onboardingDictationTestPowerLevel()` controller method at line 16732. The onboarding view extension is removed and the practice waveform call is unchanged.
 <!-- /ANCHOR:what-built -->
 
 ---
@@ -117,11 +123,11 @@ _memory:
 <!-- ANCHOR:verification -->
 ## Verification Evidence
 
-- Build: `scratch/build.log` carries `head=becb160c13b503b71ce5666db16709f8941d1665`, the fork `ok` line with signature, `com.muesli.app`, no update feed, LocalVQE, fork settings, fork markers and Shortcuts metadata, and `build exit=0`.
-- Gates: `scratch/gate1.log` and `scratch/gate2.log` carry `head=becb160c13b503b71ce5666db16709f8941d1665` and both end with `gate exit=0`, `Test run with 3309 tests in 302 suites passed` in both runs, zero failures and the `OnboardingFlow`, `OnboardingProgress` and `OnboardingRedesign` suites passed.
-- Renders: `scratch/render.log` carries `head=becb160c13b503b71ce5666db16709f8941d1665`, `SCREENSHOT-RENDER wrote 14 pictures`, `render exit=0` and no recorded issue, and the PNG bytes stay identical so the board ledger render hashes are unchanged. `scratch/check-set.log` prints `pngs=274 linked=274 missing_links=0 unlinked=0`, `contact_sheet_images=274 contact_sheet_missing=0`, `blank=0` and `RESULT: PASS`. `scratch/board-check.md` records the six side-by-side Pass rows.
+- Build: `scratch/build.log` carries `head=c1583216296aecd5f0dadc4e200db8847daa8228`, the fork `ok` line with signature, `com.muesli.app`, no update feed, LocalVQE, fork settings, fork markers and Shortcuts metadata, and `build exit=0`.
+- Gates: `scratch/gate1.log` and `scratch/gate2.log` carry `head=c1583216296aecd5f0dadc4e200db8847daa8228` and both end with `gate exit=0`, `Test run with 3309 tests in 302 suites passed` in both runs, zero failures and the `OnboardingFlow`, `OnboardingProgress` and `OnboardingRedesign` suites passed.
+- Renders: `scratch/render.log` carries `head=c1583216296aecd5f0dadc4e200db8847daa8228`, `SCREENSHOT-RENDER wrote 14 pictures`, `render exit=0` and no recorded issue, and the PNG bytes stay identical so the board ledger render hashes are unchanged. `scratch/check-set.log` prints `pngs=274 linked=274 missing_links=0 unlinked=0`, `contact_sheet_images=274 contact_sheet_missing=0`, `blank=0` and `RESULT: PASS`. `scratch/board-check.md` records the six side-by-side Pass rows.
 - Checkers: `scratch/checkers.log` records catalog entries=280 anchors=1123 violations=1 (known agent-terminal row), playbook scenarios=280 entries=280 violations=0, convention violations=0 and README images `RESULT: PASS`.
-- Board ledger: `specs/system/010-app-fork-improvements/115-design-review-wave/board-ledger.json` holds the six complete `003-onboarding` rows for Welcome, Model, Shortcut, Access, Try and Done with source and render SHA-256 hashes, 800 by 560 viewport, and code SHA `becb160c13b503b71ce5666db16709f8941d1665`.
+- Board ledger: `specs/system/010-app-fork-improvements/115-design-review-wave/board-ledger.json` holds the six complete `003-onboarding` rows for Welcome, Model, Shortcut, Access, Try and Done with source and render SHA-256 hashes, 800 by 560 viewport, and code SHA `c1583216296aecd5f0dadc4e200db8847daa8228`.
 - Done-check and validation: `scratch/done-check.log` reports OK for all automated legs with only the operator Manual and VoiceOver rows open. The strict validator log prints `RESULT: PASSED`.
 <!-- /ANCHOR:verification -->
 
@@ -142,7 +148,7 @@ _memory:
 <!-- ANCHOR:how-delivered -->
 ## How It Was Delivered
 
-The implementation landed on branch `bd-003` from design base `c15b6179ad05baff023bf8b5a7064246c2f98e87` in code commit `becb160c13b503b71ce5666db16709f8941d1665`, after review round 1 fixed the focus ring, metric tokens, shared meeting row and dead helpers, review round 2 fixed the shortcut preview side tracking, the shared Back step and the byte progress comment and review round 3 deleted the dead shortcut name helper, reworded the done-check base comment and repointed the permissions catalog anchor. Renders, board ledger rows and packet records landed in follow-up commits with the same child Spec trailer. The fork build ran with the dedicated bd-003 cache, the render and both gate runs used the recovery caches, and the lane never pushed or installed.
+The implementation landed on branch `bd-003` from design base `c15b6179ad05baff023bf8b5a7064246c2f98e87` in code commit `c1583216296aecd5f0dadc4e200db8847daa8228`, after review round 1 fixed the focus ring, metric tokens, shared meeting row and dead helpers, review round 2 fixed the shortcut preview side tracking, the shared Back step and the byte progress comment, review round 3 deleted the dead shortcut name helper, reworded the done-check base comment and repointed the permissions catalog anchor and review round 4 scaled the key cap preview width inside the atom, reworded the plain-button allowlist reason and kept the dictation audio session private. Renders, board ledger rows and packet records landed in follow-up commits with the same child Spec trailer. The fork build ran with the dedicated bd-003 cache, the render and both gate runs used the recovery caches, and the lane never pushed or installed.
 <!-- /ANCHOR:how-delivered -->
 
 ---
