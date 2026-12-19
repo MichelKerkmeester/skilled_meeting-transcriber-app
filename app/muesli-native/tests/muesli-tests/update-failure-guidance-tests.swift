@@ -129,7 +129,7 @@ struct UpdateActionRoutingTests {
 
     @Test("Sidebar update badge is status-only and does not start updates")
     func sidebarUpdateBadgeIsStatusOnly() throws {
-        let text = try source("sidebar-view.swift")
+        let text = try source("design-system/organisms/sidebar-view.swift")
 
         #expect(text.contains("private var pendingUpdateCTA: UpdateCTA?"))
         #expect(text.contains("label: \"Update\""))
@@ -268,7 +268,7 @@ struct UpdateActionRoutingTests {
 struct SidebarHitAreaTests {
     @Test("primary sidebar rows use their full highlighted surface as the hit target")
     func primarySidebarRowsExpandBeforeApplyingHitShape() throws {
-        let text = try source("sidebar-view.swift")
+        let text = try source("design-system/organisms/sidebar-view.swift")
         let sidebarItem = try sourceSection(
             in: text,
             from: "private func sidebarItem",
@@ -284,7 +284,7 @@ struct SidebarHitAreaTests {
 
     @Test("the sidebar lists no folder rows, since the browser's first column holds the folder tree")
     func sidebarLeavesTheFolderTreeToTheBrowser() throws {
-        let sidebar = try source("sidebar-view.swift")
+        let sidebar = try source("design-system/organisms/sidebar-view.swift")
         #expect(!sidebar.contains("private func meetingFilterRow("))
         #expect(!sidebar.contains("private func folderRenameField"))
         #expect(!sidebar.contains("ForEach(appState.folders"))

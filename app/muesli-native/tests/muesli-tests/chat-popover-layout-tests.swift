@@ -137,7 +137,7 @@ struct ChatPopoverLayoutTests {
         let chrome = try ChatPopoverTestSources.source("chat-popover-chrome.swift")
         // The plus draws through the shared menu icon label, which renders its glyph with MuesliIcon.
         #expect(chrome.contains("MuesliMenuIconLabel(size: size, icon: .plus)"))
-        let menu = try ChatPopoverTestSources.source("muesli-item-context-menu.swift")
+        let menu = try ChatPopoverTestSources.source("design-system/organisms/muesli-item-context-menu.swift")
         let label = try #require(menu.range(of: "struct MuesliMenuIconLabel"))
         #expect(String(menu[label.lowerBound...].prefix(600)).contains("MuesliIcon(icon, size: MuesliTheme.glyphSmall)"))
         #expect(chrome.contains("MuesliIcon(.arrowUp, size: MuesliTheme.glyphSmall)"))
@@ -414,7 +414,7 @@ struct ChatPopoverNavigationTests {
         }
         let dashboard = sources.first { $0.name == "dashboard-root-view.swift" }?.text ?? ""
         #expect(dashboard.contains("MeetingsView(appState: appState, controller: controller, chrome: meetingsChrome)"))
-        let sidebar = sources.first { $0.name == "sidebar-view.swift" }?.text ?? ""
+        let sidebar = sources.first { $0.name.hasSuffix("sidebar-view.swift") }?.text ?? ""
         #expect(sidebar.contains("controller.showMeetingChatWindow(mode: mode)"))
         #expect(sidebar.contains("ChatPageMode.terminal.label"))
     }

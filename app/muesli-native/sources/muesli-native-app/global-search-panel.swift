@@ -7,95 +7,6 @@ import AppKit
 import SwiftUI
 import MuesliCore
 
-// MARK: - EXCERPT HIGHLIGHT
-/// Tints the words a query matched so a reader can see why a row came back. The tint is a
-/// background fill rather than coloured text, which keeps the excerpt inside the secondary text
-/// role the rest of the row uses.
-enum SearchExcerptHighlight {
-    /// Marks that join two words into one, as in "follow-up" or "team's": a match on each side
-    /// of one of these reads as one word, so the tint runs through the mark.
-    static let joiners: Set<Character> = ["-", "\u{2010}", "\u{2011}", "\u{2013}", "'", "\u{2019}"]
-
-    /// The query's words of 2 or more letters, lowercased, without duplicates, longest first. A
-    /// joined word such as "follow-up" also counts whole, so the text's own "follow-up" tints as
-    /// one run, while its parts still find "follow up" written apart.
-    static func terms(in query: String) -> [String] {
-        var seen = Set<String>()
-        for word in query.split(whereSeparator: { !($0.isLetter || $0.isNumber) }) {
-            let term = word.lowercased()
-            guard term.count >= 2 else { continue }
-            seen.insert(term)
-        }
-        for token in query.split(whereSeparator: \.isWhitespace) {
-            let trimmed = token.drop { !($0.isLetter || $0.isNumber) }
-            let whole = String(trimmed.reversed().drop { !($0.isLetter || $0.isNumber) }.reversed()).lowercased()
-            guard whole.contains(where: joiners.contains), whole.count >= 2 else { continue }
-            seen.insert(whole)
-        }
-        return seen.sorted { left, right in
-            left.count == right.count ? left < right : left.count > right.count
-        }
-    }
-
-    /// Ranges in `text` that match any term, case and diacritic insensitive, merged where they
-    /// overlap, in text order.
-    static func ranges(in text: String, terms: [String]) -> [Range<String.Index>] {
-        var found: [Range<String.Index>] = []
-        for term in terms where !term.isEmpty {
-            var start = text.startIndex
-            while start < text.endIndex,
-                let match = text.range(of: term, options: [.caseInsensitive, .diacriticInsensitive],
-                    range: start..<text.endIndex) {
-                found.append(match)
-                start = match.upperBound
-            }
-        }
-        return merged(found, in: text)
-    }
-
-    /// Builds an AttributedString of `text` with every matching range drawn in primary text on
-    /// the search match tint, which stays visible on a selected row as well as on a plain one.
-    static func attributed(_ text: String, terms: [String],
-                           background: Color = MuesliTheme.searchMatch) -> AttributedString {
-        var attributed = AttributedString(text)
-        for range in ranges(in: text, terms: terms) {
-            guard let lower = AttributedString.Index(range.lowerBound, within: attributed),
-                let upper = AttributedString.Index(range.upperBound, within: attributed) else { continue }
-            attributed[lower..<upper].backgroundColor = background
-            attributed[lower..<upper].foregroundColor = MuesliTheme.textPrimary
-        }
-        return attributed
-    }
-
-    /// Whether one joining mark alone sits between two matches, as the hyphen of "follow-up"
-    /// does when the query wrote "follow up".
-    private static func joins(_ left: Range<String.Index>, _ right: Range<String.Index>, in text: String) -> Bool {
-        guard left.upperBound < right.lowerBound, text.index(after: left.upperBound) == right.lowerBound else {
-            return false
-        }
-        return joiners.contains(text[left.upperBound])
-    }
-
-    /// Sorts the ranges and folds the ones that touch, overlap or sit across one joining mark, so
-    /// a term that contains another leaves one tinted run instead of two stacked fills, and a
-    /// joined word never shows a gap at its hyphen.
-    private static func merged(_ ranges: [Range<String.Index>], in text: String) -> [Range<String.Index>] {
-        let ordered = ranges.sorted { left, right in
-            left.lowerBound == right.lowerBound
-                ? left.upperBound > right.upperBound : left.lowerBound < right.lowerBound
-        }
-        var result: [Range<String.Index>] = []
-        for range in ordered {
-            if let last = result.last, range.lowerBound <= last.upperBound || joins(last, range, in: text) {
-                result[result.count - 1] = last.lowerBound..<Swift.max(last.upperBound, range.upperBound)
-            } else {
-                result.append(range)
-            }
-        }
-        return result
-    }
-}
-
 // MARK: - 2. KIND PRESENTATION
 extension GlobalSearchKind {
     var searchLabel: String {
@@ -543,7 +454,7 @@ struct GlobalSearchPanel: View {
             } else {
                 ScrollViewReader { proxy in
                     ScrollView {
-                        let terms = SearchExcerptHighlight.terms(in: request.text)
+                        let terms = MuesliSearchHighlightLogic.terms(in: request.text)
                         LazyVStack(spacing: 0) {
                             ForEach(GlobalSearchRowLogic.sections(model.results), id: \.kind) { section in
                                 MuesliListSectionHeader(title: section.kind.searchLabel)

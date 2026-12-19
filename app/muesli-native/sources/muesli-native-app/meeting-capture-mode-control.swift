@@ -85,6 +85,19 @@ enum MeetingCaptureModeControl {
         return stretches.map { "\($0.mode.label) \(clock($0.start)) to \(clock($0.end))" }.joined(separator: ", ")
     }
 
+    /// The copy of the capture mode panel: the pending message, the refusal and the Retry
+    /// action, and the recording source line each confirmed mode names.
+    static let pendingMessage = "Waiting for call audio."
+    static let refusalMessage = "Call audio is off."
+    static let retryTitle = "Retry"
+    static let refusalHelp = "Announce a refusal once. Keep focus on the selector and make Retry the next Tab stop."
+
+    /// The source line under the confirmed mode: Live meeting records call audio plus the mic,
+    /// In person records the microphone only.
+    static func sourceDetail(for mode: MeetingCaptureMode) -> String {
+        mode == .call ? "Microphone and call audio" : "Microphone only"
+    }
+
     static func clock(_ seconds: TimeInterval) -> String {
         let total = max(0, Int(seconds.rounded(.down)))
         let hours = total / 3_600
@@ -109,10 +122,11 @@ struct MeetingCaptureModeSwitchState: Equatable {
 
     var isSwitching: Bool { pending != nil }
 
-    /// What the control shows: the asked-for mode while it is applied, then the engine's mode.
+    /// What the control shows: the confirmed mode the engine reports. A pending request is
+    /// named by the notice instead, so the selector keeps reading the actual recording source
+    /// until the switch succeeds.
     func displayed(active: MeetingCaptureMode?) -> MeetingCaptureMode? {
-        guard active != nil else { return nil }
-        return pending ?? active
+        active
     }
 
     /// Starts a switch. False when nothing records, a switch is already running or the meeting
@@ -134,22 +148,51 @@ struct MeetingCaptureModeSwitchState: Equatable {
         refused = nil
     }
 
+    /// Retry repeats the failed request once, clearing the notice and asking for the mode that
+    /// was refused. Returns false when there is nothing to retry or nothing records.
+    mutating func retry(active: MeetingCaptureMode?) -> Bool {
+        guard let target = refused else { return false }
+        refused = nil
+        return request(target, active: active)
+    }
+
     /// "Couldn't switch to Live meeting" after a refusal, nil otherwise.
     var notice: String? {
         refused.map { "Couldn't switch to \($0.label)" }
     }
 
     func presentation(active: MeetingCaptureMode?) -> MeetingCaptureModePresentation {
-        MeetingCaptureModePresentation(mode: displayed(active: active), isSwitching: isSwitching,
-                                       notice: active == nil ? nil : notice)
+        let shown = displayed(active: active)
+        return MeetingCaptureModePresentation(
+            mode: shown, isSwitching: isSwitching, notice: active == nil ? nil : notice,
+            requestedMode: pending, trailingDetail: shown.map(MeetingCaptureModeControl.sourceDetail(for:)),
+            retryMode: active == nil ? nil : refused)
     }
 }
 
-/// What the live surfaces draw: the mode, whether a switch is in flight and a refusal notice.
+/// What the live surfaces draw: the confirmed mode, whether a switch is in flight, the refusal
+/// notice and the Retry path beside the source line the mode records.
 struct MeetingCaptureModePresentation: Equatable {
     var mode: MeetingCaptureMode?
     var isSwitching = false
     var notice: String?
+    var requestedMode: MeetingCaptureMode? = nil
+    var trailingDetail: String? = nil
+    var retryMode: MeetingCaptureMode? = nil
+
+    /// The title of the pending progress notice: "Switching to Live meeting…".
+    var pendingTitle: String {
+        "Switching to \(requestedMode?.label ?? mode?.toggled.label ?? MeetingCaptureMode.call.label)…"
+    }
+
+    /// The message under the pending title: "Waiting for call audio.".
+    var pendingMessage: String { MeetingCaptureModeControl.pendingMessage }
+
+    /// The refusal message under the failed request title: "Call audio is off.".
+    var refusalMessage: String? { notice == nil ? nil : MeetingCaptureModeControl.refusalMessage }
+
+    /// Whether a Retry action is offered for this refusal.
+    var canRetry: Bool { notice != nil && retryMode != nil }
 }
 
 // MARK: - 4. VIEW

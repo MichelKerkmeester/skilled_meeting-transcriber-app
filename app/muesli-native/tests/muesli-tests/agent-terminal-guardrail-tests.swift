@@ -187,7 +187,7 @@ struct AgentTerminalGuardrailTests {
         #expect(screen.contains("AgentTerminalScreenPolicy.noticeVisible"))
         #expect(screen.contains("AgentTerminalContentNotice.text"))
         // The sidebar hides the Terminal row through the same policy.
-        let sidebar = try Self.appSource("sidebar-view.swift")
+        let sidebar = try Self.appSource("design-system/organisms/sidebar-view.swift")
         #expect(sidebar.contains("AgentTerminalScreenPolicy.sidebarItemVisible"))
         // The privacy policy posts its change, so the end does not depend on a visible screen.
         let privacy = try Self.coreSource("content-privacy.swift")

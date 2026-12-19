@@ -109,7 +109,7 @@ struct PeopleTableRow: View {
                         isEditing: isEditing,
                         isRowHovered: isHovered,
                         font: MuesliTheme.font(size: MuesliListMetrics.titleSize, weight: .medium),
-                        restingText: SearchExcerptHighlight.attributed(person.displayName, terms: highlight),
+                        restingText: MuesliSearchHighlightLogic.attributed(person.displayName, terms: highlight),
                         accessibilityLabel: "Name",
                         onSubmit: onSubmit,
                         onTab: { onTab(cell, $0) }
@@ -146,7 +146,7 @@ struct PeopleTableRow: View {
     private var lockedName: some View {
         Button(action: onLockedName) {
             HStack(spacing: rem(6)) {
-                Text(SearchExcerptHighlight.attributed(person.displayName, terms: highlight))
+                Text(MuesliSearchHighlightLogic.attributed(person.displayName, terms: highlight))
                     .font(MuesliTheme.font(size: MuesliListMetrics.titleSize, weight: .medium))
                     .foregroundStyle(MuesliTheme.textPrimary)
                     .lineLimit(1)

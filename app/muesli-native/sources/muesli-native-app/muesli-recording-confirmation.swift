@@ -32,10 +32,11 @@ enum MuesliRecordingConfirmation {
                 alert.addButton(withTitle: $0)
             }
             let discard = alert.addButton(withTitle: StopRecordingWarning.discardTitle)
-            discard.keyEquivalent = ""
-            discard.hasDestructiveAction = false
+            discard.toolTip = StopRecordingWarning.discardHint
         case .discard(let sheet):
-            if sheet.hasWrittenNotes { alert.accessoryView = keepNotesCheckbox() }
+            // Only the live discard offers the keep-notes choice; a processing discard has
+            // no live recording choices and never shows the checkbox.
+            if sheet.kind == .live, sheet.hasWrittenNotes { alert.accessoryView = keepNotesCheckbox() }
             buttons = sheet.buttonTitles.map { alert.addButton(withTitle: $0) }
         }
         // AppKit assigns keys as buttons are added. Set the final roles only once
@@ -45,10 +46,17 @@ enum MuesliRecordingConfirmation {
             button.keyEquivalentModifierMask = []
             button.hasDestructiveAction = false
         }
+        // Cancel always takes Return and Escape. The coral action takes Command-Delete:
+        // The Stop warning's confirm and the discard sheet's last button are both destructive.
         buttons.first?.keyEquivalent = "\r"
-        buttons.last?.keyEquivalent = "\u{8}"
-        buttons.last?.keyEquivalentModifierMask = [.command]
-        buttons.last?.hasDestructiveAction = true
+        let destructive: NSButton?
+        switch actions {
+        case .stop: destructive = buttons.dropFirst().first
+        case .discard: destructive = buttons.last
+        }
+        destructive?.keyEquivalent = "\u{8}"
+        destructive?.keyEquivalentModifierMask = [.command]
+        destructive?.hasDestructiveAction = true
         alert.window.initialFirstResponder = buttons.first
         return alert
     }
@@ -57,6 +65,8 @@ enum MuesliRecordingConfirmation {
         let checkbox = NSButton(checkboxWithTitle: MeetingDiscardSheet.keepNotesTitle, target: nil, action: nil)
         checkbox.font = AppFonts.font(size: NSFont.systemFontSize)
         checkbox.state = .off
+        checkbox.toolTip = MeetingDiscardSheet.uncheckedNotesExplanation
+        checkbox.setAccessibilityHelp(MeetingDiscardSheet.uncheckedNotesExplanation + " " + MeetingDiscardSheet.checkedNotesOutcome)
         checkbox.sizeToFit()
         return checkbox
     }

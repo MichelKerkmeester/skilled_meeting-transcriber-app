@@ -1,0 +1,1 @@
+../../../muesli-native/sources/muesli-native-app/design-system/organisms/meetings-folder-browser.swift

@@ -11,8 +11,14 @@ struct MuesliAvatar: View {
     var size: CGFloat = 22
     var fontSize: CGFloat = 9
 
+    /// The first letters of up to two words, or a question mark when the name has no letters.
+    static func initials(_ name: String) -> String {
+        let letters = name.split(separator: " ").prefix(2).compactMap(\.first)
+        return letters.isEmpty ? "?" : String(letters).uppercased()
+    }
+
     var body: some View {
-        Text(MuesliListRow.initials(name))
+        Text(Self.initials(name))
             .font(MuesliTheme.font(size: fontSize))
             .foregroundStyle(MuesliTheme.textPrimary)
             .frame(width: rem(size), height: rem(size))

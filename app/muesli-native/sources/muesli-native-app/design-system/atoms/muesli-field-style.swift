@@ -33,6 +33,53 @@ enum MuesliFieldStyle {
     static var valueColor: Color { MuesliTheme.textPrimary }
     /// The prompt an empty field shows: dimmer than typed text, and still legible as a label.
     static var placeholderColor: Color { MuesliTheme.textPlaceholder }
+
+    /// The edges a field draws at once: a focused invalid boxed field keeps its two point
+    /// accentText focus ring and its one point destructiveText invalid edge together.
+    static func edges(chrome: Chrome, isFocused: Bool, isInvalid: Bool) -> [(color: Color, width: CGFloat)] {
+        guard let base = edge(chrome: chrome, isFocused: isFocused, isInvalid: isInvalid) else { return [] }
+        if chrome == .boxed, isFocused, isInvalid {
+            return [(MuesliTheme.destructiveText, MuesliTheme.hairline), base]
+        }
+        return [base]
+    }
+}
+
+/// The validation copy and rules of the shared field and editor states: one correction message
+/// per invalid state, linked to the input, and the corrected confirmation that replaces it.
+enum MuesliFieldValidation {
+    struct State: Equatable {
+        let isInvalid: Bool
+        let message: String?
+        let confirmation: String?
+    }
+
+    static let playbackSpeedInvalid = "Enter a number without the x, such as 1.25."
+    static let draftNotesInvalid = "Write at least one line before saving."
+    static let draftNotesCorrected = "Ready to save."
+
+    /// Validates a numeric playback speed written without the x suffix, keeping trailing
+    /// alignment and naming the correction until a valid value is entered.
+    static func playbackSpeed(_ raw: String) -> State {
+        let trimmed = raw.trimmingCharacters(in: .whitespaces)
+        if trimmed.hasSuffix("x") || trimmed.hasSuffix("X") {
+            return State(isInvalid: true, message: playbackSpeedInvalid, confirmation: nil)
+        }
+        if let value = Double(trimmed), value > 0 {
+            return State(isInvalid: false, message: nil, confirmation: "Playback speed is \(trimmed)×.")
+        }
+        return State(isInvalid: true, message: playbackSpeedInvalid, confirmation: nil)
+    }
+
+    /// Validates required draft notes: an empty or whitespace-only draft names the correction
+    /// while a written line confirms the draft is ready to save.
+    static func draftNotes(_ text: String) -> State {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        if trimmed.isEmpty {
+            return State(isInvalid: true, message: draftNotesInvalid, confirmation: nil)
+        }
+        return State(isInvalid: false, message: nil, confirmation: draftNotesCorrected)
+    }
 }
 
 extension View {
@@ -43,7 +90,8 @@ extension View {
     /// `value`: the style draws the placeholder in the placeholder role while `value` is empty,
     /// and names the field for VoiceOver. A field with no placeholder, such as a number, passes
     /// nil and an `accessibilityLabel`. An invalid field draws its edge in the destructive role.
-    /// `restingText` replaces the resting value's look, for a table cell that tints a search match.
+    /// `restingText` replaces the resting value's look, for a table cell whose search match was
+    /// built with `MuesliSearchHighlightLogic.attributed`, the shared search highlight.
     func muesliField(
         _ placeholder: String?,
         value: String,
@@ -66,8 +114,8 @@ extension View {
                 // AppKit draws a resting field's text in its cell, which sets the bundled font
                 // heavier than SwiftUI text does. The style draws the resting text and the
                 // placeholder itself and shows the native text only while the field edits.
-                // A table cell may pass its resting value styled, with a search match tinted
-                // or its own ink, which shows only while the field does not edit.
+                // A table cell may pass its resting value styled, with its search match built by
+                // MuesliSearchHighlight or its own ink, which shows only while the field does not edit.
                 if !isFocused, !value.isEmpty, let restingText {
                     Text(restingText)
                         .foregroundStyle(MuesliFieldStyle.valueColor)
@@ -97,7 +145,7 @@ extension View {
         .background(chrome == .bare ? Color.clear : MuesliTheme.backgroundRaised,
                     in: RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium))
         .overlay {
-            if let edge = MuesliFieldStyle.edge(chrome: chrome, isFocused: isFocused, isInvalid: isInvalid) {
+            ForEach(Array(MuesliFieldStyle.edges(chrome: chrome, isFocused: isFocused, isInvalid: isInvalid).enumerated()), id: \.offset) { _, edge in
                 RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium)
                     .strokeBorder(edge.color, lineWidth: edge.width)
                     .allowsHitTesting(false)
@@ -126,7 +174,7 @@ extension View {
             .background(chrome == .bare ? Color.clear : MuesliTheme.backgroundRaised,
                         in: RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium))
             .overlay {
-                if let edge = MuesliFieldStyle.edge(chrome: chrome, isFocused: isFocused, isInvalid: isInvalid) {
+                ForEach(Array(MuesliFieldStyle.edges(chrome: chrome, isFocused: isFocused, isInvalid: isInvalid).enumerated()), id: \.offset) { _, edge in
                     RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium)
                         .strokeBorder(edge.color, lineWidth: edge.width)
                         .allowsHitTesting(false)

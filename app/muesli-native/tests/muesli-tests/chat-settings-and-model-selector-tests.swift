@@ -420,7 +420,7 @@ struct ChatComposerRowTests {
         #expect(!inspector.contains("Menu {"))
         #expect(!inspector.contains("Picker("))
         #expect(inspector.contains("MuesliSteppedSlider("))
-        for file in ["chat-settings-inspector.swift", "chat-model-picker.swift", "chat-model-catalog.swift", "muesli-stepped-slider.swift"] {
+        for file in ["chat-settings-inspector.swift", "chat-model-picker.swift", "chat-model-catalog.swift", "design-system/molecules/muesli-stepped-slider.swift"] {
             let text = try ChatSettingsTestSources.source(file)
             #expect(!text.contains("Color(red:") && !text.contains("NSColor(") && !text.contains("Color(hex:"), "raw colour in \(file)")
         }

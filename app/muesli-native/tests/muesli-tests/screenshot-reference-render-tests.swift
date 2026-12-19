@@ -3125,6 +3125,162 @@ enum ComponentCatalog {
             gallery("date-field", "Date field with its calendar button") { _ in AnyView(GalleryDateField()) },
             gallery("calendar", "Calendar panel with month header, weekday row and day grid") { _ in AnyView(GalleryCalendarPanel()) },
             gallery("sidebar-overlay", "Sidebar overlay open over a scrim") { _ in AnyView(GallerySidebarOverlay()) },
+            gallery("search-highlight", "The shared search highlight: textPrimary at medium weight on the searchHighlight background for a plain query, explicit ranges and attributed content") { _ in
+                let plain = "Ship the Quillet beta; quillet!"
+                var linked = AttributedString("Read the beta notes before Friday")
+                linked[linked.range(of: "beta")!].link = URL(string: "https://example.invalid/beta")
+                return AnyView(VStack(alignment: .leading, spacing: 10) {
+                    row("plain query") { MuesliSearchHighlight("Ship the Quillet beta; quillet!", terms: ["quillet", "beta"], font: MuesliTheme.callout()) }
+                    row("explicit range") { MuesliSearchHighlight(plain, explicitRanges: [plain.range(of: "Quillet")!], font: MuesliTheme.callout()) }
+                    row("attributed content") { MuesliSearchHighlight(attributed: linked, terms: ["beta", "notes"]) }
+                    row("no match") { MuesliSearchHighlight("Ship the Quillet beta", terms: ["zebra"], font: MuesliTheme.callout()) }
+                })
+            },
+            gallery("selection-plate", "The hover and selected plates behind a keyboard list row") { _ in
+                AnyView(VStack(alignment: .leading, spacing: 10) {
+                    row("rest") { ZStack(alignment: .leading) { MuesliSelectionPlate(isSelected: false); Text("Rest").font(MuesliTheme.callout()).foregroundStyle(MuesliTheme.textPrimary).padding(.horizontal, 10) }.frame(width: 240, height: 32) }
+                    row("hover") { ZStack(alignment: .leading) { MuesliSelectionPlate(isSelected: false, isHovering: true); Text("Hover").font(MuesliTheme.callout()).foregroundStyle(MuesliTheme.textPrimary).padding(.horizontal, 10) }.frame(width: 240, height: 32) }
+                    row("selected") { ZStack(alignment: .leading) { MuesliSelectionPlate(isSelected: true); Text("Selected").font(MuesliTheme.callout()).foregroundStyle(MuesliTheme.textPrimary).padding(.horizontal, 10) }.frame(width: 240, height: 32) }
+                })
+            },
+            gallery("list-row", "List rows with title, subtitle and excerpt highlight slots, selected and plain") { _ in
+                AnyView(VStack(alignment: .leading, spacing: 10) {
+                    row("plain") { MuesliListRow(icon: .symbol("waveform"), title: "Quillet roadmap", subtitle: "Ship the Quillet beta", isSelected: false, onSelect: {}, onActivate: {}).frame(width: 520) }
+                    row("highlighted") { MuesliListRow(icon: .symbol("waveform"), title: "Quillet roadmap", subtitle: "Ship the Quillet beta", excerpt: "The Quillet beta is ready", titleHighlights: ["quillet"], subtitleHighlights: ["beta"], excerptHighlights: ["quillet", "beta"], isSelected: true, onSelect: {}, onActivate: {}).frame(width: 520) }
+                })
+            },
+            gallery("avatar-stack", "Overlapping person avatars with the overflow count") { _ in
+                let links = SampleLibrary.people.prefix(4).map { name in
+                    MuesliPersonLink(person: MeetingParticipantDraft(participantIdentifier: name, displayName: name),
+                                     card: { MuesliPersonCard(name: name, count: 3, last: nil, folders: []) },
+                                     open: {}, filter: {}, rename: {})
+                }
+                return AnyView(VStack(alignment: .leading, spacing: 10) {
+                    row("three") { MuesliAvatarStack(links: Array(links.prefix(3)), meetingID: 1) }
+                    row("overflow") { MuesliAvatarStack(links: Array(links), meetingID: 1) }
+                })
+            },
+            gallery("icon", "Phosphor icons at the four glyph sizes and the three weights") { _ in
+                AnyView(VStack(alignment: .leading, spacing: 10) {
+                    row("sizes") { HStack(spacing: 16) {
+                        MuesliIcon(.magnifyingGlass, size: MuesliTheme.glyphSmall)
+                        MuesliIcon(.folderSimple, size: MuesliTheme.glyphMedium)
+                        MuesliIcon(.microphone, size: MuesliTheme.glyphLarge)
+                        MuesliIcon(.waveform, size: MuesliTheme.glyphDisplay, weight: .display)
+                    }.foregroundStyle(MuesliTheme.textSecondary) }
+                    row("weights") { HStack(spacing: 16) {
+                        MuesliIcon(.check, size: MuesliTheme.glyphLarge)
+                        MuesliIcon(.checkCircle, size: MuesliTheme.glyphLarge, weight: .state)
+                        MuesliIcon(.warning, size: MuesliTheme.glyphLarge, weight: .state)
+                    }.foregroundStyle(MuesliTheme.textPrimary) }
+                })
+            },
+            gallery("stored-icon", "Stored-name icons mapped through the shared Phosphor translation, with a labelled glyph") { _ in
+                AnyView(VStack(alignment: .leading, spacing: 10) {
+                    row("symbols") { HStack(spacing: 16) {
+                        MuesliStoredIcon(symbol: "mic", size: MuesliTheme.glyphLarge)
+                        MuesliStoredIcon(symbol: "magnifyingglass", size: MuesliTheme.glyphLarge)
+                        MuesliStoredIcon(symbol: "folder", size: MuesliTheme.glyphLarge)
+                        MuesliStoredIcon(symbol: "trash", size: MuesliTheme.glyphLarge)
+                    }.foregroundStyle(MuesliTheme.textSecondary) }
+                    row("labelled") { MuesliStoredIcon(symbol: "mic", size: MuesliTheme.glyphLarge, label: "Microphone").foregroundStyle(MuesliTheme.textPrimary) }
+                })
+            },
+            gallery("context-menu", "The context menu served by the shared panel: grouped actions with a destructive delete", width: 400) { _ in
+                AnyView(MuesliActionPanel(sections: [
+                    MuesliActionSection(id: "item", title: "Meeting", actions: [
+                        MuesliAction(id: "open", title: "Open meeting", symbol: "arrow.up.right.square", shortcut: .returnKey),
+                        MuesliAction(id: "rename", title: "Rename…", symbol: "pencil"),
+                        MuesliAction(id: "delete", title: "Delete meeting…", symbol: "trash", role: .destructive),
+                    ]),
+                ], selectedID: "open", query: .constant(""), onRun: { _ in }))
+            },
+            gallery("overlay-dismiss-layer", "The shared dismiss layer behind an overlay panel, closed by an outside click or Escape") { _ in
+                AnyView(ZStack {
+                    MuesliOverlayDismissLayer(isActive: false, protectedFrame: { size in
+                        CGRect(x: 0, y: 0, width: min(220, size.width), height: size.height)
+                    }, onDismiss: { _ in })
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("Overlay panel").font(MuesliTheme.headline()).foregroundStyle(MuesliTheme.textPrimary)
+                        Text("Escape or a click outside dismisses the overlay and returns focus to its opener.").font(MuesliTheme.caption()).foregroundStyle(MuesliTheme.textSecondary)
+                    }.padding(MuesliTheme.spacing12).frame(width: 220, alignment: .leading).background(MuesliTheme.backgroundRaised)
+                }.frame(width: 320, height: 140).background(MuesliTheme.backgroundBase))
+            },
+            gallery("slider", "Slider steps at its three icon sizes") { _ in
+                AnyView(VStack(alignment: .leading, spacing: 10) {
+                    row("small") { MuesliSlider(values: FolderIconSize.allCases, selection: .constant(.small), label: "Icon size", valueLabel: { $0.label }) }
+                    row("medium") { MuesliSlider(values: FolderIconSize.allCases, selection: .constant(.medium), label: "Icon size", valueLabel: { $0.label }) }
+                    row("large") { MuesliSlider(values: FolderIconSize.allCases, selection: .constant(.large), label: "Icon size", valueLabel: { $0.label }) }
+                })
+            },
+            gallery("sort-chip", "Sort chips for a descending date and an ascending name") { _ in
+                AnyView(VStack(alignment: .leading, spacing: 10) {
+                    row("descending") { MuesliSortChip(itemID: "gallery-sort-chip", title: "Last meeting", ascending: false, sections: []) }
+                    row("ascending") { MuesliSortChip(itemID: "gallery-sort-chip-asc", title: "Name", ascending: true, sections: []) }
+                })
+            },
+            gallery("columns-browser", "The column browser with folder columns and a selected row") { _ in
+                let root = FolderBrowserColumn(id: "root", title: "Meetings", entries: FolderBrowserEntries(allCount: 4))
+                let clients = FolderBrowserColumn(id: "folder-4", title: "Clients", entries: FolderBrowserEntries(allCount: nil))
+                return AnyView(MuesliBrowserColumns(columns: [root, clients], width: 520) { column, _ in
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(column.title).font(MuesliTheme.metadata()).foregroundStyle(MuesliTheme.textTertiary).padding(.horizontal, 10).padding(.vertical, 6)
+                        FolderBrowserColumnRow(symbol: "folder", title: column.id == "root" ? "Clients" : "Halvik", trailing: "12", showsChevron: true, isSelected: column.id == "folder-4", onSelect: {}, onOpen: {})
+                    }
+                }.frame(width: 520, height: 180))
+            },
+            gallery("path-bar", "Path bar with back, forward, crumbs, meta count and open folder menu") { _ in
+                let root = FolderBrowserCrumb(kind: .root, title: "Meetings", symbol: "person.wave.2", isLocation: true, hasMenu: true)
+                let clients = FolderBrowserCrumb(kind: .folder(4), title: "Clients", symbol: "folder", isLocation: true, hasMenu: true)
+                let halvik = FolderBrowserCrumb(kind: .folder(5), title: "Halvik", symbol: "folder", isLocation: false, hasMenu: false)
+                return AnyView(MuesliPathBar(crumbs: [root, clients, halvik], meta: "5 meetings · 2h 10m",
+                                             history: FolderBrowserHistory(location: .folder(4), back: [.all], forward: []),
+                                             onBack: {}, onForward: {}, menuSections: { _ in [] }) { EmptyView() }.frame(width: 680))
+            },
+            gallery("form-section-header", "Form section headers with a caption, an optional tag and a help line") { _ in
+                AnyView(VStack(alignment: .leading, spacing: 10) {
+                    row("plain") { MuesliFormSectionHeader("Instructions", caption: "What the model should write and how", help: "Sent with every summary. Write the sections you want.").frame(width: 460) }
+                    row("tag") { MuesliFormSectionHeader("Output layout", tag: "Optional", help: "The exact headings and order of the notes.").frame(width: 460) }
+                })
+            },
+            gallery("callout", "Info and suggestion callouts with optional trailing actions") { _ in
+                AnyView(VStack(alignment: .leading, spacing: 10) {
+                    row("info") { MuesliCallout(MuesliCallout.lead("Starters are read-only.", "Duplicate one to change it.")).frame(width: 460) }
+                    row("suggestion") { MuesliCallout(Text("Your instructions contain 3 headings."), tone: .suggestion) {
+                        Button {} label: { Text("Create layout").font(MuesliTheme.font(size: 12, weight: .medium)).padding(.horizontal, 10).frame(minHeight: 28) }.buttonStyle(.muesli(.secondary))
+                    }.frame(width: 460) }
+                })
+            },
+            gallery("tag-group", "Insert tag groups for the app and model template tokens") { _ in
+                AnyView(VStack(alignment: .leading, spacing: 10) {
+                    row("app") { MuesliTagGroup(title: "Filled by the app", tags: MeetingTemplatePlaceholder.appFilled.map { MuesliTagGroup.Tag(id: $0.rawValue, label: $0.token) }) { _ in } }
+                    row("model") { MuesliTagGroup(title: "Written by the model", tags: MeetingTemplatePlaceholder.modelFilled.map { MuesliTagGroup.Tag(id: $0.rawValue, label: $0.token, symbol: "sparkle") }) { _ in } }
+                })
+            },
+            gallery("popover-title", "Popover titles with and without a detail line") { _ in
+                AnyView(VStack(alignment: .leading, spacing: 10) {
+                    row("title") { MuesliPopoverTitle(title: "Icon", detail: "Checklist").frame(width: 260, alignment: .leading) }
+                    row("plain") { MuesliPopoverTitle(title: "Meeting").frame(width: 260, alignment: .leading) }
+                })
+            },
+            gallery("pull-down-button", "Pull-down menu buttons with their chip label") { _ in
+                AnyView(VStack(alignment: .leading, spacing: 10) {
+                    row("pull-down") { MuesliMenuButton(itemID: "gallery-pull-down", title: "Start from a starter", sections: []) }
+                    row("quiet") { MuesliMenuButton(itemID: "gallery-pull-down-quiet", title: "Sort by", sections: [], kind: .quiet) }
+                })
+            },
+            gallery("menu-trigger", "Menu triggers with chip and inline labels") { _ in
+                AnyView(VStack(alignment: .leading, spacing: 10) {
+                    row("chip") { MuesliMenuTrigger(itemID: "gallery-menu-trigger", title: "All meetings", sections: []) { Text("All meetings").muesliMenuLabel(variant: .chip) } }
+                    row("inline") { MuesliMenuTrigger(itemID: "gallery-menu-trigger-inline", title: "Sort by", sections: []) { Text("Sort by").muesliMenuLabel() } }
+                })
+            },
+            gallery("panel-button", "Panel buttons that open the shared menu panel") { _ in
+                AnyView(VStack(alignment: .leading, spacing: 10) {
+                    row("chip") { MuesliPanelButton(title: "All meetings", sections: []) { Text("All meetings").muesliMenuLabel(variant: .chip) } }
+                    row("bar action") { MuesliPanelButton(title: "Actions", sections: [], kind: .secondary) { Text("Actions").padding(.horizontal, 10).frame(minHeight: 26) } }
+                })
+            },
             gallery("list-screen", "List screen shell: search bar, content and empty action bar", width: 760) { _ in
                 AnyView(
                     MuesliListScreen(search: {

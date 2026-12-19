@@ -235,7 +235,8 @@ final class NotchIndicatorController {
         onOpenNotes: { [weak self] in self?.closeMeetingTranscript(); self?.onOpenMeetingNotes?() },
         onDismiss: { [weak self] in self?.dismissMeetingTranscript() },
         onTogglePause: { [weak self] in self?.onToggleMeetingPause?() },
-        onSetCaptureMode: { [weak self] in self?.onSetMeetingCaptureMode?($0) }
+        onSetCaptureMode: { [weak self] in self?.onSetMeetingCaptureMode?($0) },
+        onRetryCaptureMode: { [weak self] in self?.onRetryMeetingCaptureMode?() }
     )
     var onOpenMeetingNotes: (() -> Void)?
     var meetingTranscriptFrame: CGRect? {
@@ -318,6 +319,7 @@ final class NotchIndicatorController {
     var onCancel: (() -> Void)?
     var onToggleMeetingPause: (() -> Void)?
     var onSetMeetingCaptureMode: ((MeetingCaptureMode) -> Void)?
+    var onRetryMeetingCaptureMode: (() -> Void)?
 
     func setMeetingCaptureMode(_ presentation: MeetingCaptureModePresentation) {
         meetingTranscript.setCaptureMode(presentation)

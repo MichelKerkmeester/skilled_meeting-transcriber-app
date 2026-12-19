@@ -13,6 +13,7 @@ struct MuesliTextButton: View {
     let color: Color
     let action: () -> Void
     @Environment(\.muesliZoomExempt) private var exempt
+    @Environment(\.isEnabled) private var isEnabled
     private var m: MuesliMetrics { exempt ? .fixed : .live }
 
     init(_ title: String, font: Font = MuesliTheme.caption(), color: Color = MuesliTheme.textSecondary, action: @escaping () -> Void) {
@@ -26,7 +27,7 @@ struct MuesliTextButton: View {
         Button(action: action) {
             Text(title)
                 .font(font)
-                .foregroundStyle(color)
+                .foregroundStyle(isEnabled ? color : MuesliTheme.textTertiary)
                 .lineLimit(1)
                 .padding(.horizontal, m.rem(6))
                 .frame(minHeight: m.rem(28))

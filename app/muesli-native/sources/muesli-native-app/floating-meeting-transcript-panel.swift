@@ -148,6 +148,7 @@ final class FloatingMeetingTranscriptPanelController {
     private let onDismiss: () -> Void
     private let onTogglePause: () -> Void
     private let onSetCaptureMode: (MeetingCaptureMode) -> Void
+    private let onRetryCaptureMode: () -> Void
     private var hostingView: FirstMouseHostingView<FloatingMeetingTranscriptPanelView>?
 
     init(
@@ -156,7 +157,8 @@ final class FloatingMeetingTranscriptPanelController {
         onOpenNotes: @escaping () -> Void,
         onDismiss: @escaping () -> Void,
         onTogglePause: @escaping () -> Void,
-        onSetCaptureMode: @escaping (MeetingCaptureMode) -> Void = { _ in }
+        onSetCaptureMode: @escaping (MeetingCaptureMode) -> Void = { _ in },
+        onRetryCaptureMode: @escaping () -> Void = {}
     ) {
         self.usesNotchBackground = usesNotchBackground
         self.onHoverChanged = onHoverChanged
@@ -164,6 +166,7 @@ final class FloatingMeetingTranscriptPanelController {
         self.onDismiss = onDismiss
         self.onTogglePause = onTogglePause
         self.onSetCaptureMode = onSetCaptureMode
+        self.onRetryCaptureMode = onRetryCaptureMode
     }
 
     var isVisible: Bool {
@@ -275,7 +278,8 @@ final class FloatingMeetingTranscriptPanelController {
                 onOpenNotes: onOpenNotes,
                 onDismiss: onDismiss,
                 onTogglePause: onTogglePause,
-                onSetCaptureMode: { [weak self] in self?.selectCaptureMode($0) }
+                onSetCaptureMode: { [weak self] in self?.selectCaptureMode($0) },
+                onRetryCaptureMode: onRetryCaptureMode
             )
         )
         if usesNotchBackground { hostingView.appearance = NSAppearance(named: .darkAqua) }
@@ -294,6 +298,7 @@ struct FloatingMeetingTranscriptPanelView: View {
     let onDismiss: () -> Void
     let onTogglePause: () -> Void
     let onSetCaptureMode: (MeetingCaptureMode) -> Void
+    var onRetryCaptureMode: () -> Void = {}
 
     private var partialYou: String {
         model.presentation.partialYou.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -320,6 +325,7 @@ struct FloatingMeetingTranscriptPanelView: View {
             VStack(spacing: 0) {
                 header
                 Divider().background(MuesliTheme.surfaceBorder)
+                captureModeSection
                 transcript
             }
             .frame(
@@ -392,6 +398,55 @@ struct FloatingMeetingTranscriptPanelView: View {
         }
         .padding(.horizontal, MuesliTheme.fixed.spacing16)
         .frame(height: 42)
+    }
+
+    /// The confirmed mode and recording source, the pending progress notice and the refusal
+    /// notice with its Retry action sit above the scrolling transcript so none is hidden.
+    @ViewBuilder
+    private var captureModeSection: some View {
+        let capture = model.captureMode
+        if let mode = capture.mode {
+            VStack(spacing: 0) {
+                HStack(spacing: MuesliTheme.fixed.spacing6) {
+                    if capture.notice == nil {
+                        Circle()
+                            .fill(capture.isSwitching ? MuesliTheme.textTertiary : MuesliTheme.success)
+                            .frame(width: MuesliTheme.fixed.rem(6), height: MuesliTheme.fixed.rem(6))
+                            .accessibilityHidden(true)
+                    }
+                    Text(mode.label)
+                        .font(MuesliTheme.fixed.captionMedium())
+                        .foregroundStyle(MuesliTheme.textPrimary)
+                    Spacer(minLength: 0)
+                    Text(capture.trailingDetail ?? MeetingCaptureModeControl.sourceDetail(for: mode))
+                        .font(MuesliTheme.fixed.caption())
+                        .foregroundStyle(MuesliTheme.textSecondary)
+                }
+                .padding(.horizontal, MuesliTheme.fixed.spacing16)
+                .padding(.vertical, MuesliTheme.fixed.spacing6)
+
+                if capture.isSwitching {
+                    MuesliNotice(style: .progress, presentation: .panel,
+                                 title: capture.pendingTitle, message: capture.pendingMessage)
+                        .padding(.horizontal, MuesliTheme.fixed.spacing12)
+                        .padding(.bottom, MuesliTheme.fixed.spacing8)
+                } else if let notice = capture.notice {
+                    MuesliNotice(style: .warning, presentation: .panel,
+                                 title: notice, message: capture.refusalMessage ?? MeetingCaptureModeControl.refusalMessage,
+                                 actionTitle: MeetingCaptureModeControl.retryTitle, action: retryCaptureMode,
+                                 help: MeetingCaptureModeControl.refusalHelp)
+                        .padding(.horizontal, MuesliTheme.fixed.spacing12)
+                        .padding(.bottom, MuesliTheme.fixed.spacing8)
+                }
+            }
+            .accessibilityElement(children: .contain)
+        }
+    }
+
+    /// Retry asks the owner of the switch state to repeat the refused request without moving
+    /// focus from the selector.
+    private func retryCaptureMode() {
+        onRetryCaptureMode()
     }
 
     private var transcript: some View {

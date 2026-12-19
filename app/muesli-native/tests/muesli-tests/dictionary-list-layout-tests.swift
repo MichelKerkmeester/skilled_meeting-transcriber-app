@@ -83,12 +83,12 @@ extension DictionaryBrowserTests {
         let word = CustomWord(word: "Zoë", replacement: "Zoey Park")
         #expect(DictionaryBrowser.matches(word, query: query))
         let terms = DictionaryListLogic.highlightTerms(query.search)
-        let wordRanges = SearchExcerptHighlight.ranges(in: word.word, terms: terms)
+        let wordRanges = MuesliSearchHighlightLogic.ranges(in: word.word, terms: terms)
         #expect(wordRanges.map { String(word.word[$0]) } == ["Zoë"])
         let replacement = word.replacement ?? ""
-        #expect(SearchExcerptHighlight.ranges(in: replacement, terms: terms).map { String(replacement[$0]) } == ["Zoe"])
-        let tinted = SearchExcerptHighlight.attributed(word.word, terms: terms)
-        #expect(tinted.runs.contains { $0.backgroundColor == MuesliTheme.searchMatch })
+        #expect(MuesliSearchHighlightLogic.ranges(in: replacement, terms: terms).map { String(replacement[$0]) } == ["Zoe"])
+        let tinted = MuesliSearchHighlightLogic.attributed(word.word, terms: terms)
+        #expect(tinted.runs.contains { $0.backgroundColor == MuesliTheme.searchHighlight })
     }
 
     @Test("A click selects one word; Command marks and unmarks; Shift marks the run from the anchor")

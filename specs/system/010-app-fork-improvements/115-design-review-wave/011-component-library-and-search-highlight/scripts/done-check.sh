@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Item completion check for phase 011: component library and search highlight.
+# Item completion check for the component library and search highlight packet.
 # Code, test, design-system and doc legs read the committed tree, and every build, gate and
 # render log must carry a full head=<sha> bound to the packet code. Read-only and fast: no
 # builds, no test suites, no gate runs and no network. Manual and VoiceOver rows are the only
@@ -109,7 +109,7 @@ leg_tests=1
 [ -s "$HL" ] || leg_tests=0
 if [ -s "$HL" ]; then
   grep -Eq 'struct MuesliSearchHighlight|enum MuesliSearchHighlight' "$HL" || leg_tests=0
-  for term in 'func terms(in:' 'func ranges(in:' 'func attributed(' 'func highlighted('; do
+  for term in 'func terms(in ' 'func ranges(in ' 'func attributed(' 'func highlighted('; do
     grep -Fq "$term" "$HL" || leg_tests=0
   done
 fi
@@ -118,7 +118,7 @@ if grep -RqsE 'searchMatchOpacity|MuesliTheme\.searchMatch\b|static var searchMa
 grep -Fq 'MuesliSearchHighlight' "$SRC/design-system/molecules/muesli-list-row.swift" || leg_tests=0
 grep -Fq 'enum MuesliMatchCount' "$SRC/design-system/molecules/muesli-search-bar.swift" || leg_tests=0
 grep -Fq 'restingText' "$SRC/design-system/atoms/muesli-field-style.swift" || leg_tests=0
-grep -Fq 'restingText' "$SRC/muesli-inline-table.swift" || leg_tests=0
+grep -Fq 'restingText' "$SRC/design-system/organisms/muesli-editable-table.swift" || leg_tests=0
 grep -Fq 'MuesliMatchCount.accessory' "$SRC/activity-list-layout.swift" || leg_tests=0
 filters="$(awk '/^readonly TEST_FILTERS=\(/{f=1;next} f&&/^\)/{f=0} f{gsub(/[[:space:]]/,"");print}' scripts/fork.sh)"
 grep -qx 'MuesliSearchHighlightTests' <<< "$filters" || leg_tests=0

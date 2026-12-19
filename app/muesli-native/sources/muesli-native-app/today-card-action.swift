@@ -153,12 +153,15 @@ struct StopRecordingWarning: Equatable {
     let meetingTitle: String
 
     static let title = "Stop recording?"
-    static let confirmTitle = "Stop recording"
+    static let confirmTitle = "Stop and process"
     static let cancelTitle = "Cancel"
     static let discardTitle = "Discard instead…"
+    static let discardHint = "Opens a separate confirmation"
+    static let bodyLine = "Recording will end and processing will begin."
+    static let resumeNote = "You can\u{2019}t resume this recording."
 
     var message: String {
-        "The recording of \"\(meetingTitle)\" will be finalized and cannot be undone."
+        "\(meetingTitle)\n\n\(Self.bodyLine) \(Self.resumeNote)"
     }
 }
 

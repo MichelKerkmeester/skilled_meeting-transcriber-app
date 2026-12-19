@@ -40,8 +40,15 @@ private struct MuesliFloatingGlassChrome: View {
                 .glassEffect(.regular.interactive(!reduceMotion), in: shape)
                 .overlay {
                     if isFocused {
-                        shape.strokeBorder(MuesliTheme.accentText, lineWidth: m.rem(2))
-                            .allowsHitTesting(false)
+                        let width = m.focusRingWidth
+                        let gap = m.focusRingGap
+                        ZStack {
+                            shape.inset(by: -gap / 2)
+                                .stroke(MuesliTheme.backgroundBase, lineWidth: gap)
+                            shape.inset(by: -(gap + width / 2))
+                                .stroke(MuesliTheme.accentText, lineWidth: width)
+                        }
+                        .allowsHitTesting(false)
                     }
                 }
                 .contentShape(shape)
