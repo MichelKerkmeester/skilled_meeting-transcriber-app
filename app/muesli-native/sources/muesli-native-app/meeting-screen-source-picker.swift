@@ -28,7 +28,7 @@ struct MeetingScreenSourcePicker: View {
     private var visibleSources: [MeetingScreenSource] { sources.filter { $0.isDisplay == displays } }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: rem(16)) {
+        VStack(alignment: .leading, spacing: MuesliTheme.spacing16) {
             Text("Choose what to record").font(MuesliTheme.font(.title2))
             Text("Screen and meeting audio are saved on this Mac.").foregroundStyle(MuesliTheme.textSecondary)
             // Tinted and compact: a list filter in a sheet whose Record Screen button is primary.
@@ -44,29 +44,29 @@ struct MeetingScreenSourcePicker: View {
                 )
             }
             ScrollView {
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: rem(200)), spacing: rem(12))], spacing: rem(12)) {
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: rem(200)), spacing: MuesliTheme.spacing12)], spacing: MuesliTheme.spacing12) {
                     ForEach(visibleSources) { source in
                         Button { selectedID = source.id } label: {
-                            VStack(alignment: .leading, spacing: rem(8)) {
+                            VStack(alignment: .leading, spacing: MuesliTheme.spacing8) {
                                 MeetingScreenThumbnail(source: source)
                                     .frame(height: rem(120)).frame(maxWidth: .infinity)
                                     .background(.black.opacity(MuesliTheme.opacityLight))
-                                    .clipShape(RoundedRectangle(cornerRadius: rem(8)))
-                                HStack(spacing: rem(6)) {
+                                    .clipShape(RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium))
+                                HStack(spacing: MuesliTheme.spacing6) {
                                     if let icon = source.icon { Image(nsImage: icon).resizable().frame(width: rem(18), height: rem(18)) }
                                     Text(source.title).font(MuesliTheme.font(.headline)).lineLimit(1)
                                 }
                                 Text(source.subtitle).font(MuesliTheme.font(.caption)).foregroundStyle(MuesliTheme.textSecondary).lineLimit(1)
                             }
-                            .padding(rem(8))
+                            .padding(MuesliTheme.spacing8)
                             .background(selectedID == source.id ? MuesliTheme.accentSubtle : MuesliTheme.surfacePrimary)
-                            .clipShape(RoundedRectangle(cornerRadius: rem(12)))
-                            .overlay(RoundedRectangle(cornerRadius: rem(12)).strokeBorder(selectedID == source.id ? MuesliTheme.accentText : MuesliTheme.surfaceBorder, lineWidth: selectedID == source.id ? rem(2) : 1))
+                            .clipShape(RoundedRectangle(cornerRadius: MeetingScreenSourcePickerMetrics.cardCorner))
+                            .overlay(RoundedRectangle(cornerRadius: MeetingScreenSourcePickerMetrics.cardCorner).strokeBorder(selectedID == source.id ? MuesliTheme.accentText : MuesliTheme.surfaceBorder, lineWidth: selectedID == source.id ? rem(2) : 1))
                         }.buttonStyle(.plain)
                         .accessibilityLabel("\(source.title), \(source.subtitle)")
                         .accessibilityAddTraits(selectedID == source.id ? .isSelected : [])
                     }
-                }.padding(rem(2))
+                }.padding(MeetingScreenSourcePickerMetrics.gridInset)
                 if visibleSources.isEmpty { Text("No available windows. Choose an entire display instead.").foregroundStyle(MuesliTheme.textSecondary).padding() }
             }
             Divider()
@@ -80,7 +80,7 @@ struct MeetingScreenSourcePicker: View {
                     complete(sources.first { $0.id == selectedID }, announce)
                 } label: {
                     Text("Record Screen")
-                        .font(MuesliTheme.font(size: 12, weight: .semibold))
+                        .font(MuesliTheme.captionSemibold())
                         .padding(.horizontal, MuesliTheme.spacing12)
                         .frame(minHeight: rem(28))
                 }
@@ -89,7 +89,7 @@ struct MeetingScreenSourcePicker: View {
                 .buttonStyle(.muesli(.primary))
             }
         }
-        .padding(rem(24)).frame(width: sheetSize.width, height: sheetSize.height)
+        .padding(MuesliTheme.spacing24).frame(width: sheetSize.width, height: sheetSize.height)
         .background(MuesliTheme.backgroundBase)
         .font(MuesliTheme.body())
         .onChange(of: displays) { _, _ in selectedID = nil }
@@ -133,4 +133,12 @@ private struct MeetingScreenThumbnail: View {
             } catch { if !Task.isCancelled { failed = true } }
         }
     }
+}
+
+// MARK: - 4. MEETING SCREEN SOURCE PICKER METRICS
+/// The source card corner and grid inset beside the shared theme roles. The theme applies the
+/// window zoom when it reads a length.
+private enum MeetingScreenSourcePickerMetrics {
+    static var cardCorner: CGFloat { rem(12) }
+    static var gridInset: CGFloat { rem(2) }
 }
