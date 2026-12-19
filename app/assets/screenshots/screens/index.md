@@ -12,7 +12,7 @@ version: 1.0.0.0
 
 # Skilled Transcriber screen captures
 
-Head: 1825152835c96c0c905901db5e8f1051fed165c5
+Head: a19e277b7cc92fac614843a88df1a06ec28f836d
 tree: that commit as committed, built in the test host, with nothing uncommitted beside these pictures
 app: Skilled Transcriber 0.1.1.0 (the fork), drawn in the test host at 100 percent zoom, 1x pixels
 installed: not this tree: Skilled Transcriber is not installed yet, and /Applications/Muesli.app is the old upstream-named build
@@ -197,10 +197,10 @@ A picture marked moving in the table never drew the same pixels twice in a row, 
 | 53-feedback-pill-recording | Feedback capture pill, recording: the labelled Discard control with its consequence, the red dot, the quiet waveform, the elapsed time and Finish | 420x78 | - | [dark](./dark/53-feedback-pill-recording.png) |
 | 54-feedback-pill-ready | Feedback capture pill, ready to copy: Ready beside the enabled Copy main action and Open next, with spacing between status and actions | 420x78 | - | [dark](./dark/54-feedback-pill-ready.png) |
 | 55-feedback-pill-failed | Feedback capture pill, failed at 420 by 67: the amber warning glyph, Vidshot saved without transcript over Transcription model isn't loaded. and the trailing Open Vidshot primary pill | 420x67 | - | [dark](./dark/55-feedback-pill-failed.png) |
-| 56-meeting-now-before-start | Meeting now overlay before the start: an opaque field so only the meeting shows, title, time with the Google Meet platform, countdown, people, then one row with the split action, the labelled capture switch, Snooze and Dismiss with Escape | 1120x790 | - | [dark](./dark/56-meeting-now-before-start.png) |
+| 56-meeting-now-before-start | Meeting now overlay before the start: an opaque field so only the meeting shows, title, time with the Google Meet platform, countdown, people, the Capture block with the named switch and its source explanation, then one row with the split action, Snooze 1 min and Dismiss with Escape | 1120x790 | - | [dark](./dark/56-meeting-now-before-start.png) |
 | 56b-meeting-now-started | Meeting now overlay after the start: the countdown reads Started 2 min ago with the same actions | 1120x790 | - | [dark](./dark/56b-meeting-now-started.png) |
 | 56c-meeting-now-no-link | Meeting now overlay for an event without a link: the primary action reads Transcribe only, there is no dropdown and no platform | 1120x790 | - | [dark](./dark/56c-meeting-now-no-link.png) |
-| 56d-meeting-now-narrow | Meeting now overlay at the 520 point minimum width: the split action on its own row, the capture switch, Snooze and Dismiss under it, and the card inside the window | 520x600 | - | [dark](./dark/56d-meeting-now-narrow.png) |
+| 56d-meeting-now-narrow | Meeting now overlay at the 520 point minimum width: the Capture block with the named switch and its source explanation above the action group of Join & transcribe, Snooze 1 min and Dismiss, and the card inside the window | 520x600 | - | [dark](./dark/56d-meeting-now-narrow.png) |
 | 57-templates-structured | Templates page with two invented custom templates above the starters, the structured one selected in the guided editor: icon button, status line, Use for new meetings switch, Instructions, Output layout with the placeholder chips | 1225x800 | - | [dark](./dark/57-templates-structured.png) |
 | 57b-templates-validation-error | Templates page editing the structured template with an unknown placeholder: the output layout validation error blocks saving and disables Save | 1225x800 | - | [dark](./dark/57b-templates-validation-error.png) |
 | 57c-templates-preview | Templates page with the structured template selected and its preview open on Fixture Customer Call with What is sent to the model expanded | 1225x1800 | - | [dark](./dark/57c-templates-preview.png) |
