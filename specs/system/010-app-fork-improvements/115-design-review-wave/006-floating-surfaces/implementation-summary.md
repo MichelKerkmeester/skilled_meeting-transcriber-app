@@ -9,9 +9,9 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/115-design-review-wave/006-floating-surfaces"
-    last_updated_at: "2026-12-19T19:30:00Z"
+    last_updated_at: "2026-12-19T20:40:00Z"
     last_updated_by: "design-006"
-    recent_action: "Closed the floating surfaces packet records with build, gate and validator evidence"
+    recent_action: "Resolved the round one review findings and re-verified the build, renders, gates and records"
     next_safe_action: "Run the ten operator manual and VoiceOver rows in an installed build when nothing is recording"
     blockers:
       - "Manual checks in the running app and VoiceOver checks deferred to the operator"
@@ -54,7 +54,7 @@ _memory:
 | **Level** | 2 |
 | **Status** | Done: closed on 2026-12-19 in the design lane, manual checks in the running app deferred to the operator |
 
-Done: closed on 2026-12-19 in the design lane at code head `6acc1a7f9aa3dd20ceeace582292dc4b2107c9d5` and gate head `6acc1a7f9aa3dd20ceeace582292dc4b2107c9d5`. Manual checks in the running app and VoiceOver checks are deferred to the operator and stay open in `scratch/manual.md`. The six approved boards and the 30 findings are built, the seven design-system components carry component folders, relative symlinks and dedicated gallery renders, the six board ledger rows are in `../board-ledger.json`, and the packet closes on two passing gate runs, the strict validator and the done-check.
+Done: closed on 2026-12-19 in the design lane at code head `1825152835c96c0c905901db5e8f1051fed165c5` and gate head `1825152835c96c0c905901db5e8f1051fed165c5`. Manual checks in the running app and VoiceOver checks are deferred to the operator and stay open in `scratch/manual.md`. The six approved boards and the 30 findings are built, the seven design-system components carry component folders, relative symlinks and dedicated gallery renders, the six board ledger rows are in `../board-ledger.json`, and the packet closes on two passing gate runs, the strict validator and the done-check.
 <!-- /ANCHOR:metadata -->
 
 ---
@@ -92,6 +92,16 @@ Done: closed on 2026-12-19 in the design lane at code head `6acc1a7f9aa3dd20ceea
 
 - `app/muesli-native/sources/muesli-native-app/feedback-capture-pill-logic.swift:10` defines `FeedbackCapturePillLogic` with the retained and lost failure copy, the Open Vidshot action, the ready Copy and Open order, the Discard label and the disconnected microphone cue. `app/muesli-native/sources/muesli-native-app/feedback-capture-pill-view.swift:26` defines `FeedbackCapturePillContent` with the approved failure capsule and states. `app/muesli-native/sources/muesli-native-app/design-system/molecules/vidshot-pill.swift:10` defines `FeedbackCapturePillView`.
 
+### Round one review fixes
+
+- `app/muesli-native/sources/muesli-native-app/design-system/organisms/notch-instruction.swift:77` branches the body on `showsOutcomeRow`, `:161` draws the outcome glyph, status and Dismiss for a finished outcome that needs no review, and `:236` syncs focus through `focusTarget(requiresReview:)`. The view maps its text and panel colours to `MuesliTheme` roles and hoists its sizes into `NotchInstructionMetrics` at `notch-instruction-logic.swift:74`.
+- `app/muesli-native/sources/muesli-native-app/design-system/organisms/notch-instruction.swift:223` wires Dismiss to `NotchInstructionLogic.dismissActivationAllowed(heldSpaceFromCancel:)`, and `:261` tracks the real Space key down and up events instead of a fixed timer. `notch-instruction-logic.swift:36` returns `.reviewInApp` only for a review and `.cancel` for the working and outcome Dismiss controls.
+- `app/muesli-native/sources/muesli-native-app/notch-indicator-controller.swift:905` pairs every outcome fill with the dark ink role, and `notch-indicator-tests.swift:929` restores the 4.5 contrast assertion for the failure fill.
+- `app/muesli-native/sources/muesli-native-app/meeting-now-overlay-logic.swift:357` exposes one `blockOrder` and `:385` one `actionSlotOriginY` without ignored parameters. The floating tests assert the single order and value once.
+- `app/muesli-native/sources/muesli-native-app/feedback-capture-pill-logic.swift:71` and the other models drop the tautological `dismissingPreservesMedia`, `keepsBothPreviews`, `collapseRetainsInstruction` and unused `failureHeadline` parameters. `app/muesli-native/sources/muesli-native-app/design-system/organisms/muesli-call-notice.swift:110` returns the `FocusReturnTarget` enum and the controller switches on its cases.
+- `app/muesli-native/sources/muesli-native-app/design-system/molecules/muesli-capture-mode-switch.swift:14`, `recording-indicator-style-picker.swift:67` and `meeting-now-overlay-logic.swift:433` hoist the remaining inline geometry into their Metrics enums. `quill-answer-panel.swift:27` maps its text and background to theme roles, `vidshot-pill.swift:38` keeps the pure black notch cutout field as the named literal exception in `DESIGN.md:176`, and `DESIGN.md:184` corrects the notch request type to 13 medium.
+- The render-level tests in `meeting-notification-controller-tests.swift` read the hosted `MuesliCallNotice` buttons by OCR at 2x in `["Stop now", "Keep recording"]` order, and `recording-indicator-style-tests.swift` renders at 3x with only the y/v and g/a confusions allowed up to two per phrase. `floating-surfaces-tests.swift` asserts the preview uses `MuesliMenuTrigger` with `.radio` sections and checks the discard wiring in the controller and view sources.
+
 ### Design system, docs and renders
 
 - `app/design-system/components.json` registers Call notice, Capture mode switch, Meeting now overlay, Notch instruction, Quill answer panel, Recording indicator style picker and Vidshot pill with component folders, relative Swift and gallery symlinks and dedicated gallery stems. `app/design-system/README.md`, `muesli-design-system.html`, `DESIGN.md` and `components/notice/README.md` carry the entries, anchors, reference links and floating surface sections.
@@ -107,8 +117,8 @@ Done: closed on 2026-12-19 in the design lane at code head `6acc1a7f9aa3dd20ceea
 
 | Stage | What happened |
 |-------|---------------|
-| Implementation | Branch `bd-006` from the design wave base `bb70798c` builds the six floating surfaces on seven shared design-system components across commits `227d4321`, `920cb304`, `100a4364`, `f0f446eb`, `98f90b19`, `390ce518`, `545ecf0f`, `7cbcb15b`, `90accbf0` and `36093ff7` |
-| Renders | The screenshot harness re-took the 16 floating screens and 7 dedicated component galleries into `app/assets/screenshots/`, refreshed the indexes and contact sheets, and `check_set.py` passes with plain python3 |
+| Implementation | Branch `bd-006` from the design wave base `bb70798c` builds the six floating surfaces on seven shared design-system components across commits `227d4321`, `920cb304`, `100a4364`, `f0f446eb`, `98f90b19`, `390ce518`, `545ecf0f`, `7cbcb15b`, `90accbf0`, `36093ff7` and the round one fix `18251528` |
+| Renders | The screenshot harness re-took the 16 floating screens and 7 dedicated component galleries into `app/assets/screenshots/`, committed as `a02b32a6`, refreshed the indexes and contact sheets to head `18251528`, and `check_set.py` passes with plain python3 |
 | Build and gates | `scripts/fork.sh build` ran in the bd-006 cache and the two recovery app gate runs ran in the shared slot from the final tree |
 | Records | This records commit closes the tasks, checklist and acceptance criteria, writes the six board ledger rows in `../board-ledger.json`, and records the Mistral review and board comparison in `scratch/` |
 | Deferred steps | Manual checks in the running app and VoiceOver checks are deferred to the operator and listed unticked in `scratch/manual.md` |
@@ -144,12 +154,12 @@ Done: closed on 2026-12-19 in the design lane at code head `6acc1a7f9aa3dd20ceea
 <!-- ANCHOR:verification -->
 ## Verification
 
-- Build: `scratch/build.log` at `head=6acc1a7f9aa3dd20ceeace582292dc4b2107c9d5`, fork ok line present, `build exit=0`.
-- Gate 1: `scratch/gate1.log` at `head=6acc1a7f9aa3dd20ceeace582292dc4b2107c9d5`, `3338 tests in 304 suites passed`, zero failures, gate exit 0.
-- Gate 2: `scratch/gate2.log` at `head=6acc1a7f9aa3dd20ceeace582292dc4b2107c9d5`, `3338 tests in 304 suites passed`, zero failures, gate exit 0. Both counts equal and above the recorded 3236 test floor.
-- Render: `scratch/render.log` at `head=6acc1a7f9aa3dd20ceeace582292dc4b2107c9d5` wrote 23 pictures, `render exit=0`, no recorded issue. `check_set.py` passes on the screen and component sets with plain python3.
+- Build: `scratch/build.log` at `head=1825152835c96c0c905901db5e8f1051fed165c5`, fork ok line present, `build exit=0`.
+- Gate 1: `scratch/gate1.log` at `head=1825152835c96c0c905901db5e8f1051fed165c5`, `3338 tests in 304 suites passed`, zero failures, gate exit 0.
+- Gate 2: `scratch/gate2.log` at `head=1825152835c96c0c905901db5e8f1051fed165c5`, `3338 tests in 304 suites passed`, zero failures, gate exit 0. Both counts equal and above the recorded 3236 test floor.
+- Render: `scratch/render.log` at `head=1825152835c96c0c905901db5e8f1051fed165c5` wrote 23 pictures, `render exit=0`, no recorded issue. `check_set.py` passes on the screen and component sets with plain python3.
 - Strict validator: `scratch/validate.log` prints `RESULT: PASSED`. Done-check: `scratch/done-check.log` reports OK for every automated leg and FAIL only for the 10 operator rows in `scratch/manual.md`.
-- Board ledger: `../board-ledger.json` holds the six rows Signal, Meeting, Review, Vidshot, Answer and Indicator for `006-floating-surfaces` with source and render SHA-256 hashes, exact viewports, bound code SHA `6acc1a7f9aa3dd20ceeace582292dc4b2107c9d5` and Pass side-by-side decisions, covering R1 to R38 and all 30 findings while preserving the other children's rows.
+- Board ledger: `../board-ledger.json` holds the six rows Signal, Meeting, Review, Vidshot, Answer and Indicator for `006-floating-surfaces` with source and render SHA-256 hashes, exact viewports, bound code SHA `1825152835c96c0c905901db5e8f1051fed165c5` and Pass side-by-side decisions, covering R1 to R38 and all 30 findings while preserving the other children's rows.
 - Mistral review: `scratch/review.md` records the component architecture, code style and comment review with every finding resolved.
 - Checkers: `check_catalog_anchors.py` prints `entries=280 anchors=1116 violations=1` (known agent-terminal row), `check_playbook_scenarios.py` prints `scenarios=280 entries=280 violations=0`, `convention_check.py` prints `violations=0` and `check_readme_images.py` prints `RESULT: PASS`.
 <!-- /ANCHOR:verification -->
@@ -178,7 +188,8 @@ The 10 open rows in `scratch/manual.md` await an installed build when nothing is
 ## Integrator requests
 
 - Merge the six 006 rows in `specs/system/010-app-fork-improvements/115-design-review-wave/board-ledger.json` with the other children's rows without dropping them.
-- Update the parent 115 phase map row for `006-floating-surfaces` from Planned to Done at code head `6acc1a7f9aa3dd20ceeace582292dc4b2107c9d5`.
+- Update the parent 115 phase map row for `006-floating-surfaces` from Planned to Done at code head `1825152835c96c0c905901db5e8f1051fed165c5`.
 - Re-point catalog entries and docs that name `meeting-now-overlay-view.swift` for `MeetingNowOverlay`, `quill-assistant-view.swift` for `QuillAssistantView` and `recording-indicator-style-picker.swift` for `RecordingIndicatorStylePicker` to their design-system tier files.
 - Note the catalog anchor line updates in 17 feature catalog files caused by the float surface edits to `muesli-controller.swift`, `meeting-notification-controller.swift`, `meeting-capture-mode-control.swift`, `meeting-now-overlay-view.swift`, `recording-indicator-style-picker.swift` and `quill-assistant-view.swift`.
+- The remaining P2 symlink observation for the component folders touches `DesignSystemCatalogTests`, which child 011 owns: that test allows only the single manifest source symlink and rejects extra folder entries as orphans, so adding symlinks to the implementing model and helper files needs the shared catalog contract updated first.
 <!-- /ANCHOR:integrator -->
