@@ -3,7 +3,9 @@
   "packet_id": "system/010-app-fork-improvements/115-design-review-wave",
   "spec_folder": "system/010-app-fork-improvements/115-design-review-wave",
   "parent_id": "system/010-app-fork-improvements",
-  "children_ids": [],
+  "children_ids": [
+    "system/010-app-fork-improvements/115-design-review-wave/009-chat-window"
+  ],
   "manual": {
     "depends_on": [],
     "supersedes": [],

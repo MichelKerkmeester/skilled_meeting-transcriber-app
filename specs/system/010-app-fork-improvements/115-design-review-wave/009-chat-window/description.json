@@ -1,0 +1,26 @@
+{
+  "specFolder": "system/010-app-fork-improvements/115-design-review-wave/009-chat-window",
+  "description": "Plan child 009 chat-window of design review wave 115: build the six approved audit-chat boards and all 30 findings for the separate chat window, adopt the 011 shared search highlight and match count style, delete private chat tinting, update the design system and docs, re-render the screens, pass two gates and close on the done-check",
+  "keywords": [
+    "chat window",
+    "design review wave",
+    "audit-chat",
+    "chat history",
+    "chat settings",
+    "slash search",
+    "manage skills",
+    "agent terminal",
+    "search highlight"
+  ],
+  "lastUpdated": "2026-12-19T08:10:00.000Z",
+  "specId": "009",
+  "folderSlug": "chat-window",
+  "parentChain": [
+    "system",
+    "010-app-fork-improvements",
+    "115-design-review-wave"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}
