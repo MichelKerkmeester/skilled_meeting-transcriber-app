@@ -44,7 +44,7 @@ Adding trims whitespace and drops duplicates that differ only by case. `normaliz
 | `muesli-native/sources/muesli-core/dictionary-browser.swift` | Shared | line 273: canonicalTag reuses an existing tag spelling |
 | `muesli-native/sources/muesli-core/custom-word-metadata.swift` | Shared | line 8: normalizedTags cleans and deduplicates tags |
 | `muesli-native/sources/muesli-native-app/dictionary-view.swift` | Handler | line 1299: DictionaryTableRow opens the tag editor from its Tags cell |
-| `muesli-native/sources/muesli-native-app/dictionary-list-layout.swift` | Shared | line 525: DictionaryActionIDs keeps the ids of the panel's tag pages apart from any tag name |
+| `muesli-native/sources/muesli-native-app/dictionary-list-layout.swift` | Shared | line 518: DictionaryActionIDs keeps the ids of the panel's tag pages apart from any tag name |
 
 ### Validation And Tests
 

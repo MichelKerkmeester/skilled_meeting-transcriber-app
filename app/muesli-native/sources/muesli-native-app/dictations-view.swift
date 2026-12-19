@@ -411,12 +411,15 @@ struct DictationsView: View {
             sections.append(MuesliActionSection(id: "dictation", title: header,
                                                 actions: list.actions(for: row, entry: entry, controller: controller, onOpen: {})))
         }
-        sections.append(MuesliActionSection(id: "screen", title: "Dictations", actions: screenActions()))
+        sections.append(MuesliActionSection(id: "screen", title: "Dictations",
+                                            actions: screenActions(selectedFilter: selectedFilter)))
         sections.append(contentsOf: DashboardSidebarCommand.panelSections(dashboardSidebar))
         return sections
     }
 
-    private func screenActions() -> [MuesliAction] {
+    /// The screen-level Dictations commands, with setup grouped one level down under Setup so
+    /// App formatting and sync stay reachable without crowding the top-level actions.
+    func screenActions(selectedFilter: HistoryDateFilter) -> [MuesliAction] {
         var actions: [MuesliAction] = []
         if appState.config.resolvedOnboardingUseCase.includesVoiceNotes {
             let isRecording = appState.isVoiceNoteRecording

@@ -2,7 +2,7 @@
 
 The reading-type sample notes card of the Templates Preview: a raised card that names an invented sample meeting, its date, attendee avatars and names, then Summary, numbered Decisions and checkbox Action items with owners and dates. Tier 1, a single component. Follows the Untitled UI card and list patterns on the app's own tokens.
 
-**Anatomy.** Slots in drawing order: the `title` in `title2`, the optional `date` with its calendar glyph, the `attendees` avatar stack with the attendee names line, a hairline rule, the `summary` paragraph, the numbered `decisions`, and the `action items` rows with a check box, title, owner and due date. It sits on `backgroundRaised` at `cornerLarge` with a `surfaceBorder` edge.
+**Anatomy.** Slots in drawing order: the `title` in `title2`, the optional `date` with its calendar glyph, the `attendees` decorative avatar stack with the attendee names line, a hairline rule, the `summary` paragraph, the numbered `decisions`, and the `action items` rows with a check box, title, owner and due date. It sits on `backgroundRaised` at `cornerLarge` with a `surfaceBorder` edge.
 
 **Variants and sizes.** No variant axis. Content comes from `SampleNotesContent`: the title, optional date, attendee list, summary, decision list and action items with optional owner and due date and a checked flag. One card width fills its column; type follows the app reading scale.
 

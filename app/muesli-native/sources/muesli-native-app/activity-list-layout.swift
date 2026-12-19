@@ -95,17 +95,6 @@ enum ActivityListLogic {
     /// changing count ("1 match" to "12 matches") never shifts the app chips beside it.
     static let matchCountColumnWidth: CGFloat = 72
 
-    /// The accessories a row draws beside its title. A Dictations row with a fixed count column
-    /// leaves its count out of the accessories and draws it in the reserved trailing column.
-    static func displayedAccessories(for row: ActivityRow) -> [MuesliListAccessory] {
-        guard let count = row.fixedMatchCount, count > 0 else { return row.accessories }
-        let label = MuesliMatchCount.label(count)
-        return row.accessories.filter { accessory in
-            if case .text(let value) = accessory, value == label { return false }
-            return true
-        }
-    }
-
     static func row(
         for entry: TimelineEntry,
         showsKind: Bool = true,
@@ -116,9 +105,9 @@ enum ActivityListLogic {
         timeZone: TimeZone = .current
     ) -> ActivityRow {
         let time = time(entry.timestamp, locale: locale, timeZone: timeZone)
-        // The row model keeps the count in its tail as before, and the view moves it to the
-        // fixed trailing column on Dictations rows so app chips never shift.
-        let count = MuesliMatchCount.accessory(matchCount)
+        // On the Dictations list the count is drawn in the fixed trailing column instead of the
+        // accessories, so no app chip or other text accessory is ever displaced or filtered.
+        let count = showsKind ? MuesliMatchCount.accessory(matchCount) : nil
         // The feed's gray tail: the count, the time, then a length when the row has one.
         func tail(_ length: MuesliListAccessory? = nil) -> [MuesliListAccessory] {
             [count, showsKind ? .text(time) : nil, length].compactMap { $0 }
@@ -334,8 +323,6 @@ enum PasteDestinationLogic {
 enum DictationScreenLogic {
     static let setupTitle = "Setup"
     static let formattingTitle = "App formatting…"
-    static let syncTitle = "Sync settings…"
-    static let setupCommandTitles = [formattingTitle, syncTitle]
 }
 
 /// Actions Delete first and destructive items last. The paste action's title comes from the

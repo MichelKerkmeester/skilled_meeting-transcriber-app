@@ -42,7 +42,7 @@ The Matches board governs the page. The date filter is a labelled chip beside Al
 |---|---|---|
 | `muesli-native/sources/muesli-native-app/dictations-view.swift` | Handler | line 12: DictationsView declares the search row, the figure line, the rows, the empty state and the bar content |
 | `muesli-native/sources/muesli-native-app/activity-list-layout.swift` | Shared | line 72: ActivityListLogic builds the one-line row of a dictation and groups rows by day |
-| `muesli-native/sources/muesli-native-app/activity-list-layout.swift` | Shared | line 343: ActivityActionLogic lists copy, paste, details, trace copy and delete |
+| `muesli-native/sources/muesli-native-app/activity-list-layout.swift` | Shared | line 330: ActivityActionLogic lists copy, paste, details, trace copy and delete |
 | `muesli-native/sources/muesli-native-app/activity-list-components.swift` | Shared | line 18: ActivityListModel runs the keys, the actions and the delete confirmation |
 | `muesli-native/sources/muesli-native-app/dictation-row-view.swift` | Handler | line 37: DictationDetailView shows the whole text and the computer use trace under a row |
 | `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | `loadMoreDictations`, `searchDictations`, `filterDictations`, `deleteDictation` and `pasteToFrontApp` page, search, filter, remove and paste rows |

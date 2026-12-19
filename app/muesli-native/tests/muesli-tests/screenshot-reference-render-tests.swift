@@ -1510,7 +1510,7 @@ enum ScreenCatalog {
                  size: NSSize(width: 740, height: 900)) { fixture in
                 fixture.show(.people)
             },
-            page("12b-people-action-panel", "People with the action panel open for the selected person: edit name, play, show meetings, merge, meetings, samples and forget") { fixture in
+            page("12b-people-action-panel", "People with the action panel open for the selected person: Rename with its subtitle, play, show meetings, Merge with its disabled reason, meetings, samples and forget") { fixture in
                 fixture.show(.people)
                 fixture.peopleSelection = (try? fixture.store.searchMeetingPeople(query: SampleLibrary.people[0]).first?.personID)
                     .flatMap { $0 }.map(PeopleListLogic.personItemID)
@@ -3206,7 +3206,7 @@ enum ComponentCatalog {
                     row("subtitle below title") { MuesliListRow(icon: .symbol("doc.text"), title: "Fixture Structured Review", subtitle: "Default for new meetings", subtitleBelowTitle: true, isSelected: true, onSelect: {}, onActivate: {}).frame(width: 520) }
                 })
             },
-            gallery("avatar-stack", "Overlapping person avatars with the overflow count") { _ in
+            gallery("avatar-stack", "Overlapping person avatars with the overflow count, and the decorative reading variant on the shared metrics") { _ in
                 let links = SampleLibrary.people.prefix(4).map { name in
                     MuesliPersonLink(person: MeetingParticipantDraft(participantIdentifier: name, displayName: name),
                                      card: { MuesliPersonCard(name: name, count: 3, last: nil, folders: []) },
@@ -3215,6 +3215,7 @@ enum ComponentCatalog {
                 return AnyView(VStack(alignment: .leading, spacing: 10) {
                     row("three") { MuesliAvatarStack(links: Array(links.prefix(3)), meetingID: 1) }
                     row("overflow") { MuesliAvatarStack(links: Array(links), meetingID: 1) }
+                    row("reading") { MuesliAvatarStack(decorativeNames: Array(SampleLibrary.people.prefix(4))) }
                 })
             },
             gallery("icon", "Phosphor icons at the four glyph sizes and the three weights") { _ in

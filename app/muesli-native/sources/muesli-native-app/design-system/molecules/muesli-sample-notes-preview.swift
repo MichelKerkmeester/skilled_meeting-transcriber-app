@@ -63,7 +63,7 @@ struct MuesliSampleNotesPreview: View {
                                 .monospacedDigit()
                         }
                     }
-                    avatarStack
+                    MuesliAvatarStack(decorativeNames: content.attendees)
                     Text(content.attendeeLine)
                         .font(MuesliTheme.metadata())
                         .foregroundStyle(MuesliTheme.textSecondary)
@@ -139,18 +139,6 @@ struct MuesliSampleNotesPreview: View {
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel("Sample notes: \(content.title)")
-    }
-
-    private var avatarStack: some View {
-        HStack(spacing: rem(-6)) {
-            ForEach(Array(content.attendees.prefix(3).enumerated()), id: \.offset) { _, name in
-                MuesliAvatar(name: name, size: 22, fontSize: 9)
-                    .overlay {
-                        Circle().strokeBorder(MuesliTheme.backgroundRaised, lineWidth: 1)
-                    }
-            }
-        }
-        .accessibilityHidden(true)
     }
 
     @ViewBuilder

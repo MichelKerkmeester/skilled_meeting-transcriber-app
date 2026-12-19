@@ -352,7 +352,8 @@ enum MeetingTemplatesPageLogic {
     }
 
     /// Removes only the standalone offending line when the line holds nothing else, or the
-    /// offending token from that line otherwise, so every other line of the draft is preserved.
+    /// diagnosed occurrence from that line otherwise, so every other line of the draft is
+    /// preserved and an earlier copy of the token on the same line is left alone.
     static func removingOffendingLine(for diagnostic: MeetingTemplateSkeletonDiagnostic, in skeleton: String) -> String {
         guard let info = diagnosticLine(for: diagnostic, in: skeleton) else { return skeleton }
         var lines = skeleton.components(separatedBy: "\n")
@@ -363,11 +364,29 @@ enum MeetingTemplatesPageLogic {
             lines.remove(at: index)
             return lines.joined(separator: "\n")
         }
-        if !token.isEmpty, let range = lines[index].range(of: token) {
-            lines[index].removeSubrange(range)
-            return lines.joined(separator: "\n")
-        }
-        return skeleton
+        guard !token.isEmpty else { return skeleton }
+        let lineStart = lines[..<index].reduce(0) { $0 + $1.count + 1 }
+        let lower = diagnostic.range.lowerBound - lineStart
+        let upper = diagnostic.range.upperBound - lineStart
+        let line = lines[index]
+        guard lower >= 0, lower < upper, upper <= line.count else { return skeleton }
+        let lowerIndex = line.index(line.startIndex, offsetBy: lower)
+        let upperIndex = line.index(line.startIndex, offsetBy: upper)
+        var repaired = line
+        repaired.removeSubrange(lowerIndex..<upperIndex)
+        lines[index] = repaired
+        return lines.joined(separator: "\n")
+    }
+
+    /// Maps a validator character range to the UTF-16 range an AppKit text view selects, so
+    /// non-ASCII text before the error never shifts the caret or splits a surrogate pair.
+    static func utf16SelectionRange(for range: Range<Int>, in text: String) -> NSRange {
+        let characters = Array(text)
+        let lower = min(max(range.lowerBound, 0), characters.count)
+        let upper = min(max(range.upperBound, lower), characters.count)
+        let location = (String(characters[..<lower]) as NSString).length
+        let length = (String(characters[lower..<upper]) as NSString).length
+        return NSRange(location: location, length: length)
     }
 
     /// The action bar's count while the layout is invalid: "1 layout error".
@@ -449,12 +468,6 @@ enum MeetingTemplatesPageLogic {
         return formatter.string(from: date)
     }
 
-    /// The detail header controls: Preview is always reachable in editing mode, and Back joins
-    /// the same row in the narrow single-column layout.
-    static func narrowHeaderControls(singleColumn: Bool) -> [String] {
-        (singleColumn ? ["Back"] : []) + ["Edit", "Preview", "Unsaved changes", "Cancel", "Save"]
-    }
-
     /// The short height of the Instructions field, sized to its content so a short instruction
     /// leaves room for the layout and its error instead of holding a fixed empty well.
     static func instructionsMinHeight(text: String) -> CGFloat {
@@ -486,10 +499,6 @@ enum MeetingTemplatesPageLogic {
         return badges
     }
 
-    static func starterDetailCalloutCount(kind: MeetingTemplateKind) -> Int {
-        kind == .auto ? 1 : 0
-    }
-
     enum StarterBlock: Equatable { case instructions, layout }
     enum StarterBlockChrome: Equatable { case reading, codeWell }
 
@@ -499,9 +508,6 @@ enum MeetingTemplatesPageLogic {
         if let selectedID, order.contains(selectedID) { return selectedID }
         return order.first
     }
-
-    /// Leaving the narrow detail with unsaved edits needs the discard confirmation.
-    static func leavingNarrowDetailNeedsGuard(isDirty: Bool) -> Bool { isDirty }
 
     /// Starter Instructions read as reading text; only the literal Output layout uses the
     /// monospaced code well.
@@ -1257,7 +1263,7 @@ struct TemplatesPage: View {
 
     /// Leaving the narrow detail with unsaved changes asks before discarding them.
     private func requestBack() {
-        guard MeetingTemplatesPageLogic.leavingNarrowDetailNeedsGuard(isDirty: isDirty) else {
+        guard isDirty else {
             performBack()
             return
         }
@@ -1855,6 +1861,7 @@ struct TemplatesPage: View {
         if let renderDraft = renderState.draft {
             selection = renderState.selection ?? renderDraft.id
             draft = renderDraft
+            narrowShowsDetail = true
         } else if let selection = renderState.selection {
             applySelection(selection)
         }
@@ -2201,14 +2208,12 @@ struct TemplatesPage: View {
               let info = MeetingTemplatesPageLogic.diagnosticLine(for: first, in: current.skeleton) else { return }
         detailMode = .edit
         skeletonFocusRequest += 1
-        let start = first.range.lowerBound
-        let count = first.range.count
+        let selection = MeetingTemplatesPageLogic.utf16SelectionRange(for: first.range, in: current.skeleton)
         DispatchQueue.main.async {
-            if let editor = NSApp.keyWindow?.firstResponder as? NSTextView, !editor.isFieldEditor {
-                let length = (editor.string as NSString).length
-                let location = min(max(start, 0), length)
-                editor.setSelectedRange(NSRange(location: location, length: min(max(count, 0), length - location)))
-            }
+            guard let editor = NSApp.keyWindow?.firstResponder as? NSTextView,
+                  !editor.isFieldEditor,
+                  editor.string == current.skeleton else { return }
+            editor.setSelectedRange(selection)
         }
         AccessibilityNotification.Announcement("Line \(info.line)").post()
     }
@@ -2232,20 +2237,23 @@ struct TemplatesPage: View {
     /// Remembers the layout editor's selection while Preview shows, so returning to Edit keeps
     /// the caret where it was.
     private func captureEditorSelection() {
-        if let editor = NSApp.keyWindow?.firstResponder as? NSTextView, !editor.isFieldEditor {
-            savedSkeletonSelection = editor.selectedRange()
-        }
+        guard let current = draft,
+              let editor = NSApp.keyWindow?.firstResponder as? NSTextView,
+              !editor.isFieldEditor,
+              editor.string == current.skeleton else { return }
+        savedSkeletonSelection = editor.selectedRange()
     }
 
     private func restoreEditorSelection() {
         skeletonFocusRequest += 1
-        guard let range = savedSkeletonSelection else { return }
+        guard let current = draft, let range = savedSkeletonSelection else { return }
         DispatchQueue.main.async {
-            if let editor = NSApp.keyWindow?.firstResponder as? NSTextView, !editor.isFieldEditor {
-                let length = (editor.string as NSString).length
-                let location = min(max(range.location, 0), length)
-                editor.setSelectedRange(NSRange(location: location, length: min(range.length, length - location)))
-            }
+            guard let editor = NSApp.keyWindow?.firstResponder as? NSTextView,
+                  !editor.isFieldEditor,
+                  editor.string == current.skeleton else { return }
+            let length = (editor.string as NSString).length
+            let location = min(max(range.location, 0), length)
+            editor.setSelectedRange(NSRange(location: location, length: min(range.length, length - location)))
         }
     }
 

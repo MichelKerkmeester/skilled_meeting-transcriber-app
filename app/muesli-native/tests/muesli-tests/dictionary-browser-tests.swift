@@ -232,10 +232,9 @@ extension DictionaryBrowserTests {
     }
 
     @Test("Keyboard movement scrolls the selected panel row whole into view")
-    func dictionaryPanelScrollsSelectedRowWhole() {
-        #expect(MuesliActionPanelLogic.selectedRowScrollAnchor == .center)
-        #expect(MuesliListMetrics.actionPanelRowHeight > 0)
-        #expect(MuesliListMetrics.actionPanelScrollCap >= MuesliListMetrics.actionPanelRowHeight * 3)
+    @MainActor
+    func dictionaryPanelScrollsSelectedRowWhole() async throws {
+        try await expectRenderedActionPanelCentersSelection()
         #expect(DictionaryListLogic.editingBarDetail(word: "fenkaru", column: .replacement) == "Editing fenkaru · Write as")
     }
 
@@ -288,16 +287,33 @@ extension DictionaryBrowserTests {
     }
 
     @Test("At the narrow width the Dictionary bar drops Add word first and keeps the actions")
-    func narrowBarDropsAddWordFirst() {
-        let full = DictionaryListLogic.visibleBarLabels(compact: false)
-        let narrow = DictionaryListLogic.visibleBarLabels(compact: true)
-        #expect(full == ["Add word", "Edit word", "Actions"])
-        #expect(narrow == ["Edit word", "Actions"])
-        #expect(!narrow.contains("Add word"))
-        let translated = DictionaryListLogic.visibleBarLabels(compact: true, addWord: "Wort hinzufügen",
-                                                              primary: "Wort bearbeiten", actions: "Aktionen")
-        #expect(translated == ["Wort bearbeiten", "Aktionen"])
-        #expect(DictionaryListLogic.visibleBarLabels(compact: false, addWord: "Wort hinzufügen",
-                                                     primary: "Wort bearbeiten", actions: "Aktionen").count == 3)
+    @MainActor
+    func narrowBarDropsAddWordFirst() async throws {
+        let bar = MuesliActionBar(
+            title: "Dictionary",
+            detail: "1 word",
+            secondaryLabel: "Add word",
+            secondaryShortcut: DictionaryShortcuts.add,
+            onSecondary: {},
+            primaryLabel: "Edit word",
+            onPrimary: {},
+            dropsSecondaryWhenTight: true,
+            onActions: {}
+        )
+        let narrow = RenderedViewProbe(bar, width: 300, height: 60)
+        await narrow.settle()
+        let narrowText = narrow.strings.joined(separator: "\n")
+        narrow.close()
+        #expect(narrowText.contains("Edit word"))
+        #expect(narrowText.contains("Actions"))
+        #expect(!narrowText.contains("Add word"))
+
+        let wide = RenderedViewProbe(bar, width: 700, height: 60)
+        await wide.settle()
+        let wideText = wide.strings.joined(separator: "\n")
+        wide.close()
+        #expect(wideText.contains("Add word"))
+        #expect(wideText.contains("Edit word"))
+        #expect(wideText.contains("Actions"))
     }
 }

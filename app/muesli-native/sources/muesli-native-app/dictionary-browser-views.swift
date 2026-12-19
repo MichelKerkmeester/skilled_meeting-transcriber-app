@@ -323,7 +323,7 @@ struct DictionaryTagsPanelOverlay: View {
     let onToggle: (String) -> Void
     let onAddTag: () -> Void
     let onDismiss: () -> Void
-    @State private var selectedID: String?
+    @State private var panel = MuesliActionPanelState()
     @FocusState private var isFocused: Bool
 
     private var rows: [DictionaryListLogic.TagPanelRow] {
@@ -343,11 +343,11 @@ struct DictionaryTagsPanelOverlay: View {
     }
 
     var body: some View {
-        let panelActions = actions
-        let current = selectedID.flatMap { id in panelActions.first { $0.id == id } }
+        let panelSections = [MuesliActionSection(id: "tags-panel", actions: actions)]
+        let selected = panel.selectedID(root: panelSections)
         MuesliActionPanel(
-            sections: [MuesliActionSection(id: "tags-panel", actions: panelActions)],
-            selectedID: (current ?? panelActions.first)?.id,
+            sections: panel.visibleSections(root: panelSections),
+            selectedID: selected,
             query: .constant(""),
             header: AnyView(
                 Text(DictionaryListLogic.tagsPanelTitle(for: word))
@@ -362,31 +362,26 @@ struct DictionaryTagsPanelOverlay: View {
         .focusable()
         .focused($isFocused)
         .onAppear {
-            selectedID = panelActions.first?.id
+            panel.open()
+            panel.selection = panel.selectedID(root: panelSections)
             isFocused = true
         }
         .onExitCommand(perform: onDismiss)
         .onKeyPress(.upArrow) {
-            move(by: -1, in: panelActions)
+            panel.move(by: -1, root: panelSections)
             return .handled
         }
         .onKeyPress(.downArrow) {
-            move(by: 1, in: panelActions)
+            panel.move(by: 1, root: panelSections)
             return .handled
         }
         .onKeyPress(.return) {
-            if let action = current ?? panelActions.first { action.perform() }
+            if let action = MuesliActionPanelLogic.flattened(panelSections).first(where: { $0.id == selected }) {
+                action.perform()
+            }
             return .handled
         }
         .accessibilityLabel(DictionaryListLogic.tagsPanelTitle(for: word))
-    }
-
-    private func move(by offset: Int, in actions: [MuesliAction]) {
-        guard !actions.isEmpty else { return }
-        let ids = actions.map(\.id)
-        let index = selectedID.flatMap { ids.firstIndex(of: $0) } ?? 0
-        let next = min(max(index + offset, 0), ids.count - 1)
-        selectedID = ids[next]
     }
 }
 

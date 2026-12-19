@@ -159,13 +159,6 @@ enum DictionaryListLogic {
         "Delete \(count) \(count == 1 ? "word" : "words")"
     }
 
-    /// The bar's labels after it drops the secondary Add word action first when the width
-    /// cannot hold a long or translated label beside the primary action and Actions.
-    static func visibleBarLabels(compact: Bool, addWord: String = "Add word",
-                                 primary: String = "Edit word", actions: String = "Actions") -> [String] {
-        compact ? [primary, actions] : [addWord, primary, actions]
-    }
-
     /// The arrow gutter that separates Write as from Heard as clears the focused field outline
     /// and its focus ring, so the arrow never touches the field well.
     static func arrowGutterClearsFocusOutline(gutterWidth: CGFloat) -> Bool {

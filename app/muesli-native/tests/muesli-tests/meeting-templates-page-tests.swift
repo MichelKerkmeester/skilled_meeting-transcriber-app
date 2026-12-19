@@ -337,12 +337,31 @@ extension MeetingTemplatesPageTests {
         let inlineRepaired = MeetingTemplatesPageLogic.removingOffendingLine(for: inlineFirst, in: inline)
         #expect(!inlineRepaired.contains("{{owner}}"))
         #expect(inlineRepaired.contains("#"))
+        // The diagnosed occurrence is removed, not an earlier copy inside an escaped literal.
+        let duplicated = "# {{{{owner}}}} then {{owner}} and {{owner}}"
+        let duplicatedCheck = MeetingTemplatesPageLogic.validateSave(name: "Fixture", prompt: "", skeleton: duplicated)
+        let duplicatedFirst = try #require(duplicatedCheck.skeletonDiagnostics.first)
+        let duplicatedRepaired = MeetingTemplatesPageLogic.removingOffendingLine(for: duplicatedFirst, in: duplicated)
+        #expect(duplicatedRepaired == "# {{{{owner}}}} then  and {{owner}}")
+        #expect(MeetingTemplateSkeletonValidator.validate(duplicatedRepaired).count == 1)
         // The draft values themselves are untouched by the pure repair helper.
         let draft = MeetingTemplatesPageLogic.Draft(id: "custom-1", name: "Fixture", prompt: "Keep this prompt",
                                                     icon: MeetingTemplates.customIconFallback,
                                                     skeleton: skeleton)
         #expect(draft.skeleton == skeleton)
         #expect(draft.prompt == "Keep this prompt")
+    }
+
+    @Test("The error selection maps character offsets to UTF-16 without splitting non-ASCII text")
+    func errorSelectionUsesUTF16Offsets() throws {
+        let skeleton = "📝 Café\n{{owner}}\nDone"
+        let check = MeetingTemplatesPageLogic.validateSave(name: "Fixture", prompt: "", skeleton: skeleton)
+        let first = try #require(check.skeletonDiagnostics.first)
+        let range = MeetingTemplatesPageLogic.utf16SelectionRange(for: first.range, in: skeleton)
+        #expect((skeleton as NSString).substring(with: range) == "{{owner}}")
+        #expect(range.location == (skeleton as NSString).range(of: "{{owner}}").location)
+        #expect(range.location != first.range.lowerBound)
+        #expect(range.length == (("{{owner}}" as NSString).length))
     }
 
     @Test("Template list metadata sits below the name instead of squeezing the title")
@@ -378,7 +397,6 @@ extension MeetingTemplatesPageTests {
         #expect(state.draft == draft)
         #expect(state.detailMode == .preview)
         #expect(state.showInstructionTail == false)
-        #expect(Array(MeetingTemplatesPageLogic.narrowHeaderControls(singleColumn: false).prefix(2)) == ["Edit", "Preview"])
     }
 
     @Test("Preview renders the invented sample notes in reading type")
@@ -412,14 +430,43 @@ extension MeetingTemplatesPageTests {
     }
 
     @Test("The narrow header keeps Back and the Edit and Preview switch on one row")
-    func narrowHeaderKeepsBackAndPreview() {
-        let narrow = MeetingTemplatesPageLogic.narrowHeaderControls(singleColumn: true)
-        #expect(narrow.contains("Back"))
-        #expect(narrow.contains("Edit") && narrow.contains("Preview"))
-        #expect(narrow.contains("Cancel") && narrow.contains("Save"))
-        let wide = MeetingTemplatesPageLogic.narrowHeaderControls(singleColumn: false)
-        #expect(!wide.contains("Back"))
-        #expect(wide.contains("Edit") && wide.contains("Preview"))
+    @MainActor
+    func narrowHeaderKeepsBackAndPreview() async throws {
+        let library = SampleLibrary.preview { library in
+            library.controller.updateConfig {
+                $0.customMeetingTemplates = [SampleLibrary.structuredTemplate]
+                $0.defaultMeetingTemplateID = SampleLibrary.structuredTemplateID
+            }
+        }
+        defer { try? FileManager.default.removeItem(at: library.support) }
+        let state = TemplatesPageRenderState(selection: SampleLibrary.structuredTemplateID)
+        let narrow = RenderedViewProbe(
+            TemplatesPage(appState: library.controller.appState, controller: library.controller)
+                .environment(\.templatesPageRenderState, state),
+            width: 740, height: 900
+        )
+        await narrow.settle()
+        defer { narrow.close() }
+        let narrowText = narrow.strings.joined(separator: "\n")
+        #expect(narrowText.contains("Back to templates"))
+        #expect(narrowText.contains("Edit"))
+        #expect(narrowText.contains("Preview"))
+        #expect(narrowText.contains("Cancel"))
+        #expect(narrowText.contains("Save"))
+
+        let wide = RenderedViewProbe(
+            TemplatesPage(appState: library.controller.appState, controller: library.controller)
+                .environment(\.templatesPageRenderState, state),
+            width: 1225, height: 800
+        )
+        await wide.settle()
+        defer { wide.close() }
+        let wideText = wide.strings.joined(separator: "\n")
+        #expect(!wideText.contains("Back to templates"))
+        #expect(wideText.contains("Edit"))
+        #expect(wideText.contains("Preview"))
+        #expect(wideText.contains("Cancel"))
+        #expect(wideText.contains("Save"))
         #expect(MeetingTemplatesPageLogic.showsSingleColumn(width: 899))
         #expect(!MeetingTemplatesPageLogic.showsSingleColumn(width: 900))
     }
@@ -432,10 +479,32 @@ extension MeetingTemplatesPageTests {
         #expect(MeetingTemplatesPageLogic.focusAfterBack(selectedID: nil, order: []) == nil)
     }
 
-    @Test("Leaving a dirty narrow detail is guarded before discarding changes")
-    func backGuardsUnsavedChanges() {
-        #expect(MeetingTemplatesPageLogic.leavingNarrowDetailNeedsGuard(isDirty: true))
-        #expect(!MeetingTemplatesPageLogic.leavingNarrowDetailNeedsGuard(isDirty: false))
+    @Test("Leaving a dirty narrow detail asks before discarding changes")
+    @MainActor
+    func backGuardsUnsavedChanges() async throws {
+        let library = SampleLibrary.preview { library in
+            library.controller.updateConfig {
+                $0.customMeetingTemplates = [SampleLibrary.structuredTemplate]
+                $0.defaultMeetingTemplateID = SampleLibrary.structuredTemplateID
+            }
+        }
+        defer { try? FileManager.default.removeItem(at: library.support) }
+        var draft = MeetingTemplatesPageLogic.Draft(template: SampleLibrary.structuredTemplate)
+        draft.name += " edited"
+        let state = TemplatesPageRenderState(selection: SampleLibrary.structuredTemplateID, draft: draft)
+        let probe = RenderedViewProbe(
+            TemplatesPage(appState: library.controller.appState, controller: library.controller)
+                .environment(\.templatesPageRenderState, state),
+            width: 740, height: 900
+        )
+        await probe.settle()
+        defer { probe.close() }
+        let back = try #require(probe.node(label: "Back to templates"))
+        #expect(back.press())
+        await probe.settle(12)
+        let alertText = probe.window.attachedSheet?.contentView.map(renderedText)?.joined(separator: "\n") ?? ""
+        #expect(alertText.contains("Discard unsaved changes?") || probe.strings.joined(separator: "\n").contains("Discard unsaved changes?"))
+        #expect(probe.strings.contains("Back to templates"))
     }
 
     @Test("Instructions-only templates name the sections the model can fill before conversion")
@@ -451,14 +520,35 @@ extension MeetingTemplatesPageTests {
     }
 
     @Test("Auto explains its fallback role once near Auto with one read-only cue")
-    func autoFallbackExplainedOnce() {
+    @MainActor
+    func autoFallbackExplainedOnce() async throws {
         #expect(MeetingTemplatesPageLogic.starterRowFallbackCue(kind: .auto))
         #expect(!MeetingTemplatesPageLogic.starterRowFallbackCue(kind: .builtin))
         #expect(MeetingTemplatesPageLogic.starterDetailBadges(kind: .auto, isDefault: false, category: nil) == ["Starter"])
-        #expect(MeetingTemplatesPageLogic.starterDetailCalloutCount(kind: .auto) == 1)
-        #expect(MeetingTemplatesPageLogic.starterDetailCalloutCount(kind: .builtin) == 0)
         #expect(!MeetingTemplatesPageLogic.autoNote.lead.isEmpty)
         #expect(!MeetingTemplatesPageLogic.startersNote.isEmpty)
+        let library = SampleLibrary.preview()
+        defer { try? FileManager.default.removeItem(at: library.support) }
+        let auto = RenderedViewProbe(
+            TemplatesPage(appState: library.controller.appState, controller: library.controller)
+                .environment(\.templatesPageRenderState, TemplatesPageRenderState(selection: MeetingTemplates.autoID)),
+            width: 1225, height: 800
+        )
+        await auto.settle()
+        defer { auto.close() }
+        let autoText = auto.strings.joined(separator: "\n")
+        #expect(autoText.components(separatedBy: MeetingTemplatesPageLogic.autoNote.lead).count == 2)
+        #expect(autoText.contains("does not choose a template for you"))
+        let builtin = RenderedViewProbe(
+            TemplatesPage(appState: library.controller.appState, controller: library.controller)
+                .environment(\.templatesPageRenderState,
+                             TemplatesPageRenderState(selection: MeetingTemplates.builtIns[0].id)),
+            width: 1225, height: 800
+        )
+        await builtin.settle()
+        defer { builtin.close() }
+        let builtinText = builtin.strings.joined(separator: "\n")
+        #expect(!builtinText.contains(MeetingTemplatesPageLogic.autoNote.lead))
     }
 
     @Test("Starter instructions read as reading text while the literal output layout keeps the code well")

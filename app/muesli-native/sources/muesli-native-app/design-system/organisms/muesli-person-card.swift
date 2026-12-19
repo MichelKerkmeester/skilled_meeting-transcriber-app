@@ -98,28 +98,53 @@ struct MuesliPersonLink {
 
 // MARK: - 4. AVATAR STACK
 /// Up to three overlapping initials avatars and a +N count. Each avatar is its own person
-/// trigger, so the card belongs to the face under the pointer.
+/// trigger, so the card belongs to the face under the pointer. The decorative reading variant
+/// draws the same overlapping initials on the shared metrics without triggers or a count.
 struct MuesliAvatarStack: View {
-    let links: [MuesliPersonLink]
-    let meetingID: Int64
+    private enum People {
+        case links([MuesliPersonLink], meetingID: Int64)
+        case decorative([String])
+    }
+
+    private let people: People
+
+    init(links: [MuesliPersonLink], meetingID: Int64) {
+        people = .links(links, meetingID: meetingID)
+    }
+
+    init(decorativeNames: [String]) {
+        people = .decorative(decorativeNames)
+    }
 
     /// How many people the +N count stands for.
     static func overflow(_ count: Int) -> Int { max(0, count - MuesliBrowserMetrics.avatarLimit) }
 
     var body: some View {
         HStack(spacing: -rem(MuesliBrowserMetrics.overlap)) {
-            ForEach(Array(links.prefix(MuesliBrowserMetrics.avatarLimit).enumerated()),
-                    id: \.element.person.participantIdentifier) { index, link in
-                MuesliPersonTrigger(link: link, triggerID: Self.triggerID(meetingID: meetingID, index: index))
-            }
-            let extra = Self.overflow(links.count)
-            if extra > 0 {
-                Text("+\(extra)").font(MuesliTheme.metadata())
-                    .foregroundStyle(MuesliTheme.textSecondary)
-                    .frame(width: rem(MuesliBrowserMetrics.avatar), height: rem(MuesliBrowserMetrics.avatar))
-                    .background(MuesliTheme.backgroundRaised, in: Circle())
-                    .accessibilityLabel("\(extra) more people")
-                    .help(links.dropFirst(MuesliBrowserMetrics.avatarLimit).map { $0.person.displayName }.joined(separator: ", "))
+            switch people {
+            case .links(let links, let meetingID):
+                ForEach(Array(links.prefix(MuesliBrowserMetrics.avatarLimit).enumerated()),
+                        id: \.element.person.participantIdentifier) { index, link in
+                    MuesliPersonTrigger(link: link, triggerID: Self.triggerID(meetingID: meetingID, index: index))
+                }
+                let extra = Self.overflow(links.count)
+                if extra > 0 {
+                    Text("+\(extra)").font(MuesliTheme.metadata())
+                        .foregroundStyle(MuesliTheme.textSecondary)
+                        .frame(width: rem(MuesliBrowserMetrics.avatar), height: rem(MuesliBrowserMetrics.avatar))
+                        .background(MuesliTheme.backgroundRaised, in: Circle())
+                        .accessibilityLabel("\(extra) more people")
+                        .help(links.dropFirst(MuesliBrowserMetrics.avatarLimit).map { $0.person.displayName }.joined(separator: ", "))
+                }
+            case .decorative(let names):
+                ForEach(Array(names.prefix(MuesliBrowserMetrics.avatarLimit).enumerated()), id: \.offset) { _, name in
+                    MuesliAvatar(name: name, size: MuesliBrowserMetrics.avatar)
+                        .overlay {
+                            Circle().strokeBorder(MuesliTheme.backgroundRaised,
+                                                  lineWidth: MuesliListMetrics.actionPanelHairline)
+                        }
+                }
+                .accessibilityHidden(true)
             }
         }
     }

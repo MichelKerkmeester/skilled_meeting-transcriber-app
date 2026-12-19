@@ -338,8 +338,14 @@ extension ActivityRowTests {
                                         locale: ActivityFixture.gb, timeZone: ActivityFixture.utc)
         #expect(row.searchTerms == terms)
         #expect(row.fixedMatchCount == 4)
-        #expect(row.accessories.contains(.text("4 matches")))
-        #expect(ActivityListLogic.displayedAccessories(for: row) == [.tag("Slack", .neutral)])
+        // The Dictations list draws the count in its fixed trailing column, never in the
+        // accessories, so the app chip stays exactly where it is and no text matches the count.
+        #expect(row.accessories == [.tag("Slack", .neutral)])
+        #expect(!row.accessories.contains(.text("4 matches")))
+        let feed = ActivityListLogic.row(for: entry, showsKind: true, matchCount: 4, searchTerms: terms,
+                                         locale: ActivityFixture.gb, timeZone: ActivityFixture.utc)
+        #expect(feed.fixedMatchCount == nil)
+        #expect(feed.accessories.contains(.text("4 matches")))
         let count = MuesliSearchHighlightLogic.occurrenceCount(in: text, terms: terms)
         #expect(count == 4)
         let attributed = MuesliSearchHighlightLogic.attributed(text, terms: terms)
@@ -354,9 +360,10 @@ extension ActivityRowTests {
                                         locale: ActivityFixture.gb, timeZone: ActivityFixture.utc)
         let many = ActivityListLogic.row(for: entry, showsKind: false, matchCount: 12, searchTerms: ["the"],
                                          locale: ActivityFixture.gb, timeZone: ActivityFixture.utc)
-        #expect(ActivityListLogic.displayedAccessories(for: one) == ActivityListLogic.displayedAccessories(for: many))
-        #expect(one.accessories.contains(.text("1 match")))
-        #expect(many.accessories.contains(.text("12 matches")))
+        #expect(one.accessories == many.accessories)
+        #expect(one.accessories == [.tag("Slack", .neutral)])
+        #expect(!one.accessories.contains(.text("1 match")))
+        #expect(!many.accessories.contains(.text("12 matches")))
         #expect(one.fixedMatchCount == 1 && many.fixedMatchCount == 12)
         #expect(MuesliMatchCount.label(1) == "1 match")
         #expect(MuesliMatchCount.label(12) == "12 matches")
@@ -382,19 +389,32 @@ extension ActivityActionTests {
     }
 
     @Test("Setup commands group one level down under Setup in the Dictations actions")
-    func dictationSetupGroupsCommands() {
-        #expect(DictationScreenLogic.setupTitle == "Setup")
-        #expect(DictationScreenLogic.setupCommandTitles == ["App formatting…", "Sync settings…"])
-        #expect(DictationScreenLogic.setupCommandTitles.contains(DictationScreenLogic.formattingTitle))
-        #expect(DictationScreenLogic.setupCommandTitles.count == 2)
+    @MainActor
+    func dictationSetupGroupsCommands() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let database = DictationStore(databaseURL: root.appendingPathComponent("test.db"))
+        try database.migrateIfNeeded()
+        let store = makeTestConfigStore(supportDirectory: root)
+        store.save(AppConfig())
+        let controller = MuesliController(runtime: .init(repoRoot: root, menuIcon: nil, appIcon: nil, bundlePath: nil),
+                                          dictationStore: database, configStore: store)
+        let view = DictationsView(appState: controller.appState, controller: controller)
+        let actions = view.screenActions(selectedFilter: .all)
+        #expect(actions.contains { $0.title == "App formatting…" } == false)
+        #expect(actions.contains { $0.title == "Set up iCloud sync…" } == false)
+        let setup = try #require(actions.first { $0.id == "setup" })
+        #expect(setup.title == "Setup")
+        #expect(setup.children?.count == 1)
+        #expect(setup.children?.first?.actions.map(\.title) == ["App formatting…", "Set up iCloud sync…"])
+        #expect(setup.children?.first?.actions.map(\.id) == ["formatting", "icloud-sync"])
     }
 
     @Test("The action panel centers its selected row so the last command is never a sliver")
-    func dictationPanelScrollsWholeRows() {
-        #expect(MuesliActionPanelLogic.selectedRowScrollAnchor == .center)
-        #expect(MuesliListMetrics.actionPanelRowHeight > 0)
-        #expect(MuesliListMetrics.actionPanelScrollCap > MuesliListMetrics.actionPanelRowHeight)
-        #expect(MuesliListMetrics.actionPanelScrollCap >= MuesliListMetrics.actionPanelRowHeight * 3)
+    @MainActor
+    func dictationPanelScrollsWholeRows() async throws {
+        try await expectRenderedActionPanelCentersSelection()
     }
 }
 

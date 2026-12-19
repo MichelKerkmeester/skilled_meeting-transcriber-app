@@ -15,7 +15,7 @@ private enum DictionaryRowMetrics {
     static let fullBulkBarWidth: CGFloat = 620
     static var tagPlusSize: CGFloat { rem(18) }
     /// The Tags count panel offset below the search row and from the trailing edge.
-    static var tagsPanelTopInset: CGFloat { 120 }
+    static var tagsPanelTopInset: CGFloat { rem(120) }
 }
 
 // MARK: - 3. DICTIONARY VIEW
@@ -134,7 +134,7 @@ struct DictionaryView: View {
                             },
                             onDismiss: { tagsPanelWordID = nil }
                         )
-                        .padding(.top, rem(DictionaryRowMetrics.tagsPanelTopInset))
+                        .padding(.top, DictionaryRowMetrics.tagsPanelTopInset)
                         .padding(.trailing, MuesliTheme.spacing24)
                     }
                 }

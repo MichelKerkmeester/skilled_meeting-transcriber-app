@@ -161,7 +161,7 @@ struct ActivityRowView: View {
                     title: row.title,
                     titleHighlights: row.searchTerms,
                     leadingText: row.icon == nil ? row.time : nil,
-                    accessories: ActivityListLogic.displayedAccessories(for: row),
+                    accessories: row.accessories,
                     isSelected: isSelected,
                     accessibilityHint: row.primary.label,
                     onSelect: onSelect,
