@@ -104,6 +104,43 @@ extension View {
         chrome: MuesliFieldStyle.Chrome = .boxed,
         restingText: AttributedString? = nil
     ) -> some View {
+        muesliFieldChrome(self, placeholder: placeholder, value: value, isFocused: isFocused,
+                          isInvalid: isInvalid, leadingSymbol: leadingSymbol, trailingAligned: trailingAligned,
+                          font: font, accessibilityLabel: accessibilityLabel, chrome: chrome, restingText: restingText)
+    }
+
+    /// The same field chrome around an AppKit-backed picker field, which draws its own native
+    /// text and keeps the shared focus ring and clear button.
+    func muesliPickerField(
+        _ placeholder: String?,
+        value: String,
+        isFocused: Bool,
+        isInvalid: Bool = false,
+        leadingSymbol: String? = nil,
+        trailingAligned: Bool = false,
+        font: Font = MuesliTheme.body(),
+        accessibilityLabel: String? = nil,
+        chrome: MuesliFieldStyle.Chrome = .boxed,
+        restingText: AttributedString? = nil
+    ) -> some View {
+        muesliFieldChrome(self, placeholder: placeholder, value: value, isFocused: isFocused,
+                          isInvalid: isInvalid, leadingSymbol: leadingSymbol, trailingAligned: trailingAligned,
+                          font: font, accessibilityLabel: accessibilityLabel, chrome: chrome, restingText: restingText)
+    }
+
+    private func muesliFieldChrome<Field: View>(
+        _ field: Field,
+        placeholder: String?,
+        value: String,
+        isFocused: Bool,
+        isInvalid: Bool,
+        leadingSymbol: String?,
+        trailingAligned: Bool,
+        font: Font,
+        accessibilityLabel: String?,
+        chrome: MuesliFieldStyle.Chrome,
+        restingText: AttributedString?
+    ) -> some View {
         HStack(spacing: chrome == .bare ? rem(10) : MuesliTheme.spacing4) {
             if let leadingSymbol {
                 MuesliStoredIcon(symbol: leadingSymbol, size: chrome == .bare ? MuesliTheme.glyphMedium : MuesliTheme.glyphSmall)
@@ -133,7 +170,7 @@ extension View {
                 }
                 // The system focus ring never draws: a boxed field strokes its own ring and a
                 // search field shows focus with its caret alone.
-                self
+                field
                     .focusEffectDisabled()
                     .foregroundStyle(isFocused ? MuesliFieldStyle.valueColor : Color.clear)
                     .accessibilityLabel(accessibilityLabel ?? placeholder ?? "")

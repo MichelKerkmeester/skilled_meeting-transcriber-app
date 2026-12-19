@@ -139,9 +139,9 @@ struct MuesliSearchField: View {
         HStack(spacing: rem(6)) {
             if let keys {
                 PickerFieldBridge(text: $text, isFocused: isFocused, keys: keys, zoom: MuesliTheme.zoom.factor)
-                    .muesliField(placeholder, value: text, isFocused: isFocused.wrappedValue,
-                                 leadingSymbol: "magnifyingglass", font: font,
-                                 accessibilityLabel: accessibilityLabel, chrome: chrome)
+                    .muesliPickerField(placeholder, value: text, isFocused: isFocused.wrappedValue,
+                                       leadingSymbol: "magnifyingglass", font: font,
+                                       accessibilityLabel: accessibilityLabel, chrome: chrome)
                     .accessibilityIdentifier(accessibilityIdentifier ?? "")
             } else {
                 TextField("", text: $text)
@@ -151,7 +151,7 @@ struct MuesliSearchField: View {
                     .accessibilityIdentifier(accessibilityIdentifier ?? "")
                     .muesliField(placeholder, value: text, isFocused: isFocused.wrappedValue,
                                  leadingSymbol: "magnifyingglass", font: font,
-                                 accessibilityLabel: accessibilityLabel, chrome: chrome)
+                                 accessibilityLabel: accessibilityLabel, chrome: .bare)
                     .background(MuesliCaretAtEndOnFocus(isFocused: isFocused.wrappedValue).accessibilityHidden(true))
                     .onSubmit { onSubmit?() }
                     .onExitCommand {
