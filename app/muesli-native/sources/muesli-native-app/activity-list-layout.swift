@@ -367,12 +367,12 @@ struct ActivityStatsLine: View {
     let onSelect: (InsightsSection) -> Void
 
     var body: some View {
-        HStack(spacing: rem(16)) {
+        HStack(spacing: MuesliTheme.spacing16) {
             ForEach(Array(stats.enumerated()), id: \.offset) { _, stat in
                 Button { onSelect(stat.section) } label: {
                     (Text(stat.value).foregroundStyle(MuesliTheme.textPrimary).fontWeight(.medium)
                         + Text(" \(stat.label)").foregroundStyle(MuesliTheme.textTertiary))
-                        .font(MuesliTheme.font(size: 12))
+                        .font(MuesliTheme.caption())
                         .monospacedDigit()
                         .lineLimit(1)
                         .contentShape(Rectangle())
