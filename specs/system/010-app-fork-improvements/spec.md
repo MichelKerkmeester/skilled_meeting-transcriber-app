@@ -290,6 +290,7 @@ This table is the audit trail across all phases. Each child's `plan.md` and `tas
 | 105 | 105-veil-port-connector-and-cloud/ | A local MCP server for themes on Veil's tool shape, with optional theme library sync off by default behind the operator decision | Planned: docs authored in the r086 lane on 2026-12-18, build not started |
 | 106 | 106-bluetooth-audio-widget/ | The Bluetooth audio widget: paired devices, connected and output state, click to switch, permission on Allow, plus the final integration pass over all port phases | Planned: docs authored in the r086 lane on 2026-12-18, build not started |
 | 113 | 113-loop-finish-all-open-and/ | The finish loop that lands every open lane, packets 110 and 111, the Veil port and two review and fix passes onto the integration branch, verified per item by its verify script | In progress |
+| 115 | 115-design-review-wave/ | The design review wave: eleven planned child phases for the 60 approved design boards, the bklit chart look and motion, the Mobbin onboarding patterns, the eight audit finding groups and one shared design-system search highlight | Planned: parent authored in the design lane on 2026-12-19, eleven child plans pending parallel runs, build not started |
 
 ### Phase Transition Rules
 
