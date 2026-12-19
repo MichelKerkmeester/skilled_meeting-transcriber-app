@@ -43,7 +43,7 @@ _memory:
 <!-- ANCHOR:metadata -->
 ## Status
 
-Done: closed on 2026-12-19 in the design lane, review round 1 fixed at code head 625a707a0b1c66fb22647cb0c88f521314655083, manual checks in the running app deferred to the operator. The fork build, both gate runs, the screenshot render, `scripts/done-check.sh` and the strict validator results are recorded below.
+Done: closed on 2026-12-19 in the design lane, review round 2 fixed at code head da279a28c677ae83534b88ccb14362096a18c20e, manual checks in the running app deferred to the operator. The fork build, both gate runs, the screenshot render, `scripts/done-check.sh` and the strict validator results are recorded below.
 
 <!-- /ANCHOR:metadata -->
 
@@ -87,6 +87,14 @@ Done: closed on 2026-12-19 in the design lane, review round 1 fixed at code head
 - `markdownSelectionExposesCopy` in `app/muesli-native/tests/muesli-tests/chat-markdown-answer-tests.swift:103` pins the answer Copy button and its whole-answer pasteboard write without a first-responder read, with the hover action strip still exposing Copy through focus and Actions.
 - The 27 affected screen and component renders were re-taken at the fix head `625a707a0b1c66fb22647cb0c88f521314655083` and remain pixel for pixel identical, with the screen and component index Head lines and the six 009 board ledger rows bound to the fix head.
 
+### Review round 2 fix
+
+- `MuesliTheme.inlineCode` at `app/muesli-native/sources/muesli-native-app/design-system/tokens/muesli-theme.swift:476`, read from `MuesliMetrics.inlineCode` at line 44, is the named 14 point system monospaced font role that follows the window zoom. `app/muesli-native/sources/muesli-native-app/meeting-chat-response-view.swift:62` assigns `MuesliTheme.inlineCode()` to inline code runs, and no raw `.system(size: 14, design: .monospaced)` literal remains.
+- `app/design-system/tokens/tokens.json:779` exports `inlineCode` with fontSize 14, fontWeight 400 and fontDesign monospaced. `app/muesli-native/tests/muesli-tests/design-token-export-tests.swift:189` reads the optional design from the theme manifest list, line 285 writes `fontDesign` for a non-default face and line 367 requires the monospaced inline code entry. `chat-markdown-answer-tests.swift:63` pins the named role and `app/muesli-native/tests/muesli-tests/muesli-metrics-tests.swift:103` pins the actual-size font and its 200 percent zoom size.
+- `app/design-system/DESIGN.md:62`, `app/design-system/styles/mapping.md:171`, `app/design-system/README.md:55` and `app/design-system/muesli-design-system.html:567` document the inline code role in the type scale and catalogue.
+- `app/feature-catalog/app-shell/phosphor-icons.md` repoints its `glyphSmall` and `glyphWeightLine` anchors to `muesli-theme.swift:128` and `:134` after the added role moved those lines, keeping the catalog checker at its one known agent-terminal violation.
+- The 27 affected screen and component renders were re-taken at the fix head `da279a28c677ae83534b88ccb14362096a18c20e` with the screen and component index Head lines and the six 009 board ledger rows bound to the fix head.
+
 <!-- /ANCHOR:what-built -->
 
 ---
@@ -116,7 +124,7 @@ Done: closed on 2026-12-19 in the design lane, review round 1 fixed at code head
 | REQ-018 | `chat-model-picker.swift:58`, `:75`, `:95`, `:131`, `chat-settings-and-model-selector-tests.swift:528` | Capability badges trailing aligned, focused chevron preserved, footer legend, empty filter and Escape return |
 | REQ-019 | `chat-settings-inspector.swift:54`, `:237`, `chat-popover-metrics.swift:246`, `:255`, `chat-model-catalog.swift:260`, `chat-settings-and-model-selector-tests.swift:459` | This chat live badge, Use for new chats audience, immediate apply and exact persisted default values tested |
 | REQ-020 | `muesli-side-panel.swift:34`, `meeting-chat-view.swift:287`, `chat-popover-metrics.swift:122`, `chat-settings-and-model-selector-tests.swift:439` | Light scrim, outside click, Escape, Tab containment and independent docked panes |
-| REQ-021 | `ai-response.swift:42`, `:45`, `meeting-chat-response-view.swift:61`, `chat-markdown-answer-tests.swift:32` | Links underlined with focus treatment, inline code monospaced |
+| REQ-021 | `ai-response.swift:42`, `:45`, `muesli-theme.swift:44`, `:476`, `meeting-chat-response-view.swift:62`, `tokens.json:779`, `chat-markdown-answer-tests.swift:32` | Links underlined with focus treatment, inline code drawn through the exported monospaced `inlineCode` role |
 | REQ-022 | `chat-skills-menu.swift:26`, `:27`, `:251`, `meeting-chat-view.swift:543`, `:919`, `chat-skills-menu-tests.swift:352` | Shorter tip, preview only for inputs, untruncated description and fixed Manage footer |
 | REQ-023 | `chat-skills-menu.swift:126`, `:146`, `muesli-action-panel.swift:66`, `:580`, `meeting-chat-view.swift:922`, `chat-skills-menu-tests.swift:279`, `:317` | Prefix-first ranking, shared highlight terms, whole rows and independent scroll |
 | REQ-024 | `chat-skills-manager-view.swift:118`, `:136`, `:318`, `chat-skills-menu.swift:66`, `:71`, `chat-skills-menu-tests.swift:370` | Simplified header, In menu label, visibility sentence and editing rule beside Duplicate |
@@ -156,12 +164,12 @@ Done: closed on 2026-12-19 in the design lane, review round 1 fixed at code head
 <!-- ANCHOR:verification -->
 ## Verification evidence
 
-- Build: `scratch/build.log` carries `head=625a707a0b1c66fb22647cb0c88f521314655083`, the fork ok line naming signature, `com.muesli.app`, no update feed, LocalVQE, fork settings, fork markers and Shortcuts metadata, and `build exit=0`.
-- Gate runs: `scratch/gate1.log` and `scratch/gate2.log` each carry `head=625a707a0b1c66fb22647cb0c88f521314655083`, `gate exit=0`, zero failures and equal counts of `Test run with 3267 tests in 300 suites passed`, at or above the 3240 test floor captured in `scratch/baseline.txt`. No `recorded an issue` line appears.
-- Renders: `scratch/render.log` carries `head=625a707a0b1c66fb22647cb0c88f521314655083`, `SCREENSHOT-RENDER wrote 27 pictures`, the render test passed, `render exit=0` and no recorded issue. `scratch/render-manifest.tsv` lists the 27 refreshed screen and component states, with the pictures pixel for pixel identical to the previous head. `check_set.py app/assets/screenshots` prints `pngs=271 linked=271 missing_links=0 unlinked=0`, `contact_sheet_images=271 contact_sheet_missing=0`, `blank=0` and `RESULT: PASS`.
+- Build: `scratch/build.log` carries `head=da279a28c677ae83534b88ccb14362096a18c20e`, the fork ok line naming signature, `com.muesli.app`, no update feed, LocalVQE, fork settings, fork markers and Shortcuts metadata, and `build exit=0`.
+- Gate runs: `scratch/gate1.log` and `scratch/gate2.log` each carry `head=da279a28c677ae83534b88ccb14362096a18c20e`, `gate exit=0`, zero failures and equal counts of `Test run with 3267 tests in 300 suites passed`, at or above the 3240 test floor captured in `scratch/baseline.txt`. No `recorded an issue` line appears.
+- Renders: `scratch/render.log` carries `head=da279a28c677ae83534b88ccb14362096a18c20e`, `SCREENSHOT-RENDER wrote 27 pictures`, the render test passed, `render exit=0` and no recorded issue. `scratch/render-manifest.tsv` lists the 27 refreshed screen and component states. `check_set.py app/assets/screenshots` prints `pngs=271 linked=271 missing_links=0 unlinked=0`, `contact_sheet_images=271 contact_sheet_missing=0`, `blank=0` and `RESULT: PASS`.
 - Checkers: catalog `entries=280 anchors=1114 violations=1` with the known agent-terminal sidebar row as the only baseline finding, playbook `scenarios=280 entries=280 violations=0`, convention `files=1181 skipped=12 violations=0`, README images `readme_images=15 missing=0 unlisted=0 moving=0 stale=0` and `RESULT: PASS`.
 - Board check: `scratch/board-check.md` has the six rows for Draft, Docked, Overlay, Slash, Manager and Terminal with the approved source, re-rendered picture, viewport and side-by-side Pass decision.
-- Board ledger: `../board-ledger.json` has six complete 009 rows for Draft, Docked, Overlay, Slash, Manager and Terminal with source and render SHA-256 hashes, exact viewports, bound code SHA `625a707a0b1c66fb22647cb0c88f521314655083`, Pass side-by-side decisions and fixes covering REQ-001 to REQ-036, preserving the four 011 rows.
+- Board ledger: `../board-ledger.json` has six complete 009 rows for Draft, Docked, Overlay, Slash, Manager and Terminal with source and render SHA-256 hashes, exact viewports, bound code SHA `da279a28c677ae83534b88ccb14362096a18c20e`, Pass side-by-side decisions and fixes covering REQ-001 to REQ-036, preserving the four 011 rows.
 - Done-check: `scratch/done-check.log` reports OK for all automated legs 1 to 10. The only FAIL lines are the ten unchecked operator Manual and VoiceOver rows in `scratch/manual.md`.
 - Validator: `scratch/validate.log` prints `RESULT: PASSED` for `validate.sh <packet> --strict --no-recursive`.
 
@@ -194,7 +202,7 @@ The manual and VoiceOver rows are listed unchecked in `scratch/manual.md`. They 
 ## Integrator requests
 
 - Merge the six 009 rows in `specs/system/010-app-fork-improvements/115-design-review-wave/board-ledger.json` with the other children's rows without dropping them.
-- Update the parent 115 phase map row for `009-chat-window` from Planned to Done at code head `625a707a0b1c66fb22647cb0c88f521314655083` once the wave lands.
+- Update the parent 115 phase map row for `009-chat-window` from Planned to Done at code head `da279a28c677ae83534b88ccb14362096a18c20e` once the wave lands.
 - Keep the design-system `MuesliListRow` title weight, `MuesliActionPanel` fixed header and footer slots, `MuesliSidePanel` badge and key cap slots, and the segmented control and stepped slider unset state when later children rebase on 009.
 - The shared 011 highlight uses its background tint in the chat slash list where the audit board drew an underline. Later children adopting the shared highlight should keep the background tint for consistency.
 
@@ -204,7 +212,7 @@ The manual and VoiceOver rows are listed unchecked in `scratch/manual.md`. They 
 <!-- ANCHOR:how-delivered -->
 ## How It Was Delivered
 
-The chat window, shared component updates, design-system records, product docs and tests landed on branch `bd-009` in three feature commits and two fix commits, each carrying the packet `Spec:` trailer. The renders, indexes, board ledger and packet records follow in the closing commits. The fork build uses the lane cache, the render and both gates use the recovery app cache under the shared slot, and the strict validator checks the closed packet.
+The chat window, shared component updates, design-system records, product docs and tests landed on branch `bd-009` in feature commits and review fix commits, each carrying the packet `Spec:` trailer. The renders, indexes, board ledger and packet records follow in the closing commits. The fork build uses the lane cache, the render and both gates use the recovery app cache under the shared slot, and the strict validator checks the closed packet.
 
 <!-- /ANCHOR:how-delivered -->
 ---
