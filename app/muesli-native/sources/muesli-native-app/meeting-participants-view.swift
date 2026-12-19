@@ -124,7 +124,7 @@ struct MeetingParticipantsView: View {
         Button {
             isPeoplePopoverPresented.toggle()
         } label: {
-            HStack(spacing: rem(6)) {
+            HStack(spacing: MuesliTheme.spacing6) {
                 MuesliIcon(.users, size: MuesliTheme.glyphMedium, weight: participants.isEmpty ? .line : .state)
 
                 if let firstParticipantName {
@@ -142,7 +142,7 @@ struct MeetingParticipantsView: View {
             }
             .font(MuesliTheme.caption())
             .foregroundStyle(MuesliTheme.textSecondary)
-            .padding(.horizontal, rem(8))
+            .padding(.horizontal, MuesliTheme.spacing8)
             .frame(height: MeetingHeaderLayout.contextControlHeight)
             .frame(maxWidth: rem(220))
             .background(MuesliTheme.backgroundRaised)
@@ -289,14 +289,14 @@ struct MeetingParticipantsView: View {
         MuesliMenuTrigger(itemID: "participants.add-person", title: "Add person",
                           sections: addPersonSections, keepsSectionTitles: true,
                           help: "Choose or create an Apple contact", variant: .list) {
-            HStack(spacing: rem(6)) {
+            HStack(spacing: MuesliTheme.spacing6) {
                 MuesliIcon(.userPlus, size: MuesliTheme.glyphSmall)
                 Text("Add person")
                 MuesliIcon(.caretDown, size: MuesliTheme.glyphSmall)
             }
             .font(MuesliTheme.caption())
             .foregroundStyle(MuesliTheme.textSecondary)
-            .padding(.horizontal, rem(8))
+            .padding(.horizontal, MuesliTheme.spacing8)
             .frame(height: MeetingHeaderLayout.contextControlHeight)
             .background(MuesliTheme.backgroundRaised)
             .clipShape(RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall))
@@ -339,7 +339,7 @@ struct MeetingParticipantsView: View {
             MuesliIcon(.userCircle, size: MuesliTheme.glyphLarge, weight: .state)
                 .foregroundStyle(MuesliTheme.textTertiary)
 
-            VStack(alignment: .leading, spacing: rem(1)) {
+            VStack(alignment: .leading, spacing: MeetingParticipantsMetrics.nameEmailSpacing) {
                 Text(displayName)
                     .font(MuesliTheme.callout())
                 if let email = participant.emailAddress, email != displayName {
@@ -479,4 +479,11 @@ struct MeetingParticipantsView: View {
             }
         }
     }
+}
+
+// MARK: - MEETING PARTICIPANTS METRICS
+/// Local spacing between a participant's name and email in the people list. The theme applies
+/// the window zoom when it reads a length.
+private enum MeetingParticipantsMetrics {
+    static var nameEmailSpacing: CGFloat { rem(1) }
 }

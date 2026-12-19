@@ -867,7 +867,7 @@ struct MeetingSpeakerChipLabel: View {
                 .foregroundStyle(MuesliTheme.textTertiary)
                 .accessibilityHidden(true)
             Text(title)
-                .font(MuesliTheme.font(size: 12, weight: .medium))
+                .font(MuesliTheme.captionMedium())
                 .foregroundStyle(isNamed ? MuesliTheme.textPrimary : MuesliTheme.textSecondary)
                 .lineLimit(1)
             if isVoiceName {
@@ -881,12 +881,12 @@ struct MeetingSpeakerChipLabel: View {
                     .accessibilityHidden(true)
             }
         }
-        .padding(.horizontal, rem(6))
+        .padding(.horizontal, MuesliTheme.spacing6)
         .frame(minHeight: rem(22))
         .background(isHovered ? MuesliTheme.surfaceSelected : MuesliTheme.surfacePrimary,
-                    in: RoundedRectangle(cornerRadius: rem(6)))
+                    in: RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall))
         .overlay(
-            RoundedRectangle(cornerRadius: rem(6))
+            RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall)
                 .strokeBorder(MuesliTheme.surfaceBorder, lineWidth: 1)
         )
         // The drawn chip is small; the target around it keeps the full 28 point height.
