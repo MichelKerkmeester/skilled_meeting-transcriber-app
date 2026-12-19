@@ -247,7 +247,7 @@ struct MuesliTagGroup: View {
     @ViewBuilder
     private var removableBody: some View {
         let visible = MuesliTagGroupLogic.visible(tags, limit: visibleLimit ?? tags.count)
-        HStack(alignment: .center, spacing: rem(4)) {
+        HStack(alignment: .center, spacing: MuesliTheme.spacing4) {
             ForEach(Array(visible.shown.enumerated()), id: \.element.id) { index, tag in
                 MuesliRemovableTag(tag: tag, isFocused: focusedTagID == tag.id)
                     .focusable()
@@ -319,18 +319,18 @@ struct MuesliRemovableTag: View {
     let isFocused: Bool
 
     var body: some View {
-        HStack(spacing: rem(3)) {
+        HStack(spacing: MuesliFormPartsMetrics.tagContentSpacing) {
             if let symbol = tag.symbol {
                 MuesliStoredIcon(symbol: symbol, size: MuesliTheme.glyphSmall)
                     .foregroundStyle(MuesliTheme.textTertiary)
                     .accessibilityHidden(true)
             }
             Text(tag.label)
-                .font(MuesliTheme.font(size: 11, weight: .medium))
+                .font(MuesliTheme.metadata())
                 .foregroundStyle(MuesliTheme.textSecondary)
                 .lineLimit(1)
         }
-        .padding(.horizontal, rem(6))
+        .padding(.horizontal, MuesliTheme.spacing6)
         .frame(minHeight: MuesliTheme.compactControlHeight)
         .background(MuesliTheme.surfacePrimary, in: RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall))
         .overlay {
@@ -350,18 +350,18 @@ struct MuesliInsertTag: View {
 
     var body: some View {
         Button(action: onInsert) {
-            HStack(spacing: rem(3)) {
+            HStack(spacing: MuesliFormPartsMetrics.tagContentSpacing) {
                 if let symbol = tag.symbol {
                     MuesliStoredIcon(symbol: symbol, size: MuesliTheme.glyphSmall)
                         .foregroundStyle(MuesliTheme.textTertiary)
                         .accessibilityHidden(true)
                 }
                 Text(tag.label)
-                    .font(MuesliTheme.font(size: 11, weight: .medium, design: .monospaced))
+                    .font(MuesliTheme.font(size: MuesliFormPartsMetrics.insertTagFontSize, weight: .medium, design: .monospaced))
                     .foregroundStyle(MuesliTheme.textPrimary)
                     .lineLimit(1)
             }
-            .padding(.horizontal, rem(6))
+            .padding(.horizontal, MuesliTheme.spacing6)
             .frame(minHeight: MuesliTheme.compactControlHeight)
             .background(isHovered ? MuesliTheme.backgroundHover : MuesliTheme.surfacePrimary,
                         in: RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall))
@@ -433,4 +433,13 @@ extension View {
     func muesliTextArea(isFocused: Bool = false, isInvalid: Bool = false) -> some View {
         modifier(MuesliTextAreaChrome(isFocused: isFocused, isInvalid: isInvalid))
     }
+}
+
+// MARK: - MUESLI FORM PARTS METRICS
+/// Local metrics for the guided editing form parts. The theme applies the window zoom when it
+/// reads a length.
+private enum MuesliFormPartsMetrics {
+    static let insertTagFontSize: CGFloat = 11
+
+    static var tagContentSpacing: CGFloat { rem(3) }
 }
