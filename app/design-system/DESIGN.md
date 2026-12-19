@@ -192,9 +192,9 @@ The floating surfaces add no new motion. The notch preview collapse keeps its 0.
 ### Components
 
 - Call notice: `MuesliCallNotice` with `MuesliCallNoticeLogic` in `design-system/organisms/muesli-call-notice.swift`.
-- Capture mode switch: `MeetingCaptureModeSwitch` in `design-system/molecules/muesli-capture-mode-switch.swift`.
-- Meeting now overlay: `MeetingNowOverlay` in `design-system/organisms/meeting-now-overlay.swift`, with `MeetingNowLogic` and `MeetingNowMetrics` in `meeting-now-overlay-logic.swift`.
-- Notch instruction: `NotchLiveInstructionView` in `design-system/organisms/notch-instruction.swift`, with `NotchInstructionLogic` in `notch-instruction-logic.swift`.
-- Quill answer panel: `QuillAssistantView` in `design-system/organisms/quill-answer-panel.swift`, with `QuillAssistantLayout`, `QuillAssistantContent` and `QuillAssistantFooter` in `quill-assistant-view.swift`.
-- Recording indicator style picker: `RecordingIndicatorStylePicker` in `design-system/organisms/muesli-recording-indicator-picker.swift`, with `RecordingIndicatorStyleLogic` in `recording-indicator-style-picker.swift`.
-- Vidshot pill: `FeedbackCapturePillView` in `design-system/molecules/vidshot-pill.swift`, with `FeedbackCapturePillLogic` in `feedback-capture-pill-logic.swift` and `FeedbackCapturePillState` in `feedback-capture-pill-state.swift`.
+- Capture mode switch: `MeetingCaptureModeSwitch` with `MeetingCaptureModeControl` in `design-system/molecules/muesli-capture-mode-switch.swift`.
+- Meeting now overlay: `MeetingNowOverlay` with `MeetingNowLogic` and `MeetingNowMetrics` in `design-system/organisms/meeting-now-overlay.swift`.
+- Notch instruction: `NotchLiveInstructionView` with `NotchInstructionLogic` in `design-system/organisms/notch-instruction.swift`.
+- Quill answer panel: `QuillAssistantView` with `QuillAssistantLayout`, `QuillAssistantContent` and `QuillAssistantFooter` in `design-system/organisms/quill-answer-panel.swift`.
+- Recording indicator style picker: `RecordingIndicatorStylePicker` with `RecordingIndicatorStyleLogic` and `RecordingIndicatorStyleMetrics` in `design-system/organisms/muesli-recording-indicator-picker.swift`.
+- Vidshot pill: `FeedbackCapturePillView` with `FeedbackCapturePillLogic` and `FeedbackCapturePillState` in `design-system/molecules/vidshot-pill.swift`.

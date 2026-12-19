@@ -198,7 +198,7 @@ The recording indicator style chooses between the classic floating pill, the min
 
 #### Current Reality
 
-Upstream feature. It starts at `RecordingIndicatorStyle` in `recording-indicator-style-picker.swift`.
+Upstream feature. It starts at `RecordingIndicatorStyle` in `design-system/organisms/muesli-recording-indicator-picker.swift`.
 
 #### Source Files
 
@@ -744,7 +744,7 @@ Each meeting records as a Live meeting, the call audio plus your mic with the sp
 
 #### Current Reality
 
-Fork feature. It starts at `MeetingCaptureModeSwitch` in `meeting-capture-mode-control.swift`.
+Fork feature. It starts at `MeetingCaptureModeSwitch` in `design-system/molecules/muesli-capture-mode-switch.swift`.
 
 #### Source Files
 
@@ -1402,7 +1402,7 @@ The Meeting now overlay covers the whole Skilled Transcriber window when a calen
 
 #### Current Reality
 
-Added by the fork feature `meeting-now-overlay`. It starts at `MeetingNowLogic` in `meeting-now-overlay-logic.swift` and `MeetingNowOverlay` in `meeting-now-overlay-view.swift`.
+Added by the fork feature `meeting-now-overlay`. It starts at `MeetingNowLogic` and `MeetingNowOverlay` in `design-system/organisms/meeting-now-overlay.swift`.
 
 #### Source Files
 
@@ -3162,7 +3162,7 @@ The Quill assistant window shows the answer below the notch with the spoken ques
 
 #### Current Reality
 
-Upstream feature. It starts at `QuillAssistantView` in `quill-assistant-view.swift`.
+Upstream feature. It starts at `QuillAssistantView` in `design-system/organisms/quill-answer-panel.swift`.
 
 #### Source Files
 

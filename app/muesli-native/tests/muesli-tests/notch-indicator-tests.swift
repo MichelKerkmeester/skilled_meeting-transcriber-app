@@ -405,7 +405,7 @@ struct NotchIndicatorTests {
         let short = QuillAssistantLayout.contentHeight(answer: "The capital of Azerbaijan is Baku.", question: nil, width: 420)
         let long = QuillAssistantLayout.contentHeight(answer: String(repeating: "A longer explanation with multiple paragraphs.\n\n", count: 40), question: nil, width: 420)
         if let path = ProcessInfo.processInfo.environment["MUESLI_QUILL_SNAPSHOT"] {
-            let height = QuillAssistantLayout.height(contentHeight: short, ceiling: 420)
+            let height = QuillAssistantLayout.height(contentHeight: short, maximumHeight: 420)
             let view = NSHostingView(rootView: QuillAssistantView(
                 answer: "The capital of Azerbaijan is Baku.", question: nil,
                 contentHeight: height - QuillAssistantLayout.chromeHeight, onFollowUp: {}, onDismiss: {}))
@@ -417,9 +417,9 @@ struct NotchIndicatorTests {
             }
         }
         #expect(short > 0)
-        #expect(QuillAssistantLayout.height(contentHeight: short, ceiling: 420) < 150)
+        #expect(QuillAssistantLayout.height(contentHeight: short, maximumHeight: 420) < 150)
         #expect(long > 420)
-        #expect(QuillAssistantLayout.height(contentHeight: long, ceiling: 420) == 420)
+        #expect(QuillAssistantLayout.height(contentHeight: long, maximumHeight: 420) == 420)
     }
 
     @Test("Insertion-stop notice persists during recording and resets before the next session", arguments: [false, true], [false, true])

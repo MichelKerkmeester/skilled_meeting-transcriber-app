@@ -16,7 +16,7 @@ The Settings picker that chooses the floating recording indicator style. Tier 2,
 - Use `MuesliSegmentedControl` for a compact inline choice.
 - Do not lay the styles in an adaptive grid with a spare slot.
 
-Swift: `RecordingIndicatorStylePicker(selection:accent:onSelect:)` in `design-system/organisms/muesli-recording-indicator-picker.swift`. Model: `RecordingIndicatorStyleLogic` in `recording-indicator-style-picker.swift`.
+Swift: `RecordingIndicatorStylePicker(selection:accent:onSelect:)` in `design-system/organisms/muesli-recording-indicator-picker.swift`. Model: `RecordingIndicatorStyleLogic` in `design-system/organisms/muesli-recording-indicator-picker.swift`.
 
 ---
 

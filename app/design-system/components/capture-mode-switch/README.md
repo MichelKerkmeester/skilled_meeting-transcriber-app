@@ -16,7 +16,7 @@ The one control that picks how a meeting listens, Live meeting or In person. Tie
 - Use the `named` style in the Meeting now overlay so the source decision is never left to an icon alone.
 - Do not build an icon-only mode selector for the overlay.
 
-Swift: `MeetingCaptureModeSwitch(mode:size:style:modes:notice:onSelect:)` in `design-system/molecules/muesli-capture-mode-switch.swift`. Models: `MeetingCaptureModeControl` in `meeting-capture-mode-control.swift`.
+Swift: `MeetingCaptureModeSwitch(mode:size:style:modes:notice:onSelect:)` in `design-system/molecules/muesli-capture-mode-switch.swift`. Models: `MeetingCaptureModeControl` in `design-system/molecules/muesli-capture-mode-switch.swift`.
 
 ---
 

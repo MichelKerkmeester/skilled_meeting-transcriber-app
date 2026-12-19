@@ -51,9 +51,9 @@ struct RecordingIndicatorStyleTests {
         let expected = ["Can you open Twitter on Google Chrome?", "Cancel"] + results.map(\.message)
         let recognizedText = recognized.joined(separator: " ")
             .lowercased().split { !$0.isLetter && !$0.isNumber }.joined(separator: " ")
-        // Vision reads a y as v and a g as a on this small Inter face. Allow only those two
-        // confusions, at most two per expected phrase, so every other glyph stays verified.
-        func containsBounded(_ haystack: String, _ needle: String, allowance: Int = 2) -> Bool {
+        // ceiling: Vision reads y as v and g as a on this small Inter face for the question phrase, at most two confusions there; revisit above render scale 3x or on a face change
+        // Only the question phrase carries the allowance, so every other phrase matches exactly.
+        func containsBounded(_ haystack: String, _ needle: String, allowance: Int = 0) -> Bool {
             let hay = Array(haystack)
             let target = Array(needle)
             guard !target.isEmpty, target.count <= hay.count else { return false }
@@ -73,9 +73,12 @@ struct RecordingIndicatorStyleTests {
             }
             return false
         }
+        let question = "Can you open Twitter on Google Chrome?"
         for text in expected {
             let needle = text.lowercased().split { !$0.isLetter && !$0.isNumber }.joined(separator: " ")
-            #expect(containsBounded(recognizedText, needle), "Missing or clipped content: \(text); rendered: \(recognized)")
+            let allowance = text == question ? 2 : 0
+            #expect(containsBounded(recognizedText, needle, allowance: allowance),
+                    "Missing or clipped content: \(text); rendered: \(recognized)")
         }
         let png = try #require(bitmap.representation(using: .png, properties: [:]))
         try png.write(to: FileManager.default.temporaryDirectory.appendingPathComponent("muesli-compact-tool-responses-\(count).png"))

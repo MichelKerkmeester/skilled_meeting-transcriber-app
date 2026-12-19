@@ -16,7 +16,7 @@ The full-window Meeting now surface shown when a calendar meeting is due. Tier 2
 - Use `MuesliCallNotice` for floating call notices and `MuesliMenuTrigger` alone for a menu trigger.
 - Do not add a recording action to a modal overlay without a visible capture choice above it.
 
-Swift: `MeetingNowOverlay(candidate:defaultAction:captureMode:captureModeNotice:showsCaptureModeSwitch:onAction:onSelectCaptureMode:onDismiss:onSnooze:)` in `design-system/organisms/meeting-now-overlay.swift`. Models: `MeetingNowLogic` and `MeetingNowMetrics` in `meeting-now-overlay-logic.swift`.
+Swift: `MeetingNowOverlay(candidate:defaultAction:captureMode:captureModeNotice:showsCaptureModeSwitch:onAction:onSelectCaptureMode:onDismiss:onSnooze:)` in `design-system/organisms/meeting-now-overlay.swift`. Models: `MeetingNowLogic` and `MeetingNowMetrics` in `design-system/organisms/meeting-now-overlay.swift`.
 
 ---
 

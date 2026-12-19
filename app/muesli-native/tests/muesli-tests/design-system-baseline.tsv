@@ -144,7 +144,6 @@ padding	dictation-formatting-settings-view.swift	6
 padding	dictations-view.swift	7
 padding	dictionary-browser-views.swift	4
 padding	dictionary-view.swift	14
-padding	feedback-capture-pill-view.swift	1
 padding	feedback-capture-view.swift	2
 padding	global-search-panel.swift	9
 padding	granola-import-view.swift	4
@@ -207,7 +206,6 @@ plain	dictionary-browser-views.swift	3
 plain	dictionary-view.swift	1
 plain	failed-dictations-view.swift	1
 plain	feature-tour-view.swift	2
-plain	feedback-capture-pill-view.swift	1
 plain	feedback-capture-view.swift	1
 plain	granola-import-view.swift	2
 plain	iphone-bridge-card.swift	2
@@ -224,7 +222,6 @@ plain	meeting-templates-view.swift	1
 plain	meetings-view.swift	1
 plain	onboarding-view.swift	6
 plain	people-table.swift	3
-plain	quill-assistant-view.swift	1
 plain	search-results-view.swift	2
 plain	settings-window.swift	1
 plain	shortcuts-view.swift	2
@@ -291,7 +288,6 @@ spacing	dictations-view.swift	2
 spacing	dictionary-browser-views.swift	1
 spacing	dictionary-view.swift	11
 spacing	feature-tour-view.swift	2
-spacing	feedback-capture-pill-view.swift	1
 spacing	feedback-capture-view.swift	8
 spacing	global-search-panel.swift	2
 spacing	granola-import-view.swift	3
@@ -323,7 +319,6 @@ spacing	paste-shortcut-control.swift	1
 spacing	people-table.swift	5
 spacing	people-view.swift	1
 spacing	person-voice-detail-view.swift	2
-spacing	quill-assistant-view.swift	3
 spacing	recording-pause-button.swift	1
 spacing	search-results-view.swift	4
 spacing	settings-view.swift	50
@@ -331,3 +326,5 @@ spacing	shortcuts-view.swift	8
 spacing	speaker-backfill-review-view.swift	1
 spacing	target-application-icon-view.swift	1
 spacing	transcript-cleanup-prompts-manager-view.swift	6
+plain	design-system/organisms/quill-answer-panel.swift	1
+plain	design-system/organisms/muesli-recording-indicator-picker.swift	1

@@ -36,13 +36,13 @@ A live switch calls `setActiveMeetingCaptureMode`. `MeetingCaptureModeSwitchStat
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/meeting-capture-mode-control.swift` | Handler | line 147: MeetingCaptureModeSwitchState keeps a switch in flight and a refusal. line 162: MeetingCaptureModeControl.sourceExplanation names what the selected mode records |
-| `muesli-native/sources/muesli-native-app/design-system/molecules/muesli-capture-mode-switch.swift` | Component | line 23: MeetingCaptureModeSwitch draws the icon and named styles with visible Live meeting and In person segments |
+| `muesli-native/sources/muesli-native-app/meeting-capture-mode-control.swift` | Handler | line 16: MeetingCaptureModeSwitchState keeps a switch in flight and a refusal |
+| `muesli-native/sources/muesli-native-app/design-system/molecules/muesli-capture-mode-switch.swift` | Component | line 150: MeetingCaptureModeSwitch draws the icon and named styles with visible Live meeting and In person segments |
 | `muesli-native/sources/muesli-native-app/meetings-today-overview.swift` | Handler | line 621: timeLine puts the control at the end of a card's time line |
 | `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 9897: setCaptureMode keeps an event's choice; line 9646: setActiveMeetingCaptureMode switches the live meeting |
 | `muesli-native/sources/muesli-native-app/meeting-detail-view.swift` | Handler | line 2389: liveCaptureMode feeds the header control and the recording tag |
 | `muesli-native/sources/muesli-native-app/floating-meeting-transcript-panel.swift` | Handler | line 55: action returns the panel's hit zones for the two segments of the capture mode control |
-| `muesli-native/sources/muesli-native-app/meeting-notification-controller.swift` | Handler | line 76: captureModeMenuEntries builds the Record as section |
+| `muesli-native/sources/muesli-native-app/meeting-notification-controller.swift` | Handler | line 75: captureModeMenuEntries builds the Record as section |
 | `muesli-native/sources/muesli-native-app/meeting-session.swift` | Shared | line 562: setCaptureMode switches the tap and writes the boundary |
 | `muesli-native/sources/muesli-core/meeting-capture-mode.swift` | Shared | line 12: MeetingCaptureMode, its default and its ledger |
 

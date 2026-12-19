@@ -1922,7 +1922,7 @@ The native implementation owns behavior and token values. Browser specimens illu
 | Keyboard list rows, action bar, action panel and key caps | `muesli-list-components.swift`, `muesli-list-keyboard.swift`, `meetings-view.swift`, `meeting-detail-chrome.swift`, `activity-list-layout.swift` |
 | Notes and transcript reading columns | `meeting-notes-view.swift`, `meeting-detail-view.swift` |
 | Accent swatches, account and maintenance actions | `muesli-settings-options.swift`, `settings-view.swift` |
-| Centered indicator choice captions | `recording-indicator-style-picker.swift` |
+| Centered indicator choice captions | `design-system/organisms/muesli-recording-indicator-picker.swift` |
 | Single-line notch, aligned expansion, and compact computer-use tool responses | `notch-indicator-controller.swift` |
 | Image-only notification close button | `notification-dismiss-button.swift` |
 | Provider marks, sharing, and sync invitation | `models-view.swift`, `about-view.swift`, `iphone-bridge-card.swift` |

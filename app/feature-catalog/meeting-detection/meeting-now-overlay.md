@@ -39,8 +39,8 @@ The card follows the approved Meeting board: a 472 point raised card with a 28 p
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/meeting-now-overlay-logic.swift` | Shared | line 10: MeetingNowLeadTime defines the lead choices; line 46: MeetingNowCandidate holds the due event and its lines; line 89: MeetingNowLogic selects the candidate and next boundary; line 162: peopleLine caps names and hides emails |
-| `muesli-native/sources/muesli-native-app/design-system/organisms/meeting-now-overlay.swift` | Handler | line 13: MeetingNowOverlay draws the opaque full-window field, the approved card, status line, platform, attendee stack, named Capture block and action group |
+| `muesli-native/sources/muesli-native-app/design-system/organisms/meeting-now-overlay.swift` | Shared | line 16: MeetingNowLeadTime defines the lead choices; line 53: MeetingNowCandidate holds the due event and its lines; line 96: MeetingNowLogic selects the candidate and next boundary; line 169: peopleLine caps names and hides emails |
+| `muesli-native/sources/muesli-native-app/design-system/organisms/meeting-now-overlay.swift` | Handler | line 665: MeetingNowOverlay draws the opaque full-window field, the approved card, status line, platform, attendee stack, named Capture block and action group |
 | `muesli-native/sources/muesli-native-app/dashboard-root-view.swift` | Handler | line 453: MeetingNowOverlay mounts above the dashboard, hides the background from VoiceOver and suspends key monitors |
 | `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 4857: checkMeetingNowOverlay evaluates the policy and schedules one timer; presentMeetingNowOverlay, dismissMeetingNowOverlay, snoozeMeetingNowOverlay and meetingNowOverlayDidAct own the lifecycle and panel suppression |
 | `muesli-native/sources/muesli-native-app/recent-history-window-controller.swift` | Handler | line 123: NSApplication unhides and line 122: window deminiaturizes before the dashboard is ordered front |

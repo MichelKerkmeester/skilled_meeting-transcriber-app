@@ -44,7 +44,7 @@ When a paste does not finish, `finishQuilTask` puts the message above the genera
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/design-system/organisms/quill-answer-panel.swift` | Handler | line 10: QuillAssistantView draws the answer, the question and the footer buttons |
+| `muesli-native/sources/muesli-native-app/design-system/organisms/quill-answer-panel.swift` | Handler | line 14: QuillAssistantView draws the answer, the question and the footer buttons |
 | `muesli-native/sources/muesli-native-app/notch-indicator-controller.swift` | Handler | `showQuillAnswer` opens the panel and hosts the view beneath the notch |
 | `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | `completeQuillAssistant` supplies the answer, the question and the dismiss action |
 | `muesli-native/sources/muesli-native-app/quill-assistant.swift` | Shared | Holds the conversation turns and the reply action |

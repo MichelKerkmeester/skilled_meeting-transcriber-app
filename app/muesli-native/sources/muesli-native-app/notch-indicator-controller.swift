@@ -670,7 +670,7 @@ final class NotchIndicatorController {
             let width = min(geometry.frame().width, screenBounds.width)
             let naturalHeight = QuillAssistantLayout.contentHeight(answer: quillAnswer, question: quillQuestion, width: width)
             let height = QuillAssistantLayout.height(contentHeight: naturalHeight,
-                ceiling: min(420, screenBounds.height))
+                maximumHeight: min(420, screenBounds.height))
             let frame = CGRect(x: geometry.expandedOriginX(width: width, in: screenBounds),
                 y: max(screenBounds.minY, geometry.cutout.minY - height), width: width, height: height)
             let view = QuillAssistantView(answer: quillAnswer, question: quillQuestion,
@@ -715,7 +715,7 @@ final class NotchIndicatorController {
         if instructionPanel?.isKeyWindow == true { instructionPanel?.resignKey() }
         let frame = geometry.instructionFrame(in: screenBounds, requiresReview: requiresReview, resultCount: toolResults.count)
         let view = NotchLiveInstructionView(instruction: instruction ?? "",
-            status: requiresReview ? "Review needed" : instructionStatus,
+            status: requiresReview ? NotchInstructionLogic.reviewLead : instructionStatus,
             appName: appName, appIcon: appIcon, accent: Color(nsColor: accent),
             requiresReview: requiresReview, outcome: outcome, toolResults: toolResults,
             onReview: { [weak self] in self?.onReview?(); self?.hide() },

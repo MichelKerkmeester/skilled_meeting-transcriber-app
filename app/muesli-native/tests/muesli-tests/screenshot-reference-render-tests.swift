@@ -2086,7 +2086,7 @@ enum NoticeCatalog {
     private static func undoPreview() -> MeetingNotificationCardPreview {
         let stopAt = Date(timeIntervalSince1970: 1_800_000_000)
         let notice = MeetingPostStopUndoNotice(stopAt: stopAt, shownAt: stopAt)
-        let model = MuesliCallNoticeLogic.undoModel(remainingSeconds: notice.remainingSeconds(at: stopAt), undoWindow: notice.undoWindow)
+        let model = MuesliCallNoticeLogic.undoModel(remainingSeconds: notice.remainingSeconds(at: stopAt))
         return MeetingNotificationCardPreview(
             title: notice.title,
             subtitle: notice.subtitle,
@@ -3339,7 +3339,7 @@ enum ComponentCatalog {
                     row("countdown 10 s") { MuesliCallNotice(model: MuesliCallNoticeLogic.countdownModel(remainingSeconds: 10, totalSeconds: 10, showsClose: false)) }
                     row("countdown final") { MuesliCallNotice(model: MuesliCallNoticeLogic.countdownModel(remainingSeconds: 1, totalSeconds: 10, showsClose: false)) }
                     row("advisory") { MuesliCallNotice(model: MuesliCallNoticeLogic.advisoryModel()) }
-                    row("undo") { MuesliCallNotice(model: MuesliCallNoticeLogic.undoModel(remainingSeconds: 14, undoWindow: 15)) }
+                    row("undo") { MuesliCallNotice(model: MuesliCallNoticeLogic.undoModel(remainingSeconds: 14)) }
                 })
             },
             gallery("capture-mode-switch", "Capture mode switch: the compact icon style at regular and mini size, the named style with Live meeting and In person, and the no-link variant with In person alone", width: 640) { _ in

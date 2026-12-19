@@ -905,6 +905,26 @@ struct MeetingNotificationControllerTests {
         #expect(controller.callNoticeModel?.primaryActionLabel == "Stop recording")
     }
 
+    @Test("a countdown or Undo notice without its model is rejected rather than drawn as advisory")
+    @MainActor
+    func kindWithoutModelIsRejected() {
+        let controller = MeetingNotificationController()
+        defer { controller.close() }
+        for kind in [MuesliCallNoticeKind.countdown, .undo] {
+            let shown = controller.show(
+                title: "Meeting stopped",
+                subtitle: "Undo resumes this meeting.",
+                actionLabel: MuesliCallNoticeLogic.undoActionLabel,
+                onStartRecording: {},
+                noticeKind: kind
+            )
+            #expect(!shown)
+            #expect(controller.callNoticeModel == nil)
+            #expect(controller.callNoticeKind == nil)
+            #expect(!controller.isVisible)
+        }
+    }
+
     @Test("the two-action notice stays within the single-action width and stacks its buttons")
     @MainActor
     func twoActionNoticeStaysWithinSingleActionWidth() {

@@ -45,7 +45,6 @@ final class MeetingNotificationController {
     private(set) var callNoticeKind: MuesliCallNoticeKind?
     private var undoTicker: Timer?
     private var undoDeadline: Date?
-    private var undoWindow: TimeInterval = 15
     private weak var focusWindow: NSWindow?
     private var previousResponder: NSResponder?
     private var restoresFocusOnClose = false
@@ -173,6 +172,12 @@ final class MeetingNotificationController {
         noticeKind: MuesliCallNoticeKind? = nil,
         callNoticeModel: MuesliCallNoticeModel? = nil
     ) -> Bool {
+        // A countdown or Undo notice draws from a model its dedicated presenter built; without
+        // one the advisory fallback would show Stop recording on a notice of a different kind.
+        if callNoticeModel == nil, noticeKind == .countdown || noticeKind == .undo {
+            Self.logger.error("notification_model_missing kind=\(String(describing: noticeKind), privacy: .public) title=\(title, privacy: .public)")
+            return false
+        }
         // Nil out onClose before close() so the old panel's teardown
         // doesn't fire its callback (e.g. resetting isShowingCalendarNotification).
         self.onClose = nil
@@ -238,6 +243,8 @@ final class MeetingNotificationController {
         let hostedNoticeKind = callNoticeModel?.kind ?? noticeKind
         let resolvedNotice: MuesliCallNoticeModel?
         if let hostedNoticeKind {
+            // The guard above rules out a countdown or Undo kind without its model, so only the
+            // advisory notice builds its model from the caller's title and message here.
             resolvedNotice = callNoticeModel ?? MuesliCallNoticeLogic.advisoryModel(
                 title: title,
                 message: subtitle,
@@ -386,7 +393,7 @@ final class MeetingNotificationController {
         let notice = MeetingPostStopUndoNotice(stopAt: Date(), shownAt: Date(), undoWindow: dismissAfter)
         let keyWindow = NSApp?.keyWindow
         let responder = keyWindow?.firstResponder
-        let model = MuesliCallNoticeLogic.undoModel(remainingSeconds: Int(ceil(dismissAfter)), undoWindow: dismissAfter)
+        let model = MuesliCallNoticeLogic.undoModel(remainingSeconds: Int(ceil(dismissAfter)))
         let shown = show(
             promptID: promptID,
             title: notice.title,
@@ -403,14 +410,13 @@ final class MeetingNotificationController {
             focusWindow = keyWindow
             previousResponder = responder
             undoDeadline = Date().addingTimeInterval(dismissAfter)
-            undoWindow = dismissAfter
-            startUndoTicker(undoWindow: dismissAfter)
+            startUndoTicker()
         }
         return shown
     }
 
     /// The Undo notice shows the actual time left near Undo, ticking once per second.
-    private func startUndoTicker(undoWindow: TimeInterval) {
+    private func startUndoTicker() {
         undoTicker?.invalidate()
         undoTicker = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
             DispatchQueue.main.async { self?.refreshUndoRemaining() }
@@ -420,7 +426,7 @@ final class MeetingNotificationController {
     private func refreshUndoRemaining() {
         guard let deadline = undoDeadline, let hosting = callNoticeHosting else { return }
         let remaining = max(0, Int(ceil(deadline.timeIntervalSinceNow)))
-        let model = MuesliCallNoticeLogic.undoModel(remainingSeconds: remaining, undoWindow: undoWindow)
+        let model = MuesliCallNoticeLogic.undoModel(remainingSeconds: remaining)
         callNoticeModel = model
         hosting.rootView = makeCallNoticeView(model: model)
     }
@@ -526,7 +532,6 @@ final class MeetingNotificationController {
         callNoticeModel = nil
         callNoticeKind = nil
         undoDeadline = nil
-        undoWindow = 15
         if restoresFocusOnClose {
             restoresFocusOnClose = false
             switch MuesliCallNoticeLogic.focusReturnTarget(hasWindow: focusWindow != nil, hasResponder: previousResponder != nil) {

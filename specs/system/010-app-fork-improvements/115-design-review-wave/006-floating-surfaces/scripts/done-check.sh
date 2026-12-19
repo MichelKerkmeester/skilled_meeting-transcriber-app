@@ -113,7 +113,7 @@ done
 for term in 'Call ended. Stopping in' 'Recording continues until the countdown ends.' 'Recording continues. Stop if the meeting ended.' 'Stop transcribing' 'Your attention is needed.' 'Cancel Vidshot'; do
   grep -Rqs "$term" "$SRC" && leg_tests=0
 done
-grep -q 'LazyVGrid' "$SRC/recording-indicator-style-picker.swift" && leg_tests=0
+grep -q 'LazyVGrid' "$SRC/design-system/organisms/muesli-recording-indicator-picker.swift" && leg_tests=0
 for term in 'Recording stops in' 'The call ended. Keep recording to continue.' 'Recording continues even if this notice closes.' 'Stop recording' 'Review needed' 'Preview state' 'Records call audio and your microphone.' 'Records your microphone only.' 'No meeting link' 'Microphone only.' 'A quiet bar until you start recording.' 'Vidshot saved without transcript' 'Open Vidshot' 'No microphone signal'; do
   grep -Rqs "$term" "$SRC" || leg_tests=0
 done
@@ -491,12 +491,12 @@ if 'static let actionsShortcut = MuesliShortcut("k", .command)' not in read('mee
     sys.exit(1)
 groups = {
     'call notices': (['meeting-notification-controller.swift', 'muesli-controller.swift', 'design-system/organisms/muesli-call-notice.swift'], ['Keep recording', 'Stop now', 'Stop recording']),
-    'meeting now': (['meeting-now-overlay-view.swift', 'meeting-now-overlay-logic.swift', 'meeting-join-default-action.swift'], ['Join & transcribe', 'Snooze 1 min', 'Dismiss', 'Transcribe only', 'No meeting link']),
-    'notch instruction': (['notch-indicator-controller.swift', 'notch-instruction-logic.swift', 'notch-instruction-preview.swift'], ['Review needed', 'Review in app', 'Dismiss', 'Preview state', 'Done', 'MuesliActionPanel']),
-    'capture switch': (['meeting-capture-mode-control.swift'], ['Live meeting', 'In person']),
-    'recording indicator picker': (['recording-indicator-style-picker.swift'], ['Style', 'At rest', 'Recording', 'Classic', 'Minimal', 'Notch']),
-    'quill answer panel': (['quill-assistant-view.swift'], ['Copy', 'Copied', 'New conversation', 'Follow up']),
-    'vidshot pill': (['feedback-capture-pill-view.swift', 'feedback-capture-pill-state.swift', 'feedback-capture-pill-logic.swift'], ['Open Vidshot', 'Discard', 'Copy']),
+    'meeting now': (['design-system/organisms/meeting-now-overlay.swift', 'meeting-join-default-action.swift'], ['Join & transcribe', 'Snooze 1 min', 'Dismiss', 'Transcribe only', 'No meeting link']),
+    'notch instruction': (['notch-indicator-controller.swift', 'design-system/organisms/notch-instruction.swift', 'notch-instruction-preview.swift'], ['Review needed', 'Review in app', 'Dismiss', 'Preview state', 'Done', 'MuesliActionPanel']),
+    'capture switch': (['design-system/molecules/muesli-capture-mode-switch.swift', 'meeting-capture-mode-control.swift'], ['Live meeting', 'In person']),
+    'recording indicator picker': (['design-system/organisms/muesli-recording-indicator-picker.swift'], ['Style', 'At rest', 'Recording', 'Classic', 'Minimal', 'Notch']),
+    'quill answer panel': (['design-system/organisms/quill-answer-panel.swift'], ['Copy', 'Copied', 'New conversation', 'Follow up']),
+    'vidshot pill': (['design-system/molecules/vidshot-pill.swift'], ['Open Vidshot', 'Discard', 'Copy']),
 }
 all_text = {}
 for label, (names, terms) in groups.items():
@@ -510,7 +510,7 @@ for label, (names, terms) in groups.items():
     for term in terms:
         if term not in joined:
             sys.exit(1)
-buttons = ['meeting-notification-controller.swift', 'design-system/organisms/muesli-call-notice.swift', 'meeting-now-overlay-view.swift', 'meeting-capture-mode-control.swift', 'notch-indicator-controller.swift', 'notch-instruction-preview.swift', 'recording-indicator-style-picker.swift', 'quill-assistant-view.swift', 'feedback-capture-pill-view.swift']
+buttons = ['meeting-notification-controller.swift', 'design-system/organisms/muesli-call-notice.swift', 'design-system/organisms/meeting-now-overlay.swift', 'design-system/molecules/muesli-capture-mode-switch.swift', 'notch-indicator-controller.swift', 'notch-instruction-preview.swift', 'design-system/organisms/muesli-recording-indicator-picker.swift', 'design-system/organisms/quill-answer-panel.swift', 'design-system/molecules/vidshot-pill.swift']
 button = re.compile(r'\b(?:Button|actionButton|barButton|NSButton)\s*[\({]|MuesliActionBar\(|MuesliButtonStyle|MuesliMenuTrigger\(')
 for name in buttons:
     text = all_text.get(name)

@@ -35,7 +35,7 @@ The user meets it in Settings as the "Recording indicator style" row, and each s
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/recording-indicator-style-picker.swift` | Handler | line 21: RecordingIndicatorStyle names the three styles, their labels and their descriptions |
+| `muesli-native/sources/muesli-native-app/design-system/organisms/muesli-recording-indicator-picker.swift` | Component | line 52: RecordingIndicatorStyle names the three styles, their labels and their descriptions |
 | `muesli-native/sources/muesli-native-app/muesli-settings-definitions.swift` | Handler | The `indicator_style` and `indicator_position` definitions save the choice and refresh visibility |
 
 ### Validation And Tests

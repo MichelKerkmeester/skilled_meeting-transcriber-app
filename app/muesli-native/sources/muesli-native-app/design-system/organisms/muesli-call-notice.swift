@@ -138,7 +138,7 @@ enum MuesliCallNoticeLogic {
         )
     }
 
-    static func undoModel(remainingSeconds: Int, undoWindow: TimeInterval) -> MuesliCallNoticeModel {
+    static func undoModel(remainingSeconds: Int) -> MuesliCallNoticeModel {
         MuesliCallNoticeModel(
             kind: .undo,
             title: undoTitle,
