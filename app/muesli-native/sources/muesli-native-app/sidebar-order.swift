@@ -190,8 +190,8 @@ struct SidebarDragSourceModifier: ViewModifier {
                 Text(label)
                     .font(MuesliTheme.body())
                     .foregroundStyle(MuesliTheme.textPrimary)
-                    .padding(rem(8))
-                    .background(MuesliTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: rem(8)))
+                    .padding(MuesliTheme.spacing8)
+                    .background(MuesliTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium))
             }
         } else {
             content
