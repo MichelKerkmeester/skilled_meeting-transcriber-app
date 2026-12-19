@@ -6,7 +6,7 @@ The faces of a meeting's people on its row: up to three overlapping initials ava
 
 **Variants and sizes.** One size, 24 points, through `MuesliBrowserMetrics.avatar`. The limit is three faces (`MuesliBrowserMetrics.avatarLimit`). The overflow shows only when a meeting has more than three people, from `MuesliAvatarStack.overflow(_:)`.
 
-**States.** An avatar's ring turns `borderStrong` under the pointer and while its card is open. The count has no hover state of its own and shows the hidden names as a tooltip. The stack never takes a selected or disabled state.
+**States.** An avatar's ring turns `borderStrong` under the pointer and takes the 2 point `accentText` focus ring (`MuesliTheme.focusRingWidth`) while its card is open. The count has no hover state of its own and shows the hidden names as a tooltip. The stack never takes a selected or disabled state.
 
 **Keyboard and accessibility.** No widget pattern of its own: each avatar is a button that VoiceOver names "Open Avatar Quinn in People", with a "Show person card" action. The count reads "2 more people". Control-Command-P on a focused row opens the first avatar's card. A person is never told apart by the avatar colour, which is the same neutral for everyone.
 

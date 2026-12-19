@@ -278,6 +278,7 @@
         "icon",
         "title",
         "subtitle",
+        "subtitleLine",
         "accessories"
       ],
       "parts": [],
@@ -1101,8 +1102,7 @@
         "timeline",
         "date",
         "length",
-        "month marks",
-        "empty label"
+        "month marks"
       ],
       "parts": [],
       "model": [],

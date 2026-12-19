@@ -120,6 +120,20 @@ The Columns browser in `design-system/organisms/meetings-folder-browser.swift` l
 
 The stats line family in `design-system/molecules/muesli-stats-line.swift` owns the quiet figures line and the Privacy switch. `MuesliStatsLine`, `MuesliPrivacyControl` and `MuesliPrivacyNote` are the one copy on Meetings and the activity feed. The 12 point explanation anchors to the Privacy label, shows on hover and focus before toggling even while Privacy is off, names Time Turner and Cotypist, announces each change to VoiceOver and stays persistent as the note while Privacy is on.
 
+### Meetings area shared component changes
+
+The List row in `design-system/molecules/muesli-list-row.swift` adds the optional `subtitleLine` slot, a title-first stacked cell that puts the folder and match count under the title in `metadata` `textSecondary` at the 44 point `avatarRowHeight`, with `subtitleLineHighlights` fed by the shared search highlight.
+
+The Sort chip in `design-system/organisms/muesli-sort-chip.swift` composes `MuesliSortChip.announcement(title:ascending:)` as `Sort: <field>, ascending` or `Sort: <field>, descending` for its label and tooltip, so the compact chip that hides the key words still announces the field and order together.
+
+The Person card and Avatar stack triggers in `design-system/organisms/muesli-person-card.swift` draw a 1 point `borderStrong` ring under the pointer and a 2 point `accentText` focus ring while the card is open, and focus returns to the source face when the card closes.
+
+The Action panel in `design-system/organisms/muesli-action-panel.swift` exposes `MuesliActionPanelLogic.checkedID(in:)` so an anchored choice menu starts keyboard focus on the row marked on before the first enabled row and Return keeps the current choice.
+
+The Folder tile in `design-system/organisms/meetings-folder-browser.swift` leaves the empty plate unlabelled at every tier and the page's info line reads `0 meetings` through `FolderBrowserLogic.tileInfoLabel(_:)`, while VoiceOver still says Empty folder.
+
+The Up next card, `FolderBrowserTodayLine` in the same file, shows the full time range above the event title, the labeled Capture mode trigger with checked choices, the Join action and the explanation naming an active recording when joining will not transcribe.
+
 ---
 
 ## 5. THE SHARED SEARCH HIGHLIGHT
