@@ -30,7 +30,7 @@ contextType: "implementation"
 | **Branch** | `design-007` from the parent phase commit `bb70798c` |
 | **Parent Spec** | `../spec.md` |
 | **Parent Packet** | system/010-app-fork-improvements/115-design-review-wave |
-| **Phase** | 7 of 11, builds after 011 and 001 to 006, before 008 |
+| **Phase** | 7 of 11, builds in parallel from the 011 foundation commit |
 | **Predecessor** | `../006-floating-surfaces/` |
 | **Successor** | `../008-meetings-area/` |
 | **Handoff Criteria** | The child lands the shared design-system components, the sidebar update row, the Time Turner setup and populated states, the Vidshots blockers, the four empty states, the compact Meetings rail and overlay contract, its docs, tests, re-rendered screens, side-by-side board check, two passing gate runs and `scripts/done-check.sh` green except operator manual and VoiceOver rows |
@@ -52,7 +52,7 @@ The 60 board review added one cross-cutting rule that touches search across the 
 
 Turn the six approved audit-experimental boards and all 23 findings into one Level 2 child packet that builds after 011. The child adds or extends the shared design-system components the boards need, reworks the sidebar update row and counts, gives Time Turner a clear setup state and a populated header, gives Vidshots a visible blocker and central start, gives the empty Meetings, People, Dictations and Dictionary surfaces a useful next step, makes the compact Meetings browser show one readable list beside the preview, verifies the compact overlay contract, aligns docs, tests and renders, and proves the result against each approved board.
 
-> **Phase child note:** This packet is one of eleven planned children under `../spec.md`. Build order is 011 first, then 001 to 010. This child consumes the shared names 011 lands and records any new shared token or component it needs in its own design-system entries.
+> **Phase child note:** This packet is one of eleven planned children under `../spec.md`. Build order is 011 first, landed as a tested foundation commit, then 001 to 010 built in parallel from that commit, with one integrator for shared files (controllers, render routing, manifest, exports, indexes). This child consumes the shared names 011 lands and records any new shared token or component it needs in its own design-system entries.
 <!-- /ANCHOR:problem -->
 
 ---
