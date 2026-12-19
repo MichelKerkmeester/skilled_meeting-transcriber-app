@@ -224,3 +224,25 @@ struct MeetingCaptureModePresentation: Equatable {
     /// Whether a Retry action is offered for this refusal.
     var canRetry: Bool { notice != nil && retryMode != nil }
 }
+
+// MARK: - 5. SEGMENT BUTTON
+/// One selectable segment of the capture mode switch. It lives beside the control copy and
+/// rules so the icon and named styles share the same button style, tooltip and radio traits.
+struct MeetingCaptureModeSegmentButton<Label: View>: View {
+    let title: String
+    let help: String
+    let isSelected: Bool
+    let radius: CGFloat
+    let action: () -> Void
+    @ViewBuilder let label: () -> Label
+
+    var body: some View {
+        Button(action: action) {
+            label()
+        }
+        .buttonStyle(.muesli(isSelected ? .tinted : .quiet, shape: .rounded(radius)))
+        .help(help)
+        .accessibilityLabel(title)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+}

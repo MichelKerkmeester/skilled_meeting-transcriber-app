@@ -73,7 +73,12 @@ struct MeetingCaptureModeSwitch: View {
 
     private func segment(_ option: MeetingCaptureMode) -> some View {
         let isSelected = option == mode
-        return Button {
+        return MeetingCaptureModeSegmentButton(
+            title: MeetingCaptureModeControl.segmentTitle(for: option),
+            help: MeetingCaptureModeControl.help(for: option),
+            isSelected: isSelected,
+            radius: radius
+        ) {
             guard option != mode else { return }
             onSelect(option)
         } label: {
@@ -95,10 +100,6 @@ struct MeetingCaptureModeSwitch: View {
             .muesliSelectionOutline(isSelected, radius: radius)
             .contentShape(Rectangle())
         }
-        .buttonStyle(.muesli(isSelected ? .tinted : .quiet, shape: .rounded(radius)))
-        .help(MeetingCaptureModeControl.help(for: option))
-        .accessibilityLabel(MeetingCaptureModeControl.segmentTitle(for: option))
-        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
     private func namedWidth(for option: MeetingCaptureMode) -> CGFloat {
