@@ -295,13 +295,13 @@ struct MuesliButtonChrome: View {
     private var stateOverlay: Color {
         switch (kind, state) {
         case (.primary, .pressed), (.recording, .pressed):
-            return Color.black.opacity(0.11)
+            return Color.black.opacity(MuesliTheme.stateOverlayPressed)
         case (.primary, .highlighted), (.recording, .highlighted):
-            return Color.black.opacity(0.06)
+            return Color.black.opacity(MuesliTheme.stateOverlayHover)
         case (.secondary, .pressed), (.raised, .pressed), (.quiet, .pressed):
-            return MuesliTheme.textPrimary.opacity(0.11)
+            return MuesliTheme.textPrimary.opacity(MuesliTheme.stateOverlayPressed)
         case (.secondary, .highlighted), (.raised, .highlighted), (.quiet, .highlighted):
-            return MuesliTheme.textPrimary.opacity(0.06)
+            return MuesliTheme.textPrimary.opacity(MuesliTheme.stateOverlayHover)
         default:
             return .clear
         }

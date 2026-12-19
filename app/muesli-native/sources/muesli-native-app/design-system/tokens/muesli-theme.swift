@@ -300,6 +300,10 @@ enum MuesliTheme {
     /// `accentStateShade` opacities for hovered/focused and pressed accent fills.
     static let accentShadeHover: Double = 0.08
     static let accentShadePressed: Double = 0.16
+    /// Shared neutral hover and pressed feedback steps for button fills, so every kind moves
+    /// by the same two amounts.
+    static let stateOverlayHover: Double = 0.06
+    static let stateOverlayPressed: Double = 0.11
     /// The tint behind a search match in a result's text: Mist at the hover tint, so a match
     /// still stands out on a selected row's `surfaceSelected` plate, where a gray step would
     /// vanish. The match itself is drawn in `textPrimary` at medium weight by

@@ -36,6 +36,16 @@ struct DesignSystemAtomTests {
         #expect(MuesliButtonStyle.resolvedKind(.primary, role: .cancel) == .primary)
     }
 
+    @Test("button state overlays read the shared neutral feedback tokens")
+    func buttonOverlayTokens() throws {
+        #expect(MuesliTheme.stateOverlayHover == 0.06)
+        #expect(MuesliTheme.stateOverlayPressed == 0.11)
+        let source = try String(contentsOf: Self.appSourcesURL.appendingPathComponent("design-system/atoms/muesli-button-style.swift"), encoding: .utf8)
+        #expect(source.contains("MuesliTheme.stateOverlayHover"))
+        #expect(source.contains("MuesliTheme.stateOverlayPressed"))
+        #expect(!source.contains("opacity(0.06)") && !source.contains("opacity(0.11)"))
+    }
+
     @Test("the icon button keeps a square target and the glyph ladder")
     func iconButtonSizes() {
         #expect(MuesliIconButtonStyle.Size.compact.side == 22)

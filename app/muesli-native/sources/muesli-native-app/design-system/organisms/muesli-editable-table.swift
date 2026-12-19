@@ -1,5 +1,5 @@
 // ───────────────────────────────────────────────────────────────
-// MODULE: Muesli Inline Table
+// MODULE: Muesli Editable Table
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
 // The parts of an editable table, as Finder's list view and the Mac's Text Replacements table
