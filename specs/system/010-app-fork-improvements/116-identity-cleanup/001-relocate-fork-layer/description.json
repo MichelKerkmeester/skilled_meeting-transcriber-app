@@ -1,0 +1,23 @@
+{
+  "level": "2",
+  "specFolder": "system/010-app-fork-improvements/116-identity-cleanup/001-relocate-fork-layer",
+  "description": "Retire app/fork by moving its four checkers and 119 tests to scripts/checks, its three data files to app/maintenance, and scripts/fork.sh to scripts/app.sh, update every caller and cache path, and share one package and test-filter definition with non-empty filter and missing-suite guards.",
+  "keywords": [
+    "relocate fork layer",
+    "relocate",
+    "fork",
+    "layer",
+    "identity cleanup",
+    "packet 116"
+  ],
+  "lastUpdated": "2026-12-19T18:30:00.000Z",
+  "specId": "001",
+  "folderSlug": "relocate-fork-layer",
+  "parentChain": [
+    "system",
+    "010-app-fork-improvements",
+    "116-identity-cleanup"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}
