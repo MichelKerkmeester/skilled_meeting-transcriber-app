@@ -820,7 +820,7 @@
         "MuesliMenuPanelLayout",
         "MuesliTypeToSelect"
       ],
-      "readme": "README.md#component-pages",
+      "readme": "README.md#action-panel",
       "html": "muesli-design-system.html#action-panel",
       "page": "components/action-panel/README.md",
       "gallery": "action-panel"
