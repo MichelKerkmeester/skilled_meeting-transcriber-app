@@ -85,19 +85,19 @@
       "implementation-summary.md",
       "scratch/manual.md",
       "app/muesli-native/sources/muesli-native-app/muesli-controller.swift",
+      "app/muesli-native/tests/muesli-tests/floating-surfaces-tests.swift",
+      "app/design-system/DESIGN.md",
+      "app/ARCHITECTURE.md",
       "app/design-system/components.json",
       "app/design-system/README.md",
       "app/changelog/v0.1.1.0.md",
-      "app/ARCHITECTURE.md",
       "scripts/fork.sh",
       "scratch/check-set.log",
       "scratch/build.log",
       "scratch/gate1.log",
       "scratch/gate2.log",
       "scratch/render.log",
-      "scratch/validate.log",
-      "scratch/done-check.log",
-      "scratch/review.md"
+      "scratch/validate.log"
     ],
     "entities": [
       {
@@ -143,6 +143,24 @@
         "source": "derived"
       },
       {
+        "name": "floating-surfaces-tests.swift",
+        "kind": "file",
+        "path": "app/muesli-native/tests/muesli-tests/floating-surfaces-tests.swift",
+        "source": "derived"
+      },
+      {
+        "name": "DESIGN.md",
+        "kind": "doc",
+        "path": "app/design-system/DESIGN.md",
+        "source": "derived"
+      },
+      {
+        "name": "ARCHITECTURE.md",
+        "kind": "doc",
+        "path": "app/ARCHITECTURE.md",
+        "source": "derived"
+      },
+      {
         "name": "components.json",
         "kind": "config",
         "path": "app/design-system/components.json",
@@ -158,12 +176,6 @@
         "name": "v0.1.1.0.md",
         "kind": "doc",
         "path": "app/changelog/v0.1.1.0.md",
-        "source": "derived"
-      },
-      {
-        "name": "ARCHITECTURE.md",
-        "kind": "doc",
-        "path": "app/ARCHITECTURE.md",
         "source": "derived"
       },
       {
@@ -209,18 +221,6 @@
         "source": "derived"
       },
       {
-        "name": "done-check.log",
-        "kind": "file",
-        "path": "scratch/done-check.log",
-        "source": "derived"
-      },
-      {
-        "name": "review.md",
-        "kind": "doc",
-        "path": "scratch/review.md",
-        "source": "derived"
-      },
-      {
         "name": "Feature Specification",
         "kind": "proper_noun",
         "path": "spec.md",
@@ -247,7 +247,7 @@
     ],
     "causal_summary": "The floating surfaces are the app's least consistent layer",
     "created_at": "2026-12-19T08:30:00Z",
-    "last_save_at": "2026-12-19T21:27:47.439Z",
+    "last_save_at": "2026-12-19T22:47:07.389Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -257,13 +257,13 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:9a7323fe7b6a459596d96ff831589ab9b6bec9aabbae0afec1283e1c00237390",
+    "source_fingerprint": "sha256:8428ee8032c7b988d3dc052ab7f42e9a2e5b24e688c84b4359383bd1c9365c97",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "0ad691d1b1682261238c84fa4a2e0cc910db1c7dbd4c4fda013fc7adee3e30a4",
       "plan.md": "c39c1c6fba9fb7cf29b1e60038308d637bf32af8d26c75f8e275e4d10ffe4f13",
       "tasks.md": "459851d41f2521c8ebcc24a5453eb2a171c7231b4d98a68e7eef4fd112bb3c87",
-      "implementation-summary.md": "27a04846dc0f8b2780c2e2b8fd0663de6818d139d09eba34cf6a906bcf4d7d3e"
+      "implementation-summary.md": "12981f3d683fdd7f25cbe8526b0c11577dca0befd75b51a41fc48b31851d61b9"
     },
     "last_active_child_id": null,
     "last_active_at": null
