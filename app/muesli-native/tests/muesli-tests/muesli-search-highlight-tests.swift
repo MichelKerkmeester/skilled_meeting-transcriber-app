@@ -210,7 +210,7 @@ struct MuesliSearchHighlightTests {
         let sources = repo.appendingPathComponent("muesli-native/sources/muesli-native-app")
         let enumerator = FileManager.default.enumerator(at: sources, includingPropertiesForKeys: nil)
         var sharedCallSites = 0
-        while let file = enumerator?.nextObject() as? URL where file.pathExtension == "swift" {
+        while let file = enumerator?.nextObject() as? URL, file.pathExtension == "swift" {
             let text = try String(contentsOf: file, encoding: .utf8)
             #expect(!text.contains("SearchExcerptHighlight"), "\(file.lastPathComponent) keeps a private excerpt highlight")
             if text.contains("MuesliSearchHighlightLogic") { sharedCallSites += 1 }
