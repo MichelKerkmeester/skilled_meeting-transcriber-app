@@ -1,0 +1,232 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/115-design-review-wave/009-chat-window",
+  "spec_folder": "system/010-app-fork-improvements/115-design-review-wave/009-chat-window",
+  "parent_id": "system/010-app-fork-improvements/115-design-review-wave",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "chat window redesign",
+      "chat history fresh draft",
+      "chat settings overlay",
+      "chat slash search",
+      "manage skills sheet",
+      "agent terminal notice",
+      "chat window redesign plan",
+      "chat settings overlay plan",
+      "chat slash search plan",
+      "agent terminal plan",
+      "chat window tasks",
+      "chat window redesign tasks"
+    ],
+    "key_topics": [
+      "chat",
+      "window",
+      "redesign",
+      "history",
+      "fresh",
+      "draft",
+      "settings",
+      "overlay",
+      "slash",
+      "search",
+      "manage",
+      "skills"
+    ],
+    "importance_tier": "normal",
+    "status": "draft",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "scripts/fork.sh",
+      "scripts/done-check.sh",
+      "app/muesli-native/sources/muesli-native-app/meeting-chat-view.swift",
+      "app/muesli-native/sources/muesli-native-app/meeting-chat-response-view.swift",
+      "app/muesli-native/sources/muesli-native-app/chat-popover-chrome.swift",
+      "app/muesli-native/sources/muesli-native-app/chat-popover-metrics.swift",
+      "app/muesli-native/sources/muesli-native-app/chat-index-layout.swift",
+      "app/muesli-native/sources/muesli-native-app/chat-settings-inspector.swift",
+      "app/muesli-native/sources/muesli-native-app/chat-model-picker.swift",
+      "app/muesli-native/sources/muesli-native-app/chat-model-catalog.swift",
+      "app/muesli-native/sources/muesli-native-app/chat-skills-menu.swift",
+      "app/muesli-native/sources/muesli-native-app/chat-skills-manager-view.swift",
+      "app/muesli-native/sources/muesli-native-app/chat-window-controller.swift",
+      "app/muesli-native/sources/muesli-native-app/agent-terminal-screen.swift",
+      "app/muesli-native/sources/muesli-native-app/agent-terminal-start-policy.swift",
+      "app/muesli-native/sources/muesli-native-app/muesli-side-panel.swift"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "fork.sh",
+        "kind": "script",
+        "path": "scripts/fork.sh",
+        "source": "derived"
+      },
+      {
+        "name": "done-check.sh",
+        "kind": "script",
+        "path": "scripts/done-check.sh",
+        "source": "derived"
+      },
+      {
+        "name": "meeting-chat-view.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/meeting-chat-view.swift",
+        "source": "derived"
+      },
+      {
+        "name": "meeting-chat-response-view.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/meeting-chat-response-view.swift",
+        "source": "derived"
+      },
+      {
+        "name": "chat-popover-chrome.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/chat-popover-chrome.swift",
+        "source": "derived"
+      },
+      {
+        "name": "chat-popover-metrics.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/chat-popover-metrics.swift",
+        "source": "derived"
+      },
+      {
+        "name": "chat-index-layout.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/chat-index-layout.swift",
+        "source": "derived"
+      },
+      {
+        "name": "chat-settings-inspector.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/chat-settings-inspector.swift",
+        "source": "derived"
+      },
+      {
+        "name": "chat-model-picker.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/chat-model-picker.swift",
+        "source": "derived"
+      },
+      {
+        "name": "chat-model-catalog.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/chat-model-catalog.swift",
+        "source": "derived"
+      },
+      {
+        "name": "chat-skills-menu.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/chat-skills-menu.swift",
+        "source": "derived"
+      },
+      {
+        "name": "chat-skills-manager-view.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/chat-skills-manager-view.swift",
+        "source": "derived"
+      },
+      {
+        "name": "chat-window-controller.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/chat-window-controller.swift",
+        "source": "derived"
+      },
+      {
+        "name": "agent-terminal-screen.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/agent-terminal-screen.swift",
+        "source": "derived"
+      },
+      {
+        "name": "agent-terminal-start-policy.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/agent-terminal-start-policy.swift",
+        "source": "derived"
+      },
+      {
+        "name": "muesli-side-panel.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/muesli-side-panel.swift",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Packet",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Build Order",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "The separate chat window still draws the earlier screens",
+    "created_at": "2026-12-19T07:05:56Z",
+    "last_save_at": "2026-12-19T07:17:37.185Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md"
+    ],
+    "source_fingerprint": "sha256:f42a7368c116f348d4d747df5cd2d3db50ec167fbf2720a7f4d0ed7ee9d81c99",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "5005d05786eae0c1d3d0237c79196afa3036f66cec360efd9eaf5115ee62f10f",
+      "plan.md": "1a34f9d01178508231c182af7fec39a17684a248f422fecc334d6b169617e050",
+      "tasks.md": "1df36a3c655210caae98aa92474de135a0882b392d60f69a1fe365c1491b6dfe"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}
