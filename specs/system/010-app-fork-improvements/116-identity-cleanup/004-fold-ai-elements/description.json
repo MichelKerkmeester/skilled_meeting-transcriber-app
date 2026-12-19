@@ -1,0 +1,26 @@
+{
+  "level": "2",
+  "specFolder": "system/010-app-fork-improvements/116-identity-cleanup/004-fold-ai-elements",
+  "description": "Replace every ai-elements-swift call site with our own design-system components and tokens, rebuild only the markdown renderer, icon set, shimmer, disclosure, activity row and response as design-system atoms, molecules and organisms with component folders, gallery renders and manifest entries, delete unused components and the package, port the kept tests and keep the Vercel Apache-2.0 and Phosphor MIT notices.",
+  "keywords": [
+    "fold ai-elements-swift into the design system",
+    "fold",
+    "ai-elements-swift",
+    "into",
+    "the",
+    "design",
+    "system",
+    "identity cleanup",
+    "packet 116"
+  ],
+  "lastUpdated": "2026-12-19T18:30:00.000Z",
+  "specId": "004",
+  "folderSlug": "fold-ai-elements",
+  "parentChain": [
+    "system",
+    "010-app-fork-improvements",
+    "116-identity-cleanup"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}
