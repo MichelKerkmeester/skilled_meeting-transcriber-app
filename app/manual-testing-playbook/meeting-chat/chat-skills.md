@@ -33,7 +33,7 @@ Preconditions:
 2. Click the sparkle in the header.
 3. Type `candidate`, then press Escape.
 4. Click the sparkle again, press Down until **Manage skills…** is highlighted and press Return.
-5. In the sheet, click **Hiring** under **Meeting templates** and clear its **Show in menu** box.
+5. In the sheet, click **Hiring** under **Meeting templates** and clear its **In menu** box.
 6. Click **Stand-Up**, press Option-Command-Up once, then press Escape.
 7. Click the sparkle, read the **Meeting templates** group, then type `candidate`.
 8. Press Escape, click in the composer and type `/` and then `hiring`.
@@ -61,7 +61,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Failure Triage
 
-1. Open **Manage skills…** again and check the **Show in menu** box and the order of **Meeting templates**.
+1. Open **Manage skills…** again and check the **In menu** box and the order of **Meeting templates**.
 2. Close and reopen the Chat window, then repeat steps 7 and 8.
 3. Look for an error line above the composer and read it.
 
@@ -71,7 +71,7 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 - Run: do the numbered steps of the Exact Command Sequence once in order. Then judge them by the Pass/Fail Criteria.
 - Skip: record `SKIP` when a precondition is missing and name that blocker, for example Chat does not open.
-- Undo: clear the draft, open **Manage skills…**, tick **Show in menu** for **Hiring**, click **Stand-Up** and press Option-Command-Down once.
+- Undo: clear the draft, open **Manage skills…**, tick **In menu** for **Hiring**, click **Stand-Up** and press Option-Command-Down once.
 
 ---
 
