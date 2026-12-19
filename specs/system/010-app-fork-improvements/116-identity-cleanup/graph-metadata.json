@@ -1,0 +1,117 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/116-identity-cleanup",
+  "spec_folder": "system/010-app-fork-improvements/116-identity-cleanup",
+  "parent_id": "system/010-app-fork-improvements",
+  "children_ids": [
+    "system/010-app-fork-improvements/116-identity-cleanup/001-relocate-fork-layer",
+    "system/010-app-fork-improvements/116-identity-cleanup/002-rename-paths-and-files",
+    "system/010-app-fork-improvements/116-identity-cleanup/003-rename-code-identifiers",
+    "system/010-app-fork-improvements/116-identity-cleanup/004-fold-ai-elements",
+    "system/010-app-fork-improvements/116-identity-cleanup/005-move-input-method",
+    "system/010-app-fork-improvements/116-identity-cleanup/006-rename-local-code-skill",
+    "system/010-app-fork-improvements/116-identity-cleanup/007-identity-migration",
+    "system/010-app-fork-improvements/116-identity-cleanup/008-docs-and-catalogs"
+  ],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "identity cleanup",
+      "identity cleanup phase parent",
+      "drop fork naming",
+      "drop muesli prefix",
+      "identity migration",
+      "first launch migration",
+      "sk-code-skilled-transcriber",
+      "fold ai-elements-swift"
+    ],
+    "key_topics": [
+      "identity",
+      "cleanup",
+      "migration",
+      "rename",
+      "swift",
+      "module",
+      "design-system",
+      "input-method",
+      "keychain",
+      "defaults",
+      "catalogs",
+      "rollback"
+    ],
+    "importance_tier": "important",
+    "status": "planned",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "identifier-inventory.json",
+      "compatibility-map.tsv",
+      "specs/system/010-app-fork-improvements/spec.md",
+      "specs/system/010-app-fork-improvements/graph-metadata.json",
+      "scripts/app.sh",
+      "scripts/checks/convention_check.py",
+      "app/maintenance/features.tsv",
+      "app/maintenance/markers.json",
+      "app/native/Package.swift",
+      "app/design-system/components.json",
+      "THIRD-PARTY-NOTICES",
+      "scripts/check_licenses.sh"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "file",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "file",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "file",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "identifier-inventory.json",
+        "kind": "file",
+        "path": "identifier-inventory.json",
+        "source": "derived"
+      },
+      {
+        "name": "compatibility-map.tsv",
+        "kind": "file",
+        "path": "compatibility-map.tsv",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "The identity cleanup of Skilled Transcriber: eight sequential Level 2 child phases that relocate the fork layer and checkers, rename every tracked path, file, module and Swift identifier off the inherited muesli and fork names, fold ai-elements-swift into our design system, move the input method into the native sources, rename the local code skill, migrate on-disk identifiers with a tested first-launch migration and rollback, and update every catalog and doc.",
+    "created_at": "2026-12-19T18:30:00.000Z",
+    "last_save_at": "2026-12-19T18:30:00.000Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md"
+    ],
+    "source_fingerprint": "sha256:7620ef255b194245fb028a1a8e03697cf98e194915f00cf97732cd2f57d7c785",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "72e8d17a3452a3941678d797187e2d5db4697acc6c1d5d67a50cff38932fa6e3",
+      "plan.md": "56c773de6203fd929628393c83c31cb258c016c8cf1cf22abe8252e87d4daca0",
+      "tasks.md": "8896172f5a8b33f81da2e1ddd6065e4def8aedf51efc5208249d65efb0a97b37"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

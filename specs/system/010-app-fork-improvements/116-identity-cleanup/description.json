@@ -1,0 +1,27 @@
+{
+  "specFolder": "system/010-app-fork-improvements/116-identity-cleanup",
+  "description": "The identity cleanup of Skilled Transcriber: eight sequential Level 2 child phases that relocate the fork layer and checkers, rename every tracked path, file, module and Swift identifier off the inherited muesli and fork names, fold ai-elements-swift into our design system, move the input method into the native sources, rename the local code skill, migrate on-disk identifiers with a tested first-launch migration and rollback, and update every catalog and doc.",
+  "keywords": [
+    "identity cleanup",
+    "identity migration",
+    "fork layer relocation",
+    "muesli prefix removal",
+    "swift identifier rename",
+    "ai-elements fold",
+    "input method move",
+    "local code skill rename",
+    "on-disk identifier migration",
+    "first launch migration",
+    "docs and catalogs"
+  ],
+  "lastUpdated": "2026-12-19T18:30:00.000Z",
+  "specId": "116",
+  "folderSlug": "identity-cleanup",
+  "parentChain": [
+    "system",
+    "010-app-fork-improvements"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "phase"
+}
