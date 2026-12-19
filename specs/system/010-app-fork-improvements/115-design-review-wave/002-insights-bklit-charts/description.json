@@ -1,0 +1,25 @@
+{
+  "specFolder": "system/010-app-fork-improvements/115-design-review-wave/002-insights-bklit-charts",
+  "description": "Phase 002 of the design review wave: the approved Insights redesign with the shared header and origin route, period and lifetime totals, bklit-ported Daily activity bar chart and numbered calendar heatmap with exact motion values, reconciled app and meeting type breakdowns, separate word rankings, first-dictation state, narrow layout and local Save image PNG",
+  "keywords": [
+    "insights redesign",
+    "bklit charts",
+    "daily activity chart",
+    "calendar heatmap",
+    "dictation streaks",
+    "insights motion tokens",
+    "first dictation state",
+    "design review wave"
+  ],
+  "lastUpdated": "2026-12-19T08:15:00.000Z",
+  "specId": "002",
+  "folderSlug": "insights-bklit-charts",
+  "parentChain": [
+    "system",
+    "010-app-fork-improvements",
+    "115-design-review-wave"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}
