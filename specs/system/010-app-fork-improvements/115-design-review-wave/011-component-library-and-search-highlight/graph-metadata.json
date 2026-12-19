@@ -1,0 +1,234 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/115-design-review-wave/011-component-library-and-search-highlight",
+  "spec_folder": "system/010-app-fork-improvements/115-design-review-wave/011-component-library-and-search-highlight",
+  "parent_id": "system/010-app-fork-improvements/115-design-review-wave",
+  "children_ids": [],
+  "migrated": true,
+  "migration_source": "legacy",
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "component library and search highlight",
+      "shared search highlight",
+      "chart roles design tokens",
+      "component library audit findings",
+      "design system DESIGN.md",
+      "design review wave 011",
+      "component library and search highlight plan",
+      "shared search highlight plan",
+      "chart roles token plan",
+      "design system DESIGN.md plan",
+      "component library and search highlight tasks",
+      "shared search highlight tasks"
+    ],
+    "key_topics": [
+      "component",
+      "library",
+      "search",
+      "highlight",
+      "shared",
+      "chart",
+      "roles",
+      "design",
+      "tokens",
+      "audit",
+      "findings",
+      "system"
+    ],
+    "importance_tier": "normal",
+    "status": "planned",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "app/assets/screenshots/screens/index.md",
+      "app/design-system/tokens/tokens.json",
+      "app/design-system/components.json",
+      "scripts/fork.sh",
+      "app/muesli-native/sources/muesli-native-app/design-system/tokens/muesli-theme.swift",
+      "app/muesli-native/sources/muesli-native-app/muesli-control-styles.swift",
+      "app/muesli-native/sources/muesli-native-app/design-system/molecules/muesli-list-row.swift",
+      "app/muesli-native/sources/muesli-native-app/design-system/molecules/muesli-search-bar.swift",
+      "app/muesli-native/sources/muesli-native-app/design-system/atoms/muesli-field-style.swift",
+      "app/muesli-native/sources/muesli-native-app/design-system/organisms/muesli-action-panel.swift",
+      "app/muesli-native/sources/muesli-native-app/design-system/molecules/muesli-notice.swift",
+      "app/muesli-native/sources/muesli-native-app/muesli-form-parts.swift",
+      "app/muesli-native/sources/muesli-native-app/sidebar-view.swift",
+      "app/muesli-native/tests/muesli-tests/search-excerpt-highlight-tests.swift",
+      "app/muesli-native/tests/muesli-tests/muesli-search-bar-tests.swift",
+      "app/changelog/v0.1.1.0.md"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "index.md",
+        "kind": "doc",
+        "path": "app/assets/screenshots/screens/index.md",
+        "source": "derived"
+      },
+      {
+        "name": "tokens.json",
+        "kind": "config",
+        "path": "app/design-system/tokens/tokens.json",
+        "source": "derived"
+      },
+      {
+        "name": "components.json",
+        "kind": "config",
+        "path": "app/design-system/components.json",
+        "source": "derived"
+      },
+      {
+        "name": "fork.sh",
+        "kind": "script",
+        "path": "scripts/fork.sh",
+        "source": "derived"
+      },
+      {
+        "name": "muesli-theme.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/design-system/tokens/muesli-theme.swift",
+        "source": "derived"
+      },
+      {
+        "name": "muesli-control-styles.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/muesli-control-styles.swift",
+        "source": "derived"
+      },
+      {
+        "name": "muesli-list-row.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/design-system/molecules/muesli-list-row.swift",
+        "source": "derived"
+      },
+      {
+        "name": "muesli-search-bar.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/design-system/molecules/muesli-search-bar.swift",
+        "source": "derived"
+      },
+      {
+        "name": "muesli-field-style.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/design-system/atoms/muesli-field-style.swift",
+        "source": "derived"
+      },
+      {
+        "name": "muesli-action-panel.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/design-system/organisms/muesli-action-panel.swift",
+        "source": "derived"
+      },
+      {
+        "name": "muesli-notice.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/design-system/molecules/muesli-notice.swift",
+        "source": "derived"
+      },
+      {
+        "name": "muesli-form-parts.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/muesli-form-parts.swift",
+        "source": "derived"
+      },
+      {
+        "name": "sidebar-view.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/sidebar-view.swift",
+        "source": "derived"
+      },
+      {
+        "name": "search-excerpt-highlight-tests.swift",
+        "kind": "file",
+        "path": "app/muesli-native/tests/muesli-tests/search-excerpt-highlight-tests.swift",
+        "source": "derived"
+      },
+      {
+        "name": "muesli-search-bar-tests.swift",
+        "kind": "file",
+        "path": "app/muesli-native/tests/muesli-tests/muesli-search-bar-tests.swift",
+        "source": "derived"
+      },
+      {
+        "name": "v0.1.1.0.md",
+        "kind": "doc",
+        "path": "app/changelog/v0.1.1.0.md",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Packet",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "The component audit of the 66 Dark component galleries at 1x recorded 67 findings across recording alerts, capture mode, buttons and keyboard feedback, fields and editors, menus and navigation, lists and identity, headers, notices and playback",
+    "created_at": "2026-12-19T12:00:00Z",
+    "last_save_at": "2026-12-19T07:13:50.397Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md"
+    ],
+    "source_fingerprint": "sha256:d415de0decc3e2d82f59aeb475f966b5f32e104ff4cea8d5500ef052b3e4042b",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "f836fe7849f633b66b967f9527aa2e680a42bee4d9da0ee1c07b39b1ce0c2236",
+      "plan.md": "ba9fe9dccda6d7ee589208be5074b6f50157537d1710ae36a516f3b4a7abff67",
+      "tasks.md": "4d6f474d84484571b62cd4db7c066996c715ffd7b96defbf8b26b06aae55bf6d"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

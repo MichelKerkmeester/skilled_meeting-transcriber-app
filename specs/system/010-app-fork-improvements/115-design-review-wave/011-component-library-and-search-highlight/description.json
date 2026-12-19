@@ -1,0 +1,28 @@
+{
+  "specFolder": "system/010-app-fork-improvements/115-design-review-wave/011-component-library-and-search-highlight",
+  "description": "Phase 011: component-library foundation and one shared search highlight from audit-components, with chart roles, new tokens, DESIGN.md and the design-system docs, building first before children 001 to 010",
+  "keywords": [
+    "component library",
+    "shared search highlight",
+    "chart roles",
+    "design system tokens",
+    "design system DESIGN.md",
+    "audit-components findings",
+    "recording alerts",
+    "capture mode control",
+    "button focus states",
+    "field and editor validation",
+    "design review wave phase 011"
+  ],
+  "lastUpdated": "2026-12-19T12:00:00.000Z",
+  "specId": "011",
+  "folderSlug": "component-library-and-search-highlight",
+  "parentChain": [
+    "system",
+    "010-app-fork-improvements",
+    "115-design-review-wave"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}
