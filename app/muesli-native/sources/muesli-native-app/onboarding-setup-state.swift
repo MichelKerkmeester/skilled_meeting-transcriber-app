@@ -8,23 +8,7 @@ import AppKit
 import Foundation
 import MuesliCore
 
-// MARK: - 2. LAYOUT AND MEETING CHOICE
-enum OnboardingSetupMetrics {
-    static let contentWidth: CGFloat = 800
-    static let contentHeight: CGFloat = 560
-    static let railWidth = MuesliSetupStepsLogic.railWidth
-    static let railTotalWidth = MuesliSetupStepsLogic.railWidth + MuesliSetupStepsLogic.railHairlineWidth
-    static let contentColumnWidth: CGFloat = 604
-    static let innerColumnWidth: CGFloat = 540
-    static let contentHorizontalPadding: CGFloat = 32
-    static let contentTopPadding: CGFloat = 40
-    static let headerToContentSpacing: CGFloat = 32
-    static let actionBarHeight = MuesliActionBar.SetupMetrics.barHeight
-    static let titleSize = MuesliPaneHeaderSetupMetrics.titleSize
-    static let subtitleSize = MuesliPaneHeaderSetupMetrics.subtitleSize
-    static let setupStepsDefaultActiveCount = MuesliSetupStep.allCases.count
-}
-
+// MARK: - 2. MEETING CHOICE
 enum OnboardingMeetingStartChoice: String, Codable, CaseIterable, Hashable, Sendable {
     case askMe = "ask_me"
     case manual = "manual"
@@ -535,12 +519,14 @@ enum OnboardingSetupState {
     static let supportedKeyChips = ["fn", "⌃ Control", "⌥ Option", "⇧ Shift", "⌘ Command"]
 
     static func pressedCapIndex(for keyCode: UInt16?) -> Int? {
-        guard let keyCode else { return nil }
-        switch keyCode {
-        case 55: return 0
-        case 54: return 2
-        case 58, 61: return 3
-        case 59, 62: return 4
+        guard let keyCode,
+              let label = HotkeyConfig.label(for: keyCode),
+              let symbol = HotkeyConfig.symbolLabel(for: keyCode) else { return nil }
+        let glyph = symbol.split(separator: " ").last.map(String.init) ?? ""
+        switch glyph {
+        case "⌘": return label.hasPrefix("Left") ? 0 : 2
+        case "⌥": return 3
+        case "⌃": return 4
         default: return nil
         }
     }
@@ -552,18 +538,13 @@ enum OnboardingSetupState {
 
     static func shortcutCapLabel(for hotkey: HotkeyConfig) -> String {
         if hotkey.isCombination { return hotkey.label }
-        switch hotkey.keyCode {
-        case 55: return "⌘ Left Cmd"
-        case 54: return "⌘ Right Cmd"
-        case 63: return "Fn"
-        case 59: return "⌃ Left Ctrl"
-        case 62: return "⌃ Right Ctrl"
-        case 58: return "⌥ Left Option"
-        case 61: return "⌥ Right Option"
-        case 56: return "⇧ Left Shift"
-        case 60: return "⇧ Right Shift"
-        default: return hotkey.label
+        guard let label = HotkeyConfig.label(for: hotkey.keyCode),
+              let symbol = HotkeyConfig.symbolLabel(for: hotkey.keyCode),
+              let glyph = symbol.split(separator: " ").last.map(String.init),
+              glyph.count == 1, "⌘⌥⌃⇧".contains(glyph) else {
+            return HotkeyConfig.label(for: hotkey.keyCode) ?? hotkey.label
         }
+        return "\(glyph) \(label)"
     }
 
     static func shortcutName(for hotkey: HotkeyConfig) -> String {
@@ -850,9 +831,5 @@ enum OnboardingSetupState {
             ))
         }
         return rows
-    }
-
-    static func completionButtonTitle(for useCase: OnboardingUseCase) -> String {
-        "Open Meetings"
     }
 }

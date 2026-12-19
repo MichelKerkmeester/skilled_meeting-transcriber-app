@@ -15,6 +15,15 @@ enum MuesliFieldStyle {
     /// shows focus with its caret alone.
     enum Chrome { case boxed, bare, search }
 
+    /// The approved onboarding name field: taller than the default so the 18 point leading glyph
+    /// and 14 point value sit centred, with the shared focus ring drawn by the boxed chrome.
+    enum SetupMetrics {
+        static let fieldHeight: CGFloat = 36
+        static let leadingSymbolSize: CGFloat = 18
+        static let horizontalPadding: CGFloat = 12
+        static let contentSpacing: CGFloat = 8
+    }
+
     /// The edge a field draws, or nil when it draws none. Only a boxed form field strokes the
     /// 2 point focus ring.
     static func edge(chrome: Chrome, isFocused: Bool, isInvalid: Bool) -> (color: Color, width: CGFloat)? {
@@ -107,8 +116,7 @@ extension View {
         leadingSymbolInk: Color? = nil,
         contentSpacing: CGFloat? = nil,
         minHeight: CGFloat? = nil,
-        horizontalPadding: CGFloat? = nil,
-        showsFocusRing: Bool = true
+        horizontalPadding: CGFloat? = nil
     ) -> some View {
         HStack(spacing: contentSpacing.map { rem($0) } ?? (chrome == .bare ? rem(10) : MuesliTheme.spacing4)) {
             if let leadingSymbol {
@@ -152,7 +160,7 @@ extension View {
         .background(chrome == .bare ? Color.clear : MuesliTheme.backgroundRaised,
                     in: RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium))
         .overlay {
-            ForEach(Array(MuesliFieldStyle.edges(chrome: chrome, isFocused: showsFocusRing && isFocused, isInvalid: isInvalid).enumerated()), id: \.offset) { _, edge in
+            ForEach(Array(MuesliFieldStyle.edges(chrome: chrome, isFocused: isFocused, isInvalid: isInvalid).enumerated()), id: \.offset) { _, edge in
                 RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium)
                     .strokeBorder(edge.color, lineWidth: edge.width)
                     .allowsHitTesting(false)

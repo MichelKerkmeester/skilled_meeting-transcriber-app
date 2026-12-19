@@ -42,6 +42,8 @@ enum MuesliListMetrics {
     static let reorderHandleWidth: CGFloat = 20
     /// The taller setup row used by the onboarding permission and quick-reference cards.
     static let setupRowHeight: CGFloat = 64
+    /// The setup row carrying an inline control, such as the onboarding meeting start choice.
+    static let setupControlRowHeight: CGFloat = 68
     static let setupHorizontalPadding: CGFloat = 16
     static let setupSpacing: CGFloat = 12
     static let setupTextSpacing: CGFloat = 2
@@ -222,7 +224,8 @@ struct MuesliListRow: View {
     }
 
     private var setupContainsAction: Bool {
-        accessories.contains {
+        if trailing != nil { return true }
+        return accessories.contains {
             if case .action = $0 { return true }
             return false
         }

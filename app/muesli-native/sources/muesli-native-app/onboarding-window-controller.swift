@@ -27,7 +27,7 @@ enum OnboardingSystemSettingsYieldPolicy {
 @MainActor
 final class OnboardingWindowController: NSObject, NSWindowDelegate {
     /// Unzoomed. The window opens at this size at 100% and grows with the zoom, clamped to the screen.
-    private static let baseContentSize = CGSize(width: 800, height: 560)
+    nonisolated static let baseContentSize = CGSize(width: 800, height: 560)
     private let controller: MuesliController
     private let resumeProgress: OnboardingProgress?
     private var window: NSWindow?

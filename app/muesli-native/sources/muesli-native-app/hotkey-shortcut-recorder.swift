@@ -76,6 +76,17 @@ struct HotkeyShortcutCaptureState {
     }
 
     private static func modifierFlag(for keyCode: UInt16) -> NSEvent.ModifierFlags {
+        HotkeyConfig.modifierFlag(for: keyCode)
+    }
+
+    private static func isModifierDown(keyCode: UInt16, flags: NSEvent.ModifierFlags) -> Bool {
+        HotkeyConfig.isModifierKeyDown(keyCode: keyCode, flags: flags)
+    }
+}
+
+extension HotkeyConfig {
+    /// The modifier flag a key code carries, so recorders and previews share one mapping.
+    static func modifierFlag(for keyCode: UInt16) -> NSEvent.ModifierFlags {
         switch keyCode {
         case 55, 54: return .command
         case 56, 60: return .shift
@@ -86,9 +97,18 @@ struct HotkeyShortcutCaptureState {
         }
     }
 
-    private static func isModifierDown(keyCode: UInt16, flags: NSEvent.ModifierFlags) -> Bool {
+    static func isModifierKeyDown(keyCode: UInt16, flags: NSEvent.ModifierFlags) -> Bool {
         let flag = modifierFlag(for: keyCode)
         return !flag.isEmpty && flags.contains(flag)
+    }
+
+    /// The right-side modifier keys whose preview caps fill for a held modifier set.
+    static func previewModifierKeyCodes(for flags: NSEvent.ModifierFlags) -> [UInt16] {
+        var codes: [UInt16] = []
+        if flags.contains(.command) { codes.append(54) }
+        if flags.contains(.option) { codes.append(61) }
+        if flags.contains(.control) { codes.append(62) }
+        return codes
     }
 }
 

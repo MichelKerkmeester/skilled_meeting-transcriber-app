@@ -182,17 +182,6 @@ struct OnboardingFlowTests {
         #expect(OnboardingFlow.setUpLaterDestination(from: OnboardingFlow.permissionsStep, for: .dictation) == OnboardingFlow.dictationTestStep)
     }
 
-    @Test("Back stays available from every step after Welcome, even after the test succeeds")
-    func canGoBack() {
-        #expect(!OnboardingFlow.canGoBack(from: OnboardingFlow.Step.welcome.rawValue, useCase: .dictationAndMeetings))
-        #expect(OnboardingFlow.canGoBack(from: OnboardingFlow.finishStep, useCase: .dictationAndMeetings))
-        #expect(OnboardingFlow.canGoBack(
-            from: OnboardingFlow.Step.dictationTest.rawValue,
-            useCase: .dictation,
-            dictationTestSucceeded: true
-        ))
-    }
-
     @Test("completion opens Meetings, or Dictations when the use case records no meetings")
     func completionTab() {
         for useCase: OnboardingUseCase in [.meetings, .dictationAndMeetings, .voiceNotesAndMeetings, .everything] {
@@ -228,8 +217,8 @@ struct OnboardingFlowTests {
         ) == .next)
     }
 
-    @Test("completed permission steps do not auto-advance again on re-entry")
-    func completedPermissionStepDoesNotAutoAdvanceAgain() {
+    @Test("completed permission steps are recognised on resume past the shared view")
+    func completedPermissionStepRecognisedOnResume() {
         let resumedAfterPermissions = OnboardingFlow.hasCompletedPermissionsStep(
             resumingAt: OnboardingFlow.dictationTestStep
         )
@@ -239,31 +228,10 @@ struct OnboardingFlowTests {
         let resumedAtMeetings = OnboardingFlow.hasCompletedPermissionsStep(
             resumingAt: OnboardingFlow.meetingsStep
         )
-        let schedulesAfterCompletion = OnboardingFlow.shouldSchedulePermissionAdvance(
-            currentStep: OnboardingFlow.permissionsStep,
-            requiredPermissionsGranted: true,
-            hasCompletedPermissionsStep: true,
-            hasScheduledTask: false
-        )
-        let schedulesInitialCompletion = OnboardingFlow.shouldSchedulePermissionAdvance(
-            currentStep: OnboardingFlow.permissionsStep,
-            requiredPermissionsGranted: true,
-            hasCompletedPermissionsStep: false,
-            hasScheduledTask: false
-        )
-        let schedulesOnMeetings = OnboardingFlow.shouldSchedulePermissionAdvance(
-            currentStep: OnboardingFlow.meetingsStep,
-            requiredPermissionsGranted: true,
-            hasCompletedPermissionsStep: false,
-            hasScheduledTask: false
-        )
 
         #expect(resumedAfterPermissions)
         #expect(!resumedAtPermissions)
         #expect(!resumedAtMeetings)
-        #expect(!schedulesAfterCompletion)
-        #expect(schedulesInitialCompletion)
-        #expect(schedulesOnMeetings)
     }
 
     @Test("automatic dictation reclassification applies only to legacy Voice Notes")

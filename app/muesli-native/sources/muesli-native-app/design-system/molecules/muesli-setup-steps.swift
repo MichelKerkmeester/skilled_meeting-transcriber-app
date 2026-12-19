@@ -104,7 +104,6 @@ struct MuesliSetupSteps: View {
     let model: MuesliSetupStepsModel
 
     enum Metrics {
-        static let brandTopPadding: CGFloat = 24
         static let brandSidePadding: CGFloat = 16
         static let brandSpacing: CGFloat = 10
         static let brandMarkSize: CGFloat = 28
@@ -118,7 +117,6 @@ struct MuesliSetupSteps: View {
         static let rowHeight: CGFloat = 40
         static let rowSideMargin: CGFloat = 8
         static let rowVerticalMargin: CGFloat = 2
-        static let rowHorizontalPadding: CGFloat = 12
         static let rowIndicatorSize: CGFloat = 20
         static let rowIndicatorNumberSize: CGFloat = 11
         static let rowIndicatorCheckSize: CGFloat = 14

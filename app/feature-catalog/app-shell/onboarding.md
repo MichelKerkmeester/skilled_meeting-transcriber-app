@@ -52,8 +52,8 @@ The flow adopts the approved Mobbin patterns per step and avoids accounts, upsel
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/onboarding-view.swift` | Handler | line 101: OnboardingView composes the Setup rail, the six views and the setup action bar, and line 2212: finishOnboarding completes setup |
-| `muesli-native/sources/muesli-native-app/onboarding-setup-state.swift` | Shared | line 286: OnboardingSetupState holds the pure welcome, model, shortcut, permission, practice and finish view state |
+| `muesli-native/sources/muesli-native-app/onboarding-view.swift` | Handler | line 11: OnboardingView composes the Setup rail, the six views and the setup action bar, and line 2101: finishOnboarding completes setup |
+| `muesli-native/sources/muesli-native-app/onboarding-setup-state.swift` | Shared | line 270: OnboardingSetupState holds the pure welcome, model, shortcut, permission, practice and finish view state |
 | `muesli-native/sources/muesli-native-app/onboarding-flow.swift` | Shared | line 7: OnboardingFlow orders the seven steps in six views, the shared access pair, counts and the Finish destination |
 | `muesli-native/sources/muesli-native-app/onboarding-progress.swift` | Shared | line 90: OnboardingProgress stores the schema five resume file and line 176: migratedStep maps old saved steps |
 | `muesli-native/sources/muesli-native-app/onboarding-window-controller.swift` | Handler | line 28: OnboardingWindowController builds the 800 by 560 window and hands the view the saved progress |

@@ -153,9 +153,14 @@ struct DesignSystemAtomTests {
         #expect(source.contains("MuesliShortcutHint"))
         #expect(source.contains("spaced ? shortcut.glyphs.joined(separator: \" \") : shortcut.label"))
         let field = try String(contentsOf: Self.appSourcesURL.appendingPathComponent("design-system/atoms/muesli-field-style.swift"), encoding: .utf8)
-        #expect(field.contains("showsFocusRing"))
+        #expect(field.contains("MuesliFieldStyle.edges(chrome: chrome, isFocused: isFocused, isInvalid: isInvalid)"))
+        #expect(field.contains("enum SetupMetrics"))
         #expect(field.contains("leadingSymbolSize"))
         #expect(field.contains("minHeight: minHeight.map"))
+        #expect(MuesliFieldStyle.SetupMetrics.fieldHeight == 36)
+        #expect(MuesliFieldStyle.SetupMetrics.leadingSymbolSize == 18)
+        #expect(MuesliFieldStyle.SetupMetrics.horizontalPadding == 12)
+        #expect(MuesliFieldStyle.SetupMetrics.contentSpacing == 8)
     }
 }
 

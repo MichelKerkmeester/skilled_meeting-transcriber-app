@@ -28,13 +28,18 @@ struct MuesliMetrics: Equatable {
     // at 13 to 14, long-form text at 16, and nothing is heavier than 600.
     func title1() -> Font { font(size: 24, weight: .medium) }
     func title2() -> Font { font(size: 20, weight: .medium) }
+    func title2Semibold() -> Font { font(size: 20, weight: .semibold) }
     func title3() -> Font { font(size: 18, weight: .medium) }
     func headline() -> Font { font(size: 14, weight: .semibold) }
     func reading() -> Font { font(size: 16) }
     func body() -> Font { font(size: 14) }
+    func bodyMedium() -> Font { font(size: 14, weight: .medium) }
     func callout() -> Font { font(size: 13) }
+    func calloutMedium() -> Font { font(size: 13, weight: .medium) }
+    func calloutSemibold() -> Font { font(size: 13, weight: .semibold) }
     func caption() -> Font { font(size: 12) }
     func captionMedium() -> Font { font(size: 12, weight: .medium) }
+    func captionSemibold() -> Font { font(size: 12, weight: .semibold) }
     func sectionHeading() -> Font { font(size: 11, weight: .semibold) }
     func metadata() -> Font { font(size: 11, weight: .medium) }
     /// A pane header's title: 15 point semibold at actual size, above its subtitle.
@@ -95,6 +100,23 @@ struct MuesliMetrics: Equatable {
     var editorColumnMaxWidth: CGFloat { rem(760) }
     var pageMaxWidth: CGFloat { rem(960) }
     var pageWideMaxWidth: CGFloat { rem(1240) }
+    /// The onboarding setup surface lengths beyond the shared spacing, radius and glyph scales.
+    var setupContentWidth: CGFloat { rem(604) }
+    var setupContentTopPadding: CGFloat { rem(40) }
+    var setupCardVerticalPadding: CGFloat { rem(14) }
+    var setupCheckboxSize: CGFloat { rem(15) }
+    var setupCheckboxCheckSize: CGFloat { rem(13) }
+    var setupCheckboxCorner: CGFloat { rem(5) }
+    var setupRadioSize: CGFloat { rem(14) }
+    var setupRadioDotSize: CGFloat { rem(8) }
+    var setupDownloadGlyphSize: CGFloat { rem(18) }
+    var setupLiveDotSize: CGFloat { rem(7) }
+    var setupChipRowGap: CGFloat { rem(10) }
+    var setupWaveformHeight: CGFloat { rem(64) }
+    var setupWaveformBarWidth: CGFloat { rem(3) }
+    var setupWaveformPitch: CGFloat { rem(5) }
+    var setupWaveformCorner: CGFloat { rem(1.5) }
+    var setupWaveformMinHeight: CGFloat { rem(3) }
     var spacing2: CGFloat { rem(2) }
     var spacing4: CGFloat { rem(4) }
     var spacing6: CGFloat { rem(6) }
@@ -444,6 +466,7 @@ enum MuesliTheme {
     // sizes themselves live once, in `MuesliMetrics`.
     static func title1() -> Font { metrics.title1() }
     static func title2() -> Font { metrics.title2() }
+    static func title2Semibold() -> Font { metrics.title2Semibold() }
     static func title3() -> Font { metrics.title3() }
     static func headline() -> Font { metrics.headline() }
     /// Comfortable long-form text, separate from compact control labels.
@@ -453,11 +476,31 @@ enum MuesliTheme {
     static var pageMaxWidth: CGFloat { metrics.pageMaxWidth }
     static var pageWideMaxWidth: CGFloat { metrics.pageWideMaxWidth }
     static var pageInset: CGFloat { metrics.pageInset }
+    static var setupContentWidth: CGFloat { metrics.setupContentWidth }
+    static var setupContentTopPadding: CGFloat { metrics.setupContentTopPadding }
+    static var setupCardVerticalPadding: CGFloat { metrics.setupCardVerticalPadding }
+    static var setupCheckboxSize: CGFloat { metrics.setupCheckboxSize }
+    static var setupCheckboxCheckSize: CGFloat { metrics.setupCheckboxCheckSize }
+    static var setupCheckboxCorner: CGFloat { metrics.setupCheckboxCorner }
+    static var setupRadioSize: CGFloat { metrics.setupRadioSize }
+    static var setupRadioDotSize: CGFloat { metrics.setupRadioDotSize }
+    static var setupDownloadGlyphSize: CGFloat { metrics.setupDownloadGlyphSize }
+    static var setupLiveDotSize: CGFloat { metrics.setupLiveDotSize }
+    static var setupChipRowGap: CGFloat { metrics.setupChipRowGap }
+    static var setupWaveformHeight: CGFloat { metrics.setupWaveformHeight }
+    static var setupWaveformBarWidth: CGFloat { metrics.setupWaveformBarWidth }
+    static var setupWaveformPitch: CGFloat { metrics.setupWaveformPitch }
+    static var setupWaveformCorner: CGFloat { metrics.setupWaveformCorner }
+    static var setupWaveformMinHeight: CGFloat { metrics.setupWaveformMinHeight }
 
     static func body() -> Font { metrics.body() }
+    static func bodyMedium() -> Font { metrics.bodyMedium() }
     static func callout() -> Font { metrics.callout() }
+    static func calloutMedium() -> Font { metrics.calloutMedium() }
+    static func calloutSemibold() -> Font { metrics.calloutSemibold() }
     static func caption() -> Font { metrics.caption() }
     static func captionMedium() -> Font { metrics.captionMedium() }
+    static func captionSemibold() -> Font { metrics.captionSemibold() }
     /// Settings and Models group headings, above their cards.
     static func sectionHeading() -> Font { metrics.sectionHeading() }
     /// Badges, keyboard hints and secondary metadata. Not for instructions, warnings or errors.

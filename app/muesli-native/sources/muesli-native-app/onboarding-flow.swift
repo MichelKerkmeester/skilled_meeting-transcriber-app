@@ -65,18 +65,6 @@ enum OnboardingFlow {
         step > Step.meetings.rawValue
     }
 
-    static func shouldSchedulePermissionAdvance(
-        currentStep: Int,
-        requiredPermissionsGranted: Bool,
-        hasCompletedPermissionsStep: Bool,
-        hasScheduledTask: Bool
-    ) -> Bool {
-        view(for: currentStep) == .access
-            && requiredPermissionsGranted
-            && !hasCompletedPermissionsStep
-            && !hasScheduledTask
-    }
-
     static func toggling(
         _ capability: OnboardingCapability,
         in state: UseCaseSelectionState
@@ -231,10 +219,6 @@ enum OnboardingFlow {
     static func setUpLaterDestination(from step: Int, for useCase: OnboardingUseCase) -> Int {
         let steps = orderedSteps(for: useCase)
         return steps.first { $0 > Step.meetings.rawValue } ?? Step.finish.rawValue
-    }
-
-    static func canGoBack(from step: Int, useCase: OnboardingUseCase, dictationTestSucceeded: Bool = false) -> Bool {
-        stepIndex(step, for: useCase) > 0
     }
 
     /// Meetings, which carries every activity in its scope menu, and Dictations when the use

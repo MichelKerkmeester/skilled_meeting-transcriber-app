@@ -114,6 +114,7 @@ struct DesignSystemMoleculeTests {
     @Test("the setup row and its trailing status and action accessories match the onboarding metrics")
     func setupRowAndPaneHeader() throws {
         #expect(MuesliListMetrics.setupRowHeight == 64)
+        #expect(MuesliListMetrics.setupControlRowHeight == 68)
         #expect(MuesliListMetrics.setupHorizontalPadding == 16)
         #expect(MuesliListMetrics.setupSpacing == 12)
         #expect(MuesliListMetrics.setupTitleSize == 13)
