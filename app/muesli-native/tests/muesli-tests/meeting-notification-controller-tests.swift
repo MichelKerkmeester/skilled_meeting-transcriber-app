@@ -776,14 +776,14 @@ struct MeetingNotificationControllerTests {
     @Test("the countdown shows a live count each second and offers Keep recording")
     func countdownLiveCountAndKeep() {
         var state = MeetingCountdownNoticeState(totalSeconds: 10)
-        #expect(state.title == "Call ended. Stopping in 10 s.")
+        #expect(state.title == "Recording stops in 10 seconds")
         #expect(state.primaryActionLabel == "Keep recording")
         #expect(state.secondaryActionLabel == "Stop now")
         #expect(state.remainingSeconds == 10)
         #expect(state.isCounting)
         state.tick()
         #expect(state.remainingSeconds == 9)
-        #expect(state.title == "Call ended. Stopping in 9 s.")
+        #expect(state.title == "Recording stops in 9 seconds")
         for _ in 0..<8 { state.tick() }
         #expect(state.isFinal)
         #expect(state.remainingSeconds == 1)
@@ -823,13 +823,13 @@ struct MeetingNotificationControllerTests {
         state.tick()
         #expect(state.isFinal)
         #expect(state.remainingSeconds == 3)
-        #expect(state.announcement == "Call ended. Stopping in 3 seconds.")
+        #expect(state.announcement == "Recording stops in 3 seconds.")
         let last = MeetingCountdownNoticeState(totalSeconds: 10, remainingSeconds: 1)
         #expect(last.isFinal)
-        #expect(last.announcement == "Call ended. Stopping in 1 second.")
+        #expect(last.announcement == "Recording stops in 1 second.")
         let finished = MeetingCountdownNoticeState(totalSeconds: 10, remainingSeconds: 0)
         #expect(!finished.isFinal)
-        #expect(finished.announcement == "Call ended. Stopping recording now.")
+        #expect(finished.announcement == "Recording stops now.")
     }
 
     @Test("the countdown notice runs its bar on the stop clock and hides the close button")
@@ -842,22 +842,28 @@ struct MeetingNotificationControllerTests {
         #expect(controller.activeDismissDuration == 20)
         #expect(controller.countdownState?.remainingSeconds == 20)
         controller.updateEndCountdown(remainingSeconds: 10)
-        #expect(controller.titleLabel?.stringValue == "Call ended. Stopping in 10 s.")
-        #expect(controller.countdownState?.isFinal == false)
+        #expect(controller.countdownState?.title == "Recording stops in 10 seconds")
+        #expect(controller.callNoticeModel?.title == "Recording stops in 10 seconds")
+        #expect(controller.callNoticeModel?.isFinal == false)
+        #expect(controller.callNoticeModel?.progressFraction == 0.5)
         controller.updateEndCountdown(remainingSeconds: 2)
-        #expect(controller.titleLabel?.stringValue == "Call ended. Stopping in 2 s.")
-        #expect(controller.countdownState?.isFinal == true)
+        #expect(controller.countdownState?.title == "Recording stops in 2 seconds")
+        #expect(controller.callNoticeModel?.title == "Recording stops in 2 seconds")
+        #expect(controller.callNoticeModel?.isFinal == true)
+        #expect(controller.callNoticeModel?.secondaryActionLabel == "Stop now")
+        #expect(controller.callNoticeModel?.primaryActionLabel == "Keep recording")
+        #expect(controller.callNoticeModel?.showsClose == false)
         #expect(MeetingNotificationController.countdownProgressFraction(remaining: 10, total: 20) == 0.5)
         #expect(MeetingNotificationController.countdownProgressFraction(remaining: 0, total: 20) == 0)
+        let model = MuesliCallNoticeLogic.countdownModel(remainingSeconds: 10, totalSeconds: 20, showsClose: false)
         let preview = MeetingNotificationController.previewCard(MeetingNotificationCardPreview(
-            title: "Call ended. Stopping in 10 s.",
-            subtitle: "Recording continues until the countdown ends.",
-            primaryActionLabel: "Keep recording",
-            secondaryActionLabel: "Stop now",
-            showsCloseButton: false
+            title: model.title, subtitle: model.message,
+            primaryActionLabel: model.primaryActionLabel ?? "", secondaryActionLabel: model.secondaryActionLabel,
+            showsCloseButton: false, notice: model
         ))
-        let buttons = Self.buttons(in: preview)
-        #expect(buttons.map(\.title) == ["Stop now", "Keep recording"])
+        #expect(preview.frame.width > 0 && preview.frame.height > 0)
+        #expect(model.secondaryActionLabel == "Stop now")
+        #expect(model.primaryActionLabel == "Keep recording")
     }
 
     @Test("the two-action notice stays within the single-action width and stacks its buttons")

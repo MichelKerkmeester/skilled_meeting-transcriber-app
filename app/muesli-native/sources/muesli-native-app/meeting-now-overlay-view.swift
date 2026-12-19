@@ -2,7 +2,9 @@
 // MODULE: Meeting Now Overlay View
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
-// MARK: - 1. IMPORTS
+// Supporting views of the Meeting now overlay: the capability flag, the frozen countdown
+// moment, the window-local Escape monitor and the action group that wraps by measured width.
+// The approved card itself is `MeetingNowOverlay` in the design system.
 import AppKit
 import MuesliCore
 import SwiftUI
@@ -31,7 +33,7 @@ extension EnvironmentValues {
 /// A local key monitor sees every key event in the app, so it only consumes Escape when the
 /// event belongs to the window that hosts the overlay. Escape in Settings or a floating panel
 /// keeps its own meaning there.
-private struct MeetingNowEscapeMonitor: NSViewRepresentable {
+struct MeetingNowEscapeMonitor: NSViewRepresentable {
     let onEscape: () -> Void
 
     final class Coordinator {
@@ -66,7 +68,7 @@ private struct MeetingNowEscapeMonitor: NSViewRepresentable {
 }
 
 // MARK: - 5. COUNTDOWN
-/// The countdown lives in its own leaf so the dashboard list and the sidebar never invalidate
+/// The status label lives in its own leaf so the dashboard list and the sidebar never invalidate
 /// when the label ticks once a second.
 struct MeetingNowCountdownText: View {
     let startDate: Date
@@ -95,169 +97,36 @@ struct MeetingNowCountdownText: View {
     }
 }
 
-// MARK: - 6. OVERLAY
-/// The full-window Meeting Now surface. An opaque field covers the dashboard content, the
-/// sidebar and the bottom edge, so the meeting card is the only thing in the window. The rest
-/// of the Mac stays usable.
-struct MeetingNowOverlay: View {
-    let candidate: MeetingNowCandidate
-    let defaultAction: MeetingJoinDefaultAction
-    let captureMode: MeetingCaptureMode?
-    var captureModeNotice: String? = nil
-    var showsCaptureModeSwitch: Bool = MeetingNowCapabilities.hasCaptureModeSwitch
+// MARK: - 6. ACTION GROUP
+/// The Join split action, Snooze 1 min and Dismiss with its Escape cap, grouped together and
+/// wrapped by measured width. Every action is a visible native button, and the split chevron
+/// opens the app's Menu panel only when the event has a link and alternative join actions.
+struct MeetingNowActionGroup: View {
+    let primaryAction: MeetingJoinDefaultAction
+    let alternatives: [MeetingJoinDefaultAction]
     let onAction: (MeetingJoinDefaultAction) -> Void
-    let onSelectCaptureMode: (MeetingCaptureMode) -> Void
-    let onDismiss: () -> Void
     let onSnooze: () -> Void
-
-    @Environment(\.meetingNowFrozenNow) private var frozenNow
-    // Only VoiceOver focus moves in on appear. The overlay can reveal while the person types in
-    // another app, so keyboard focus never lands on an action that joins or records.
-    @AccessibilityFocusState private var isTitleFocused: Bool
-
-    private var primaryAction: MeetingJoinDefaultAction {
-        candidate.primaryAction(for: defaultAction)
-    }
-
-    private var alternatives: [MeetingJoinDefaultAction] {
-        candidate.alternativeActions(for: defaultAction)
-    }
-
-    private var platformName: String? {
-        MeetingNowLogic.platformName(for: candidate.event.meetingURL)
-    }
+    let onDismiss: () -> Void
 
     var body: some View {
-        ZStack {
-            Rectangle()
-                .fill(MuesliTheme.backgroundDeep)
-                .contentShape(Rectangle())
-                .onTapGesture {}
-                .accessibilityHidden(true)
-                .ignoresSafeArea()
-            card
-                .frame(maxWidth: MuesliTheme.readingWidth)
-                .padding(MuesliTheme.spacing24)
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(MeetingNowEscapeMonitor(onEscape: onDismiss))
-        .accessibilityElement(children: .contain)
-        .accessibilityAddTraits(.isModal)
-        .onAppear {
-            isTitleFocused = true
-        }
-    }
-
-    private var card: some View {
-        MuesliCard(style: .raised, inset: MuesliTheme.spacing32) {
-        VStack(alignment: .leading, spacing: MuesliTheme.spacing20) {
-            VStack(alignment: .leading, spacing: MuesliTheme.spacing12) {
-                Text(candidate.phase == .before ? "Starting soon" : "Meeting now")
-                    .font(MuesliTheme.sectionHeading())
-                    .foregroundStyle(MuesliTheme.textSecondary)
-                    .accessibilityAddTraits(.isHeader)
-                Text(candidate.event.title)
-                    .font(MuesliTheme.title1())
-                    .foregroundStyle(MuesliTheme.textPrimary)
-                    .lineLimit(3)
-                    .truncationMode(.tail)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .help(candidate.event.title)
-                    .accessibilityLabel(candidate.event.title)
-                    .accessibilityAddTraits(.isHeader)
-                    .accessibilityFocused($isTitleFocused)
-            }
-            VStack(alignment: .leading, spacing: MuesliTheme.spacing12) {
-                timeLine
-                MeetingNowCountdownText(
-                    startDate: candidate.event.startDate,
-                    endDate: candidate.event.endDate,
-                    frozenNow: frozenNow
-                )
-                if candidate.peopleLine != nil || candidate.otherMeetingCount > 0 {
-                    VStack(alignment: .leading, spacing: MuesliTheme.spacing6) {
-                        if let people = candidate.peopleLine {
-                            Text(people)
-                                .font(MuesliTheme.body())
-                                .foregroundStyle(MuesliTheme.textSecondary)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-                        if candidate.otherMeetingCount > 0 {
-                            Text(candidate.otherMeetingCount == 1 ? "1 other meeting now" : "\(candidate.otherMeetingCount) other meetings now")
-                                .font(MuesliTheme.caption())
-                                .foregroundStyle(MuesliTheme.textTertiary)
-                        }
-                    }
-                }
-            }
-            actions
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        }
-    }
-
-    /// The start and end time, with the platform the join action opens when the link names one.
-    private var timeLine: some View {
-        HStack(alignment: .firstTextBaseline, spacing: MuesliTheme.spacing8) {
-            Text(MeetingNowLogic.timeRangeLabel(startDate: candidate.event.startDate, endDate: candidate.event.endDate))
-                .font(MuesliTheme.body())
-                .monospacedDigit()
-                .foregroundStyle(MuesliTheme.textSecondary)
-            if let platformName {
-                Text(platformName)
-                    .font(MuesliTheme.caption())
-                    .foregroundStyle(MuesliTheme.textTertiary)
-                    .accessibilityLabel("On \(platformName)")
-            }
-        }
-    }
-
-    /// Three layouts, widest first: everything in one row; the split button on its own row with
-    /// the capture switch, Snooze and Dismiss under it; then every control on its own row.
-    private var actions: some View {
         ViewThatFits(in: .horizontal) {
             HStack(alignment: .center, spacing: MuesliTheme.spacing12) {
                 splitPrimaryButton
-                captureControl
                 snoozeButton
                 dismissButton(leadingAligned: false)
             }
             VStack(alignment: .leading, spacing: MuesliTheme.spacing12) {
                 splitPrimaryButton
                 HStack(alignment: .center, spacing: MuesliTheme.spacing12) {
-                    captureControl
                     snoozeButton
                     dismissButton(leadingAligned: false)
                 }
             }
             VStack(alignment: .leading, spacing: MuesliTheme.spacing8) {
                 splitPrimaryButton
-                captureControl
                 snoozeButton
                 dismissButton(leadingAligned: true)
             }
-        }
-        .padding(.top, MuesliTheme.spacing4)
-    }
-
-    /// The Live meeting and In person switch, named so a first-time viewer sees that it sets how
-    /// the recording captures. The switch carries its own accessibility label.
-    @ViewBuilder
-    private var captureControl: some View {
-        if let captureMode, showsCaptureModeSwitch {
-            HStack(alignment: .center, spacing: MuesliTheme.spacing6) {
-                Text("Capture")
-                    .font(MuesliTheme.caption())
-                    .foregroundStyle(MuesliTheme.textSecondary)
-                    .accessibilityHidden(true)
-                MeetingCaptureModeSwitch(
-                    mode: captureMode,
-                    size: .compact,
-                    notice: captureModeNotice,
-                    onSelect: onSelectCaptureMode
-                )
-            }
-            .fixedSize()
         }
     }
 

@@ -714,7 +714,8 @@ final class NotchIndicatorController {
         }
         if instructionPanel?.isKeyWindow == true { instructionPanel?.resignKey() }
         let frame = geometry.instructionFrame(in: screenBounds, requiresReview: requiresReview, resultCount: toolResults.count)
-        let view = NotchLiveInstructionView(instruction: instruction ?? "", status: instructionStatus,
+        let view = NotchLiveInstructionView(instruction: instruction ?? "",
+            status: requiresReview ? "Review needed" : instructionStatus,
             appName: appName, appIcon: appIcon, accent: Color(nsColor: accent),
             requiresReview: requiresReview, outcome: outcome, toolResults: toolResults,
             onReview: { [weak self] in self?.onReview?(); self?.hide() },
@@ -748,80 +749,6 @@ private struct NotchStatusView: View {
             .background(.black)
             .clipShape(UnevenRoundedRectangle(bottomLeadingRadius: 18, bottomTrailingRadius: 18))
             .preferredColorScheme(.dark)
-    }
-}
-
-// MARK: - 11. NOTCH LIVE INSTRUCTION VIEW
-struct NotchLiveInstructionView: View {
-    let instruction: String
-    let status: String
-    let appName: String
-    let appIcon: NSImage?
-    let accent: Color
-    var requiresReview = false
-    var outcome: NotchOutcome? = nil
-    var toolResults: [NotchToolResult] = []
-    var onReview: () -> Void = {}
-    let onCollapse: () -> Void
-    let onCancel: () -> Void
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack {
-                if let appIcon { Image(nsImage: appIcon).resizable().frame(width: 18, height: 18) }
-                Text(appName.isEmpty ? "Instruction" : appName).font(MuesliTheme.fixed.caption()).foregroundStyle(.white.opacity(0.65))
-                Spacer()
-                Button(action: onCollapse) { MuesliIcon(.caretUp, size: MuesliTheme.glyphSmall) }
-                    .accessibilityLabel("Collapse instruction")
-            }
-            ScrollView {
-                Text(instruction).font(MuesliTheme.fixed.font(size: 13, weight: .medium))
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            Divider()
-            HStack {
-                if outcome != nil || requiresReview {
-                    MuesliIcon(.chatCircleDots, size: MuesliTheme.glyphSmall, badge: .warning).foregroundStyle(accent)
-                } else { ProgressView().controlSize(.small).tint(accent) }
-                Text(status).font(MuesliTheme.fixed.caption()).lineLimit(2)
-                Spacer()
-                Button(outcome != nil || requiresReview ? "Dismiss" : "Cancel", action: onCancel).buttonStyle(.bordered)
-            }
-            if !requiresReview && outcome == nil {
-                ForEach(toolResults.suffix(3)) { result in
-                    HStack(alignment: .top, spacing: 6) {
-                        MuesliIcon(result.failed ? .warningCircle : .checkCircle, size: MuesliTheme.glyphSmall,
-                                   label: result.failed ? "Tool did not complete" : "Tool response")
-                            .foregroundStyle(result.failed ? MuesliTheme.warningText : accent)
-                        Text(result.message)
-                            .lineLimit(2)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                    }
-                    .font(MuesliTheme.fixed.font(size: 10))
-                    .foregroundStyle(.white.opacity(0.75))
-                    .frame(minHeight: 28, alignment: .top)
-                    .help("Full response available in Dictations")
-                }
-            }
-            if requiresReview {
-                Text("Your attention is needed.")
-                    .font(MuesliTheme.fixed.caption()).foregroundStyle(.white.opacity(0.65))
-                Button("Review in app", action: onReview).buttonStyle(.borderedProminent)
-            }
-        }
-        .padding(.horizontal, 18).padding(.vertical, 10)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color(white: 0.055))
-        .clipShape(UnevenRoundedRectangle(bottomLeadingRadius: 18, bottomTrailingRadius: 18))
-        .overlay {
-            UnevenRoundedRectangle(bottomLeadingRadius: 18, bottomTrailingRadius: 18)
-                .strokeBorder(accent.opacity(0.5), lineWidth: 0.75).allowsHitTesting(false)
-        }
-        .font(MuesliTheme.fixed.callout())
-        .foregroundStyle(.white).tint(accent).preferredColorScheme(.dark)
-        // Shared types inside the panel read this to stay at actual size.
-        .environment(\.muesliZoomExempt, true)
     }
 }
 

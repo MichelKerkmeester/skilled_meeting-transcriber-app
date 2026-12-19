@@ -87,6 +87,36 @@ enum MeetingCaptureModeControl {
 
     /// The copy of the capture mode panel: the pending message, the refusal and the Retry
     /// action, and the recording source line each confirmed mode names.
+    static let liveMeetingLabel = "Live meeting"
+    static let inPersonLabel = "In person"
+    static let liveMeetingExplanation = "Records call audio and your microphone."
+    static let inPersonExplanation = "Records your microphone only."
+    static let microphoneOnlyExplanation = "Microphone only."
+    static let noLinkLabel = "No meeting link"
+    static let namedSegmentHeight: CGFloat = 26
+    static let namedLabelSize: CGFloat = 12
+
+    /// The visible label of a named capture segment.
+    static func segmentTitle(for mode: MeetingCaptureMode) -> String {
+        mode == .call ? liveMeetingLabel : inPersonLabel
+    }
+
+    /// The fixed named segment widths: Live meeting is the wider label.
+    static func namedSegmentWidth(for mode: MeetingCaptureMode) -> CGFloat {
+        mode == .call ? 132 : 112
+    }
+
+    /// What the selected mode records, written under the named switch in the overlay.
+    static func sourceExplanation(for mode: MeetingCaptureMode) -> String {
+        mode == .call ? liveMeetingExplanation : inPersonExplanation
+    }
+
+    /// The explanation for an event that may have no link; without one it records the microphone only.
+    static func sourceExplanation(for mode: MeetingCaptureMode?, hasMeetingLink: Bool) -> String {
+        guard hasMeetingLink, let mode else { return microphoneOnlyExplanation }
+        return sourceExplanation(for: mode)
+    }
+
     static let pendingMessage = "Waiting for call audio."
     static let refusalMessage = "Call audio is off."
     static let retryTitle = "Retry"
@@ -193,77 +223,4 @@ struct MeetingCaptureModePresentation: Equatable {
 
     /// Whether a Retry action is offered for this refusal.
     var canRetry: Bool { notice != nil && retryMode != nil }
-}
-
-// MARK: - 4. VIEW
-/// Two icon segments in a track, the selected one on the tinted plate with its outline, as the
-/// tinted `MuesliSegmentedControl` beside it draws. Clicking the other segment switches, while clicking
-/// the selected one does nothing.
-struct MeetingCaptureModeSwitch: View {
-    enum Size {
-        /// 18 points tall, for a Today card's time line.
-        case mini
-        /// 24 points tall, beside the compact segmented switch of a header.
-        case compact
-    }
-
-    let mode: MeetingCaptureMode
-    var size: Size = .compact
-    var notice: String? = nil
-    let onSelect: (MeetingCaptureMode) -> Void
-    @Environment(\.isEnabled) private var isEnabled
-    @Environment(\.muesliZoomExempt) private var exempt
-    private var m: MuesliMetrics { exempt ? .fixed : .live }
-
-    private var inset: CGFloat { m.rem(2) }
-    private var radius: CGFloat { size == .mini ? m.rem(4) : m.cornerSmall }
-    private var segmentSize: CGSize {
-        size == .mini ? m.rem(CGSize(width: 20, height: 14)) : m.rem(CGSize(width: 26, height: 20))
-    }
-    private var symbolSize: CGFloat { size == .mini ? m.rem(9) : m.rem(11) }
-
-    var body: some View {
-        HStack(spacing: inset) {
-            ForEach(MeetingCaptureModeControl.order, id: \.self) { option in
-                segment(option)
-            }
-        }
-        .padding(inset)
-        .background {
-            RoundedRectangle(cornerRadius: radius + inset).fill(MuesliTheme.surfacePrimary)
-        }
-        .overlay {
-            RoundedRectangle(cornerRadius: radius + inset)
-                .strokeBorder(MuesliTheme.surfaceBorder, lineWidth: 1)
-                .allowsHitTesting(false)
-        }
-        .fixedSize()
-        .help(MeetingCaptureModeControl.controlHelp(current: mode, notice: notice))
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel("Capture mode")
-        .accessibilityValue(mode.label)
-    }
-
-    private func segment(_ option: MeetingCaptureMode) -> some View {
-        let isSelected = option == mode
-        return Button {
-            guard option != mode else { return }
-            onSelect(option)
-        } label: {
-            MuesliStoredIcon(symbol: MeetingCaptureModeControl.symbol(for: option), size: MuesliTheme.glyphSmall)
-                .foregroundStyle(ink(selected: isSelected))
-                .frame(width: segmentSize.width, height: segmentSize.height)
-                .muesliSelectionOutline(isSelected, radius: radius)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.muesli(isSelected ? .tinted : .quiet, shape: .rounded(radius)))
-        .help(MeetingCaptureModeControl.help(for: option))
-        .accessibilityLabel(option.label)
-        .accessibilityAddTraits(isSelected ? .isSelected : [])
-    }
-
-    private func ink(selected: Bool) -> Color {
-        guard isEnabled else { return MuesliTheme.textTertiary }
-        return selected ? MuesliTheme.accentText : MuesliTheme.textSecondary
-    }
 }

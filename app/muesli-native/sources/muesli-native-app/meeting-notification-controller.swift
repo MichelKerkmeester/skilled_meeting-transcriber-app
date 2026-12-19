@@ -40,6 +40,15 @@ final class MeetingNotificationController {
     private var progressTracksClock = false
     private var pausesDismissOnHover = true
     private var progressBarWidth: CGFloat = 0
+    private var callNoticeHosting: NSHostingView<MuesliCallNotice>?
+    private(set) var callNoticeModel: MuesliCallNoticeModel?
+    private(set) var callNoticeKind: MuesliCallNoticeKind?
+    private var undoTicker: Timer?
+    private var undoDeadline: Date?
+    private var undoWindow: TimeInterval = 15
+    private weak var focusWindow: NSWindow?
+    private var previousResponder: NSResponder?
+    private var restoresFocusOnClose = false
 
     private static let dismissDuration: TimeInterval = 15
     static let endCountdownPromptID = "meeting-call-end-countdown"
@@ -160,7 +169,9 @@ final class MeetingNotificationController {
         secondaryActionLabel: String? = nil,
         onSecondaryAction: (() -> Void)? = nil,
         progressTracksClock: Bool = false,
-        showsCloseButton: Bool = true
+        showsCloseButton: Bool = true,
+        noticeKind: MuesliCallNoticeKind? = nil,
+        callNoticeModel: MuesliCallNoticeModel? = nil
     ) -> Bool {
         // Nil out onClose before close() so the old panel's teardown
         // doesn't fire its callback (e.g. resetting isShowingCalendarNotification).
@@ -186,7 +197,7 @@ final class MeetingNotificationController {
             hasJoinOnly: hasJoinOnly
         )
         splitButtonActionLabels = actionLabels
-        // Nothing to drop down (a prompt with no join link, or "Stop transcribing")
+        // Nothing to drop down (a prompt with no join link, or a single stop action)
         // keeps the plain single-action button.
         let hasJoinButton = !splitButtonAlternatives.isEmpty
         let platform = explicitPlatform ?? meetingURL.flatMap { MeetingPlatform.detect(from: $0) }
@@ -224,7 +235,21 @@ final class MeetingNotificationController {
             joinChevron: hasJoinButton ? #selector(handleChevronClick(_:)) : nil,
             dismiss: #selector(handleDismiss)
         )
-        let built = MeetingNotificationCardBuilder.build(spec: spec, actions: actions)
+        let hostedNoticeKind = callNoticeModel?.kind ?? noticeKind
+        let resolvedNotice: MuesliCallNoticeModel?
+        if let hostedNoticeKind {
+            resolvedNotice = callNoticeModel ?? MuesliCallNoticeLogic.advisoryModel(title: title, showsClose: showsCloseButton)
+        } else {
+            resolvedNotice = nil
+        }
+        self.callNoticeKind = hostedNoticeKind
+        self.callNoticeModel = resolvedNotice
+        let built: MeetingNotificationCardBuild
+        if let resolvedNotice {
+            built = buildCallNotice(model: resolvedNotice)
+        } else {
+            built = MeetingNotificationCardBuilder.build(spec: spec, actions: actions)
+        }
         let margin: CGFloat = 16
         guard let frame = verifiedNotificationFrame(
             preferredScreen: preferredScreen,
@@ -268,6 +293,7 @@ final class MeetingNotificationController {
         self.titleLabel = built.titleLabel
         self.progressLayer = built.progressLayer
         self.chevronButton = built.chevronButton
+        self.callNoticeHosting = built.hosting
         isVisible = true
         currentPromptID = promptID
         shownAt = Date()
@@ -293,6 +319,11 @@ final class MeetingNotificationController {
         onStopNow: @escaping () -> Void
     ) -> Bool {
         let state = MeetingCountdownNoticeState(totalSeconds: totalSeconds)
+        let model = MuesliCallNoticeLogic.countdownModel(
+            remainingSeconds: state.remainingSeconds,
+            totalSeconds: state.totalSeconds,
+            showsClose: false
+        )
         let shown = show(
             promptID: promptID,
             title: state.title,
@@ -304,7 +335,9 @@ final class MeetingNotificationController {
             secondaryActionLabel: state.secondaryActionLabel,
             onSecondaryAction: onStopNow,
             progressTracksClock: true,
-            showsCloseButton: false
+            showsCloseButton: false,
+            noticeKind: .countdown,
+            callNoticeModel: model
         )
         if shown {
             countdownTotalSeconds = state.totalSeconds
@@ -317,17 +350,25 @@ final class MeetingNotificationController {
         guard let total = countdownTotalSeconds else { return }
         let state = MeetingCountdownNoticeState(totalSeconds: total, remainingSeconds: remainingSeconds)
         countdownState = state
+        let model = MuesliCallNoticeLogic.countdownModel(
+            remainingSeconds: state.remainingSeconds,
+            totalSeconds: total,
+            showsClose: false
+        )
+        callNoticeModel = model
+        callNoticeHosting?.rootView = makeCallNoticeView(model: model)
         titleLabel?.stringValue = state.title
         titleLabel?.textColor = NSColor.muesliHex(state.isFinal ? MuesliTheme.warningTextHex : MuesliTheme.textPrimaryHex)
-        guard let progressLayer else { return }
-        let fraction = Self.countdownProgressFraction(remaining: remainingSeconds, total: total)
-        CATransaction.begin()
-        CATransaction.setDisableActions(true)
-        var bounds = progressLayer.bounds
-        bounds.size.width = progressBarWidth * fraction
-        progressLayer.bounds = bounds
-        progressLayer.backgroundColor = NSColor.muesliHex(state.isFinal ? MuesliTheme.warningTextHex : MuesliTheme.infoHex).cgColor
-        CATransaction.commit()
+        if let progressLayer {
+            let fraction = Self.countdownProgressFraction(remaining: remainingSeconds, total: total)
+            CATransaction.begin()
+            CATransaction.setDisableActions(true)
+            var bounds = progressLayer.bounds
+            bounds.size.width = progressBarWidth * fraction
+            progressLayer.bounds = bounds
+            progressLayer.backgroundColor = NSColor.muesliHex(state.isFinal ? MuesliTheme.warningTextHex : MuesliTheme.infoHex).cgColor
+            CATransaction.commit()
+        }
         AccessibilityNotification.Announcement(state.announcement).post()
     }
 
@@ -338,19 +379,81 @@ final class MeetingNotificationController {
         dismissAfter: TimeInterval = 15,
         onUndo: @escaping () -> Void
     ) -> Bool {
-        let notice = MeetingPostStopUndoNotice(stopAt: Date(), shownAt: Date())
-        return show(
+        let notice = MeetingPostStopUndoNotice(stopAt: Date(), shownAt: Date(), undoWindow: dismissAfter)
+        let keyWindow = NSApp?.keyWindow
+        let responder = keyWindow?.firstResponder
+        let model = MuesliCallNoticeLogic.undoModel(remainingSeconds: Int(ceil(dismissAfter)), undoWindow: dismissAfter)
+        let shown = show(
             promptID: promptID,
             title: notice.title,
             subtitle: notice.subtitle,
             actionLabel: notice.actionLabel,
             platform: platform,
             dismissAfter: dismissAfter,
-            onStartRecording: onUndo
+            onStartRecording: onUndo,
+            noticeKind: .undo,
+            callNoticeModel: model
+        )
+        if shown {
+            restoresFocusOnClose = true
+            focusWindow = keyWindow
+            previousResponder = responder
+            undoDeadline = Date().addingTimeInterval(dismissAfter)
+            undoWindow = dismissAfter
+            startUndoTicker(undoWindow: dismissAfter)
+        }
+        return shown
+    }
+
+    /// The Undo notice shows the actual time left near Undo, ticking once per second.
+    private func startUndoTicker(undoWindow: TimeInterval) {
+        undoTicker?.invalidate()
+        undoTicker = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
+            DispatchQueue.main.async { self?.refreshUndoRemaining() }
+        }
+    }
+
+    private func refreshUndoRemaining() {
+        guard let deadline = undoDeadline, let hosting = callNoticeHosting else { return }
+        let remaining = max(0, Int(ceil(deadline.timeIntervalSinceNow)))
+        let model = MuesliCallNoticeLogic.undoModel(remainingSeconds: remaining, undoWindow: undoWindow)
+        callNoticeModel = model
+        hosting.rootView = makeCallNoticeView(model: model)
+    }
+
+    /// The hosted notice view wires its buttons back to the controller's handlers.
+    private func makeCallNoticeView(model: MuesliCallNoticeModel) -> MuesliCallNotice {
+        MuesliCallNotice(
+            model: model,
+            onPrimary: { [weak self] in self?.handleStartRecording() },
+            onSecondary: { [weak self] in self?.handleSecondaryAction() },
+            onDismiss: { [weak self] in self?.handleDismiss() }
         )
     }
 
+    /// Hosts the shared SwiftUI call notice in AppKit. The canvas is the notice's fitting size,
+    /// so a close control that straddles the card corner keeps its hit space outside the card.
+    private func buildCallNotice(model: MuesliCallNoticeModel) -> MeetingNotificationCardBuild {
+        let hosting = NSHostingView(rootView: makeCallNoticeView(model: model))
+        let fitted = hosting.fittingSize
+        let size = NSSize(width: ceil(fitted.width), height: ceil(fitted.height))
+        let canvas = HoverAwareView(frame: NSRect(origin: .zero, size: size))
+        canvas.wantsLayer = true
+        hosting.frame = NSRect(origin: .zero, size: size)
+        canvas.addSubview(hosting)
+        canvas.hoverFrames = [NSRect(origin: .zero, size: size)]
+        return MeetingNotificationCardBuild(contentView: canvas, cardWidth: size.width, size: size,
+                                            progressLayer: nil, titleLabel: nil, chevronButton: nil,
+                                            hosting: hosting)
+    }
+
     static func previewCard(_ preview: MeetingNotificationCardPreview) -> NSView {
+        if let notice = preview.notice {
+            let hosting = NSHostingView(rootView: MuesliCallNotice(model: notice))
+            let size = hosting.fittingSize
+            hosting.frame = NSRect(origin: .zero, size: NSSize(width: ceil(size.width), height: ceil(size.height)))
+            return hosting
+        }
         let mode: MeetingNotificationCardSpec.Mode
         if let secondary = preview.secondaryActionLabel {
             mode = .primaryAndSecondary(primary: preview.primaryActionLabel, secondary: secondary)
@@ -384,6 +487,8 @@ final class MeetingNotificationController {
     func close() {
         dismissTimer?.invalidate()
         dismissTimer = nil
+        undoTicker?.invalidate()
+        undoTicker = nil
         dismissDeadline = nil
         remainingDismissDuration = 0
         isDismissPaused = false
@@ -413,6 +518,24 @@ final class MeetingNotificationController {
         splitButtonActionLabels = [:]
         captureMode = nil
         onCaptureModeChange = nil
+        callNoticeHosting = nil
+        callNoticeModel = nil
+        callNoticeKind = nil
+        undoDeadline = nil
+        undoWindow = 15
+        if restoresFocusOnClose {
+            restoresFocusOnClose = false
+            switch MuesliCallNoticeLogic.focusReturnTarget(hasWindow: focusWindow != nil, hasResponder: previousResponder != nil) {
+            case "previousControl":
+                if let focusWindow, let previousResponder { focusWindow.makeFirstResponder(previousResponder) }
+            case "mainWindow":
+                focusWindow?.makeFirstResponder(nil)
+            default:
+                break
+            }
+            focusWindow = nil
+            previousResponder = nil
+        }
         isVisible = false
         currentPromptID = nil
         shownAt = nil
@@ -687,7 +810,7 @@ final class MeetingNotificationController {
 /// The counting notice for an unreliable or corroborated source. Keep
 /// recording cancels the pending stop; Stop now stops at once.
 struct MeetingCountdownNoticeState: Equatable {
-    static let finalWarningSeconds = 3
+    static var finalWarningSeconds: Int { MuesliCallNoticeLogic.finalWarningSeconds }
 
     let totalSeconds: Int
     private(set) var remainingSeconds: Int
@@ -699,17 +822,15 @@ struct MeetingCountdownNoticeState: Equatable {
         self.remainingSeconds = min(max(0, remainingSeconds ?? total), total)
     }
 
-    var title: String { "Call ended. Stopping in \(remainingSeconds) s." }
-    var subtitle: String { "Recording continues until the countdown ends." }
+    var title: String { MuesliCallNoticeLogic.countdownTitle(remainingSeconds: remainingSeconds) }
+    var subtitle: String { MuesliCallNoticeLogic.countdownMessage }
     var primaryActionLabel: String { "Keep recording" }
     var secondaryActionLabel: String { "Stop now" }
     var isFinal: Bool { remainingSeconds > 0 && remainingSeconds <= Self.finalWarningSeconds }
     var finished: Bool { remainingSeconds == 0 }
     var isCounting: Bool { !isCancelled && remainingSeconds > 0 }
     var announcement: String {
-        guard remainingSeconds > 0 else { return "Call ended. Stopping recording now." }
-        let unit = remainingSeconds == 1 ? "second" : "seconds"
-        return "Call ended. Stopping in \(remainingSeconds) \(unit)."
+        MuesliCallNoticeLogic.countdownAnnouncement(remainingSeconds: remainingSeconds)
     }
 
     mutating func tick() {
@@ -752,6 +873,17 @@ struct MeetingPostStopUndoNotice: Equatable {
     func isAvailable(at now: Date) -> Bool {
         now.timeIntervalSince(shownAt) <= undoWindow
     }
+
+    /// Whole seconds still left in the Undo window, rounded up so the label never hits zero
+    /// while Undo still works.
+    func remainingSeconds(at now: Date) -> Int {
+        let elapsed = max(0, now.timeIntervalSince(shownAt))
+        return max(0, Int(ceil(undoWindow - elapsed)))
+    }
+
+    func remainingLabel(at now: Date) -> String {
+        MuesliCallNoticeLogic.undoRemainingLabel(seconds: remainingSeconds(at: now))
+    }
 }
 
 // MARK: - NOTICE CARD BUILDER
@@ -767,6 +899,7 @@ struct MeetingNotificationCardPreview {
     var progressColorHex: Int = MuesliTheme.infoHex
     var progressFraction: CGFloat = 1
     var showsCloseButton: Bool = true
+    var notice: MuesliCallNoticeModel? = nil
 }
 
 struct MeetingNotificationCardSpec {
@@ -801,9 +934,10 @@ struct MeetingNotificationCardBuild {
     let contentView: HoverAwareView
     let cardWidth: CGFloat
     let size: NSSize
-    let progressLayer: CALayer
-    let titleLabel: NSTextField
+    let progressLayer: CALayer?
+    let titleLabel: NSTextField?
     let chevronButton: NSButton?
+    var hosting: NSHostingView<MuesliCallNotice>? = nil
 }
 
 @MainActor

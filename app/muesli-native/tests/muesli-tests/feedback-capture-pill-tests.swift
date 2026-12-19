@@ -103,7 +103,7 @@ struct FeedbackCapturePillTests {
 
     @Test("floating Vidshot pill stays within the visible frame at a trailing-edge anchor")
     func floatingPillStaysWithinVisibleFrameAtTrailingEdge() throws {
-        var config = AppConfig(); config.indicatorAnchor = .midTrailing
+        var config = AppConfig(); config.indicatorAnchor = .midTrailing; config.showFloatingIndicator = true
         try withIndicators(config: config) { indicator, _, created in
             let visibleFrame = try #require(NSScreen.main?.visibleFrame)
             indicator.setState(.idle, config: config)
@@ -160,7 +160,7 @@ struct FeedbackCapturePillTests {
                     let buttons = accessibilityElements(hosting).filter { $0.accessibilityRole() == .button }
                     let expected: Set<String>
                     switch state {
-                    case .recording: expected = ["Cancel Vidshot", "Finish"]
+                    case .recording: expected = [FeedbackCapturePillLogic.discardHelp, "Finish"]
                     case .ready: expected = ["Copy", "Open"]
                     default: expected = []
                     }
@@ -246,7 +246,7 @@ struct FeedbackCapturePillTests {
                 for reduced in [false, true] {
                     var actions: [String] = []
                     let view = FeedbackCapturePillView(state: state, finish: { actions.append("Finish") },
-                        discard: { actions.append("Cancel Vidshot") }, open: { actions.append("Open") },
+                        discard: { actions.append(FeedbackCapturePillLogic.discardHelp) }, open: { actions.append("Open") },
                         repairPermission: { actions.append("Open Settings") }, reduceMotionOverride: reduced)
                         .environment(\.colorScheme, scheme)
                     let hosting = NSHostingView(rootView: view)
@@ -257,14 +257,26 @@ struct FeedbackCapturePillTests {
                     panel.contentView = hosting
                     hosting.frame = NSRect(origin: .zero, size: size); hosting.layoutSubtreeIfNeeded()
                     let elements = accessibilityElements(hosting)
-                    #expect(elements.contains { ($0.accessibilityValue() as? String) == state.title || $0.accessibilityLabel() == state.title })
+                    let shownTitle = FeedbackCapturePillLogic.presentation(for: state, copyAvailable: false).title
+                    #expect(elements.contains { ($0.accessibilityValue() as? String) == shownTitle || $0.accessibilityLabel() == shownTitle })
                     let expected: Set<String>
+                    let expectedActions: Set<String>
                     switch state {
-                    case .recording: expected = ["Cancel Vidshot", "Finish"]
-                    case .blocked: expected = ["Open Settings"]
-                    case .readyToCopy, .ready, .recovered, .copied: expected = ["Copy", "Open"]
-                    case .failed(_, _, true): expected = ["Open"]
-                    default: expected = []
+                    case .recording:
+                        expected = [FeedbackCapturePillLogic.discardHelp, "Finish"]
+                        expectedActions = expected
+                    case .blocked:
+                        expected = ["Open Settings"]
+                        expectedActions = expected
+                    case .readyToCopy, .ready, .recovered, .copied:
+                        expected = ["Copy", "Open"]
+                        expectedActions = ["Open"]
+                    case .failed(_, _, true):
+                        expected = ["Open Vidshot"]
+                        expectedActions = ["Open"]
+                    default:
+                        expected = []
+                        expectedActions = []
                     }
                     let buttons = elements.filter { $0.accessibilityRole() == .button }
                     #expect(Set(buttons.compactMap { $0.accessibilityLabel() }) == expected)
@@ -272,9 +284,9 @@ struct FeedbackCapturePillTests {
                         if button.accessibilityLabel() == "Copy" { #expect(!button.isAccessibilityEnabled()) }
                         else { #expect(button.isAccessibilityEnabled()); #expect(button.accessibilityPerformPress()) }
                     }
-                    #expect(Set(actions) == expected.subtracting(["Copy"]))
+                    #expect(Set(actions) == expectedActions)
                     if case .recording(_, let dead) = state {
-                        if dead { #expect(elements.contains { $0.accessibilityLabel() == "No microphone samples" }) }
+                        if dead { #expect(elements.contains { $0.accessibilityLabel() == "No microphone signal" || ($0.accessibilityValue() as? String) == "No microphone signal" }) }
                         else { #expect(views(hosting).contains { $0 is NotchWaveformView && $0.bounds.width == 36 && $0.bounds.height == 18 && $0.layer?.sublayers?.isEmpty == false }) }
                     }
                     #expect(elements.contains { $0.accessibilityRole() == .progressIndicator || $0.accessibilityRole() == .busyIndicator } == (state == .preparing || state == .processing))

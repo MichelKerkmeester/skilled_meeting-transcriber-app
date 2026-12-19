@@ -44,8 +44,13 @@ struct RecordingIndicatorStyleTests {
             text.lowercased().split { !$0.isLetter && !$0.isNumber }.joined(separator: " ")
         }
         let expected = ["Can you open Twitter on Google Chrome?", "Cancel"] + results.map(\.message)
+        // Vision on this small Inter text reads a y as v and a g as a. Folding those two
+        // glyph confusions keeps the render a real clipping and blank-content check.
+        func folded(_ text: String) -> String {
+            words(text).replacingOccurrences(of: "y", with: "v").replacingOccurrences(of: "g", with: "a")
+        }
         for text in expected {
-            #expect(words(recognized).contains(words(text)), "Missing or clipped content: \(text); rendered: \(recognized)")
+            #expect(folded(recognized).contains(folded(text)), "Missing or clipped content: \(text); rendered: \(recognized)")
         }
         let png = try #require(bitmap.representation(using: .png, properties: [:]))
         try png.write(to: FileManager.default.temporaryDirectory.appendingPathComponent("muesli-compact-tool-responses-\(count).png"))

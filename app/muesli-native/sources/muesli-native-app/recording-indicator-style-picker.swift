@@ -2,19 +2,72 @@
 // MODULE: Recording Indicator Style Picker
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
+// The row models, the dark preview fields and the selectable radio row of the recording
+// indicator style picker. The picker container is the shared design-system organism; this file
+// keeps the style preference mapping and the row drawing.
 import SwiftUI
+
+enum RecordingIndicatorStyleLogic {
+    /// What one preview field draws: the floating capsule, the quiet bar or the notch housing.
+    enum PreviewKind: Equatable, Sendable {
+        case capsuleAtRest
+        case capsuleRecording
+        case barAtRest
+        case notchAtRest
+        case notchRecording
+    }
+
+    struct Row: Equatable, Sendable {
+        let style: RecordingIndicatorStyle
+        let title: String
+        let detail: String
+        let atRest: PreviewKind
+        let recording: PreviewKind
+    }
+
+    static let title = "Recording indicator"
+    static let headers = ["Style", "At rest", "Recording"]
+    static let rowHeight: CGFloat = 166
+    static let rowRadius: CGFloat = 12
+    static let previewFieldSize = CGSize(width: 150, height: 124)
+    static let previewSpacing: CGFloat = 12
+    static let labelColumnWidth: CGFloat = 160
+    static let selectedBorderWidth: CGFloat = 2
+    static let focusRingWidth: CGFloat = 2
+    static let focusRingOffset: CGFloat = 2
+
+    /// The three rows in order: Classic, Minimal and Notch, with the approved descriptions.
+    static let rows: [Row] = [
+        Row(style: .classic, title: "Classic", detail: "A compact floating capsule.",
+            atRest: .capsuleAtRest, recording: .capsuleRecording),
+        Row(style: .minimal, title: "Minimal", detail: "A quiet bar until you start recording.",
+            atRest: .barAtRest, recording: .capsuleRecording),
+        Row(style: .notch, title: "Notch", detail: "Activity around your camera notch.",
+            atRest: .notchAtRest, recording: .notchRecording),
+    ]
+
+    static func row(for style: RecordingIndicatorStyle) -> Row {
+        rows.first { $0.style == style } ?? rows[0]
+    }
+
+    static func title(for style: RecordingIndicatorStyle) -> String { row(for: style).title }
+    static func detail(for style: RecordingIndicatorStyle) -> String { row(for: style).detail }
+    static func atRestPreview(for style: RecordingIndicatorStyle) -> PreviewKind { row(for: style).atRest }
+    static func recordingPreview(for style: RecordingIndicatorStyle) -> PreviewKind { row(for: style).recording }
+
+    /// Classic and Minimal converge while recording, and both previews stay on screen so the
+    /// match reads as intended behaviour rather than a missing example.
+    static func keepsBothPreviews(for style: RecordingIndicatorStyle) -> Bool {
+        _ = style
+        return true
+    }
+}
 
 enum RecordingIndicatorStyle: String, CaseIterable {
     case classic, minimal, notch
 
-    var title: String { rawValue.capitalized }
-    var description: String {
-        switch self {
-        case .classic: return "A compact floating capsule."
-        case .minimal: return "A quiet bar until you need it."
-        case .notch: return "Activity around your camera notch."
-        }
-    }
+    var title: String { RecordingIndicatorStyleLogic.title(for: self) }
+    var description: String { RecordingIndicatorStyleLogic.detail(for: self) }
 }
 
 extension AppConfig {
@@ -37,147 +90,168 @@ extension AppConfig {
     }
 }
 
-struct RecordingIndicatorStylePicker: View {
+// MARK: - SELECTABLE ROW
+/// One full-width selectable radio row: the radio, style name and description on the left and
+/// two inert dark preview fields on the right. The selected row carries the 2 point
+/// `defaultAccent` inset border; keyboard focus draws a separate 2 point `accentText` ring
+/// outside the row so selection and focus never look the same.
+struct RecordingIndicatorStyleRow: View {
+    let row: RecordingIndicatorStyleLogic.Row
     let selection: RecordingIndicatorStyle
     var accent: Color = MuesliTheme.accent
     let onSelect: (RecordingIndicatorStyle) -> Void
+    @FocusState private var isFocused: Bool
+
+    private var isSelected: Bool { selection == row.style }
 
     var body: some View {
-        LazyVGrid(columns: [GridItem(.adaptive(minimum: rem(210)), spacing: rem(12))], spacing: rem(12)) {
-            ForEach(RecordingIndicatorStyle.allCases, id: \.self) { style in
-                Button { onSelect(style) } label: {
-                    VStack(spacing: rem(12)) {
-                        RecordingIndicatorPreview(style: style, accent: accent)
-                            .frame(height: rem(200))
-                            .clipShape(RoundedRectangle(cornerRadius: rem(8)))
-                            .accessibilityHidden(true)
-                        HStack(spacing: rem(8)) {
-                            MuesliIcon(selection == style ? .radioButton : .circle, size: MuesliTheme.glyphMedium, weight: selection == style ? .state : .line)
-                                .foregroundStyle(selection == style ? MuesliTheme.accentText : MuesliTheme.textSecondary)
-                            Text(style.title).font(MuesliTheme.font(.headline))
-                        }
-                        .frame(maxWidth: .infinity)
-                        Text(style.description).font(MuesliTheme.font(.caption)).foregroundStyle(.secondary)
-                            .multilineTextAlignment(.center)
-                            .frame(maxWidth: .infinity, minHeight: rem(32), alignment: .top)
+        Button {
+            onSelect(row.style)
+        } label: {
+            HStack(alignment: .center, spacing: MuesliTheme.spacing16) {
+                HStack(alignment: .top, spacing: MuesliTheme.spacing12) {
+                    MuesliIcon(isSelected ? .radioButton : .circle, size: MuesliTheme.glyphMedium,
+                               weight: isSelected ? .state : .line)
+                        .foregroundStyle(isSelected ? MuesliTheme.accentText : MuesliTheme.textSecondary)
+                        .accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: MuesliTheme.spacing4) {
+                        Text(row.title)
+                            .font(MuesliTheme.font(size: 14, weight: .semibold))
+                            .foregroundStyle(MuesliTheme.textPrimary)
+                        Text(row.detail)
+                            .font(MuesliTheme.font(size: 12))
+                            .foregroundStyle(MuesliTheme.textSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
-                    .padding(rem(12))
-                    .background(MuesliTheme.surfacePrimary)
-                    .clipShape(RoundedRectangle(cornerRadius: rem(12)))
-                    .overlay {
-                        RoundedRectangle(cornerRadius: rem(12))
-                            .strokeBorder(selection == style ? MuesliTheme.accentText : MuesliTheme.surfaceBorder,
-                                          lineWidth: selection == style ? rem(2) : 1)
-                            .allowsHitTesting(false)
-                    }
-                    .contentShape(RoundedRectangle(cornerRadius: rem(12)))
+                    Spacer(minLength: MuesliTheme.spacing8)
                 }
-                .featureTourTarget(style == .notch ? .recordingIndicatorStyle : nil)
-                .buttonStyle(.plain)
-                .accessibilityLabel(style.title)
-                .accessibilityValue(selection == style ? "Selected" : "Not selected")
-                .accessibilityHint(style.description)
-                .accessibilityAddTraits(selection == style ? [.isSelected] : [])
+                .frame(width: RecordingIndicatorStyleLogic.labelColumnWidth, alignment: .leading)
+                HStack(spacing: RecordingIndicatorStyleLogic.previewSpacing) {
+                    RecordingIndicatorPreview(style: row.style, preview: row.atRest, accent: accent)
+                        .frame(width: RecordingIndicatorStyleLogic.previewFieldSize.width,
+                               height: RecordingIndicatorStyleLogic.previewFieldSize.height)
+                    RecordingIndicatorPreview(style: row.style, preview: row.recording, accent: accent)
+                        .frame(width: RecordingIndicatorStyleLogic.previewFieldSize.width,
+                               height: RecordingIndicatorStyleLogic.previewFieldSize.height)
+                }
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
             }
+            .padding(.horizontal, MuesliTheme.spacing16)
+            .frame(maxWidth: .infinity, minHeight: RecordingIndicatorStyleLogic.rowHeight, alignment: .leading)
+            .background(MuesliTheme.surfacePrimary)
+            .clipShape(RoundedRectangle(cornerRadius: RecordingIndicatorStyleLogic.rowRadius))
+            .overlay {
+                RoundedRectangle(cornerRadius: RecordingIndicatorStyleLogic.rowRadius)
+                    .strokeBorder(isSelected ? MuesliTheme.defaultAccent : MuesliTheme.surfaceBorder,
+                                  lineWidth: isSelected ? RecordingIndicatorStyleLogic.selectedBorderWidth : 1)
+                    .allowsHitTesting(false)
+            }
+            .overlay {
+                RoundedRectangle(cornerRadius: RecordingIndicatorStyleLogic.rowRadius)
+                    .strokeBorder(MuesliTheme.accentText, lineWidth: RecordingIndicatorStyleLogic.focusRingWidth)
+                    .padding(-RecordingIndicatorStyleLogic.focusRingOffset)
+                    .opacity(isFocused ? 1 : 0)
+                    .allowsHitTesting(false)
+            }
+            .contentShape(RoundedRectangle(cornerRadius: RecordingIndicatorStyleLogic.rowRadius))
         }
-        // Limit the adaptive grid to three cards; otherwise wide settings panes
-        // reserve empty columns after Notch and make the choices look left-aligned.
-        .frame(maxWidth: 3 * rem(210) + 2 * rem(12))
-        .frame(maxWidth: .infinity, alignment: .center)
+        .featureTourTarget(row.style == .notch ? .recordingIndicatorStyle : nil)
+        .buttonStyle(.plain)
+        .focused($isFocused)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(row.title)
+        .accessibilityValue(isSelected ? "Selected" : "Not selected")
+        .accessibilityHint(row.detail)
+        .accessibilityAddTraits(isSelected ? [.isSelected] : [])
     }
 }
 
-/// Resolution-independent previews: labels remain accessible native text, and
-/// the resting mark uses the same renderer as the real Muesli indicator.
-/// It is a picture inside Settings, so it follows the page zoom while the real indicator stays fixed.
+// MARK: - PREVIEW FIELD
+/// One dark preview field: 150 by 124 points drawn with the dark token roles, holding a crisp
+/// white or recording-accent control for the style. It is inert and hidden from VoiceOver; the
+/// shared column headers name the states once.
 struct RecordingIndicatorPreview: View {
     let style: RecordingIndicatorStyle
+    let preview: RecordingIndicatorStyleLogic.PreviewKind
     var accent: Color = MuesliTheme.accent
 
     var body: some View {
-        GeometryReader { geometry in
-            VStack(spacing: rem(18)) {
-                sample(active: false)
-                sample(active: true)
-            }
-            .frame(width: rem(240), height: rem(200))
-            .scaleEffect(min(1, geometry.size.width / rem(240)))
-            .frame(width: geometry.size.width, height: geometry.size.height)
+        ZStack {
+            RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium)
+                .fill(LinearGradient(colors: [MuesliTheme.listIron, MuesliTheme.surfaceSelected],
+                                     startPoint: .topLeading, endPoint: .bottomTrailing))
+            RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium)
+                .strokeBorder(MuesliTheme.listBorder, lineWidth: 1)
+            content
         }
-        .background(LinearGradient(colors: [Color(white: 0.64), Color(white: 0.76)],
-                                   startPoint: .topLeading, endPoint: .bottomTrailing))
+        .clipShape(RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium))
     }
 
-    private var logo: some View {
-        Group {
-            if let image = MenuBarIconRenderer.make(choice: "muesli") {
-                Image(nsImage: image).resizable().scaledToFit()
+    @ViewBuilder private var content: some View {
+        switch preview {
+        case .capsuleAtRest:
+            HStack(spacing: MuesliTheme.spacing6) {
+                bars(MuesliTheme.textPrimary)
             }
-        }.frame(width: rem(22), height: rem(22)).foregroundStyle(.white)
+            .frame(width: 52, height: 24)
+            .background(MuesliTheme.backgroundRaised, in: Capsule())
+            .overlay { Capsule().strokeBorder(MuesliTheme.borderStrong, lineWidth: 1) }
+        case .capsuleRecording:
+            recordingCapsule(width: 112)
+        case .barAtRest:
+            Capsule()
+                .fill(MuesliTheme.textPrimary.opacity(MuesliTheme.opacityStrong))
+                .frame(width: 64, height: 5)
+        case .notchAtRest, .notchRecording:
+            VStack(spacing: 0) {
+                notchHousing(active: preview == .notchRecording)
+                Spacer(minLength: 0)
+            }
+            .padding(.top, MuesliTheme.spacing12)
+        }
+    }
+
+    private func recordingCapsule(width: CGFloat) -> some View {
+        HStack(spacing: MuesliTheme.spacing8) {
+            MuesliIcon(.x, size: MuesliTheme.glyphSmall)
+                .foregroundStyle(MuesliTheme.textPrimary)
+            bars(MuesliTheme.recording)
+            MuesliIcon(.stop, size: MuesliTheme.glyphSmall, weight: .state)
+                .foregroundStyle(MuesliTheme.textPrimary)
+        }
+        .frame(width: width, height: 26)
+        .background(MuesliTheme.backgroundRaised, in: Capsule())
+        .overlay { Capsule().strokeBorder(MuesliTheme.borderStrong, lineWidth: 1) }
+    }
+
+    private func notchHousing(active: Bool) -> some View {
+        HStack(spacing: 0) {
+            if active {
+                Text("Listening")
+                    .font(MuesliTheme.font(size: 9, weight: .medium))
+                    .foregroundStyle(MuesliTheme.textPrimary)
+                    .frame(width: 58, alignment: .trailing)
+                bars(MuesliTheme.recording)
+                    .frame(width: 44)
+                MuesliIcon(.x, size: MuesliTheme.glyphSmall)
+                    .foregroundStyle(MuesliTheme.textPrimary)
+                    .frame(width: 26)
+            } else {
+                Color.clear.frame(width: 128)
+            }
+        }
+        .frame(height: 22)
+        .background(MuesliTheme.backgroundDeep, in: UnevenRoundedRectangle(bottomLeadingRadius: MuesliTheme.cornerSmall,
+                                                                          bottomTrailingRadius: MuesliTheme.cornerSmall))
     }
 
     private func bars(_ color: Color) -> some View {
-        HStack(spacing: rem(3)) {
+        HStack(spacing: 3) {
             ForEach(0..<5) { index in
-                Capsule().fill(color).frame(width: rem(3), height: rem([9.0, 16, 21, 16, 9][index]))
+                Capsule().fill(color)
+                    .frame(width: 3, height: [6.0, 11, 15, 11, 6][index])
             }
         }
-    }
-
-    private func sample(active: Bool) -> some View {
-        VStack(spacing: rem(12)) {
-            Text(active ? "Recording" : "At rest").font(MuesliTheme.font(size: 11)).foregroundStyle(.black.opacity(0.7))
-            Group {
-                if style == .notch {
-                    notch(active: active)
-                } else if !active && style == .minimal {
-                    Capsule().fill(.black.opacity(0.4)).frame(width: rem(64), height: rem(5))
-                        .frame(height: rem(34))
-                } else {
-                    HStack(spacing: rem(17)) {
-                        if active {
-                            MuesliIcon(.x, size: MuesliTheme.glyphSmall)
-                            bars(.white)
-                            MuesliIcon(.stop, size: MuesliTheme.glyphSmall, weight: .state)
-                        } else { logo }
-                    }
-                    .foregroundStyle(.white)
-                    .frame(width: active ? rem(138) : rem(66), height: rem(34))
-                    .background(active ? accent.opacity(0.85) : MuesliTheme.surfacePrimary, in: Capsule())
-                    .overlay { Capsule().strokeBorder(.white.opacity(0.35), lineWidth: 0.75) }
-                    .shadow(color: .black.opacity(0.22), radius: rem(5), y: rem(3))
-                }
-            }.frame(height: rem(36))
-        }
-    }
-
-    private func notch(active: Bool) -> some View {
-        HStack(spacing: 0) {
-            if active {
-                HStack(spacing: rem(4)) {
-                    logo.frame(width: rem(16)).scaleEffect(0.7)
-                    Text("Listening").font(MuesliTheme.font(size: 8))
-                }.frame(width: rem(76))
-            }
-            Color.black.frame(width: rem(74))
-            if active {
-                HStack(spacing: rem(8)) {
-                    bars(accent).scaleEffect(0.75)
-                    MuesliIcon(.x, size: MuesliTheme.glyphSmall)
-                }.frame(width: rem(76))
-            }
-        }
-        .foregroundStyle(.white)
-        .frame(height: rem(30))
-        .background(.black)
-        .clipShape(UnevenRoundedRectangle(bottomLeadingRadius: rem(10), bottomTrailingRadius: rem(10)))
-        .overlay {
-            if active {
-                UnevenRoundedRectangle(bottomLeadingRadius: rem(10), bottomTrailingRadius: rem(10))
-                    .strokeBorder(accent.opacity(0.45), lineWidth: 0.7)
-            }
-        }
-        .frame(width: rem(240), height: rem(30), alignment: .top)
-        .background(.white.opacity(0.18))
     }
 }

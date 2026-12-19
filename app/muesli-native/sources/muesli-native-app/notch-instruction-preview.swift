@@ -20,6 +20,7 @@ struct NotchInstructionPreview: View {
     @State private var expanded = true
     @State private var showContext = false
     @State private var response: String?
+    @State private var stageHeight: CGFloat = 340
 
     init(accent: Color, mode: String = "Quill", phase: String = "Listening") {
         self.accent = accent
@@ -34,18 +35,18 @@ struct NotchInstructionPreview: View {
     private var modeIcon: String { mode == "Quill" ? "pencil.tip" : "cursorarrow" }
 
     var body: some View {
-        VStack(spacing: 20) {
-            HStack {
-                VStack(alignment: .leading, spacing: 4) {
+        VStack(spacing: MuesliTheme.fixed.spacing20) {
+            HStack(alignment: .top) {
+                VStack(alignment: .leading, spacing: MuesliTheme.fixed.spacing4) {
                     Text("Expanded instruction panel").font(MuesliTheme.fixed.headline())
-                    Text("Visual preview · sample content · no actions are executed")
-                        .font(MuesliTheme.fixed.caption()).foregroundStyle(.secondary)
+                    Text(NotchInstructionLogic.sampleCaption)
+                        .font(MuesliTheme.fixed.caption()).foregroundStyle(MuesliTheme.textSecondary)
                 }
                 Spacer()
                 Button("Done") { dismiss() }.keyboardShortcut(.cancelAction)
             }
-            HStack {
-                // Tinted and compact: a preview option in a toolbar row beside a system menu.
+            HStack(alignment: .center) {
+                // Tinted and compact: a preview option in a toolbar row beside the state trigger.
                 HStack(spacing: MuesliTheme.fixed.spacing8) {
                     Text("Mode").accessibilityHidden(true)
                     MuesliSegmentedControl(
@@ -58,22 +59,41 @@ struct NotchInstructionPreview: View {
                     )
                 }
                 Spacer()
-                let states = ["Listening", "Working", "Needs approval", "Complete"]
-                MuesliPopUpButton(itemID: "notch.preview.state", label: "State",
-                                  choices: states.map { MuesliAction(id: $0, title: $0, symbol: "circle") },
-                                  selectedIndex: states.firstIndex(of: phase), width: 225) { index in
-                    guard states.indices.contains(index) else { return }
-                    phase = states[index]
+                // The state choices open the app's MuesliActionPanel as a radio list with the
+                // current state checked, under the visible "Preview state" trigger label.
+                MuesliMenuTrigger(
+                    itemID: "notch.preview.state",
+                    title: NotchInstructionLogic.previewTriggerLabel,
+                    sections: [MuesliActionSection(id: "preview-states", actions: NotchInstructionLogic.stateChoices.map { state in
+                        MuesliAction(id: state, title: state, symbol: "circle",
+                                     mark: state == phase ? .on : .none) {
+                            phase = state
+                        }
+                    }, kind: .radio)],
+                    keepsSectionTitles: false,
+                    width: 225,
+                    help: NotchInstructionLogic.previewTriggerLabel,
+                    variant: .list,
+                    kind: .secondary
+                ) {
+                    HStack(spacing: MuesliTheme.fixed.spacing8) {
+                        Text(NotchInstructionLogic.previewTriggerLabel)
+                        Spacer()
+                        MuesliIcon(.caretDown, size: MuesliTheme.fixed.glyphSmall)
+                    }
+                    .frame(width: 190)
                 }
-                .frame(width: 225)
+                .accessibilityIdentifier("notch.preview.trigger")
             }
+            // The stage keeps its top anchor and shrinks on a short display before the caption
+            // or Done can be lost.
             ZStack(alignment: .top) {
                 LinearGradient(colors: [Color(white: 0.24), Color(white: 0.12)],
                                startPoint: .topLeading, endPoint: .bottomTrailing)
                 VStack(spacing: 0) {
                     HStack(spacing: 0) {
                         Button { expanded.toggle() } label: {
-                            MuesliStoredIcon(symbol: modeIcon, size: MuesliTheme.glyphLarge)
+                            MuesliStoredIcon(symbol: modeIcon, size: MuesliTheme.fixed.glyphLarge)
                                 .frame(width: 110, height: 34)
                         }.help(expanded ? "Collapse instruction" : "Expand instruction")
                             .accessibilityLabel(expanded ? "Collapse instruction" : "Expand instruction")
@@ -81,7 +101,7 @@ struct NotchInstructionPreview: View {
                         HStack(spacing: 14) {
                             stateIcon
                             Button { expanded.toggle() } label: {
-                                MuesliIcon(expanded ? .caretUp : .caretDown, size: MuesliTheme.glyphSmall)
+                                MuesliIcon(expanded ? .caretUp : .caretDown, size: MuesliTheme.fixed.glyphSmall)
                             }.accessibilityLabel(expanded ? "Collapse instruction" : "Expand instruction")
                         }.frame(width: 78, height: 34)
                     }
@@ -98,17 +118,29 @@ struct NotchInstructionPreview: View {
                 .frame(maxWidth: .infinity, alignment: .top)
                 .animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: expanded)
             }
-            .frame(height: 340)
-            .clipShape(RoundedRectangle(cornerRadius: 12))
+            .frame(height: stageHeight)
+            .clipShape(RoundedRectangle(cornerRadius: MuesliTheme.fixed.cornerLarge))
+            .background {
+                GeometryReader { proxy in
+                    Color.clear
+                        .onAppear { resizeStage(available: proxy.size.height + stageHeight) }
+                        .onChange(of: proxy.size.height) { _, newValue in resizeStage(available: newValue + stageHeight) }
+                }
+            }
             Text("The panel stays centered beneath the visible bar. Collapsing it keeps the instruction.")
-                .font(MuesliTheme.fixed.caption()).foregroundStyle(.secondary)
+                .font(MuesliTheme.fixed.caption()).foregroundStyle(MuesliTheme.textSecondary)
         }
-        .padding(24).frame(width: 700)
+        .padding(MuesliTheme.fixed.spacing24).frame(width: 700)
         .tint(accent)
         .onChange(of: mode) { _, _ in response = nil; showContext = false }
         .onChange(of: phase) { _, _ in response = nil }
         // The shared segmented switch and button styles read this to stay at actual size.
         .environment(\.muesliZoomExempt, true)
+    }
+
+    private func resizeStage(available: CGFloat) {
+        let height = NotchInstructionLogic.previewStageHeight(availableHeight: available)
+        if abs(height - stageHeight) > 0.5 { stageHeight = height }
     }
 
     @ViewBuilder private var stateIcon: some View {
@@ -122,7 +154,7 @@ struct NotchInstructionPreview: View {
         } else if phase == "Working" {
             ProgressView().controlSize(.small).tint(accent).accessibilityLabel("Processing")
         } else {
-            MuesliIcon(phase == "Complete" ? .record : .chatCircleDots, size: MuesliTheme.glyphSmall, weight: phase == "Complete" ? .state : .line, badge: phase == "Complete" ? .none : .warning, label: phase)
+            MuesliIcon(phase == "Complete" ? .record : .chatCircleDots, size: MuesliTheme.fixed.glyphSmall, weight: phase == "Complete" ? .state : .line, badge: phase == "Complete" ? .none : .warning, label: phase)
                 .foregroundStyle(accent)
         }
     }
@@ -152,19 +184,19 @@ struct NotchInstructionPreview: View {
                         .font(MuesliTheme.fixed.callout()).foregroundStyle(.white.opacity(0.65)).padding(.top, 8)
                 }.font(MuesliTheme.fixed.callout()).tint(accent)
             } else {
-                Divider().overlay(.white.opacity(0.1))
+                MuesliDivider(tone: .surface)
                 HStack(spacing: 10) {
                     if let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.apple.iCal") {
                         Image(nsImage: NSWorkspace.shared.icon(forFile: url.path))
                             .resizable().frame(width: 24, height: 24)
-                    } else { MuesliIcon(.calendarBlank, size: MuesliTheme.glyphMedium).foregroundStyle(accent) }
+                    } else { MuesliIcon(.calendarBlank, size: MuesliTheme.fixed.glyphMedium).foregroundStyle(accent) }
                     Text("Opening Calendar").font(MuesliTheme.fixed.callout())
                 }
             }
             if phase == "Needs approval" {
-                Divider().overlay(.white.opacity(0.1))
+                MuesliDivider(tone: .surface)
                 HStack {
-                    MuesliIcon(.chatCircleDots, size: MuesliTheme.glyphMedium, badge: .warning).foregroundStyle(accent)
+                    MuesliIcon(.chatCircleDots, size: MuesliTheme.fixed.glyphMedium, badge: .warning).foregroundStyle(accent)
                     Text(response ?? (mode == "Quill" ? "Replace selected text?" : "Create this event?"))
                         .font(MuesliTheme.fixed.callout())
                     Spacer()

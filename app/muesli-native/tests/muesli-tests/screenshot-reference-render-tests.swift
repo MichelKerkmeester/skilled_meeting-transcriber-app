@@ -1974,52 +1974,61 @@ enum NotchCatalog {
 
     static func shots() -> [ScreenshotReferenceRenderTests.Shot] {
         [
-            surface("48-notch-quill-listening", "Notch instruction preview from Settings, Quill listening", width: 0) {
+            surface("48-notch-quill-listening", "Notch instruction preview from Settings, Quill listening: the Preview state trigger in the action panel beside Mode, the sample-only caption, the stage top anchor and Selected text") {
                 AnyView(NotchInstructionPreview(accent: MuesliTheme.accent))
             },
-            surface("49-notch-live-instruction", "Notch, a spoken instruction in progress") {
+            surface("49-notch-live-instruction", "Notch, a spoken instruction in progress: the textSecondary spinner, the latest operation summary and the pinned Cancel") {
                 AnyView(NotchLiveInstructionView(
                     instruction: "Rewrite this paragraph in a friendlier tone",
                     status: "Working",
                     appName: "Notes",
                     appIcon: nil,
                     accent: MuesliTheme.accent,
+                    toolResults: [
+                        NotchToolResult(ComputerUseTraceEvent(kind: "tool_result", title: "Tool result", body: "Replaced the paragraph", compactSummary: "Replaced paragraph", status: "executed"))
+                    ].compactMap { $0 },
                     onCollapse: {},
                     onCancel: {}
                 ))
             },
-            surface("50-notch-live-instruction-review", "Notch, an instruction done and waiting for review: the short attention line over the Review in app button") {
+            surface("50-notch-live-instruction-review", "Notch review state at the 420 by 184 surface with the 388 by 152 panel: Notes header with quiet collapse chevron, the request, the amber Review needed lead line and Dismiss and Review in app grouped on one baseline", width: 420) {
                 AnyView(NotchLiveInstructionView(
                     instruction: "Rewrite this paragraph in a friendlier tone",
-                    status: "Done",
+                    status: "Review needed",
                     appName: "Notes",
                     appIcon: nil,
                     accent: MuesliTheme.accent,
                     requiresReview: true,
                     outcome: .success,
+                    onReview: {},
                     onCollapse: {},
                     onCancel: {}
-                ))
+                )
+                .frame(width: NotchInstructionLogic.reviewPanelWidth, height: NotchInstructionLogic.reviewPanelHeight))
             },
-            surface("51-recording-indicator-styles", "Recording indicator style picker, Classic selected", width: 560) {
+            surface("51-recording-indicator-styles", "Recording indicator style picker at 560 by 638: the Recording indicator title, shared Style, At rest and Recording headers and three full-width radio rows with dark preview fields and Classic selected", width: 560) {
                 AnyView(RecordingIndicatorStylePicker(selection: .classic, onSelect: { _ in }))
             },
-            surface("52-quill-answer", "Quill answer panel", width: 460) {
-                AnyView(QuillAssistantView(
-                    answer: "The beta ships on Friday to the design partners, and the old export path stays until the migration finishes.",
-                    question: "What did we decide about the beta?",
-                    contentHeight: 140,
+            surface("52-quill-answer", "Quill answer panel at 460 by 242: the question, the two-line content-fitted answer, Copy with inline Copied feedback on the left and the labelled New conversation control apart from the bordered Follow up capsule", width: 460) {
+                let answer = "The beta ships on Friday to the design partners, and the old export path stays until the migration finishes."
+                let question = "What did we decide about the beta?"
+                let natural = QuillAssistantLayout.contentHeight(answer: answer, question: question, width: 460)
+                let panelHeight = QuillAssistantLayout.height(contentHeight: natural)
+                return AnyView(QuillAssistantView(
+                    answer: answer,
+                    question: question,
+                    contentHeight: max(1, panelHeight - QuillAssistantLayout.chromeHeight),
                     onFollowUp: {},
                     onDismiss: {}
                 ))
             },
-            surface("53-feedback-pill-recording", "Feedback capture pill, recording") {
+            surface("53-feedback-pill-recording", "Feedback capture pill, recording: the labelled Discard control with its consequence, the red dot, the quiet waveform, the elapsed time and Finish") {
                 AnyView(FeedbackCapturePillView(state: .recording(seconds: 42, deadMicrophone: false)))
             },
-            surface("54-feedback-pill-ready", "Feedback capture pill, ready to copy") {
-                AnyView(FeedbackCapturePillView(state: .readyToCopy(partial: nil)))
+            surface("54-feedback-pill-ready", "Feedback capture pill, ready to copy: Ready beside the enabled Copy main action and Open next, with spacing between status and actions") {
+                AnyView(FeedbackCapturePillView(state: .readyToCopy(partial: nil), copy: {}))
             },
-            surface("55-feedback-pill-failed", "Feedback capture pill, failed") {
+            surface("55-feedback-pill-failed", "Feedback capture pill, failed at 420 by 67: the amber warning glyph, Vidshot saved without transcript over Transcription model isn't loaded. and the trailing Open Vidshot primary pill") {
                 AnyView(FeedbackCapturePillView(state: .failed(stage: "Transcription", message: "The model is not loaded.", retainedMedia: true)))
             },
         ]
@@ -2036,6 +2045,7 @@ enum NoticeCatalog {
 
     private static func countdownPreview(remaining: Int) -> MeetingNotificationCardPreview {
         let state = MeetingCountdownNoticeState(totalSeconds: 10, remainingSeconds: remaining)
+        let model = MuesliCallNoticeLogic.countdownModel(remainingSeconds: remaining, totalSeconds: 10, showsClose: false)
         return MeetingNotificationCardPreview(
             title: state.title,
             subtitle: state.subtitle,
@@ -2045,29 +2055,36 @@ enum NoticeCatalog {
             titleColorHex: state.isFinal ? MuesliTheme.warningTextHex : MuesliTheme.textPrimaryHex,
             progressColorHex: state.isFinal ? MuesliTheme.warningTextHex : MuesliTheme.infoHex,
             progressFraction: MeetingNotificationController.countdownProgressFraction(remaining: remaining, total: 10),
-            showsCloseButton: false
+            showsCloseButton: false,
+            notice: model
         )
     }
 
     private static func undoPreview() -> MeetingNotificationCardPreview {
         let stopAt = Date(timeIntervalSince1970: 1_800_000_000)
         let notice = MeetingPostStopUndoNotice(stopAt: stopAt, shownAt: stopAt)
+        let model = MuesliCallNoticeLogic.undoModel(remainingSeconds: notice.remainingSeconds(at: stopAt), undoWindow: notice.undoWindow)
         return MeetingNotificationCardPreview(
             title: notice.title,
             subtitle: notice.subtitle,
             primaryActionLabel: notice.actionLabel,
             secondaryActionLabel: nil,
-            platform: .slack
+            platform: .slack,
+            notice: model
         )
     }
 
-    private static let signalLostPreview = MeetingNotificationCardPreview(
-        title: "Meeting signal lost",
-        subtitle: "Recording continues. Stop if the meeting ended.",
-        primaryActionLabel: "Stop transcribing",
-        secondaryActionLabel: nil,
-        platform: .slack
-    )
+    private static let signalLostPreview: MeetingNotificationCardPreview = {
+        let model = MuesliCallNoticeLogic.advisoryModel()
+        return MeetingNotificationCardPreview(
+            title: model.title,
+            subtitle: model.message,
+            primaryActionLabel: model.primaryActionLabel ?? "",
+            secondaryActionLabel: nil,
+            platform: .slack,
+            notice: model
+        )
+    }()
 
     private static func naturalSize(_ preview: MeetingNotificationCardPreview) -> NSSize {
         MeetingNotificationController.previewCard(preview).frame.size
@@ -2125,7 +2142,7 @@ enum NoticeCatalog {
             },
             shot(
                 "58d-notice-call-end-signal-lost",
-                "Both notices side by side: the call-end countdown and the existing Meeting signal lost notice",
+                "Both call notices side by side at 880 by 140: the countdown with its timed strip, Keep recording and Stop now and no close control, and the advisory Meeting signal lost notice with Recording continues even if this notice closes., Stop recording on its own row and the close control",
                 size: pairSize
             ) {
                 AnyView(
@@ -3293,6 +3310,95 @@ enum ComponentCatalog {
                     })
                     .frame(height: 180)
                 )
+            },
+            gallery("call-notice", "Call notice specimens: the countdown at 10 seconds and in its amber final second, the advisory signal-lost notice with its close control, and the post-stop Undo notice with its remaining time", width: 720) { _ in
+                AnyView(VStack(alignment: .leading, spacing: 16) {
+                    row("countdown 10 s") { MuesliCallNotice(model: MuesliCallNoticeLogic.countdownModel(remainingSeconds: 10, totalSeconds: 10, showsClose: false)) }
+                    row("countdown final") { MuesliCallNotice(model: MuesliCallNoticeLogic.countdownModel(remainingSeconds: 1, totalSeconds: 10, showsClose: false)) }
+                    row("advisory") { MuesliCallNotice(model: MuesliCallNoticeLogic.advisoryModel()) }
+                    row("undo") { MuesliCallNotice(model: MuesliCallNoticeLogic.undoModel(remainingSeconds: 14, undoWindow: 15)) }
+                })
+            },
+            gallery("capture-mode-switch", "Capture mode switch: the compact icon style at regular and mini size, the named style with Live meeting and In person, and the no-link variant with In person alone", width: 640) { _ in
+                AnyView(VStack(alignment: .leading, spacing: 14) {
+                    row("icon compact") { MeetingCaptureModeSwitch(mode: .call, style: .icon, onSelect: { _ in }) }
+                    row("icon mini") { MeetingCaptureModeSwitch(mode: .inPerson, size: .mini, style: .icon, onSelect: { _ in }) }
+                    row("named") { MeetingCaptureModeSwitch(mode: .call, style: .named, onSelect: { _ in }) }
+                    row("named in person") { MeetingCaptureModeSwitch(mode: .inPerson, style: .named, onSelect: { _ in }) }
+                    row("no link") { MeetingCaptureModeSwitch(mode: .inPerson, style: .named, modes: [.inPerson], onSelect: { _ in }) }
+                })
+            },
+            gallery("meeting-now-overlay", "Meeting now overlay at the 472 point card inside the 520 by 600 narrow surface: the single status line, the 24 point title, Google Meet, the attendee stack and names, the Capture block with the named switch and its source explanation above Join & transcribe, Snooze 1 min and Dismiss", width: 520) { _ in
+                let now = Date(timeIntervalSince1970: 1_800_000_000)
+                let attendees = ["Avery Quinn", "Jordan Vale", "Sam Ortega"].compactMap {
+                    CalendarAttendee(identifier: "gallery-\($0)", displayName: $0, emailAddress: nil)
+                }
+                let event = UnifiedCalendarEvent(
+                    id: "gallery-meeting-now", title: "Quillet design review",
+                    startDate: now.addingTimeInterval(42), endDate: now.addingTimeInterval(1_842),
+                    isAllDay: false, source: .eventKit,
+                    meetingURL: URL(string: "https://meet.google.com/abc-defg-hij"),
+                    attendees: attendees
+                )
+                let candidate = MeetingNowCandidate(
+                    event: event, phase: .before, occurrenceKey: "gallery",
+                    peopleLine: "Avery Quinn, Jordan Vale, Sam Ortega",
+                    timeLabel: "Starts in 42 sec", otherMeetingCount: 0
+                )
+                return AnyView(
+                    MeetingNowOverlay(
+                        candidate: candidate, defaultAction: .joinAndRecord, captureMode: .call,
+                        onAction: { _ in }, onSelectCaptureMode: { _ in }, onDismiss: {}, onSnooze: {}
+                    )
+                    .environment(\.meetingNowFrozenNow, now)
+                    .frame(width: 520, height: 600)
+                )
+            },
+            gallery("notch-instruction", "Notch instruction panels: the working state with the textSecondary spinner, latest operation summary and pinned Cancel, and the review state at 388 by 152 leading with Review needed and Review in app as the sole primary action", width: 460) { _ in
+                AnyView(VStack(alignment: .leading, spacing: 16) {
+                    row("working") {
+                        NotchLiveInstructionView(
+                            instruction: "Rewrite this paragraph in a friendlier tone",
+                            status: "Working", appName: "Notes", appIcon: nil, accent: MuesliTheme.accent,
+                            toolResults: [NotchToolResult(ComputerUseTraceEvent(kind: "tool_result", title: "Tool result", body: "Replaced the paragraph", compactSummary: "Replaced paragraph", status: "executed"))].compactMap { $0 },
+                            onCollapse: {}, onCancel: {}
+                        )
+                        .frame(width: 388, height: 140)
+                    }
+                    row("review") {
+                        NotchLiveInstructionView(
+                            instruction: "Rewrite this paragraph in a friendlier tone",
+                            status: "Review needed", appName: "Notes", appIcon: nil, accent: MuesliTheme.accent,
+                            requiresReview: true, outcome: .success, onReview: {}, onCollapse: {}, onCancel: {}
+                        )
+                        .frame(width: NotchInstructionLogic.reviewPanelWidth, height: NotchInstructionLogic.reviewPanelHeight)
+                    }
+                })
+            },
+            gallery("quill-answer-panel", "Quill answer panel: the question, a two-line content-fitted answer, Copy with inline Copied feedback, the labelled New conversation control and the bordered Follow up capsule", width: 500) { _ in
+                let answer = "The beta ships on Friday to the design partners, and the old export path stays until the migration finishes."
+                let question = "What did we decide about the beta?"
+                let natural = QuillAssistantLayout.contentHeight(answer: answer, question: question, width: 460)
+                let panelHeight = QuillAssistantLayout.height(contentHeight: natural)
+                return AnyView(
+                    QuillAssistantView(answer: answer, question: question,
+                                      contentHeight: max(1, panelHeight - QuillAssistantLayout.chromeHeight),
+                                      onFollowUp: {}, onDismiss: {})
+                        .frame(width: 460)
+                )
+            },
+            gallery("recording-indicator-style-picker", "Recording indicator style picker: the Recording indicator title, the shared Style, At rest and Recording headers and three full-width radio rows with dark preview fields and Classic selected", width: 592) { _ in
+                AnyView(RecordingIndicatorStylePicker(selection: .classic, onSelect: { _ in }))
+            },
+            gallery("vidshot-pill", "Vidshot pill: the recording state with its labelled Discard control, the quiet and disconnected microphone cues, ready with enabled Copy and Open, ready with Copy dim without a callback, the retained failure with Open Vidshot and the lost failure without a recovery action", width: 520) { _ in
+                AnyView(VStack(alignment: .leading, spacing: 14) {
+                    row("recording") { FeedbackCapturePillView(state: .recording(seconds: 42, deadMicrophone: false)) }
+                    row("dead microphone") { FeedbackCapturePillView(state: .recording(seconds: 5, deadMicrophone: true)) }
+                    row("ready enabled") { FeedbackCapturePillView(state: .readyToCopy(partial: nil), copy: {}) }
+                    row("ready dim") { FeedbackCapturePillView(state: .readyToCopy(partial: nil)) }
+                    row("failed retained") { FeedbackCapturePillView(state: .failed(stage: "Transcription", message: "The model is not loaded.", retainedMedia: true)) }
+                    row("failed lost") { FeedbackCapturePillView(state: .failed(stage: "Save", message: "The disk was unavailable.", retainedMedia: false)) }
+                })
             },
         ]
     }

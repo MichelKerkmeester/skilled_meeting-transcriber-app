@@ -37,6 +37,18 @@ enum FeedbackCapturePillState: Equatable {
         case .failed(let stage, let message, _): "\(stage) failed: \(message)"
         }
     }
+    /// Whether a failed capture kept its local recording, nil for every other state.
+    var failureRetainedMedia: Bool? {
+        if case .failed(_, _, let retained) = self { return retained }
+        return nil
+    }
+
+    /// Whether the recording state reports a confirmed disconnected microphone.
+    var isMicrophoneDead: Bool {
+        if case .recording(_, let dead) = self { return dead }
+        return false
+    }
+
     static func microphoneIsDead(lastSample: Date?, startedAt: Date, now: Date) -> Bool {
         now.timeIntervalSince(lastSample ?? startedAt) >= 0.6
     }

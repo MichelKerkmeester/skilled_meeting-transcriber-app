@@ -299,4 +299,146 @@ enum MeetingNowLogic {
         }
         return boundaries.min()
     }
+
+    // MARK: - 6. CAPTURE, STATUS AND NO-LINK COPY
+
+    /// "No meeting link", shown beside the time on an event that has no join link.
+    static let noLinkLabel = "No meeting link"
+
+    /// Whether the event carries a join link. Without one the overlay draws the no-link variant.
+    static func hasMeetingLink(for candidate: MeetingNowCandidate) -> Bool {
+        candidate.event.meetingURL != nil
+    }
+
+    /// The input sources the selected mode records, written under the named capture switch.
+    static func sourceExplanation(for candidate: MeetingNowCandidate, captureMode: MeetingCaptureMode?) -> String {
+        guard hasMeetingLink(for: candidate) else { return MeetingCaptureModeControl.microphoneOnlyExplanation }
+        return MeetingCaptureModeControl.sourceExplanation(for: captureMode ?? .call)
+    }
+
+    /// The capture modes the overlay offers. An event without a link offers In person alone,
+    /// with "Microphone only." as its consequence.
+    static func captureModes(for candidate: MeetingNowCandidate) -> [MeetingCaptureMode] {
+        hasMeetingLink(for: candidate) ? MeetingCaptureModeControl.order : [.inPerson]
+    }
+
+    /// The row that names the platform a join link opens, absent for a no-link event.
+    static func showsPlatformRow(for candidate: MeetingNowCandidate) -> Bool {
+        hasMeetingLink(for: candidate) && platformName(for: candidate.event.meetingURL) != nil
+    }
+
+    /// The single status line: the time label at the left and the event range at the right.
+    static func statusLine(candidate: MeetingNowCandidate, now: Date) -> String {
+        timeLabel(startDate: candidate.event.startDate, endDate: candidate.event.endDate, now: now)
+    }
+
+    /// A no-link badge beside the time, nil when the event has a link.
+    static func noLinkBadge(for candidate: MeetingNowCandidate) -> String? {
+        hasMeetingLink(for: candidate) ? nil : noLinkLabel
+    }
+
+    // MARK: - 7. ACTION WRAPPING AND STABLE SLOTS
+
+    /// The ordered blocks of the card. The capture block always comes before the actions, so at
+    /// narrow width the named modes and their consequence still precede the join decision.
+    enum OverlayBlock: Equatable, Sendable {
+        case status
+        case title
+        case platform
+        case attendees
+        case divider
+        case capture
+        case actions
+    }
+
+    static func blockOrder(narrow: Bool) -> [OverlayBlock] {
+        _ = narrow
+        return [.status, .title, .platform, .attendees, .divider, .capture, .actions]
+    }
+
+    /// Which row each action lands on when the available width cannot hold them all. Actions
+    /// keep their order and wrap by measured width, so no action is squeezed or scrolled.
+    static func actionRows(availableWidth: CGFloat, widths: [CGFloat], spacing: CGFloat) -> [[Int]] {
+        var rows: [[Int]] = []
+        var current: [Int] = []
+        var used: CGFloat = 0
+        for (index, width) in widths.enumerated() {
+            let needed = current.isEmpty ? width : width + spacing
+            if !current.isEmpty && used + needed > availableWidth {
+                rows.append(current)
+                current = [index]
+                used = width
+            } else {
+                current.append(index)
+                used += needed
+            }
+        }
+        if !current.isEmpty { rows.append(current) }
+        return rows
+    }
+
+    /// The vertical origin of the action group in the card. It depends only on the card
+    /// geometry, never on whether the event has started, so the join target never moves across
+    /// the start boundary.
+    static func actionSlotOriginY(started: Bool) -> CGFloat {
+        _ = started
+        return MeetingNowMetrics.inset
+            + MeetingNowMetrics.statusRowHeight + MeetingNowMetrics.gap12
+            + MeetingNowMetrics.titleHeight + MeetingNowMetrics.gap8
+            + MeetingNowMetrics.platformRowHeight + MeetingNowMetrics.gap12
+            + MeetingNowMetrics.peopleRowHeight + MeetingNowMetrics.dividerBlockSpacing * 2 + MeetingNowMetrics.hairline
+            + MeetingNowMetrics.captureBlockHeight + MeetingNowMetrics.gap20
+    }
+
+    // MARK: - 8. ESCAPE LAYERING AND ANNOUNCEMENTS
+
+    enum EscapeOutcome: Equatable, Sendable {
+        case closePanel
+        case dismissOverlay
+        case passThrough
+    }
+
+    /// Escape closes an open action panel first, then dismisses the overlay only for the window
+    /// that hosts it. A key event in another window keeps its own meaning.
+    static func escapeOutcome(keyCode: UInt16, eventWindowNumber: Int?, hostWindowNumber: Int?,
+                              panelOpen: Bool) -> EscapeOutcome {
+        if panelOpen { return .closePanel }
+        return consumesEscape(keyCode: keyCode, eventWindowNumber: eventWindowNumber,
+                              hostWindowNumber: hostWindowNumber) ? .dismissOverlay : .passThrough
+    }
+
+    /// The text to announce for a status line, or nil when the line has not changed, so a
+    /// once-a-second tick never repeats the same announcement.
+    static func announcement(previous: String?, current: String) -> String? {
+        previous == current ? nil : current
+    }
+
+    /// The text VoiceOver hears for the card: the status line and the title only, so recording
+    /// actions never receive focus on appear.
+    static func voiceOverEntry(status: String, title: String) -> String {
+        "\(status). \(title)"
+    }
+}
+
+/// The geometry of the approved Meeting board: a 472 point raised card with a 28 point inset,
+/// a 20 point corner radius and 24 points of outer clearance, inside a 520 point minimum window.
+enum MeetingNowMetrics {
+    static let cardWidth: CGFloat = 472
+    static let inset: CGFloat = 28
+    static let cornerRadius: CGFloat = 20
+    static let outerClearance: CGFloat = 24
+    static let minimumWindowWidth: CGFloat = 520
+    static let avatarSize: CGFloat = 22
+    static let avatarOverlap: CGFloat = 6
+    static let captureHeight: CGFloat = 26
+    static let dividerBlockSpacing: CGFloat = 20
+    static let gap8: CGFloat = 8
+    static let gap12: CGFloat = 12
+    static let gap20: CGFloat = 20
+    static let hairline: CGFloat = 1
+    static let statusRowHeight: CGFloat = 18
+    static let titleHeight: CGFloat = 30
+    static let platformRowHeight: CGFloat = 18
+    static let peopleRowHeight: CGFloat = 22
+    static let captureBlockHeight: CGFloat = 52
 }
