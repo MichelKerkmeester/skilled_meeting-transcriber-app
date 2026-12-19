@@ -46,7 +46,7 @@ The page adapts to the 740 point narrow layout: the period control sits beside O
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/insights-view.swift` | Handler | line 383: InsightsView declares the screen, its page logic, header, totals, chart, streaks, breakdowns, words and first-dictation state |
+| `muesli-native/sources/muesli-native-app/insights-view.swift` | Handler | line 382: InsightsView declares the screen, its page logic, header, totals, chart, streaks, breakdowns, words and first-dictation state |
 | `muesli-native/sources/muesli-native-app/insights-share-view.swift` | Handler | line 98: InsightsShareRenderer draws the local aggregate PNG and the file writer saves it |
 | `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | `insightsSnapshot` loads the data off the main actor and `closeInsights` returns to the origin tab |
 | `muesli-native/sources/muesli-core/dictation-store.swift` | Shared | line 3430: insightsSnapshot builds the totals, meeting type usage, first dictation and word rankings |
