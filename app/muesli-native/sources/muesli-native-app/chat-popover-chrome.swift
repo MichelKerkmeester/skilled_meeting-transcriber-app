@@ -435,19 +435,19 @@ struct ChatHistorySidebar: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            VStack(alignment: .leading, spacing: rem(8)) {
+            VStack(alignment: .leading, spacing: MuesliTheme.spacing8) {
                 Text(ChatPopoverCopy.sidebarTitle)
                     .font(MuesliTheme.metadata())
                     .foregroundStyle(MuesliTheme.textTertiary)
-                    .padding(.horizontal, rem(4))
+                    .padding(.horizontal, MuesliTheme.spacing4)
                     .accessibilityAddTraits(.isHeader)
                 MuesliSearchField("Search chats…", text: $indexSearch, isFocused: $indexSearchFocused,
                                   accessibilityLabel: "Search chats",
                                   accessibilityIdentifier: ChatPopoverIdentifiers.search)
             }
-            .padding(.horizontal, rem(12))
-            .padding(.top, rem(12))
-            .padding(.bottom, rem(8))
+            .padding(.horizontal, MuesliTheme.spacing12)
+            .padding(.top, MuesliTheme.spacing12)
+            .padding(.bottom, MuesliTheme.spacing8)
             listBody(state)
             actionBar(state)
         }
@@ -496,8 +496,8 @@ struct ChatHistorySidebar: View {
                     Text(ChatPopoverCopy.sidebarEmptyLine)
                         .font(MuesliTheme.callout())
                         .foregroundStyle(MuesliTheme.textTertiary)
-                        .padding(.horizontal, rem(16))
-                        .padding(.top, rem(8))
+                        .padding(.horizontal, MuesliTheme.spacing16)
+                        .padding(.top, MuesliTheme.spacing8)
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                 } else if state.sections.isEmpty {
                     MuesliEmptyState(symbol: "magnifyingglass", title: ChatPopoverCopy.noMatchTitle,
@@ -533,9 +533,9 @@ struct ChatHistorySidebar: View {
                         }
                     }
                 }
-                .padding(.horizontal, rem(6))
-                .padding(.top, rem(4))
-                .padding(.bottom, rem(12))
+                .padding(.horizontal, MuesliTheme.spacing6)
+                .padding(.top, MuesliTheme.spacing4)
+                .padding(.bottom, MuesliTheme.spacing12)
             }
             .onChange(of: index.scrollTarget) { _, target in
                 guard let target else { return }
