@@ -140,7 +140,8 @@ report "$leg_tests" "the new suite and its named tests are registered, the board
 
 # 5. Wiring, native dropdown boundary and comment hygiene.
 leg_wiring=1
-grep -Fq 'MuesliUpdateBadge(' "$SRC/sidebar-view.swift" || leg_wiring=0
+# 011 moved sidebar-view.swift into the design-system organisms tier before this lane started.
+grep -Fq 'MuesliUpdateBadge(' "$DS/organisms/sidebar-view.swift" || leg_wiring=0
 grep -Fq 'TimeTurnerSetupCard' "$SRC/time-turner-page.swift" || leg_wiring=0
 grep -Fq '.blocker' "$SRC/activity-feed-view.swift" || leg_wiring=0
 grep -Fq 'chrome' "$SRC/dashboard-root-view.swift" || leg_wiring=0
