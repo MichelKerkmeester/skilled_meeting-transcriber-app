@@ -2,6 +2,7 @@
 // MODULE: Meetings Area Design Tests
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
+import AppKit
 import Foundation
 import SwiftUI
 import Testing
@@ -150,6 +151,49 @@ struct MeetingsAreaDesignTests {
         #expect(MuesliAvatarStack.overflow(6) == 3)
     }
 
+    @Test func avatarStackCollapsesToCountUnderWidthPressure() {
+        func links(_ names: [String]) -> [MuesliPersonLink] {
+            names.map { name in
+                MuesliPersonLink(person: MeetingParticipantDraft(participantIdentifier: name, displayName: name),
+                                 card: { MuesliPersonCard(name: name, count: 1, last: nil, folders: []) },
+                                 open: {}, filter: {}, rename: {})
+            }
+        }
+        let three = links(["Avery Quinn", "Jordan Vale", "Sam Ortega"])
+        let four = links(["Avery Quinn", "Jordan Vale", "Sam Ortega", "Riley Park"])
+        let face = rem(MuesliBrowserMetrics.avatar)
+        let overlap = rem(MuesliBrowserMetrics.overlap)
+        let expandedThree = 3 * face - 2 * overlap
+        let expandedFour = 4 * face - 3 * overlap
+        let collapsed = face
+
+        func width(_ links: [MuesliPersonLink], proposed: CGFloat) -> CGFloat {
+            NSHostingController(rootView: MuesliAvatarStack(links: links, meetingID: 1))
+                .sizeThatFits(in: CGSize(width: proposed, height: rem(MuesliBrowserMetrics.avatar))).width
+        }
+
+        let wideThree = width(three, proposed: expandedThree + face)
+        let narrowThree = width(three, proposed: collapsed)
+        #expect(abs(wideThree - expandedThree) < 0.5)
+        #expect(abs(narrowThree - collapsed) < 0.5)
+        #expect(narrowThree < wideThree)
+
+        let wideFour = width(four, proposed: expandedFour + face)
+        let narrowFour = width(four, proposed: collapsed)
+        #expect(abs(wideFour - expandedFour) < 0.5)
+        #expect(abs(narrowFour - collapsed) < 0.5)
+        #expect(narrowFour < wideFour)
+    }
+
+    @Test func titleFirstRowGivesTheTitleHigherLayoutPriority() throws {
+        let source = try Self.source("app/muesli-native/sources/muesli-native-app/design-system/molecules/muesli-list-row.swift")
+        let title = try #require(source.range(of: "stackedTitle(String(title), subtitle: subtitleLine)"))
+        let titleTail = String(source[title.upperBound...].prefix(240))
+        #expect(titleTail.contains(".layoutPriority(2)"))
+        #expect(source.contains(".fixedSize(horizontal: subtitleLine == nil, vertical: false)"))
+        #expect(!source.contains(".layoutPriority(subtitleLine == nil ? 1 : 2)"))
+    }
+
     @Test func pathMenuNamesTheRoot() {
         let crumbs = FolderBrowserLogic.crumbs(location: .folder(5), selection: nil, folders: Self.folders,
                                                summaries: Self.summaries(), meetings: Self.rows)
@@ -228,13 +272,14 @@ struct MeetingsAreaDesignTests {
     }
 
     @Test func folderListCollapsesLatestFirst() {
-        let wide = FolderBrowserLogic.visibleListColumns(width: 900, scale: 1).map(\.key)
+        let wide = FolderBrowserLogic.visibleListColumns(width: MuesliBrowserMetrics.listTightWidth + 180, scale: 1).map(\.key)
         #expect(wide.contains(.latest))
-        let tight = FolderBrowserLogic.visibleListColumns(width: 500, scale: 1).map(\.key)
+        let tight = FolderBrowserLogic.visibleListColumns(width: MuesliBrowserMetrics.listTightWidth - 220, scale: 1).map(\.key)
         #expect(!tight.contains(.latest))
         #expect(tight.contains(.name))
         #expect(tight.contains(.lastMeeting))
         #expect(tight.contains(.meetings))
+        #expect(MuesliBrowserMetrics.listTightWidth == 720)
     }
 
     @Test func folderHeaderSeparatesDirectCounts() {
@@ -258,6 +303,8 @@ struct MeetingsAreaDesignTests {
     @Test func compactSortAnnouncesFieldAndOrder() {
         #expect(MuesliSortChip.announcement(title: "Last meeting", ascending: false) == "Sort: Last meeting, descending")
         #expect(MuesliSortChip.announcement(title: "Name", ascending: true) == "Sort: Name, ascending")
+        #expect(MuesliSortChip.help(title: "Last meeting", ascending: false) == "Sort by last meeting, descending")
+        #expect(MuesliSortChip.help(title: "Name", ascending: true) == "Sort by name, ascending")
     }
 
     @Test func folderActionSeparatesCreationFromView() {
@@ -308,10 +355,24 @@ struct MeetingsAreaDesignTests {
         #expect(MuesliMatchCount.total([2, 1, 2]) == "5 matches")
     }
 
-    @Test func activityCountsUseSharedStyle() {
-        #expect(String(describing: ActivityStatsLine.self) == "MuesliStatsLine")
-        #expect(String(describing: PrivacyStatlineControl.self) == "MuesliPrivacyControl")
-        #expect(String(describing: PrivacyStatlineNote.self) == "MuesliPrivacyNote")
+    @Test func activityCountsUseSharedStyle() throws {
+        let sources = ["meetings-view.swift", "activity-feed-view.swift", "dictations-view.swift",
+                       "activity-list-layout.swift", "activity-list-components.swift"]
+        for file in sources {
+            let text = try Self.source("app/muesli-native/sources/muesli-native-app/\(file)")
+            #expect(!text.contains("ActivityStatsLine"))
+            #expect(!text.contains("PrivacyStatlineControl"))
+            #expect(!text.contains("PrivacyStatlineNote"))
+        }
+        for file in ["meetings-view.swift", "activity-feed-view.swift", "dictations-view.swift"] {
+            let text = try Self.source("app/muesli-native/sources/muesli-native-app/\(file)")
+            #expect(text.contains("MuesliStatsLine("))
+        }
+        for file in ["meetings-view.swift", "activity-feed-view.swift"] {
+            let text = try Self.source("app/muesli-native/sources/muesli-native-app/\(file)")
+            #expect(text.contains("MuesliPrivacyControl("))
+            #expect(text.contains("MuesliPrivacyNote()"))
+        }
         #expect(MuesliMatchCount.accessory(2) == .text("2 matches"))
         #expect(MuesliMatchCount.accessory(0) == nil)
         #expect(MuesliMatchCount.accessory(nil) == nil)

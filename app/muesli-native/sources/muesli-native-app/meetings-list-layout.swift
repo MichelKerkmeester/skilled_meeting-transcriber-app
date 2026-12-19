@@ -2379,7 +2379,7 @@ extension FolderBrowserLogic {
     /// The list columns at a width: the non-sortable Latest column collapses first when the table
     /// is too tight for every column, while the full values stay in the preview.
     static func visibleListColumns(width: CGFloat, scale: CGFloat = 1) -> [MuesliTableColumn<FolderListColumn>] {
-        let tight = width < 720 * max(scale, 0.01)
+        let tight = width < MuesliBrowserMetrics.listTightWidth * max(scale, 0.01)
         return tight ? listColumns.filter { $0.key != .latest } : listColumns
     }
 

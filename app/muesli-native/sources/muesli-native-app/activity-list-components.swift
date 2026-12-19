@@ -378,13 +378,6 @@ extension View {
 }
 
 // MARK: - 7. STATLINE CONTROLS
-/// The Privacy switch of the gray line on the Meetings page and its activity feed. The shared
-/// design-system control draws it; these names stay for existing call sites.
-typealias PrivacyStatlineControl = MuesliPrivacyControl
-
-/// What privacy keeps, under the gray line while privacy is on.
-typealias PrivacyStatlineNote = MuesliPrivacyNote
-
 /// The date menu at the end of the gray line: a gray filter glyph while every date shows, and the
 /// range's name in an accent capsule once one is chosen.
 struct StatlineDateMenu<Filter: Hashable>: View {

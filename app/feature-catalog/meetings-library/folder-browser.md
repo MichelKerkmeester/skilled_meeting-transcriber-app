@@ -57,8 +57,8 @@ The views live in `meetings-folder-browser.swift` and `muesli-person-card.swift`
 | `muesli-native/sources/muesli-native-app/design-system/organisms/meetings-folder-browser.swift` | View | line 389: MuesliPathBar draws the one header row and opens the Menu panel per folder part |
 | `muesli-native/sources/muesli-native-app/design-system/organisms/meetings-folder-browser.swift` | View | line 483: FolderBrowserTodayLine draws the Up next line |
 | `muesli-native/sources/muesli-native-app/design-system/organisms/meetings-folder-browser.swift` | View | line 774: MuesliBrowserColumns lays out the Miller columns |
-| `muesli-native/sources/muesli-native-app/design-system/organisms/muesli-person-card.swift` | View | line 108: MuesliAvatarStack draws up to three faces and the overflow count |
-| `muesli-native/sources/muesli-native-app/design-system/organisms/muesli-person-card.swift` | View | line 119: MuesliPersonTrigger opens the person card on hover or key and People on a click |
+| `muesli-native/sources/muesli-native-app/design-system/organisms/muesli-person-card.swift` | View | line 114: MuesliAvatarStack draws up to three faces, collapsing to the count under width pressure |
+| `muesli-native/sources/muesli-native-app/design-system/organisms/muesli-person-card.swift` | View | line 173: MuesliPersonTrigger opens the person card on hover or key and People on a click |
 | `muesli-native/sources/muesli-native-app/meetings-view.swift` | Handler | line 645: folderBrowserPage draws the header, search row, views and preview pane |
 | `muesli-native/sources/muesli-native-app/meetings-view.swift` | Handler | line 1527: handleFolderKey routes the browser keys to navigation, views, opening and the person card |
 | `muesli-native/sources/muesli-native-app/meetings-view.swift` | Handler | line 1681: personLinks builds each person's card, People route, filter and rename |

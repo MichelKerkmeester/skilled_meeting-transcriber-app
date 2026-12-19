@@ -42,7 +42,7 @@ The "DICTATIONS AND MEETINGS" panel splits the selected range into dictated and 
 | `muesli-native/sources/muesli-core/storage-models.swift` | Shared | `InsightsSnapshot` and `InsightsRange` define the snapshot |
 | `muesli-native/sources/muesli-native-app/dashboard-root-view.swift` | Handler | Renders the screen for the Insights tab |
 | `muesli-native/sources/muesli-native-app/sidebar-order.swift` | Shared | The sidebar tab is labeled "Insights" |
-| `muesli-native/sources/muesli-native-app/activity-list-layout.swift` | Handler | `ActivityStatsLine` figures call `onSelect` to open a section |
+| `muesli-native/sources/muesli-native-app/design-system/molecules/muesli-stats-line.swift` | Handler | `MuesliStatsLine` figures call `onSelect` to open a section |
 
 ### Validation And Tests
 

@@ -852,7 +852,7 @@ The toolbar chip that names the current sort key and its direction and opens the
 
 **Anatomy.** Four slots in drawing order: an `arrowsDownUp` Phosphor glyph at `glyphSmall` in `textSecondary`, the key label in 12 point medium `textPrimary`, a small direction arrow (`caretUp` or `caretDown`) at `glyphSmall` in `textTertiary` (up for ascending, down for descending), and a `caretDown` in `textTertiary`. The surface is `surfacePrimary` at `cornerSmall` with a `surfaceBorder` hairline, 24 points high.
 
-**Variants and sizes.** One size, in a full and a compact form. The direction arrow changes with the `ascending` property. The key label comes from the page's sort key, such as "Last meeting", "Name" or "Recorded time". The compact form, drawn in a narrow toolbar, keeps the icon, the direction arrow and the chevron and drops the key words, while `MuesliSortChip.announcement(title:ascending:)` composes the label and tooltip as `Sort: <field>, ascending` or `Sort: <field>, descending` so the field and order announce together on focus and hover.
+**Variants and sizes.** One size, in a full and a compact form. The direction arrow changes with the `ascending` property. The key label comes from the page's sort key, such as "Last meeting", "Name" or "Recorded time". The compact form, drawn in a narrow toolbar, keeps the icon, the direction arrow and the chevron and drops the key words, while `MuesliSortChip.announcement(title:ascending:)` composes the label as `Sort: <field>, ascending` or `Sort: <field>, descending` and `MuesliSortChip.help(title:ascending:)` composes the tooltip as `Sort by <field>, ascending` or `Sort by <field>, descending` from the same field and order parts, so the field and order announce together on focus and hover.
 
 **States.** Rest and open. While the Menu panel is open the panel draws over its anchor and the chip takes no separate fill. It never takes a disabled, selected or invalid state.
 
@@ -864,7 +864,7 @@ The toolbar chip that names the current sort key and its direction and opens the
 - Use `MuesliTableSortChip` inside an editable table beside its search field.
 - Use `MuesliMenuButton` for a plain text menu button without a sort.
 
-Swift: `MuesliSortChip(itemID:title:ascending:sections:width:compact:)` with `MuesliSortChip.announcement(title:ascending:)` in `muesli-sort-chip.swift`.
+Swift: `MuesliSortChip(itemID:title:ascending:sections:width:compact:)` with `MuesliSortChip.announcement(title:ascending:)` and `MuesliSortChip.help(title:ascending:)` in `muesli-sort-chip.swift`.
 
 Component page: [Sort chip](./components/sort-chip/README.md)
 
@@ -938,15 +938,15 @@ Component page: [Path bar](./components/path-bar/README.md)
 
 #### Avatar stack
 
-The faces of a meeting's people on its row: up to three overlapping initials avatars and a +N count. Tier 1, a single component. Follows [Untitled UI avatar groups](https://www.untitledui.com/react/components/avatars) for the overlap, the ring that separates the faces and the trailing count, [shadcn/ui Avatar](https://ui.shadcn.com/docs/components/avatar) for the initials fallback, and React Aria's label rules so the group reads as names rather than letters.
+The faces of a meeting's people on its row: up to three overlapping initials avatars and a +N count that collapses to the count alone under width pressure. Tier 1, a single component. Follows [Untitled UI avatar groups](https://www.untitledui.com/react/components/avatars) for the overlap, the ring that separates the faces and the trailing count, [shadcn/ui Avatar](https://ui.shadcn.com/docs/components/avatar) for the initials fallback, and React Aria's label rules so the group reads as names rather than letters.
 
 **Anatomy.** Two slots: up to three `avatar`s, each a [Person card](#person-card) trigger in its `avatar` style (a 24 point `listIron` circle with the initials in 9 point `textPrimary`, ringed by a 1 point `backgroundBase` edge), drawn 4 points over the one before, and the optional `overflow` count, a 24 point `backgroundRaised` circle with "+2" in `metadata` `textSecondary`. The stack sits between a row's folder chip and its time.
 
-**Variants and sizes.** One size, 24 points, through `MuesliBrowserMetrics.avatar`. The limit is three faces (`MuesliBrowserMetrics.avatarLimit`). The overflow shows only when a meeting has more than three people, from `MuesliAvatarStack.overflow(_:)`.
+**Variants and sizes.** One size, 24 points, through `MuesliBrowserMetrics.avatar`. The limit is three faces (`MuesliBrowserMetrics.avatarLimit`). The overflow shows only when a meeting has more than three people, from `MuesliAvatarStack.overflow(_:)`. Under width pressure `ViewThatFits` collapses the stack to one 24 point count carrying the meeting's total people, so the faces yield before the row title truncates.
 
 **States.** An avatar's ring turns `borderStrong` under the pointer and takes the 2 point `accentText` focus ring (`MuesliTheme.focusRingWidth`) while its card is open. The count has no hover state of its own and shows the hidden names as a tooltip. The stack never takes a selected or disabled state.
 
-**Keyboard and accessibility.** No widget pattern of its own: each avatar is a button that VoiceOver names "Open Avatar Quinn in People", with a "Show person card" action. The count reads "2 more people". Control-Command-P on a focused row opens the first avatar's card. A person is never told apart by the avatar colour, which is the same neutral for everyone.
+**Keyboard and accessibility.** No widget pattern of its own: each avatar is a button that VoiceOver names "Open Avatar Quinn in People", with a "Show person card" action. The count reads "2 more people" while faces show and the count-only chip reads "3 people", each naming the hidden people in its tooltip. Control-Command-P on a focused row opens the first avatar's card. A person is never told apart by the avatar colour, which is the same neutral for everyone.
 
 **Usage.**
 
@@ -1312,7 +1312,7 @@ The Raycast-density row that lists meetings, people, folders and sidebar destina
 
 **Anatomy.** Slots in drawing order: the optional `leading text` (a section eyebrow), the `icon` (a symbol glyph, an initials avatar or a color swatch), the `title` in body weight, an optional `subtitle` in the metadata ink, or in the title-first form the `subtitleLine` directly under the title in `metadata` `textSecondary` with optional shared search highlight, and the `accessories` on the trailing edge. The title-first form keeps the whole first line for the title and moves the folder and match count to the `subtitleLine`, so a long title never shrinks for metadata. The row is 36 points high from `MuesliListMetrics.rowHeight` and grows to the 44 point `MuesliListMetrics.avatarRowHeight` when it holds avatars or a `subtitleLine`, with the shared selection plate behind it.
 
-**Variants and sizes.** Two axes. `icon` has `symbol`, `avatar` and `swatch`. `accessory` has `tag`, `folder`, `text`, `symbol`, `shortcut`, `dot` and `ring`. A row may omit both slots for a plain text line. The same row serves the sidebar, a meeting list and a people list at their own heights. The title-first `subtitleLine` form keeps the trailing accessory stack at full width ahead of title truncation.
+**Variants and sizes.** Two axes. `icon` has `symbol`, `avatar` and `swatch`. `accessory` has `tag`, `folder`, `text`, `symbol`, `shortcut`, `dot` and `ring`. A row may omit both slots for a plain text line. The same row serves the sidebar, a meeting list and a people list at their own heights. The title-first `subtitleLine` form gives the title higher layout priority than the trailing accessory stack, so the faces collapse to a count and the remaining accessories yield before the title truncates.
 
 **States.** Rest, hovered, pressed, selected, focused and disabled. Hover and press use the shared plates, a selected row takes `surfaceSelected` with `accentText` on its glyph, keyboard focus draws the 2 point ring and disabled rows draw in `textTertiary`. A row that hosts drag, a context menu or nested buttons stays a gesture with the shared row activation traits.
 

@@ -24,10 +24,20 @@ struct MuesliSortChip: View {
     /// the key words, while VoiceOver still reads the full name.
     var compact = false
 
+    /// The direction word shared by the spoken name and the tooltip.
+    static func orderWord(_ ascending: Bool) -> String {
+        ascending ? "ascending" : "descending"
+    }
+
     /// What VoiceOver reads for the chip, field and order together so a compact chip that drops
     /// the key words still says which sort is active and which direction it runs.
     static func announcement(title: String, ascending: Bool) -> String {
-        "Sort: \(title), \(ascending ? "ascending" : "descending")"
+        "Sort: \(title), \(orderWord(ascending))"
+    }
+
+    /// The "Sort by" tooltip, composed from the same field and order parts as the spoken name.
+    static func help(title: String, ascending: Bool) -> String {
+        "Sort by \(title.lowercased()), \(orderWord(ascending))"
     }
 
     var body: some View {
@@ -37,7 +47,7 @@ struct MuesliSortChip: View {
             sections: sections,
             keepsSectionTitles: true,
             width: width,
-            help: "Sort: \(Self.announcement(title: title, ascending: ascending).dropFirst("Sort: ".count))",
+            help: Self.help(title: title, ascending: ascending),
             label: { label }
         )
     }

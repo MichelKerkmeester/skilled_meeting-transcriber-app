@@ -135,8 +135,10 @@ struct MuesliListRow: View {
                 iconView(icon)
             }
             if let subtitleLine {
+                // The title claims its width first in the title-first form, so the faces collapse
+                // and the secondary accessories give way before the title truncates.
                 stackedTitle(String(title), subtitle: subtitleLine)
-                    .layoutPriority(1)
+                    .layoutPriority(2)
             } else {
                 titleText(String(title))
                     .font(MuesliTheme.font(size: MuesliListMetrics.titleSize, weight: .medium))
@@ -168,8 +170,11 @@ struct MuesliListRow: View {
                     accessoryView(accessory)
                 }
             }
-            .fixedSize(horizontal: true, vertical: false)
-            .layoutPriority(subtitleLine == nil ? 1 : 2)
+            // The single-line row keeps its accessories at their full width. The title-first
+            // row leaves the trailing stack flexible so the avatar stack can collapse to its
+            // count and the remaining accessories can yield to the higher-priority title.
+            .fixedSize(horizontal: subtitleLine == nil, vertical: false)
+            .layoutPriority(1)
         }
         .padding(.horizontal, rem(10))
         .frame(maxWidth: .infinity, minHeight: rem(avatars == nil && subtitleLine == nil ? MuesliListMetrics.rowHeight : MuesliListMetrics.avatarRowHeight), alignment: .leading)

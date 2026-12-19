@@ -205,7 +205,7 @@ struct DictationsView: View {
     /// The figures on the left as one gray line, the source and date filters on the right.
     private var headerLine: some View {
         HStack(spacing: MuesliTheme.spacing12) {
-            ActivityStatsLine(
+            MuesliStatsLine(
                 stats: ActivityStatsLogic.stats(dictation: appState.filteredDictationStats,
                                                 meetings: appState.meetingStats, showsMeetings: false),
                 onSelect: { controller.openInsights(section: $0) }

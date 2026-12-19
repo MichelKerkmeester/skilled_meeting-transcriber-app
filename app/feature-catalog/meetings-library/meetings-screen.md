@@ -50,8 +50,8 @@ An empty library shows "No meetings yet" with no figures line above it. An empty
 |---|---|---|
 | `muesli-native/sources/muesli-native-app/meetings-view.swift` | Handler | line 349: MeetingsView builds the path header, the search row, the figures line, the rows, the detail pane and the action bar |
 | `muesli-native/sources/muesli-native-app/meetings-view.swift` | Handler | line 702: statsLine draws the figures, the Privacy switch, the date menu and the privacy note |
-| `muesli-native/sources/muesli-native-app/activity-list-components.swift` | Shared | line 383: PrivacyStatlineControl binds the Privacy switch to `private_mode` |
-| `muesli-native/sources/muesli-native-app/activity-list-components.swift` | Shared | line 390: StatlineDateMenu draws the date menu at the end of the gray line |
+| `muesli-native/sources/muesli-native-app/design-system/molecules/muesli-stats-line.swift` | Shared | line 68: MuesliPrivacyControl binds the Privacy switch to `private_mode` |
+| `muesli-native/sources/muesli-native-app/activity-list-components.swift` | Shared | line 383: StatlineDateMenu draws the date menu at the end of the gray line |
 | `muesli-native/sources/muesli-native-app/meetings-list-layout.swift` | Handler | line 52: MeetingsListLogic orders the selection and builds each row's accessories |
 | `muesli-native/sources/muesli-native-app/meetings-list-layout.swift` | Handler | line 558: MeetingsDetailPane draws the pane that follows the selection |
 | `muesli-native/sources/muesli-native-app/meetings-list-layout.swift` | Shared | line 513: MeetingsPreviewCopy picks the summary section, or the whole text, that Copy summary puts on the pasteboard |

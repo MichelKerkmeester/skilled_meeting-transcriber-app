@@ -37,8 +37,8 @@ The control's help text notes that switching clears temporary chats. It also say
 |---|---|---|
 | `muesli-native/sources/muesli-core/content-privacy.swift` | Shared | line 8: ContentPrivacy enforces local content retention |
 | `muesli-native/sources/muesli-native-app/muesli-settings-definitions.swift` | Shared | line 25: privateModeDefinition defines the Privacy mode control |
-| `muesli-native/sources/muesli-native-app/activity-list-components.swift` | Handler | line 383: PrivacyStatlineControl renders the Privacy control in the Meetings gray line |
-| `muesli-native/sources/muesli-native-app/activity-list-components.swift` | Handler | line 386: PrivacyStatlineNote renders the notice under the line |
+| `muesli-native/sources/muesli-native-app/design-system/molecules/muesli-stats-line.swift` | Handler | line 68: MuesliPrivacyControl renders the Privacy control in the Meetings gray line |
+| `muesli-native/sources/muesli-native-app/design-system/molecules/muesli-stats-line.swift` | Handler | line 115: MuesliPrivacyNote renders the notice under the line |
 | `muesli-native/sources/muesli-native-app/visual-memory-controller.swift` | Handler | Pauses ambient capture while privacy mode is on |
 | `muesli-native/sources/muesli-native-app/cotypist-service.swift` | Shared | line 48: privacyChanged clears captured text and cancels suggestion work |
 

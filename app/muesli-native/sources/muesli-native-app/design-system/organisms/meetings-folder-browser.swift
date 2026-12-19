@@ -574,11 +574,11 @@ struct FolderBrowserTodayLine: View {
                     .accessibilityHidden(true)
             }
             .padding(.horizontal, MuesliTheme.spacing8)
-            .frame(minHeight: rem(24))
+            .frame(minHeight: rem(MuesliBrowserMetrics.control))
             .background(MuesliTheme.surfacePrimary, in: RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall))
             .overlay {
                 RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall)
-                    .strokeBorder(MuesliTheme.surfaceBorder, lineWidth: 1)
+                    .strokeBorder(MuesliTheme.surfaceBorder, lineWidth: MuesliTheme.hairline)
                     .allowsHitTesting(false)
             }
         }

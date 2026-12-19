@@ -122,11 +122,11 @@ The stats line family in `design-system/molecules/muesli-stats-line.swift` owns 
 
 ### Meetings area shared component changes
 
-The List row in `design-system/molecules/muesli-list-row.swift` adds the optional `subtitleLine` slot, a title-first stacked cell that puts the folder and match count under the title in `metadata` `textSecondary` at the 44 point `avatarRowHeight`, with `subtitleLineHighlights` fed by the shared search highlight.
+The List row in `design-system/molecules/muesli-list-row.swift` adds the optional `subtitleLine` slot, a title-first stacked cell that puts the folder and match count under the title in `metadata` `textSecondary` at the 44 point `avatarRowHeight`, with `subtitleLineHighlights` fed by the shared search highlight. The title takes higher layout priority than the trailing accessory stack, so the avatar stack collapses to its count and the remaining accessories yield before the title truncates.
 
-The Sort chip in `design-system/organisms/muesli-sort-chip.swift` composes `MuesliSortChip.announcement(title:ascending:)` as `Sort: <field>, ascending` or `Sort: <field>, descending` for its label and tooltip, so the compact chip that hides the key words still announces the field and order together.
+The Sort chip in `design-system/organisms/muesli-sort-chip.swift` composes `MuesliSortChip.announcement(title:ascending:)` as `Sort: <field>, ascending` or `Sort: <field>, descending` for its label and `MuesliSortChip.help(title:ascending:)` as `Sort by <field>, ascending` or `Sort by <field>, descending` for its tooltip from the same field and order parts, so the compact chip that hides the key words still announces the field and order together.
 
-The Person card and Avatar stack triggers in `design-system/organisms/muesli-person-card.swift` draw a 1 point `borderStrong` ring under the pointer and a 2 point `accentText` focus ring while the card is open, and focus returns to the source face when the card closes.
+The Person card and Avatar stack triggers in `design-system/organisms/muesli-person-card.swift` draw a 1 point `borderStrong` ring under the pointer and a 2 point `accentText` focus ring while the card is open, focus returns to the source face when the card closes, and `MuesliAvatarStack` collapses through `ViewThatFits` to one count carrying the meeting's total people under width pressure.
 
 The Action panel in `design-system/organisms/muesli-action-panel.swift` exposes `MuesliActionPanelLogic.checkedID(in:)` so an anchored choice menu starts keyboard focus on the row marked on before the first enabled row and Return keeps the current choice.
 

@@ -702,7 +702,7 @@ struct MeetingsView: View {
     private var statsLine: some View {
         VStack(alignment: .leading, spacing: rem(4)) {
             HStack(spacing: MuesliTheme.spacing12) {
-                ActivityStatsLine(
+                MuesliStatsLine(
                     stats: ActivityStatsLogic.stats(dictation: appState.dictationStats,
                                                     meetings: appState.meetingStats,
                                                     showsMeetings: MeetingsListLogic.showsMeetingsFigure(
@@ -711,13 +711,13 @@ struct MeetingsView: View {
                 )
                 .featureTourTarget(.insightsEntry)
                 Spacer(minLength: rem(8))
-                PrivacyStatlineControl(appState: appState, controller: controller)
+                MuesliPrivacyControl(appState: appState, controller: controller)
                 StatlineDateMenu(filters: availableFilters, current: selectedFilter, all: .all,
                                  label: { $0.label }) { selectedFilter = $0 }
             }
             .frame(minHeight: rem(18))
             if appState.privateMode {
-                PrivacyStatlineNote()
+                MuesliPrivacyNote()
             }
         }
         .padding(.horizontal, rem(16))
@@ -1192,7 +1192,7 @@ struct MeetingsView: View {
                         MuesliShortcutHint(shortcut: MeetingsBottomEdge.newMeetingShortcut)
                     }
                     .padding(.horizontal, MuesliTheme.spacing12)
-                    .frame(minHeight: rem(28))
+                    .frame(minHeight: MuesliTheme.controlHeight)
                 }
                 .buttonStyle(.muesli(.primary))
                 .disabled(isRecordingBusy)
@@ -1204,7 +1204,7 @@ struct MeetingsView: View {
                     Text("Import audio")
                         .font(MuesliTheme.captionMedium())
                         .padding(.horizontal, MuesliTheme.spacing12)
-                        .frame(minHeight: rem(28))
+                        .frame(minHeight: MuesliTheme.controlHeight)
                 }
                 .buttonStyle(.muesli(.secondary))
                 .disabled(isRecordingBusy)

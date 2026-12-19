@@ -363,10 +363,6 @@ enum ActivityStatsLogic {
     }
 }
 
-/// The figures as one line of gray accessories, each a quiet link into Insights. The shared
-/// design-system Stats line draws them; this name stays for existing call sites.
-typealias ActivityStatsLine = MuesliStatsLine
-
 // MARK: - 7. NOTICE
 /// The notice the action bar of a list screen carries: a failed iCloud sync on Meetings and
 /// Dictations until it syncs again, otherwise an invitation until it is set up or dismissed.

@@ -53,7 +53,7 @@ The search bar is the shared `MuesliSearchBar`: only the caret on focus, no focu
 | `muesli-native/sources/muesli-native-app/activity-list-layout.swift` | Shared | line 228: ActivityActionLogic lists the actions of a row |
 | `muesli-native/sources/muesli-native-app/activity-list-layout.swift` | Shared | line 298: ActivityKeyLogic routes the list keys |
 | `muesli-native/sources/muesli-native-app/activity-list-layout.swift` | Shared | line 345: ActivityStatsLogic writes the figures of the gray line |
-| `muesli-native/sources/muesli-native-app/activity-list-layout.swift` | Shared | line 374: ActivityNotice picks the notice of the action bar |
+| `muesli-native/sources/muesli-native-app/activity-list-layout.swift` | Shared | line 370: ActivityNotice picks the notice of the action bar |
 | `muesli-native/sources/muesli-native-app/activity-list-components.swift` | Shared | line 18: ActivityListModel keeps the selection, the panel, the toast and the delete confirmation |
 | `muesli-native/sources/muesli-native-app/activity-list-components.swift` | Shared | line 144: ActivityRowView draws one row and its details |
 | `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | `searchTimeline`, `loadMoreTimelineEntries`, `filterTimeline` and `pasteToFrontApp` fill, filter and paste |
