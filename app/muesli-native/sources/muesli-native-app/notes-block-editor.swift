@@ -367,10 +367,16 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
         switch block.kind {
         case .paragraph, .heading, .bulletedList, .numberedList:
             updated.text = newDisplay
-            updated.inline = NotesInlineParser.parse(newDisplay)
-            updated.isDirty = true
-            if updated.inline?.containsUnmodeledSyntax == true {
+            let inline = NotesInlineParser.parse(newDisplay)
+            updated.inline = inline
+            if inline.containsUnmodeledSyntax {
+                // A newly typed unmodeled construct keeps the raw edited slice instead of letting
+                // the canonical inline renderer decide how its syntax should read.
                 updated.kind = .opaque(.unmodeledInline)
+                updated.source = blockPrefix(for: block.kind) + newDisplay + updated.trailingTerminator
+                updated.isDirty = false
+            } else {
+                updated.isDirty = true
             }
         case .task:
             let parsed = NotesTaskMetadata.parseTaskContent(newDisplay)
@@ -395,6 +401,19 @@ final class NotesBlockEditorController: NSObject, NSTextViewDelegate {
             updated.isDirty = false
         }
         return updated
+    }
+
+    private func blockPrefix(for kind: NotesBlockKind) -> String {
+        switch kind {
+        case .heading(let level):
+            return String(repeating: "#", count: max(1, min(level, 3))) + " "
+        case .bulletedList:
+            return "- "
+        case .numberedList:
+            return "1. "
+        default:
+            return ""
+        }
     }
 
     /// Applies styling again without replacing text content. While a composition is active the

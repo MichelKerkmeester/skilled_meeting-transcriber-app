@@ -178,6 +178,22 @@ struct NotesBlockEditorSpikeTests {
         #expect(published.count == 1)
     }
 
+    @Test("Typing unmodeled inline syntax keeps the edited text")
+    func typingUnmodeledInlineKeepsEditedText() {
+        let harness = makeHarness(source: "Forward.\n")
+        defer { harness.tearDown() }
+        let controller = harness.controller
+        let textView = controller.textView
+        textView.allowsUndo = false
+        controller.placeCaret(inBlockAt: 0, atEnd: true)
+        let caret = textView.selectedRange().location
+        textView.insertText(" ![chart](https://example.com/a.png)", replacementRange: NSRange(location: caret, length: 0))
+        controller.handleTextChange()
+
+        #expect(controller.document.serialized() == "Forward. ![chart](https://example.com/a.png)\n")
+        #expect(controller.document.blocks[0].kind == .opaque(.unmodeledInline))
+    }
+
     @Test("Undo and redo across blocks restore order and selection in one step")
     func undoRedoAcrossBlocks() throws {
         let source = "Alpha.\n\nBeta.\n\nGamma.\n"
