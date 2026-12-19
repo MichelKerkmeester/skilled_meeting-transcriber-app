@@ -495,7 +495,7 @@ public final class MuesliController: NSObject {
     #if DEBUG
     private let dictationDevFaults = DictationDevFaults.fromProcess()
     #endif
-    private lazy var dictationAudioSessionManager: DictationAudioSessionManager = {
+    lazy var dictationAudioSessionManager: DictationAudioSessionManager = {
         let manager = DictationAudioSessionManager(
             recorder: dictationRecorder,
             duckingController: audioDuckingController,
@@ -6449,7 +6449,7 @@ public final class MuesliController: NSObject {
         onboardingUseCase: OnboardingUseCase,
         summaryBackend: MeetingSummaryBackendOption?,
         apiKey: String?,
-        anthropicWorkspaceID: String? = nil
+        anthropicWorkspaceID: String? = nil, meetingStartChoice: OnboardingMeetingStartChoice = .askMe, completionTab: DashboardTab? = nil
     ) {
         updateConfig { config in
             config.hasCompletedOnboarding = true
@@ -6465,6 +6465,7 @@ public final class MuesliController: NSObject {
             config.enableComputerUsePlanner = true
             config.onboardingUseCase = onboardingUseCase.rawValue
             config.enablePushToTalk = onboardingUseCase.includesPushToTalk
+            config.showMeetingDetectionNotification = meetingStartChoice.showsMeetingPrompt
             if let summaryBackend {
                 config.meetingSummaryBackend = summaryBackend.backend
             }
@@ -6483,7 +6484,6 @@ public final class MuesliController: NSObject {
         hotkeyMonitor.configure(hotkey)
         configureComputerUseHotkeyMonitor()
         clearDictationTestLifecycle()
-
         systemPermissionGuideController.dismiss()
         onboardingWindowController?.close()
         onboardingWindowController = nil
@@ -6516,8 +6516,8 @@ public final class MuesliController: NSObject {
             "accessibility_granted": AXIsProcessTrusted() ? "true" : "false",
             "input_monitoring_granted": CGPreflightListenEventAccess() ? "true" : "false",
         ])
-        let completionTab = OnboardingFlow.completionTab(for: onboardingUseCase)
-        openHistoryWindow(tab: completionTab)
+        let destinationTab = completionTab ?? OnboardingFlow.completionTab(for: onboardingUseCase)
+        openHistoryWindow(tab: destinationTab)
     }
 
     @objc func openHistoryWindow() {

@@ -1,19 +1,20 @@
 #### List row
 
-The one-line keyboard list item: leading text, icon, title, optional subtitle and trailing accessories. Tier 1, a single component. Follows Raycast's `List.Item` accessories model and Untitled UI's table row.
+The one-line keyboard list item and the taller setup row: leading text, icon, title, optional subtitle and trailing accessories or a custom trailing slot. Tier 1, a single component with two layouts. Follows Raycast's `List.Item` accessories model and Untitled UI's table row.
 
-**Anatomy.** Slots in drawing order: optional leading time text in a 56 point tabular column, optional leading icon (symbol, avatar or swatch), title, optional subtitle with optional search highlights, a flexible spacer and a trailing accessory stack. Accessories are a tag, folder badge, text, symbol, shortcut, dot or ring. The selection plate sits behind the row.
+**Anatomy.** Slots in drawing order: optional leading time text in a 56 point tabular column, optional leading icon (symbol, avatar or swatch), title, optional subtitle with optional search highlights, a flexible spacer and a trailing accessory stack or custom `trailing` view. Accessories are a tag, folder badge, text, symbol, shortcut, dot, ring, status, action, hint or chip key cap. The list layout sits on the selection plate, the setup layout is a 64 point row with 16 point side padding, a 20 point leading glyph, a 13 point semibold title and a 12 point regular subtitle, used by the onboarding permission and quick-reference cards.
 
-**Variants and sizes.** Axes are `icon` (`symbol`, `avatar`, `swatch`) and `accessory` (`tag`, `folder`, `text`, `symbol`, `shortcut`, `dot`, `ring`). `titleInk` softens the title inside a detail pane. `accessibilityHint` names the default action. One row height from `MuesliListMetrics.rowHeight` at 36 points.
+**Variants and sizes.** Axes are `icon` (`symbol`, `avatar`, `swatch`), `accessory` (`tag`, `folder`, `text`, `symbol`, `shortcut`, `dot`, `ring`, `status`, `action`, `hint`, `keyCap`) and `layout` (`list`, `setup`). `titleInk` softens the title inside a detail pane. `accessibilityHint` names the default action. The list layout is 36 points high from `MuesliListMetrics.rowHeight` and the setup layout is 64 points high from `MuesliListMetrics.setupRowHeight`.
 
-**States.** Rest, hover, selected and focused. Hover fills the plate with `backgroundHover`. Selected fills it with `surfaceSelected` and the inset white top highlight. Focus is owned by the enclosing keyboard list. Disabled is not a row state.
+**States.** The list layout has rest, hover, selected and focused states, with hover filling the plate and selected using `surfaceSelected` plus the inset white top highlight. The setup layout is static except for its trailing action button, which takes the shared secondary button states. Status accessories read success in `successText`, neutral status in `listAsh` and warning or destructive tones in their theme roles. Disabled is not a row state.
 
-**Keyboard and accessibility.** The row is one combined accessibility element with the button trait and the selected trait while selected. A double click or Return activates, a single click selects. The hint names the primary action. A row with nested controls uses a custom view with the same selection plate and layout.
+**Keyboard and accessibility.** The list layout is one combined accessibility element with the button trait and the selected trait while selected. A double click or Return activates, a single click selects, and the hint names the primary action. The setup layout combines its text and trailing hints into one reading unless it carries an inline action button, in which case the button stays its own focusable element. A row with nested controls uses a custom view with the same selection plate and layout.
 
 **Custom rows.** The rows the audit named stay custom or are superseded, and the reason is recorded here so a look-alike is not added by accident:
 
 - `ActivityRowView` (`activity-list-components.swift`) wraps `MuesliListRow` with the context menu and the expandable details block. It is a composite of the shared row, not a second row recipe.
 - `ModelsListRow` (`models-list-layout.swift`) keeps a fixed status column, a model glyph and adaptive chips that step down under `ViewThatFits`, which the accessory enum does not express.
+- Onboarding permission rows and quick-reference rows use `MuesliListRow` with `layout: .setup`, the status and action accessories and the `trailing` slot instead of a local row recipe.
 - `SettingsSectionRow` and `DictionaryWordRow` and `DictionaryEditRow` are superseded by the inline table and settings rows at this head.
 - `SearchDictationRow` and `SearchMeetingRow` (`search-results-view.swift`) render a highlighted excerpt and per-row copy actions, so they keep their search-specific layout.
 - `DictionarySuggestionRow` (`dictionary-view.swift`) pairs observed and replacement words with Add and Dismiss inline actions.
@@ -25,11 +26,12 @@ The one-line keyboard list item: leading text, icon, title, optional subtitle an
 
 **Usage.**
 
-- Use `MuesliListRow` for a keyboard or mouse list of meetings, dictations, people, folders and searchable items.
+- Use the list layout for a keyboard or mouse list of meetings, dictations, people, folders and searchable items.
+- Use the setup layout for onboarding permission rows, quick-reference rows and other 64 point cards with a trailing status or action.
 - Use `MuesliActionRow` inside a Menu panel and `MuesliSettingRow` inside Settings.
 - Add a new accessory to the enum when the shared row needs it instead of a new row struct.
 
-Swift: `MuesliListRow(icon:title:subtitle:subtitleHighlights:leadingText:accessories:titleInk:isSelected:accessibilityHint:onSelect:onActivate:)` in `design-system/molecules/muesli-list-row.swift`.
+Swift: `MuesliListRow(icon:title:subtitle:subtitleHighlights:leadingText:accessories:titleInk:isSelected:accessibilityHint:layout:trailing:onAccessoryAction:onSelect:onActivate:)` in `design-system/molecules/muesli-list-row.swift`.
 
 ---
 

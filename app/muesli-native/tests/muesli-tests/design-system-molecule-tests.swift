@@ -103,11 +103,37 @@ struct DesignSystemMoleculeTests {
 
     @Test("every molecule page keeps the five headings")
     func moleculePages() throws {
-        for slug in ["pane-header", "notice", "list-row", "section-header", "search-bar", "scope-chip", "menu-label", "empty-state"] {
+        for slug in ["pane-header", "notice", "list-row", "section-header", "search-bar", "scope-chip", "menu-label", "empty-state", "setup-steps"] {
             let page = try Self.source("design-system/components/\(slug)/README.md")
             for heading in ["**Anatomy.**", "**Variants and sizes.**", "**States.**", "**Keyboard and accessibility.**", "**Usage.**"] {
                 #expect(page.contains(heading), "\(slug) lacks \(heading)")
             }
         }
+    }
+
+    @Test("the setup row and its trailing status and action accessories match the onboarding metrics")
+    func setupRowAndPaneHeader() throws {
+        #expect(MuesliListMetrics.setupRowHeight == 64)
+        #expect(MuesliListMetrics.setupHorizontalPadding == 16)
+        #expect(MuesliListMetrics.setupSpacing == 12)
+        #expect(MuesliListMetrics.setupTitleSize == 13)
+        #expect(MuesliListMetrics.setupSubtitleSize == 12)
+        #expect(MuesliPaneHeaderSetupMetrics.titleSize == 24)
+        #expect(MuesliPaneHeaderSetupMetrics.titleLineHeight == 30)
+        #expect(MuesliPaneHeaderSetupMetrics.subtitleSize == 14)
+        #expect(MuesliPaneHeaderSetupMetrics.subtitleSpacing == 8)
+        let row = try Self.source("muesli-native/sources/muesli-native-app/design-system/molecules/muesli-list-row.swift")
+        for needle in ["case status(", "case action(", "case hint(", "case keyCap(", "case list, setup", "var trailing: AnyView?", "var onAccessoryAction"] {
+            #expect(row.contains(needle), "list row lacks \(needle)")
+        }
+        let rowPage = try Self.source("design-system/components/list-row/README.md")
+        #expect(rowPage.contains("layout"))
+        #expect(rowPage.contains("setup"))
+        let pane = try Self.source("muesli-native/sources/muesli-native-app/design-system/molecules/muesli-pane-header.swift")
+        #expect(pane.contains("case pane, setup"))
+        #expect(pane.contains("SetupMetrics"))
+        let setupPage = try Self.source("design-system/components/setup-steps/README.md")
+        #expect(setupPage.contains("Untitled UI"))
+        #expect(setupPage.contains("195"))
     }
 }

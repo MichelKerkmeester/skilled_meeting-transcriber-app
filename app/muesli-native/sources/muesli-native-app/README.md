@@ -21,6 +21,8 @@ The folder holds the app lifecycle, the `MuesliController` that coordinates the 
 
 The shared design system lives under `design-system/`: tokens in `design-system/tokens/`, atoms, molecules and organisms in tier folders, the one shared search highlight in `design-system/molecules/muesli-search-highlight.swift` and the canonical style reference in `app/design-system/DESIGN.md` with a pointer at `app/DESIGN.md`. Each component in `app/design-system/components.json` has one folder under `app/design-system/components/<name>/` with its README and relative symlinks to its real Swift source in the tier folder and its dedicated gallery PNG.
 
+First run is `onboarding-window-controller.swift`, `onboarding-view.swift`, `onboarding-flow.swift`, `onboarding-progress.swift` and `onboarding-setup-state.swift`. It opens an 800 by 560 window with the shared `MuesliSetupSteps` rail and runs seven steps in six views: Welcome, Speech model, Shortcut, the shared Permissions and Meetings view, Try it and Finish.
+
 ---
 
 ## 2. STARTUP FLOW

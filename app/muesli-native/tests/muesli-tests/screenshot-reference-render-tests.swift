@@ -1818,25 +1818,82 @@ enum ScreenCatalog {
             guard let size = full(key) else { continue }
             shots.append(.init(name: shot.name + "-full", state: shot.state + ", the whole page", size: size, prepare: shot.prepare, view: shot.view))
         }
-        // Later steps need the microphone; the view sends a later step back to Permissions while
-        // the test process lacks it, so only the first four steps are drawn.
-        let steps: [(Int, String)] = [(0, "welcome"), (1, "model"), (2, "hotkey"), (3, "permissions")]
-        for (index, step) in steps.enumerated() {
-            let number = String(format: "%02d", 36 + index)
-            let state = step.0 == 0
-                ? "Onboarding, step 1 of 7 (welcome), for dictation and meetings, with the shared tagline and the four use-case cards whose short subtitles stay inside their borders"
-                : "Onboarding, step \(step.0 + 1) of 7 (\(step.1)), for dictation and meetings"
+        let onboardingSize = NSSize(width: 800, height: 560)
+        let onboardingSnapshot = ModelDownloadProgress(
+            modelID: BackendOption.parakeetUnified.model,
+            phase: .downloading,
+            currentFile: nil,
+            completedBytes: 350_000_000,
+            totalBytes: 565_000_000,
+            currentFileCompletedBytes: 0,
+            currentFileTotalBytes: nil,
+            bytesPerSecond: 15_000_000,
+            estimatedSecondsRemaining: 18,
+            retryCount: 0,
+            completedFileCount: 0,
+            totalFileCount: 0,
+            message: nil
+        )
+        var welcomeFixture = OnboardingRenderFixture()
+        welcomeFixture.userName = "Avery"
+        welcomeFixture.useCase = .dictationAndMeetings
+        var modelFixture = OnboardingRenderFixture()
+        modelFixture.userName = "Avery"
+        modelFixture.useCase = .dictationAndMeetings
+        modelFixture.backend = .parakeetUnified
+        modelFixture.modelDownloadSnapshot = onboardingSnapshot
+        modelFixture.modelReady = false
+        var shortcutFixture = OnboardingRenderFixture()
+        shortcutFixture.userName = "Avery"
+        shortcutFixture.useCase = .dictationAndMeetings
+        shortcutFixture.hotkey = .default
+        shortcutFixture.pressedShortcutKeyCode = 61
+        var accessFixture = OnboardingRenderFixture()
+        accessFixture.userName = "Avery"
+        accessFixture.useCase = .dictationAndMeetings
+        accessFixture.permissionRowsOverride = [
+            OnboardingSetupState.permissionRow(kind: .microphone, granted: true),
+            OnboardingSetupState.permissionRow(kind: .accessibility, granted: true),
+            OnboardingSetupState.permissionRow(kind: .screenRecording, granted: false),
+        ]
+        accessFixture.permissionContinueEnabled = true
+        accessFixture.meetingStartChoice = .askMe
+        var tryFixture = OnboardingRenderFixture()
+        tryFixture.userName = "Avery"
+        tryFixture.useCase = .dictationAndMeetings
+        tryFixture.hotkey = .default
+        tryFixture.practicePhase = .listening
+        tryFixture.practiceElapsedSeconds = 4
+        tryFixture.practiceTranscript = "Let’s move the Halvik design review to Friday"
+        tryFixture.microphoneDeviceName = "MacBook Pro Microphone"
+        tryFixture.waveformLevels = OnboardingSetupState.fixtureWaveformLevels()
+        var doneFixture = OnboardingRenderFixture()
+        doneFixture.userName = "Avery"
+        doneFixture.useCase = .dictationAndMeetings
+        doneFixture.backend = .parakeetUnified
+        doneFixture.hotkey = .default
+        doneFixture.modelReady = true
+        let onboardingBoards: [(name: String, step: Int, state: String, fixture: OnboardingRenderFixture)] = [
+            ("36-onboarding-welcome", 0, "Onboarding Welcome at 800 by 560: the Setup rail with the coral diamond mark and 1 of 7, the Welcome heading and full-width name field with Avery, and the four use-case cards with Dictation and Meetings selected", welcomeFixture),
+            ("37-onboarding-model", 1, "Onboarding Speech model at 800 by 560: the two compare cards with Parakeet Unified selected and Parakeet v3 beside it, and the real download block at 62 percent, 350 of 565 MB and about 18 seconds left", modelFixture),
+            ("38-onboarding-shortcut", 2, "Onboarding Shortcut at 800 by 560: the recording panel with the enlarged keyboard preview, Right Option pressed and named, Release to set this key and the Supported keys chips", shortcutFixture),
+            ("39-onboarding-access", 3, "Onboarding Permissions and Meetings at 800 by 560 with 4–5 of 7: the permission rows Microphone and Accessibility Allowed and Screen Recording Off with Allow access, and the Meeting setup card with Ask me selected", accessFixture),
+            ("39b-onboarding-try", 5, "Onboarding Try it at 800 by 560: the practice card listening with 00:04, the MacBook Pro Microphone, the live coral waveform, the provisional Halvik sentence, the held Right Option cap and the discard notice", tryFixture),
+            ("39c-onboarding-done", 6, "Onboarding Finish at 800 by 560: You’re ready, Avery, the Quick reference card with the four workflow shortcut rows and caps, Parakeet Unified is ready on this Mac and the Open Meetings footer", doneFixture),
+        ]
+        for board in onboardingBoards {
             shots.append(.init(
-                name: "\(number)-onboarding-\(step.1)",
-                state: state,
-                size: NSSize(width: 640, height: 520),
+                name: board.name,
+                state: board.state,
+                size: onboardingSize,
                 view: { fixture in
                     AnyView(OnboardingView(
                         controller: fixture.controller,
                         appState: fixture.appState,
-                        initialStep: step.0,
-                        initialUserName: "Avery",
-                        initialUseCase: .dictationAndMeetings
+                        initialStep: board.step,
+                        initialUserName: board.fixture.userName,
+                        initialUseCase: board.fixture.useCase,
+                        fixture: board.fixture
                     ))
                 }
             ))
@@ -2464,7 +2521,7 @@ enum ComponentCatalog {
                     row("states") { forcedRow("text") { MuesliTextButton("Check again") {} } }
                 })
             },
-            gallery("field", "Text field: placeholder, value, focused, invalid, with a symbol") { _ in
+            gallery("field", "Text field: placeholder, value, focused, invalid, with a symbol, trailing aligned and the 36 point onboarding setup field") { _ in
                 AnyView(VStack(alignment: .leading, spacing: 10) {
                     row("placeholder") { TextField("", text: .constant("")).textFieldStyle(.plain).muesliField("Search meetings", value: "", isFocused: false) }
                     row("value") { TextField("", text: .constant("Quillet")).textFieldStyle(.plain).muesliField("Word", value: "Quillet", isFocused: false) }
@@ -2472,6 +2529,7 @@ enum ComponentCatalog {
                     row("invalid") { TextField("", text: .constant("0.3x")).textFieldStyle(.plain).muesliField("Threshold", value: "0.3x", isFocused: false, isInvalid: true) }
                     row("leading symbol") { TextField("", text: .constant("")).textFieldStyle(.plain).muesliField("Search", value: "", isFocused: false, leadingSymbol: "magnifyingglass") }
                     row("trailing aligned") { TextField("", text: .constant("250")).textFieldStyle(.plain).muesliField(nil, value: "250", isFocused: false, trailingAligned: true, accessibilityLabel: "Delay").frame(width: 80) }
+                    row("setup field") { TextField("", text: .constant("Avery")).textFieldStyle(.plain).muesliField("Enter your name", value: "Avery", isFocused: false, leadingSymbol: "person", font: MuesliTheme.font(size: 14, weight: .medium), accessibilityLabel: "Your name", leadingSymbolSize: 18, leadingSymbolInk: MuesliTheme.textSecondary, contentSpacing: 8, minHeight: 36, horizontalPadding: 12, showsFocusRing: false).frame(width: 340) }
                 })
             },
             gallery("switch", "Switches: on, off, disabled on and off, small, compact on and off, and rest, hover, pressed, focused, disabled and selected states") { _ in
@@ -2486,10 +2544,11 @@ enum ComponentCatalog {
                     row("states") { forcedRow("switch") { Toggle("", isOn: .constant(true)).labelsHidden().toggleStyle(.muesliSwitch) } }
                 })
             },
-            gallery("segmented-switch", "Segmented control: regular, compact, with symbols, tinted, disabled, keyed") { _ in
+            gallery("segmented-switch", "Segmented control: regular, compact, setup, with symbols, tinted, disabled, keyed") { _ in
                 AnyView(VStack(alignment: .leading, spacing: 10) {
                     row("regular") { MuesliSegmentedControl(options: ["Notes", "Transcript"], selection: .constant("Notes"), accessibilityLabel: "View", title: { $0 }) }
                     row("compact") { MuesliSegmentedControl(options: ["Day", "Week", "Month"], selection: .constant("Week"), accessibilityLabel: "Range", size: .compact, title: { $0 }) }
+                    row("setup") { MuesliSegmentedControl(options: [OnboardingMeetingStartChoice.askMe, .manual], selection: .constant(.askMe), accessibilityLabel: "When a call starts", size: .setup, title: { $0.label }) }
                     row("symbols") { MuesliSegmentedControl(options: ["chat", "terminal"], selection: .constant("chat"), accessibilityLabel: "Face", title: { $0.capitalized }, symbol: { $0 == "chat" ? "bubble.left" : "terminal" }) }
                     row("tinted selection") { MuesliSegmentedControl(options: ["Notes", "Live"], selection: .constant("Live"), accessibilityLabel: "Pane", selectedKind: .tinted, title: { $0 }) }
                     row("disabled") { MuesliSegmentedControl(options: ["Notes", "Transcript"], selection: .constant("Notes"), accessibilityLabel: "View", title: { $0 }).disabled(true) }
@@ -2653,8 +2712,14 @@ enum ComponentCatalog {
                     }
                 })
             },
-            gallery("action-bar", "The bottom action bar of a list, with and without a toast, with a notice, the key caps and rest, hover, pressed, focused, disabled and selected states", width: 760) { fixture in
+            gallery("action-bar", "The bottom action bar of a list, with and without a toast, with a notice, the key caps, the 71 point setup footer and rest, hover, pressed, focused, disabled and selected states", width: 900) { fixture in
                 AnyView(VStack(alignment: .leading, spacing: 10) {
+                    row("setup") {
+                        MuesliActionBar(title: "Access", style: .setup, setupLeadingLabel: "Back", onSetupLeading: {}, setupQuietLabel: "Set up later", onSetupQuiet: {}, setupPrimaryLabel: "Continue", onSetupPrimary: {}).frame(width: 604)
+                    }
+                    row("setup disabled") {
+                        MuesliActionBar(title: "Welcome", style: .setup, setupPrimaryLabel: "Continue", setupPrimaryEnabled: false, onSetupPrimary: {}).frame(width: 604)
+                    }
                     row("count") {
                         MuesliActionBar(title: "Meetings", detail: "8 meetings", primaryLabel: "Open meeting", onAsk: {}, onActions: {})
                     }
@@ -3018,17 +3083,26 @@ enum ComponentCatalog {
                     row("vertical") { HStack(spacing: 12) { Text("One"); MuesliDivider(orientation: .vertical).frame(height: 18); Text("Two") } }
                 })
             },
-            gallery("key-cap", "Key caps and shortcut hints") { _ in
+            gallery("key-cap", "Key caps: inline, chip, preview resting and preview pressed with the board widths and the glyph and name slots, plus shortcut hints") { _ in
                 AnyView(VStack(alignment: .leading, spacing: 10) {
                     row("key cap") { MuesliKeyCap(glyph: "\u{2318}\u{21E7}M") }
+                    row("chip") { HStack(spacing: 8) { MuesliKeyCap(glyph: "fn", style: .chip); MuesliKeyCap(glyph: "\u{2303} Control", style: .chip); MuesliKeyCap(glyph: "\u{2325} Right Option", style: .chip) } }
+                    row("preview") { HStack(spacing: 6) { MuesliKeyCap(glyph: "\u{2318}", name: "command", width: 76, style: .preview); MuesliKeyCap(glyph: "", name: nil, width: 188, style: .preview); MuesliKeyCap(glyph: "\u{2318}", name: "command", width: 76, style: .preview); MuesliKeyCap(glyph: "\u{2325}", name: "option", width: 64, style: .preview, isPressed: true); MuesliKeyCap(glyph: "\u{2303}", name: "control", width: 60, style: .preview) } }
                     row("shortcut hint") { MuesliShortcutHint(shortcut: MuesliShortcut("k", .command)) }
                 })
             },
-            gallery("shortcut-hint", "Shortcut hints for the Return, Escape and Command-K keys") { _ in
-                AnyView(HStack(spacing: 12) {
-                    MuesliShortcutHint(shortcut: .returnKey)
-                    MuesliShortcutHint(shortcut: .escape)
-                    MuesliShortcutHint(shortcut: MuesliShortcut("k", .command))
+            gallery("shortcut-hint", "Shortcut hints for the Return, Escape and Command-K keys, the chip style and the spaced onboarding glyphs") { _ in
+                AnyView(VStack(alignment: .leading, spacing: 10) {
+                    row("inline") { HStack(spacing: 12) {
+                        MuesliShortcutHint(shortcut: .returnKey)
+                        MuesliShortcutHint(shortcut: .escape)
+                        MuesliShortcutHint(shortcut: MuesliShortcut("k", .command))
+                    } }
+                    row("chip, spaced") { HStack(spacing: 8) {
+                        MuesliShortcutHint(shortcut: MeetingsBottomEdge.todayShortcut, style: .chip, spaced: true)
+                        MuesliShortcutHint(shortcut: MeetingsBottomEdge.askShortcut, style: .chip, spaced: true)
+                        MuesliShortcutHint(shortcut: MeetingsBottomEdge.actionsShortcut, style: .chip, spaced: true)
+                    } }
                 })
             },
             gallery("editor", "Multiline editor chrome: rest, focused and invalid") { _ in
@@ -3038,7 +3112,7 @@ enum ComponentCatalog {
                     row("invalid") { TextEditor(text: .constant("")).frame(height: 44).muesliEditor(isFocused: false, isInvalid: true) }
                 })
             },
-            gallery("pane-header", "Pane header with a leading glyph, title, subtitle and accessory badge", width: 560) { _ in
+            gallery("pane-header", "Pane header with a leading glyph, title, subtitle and accessory badge, and the 24 over 14 setup heading", width: 600) { _ in
                 AnyView(VStack(alignment: .leading, spacing: 16) {
                     MuesliPaneHeader(
                         title: "Parakeet",
@@ -3048,6 +3122,8 @@ enum ComponentCatalog {
                     )
                     MuesliPaneHeader(title: "Unavailable model", subtitle: "Not available to download",
                                      titleInk: MuesliTheme.textTertiary)
+                    MuesliPaneHeader(title: "Set up access on your Mac", subtitle: "You can change these permissions later in System Settings.",
+                                     subtitleInk: MuesliTheme.textSecondary, style: .setup)
                 })
             },
             gallery("notice", "Notice panel, banner and bar styles", width: 640) { _ in
@@ -3143,11 +3219,17 @@ enum ComponentCatalog {
                     row("selected") { ZStack(alignment: .leading) { MuesliSelectionPlate(isSelected: true); Text("Selected").font(MuesliTheme.callout()).foregroundStyle(MuesliTheme.textPrimary).padding(.horizontal, 10) }.frame(width: 240, height: 32) }
                 })
             },
-            gallery("list-row", "List rows with title, subtitle and excerpt highlight slots, selected and plain") { _ in
+            gallery("list-row", "List rows with title, subtitle and excerpt highlight slots, selected and plain, and the 64 point setup rows with status, action, hint and chip cap accessories and a trailing view", width: 700) { _ in
                 AnyView(VStack(alignment: .leading, spacing: 10) {
                     row("plain") { MuesliListRow(icon: .symbol("waveform"), title: "Quillet roadmap", subtitle: "Ship the Quillet beta", isSelected: false, onSelect: {}, onActivate: {}).frame(width: 520) }
                     row("highlighted") { MuesliListRow(icon: .symbol("waveform"), title: "Quillet roadmap", subtitle: "Ship the Quillet beta", excerpt: "The Quillet beta is ready", titleHighlights: ["quillet"], subtitleHighlights: ["beta"], excerptHighlights: ["quillet", "beta"], isSelected: true, onSelect: {}, onActivate: {}).frame(width: 520) }
+                    row("setup, allowed") { MuesliListRow(icon: .symbol("mic.fill"), title: "Microphone", subtitle: "Hear your voice for dictation and meetings.", accessories: [.status("Allowed", symbol: "checkmark", tone: .success)], isSelected: false, layout: .setup, onSelect: {}, onActivate: {}).frame(width: 540) }
+                    row("setup, action") { MuesliListRow(icon: .symbol("rectangle.dashed.badge.record"), title: "Screen Recording", subtitle: "Capture other speakers’ audio in calls.", accessories: [.status("Off", symbol: nil, tone: .neutral), .action("Allow access")], isSelected: false, layout: .setup, onAccessoryAction: {}, onSelect: {}, onActivate: {}).frame(width: 540) }
+                    row("setup, trailing") { MuesliListRow(icon: .symbol("keyboard"), title: "Dictate into any app", subtitle: "Hold to speak, then release to paste.", isSelected: false, layout: .setup, trailing: AnyView(HStack(spacing: 8) { Text("Hold").font(MuesliTheme.font(size: 12, weight: .medium)).foregroundStyle(MuesliTheme.textSecondary); MuesliKeyCap(glyph: "\u{2325} Right Option", style: .chip) }), onSelect: {}, onActivate: {}).frame(width: 540) }
                 })
+            },
+            gallery("setup-steps", "The Setup rail: the coral diamond waveform mark, Transcriber wordmark, Setup count 4–5 of 7, completed, current and shared-current rows and the On this Mac privacy block", width: 260) { _ in
+                AnyView(MuesliSetupSteps(model: MuesliSetupStepsModel(activeSteps: MuesliSetupStep.allCases, currentStep: .permissions)).frame(height: 560))
             },
             gallery("avatar-stack", "Overlapping person avatars with the overflow count") { _ in
                 let links = SampleLibrary.people.prefix(4).map { name in

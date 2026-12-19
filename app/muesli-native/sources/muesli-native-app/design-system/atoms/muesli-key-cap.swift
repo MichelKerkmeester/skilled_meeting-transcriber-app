@@ -7,10 +7,56 @@ import SwiftUI
 // MARK: - 1. KEY CAP
 /// The Raycast key cap: one cap per shortcut, its glyphs set together ("⌘⇧M"), a Graphite fill,
 /// a hairline edge, a 4 point radius and the inset top highlight the secondary buttons carry.
+/// The preview style enlarges the cap for keyboard teaching and fills it while a key is held.
 struct MuesliKeyCap: View {
+    enum Style: Equatable {
+        case inline, preview, chip
+    }
+
+    enum Metrics {
+        static let chipSize: CGFloat = 12
+        static let chipCornerRadius: CGFloat = 6
+        static let chipVerticalPadding: CGFloat = 3
+        static let chipHorizontalPadding: CGFloat = 6
+        static let chipMinHeight: CGFloat = 24
+        static let previewCornerRadius: CGFloat = 8
+        static let previewHeight: CGFloat = 56
+        static let previewLipHeight: CGFloat = 3
+        static let previewGlyphSize: CGFloat = 18
+        static let previewGlyphLineHeight: CGFloat = 24
+        static let previewNameSize: CGFloat = 11
+        static let previewNameLineHeight: CGFloat = 17
+        static let previewTopPadding: CGFloat = 5
+        static let previewHorizontalPadding: CGFloat = 8
+        static let previewDefaultWidth: CGFloat = 76
+    }
+
     let glyph: String
+    var name: String? = nil
+    var width: CGFloat? = nil
+    var style: Style = .inline
+    var isPressed = false
+
+    init(glyph: String, name: String? = nil, width: CGFloat? = nil, style: Style = .inline, isPressed: Bool = false) {
+        self.glyph = glyph
+        self.name = name
+        self.width = width
+        self.style = style
+        self.isPressed = isPressed
+    }
 
     var body: some View {
+        switch style {
+        case .inline:
+            inlineBody
+        case .preview:
+            previewBody
+        case .chip:
+            chipBody
+        }
+    }
+
+    private var inlineBody: some View {
         Text(glyph)
             .font(MuesliTheme.font(size: 11, weight: .medium))
             .foregroundStyle(MuesliTheme.textPrimary)
@@ -32,16 +78,75 @@ struct MuesliKeyCap: View {
             }
             .fixedSize()
     }
+
+    private var chipBody: some View {
+        Text(glyph)
+            .font(MuesliTheme.font(size: Metrics.chipSize))
+            .foregroundStyle(MuesliTheme.textPrimary)
+            .lineLimit(1)
+            .padding(.horizontal, rem(Metrics.chipHorizontalPadding))
+            .padding(.vertical, rem(Metrics.chipVerticalPadding))
+            .frame(minHeight: rem(Metrics.chipMinHeight))
+            .background(
+                MuesliTheme.surfacePrimary,
+                in: RoundedRectangle(cornerRadius: rem(Metrics.chipCornerRadius))
+            )
+            .overlay {
+                RoundedRectangle(cornerRadius: rem(Metrics.chipCornerRadius))
+                    .strokeBorder(MuesliTheme.surfaceBorder, lineWidth: MuesliTheme.hairline)
+            }
+            .fixedSize()
+    }
+
+    private var previewBody: some View {
+        let capWidth = width ?? Metrics.previewDefaultWidth
+        let ink = isPressed ? MuesliTheme.onAccent : MuesliTheme.textSecondary
+        return ZStack(alignment: .top) {
+            RoundedRectangle(cornerRadius: rem(Metrics.previewCornerRadius))
+                .fill(isPressed ? MuesliTheme.listAsh : MuesliTheme.listBorder)
+                .frame(width: capWidth, height: rem(Metrics.previewHeight))
+                .offset(y: rem(Metrics.previewLipHeight))
+            VStack(alignment: .trailing, spacing: 0) {
+                if !glyph.isEmpty {
+                    Text(glyph)
+                        .font(MuesliTheme.font(size: Metrics.previewGlyphSize, weight: .medium))
+                        .foregroundStyle(ink)
+                        .frame(height: rem(Metrics.previewGlyphLineHeight))
+                }
+                if let name, !name.isEmpty {
+                    Text(name)
+                        .font(MuesliTheme.font(size: Metrics.previewNameSize, weight: .medium))
+                        .foregroundStyle(ink)
+                        .frame(height: rem(Metrics.previewNameLineHeight))
+                }
+            }
+            .padding(.top, rem(Metrics.previewTopPadding))
+            .padding(.horizontal, rem(Metrics.previewHorizontalPadding))
+            .frame(width: capWidth, height: rem(Metrics.previewHeight), alignment: .topTrailing)
+            .background(
+                isPressed ? MuesliTheme.accent : MuesliTheme.surfacePrimary,
+                in: RoundedRectangle(cornerRadius: rem(Metrics.previewCornerRadius))
+            )
+            .overlay {
+                RoundedRectangle(cornerRadius: rem(Metrics.previewCornerRadius))
+                    .strokeBorder(isPressed ? MuesliTheme.accent : MuesliTheme.surfaceBorder,
+                                  lineWidth: MuesliTheme.hairline)
+            }
+        }
+        .frame(width: capWidth, height: rem(Metrics.previewHeight), alignment: .top)
+        .fixedSize()
+    }
 }
 
 /// One key cap for one shortcut, read to VoiceOver as the shortcut's text.
 struct MuesliShortcutHint: View {
     let shortcut: MuesliShortcut
+    var style: MuesliKeyCap.Style = .inline
+    var spaced = false
 
     var body: some View {
-        MuesliKeyCap(glyph: shortcut.label)
+        MuesliKeyCap(glyph: spaced ? shortcut.glyphs.joined(separator: " ") : shortcut.label, style: style)
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(shortcut.label)
+            .accessibilityLabel(spaced ? shortcut.glyphs.joined(separator: " ") : shortcut.label)
     }
 }
-

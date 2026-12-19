@@ -1,22 +1,23 @@
 #### Action bar
 
-The bottom edge of a list screen: a count, toast or notice on the left and the item actions on the right. Tier 1, a single component. Follows Raycast's ActionBar with the app's one action panel.
+The bottom edge of a list screen or an onboarding window: a count, toast or notice with the item actions in the list style, or a leading secondary, quiet skip and trailing primary action in the setup style. Tier 1, a single component with two styles. Follows Raycast's ActionBar with the app's one action panel and Untitled UI's button group for the setup footer.
 
-**Anatomy.** A 38 point bar with a raised fill and a list hairline along the top. The left slot shows a count label, a toast from `MuesliNotice`, a standing notice or a screen invitation. The right side holds a hint action, a secondary action, the primary action with Return, Ask with Command-J, Actions with Command-K, optional Close with Escape and their dividers. Each action is a quiet button with a `MuesliShortcutHint`.
+**Anatomy.** The `list` style is a 38 point bar with a raised fill and a list hairline along the top. Its left slot shows a count label, toast, standing notice or invitation, the right side holds hint, secondary, primary with Return, Ask with Command-J, Actions with Command-K, optional Close with Escape and their dividers. The `setup` style is a 71 point bar with `backgroundRaised` fill, a 1 point `listHairline` top edge, 32 point horizontal padding and 12 point gaps. Its slots are `setup leading` (a 32 point secondary Back button with a 15 point arrow), `setup quiet` (a 13 point medium `textSecondary` skip link 8 points before the primary) and `setup primary` (a 32 point primary button with a 13 point semibold label and an optional 16 point arrow).
 
-**Variants and sizes.** No variant axis. `toast` and `toastActionLabel` feed the toast through `MuesliNotice`. `notice` takes a standing view such as the formatting invitation. `allowsCompactActions` switches to a `ViewThatFits` layout that drops hints before the last action. One height from `MuesliActionBar.height`.
+**Variants and sizes.** Axis `style` has `list` and `setup`. In the list style `allowsCompactActions` switches to a `ViewThatFits` layout that drops hints before the last action, with one height from `MuesliActionBar.height` at 38 points. In the setup style the height is 71 points from `MuesliActionBar.SetupMetrics`, and leading, quiet and primary actions can each be enabled or hidden.
 
-**States.** Rest, hover, pressed, focused and disabled through the quiet buttons. The toast announces updates frequently. The bar itself has no interaction state.
+**States.** Rest, hover, pressed, focused and disabled through the shared button styles. The toast announces updates frequently. The setup primary and quiet actions take their disabled look from the shared button style. The bar itself has no interaction state.
 
-**Keyboard and accessibility.** Each action is a native button with the shortcut label appended to its accessibility label. Return runs the primary action, Ask opens Chat, Actions opens the panel, Escape closes it when the screen names Close. The bar names the screen through its count label.
+**Keyboard and accessibility.** Each action is a native button with the shortcut label appended to its accessibility label in the list style. Return runs the primary action, Ask opens Chat, Actions opens the panel, Escape closes it when the screen names Close. The setup style keeps every action a visible native button, so no onboarding action is reachable only through a shortcut menu.
 
 **Usage.**
 
-- Use it for every keyboard list screen: Meetings, Dictations, People, Models, Dictionary and Shortcuts.
-- Use `MuesliNotice` for a toast or invitation inside the bar.
+- Use the `list` style for every keyboard list screen: Meetings, Dictations, People, Models, Dictionary and Shortcuts.
+- Use the `setup` style for the onboarding footer on every view.
+- Use `MuesliNotice` for a toast or invitation inside the list bar.
 - Use `MuesliActionPanel` for the full Command-K commands.
 
-Swift: `MuesliActionBar(title:detail:toast:toastActionLabel:onToastAction:notice:hintLabel:hintShortcut:onHint:secondaryLabel:secondaryShortcut:onSecondary:primaryLabel:onPrimary:onAsk:onActions:onClose:closeLabel:actionsShortcut:allowsCompactActions:)` in `design-system/organisms/muesli-action-bar.swift`.
+Swift: `MuesliActionBar(title:detail:toast:toastActionLabel:onToastAction:notice:hintLabel:hintShortcut:onHint:secondaryLabel:secondaryShortcut:onSecondary:primaryLabel:onPrimary:onAsk:onActions:onClose:closeLabel:actionsShortcut:style:setupLeadingLabel:setupLeadingShowsArrow:setupLeadingEnabled:onSetupLeading:setupQuietLabel:setupQuietEnabled:onSetupQuiet:setupPrimaryLabel:setupPrimaryShowsArrow:setupPrimaryEnabled:onSetupPrimary:)` in `design-system/organisms/muesli-action-bar.swift`.
 
 ---
 

@@ -22,17 +22,30 @@ enum OnboardingFlow {
         case none
     }
 
-    enum Step: Int {
+    enum ViewKind: Equatable {
+        case welcome
+        case model
+        case hotkey
+        case access
+        case tryIt
+        case finish
+    }
+
+    enum Step: Int, CaseIterable {
         case welcome = 0
         case model = 1
         case hotkey = 2
         case permissions = 3
-        case dictationTest = 4
-        case meetingSummary = 5
-        case calendarAccess = 6
+        case meetings = 4
+        case dictationTest = 5
+        case finish = 6
     }
 
+    static let modelStep = Step.model.rawValue
+    static let permissionsStep = Step.permissions.rawValue
+    static let meetingsStep = Step.meetings.rawValue
     static let dictationTestStep = Step.dictationTest.rawValue
+    static let finishStep = Step.finish.rawValue
 
     /// Reconfirm a restored model whenever sanitization replaces it, without skipping
     /// earlier setup steps or discarding the permission gate for unchanged selections.
@@ -49,7 +62,7 @@ enum OnboardingFlow {
     }
 
     static func hasCompletedPermissionsStep(resumingAt step: Int) -> Bool {
-        step > Step.permissions.rawValue
+        step > Step.meetings.rawValue
     }
 
     static func shouldSchedulePermissionAdvance(
@@ -58,7 +71,7 @@ enum OnboardingFlow {
         hasCompletedPermissionsStep: Bool,
         hasScheduledTask: Bool
     ) -> Bool {
-        currentStep == Step.permissions.rawValue
+        view(for: currentStep) == .access
             && requiredPermissionsGranted
             && !hasCompletedPermissionsStep
             && !hasScheduledTask
@@ -138,13 +151,18 @@ enum OnboardingFlow {
     static func orderedSteps(for useCase: OnboardingUseCase) -> [Int] {
         var steps = [Step.welcome.rawValue, Step.model.rawValue]
         if useCase.includesPushToTalk {
-            steps += [Step.hotkey.rawValue, Step.permissions.rawValue, Step.dictationTest.rawValue]
-        } else if useCase.includesMeetings {
-            steps += [Step.permissions.rawValue]
+            steps.append(Step.hotkey.rawValue)
         }
-        if useCase.includesMeetings {
-            steps += [Step.meetingSummary.rawValue, Step.calendarAccess.rawValue]
+        if useCase.includesPushToTalk || useCase.includesMeetings {
+            steps.append(Step.permissions.rawValue)
+            if useCase.includesMeetings {
+                steps.append(Step.meetings.rawValue)
+            }
         }
+        if useCase.includesPushToTalk {
+            steps.append(Step.dictationTest.rawValue)
+        }
+        steps.append(Step.finish.rawValue)
         return steps
     }
 
@@ -158,13 +176,69 @@ enum OnboardingFlow {
         orderedSteps(for: useCase).firstIndex(of: step) ?? 0
     }
 
-    static func canGoBack(from step: Int, useCase: OnboardingUseCase, dictationTestSucceeded: Bool) -> Bool {
-        guard stepIndex(step, for: useCase) > 0 else { return false }
-        return !(step == Step.dictationTest.rawValue && dictationTestSucceeded)
+    static func view(for step: Int) -> ViewKind {
+        switch Step(rawValue: step) {
+        case .welcome: return .welcome
+        case .model: return .model
+        case .hotkey: return .hotkey
+        case .permissions, .meetings: return .access
+        case .dictationTest: return .tryIt
+        case .finish: return .finish
+        case nil: return .welcome
+        }
     }
 
-    /// Meetings, which carries every activity in its scope menu; Dictations when the use case
-    /// records no meetings, so the first page holds what was set up.
+    static func setupStep(for step: Int) -> MuesliSetupStep {
+        switch Step(rawValue: step) {
+        case .welcome: return .welcome
+        case .model: return .model
+        case .hotkey: return .shortcut
+        case .permissions: return .permissions
+        case .meetings: return .meetings
+        case .dictationTest: return .dictationTest
+        case .finish: return .finish
+        case nil: return .welcome
+        }
+    }
+
+    static func setupSteps(for useCase: OnboardingUseCase) -> [MuesliSetupStep] {
+        orderedSteps(for: useCase).map(setupStep(for:))
+    }
+
+    static func setupStepsModel(for useCase: OnboardingUseCase, currentStep: Int) -> MuesliSetupStepsModel {
+        let normalized = normalizedStep(currentStep, for: useCase)
+        return MuesliSetupStepsModel(
+            activeSteps: setupSteps(for: useCase),
+            currentStep: setupStep(for: normalized)
+        )
+    }
+
+    static func nextStep(after step: Int, for useCase: OnboardingUseCase) -> Int? {
+        let steps = orderedSteps(for: useCase)
+        if view(for: step) == .access {
+            return steps.first { $0 > Step.meetings.rawValue }
+        }
+        guard let index = steps.firstIndex(of: step), index + 1 < steps.count else { return nil }
+        return steps[index + 1]
+    }
+
+    static func previousStep(before step: Int, for useCase: OnboardingUseCase) -> Int? {
+        let steps = orderedSteps(for: useCase)
+        guard let index = steps.firstIndex(of: step), index > 0 else { return nil }
+        return steps[index - 1]
+    }
+
+    static func setUpLaterDestination(from step: Int, for useCase: OnboardingUseCase) -> Int {
+        let steps = orderedSteps(for: useCase)
+        return steps.first { $0 > Step.meetings.rawValue } ?? Step.finish.rawValue
+    }
+
+    static func canGoBack(from step: Int, useCase: OnboardingUseCase, dictationTestSucceeded: Bool = false) -> Bool {
+        stepIndex(step, for: useCase) > 0
+    }
+
+    /// Meetings, which carries every activity in its scope menu, and Dictations when the use
+    /// case records no meetings, so the first page holds what was set up.
     static func completionTab(for useCase: OnboardingUseCase) -> DashboardTab {
         useCase.includesMeetings ? .meetings : .dictations
     }

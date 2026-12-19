@@ -99,4 +99,22 @@ struct DesignSystemOrganismTests {
             }
         }
     }
+
+    @Test("the setup action bar carries the 71 point onboarding footer metrics")
+    func setupActionBar() throws {
+        #expect(MuesliActionBar.SetupMetrics.barHeight == 71)
+        #expect(MuesliActionBar.SetupMetrics.horizontalPadding == 32)
+        #expect(MuesliActionBar.SetupMetrics.spacing == 12)
+        #expect(MuesliActionBar.SetupMetrics.quietSpacing == 8)
+        #expect(MuesliActionBar.SetupMetrics.controlHeight == 32)
+        #expect(MuesliActionBar.SetupMetrics.buttonTextSize == 13)
+        #expect(MuesliActionBar.SetupMetrics.backArrowSize == 15)
+        #expect(MuesliActionBar.SetupMetrics.forwardArrowSize == 16)
+        let bar = try Self.source("muesli-native/sources/muesli-native-app/design-system/organisms/muesli-action-bar.swift")
+        #expect(bar.contains("case list, setup"))
+        #expect(bar.contains("var setupLeadingLabel: String?"))
+        #expect(bar.contains("var setupQuietLabel: String?"))
+        #expect(bar.contains("var setupPrimaryLabel: String?"))
+        #expect(bar.contains("setupPrimaryShowsArrow"))
+    }
 }

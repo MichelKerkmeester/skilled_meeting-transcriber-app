@@ -258,6 +258,9 @@ readonly TEST_FILTERS=(
   DesignSystemOrganismTests
   DesignSystemCatalogTests
   DesignSystemConventionTests
+  OnboardingFlowTests
+  OnboardingProgressTests
+  OnboardingRedesignTests
   MuesliDarkOnlyAppearanceTests
   MuesliNeutralAccentTests
   MarkdownEditorZoomTests

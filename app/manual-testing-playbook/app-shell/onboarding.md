@@ -1,7 +1,7 @@
 ---
 title: "MUE-210 -- Onboarding"
-description: "This scenario checks Onboarding for MUE-210: the setup window collects a name and a use case, counts one dot per step that the use case needs and opens the dashboard on Meetings when setup ends."
-version: 1.0.0.0
+description: "This scenario checks Onboarding for MUE-210: the 800 by 560 setup window shows seven steps in six views with the Setup rail, the model compare cards, the shortcut keyboard preview, the shared Permissions and Meetings view, the live practice and Finish."
+version: 1.1.0.0
 ---
 
 # MUE-210 -- Onboarding
@@ -10,7 +10,7 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-This scenario checks the setup window a new user meets on the first launch: the name field, the four use case cards, the dots that count the steps for the chosen use case and the buttons that finish setup. The step count is what a chosen use case changes, so it is the part that a broken order can silently lose. A user cannot open this window again once setup is done, so the run needs a Mac where setup has never finished.
+This scenario checks the onboarding window a new user meets on the first launch: the 800 by 560 window with the 195 point Setup rail and a 71 point footer, the Welcome name field and four use-case cards, the two speech model cards with download progress, the shortcut keyboard preview, the shared Permissions and Meetings view, the practice dictation and the Finish view with its Quick reference. A user cannot open this window again once setup is done, so the run needs a Mac where setup has never finished.
 
 ---
 
@@ -20,34 +20,36 @@ Needs: model-download
 
 Preconditions:
 - Skilled Transcriber is installed and setup has not been finished on this Mac. Use a fresh install or a fresh macOS user account, because the app offers no way to run setup again.
-- The transcription model on the first card of the model step is already on disk, so that step offers **Continue** rather than **Download & Continue**.
-- No system permission is granted to this Skilled Transcriber copy yet, so the permission step waits for you and keeps **Set up later** on screen.
+- The speech model `Parakeet Unified` is already on disk, so the Speech model view offers **Continue** and its download block shows the ready state.
+- No system permission is granted to this Skilled Transcriber copy yet, so the shared Permissions and Meetings view shows missing rows and keeps **Set up later** on screen.
 - No meeting is recording and no dictation is running.
 
 - Feature ID: MUE-210
 - Feature Name: Onboarding
-- Scenario Objective: Setup counts five steps for a meetings user, offers **Continue** for a model already on disk, and ends on the **Meetings** page of the dashboard.
-- Exact Prompt: `I am starting Skilled Transcriber for the first time and want setup for meeting notes without granting every permission now.`
+- Scenario Objective: The setup window opens at 800 by 560 with the Setup rail, shows the seven steps in six views, keeps **Continue** disabled until the name is entered, and ends on the **Meetings** page of the dashboard.
+- Exact Prompt: `I am starting Skilled Transcriber for the first time and want setup for meeting notes and dictation without granting every permission now.`
 
 ### Exact Command Sequence
 
 1. Start Skilled Transcriber and look at the window that opens.
-2. Type `Captain Teasel` into the **Enter your name** field.
-3. Click the **Meetings** card, then click the **Dictation** card so that only **Meetings** stays selected.
-4. Click **Continue**.
-5. On **Choose your transcription model** click the button that reads **Continue**.
-6. On the permission step click **Set up later**.
-7. Look at the window that opens.
+2. Type `Captain Teasel` into the **Your name** field.
+3. Click the **Meetings** card so that **Dictation** and **Meetings** are selected, then click **Continue**.
+4. On **Choose a speech model** check the **Parakeet Unified** and **Parakeet v3** cards, then click **Continue**.
+5. On **Set your dictation shortcut** look at the keyboard preview, press and release **Right Option** to see the pressed cap and the key name, then click **Continue**.
+6. On **Set up access on your Mac** click **Set up later**.
+7. On **Try dictation** click **Finish test**.
+8. On **You’re ready, Captain Teasel** click **Open Meetings** and look at the window that opens.
 
 ### Expected Signals
 
-- Step 1: a dark window headed **Welcome to Skilled Transcriber** with the line **Private meeting transcription and dictation for your Mac.**, the field **Enter your name**, the four cards **Voice Notes**, **Dictation**, **Meetings** and **Everything**, and a row of five dots at the bottom.
-- Step 2: **Continue** changes from greyed out to clickable.
-- Step 3: the **Meetings** card shows the selected outline.
-- Step 4: the window shows **Choose your transcription model** and the **Back** button appears beside the primary button.
-- Step 5: the primary button reads **Continue** rather than **Download & Continue**, and the window moves on to the permission step.
-- Step 6: the setup window closes.
-- Step 7: the dashboard opens with **Meetings** highlighted in the sidebar, whose header shows the Transcriber mark and name.
+- Step 1: a dark window at 800 by 560 with the Setup rail headed **Setup** and **1 of 7**, the **Transcriber** wordmark, the privacy block **On this Mac**, and the heading **Welcome to Skilled Transcriber** with **Turn conversations into notes and dictate into any app on your Mac.**.
+- Step 2: the **Continue** button in the footer changes from disabled to clickable.
+- Step 3: the **Dictation** and **Meetings** cards show the selected surface and check box, and the window shows **Choose a speech model** with **2 of 7** in the rail.
+- Step 4: the two cards **Parakeet Unified** and **Parakeet v3** compare language, speed and size, and the primary button reads **Continue** and advances to the shortcut view with **3 of 7**.
+- Step 5: **Set your dictation shortcut** shows **Recording shortcut**, the enlarged key caps, **Right Option**, **Release to set this key** and the **Supported keys** chips, and **Continue** advances to the shared view with **4–5 of 7** and both **Permissions** and **Meetings** current.
+- Step 6: the **Set up access on your Mac** view shows the permission rows with purpose and status and the **Meeting setup** card with **Ask me** and **Manual**, and **Set up later** moves to **Try dictation** with **6 of 7**.
+- Step 7: **Try dictation** shows the practice card and the discard notice **This practice recording and transcript won’t be saved.**, and **Finish test** moves to **You’re ready, Captain Teasel** with **7 of 7**, the **Quick reference** card and **Parakeet Unified is ready on this Mac.**.
+- Step 8: the onboarding window closes and the dashboard opens with **Meetings** highlighted in the sidebar, where the header shows the Transcriber mark and name.
 
 ### Evidence
 
@@ -55,13 +57,13 @@ The verdict and one line of reason. Copy no transcript, note text, name or key.
 
 ### Pass/Fail Criteria
 
-- PASS when the **Meetings** choice gives five dots, the model step offers **Continue**, and **Set up later** ends setup with the dashboard on **Meetings**.
-- FAIL when the dots do not number five for **Meetings**, the model step starts a download instead of offering **Continue**, or the dashboard opens on a page other than **Meetings**.
+- PASS when the window opens at 800 by 560, names all seven steps in the rail with the shared view counting **4–5 of 7**, the **Your name** field gates **Continue**, the shortcut preview fills on **Right Option**, and **Open Meetings** ends on the **Meetings** page.
+- FAIL when the window opens at the old size, the rail does not name the seven steps, **Continue** is enabled before the name is entered, the shortcut preview does not respond to the pressed key, or the dashboard opens on another page.
 
 ### Failure Triage
 
 1. Check that setup really was unfinished before step 1, because a finished setup sends every window request to the dashboard.
-2. Read the dots again: **Meetings** gives welcome, model, permissions, meeting summaries and calendar, so five.
+2. Read the rail count: the dictation and meetings flow has seven steps and shows **4–5 of 7** on the shared Permissions and Meetings view.
 3. Check whether the name field already held text, because a setup that was quit halfway saves the name and fills it before you type.
 
 ---

@@ -77,6 +77,10 @@ app root
 └── README.md
 ```
 
+### Onboarding flow
+
+First run opens `OnboardingWindowController` at 800 by 560. `OnboardingView` composes the `MuesliSetupSteps` rail, the six views and the setup `MuesliActionBar`, while `OnboardingFlow` orders the seven steps for the chosen use case and shares the Permissions and Meetings view. `OnboardingSetupState` holds the pure view state for the cards, download formatting, shortcut preview, permission rows, practice phases and finish quick reference. `OnboardingProgress` persists schema five progress and maps old saved steps, and `MuesliController.completeOnboarding` writes the name, model, hotkey, use case and meeting start choice before opening the completion tab.
+
 Allowed dependency direction. Every edge below is a `dependencies:` entry of one of the two manifests:
 
 ```text

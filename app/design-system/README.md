@@ -258,7 +258,7 @@ retention lifecycle. The explicit setup flow still explains capture before enabl
 
 ### Permission recovery
 
-Permission setup offers Set up later and finishes on Timeline. Completed onboarding
+Permission setup offers Set up later and finishes onboarding without granting access, opening Meetings when the chosen use case includes meetings and Dictations otherwise. Completed onboarding
 never makes dashboard navigation depend on recording permissions. Block only the
 requested capture or paste action, with Open permissions and Not now actions.
 Post-onboarding recovery defaults to Settings → General → Permissions. A restart
@@ -778,19 +778,20 @@ Component page: [Stored icon](./components/stored-icon/README.md)
 
 #### Segmented control
 
-A row of two or three mutually exclusive choices, such as the folder browser's Icons, List and Columns or the settings window's toolbar. Tier 1, a single configurable component with two styles. Follows [Untitled UI's Button group](https://www.untitledui.com/react/components/button-groups) for the anatomy (a track holding the items, each with an optional leading icon and a label, icon-only items padded square), [React Aria's ToggleButtonGroup](https://react-spectrum.adobe.com/react-aria/ToggleButtonGroup.html) for single selection that cannot be emptied and the rule that an icon-only item carries its own accessible name, [Ark UI's Segment Group](https://ark-ui.com/react/docs/components/segment-group) for the radio group part model (Root, Item, Label, Indicator), and [Mantine's SegmentedControl](https://mantine.dev/core/segmented-control/) for the data-driven segments and the indicator that slides between them.
+A row of mutually exclusive choices, such as the folder browser's view modes, the settings window's toolbar or the onboarding meeting start sentence. Tier 1, a single configurable component with two styles. Follows Untitled UI's Button group for the track and segment anatomy, React Aria's ToggleButtonGroup for single selection, Ark UI's Segment Group for the radio group parts and Mantine's SegmentedControl for the sliding indicator.
 
-**Anatomy.** Five slots, the same names as the `slots` list: `segments` is the track that groups the buttons, `segment icon` is an optional 12 point glyph, `segment label` is the 12 point label, `key cap` is the optional shortcut hint in the keyed style, and `indicator` is the sliding chosen plate. An icon-only segment draws no label and names itself through `accessibilityTitle`, which VoiceOver reads and the hover tooltip shows. In the switch style the track is `surfacePrimary` at `cornerSmall`, and the chosen segment draws its button kind. In the keyed style the track is `backgroundRaised` at corner 7 with a `listBorder` edge, and the chosen segment sits on an `accent` plate with `onAccent` ink.
+**Anatomy.** Five slots: `segments` is the track, `segment icon` is an optional glyph, `segment label` is the 12 point label, `key cap` is the optional shortcut hint in the keyed style and `indicator` is the sliding chosen plate. In the switch style the track is `surfacePrimary` at 8 points and the chosen segment draws its button kind, in the keyed style the track is `backgroundRaised` at corner 7 with a `listBorder` edge and the chosen segment sits on an `accent` plate with `onAccent` ink.
 
-**Variants and sizes.** Three axes. `style` has `switch` (forms and toolbars) and `keyed` (page headers with key caps). `size` has `regular` and `compact`, 30 and 24 points high in the switch style. `selectedKind` is the button kind the chosen switch segment takes: `primary`, `recording`, `secondary`, `raised`, `tinted`, `destructive`, `destructiveTinted` or `quiet`. The keyed style draws its own accent plate. The folder browser uses `compact` and `tinted`. The other segments rest on the `quiet` kind.
+**Variants and sizes.** Three axes. `style` has `switch` and `keyed`. `size` has `regular` (26 point segment in a 30 point track), `compact` (20 point segment in a 24 point track) and `setup` (28 point segment in a 34 point track with a 3 point well and 8 point radii, used by the onboarding Ask me and Manual sentence setting). `selectedKind` is the button kind the chosen switch segment takes: `primary`, `recording`, `secondary`, `raised`, `tinted`, `destructive`, `destructiveTinted` or `quiet`.
 
-**States.** Rest, hover, pressed, focused, selected and disabled come from the shared button style in the switch style. The chosen segment takes its kind, and a `tinted` choice adds the selection outline so the state never rests on the tint alone. One label weight serves both states, so choosing never shifts a segment's width. The keyed style slides its indicator between segments and honours Reduce Motion. Disabled segments draw in `textTertiary`.
+**States.** Rest, hover, pressed, focused, selected and disabled come from the shared button style in the switch style. The chosen segment takes its kind, and a `tinted` choice adds the selection outline so state never rests on tint alone. One label weight serves both states. The keyed style slides its indicator and honours Reduce Motion. Disabled segments draw in `textTertiary`.
 
-**Keyboard and accessibility.** Maps to the WAI-ARIA radio group in single selection. The arrows move to the adjacent segment and choose it, wrapping at the ends, and Home and End jump to the first and last. Each segment is a Button, so Tab reaches it and Space or Return chooses it, as React Aria's radio group and Ark's segment group behave. VoiceOver reads the group label, then each segment's name with the selected trait on the chosen one. A page may add keys, as the folder browser does with Control-Command-1, 2 and 3.
+**Keyboard and accessibility.** Maps to the WAI-ARIA radio group in single selection. The arrows move to the adjacent segment and choose it, wrapping at the ends, and Home and End jump to the first and last. Each segment is a Button, so Tab reaches it and Space or Return chooses it. VoiceOver reads the group label, then each segment's name with the selected trait on the chosen one.
 
 **Usage.**
 
 - Use it for two or three views or modes that switch in place.
+- Use the `setup` size for the onboarding Ask me and Manual meeting start choice.
 - Use the `keyed` style where each segment shows its own key cap on a page header.
 - Use the Menu panel through `MuesliMenuButton` for four or more choices.
 
@@ -1242,45 +1243,47 @@ Component page: [Text button](./components/text-button/README.md)
 
 #### Key cap
 
-The small drawn key that names a keyboard shortcut beside a label. Tier 1, a single static component. Follows [Untitled UI's Dropdowns](https://www.untitledui.com/react/components/dropdowns), whose item carries a shortcut addon at the trailing edge, and [React Aria's Menu](https://react-spectrum.adobe.com/react-aria/Menu.html), which reads the shortcut as part of the item.
+A drawn key that names a keyboard shortcut. Tier 1, a single component with three styles. Follows Raycast's key cap and Untitled UI's keyboard shortcut convention.
 
-**Anatomy.** One slot, the `glyph` text of the key or key combination, in the metadata monospaced face on a `surfacePrimary` capsule with a `listBorder` hairline, inset a few points and never taller than the row line. It is drawn from a `MuesliShortcut` so the modifier glyphs match the menu and the tooltip.
+**Anatomy.** Slots are the `glyph` string, an optional `name` line under the glyph and an optional preview `width`. The inline cap sets the glyph in Inter 11 medium in `textPrimary` on `surfacePrimary` with the inset top highlight, a `listBorder` edge and a 4 point radius. The chip cap sets the glyph in Inter 12 in `textPrimary` on `surfacePrimary` with a `surfaceBorder` hairline, 3 by 6 point padding and a 6 point radius. The preview cap is 56 points high with an 8 point radius, a 3 point bottom lip, an Inter 18 medium glyph over an Inter 11 medium name aligned top trailing, and takes the board widths from the caller.
 
-**Variants and sizes.** One size, the metadata size, so every key cap in a list column, a sort chip or a menu row lines up. The glyph varies between a letter, a named key and a modifier combination such as Command-F, and there is no tone axis. Key caps inherit the row's dimming when the row is disabled.
+**Variants and sizes.** Axis `style` has `inline`, `preview` and `chip`. The inline cap is the compact metadata size used in bars and menus. The chip cap is the onboarding shortcut chip. The preview cap is the enlarged keyboard teaching cap, widths such as 76, 188, 76, 64 and 60 points are passed per key. `MuesliShortcutHint` wraps the same cap for a `MuesliShortcut` model, reads the shortcut text once to VoiceOver and can space the glyphs for onboarding quick-reference caps.
 
-**States.** Rest only. A key cap is static decoration attached to its action, never a control, so it never hovers, presses or takes focus. Its action carries the disabled state.
+**States.** Rest and pressed for the preview style. A resting cap uses `surfacePrimary` fill, `surfaceBorder` edge, `listBorder` lip and `textSecondary` glyph and name. A pressed cap uses `accent` fill and edge, `listAsh` lip and `onAccent` glyph and name. Inline and chip caps are static, not controls.
 
-**Keyboard and accessibility.** None, decorative content. The key cap is hidden from VoiceOver, because the action's own accessibility label names its shortcut or the surrounding control reads the shortcut value. A button's tooltip and the menu row's shortcut field carry the same words for anyone who does not see the glyph.
+**Keyboard and accessibility.** No widget pattern, static content. `MuesliKeyCap` lets its glyph be read as text, while `MuesliShortcutHint` hides the glyph children and reads the full shortcut label once. The cap never handles the key it names, the panel or monitor does.
 
 **Usage.**
 
-- Use it beside a control or menu row that owns a keyboard shortcut.
-- Use `MuesliShortcutHint` for a row of one or more caps, such as a toolbar hint.
-- Never use it as a clickable button. Wrap the action in a Button and let the cap draw inside its label.
+- Use `MuesliShortcutHint` when the shortcut is a `MuesliShortcut`.
+- Use `MuesliKeyCap` with `style: .chip` for a chip cap such as a held dictation shortcut.
+- Use `MuesliKeyCap` with `style: .preview` for the onboarding keyboard preview and pass `isPressed` from the live key state.
+- Use a text hint without a cap for an inline sentence, not a fake cap.
 
-Swift: `MuesliKeyCap` in `muesli-list-components.swift`.
+Swift: `MuesliKeyCap(glyph:name:width:style:isPressed:)` and `MuesliShortcutHint(shortcut:style:spaced:)` in `design-system/atoms/muesli-key-cap.swift`.
 
 Component page: [Key cap](./components/key-cap/README.md)
 
 #### Shortcut hint
 
-A row of key caps naming a shortcut, used in tooltips, bar hints and the settings search rows. Tier 1, a single static component. Follows [Untitled UI's Dropdowns](https://www.untitledui.com/react/components/dropdowns) for the trailing shortcut addon and [React Aria's Menu](https://react-spectrum.adobe.com/react-aria/Menu.html) for reading the shortcut with its action.
+A key cap naming one shortcut, used in tooltips, bar hints, menu rows and the onboarding quick reference. Tier 1, a single static component. Follows Untitled UI's Dropdowns for the trailing shortcut addon and React Aria's Menu for reading the shortcut with its action.
 
-**Anatomy.** One slot, the `key caps`, a horizontal row with tight spacing around one or more Key caps for the modifiers and the key, in reading order. It sits inline on the text baseline of its row and inherits the row's ink and dimming.
+**Anatomy.** One slot, the `key caps` surface, a single `MuesliKeyCap` of the chosen style set from a `MuesliShortcut`. The inline style draws the compact Raycast cap, the chip style draws the 6 point radius onboarding chip and the preview style is available where a teaching cap is needed. With `spaced` true the glyphs are separated by a space, as the onboarding quick reference shows `⌘ T`.
 
-**Variants and sizes.** One size and one tone. The caller passes a `MuesliShortcut` and the hint decides whether the combination needs one cap or several. There is no variant axis.
+**Variants and sizes.** Axis `style` has `inline`, `preview` and `chip`. One size per style and one tone. The caller passes a `MuesliShortcut` and the hint decides the glyph text from the shortcut model, so the shown key and the handled key stay one value.
 
 **States.** Rest only, static decoration. It follows the enabled state of the control or menu item it describes and never takes hover, press or focus.
 
-**Keyboard and accessibility.** None, decorative content hidden from VoiceOver. The owning button's accessibility label and help text carry the shortcut in words, and a menu item reads its shortcut through its accessibility value. The caps never intercept the key presses they name.
+**Keyboard and accessibility.** None, static content hidden to VoiceOver as children and read once through the shortcut label. The owning button's accessibility label and help text carry the shortcut in words. The caps never intercept the key presses they name.
 
 **Usage.**
 
 - Use it inside a button label or a help line when a shortcut is worth showing.
-- Use a single `MuesliKeyCap` where only the key itself shows.
+- Use `MuesliShortcutHint(shortcut:style:spaced:)` for onboarding quick-reference caps.
+- Use a single `MuesliKeyCap` where only a raw key label is shown.
 - Never make the caps the only way to discover an action.
 
-Swift: `MuesliShortcutHint(shortcut:)` in `muesli-list-components.swift`.
+Swift: `MuesliShortcutHint(shortcut:style:spaced:)` in `design-system/atoms/muesli-key-cap.swift`.
 
 Component page: [Shortcut hint](./components/shortcut-hint/README.md)
 
@@ -1306,25 +1309,108 @@ Swift: `MuesliSelectionPlate(isSelected:isHovering:radius:)` in `muesli-list-com
 
 Component page: [Selection plate](./components/selection-plate/README.md)
 
-#### List row
+#### Setup steps
 
-The Raycast-density row that lists meetings, people, folders and sidebar destinations. Tier 1, a single configurable row component. Follows [Untitled UI's Sidebar navigations](https://www.untitledui.com/react/components/sidebar-navigations) for the icon, title, subtitle and trailing accessory anatomy and [shadcn/ui's Sidebar](https://ui.shadcn.com/docs/components/sidebar) for one row component serving menu, list and rail placements.
+The left Setup rail of the onboarding window: the coral diamond waveform mark and Transcriber wordmark, the Setup header with the active step count, the ordered step rows and the persistent On this Mac privacy block. Tier 2, a behaviour model and a Root with named slots. Follows Untitled UI React's vertical progress steps for the rail anatomy and Raycast's sidebar rhythm for the brand and footer.
 
-**Anatomy.** Slots in drawing order: the optional `leading text` (a section eyebrow), the `icon` (a symbol glyph, an initials avatar or a color swatch), the `title` in body weight, an optional `subtitle` in the metadata ink, and the `accessories` on the trailing edge. The row is 28 points high in density lists and 36 points where a meeting row holds a title and a second line, with the shared selection plate behind it.
+**Anatomy.** Slots in drawing order: `brand mark` is the 28 point coral diamond with the dark waveform bars, `brand title` is the 15 point semibold Transcriber wordmark, `section label` is Setup in 12 point semibold `textSecondary`, `count label` is the active position such as `1 of 7` or `4–5 of 7` in 12 point medium `listAsh`, `step row` is one 40 point row with 2 point vertical margin and 8 point side margin, `step indicator` is the 20 point numbered or checked circle, `step label` is the 13 point step name, and `privacy block` is the pinned lock glyph, On this Mac title and one-line promise. A 1 point `listHairline` separates the 195 point rail from the content column.
 
-**Variants and sizes.** Two axes. `icon` has `symbol`, `avatar` and `swatch`. `accessory` has `tag`, `folder`, `text`, `symbol`, `shortcut`, `dot` and `ring`. A row may omit both slots for a plain text line. The same row serves the sidebar, a meeting list and a people list at their own heights.
+**Variants and sizes.** One size with no axis. The rail is 195 points wide plus the 1 point hairline, 196 points in total. Rows have one current plate, completed rows carry a light accent check disk with no plate, upcoming rows carry a `listBorder` ring, and the shared Permissions and Meetings view draws both rows as current while the count reads `4–5 of 7`. Active steps come from the chosen use case, so a meetings-only flow shows five rows with a matching count.
 
-**States.** Rest, hovered, pressed, selected, focused and disabled. Hover and press use the shared plates, a selected row takes `surfaceSelected` with `accentText` on its glyph, keyboard focus draws the 2 point ring and disabled rows draw in `textTertiary`. A row that hosts drag, a context menu or nested buttons stays a gesture with the shared row activation traits.
+**States.** Completed, current and upcoming. Completed rows use an `accent` disk with `onAccent` check and `textSecondary` medium label. The current row uses the `surfaceSelected` plate, an `accent` numbered disk with `onAccent` ink and a `textPrimary` semibold label. Upcoming rows use a clear plate, a `listBorder` ring, `listAsh` number and medium label. The privacy block never changes.
 
-**Keyboard and accessibility.** Maps to the surrounding list's widget pattern, normally the WAI-ARIA listbox or grid list owned by the page. Space or Return activates the row through the page's key container, the arrows move the list selection, and the page supplies one spoken label naming the row and its accessories. The decorative icon and selection plate are hidden from VoiceOver, and a trailing count or shortcut is read as part of the row's value.
+**Keyboard and accessibility.** No widget pattern, static navigation text. Each row is one combined element read in order with its state in words: Completed, Current or Upcoming. The brand mark, indicators, hairline and lock glyph are hidden from VoiceOver. The header reads Step followed by the count, and the privacy block reads as one statement.
 
 **Usage.**
 
-- Use it for a one-dimensional list of meetings, people, folders or sidebar destinations.
-- Use `MuesliTileGrid` for a two-dimensional grid of folder tiles.
-- Use `MuesliListSectionHeader` above a group of rows, never a plain bold text line.
+- Use it as the left rail of the onboarding window only.
+- Use `MuesliListRow` for selectable rows inside content cards.
+- Use `MuesliPaneHeader` with the setup style for the heading above the content column.
 
-Swift: `MuesliListRow` with `MuesliListIcon` and `MuesliListAccessory` in `muesli-list-components.swift`.
+Swift: `MuesliSetupSteps(model:)` with `MuesliSetupStepsModel` and `MuesliSetupStepsLogic` in `design-system/molecules/muesli-setup-steps.swift`.
+
+Component page: [Setup steps](./components/setup-steps/README.md)
+
+#### Field
+
+The native text field chrome: a boxed form field, a bare search or filter field and a boxed search field, plus the matching multiline editor chrome. Tier 1, a single style applied with `.muesliField(...)` or `.muesliEditor(...)`. Follows Untitled UI's Inputs for the label, control and helper rhythm and React Aria's TextField for keeping the native input inside the styled chrome.
+
+**Anatomy.** Slots are the optional leading symbol, the text surface and the trailing overlay. A boxed field draws a `backgroundRaised` fill at `cornerMedium`, a 1 point `borderStrong` edge at rest and a 2 point `accentText` focus ring, or a single `borderStrong` edge when the caller turns the ring off for a setup field. The default field is 28 points high with 8 point horizontal padding and a 4 point symbol gap, callers may pass a larger minimum height, horizontal padding, symbol size, symbol ink and content spacing for a 36 point onboarding field. The placeholder uses `textPlaceholder`, the value `textPrimary` and a resting attributed value the `restingText` hook for a shared search highlight.
+
+**Variants and sizes.** Axis `chrome` has `boxed`, `bare` and `search`. Boxed is the raised form field, bare has no fill or edge and sits in a bar, search is the boxed well with a resting `borderStrong` edge and no focus ring. The editor chrome mirrors the boxed field around a `TextEditor`. The optional sizing parameters let one shared style draw the compact 28 point field and the 36 point onboarding field without a page-local copy.
+
+**States.** Rest, focused, focused and invalid, and invalid. A focused boxed field draws its 2 point `accentText` ring, and an invalid field draws a 1 point `destructiveText` edge, both appear together when focus and invalid coincide. With `showsFocusRing` false the field keeps the native caret and editable input while drawing the resting edge. The native field stays inside, so input methods, selection, dictation, paste and undo keep working.
+
+**Keyboard and accessibility.** Native AppKit text input owns typing, selection, IME, undo and paste. The style disables the system focus ring and draws its own on boxed fields, and names the field through `accessibilityLabel` or its placeholder. A helper or validation message sits beside the control and links to it through the shared validation state.
+
+**Usage.**
+
+- Use `.muesliField` for every single-line form field and search field.
+- Use `.muesliField` with `showsFocusRing: false`, `minHeight: 36`, `horizontalPadding: 12`, `leadingSymbolSize: 18` and `contentSpacing: 8` for the onboarding name field.
+- Use `.muesliEditor` for multiline text areas.
+- Never draw a native field with a local background and border recipe.
+
+Swift: `.muesliField(_:value:isFocused:isInvalid:leadingSymbol:trailingAligned:font:accessibilityLabel:chrome:restingText:leadingSymbolSize:leadingSymbolInk:contentSpacing:minHeight:horizontalPadding:showsFocusRing:)` in `design-system/atoms/muesli-field-style.swift`.
+
+Component page: [Field](./components/field/README.md)
+
+#### Pane header
+
+The top of a detail pane or onboarding view: an optional leading glyph, the title over an optional subtitle and an optional accessory. Tier 1, a single component with two styles. Follows Untitled UI's Page headers for the slot order and keeps the app's `paneTitle` role for panes.
+
+**Anatomy.** Three slots in drawing order: leading glyph, title block and accessory. In the `pane` style the title is `paneTitle` at 15 point semibold with the header trait and a compact line box, and the subtitle is 12 point regular under it. In the `setup` style the title is 24 point semibold at 30 point line height with -0.6 point tracking and the subtitle is 14 point regular at 20 point line height in `textSecondary`, 8 points below the title. The leading gap and pane title bottom padding remain parameters.
+
+**Variants and sizes.** Axis `style` has `pane` and `setup`. `titleInk` picks `textPrimary` or `textTertiary` for an unavailable item, `subtitleInk` picks the subtitle ink, `spacing` sets the leading gap and `titleBottomPadding` sets the pane gap above the subtitle.
+
+**States.** Rest only. A pane header is static, its leading view or accessory may draw its own state, and an unavailable item dims its title through `titleInk`.
+
+**Keyboard and accessibility.** No widget pattern. The title carries the header trait so VoiceOver can jump to it. The leading glyph is hidden unless its own view exposes a label. The subtitle is read after the title.
+
+**Usage.**
+
+- Use the `pane` style at the top of a detail pane, Models category pane or People detail pane.
+- Use the `setup` style at the top of an onboarding view: 24 over 14 heading with a 32 point gap to the content.
+- Use `MuesliListSectionHeader` inside a list and `PageHeader` at the top of a whole page.
+- Pass the item's status through `titleInk` instead of a local styled Text.
+
+Swift: `MuesliPaneHeader(title:subtitle:titleInk:subtitleInk:spacing:titleBottomPadding:style:leading:accessory:)` in `design-system/molecules/muesli-pane-header.swift`.
+
+Component page: [Pane header](./components/pane-header/README.md)
+
+#### List row
+
+The one-line keyboard list item and the taller setup row: leading text, icon, title, optional subtitle and trailing accessories or a custom trailing slot. Tier 1, a single component with two layouts. Follows Raycast's `List.Item` accessories model and Untitled UI's table row.
+
+**Anatomy.** Slots in drawing order: optional leading time text in a 56 point tabular column, optional leading icon (symbol, avatar or swatch), title, optional subtitle with optional search highlights, a flexible spacer and a trailing accessory stack or custom `trailing` view. Accessories are a tag, folder badge, text, symbol, shortcut, dot, ring, status, action, hint or chip key cap. The list layout sits on the selection plate, the setup layout is a 64 point row with 16 point side padding, a 20 point leading glyph, a 13 point semibold title and a 12 point regular subtitle, used by the onboarding permission and quick-reference cards.
+
+**Variants and sizes.** Axes are `icon` (`symbol`, `avatar`, `swatch`), `accessory` (`tag`, `folder`, `text`, `symbol`, `shortcut`, `dot`, `ring`, `status`, `action`, `hint`, `keyCap`) and `layout` (`list`, `setup`). `titleInk` softens the title inside a detail pane. `accessibilityHint` names the default action. The list layout is 36 points high from `MuesliListMetrics.rowHeight` and the setup layout is 64 points high from `MuesliListMetrics.setupRowHeight`.
+
+**States.** The list layout has rest, hover, selected and focused states, with hover filling the plate and selected using `surfaceSelected` plus the inset white top highlight. The setup layout is static except for its trailing action button, which takes the shared secondary button states. Status accessories read success in `successText`, neutral status in `listAsh` and warning or destructive tones in their theme roles. Disabled is not a row state.
+
+**Keyboard and accessibility.** The list layout is one combined accessibility element with the button trait and the selected trait while selected. A double click or Return activates, a single click selects, and the hint names the primary action. The setup layout combines its text and trailing hints into one reading unless it carries an inline action button, in which case the button stays its own focusable element. A row with nested controls uses a custom view with the same selection plate and layout.
+
+**Custom rows.** The rows the audit named stay custom or are superseded, and the reason is recorded here so a look-alike is not added by accident:
+
+- `ActivityRowView` (`activity-list-components.swift`) wraps `MuesliListRow` with the context menu and the expandable details block. It is a composite of the shared row, not a second row recipe.
+- `ModelsListRow` (`models-list-layout.swift`) keeps a fixed status column, a model glyph and adaptive chips that step down under `ViewThatFits`, which the accessory enum does not express.
+- Onboarding permission rows and quick-reference rows use `MuesliListRow` with `layout: .setup`, the status and action accessories and the `trailing` slot instead of a local row recipe.
+- `SettingsSectionRow` and `DictionaryWordRow` and `DictionaryEditRow` are superseded by the inline table and settings rows at this head.
+- `SearchDictationRow` and `SearchMeetingRow` (`search-results-view.swift`) render a highlighted excerpt and per-row copy actions, so they keep their search-specific layout.
+- `DictionarySuggestionRow` (`dictionary-view.swift`) pairs observed and replacement words with Add and Dismiss inline actions.
+- `TimelineVidshotRow` (`activity-feed-view.swift`) hosts a poster preview, playback and two row actions over several lines.
+- `ICloudLinkedDeviceRow` (`settings-view.swift`) is a status chip with a glyph, two text lines and a check mark.
+- `PermissionGuideAppRow` and `AccessibilityPermissionDragRowView` (`accessibility-permission-guide-controller.swift`) belong to the exempt permission-guide surface at fixed metrics.
+- `TimelineRowActionButton` (`dictation-row-view.swift`) is a quiet icon action in a row, not a row itself.
+- `SidebarRowFeedback` is the sidebar navigation feedback modifier and lives in the design-system screen control styles.
+
+**Usage.**
+
+- Use the list layout for a keyboard or mouse list of meetings, dictations, people, folders and searchable items.
+- Use the setup layout for onboarding permission rows, quick-reference rows and other 64 point cards with a trailing status or action.
+- Use `MuesliActionRow` inside a Menu panel and `MuesliSettingRow` inside Settings.
+- Add a new accessory to the enum when the shared row needs it instead of a new row struct.
+
+Swift: `MuesliListRow(icon:title:subtitle:subtitleHighlights:leadingText:accessories:titleInk:isSelected:accessibilityHint:layout:trailing:onAccessoryAction:onSelect:onActivate:)` in `design-system/molecules/muesli-list-row.swift`.
 
 Component page: [List row](./components/list-row/README.md)
 
@@ -1396,23 +1482,24 @@ Component page: [Scope chip](./components/scope-chip/README.md)
 
 #### Action bar
 
-The top bar of a library page, naming the page and its count and holding its primary, secondary and actions controls. Tier 1, a single configurable bar component. Follows [Untitled UI's Section headers](https://www.untitledui.com/react/components/section-headers) for the title, count and trailing actions and [React Aria's Toolbar](https://react-spectrum.adobe.com/react-aria/Toolbar.html) for one labelled group of actions with lower-priority controls that give way first.
+The bottom edge of a list screen or an onboarding window: a count, toast or notice with the item actions in the list style, or a leading secondary, quiet skip and trailing primary action in the setup style. Tier 1, a single component with two styles. Follows Raycast's ActionBar with the app's one action panel and Untitled UI's button group for the setup footer.
 
-**Anatomy.** Slots in drawing order: the `title` in the headline ink, the optional `detail` count line, an optional `toast` message, an optional `notice`, an optional `hint`, the optional `secondary`, `primary`, `ask` and `actions` controls, and the optional `close` control. It is one row at regular widths and a compact row at narrow widths that keeps the primary action and Actions while moving the rest into the action panel.
+**Anatomy.** The `list` style is a 38 point bar with a raised fill and a list hairline along the top. Its left slot shows a count label, toast, standing notice or invitation, the right side holds hint, secondary, primary with Return, Ask with Command-J, Actions with Command-K, optional Close with Escape and their dividers. The `setup` style is a 71 point bar with `backgroundRaised` fill, a 1 point `listHairline` top edge, 32 point horizontal padding and 12 point gaps. Its slots are `setup leading` (a 32 point secondary Back button with a 15 point arrow), `setup quiet` (a 13 point medium `textSecondary` skip link 8 points before the primary) and `setup primary` (a 32 point primary button with a 13 point semibold label and an optional 16 point arrow).
 
-**Variants and sizes.** One height and one tone on the page surface. The page supplies which optional slots exist. With `allowsCompactActions`, a narrow bar drops the less important controls before the primary action, and a toast or notice line sits under the title line.
+**Variants and sizes.** Axis `style` has `list` and `setup`. In the list style `allowsCompactActions` switches to a `ViewThatFits` layout that drops hints before the last action, with one height from `MuesliActionBar.height` at 38 points. In the setup style the height is 71 points from `MuesliActionBar.SetupMetrics`, and leading, quiet and primary actions can each be enabled or hidden.
 
-**States.** Rest and disabled for its controls through the shared Button style. The toast line shows a transient confirmation, the notice line explains a lasting state, and a hint line names a gesture. The bar itself is never focusable as a whole.
+**States.** Rest, hover, pressed, focused and disabled through the shared button styles. The toast announces updates frequently. The setup primary and quiet actions take their disabled look from the shared button style. The bar itself has no interaction state.
 
-**Keyboard and accessibility.** Maps to the WAI-ARIA toolbar pattern when the page routes its own keys, while each control keeps its native button role and key. The Command-K action panel holds the remaining commands with their key caps. VoiceOver reads the title and count as the page heading, then each action in drawing order. The toast is announced once and never steals focus.
+**Keyboard and accessibility.** Each action is a native button with the shortcut label appended to its accessibility label in the list style. Return runs the primary action, Ask opens Chat, Actions opens the panel, Escape closes it when the screen names Close. The setup style keeps every action a visible native button, so no onboarding action is reachable only through a shortcut menu.
 
 **Usage.**
 
-- Use it as the header of a library page that has a primary action and an actions panel.
-- Use `MuesliPathBar` for a browsing page that owns a path and history.
-- Use `MuesliToolbarTabs` for a window toolbar's tab list.
+- Use the `list` style for every keyboard list screen: Meetings, Dictations, People, Models, Dictionary and Shortcuts.
+- Use the `setup` style for the onboarding footer on every view.
+- Use `MuesliNotice` for a toast or invitation inside the list bar.
+- Use `MuesliActionPanel` for the full Command-K commands.
 
-Swift: `MuesliActionBar(...)` in `muesli-list-components.swift`.
+Swift: `MuesliActionBar(title:detail:toast:toastActionLabel:onToastAction:notice:hintLabel:hintShortcut:onHint:secondaryLabel:secondaryShortcut:onSecondary:primaryLabel:onPrimary:onAsk:onActions:onClose:closeLabel:actionsShortcut:style:setupLeadingLabel:setupLeadingShowsArrow:setupLeadingEnabled:onSetupLeading:setupQuietLabel:setupQuietEnabled:onSetupQuiet:setupPrimaryLabel:setupPrimaryShowsArrow:setupPrimaryEnabled:onSetupPrimary:)` in `design-system/organisms/muesli-action-bar.swift`.
 
 Component page: [Action bar](./components/action-bar/README.md)
 

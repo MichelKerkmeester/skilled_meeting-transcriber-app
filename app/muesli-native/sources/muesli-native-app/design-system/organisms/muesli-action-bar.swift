@@ -10,6 +10,23 @@ import SwiftUI
 /// Ask and Actions. `title` names the screen to VoiceOver; `detail`, when given, is the visible
 /// label in its place, such as "9 meetings".
 struct MuesliActionBar: View {
+    enum Style: Equatable {
+        case list, setup
+    }
+
+    enum SetupMetrics {
+        static let barHeight: CGFloat = 71
+        static let horizontalPadding: CGFloat = 32
+        static let spacing: CGFloat = 12
+        static let quietSpacing: CGFloat = 8
+        static let controlHeight: CGFloat = 32
+        static let buttonTextSize: CGFloat = 13
+        static let quietTextSize: CGFloat = 13
+        static let backArrowSize: CGFloat = 15
+        static let forwardArrowSize: CGFloat = 16
+        static let arrowSpacing: CGFloat = 8
+    }
+
     let title: String
     var detail: String? = nil
     var toast: String? = nil
@@ -27,7 +44,7 @@ struct MuesliActionBar: View {
     var primaryLabel: String? = nil
     var onPrimary: () -> Void = {}
     var onAsk: (() -> Void)? = nil
-    var onActions: () -> Void
+    var onActions: () -> Void = {}
     /// A panel of its own names Escape last, "Close esc", as Raycast's window does.
     var onClose: (() -> Void)? = nil
     /// The word before the Escape key cap, "Close" unless a screen names it otherwise.
@@ -35,6 +52,18 @@ struct MuesliActionBar: View {
     /// The key cap beside Actions. A screen that is capturing keys passes nil, since pressing
     /// the named key would be captured instead of opening the panel.
     var actionsShortcut: MuesliShortcut? = MuesliShortcut("k", .command)
+    var style: Style = .list
+    var setupLeadingLabel: String? = nil
+    var setupLeadingShowsArrow = true
+    var setupLeadingEnabled = true
+    var onSetupLeading: () -> Void = {}
+    var setupQuietLabel: String? = nil
+    var setupQuietEnabled = true
+    var onSetupQuiet: () -> Void = {}
+    var setupPrimaryLabel: String? = nil
+    var setupPrimaryShowsArrow = true
+    var setupPrimaryEnabled = true
+    var onSetupPrimary: () -> Void = {}
 
     static let height: CGFloat = 38
 
@@ -42,14 +71,75 @@ struct MuesliActionBar: View {
     /// way before the bar forces the last table column offscreen.
     var allowsCompactActions = false
 
+    @ViewBuilder
     var body: some View {
-        if allowsCompactActions {
+        if style == .setup {
+            setupBar
+        } else if allowsCompactActions {
             ViewThatFits(in: .horizontal) {
                 bar(compact: false)
                 bar(compact: true)
             }
         } else {
             bar(compact: false)
+        }
+    }
+
+    private var setupBar: some View {
+        HStack(spacing: rem(SetupMetrics.spacing)) {
+            if let setupLeadingLabel {
+                Button(action: onSetupLeading) {
+                    HStack(spacing: rem(SetupMetrics.arrowSpacing)) {
+                        if setupLeadingShowsArrow {
+                            MuesliIcon(.arrowLeft, size: rem(SetupMetrics.backArrowSize))
+                                .foregroundStyle(MuesliTheme.textSecondary)
+                        }
+                        Text(setupLeadingLabel)
+                            .font(MuesliTheme.font(size: SetupMetrics.buttonTextSize, weight: .semibold))
+                    }
+                    .padding(.horizontal, MuesliTheme.spacing12)
+                    .frame(height: rem(SetupMetrics.controlHeight))
+                }
+                .buttonStyle(.muesli(.secondary))
+                .disabled(!setupLeadingEnabled)
+            }
+            Spacer(minLength: 0)
+            if setupQuietLabel != nil || setupPrimaryLabel != nil {
+                HStack(spacing: rem(SetupMetrics.quietSpacing)) {
+                    if let setupQuietLabel {
+                        Button(action: onSetupQuiet) {
+                            Text(setupQuietLabel)
+                                .font(MuesliTheme.font(size: SetupMetrics.quietTextSize, weight: .medium))
+                                .foregroundStyle(MuesliTheme.textSecondary)
+                                .frame(minHeight: rem(SetupMetrics.controlHeight))
+                        }
+                        .buttonStyle(.muesli(.quiet))
+                        .disabled(!setupQuietEnabled)
+                    }
+                    if let setupPrimaryLabel {
+                        Button(action: onSetupPrimary) {
+                            HStack(spacing: rem(SetupMetrics.arrowSpacing)) {
+                                Text(setupPrimaryLabel)
+                                    .font(MuesliTheme.font(size: SetupMetrics.buttonTextSize, weight: .semibold))
+                                if setupPrimaryShowsArrow {
+                                    MuesliIcon(.arrowRight, size: rem(SetupMetrics.forwardArrowSize))
+                                }
+                            }
+                            .padding(.horizontal, MuesliTheme.spacing12)
+                            .frame(height: rem(SetupMetrics.controlHeight))
+                        }
+                        .buttonStyle(.muesli(.primary))
+                        .disabled(!setupPrimaryEnabled)
+                    }
+                }
+            }
+        }
+        .padding(.horizontal, rem(SetupMetrics.horizontalPadding))
+        .frame(height: rem(SetupMetrics.barHeight))
+        .frame(maxWidth: .infinity)
+        .background(MuesliTheme.backgroundRaised)
+        .overlay(alignment: .top) {
+            Rectangle().fill(MuesliTheme.listHairline).frame(height: MuesliTheme.hairline).allowsHitTesting(false)
         }
     }
 
