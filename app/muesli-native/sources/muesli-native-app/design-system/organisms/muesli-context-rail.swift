@@ -358,7 +358,7 @@ struct MuesliContextRail: View {
                 if model.showsFolderLink, let onOpenFolder {
                     Button(action: onOpenFolder) {
                         MuesliIcon(.caretRight, size: MuesliTheme.glyphSmall)
-                            .frame(width: rem(24), height: rem(24))
+                            .frame(width: MuesliTheme.spacing24, height: MuesliTheme.spacing24)
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.muesli(.quiet))

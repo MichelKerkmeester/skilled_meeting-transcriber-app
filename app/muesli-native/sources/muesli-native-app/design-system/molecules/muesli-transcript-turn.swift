@@ -92,7 +92,7 @@ struct MuesliTranscriptTurn: View {
         .overlay {
             if isActive {
                 RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium)
-                    .strokeBorder(MuesliTheme.surfaceBorder, lineWidth: 1)
+                    .strokeBorder(MuesliTheme.surfaceBorder, lineWidth: MuesliTheme.hairline)
                     .allowsHitTesting(false)
             }
         }

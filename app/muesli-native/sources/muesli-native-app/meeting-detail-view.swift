@@ -8,6 +8,7 @@ import AppKit
 import Combine
 import SwiftUI
 import MuesliCore
+import os
 
 // MARK: - 2. MEETING DOCUMENT MODE
 enum MeetingDocumentMode: Hashable {
@@ -157,6 +158,7 @@ private struct SplitRecordingPreview: Identifiable {
 }
 
 struct MeetingDetailView: View {
+    private static let logger = Logger(subsystem: "com.muesli.native", category: "MeetingDetail")
     let meeting: MeetingRecord?
     let controller: MuesliController
     /// The dashboard sidebar the Command-K panel offers to show or hide. Absent outside the
@@ -1627,7 +1629,13 @@ extension MeetingDetailView {
     }
 
     private func reloadPeople(meetingID: Int64) async {
-        let found = (try? await controller.meetingParticipants(meetingID: meetingID)) ?? []
+        let found: [MeetingParticipant]
+        do {
+            found = try await controller.meetingParticipants(meetingID: meetingID)
+        } catch {
+            Self.logger.error("meeting_participants_failed meeting=\(meetingID, privacy: .public) error=\(String(describing: error), privacy: .private)")
+            return
+        }
         guard !Task.isCancelled, meeting?.id == meetingID else { return }
         peopleNames = found.map(\.displayName)
     }
@@ -2379,7 +2387,13 @@ extension MeetingDetailView {
 
     private func loadContextRail(for meeting: MeetingRecord) async {
         let names = controller.speakerDisplayNames(meetingID: meeting.id)
-        let prints = (try? controller.speakerIdentityStore.speakerVoiceprints(meetingID: meeting.id)) ?? []
+        let prints: [SpeakerVoiceprint]
+        do {
+            prints = try controller.speakerIdentityStore.speakerVoiceprints(meetingID: meeting.id)
+        } catch {
+            Self.logger.error("speaker_voiceprints_failed meeting=\(meeting.id, privacy: .public) error=\(String(describing: error), privacy: .private)")
+            prints = []
+        }
         let shownNames = speakerNames?.meetingID == meeting.id ? speakerNames : nil
         let durations: [(name: String, seconds: TimeInterval)] = prints.map { print in
             let resolved = names[print.speakerLabel] ?? shownNames?.displayName(for: print.speakerLabel) ?? print.speakerLabel
@@ -2402,7 +2416,13 @@ extension MeetingDetailView {
             })
         } else {
             model.relatedFallback = true
-            let related = (try? await controller.relatedMeetings(meetingID: meeting.id, limit: 2)) ?? []
+            let related: [RelatedMeeting]
+            do {
+                related = try await controller.relatedMeetings(meetingID: meeting.id, limit: 2)
+            } catch {
+                Self.logger.error("related_meetings_failed meeting=\(meeting.id, privacy: .public) error=\(String(describing: error), privacy: .private)")
+                related = []
+            }
             model.related = ContextRailModel.relatedRows(from: related.map { entry in
                 let row = appState.folderBrowserMeetings.first { $0.id == entry.meetingID }
                 return (meetingID: entry.meetingID, title: entry.title, startTime: entry.startTime,
@@ -2578,7 +2598,7 @@ private struct LiveRecordingTranscriptPane: View {
                             .foregroundStyle(MuesliTheme.destructiveText)
                         Rectangle()
                             .fill(MuesliTheme.surfaceBorder)
-                            .frame(width: 1, height: rem(MeetingPageMetrics.liveDividerHeight))
+                            .frame(width: MuesliTheme.hairline, height: rem(MeetingPageMetrics.liveDividerHeight))
                             .accessibilityHidden(true)
                         Text("Following live")
                             .font(MuesliTheme.font(size: MeetingPageMetrics.railLabelSize, weight: .medium))
@@ -3256,7 +3276,7 @@ private struct MeetingTranscriptView: View {
         .background(MuesliTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium))
         .overlay {
             RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium)
-                .strokeBorder(MuesliTheme.surfaceBorder, lineWidth: 1)
+                .strokeBorder(MuesliTheme.surfaceBorder, lineWidth: MuesliTheme.hairline)
                 .allowsHitTesting(false)
         }
     }
