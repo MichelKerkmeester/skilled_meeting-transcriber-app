@@ -128,6 +128,7 @@ readonly TEST_FILTERS=(
   ChatSkillsSlashTests
   ChatSkillsPanelTests
   InsightsTests
+  InsightsBklitChartTests
   MeetingVocabularyTests
   TranscriptReconcilerTests
   MeetingRecordingTranscriberTests

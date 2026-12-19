@@ -845,15 +845,19 @@ public struct InsightsTotals: Codable, Sendable, Equatable {
     public let meetingWords: Int
     public let meetings: Int
     public let averageWPM: Double
+    /// Recorded seconds of finished meetings in the span, so the Meetings stat can name its duration.
+    public let meetingDurationSeconds: Double
 
     public var totalWords: Int { dictationWords + meetingWords }
 
-    public init(dictationWords: Int, dictationSessions: Int, meetingWords: Int, meetings: Int, averageWPM: Double) {
+    public init(dictationWords: Int, dictationSessions: Int, meetingWords: Int, meetings: Int, averageWPM: Double,
+                meetingDurationSeconds: Double = 0) {
         self.dictationWords = dictationWords
         self.dictationSessions = dictationSessions
         self.meetingWords = meetingWords
         self.meetings = meetings
         self.averageWPM = averageWPM
+        self.meetingDurationSeconds = meetingDurationSeconds
     }
 }
 
@@ -923,7 +927,22 @@ public struct InsightsWordFrequency: Codable, Sendable, Equatable, Identifiable 
     }
 }
 
-// MARK: - 38. INSIGHTS SNAPSHOT
+// MARK: - 38. INSIGHTS FIRST DICTATION
+/// The one saved dictation of a first-dictation lifetime: where it went, the day it was spoken and
+/// how many words it held.
+public struct InsightsFirstDictation: Codable, Sendable, Equatable {
+    public let destinationName: String
+    public let day: Date
+    public let words: Int
+
+    public init(destinationName: String, day: Date, words: Int) {
+        self.destinationName = destinationName
+        self.day = day
+        self.words = words
+    }
+}
+
+// MARK: - 39. INSIGHTS SNAPSHOT
 public struct InsightsSnapshot: Codable, Sendable, Equatable {
     public let range: InsightsRange
     public let generatedAt: Date
@@ -937,6 +956,10 @@ public struct InsightsSnapshot: Codable, Sendable, Equatable {
     public let meetingWords: [InsightsWordFrequency]
     public let modelUsage: [InsightsUsage]
     public let appUsage: [InsightsUsage]
+    /// Meetings by applied template name, with meetings that carry no template grouped as Unclassified.
+    public let meetingTypeUsage: [InsightsUsage]
+    /// Present only when a lifetime holds exactly one saved non-deleted dictation.
+    public let firstDictation: InsightsFirstDictation?
     /// Nil when Cotypist accepted nothing in the range.
     public let cotypist: InsightsCotypistTotals?
 
@@ -953,6 +976,8 @@ public struct InsightsSnapshot: Codable, Sendable, Equatable {
         meetingWords: [InsightsWordFrequency],
         modelUsage: [InsightsUsage] = [],
         appUsage: [InsightsUsage] = [],
+        meetingTypeUsage: [InsightsUsage] = [],
+        firstDictation: InsightsFirstDictation? = nil,
         cotypist: InsightsCotypistTotals? = nil
     ) {
         self.range = range
@@ -967,7 +992,36 @@ public struct InsightsSnapshot: Codable, Sendable, Equatable {
         self.modelUsage = modelUsage
         self.appUsage = appUsage
         self.meetingWords = meetingWords
+        self.meetingTypeUsage = meetingTypeUsage
+        self.firstDictation = firstDictation
         self.cotypist = cotypist
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case range, generatedAt, lifetime, selected, dailyActivity, currentStreakDays, longestStreakDays
+        case activeDaysInRange, dictationWords, meetingWords, modelUsage, appUsage, meetingTypeUsage
+        case firstDictation, cotypist
+    }
+
+    /// Additive fields decode with defaults so a snapshot written before the meeting type and
+    /// first-dictation fields existed still reads.
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        range = try container.decode(InsightsRange.self, forKey: .range)
+        generatedAt = try container.decode(Date.self, forKey: .generatedAt)
+        lifetime = try container.decode(InsightsTotals.self, forKey: .lifetime)
+        selected = try container.decode(InsightsTotals.self, forKey: .selected)
+        dailyActivity = try container.decode([InsightsDailyActivity].self, forKey: .dailyActivity)
+        currentStreakDays = try container.decode(Int.self, forKey: .currentStreakDays)
+        longestStreakDays = try container.decode(Int.self, forKey: .longestStreakDays)
+        activeDaysInRange = try container.decode(Int.self, forKey: .activeDaysInRange)
+        dictationWords = try container.decode([InsightsWordFrequency].self, forKey: .dictationWords)
+        meetingWords = try container.decode([InsightsWordFrequency].self, forKey: .meetingWords)
+        modelUsage = try container.decodeIfPresent([InsightsUsage].self, forKey: .modelUsage) ?? []
+        appUsage = try container.decodeIfPresent([InsightsUsage].self, forKey: .appUsage) ?? []
+        meetingTypeUsage = try container.decodeIfPresent([InsightsUsage].self, forKey: .meetingTypeUsage) ?? []
+        firstDictation = try container.decodeIfPresent(InsightsFirstDictation.self, forKey: .firstDictation)
+        cotypist = try container.decodeIfPresent(InsightsCotypistTotals.self, forKey: .cotypist)
     }
 }
 

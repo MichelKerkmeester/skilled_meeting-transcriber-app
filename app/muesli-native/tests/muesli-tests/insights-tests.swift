@@ -376,7 +376,7 @@ struct InsightsTests {
         #expect(snapshot.appUsage.isEmpty)
     }
 
-    @Test("Heatmap centers the current month across every range and calendar week convention")
+    @Test("Heatmap pages keep every day and open on the current month")
     func currentMonthFocus() {
         for firstWeekday in [1, 2] {
             var calendar = Calendar(identifier: .gregorian)
@@ -391,14 +391,17 @@ struct InsightsTests {
                     activity.append(.init(date: day, words: 0, meetings: 0))
                     day = calendar.date(byAdding: .day, value: 1, to: day)!
                 }
-                let weeks = ActivityHeatmapCalendarLayout.weeks(from: activity, calendar: calendar)
-                let index = ActivityHeatmapCalendarLayout.currentMonthIndex(weeks: weeks, now: now, calendar: calendar)
-                #expect(index != nil)
-                if let index {
-                    #expect(weeks[index].contains { calendar.isDate($0.date, equalTo: now, toGranularity: .month) })
+                let heatmapDays = activity.map { MuesliCalendarHeatmapDay(date: $0.date, value: 0) }
+                let state = MuesliCalendarHeatmapLogic.pages(from: heatmapDays, now: now, calendar: calendar)
+                #expect(state.pages.reduce(0) { $0 + $1.days.count } == heatmapDays.count)
+                #expect(state.pages.indices.contains(state.defaultIndex))
+                if state.pages.indices.contains(state.defaultIndex) {
+                    #expect(state.pages[state.defaultIndex].days.contains {
+                        calendar.isDate($0.date, equalTo: now, toGranularity: .month)
+                    })
                 }
             }
-            #expect(ActivityHeatmapCalendarLayout.currentMonthIndex(weeks: [], now: now, calendar: calendar) == nil)
+            #expect(MuesliCalendarHeatmapLogic.pages(from: [], now: now, calendar: calendar).pages.isEmpty)
         }
     }
 
@@ -497,7 +500,7 @@ struct InsightsTests {
         let words = Set(snapshot.dictationWords.map(\.word))
 
         #expect(snapshot.lifetime.dictationWords == 3)
-        #expect(snapshot.lifetime.dictationSessions == 2)
+        #expect(snapshot.lifetime.dictationSessions == 1)
         #expect(snapshot.lifetime.averageWPM == 1.5)
         #expect(words.contains("spokenanchor"))
         #expect(words.contains("rewriteprompt"))
@@ -828,18 +831,23 @@ struct InsightsTests {
         #expect(!refreshedSnapshot)
     }
 
-    @Test("word cloud sizing uses only the words that are displayed")
-    func wordCloudSizingUsesDisplayedWords() {
-        let allWords = (1...48).map {
-            InsightsWordFrequency(word: "word\($0)", count: 49 - $0)
-        }
-        let displayed = Array(allWords.prefix(32))
-
-        let largest = InsightsWordCloudSizing.fontSize(for: displayed[0], displayedWords: displayed)
-        let smallest = InsightsWordCloudSizing.fontSize(for: displayed[31], displayedWords: displayed)
-
-        #expect(largest == 33)
-        #expect(smallest == 13)
+    @Test("app breakdown folds rows past four into Other apps with rounded percentages")
+    func breakdownFoldsOtherApps() {
+        let usage = [
+            InsightsUsage(id: "bundle:notes", name: "Notes", sessions: 74, words: 10738),
+            InsightsUsage(id: "bundle:mail", name: "Mail", sessions: 46, words: 5000),
+            InsightsUsage(id: "bundle:slack", name: "Slack", sessions: 32, words: 3000),
+            InsightsUsage(id: "bundle:safari", name: "Safari", sessions: 21, words: 2000),
+            InsightsUsage(id: "bundle:calendar", name: "Calendar", sessions: 7, words: 700),
+            InsightsUsage(id: "bundle:messages", name: "Messages", sessions: 4, words: 400),
+        ]
+        let rows = InsightsPageLogic.breakdown(usage: usage, total: 184, foldLabel: "Other apps")
+        #expect(rows.count == 5)
+        #expect(rows.map(\.name) == ["Notes", "Mail", "Slack", "Safari", "Other apps"])
+        #expect(rows.map(\.percentage) == ["40%", "25%", "17%", "11%", "6%"])
+        #expect(rows.last?.sessions == 11)
+        #expect(rows.last?.isFolded == true)
+        #expect(rows.first?.fraction ?? 0 == 74.0 / 184.0)
     }
 
     @Test("loading copy explains local processing without overpromising")
@@ -850,82 +858,128 @@ struct InsightsTests {
         #expect(InsightsLoadingCopy.messages.contains { $0.contains("choose what stays local") })
     }
 
-    @Test("activity heatmap marks the visible starting month and later month boundaries")
-    func activityHeatmapMonthMarkers() {
+    @Test("activity heatmap weeks stay Monday to Sunday in seven padded columns")
+    func activityHeatmapWeeksStayPadded() {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = TimeZone(secondsFromGMT: 0)!
+        calendar.firstWeekday = 1
         let start = calendar.date(from: DateComponents(year: 2026, month: 6, day: 20))!
-        let activity = (0..<45).map { offset in
-            InsightsDailyActivity(
-                date: calendar.date(byAdding: .day, value: offset, to: start)!,
-                words: 0,
-                meetings: 0
-            )
+        let days = (0..<45).map { offset in
+            MuesliCalendarHeatmapDay(date: calendar.date(byAdding: .day, value: offset, to: start)!, value: offset % 3)
         }
-
-        let weeks = ActivityHeatmapCalendarLayout.weeks(from: activity, calendar: calendar)
-        let markerMonths = weeks.enumerated().compactMap { index, week in
-            ActivityHeatmapCalendarLayout.monthMarker(
-                for: week,
-                at: index,
-                calendar: calendar
-            ).map { calendar.component(.month, from: $0) }
+        let weeks = MuesliCalendarHeatmapLogic.weeks(from: days, calendar: calendar)
+        #expect(!weeks.isEmpty)
+        #expect(weeks.allSatisfy { $0.count == 7 })
+        #expect(weeks.reduce(0) { $0 + $1.compactMap { $0 }.count } == days.count)
+        for week in weeks {
+            for column in 0..<7 {
+                if let day = week[column] {
+                    #expect(MuesliCalendarHeatmapLogic.columnIndex(for: day.date, calendar: calendar) == column)
+                }
+            }
         }
-
-        #expect(markerMonths == [6, 7, 8])
     }
 
-    @Test("activity heatmap keeps Sunday through Saturday in one column across locales")
-    func activityHeatmapUsesSundayFirstColumns() {
+    @Test("activity heatmap keeps Monday through Sunday columns regardless of locale first weekday")
+    func activityHeatmapUsesMondayFirstColumns() {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = TimeZone(secondsFromGMT: 0)!
-        calendar.firstWeekday = 2
+        calendar.firstWeekday = 1
         let sunday = calendar.date(from: DateComponents(year: 2026, month: 6, day: 28))!
-        let activity = (0..<7).map { offset in
-            InsightsDailyActivity(
-                date: calendar.date(byAdding: .day, value: offset, to: sunday)!,
-                words: 0,
-                meetings: 0
-            )
+        let monday = calendar.date(from: DateComponents(year: 2026, month: 6, day: 29))!
+        #expect(MuesliCalendarHeatmapLogic.columnIndex(for: monday, calendar: calendar) == 0)
+        #expect(MuesliCalendarHeatmapLogic.columnIndex(for: sunday, calendar: calendar) == 6)
+        let days = [MuesliCalendarHeatmapDay(date: sunday, value: 1), MuesliCalendarHeatmapDay(date: monday, value: 2)]
+        let weeks = MuesliCalendarHeatmapLogic.weeks(from: days, calendar: calendar)
+        #expect(weeks.count == 2)
+        #expect(weeks[0][6]?.date == sunday)
+        #expect(weeks[1][0]?.date == monday)
+    }
+
+    @Test("saved dictation sessions exclude Quill and computer use and agree with app usage")
+    func savedDictationSessionsExcludeQuillAndComputerUse() throws {
+        let store = try makeStore()
+        let now = Date(timeIntervalSince1970: 1_784_092_800)
+        let kept = try store.insertDictation(text: "one two three", durationSeconds: 2, targetAppName: "Notes",
+                                             targetAppBundleID: "com.apple.Notes", startedAt: now, endedAt: now)
+        try store.insertDictation(text: "four five", durationSeconds: 2, targetAppName: "Mail",
+                                  targetAppBundleID: "com.apple.Mail", startedAt: now, endedAt: now)
+        try store.insertDictation(text: "command", durationSeconds: 1, source: "quil",
+                                  targetAppName: "Notes", startedAt: now, endedAt: now)
+        try store.insertDictation(text: "click", durationSeconds: 1, source: "cua",
+                                  targetAppName: "Notes", startedAt: now, endedAt: now)
+        let removed = try store.insertDictation(text: "gone", durationSeconds: 1, targetAppName: "Notes",
+                                                startedAt: now, endedAt: now)
+        try store.deleteDictation(id: removed)
+        let snapshot = try store.insightsSnapshot(range: .allTime, now: now)
+        let appSessions = snapshot.appUsage.reduce(0) { $0 + $1.sessions }
+        #expect(snapshot.selected.dictationSessions == 2)
+        #expect(snapshot.lifetime.dictationSessions == 2)
+        #expect(appSessions == snapshot.selected.dictationSessions)
+        #expect(snapshot.appUsage.contains { $0.id == "bundle:com.apple.Notes" && $0.sessions == 1 })
+        #expect(kept > 0)
+    }
+
+    @Test("meeting type usage groups applied template names and folds untyped meetings into Unclassified")
+    func meetingTypeUsageGroupsUnclassified() throws {
+        let store = try makeStore()
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(secondsFromGMT: 0)!
+        let now = calendar.date(from: DateComponents(year: 2026, month: 10, day: 7))!
+        for _ in 0..<2 {
+            try store.insertMeeting(title: "One", calendarEventID: nil, startTime: now.addingTimeInterval(-1800),
+                                    endTime: now, rawTranscript: "alpha beta", formattedNotes: "",
+                                    micAudioPath: nil, systemAudioPath: nil, selectedTemplateName: "Standup")
         }
-
-        let weeks = ActivityHeatmapCalendarLayout.weeks(from: activity, calendar: calendar)
-
-        #expect(weeks.count == 1)
-        #expect(weeks[0].map { calendar.component(.weekday, from: $0.date) } == Array(1...7))
+        try store.insertMeeting(title: "Two", calendarEventID: nil, startTime: now.addingTimeInterval(-1800),
+                                endTime: now, rawTranscript: "gamma delta", formattedNotes: "",
+                                micAudioPath: nil, systemAudioPath: nil)
+        let snapshot = try store.insightsSnapshot(range: .thirtyDays, now: now, calendar: calendar)
+        #expect(snapshot.selected.meetings == 3)
+        #expect(snapshot.meetingTypeUsage.first?.name == "Standup")
+        #expect(snapshot.meetingTypeUsage.first?.sessions == 2)
+        #expect(snapshot.meetingTypeUsage.last?.name == "Unclassified")
+        #expect(snapshot.meetingTypeUsage.last?.sessions == 1)
+        #expect(snapshot.meetingTypeUsage.reduce(0) { $0 + $1.sessions } == snapshot.selected.meetings)
     }
 
-    @Test("word flow layout wraps after the available width and uses the tallest row item")
-    func wordFlowLayoutWrapsAndTracksRowHeight() {
-        let result = WordFlowLayout(spacing: 10).layout(
-            sizes: [
-                CGSize(width: 100, height: 20),
-                CGSize(width: 80, height: 30),
-                CGSize(width: 60, height: 10),
-            ],
-            width: 190
-        )
-
-        #expect(result.size == CGSize(width: 190, height: 50))
-        #expect(result.points == [
-            CGPoint(x: 0, y: 0),
-            CGPoint(x: 110, y: 0),
-            CGPoint(x: 0, y: 40),
-        ])
+    @Test("meeting duration is reported from finished meetings only")
+    func meetingDurationTotals() throws {
+        let store = try makeStore()
+        let now = Date(timeIntervalSince1970: 1_784_092_800)
+        try store.insertMeeting(title: "Finished", calendarEventID: nil, startTime: now.addingTimeInterval(-2400),
+                                endTime: now, rawTranscript: "product rhythm", formattedNotes: "",
+                                micAudioPath: nil, systemAudioPath: nil)
+        _ = try store.createLiveMeeting(title: "Live", calendarEventID: nil, startTime: now)
+        let snapshot = try store.insightsSnapshot(range: .thirtyDays, now: now)
+        #expect(snapshot.selected.meetingDurationSeconds == 2400)
+        #expect(snapshot.lifetime.meetingDurationSeconds == 2400)
     }
 
-    @Test("word flow layout keeps an item on a row when it exactly fits")
-    func wordFlowLayoutAcceptsExactFit() {
-        let result = WordFlowLayout(spacing: 10).layout(
-            sizes: [
-                CGSize(width: 70, height: 12),
-                CGSize(width: 70, height: 30),
-            ],
-            width: 150
-        )
+    @Test("first dictation is present only with exactly one saved non-deleted dictation lifetime")
+    func firstDictationRequiresOneLifetimeDictation() throws {
+        let store = try makeStore()
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(secondsFromGMT: 0)!
+        let now = calendar.date(from: DateComponents(year: 2026, month: 12, day: 19, hour: 12))!
+        try store.insertDictation(text: "one two three four", durationSeconds: 2.5, targetAppName: "Notes",
+                                  startedAt: now.addingTimeInterval(-3), endedAt: now)
+        let single = try store.insightsSnapshot(range: .thirtyDays, now: now, calendar: calendar)
+        let first = try #require(single.firstDictation)
+        #expect(first.destinationName == "Notes")
+        #expect(first.words == 4)
+        #expect(calendar.isDate(first.day, inSameDayAs: now))
+        #expect(single.selected.averageWPM == 96)
 
-        #expect(result.size == CGSize(width: 150, height: 30))
-        #expect(result.points == [CGPoint(x: 0, y: 0), CGPoint(x: 80, y: 0)])
+        try store.insertDictation(text: "older record", durationSeconds: 2, targetAppName: "Mail",
+                                  startedAt: now.addingTimeInterval(-86_400 * 40), endedAt: now.addingTimeInterval(-86_400 * 40))
+        let two = try store.insightsSnapshot(range: .thirtyDays, now: now, calendar: calendar)
+        #expect(two.firstDictation == nil)
+
+        let quillStore = try makeStore()
+        try quillStore.insertDictation(text: "command", durationSeconds: 1, source: "quil",
+                                       targetAppName: "Notes", startedAt: now, endedAt: now)
+        #expect(try quillStore.insightsSnapshot(range: .thirtyDays, now: now, calendar: calendar).firstDictation == nil)
     }
 
     private func encodedVarint(_ value: UInt64) -> Data {

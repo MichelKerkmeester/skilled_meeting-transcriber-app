@@ -2,220 +2,85 @@
 // MODULE: Insights Share View
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
-// MARK: - 1. IMPORTS
 import AppKit
 import MuesliCore
 import SwiftUI
 import UniformTypeIdentifiers
 
-// MARK: - 2. INSIGHTS SHARE SHEET
-/// Adds the width bound only when there is one, so a sheet at actual size has no extra layout node.
-private struct PreviewWidthCap: ViewModifier {
-    let maxWidth: CGFloat?
-
-    @ViewBuilder
-    func body(content: Content) -> some View {
-        if let maxWidth { content.frame(maxWidth: maxWidth) } else { content }
+// MARK: - 1. SHARE CONTENT
+/// The aggregate-only text the Save image PNG carries. Built from the snapshot's totals, streaks
+/// and aggregate breakdown names, so no transcript, person, meeting title or address can reach it.
+struct InsightsShareContent: Equatable {
+    struct Stat: Equatable {
+        let label: String
+        let value: String
+        let caption: String
     }
-}
 
-struct InsightsShareSheet: View {
-    let snapshot: InsightsSnapshot
+    struct BreakdownRow: Equatable {
+        let name: String
+        let detail: String
+    }
+
     let rangeLabel: String
-    /// The screen area the sheet must fit, read when the parent builds the sheet.
-    var visible: CGSize? = NSScreen.main?.visibleFrame.size
+    let stats: [Stat]
+    let streaks: [Stat]
+    let apps: [BreakdownRow]
+    let meetingTypes: [BreakdownRow]
 
-    @Environment(\.dismiss) private var dismiss
-    @Environment(\.zoomPresentingContentSize) private var presentingContentSize
-    @State private var image: NSImage?
-    @State private var confirmation: String?
-    @State private var saveErrorMessage: String?
+    var textLines: [String] {
+        [rangeLabel]
+            + stats.map { "\($0.label) \($0.value) \($0.caption)" }
+            + streaks.map { "\($0.label) \($0.value)" }
+            + apps.map { "\($0.name) \($0.detail)" }
+            + meetingTypes.map { "\($0.name) \($0.detail)" }
+    }
 
-    var body: some View {
-        VStack(spacing: rem(20)) {
-            HStack {
-                VStack(alignment: .leading, spacing: rem(3)) {
-                    Text("Share your activity")
-                        .font(MuesliTheme.font(size: 20, weight: .semibold))
-                        .tracking(rem(-0.4))
-                    Text("A private snapshot with no transcripts or account details")
-                        .font(MuesliTheme.font(size: 12))
-                        .foregroundStyle(.secondary)
-                }
-                Spacer()
-                Button("Done") { dismiss() }
-                    .keyboardShortcut(.cancelAction)
-            }
-
-            Group {
-                if let image {
-                    Image(nsImage: image)
-                        .resizable()
-                        .aspectRatio(1200 / 630, contentMode: .fit)
-                        .clipShape(RoundedRectangle(cornerRadius: rem(12)))
-                        .overlay(RoundedRectangle(cornerRadius: rem(12)).strokeBorder(.white.opacity(0.12)))
-                        .shadow(color: .black.opacity(0.22), radius: rem(24), y: rem(12))
-                } else {
-                    RoundedRectangle(cornerRadius: rem(12))
-                        .fill(.quaternary)
-                        .aspectRatio(1200 / 630, contentMode: .fit)
-                        .overlay { ProgressView().controlSize(MuesliTheme.controlSize(.small)) }
-                }
-            }
-            // A zoomed preview is bounded so the buttons below it stay on a laptop screen.
-            .modifier(PreviewWidthCap(maxWidth: Self.previewMaxWidth(factor: MuesliTheme.zoom.factor, visible: visible)))
-            .accessibilityLabel("Preview of your \(AppIdentity.displayName) activity image")
-
-            if let saveErrorMessage {
-                HStack(alignment: .top, spacing: rem(10)) {
-                    MuesliIcon(.warning, size: MuesliTheme.glyphMedium, weight: .state)
-                        .foregroundStyle(MuesliTheme.destructiveText)
-                    VStack(alignment: .leading, spacing: rem(2)) {
-                        Text("The image couldn’t be saved")
-                            .font(MuesliTheme.font(size: 12, weight: .semibold))
-                            .foregroundStyle(MuesliTheme.destructiveText)
-                        Text(saveErrorMessage)
-                            .font(MuesliTheme.caption())
-                            .foregroundStyle(.secondary)
-                            .lineLimit(2)
-                    }
-                    Spacer()
-                    Button {
-                        self.saveErrorMessage = nil
-                    } label: {
-                        MuesliIcon(.x, size: MuesliTheme.glyphMedium)
-                            .frame(width: rem(28), height: rem(28))
-                    }
-                    .buttonStyle(.muesli(.quiet))
-                    .accessibilityLabel("Dismiss save error")
-                }
-                .padding(rem(10))
-                .background(MuesliTheme.recording.opacity(0.08))
-                .clipShape(RoundedRectangle(cornerRadius: rem(9)))
-                .overlay(RoundedRectangle(cornerRadius: rem(9)).strokeBorder(MuesliTheme.recording.opacity(0.18)))
-            }
-
-            HStack(spacing: rem(10)) {
-                Button {
-                    copyImage()
-                } label: {
-                    Label { Text("Copy Image") } icon: { MuesliIcon(.copy, size: MuesliTheme.glyphMedium) }
-                }
-                .keyboardShortcut("c", modifiers: [.command, .shift])
-
-                Button {
-                    saveImage()
-                } label: {
-                    Label { Text("Save PNG") } icon: { MuesliIcon(.arrowLineDown, size: MuesliTheme.glyphMedium) }
-                }
-
-                Button {
-                    shareImage()
-                } label: {
-                    Label { Text("Share…") } icon: { MuesliIcon(.export, size: MuesliTheme.glyphMedium) }
-                        .font(MuesliTheme.font(size: 12, weight: .semibold))
-                        .padding(.horizontal, MuesliTheme.spacing12)
-                        .frame(minHeight: rem(28))
-                }
-                .buttonStyle(.muesli(.primary))
-
-                Spacer()
-
-                if let confirmation {
-                    Label { Text(confirmation) } icon: { MuesliIcon(.checkCircle, size: MuesliTheme.glyphMedium, weight: .state) }
-                        .font(MuesliTheme.font(size: 12, weight: .medium))
-                        .foregroundStyle(.secondary)
-                        .transition(.opacity)
-                }
-            }
-            .disabled(image == nil)
+    static func make(snapshot: InsightsSnapshot, rangeLabel: String) -> InsightsShareContent {
+        let selected = snapshot.selected
+        let stats = [
+            Stat(label: "Words dictated", value: selected.dictationWords.formatted(),
+                 caption: selected.dictationSessions == 1 ? "1 session" : "\(selected.dictationSessions.formatted()) sessions"),
+            Stat(label: "Words transcribed", value: selected.meetingWords.formatted(),
+                 caption: selected.meetings == 0 ? "No meetings yet" : "In meetings"),
+            Stat(label: "Meetings", value: selected.meetings.formatted(),
+                 caption: InsightsShareContent.durationText(selected.meetingDurationSeconds)),
+            Stat(label: "Dictation pace", value: "\(Int(selected.averageWPM.rounded()))",
+                 caption: "Words per minute"),
+        ]
+        let streaks = [
+            Stat(label: "Current streak", value: dayText(snapshot.currentStreakDays), caption: ""),
+            Stat(label: "All-time best", value: dayText(snapshot.longestStreakDays), caption: ""),
+        ]
+        let apps = snapshot.appUsage.prefix(5).map { row in
+            BreakdownRow(name: row.name, detail: "\(row.sessions.formatted()) sessions")
         }
-        .padding(rem(24))
-        .frame(minWidth: sheetSize(760, 530).width, idealWidth: sheetSize(880, 530).width,
-               minHeight: sheetSize(760, 530).height)
-        .background(.regularMaterial)
-        .task {
-            image = InsightsShareRenderer.render(snapshot: snapshot, rangeLabel: rangeLabel)
+        let types = snapshot.meetingTypeUsage.prefix(5).map { row in
+            BreakdownRow(name: row.name, detail: "\(row.sessions.formatted()) meetings")
         }
+        return InsightsShareContent(rangeLabel: rangeLabel, stats: stats, streaks: streaks, apps: Array(apps), meetingTypes: Array(types))
     }
 
-    /// The sheet grows with the zoom as a window does, but stays inside the window that presents
-    /// it, falling back to the screen when there is none. The base is in unzoomed points and is the
-    /// size at actual size.
-    /// The share card inside keeps its fixed size at every zoom.
-    private func sheetSize(_ width: CGFloat, _ height: CGFloat) -> CGSize {
-        MuesliZoomWindowSizing.sheetContentSize(base: CGSize(width: width, height: height),
-                                                factor: MuesliTheme.zoom.factor,
-                                                screen: visible,
-                                                presenting: presentingContentSize)
+    static func dayText(_ days: Int) -> String {
+        days == 1 ? "1 day" : "\(days) days"
     }
 
-    /// The sheet's height follows the preview, which follows the sheet's width, so a clamped
-    /// minimum alone cannot keep a zoomed sheet on the screen. Above actual size the preview is
-    /// bounded to what is left of the screen share after the title row, the buttons, the gaps and
-    /// the padding, which take about 160 points at actual size. Never narrower than the preview of
-    /// an unzoomed sheet, and unbounded (nil) at actual size and below, where the sheet is as before.
-    static func previewMaxWidth(factor: CGFloat, visible: CGSize?) -> CGFloat? {
-        guard factor > 1, let visible else { return nil }
-        let chrome: CGFloat = 160 * factor
-        let room = visible.height * MuesliZoomWindowSizing.screenShare - chrome
-        let unzoomedPreview: CGFloat = 880 - 48
-        return max(room * (1200.0 / 630.0), unzoomedPreview)
-    }
-
-    private func copyImage() {
-        guard let image else { return }
-        NSPasteboard.general.clearContents()
-        NSPasteboard.general.writeObjects([image])
-        showConfirmation("Copied")
-    }
-
-    private func saveImage() {
-        guard let image, let png = InsightsShareRenderer.pngData(for: image) else { return }
-        saveErrorMessage = nil
-        let panel = NSSavePanel()
-        panel.allowedContentTypes = [.png]
-        panel.canCreateDirectories = true
-        panel.nameFieldStringValue = "\(AppIdentity.displayName) activity – \(rangeLabel).png"
-        panel.begin { response in
-            guard response == .OK, let url = panel.url else { return }
-            Task { @MainActor in
-                let result = await Task.detached(priority: .utility) {
-                    InsightsShareFileWriter.write(png, to: url)
-                }.value
-                switch result {
-                case .saved:
-                    saveErrorMessage = nil
-                    showConfirmation("Saved")
-                case .failed(let message):
-                    saveErrorMessage = message
-                }
-            }
-        }
-    }
-
-    private func shareImage() {
-        guard let image else { return }
-        InsightsNativeSharePicker.show(image: image)
-    }
-
-    private func showConfirmation(_ message: String) {
-        withAnimation(.easeOut(duration: 0.16)) { confirmation = message }
-        Task { @MainActor in
-            try? await Task.sleep(for: .seconds(2))
-            guard confirmation == message else { return }
-            withAnimation(.easeOut(duration: 0.16)) { confirmation = nil }
-        }
+    static func durationText(_ seconds: Double) -> String {
+        let totalMinutes = Int((seconds / 60).rounded())
+        let hours = totalMinutes / 60
+        let minutes = totalMinutes % 60
+        if hours > 0 { return "\(hours)h \(minutes)m recorded" }
+        return "\(minutes) min recorded"
     }
 }
 
-// MARK: - 3. INSIGHTS SHARE SAVE RESULT
+// MARK: - 2. SHARE SAVE RESULT
 enum InsightsShareSaveResult: Equatable, Sendable {
     case saved
     case failed(String)
 }
 
-// MARK: - 4. INSIGHTS SHARE FILE WRITER
+// MARK: - 3. SHARE FILE WRITER
 enum InsightsShareFileWriter {
     static func write(_ png: Data, to url: URL) -> InsightsShareSaveResult {
         do {
@@ -227,16 +92,21 @@ enum InsightsShareFileWriter {
     }
 }
 
-// MARK: - 5. INSIGHTS SHARE RENDERER
+// MARK: - 4. SHARE RENDERER
+/// Draws the local Save image PNG at one fixed size in points, independent of the window zoom.
 @MainActor
 enum InsightsShareRenderer {
-    // The exported PNG has one pixel size at every zoom step.
     static let size = CGSize(width: 1200, height: 630)
+
+    static func content(snapshot: InsightsSnapshot, rangeLabel: String) -> InsightsShareContent {
+        InsightsShareContent.make(snapshot: snapshot, rangeLabel: rangeLabel)
+    }
 
     static func render(snapshot: InsightsSnapshot, rangeLabel: String) -> NSImage? {
         AppFonts.registerForRenderingIfNeeded()
+        let card = InsightsShareContent.make(snapshot: snapshot, rangeLabel: rangeLabel)
         let renderer = ImageRenderer(
-            content: InsightsShareCard(snapshot: snapshot, rangeLabel: rangeLabel, showsNumbers: true)
+            content: InsightsShareCard(content: card, showsNumbers: true)
                 .frame(width: size.width, height: size.height)
         )
         renderer.scale = 1
@@ -259,8 +129,9 @@ enum InsightsShareRenderer {
             dictationWords: [],
             meetingWords: []
         )
+        let card = InsightsShareContent.make(snapshot: snapshot, rangeLabel: "YOUR RANGE")
         let renderer = ImageRenderer(
-            content: InsightsShareCard(snapshot: snapshot, rangeLabel: "YOUR RANGE", showsNumbers: false)
+            content: InsightsShareCard(content: card, showsNumbers: false)
                 .frame(width: size.width, height: size.height)
         )
         renderer.scale = 1
@@ -275,194 +146,176 @@ enum InsightsShareRenderer {
     }
 }
 
-// MARK: - 6. INSIGHTS SHARE CARD
-// Rendered into the exported PNG, so its lengths stay fixed points and its fonts read
-// `MuesliTheme.fixed`: the image must not change with the window zoom.
+// MARK: - 5. SHARE CARD METRICS
+/// Fixed points for the exported card, which never follows the window zoom.
+enum InsightsShareMetrics {
+    static let padding: CGFloat = 48
+    static let corner: CGFloat = 14
+    static let headerGap: CGFloat = 26
+    static let sectionGap: CGFloat = 22
+    static let cellGap: CGFloat = 16
+    static let cellPadding: CGFloat = 20
+    static let titleSize: CGFloat = 30
+    static let eyebrowSize: CGFloat = 13
+    static let labelSize: CGFloat = 13
+    static let valueSize: CGFloat = 34
+    static let captionSize: CGFloat = 12
+    static let footerSize: CGFloat = 13
+    static let markSize: CGFloat = 15
+}
+
+// MARK: - 6. SHARE CARD
+/// The aggregate activity card drawn into the exported PNG: the range, the period totals, the
+/// streaks and the aggregate breakdown names, with the private-by-design footer.
 private struct InsightsShareCard: View {
-    let snapshot: InsightsSnapshot
-    let rangeLabel: String
+    let content: InsightsShareContent
     let showsNumbers: Bool
 
-    private let pale = Color(red: 0.91, green: 0.95, blue: 0.98)
-    private let muted = Color(red: 0.61, green: 0.68, blue: 0.74)
-    private let cyan = Color(red: 0.20, green: 0.78, blue: 0.91)
-
     var body: some View {
-        ZStack {
-            Color(red: 0.055, green: 0.071, blue: 0.090)
-
-            if let background = InsightsBrandAssets.shareBackground {
-                Image(nsImage: background)
-                    .resizable()
-                    .scaledToFill()
-                    .frame(width: 1200, height: 630)
-                    .clipped()
+        VStack(alignment: .leading, spacing: InsightsShareMetrics.sectionGap) {
+            header
+            statsRow
+            HStack(alignment: .top, spacing: InsightsShareMetrics.cellGap) {
+                streaksCard
+                breakdownCard(title: "Dictations by app", rows: content.apps, empty: "No dictations in this period")
+                breakdownCard(title: "Meetings by type", rows: content.meetingTypes, empty: "No completed meetings")
             }
-
-            LinearGradient(
-                colors: [
-                    Color(red: 0.035, green: 0.050, blue: 0.068).opacity(0.08),
-                    Color(red: 0.045, green: 0.062, blue: 0.080).opacity(0.12),
-                ],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            )
-
-            VStack(alignment: .leading, spacing: 0) {
-                HStack(alignment: .top) {
-                    Text(rangeLabel.uppercased())
-                        .font(MuesliTheme.fixed.font(size: 14, weight: .semibold))
-                        .tracking(1.9)
-                        .foregroundStyle(pale.opacity(0.82))
-                    Spacer()
-                    MuesliShareMark(color: pale)
-                        .padding(.horizontal, 14)
-                        .padding(.vertical, 9)
-                        .background(Color(red: 0.035, green: 0.050, blue: 0.068).opacity(0.44))
-                        .clipShape(RoundedRectangle(cornerRadius: 14))
-                        .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(Color.white.opacity(0.12)))
-                }
-
-                Spacer(minLength: 34)
-
-                Text(showsNumbers ? snapshot.selected.dictationWords.formatted() : "—")
-                    .font(MuesliTheme.fixed.font(size: 108, weight: .bold, design: .rounded))
-                    .tracking(-5)
-                    .monospacedDigit()
-                    .foregroundStyle(pale)
-                Text("WORDS DICTATED")
-                    .font(MuesliTheme.fixed.font(size: 18, weight: .bold))
-                    .tracking(2.8)
-                    .foregroundStyle(muted)
-
-                Text(showsNumbers ? "\(snapshot.selected.meetingWords.formatted()) words transcribed in meetings" : "— words transcribed in meetings")
-                    .font(MuesliTheme.fixed.font(size: 18, weight: .medium))
-                    .foregroundStyle(muted)
-
-                Spacer(minLength: 36)
-
-                HStack(spacing: 0) {
-                    shareDatum(value: showsNumbers ? snapshot.selected.meetings.formatted() : "—", label: "MEETINGS")
-                    shareDivider
-                    shareDatum(value: showsNumbers ? "\(Int(snapshot.selected.averageWPM.rounded()))" : "—", label: "DICTATION WPM")
-                    shareDivider
-                    shareDatum(value: showsNumbers ? dayCount(snapshot.currentStreakDays) : "—", label: "CURRENT STREAK")
-                    shareDivider
-                    shareDatum(value: showsNumbers ? dayCount(snapshot.longestStreakDays) : "—", label: "LONGEST STREAK")
-                }
-                .padding(.vertical, 24)
-                .background(Color(red: 0.035, green: 0.050, blue: 0.068).opacity(0.48))
-                .clipShape(RoundedRectangle(cornerRadius: 14))
-                .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(Color.white.opacity(0.16)))
-
-                Spacer(minLength: 30)
-
-                HStack {
-                    Text("Private by design. Made on this Mac.")
-                        .font(MuesliTheme.fixed.font(size: 15, weight: .medium))
-                        .foregroundStyle(pale.opacity(0.88))
-                        .shadow(color: Color.black.opacity(0.48), radius: 3, y: 1)
-                    Spacer()
-                    Text(AppIdentity.repositoryURL.absoluteString)
-                        .font(MuesliTheme.fixed.font(size: 15, weight: .semibold))
-                        .foregroundStyle(cyan)
-                        .shadow(color: Color.black.opacity(0.48), radius: 3, y: 1)
-                }
-            }
-            .padding(54)
+            Spacer(minLength: 0)
+            footer
         }
+        .padding(InsightsShareMetrics.padding)
+        .frame(width: InsightsShareRenderer.size.width, height: InsightsShareRenderer.size.height, alignment: .topLeading)
+        .background(MuesliTheme.backgroundBase)
+        .environment(\.colorScheme, .dark)
     }
 
-    private func shareDatum(value: String, label: String) -> some View {
-        VStack(alignment: .leading, spacing: 7) {
-            Text(value)
-                .font(MuesliTheme.fixed.font(size: 30, weight: .semibold, design: .rounded))
-                .tracking(-0.8)
-                .monospacedDigit()
-                .foregroundStyle(pale)
-            Text(label)
-                .font(MuesliTheme.fixed.font(size: 12, weight: .bold))
-                .tracking(1.7)
-                .foregroundStyle(muted)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 24)
-    }
-
-    private var shareDivider: some View {
-        Rectangle().fill(Color.white.opacity(0.11)).frame(width: 1, height: 58)
-    }
-
-    private func dayCount(_ value: Int) -> String {
-        "\(value) \(value == 1 ? "DAY" : "DAYS")"
-    }
-}
-
-// MARK: - 7. MUESLI SHARE MARK
-// Drawn only inside the exported share card, so it stays at fixed points like the card.
-private struct MuesliShareMark: View {
-    let color: Color
-
-    var body: some View {
-        HStack(spacing: 11) {
-            if let icon = InsightsBrandAssets.appIcon {
-                Image(nsImage: icon)
-                    .resizable()
-                    .interpolation(.high)
-                    .frame(width: 54, height: 54)
-                    .clipShape(RoundedRectangle(cornerRadius: 12))
+    private var header: some View {
+        HStack(alignment: .top) {
+            VStack(alignment: .leading, spacing: MuesliTheme.spacing6) {
+                Text(content.rangeLabel.uppercased())
+                    .font(MuesliTheme.fixed.font(size: InsightsShareMetrics.eyebrowSize, weight: .semibold))
+                    .tracking(1.6)
+                    .foregroundStyle(MuesliTheme.textTertiary)
+                Text("Activity summary")
+                    .font(MuesliTheme.fixed.font(size: InsightsShareMetrics.titleSize, weight: .semibold))
+                    .foregroundStyle(MuesliTheme.textPrimary)
             }
+            Spacer()
             Text(AppIdentity.displayName)
-                .font(MuesliTheme.fixed.font(size: 30, weight: .bold))
-                .tracking(-1.1)
-                .foregroundStyle(color)
+                .font(MuesliTheme.fixed.font(size: InsightsShareMetrics.markSize, weight: .semibold))
+                .foregroundStyle(MuesliTheme.textSecondary)
+                .padding(.horizontal, MuesliTheme.spacing12)
+                .padding(.vertical, MuesliTheme.spacing6)
+                .background(MuesliTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium))
+                .overlay {
+                    RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium)
+                        .strokeBorder(MuesliTheme.surfaceBorder, lineWidth: MuesliTheme.hairline)
+                }
         }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(AppIdentity.displayName)
     }
-}
 
-// MARK: - 8. INSIGHTS BRAND ASSETS
-enum InsightsBrandAssets {
-    static let shareBackground = image(
-        bundledName: "insights-share-background",
-        extension: "png",
-        repositoryPath: "assets/insights-share-background.png"
-    )
-    static let appIcon = image(
-        bundledName: "muesli_app_icon",
-        extension: "png",
-        repositoryPath: "assets/muesli_app_icon.png"
-    )
-
-    private static func image(bundledName: String, extension fileExtension: String, repositoryPath: String) -> NSImage? {
-        if let bundledURL = Bundle.main.url(forResource: bundledName, withExtension: fileExtension),
-           let image = NSImage(contentsOf: bundledURL) {
-            return image
+    private var statsRow: some View {
+        HStack(spacing: 0) {
+            ForEach(Array(content.stats.enumerated()), id: \.offset) { index, stat in
+                VStack(alignment: .leading, spacing: MuesliTheme.spacing6) {
+                    Text(stat.label)
+                        .font(MuesliTheme.fixed.font(size: InsightsShareMetrics.labelSize, weight: .medium))
+                        .foregroundStyle(MuesliTheme.textSecondary)
+                    Text(showsNumbers ? stat.value : "—")
+                        .font(MuesliTheme.fixed.font(size: InsightsShareMetrics.valueSize, weight: .semibold))
+                        .monospacedDigit()
+                        .foregroundStyle(MuesliTheme.textPrimary)
+                    Text(stat.caption)
+                        .font(MuesliTheme.fixed.font(size: InsightsShareMetrics.captionSize, weight: .medium))
+                        .foregroundStyle(MuesliTheme.textTertiary)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.leading, index == 0 ? 0 : InsightsShareMetrics.cellPadding)
+                .overlay(alignment: .leading) {
+                    if index > 0 {
+                        Rectangle().fill(MuesliTheme.listBorder).frame(width: 1)
+                    }
+                }
+            }
         }
-        if let repositoryRoot = ProcessInfo.processInfo.environment["MUESLI_REPO_ROOT"],
-           let image = NSImage(contentsOf: URL(fileURLWithPath: repositoryRoot, isDirectory: true).appendingPathComponent(repositoryPath)) {
-            return image
+        .padding(InsightsShareMetrics.cellPadding)
+        .background(MuesliTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: InsightsShareMetrics.corner))
+        .overlay {
+            RoundedRectangle(cornerRadius: InsightsShareMetrics.corner)
+                .strokeBorder(MuesliTheme.surfaceBorder, lineWidth: MuesliTheme.hairline)
         }
-        let workingDirectoryURL = URL(fileURLWithPath: FileManager.default.currentDirectoryPath, isDirectory: true)
-        if let image = NSImage(contentsOf: workingDirectoryURL.appendingPathComponent(repositoryPath)) {
-            return image
-        }
-        guard let runtime = try? RuntimePaths.resolve() else { return nil }
-        return NSImage(contentsOf: runtime.repoRoot.appendingPathComponent(repositoryPath))
     }
-}
 
-// MARK: - 9. INSIGHTS NATIVE SHARE PICKER
-@MainActor
-private enum InsightsNativeSharePicker {
-    private static var picker: NSSharingServicePicker?
+    private var streaksCard: some View {
+        VStack(alignment: .leading, spacing: MuesliTheme.spacing12) {
+            Text("Dictation streaks")
+                .font(MuesliTheme.fixed.font(size: InsightsShareMetrics.labelSize, weight: .semibold))
+                .foregroundStyle(MuesliTheme.textPrimary)
+            ForEach(Array(content.streaks.enumerated()), id: \.offset) { _, stat in
+                HStack {
+                    Text(stat.label)
+                        .font(MuesliTheme.fixed.font(size: InsightsShareMetrics.captionSize, weight: .medium))
+                        .foregroundStyle(MuesliTheme.textSecondary)
+                    Spacer()
+                    Text(showsNumbers ? stat.value : "—")
+                        .font(MuesliTheme.fixed.font(size: InsightsShareMetrics.captionSize, weight: .semibold))
+                        .monospacedDigit()
+                        .foregroundStyle(MuesliTheme.textPrimary)
+                }
+            }
+        }
+        .padding(InsightsShareMetrics.cellPadding)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(MuesliTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: InsightsShareMetrics.corner))
+        .overlay {
+            RoundedRectangle(cornerRadius: InsightsShareMetrics.corner)
+                .strokeBorder(MuesliTheme.surfaceBorder, lineWidth: MuesliTheme.hairline)
+        }
+    }
 
-    static func show(image: NSImage) {
-        guard let sourceView = NSApp.keyWindow?.contentView else { return }
-        let picker = NSSharingServicePicker(items: [image])
-        self.picker = picker
-        let anchor = NSRect(x: sourceView.bounds.midX, y: sourceView.bounds.midY, width: 1, height: 1)
-        picker.show(relativeTo: anchor, of: sourceView, preferredEdge: .minY)
+    private func breakdownCard(title: String, rows: [InsightsShareContent.BreakdownRow], empty: String) -> some View {
+        VStack(alignment: .leading, spacing: MuesliTheme.spacing8) {
+            Text(title)
+                .font(MuesliTheme.fixed.font(size: InsightsShareMetrics.labelSize, weight: .semibold))
+                .foregroundStyle(MuesliTheme.textPrimary)
+            if rows.isEmpty {
+                Text(empty)
+                    .font(MuesliTheme.fixed.font(size: InsightsShareMetrics.captionSize, weight: .medium))
+                    .foregroundStyle(MuesliTheme.textSecondary)
+            } else {
+                ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
+                    HStack {
+                        Text(row.name)
+                            .font(MuesliTheme.fixed.font(size: InsightsShareMetrics.captionSize, weight: .medium))
+                            .foregroundStyle(MuesliTheme.textPrimary)
+                            .lineLimit(1)
+                        Spacer()
+                        Text(row.detail)
+                            .font(MuesliTheme.fixed.font(size: InsightsShareMetrics.captionSize, weight: .medium))
+                            .monospacedDigit()
+                            .foregroundStyle(MuesliTheme.textSecondary)
+                    }
+                }
+            }
+        }
+        .padding(InsightsShareMetrics.cellPadding)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(MuesliTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: InsightsShareMetrics.corner))
+        .overlay {
+            RoundedRectangle(cornerRadius: InsightsShareMetrics.corner)
+                .strokeBorder(MuesliTheme.surfaceBorder, lineWidth: MuesliTheme.hairline)
+        }
+    }
+
+    private var footer: some View {
+        HStack {
+            Text("Private by design. Made on this Mac.")
+                .font(MuesliTheme.fixed.font(size: InsightsShareMetrics.footerSize, weight: .medium))
+                .foregroundStyle(MuesliTheme.textSecondary)
+            Spacer()
+            Text(AppIdentity.repositoryURL.absoluteString)
+                .font(MuesliTheme.fixed.font(size: InsightsShareMetrics.footerSize, weight: .medium))
+                .foregroundStyle(MuesliTheme.accentText)
+        }
     }
 }

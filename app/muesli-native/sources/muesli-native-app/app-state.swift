@@ -35,7 +35,7 @@ enum ModelFileOperation: Equatable, Sendable {
     case deleting, updating
 }
 
-// MARK: - 4. INSIGHTS SECTION
+// MARK: - 4. Insights Section
 enum InsightsSection: String, CaseIterable, Sendable {
     case streak
     case words
@@ -420,9 +420,6 @@ final class AppState {
     /// Set when global search opens a meeting, so the meeting shows the match.
     var meetingSearchTarget: MeetingSearchTarget?
     var insightsReturnTab: DashboardTab = .meetings
-    var insightsBackLabel: String {
-        insightsReturnTab == .dictations ? "Back to Dictations" : "Back to Meetings"
-    }
     /// What the Meetings page lists: its meetings, or the activity feed of one kind or every kind.
     var meetingsActivity: MeetingsActivityScope = .meetings
     var insightsInitialSection: InsightsSection = .words

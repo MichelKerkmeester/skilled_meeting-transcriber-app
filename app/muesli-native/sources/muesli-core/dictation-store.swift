@@ -3491,6 +3491,8 @@ public final class DictationStore {
                 meetingWords: try cachedTopWords(db: db, sinceDay: startDay, meeting: true),
                 modelUsage: try insightsUsage(db: db, sinceDay: startDay, byModel: true),
                 appUsage: try insightsUsage(db: db, sinceDay: startDay, byModel: false),
+                meetingTypeUsage: try insightsMeetingTypeUsage(db: db, sinceDay: startDay),
+                firstDictation: try insightsFirstDictation(db: db, calendar: calendar),
                 cotypist: try insightsCotypist(db: db, since: startDate, now: now)
             )
             try exec("COMMIT", db: db)
@@ -3860,7 +3862,7 @@ public final class DictationStore {
         let sql = """
         WITH selected_day(value) AS (VALUES (?)),
         daily AS (
-            SELECT dictation_words, dictation_sessions, meeting_words, meetings
+            SELECT dictation_words, dictation_sessions, meeting_words, meetings, duration_seconds
             FROM insights_daily_cache
             WHERE (SELECT value FROM selected_day) IS NULL
                OR day >= (SELECT value FROM selected_day)
@@ -3871,14 +3873,30 @@ public final class DictationStore {
             WHERE kind = 'dictation' AND duration_seconds > 0
               AND ((SELECT value FROM selected_day) IS NULL
                    OR activity_day >= (SELECT value FROM selected_day))
+        ),
+        saved AS (
+            SELECT COUNT(*) AS sessions
+            FROM insights_record_cache c JOIN dictations d ON d.id = c.record_id
+            WHERE c.kind = 'dictation' AND c.dictation_sessions > 0 AND d.deleted_at IS NULL
+              AND LOWER(TRIM(COALESCE(d.source, ''))) NOT IN ('quil', 'cua')
+              AND ((SELECT value FROM selected_day) IS NULL
+                   OR c.activity_day >= (SELECT value FROM selected_day))
+        ),
+        meeting_time AS (
+            SELECT COALESCE(SUM(duration_seconds), 0) AS seconds
+            FROM insights_record_cache
+            WHERE kind = 'meeting' AND meetings > 0
+              AND ((SELECT value FROM selected_day) IS NULL
+                   OR activity_day >= (SELECT value FROM selected_day))
         )
         SELECT
           (SELECT COALESCE(SUM(dictation_words), 0) FROM daily),
-          (SELECT COALESCE(SUM(dictation_sessions), 0) FROM daily),
+          (SELECT sessions FROM saved),
           (SELECT COALESCE(SUM(meeting_words), 0) FROM daily),
           (SELECT COALESCE(SUM(meetings), 0) FROM daily),
           (SELECT COALESCE(SUM(words), 0) FROM timed),
-          (SELECT COALESCE(SUM(duration_seconds), 0) FROM timed)
+          (SELECT COALESCE(SUM(duration_seconds), 0) FROM timed),
+          (SELECT seconds FROM meeting_time)
         """
         var statement: OpaquePointer?
         guard sqlite3_prepare_v2(db, sql, -1, &statement, nil) == SQLITE_OK else { throw lastError(db) }
@@ -3893,12 +3911,14 @@ public final class DictationStore {
         let meetings = Int(sqlite3_column_int64(statement, 3))
         let timedWords = Int(sqlite3_column_int64(statement, 4))
         let timedDuration = sqlite3_column_double(statement, 5)
+        let meetingDuration = sqlite3_column_double(statement, 6)
         return InsightsTotals(
             dictationWords: dictationWords,
             dictationSessions: dictationSessions,
             meetingWords: meetingWords,
             meetings: meetings,
-            averageWPM: timedDuration > 0 ? Double(timedWords) / (timedDuration / 60) : 0
+            averageWPM: timedDuration > 0 ? Double(timedWords) / (timedDuration / 60) : 0,
+            meetingDurationSeconds: meetingDuration
         )
     }
 
@@ -3949,6 +3969,69 @@ public final class DictationStore {
         }
         guard step == SQLITE_DONE else { throw lastError(db) }
         return result
+    }
+
+    /// Meetings grouped by the template applied to them, with meetings that carry no template
+    /// grouped under Unclassified. The session count matches the overview meeting total.
+    private func insightsMeetingTypeUsage(db: OpaquePointer?, sinceDay: String?) throws -> [InsightsUsage] {
+        let sql = """
+        SELECT CASE WHEN NULLIF(TRIM(m.selected_template_name), '') IS NULL THEN 'unclassified'
+                    ELSE 'type:' || LOWER(TRIM(m.selected_template_name)) END AS usage_id,
+               COALESCE(NULLIF(TRIM(m.selected_template_name), ''), 'Unclassified') AS name,
+               COUNT(*), SUM(c.word_count)
+        FROM insights_record_cache c JOIN meetings m ON m.id = c.record_id
+        WHERE c.kind = 'meeting' AND c.meetings > 0 AND m.deleted_at IS NULL
+          AND (? IS NULL OR c.activity_day >= ?)
+        GROUP BY usage_id ORDER BY COUNT(*) DESC, SUM(c.word_count) DESC, usage_id ASC
+        """
+        var statement: OpaquePointer?
+        guard sqlite3_prepare_v2(db, sql, -1, &statement, nil) == SQLITE_OK else { throw lastError(db) }
+        defer { sqlite3_finalize(statement) }
+        bindOptionalText(sinceDay, at: 1, statement: statement)
+        bindOptionalText(sinceDay, at: 2, statement: statement)
+        var result: [InsightsUsage] = []
+        var step = sqlite3_step(statement)
+        while step == SQLITE_ROW {
+            result.append(InsightsUsage(id: stringColumn(statement, index: 0),
+                name: stringColumn(statement, index: 1),
+                sessions: Int(sqlite3_column_int64(statement, 2)),
+                words: Int(sqlite3_column_int64(statement, 3))))
+            step = sqlite3_step(statement)
+        }
+        guard step == SQLITE_DONE else { throw lastError(db) }
+        return result
+    }
+
+    /// The first-dictation state exists only when a lifetime holds exactly one saved non-deleted
+    /// dictation, so a single record in a short range never triggers it.
+    private func insightsFirstDictation(db: OpaquePointer?, calendar: Calendar) throws -> InsightsFirstDictation? {
+        let sql = """
+        SELECT COALESCE(NULLIF(TRIM(d.target_app_name), ''), NULLIF(TRIM(d.target_app_bundle_id), ''), 'No destination recorded'),
+               c.activity_day, c.word_count
+        FROM insights_record_cache c JOIN dictations d ON d.id = c.record_id
+        WHERE c.kind = 'dictation' AND c.dictation_sessions > 0 AND d.deleted_at IS NULL
+          AND LOWER(TRIM(COALESCE(d.source, ''))) NOT IN ('quil', 'cua')
+        ORDER BY c.activity_day ASC
+        LIMIT 2
+        """
+        var statement: OpaquePointer?
+        guard sqlite3_prepare_v2(db, sql, -1, &statement, nil) == SQLITE_OK else { throw lastError(db) }
+        defer { sqlite3_finalize(statement) }
+        var rows: [(String, String, Int)] = []
+        var step = sqlite3_step(statement)
+        while step == SQLITE_ROW {
+            rows.append((stringColumn(statement, index: 0), stringColumn(statement, index: 1),
+                         Int(sqlite3_column_int64(statement, 2))))
+            step = sqlite3_step(statement)
+        }
+        guard step == SQLITE_DONE else { throw lastError(db) }
+        guard rows.count == 1 else { return nil }
+        let parts = rows[0].1.split(separator: "-").compactMap { Int($0) }
+        var day = Date()
+        if parts.count == 3, let parsed = calendar.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2])) {
+            day = calendar.startOfDay(for: parsed)
+        }
+        return InsightsFirstDictation(destinationName: rows[0].0, day: day, words: rows[0].2)
     }
 
     private func insightsCotypist(db: OpaquePointer?, since start: Date?, now: Date) throws -> InsightsCotypistTotals? {

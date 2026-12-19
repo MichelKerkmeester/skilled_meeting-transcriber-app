@@ -392,7 +392,7 @@ struct MeetingsNavigationTests {
         let controller = makeController()
         controller.appState.selectedTab = .meetings
         controller.openInsights(section: .meetings)
-        #expect(controller.appState.insightsBackLabel == "Back to Meetings")
+        #expect(controller.appState.insightsReturnTab == .meetings)
 
         controller.closeInsights()
 
@@ -401,7 +401,7 @@ struct MeetingsNavigationTests {
 
         controller.appState.selectedTab = .dictations
         controller.openInsights(section: .words)
-        #expect(controller.appState.insightsBackLabel == "Back to Dictations")
+        #expect(controller.appState.insightsReturnTab == .dictations)
         controller.closeInsights()
         #expect(controller.appState.selectedTab == .dictations)
     }
