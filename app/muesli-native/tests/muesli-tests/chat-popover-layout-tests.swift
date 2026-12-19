@@ -265,7 +265,7 @@ struct ChatPopoverLayoutTests {
         #expect(!line.contains("Oct") && !line.contains("October"))
         let row = try? ChatPopoverTestSources.source("design-system/molecules/muesli-list-row.swift")
         #expect(row?.contains("metaLine") == true)
-        #expect(row?.contains("MuesliTheme.font(size: 11)") == true)
+        #expect(row?.contains("MuesliTheme.metadata()") == true)
         let chrome = try? ChatPopoverTestSources.source("chat-popover-chrome.swift")
         #expect(chrome?.contains("metaLine: ChatIndexLogic.metaLine") == true)
         #expect(chrome?.contains("accessories: ChatIndexLogic.accessories") == false)
