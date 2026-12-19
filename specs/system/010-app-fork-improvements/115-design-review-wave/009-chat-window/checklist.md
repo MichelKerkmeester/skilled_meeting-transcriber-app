@@ -27,7 +27,7 @@ One line per thing that must be true before this packet closes. A line is ticked
 - [ ] CHK-008 High F1: the Search saved meetings switch sits directly under Meeting context with its explanation, the wider scope shows beside the draft and permission is distinct from sources used. Met when: `settingsScopeSwitchSitsUnderMeeting` passes.
 - [ ] CHK-009 High G1: at 720 pt with settings open history hides temporarily and the conversation fits 420 pt fully, and dismissal restores scroll, sidebar state and Settings trigger focus. Met when: `settingsOverlayHidesHistoryAt720` passes.
 - [ ] CHK-010 High J1: the slash list names Return's action explicitly, Send is suppressed while choosing, Return inserts for review and Escape keeps the literal draft. Met when: `slashSuppressesSendAndKeepsDraftOnEscape` passes.
-- [ ] CHK-011 High K1: Manage skills and slash search state precisely that hidden skills remain searchable, the checkbox column is labelled In menu and Hiring stays findable with the Hidden badge. Met when: `hiddenSkillStaysSearchable` passes.
+- [ ] CHK-011 High K1: Manage skills and slash search state precisely that hidden skills remain searchable with the exact approved board sentence "Hidden from the Skills menu and the initial / list. You can still find Hiring by typing /hir or searching Skills.", the checkbox column is labelled In menu and Hiring stays findable with the Hidden badge. Met when: `hiddenSkillStaysSearchable` passes and the done-check copy check finds `Hidden from the Skills menu` in the sources.
 - [ ] CHK-012 High L1: Prepare folder names the whole-library link consequence at the action and folder changes are separate from Start shell. Met when: `terminalNoticeNamesLibraryLink` and `terminalStartCopySeparatesShell` pass.
 
 ## Medium findings
@@ -35,7 +35,7 @@ One line per thing that must be true before this packet closes. A line is ticked
 - [ ] CHK-013 Medium A1: No chats yet is not repeated within 100 pt, the sidebar keeps one line and the pane shows What would you like to know? with the @ and / hint. Met when: `historyEmptyLibraryDiffersFromNoMatch` passes.
 - [ ] CHK-014 Medium B1: count and time sit below the row title, the header keeps the full title and model line and the full meeting chip is the single scope control when space is tight. Met when: `historyMetaSitsBelowTitle` and the scope assertion pass.
 - [ ] CHK-015 Medium C2: each day date appears once, counts and times are secondary text below titles, no match differs from empty library, search stays separate from Find and the footer stays fixed. Met when: `historyMetaSitsBelowTitle` and `historyEmptyLibraryDiffersFromNoMatch` pass.
-- [ ] CHK-016 Medium D1: the status sits beside the Stop square with a Stop or Escape hint, dimmed controls read unavailable, and Escape closes Find first, stops, keeps partial text and returns focus to the draft. Met when: `escapeClosesFindThenStopsAndKeepsPartial` passes.
+- [ ] CHK-016 Medium D1: the status sits beside the Stop square with a Stop or Escape hint, the dimmed model, attachment removal and plus controls read unavailable, and Escape closes Find first, stops, keeps partial text and returns focus to the draft. Met when: `escapeClosesFindThenStopsAndKeepsPartial` and `dimmedControlsReadUnavailable` pass.
 - [ ] CHK-017 Medium E1: the model picker opens on the current model, pins its name above results and labels the two Return actions with verbs. Met when: `pickerOpensOnCurrentModel` passes.
 - [ ] CHK-018 Medium E2: capabilities align to the trailing edge, the focused row keeps its disclosure chevron, the footer holds the key legend, and a filtered list with no current model and Escape back to trigger work. Met when: `pickerCapabilitiesAlignTrailing` passes.
 - [ ] CHK-019 Medium F2: This chat names the live scope, Use for new chats names the future audience, edits apply immediately and the exact persisted values are tested. Met when: `settingsActionNamesNewChats` passes.
@@ -51,7 +51,7 @@ One line per thing that must be true before this packet closes. A line is ticked
 ## Low findings
 
 - [ ] CHK-028 Low A2: at 202 pt height the glyph drops before the 44 pt composer shrinks and the hint and tooltip share one shortcut description. Met when: `composerDropsGlyphAtMinimumHeight` passes.
-- [ ] CHK-029 Low B2: gaps before the answer and first bullet are tightened before type shrinks and selecting answer text exposes Copy through Actions and the keyboard. Met when: `ChatAnswerMarkdownTests` spacing assertions pass.
+- [ ] CHK-029 Low B2: gaps before the answer and first bullet are tightened before type shrinks and selecting answer text exposes Copy through Actions and the keyboard. Met when: `markdownSelectionExposesCopy` and the `ChatAnswerMarkdownTests` spacing assertions pass.
 - [ ] CHK-030 Low D2: first tokens, cancellation, retry after failure and Reduce Motion are checked and the status stays readable outside the fade. Met when: the streaming tests pass and render `19d-chat-window-answering` matches.
 - [ ] CHK-031 Low F3: Provider default is a distinct unset state with a way back, the slider shows only under Custom and Thinking follows model capability. Met when: `creativityDefaultHasDistinctState` passes.
 - [ ] CHK-032 Low H2: parent headings get extra space before any smaller heading and long commands and wide tables wrap or scroll at 420 pt. Met when: `markdownHeadingSpacing` and `markdownWrapsAt420` pass.
@@ -72,7 +72,7 @@ One line per thing that must be true before this packet closes. A line is ticked
 - [ ] CHK-044 No em dash and no semicolon in prose, docs, notes or copy. Met when: the diff scan records it.
 - [ ] CHK-045 Code comments keep the durable why and name no packet or task id. Met when: done-check comment leg passes.
 - [ ] CHK-046 Accessibility, keyboard, focus, IME, undo and Reduce Motion behavior are kept. Met when: the chat and markdown tests pass and the manual rows cover the rest.
-- [ ] CHK-047 Design system manifest, component pages, README, HTML catalogue, DESIGN.md and token export are updated together. Met when: design-system tests and done-check design-system leg pass.
+- [ ] CHK-047 Design system manifest, A1 component folder README pages for list-row, side-panel, action-panel, stepped-slider and segmented-control, README, HTML catalogue, DESIGN.md and token export are updated together. Met when: design-system tests and done-check design-system leg pass.
 - [ ] CHK-048 Feature catalog, playbook, changelog, ARCHITECTURE and README are aligned and the four checkers keep their baselines. Met when: done-check docs leg passes.
 - [ ] CHK-049 Renders are re-taken, the six-board side-by-side check is recorded and `check_set.py` passes with plain `python3`. Met when: done-check render leg passes.
 - [ ] CHK-050 Build prints `ok`, two gate runs pass with zero failures and equal counts at or above the lane baseline. Met when: done-check build and gate legs pass.
@@ -82,3 +82,5 @@ One line per thing that must be true before this packet closes. A line is ticked
 - [ ] CHK-054 Mistral review of the code style completed through `cli-mistral-vibe` with findings triaged in `scratch/review.md` and no open P0 or P1. Met when: the code style section and `REVIEWED-HEAD` are present.
 - [ ] CHK-055 Mistral review of the comments completed through `cli-mistral-vibe` with findings triaged in `scratch/review.md` and no open P0 or P1. Met when: the comments section and `REVIEWED-HEAD` are present.
 - [ ] CHK-056 Manual and VoiceOver rows in `scratch/manual.md`. Open: the operator's, after an install when nothing is recording.
+- [ ] CHK-057 Common actions stay always visible and clickable in every changed chat and Terminal surface, Command-K stays the power path, no common action is reachable only through a shortcut menu and Return stays reserved for typing. Met when: done-check visible-actions leg passes and the changed renders match.
+- [ ] CHK-058 The six board rows for Draft, Docked, Overlay, Slash, Manager and Terminal are complete in `../board-ledger.json`, set equal to the six approved `builds/audit-chat` boards, with source and render hashes, exact viewports, render paths, bound code SHA, Pass side-by-side decisions and all 30 findings mapped in `fixes`. Met when: done-check ledger leg passes.

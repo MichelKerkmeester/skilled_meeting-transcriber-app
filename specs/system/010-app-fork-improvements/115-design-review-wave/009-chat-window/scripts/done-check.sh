@@ -114,12 +114,12 @@ file_terms() {
     grep -Fq "$term" "$file" || leg_tests=0
   done
 }
-file_terms "$TESTS/chat-popover-layout-tests.swift" draftClearsHistorySelection historyMetaSitsBelowTitle historyEmptyLibraryDiffersFromNoMatch escapeClosesFindThenStopsAndKeepsPartial composerDropsGlyphAtMinimumHeight findUsesSharedHighlight
+file_terms "$TESTS/chat-popover-layout-tests.swift" draftClearsHistorySelection historyMetaSitsBelowTitle historyEmptyLibraryDiffersFromNoMatch escapeClosesFindThenStopsAndKeepsPartial dimmedControlsReadUnavailable composerDropsGlyphAtMinimumHeight findUsesSharedHighlight
 grep -Fq 'findHighlightsAnswers' "$TESTS/chat-popover-layout-tests.swift" && leg_tests=0
 file_terms "$TESTS/chat-settings-and-model-selector-tests.swift" settingsScopeSwitchSitsUnderMeeting settingsOverlayHidesHistoryAt720 settingsActionNamesNewChats creativityDefaultHasDistinctState pickerOpensOnCurrentModel pickerCapabilitiesAlignTrailing
 file_terms "$TESTS/chat-skills-menu-tests.swift" slashRanksTitlePrefixesFirst slashSuppressesSendAndKeepsDraftOnEscape slashMarksMatchesWithSharedHighlight hiddenSkillStaysSearchable skillsTipKeepsFocusInSearch managerKeepsDistinctKeyboardTargets
 file_terms "$TESTS/agent-terminal-guardrail-tests.swift" terminalNoticeNamesLibraryLink terminalStartCopySeparatesShell terminalPathsTruncateWithAccessibleNames privateModeLeadsAndAnnounces
-file_terms "$TESTS/chat-markdown-answer-tests.swift" ChatAnswerMarkdownTests markdownLinkFocusAndTaskListAccessibility markdownHeadingSpacing markdownWrapsAt420
+file_terms "$TESTS/chat-markdown-answer-tests.swift" ChatAnswerMarkdownTests markdownLinkFocusAndTaskListAccessibility markdownHeadingSpacing markdownWrapsAt420 markdownSelectionExposesCopy
 for f in meeting-chat-response-view.swift meeting-chat-view.swift; do
   for term in 'MeetingChatView.highlighted' 'SearchExcerptHighlight' 'MuesliTheme.searchMatch' 'func highlighted('; do
     grep -Fq "$term" "$SRC/$f" && leg_tests=0
@@ -182,37 +182,93 @@ added_comments="$(git diff "$BASE_SHA" HEAD -- "$SRC" "$TESTS" 2>/dev/null | gre
 [ -z "$added_comments" ] || leg_wiring=0
 report "$leg_wiring" "board copy and wiring are present, old chat copy and the old Mist search tint are gone, no native dropdown is added and new comments name no packet or task id"
 
-# 6. Design system entries, component pages, README, HTML, DESIGN.md and token export.
+# 6. Design system entries, A1 component folders, README, HTML, DESIGN.md and token export.
 leg_ds=1
 [ -s "$APP/design-system/DESIGN.md" ] || leg_ds=0
-python3 - "$APP/design-system" <<'PY' || leg_ds=0
-import json, os, sys
-ds = sys.argv[1]
+python3 - "$APP/design-system" "$APP/assets/screenshots/components" "$APP/muesli-native/sources/muesli-native-app" <<'PY' || leg_ds=0
+import json, os, re, subprocess, sys
+ds, compshots, source_root = sys.argv[1], sys.argv[2], sys.argv[3]
 m = json.load(open(os.path.join(ds, 'components.json')))
 by_name = {c['name']: c for c in m['components']}
-for name in ['List row', 'Side panel', 'Action panel', 'Stepped slider', 'Segmented control']:
+want = {
+    'List row': 'list-row',
+    'Side panel': 'side-panel',
+    'Action panel': 'action-panel',
+    'Stepped slider': 'stepped-slider',
+    'Segmented control': 'segmented-control',
+}
+headings = ('**Anatomy.**', '**Variants and sizes.**', '**States.**', '**Keyboard and accessibility.**', '**Usage.**')
+for name in want:
     if name not in by_name:
         sys.exit(1)
 if 'badge' not in by_name['Side panel']['slots'] or 'key cap' not in by_name['Side panel']['slots']:
     sys.exit(1)
 if 'header' not in by_name['Action panel']['slots'] or 'footer' not in by_name['Action panel']['slots']:
     sys.exit(1)
-for page in ['list-row.md', 'side-panel.md', 'action-panel.md', 'stepped-slider.md', 'segmented-control.md']:
-    if not os.path.isfile(os.path.join(ds, 'components', page)):
-        sys.exit(1)
 readme = open(os.path.join(ds, 'README.md')).read()
-for anchor in ['#### List row\n', '#### Side panel\n', '#### Action panel\n', '#### Stepped slider\n', '#### Segmented control\n']:
-    if anchor not in readme:
-        sys.exit(1)
-for term in ['scrim', 'In menu', 'This chat', 'Provider default']:
-    if term.lower() not in readme.lower():
-        sys.exit(1)
 html = open(os.path.join(ds, 'muesli-design-system.html')).read()
-for anchor in ['id="list-row"', 'id="side-panel"', 'id="action-panel"', 'id="stepped-slider"', 'id="segmented-control"']:
-    if anchor not in html:
+anchors = set()
+for line in readme.splitlines():
+    if line.startswith('#'):
+        title = line.lstrip('#').strip().lower()
+        kept = ''.join(c for c in title if c.isalnum() or c in ' -')
+        anchors.add(kept.replace(' ', '-'))
+ids = set(re.findall(r'\sid="([^"]+)"', html))
+index = open(os.path.join(compshots, 'index.md')).read()
+sheet = open(os.path.join(compshots, 'contact-sheet.html')).read()
+def mode_of(path):
+    out = subprocess.run(['git', 'ls-files', '-s', '--', os.path.relpath(path)], capture_output=True, text=True).stdout
+    return out.split(' ', 1)[0] if out else ''
+def check_link(link, target_file, allowed_root, page_text):
+    if not os.path.islink(link):
+        return False
+    expected = os.path.relpath(target_file, os.path.dirname(link))
+    if os.readlink(link) != expected or mode_of(link) != '120000':
+        return False
+    resolved = os.path.normpath(os.path.join(os.path.dirname(link), expected))
+    if not resolved.startswith(allowed_root + os.sep) or not os.path.isfile(resolved):
+        return False
+    return expected in page_text
+for name, slug in want.items():
+    entry = by_name[name]
+    if entry.get('page') != 'components/' + slug + '/README.md':
         sys.exit(1)
+    if entry.get('readme') != 'README.md#' + slug or slug not in anchors:
+        sys.exit(1)
+    if entry.get('html') != 'muesli-design-system.html#' + slug or slug not in ids:
+        sys.exit(1)
+    if ('#### ' + name + '\n') not in readme or ('id="' + slug + '"') not in html:
+        sys.exit(1)
+    folder = os.path.join(ds, 'components', slug)
+    page = os.path.join(folder, 'README.md')
+    if not os.path.isfile(page):
+        sys.exit(1)
+    if os.path.exists(os.path.join(ds, 'components', slug + '.md')):
+        sys.exit(1)
+    text = open(page).read()
+    if not all(label in text for label in headings):
+        sys.exit(1)
+    rel_file = entry.get('file') or ''
+    real_source = os.path.join(source_root, rel_file)
+    if not rel_file or not os.path.isfile(real_source) or os.path.islink(real_source):
+        sys.exit(1)
+    if not check_link(os.path.join(folder, os.path.basename(rel_file)), real_source, source_root, text):
+        sys.exit(1)
+    gallery = entry.get('gallery') or ''
+    real_png = os.path.join(compshots, 'dark', gallery + '.png')
+    if not isinstance(gallery, str) or not gallery or gallery.endswith('.png') or '/' in gallery or not os.path.isfile(real_png):
+        sys.exit(1)
+    with open(real_png, 'rb') as handle:
+        if handle.read(8) != b'\x89PNG\r\n\x1a\n':
+            sys.exit(1)
+    if not check_link(os.path.join(folder, gallery + '.png'), real_png, os.path.join(compshots, 'dark'), text):
+        sys.exit(1)
+    if ('./dark/' + gallery + '.png') not in index or ('src="dark/' + gallery + '.png"') not in sheet:
+        sys.exit(1)
+if any(name.endswith('.md') for name in os.listdir(os.path.join(ds, 'components'))):
+    sys.exit(1)
 for term in ['scrim', 'In menu', 'This chat', 'Provider default']:
-    if term.lower() not in html.lower():
+    if term.lower() not in readme.lower() or term.lower() not in html.lower():
         sys.exit(1)
 design = open(os.path.join(ds, 'DESIGN.md')).read()
 for term in ['search highlight', 'chat window', 'scrim']:
@@ -224,7 +280,7 @@ for term in ['chat', 'search']:
     if term not in blob:
         sys.exit(1)
 PY
-report "$leg_ds" "design system registers the changed chat components, README, HTML, DESIGN.md and the token export carry the chat and search highlight roles"
+report "$leg_ds" "design system gives the changed chat components A1 component folders with five-heading README pages and relative symlinks, README and HTML anchors resolve, and DESIGN.md and the token export carry the chat and search highlight roles"
 
 # 7. Docs, privacy and checkers at baseline.
 leg_docs=1
@@ -269,7 +325,198 @@ check_out="$(python3 "$PKT/scripts/check_set.py" "$APP/assets/screenshots" 2>&1 
 echo "$check_out" | tee "$SCRATCH/check-set.log" | grep -q '^RESULT: PASS$' || leg_render=0
 report "$leg_render" "render log is bound with no issues, the chat renders are indexed, the six-board check is recorded and the set passes check_set.py with plain python3"
 
-# 9. Manual and VoiceOver rows: the only allowed FAILs.
+# 9. Board ledger: 009's six approved board rows are complete, set equal to the six
+# approved audit-chat boards, and bind source and render hashes, viewports and the code SHA.
+leg_ledger=1
+LEDGER="$(dirname "$PKT")/board-ledger.json"
+[ -s "$LEDGER" ] || leg_ledger=0
+if [ -s "$LEDGER" ]; then
+  python3 - "$LEDGER" "$HEAD_SHA" "${CODE_PATHS[@]}" <<'PY' || leg_ledger=0
+import hashlib, json, os, re, subprocess, sys
+
+ledger_path = sys.argv[1]
+head = sys.argv[2]
+code_paths = sys.argv[3:]
+child = "009-chat-window"
+expected_boards = {
+    "Draft": ("builds/audit-chat/project/Draft.dc.html", "720x313", "19c-chat-window-sidebar"),
+    "Docked": ("builds/audit-chat/project/Docked.dc.html", "1040x760", "19f-chat-settings-docked"),
+    "Overlay": ("builds/audit-chat/project/Overlay.dc.html", "720x760", "19g-chat-settings-overlay"),
+    "Slash": ("builds/audit-chat/project/Slash.dc.html", "720x620", "19j-chat-skills-slash"),
+    "Manager": ("builds/audit-chat/project/Manager.dc.html", "760x600", "19k-chat-skills-manager"),
+    "Terminal": ("builds/audit-chat/project/Terminal.dc.html", "720x760", "19l-chat-window-terminal"),
+}
+expected_ids = {f"REQ-{i:03d}" for i in range(1, 37)}
+
+def fail():
+    sys.exit(1)
+
+def pick(row, names):
+    for name in names:
+        if name in row and row[name] not in (None, ""):
+            return row[name]
+    return None
+
+def norm_hash(value):
+    if not isinstance(value, str):
+        return ""
+    value = value.strip().lower()
+    if value.startswith("sha256:"):
+        value = value.split("sha256:", 1)[1]
+    return value
+
+def sha256(path):
+    digest = hashlib.sha256()
+    with open(path, "rb") as handle:
+        for chunk in iter(lambda: handle.read(1 << 16), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+def find_source(source_id):
+    current = os.getcwd()
+    for _ in range(10):
+        candidate = os.path.join(current, source_id)
+        if os.path.isfile(candidate):
+            return candidate
+        parent = os.path.dirname(current)
+        if parent == current:
+            break
+        current = parent
+    candidate = os.path.join(os.path.expanduser("~"), "muesli-recovery", source_id)
+    return candidate if os.path.isfile(candidate) else None
+
+def norm_viewport(value):
+    if isinstance(value, dict):
+        width = value.get("width")
+        height = value.get("height")
+        return f"{width}x{height}" if width is not None and height is not None else ""
+    if not isinstance(value, str):
+        return ""
+    return value.strip().lower().replace("\u00d7", "x").replace(" ", "")
+
+def commit_bound(sha):
+    if not isinstance(sha, str) or not re.fullmatch(r"[0-9a-f]{40}", sha):
+        return False
+    if subprocess.run(["git", "cat-file", "-e", sha + "^{commit}"], capture_output=True).returncode != 0:
+        return False
+    if sha == head:
+        return True
+    if subprocess.run(["git", "merge-base", "--is-ancestor", sha, head], capture_output=True).returncode != 0:
+        return False
+    return subprocess.run(["git", "diff", "--quiet", sha, head, "--"] + code_paths, capture_output=True).returncode == 0
+
+try:
+    with open(ledger_path, encoding="utf-8") as handle:
+        data = json.load(handle)
+except Exception:
+    fail()
+rows = []
+if isinstance(data, dict) and isinstance(data.get("boards"), list):
+    rows = [row for row in data["boards"] if isinstance(row, dict) and row.get("child") == child]
+elif isinstance(data, list):
+    rows = [row for row in data if isinstance(row, dict) and row.get("child") == child]
+if len(rows) != 6:
+    fail()
+by_board = {}
+for row in rows:
+    name = row.get("board")
+    if name not in expected_boards or name in by_board:
+        fail()
+    by_board[name] = row
+if set(by_board) != set(expected_boards):
+    fail()
+seen_ids = set()
+shot_root = os.path.join("app", "assets", "screenshots", "screens")
+for name, (source_id, viewport, shot) in expected_boards.items():
+    row = by_board[name]
+    for field in ("region", "fixture", "state", "route", "owner", "test"):
+        value = pick(row, (field,))
+        if not isinstance(value, str) or not value.strip():
+            fail()
+    if pick(row, ("source_id", "sourceId")) != source_id:
+        fail()
+    source_path = find_source(source_id)
+    if source_path is None or norm_hash(pick(row, ("source_hash", "sourceHash"))) != sha256(source_path):
+        fail()
+    if norm_viewport(pick(row, ("viewport",))) != viewport:
+        fail()
+    render_path = pick(row, ("render_path", "renderPath", "render", "actual_render", "actualRender"))
+    shot_file = os.path.join(shot_root, "dark", shot + ".png")
+    if not isinstance(render_path, str) or not render_path.strip() or os.path.basename(render_path) != shot + ".png":
+        fail()
+    if not os.path.isfile(shot_file):
+        fail()
+    candidate = render_path if os.path.isabs(render_path) else os.path.join(os.getcwd(), render_path)
+    if os.path.realpath(candidate) != os.path.realpath(shot_file):
+        fail()
+    with open(shot_file, "rb") as handle:
+        if handle.read(8) != b"\x89PNG\r\n\x1a\n":
+            fail()
+    if norm_hash(pick(row, ("render_hash", "renderHash"))) != sha256(shot_file):
+        fail()
+    if not commit_bound(pick(row, ("code_sha", "codeSha")) or ""):
+        fail()
+    decision = pick(row, ("side_by_side", "sideBySideDecision", "side_by_side_decision", "sideBySide"))
+    if not isinstance(decision, str) or not decision.strip().lower().startswith("pass"):
+        fail()
+    fixes = pick(row, ("fixes",))
+    if isinstance(fixes, list) and all(isinstance(item, str) for item in fixes):
+        fixes_text = "\n".join(fixes)
+    elif isinstance(fixes, str):
+        fixes_text = fixes
+    else:
+        fail()
+    if not fixes_text.strip():
+        fail()
+    seen_ids.update(re.findall(r"REQ-\d{3}", fixes_text))
+if not expected_ids <= seen_ids:
+    fail()
+sys.exit(0)
+PY
+fi
+report "$leg_ledger" "board ledger rows for Draft, Docked, Overlay, Slash, Manager and Terminal are complete, set equal to the six approved audit-chat boards, and bind source and render hashes, exact viewports, render paths, bound code SHA, Pass decisions and all 30 findings mapped"
+
+# 10. Common actions stay visible and clickable, Command-K stays the power path,
+# no common action is reachable only through a shortcut menu and Return stays reserved for typing.
+leg_visible=1
+python3 - "$SRC" <<'PY' || leg_visible=0
+import os, sys
+src = sys.argv[1]
+def read(name):
+    with open(os.path.join(src, name), encoding="utf-8", errors="replace") as handle:
+        return handle.read()
+chrome = read("chat-popover-chrome.swift")
+bar = read("design-system/organisms/muesli-action-bar.swift")
+settings = read("chat-settings-inspector.swift")
+metrics = read("chat-popover-metrics.swift")
+skills = read("chat-skills-menu.swift")
+manager = read("chat-skills-manager-view.swift")
+terminal = read("agent-terminal-screen.swift")
+view = read("meeting-chat-view.swift")
+if "MuesliActionBar(" not in chrome or "onActions:" not in chrome:
+    sys.exit(1)
+for term in ('barButton("Actions"', 'MuesliShortcut("k", .command)', "Button(action: action)"):
+    if term not in bar:
+        sys.exit(1)
+if "Reset" not in settings and "Reset" not in metrics:
+    sys.exit(1)
+if "Use for new chats" not in settings and "Use for new chats" not in metrics:
+    sys.exit(1)
+for term in ("Import SKILL.md…", "New skill", "Done", "Duplicate to edit…"):
+    if term not in manager:
+        sys.exit(1)
+if "Manage…" not in skills and "Manage…" not in metrics:
+    sys.exit(1)
+for term in ("Prepare folder", "Start shell", "Change…"):
+    if term not in terminal:
+        sys.exit(1)
+if "Review before sending" not in view and "Review before sending" not in skills and "Review before sending" not in metrics:
+    sys.exit(1)
+sys.exit(0)
+PY
+report "$leg_visible" "common actions stay visible and clickable with Command-K as the power path, no common action is only in a shortcut menu and the slash list keeps Return for review rather than sending"
+
+# 11. Manual and VoiceOver rows: the only allowed FAILs.
 manual_file="$SCRATCH/manual.md"
 while IFS= read -r line; do
   case "$line" in
