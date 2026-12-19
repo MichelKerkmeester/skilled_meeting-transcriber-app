@@ -231,5 +231,5 @@ contextType: "implementation"
 <!-- ANCHOR:summary -->
 ## Verification Summary
 
-- Closed on 2026-12-19 in the design lane at head 2ccf1b3b33c2791e57cdc434873b7642ca30c10f after the review round 1 fixes: every task and verification checklist box is ticked with the evidence in the scratch logs, the refreshed renders and implementation-summary.md. The only row that stays the operator's at close is T036 and checklist CHK-042, the Manual and VoiceOver pass in the installed app.
+- Closed on 2026-12-19 in the design lane at head 9bb909b9837f9fac07c4c1d8aae63df605430377 after the review round 2 fixes: every task and verification checklist box is ticked with the evidence in the scratch logs, the refreshed renders and implementation-summary.md. The only row that stays the operator's at close is T036 and checklist CHK-042, the Manual and VoiceOver pass in the installed app.
 <!-- /ANCHOR:summary -->

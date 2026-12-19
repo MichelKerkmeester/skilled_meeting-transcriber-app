@@ -24,7 +24,7 @@ contextType: "implementation"
 |-------|-------|
 | **Packet** | `system/010-app-fork-improvements/115-design-review-wave/004-library-pages` |
 | **Level** | 2 |
-| **Status** | Done: closed on 2026-12-19 in the design lane at head 2ccf1b3b33c2791e57cdc434873b7642ca30c10f after the review round 1 fixes, manual checks in the running app deferred to the operator |
+| **Status** | Done: closed on 2026-12-19 in the design lane at head 9bb909b9837f9fac07c4c1d8aae63df605430377 after the review round 2 fixes, manual checks in the running app deferred to the operator |
 | **Evidence** | `scripts/done-check.sh`, the tests and renders named below, `scratch/` logs, `scratch/side-by-side.md` and `../board-ledger.json` |
 <!-- /ANCHOR:metadata -->
 
@@ -85,6 +85,6 @@ contextType: "implementation"
 <!-- ANCHOR:closure -->
 ## 3. CLOSURE STATEMENT
 
-Yes. The packet closed on 2026-12-19 in the design lane at head 2ccf1b3b33c2791e57cdc434873b7642ca30c10f after the review round 1 fixes. Every automated row is Met with its evidence in the scratch logs, implementation-summary.md, the refreshed renders and the board ledger rows. AC-041 is the operator's Manual and VoiceOver pass in the installed app and stays Deferred to the operator. AC-038 records a direct self-review in place of the cli-mistral-vibe dispatch because the lane brief forbids dispatching agents or CLIs.
+Yes. The packet closed on 2026-12-19 in the design lane at head 9bb909b9837f9fac07c4c1d8aae63df605430377 after the review round 2 fixes. Every automated row is Met with its evidence in the scratch logs, implementation-summary.md, the refreshed renders and the board ledger rows. AC-041 is the operator's Manual and VoiceOver pass in the installed app and stays Deferred to the operator. AC-038 records a direct self-review in place of the cli-mistral-vibe dispatch because the lane brief forbids dispatching agents or CLIs.
 
 <!-- /ANCHOR:closure -->
