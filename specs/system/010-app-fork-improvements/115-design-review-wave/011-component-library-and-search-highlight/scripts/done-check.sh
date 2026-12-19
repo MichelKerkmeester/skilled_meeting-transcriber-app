@@ -109,7 +109,7 @@ leg_tests=1
 [ -s "$HL" ] || leg_tests=0
 if [ -s "$HL" ]; then
   grep -Eq 'struct MuesliSearchHighlight|enum MuesliSearchHighlight' "$HL" || leg_tests=0
-  for term in 'func terms(in:' 'func ranges(in:' 'func attributed(' 'func highlighted('; do
+  for term in 'func terms(in ' 'func ranges(in ' 'func attributed(' 'func highlighted('; do
     grep -Fq "$term" "$HL" || leg_tests=0
   done
 fi
