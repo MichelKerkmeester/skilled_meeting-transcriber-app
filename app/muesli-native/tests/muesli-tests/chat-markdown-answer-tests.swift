@@ -60,6 +60,8 @@ struct ChatAnswerMarkdownTests {
         #expect(!response.contains(".accessibilityAddTraits(.isButton)"))
         let view = try ChatMarkdownTestSources.source("meeting-chat-response-view.swift")
         #expect(view.contains("MuesliSearchHighlightLogic.highlighted"))
+        #expect(view.contains("attributed[run.range].font = MuesliTheme.inlineCode()"))
+        #expect(!view.contains(".system(size: 14, design: .monospaced)"))
     }
 
     @Test("parent headings get extra space before any smaller heading and all six levels stay distinct")

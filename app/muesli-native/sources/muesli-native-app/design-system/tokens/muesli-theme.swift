@@ -39,6 +39,9 @@ struct MuesliMetrics: Equatable {
     func metadata() -> Font { font(size: 11, weight: .medium) }
     /// A pane header's title: 15 point semibold at actual size, above its subtitle.
     func paneTitle() -> Font { font(size: 15, weight: .semibold) }
+    /// Inline code in a rendered answer: 14 point monospaced, so a command or identifier reads
+    /// apart from the reading text and follows the zoom with it.
+    func inlineCode() -> Font { font(size: 14, design: .monospaced) }
 
     /// System text styles. At actual size this returns the very style value the call site used,
     /// so a `.caption` stays a `.caption`. Other sizes use the style's own AppKit font, resized.
@@ -468,6 +471,9 @@ enum MuesliTheme {
     static func metadata() -> Font { metrics.metadata() }
     /// A pane header's title, above its subtitle.
     static func paneTitle() -> Font { metrics.paneTitle() }
+    /// Inline code in a rendered answer: the system monospaced face at 14 points, so code stays
+    /// distinct from the reading text and follows the zoom with it.
+    static func inlineCode() -> Font { metrics.inlineCode() }
 
     /// The height of a field, a regular control and the hit target a dense row keeps.
     static var controlHeight: CGFloat { metrics.controlHeight }

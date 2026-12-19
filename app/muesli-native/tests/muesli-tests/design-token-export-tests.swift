@@ -175,10 +175,18 @@ struct DesignTokenExportTests {
         let name: String
         let size: Int
         let weight: Int
+        let design: String
+
+        init(name: String, size: Int, weight: Int, design: String = "default") {
+            self.name = name
+            self.size = size
+            self.weight = weight
+            self.design = design
+        }
     }
 
     static func textStyles(in themeSource: String) -> [TextStyle] {
-        let pattern = #"func (\w+)\(\) -> Font \{ font\(size: (\d+)(?:, weight: \.(\w+))?\) \}"#
+        let pattern = #"func (\w+)\(\) -> Font \{ font\(size: (\d+)(?:, weight: \.(\w+))?(?:, design: \.(\w+))?\) \}"#
         guard let regex = try? NSRegularExpression(pattern: pattern) else { return [] }
         let range = NSRange(themeSource.startIndex..., in: themeSource)
         return regex.matches(in: themeSource, range: range).compactMap { match in
@@ -187,7 +195,8 @@ struct DesignTokenExportTests {
                 return String(themeSource[r])
             }
             guard let name = group(1), let size = group(2).flatMap(Int.init) else { return nil }
-            return TextStyle(name: name, size: size, weight: weightValue(group(3) ?? "regular"))
+            return TextStyle(name: name, size: size, weight: weightValue(group(3) ?? "regular"),
+                             design: group(4) ?? "default")
         }
     }
 
@@ -268,10 +277,14 @@ struct DesignTokenExportTests {
         let styles = textStyles(in: themeSource)
         let typeTokens: [(String, Node)] = [("fontFamily", .object([("$type", .string("string")), ("$value", .string(AppFonts.family))]))]
             + styles.map { style in
-                (style.name, .object([
+                var fields: [(String, Node)] = [
                     ("fontSize", .object([("$type", .string("number")), ("$value", .number(Double(style.size)))])),
                     ("fontWeight", .object([("$type", .string("number")), ("$value", .number(Double(style.weight)))])),
-                ]))
+                ]
+                if style.design != "default" {
+                    fields.append(("fontDesign", .object([("$type", .string("string")), ("$value", .string(style.design))])))
+                }
+                return (style.name, .object(fields))
             }
 
         return .object([
@@ -351,6 +364,8 @@ struct DesignTokenExportTests {
         let fontFunctions = Self.declaredNames(#"^\s*func (\w+)\(\) -> Font \{ font\("#, in: theme)
         #expect(styles.count == fontFunctions.count && !styles.isEmpty,
                 "the type scale reader found \(styles.map(\.name)), the theme declares \(fontFunctions)")
+        #expect(styles.first(where: { $0.name == "inlineCode" })?.design == "monospaced",
+                "inline code exports its monospaced design beside its size and weight")
     }
 
     @Test("roles alias their primitive and translucent roles keep their alpha")
@@ -374,11 +389,13 @@ struct DesignTokenExportTests {
             func title1() -> Font { font(size: 24, weight: .medium) }
             func body() -> Font { font(size: 14) }
             func headline() -> Font { font(size: 14, weight: .bold) }
+            func inlineCode() -> Font { font(size: 14, design: .monospaced) }
         """
         #expect(Self.textStyles(in: source) == [
             TextStyle(name: "title1", size: 24, weight: 500),
             TextStyle(name: "body", size: 14, weight: 400),
             TextStyle(name: "headline", size: 14, weight: 600),
+            TextStyle(name: "inlineCode", size: 14, weight: 400, design: "monospaced"),
         ])
     }
 }

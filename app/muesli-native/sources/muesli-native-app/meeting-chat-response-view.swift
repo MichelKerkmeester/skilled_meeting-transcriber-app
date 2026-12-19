@@ -59,7 +59,7 @@ extension MeetingChatView {
             attributed[run.range].underlineStyle = .single
         }
         for run in Array(attributed.runs) where run.inlinePresentationIntent?.contains(.code) == true {
-            attributed[run.range].font = .system(size: 14, design: .monospaced)
+            attributed[run.range].font = MuesliTheme.inlineCode()
         }
         return attributed
     }

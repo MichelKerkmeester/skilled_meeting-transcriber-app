@@ -168,6 +168,7 @@ Text is Inter, bundled with the app (the six static faces of the Inter 4.1 relea
 | sectionHeading | 11 | 600 | eyebrow 11 |
 | metadata | 11 | 500 | 11 |
 | paneTitle | 15 | 600 | derived: the pane header title, 15 point at the nine call sites the audit found |
+| inlineCode | 14 | 400 | system monospaced face for inline code in rendered answers, so commands and identifiers read apart from the reading text |
 | largeTitle | 32 | 600 | heading 32, never 700 |
 
 ---

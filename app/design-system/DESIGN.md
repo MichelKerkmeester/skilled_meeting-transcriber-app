@@ -59,6 +59,7 @@ Inter is the app-wide family. Headings stay at medium weight and let size do the
 | `sectionHeading` | 11 semibold |
 | `metadata` | 11 medium |
 | `paneTitle` | 15 semibold |
+| `inlineCode` | 14 monospaced |
 
 ### Spacing, radii and lengths
 
