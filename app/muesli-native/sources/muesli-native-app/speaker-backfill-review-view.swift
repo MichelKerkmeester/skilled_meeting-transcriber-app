@@ -515,7 +515,7 @@ struct SpeakerBackfillReviewView: View {
 
     private func row(_ suggestion: SpeakerBackfillSuggestion) -> some View {
         HStack(spacing: MuesliTheme.spacing12) {
-            VStack(alignment: .leading, spacing: rem(2)) {
+            VStack(alignment: .leading, spacing: SpeakerBackfillReviewMetrics.suggestionTitleSpacing) {
                 Text(suggestion.meetingTitle)
                     .font(MuesliTheme.body())
                     .foregroundStyle(MuesliTheme.textPrimary)
@@ -623,4 +623,11 @@ struct SpeakerBackfillReviewView: View {
         default: return "\(count) meetings to review."
         }
     }
+}
+
+// MARK: - SPEAKER BACKFILL REVIEW VIEW METRICS
+/// Local spacing between a suggestion's title and its detail. The theme applies the window zoom
+/// when it reads a length.
+private enum SpeakerBackfillReviewMetrics {
+    static var suggestionTitleSpacing: CGFloat { rem(2) }
 }
