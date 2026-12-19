@@ -451,7 +451,7 @@ enum OnboardingSetupState {
         let percentage = fraction.map { "\(Int(($0 * 100).rounded()))%" }
         var byteLine: String?
         if let snapshot, let total = snapshot.totalBytes, total > 0 {
-            byteLine = "\(byteLabel(snapshot.completedBytes)) of \(byteLabel(total))"
+            byteLine = byteProgressLine(completedBytes: snapshot.completedBytes, totalBytes: total)
         }
         let timeLeft = snapshot?.estimatedSecondsRemaining.flatMap(timeLeftLabel)
         let detail: String?
@@ -491,6 +491,23 @@ enum OnboardingSetupState {
             return "\(Int((value / 1_000).rounded())) KB"
         }
         return "\(bytes) B"
+    }
+
+    /// The board shows one unit once after both figures, as in "350 of 565 MB".
+    static func byteProgressLine(completedBytes: Int64, totalBytes: Int64) -> String? {
+        guard totalBytes > 0 else { return nil }
+        let completed = Double(max(completedBytes, 0))
+        let total = Double(totalBytes)
+        if total >= 1_000_000_000 {
+            return String(format: "%.1f of %.1f GB", completed / 1_000_000_000, total / 1_000_000_000)
+        }
+        if total >= 1_000_000 {
+            return "\(Int((completed / 1_000_000).rounded())) of \(Int((total / 1_000_000).rounded())) MB"
+        }
+        if total >= 1_000 {
+            return "\(Int((completed / 1_000).rounded())) of \(Int((total / 1_000).rounded())) KB"
+        }
+        return "\(Int(completed)) of \(Int(total)) B"
     }
 
     static func timeLeftLabel(_ seconds: Double) -> String? {
