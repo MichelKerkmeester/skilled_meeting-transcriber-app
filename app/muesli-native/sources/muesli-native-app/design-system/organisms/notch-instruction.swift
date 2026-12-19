@@ -90,7 +90,7 @@ struct NotchLiveInstructionView: View {
             if let appIcon {
                 Image(nsImage: appIcon).resizable().frame(width: 18, height: 18)
             } else {
-                MuesliStoredIcon(symbol: "notePencil", size: MuesliTheme.fixed.glyphSmall)
+                MuesliStoredIcon(symbol: "square.and.pencil", size: MuesliTheme.fixed.glyphSmall)
                     .foregroundStyle(.white.opacity(0.65))
             }
             Text(appName.isEmpty ? "Instruction" : appName)

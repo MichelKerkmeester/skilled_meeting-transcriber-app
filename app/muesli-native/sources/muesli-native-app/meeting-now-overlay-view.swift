@@ -110,7 +110,7 @@ struct MeetingNowActionGroup: View {
 
     var body: some View {
         ViewThatFits(in: .horizontal) {
-            HStack(alignment: .center, spacing: MuesliTheme.spacing12) {
+            HStack(alignment: .center, spacing: MuesliTheme.spacing8) {
                 splitPrimaryButton
                 snoozeButton
                 dismissButton(leadingAligned: false)
@@ -142,7 +142,7 @@ struct MeetingNowActionGroup: View {
                     Text(primaryAction.buttonLabel)
                         .font(MuesliTheme.headline())
                 }
-                .padding(.horizontal, MuesliTheme.spacing16)
+                .padding(.horizontal, MuesliTheme.spacing12)
                 .frame(minHeight: MuesliTheme.controlHeight)
                 .contentShape(Rectangle())
             }
@@ -161,7 +161,7 @@ struct MeetingNowActionGroup: View {
                                   keepsSectionTitles: true, help: "More meeting actions", variant: .list) {
                     MuesliTheme.menuLabelSymbol("chevron.down", ink: MuesliTheme.onAccent)
                         .foregroundStyle(MuesliTheme.onAccent)
-                        .padding(.horizontal, MuesliTheme.spacing8)
+                        .padding(.horizontal, MuesliTheme.spacing6)
                         .frame(minHeight: MuesliTheme.controlHeight)
                         .background(MuesliTheme.accent)
                         .contentShape(Rectangle())
@@ -197,8 +197,8 @@ struct MeetingNowActionGroup: View {
                     .font(MuesliTheme.callout())
                 MuesliShortcutHint(shortcut: .escape)
             }
-            .padding(.leading, leadingAligned ? 0 : MuesliTheme.spacing12)
-            .padding(.trailing, MuesliTheme.spacing12)
+            .padding(.leading, leadingAligned ? 0 : MuesliTheme.spacing8)
+            .padding(.trailing, MuesliTheme.spacing8)
             .frame(minHeight: MuesliTheme.controlHeight)
             .contentShape(Rectangle())
         }

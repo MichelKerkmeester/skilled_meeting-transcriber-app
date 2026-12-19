@@ -152,7 +152,7 @@ struct MeetingNowOverlay: View {
 
     private func platformRow(_ name: String) -> some View {
         HStack(spacing: MuesliTheme.spacing6) {
-            MuesliStoredIcon(symbol: "videoCamera", size: MuesliTheme.glyphSmall)
+            MuesliStoredIcon(symbol: "video", size: MuesliTheme.glyphSmall)
                 .foregroundStyle(MuesliTheme.textSecondary)
                 .accessibilityHidden(true)
             Text(name)
@@ -225,7 +225,7 @@ struct MeetingNowOverlay: View {
                 }
             }
             HStack(spacing: MuesliTheme.spacing6) {
-                MuesliStoredIcon(symbol: "microphone", size: MuesliTheme.glyphSmall)
+                MuesliStoredIcon(symbol: "mic", size: MuesliTheme.glyphSmall)
                     .foregroundStyle(MuesliTheme.textSecondary)
                     .accessibilityHidden(true)
                 Text(MeetingNowLogic.sourceExplanation(for: candidate, captureMode: captureMode))

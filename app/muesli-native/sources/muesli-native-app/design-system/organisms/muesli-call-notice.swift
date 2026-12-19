@@ -35,7 +35,7 @@ struct MuesliCallNoticeModel: Equatable {
     var progressFraction: CGFloat = 1
     var showsClose: Bool = true
     /// The SF symbol or Phosphor name of the source glyph at the leading edge.
-    var sourceIcon: String = "chatCircle"
+    var sourceIcon: String = "bubble.left"
 }
 
 // MARK: - 2. LOGIC
@@ -218,18 +218,28 @@ struct MuesliCallNotice: View {
                             .accessibilityLabel(remaining)
                     }
                     if let secondary = model.secondaryActionLabel {
-                        Button(secondary) { onSecondary?() }
-                            .buttonStyle(.muesli(.secondary, size: .regular,
-                                                 shape: .rounded(MuesliTheme.cornerMedium)))
-                            .font(MuesliTheme.fixed.font(size: MuesliCallNoticeLogic.messageSize, weight: .medium))
-                            .accessibilityLabel(secondary)
+                        Button { onSecondary?() } label: {
+                            Text(secondary)
+                                .font(MuesliTheme.fixed.font(size: MuesliCallNoticeLogic.messageSize, weight: .medium))
+                                .frame(minWidth: MuesliCallNoticeLogic.actionMinWidth,
+                                       minHeight: MuesliCallNoticeLogic.actionHeight)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.muesli(.secondary, size: .regular,
+                                             shape: .rounded(MuesliTheme.cornerMedium)))
+                        .accessibilityLabel(secondary)
                     }
                     if let primary = model.primaryActionLabel {
-                        Button(primary) { onPrimary?() }
-                            .buttonStyle(.muesli(model.primaryIsEmphasized ? .primary : .secondary, size: .regular,
-                                                 shape: .rounded(MuesliTheme.cornerMedium)))
-                            .font(MuesliTheme.fixed.font(size: MuesliCallNoticeLogic.messageSize, weight: .medium))
-                            .accessibilityLabel(primary)
+                        Button { onPrimary?() } label: {
+                            Text(primary)
+                                .font(MuesliTheme.fixed.font(size: MuesliCallNoticeLogic.messageSize, weight: .medium))
+                                .frame(minWidth: MuesliCallNoticeLogic.actionMinWidth,
+                                       minHeight: MuesliCallNoticeLogic.actionHeight)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.muesli(model.primaryIsEmphasized ? .primary : .secondary, size: .regular,
+                                             shape: .rounded(MuesliTheme.cornerMedium)))
+                        .accessibilityLabel(primary)
                     }
                 }
                 .padding(.top, MuesliTheme.fixed.spacing12)
