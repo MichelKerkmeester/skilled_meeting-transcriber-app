@@ -292,7 +292,7 @@ public enum FeedbackCaptureRenderer {
         let width = CGFloat(image.width), height = CGFloat(image.height)
         let source = CGRect(x: 0, y: 0, width: width, height: height)
         // Keep the embedded cursor and all source content clear of the number chip.
-        context.setFillColor(red: 28.0 / 255, green: 29.0 / 255, blue: 34.0 / 255, alpha: 1)
+        context.setFillColor(MuesliTheme.feedbackCaptureBackdrop)
         context.fill(CGRect(x: 0, y: height, width: width, height: 60))
         context.draw(image, in: source)
         for click in (click.map({ [$0] }) ?? []) + clicks {
@@ -300,11 +300,11 @@ public enum FeedbackCaptureRenderer {
             let centre = CGPoint(x: click.x * width, y: (1 - click.y) * height)
             let radius = 14 * max(1, width / 1280)
             let ring = CGRect(x: centre.x - radius, y: centre.y - radius, width: radius * 2, height: radius * 2)
-            context.setStrokeColor(CGColor(red: 1, green: 1, blue: 1, alpha: 0.9)); context.setLineWidth(0.75)
+            context.setStrokeColor(MuesliTheme.feedbackCaptureClickOutline); context.setLineWidth(0.75)
             context.strokeEllipse(in: ring.insetBy(dx: -1.5, dy: -1.5))
-            context.setStrokeColor(CGColor(red: 0, green: 136.0 / 255, blue: 1, alpha: 0.75)); context.setLineWidth(2.5)
+            context.setStrokeColor(MuesliTheme.feedbackCaptureClickStroke); context.setLineWidth(2.5)
             context.strokeEllipse(in: ring)
-            context.setFillColor(CGColor(red: 0, green: 136.0 / 255, blue: 1, alpha: 0.8))
+            context.setFillColor(MuesliTheme.feedbackCaptureClickFill)
             context.fillEllipse(in: CGRect(x: centre.x - 2, y: centre.y - 2, width: 4, height: 4))
             context.restoreGState()
         }
@@ -333,8 +333,8 @@ public enum FeedbackCaptureRenderer {
         context.saveGState(); defer { context.restoreGState() }
         context.scaleBy(x: width / stroke.fw, y: height / stroke.fh)
         // Device components preserve the specified #FF3B30 bytes on exported canvases.
-        context.setStrokeColor(red: 1, green: 59.0 / 255, blue: 48.0 / 255, alpha: 1)
-        context.setFillColor(red: 1, green: 59.0 / 255, blue: 48.0 / 255, alpha: 1)
+        context.setStrokeColor(MuesliTheme.feedbackCaptureInk)
+        context.setFillColor(MuesliTheme.feedbackCaptureInk)
         context.setLineWidth(3); context.setLineCap(.round); context.setLineJoin(.round)
         func point(_ i: Int) -> CGPoint {
             CGPoint(x: Double(stroke.pts[i]) / 10000 * stroke.fw, y: (1 - Double(stroke.pts[i + 1]) / 10000) * stroke.fh)
@@ -377,7 +377,7 @@ public enum FeedbackCaptureRenderer {
         let context = try canvas(width: Int(layout.width), height: Int(layout.height))
         // Components are in the canvas space; a generic-RGB CGColor would
         // convert these bytes and change the specified #1C1D22 background.
-        context.setFillColor(red: 28.0 / 255, green: 29.0 / 255, blue: 34.0 / 255, alpha: 1)
+        context.setFillColor(MuesliTheme.feedbackCaptureBackdrop)
         context.fill(CGRect(x: 0, y: 0, width: layout.width, height: layout.height))
         var top = gutter
         for row in layout.rows {

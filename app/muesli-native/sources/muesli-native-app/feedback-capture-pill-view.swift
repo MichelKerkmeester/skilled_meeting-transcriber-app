@@ -20,7 +20,7 @@ struct FeedbackCapturePillView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: FeedbackCapturePillMetrics.contentSpacing) {
             if case .recording = state {
                 Button(action: discard) {
                     MuesliIcon(.x, size: MuesliTheme.glyphSmall)
@@ -60,7 +60,7 @@ struct FeedbackCapturePillView: View {
             }
         }
         .font(MuesliTheme.fixed.font(size: 12, weight: .medium)).buttonStyle(.plain)
-        .padding(.horizontal, 14).padding(.vertical, 10)
+        .padding(.horizontal, FeedbackCapturePillMetrics.contentHorizontalInset).padding(.vertical, FeedbackCapturePillMetrics.contentVerticalInset)
         .foregroundStyle(.white)
         .background(Self.surface(notch: notch), in: Capsule())
     }
@@ -69,4 +69,13 @@ struct FeedbackCapturePillView: View {
     static func surface(notch: Bool) -> Color {
         notch ? .black : MuesliTheme.backgroundRaised
     }
+}
+
+// MARK: - FEEDBACK CAPTURE PILL METRICS
+/// Actual-size spacing for the Vidshot capture pill, which stays at actual size under the window
+/// zoom.
+private enum FeedbackCapturePillMetrics {
+    static let contentSpacing: CGFloat = 8
+    static let contentHorizontalInset: CGFloat = 14
+    static let contentVerticalInset: CGFloat = 10
 }

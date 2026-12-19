@@ -105,7 +105,7 @@ final class FeedbackCapturePicker: FeedbackCaptureSelecting {
             }
         }
         override func draw(_ dirtyRect: NSRect) {
-            NSColor.black.withAlphaComponent(0.35).setFill(); bounds.fill()
+            MuesliTheme.nsHex(MuesliTheme.darkInkHex).withAlphaComponent(0.35).setFill(); bounds.fill()
             let highlight: CGRect?
             if let start, let end {
                 highlight = CGRect(x: min(start.x, end.x), y: min(start.y, end.y),
@@ -119,18 +119,18 @@ final class FeedbackCapturePicker: FeedbackCaptureSelecting {
                 // Fully transparent window pixels pass mouse-down events through to the
                 // app below. Keep the highlight nearly clear but hit-testable so a
                 // region drag can begin over a highlighted window.
-                NSColor.black.withAlphaComponent(0.02).setFill()
+                MuesliTheme.nsHex(MuesliTheme.darkInkHex).withAlphaComponent(0.02).setFill()
                 NSBezierPath(rect: rect).fill()
-                NSColor.white.withAlphaComponent(0.95).setStroke()
+                MuesliTheme.nsHex(MuesliTheme.textPrimaryHex).withAlphaComponent(0.95).setStroke()
                 let outline = NSBezierPath(rect: rect); outline.lineWidth = 2; outline.stroke()
             }
             let text = "Drag to select a region  ·  Click a window  ·  Esc to cancel" as NSString
             let attributes: [NSAttributedString.Key: Any] = [.font: AppFonts.font(size: 14, weight: .semibold),
-                .foregroundColor: NSColor.white]
+                .foregroundColor: MuesliTheme.nsHex(MuesliTheme.textPrimaryHex)]
             let size = text.size(withAttributes: attributes)
             let label = CGRect(x: (bounds.width - size.width) / 2 - 12, y: 24,
                                width: size.width + 24, height: size.height + 12)
-            NSColor.black.withAlphaComponent(0.8).setFill()
+            MuesliTheme.nsHex(MuesliTheme.darkInkHex).withAlphaComponent(0.8).setFill()
             NSBezierPath(roundedRect: label, xRadius: 8, yRadius: 8).fill()
             text.draw(at: CGPoint(x: label.minX + 12, y: label.minY + 6), withAttributes: attributes)
         }
