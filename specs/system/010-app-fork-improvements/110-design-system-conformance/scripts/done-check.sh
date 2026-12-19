@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Item completion check for packet 110: the held 107 follow-ups, the merged segmented control,
+# Item completion check for the design-system conformance work: the held follow-ups, the merged segmented control,
 # the completed and enforced design-system manifest and docs, and the content-aware table
 # columns with their tests, renders and records. Code, test and doc legs read the code commit
 # that carries the packet Spec trailer, not the working tree. Build and gate logs must carry a
