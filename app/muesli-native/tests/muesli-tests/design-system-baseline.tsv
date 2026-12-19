@@ -1,6 +1,6 @@
 # Design-system ratchet baseline, refreshed on 2026-12-19 for the rebased component-library lane.
 # rule is one of font, radius, padding, spacing, color, plain or divider, and count is matching lines over the main-window sources.
-# Totals: font 51, radius 11, padding 63, spacing 65, color 48 = 238 raw literals, plain 75, divider 24.
+# Totals: font 49, radius 11, padding 59, spacing 61, color 48 = 228 raw literals, plain 75, divider 24.
 # A rule fails when a file's count rises above its row here; a rule with no row starts at zero.
 rule	file	count
 color	claude-logo-shape.swift	1
@@ -61,7 +61,6 @@ font	muesli-sort-chip.swift	1
 font	new-meeting-contact-view.swift	1
 font	person-voice-detail-view.swift	1
 font	recording-pause-button.swift	1
-font	search-results-view.swift	2
 font	target-application-icon-view.swift	3
 padding	about-acknowledgements.swift	2
 padding	about-view.swift	1
@@ -88,7 +87,6 @@ padding	muesli-underline-tabs.swift	1
 padding	people-table.swift	2
 padding	person-voice-detail-view.swift	4
 padding	recording-pause-button.swift	1
-padding	search-results-view.swift	4
 padding	settings-section-list.swift	2
 padding	settings-window.swift	2
 padding	sidebar-order.swift	1
@@ -177,6 +175,5 @@ spacing	people-table.swift	5
 spacing	person-voice-detail-view.swift	2
 spacing	quill-assistant-view.swift	3
 spacing	recording-pause-button.swift	1
-spacing	search-results-view.swift	4
 spacing	speaker-backfill-review-view.swift	1
 spacing	target-application-icon-view.swift	1

@@ -62,20 +62,20 @@ struct SearchResultsView: View {
         Button {
             MuesliMotion.perform { selectedTab = tab }
         } label: {
-            HStack(spacing: rem(6)) {
+            HStack(spacing: MuesliTheme.spacing6) {
                 Text(tab.rawValue)
-                    .font(MuesliTheme.font(size: 13, weight: .regular))
+                    .font(MuesliTheme.callout())
                     .foregroundStyle(isSelected ? MuesliTheme.textPrimary : MuesliTheme.textTertiary)
                 Text("\(count)")
-                    .font(MuesliTheme.font(size: 11, weight: .medium))
+                    .font(MuesliTheme.metadata())
                     .foregroundStyle(isSelected ? MuesliTheme.accentText : MuesliTheme.textTertiary)
-                    .padding(.horizontal, rem(6))
-                    .padding(.vertical, rem(2))
+                    .padding(.horizontal, MuesliTheme.spacing6)
+                    .padding(.vertical, SearchResultsViewMetrics.countBadgeVerticalInset)
                     .background(isSelected ? MuesliTheme.accentSubtle : MuesliTheme.backgroundRaised)
                     .clipShape(Capsule())
             }
-            .padding(.horizontal, rem(12))
-            .padding(.vertical, rem(8))
+            .padding(.horizontal, MuesliTheme.spacing12)
+            .padding(.vertical, MuesliTheme.spacing8)
             .background(isSelected ? MuesliTheme.backgroundHover : Color.clear)
             .clipShape(RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall))
             // An unselected tab has a clear fill, which would leave its padding unclickable.
@@ -165,7 +165,7 @@ private struct SearchDictationRow: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: MuesliTheme.spacing12) {
-            VStack(alignment: .leading, spacing: rem(4)) {
+            VStack(alignment: .leading, spacing: MuesliTheme.spacing4) {
                 Text(MeetingBrowserLogic.formatStartTime(record.timestamp))
                     .font(MuesliTheme.caption())
                     .foregroundStyle(MuesliTheme.textTertiary)
@@ -183,7 +183,7 @@ private struct SearchDictationRow: View {
                 )
             }
 
-            HStack(spacing: rem(2)) {
+            HStack(spacing: SearchResultsViewMetrics.rowActionSpacing) {
                 if record.computerUseTrace != nil, let onCopyTrace {
                     Button(action: onCopyTrace) {
                         MuesliIcon(.clipboardText, size: MuesliTheme.glyphSmall)
@@ -227,7 +227,7 @@ private struct SearchMeetingRow: View {
     @State private var isHovered = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: rem(4)) {
+        VStack(alignment: .leading, spacing: MuesliTheme.spacing4) {
             Text(record.title)
                 .font(MuesliTheme.headline())
                 .foregroundStyle(MuesliTheme.textPrimary)
@@ -323,4 +323,12 @@ private func snippetText(from text: String, highlighting query: String) -> Text 
     return Text(prefix + before).foregroundStyle(MuesliTheme.textSecondary)
         + Text(match).bold().foregroundStyle(MuesliTheme.accentText)
         + Text(after + suffix).foregroundStyle(MuesliTheme.textSecondary)
+}
+
+// MARK: - 7. SEARCH RESULTS VIEW METRICS
+/// The count badge vertical inset and action row spacing beside the shared theme roles. The
+/// theme applies the window zoom when it reads a length.
+private enum SearchResultsViewMetrics {
+    static var countBadgeVerticalInset: CGFloat { rem(2) }
+    static var rowActionSpacing: CGFloat { rem(2) }
 }
