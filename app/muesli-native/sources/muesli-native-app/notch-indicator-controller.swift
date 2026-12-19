@@ -902,7 +902,8 @@ private struct NotchIndicatorView: View {
         }
         .onHover(perform: onHover)
         .buttonStyle(.plain)
-        .foregroundStyle(outcome == .needsInput || outcome == .success ? .black : .white)
+        // Every outcome fill is light, so its glyph and text take the dark ink role.
+        .foregroundStyle(outcome != nil ? Color(hex: MuesliTheme.darkInkHex) : MuesliTheme.textPrimary)
         .frame(width: geometry.frame().width, height: geometry.frame().height)
         .background(outcome.map { Color(nsColor: $0.color) } ?? .black)
         .overlay {

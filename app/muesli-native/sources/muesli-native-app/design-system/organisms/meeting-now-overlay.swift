@@ -189,7 +189,7 @@ struct MeetingNowOverlay: View {
         let shown = Array(names.prefix(3))
         return HStack(spacing: -MeetingNowMetrics.avatarOverlap) {
             ForEach(Array(shown.enumerated()), id: \.offset) { index, name in
-                MuesliAvatar(name: name, size: MeetingNowMetrics.avatarSize, fontSize: 8)
+                MuesliAvatar(name: name, size: MeetingNowMetrics.avatarSize, fontSize: MeetingNowMetrics.avatarFontSize)
                     .overlay {
                         Circle().strokeBorder(MuesliTheme.backgroundRaised, lineWidth: 1)
                     }

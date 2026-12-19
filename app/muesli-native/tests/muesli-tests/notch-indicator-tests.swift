@@ -922,7 +922,11 @@ struct NotchIndicatorTests {
         let failureColor = NotchOutcome.failure.color.usingColorSpace(.sRGB)!
         #expect(failureColor.redComponent > failureColor.greenComponent)
         #expect(failureColor.redComponent > failureColor.blueComponent)
+        let failureHex = (Int((failureColor.redComponent * 255).rounded()) << 16)
+            | (Int((failureColor.greenComponent * 255).rounded()) << 8)
+            | Int((failureColor.blueComponent * 255).rounded())
         #expect(NotchOutcome.failure.color == NSColor.muesliHex(MuesliTheme.recordingFillHex))
+        #expect(MuesliContrast.ratio(MuesliTheme.darkInkHex, failureHex) >= 4.5)
         #expect(NotchOutcome.success.duration == 2)
         #expect(NotchOutcome.needsInput.duration == nil)
         #expect(NotchOutcome.failure.duration == 5)

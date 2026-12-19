@@ -172,7 +172,8 @@ The floating surfaces (call notices, the Meeting now overlay, the notch instruct
 
 ### Token role map
 
-- Backgrounds: the notice and overlay cards use `backgroundRaised` with a 1 point `surfaceBorder` edge over `backgroundDeep` or `backgroundBase`. The style picker rows use `surfacePrimary` with `surfaceBorder`, and the preview fields use a `listIron` to `surfaceSelected` gradient with a `listBorder` edge.
+- Backgrounds: the notice and overlay cards use `backgroundRaised` with a 1 point `surfaceBorder` edge over `backgroundDeep` or `backgroundBase`. The notch instruction panel uses `backgroundBase`, and the Quill answer panel uses `backgroundDeep`. The style picker rows use `surfacePrimary` with `surfaceBorder`, and the preview fields use a `listIron` to `surfaceSelected` gradient with a `listBorder` edge.
+- Named literal exception: the Vidshot pill under the notch draws pure black so it merges with the camera cutout. Its floating state uses `backgroundRaised`.
 - Text: titles and primary labels use `textPrimary`, messages and explanations use `textSecondary`, metadata and placeholder marks use `textTertiary`.
 - Actions: primary actions use `defaultAccent` with `onAccent`. Secondary bordered actions use `surfacePrimary` with `surfaceBorder`. Quiet actions use no resting fill.
 - Status: the timed countdown strip uses `info` and turns to `warningText` in the final three seconds. The review lead line and the Vidshot warning glyph use `warningText`. Recording dots, waveforms and the classic recording capsule use `recording` with `textPrimary` controls.
@@ -180,7 +181,7 @@ The floating surfaces (call notices, the Meeting now overlay, the notch instruct
 
 ### Type, spacing and radii
 
-- Type: call notice titles are 14 semibold over a 12 regular message with 12 medium actions. The Meeting now title is 24 medium (`title1`) with a 14 body status line and a 14 semibold Capture label. The notch review request is 14 semibold with a 13 semibold Review needed lead line. The Quill answer is 14 regular on a 21 point line height under a 12 regular question. The Vidshot failure headline is 13 semibold over a 12 regular detail. The picker title is 18 medium (`title3`) with 14 semibold row names and 12 regular descriptions.
+- Type: call notice titles are 14 semibold over a 12 regular message with 12 medium actions. The Meeting now title is 24 medium (`title1`) with a 14 body status line and a 14 semibold Capture label. The notch review request is 13 medium with a 13 semibold Review needed lead line. The Quill answer is 14 regular on a 21 point line height under a 12 regular question. The Vidshot failure headline is 13 semibold over a 12 regular detail. The picker title is 18 medium (`title3`) with 14 semibold row names and 12 regular descriptions.
 - Spacing: call notice padding is 16 with 12 before the action row. The Meeting now card inset is 28 with 24 points of outer clearance and 12 between blocks. Quill uses a 16 point inset, a 10 point question gap, a 12 point footer gap and a 26 point footer. The picker row is 166 points high with a 12 point gap between preview fields.
 - Radii: call notice cards 12, the Meeting now card 20, the Quill panel 16 bottom corners, the picker rows 12, preview fields 8, the Vidshot capsule 26.
 

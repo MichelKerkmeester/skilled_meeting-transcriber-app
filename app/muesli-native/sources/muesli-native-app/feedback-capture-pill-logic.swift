@@ -68,10 +68,8 @@ enum FeedbackCapturePillLogic {
 
     /// What survived, first: a retained recording keeps the saved-without-transcript headline and
     /// a lost one reports the loss without promising recovery.
-    static func failureHeadline(stage: String, message: String, retainedMedia: Bool) -> String {
-        _ = stage
-        _ = message
-        return retainedMedia ? savedWithoutTranscriptTitle : lostTitle
+    static func failureHeadline(retainedMedia: Bool) -> String {
+        retainedMedia ? savedWithoutTranscriptTitle : lostTitle
     }
 
     /// The short stage-specific reason. The missing-model retained branch reads the approved
@@ -105,7 +103,7 @@ enum FeedbackCapturePillLogic {
         switch state {
         case .failed(let stage, let message, let retained):
             return Presentation(
-                title: failureHeadline(stage: stage, message: message, retainedMedia: retained),
+                title: failureHeadline(retainedMedia: retained),
                 detail: failureDetail(stage: stage, message: message, retainedMedia: retained),
                 actions: failureActions(retainedMedia: retained),
                 tone: .warning,
@@ -156,8 +154,4 @@ enum FeedbackCapturePillLogic {
 
     /// Dismissing or hiding the transient panel never discards media. Only the explicit Discard
     /// control marks the capture for discard.
-    static func dismissingPreservesMedia(_ state: FeedbackCapturePillState) -> Bool {
-        _ = state
-        return true
-    }
 }

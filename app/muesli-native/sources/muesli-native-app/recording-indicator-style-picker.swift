@@ -54,13 +54,6 @@ enum RecordingIndicatorStyleLogic {
     static func detail(for style: RecordingIndicatorStyle) -> String { row(for: style).detail }
     static func atRestPreview(for style: RecordingIndicatorStyle) -> PreviewKind { row(for: style).atRest }
     static func recordingPreview(for style: RecordingIndicatorStyle) -> PreviewKind { row(for: style).recording }
-
-    /// Classic and Minimal converge while recording, and both previews stay on screen so the
-    /// match reads as intended behaviour rather than a missing example.
-    static func keepsBothPreviews(for style: RecordingIndicatorStyle) -> Bool {
-        _ = style
-        return true
-    }
 }
 
 enum RecordingIndicatorStyle: String, CaseIterable {
@@ -68,6 +61,25 @@ enum RecordingIndicatorStyle: String, CaseIterable {
 
     var title: String { RecordingIndicatorStyleLogic.title(for: self) }
     var description: String { RecordingIndicatorStyleLogic.detail(for: self) }
+}
+
+/// Component metrics of the recording indicator preview fields and their drawn controls.
+enum RecordingIndicatorStyleMetrics {
+    static let capsuleWidth: CGFloat = 52
+    static let capsuleHeight: CGFloat = 24
+    static let recordingCapsuleWidth: CGFloat = 112
+    static let recordingCapsuleHeight: CGFloat = 26
+    static let quietBarWidth: CGFloat = 64
+    static let quietBarHeight: CGFloat = 5
+    static let barWidth: CGFloat = 3
+    static let barSpacing: CGFloat = 3
+    static let barHeights: [CGFloat] = [6, 11, 15, 11, 6]
+    static let notchHeight: CGFloat = 22
+    static let notchListeningWidth: CGFloat = 58
+    static let notchBarsWidth: CGFloat = 44
+    static let notchGlyphWidth: CGFloat = 26
+    static let notchClearWidth: CGFloat = 128
+    static let listeningFontSize: CGFloat = 9
 }
 
 extension AppConfig {
@@ -194,15 +206,17 @@ struct RecordingIndicatorPreview: View {
             HStack(spacing: MuesliTheme.spacing6) {
                 bars(MuesliTheme.textPrimary)
             }
-            .frame(width: 52, height: 24)
+            .frame(width: RecordingIndicatorStyleMetrics.capsuleWidth,
+                   height: RecordingIndicatorStyleMetrics.capsuleHeight)
             .background(MuesliTheme.backgroundRaised, in: Capsule())
             .overlay { Capsule().strokeBorder(MuesliTheme.borderStrong, lineWidth: 1) }
         case .capsuleRecording:
-            recordingCapsule(width: 112)
+            recordingCapsule(width: RecordingIndicatorStyleMetrics.recordingCapsuleWidth)
         case .barAtRest:
             Capsule()
                 .fill(MuesliTheme.textPrimary.opacity(MuesliTheme.opacityStrong))
-                .frame(width: 64, height: 5)
+                .frame(width: RecordingIndicatorStyleMetrics.quietBarWidth,
+                       height: RecordingIndicatorStyleMetrics.quietBarHeight)
         case .notchAtRest, .notchRecording:
             VStack(spacing: 0) {
                 notchHousing(active: preview == .notchRecording)
@@ -220,7 +234,7 @@ struct RecordingIndicatorPreview: View {
             MuesliIcon(.stop, size: MuesliTheme.glyphSmall, weight: .state)
                 .foregroundStyle(MuesliTheme.textPrimary)
         }
-        .frame(width: width, height: 26)
+        .frame(width: width, height: RecordingIndicatorStyleMetrics.recordingCapsuleHeight)
         .background(MuesliTheme.backgroundRaised, in: Capsule())
         .overlay { Capsule().strokeBorder(MuesliTheme.borderStrong, lineWidth: 1) }
     }
@@ -229,28 +243,29 @@ struct RecordingIndicatorPreview: View {
         HStack(spacing: 0) {
             if active {
                 Text("Listening")
-                    .font(MuesliTheme.font(size: 9, weight: .medium))
+                    .font(MuesliTheme.font(size: RecordingIndicatorStyleMetrics.listeningFontSize, weight: .medium))
                     .foregroundStyle(MuesliTheme.textPrimary)
-                    .frame(width: 58, alignment: .trailing)
+                    .frame(width: RecordingIndicatorStyleMetrics.notchListeningWidth, alignment: .trailing)
                 bars(MuesliTheme.recording)
-                    .frame(width: 44)
+                    .frame(width: RecordingIndicatorStyleMetrics.notchBarsWidth)
                 MuesliIcon(.x, size: MuesliTheme.glyphSmall)
                     .foregroundStyle(MuesliTheme.textPrimary)
-                    .frame(width: 26)
+                    .frame(width: RecordingIndicatorStyleMetrics.notchGlyphWidth)
             } else {
-                Color.clear.frame(width: 128)
+                Color.clear.frame(width: RecordingIndicatorStyleMetrics.notchClearWidth)
             }
         }
-        .frame(height: 22)
+        .frame(height: RecordingIndicatorStyleMetrics.notchHeight)
         .background(MuesliTheme.backgroundDeep, in: UnevenRoundedRectangle(bottomLeadingRadius: MuesliTheme.cornerSmall,
                                                                           bottomTrailingRadius: MuesliTheme.cornerSmall))
     }
 
     private func bars(_ color: Color) -> some View {
-        HStack(spacing: 3) {
-            ForEach(0..<5) { index in
+        HStack(spacing: RecordingIndicatorStyleMetrics.barSpacing) {
+            ForEach(0..<RecordingIndicatorStyleMetrics.barHeights.count, id: \.self) { index in
                 Capsule().fill(color)
-                    .frame(width: 3, height: [6.0, 11, 15, 11, 6][index])
+                    .frame(width: RecordingIndicatorStyleMetrics.barWidth,
+                           height: RecordingIndicatorStyleMetrics.barHeights[index])
             }
         }
     }

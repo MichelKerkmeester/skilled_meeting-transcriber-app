@@ -526,11 +526,11 @@ final class MeetingNotificationController {
         if restoresFocusOnClose {
             restoresFocusOnClose = false
             switch MuesliCallNoticeLogic.focusReturnTarget(hasWindow: focusWindow != nil, hasResponder: previousResponder != nil) {
-            case "previousControl":
+            case .previousControl:
                 if let focusWindow, let previousResponder { focusWindow.makeFirstResponder(previousResponder) }
-            case "mainWindow":
+            case .mainWindow:
                 focusWindow?.makeFirstResponder(nil)
-            default:
+            case .none:
                 break
             }
             focusWindow = nil

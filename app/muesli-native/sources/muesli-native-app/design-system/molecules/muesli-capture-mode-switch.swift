@@ -9,6 +9,17 @@
 import MuesliCore
 import SwiftUI
 
+/// Component metrics of the capture mode switch. Lengths stay in points and scale through
+/// the live or fixed metrics at the call site.
+enum MeetingCaptureModeSwitchMetrics {
+    static let inset: CGFloat = 2
+    static let iconMiniSegment = CGSize(width: 20, height: 14)
+    static let iconCompactSegment = CGSize(width: 26, height: 20)
+    static let miniSymbolSize: CGFloat = 9
+    static let compactSymbolSize: CGFloat = 11
+    static let namedSpacing: CGFloat = 5
+}
+
 struct MeetingCaptureModeSwitch: View {
     /// How the two modes are drawn. `icon` keeps the compact glyph pair. `named` writes the
     /// mode labels beside the glyphs with fixed segment widths.
@@ -36,7 +47,7 @@ struct MeetingCaptureModeSwitch: View {
     @Environment(\.muesliZoomExempt) private var exempt
     private var m: MuesliMetrics { exempt ? .fixed : .live }
 
-    private var inset: CGFloat { m.rem(2) }
+    private var inset: CGFloat { m.rem(MeetingCaptureModeSwitchMetrics.inset) }
     private var radius: CGFloat { size == .mini ? m.rem(4) : m.cornerSmall }
     private var segmentSize: CGSize {
         switch style {
@@ -44,10 +55,14 @@ struct MeetingCaptureModeSwitch: View {
             return m.rem(CGSize(width: MeetingCaptureModeControl.namedSegmentWidth(for: mode),
                                 height: MeetingCaptureModeControl.namedSegmentHeight))
         case .icon:
-            return size == .mini ? m.rem(CGSize(width: 20, height: 14)) : m.rem(CGSize(width: 26, height: 20))
+            return m.rem(size == .mini ? MeetingCaptureModeSwitchMetrics.iconMiniSegment
+                                       : MeetingCaptureModeSwitchMetrics.iconCompactSegment)
         }
     }
-    private var symbolSize: CGFloat { size == .mini ? m.rem(9) : m.rem(11) }
+    private var symbolSize: CGFloat {
+        m.rem(size == .mini ? MeetingCaptureModeSwitchMetrics.miniSymbolSize
+                            : MeetingCaptureModeSwitchMetrics.compactSymbolSize)
+    }
 
     var body: some View {
         HStack(spacing: inset) {
@@ -84,7 +99,7 @@ struct MeetingCaptureModeSwitch: View {
         } label: {
             Group {
                 if style == .named {
-                    HStack(spacing: m.rem(5)) {
+                    HStack(spacing: m.rem(MeetingCaptureModeSwitchMetrics.namedSpacing)) {
                         MuesliStoredIcon(symbol: MeetingCaptureModeControl.symbol(for: option), size: m.glyphSmall)
                         Text(MeetingCaptureModeControl.segmentTitle(for: option))
                             .font(m.font(size: MeetingCaptureModeControl.namedLabelSize, weight: .medium))

@@ -351,10 +351,12 @@ enum MeetingNowLogic {
         case actions
     }
 
-    static func blockOrder(narrow: Bool) -> [OverlayBlock] {
-        _ = narrow
-        return [.status, .title, .platform, .attendees, .divider, .capture, .actions]
-    }
+    /// The single ordered block list of the card. The capture block always precedes the
+    /// actions at every width, so the named modes and their consequence still precede the
+    /// join decision.
+    static let blockOrder: [OverlayBlock] = [
+        .status, .title, .platform, .attendees, .divider, .capture, .actions,
+    ]
 
     /// Which row each action lands on when the available width cannot hold them all. Actions
     /// keep their order and wrap by measured width, so no action is squeezed or scrolled.
@@ -380,9 +382,8 @@ enum MeetingNowLogic {
     /// The vertical origin of the action group in the card. It depends only on the card
     /// geometry, never on whether the event has started, so the join target never moves across
     /// the start boundary.
-    static func actionSlotOriginY(started: Bool) -> CGFloat {
-        _ = started
-        return MeetingNowMetrics.inset
+    static var actionSlotOriginY: CGFloat {
+        MeetingNowMetrics.inset
             + MeetingNowMetrics.statusRowHeight + MeetingNowMetrics.gap12
             + MeetingNowMetrics.titleHeight + MeetingNowMetrics.gap8
             + MeetingNowMetrics.platformRowHeight + MeetingNowMetrics.gap12
@@ -429,6 +430,7 @@ enum MeetingNowMetrics {
     static let outerClearance: CGFloat = 24
     static let minimumWindowWidth: CGFloat = 520
     static let avatarSize: CGFloat = 22
+    static let avatarFontSize: CGFloat = 8
     static let avatarOverlap: CGFloat = 6
     static let captureHeight: CGFloat = 26
     static let dividerBlockSpacing: CGFloat = 20

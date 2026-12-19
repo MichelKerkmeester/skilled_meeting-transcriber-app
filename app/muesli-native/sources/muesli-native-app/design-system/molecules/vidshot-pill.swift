@@ -33,7 +33,8 @@ struct FeedbackCapturePillView: View {
         )
     }
 
-    /// Black under the notch. Floating, the raised surface of the other floating cards.
+    /// Black under the notch so the pill merges with the camera cutout, the named literal
+    /// exception in DESIGN.md. Floating, the raised surface of the other floating cards.
     static func surface(notch: Bool) -> Color {
         notch ? .black : MuesliTheme.backgroundRaised
     }

@@ -29,7 +29,15 @@ struct RecordingIndicatorStyleTests {
         window.contentView = hosting
         defer { window.close() }
         hosting.layoutSubtreeIfNeeded()
-        let bitmap = try #require(hosting.bitmapImageRepForCachingDisplay(in: hosting.bounds))
+        // A 3x bitmap keeps the small Inter glyphs above the OCR confusion threshold.
+        let scale: CGFloat = 3
+        let bitmap = try #require(NSBitmapImageRep(
+            bitmapDataPlanes: nil,
+            pixelsWide: Int((frame.width * scale).rounded(.up)),
+            pixelsHigh: Int((frame.height * scale).rounded(.up)),
+            bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
+            colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0))
+        bitmap.size = NSSize(width: frame.width, height: frame.height)
         hosting.cacheDisplay(in: hosting.bounds, to: bitmap)
         #expect(bitmap.pixelsHigh >= Int(frame.height))
         // Read the rendered pixels so blank or clipped instruction/response/control text fails.
@@ -39,18 +47,35 @@ struct RecordingIndicatorStyleTests {
         request.usesLanguageCorrection = false
         let cgImage = try #require(bitmap.cgImage)
         try VNImageRequestHandler(cgImage: cgImage).perform([request])
-        let recognized = (request.results ?? []).compactMap { $0.topCandidates(1).first?.string }.joined(separator: " ")
-        func words(_ text: String) -> String {
-            text.lowercased().split { !$0.isLetter && !$0.isNumber }.joined(separator: " ")
-        }
+        let recognized = (request.results ?? []).compactMap { $0.topCandidates(1).first?.string }
         let expected = ["Can you open Twitter on Google Chrome?", "Cancel"] + results.map(\.message)
-        // Vision on this small Inter text reads a y as v and a g as a. Folding those two
-        // glyph confusions keeps the render a real clipping and blank-content check.
-        func folded(_ text: String) -> String {
-            words(text).replacingOccurrences(of: "y", with: "v").replacingOccurrences(of: "g", with: "a")
+        let recognizedText = recognized.joined(separator: " ")
+            .lowercased().split { !$0.isLetter && !$0.isNumber }.joined(separator: " ")
+        // Vision reads a y as v and a g as a on this small Inter face. Allow only those two
+        // confusions, at most two per expected phrase, so every other glyph stays verified.
+        func containsBounded(_ haystack: String, _ needle: String, allowance: Int = 2) -> Bool {
+            let hay = Array(haystack)
+            let target = Array(needle)
+            guard !target.isEmpty, target.count <= hay.count else { return false }
+            for start in 0...(hay.count - target.count) {
+                var confusions = 0
+                var matched = true
+                for offset in 0..<target.count where hay[start + offset] != target[offset] {
+                    let pair = String([target[offset], hay[start + offset]])
+                    if pair == "yv" || pair == "ga" {
+                        confusions += 1
+                    } else {
+                        matched = false
+                        break
+                    }
+                }
+                if matched && confusions <= allowance { return true }
+            }
+            return false
         }
         for text in expected {
-            #expect(folded(recognized).contains(folded(text)), "Missing or clipped content: \(text); rendered: \(recognized)")
+            let needle = text.lowercased().split { !$0.isLetter && !$0.isNumber }.joined(separator: " ")
+            #expect(containsBounded(recognizedText, needle), "Missing or clipped content: \(text); rendered: \(recognized)")
         }
         let png = try #require(bitmap.representation(using: .png, properties: [:]))
         try png.write(to: FileManager.default.temporaryDirectory.appendingPathComponent("muesli-compact-tool-responses-\(count).png"))

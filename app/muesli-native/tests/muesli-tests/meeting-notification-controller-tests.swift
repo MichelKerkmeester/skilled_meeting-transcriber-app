@@ -6,7 +6,9 @@ import AppKit
 import Foundation
 import HeadlessPresentationTestSupport
 import MuesliCore
+import SwiftUI
 import Testing
+import Vision
 @testable import MuesliNativeApp
 
 @Suite("MeetingNotificationController")
@@ -834,7 +836,7 @@ struct MeetingNotificationControllerTests {
 
     @Test("the countdown notice runs its bar on the stop clock and hides the close button")
     @MainActor
-    func countdownNoticeMatchesStopClock() {
+    func countdownNoticeMatchesStopClock() throws {
         let controller = MeetingNotificationController()
         defer { controller.close() }
         let shown = controller.showEndCountdown(totalSeconds: 20, onKeepRecording: {}, onStopNow: {})
@@ -861,7 +863,23 @@ struct MeetingNotificationControllerTests {
             primaryActionLabel: model.primaryActionLabel ?? "", secondaryActionLabel: model.secondaryActionLabel,
             showsCloseButton: false, notice: model
         ))
-        #expect(preview.frame.width > 0 && preview.frame.height > 0)
+        let hosting = try #require(preview as? NSHostingView<MuesliCallNotice>)
+        #expect(hosting.fittingSize.width > 0 && hosting.fittingSize.height > 0)
+        let renderer = ImageRenderer(content: hosting.rootView)
+        renderer.scale = 2
+        let image = try #require(renderer.nsImage)
+        let tiff = try #require(image.tiffRepresentation)
+        let bitmap = try #require(NSBitmapImageRep(data: tiff))
+        let cgImage = try #require(bitmap.cgImage)
+        let request = VNRecognizeTextRequest()
+        request.recognitionLevel = .accurate
+        request.recognitionLanguages = ["en-US"]
+        request.usesLanguageCorrection = false
+        try VNImageRequestHandler(cgImage: cgImage).perform([request])
+        let recognized = (request.results ?? []).compactMap { $0.topCandidates(1).first?.string }
+        let stopIndex = try #require(recognized.firstIndex(of: "Stop now"), "rendered: \(recognized)")
+        let keepIndex = try #require(recognized.firstIndex(of: "Keep recording"), "rendered: \(recognized)")
+        #expect(stopIndex < keepIndex)
         #expect(model.secondaryActionLabel == "Stop now")
         #expect(model.primaryActionLabel == "Keep recording")
     }
@@ -940,10 +958,6 @@ struct MeetingNotificationControllerTests {
         #expect(!notice.wasShownBeforeStop)
         #expect(notice.delayAfterStop == 0.25)
         #expect(notice.shownAt >= notice.stopAt)
-    }
-
-    private static func buttons(in view: NSView) -> [NSButton] {
-        (view as? NSButton).map { [$0] } ?? view.subviews.flatMap { buttons(in: $0) }
     }
 
     private func unifiedCalendarEvent(

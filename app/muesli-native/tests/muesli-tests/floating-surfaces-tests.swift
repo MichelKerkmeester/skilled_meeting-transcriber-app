@@ -134,12 +134,12 @@ struct FloatingSurfacesTests {
         #expect(model.remainingLabel == "14 s left")
         #expect(model.showsClose)
         #expect(!MuesliCallNoticeLogic.showsTimedStrip(.undo))
-        #expect(MuesliCallNoticeLogic.focusReturnTarget(hasWindow: true, hasResponder: true) == "previousControl")
-        #expect(MuesliCallNoticeLogic.focusReturnTarget(hasWindow: true, hasResponder: false) == "mainWindow")
-        #expect(MuesliCallNoticeLogic.focusReturnTarget(hasWindow: false, hasResponder: true) == "none")
+        #expect(MuesliCallNoticeLogic.focusReturnTarget(hasWindow: true, hasResponder: true) == .previousControl)
+        #expect(MuesliCallNoticeLogic.focusReturnTarget(hasWindow: true, hasResponder: false) == .mainWindow)
+        #expect(MuesliCallNoticeLogic.focusReturnTarget(hasWindow: false, hasResponder: true) == .none)
         let controllerSource = try? source("meeting-notification-controller.swift")
         #expect(controllerSource?.contains("MuesliCallNotice") == true)
-        #expect(controllerSource?.contains("focusReturnTarget") == true)
+        #expect(controllerSource?.contains("case .previousControl") == true)
     }
 
     // MARK: - Meeting now overlay
@@ -159,7 +159,7 @@ struct FloatingSurfacesTests {
         #expect(MeetingNowLogic.announcement(previous: nil, current: "Starts in 42 sec") == "Starts in 42 sec")
         #expect(MeetingNowLogic.announcement(previous: "Starts in 42 sec", current: "Starts in 42 sec") == nil)
         #expect(MeetingNowLogic.announcement(previous: "Starts in 42 sec", current: "Starts in 41 sec") == "Starts in 41 sec")
-        #expect(MeetingNowLogic.actionSlotOriginY(started: false) == MeetingNowLogic.actionSlotOriginY(started: true))
+        #expect(MeetingNowLogic.actionSlotOriginY == 261)
         #expect(MeetingNowMetrics.cardWidth == 472)
         #expect(MeetingNowMetrics.inset == 28)
         #expect(MeetingNowMetrics.cornerRadius == 20)
@@ -188,11 +188,10 @@ struct FloatingSurfacesTests {
         #expect(MeetingCaptureModeControl.sourceExplanation(for: nil, hasMeetingLink: false) == "Microphone only.")
     }
 
-    @Test("the capture block precedes the actions at every width and actions wrap by measured width")
+    @Test("the capture block precedes the actions and actions wrap by measured width")
     func meetingNowNarrowOrder() {
-        let order = MeetingNowLogic.blockOrder(narrow: false)
-        let narrowOrder = MeetingNowLogic.blockOrder(narrow: true)
-        #expect(order == narrowOrder)
+        let order = MeetingNowLogic.blockOrder
+        #expect(order == [.status, .title, .platform, .attendees, .divider, .capture, .actions])
         let captureIndex = order.firstIndex(of: .capture) ?? 99
         let actionsIndex = order.firstIndex(of: .actions) ?? -1
         #expect(captureIndex < actionsIndex)
@@ -215,19 +214,27 @@ struct FloatingSurfacesTests {
         #expect(NotchInstructionLogic.reviewSurfaceHeight == 184)
         #expect(NotchInstructionLogic.reviewPanelWidth == 388)
         #expect(NotchInstructionLogic.reviewPanelHeight == 152)
-        #expect(NotchInstructionLogic.focusTarget(isWorking: true) == .cancel)
-        #expect(NotchInstructionLogic.focusTarget(isWorking: false) == .reviewInApp)
+        #expect(NotchInstructionLogic.focusTarget(requiresReview: false) == .cancel)
+        #expect(NotchInstructionLogic.focusTarget(requiresReview: true) == .reviewInApp)
         let view = try source("design-system/organisms/notch-instruction.swift")
         #expect(view.contains("Review needed") || view.contains("NotchInstructionLogic.reviewLead"))
         #expect(!view.contains("Your attention is needed."))
         #expect(view.contains("reviewLead"))
         #expect(view.contains("Review in app") || view.contains("reviewAction"))
+        #expect(view.contains("showsOutcomeRow"))
+        #expect(view.contains("outcomeRow"))
+        #expect(!view.contains("Color(white:"))
+        #expect(!view.contains(".white"))
+        #expect(!view.contains(".black"))
+        #expect(view.contains("NotchInstructionMetrics"))
+        #expect(NotchInstructionMetrics.panelRadius == 18)
+        #expect(NotchInstructionMetrics.instructionSize == 13)
         let controller = try source("notch-indicator-controller.swift")
         #expect(!controller.contains("Your attention is needed."))
     }
 
     @Test("Dismiss and Review in app share a baseline, move focus and a held Space cannot dismiss")
-    func reviewStateGroupsActionsAndGuardsFocus() {
+    func reviewStateGroupsActionsAndGuardsFocus() throws {
         #expect(NotchInstructionLogic.isReviewHandoff(previousRequiresReview: false, nextRequiresReview: true))
         #expect(!NotchInstructionLogic.isReviewHandoff(previousRequiresReview: true, nextRequiresReview: true))
         #expect(!NotchInstructionLogic.isReviewHandoff(previousRequiresReview: false, nextRequiresReview: false))
@@ -236,8 +243,12 @@ struct FloatingSurfacesTests {
         #expect(NotchInstructionLogic.workingSummary(status: "Working", toolResults: []) == "Working")
         #expect(NotchInstructionLogic.workingSummary(status: "Working", toolResults: ["Opened app", "Clicked target"]) == "Clicked target")
         #expect(NotchInstructionLogic.workingSummary(status: "Working", toolResults: ["Opened app", "  "]) == "Opened app")
-        #expect(NotchInstructionLogic.collapseRetainsInstruction("Rewrite this paragraph", expanded: false)
-                == "Rewrite this paragraph")
+        let view = try source("design-system/organisms/notch-instruction.swift")
+        #expect(view.contains("dismissActivationAllowed(heldSpaceFromCancel: spaceHeldFromCancel)"))
+        #expect(view.contains("spaceHeldFromCancel = event.type == .keyDown"))
+        #expect(view.contains(".keyUp"))
+        #expect(!view.contains("0.35"))
+        #expect(view.contains("Text(instruction)"))
     }
 
     @Test("the preview state trigger reads Preview state in the action panel and the stage shrinks first")
@@ -252,7 +263,10 @@ struct FloatingSurfacesTests {
         #expect(NotchInstructionLogic.previewStageHeight(availableHeight: 300) == 140)
         let preview = try source("notch-instruction-preview.swift")
         #expect(preview.contains("Preview state") || preview.contains("previewTriggerLabel"))
-        #expect(preview.contains("MuesliActionPanel"))
+        #expect(preview.contains("MuesliMenuTrigger("))
+        #expect(preview.contains("MuesliActionSection"))
+        #expect(preview.contains("kind: .radio"))
+        #expect(preview.contains("mark: state == phase ? .on : .none"))
         #expect(preview.contains("Done"))
         #expect(preview.contains("sampleCaption"))
         #expect(!preview.contains("MuesliPopUpButton"))
@@ -276,8 +290,8 @@ struct FloatingSurfacesTests {
         #expect(RecordingIndicatorStyleLogic.atRestPreview(for: .notch) == .notchAtRest)
         #expect(RecordingIndicatorStyleLogic.recordingPreview(for: .notch) == .notchRecording)
         #expect(RecordingIndicatorStyleLogic.recordingPreview(for: .classic) == RecordingIndicatorStyleLogic.recordingPreview(for: .minimal))
-        for style in RecordingIndicatorStyle.allCases {
-            #expect(RecordingIndicatorStyleLogic.keepsBothPreviews(for: style))
+        for row in RecordingIndicatorStyleLogic.rows {
+            #expect(row.atRest != row.recording)
         }
         #expect(RecordingIndicatorStyleLogic.rowHeight == 166)
         #expect(RecordingIndicatorStyleLogic.rowRadius == 12)
@@ -290,6 +304,7 @@ struct FloatingSurfacesTests {
         #expect(picker.contains("At rest"))
         #expect(picker.contains("Recording"))
         #expect(picker.contains("Button {"))
+        #expect(picker.components(separatedBy: "RecordingIndicatorPreview(").count - 1 >= 2)
         let container = try source("design-system/organisms/muesli-recording-indicator-picker.swift")
         #expect(container.contains("Style"))
         #expect(!container.contains("LazyVGrid"))
@@ -380,23 +395,23 @@ struct FloatingSurfacesTests {
     func vidshotDiscardLabelAndPreserveMedia() throws {
         #expect(FeedbackCapturePillLogic.discardLabel == "Discard")
         #expect(FeedbackCapturePillLogic.discardHelp == "Discard Vidshot and delete this recording")
-        #expect(FeedbackCapturePillLogic.dismissingPreservesMedia(.recording(seconds: 10, deadMicrophone: false)))
-        #expect(FeedbackCapturePillLogic.dismissingPreservesMedia(.ready))
         let recording = FeedbackCapturePillLogic.presentation(for: .recording(seconds: 10, deadMicrophone: false), copyAvailable: false)
         #expect(recording.actions.map(\.role) == [.discard, .finish])
         #expect(recording.actions.first?.label == "Discard")
         let view = try source("feedback-capture-pill-view.swift")
-        #expect(view.contains("Discard"))
-        #expect(view.contains("discardHelp"))
+        #expect(view.contains("FeedbackCapturePillLogic.discardLabel"))
+        #expect(view.contains("FeedbackCapturePillLogic.discardHelp"))
+        #expect(view.contains("case .discard: discard()"))
         #expect(!view.contains("Cancel Vidshot"))
         let controller = try source("floating-indicator-controller.swift")
         let dismissBody = controller.components(separatedBy: "func dismissFeedbackCapturePreservingActivity()").last?
             .prefix(280) ?? ""
-        #expect(!dismissBody.contains("discard()"))
+        #expect(!dismissBody.lowercased().contains("discard"))
+        #expect(dismissBody.contains("orderOut"))
         #expect(controller.contains("dismissFeedbackCapturePreservingActivity"))
-        let dismissCall = controller.components(separatedBy: "guard let state else {").last?.prefix(260) ?? ""
-        #expect(dismissCall.contains("orderOut"))
-        #expect(!dismissCall.contains("discard"))
+        let hiddenCall = controller.components(separatedBy: "guard let state else {").last?.prefix(260) ?? ""
+        #expect(hiddenCall.contains("orderOut"))
+        #expect(!hiddenCall.lowercased().contains("discard"))
     }
 
     @Test("a confirmed disconnected microphone shows a text cue while a quiet microphone keeps the waveform")

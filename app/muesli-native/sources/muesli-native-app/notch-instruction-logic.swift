@@ -25,16 +25,16 @@ enum NotchInstructionLogic {
     static let collapseLabel = "Collapse instruction"
     static let expandLabel = "Expand instruction"
     static let stateChoices = ["Listening", "Working", "Needs approval", "Complete"]
+    static let spaceKeyCode: UInt16 = 49
 
     /// Where keyboard focus lands when the instruction state changes.
     enum FocusTarget: Equatable, Sendable {
         case cancel
         case reviewInApp
-        case collapseTrigger
     }
 
-    static func focusTarget(isWorking: Bool) -> FocusTarget {
-        isWorking ? .cancel : .reviewInApp
+    static func focusTarget(requiresReview: Bool) -> FocusTarget {
+        requiresReview ? .reviewInApp : .cancel
     }
 
     /// True when Working changes to the review state. That transition moves focus to Review in
@@ -58,12 +58,6 @@ enum NotchInstructionLogic {
         return latest
     }
 
-    /// Collapsing keeps the instruction so it is still there when the panel opens again.
-    static func collapseRetainsInstruction(_ instruction: String, expanded: Bool) -> String {
-        _ = expanded
-        return instruction
-    }
-
     /// The stage shrinks on a short display before the caption or Done is lost: the caption and
     /// Done reserve their height first and the stage takes what is left, down to its minimum.
     static func previewStageHeight(availableHeight: CGFloat, ideal: CGFloat = 340, reserved: CGFloat = 176, minimum: CGFloat = 140) -> CGFloat {
@@ -74,4 +68,21 @@ enum NotchInstructionLogic {
     static func checkedStateIndex(_ state: String) -> Int? {
         stateChoices.firstIndex(of: state)
     }
+}
+
+/// The component metrics of the actual-size notch live instruction panel.
+enum NotchInstructionMetrics {
+    static let horizontalPadding: CGFloat = 18
+    static let verticalPadding: CGFloat = 10
+    static let panelRadius: CGFloat = 18
+    static let accentBorderWidth: CGFloat = 0.75
+    static let accentBorderOpacity: Double = 0.5
+    static let appIconSize: CGFloat = 18
+    static let instructionSize: CGFloat = 13
+    static let toolResultSize: CGFloat = 10
+    static let toolResultMinHeight: CGFloat = 28
+    static let reviewLeadSize: CGFloat = 13
+    static let primaryActionSize: CGFloat = 13
+    static let quietButtonMinHeight: CGFloat = 24
+    static let primaryPressedOpacity: Double = 0.85
 }

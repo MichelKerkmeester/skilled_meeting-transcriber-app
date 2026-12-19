@@ -107,9 +107,15 @@ enum MuesliCallNoticeLogic {
 
     /// Where keyboard focus goes when a notice retires: back to the control that had it, else the
     /// main window, so focus never lands on a recording action.
-    static func focusReturnTarget(hasWindow: Bool, hasResponder: Bool) -> String {
-        guard hasWindow else { return "none" }
-        return hasResponder ? "previousControl" : "mainWindow"
+    enum FocusReturnTarget: Equatable, Sendable {
+        case previousControl
+        case mainWindow
+        case none
+    }
+
+    static func focusReturnTarget(hasWindow: Bool, hasResponder: Bool) -> FocusReturnTarget {
+        guard hasWindow else { return .none }
+        return hasResponder ? .previousControl : .mainWindow
     }
 
     static func countdownModel(remainingSeconds: Int, totalSeconds: Int, showsClose: Bool = false) -> MuesliCallNoticeModel {
