@@ -9,7 +9,11 @@ import SwiftUI
 /// the four notice views leaves every screen looking the same.
 struct MuesliNotice: View {
     enum Style: Equatable {
-        case info, success, failure, warning, progress
+        case info
+        case success
+        case failure
+        case warning
+        case progress
     }
 
     enum Presentation: Equatable {

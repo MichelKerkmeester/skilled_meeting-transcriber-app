@@ -278,6 +278,7 @@ struct SettingsWindowContent: View {
     var onClose: () -> Void = {}
     var onTitleChange: (String) -> Void = { _ in }
     @Environment(\.muesliPresetSearch) private var presetSearch
+    @Environment(\.shortcutsRenderPreview) private var presetShortcuts
     @State private var query = ""
     @State private var shortcutsPreset: ShortcutsRenderPreview?
     @State private var shortcutsGeneration = 0
@@ -316,6 +317,10 @@ struct SettingsWindowContent: View {
         .overlay { MuesliItemContextMenuPresenter() }
         .onAppear {
             if let presetSearch { query = presetSearch }
+            if let presetShortcuts {
+                shortcutsPreset = presetShortcuts
+                shortcutsGeneration &+= 1
+            }
             onTitleChange(SettingsWindowTitle.title(tab: appState.selectedSettingsTab, query: query))
         }
         .onChange(of: appState.selectedSettingsTab) { _, tab in

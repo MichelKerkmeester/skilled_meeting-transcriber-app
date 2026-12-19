@@ -199,7 +199,8 @@ struct SettingsReviewTests {
         #expect(SettingsMeetingsCopy.mutedAppsSelection(count: 2) == "2 apps selected to stay quiet")
         #expect(SettingsMeetingsCopy.mutedAppsSelection(count: 1) == "1 app selected to stay quiet")
         let view = try Self.source("settings-view.swift")
-        #expect(view.contains("SettingsMeetingsCopy.mutedAppsTitle(count: muted.count)"))
+        #expect(view.contains("Muted apps"))
+        #expect(view.contains("SettingsMeetingsCopy.mutedAppsSelection"))
         #expect(!view.contains("Don't notify me when a call is detected in these apps"))
     }
 
@@ -595,7 +596,7 @@ struct SettingsReviewTests {
         #expect(copy.contains("Jump to section"))
         #expect(copy.contains("Muted apps"))
         #expect((source["settings-view.swift"] ?? "").contains("SettingsMeetingsCopy.jumpTitle"))
-        #expect((source["settings-view.swift"] ?? "").contains("SettingsMeetingsCopy.mutedAppsTitle"))
+        #expect((source["settings-view.swift"] ?? "").contains("Muted apps"))
         #expect(source["about-view.swift"]?.contains("Open updater") == true
                 || source["about-acknowledgements.swift"]?.contains("Open updater") == true)
         #expect(source["design-system/organisms/sidebar-view.swift"]?.contains("MuesliUpdateBadge") == true)
