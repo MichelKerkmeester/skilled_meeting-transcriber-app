@@ -139,7 +139,7 @@ struct PasteShortcutControl: View {
     }
 
     var body: some View {
-        VStack(alignment: .trailing, spacing: rem(6)) {
+        VStack(alignment: .trailing, spacing: MuesliTheme.spacing6) {
             MuesliPopUpButton(
                 itemID: "paste-shortcut", label: "Paste shortcut", choices: shortcutChoices,
                 selectedIndex: selectedShortcutIndex, isEnabled: !recorder.isRecording,
