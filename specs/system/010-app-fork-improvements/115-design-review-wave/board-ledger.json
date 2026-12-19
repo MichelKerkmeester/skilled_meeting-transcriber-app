@@ -15,7 +15,7 @@
       "test": "MeetingDiscardSheetTests, MeetingDiscardOrderTests, meetings-list-layout-tests (StopRecordingWarning)",
       "render_path": "app/assets/screenshots/components/dark/meeting-discard-sheet.png",
       "render_hash": "3af45bdfd8d216aa1c7eda0c1cbc336394a8b1effa96e067d083106d0d21c486",
-      "code_sha": "8b2355280938b12866e7895fb9b0b1e15bbcfb0c",
+      "code_sha": "49b08debaec3bc41c7ea9d8f01279eed423df5f6",
       "side_by_side": "Pass: re-rendered component gallery and shared component copy checked against the approved board surface in scratch/side-by-side.md",
       "fixes": [
         "REQ-B01",
@@ -42,7 +42,7 @@
       "test": "MeetingCaptureModeControlTests",
       "render_path": "app/assets/screenshots/components/dark/capture-mode-control.png",
       "render_hash": "63c71bf10c25e57a5096aea42f8d7d27bbe20c20bdd27b87c5616bd330a5e84d",
-      "code_sha": "8b2355280938b12866e7895fb9b0b1e15bbcfb0c",
+      "code_sha": "49b08debaec3bc41c7ea9d8f01279eed423df5f6",
       "side_by_side": "Pass: re-rendered component gallery and shared component copy checked against the approved board surface in scratch/side-by-side.md",
       "fixes": [
         "REQ-B02",
@@ -65,7 +65,7 @@
       "test": "DesignSystemAtomTests, DesignSystemComponentsTests, DesignSystemMoleculeTests",
       "render_path": "app/assets/screenshots/components/dark/buttons.png",
       "render_hash": "f0ca511e9d0fff57e1c478d62f3c23c294c746a9fa2427a6ca4a8bbb3963d441",
-      "code_sha": "8b2355280938b12866e7895fb9b0b1e15bbcfb0c",
+      "code_sha": "49b08debaec3bc41c7ea9d8f01279eed423df5f6",
       "side_by_side": "Pass: re-rendered component gallery and shared component copy checked against the approved board surface in scratch/side-by-side.md",
       "fixes": [
         "REQ-B03",
@@ -111,7 +111,7 @@
       "test": "DesignSystemAtomTests, DesignSystemMoleculeTests, DesignSystemOrganismTests",
       "render_path": "app/assets/screenshots/components/dark/field.png",
       "render_hash": "cfc2ea2ebb6e80b39e7f23044317161c5667b312b60ee17016e233bf2015fbd8",
-      "code_sha": "8b2355280938b12866e7895fb9b0b1e15bbcfb0c",
+      "code_sha": "49b08debaec3bc41c7ea9d8f01279eed423df5f6",
       "side_by_side": "Pass: re-rendered component gallery and shared component copy checked against the approved board surface in scratch/side-by-side.md",
       "fixes": [
         "REQ-B04",
