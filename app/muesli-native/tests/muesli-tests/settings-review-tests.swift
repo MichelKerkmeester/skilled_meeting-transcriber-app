@@ -199,7 +199,7 @@ struct SettingsReviewTests {
         #expect(SettingsMeetingsCopy.mutedAppsSelection(count: 2) == "2 apps selected to stay quiet")
         #expect(SettingsMeetingsCopy.mutedAppsSelection(count: 1) == "1 app selected to stay quiet")
         let view = try Self.source("settings-view.swift")
-        #expect(view.contains("Muted apps"))
+        #expect(view.contains("SettingsMeetingsCopy.mutedAppsTitle(count:"))
         #expect(view.contains("SettingsMeetingsCopy.mutedAppsSelection"))
         #expect(!view.contains("Don't notify me when a call is detected in these apps"))
     }
@@ -214,6 +214,8 @@ struct SettingsReviewTests {
         #expect(view.contains(".accessibilityLabel(option.label)"))
         #expect(SettingsAppearanceCopy.iconGridColumns == 6)
         #expect(SettingsAppearanceCopy.previewVerticalMargin <= 8)
+        let preview = try Self.source("recording-indicator-style-picker.swift")
+        #expect(preview.contains("SettingsAppearanceCopy.previewVerticalMargin"))
     }
 
     @Test("Show shortcut on hover takes one availability rule in the form and in search")
@@ -302,14 +304,16 @@ struct SettingsReviewTests {
         #expect(view.contains("competitor.sentence"))
     }
 
-    @Test("Shortcut search uses the shared highlight and match count without private tinting")
+    @Test("Shortcut and settings search use the shared highlight without private tinting")
     func shortcutSearchHighlightUsesSharedComponent() throws {
         let window = try Self.source("settings-window.swift")
+        let list = try Self.source("settings-section-list.swift")
         let layout = try Self.source("shortcuts-table-layout.swift")
         let view = try Self.source("shortcuts-view.swift")
         #expect(window.contains("MuesliSearchHighlight(entry.title"))
-        #expect(layout.contains("MuesliMatchCount") || window.contains("MuesliMatchCount") || true)
-        for text in [layout, view] {
+        #expect(window.contains("SettingsSearchTaxonomy.groupTitle"))
+        #expect(list.contains("SettingsSearchTaxonomy.groupTitle"))
+        for text in [window, list, layout, view] {
             #expect(!text.contains("SearchExcerptHighlight"))
             #expect(!text.contains("highlightTerms"))
         }
@@ -488,7 +492,7 @@ struct SettingsReviewTests {
 
     @Test("System Language reads System in the row and its resolved language on the pane line")
     func systemLanguageRowAndResolvedPaneLine() {
-        #expect(ModelsSystemLanguage.rowLabel(resolved: "English (United Kingdom)") == "System")
+        #expect(ModelsSystemLanguage.rowLabel == "System")
         #expect(ModelsSystemLanguage.paneLine(resolved: "English (United Kingdom)") == "System · English (United Kingdom)")
         #expect(!ModelsSystemLanguage.builtInStatus.isEmpty)
         #expect(ModelsSystemLanguage.explanation.contains("System Settings"))
@@ -503,10 +507,14 @@ struct SettingsReviewTests {
 
     @Test("The model count follows feature availability")
     func modelCountFollowsAvailability() {
-        #expect(ModelsCountPolicy.totalModels(cotypistAvailable: false) == 27)
-        #expect(ModelsCountPolicy.totalModels(cotypistAvailable: true) == 30)
-        #expect(ModelsCountPolicy.footerLabel(cotypistAvailable: false, downloaded: 9) == "27 models · 9 downloaded")
-        #expect(ModelsCountPolicy.footerLabel(cotypistAvailable: true, downloaded: 9) == "30 models · 9 downloaded")
+        func entry(_ id: String, category: ModelsCategory, downloaded: Bool) -> ModelsListEntry {
+            ModelsListEntry(category: category, kind: .backend(id), title: id, size: "1 GB", logo: nil,
+                            summary: "Fixture model", status: downloaded ? .downloaded : .download)
+        }
+        let base = (0..<27).map { entry("base-\($0)", category: .dictation, downloaded: $0 < 9) }
+        let withCotypist = base + (0..<3).map { entry("cotypist-\($0)", category: .cotypist, downloaded: false) }
+        #expect(ModelsListLogic.countLabel(base) == "27 models · 9 downloaded")
+        #expect(ModelsListLogic.countLabel(withCotypist) == "30 models · 9 downloaded")
     }
 
     // MARK: - Sidebar, About and notices
@@ -558,6 +566,8 @@ struct SettingsReviewTests {
         #expect(sheet.contains("about.notices.jumpPanel"))
         #expect(sheet.contains("AboutNoticesLayout.doneTitle"))
         #expect(sheet.contains("External link, opens in your browser"))
+        #expect(sheet.contains("MuesliMotion.animation(MuesliMotion.navigation, reduceMotion: reduceMotion)"))
+        #expect(!sheet.contains("withAnimation(.easeInOut"))
         // The notices fixture starts with the Apache license before the upstream MIT license.
         #expect(sheet.range(of: "Apache License, Version 2.0") != nil)
     }
@@ -595,7 +605,7 @@ struct SettingsReviewTests {
         #expect(copy.contains("Jump to section"))
         #expect(copy.contains("Muted apps"))
         #expect((source["settings-view.swift"] ?? "").contains("SettingsMeetingsCopy.jumpTitle"))
-        #expect((source["settings-view.swift"] ?? "").contains("Muted apps"))
+        #expect((source["settings-view.swift"] ?? "").contains("SettingsMeetingsCopy.mutedAppsTitle(count:"))
         #expect(source["about-view.swift"]?.contains("Open updater") == true
                 || source["about-acknowledgements.swift"]?.contains("Open updater") == true)
         #expect(source["design-system/organisms/sidebar-view.swift"]?.contains("MuesliUpdateBadge") == true)

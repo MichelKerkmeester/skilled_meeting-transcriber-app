@@ -20,7 +20,6 @@ struct AboutView: View {
     @State private var showsAcknowledgements = false
     private let githubURL = "https://github.com/MichelKerkmeester/skilled_meeting-transcriber-app"
     private let coffeeURL = "https://www.buymeacoffee.com/michelkerkmeester"
-    private var actionButtonWidth: CGFloat { rem(136) }
     private var appName: String { AppIdentity.displayName }
 
     private var installedVersion: String {
@@ -42,8 +41,7 @@ struct AboutView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: MuesliTheme.spacing20) {
-                // The pane header names the app and shows the picked tagline under it, the same
-                // title and subtitle PageHeader("About \(appName)", subtitle: Self.tagline) drew.
+                // The pane header names the app and shows the tagline under it.
                 MuesliPaneHeader(title: "About \(appName)", subtitle: Self.tagline)
 
                 versionCard

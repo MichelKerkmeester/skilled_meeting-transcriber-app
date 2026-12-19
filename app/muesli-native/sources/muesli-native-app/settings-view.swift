@@ -3441,7 +3441,7 @@ struct SettingsView: View {
             }
             .padding(.top, MuesliTheme.spacing8)
         } label: {
-            Text(muted.isEmpty ? "Muted apps" : "Muted apps (\(muted.count))")
+            Text(SettingsMeetingsCopy.mutedAppsTitle(count: muted.count))
                 .font(MuesliTheme.body())
                 .foregroundStyle(MuesliTheme.textPrimary)
         }

@@ -28,7 +28,7 @@ struct AboutTaglineTests {
                 .appendingPathComponent("about-view.swift"),
             encoding: .utf8
         )
-        #expect(about.contains("PageHeader(\"About \\(appName)\", subtitle: Self.tagline)"))
+        #expect(about.contains("MuesliPaneHeader(title: \"About \\(appName)\", subtitle: Self.tagline)"))
     }
 
     @Test("onboarding welcome shows the same tagline constant as About")

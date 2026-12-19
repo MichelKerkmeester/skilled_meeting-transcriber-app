@@ -773,7 +773,6 @@ enum AboutAcknowledgements {
     }
 }
 
-// MARK: - 4. ACKNOWLEDGEMENTS VIEW
 // MARK: - 4. VERSION BLOCK AND NOTICES LAYOUT
 /// One version card on the About page: the available or ready update, the version installed on
 /// this Mac and the one action that invokes the existing updater directly.
@@ -827,7 +826,8 @@ enum AboutNoticesLayout {
         AboutNoticesSection(id: AboutAcknowledgements.modelTermsSectionID, title: AboutAcknowledgements.modelTermsSectionTitle),
     ]
 
-    /// The section the sheet header names, from the last scrolled-to anchor.
+    /// The section the sheet header names: the section the sheet opened at or the one chosen in
+    /// the jump menu. Manual scrolling leaves it unchanged.
     static func currentSection(anchor: String?) -> AboutNoticesSection {
         guard let anchor else { return sections[0] }
         if anchor == AboutAcknowledgements.modelTermsSectionID { return sections[3] }
@@ -845,6 +845,7 @@ enum AboutNoticesLayout {
 
 struct AboutNoticesView: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let focus: AboutNoticesFocus
     @State private var expandedNotices: Set<String>
     @State private var noticeTexts: [String: String] = [:]
@@ -908,10 +909,6 @@ struct AboutNoticesView: View {
                         proxy.scrollTo(anchor, anchor: .top)
                     }
                 }
-                .onChange(of: currentSectionID) { _, id in
-                    guard let id else { return }
-                    currentSectionID = id
-                }
             }
         }
         .padding(MuesliTheme.spacing24)
@@ -956,7 +953,7 @@ struct AboutNoticesView: View {
             showsJumpMenu = false
             guard let section = AboutNoticesLayout.sections.first(where: { $0.id == action.id }) else { return }
             currentSectionID = section.id
-            withAnimation(.easeInOut(duration: 0.15)) {
+            withAnimation(MuesliMotion.animation(MuesliMotion.navigation, reduceMotion: reduceMotion)) {
                 proxy.scrollTo(section.id, anchor: .top)
             }
         })

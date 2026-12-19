@@ -1060,19 +1060,25 @@ enum ModelsSystemLanguage {
     static let builtInStatus = "Built in to macOS"
     static let explanation = "Uses the language saved in System Settings. Speech stays on this Mac."
 
-    static func rowLabel(resolved: String) -> String {
-        rowTitle
-    }
+    static var rowLabel: String { rowTitle }
 
     static func paneLine(resolved: String) -> String {
         "\(rowTitle) · \(resolved)"
     }
 }
 
-/// The Recommended badge repeats in the row when width permits and model counts follow feature
-/// availability so the Quill board reads 27 and the full list reads 30.
+/// The Recommended badge repeats in the row when width permits.
 enum ModelsRecommendedLogic {
     static let title = "Recommended"
+
+    /// The rough unzoomed points a row needs before the Recommended badge fits beside its name.
+    /// The estimate is a name average width plus the status column, glyph, size and badge, which
+    /// is intentionally a simplification with a ceiling: it decides only whether to repeat the
+    /// badge in the row, and the pane always carries the badge.
+    enum Metrics {
+        static let averageGlyphWidth: CGFloat = 7
+        static let fixedRowWidth: CGFloat = 220
+    }
 
     /// Whether a row with this title has room for the badge beside the name at the given width.
     static func repeatsInRow(title: String, width: CGFloat) -> Bool {
@@ -1080,21 +1086,6 @@ enum ModelsRecommendedLogic {
     }
 
     static func minimumRowWidth(title: String) -> CGFloat {
-        // A rough name width plus the status column, glyph, size and badge, in unzoomed points.
-        CGFloat(title.count) * 7 + 220
-    }
-}
-
-enum ModelsCountPolicy {
-    static let baseModels = 27
-    static let cotypistModels = 3
-
-    static func totalModels(cotypistAvailable: Bool) -> Int {
-        baseModels + (cotypistAvailable ? cotypistModels : 0)
-    }
-
-    static func footerLabel(cotypistAvailable: Bool, downloaded: Int) -> String {
-        let total = totalModels(cotypistAvailable: cotypistAvailable)
-        return "\(total) models · \(downloaded) downloaded"
+        CGFloat(title.count) * Metrics.averageGlyphWidth + Metrics.fixedRowWidth
     }
 }

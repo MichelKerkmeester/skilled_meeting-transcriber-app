@@ -47,8 +47,10 @@ struct RecordingIndicatorStylePicker: View {
             ForEach(RecordingIndicatorStyle.allCases, id: \.self) { style in
                 Button { onSelect(style) } label: {
                     VStack(spacing: rem(12)) {
+                        // The shared vertical margin trims the empty top and bottom of the
+                        // illustration so the menu bar choices sit higher on the page.
                         RecordingIndicatorPreview(style: style, accent: accent)
-                            .frame(height: rem(200))
+                            .frame(height: rem(200 - 2 * SettingsAppearanceCopy.previewVerticalMargin))
                             .clipShape(RoundedRectangle(cornerRadius: rem(8)))
                             .accessibilityHidden(true)
                         HStack(spacing: rem(8)) {

@@ -568,6 +568,8 @@ struct ShortcutsView: View {
         let recording = displayedRecording
         let selectedIsConflict = state.entry?.id == state.conflictSummary.firstRowID
         let replacementTitle = selectedIsConflict ? state.conflictSummary.replacementTitle : nil
+        // The footer counts the listed shortcut rows. The board fixes that record-count wording,
+        // the explicit exception to the occurrence wording MuesliMatchCount owns.
         return MuesliActionBar(
             title: "Shortcuts",
             detail: recording != nil ? "Recording: press the new keys" : "\(state.order.count) shortcuts",
