@@ -35,9 +35,9 @@ Each accept is its own store transaction, and the command posts `com.muesli.spea
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-cli/speakers-review-command.swift` | Handler | line 779: SpeakersReviewAcceptCommand declares the command, its batch argument and the dry run flag |
+| `muesli-native/sources/muesli-cli/speakers-review-command.swift` | Handler | line 709: SpeakersReviewAcceptCommand declares the command, its batch argument and the dry run flag |
 | `muesli-native/sources/muesli-cli/speakers-review-command.swift` | Shared | line 570: reviewDecide accepts each undecided suggestion of the batch and reports each result |
-| `muesli-native/sources/muesli-core/speaker-assignment-service.swift` | Shared | line 60: accept confirms one suggested person and keeps its batch |
+| `muesli-native/sources/muesli-core/speaker-assignment-service.swift` | Shared | line 53: accept confirms one suggested person and keeps its batch |
 | `muesli-native/sources/muesli-core/speaker-identity-store.swift` | Shared | line 2133: speakerBatchAssignments reads the rows of the batch |
 
 ### Validation And Tests

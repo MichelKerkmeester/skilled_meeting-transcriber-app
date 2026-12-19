@@ -35,7 +35,7 @@ When a decode starts, `makeDecodeOptions` asks `preferenceForLoadedModel` for th
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/models.swift` | Shared | line 2417: whisperLanguage stores the chosen code in the config |
+| `muesli-native/sources/muesli-native-app/models.swift` | Shared | line 2161: whisperLanguage stores the chosen code in the config |
 | `muesli-native/sources/muesli-native-app/whisper-cpp-backend.swift` | Shared | line 135: makeDecodeOptions turns the choice into WhisperKit decode options |
 | `muesli-native/sources/muesli-native-app/muesli-settings-definitions.swift` | Shared | Registers the "Whisper language" setting and its choices |
 | `muesli-native/sources/muesli-native-app/settings-view.swift` | Handler | line 1001: whisperLanguageMenu limits the control to the languages the loaded model can decode |

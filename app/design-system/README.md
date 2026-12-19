@@ -1637,6 +1637,28 @@ Swift: `MuesliSearchHighlight` and `MuesliSearchHighlightLogic` in `design-syste
 
 Component page: [Search highlight](./components/search-highlight/README.md)
 
+#### Stats line
+
+The shared figures line of the meetings area, with the quiet Insights links and the Privacy switch, explanation and note. Tier 1, a component family of `MuesliStatsLine`, `MuesliPrivacyControl` and `MuesliPrivacyNote`. Follows the app's existing Notice and Switch references.
+
+**Anatomy.** `MuesliStatsLine` draws the value and label pairs as quiet buttons, the value in `textPrimary` at medium weight and the label in `textTertiary`. `MuesliPrivacyControl` holds the `Privacy` label and switch, and `MuesliPrivacyNote` holds the persistent explanation while Privacy is on. `MuesliPrivacyLogic` owns the explanation sentence and the VoiceOver announcement.
+
+**Variants and sizes.** No variant axis. The 12 point caption face with tabular digits and the compact switch size, in one fixed line under the search row.
+
+**States.** The figures are quiet buttons with rest, hover, pressed, focused and disabled states. The Privacy switch is off or on. The 12 point explanation appears on hover and focus before toggling even while Privacy is off, and the persistent note shows while Privacy is on. No motion.
+
+**Keyboard and accessibility.** The figures are focusable buttons that open Insights. The Privacy switch keeps its toggle role, reads `Privacy mode`, carries the explanation as its help and announces the change when toggled.
+
+**Usage.**
+
+- Use `MuesliStatsLine` for the figures line on Meetings and the activity feed.
+- Use `MuesliPrivacyControl` and `MuesliPrivacyNote` together, never a private copy of the switch or the explanation.
+- Keep the explanation naming Time Turner and Cotypist so the pause is warned before toggling.
+
+Swift: `MuesliStatsLine`, `MuesliPrivacyControl`, `MuesliPrivacyNote` and `MuesliPrivacyLogic` in `design-system/molecules/muesli-stats-line.swift`.
+
+Component page: [Stats line](./components/stats-line/README.md)
+
 #### Empty state
 
 The main window's empty and no-match state, centered in the content area with a display glyph, a title, one line of detail and at most one action group. Tier 1, a single component with an optional action slot. Follows [Untitled UI's Empty states](https://www.untitledui.com/react/components/empty-states) for the centered icon, title, description and action anatomy, in the app's own Inter hierarchy rather than the platform's default unavailable style.

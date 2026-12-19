@@ -852,22 +852,39 @@ struct MeetingsView: View {
     }
 
     private func meetingSections(_ meeting: MeetingRecord, title: String? = nil) -> [MuesliActionSection] {
-        let isLive = meeting.status == .recording
+        let isLive = MeetingsRecordingOwnership.ownsRecording(meeting: meeting, isMeetingRecording: appState.isMeetingRecording)
         let canDiscardProcessing = meeting.status == .processing
             && appState.discardableStopMeetingIDs.contains(meeting.id)
         let layout = MeetingsMeetingActionLayout.sections(isLive: isLive, hasCaptureMode: isLive && liveCaptureMode != nil,
                                                           canDiscardProcessing: canDiscardProcessing)
         let actions = meetingActions(meeting)
-        return layout.map { section in
+        var sections = layout.map { section in
             MuesliActionSection(id: section.id,
                                 title: section.id == "meeting" ? (title ?? meeting.title)
                                     : MeetingsMeetingActionLayout.title(of: section.id),
                                 actions: section.actionIDs.compactMap { actions[$0] })
         }
+        if MeetingsRecordingOwnership.explainsUnavailableRecordControls(meeting: meeting,
+                                                                        isMeetingRecording: appState.isMeetingRecording) {
+            let active = appState.meetingRows.first { $0.status == .recording && $0.id != meeting.id }
+            var rows = [MuesliAction(id: "recording-elsewhere",
+                                     title: "Recording on \(active?.title ?? "another meeting")",
+                                     symbol: "record.circle",
+                                     isEnabled: false,
+                                     subtitle: MeetingsRecordingOwnership.explanation(activeTitle: active?.title))]
+            if let active {
+                rows.append(MuesliAction(id: "recording-open-owner", title: "Open \(active.title)",
+                                         symbol: "arrow.up.right.square") {
+                    controller.showMeetingDocument(id: active.id)
+                })
+            }
+            sections.insert(MuesliActionSection(id: "recording-elsewhere", actions: rows), at: min(1, sections.count))
+        }
+        return sections
     }
 
     private func meetingActions(_ meeting: MeetingRecord) -> [String: MuesliAction] {
-        let isLive = meeting.status == .recording
+        let isLive = MeetingsRecordingOwnership.ownsRecording(meeting: meeting, isMeetingRecording: appState.isMeetingRecording)
         var actions: [MuesliAction] = [
             MuesliAction(id: "open", title: isLive ? "Open notes" : "Open meeting", symbol: "arrow.up.right.square",
                          shortcut: .returnKey) { controller.showMeetingDocument(id: meeting.id) },
@@ -1156,6 +1173,46 @@ struct MeetingsView: View {
         .frame(maxWidth: .infinity)
     }
 
+    /// An empty library spans the unused panes with one empty state: New meeting is the primary
+    /// action with its Command-N key cap and Import audio stays beside it, with no competing
+    /// Nothing selected pane or blank action bar.
+    private var libraryEmptyState: some View {
+        MuesliEmptyState(
+            symbol: "person.2.wave.2",
+            title: emptyStateTitle,
+            detail: emptyStateInstruction
+        ) {
+            HStack(spacing: MuesliTheme.spacing8) {
+                Button {
+                    controller.startQuickNoteMeeting(folderID: appState.selectedFolderID)
+                } label: {
+                    HStack(spacing: MuesliTheme.spacing6) {
+                        Text("New meeting")
+                            .font(MuesliTheme.captionMedium())
+                        MuesliShortcutHint(shortcut: MeetingsBottomEdge.newMeetingShortcut)
+                    }
+                    .padding(.horizontal, MuesliTheme.spacing12)
+                    .frame(minHeight: rem(28))
+                }
+                .buttonStyle(.muesli(.primary))
+                .disabled(isRecordingBusy)
+                .help("New meeting (\(MeetingsBottomEdge.newMeetingShortcut.label))")
+
+                Button {
+                    controller.importAudioFile(folderID: appState.selectedFolderID)
+                } label: {
+                    Text("Import audio")
+                        .font(MuesliTheme.captionMedium())
+                        .padding(.horizontal, MuesliTheme.spacing12)
+                        .frame(minHeight: rem(28))
+                }
+                .buttonStyle(.muesli(.secondary))
+                .disabled(isRecordingBusy)
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
     // Filters that hide every meeting make the empty state an undo, not a dead end.
     private var emptyStateHasFilters: Bool {
         !titleQuery.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
@@ -1332,12 +1389,15 @@ struct MeetingsView: View {
         }
     }
 
-    private func makeFolderContext(width: CGFloat) -> FolderContext {
+    private func makeFolderContext(width: CGFloat, showsPane: Bool) -> FolderContext {
         let now = fixedNow ?? Date()
         let location = effectiveFolderLocation
         var settings = folderSettings(for: location)
         if settings.pickedView == nil {
-            settings.view = FolderBrowserLogic.defaultView(width: width, zoom: MuesliTheme.zoom.factor)
+            // With the preview dropped out the window keeps the one meeting list, and Columns is
+            // never restored by itself when the preview disappears at a smaller width.
+            settings.view = FolderBrowserLogic.resolvedView(picked: nil, width: width,
+                                                            zoom: MuesliTheme.zoom.factor, showsPane: showsPane)
         }
         let filtered = FolderBrowserLogic.filtered(appState.folderBrowserMeetings, people: appState.browserPeople,
                                                    personID: personFilter?.personID)
@@ -1405,10 +1465,15 @@ struct MeetingsView: View {
             let width = proxy.size.width
             let preview = width >= rem(MeetingsListLogic.detailPaneMinimumWidth)
                 ? rem(MuesliBrowserMetrics.preview) : rem(MuesliBrowserMetrics.compactPreview)
-            let showsPane = width >= rem(MuesliBrowserMetrics.compactPreview + MuesliBrowserMetrics.column + MuesliBrowserMetrics.header)
+            // The compact rail leaves one meeting list at the 740 point board: the preview drops
+            // out there and never returns by itself while the sidebar stays a compact rail.
+            let compactRail = dashboardSidebar?.mode == .compact
+            let showsPane = MeetingsListLogic.browserPreviewEligible(detailWidth: width, zoom: MuesliTheme.zoom.factor,
+                                                                    compactRail: compactRail)
             let mainWidth = width - (showsPane ? preview : 0)
-            let context = makeFolderContext(width: mainWidth)
+            let context = makeFolderContext(width: mainWidth, showsPane: showsPane)
             let columns = context.columns
+            let emptyLibrary = context.allSummary.count == 0 && appState.folders.isEmpty
             MuesliListScreen(search: {
                 VStack(spacing: 0) {
                     browserHeader(context)
@@ -1432,14 +1497,19 @@ struct MeetingsView: View {
                     )
                     .padding(.top, rem(8))
                 }
-                HStack(spacing: 0) {
-                    folderBrowserMain(context: context, columns: columns, mainWidth: mainWidth, showsPane: showsPane)
-                    if showsPane {
-                        folderPreviewPane(context: context)
-                            .frame(width: preview)
-                            .overlay(alignment: .leading) {
-                                Rectangle().fill(MuesliTheme.listHairline).frame(width: MuesliListMetrics.actionPanelHairline)
-                            }
+                if emptyLibrary {
+                    libraryEmptyState
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                } else {
+                    HStack(spacing: 0) {
+                        folderBrowserMain(context: context, columns: columns, mainWidth: mainWidth, showsPane: showsPane)
+                        if showsPane {
+                            folderPreviewPane(context: context)
+                                .frame(width: preview)
+                                .overlay(alignment: .leading) {
+                                    Rectangle().fill(MuesliTheme.listHairline).frame(width: MuesliListMetrics.actionPanelHairline)
+                                }
+                        }
                     }
                 }
             }
@@ -1457,7 +1527,7 @@ struct MeetingsView: View {
                 handleFolderKey(command, focus: focus, context: context, columns: columns)
             }
             .onChange(of: folderBarContent(context), initial: true) { _, content in
-                chrome.bar = content
+                chrome.bar = emptyLibrary ? nil : content
             }
             .onChange(of: chrome.primaryRequest) { _, _ in
                 if let selection = context.selection { _ = folderOpen(selection, context: context) }
@@ -1499,7 +1569,7 @@ struct MeetingsView: View {
                 case .chat: toggleChatPanel()
                 case .none: break
                 }
-                chrome.bar = folderBarContent(context)
+                chrome.bar = emptyLibrary ? nil : folderBarContent(context)
             }
             .onDisappear {
                 chrome.chatPanelOpen = false
@@ -1609,6 +1679,7 @@ struct MeetingsView: View {
                 folders: appState.folders,
                 controller: controller,
                 links: personLinks(meeting.id),
+                searchTerms: MuesliSearchHighlightLogic.terms(in: titleQuery),
                 onCopySummary: { copySummary($0) }
             )
         } else if let folder = context.selectedFolder {
@@ -1748,7 +1819,7 @@ struct MeetingsView: View {
     private func folderListView(context: FolderContext, mainWidth: CGFloat) -> some View {
         let rows = context.listRows
         let layout = MuesliInlineTableLayout.layout(
-            FolderBrowserLogic.listColumns,
+            FolderBrowserLogic.visibleListColumns(width: mainWidth, scale: MuesliTheme.zoom.factor),
             tableWidth: max(mainWidth - rem(16), rem(240)),
             scale: MuesliTheme.zoom.factor,
             measuredWidths: FolderBrowserLogic.measuredListWidths(rows: rows, now: context.now))
@@ -1865,13 +1936,21 @@ struct MeetingsView: View {
         case .folder(let id): destination = .folder(id)
         default: return []
         }
-        let open = MuesliAction(id: "open-place", title: "Open \(crumb.title)", symbol: "folder") {
+        let openTitle = FolderBrowserLogic.crumbOpenTitle(isRoot: crumb.kind == .root, title: crumb.title)
+        let open = MuesliAction(id: "open-place", title: openTitle, symbol: crumb.kind == .root ? "house" : "folder") {
             folderNavigate(to: destination)
         }
         let actions = [open] + choices.map { choice in
-            MuesliAction(
+            let count: Int?
+            switch choice.location {
+            case .all, .library: count = context.rows.count
+            case .unfiled: count = context.summaries.first { $0.id == nil }?.count
+            case .folder(let id): count = context.summaries.first { $0.id == id }?.count
+            }
+            let title = count.map { "\(choice.title) (\($0))" } ?? choice.title
+            return MuesliAction(
                 id: "crumb-\(folderGridID(folderItem(for: choice.location)))",
-                title: choice.title,
+                title: title,
                 symbol: choice.location == .unfiled ? "tray" : "folder",
                 isChosen: choice.isChosen
             ) {
@@ -1951,6 +2030,11 @@ struct MeetingsView: View {
             sections.append(contentsOf: meetingSections(meeting))
         }
         sections.append(MuesliActionSection(id: "view", title: "View", actions: folderViewActions(context)))
+        sections.append(MuesliActionSection(id: "new", title: "New", actions: [
+            MuesliAction(id: "new-folder", title: "New folder", symbol: "folder.badge.plus") {
+                createFolder(parent: context.location.folderID)
+            },
+        ]))
         sections.append(MuesliActionSection(id: "sort-by", title: "Sort by",
                                             actions: folderSortMenuSections(context.settings.sort).first?.actions ?? []))
         sections.append(MuesliActionSection(id: "order", title: "Order",
@@ -1965,7 +2049,9 @@ struct MeetingsView: View {
                 setFolderIconSize(size)
             }
         }
-        sections.append(MuesliActionSection(id: "icon-size", title: "Icon size", actions: sizes))
+        // Inside a folder the icon size only resizes the folder tiles, so the row names that scope.
+        let sizeTitle = FolderBrowserLogic.iconSizeControlTitle(view: context.settings.view, location: context.location)
+        sections.append(MuesliActionSection(id: "icon-size", title: sizeTitle, actions: sizes))
         sections.append(MuesliActionSection(id: "defaults", actions: [
             MuesliAction(id: "folder-use-defaults", title: "Use as defaults", symbol: "pin") {
                 useFolderSettingsAsDefaults()
@@ -1990,9 +2076,6 @@ struct MeetingsView: View {
         }
         actions.append(MeetingsActivityActions.dateRange(availableFilters, current: selectedFilter,
                                                         label: { $0.label }) { selectedFilter = $0 })
-        actions.append(MuesliAction(id: "new-folder", title: "New folder", symbol: "folder.badge.plus") {
-            createFolder(parent: context.location.folderID)
-        })
         return actions
     }
 
@@ -2008,6 +2091,7 @@ struct MeetingsView: View {
                 sections: panel.visibleSections(root: root),
                 selectedID: panel.selectedID(root: root),
                 query: $panel.query,
+                header: AnyView(MuesliActionSectionHeader(title: context.selectedMeeting?.title ?? context.locationTitle)),
                 onRun: { run($0) }
             )
             .padding(.trailing, rem(8))
@@ -2017,12 +2101,13 @@ struct MeetingsView: View {
     }
 
     private func folderBarContent(_ context: FolderContext) -> MeetingsActionBarContent {
-        let primary: String? = context.selection.map { item in
-            switch item {
-            case .meeting: return "Open meeting"
-            case .all, .folder, .unfiled: return "Open"
-            }
+        var hasNextRows = !context.entries.meetings.isEmpty
+        if context.selection == .all,
+           let index = context.columns.firstIndex(where: { $0.entries.items.contains(.all) }) {
+            let next = index + 1
+            hasNextRows = next < context.columns.count && !context.columns[next].entries.items.isEmpty
         }
+        let primary = FolderBrowserLogic.primaryActionTitle(selection: context.selection, hasNextRows: hasNextRows)
         return MeetingsActionBarContent(
             title: context.locationTitle,
             detail: nil,
@@ -2473,7 +2558,9 @@ private extension MeetingsView {
             if context.settings.view == .icons {
                 MuesliSlider(values: FolderIconSize.allCases,
                              selection: Binding(get: { context.settings.iconSize }, set: setFolderIconSize),
-                             label: "Icon size", valueLabel: { $0.label },
+                             label: FolderBrowserLogic.iconSizeControlTitle(view: context.settings.view,
+                                                                            location: context.location),
+                             valueLabel: { $0.label },
                              trackWidth: FolderIconSize.medium.width,
                              onFocusChange: { folderSliderFocused = $0 })
             }
@@ -2569,8 +2656,16 @@ private extension MeetingsView {
             SwiftUI.TimelineView(.everyMinute) { timeline in
                 let events = upcoming(fixedNow ?? timeline.date)
                 if let next = events.first, let event = next.event {
+                    let recordingTitle = appState.isMeetingRecording
+                        ? (appState.meetingRows.first { $0.status == .recording }?.title ?? "A meeting") : nil
+                    let explanation = recordingTitle.map {
+                        "\($0) is recording. Joining opens the call without transcription."
+                    }
                     FolderBrowserTodayLine(card: next, more: events.count - 1, action: eventPrimary(event).label,
-                                           onJoinNext: { _ = folderJoinNext(context: context) })
+                                           onJoinNext: { _ = folderJoinNext(context: context) },
+                                           explanation: explanation,
+                                           captureMode: eventCaptureMode(event),
+                                           onSelectCaptureMode: { setCaptureMode($0, for: event) })
                         .muesliItemContextMenu(itemID: "next-\(event.id)", title: next.title, sections: todayMenuSections(next))
                 }
             }
@@ -2590,16 +2685,20 @@ private extension MeetingsView {
 
     /// A meeting row of the browser. A compact row sits in a 220 point column that is not the last
     /// one, so it keeps the title and the date and leaves the people and length to the wider views.
+    /// The full row is title-first: the title takes the first line and the folder and match count
+    /// sit on the secondary line, while the faces and the time stay trailing.
     func browserMeeting(_ meeting: MeetingRecord, location: MeetingsFolderLocation, context: FolderContext,
                         compact: Bool = false) -> some View {
         let item = FolderBrowserItem.meeting(meeting.id)
         let folder = appState.folders.first { $0.id == meeting.folderID }?.name ?? "Unfiled"
         let links = personLinks(meeting.id)
-        let badges = MeetingsListLogic.accessories(for: meeting, folderName: location == .all ? folder : nil,
-                                                   matchCount: matchCounts[meeting.id], now: context.now)
+        let terms = MuesliSearchHighlightLogic.terms(in: titleQuery)
+        var shown = MeetingsListLogic.accessories(for: meeting, folderName: nil,
+                                                  matchCount: nil,
+                                                  recordingIsLive: appState.isMeetingRecording,
+                                                  now: context.now)
         let end = meeting.source != .granolaImport && MeetingsListFormatting.shortDuration(meeting.durationSeconds) != nil ? 1 : 0
-        var shown = badges
-        if location.folderID != nil, let date = MeetingBrowserLogic.parseDate(meeting.startTime) {
+        if location.folderID != nil, let date = MeetingBrowserLogic.parseDate(meeting.startTime), shown.count > end {
             shown[shown.count - end - 1] = .text(date.formatted(.dateTime.weekday(.abbreviated).day()))
         }
         if compact, shown.count > end {
@@ -2610,6 +2709,9 @@ private extension MeetingsView {
             folderSelection = item
         }
         return MuesliListRow(icon: MeetingsListLogic.icon(for: meeting), title: meeting.title,
+                             subtitleLine: compact ? nil : MeetingsListLogic.rowSubtitle(folder: folder, matchCount: matchCounts[meeting.id]),
+                             subtitleLineHighlights: terms,
+                             titleHighlights: terms,
                              accessories: shown,
                              avatars: compact ? nil : AnyView(MuesliAvatarStack(links: links, meetingID: meeting.id)),
                              isSelected: context.selection == item, accessibilityHint: "Open meeting",

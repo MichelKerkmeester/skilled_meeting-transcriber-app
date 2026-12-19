@@ -92,6 +92,7 @@ enum ActivityListLogic {
         showsKind: Bool = true,
         matchCount: Int? = nil,
         folders: [MeetingFolder] = [],
+        recordingIsLive: Bool = true,
         locale: Locale = .current,
         timeZone: TimeZone = .current
     ) -> ActivityRow {
@@ -112,6 +113,7 @@ enum ActivityListLogic {
             return ActivityRow(id: entry.id, kind: .meeting, time: time, title: record.title,
                                icon: MeetingsListLogic.icon(for: record),
                                accessories: MeetingsListLogic.accessories(for: record, folderName: folder, matchCount: matchCount,
+                                                                          recordingIsLive: recordingIsLive,
                                                                           locale: locale, timeZone: timeZone),
                                primary: .open("Open meeting"), text: nil, hasDetails: false)
         case .cotypist(let record):
@@ -361,31 +363,9 @@ enum ActivityStatsLogic {
     }
 }
 
-/// The figures as one line of gray accessories, each a quiet link into Insights.
-struct ActivityStatsLine: View {
-    let stats: [ActivityStat]
-    let onSelect: (InsightsSection) -> Void
-
-    var body: some View {
-        HStack(spacing: rem(16)) {
-            ForEach(Array(stats.enumerated()), id: \.offset) { _, stat in
-                Button { onSelect(stat.section) } label: {
-                    (Text(stat.value).foregroundStyle(MuesliTheme.textPrimary).fontWeight(.medium)
-                        + Text(" \(stat.label)").foregroundStyle(MuesliTheme.textTertiary))
-                        .font(MuesliTheme.font(size: 12))
-                        .monospacedDigit()
-                        .lineLimit(1)
-                        .contentShape(Rectangle())
-                        .accessibilityLabel(stat.text)
-                }
-                .buttonStyle(.plain)
-                .help(stat.help)
-                .accessibilityHint(stat.help)
-            }
-        }
-        .fixedSize()
-    }
-}
+/// The figures as one line of gray accessories, each a quiet link into Insights. The shared
+/// design-system Stats line draws them; this name stays for existing call sites.
+typealias ActivityStatsLine = MuesliStatsLine
 
 // MARK: - 7. NOTICE
 /// The notice the action bar of a list screen carries: a failed iCloud sync on Meetings and

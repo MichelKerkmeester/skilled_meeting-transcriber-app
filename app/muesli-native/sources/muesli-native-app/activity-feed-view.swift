@@ -72,7 +72,8 @@ struct ActivityFeedView: View {
         let groups = ActivityListLogic.dayGroups(entries)
         let counts = visibleMatchCounts
         let folders = appState.folders
-        let rows = Dictionary(entries.map { ($0.id, ActivityListLogic.row(for: $0, matchCount: counts[$0.id], folders: folders)) },
+        let rows = Dictionary(entries.map { ($0.id, ActivityListLogic.row(for: $0, matchCount: counts[$0.id], folders: folders,
+                                                                         recordingIsLive: appState.isMeetingRecording)) },
                               uniquingKeysWith: { first, _ in first })
         let order = groups.flatMap { $0.entries.map(\.id) }
         let selection = ActivityListLogic.effectiveSelection(list.selection, order: order)
@@ -315,7 +316,8 @@ struct ActivityFeedView: View {
                                         list.selection = entry.id
                                         list.runPrimary(row, entry: entry, controller: controller, onOpen: { open(entry) })
                                     },
-                                    onMenuClose: { searchFocused = true }
+                                    onMenuClose: { searchFocused = true },
+                                    highlightTerms: isSearching ? MuesliSearchHighlightLogic.terms(in: search) : []
                                 )
                                 .id(entry.id)
                             }

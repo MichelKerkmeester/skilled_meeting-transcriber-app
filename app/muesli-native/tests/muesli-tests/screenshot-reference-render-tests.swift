@@ -1483,10 +1483,11 @@ enum ScreenCatalog {
             sheet("10b-meeting-processing-transcript", "The Transcript tab of a meeting being processed: the tabs and the waiting state, with no placeholder lines", width: 760) { _ in
                 processingTranscriptView()
             },
-            page("11-search-results", "Search typed in the main window, the meetings and dictations that match") { fixture in
-                fixture.show(.meetings)
-                fixture.appState.searchQuery = "Quillet"
-                fixture.controller.performSearch(query: "Quillet")
+            page("11-search-results", "Global search opened from Meetings over the preserved draft: the shared panel with grouped results, editable query and the action footer hints") { fixture in
+                fixture.showToday()
+                fixture.seedTodayEvents()
+                fixture.panelSearch = "Quillet"
+                fixture.appState.globalSearchPresented = true
             },
             page("46g-panel-global-search-overlay", "Global search floating over the dimmed Meetings list with \"beta\" typed, as it shows after its fade in") { fixture in
                 fixture.showToday()
@@ -1949,6 +1950,50 @@ enum ScreenCatalog {
                 draft.prompt = SampleLibrary.headedTemplatePrompt
                 fixture.templatesRenderState = TemplatesPageRenderState(selection: SampleLibrary.promptOnlyTemplateID, draft: draft)
                 fixture.show(.templates)
+            },
+        ]
+        shots += [
+            page("01z-meetings-browser-all", "Approved All meetings browser board at 1440 by 900: the sidebar, path bar, search row, figures line with Privacy, the 268 point places column, the 632 point meeting column with title-first rows, the 344 point preview and the action bar",
+                 size: NSSize(width: 1440, height: 900)) { fixture in
+                fixture.showFolderBrowser(.columns)
+                fixture.controller.openFolderBrowser(.all)
+                fixture.seedTodayEvents()
+                fixture.appState.isMeetingRecording = true
+                fixture.browserRender?.selection = .meeting(fixture.recordingMeetingID)
+            },
+            page("01z1-meetings-browser-nested", "Approved Nested browser board at 1440 by 900: the 220 point ancestor columns, the 460 point active level in Workshops, the path through Client projects and Workshops and the preview with people chips and Notes",
+                 size: NSSize(width: 1440, height: 900)) { fixture in
+                fixture.showFolderBrowser(.columns, folder: "Workshops")
+                fixture.appState.isMeetingRecording = true
+            },
+            page("01z2-meetings-browser-rail", "Approved narrow library board at 740 by 900: the 68 point icon rail, one 672 point meeting list with no places column or preview, List selected and the shortened path and action bar",
+                 size: NSSize(width: 740, height: 900)) { fixture in
+                fixture.sidebarPresentation.update(isCompact: true)
+                fixture.showFolderBrowser()
+                fixture.controller.openFolderBrowser(.all)
+            },
+            page("01z3-meetings-today-actions", "Approved Today and Actions board at 1440 by 900: the Up next card with the time range, capture mode trigger and Join explanation, the places column, the selected recording preview and the 330 point action panel with grouped sections",
+                 size: NSSize(width: 1440, height: 900)) { fixture in
+                fixture.showFolderBrowser(.columns)
+                fixture.controller.openFolderBrowser(.all)
+                fixture.seedTodayEvents()
+                fixture.appState.isMeetingRecording = true
+                fixture.browserRender?.selection = .meeting(fixture.recordingMeetingID)
+                fixture.openPanel = .actions
+            },
+            page("01z4-meetings-search-matches", "Approved meeting search board at 1440 by 900: the search bar holding a query with the match total, the Unfiled path, title and subtitle highlights with per-item counts and the preview highlighting the title and Agenda",
+                 size: NSSize(width: 1440, height: 900)) { fixture in
+                fixture.showFolderBrowser(.columns, folder: "Unfiled", query: "Quillet")
+            },
+            page("01z5-meetings-global-search", "Approved global search board at 1440 by 900: the global search panel over the preserved mounted browser draft, grouped Meetings and Dictations rows with highlighted titles, excerpts and dates, and the footer with results, Open meeting, Actions and Close",
+                 size: NSSize(width: 1440, height: 900)) { fixture in
+                fixture.showFolderBrowser(.columns)
+                fixture.controller.openFolderBrowser(.all)
+                fixture.seedTodayEvents()
+                fixture.appState.isMeetingRecording = true
+                fixture.browserRender?.selection = .meeting(fixture.recordingMeetingID)
+                fixture.panelSearch = "Quillet"
+                fixture.appState.globalSearchPresented = true
             },
         ]
         shots += NotchCatalog.shots()
@@ -2618,16 +2663,6 @@ enum ComponentCatalog {
                     SettingsNote("The model could not be loaded.", tone: .error)
                 })
             },
-            gallery("stats-line", "The figures of the Meetings header as one line of gray accessories", width: 640) { _ in
-                AnyView(ActivityStatsLine(
-                    stats: ActivityStatsLogic.stats(
-                        dictation: DictationStats(totalWords: 18_240, totalSessions: 312, averageWordsPerSession: 58.4, averageWPM: 142, currentStreakDays: 6, longestStreakDays: 19),
-                        meetings: MeetingStats(totalWords: 96_300, totalMeetings: 41, averageWPM: 151),
-                        showsMeetings: true
-                    ),
-                    onSelect: { _ in }
-                ).padding(.vertical, 8))
-            },
             gallery("meeting-row", "Meeting rows, unselected, selected and with a saved recording, plus rest, hover, pressed, focused, disabled and selected states", width: 760) { fixture in
                 let saved = fixture.meeting(fixture.playerMeetingID)
                 let rows = Array(fixture.appState.meetingRows.prefix(2)) + (saved.map { [$0] } ?? [])
@@ -3134,6 +3169,22 @@ enum ComponentCatalog {
                     row("explicit range") { MuesliSearchHighlight(plain, explicitRanges: [plain.range(of: "Quillet")!], font: MuesliTheme.callout()) }
                     row("attributed content") { MuesliSearchHighlight(attributed: linked, terms: ["beta", "notes"]) }
                     row("no match") { MuesliSearchHighlight("Ship the Quillet beta", terms: ["zebra"], font: MuesliTheme.callout()) }
+                })
+            },
+            gallery("stats-line", "The shared stats line family: the figures with an Insights link, the Privacy switch and the persistent Privacy note while on") { fixture in
+                fixture.appState.privateMode = true
+                return AnyView(VStack(alignment: .leading, spacing: 10) {
+                    row("figures") { MuesliStatsLine(
+                        stats: ActivityStatsLogic.stats(dictation: DictationStats(totalWords: 93, totalSessions: 8,
+                                                                                   averageWordsPerSession: 12, averageWPM: 73,
+                                                                                   currentStreakDays: 0, longestStreakDays: 0),
+                                                        meetings: MeetingStats(totalWords: 1_200, totalMeetings: 37, averageWPM: 120),
+                                                        showsMeetings: true),
+                        onSelect: { _ in }) }
+                    row("privacy on") { VStack(alignment: .leading, spacing: 6) {
+                        MuesliPrivacyControl(appState: fixture.appState, controller: fixture.controller)
+                        MuesliPrivacyNote()
+                    } }
                 })
             },
             gallery("selection-plate", "The hover and selected plates behind a keyboard list row") { _ in

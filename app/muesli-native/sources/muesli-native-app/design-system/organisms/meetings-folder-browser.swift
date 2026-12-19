@@ -69,10 +69,6 @@ struct FolderTile: View {
                 timeline(w: w, h: h)
                 topLabels(w: w, h: h)
                 if tier == .large { monthLabels(w: w, h: h) }
-            } else if tier != .small {
-                Text("Empty")
-                    .font(MuesliTheme.metadata())
-                    .foregroundStyle(MuesliTheme.textTertiary)
             }
         }
         .frame(width: w, height: h)
@@ -481,39 +477,111 @@ struct MuesliPathBar<Controls: View>: View {
 }
 
 // MARK: - 7. NEXT MEETING
+/// The Up next card of the browser: the full time range above the event title, the capture
+/// mode trigger for the next event, the Join only action and, when another meeting is
+/// recording, why joining opens the call without transcribing.
 struct FolderBrowserTodayLine: View {
     let card: TodayCard
     let more: Int
     let action: String
     let onJoinNext: () -> Void
+    /// The sentence shown under the Join action when joining will not transcribe.
+    var explanation: String? = nil
+    /// The next event's capture mode, when the card offers its choices.
+    var captureMode: MeetingCaptureMode? = nil
+    var onSelectCaptureMode: ((MeetingCaptureMode) -> Void)? = nil
 
     var body: some View {
-        HStack(spacing: MuesliTheme.spacing8) {
-            MuesliIcon(.calendarBlank, size: MuesliTheme.glyphMedium)
-            VStack(alignment: .leading) {
+        VStack(alignment: .leading, spacing: MuesliTheme.spacing6) {
+            HStack(spacing: MuesliTheme.spacing8) {
+                MuesliIcon(.calendarBlank, size: MuesliTheme.glyphMedium)
+                    .foregroundStyle(MuesliTheme.textSecondary)
+                    .accessibilityHidden(true)
                 Text("Up next · \(card.start.formatted(date: .omitted, time: .shortened)) to \(card.end.formatted(date: .omitted, time: .shortened))")
-                    .font(MuesliTheme.metadata()).foregroundStyle(MuesliTheme.textSecondary)
-                Text(card.title).font(MuesliTheme.headline())
-            }
-            Spacer(minLength: 0)
-            if more > 0 {
-                ViewThatFits {
-                    Text("\(more) more today").font(MuesliTheme.metadata()).fixedSize()
-                    Color.clear.frame(width: 0)
+                    .font(MuesliTheme.metadata())
+                    .foregroundStyle(MuesliTheme.textSecondary)
+                    .lineLimit(1)
+                Spacer(minLength: MuesliTheme.spacing8)
+                if more > 0 {
+                    ViewThatFits {
+                        Text("\(more) more today").font(MuesliTheme.metadata()).fixedSize()
+                        Color.clear.frame(width: 0)
+                    }
+                }
+                if let captureMode, let onSelectCaptureMode {
+                    captureTrigger(captureMode, select: onSelectCaptureMode)
                 }
             }
-            Button(action: onJoinNext) {
-                HStack {
-                    Text(action).font(MuesliTheme.callout())
-                    MuesliShortcutHint(shortcut: MeetingsBottomEdge.todayShortcut)
-                }.padding(MuesliTheme.spacing4)
-            }.buttonStyle(.muesli(.secondary)).fixedSize()
+            HStack(alignment: .firstTextBaseline, spacing: MuesliTheme.spacing8) {
+                Text(card.title)
+                    .font(MuesliTheme.headline())
+                    .foregroundStyle(MuesliTheme.textPrimary)
+                    .lineLimit(1)
+                    .truncationMode(.tail)
+                    .layoutPriority(1)
+                Spacer(minLength: MuesliTheme.spacing8)
+                Button(action: onJoinNext) {
+                    HStack(spacing: MuesliTheme.spacing4) {
+                        Text(action).font(MuesliTheme.callout())
+                        MuesliShortcutHint(shortcut: MeetingsBottomEdge.todayShortcut)
+                    }
+                    .padding(MuesliTheme.spacing4)
+                }
+                .buttonStyle(.muesli(.secondary))
+                .fixedSize()
+            }
+            if let explanation, !explanation.isEmpty {
+                Text(explanation)
+                    .font(MuesliTheme.callout())
+                    .foregroundStyle(MuesliTheme.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
-        .lineLimit(1)
         .foregroundStyle(MuesliTheme.textPrimary)
         .padding(.horizontal, MuesliTheme.spacing12)
-        .frame(height: rem(MuesliBrowserMetrics.next))
+        .padding(.vertical, MuesliTheme.spacing8)
+        .frame(minHeight: rem(MuesliBrowserMetrics.next))
         .background(MuesliTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium))
+    }
+
+    /// The Capture mode choices in the shared action panel, both modes listed with the current
+    /// one checked so the next event's recording mode is inspectable before it starts.
+    static func captureSections(current: MeetingCaptureMode,
+                                select: @escaping (MeetingCaptureMode) -> Void) -> [MuesliActionSection] {
+        [MuesliActionSection(id: "capture-mode", title: "Capture mode", actions: MeetingCaptureMode.allCases.map { mode in
+            MuesliAction(id: "capture-mode-\(mode.rawValue)", title: mode.label,
+                         symbol: MeetingCaptureModeControl.symbol(for: mode), subtitle: mode.detail,
+                         mark: mode == current ? .on : .off) {
+                select(mode)
+            }
+        }, kind: .radio)]
+    }
+
+    /// The labeled Capture mode trigger: the panel lists both modes with the current one checked,
+    /// so the next event's recording mode is inspectable before the meeting starts.
+    private func captureTrigger(_ current: MeetingCaptureMode,
+                                select: @escaping (MeetingCaptureMode) -> Void) -> some View {
+        let sections = Self.captureSections(current: current, select: select)
+        return MuesliMenuTrigger(itemID: "folder-today-capture-mode", title: "Capture mode",
+                                 sections: sections, keepsSectionTitles: true,
+                                 help: "Choose how the next meeting is captured") {
+            HStack(spacing: MuesliTheme.spacing4) {
+                Text("Capture mode")
+                    .font(MuesliTheme.callout())
+                    .foregroundStyle(MuesliTheme.textPrimary)
+                MuesliIcon(.caretDown, size: MuesliTheme.glyphSmall)
+                    .foregroundStyle(MuesliTheme.textTertiary)
+                    .accessibilityHidden(true)
+            }
+            .padding(.horizontal, MuesliTheme.spacing8)
+            .frame(minHeight: rem(24))
+            .background(MuesliTheme.surfacePrimary, in: RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall))
+            .overlay {
+                RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall)
+                    .strokeBorder(MuesliTheme.surfaceBorder, lineWidth: 1)
+                    .allowsHitTesting(false)
+            }
+        }
     }
 }
 
@@ -699,27 +767,26 @@ struct FolderBrowserColumnRow: View {
 }
 
 // MARK: - 10. COLUMNS BROWSER
-/// Miller columns for the meetings browser: every level takes an even share of the width between
-/// the 220 point column minimum and the preview pane's ceiling, so two or three levels fill the
-/// page instead of leaving most of it empty and a short path never stretches a column past the
-/// pane beside it. The row scrolls to keep the newest level in view when a column opens or the
-/// window narrows.
+/// Miller columns for the meetings browser with role-aware widths: the root places column takes
+/// 268 points and every ancestor column caps at 220 points, so the active level takes the rest
+/// instead of every level splitting the room evenly. The row scrolls to keep the newest level in
+/// view when a column opens or the window narrows.
 struct MuesliBrowserColumns<Content: View>: View {
     let columns: [FolderBrowserColumn]
     let width: CGFloat
     @ViewBuilder let content: (FolderBrowserColumn, Bool) -> Content
 
     var body: some View {
-        let columnWidth = FolderBrowserLogic.columnWidth(available: width, count: columns.count,
-                                                         minimum: rem(MuesliBrowserMetrics.column),
-                                                         maximum: rem(MeetingsListLogic.detailPaneWidth))
+        let widths = FolderBrowserLogic.columnWidths(available: width, count: columns.count,
+                                                     places: rem(MuesliBrowserMetrics.places),
+                                                     ancestor: rem(MuesliBrowserMetrics.ancestor))
         ScrollViewReader { reader in
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(alignment: .top, spacing: 0) {
-                    ForEach(columns) { column in
+                    ForEach(Array(columns.enumerated()), id: \.element.id) { index, column in
                         let last = column.id == columns.last?.id
                         content(column, last)
-                            .frame(width: columnWidth)
+                            .frame(width: index < widths.count ? widths[index] : widths.last)
                             .overlay(alignment: .trailing) {
                                 if !last {
                                     Rectangle().fill(MuesliTheme.listHairline)

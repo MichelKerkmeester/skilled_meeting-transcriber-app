@@ -34,8 +34,8 @@ A person who joins a call in Safari, Chrome, Brave, Arc, Edge or Aside meets it 
 | File | Layer | Role |
 |---|---|---|
 | `muesli-native/sources/muesli-native-app/browser-meeting-activity-collector.swift` | Shared | line 22: BrowserMeetingActivityCollector probes browser windows and tabs |
-| `muesli-native/sources/muesli-native-app/meeting-candidate-resolver.swift` | Shared | line 211: MeetingURLNormalizer decides which URLs are meetings |
-| `muesli-native/sources/muesli-native-app/meeting-monitor.swift` | Shared | line 1227: MeetingSignalCollector calls collect on each pass |
+| `muesli-native/sources/muesli-native-app/meeting-candidate-resolver.swift` | Shared | line 190: MeetingURLNormalizer decides which URLs are meetings |
+| `muesli-native/sources/muesli-native-app/meeting-monitor.swift` | Shared | line 371: MeetingSignalCollector calls collect on each pass |
 
 ### Validation And Tests
 

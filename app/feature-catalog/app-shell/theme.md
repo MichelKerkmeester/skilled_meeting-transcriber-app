@@ -57,7 +57,7 @@ A configuration that still holds `dark_mode`, `follow_system_appearance` or `ult
 | `muesli-native/sources/muesli-native-app/app-fonts.swift` | Shared | line 12: AppFonts registers the bundled Inter faces and turns on tabular figures |
 | `muesli-native/sources/muesli-native-app/dashboard-root-view.swift` | Shared | line 114: DashboardContentLayout pins the sidebar column to its leading edge behind a hairline |
 | `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 2447: applyAppThemeAppearance sets `NSApp.appearance` to `MuesliTheme.appKitAppearanceName` |
-| `muesli-native/sources/muesli-native-app/settings-view.swift` | Handler | line 3277: settingsSection draws the "Appearance" pane with no theme or accent picker |
+| `muesli-native/sources/muesli-native-app/settings-view.swift` | Handler | line 705: settingsSection draws the "Appearance" pane with no theme or accent picker |
 
 ### Validation And Tests
 

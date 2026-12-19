@@ -14,6 +14,12 @@ import MuesliCore
 /// minimum also drives the default view: below two columns' width the browser falls back to List.
 enum MuesliBrowserMetrics {
     static let column: CGFloat = 220
+    /// The places column when it is the only place column at the root of the browser.
+    static let places: CGFloat = 268
+    /// The width cap every ancestor column takes beside the active level.
+    static let ancestor: CGFloat = 220
+    /// The compact sidebar rail beside the narrow library.
+    static let rail: CGFloat = 68
     static let preview: CGFloat = 344
     static let compactPreview: CGFloat = 284
     static let header: CGFloat = 40
@@ -146,6 +152,11 @@ struct MuesliPersonTrigger: View {
     @State private var hovering = false
     @State private var presented = false
 
+    private var ringInk: Color {
+        if presented { return MuesliTheme.accentText }
+        return hovering ? MuesliTheme.borderStrong : MuesliTheme.backgroundBase
+    }
+
     var body: some View {
         let name = link.person.displayName
         let chip = style == .chip
@@ -155,8 +166,7 @@ struct MuesliPersonTrigger: View {
         } label: {
             HStack(spacing: rem(MuesliBrowserMetrics.overlap)) {
                 MuesliAvatar(name: name, size: chip ? MuesliBrowserMetrics.chip : MuesliBrowserMetrics.avatar)
-                    .overlay(Circle().strokeBorder(hovering || presented ? MuesliTheme.borderStrong : MuesliTheme.backgroundBase,
-                                                   lineWidth: MuesliListMetrics.actionPanelHairline))
+                    .overlay(Circle().strokeBorder(ringInk, lineWidth: presented ? rem(MuesliTheme.focusRingWidth) : MuesliListMetrics.actionPanelHairline))
                 if chip {
                     Text(name).font(MuesliTheme.metadata()).lineLimit(1)
                         .foregroundStyle(MuesliTheme.textPrimary).padding(.trailing, MuesliTheme.spacing8)

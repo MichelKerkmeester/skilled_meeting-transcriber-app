@@ -12,7 +12,7 @@ version: 1.0.0.0
 
 # Skilled Transcriber screen captures
 
-Head: 6f58998a1c8381110079af303ea3294d8147c53b
+Head: c15b6179ad05baff023bf8b5a7064246c2f98e87
 tree: that commit as committed, built in the test host, with nothing uncommitted beside these pictures
 app: Skilled Transcriber 0.1.1.0 (the fork), drawn in the test host at 100 percent zoom, 1x pixels
 installed: not this tree: Skilled Transcriber is not installed yet, and /Applications/Muesli.app is the old upstream-named build
@@ -20,7 +20,7 @@ taken: 2026-12-19, one full run at head 1b3886b6, all 252 pictures redrawn from 
 font: Inter, bundled with the app; Phosphor icons for glyphs
 window: skipped
 
-This set shows the tree named above, with the one Dark appearance styled from the Raycast Style Reference in `app/design-system/styles/`. That tree is not installed yet. It holds 186 screen states, each drawn with the window in the dark appearance, the only one Skilled Transcriber has. The [contact sheet](./contact-sheet.html) shows every published picture on one page, the screens and the components.
+This set shows the tree named above, with the one Dark appearance styled from the Raycast Style Reference in `app/design-system/styles/`. That tree is not installed yet. It holds 192 screen states, each drawn with the window in the dark appearance, the only one Skilled Transcriber has. The [contact sheet](./contact-sheet.html) shows every published picture on one page, the screens and the components.
 
 Every picture is drawn from code by the render suite `ScreenshotReferenceRenderTests`, in `app/muesli-native/tests/muesli-tests/screenshot-reference-render-tests.swift`. It hosts each view in a borderless window with the theme's appearance, over a temporary store and config seeded with invented meetings, people, dictations and dictionary words, and keeps the first render that repeats pixel for pixel. No window of the running app was captured, so no real meeting, person or setting appears. The suite refuses to run while the home folder is the real one, so a view that scans the home folder reads an empty temporary home instead. It is off in the normal gate and runs only with `MUESLI_SCREENSHOT_RENDER=1`.
 
@@ -241,3 +241,9 @@ A picture marked moving in the table never drew the same pixels twice in a row, 
 | 01y-browser-columns-root | Columns view at the Meetings root: column 1 alone with All meetings selected, the Folders header with its add button, and the library summary in the preview pane | see picture | - | [dark](./dark/01y-browser-columns-root.png) |
 | 19l-chat-window-terminal | The chat window in Terminal mode: the agent folder setup under the permanent notice about where an agent's content goes | see picture | - | [dark](./dark/19l-chat-window-terminal.png) |
 | 19m-chat-window-terminal-private | The chat window in Terminal mode with private mode on: the disabled message naming private mode first, under the same permanent notice | see picture | - | [dark](./dark/19m-chat-window-terminal-private.png) |
+| 01z-meetings-browser-all | Approved All meetings browser board at 1440 by 900: the sidebar, path bar, search row, figures line with Privacy, the 268 point places column, the 632 point meeting column with title-first rows, the 344 point preview and the action bar | 1440x900 | - | [dark](./dark/01z-meetings-browser-all.png) |
+| 01z1-meetings-browser-nested | Approved Nested browser board at 1440 by 900: the 220 point ancestor columns, the 460 point active level in Workshops, the path through Client projects and Workshops and the preview with people chips and Notes | 1440x900 | - | [dark](./dark/01z1-meetings-browser-nested.png) |
+| 01z2-meetings-browser-rail | Approved narrow library board at 740 by 900: the 68 point icon rail, one 672 point meeting list with no places column or preview, List selected and the shortened path and action bar | 740x900 | - | [dark](./dark/01z2-meetings-browser-rail.png) |
+| 01z3-meetings-today-actions | Approved Today and Actions board at 1440 by 900: the Up next card with the time range, capture mode trigger and Join explanation, the places column, the selected recording preview and the 330 point action panel with grouped sections | 1440x900 | - | [dark](./dark/01z3-meetings-today-actions.png) |
+| 01z4-meetings-search-matches | Approved meeting search board at 1440 by 900: the search bar holding a query with the match total, the Unfiled path, title and subtitle highlights with per-item counts and the preview highlighting the title and Agenda | 1440x900 | - | [dark](./dark/01z4-meetings-search-matches.png) |
+| 01z5-meetings-global-search | Approved global search board at 1440 by 900: the global search panel over the preserved mounted browser draft, grouped Meetings and Dictations rows with highlighted titles, excerpts and dates, and the footer with results, Open meeting, Actions and Close | 1440x900 | - | [dark](./dark/01z5-meetings-global-search.png) |

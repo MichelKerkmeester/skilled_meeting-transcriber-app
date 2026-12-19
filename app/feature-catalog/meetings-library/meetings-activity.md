@@ -44,16 +44,16 @@ The search bar is the shared `MuesliSearchBar`: only the caret on focus, no focu
 | File | Layer | Role |
 |---|---|---|
 | `muesli-native/sources/muesli-native-app/activity-feed-view.swift` | Handler | line 16: ActivityFeedView declares the search row, the figure line, the day-grouped rows and the bar content |
-| `muesli-native/sources/muesli-native-app/meetings-view.swift` | Handler | line 735: scopeMenu lists the activity scopes beside the folders and sources |
-| `muesli-native/sources/muesli-native-app/meetings-list-layout.swift` | Shared | line 869: MeetingsActivityScope names the scopes and the activity each asks the store for |
-| `muesli-native/sources/muesli-native-app/meetings-list-layout.swift` | Shared | line 908: MeetingsActivityActions builds Ask, Show activity, Date range and Open insights for both faces |
+| `muesli-native/sources/muesli-native-app/meetings-view.swift` | Handler | line 622: scopeMenu lists the activity scopes beside the folders and sources |
+| `muesli-native/sources/muesli-native-app/meetings-list-layout.swift` | Shared | line 260: MeetingsActivityScope names the scopes and the activity each asks the store for |
+| `muesli-native/sources/muesli-native-app/meetings-list-layout.swift` | Shared | line 962: MeetingsActivityActions builds Ask, Show activity, Date range and Open insights for both faces |
 | `muesli-native/sources/muesli-native-app/app-state.swift` | Shared | line 11: DashboardTab.restored opens Meetings for a stored or typed Timeline name |
 | `muesli-native/sources/muesli-native-app/activity-list-layout.swift` | Shared | line 14: ActivityShortcuts names the list keys |
 | `muesli-native/sources/muesli-native-app/activity-list-layout.swift` | Shared | line 68: ActivityListLogic builds one row per activity and groups rows by day |
-| `muesli-native/sources/muesli-native-app/activity-list-layout.swift` | Shared | line 226: ActivityActionLogic lists the actions of a row |
-| `muesli-native/sources/muesli-native-app/activity-list-layout.swift` | Shared | line 296: ActivityKeyLogic routes the list keys |
-| `muesli-native/sources/muesli-native-app/activity-list-layout.swift` | Shared | line 343: ActivityStatsLogic writes the figures of the gray line |
-| `muesli-native/sources/muesli-native-app/activity-list-layout.swift` | Shared | line 394: ActivityNotice picks the notice of the action bar |
+| `muesli-native/sources/muesli-native-app/activity-list-layout.swift` | Shared | line 228: ActivityActionLogic lists the actions of a row |
+| `muesli-native/sources/muesli-native-app/activity-list-layout.swift` | Shared | line 298: ActivityKeyLogic routes the list keys |
+| `muesli-native/sources/muesli-native-app/activity-list-layout.swift` | Shared | line 345: ActivityStatsLogic writes the figures of the gray line |
+| `muesli-native/sources/muesli-native-app/activity-list-layout.swift` | Shared | line 374: ActivityNotice picks the notice of the action bar |
 | `muesli-native/sources/muesli-native-app/activity-list-components.swift` | Shared | line 18: ActivityListModel keeps the selection, the panel, the toast and the delete confirmation |
 | `muesli-native/sources/muesli-native-app/activity-list-components.swift` | Shared | line 144: ActivityRowView draws one row and its details |
 | `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | `searchTimeline`, `loadMoreTimelineEntries`, `filterTimeline` and `pasteToFrontApp` fill, filter and paste |
@@ -70,6 +70,10 @@ The search bar is the shared `MuesliSearchBar`: only the caret on focus, no focu
 | `muesli-native/tests/muesli-tests/feedback-capture-store-tests.swift` | Automated test | Checks `timelineEntries` paging, search and filters |
 | `muesli-native/tests/muesli-tests/dictation-store-tests.swift` | Automated test | Checks `timelineEntries` search text and offsets |
 | `muesli-native/tests/muesli-tests/muesli-search-bar-tests.swift` | Automated test | Checks the counts `timelineSearch` returns and the count at the end of an activity row |
+
+## 3b. DESIGN REVIEW UPDATE
+
+The activity feed and the Meetings page share the Stats line family `MuesliStatsLine`, `MuesliPrivacyControl` and `MuesliPrivacyNote`. The 12 point Privacy explanation anchors to the leading edge of the Privacy label, appears on hover and focus before toggling even while Privacy is off, names Time Turner and Cotypist as paused and announces each change to VoiceOver while the note persists on. The action panel names its scope submenu `Activity type` with the current activity shown beside it and separates setup commands from the feed filters. Activity search rows mark matching text through the shared `MuesliSearchHighlight`, with `MuesliMatchCount` as the one count style. Proven by `MeetingsAreaDesignTests` and the re-taken render `14-meetings-activity`.
 
 ---
 

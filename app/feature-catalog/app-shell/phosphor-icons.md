@@ -42,10 +42,10 @@ The licence is MIT, `Copyright (c) 2023 Phosphor Icons`, read from the pinned pa
 | `ai-elements-swift/sources/ai-elements-swift/ai-icon.swift` | Generated | line 211: AIIconWeight names the Bold, Fill and Regular weights |
 | `ai-elements-swift/sources/ai-elements-swift/ai-icon.swift` | Generated | line 219: AIIconBadge names the twelve composed corner badges |
 | `ai-elements-swift/sources/ai-elements-swift/ai-icon.swift` | Generated | line 255: AIIcon draws a Phosphor glyph with a weight and an optional badge |
-| `ai-elements-swift/sources/ai-elements-swift/ai-icon.swift` | Generated | line 377: AIIconShape fills the generated 256 unit path for each name and weight |
+| `ai-elements-swift/sources/ai-elements-swift/ai-icon.swift` | Generated | line 278: AIIconShape fills the generated 256 unit path for each name and weight |
 | `ai-elements-swift/sources/ai-elements-swift/ai-icon-image.swift` | Shared | line 11: AIIconImage caches a template NSImage of a Phosphor glyph for AppKit |
 | `ai-elements-swift/scripts/generate_icons.py` | Script | line 8: artwork converts one Phosphor SVG path to SwiftUI path calls |
-| `ai-elements-swift/scripts/generate_icons.py` | Script | line 333: main writes ai-icon.swift from the pinned upstream subset |
+| `ai-elements-swift/scripts/generate_icons.py` | Script | line 198: main writes ai-icon.swift from the pinned upstream subset |
 | `muesli-native/sources/muesli-native-app/design-system/atoms/muesli-icon.swift` | Shared | line 11: MuesliGlyphWeight names the line, state and display weights |
 | `muesli-native/sources/muesli-native-app/design-system/atoms/muesli-icon.swift` | Shared | line 26: MuesliIconBadge names none plus the twelve composed badges |
 | `muesli-native/sources/muesli-native-app/design-system/atoms/muesli-icon.swift` | Shared | line 65: MuesliIcon draws a literal Phosphor glyph at a glyph token size |
@@ -53,10 +53,10 @@ The licence is MIT, `Copyright (c) 2023 Phosphor Icons`, read from the pinned pa
 | `muesli-native/sources/muesli-native-app/design-system/atoms/muesli-icon.swift` | Shared | line 142: MuesliGlyphImage returns a template NSImage for literal and stored names |
 | `muesli-native/sources/muesli-native-app/muesli-glyph-translation.swift` | Shared | line 9: MuesliGlyphDescriptor holds the translated name, weight and badge |
 | `muesli-native/sources/muesli-native-app/muesli-glyph-translation.swift` | Shared | line 25: MuesliGlyphTranslation maps 255 SF names to their Phosphor descriptors |
-| `muesli-native/sources/muesli-native-app/design-system/tokens/muesli-theme.swift` | Shared | line 125: glyphSmall starts the four Phosphor glyph size roles |
+| `muesli-native/sources/muesli-native-app/design-system/tokens/muesli-theme.swift` | Shared | line 85: glyphSmall starts the four Phosphor glyph size roles |
 | `muesli-native/sources/muesli-native-app/design-system/tokens/muesli-theme.swift` | Shared | line 131: glyphWeightLine starts the three fixed glyph weights |
 | `muesli-native/sources/muesli-native-app/design-system/molecules/muesli-empty-state.swift` | Shared | line 8: MuesliEmptyState draws its symbol at the display glyph through the translator |
-| `muesli-native/sources/muesli-native-app/design-system/organisms/muesli-action-panel.swift` | Shared | line 550: MuesliActionRow routes MuesliAction.symbol through MuesliStoredIcon |
+| `muesli-native/sources/muesli-native-app/design-system/organisms/muesli-action-panel.swift` | Shared | line 459: MuesliActionRow routes MuesliAction.symbol through MuesliStoredIcon |
 | `muesli-native/sources/muesli-native-app/menu-bar-icon-renderer.swift` | Shared | line 9: MenuBarIconRenderer.make translates the stored menu bar choice to an 18 point template |
 | `muesli-native/sources/muesli-native-app/about-acknowledgements.swift` | Shared | line 28: AboutAcknowledgement lists Phosphor Icons with its MIT notice |
 | `muesli-native/sources/muesli-native-app/design-system/organisms/sidebar-view.swift` | Handler | line 195: MuesliStoredIcon draws the sidebar row glyph for its icon string |

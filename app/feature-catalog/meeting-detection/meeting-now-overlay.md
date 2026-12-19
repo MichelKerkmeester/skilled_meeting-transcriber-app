@@ -40,12 +40,12 @@ An event with no meeting link resolves through `MeetingJoinDefaultAction.resolve
 | `muesli-native/sources/muesli-native-app/meeting-now-overlay-logic.swift` | Shared | line 10: MeetingNowLeadTime defines the lead choices; line 46: MeetingNowCandidate holds the due event and its lines; line 89: MeetingNowLogic selects the candidate and next boundary; line 162: peopleLine caps names and hides emails |
 | `muesli-native/sources/muesli-native-app/meeting-now-overlay-view.swift` | Handler | line 102: MeetingNowOverlay draws the opaque full-window field, the card, countdown, platform, split action, capture switch, Dismiss and Snooze |
 | `muesli-native/sources/muesli-native-app/dashboard-root-view.swift` | Handler | line 453: MeetingNowOverlay mounts above the dashboard, hides the background from VoiceOver and suspends key monitors |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 4857: checkMeetingNowOverlay evaluates the policy and schedules one timer; presentMeetingNowOverlay, dismissMeetingNowOverlay, snoozeMeetingNowOverlay and meetingNowOverlayDidAct own the lifecycle and panel suppression |
+| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 2436: checkMeetingNowOverlay evaluates the policy and schedules one timer; presentMeetingNowOverlay, dismissMeetingNowOverlay, snoozeMeetingNowOverlay and meetingNowOverlayDidAct own the lifecycle and panel suppression |
 | `muesli-native/sources/muesli-native-app/recent-history-window-controller.swift` | Handler | line 123: NSApplication unhides and line 122: window deminiaturizes before the dashboard is ordered front |
 | `muesli-native/sources/muesli-native-app/app-state.swift` | Shared | line 281: meetingNowOverlay publishes the candidate to the window |
 | `muesli-native/sources/muesli-native-app/models.swift` | Shared | line 2180: showMeetingNowOverlay and line 2331: meetingNowLeadTime store the settings with their coding keys and defaults |
-| `muesli-native/sources/muesli-native-app/muesli-settings-definitions.swift` | Shared | line 167: toggle declares `meeting_now_overlay`; line 643: menu declares `meeting_now_lead_time` |
-| `muesli-native/sources/muesli-native-app/settings-view.swift` | Handler | line 3322: settingsControl shows the Meeting overlay switch and the Overlay lead time menu in Meeting notifications |
+| `muesli-native/sources/muesli-native-app/muesli-settings-definitions.swift` | Shared | line 37: toggle declares `meeting_now_overlay`; line 643: menu declares `meeting_now_lead_time` |
+| `muesli-native/sources/muesli-native-app/settings-view.swift` | Handler | line 707: settingsControl shows the Meeting overlay switch and the Overlay lead time menu in Meeting notifications |
 
 ### Validation And Tests
 

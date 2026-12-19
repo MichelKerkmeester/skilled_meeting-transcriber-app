@@ -35,16 +35,16 @@ The payload carries `source`, `meetingID`, `onlyChanged`, `lineCount`, `changedL
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-cli/dictionary-command.swift` | Handler | line 1162: DictionaryApplyCommand declares the command, its text, stdin and meeting sources and the only changed flag |
+| `muesli-native/sources/muesli-cli/dictionary-command.swift` | Handler | line 1114: DictionaryApplyCommand declares the command, its text, stdin and meeting sources and the only changed flag |
 | `muesli-native/sources/muesli-cli/dictionary-command.swift` | Shared | line 283: applySource takes exactly one source |
-| `muesli-native/sources/muesli-cli/dictionary-command.swift` | Shared | line 299: apply runs the line rule over the text and builds the payload |
-| `muesli-native/sources/muesli-cli/dictionary-command.swift` | Shared | line 348: typedText drops a leading byte order mark and reads CRLF and CR as LF |
+| `muesli-native/sources/muesli-cli/dictionary-command.swift` | Shared | line 288: apply runs the line rule over the text and builds the payload |
+| `muesli-native/sources/muesli-cli/dictionary-command.swift` | Shared | line 310: typedText drops a leading byte order mark and reads CRLF and CR as LF |
 | `muesli-native/sources/muesli-cli/dictionary-command.swift` | Shared | line 89: lineCount counts the lines as an editor does |
-| `muesli-native/sources/muesli-cli/dictionary-command.swift` | Shared | line 371: meetingTranscript reads a stored transcript without the schema upgrade |
+| `muesli-native/sources/muesli-cli/dictionary-command.swift` | Shared | line 326: meetingTranscript reads a stored transcript without the schema upgrade |
 | `muesli-native/sources/muesli-cli/dictionary-command.swift` | Shared | line 59: DictionaryApplyRow is one replacement with its line |
-| `muesli-native/sources/muesli-core/meeting-transcript-dictionary.swift` | Shared | line 107: applyReporting keeps each timestamp and speaker label and records each match with its line |
+| `muesli-native/sources/muesli-core/meeting-transcript-dictionary.swift` | Shared | line 103: applyReporting keeps each timestamp and speaker label and records each match with its line |
 | `muesli-native/sources/muesli-core/meeting-transcript-dictionary.swift` | Shared | line 91: splitSpeakerPrefix finds the timestamp and speaker label of a line |
-| `muesli-native/sources/muesli-core/custom-word-matcher.swift` | Shared | line 114: applyReporting replaces words and reports each match in reading order |
+| `muesli-native/sources/muesli-core/custom-word-matcher.swift` | Shared | line 109: applyReporting replaces words and reports each match in reading order |
 
 ### Validation And Tests
 

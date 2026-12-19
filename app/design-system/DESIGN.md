@@ -114,6 +114,12 @@ Rules every lane follows:
 
 Every manifest component has one folder `app/design-system/components/<name>/` with its `README.md` and the five headings: Anatomy, Variants and sizes, States, Keyboard and accessibility, Usage. The folder holds relative symlinks with Git mode 120000 to its real Swift source files in `app/muesli-native/sources/muesli-native-app/design-system/<tier>/` and to its dedicated gallery PNG in `app/assets/screenshots/components/dark/`. The real Swift files stay in the SwiftPM target, the links point from docs to code only, and the README embeds the gallery by its real relative path and links each Swift file by its real relative path.
 
+### Columns browser and the stats line
+
+The Columns browser in `design-system/organisms/meetings-folder-browser.swift` lays out its columns by role: a sole places column takes 268 points, every ancestor column caps at 220 points and the active level takes the remainder beside the 344 point preview or the 284 point compact preview. The same rule feeds the folder browser columns and keeps each level's selection and path.
+
+The stats line family in `design-system/molecules/muesli-stats-line.swift` owns the quiet figures line and the Privacy switch. `MuesliStatsLine`, `MuesliPrivacyControl` and `MuesliPrivacyNote` are the one copy on Meetings and the activity feed. The 12 point explanation anchors to the Privacy label, shows on hover and focus before toggling even while Privacy is off, names Time Turner and Cotypist, announces each change to VoiceOver and stays persistent as the note while Privacy is on.
+
 ---
 
 ## 5. THE SHARED SEARCH HIGHLIGHT

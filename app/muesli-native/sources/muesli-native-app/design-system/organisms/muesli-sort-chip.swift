@@ -24,14 +24,20 @@ struct MuesliSortChip: View {
     /// the key words, while VoiceOver still reads the full name.
     var compact = false
 
+    /// What VoiceOver reads for the chip, field and order together so a compact chip that drops
+    /// the key words still says which sort is active and which direction it runs.
+    static func announcement(title: String, ascending: Bool) -> String {
+        "Sort: \(title), \(ascending ? "ascending" : "descending")"
+    }
+
     var body: some View {
         MuesliMenuTrigger(
             itemID: itemID,
-            title: "Sort: \(title), \(ascending ? "ascending" : "descending")",
+            title: Self.announcement(title: title, ascending: ascending),
             sections: sections,
             keepsSectionTitles: true,
             width: width,
-            help: "Sort by \(title.lowercased())",
+            help: "Sort: \(Self.announcement(title: title, ascending: ascending).dropFirst("Sort: ".count))",
             label: { label }
         )
     }

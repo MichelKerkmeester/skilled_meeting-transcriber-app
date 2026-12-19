@@ -72,6 +72,7 @@ The component manifest in `app/design-system/components.json` names each compone
 | 45 | player-controls | Player controls | `app/design-system/components/player-controls/README.md` | `app/muesli-native/sources/muesli-native-app/design-system/organisms/muesli-player-controls.swift` | [dark](./dark/player-controls.png) |
 | 46 | list-screen | List screen | `app/design-system/components/list-screen/README.md` | `app/muesli-native/sources/muesli-native-app/design-system/organisms/muesli-list-screen.swift` | [dark](./dark/list-screen.png) |
 | 47 | search-highlight | Search highlight | `app/design-system/components/search-highlight/README.md` | `app/muesli-native/sources/muesli-native-app/design-system/molecules/muesli-search-highlight.swift` | [dark](./dark/search-highlight.png) |
+| 48 | stats-line | Stats line | `app/design-system/components/stats-line/README.md` | `app/muesli-native/sources/muesli-native-app/design-system/molecules/muesli-stats-line.swift` | [dark](./dark/stats-line.png) |
 
 ## Tier 2
 
@@ -116,7 +117,6 @@ Shared sheets and earlier renders kept as extras.
 | preparation-banner | [dark](./dark/preparation-banner.png) |
 | recording-controls | [dark](./dark/recording-controls.png) |
 | small-parts | [dark](./dark/small-parts.png) |
-| stats-line | [dark](./dark/stats-line.png) |
 | today-card-action-rows-hover | [dark](./dark/today-card-action-rows-hover.png) |
 | today-card-action-rows-pressed | [dark](./dark/today-card-action-rows-pressed.png) |
 | today-card-action-rows-rest | [dark](./dark/today-card-action-rows-rest.png) |

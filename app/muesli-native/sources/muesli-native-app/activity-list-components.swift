@@ -152,12 +152,15 @@ struct ActivityRowView: View {
     let onSelect: () -> Void
     let onActivate: () -> Void
     var onMenuClose: () -> Void = {}
+    /// Words of the activity search to mark in the row's title through the shared highlight.
+    var highlightTerms: [String] = []
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             MuesliListRow(
                 icon: row.icon,
                 title: row.title,
+                titleHighlights: highlightTerms,
                 leadingText: row.icon == nil ? row.time : nil,
                 accessories: row.accessories,
                 isSelected: isSelected,
@@ -375,37 +378,12 @@ extension View {
 }
 
 // MARK: - 7. STATLINE CONTROLS
-/// The Privacy switch of the gray line on the Meetings page and its activity feed, bound to
-/// `private_mode`.
-struct PrivacyStatlineControl: View {
-    let appState: AppState
-    let controller: MuesliController
-
-    var body: some View {
-        HStack(spacing: rem(6)) {
-            Label { Text("Privacy") } icon: { MuesliIcon(.eyeSlash, size: MuesliTheme.glyphMedium) }
-                .font(MuesliTheme.font(size: 12, weight: .medium))
-                .foregroundStyle(MuesliTheme.textSecondary)
-            Toggle("Privacy mode", isOn: Binding(get: { appState.privateMode },
-                                                 set: { controller.setPrivateMode($0) }))
-                .toggleStyle(.muesliSwitch)
-                .labelsHidden()
-        }
-        .controlSize(MuesliTheme.controlSize(.small))
-        .fixedSize()
-        .help("Other new activity stays temporary; switching clears temporary chats. History from other devices still syncs. Cloud providers still process requests.")
-    }
-}
+/// The Privacy switch of the gray line on the Meetings page and its activity feed. The shared
+/// design-system control draws it; these names stay for existing call sites.
+typealias PrivacyStatlineControl = MuesliPrivacyControl
 
 /// What privacy keeps, under the gray line while privacy is on.
-struct PrivacyStatlineNote: View {
-    var body: some View {
-        Text("Only meetings and their recordings are saved on this Mac. Time Turner and Cotypist are paused.")
-            .font(MuesliTheme.font(size: 12))
-            .foregroundStyle(MuesliTheme.textSecondary)
-            .fixedSize(horizontal: false, vertical: true)
-    }
-}
+typealias PrivacyStatlineNote = MuesliPrivacyNote
 
 /// The date menu at the end of the gray line: a gray filter glyph while every date shows, and the
 /// range's name in an accent capsule once one is chosen.

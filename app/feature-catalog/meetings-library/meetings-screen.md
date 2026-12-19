@@ -50,15 +50,15 @@ An empty library shows "No meetings yet" with no figures line above it. An empty
 |---|---|---|
 | `muesli-native/sources/muesli-native-app/meetings-view.swift` | Handler | line 349: MeetingsView builds the path header, the search row, the figures line, the rows, the detail pane and the action bar |
 | `muesli-native/sources/muesli-native-app/meetings-view.swift` | Handler | line 702: statsLine draws the figures, the Privacy switch, the date menu and the privacy note |
-| `muesli-native/sources/muesli-native-app/activity-list-components.swift` | Shared | line 380: PrivacyStatlineControl binds the Privacy switch to `private_mode` |
-| `muesli-native/sources/muesli-native-app/activity-list-components.swift` | Shared | line 412: StatlineDateMenu draws the date menu at the end of the gray line |
+| `muesli-native/sources/muesli-native-app/activity-list-components.swift` | Shared | line 383: PrivacyStatlineControl binds the Privacy switch to `private_mode` |
+| `muesli-native/sources/muesli-native-app/activity-list-components.swift` | Shared | line 390: StatlineDateMenu draws the date menu at the end of the gray line |
 | `muesli-native/sources/muesli-native-app/meetings-list-layout.swift` | Handler | line 52: MeetingsListLogic orders the selection and builds each row's accessories |
-| `muesli-native/sources/muesli-native-app/meetings-list-layout.swift` | Handler | line 585: MeetingsDetailPane draws the pane that follows the selection |
-| `muesli-native/sources/muesli-native-app/meetings-list-layout.swift` | Shared | line 484: MeetingsPreviewCopy picks the summary section, or the whole text, that Copy summary puts on the pasteboard |
-| `muesli-native/sources/muesli-native-app/meetings-view.swift` | Handler | line 932: copySummary puts the text on the pasteboard and names it in the action bar |
-| `muesli-native/sources/muesli-native-app/meetings-view.swift` | Handler | line 2581: MuesliListSectionHeader draws one section header per date group, with the Up next line above at All meetings |
-| `muesli-native/sources/muesli-native-app/meetings-view.swift` | Handler | line 1948: folderActionSections lists the view, sort, icon size and Use as defaults in the action panel |
-| `muesli-native/sources/muesli-native-app/meetings-list-layout.swift` | Shared | line 2263: sections groups the rows by day, or by week and month inside a folder |
+| `muesli-native/sources/muesli-native-app/meetings-list-layout.swift` | Handler | line 558: MeetingsDetailPane draws the pane that follows the selection |
+| `muesli-native/sources/muesli-native-app/meetings-list-layout.swift` | Shared | line 513: MeetingsPreviewCopy picks the summary section, or the whole text, that Copy summary puts on the pasteboard |
+| `muesli-native/sources/muesli-native-app/meetings-view.swift` | Handler | line 893: copySummary puts the text on the pasteboard and names it in the action bar |
+| `muesli-native/sources/muesli-native-app/meetings-view.swift` | Handler | line 2676: MuesliListSectionHeader draws one section header per date group, with the Up next line above at All meetings |
+| `muesli-native/sources/muesli-native-app/meetings-view.swift` | Handler | line 1540: folderActionSections lists the view, sort, icon size and Use as defaults in the action panel |
+| `muesli-native/sources/muesli-native-app/meetings-list-layout.swift` | Shared | line 502: sections groups the rows by day, or by week and month inside a folder |
 | `muesli-native/sources/muesli-native-app/design-system/molecules/muesli-list-row.swift` | Shared | line 90: MuesliListRow draws the one-line row with its accessories and selection plate |
 | `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | `showMeetingsHome` sets the selected folder and the route, and `showMeetingDocument` sets the selected meeting and the route |
 
@@ -69,6 +69,10 @@ An empty library shows "No meetings yet" with no figures line above it. An empty
 | `muesli-native/tests/muesli-tests/meetings-navigation-tests.swift` | Automated test | Checks browser defaults, the route into a meeting document, the day groups, the title filter, the empty state actions and selection reconcile when the browser moves from All meetings into a folder |
 | `muesli-native/tests/muesli-tests/meetings-list-layout-tests.swift` | Automated test | Checks the selection order, the row accessories, that the Meetings list trades the docked composer for the action bar, the text Copy summary takes, its fallback to the whole notes and its Shift-Command-C key |
 | `muesli-native/tests/muesli-tests/meeting-detail-chrome-tests.swift` | Automated test | Checks the saved recording symbol on a row |
+
+## 3b. DESIGN REVIEW UPDATE
+
+The meetings area adopts the shared `MuesliSearchHighlight` and `MuesliMatchCount` styles. Meeting search highlights every occurrence in titles, subtitles and the preview title, keeps the meeting total separate from the occurrence total, puts per-item counts on the secondary line and leaves the query focus in place while arrows move selection. The legacy tabbed `SearchResultsView` route is no longer reached from Meetings: the search entry and Command-F open the shared global search panel over the preserved draft. The empty library spans the unused panes with one empty state, New meeting first with the Command-N key cap and Import audio beside it. The meetings screen now opens at the All meetings browser, proven by `MeetingsAreaDesignTests` and the re-taken renders `01z-meetings-browser-all`, `01z4-meetings-search-matches` and `01z5-meetings-global-search`.
 
 ---
 

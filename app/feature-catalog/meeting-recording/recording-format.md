@@ -44,9 +44,9 @@ An older one-channel recording still transcribes. `RecordingAudioWindowReader` w
 | `muesli-native/sources/muesli-native-app/meeting-recording-writer.swift` | Shared | line 56: MeetingRecordingFileFormat declares the saved audio formats |
 | `muesli-native/sources/muesli-native-app/meeting-recording-writer.swift` | Shared | line 78: resolved falls back to WAV for an unknown value |
 | `muesli-native/sources/muesli-native-app/meeting-recording-writer.swift` | Shared | line 243: persistTemporaryRecordingAsync repairs the WAV and writes the chosen format |
-| `muesli-native/sources/muesli-native-app/meeting-recording-writer.swift` | Shared | line 301: writeMixedSamples interleaves the microphone and the system side for two channels |
+| `muesli-native/sources/muesli-native-app/meeting-recording-writer.swift` | Shared | line 191: writeMixedSamples interleaves the microphone and the system side for two channels |
 | `muesli-native/sources/muesli-native-app/meeting-recording-writer.swift` | Shared | line 370: targetAACBitRatePerChannel asks for 64 kbps per channel |
-| `muesli-native/sources/muesli-native-app/meeting-recording-writer.swift` | Shared | line 448: transcodeWAVToM4AAsync falls back to the preset export |
+| `muesli-native/sources/muesli-native-app/meeting-recording-writer.swift` | Shared | line 277: transcodeWAVToM4AAsync falls back to the preset export |
 | `muesli-native/sources/muesli-native-app/wav-writer.swift` | Shared | line 12: header writes the channel count into the format chunk |
 | `muesli-native/sources/muesli-native-app/wav-writer.swift` | Shared | line 40: repairIncrementalWAV keeps whole frames of the declared channels |
 | `muesli-native/sources/muesli-native-app/meeting-session.swift` | Handler | line 274: MeetingRecordingWriter opens the retained writer with two channels |
@@ -55,7 +55,7 @@ An older one-channel recording still transcribes. `RecordingAudioWindowReader` w
 | `muesli-native/sources/muesli-native-app/models.swift` | Shared | line 2192: meetingRecordingFileFormat stores the choice and defaults to wav |
 | `muesli-native/sources/muesli-native-app/models.swift` | Shared | line 3015: resolvedMeetingRecordingFileFormat resolves the stored value |
 | `muesli-native/sources/muesli-native-app/muesli-settings-definitions.swift` | Handler | line 697: recording_format exposes the format menu |
-| `muesli-native/sources/muesli-native-app/settings-view.swift` | Handler | line 3288: settingsRow renders the "Recording format" menu |
+| `muesli-native/sources/muesli-native-app/settings-view.swift` | Handler | line 949: settingsRow renders the "Recording format" menu |
 | `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 11107: persistTemporaryRecordingAsync receives the resolved format on the stop path |
 
 ### Validation And Tests
