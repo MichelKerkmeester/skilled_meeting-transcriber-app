@@ -715,8 +715,8 @@ struct TemplatesPage: View {
                 query: $panel.query,
                 onRun: runPanelAction
             )
-            .padding(.trailing, rem(8))
-            .padding(.bottom, rem(6))
+            .padding(.trailing, MuesliTheme.spacing8)
+            .padding(.bottom, MuesliTheme.spacing6)
         }
     }
 
@@ -792,9 +792,9 @@ struct TemplatesPage: View {
                     starterRow(definition)
                 }
             }
-            .padding(.horizontal, rem(6))
+            .padding(.horizontal, MuesliTheme.spacing6)
             .padding(.top, rem(MeetingTemplatesPageLogic.listTopInset))
-            .padding(.bottom, rem(12))
+            .padding(.bottom, MuesliTheme.spacing12)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
@@ -912,12 +912,12 @@ struct TemplatesPage: View {
                 Button {
                     narrowShowsDetail = false
                 } label: {
-                    HStack(spacing: rem(6)) {
+                    HStack(spacing: MuesliTheme.spacing6) {
                         MuesliIcon(.caretLeft, size: MuesliTheme.glyphMedium)
                         Text("Back")
                     }
                     .font(MuesliTheme.callout())
-                    .padding(.horizontal, rem(8))
+                    .padding(.horizontal, MuesliTheme.spacing8)
                     .frame(minHeight: rem(28))
                 }
                 .buttonStyle(.muesli(.quiet))
@@ -952,7 +952,7 @@ struct TemplatesPage: View {
             title: "Select a template or create one",
             detail: "Choose a starter or custom template on the left, or create a new template."
         )
-        .padding(.top, rem(64))
+        .padding(.top, TemplatesViewMetrics.emptyStateTopInset)
     }
 
     @ViewBuilder
@@ -965,7 +965,7 @@ struct TemplatesPage: View {
                     .frame(width: rem(36), height: rem(36))
                     .background(MuesliTheme.accentSubtle, in: RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall))
                     .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: rem(4)) {
+                VStack(alignment: .leading, spacing: MuesliTheme.spacing4) {
                     Text(definition.title)
                         .font(MuesliTheme.title2())
                         .foregroundStyle(MuesliTheme.textPrimary)
@@ -1031,9 +1031,9 @@ struct TemplatesPage: View {
     /// and height set here, so the label owns them rather than the button.
     private func buttonLabel(_ title: String, weight: Font.Weight = .medium) -> some View {
         Text(title)
-            .font(MuesliTheme.font(size: 12, weight: weight))
+            .font(TemplatesViewMetrics.buttonLabelFont(weight))
             .lineLimit(1)
-            .padding(.horizontal, rem(10))
+            .padding(.horizontal, TemplatesViewMetrics.buttonLabelHorizontalInset)
             .frame(minHeight: rem(28))
     }
 
@@ -1042,7 +1042,7 @@ struct TemplatesPage: View {
     /// section header above already names the block as a heading.
     private func readOnlyText(_ text: String, design: Font.Design) -> some View {
         Text(text)
-            .font(MuesliTheme.font(size: 12, design: design))
+            .font(TemplatesViewMetrics.readOnlyTextFont(design: design))
             .foregroundStyle(MuesliTheme.textPrimary)
             .textSelection(.enabled)
             .fixedSize(horizontal: false, vertical: true)
@@ -1071,7 +1071,7 @@ struct TemplatesPage: View {
         let editorActions = MeetingTemplatesPageLogic.editorActions(isDirty: isDirty, isNew: current.id == nil)
 
         VStack(alignment: .leading, spacing: MuesliTheme.spacing20) {
-            VStack(alignment: .leading, spacing: rem(6)) {
+            VStack(alignment: .leading, spacing: MuesliTheme.spacing6) {
                 HStack(alignment: .center, spacing: MuesliTheme.spacing8) {
                     iconButton(current: current)
                     TextField("", text: draftBinding.name)
@@ -1130,12 +1130,12 @@ struct TemplatesPage: View {
                         )
                     }
                 }
-                .padding(.leading, rem(44))
+                .padding(.leading, TemplatesViewMetrics.headerStatusLeadingInset)
                 if showNameError {
                     Text("Enter a template name.")
                         .font(MuesliTheme.caption())
                         .foregroundStyle(MuesliTheme.destructiveText)
-                        .padding(.leading, rem(44))
+                        .padding(.leading, TemplatesViewMetrics.headerStatusLeadingInset)
                 }
             }
 
@@ -1225,7 +1225,7 @@ struct TemplatesPage: View {
             ?? customTemplates.first { $0.id == defaultID }?.name
         MuesliCard(inset: MuesliTheme.spacing12) {
         HStack(alignment: .center, spacing: MuesliTheme.spacing12) {
-            VStack(alignment: .leading, spacing: rem(2)) {
+            VStack(alignment: .leading, spacing: TemplatesViewMetrics.defaultSwitchTextSpacing) {
                 Text(MeetingTemplatesPageLogic.defaultSwitchTitle)
                     .font(MuesliTheme.callout())
                     .foregroundStyle(storedID == nil ? MuesliTheme.textSecondary : MuesliTheme.textPrimary)
@@ -1274,7 +1274,7 @@ struct TemplatesPage: View {
                 help: MeetingTemplatesPageLogic.instructionsHelp(hasLayout: normalizedSkeleton != nil)
             )
             TextEditor(text: draftBinding.prompt)
-                .font(MuesliTheme.font(size: 12))
+                .font(MuesliTheme.caption())
                 .foregroundStyle(MuesliTheme.textPrimary)
                 .scrollContentBackground(.hidden)
                 .focused($promptFocused)
@@ -1313,7 +1313,7 @@ struct TemplatesPage: View {
                 help: MeetingTemplatesPageLogic.layoutHelp(hasLayout: normalizedSkeleton != nil)
             )
 
-            VStack(alignment: .leading, spacing: rem(6)) {
+            VStack(alignment: .leading, spacing: MuesliTheme.spacing6) {
                 MuesliTagGroup(
                     title: "Filled by the app",
                     tags: placeholderTags(MeetingTemplatePlaceholder.appFilled),
@@ -1327,7 +1327,7 @@ struct TemplatesPage: View {
             }
 
             TextEditor(text: draftBinding.skeleton)
-                .font(MuesliTheme.font(size: 12, design: .monospaced))
+                .font(MuesliTheme.font(size: TemplatesViewMetrics.templateCodeSize, design: .monospaced))
                 .foregroundStyle(MuesliTheme.textPrimary)
                 .scrollContentBackground(.hidden)
                 .focused($skeletonFocused)
@@ -1336,7 +1336,7 @@ struct TemplatesPage: View {
                 .overlay(alignment: .topLeading) {
                     if current.skeleton.isEmpty {
                         Text(MeetingTemplatesPageLogic.emptyLayoutHint)
-                            .font(MuesliTheme.font(size: 12, design: .monospaced))
+                            .font(MuesliTheme.font(size: TemplatesViewMetrics.templateCodeSize, design: .monospaced))
                             .foregroundStyle(MuesliTheme.textTertiary)
                             .padding(.horizontal, MuesliTheme.spacing12)
                             .padding(.vertical, MuesliTheme.spacing8)
@@ -1358,7 +1358,7 @@ struct TemplatesPage: View {
                     .foregroundStyle(MuesliTheme.textTertiary)
             }
             if !diagnostics.isEmpty {
-                VStack(alignment: .leading, spacing: rem(4)) {
+                VStack(alignment: .leading, spacing: MuesliTheme.spacing4) {
                     Text(MeetingTemplatesPageLogic.validationSummary(errorCount: diagnostics.count))
                         .font(MuesliTheme.captionMedium())
                         .foregroundStyle(MuesliTheme.destructiveText)
@@ -1443,7 +1443,7 @@ struct TemplatesPage: View {
                     .font(MuesliTheme.caption())
                     .foregroundStyle(MuesliTheme.textTertiary)
                 Text(MeetingTemplateSkeleton.preview(skeleton: validLayout, fixture: fixture))
-                    .font(MuesliTheme.font(size: 12, design: .monospaced))
+                    .font(MuesliTheme.font(size: TemplatesViewMetrics.templateCodeSize, design: .monospaced))
                     .foregroundStyle(MuesliTheme.textPrimary)
                     .textSelection(.enabled)
                     .fixedSize(horizontal: false, vertical: true)
@@ -1460,7 +1460,7 @@ struct TemplatesPage: View {
                     .foregroundStyle(MuesliTheme.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 if !outline.isEmpty {
-                    VStack(alignment: .leading, spacing: rem(3)) {
+                    VStack(alignment: .leading, spacing: TemplatesViewMetrics.outlineRowSpacing) {
                         ForEach(Array(outline.enumerated()), id: \.offset) { index, title in
                             Text("\(index + 1). \(title)")
                                 .font(MuesliTheme.callout())
@@ -1473,14 +1473,14 @@ struct TemplatesPage: View {
             }
             DisclosureGroup("What is sent to the model", isExpanded: $showInstructionTail) {
                 Text(tailText)
-                    .font(MuesliTheme.font(size: 12, design: .monospaced))
+                    .font(MuesliTheme.font(size: TemplatesViewMetrics.templateCodeSize, design: .monospaced))
                     .foregroundStyle(MuesliTheme.textSecondary)
                     .textSelection(.enabled)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(MuesliTheme.spacing12)
                     .muesliTextArea()
-                    .padding(.top, rem(6))
+                    .padding(.top, MuesliTheme.spacing6)
             }
             .font(MuesliTheme.caption())
         }
@@ -1489,11 +1489,11 @@ struct TemplatesPage: View {
     @ViewBuilder
     private func iconPicker(_ selection: Binding<String>) -> some View {
         let columns = [
-            GridItem(.adaptive(minimum: rem(36), maximum: rem(36)), spacing: rem(6)),
+            GridItem(.adaptive(minimum: rem(36), maximum: rem(36)), spacing: MuesliTheme.spacing6),
         ]
         let currentIcon = selection.wrappedValue
         VStack(alignment: .leading, spacing: MuesliTheme.spacing8) {
-            LazyVGrid(columns: columns, alignment: .leading, spacing: rem(6)) {
+            LazyVGrid(columns: columns, alignment: .leading, spacing: MuesliTheme.spacing6) {
                 ForEach(MeetingTemplates.customIconOptions) { icon in
                     Button {
                         selection.wrappedValue = icon.symbolName
@@ -1981,3 +1981,26 @@ extension EnvironmentValues {
         .environment(\.templatesPageRenderState, TemplatesPageRenderState(selection: SampleLibrary.structuredTemplateID))
 }
 #endif
+
+// MARK: - 12. TEMPLATES VIEW METRICS
+/// Local lengths and text sizes for the templates list, editor and preview. The theme applies the
+/// window zoom when it builds a font or reads a length.
+private enum TemplatesViewMetrics {
+    static let buttonLabelSize: CGFloat = 12
+    static let readOnlyTextSize: CGFloat = 12
+    static let templateCodeSize: CGFloat = 12
+
+    static func buttonLabelFont(_ weight: Font.Weight) -> Font {
+        MuesliTheme.metrics.font(size: buttonLabelSize, weight: weight)
+    }
+
+    static func readOnlyTextFont(design: Font.Design) -> Font {
+        MuesliTheme.metrics.font(size: readOnlyTextSize, design: design)
+    }
+
+    static var emptyStateTopInset: CGFloat { rem(64) }
+    static var buttonLabelHorizontalInset: CGFloat { rem(10) }
+    static var headerStatusLeadingInset: CGFloat { rem(44) }
+    static var defaultSwitchTextSpacing: CGFloat { rem(2) }
+    static var outlineRowSpacing: CGFloat { rem(3) }
+}
