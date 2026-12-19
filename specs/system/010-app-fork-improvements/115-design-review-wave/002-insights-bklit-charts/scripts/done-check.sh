@@ -106,14 +106,15 @@ T="$TESTS/insights-bklit-chart-tests.swift"
 for term in '@Suite("Insights bklit charts")' 'headerShowsOriginAndReturns' 'periodControls' 'periodTotals' 'dailyBarsStaggerToReveal' 'heatmapSweepsAndShowsFocusCount' 'reducedMotionSnapsBarsAndSkipsSprings' 'rangeMorphKeepsDomainAndRollsNumbers' 'sessionCountsAgreeAcrossOverviewAndApps' 'meetingTypesGroupUnclassified' 'firstDictationShowsDestinationAndNotice' 'narrowLayoutKeepsFourTotals' 'saveImageExcludesPrivateContent'; do
   grep -Fq "$term" "$T" 2>/dev/null || leg_tests=0
 done
-for term in 'Back to Meetings' 'Back to Dictations' 'INSIGHTS' 'struct ActivityHeatmap' 'WordFlowLayout' 'Your time with'; do
+for term in 'Back to Meetings' 'Back to Dictations' 'INSIGHTS' 'struct ActivityHeatmap' 'InsightsChipFlowLayout' 'Your time with'; do
   grep -Rqs "$term" "$SRC/insights-view.swift" "$SRC/app-state.swift" && leg_tests=0
 done
+grep -q 'WordFlowLayout' "$SRC/insights-view.swift" || leg_tests=0
 for term in 'struct MuesliBarChart' 'enum MuesliBarChartLogic' 'struct MuesliCalendarHeatmap' 'enum MuesliCalendarHeatmapLogic' 'struct MuesliStatStrip'; do
   grep -Rqs "$term" "$SRC/design-system" || leg_tests=0
 done
 grep -Rqs 'MuesliChartMotion' "$SRC/design-system/tokens" || leg_tests=0
-report "$leg_tests" "the InsightsBklitChartTests suite and its named tests are registered, the old header, heatmap, cloud and hero are gone and the shared chart, heatmap, stat strip and motion types exist"
+report "$leg_tests" "the InsightsBklitChartTests suite and its named tests are registered, the old header, heatmap, cloud, hero and private chip layout are gone, the shared word flow layout is used and the shared chart, heatmap, stat strip and motion types exist"
 
 # 5. Wiring, action bar, Save image privacy boundary and comment hygiene.
 leg_wiring=1

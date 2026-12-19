@@ -9,9 +9,9 @@ contextType: "general"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/115-design-review-wave/002-insights-bklit-charts"
-    last_updated_at: "2026-12-19T17:05:00Z"
+    last_updated_at: "2026-12-19T20:11:49Z"
     last_updated_by: "design-002"
-    recent_action: "Closed 002 with build, two gates, renders, board ledger and done-check"
+    recent_action: "Fixed review round 1 and re-verified 002"
     next_safe_action: "Operator manual and VoiceOver checks in the installed app"
     blockers: []
     key_files:
@@ -53,8 +53,8 @@ Done: closed on 2026-12-19 in the design lane, manual checks in the running app 
 
 ### Header, period controls and totals
 
-- `app/muesli-native/sources/muesli-native-app/insights-view.swift:383` `InsightsView` opens with the shared `MuesliPaneHeader` breadcrumb form at `app/muesli-native/sources/muesli-native-app/design-system/molecules/muesli-pane-header.swift:167`: back and forward history buttons, the origin crumb from `insightsReturnTab` (Meetings or Dictations), the Insights crumb with its chart glyph and the period `MuesliSegmentedControl` (30 days, 90 days, 12 months, All time) with 30 days default, refresh with its busy state and help, and the Save image primary button. The old Back label, INSIGHTS kicker and Private and on-device subtitle are gone from `insights-view.swift` and `app-state.swift`, and `insightsBackLabel` is removed.
-- `InsightsPageLogic` at `insights-view.swift:133` holds the tested pure page decisions: origin label, date range label such as 20 Nov – 19 Dec 2026, period and lifetime items, breakdown folding, chart aggregation and ticks, busiest-day footer, first-dictation notice and summary copy.
+- `app/muesli-native/sources/muesli-native-app/insights-view.swift:382` `InsightsView` opens with the shared `MuesliPaneHeader` breadcrumb form at `app/muesli-native/sources/muesli-native-app/design-system/molecules/muesli-pane-header.swift:167`: back and forward history buttons, the origin crumb from `insightsReturnTab` (Meetings or Dictations), the Insights crumb with its chart glyph and the period `MuesliSegmentedControl` (30 days, 90 days, 12 months, All time) with 30 days default, refresh with its busy state and help, and the Save image primary button. The old Back label, INSIGHTS kicker and Private and on-device subtitle are gone from `insights-view.swift` and `app-state.swift`, and `insightsBackLabel` is removed.
+- `InsightsPageLogic` at `insights-view.swift:132` holds the tested pure page decisions: origin label, date range label such as 20 Nov – 19 Dec 2026, period and lifetime items, breakdown folding, chart aggregation and ticks, busiest-day footer, first-dictation notice and summary copy.
 - `app/muesli-native/sources/muesli-native-app/design-system/molecules/muesli-stat-strip.swift:58` `MuesliStatStrip` draws the one period card of four totals (Words dictated with sessions, Words transcribed with In meetings or No meetings yet, Meetings with recorded duration, Dictation pace with words per minute) in the cells layout and the separate All time row in the inline layout. The old hero and Overview side list are removed.
 - The narrow layout branch in `insights-view.swift` uses `InsightsPageLogic.isNarrow(detailWidth:)` at 900 points: the period control sits beside Overview, the compact stat strip keeps four totals in one row, Daily activity and Dictation streaks stack and the breakdowns stay side by side.
 
@@ -69,7 +69,7 @@ Done: closed on 2026-12-19 in the design lane, manual checks in the running app 
 - `app/muesli-native/sources/muesli-native-app/design-system/organisms/muesli-calendar-heatmap.swift:204` `MuesliCalendarHeatmap` with `MuesliCalendarHeatmapLogic` at line 33 and the `MuesliCalendarHeatmapLegend` part at line 472 draws the numbered calendar: Monday to Sunday columns, padded week rows, 4 point corners and gaps, five sequential steps from empty neutral to peak, today outlined, hover and keyboard focus tooltip, dimmed neighbours, month paging for ranges over 62 days and the Fewer words to More legend, with current streak and all-time best above it.
 - `app/muesli-native/sources/muesli-native-app/design-system/molecules/muesli-list-row.swift:74` adds the `.meter`, `.stat` and `.percent` accessories and `titleColumnWidth` to `MuesliListRow`, used by the paired Dictations by app and Meetings by type cards with five rows, Other apps folding, counts, percentages, Unclassified and the No completed meetings empty copy.
 - `app/muesli-native/sources/muesli-core/storage-models.swift:946` extends `InsightsSnapshot` with `meetingTypeUsage` and `firstDictation` (with tolerant decoding) and `InsightsTotals` with `meetingDurationSeconds` at line 842. `app/muesli-native/sources/muesli-core/dictation-store.swift:3861` `cachedInsightsTotals` counts one saved non-deleted dictation record as one session excluding Quill and computer use, matching `insightsUsage`, `insightsMeetingTypeUsage` at line 3976 groups applied template names with Unclassified fallback and `insightsFirstDictation` at line 4007 fires only with exactly one saved dictation in the lifetime.
-- Most-used words at `insights-view.swift` draws separate Dictations and Meetings word and count chip rows in a wrapping flow layout. Curiosities stays collapsed below All time and loads on expansion through `InsightsCuriosityModel`. With one saved dictation the titled `MuesliNotice` info card at `design-system/molecules/muesli-notice.swift:161` shows the destination and today or the date with Open Dictations, the single bar and First dictation today footer, one-day streaks, the one-line app row, the empty meeting type card and hides the words, All time and Curiosities sections. The Cotypist and model usage fields stay in the snapshot and tests while their panels stay off the default page.
+- Most-used words at `insights-view.swift` draws separate Dictations and Meetings word and count chip rows in the shared `WordFlowLayout` at `design-system/molecules/muesli-flow-layout.swift:10`. Curiosities stays collapsed below All time and loads on expansion through `InsightsCuriosityModel`. With one saved dictation the titled `MuesliNotice` info card at `design-system/molecules/muesli-notice.swift:161` shows the destination and today or the date with Open Dictations, the single bar and First dictation today footer, one-day streaks, the one-line app row, the empty meeting type card and hides the words, All time and Curiosities sections. The Cotypist and model usage fields stay in the snapshot and tests while their panels stay off the default page.
 
 ### Save image and action bar
 
@@ -90,14 +90,15 @@ Done: closed on 2026-12-19 in the design lane, manual checks in the running app 
 <!-- ANCHOR:verification -->
 ## Verification evidence
 
-- Build: `scratch/build.log` carries `head=78ddbf09e0d851c88dddb13d88943101ea722c5d`, the fork ok line with signature, `com.muesli.app`, no update feed, LocalVQE, fork settings, fork markers and Shortcuts metadata, and `build exit=0`.
-- Gates: `scratch/gate1.log` and `scratch/gate2.log` both passed with zero failures and equal counts of 3254 tests in 300 suites at or above the 3194 floor, with `Suite "Insights bklit charts"`, `Suite "Local insights"`, `Suite "Design system catalog"`, `Suite "Design system manifest"` and `Suite "Design token export"` passing.
-- Renders: `scratch/render.log` carries `head=78ddbf09e0d851c88dddb13d88943101ea722c5d`, `SCREENSHOT-RENDER wrote 12 pictures`, `render exit=0` and no recorded issue. `check_set.py` with plain `python3` printed `RESULT: PASS` in `scratch/check-set.log`. `scratch/board-check.md` records Pass for Wide, FirstView, FirstDictation and Narrow.
-- Board ledger: `specs/system/010-app-fork-improvements/115-design-review-wave/board-ledger.json` holds the four 002 rows for Wide, FirstView, FirstDictation and Narrow with source SHA-256 hashes, exact viewports, render paths and SHA-256 hashes, bound code SHA `78ddbf09e0d851c88dddb13d88943101ea722c5d`, Pass decisions and `fixes` covering REQ-001 to REQ-027.
+- Build: `scratch/build.log` carries `head=972b9cc11bb1aae570b1829c18b2e14011245e23`, the fork ok line with signature, `com.muesli.app`, no update feed, LocalVQE, fork settings, fork markers and Shortcuts metadata, and `build exit=0`.
+- Gates: `scratch/gate1.log` and `scratch/gate2.log` both passed at `head=972b9cc11bb1aae570b1829c18b2e14011245e23` with zero failures and equal counts of 3254 tests in 300 suites at or above the 3194 floor, with `Suite "Insights bklit charts"`, `Suite "Local insights"`, `Suite "Design system catalog"`, `Suite "Design system manifest"` and `Suite "Design token export"` passing. Both gate runs used a private APFS clone of the recovery cache while holding the shared slot, after another lane's concurrent rsync removed the branch-only test file from the shared cache during the first gate 2 attempt.
+- Renders: `scratch/render.log` carries `head=972b9cc11bb1aae570b1829c18b2e14011245e23`, `SCREENSHOT-RENDER wrote 12 pictures`, `render exit=0` and no recorded issue. `check_set.py` with plain `python3` printed `RESULT: PASS` in `scratch/check-set.log`. `scratch/board-check.md` records Pass for Wide, FirstView, FirstDictation and Narrow.
+- Board ledger: `specs/system/010-app-fork-improvements/115-design-review-wave/board-ledger.json` holds the four 002 rows for Wide, FirstView, FirstDictation and Narrow with source SHA-256 hashes, exact viewports, render paths and SHA-256 hashes, bound code SHA `972b9cc11bb1aae570b1829c18b2e14011245e23`, Pass decisions and `fixes` covering REQ-001 to REQ-027.
 - Done-check: `scratch/done-check.log` reports OK on automated legs 1 to 9. The only FAIL lines are the unchecked operator Manual and VoiceOver rows in `scratch/manual.md`.
 - Validator: `scratch/validate.log` from `validate.sh <packet> --strict` prints `RESULT: PASSED`.
 - Checkers: catalog `violations=1` (known agent-terminal row), playbook `violations=0`, convention `violations=0`, README images `missing=0 unlisted=0 stale=0`, equal to the baseline in `scratch/checkers-baseline.txt`.
 - Grader review: `scratch/mistral-review.md` records the component architecture, code style and comments reviews with no blocking finding, and `git diff --check` plus the comment-id scan are clean.
+- Review round 1: the P1 architecture finding is fixed by using the shared `WordFlowLayout` at `insights-view.swift:952` with the page chip gap, deleting the page-local chip layout, removing its unused width metric and updating the shared layout comment. The packet records, build, gate and render logs and board ledger bind to the verification head `972b9cc11bb1aae570b1829c18b2e14011245e23`, which carries the Swift fix, the Insights catalog anchor repoint and the refreshed renders.
 
 <!-- /ANCHOR:verification -->
 
@@ -120,8 +121,8 @@ Done: closed on 2026-12-19 in the design lane, manual checks in the running app 
 - Update the parent phase map row for 002 to Done after the child commit lands.
 - Keep the catalog anchor repointing for shared files in the integrator queue: `muesli-controller.swift`, `app-state.swift`, `dashboard-root-view.swift`, `muesli-list-row.swift`, `muesli-notice.swift`, `muesli-pane-header.swift`, `muesli-action-bar.swift`, `muesli-theme.swift`, `storage-models.swift`, `dictation-store.swift` and `insights-share-view.swift` shifted lines in other groups' feature catalog entries and this lane repointed them to keep the catalog checker at its baseline.
 - `MuesliNotice` gained the titled info card variant in `design-system/molecules/muesli-notice.swift` for the first-dictation state; reconcile it with other lanes' notice edits in the integrator copy.
-- `WordFlowLayout` moved unchanged to `design-system/molecules/muesli-flow-layout.swift` so the Models page still compiles without editing the Models lane file; the Models page can migrate to the shared flow layout in its own lane.
-- The screenshot index Head is bound to the code commit `78ddbf09e0d851c88dddb13d88943101ea722c5d`; re-take the full set together with the other lanes' renders at the integrator merge.
+- The shared `WordFlowLayout` in `design-system/molecules/muesli-flow-layout.swift` serves the Models page and the Insights word chip rows, and the Insights page carries no local copy.
+- The screenshot index Head is bound to the code commit `04212711aca68f59f4cb2adbf90fd921967ae14e`; re-take the full set together with the other lanes' renders at the integrator merge.
 - `scripts/fork.sh` gained `InsightsBklitChartTests` in `TEST_FILTERS`; `native-dropdown-guard-tests.swift` allowlist dropped the stale `insights-view.swift` popover entry.
 
 <!-- /ANCHOR:integrator -->
@@ -144,7 +145,7 @@ The lane forked after 011 landed, from the design branch head c15b6179. Changes 
 - One saved non-deleted dictation record is one session excluding Quill and computer use across the overview, app breakdown and lifetime figures; meeting types come from the applied template name with the Unclassified fallback.
 - The Cotypist and model usage snapshot fields and tests stay while their panels stay off the default page pending the operator.
 - Save image replaces the share sheet with a local 1200 by 630 aggregate PNG and no share picker.
-- WordFlowLayout moved unchanged to design-system/molecules/muesli-flow-layout.swift so the Models page compiles while the Insights word chips keep their private flow layout.
+- The Insights word chip rows use the shared `WordFlowLayout` in `design-system/molecules/muesli-flow-layout.swift`, keeping one flow layout component for both pages.
 <!-- /ANCHOR:decisions -->
 
 ---
