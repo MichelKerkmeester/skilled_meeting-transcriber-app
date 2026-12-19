@@ -93,7 +93,7 @@ private struct MuesliUnderlineTab: View {
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: rem(8)) {
+            HStack(spacing: MuesliTheme.spacing8) {
                 Text(name)
                     // One weight in both states, so selecting a tab never shifts its neighbours.
                     .font(MuesliTheme.font(size: MuesliUnderlineTabMetrics.labelSize, weight: .medium))
@@ -103,7 +103,7 @@ private struct MuesliUnderlineTab: View {
                         .opacity(isSelected ? 1 : 0.7)
                 }
             }
-            .padding(.bottom, rem(9))
+            .padding(.bottom, MuesliUnderlineTabViewMetrics.labelBottomInset)
             .overlay(alignment: .bottom) {
                 Rectangle()
                     .fill(isSelected ? MuesliTheme.accent : Color.clear)
@@ -121,3 +121,8 @@ private struct MuesliUnderlineTab: View {
     }
 }
 
+// MARK: - MUESLI UNDERLINE TAB VIEW METRICS
+/// Local inset under a tab label. The theme applies the window zoom when it reads a length.
+private enum MuesliUnderlineTabViewMetrics {
+    static var labelBottomInset: CGFloat { rem(9) }
+}
