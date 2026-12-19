@@ -216,14 +216,29 @@ case "${1:-}" in
     [ -z "$(git -C "$K" status --porcelain)" ] || fail "Skilled scratch clone has uncommitted changes"
     [ "$(git -C "$K" rev-list --count origin/main..s075)" -ge 1 ] || fail "no Track A commit on s075 beyond origin/main"
     git -C "$K" diff --name-only origin/main...s075 | grep -qE '(^|/)verify_swift_conventions\.py$' \
-      || fail "Track A checker verify_swift_conventions.py not committed on s075" ;;
+      || fail "Track A checker verify_swift_conventions.py not committed on s075"
+    # Anchor the scratch clone to the real Skilled repository and run the checker's own tests,
+    # so a moved origin ref, a stub checker or empty commits cannot pass.
+    SKR=/Users/michelkerkmeester/MEGA/Development/Skilled
+    [ "$(git -C "$K" remote get-url origin)" = "$SKR" ] || fail "s075 clone does not come from the Skilled repository"
+    git -C "$SKR" cat-file -e "$(git -C "$K" rev-parse origin/main)^{commit}" 2>/dev/null || fail "s075 base is not a Skilled commit"
+    [ "$(git -C "$K" diff --shortstat origin/main...s075 | grep -oE '[0-9]+ insertion' | grep -oE '[0-9]+')" -ge 50 ] 2>/dev/null || fail "Track A commits carry no substantial change"
+    t=$(git -C "$K" diff --name-only origin/main...s075 | grep -m1 'test_verify_swift_conventions\.py$')
+    [ -n "$t" ] && python3 -B "$K/$t" >/dev/null 2>&1 || fail "Track A checker tests do not pass"
+    echo "OK land-s075" ;;
   land-l077) land afterl077 077 ;;
   land-r086)
     landed 086; closed 086
     [ -s "$(folder 086)/research/research.md" ] || fail "086 research.md missing"
+    # research/ is ignored in this public repo by design, so 086 is bound through landed and closed
+    # above, and the scaffolds below count only when committed and clean, not as working files.
     for n in $VEIL; do d=$(folder "$n"); [ -n "$d" ] || fail "Veil port packet $n missing"
-      for f in spec.md plan.md tasks.md checklist.md description.json graph-metadata.json scripts/done-check.sh; do [ -s "$d/$f" ] || fail "Veil port packet $n lacks $f"; done
+      for f in spec.md plan.md tasks.md checklist.md description.json graph-metadata.json scripts/done-check.sh; do
+        [ -s "$d/$f" ] && git ls-files --error-unmatch "$d/$f" >/dev/null 2>&1 || fail "Veil port packet $n lacks a committed $f"; done
+      [ -z "$(git status --porcelain --untracked-files=all -- "$d")" ] || fail "Veil port packet $n has untracked or modified files"
       grep -q "$(basename "$d")" "$S/spec.md" || fail "Veil port packet $n not registered in the parent map"
+      [ -n "$(git ls-files "$d/spec.md")" ] && git diff --quiet HEAD -- "$d" || fail "Veil port packet $n is not committed clean"
+      [ -n "$(spec_commit "$n")" ] || fail "Veil port packet $n has no commit with its Spec trailer"
     done
     echo "OK land-r086" ;;
   build-110) [ -s "$LANES/b110-summary.md" ] && [ -n "$(git -C "$LANES/b110/src" log --format=%H --grep='^Spec: system/010-app-fork-improvements/110-' 2>/dev/null)" ] || fail "110 lane has no summary or commits" ;;
