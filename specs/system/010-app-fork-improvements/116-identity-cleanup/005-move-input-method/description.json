@@ -1,0 +1,26 @@
+{
+  "level": "2",
+  "specFolder": "system/010-app-fork-improvements/116-identity-cleanup/005-move-input-method",
+  "description": "Move main.m, CotypistController.m and README.md from app/cotypist-input-method to app/native/sources/cotypist-input-method, update the clang build step, helper path and bundle wiring, convention checker exclusion, app README and architecture, the two typing suggestion catalog entries, local skill graph metadata and history reference, and prove the bundled helper builds.",
+  "keywords": [
+    "move input method into native sources",
+    "move",
+    "input",
+    "method",
+    "into",
+    "native",
+    "sources",
+    "identity cleanup",
+    "packet 116"
+  ],
+  "lastUpdated": "2026-12-19T18:30:00.000Z",
+  "specId": "005",
+  "folderSlug": "move-input-method",
+  "parentChain": [
+    "system",
+    "010-app-fork-improvements",
+    "116-identity-cleanup"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}

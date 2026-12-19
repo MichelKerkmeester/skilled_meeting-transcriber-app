@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/116-identity-cleanup/005-move-input-method",
+  "spec_folder": "system/010-app-fork-improvements/116-identity-cleanup/005-move-input-method",
+  "parent_id": "system/010-app-fork-improvements/116-identity-cleanup",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "move input method",
+      "cotypist native sources",
+      "input method relocation"
+    ],
+    "key_topics": [
+      "input method",
+      "cotypist",
+      "clang",
+      "helper",
+      "schema",
+      "catalog"
+    ],
+    "importance_tier": "important",
+    "status": "planned",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "app/cotypist-input-method/{main.m,CotypistController.m,README.md}",
+      "app/scripts/build_native_app.sh",
+      "scripts/checks/convention_check.py",
+      "app/native/sources/native-app/cotypist-service.swift",
+      "app/scripts/test_packaged_cli.sh",
+      "app/README.md",
+      "app/feature-catalog/typing-suggestions/cotypist-shaping.md",
+      "local-skills/local-skilled-transcriber/graph-metadata.json"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "Move main.m, CotypistController.m and README.md from app/cotypist-input-method to app/native/sources/cotypist-input-method, update the clang build step, helper path and bundle wiring, convention checker exclusion, app README and architecture, the two typing suggestion catalog entries, local skill graph metadata and history reference, and prove the bundled helper builds.",
+    "created_at": "2026-12-19T18:30:00.000Z",
+    "last_save_at": "2026-12-19T18:30:00.000Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md"
+    ],
+    "source_fingerprint": "sha256:276675e9977d5d5478313adb2d1909891a1eee00093cf99ee2b9bfc3d7754aaa",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "7347d036b5c3da4965debf1eaf17eec79294bdbb527328aaceafb9fe585b7135",
+      "plan.md": "3dd3097ce4b78560efec064d69af3075e7d9f4733945247f614ae87d759f2245",
+      "tasks.md": "ae8af2fa43e385cd483e6e43055496c645fd34534422121fc08e522d5f822f22"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}
