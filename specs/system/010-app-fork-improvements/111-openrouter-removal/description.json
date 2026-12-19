@@ -1,0 +1,29 @@
+{
+  "level": "2",
+  "specFolder": "system/010-app-fork-improvements/111-openrouter-removal",
+  "description": "OpenRouter appeared as a first-class provider across the app: its own auth manager and OAuth flow, a transcription client",
+  "keywords": [
+    "openrouter",
+    "appeared",
+    "first-class",
+    "provider",
+    "across",
+    "app",
+    "own",
+    "auth",
+    "manager",
+    "oauth",
+    "flow",
+    "transcription",
+    "client"
+  ],
+  "lastUpdated": "2026-12-19T03:39:58.449Z",
+  "specId": "111",
+  "folderSlug": "openrouter-removal",
+  "parentChain": [
+    "system",
+    "010-app-fork-improvements"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}
