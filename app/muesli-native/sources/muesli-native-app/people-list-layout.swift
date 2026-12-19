@@ -154,19 +154,6 @@ enum PeopleListLogic {
         return "Editing name of \(name)"
     }
 
-    /// The selected row after a name edit saves or cancels: focus stays on the same person.
-    static func selectionAfterNameEdit(personID: String) -> String {
-        personItemID(personID)
-    }
-
-    enum EditExit: Equatable { case save, cancel }
-
-    /// The focus target after Save or Cancel: the same person's row, never the search field.
-    static func focusTargetAfterEdit(personID: String, exit: EditExit) -> String {
-        _ = exit
-        return personItemID(personID)
-    }
-
     /// What the empty state says and where its action goes: Meetings, so the reader can start
     /// or open a meeting, with the agent CLI guidance kept in help rather than the body.
     static let emptyStateActionTitle = "Open Meetings"

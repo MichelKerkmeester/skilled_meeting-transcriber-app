@@ -238,17 +238,6 @@ enum PeopleTable {
         return parts.joined(separator: ", ")
     }
 
-    /// The speaker label and meeting title an unnamed voice row shows on its two lines: the
-    /// speaker label leads and the source meeting follows on its own labelled second line, so
-    /// the title stays with the speaker when columns collapse.
-    static func unnamedRowLines(_ voice: UnnamedVoiceRow) -> (speaker: String, meeting: String) {
-        (voice.speakerLabel, voice.meetingTitle)
-    }
-
-    static func unnamedMeetingLine(_ voice: UnnamedVoiceRow) -> String {
-        voice.meetingTitle
-    }
-
     /// How an unnamed voice row draws at one column layout: the two-line name cell is always
     /// the speaker label plus meeting title, decorative sample bars give way at a narrow name
     /// column before the title does, and Play stays beside the name while a sample exists.

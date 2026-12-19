@@ -536,7 +536,7 @@ struct PeopleView: View {
             return
         }
         if let open = edit { commit(open) }
-        list.selection = PeopleListLogic.selectionAfterNameEdit(personID: cell.row)
+        list.selection = PeopleListLogic.personItemID(cell.row)
         cellFocus = nil
         searchFocused = false
     }
@@ -551,7 +551,7 @@ struct PeopleView: View {
         }
         edit = nil
         cellFocus = nil
-        list.selection = PeopleListLogic.selectionAfterNameEdit(personID: cell.row)
+        list.selection = PeopleListLogic.personItemID(cell.row)
         searchFocused = false
     }
 

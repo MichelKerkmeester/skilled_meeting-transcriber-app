@@ -170,14 +170,14 @@ struct ActivityRowView: View {
                 if let count = row.fixedMatchCount, count > 0 {
                     // The fixed trailing column keeps every app chip still while the count
                     // changes from "1 match" to "12 matches".
-                    Text(ActivityListLogic.matchCountLabel(count))
+                    Text(MuesliMatchCount.label(count))
                         .font(MuesliTheme.metadata())
                         .foregroundStyle(MuesliTheme.listAsh)
                         .monospacedDigit()
                         .lineLimit(1)
                         .frame(width: rem(ActivityListLogic.matchCountColumnWidth), alignment: .trailing)
                         .padding(.trailing, MuesliTheme.spacing8)
-                        .accessibilityLabel(ActivityListLogic.matchCountLabel(count))
+                        .accessibilityLabel(MuesliMatchCount.label(count))
                 }
             }
             .muesliItemContextMenu(

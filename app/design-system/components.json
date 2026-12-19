@@ -420,7 +420,8 @@
           "swiftEnum": "MuesliTagGroup.Style",
           "values": [
             "insert",
-            "removable"
+            "removable",
+            "countTrigger"
           ]
         }
       ],
@@ -428,7 +429,8 @@
         "title",
         "tags",
         "overflow",
-        "add"
+        "add",
+        "count trigger"
       ],
       "parts": [
         {

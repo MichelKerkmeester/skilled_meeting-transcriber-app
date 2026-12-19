@@ -96,7 +96,7 @@ The Voices board governs the page. Unnamed voice rows show the speaker label on 
 | `muesli-native/sources/muesli-core/speaker-identity-store.swift` | Shared | line 1247: meetingPersonFacts reads the first email address and the strongest source of every person, read only |
 | `muesli-native/sources/muesli-core/speaker-identity-store.swift` | Shared | line 1276: renamePerson stores a new name and refuses an empty, taken or Contacts name |
 | `muesli-native/sources/muesli-native-app/sidebar-order.swift` | Shared | line 12: SidebarOrder keeps the saved order that decides where "People" sits |
-| `muesli-native/sources/muesli-native-app/design-system/organisms/sidebar-view.swift` | Handler | line 570: sidebarItem draws the navigation row that opens a destination, with its drag source and its reorder menu |
+| `muesli-native/sources/muesli-native-app/design-system/organisms/sidebar-view.swift` | Handler | line 569: sidebarItem draws the navigation row that opens a destination, with its drag source and its reorder menu |
 | `muesli-native/sources/muesli-native-app/dashboard-root-view.swift` | Handler | Routes the "People" destination to `PeopleView` and draws its action bar |
 
 ### Validation And Tests

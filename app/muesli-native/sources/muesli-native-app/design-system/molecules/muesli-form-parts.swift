@@ -180,11 +180,16 @@ enum MuesliTagGroupLogic {
 /// placeholders of a layout: they are not removable and not selectable, and a click or Space
 /// runs the insert. In the removable style the tags are chips a reader walks with the arrow
 /// keys and removes with Delete, followed by an optional trailing add button, as a React Aria
-/// TagGroup does. Each tag is a button, so Tab reaches it and VoiceOver reads it as
-/// "Insert {{date}}" or as its tag name with a remove action.
+/// TagGroup does. In the count trigger style the group collapses to one "N tags" button that
+/// opens the full names in the tags panel instead of clipping chips. Each tag is a button, so
+/// Tab reaches it and VoiceOver reads it as "Insert {{date}}" or as its tag name with a remove
+/// action.
 struct MuesliTagGroup: View {
     enum Style: Equatable {
         case insert, removable
+        /// One count trigger, such as "3 tags", that opens the full tag names in the tags panel
+        /// instead of clipping chips that would not fit.
+        case countTrigger
     }
 
     struct Tag: Identifiable, Equatable {
@@ -201,6 +206,8 @@ struct MuesliTagGroup: View {
     var style: Style = .insert
     var onRemove: ((Tag) -> Void)? = nil
     var onAdd: (() -> Void)? = nil
+    /// The count trigger style's action: opens the full tag names in the tags panel.
+    var onOpen: (() -> Void)? = nil
     /// Whether the trailing add button shows, used to hide it until the pointer or selection
     /// reaches the row. The button stays reachable by keyboard either way.
     var showsAdd = true
@@ -236,10 +243,52 @@ struct MuesliTagGroup: View {
         self.visibleLimit = visibleLimit
     }
 
+    /// The count trigger style: one "N tags" button that opens the full tag names in the tags
+    /// panel instead of drawing chips that would clip.
+    init(tags: [Tag], onOpen: @escaping () -> Void) {
+        self.title = ""
+        self.tags = tags
+        self.style = .countTrigger
+        self.onOpen = onOpen
+    }
+
     var body: some View {
         switch style {
         case .insert: insertBody
         case .removable: removableBody
+        case .countTrigger: countTriggerBody
+        }
+    }
+
+    /// The count trigger: one "N tags" button with its chevron that opens the full tag names in
+    /// the tags panel, so the column reads as a count instead of clipped chips.
+    private var countTriggerBody: some View {
+        HStack {
+            Button {
+                onOpen?()
+            } label: {
+                HStack(spacing: MuesliTheme.spacing4) {
+                    Text(MuesliTagGroupLogic.countTriggerLabel(tags.count))
+                        .font(MuesliTheme.captionMedium())
+                        .foregroundStyle(MuesliTheme.textPrimary)
+                        .lineLimit(1)
+                    MuesliTheme.menuLabelSymbol("chevron.down", ink: MuesliTheme.textSecondary)
+                }
+                .padding(.horizontal, MuesliTheme.spacing6)
+                .frame(minHeight: rem(22))
+                .background(MuesliTheme.surfacePrimary, in: RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall))
+                .overlay {
+                    RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall)
+                        .strokeBorder(MuesliTheme.surfaceBorder, lineWidth: MuesliTheme.hairline)
+                        .allowsHitTesting(false)
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.muesli(.quiet))
+            .help("Show all \(tags.count) tags")
+            .accessibilityLabel(MuesliTagGroupLogic.countTriggerLabel(tags.count))
+            .accessibilityHint("Opens the full tag names")
+            Spacer(minLength: 0)
         }
     }
 

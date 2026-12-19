@@ -11,7 +11,6 @@ import MuesliCore
 /// selected plate are visible at any zoom, and the Settings row stays pinned at the foot.
 enum SidebarRailLogic {
     static let scrollAnchor: UnitPoint = .center
-    static let keepsSettingsPinnedAtFoot = true
 
     static func scrollTarget(selected: DashboardTab, in visible: [DashboardTab]) -> DashboardTab? {
         visible.contains(selected) ? selected : visible.first

@@ -95,16 +95,11 @@ enum ActivityListLogic {
     /// changing count ("1 match" to "12 matches") never shifts the app chips beside it.
     static let matchCountColumnWidth: CGFloat = 72
 
-    /// The fixed trailing count column's label, using the one shared match count wording.
-    static func matchCountLabel(_ count: Int) -> String {
-        MuesliMatchCount.label(count)
-    }
-
     /// The accessories a row draws beside its title. A Dictations row with a fixed count column
     /// leaves its count out of the accessories and draws it in the reserved trailing column.
     static func displayedAccessories(for row: ActivityRow) -> [MuesliListAccessory] {
         guard let count = row.fixedMatchCount, count > 0 else { return row.accessories }
-        let label = matchCountLabel(count)
+        let label = MuesliMatchCount.label(count)
         return row.accessories.filter { accessory in
             if case .text(let value) = accessory, value == label { return false }
             return true
@@ -244,12 +239,6 @@ enum ActivityListLogic {
         return searching ? "\(shown) of \(total) \(noun)" : "\(total) \(noun)"
     }
 
-    /// The Dictations header's leading period, the same period the date filter names and the
-    /// figures describe, so the stats strip is never undated.
-    static func periodLabel(_ filter: HistoryDateFilter) -> String {
-        filter.label
-    }
-
     /// The selected row: the stored one while it is still listed, else the first row.
     static func effectiveSelection(_ stored: String?, order: [String]) -> String? {
         if let stored, order.contains(stored) { return stored }
@@ -347,14 +336,6 @@ enum DictationScreenLogic {
     static let formattingTitle = "App formatting…"
     static let syncTitle = "Sync settings…"
     static let setupCommandTitles = [formattingTitle, syncTitle]
-}
-
-/// The search bar's settled count wording for Dictations: occurrences apart from the records
-/// that hold them ("15 matches in 13 dictations").
-enum DictationSearchSummary {
-    static func label(matches: Int, records: Int) -> String? {
-        ActivityListLogic.searchCountLabel(matches: matches, records: records)
-    }
 }
 
 /// Actions Delete first and destructive items last. The paste action's title comes from the
@@ -545,10 +526,8 @@ enum ActivityNotice: Equatable {
     /// A failed iCloud sync comes first, since the search bars no longer show sync state. Then
     /// Dictations invites to app formatting first, then to iPhone sync once formatting is set up
     /// or skipped. Once either setup tip is dismissed for the session, the slot stays quiet so a
-    /// second setup tip never takes its place. The action stays an outlined Set up button and
-    /// the setup commands stay reachable under Setup in the Actions panel.
-    static let setupActionIsOutlined = true
-
+    /// second setup tip never takes its place. The shared notice draws Set up as an outlined
+    /// secondary button and the setup commands stay reachable under Setup in the Actions panel.
     static func current(tab: DashboardTab, formattingInvited: Bool, syncInvited: Bool,
                         iCloudFailed: Bool = false, sessionSuppressed: Bool = false) -> ActivityNotice? {
         if iCloudFailed, [.meetings, .dictations].contains(tab) { return .iCloudFailed }

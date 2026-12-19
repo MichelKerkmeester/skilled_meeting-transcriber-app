@@ -259,15 +259,17 @@ extension PeopleTableTests {
     func unnamedVoiceKeepsMeetingTitle() {
         let voice = UnnamedVoiceRow(id: 3, meetingID: 7, meetingTitle: "Zorvane quarterly planning",
                                     speakerLabel: "Speaker 3", createdAt: now)
-        let lines = PeopleTable.unnamedRowLines(voice)
-        #expect(lines.speaker == "Speaker 3")
-        #expect(lines.meeting == "Zorvane quarterly planning")
-        #expect(PeopleTable.unnamedMeetingLine(voice) == "Zorvane quarterly planning")
         let narrow = MuesliInlineTableLayout.layout(PeopleTable.columns, tableWidth: 312)
         let zoomed = MuesliInlineTableLayout.layout(PeopleTable.columns, tableWidth: 1300, scale: 2)
         #expect(narrow.shows(.name) && zoomed.shows(.name))
-        #expect(PeopleTable.unnamedVoicePresentation(voice, layout: narrow).showsMeetingLine)
-        #expect(PeopleTable.unnamedVoicePresentation(voice, layout: zoomed).showsMeetingLine)
+        let narrowRow = PeopleTable.unnamedVoicePresentation(voice, layout: narrow)
+        let zoomedRow = PeopleTable.unnamedVoicePresentation(voice, layout: zoomed)
+        #expect(narrowRow.speakerLabel == "Speaker 3")
+        #expect(narrowRow.meetingLine == "Zorvane quarterly planning")
+        #expect(narrowRow.showsMeetingLine)
+        #expect(zoomedRow.speakerLabel == "Speaker 3")
+        #expect(zoomedRow.meetingLine == "Zorvane quarterly planning")
+        #expect(zoomedRow.showsMeetingLine)
         #expect(PeopleTable.unnamedAccessibilityLabel(voice, now: now).contains("Zorvane quarterly planning"))
     }
 
@@ -298,9 +300,9 @@ extension PeopleTableTests {
 
     @Test("Focus stays on the same person after Save or Cancel")
     func focusStaysOnPersonAfterSaveAndCancel() {
-        #expect(PeopleListLogic.selectionAfterNameEdit(personID: "jordan") == "person:jordan")
-        #expect(PeopleListLogic.focusTargetAfterEdit(personID: "jordan", exit: .save) == "person:jordan")
-        #expect(PeopleListLogic.focusTargetAfterEdit(personID: "jordan", exit: .cancel) == "person:jordan")
-        #expect(PeopleListLogic.primaryLabel(for: .person(person("jordan", "Jordan Vale"))) == "Rename")
+        let row = PeopleListItem.person(person("jordan", "Jordan Vale"))
+        #expect(row.id == PeopleListLogic.personItemID("jordan"))
+        #expect(PeopleListLogic.effectiveSelection(PeopleListLogic.personItemID("jordan"), order: [row.id]) == row.id)
+        #expect(PeopleListLogic.primaryLabel(for: row) == "Rename")
     }
 }

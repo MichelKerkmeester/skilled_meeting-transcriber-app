@@ -94,18 +94,15 @@ enum DictionaryListLogic {
     static let matchColumnHelp = matchTermExplanation
     static let createRowMatchHelp = matchTermExplanation
 
-    /// How a row's Tags cell draws: chips when two or fewer, one count trigger when three or
-    /// more so a clipped chip never replaces the full name panel.
+    /// How a row's Tags cell draws: chips when two or fewer, the shared count trigger when three
+    /// or more so a clipped chip never replaces the full name panel.
     enum TagCell: Equatable {
         case chips([String])
-        case countButton(String)
+        case countButton
     }
 
     static func tagCell(tags: [String]) -> TagCell {
-        if MuesliTagGroupLogic.collapsesToCountTrigger(count: tags.count) {
-            return .countButton(MuesliTagGroupLogic.countTriggerLabel(tags.count))
-        }
-        return .chips(tags)
+        MuesliTagGroupLogic.collapsesToCountTrigger(count: tags.count) ? .countButton : .chips(tags)
     }
 
     /// One row of the keyboard-accessible tags panel: an existing tag with its check mark, or
@@ -331,9 +328,8 @@ enum DictionaryTable {
     static let matchWidth: CGFloat = 128
     /// The leading check gutter every body row and header reserves, independent of whether
     /// checks are drawn, so bulk selection keeps every column still.
-    static func selectionGutter(showsMarks: Bool) -> CGFloat {
-        _ = showsMarks
-        return DictionaryBrowserMetrics.selectionWidth + rem(MuesliInlineTableMetrics.columnGap)
+    static var selectionGutter: CGFloat {
+        DictionaryBrowserMetrics.selectionWidth + rem(MuesliInlineTableMetrics.columnGap)
     }
     static let columns: [MuesliTableColumn<DictionarySortKey>] = [
         MuesliTableColumn(key: .word, title: DictionarySortKey.word.title, minWidth: 96),

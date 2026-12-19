@@ -3312,7 +3312,7 @@ enum ComponentCatalog {
                 AnyView(VStack(alignment: .leading, spacing: 10) {
                     row("app") { MuesliTagGroup(title: "Filled by the app", tags: MeetingTemplatePlaceholder.appFilled.map { MuesliTagGroup.Tag(id: $0.rawValue, label: $0.token) }) { _ in } }
                     row("model") { MuesliTagGroup(title: "Written by the model", tags: MeetingTemplatePlaceholder.modelFilled.map { MuesliTagGroup.Tag(id: $0.rawValue, label: $0.token, symbol: "sparkle") }) { _ in } }
-                    row("count trigger") { DictionaryTagsCell(tags: ["Clients", "Product", "Team"], showsAdd: false, onOpen: {}).frame(width: 260) }
+                    row("count trigger") { MuesliTagGroup(tags: ["Clients", "Product", "Team"].map { MuesliTagGroup.Tag(id: $0, label: $0) }, onOpen: {}).frame(width: 260) }
                 })
             },
             gallery("popover-title", "Popover titles with and without a detail line") { _ in

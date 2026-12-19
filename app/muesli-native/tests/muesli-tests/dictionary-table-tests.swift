@@ -2,7 +2,9 @@
 // MODULE: Dictionary Table Tests
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
+import AppKit
 import Foundation
+import SwiftUI
 import Testing
 import MuesliCore
 @testable import MuesliNativeApp
@@ -188,40 +190,51 @@ struct DictionaryTableTests {
 
 // MARK: - 13. LIBRARY PAGE BEHAVIOR
 extension DictionaryTableTests {
-    @Test("The create row Match percent aligns with the existing word rows through one spec")
-    func createRowPercentAlignsWithWordRows() {
-        let columnWidth = rem(DictionaryTable.matchWidth)
-        let wordSpec = DictionaryTable.matchSpec(threshold: 0.85, columnWidth: columnWidth)
-        let createSpec = DictionaryTable.matchSpec(threshold: 0.85, columnWidth: columnWidth)
-        #expect(wordSpec == createSpec)
-        #expect(wordSpec.percent == "85%")
-        #expect(wordSpec.band == "Default")
-        #expect(wordSpec.showsMeter)
-        let narrow = DictionaryTable.matchSpec(threshold: 0.85, columnWidth: rem(40))
-        #expect(!narrow.showsMeter)
-        #expect(narrow.percent == wordSpec.percent && narrow.band == wordSpec.band)
-        #expect(DictionaryTable.matchSpec(threshold: 0.85, showsMeter: true) == wordSpec)
+    @Test("The create row Match percent aligns with the existing word rows through the two rendered call paths")
+    @MainActor
+    func createRowPercentAlignsWithWordRows() throws {
+        let layout = MuesliInlineTableLayout.layout(DictionaryTable.columns, tableWidth: 900, scale: 1,
+                                                    measuredWidths: DictionaryTable.measuredWidths(for: words))
+        let columnWidth = try #require(layout.width(.threshold))
+        #expect(columnWidth >= rem(DictionaryTable.matchWidth))
+        // The word row hands its Match cell the width check, the create row hands its spec the width.
+        let wordText = renderedText(MatchCellProbe(showsMeter: columnWidth >= rem(DictionaryTable.matchWidth),
+                                                    threshold: 0.85))
+        let createText = renderedText(NewWordRowProbe(layout: layout), width: 900)
+        #expect(wordText.contains("85%, Default"))
+        #expect(createText.contains("Match 85%, Default"))
+        // A narrow column hides the meter on both paths but keeps the same percent and band labels.
+        let narrowLayout = MuesliTableColumnLayout(columns: DictionaryTable.columns,
+                                                    widths: [.word: 160, .replacement: 160, .threshold: 40,
+                                                             .tags: 100, .addedAt: 80])
+        let narrowWidth = try #require(narrowLayout.width(.threshold))
+        #expect(narrowWidth < rem(DictionaryTable.matchWidth))
+        let narrowWord = MatchCellProbe(showsMeter: narrowWidth >= rem(DictionaryTable.matchWidth), threshold: 0.85)
+        let narrowCreate = NewWordRowProbe(layout: narrowLayout)
+        #expect(renderedText(narrowWord).contains("85%, Default"))
+        #expect(renderedText(narrowCreate, width: 900).contains("Match 85%, Default"))
     }
 
     @Test("Bulk selection reserves the check gutter so the first columns never shift")
     func checkGutterReservesColumns() {
-        let without = DictionaryTable.selectionGutter(showsMarks: false)
-        let with = DictionaryTable.selectionGutter(showsMarks: true)
-        #expect(without == with)
-        #expect(without > DictionaryBrowserMetrics.selectionWidth)
-        let layoutWithout = MuesliInlineTableLayout.layout(DictionaryTable.columns,
-                                                           tableWidth: 900 - without, scale: 1,
-                                                           measuredWidths: DictionaryTable.measuredWidths(for: words))
-        let layoutWith = MuesliInlineTableLayout.layout(DictionaryTable.columns,
-                                                        tableWidth: 900 - with, scale: 1,
-                                                        measuredWidths: DictionaryTable.measuredWidths(for: words))
-        #expect(layoutWithout.columns.map(\.key) == layoutWith.columns.map(\.key))
-        #expect(layoutWithout.width(.word) == layoutWith.width(.word))
+        let gutter = DictionaryTable.selectionGutter
+        #expect(gutter > DictionaryBrowserMetrics.selectionWidth)
+        // The header and every body row start their columns past the same reserved gutter, whether
+        // or not the check boxes are drawn, so a word row and its header keep the column still.
+        let leadingInset = rem(MuesliInlineTableMetrics.horizontalInset)
+        let boxWidth = DictionaryBrowserMetrics.selectionWidth
+        let boxGap = rem(MuesliInlineTableMetrics.columnGap)
+        #expect(leadingInset + boxWidth + boxGap == leadingInset + gutter)
+        let layoutReserved = MuesliInlineTableLayout.layout(DictionaryTable.columns,
+                                                            tableWidth: 900 - gutter, scale: 1,
+                                                            measuredWidths: DictionaryTable.measuredWidths(for: words))
+        #expect(layoutReserved.width(.word) != nil)
+        #expect(layoutReserved.width(.threshold) != nil)
     }
 
     @Test("Three or more tags collapse to a count button that opens the full names")
     func tagsCollapseToCountButton() {
-        #expect(DictionaryListLogic.tagCell(tags: ["Clients", "Product", "Team"]) == .countButton("3 tags"))
+        #expect(DictionaryListLogic.tagCell(tags: ["Clients", "Product", "Team"]) == .countButton)
         #expect(DictionaryListLogic.tagCell(tags: ["Clients", "Product"]) == .chips(["Clients", "Product"]))
         #expect(DictionaryListLogic.tagCell(tags: []) == .chips([]))
         #expect(MuesliTagGroupLogic.collapsesToCountTrigger(count: 3))
@@ -229,4 +242,79 @@ extension DictionaryTableTests {
         #expect(MuesliTagGroupLogic.countTriggerLabel(1) == "1 tag")
         #expect(MuesliTagGroupLogic.countTriggerLabel(3) == "3 tags")
     }
+}
+
+/// A host that binds the focus and presentation state of one word-row Match cell.
+@MainActor
+private struct MatchCellProbe: View {
+    let showsMeter: Bool
+    let threshold: Double
+    @FocusState private var focus: DictionaryCell?
+    @State private var isPresented = false
+
+    init(showsMeter: Bool, threshold: Double) {
+        self.showsMeter = showsMeter
+        self.threshold = threshold
+    }
+
+    var body: some View {
+        DictionaryMatchCell(showsMeter: showsMeter, threshold: threshold, focus: $focus,
+                            focusValue: DictionaryCell(row: DictionaryTable.newRowID, column: .threshold),
+                            isRowHovered: false, isPresented: $isPresented,
+                            onStep: { _ in }, onSet: { _ in }, onOpen: {}, onTab: { _ in false })
+    }
+}
+
+/// A host that binds the draft and focus state of the create row.
+@MainActor
+private struct NewWordRowProbe: View {
+    let layout: MuesliTableColumnLayout<DictionarySortKey>
+    @State private var draft = DictionaryEditDraft(threshold: 0.85)
+    @FocusState private var focus: DictionaryCell?
+
+    init(layout: MuesliTableColumnLayout<DictionarySortKey>) {
+        self.layout = layout
+    }
+
+    var body: some View {
+        DictionaryNewWordRow(layout: layout, leadingInset: 0, draft: $draft, focus: $focus,
+                             onSubmit: {}, onTab: { _, _ in false })
+    }
+}
+
+/// Renders a view in a hidden window and returns the labels and values its accessibility tree
+/// exposes, so a test reads the text the view draws.
+@MainActor
+private func renderedText<V: View>(_ view: V, width: CGFloat = 260, height: CGFloat = 48) -> [String] {
+    _ = NSApplication.shared
+    let attribute = NSAccessibility.Attribute(rawValue: "AXEnhancedUserInterface")
+    let previous = NSApp.accessibilityAttributeValue(attribute)
+    NSApp.accessibilitySetValue(true, forAttribute: attribute)
+    defer { NSApp.accessibilitySetValue(previous, forAttribute: attribute) }
+    let host = NSHostingView(rootView: view)
+    host.sizingOptions = []
+    let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: width, height: height),
+                          styleMask: [.borderless], backing: .buffered, defer: false)
+    window.isReleasedWhenClosed = false
+    window.appearance = NSAppearance(named: .darkAqua)
+    window.contentView = host
+    host.frame = NSRect(x: 0, y: 0, width: width, height: height)
+    host.layoutSubtreeIfNeeded()
+    defer {
+        window.contentView = nil
+        window.close()
+    }
+    func strings(from node: Any) -> [String] {
+        guard let object = node as? NSObject else { return [] }
+        func objectValue(_ name: String) -> Any? {
+            let selector = NSSelectorFromString(name)
+            return object.responds(to: selector) ? object.perform(selector)?.takeUnretainedValue() : nil
+        }
+        var found: [String] = []
+        if let label = objectValue("accessibilityLabel") as? String { found.append(label) }
+        if let value = objectValue("accessibilityValue") as? String { found.append(value) }
+        let children = objectValue("accessibilityChildren") as? [Any] ?? []
+        return found + children.flatMap(strings(from:))
+    }
+    return strings(from: host)
 }

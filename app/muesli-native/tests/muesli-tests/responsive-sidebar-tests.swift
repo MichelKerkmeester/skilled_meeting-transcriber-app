@@ -364,7 +364,9 @@ extension ResponsiveSidebarTests {
         #expect(order.contains(.dictionary))
         #expect(SidebarRailLogic.scrollTarget(selected: .dictionary, in: order) == .dictionary)
         #expect(SidebarRailLogic.scrollAnchor == .center)
-        #expect(SidebarRailLogic.keepsSettingsPinnedAtFoot)
+        // Settings sits outside the scrolling order at the foot, so the rail keeps it pinned while the rows scroll.
+        #expect(!order.contains(.settings))
+        #expect(SidebarOrder.footer.last == .settings)
         #expect(SidebarSection.of(.dictionary) == .library)
         #expect(SidebarSection.of(.vidshots) == .capture)
         #expect(DashboardWindowLayout.usesCompactSidebar(width: 740, factor: 2))

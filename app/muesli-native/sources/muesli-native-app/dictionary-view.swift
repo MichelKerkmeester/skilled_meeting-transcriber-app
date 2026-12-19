@@ -327,7 +327,7 @@ struct DictionaryView: View {
         GeometryReader { proxy in
             // The check gutter is reserved in every row and the header, so entering bulk
             // selection never shifts the first two columns.
-            let marksWidth = DictionaryTable.selectionGutter(showsMarks: !state.marked.isEmpty)
+            let marksWidth = DictionaryTable.selectionGutter
             let layout = MuesliInlineTableLayout.layout(
                 DictionaryTable.columns,
                 tableWidth: max(proxy.size.width - rem(12) - marksWidth, 0),
@@ -1505,7 +1505,7 @@ struct DictionaryMatchCell: View {
         .help(DictionaryListLogic.matchTermExplanation)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Match")
-        .accessibilityValue("\(DictionaryListLogic.percentLabel(threshold)), \(DictionaryListLogic.bandChip(for: threshold))")
+        .accessibilityValue("\(spec.percent), \(spec.band)")
         .accessibilityAdjustableAction { direction in
             switch direction {
             case .increment: onStep(1)
@@ -1529,32 +1529,8 @@ struct DictionaryTagsCell: View {
     var body: some View {
         Group {
             switch DictionaryListLogic.tagCell(tags: tags) {
-            case .countButton(let label):
-                HStack {
-                    Button(action: onOpen) {
-                        HStack(spacing: MuesliTheme.spacing4) {
-                            Text(label)
-                                .font(MuesliTheme.captionMedium())
-                                .foregroundStyle(MuesliTheme.textPrimary)
-                                .lineLimit(1)
-                            MuesliTheme.menuLabelSymbol("chevron.down", ink: MuesliTheme.textSecondary)
-                        }
-                        .padding(.horizontal, MuesliTheme.spacing6)
-                        .frame(minHeight: rem(22))
-                        .background(MuesliTheme.surfacePrimary, in: RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall))
-                        .overlay {
-                            RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall)
-                                .strokeBorder(MuesliTheme.surfaceBorder, lineWidth: MuesliTheme.hairline)
-                                .allowsHitTesting(false)
-                        }
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.muesli(.quiet))
-                    .help("Show all \(tags.count) tags")
-                    .accessibilityLabel(label)
-                    .accessibilityHint("Opens the full tag names")
-                    Spacer(minLength: 0)
-                }
+            case .countButton:
+                MuesliTagGroup(tags: tags.map { MuesliTagGroup.Tag(id: $0, label: $0) }, onOpen: onOpen)
             case .chips(let shown):
                 MuesliTagGroup(
                     title: tags.isEmpty ? "No tags" : "Tags \(tags.joined(separator: ", "))",
@@ -1576,7 +1552,7 @@ struct DictionaryTagsCell: View {
 // MARK: - 13. NEW WORD ROW
 /// The row pinned above the first word: an always-ready field for the next word and its
 /// replacement. Return adds the word and keeps the row ready, Command-N focuses it.
-private struct DictionaryNewWordRow: View {
+struct DictionaryNewWordRow: View {
     let layout: MuesliTableColumnLayout<DictionarySortKey>
     let leadingInset: CGFloat
     @Binding var draft: DictionaryEditDraft

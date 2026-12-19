@@ -287,8 +287,8 @@ enum MeetingTemplatesPageLogic {
         }
     }
 
-    /// Whether a word was just added and is hidden by an active filter; also the message that
-    /// explains the filter with a way to clear it.
+    /// The preview's no-model notice: the sample meeting comes from this Mac and runs without a
+    /// model.
     static let previewSampleNotice = "This preview uses a sample on this Mac. It runs without a model."
 
     /// The fallback when the caret of the skeleton editor is out of reach: the token goes on a
@@ -1766,7 +1766,7 @@ struct TemplatesPage: View {
                     MuesliStoredIcon(symbol: "info", size: MuesliTheme.glyphSmall)
                         .foregroundStyle(MuesliTheme.textTertiary)
                         .accessibilityHidden(true)
-                    Text("This preview uses a sample on this Mac. It runs without a model.")
+                    Text(MeetingTemplatesPageLogic.previewSampleNotice)
                         .font(MuesliTheme.caption())
                         .foregroundStyle(MuesliTheme.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)

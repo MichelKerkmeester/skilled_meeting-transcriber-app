@@ -358,8 +358,8 @@ extension ActivityRowTests {
         #expect(one.accessories.contains(.text("1 match")))
         #expect(many.accessories.contains(.text("12 matches")))
         #expect(one.fixedMatchCount == 1 && many.fixedMatchCount == 12)
-        #expect(ActivityListLogic.matchCountLabel(1) == "1 match")
-        #expect(ActivityListLogic.matchCountLabel(12) == "12 matches")
+        #expect(MuesliMatchCount.label(1) == "1 match")
+        #expect(MuesliMatchCount.label(12) == "12 matches")
         #expect(ActivityListLogic.matchCountColumnWidth > 0)
     }
 }
@@ -401,22 +401,29 @@ extension ActivityActionTests {
 extension ActivityHeaderTests {
     @Test("The Dictations header names the period and the search count separates occurrences from dictations")
     func dictationsHeaderNamesThePeriod() {
-        #expect(ActivityListLogic.periodLabel(.lastWeek) == "Last week")
-        #expect(ActivityListLogic.periodLabel(.all) == "All time")
-        #expect(DictationSearchSummary.label(matches: 15, records: 13) == "15 matches in 13 dictations")
-        #expect(DictationSearchSummary.label(matches: 1, records: 1) == "1 match in 1 dictation")
-        #expect(DictationSearchSummary.label(matches: 0, records: 3) == nil)
+        #expect(HistoryDateFilter.lastWeek.label == "Last week")
+        #expect(HistoryDateFilter.all.label == "All time")
+        #expect(ActivityListLogic.searchCountLabel(matches: 15, records: 13) == "15 matches in 13 dictations")
+        #expect(ActivityListLogic.searchCountLabel(matches: 1, records: 1) == "1 match in 1 dictation")
+        #expect(ActivityListLogic.searchCountLabel(matches: 0, records: 3) == nil)
         #expect(ActivityListLogic.barCountLabel(shown: 13, total: 32, searching: true) == "13 of 32 dictations")
         #expect(ActivityListLogic.barCountLabel(shown: 32, total: 32, searching: false) == "32 dictations")
     }
 
-    @Test("A dismissed setup tip stays hidden for the session and Set up stays outlined")
+    @Test("A dismissed setup tip stays hidden for the session and leaves the notice slot quiet")
     func dismissedSetupTipStaysHiddenForSession() {
         #expect(ActivityNotice.current(tab: .dictations, formattingInvited: true, syncInvited: true,
                                        sessionSuppressed: true) == nil)
         #expect(ActivityNotice.current(tab: .dictations, formattingInvited: true, syncInvited: true) == .formatting)
+        #expect(ActivityNotice.current(tab: .dictations, formattingInvited: false, syncInvited: true) == .sync)
+        #expect(ActivityNotice.current(tab: .dictations, formattingInvited: false, syncInvited: false) == nil)
         #expect(ActivityNotice.current(tab: .dictations, formattingInvited: true, syncInvited: true,
                                        iCloudFailed: true, sessionSuppressed: true) == .iCloudFailed)
-        #expect(ActivityNotice.setupActionIsOutlined)
+        #expect(ActivityNotice.current(tab: .meetings, formattingInvited: true, syncInvited: true,
+                                       iCloudFailed: true) == .iCloudFailed)
+        var config = AppConfig()
+        #expect(ActivityNotice.formattingInvited(config))
+        config.dictationFormattingSetupDismissed = true
+        #expect(!ActivityNotice.formattingInvited(config))
     }
 }

@@ -199,7 +199,7 @@ struct DictationsView: View {
         let searching = isSearching
         return MuesliSearchBar(
             "Search dictations…", text: $search, isFocused: $searchFocused,
-            count: searching ? DictationSearchSummary.label(matches: counts.values.reduce(0, +), records: shownCount) : nil,
+            count: searching ? ActivityListLogic.searchCountLabel(matches: counts.values.reduce(0, +), records: shownCount) : nil,
             accessibilityIdentifier: "dictations.search"
         ) {
             if !appState.dictationTargetApplications.isEmpty || appState.dictationApplicationFilter != nil {
@@ -214,8 +214,8 @@ struct DictationsView: View {
         }
     }
 
-    /// The period's figures: how many dictations, words dictated and average pace, matching the
-    /// Matches board's period-led strip so the strip is never undated.
+    /// The period's figures: how many dictations, words dictated and average pace, in the
+    /// period-led strip so the strip is never undated.
     private var dictationHeaderStats: [ActivityStat] {
         let stats = appState.filteredDictationStats
         let count = ActivityStat(value: "\(stats.totalSessions)",
@@ -231,7 +231,7 @@ struct DictationsView: View {
         HStack(spacing: MuesliTheme.spacing12) {
             ActivityStatsLine(
                 stats: dictationHeaderStats,
-                leadingPeriod: ActivityListLogic.periodLabel(selectedFilter),
+                leadingPeriod: selectedFilter.label,
                 onSelect: { controller.openInsights(section: $0) }
             )
             Spacer(minLength: rem(8))
