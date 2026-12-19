@@ -1,0 +1,232 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/115-design-review-wave/005-sheets-and-global-search",
+  "spec_folder": "system/010-app-fork-improvements/115-design-review-wave/005-sheets-and-global-search",
+  "parent_id": "system/010-app-fork-improvements/115-design-review-wave",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "sheets and global search",
+      "global search panel results",
+      "granola import steps",
+      "speaker assignment namesakes",
+      "meeting templates empty state",
+      "shared search highlight",
+      "sheets and global search plan",
+      "global search panel plan",
+      "granola import steps plan",
+      "speaker assignment namesakes plan",
+      "sheets and global search tasks",
+      "global search panel tasks"
+    ],
+    "key_topics": [
+      "sheets",
+      "global",
+      "search",
+      "panel",
+      "results",
+      "granola",
+      "import",
+      "steps",
+      "speaker",
+      "assignment",
+      "namesakes",
+      "meeting"
+    ],
+    "importance_tier": "important",
+    "status": "planned",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "scripts/done-check.sh",
+      "app/assets/screenshots/screens/index.md",
+      "app/muesli-native/sources/muesli-native-app/global-search-panel.swift",
+      "app/muesli-native/sources/muesli-native-app/global-search-layout.swift",
+      "app/muesli-native/sources/muesli-core/global-search-index.swift",
+      "app/muesli-native/sources/muesli-core/global-search-service.swift",
+      "app/muesli-native/sources/muesli-native-app/global-search-worker.swift",
+      "app/muesli-native/sources/muesli-native-app/search-results-view.swift",
+      "app/muesli-native/sources/muesli-native-app/granola-import-view.swift",
+      "app/muesli-native/sources/muesli-native-app/transcript-cleanup-prompts-manager-view.swift",
+      "app/muesli-native/sources/muesli-native-app/new-meeting-contact-view.swift",
+      "app/muesli-native/sources/muesli-native-app/meeting-speaker-assignment-view.swift",
+      "app/muesli-native/sources/muesli-native-app/speaker-backfill-review-view.swift",
+      "app/muesli-native/sources/muesli-native-app/people-view.swift",
+      "app/muesli-native/sources/muesli-native-app/iphone-bridge-card.swift",
+      "app/muesli-native/sources/muesli-native-app/meeting-templates-manager-view.swift"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "done-check.sh",
+        "kind": "script",
+        "path": "scripts/done-check.sh",
+        "source": "derived"
+      },
+      {
+        "name": "index.md",
+        "kind": "doc",
+        "path": "app/assets/screenshots/screens/index.md",
+        "source": "derived"
+      },
+      {
+        "name": "global-search-panel.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/global-search-panel.swift",
+        "source": "derived"
+      },
+      {
+        "name": "global-search-layout.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/global-search-layout.swift",
+        "source": "derived"
+      },
+      {
+        "name": "global-search-index.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-core/global-search-index.swift",
+        "source": "derived"
+      },
+      {
+        "name": "global-search-service.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-core/global-search-service.swift",
+        "source": "derived"
+      },
+      {
+        "name": "global-search-worker.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/global-search-worker.swift",
+        "source": "derived"
+      },
+      {
+        "name": "search-results-view.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/search-results-view.swift",
+        "source": "derived"
+      },
+      {
+        "name": "granola-import-view.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/granola-import-view.swift",
+        "source": "derived"
+      },
+      {
+        "name": "transcript-cleanup-prompts-manager-view.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/transcript-cleanup-prompts-manager-view.swift",
+        "source": "derived"
+      },
+      {
+        "name": "new-meeting-contact-view.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/new-meeting-contact-view.swift",
+        "source": "derived"
+      },
+      {
+        "name": "meeting-speaker-assignment-view.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/meeting-speaker-assignment-view.swift",
+        "source": "derived"
+      },
+      {
+        "name": "speaker-backfill-review-view.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/speaker-backfill-review-view.swift",
+        "source": "derived"
+      },
+      {
+        "name": "people-view.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/people-view.swift",
+        "source": "derived"
+      },
+      {
+        "name": "iphone-bridge-card.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/iphone-bridge-card.swift",
+        "source": "derived"
+      },
+      {
+        "name": "meeting-templates-manager-view.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/meeting-templates-manager-view.swift",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Packet",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "The audit of 14 Dark captures at their indexed point sizes recorded 22 findings across the sheets and global search, 3 High, 12 Medium and 7 Low",
+    "created_at": "2026-12-19T08:00:00Z",
+    "last_save_at": "2026-12-19T07:20:00.536Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md"
+    ],
+    "source_fingerprint": "sha256:fbe1b0a92790de0cbc54e145e5d9837eb4271cc455ec550391b8eec615fe9246",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "a7348900364d77e9a316ab8931d0418c35838a30415e105905d947a2d61996f3",
+      "plan.md": "c66138c21ae8cc4eb86b9d1dc682ed241ea0fbdece90366a5baa2aa869105ca1",
+      "tasks.md": "9fea38a21a51762e361d208c3b40561cd5ca9b514a3038de5a009d42d6cc8025"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}
