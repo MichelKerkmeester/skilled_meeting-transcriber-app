@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/116-identity-cleanup/008-docs-and-catalogs",
+  "spec_folder": "system/010-app-fork-improvements/116-identity-cleanup/008-docs-and-catalogs",
+  "parent_id": "system/010-app-fork-improvements/116-identity-cleanup",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "identity docs and catalogs",
+      "catalog cross links",
+      "identity cleanup verification sweep"
+    ],
+    "key_topics": [
+      "docs",
+      "catalogs",
+      "playbook",
+      "notices",
+      "compatibility map",
+      "verification sweep"
+    ],
+    "importance_tier": "important",
+    "status": "planned",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "feature-catalog/feature-catalog.md",
+      "app/feature-catalog/**/*.md",
+      "README.md",
+      "app/design-system/README.md",
+      "app/changelog/v0.1.2.0.md",
+      "THIRD-PARTY-NOTICES",
+      "app/maintenance/identity-compatibility.tsv",
+      "specs/system/010-app-fork-improvements/115-*/scripts/done-check.sh"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "Add the four root and app catalog cross-links, update 358 docs, 280 app catalog entries, 280 playbook scenarios, root references, architecture, changelog, licences and notices, publish the reviewed compatibility map, port stale active checks, and run the final path, content, compiled plist, migration and rollback verification sweep.",
+    "created_at": "2026-12-19T18:30:00.000Z",
+    "last_save_at": "2026-12-19T18:30:00.000Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md"
+    ],
+    "source_fingerprint": "sha256:270844a18ba0f8b0899c26c40d55ca983e74c82435620d35bc7edc9ebfd5739e",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "542f0d57c71a2a97467039581e4179a79a9647464fde76145f2f1cdf0d662322",
+      "plan.md": "6e7586481168c5848879ab9574ec9e9f902cc21fb10cd76ae52f28bf9bf932b4",
+      "tasks.md": "8a7e6deac3dddcb73e347935567884219c9b446e03357256d0d7d4e5fc305be0"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}
