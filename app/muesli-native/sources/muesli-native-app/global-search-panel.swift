@@ -483,7 +483,7 @@ struct GlobalSearchPanel: View {
             // The date range lives in the action panel; the app filter and the way back from one
             // person's meetings show here only while they are in use.
             if showsFilterRow {
-            HStack(spacing: rem(12)) {
+            HStack(spacing: MuesliTheme.spacing12) {
                 if !request.showsPeople {
                 // The panel holds the keyboard: Tab from the app filter goes back to the search
                 // field instead of to a control under the scrim.
@@ -500,7 +500,7 @@ struct GlobalSearchPanel: View {
                 }
                 Spacer()
             }
-            .padding(.horizontal, rem(16)).padding(.vertical, rem(8))
+            .padding(.horizontal, MuesliTheme.spacing16).padding(.vertical, MuesliTheme.spacing8)
             .overlay(alignment: .bottom) {
                 Rectangle().fill(MuesliTheme.listHairline).frame(height: 1).allowsHitTesting(false)
             }
@@ -510,14 +510,14 @@ struct GlobalSearchPanel: View {
                     Text(message).font(MuesliTheme.caption()).foregroundStyle(MuesliTheme.textSecondary)
                     Spacer()
                     Button("Retry") { request.retry += 1 }.buttonStyle(.muesli(.quiet))
-                }.padding(.horizontal, rem(16)).padding(.vertical, rem(8))
+                }.padding(.horizontal, MuesliTheme.spacing16).padding(.vertical, MuesliTheme.spacing8)
             }
             if let text = preview.text {
                 previewView(text)
             } else if let error = model.error {
                 VStack {
                     empty(error)
-                    Button("Retry") { request.retry += 1 }.buttonStyle(.muesli(.quiet)).padding(.bottom, rem(24))
+                    Button("Retry") { request.retry += 1 }.buttonStyle(.muesli(.quiet)).padding(.bottom, MuesliTheme.spacing24)
                 }
             } else if showsPeopleList {
                 if model.people.isEmpty {
@@ -529,7 +529,7 @@ struct GlobalSearchPanel: View {
                                 ForEach(model.people, id: \.participantIdentifier) { person in
                                     personRow(person).id(person.participantIdentifier)
                                 }
-                            }.padding(.horizontal, rem(8)).padding(.vertical, rem(6))
+                            }.padding(.horizontal, MuesliTheme.spacing8).padding(.vertical, MuesliTheme.spacing6)
                         }.onChange(of: model.selection) { _, id in
                             if let id { proxy.scrollTo(id) }
                         }
@@ -551,9 +551,9 @@ struct GlobalSearchPanel: View {
                             }
                             if model.hasMore {
                                 Button("Show more meetings") { loadMore() }
-                                    .disabled(model.isLoading).padding(rem(12))
+                                    .disabled(model.isLoading).padding(MuesliTheme.spacing12)
                             }
-                        }.padding(.horizontal, rem(6)).padding(.bottom, rem(8))
+                        }.padding(.horizontal, MuesliTheme.spacing6).padding(.bottom, MuesliTheme.spacing8)
                     }
                     .onChange(of: model.selection) { _, id in
                         if let id { proxy.scrollTo(id) }
@@ -909,7 +909,7 @@ struct GlobalSearchPanel: View {
                 onRun: { run($0) }
             )
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { actionPanelHeight = $0 }
-            .padding(.trailing, rem(8))
+            .padding(.trailing, MuesliTheme.spacing8)
             .padding(.bottom, rem(MuesliActionBar.height) + rem(6))
         }
     }
@@ -925,11 +925,11 @@ struct GlobalSearchPanel: View {
 
     private func empty(_ message: String) -> some View {
         Text(message).font(MuesliTheme.body()).foregroundStyle(MuesliTheme.textSecondary)
-            .multilineTextAlignment(.center).padding(rem(28)).frame(maxWidth: .infinity, maxHeight: .infinity)
+            .multilineTextAlignment(.center).padding(GlobalSearchPanelMetrics.emptyStateInset).frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
     private func previewView(_ text: String) -> some View {
-        VStack(alignment: .leading, spacing: rem(12)) {
+        VStack(alignment: .leading, spacing: MuesliTheme.spacing12) {
             HStack {
                 Button("Back to results") { preview.clear() }
                 Spacer()
@@ -947,7 +947,7 @@ struct GlobalSearchPanel: View {
                     .font(MuesliTheme.headline())
             }
             ScrollView { Text(text).textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading) }
-        }.padding(rem(20)).frame(maxWidth: .infinity, maxHeight: .infinity)
+        }.padding(MuesliTheme.spacing20).frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
     private func close() { openTask?.cancel(); hide() }
@@ -1053,7 +1053,7 @@ struct GlobalSearchOverlay: View {
             if appState.globalSearchPresented {
                 GeometryReader { proxy in
                     ZStack(alignment: .top) {
-                        Color.black.opacity(GlobalSearchTransition.scrimOpacity)
+                        MuesliTheme.shadow.opacity(GlobalSearchTransition.scrimOpacity)
                             .contentShape(Rectangle())
                             .onTapGesture { appState.globalSearchPresented = false }
                             .accessibilityHidden(true)
@@ -1118,4 +1118,11 @@ private struct GlobalSearchFocusReturn: NSViewRepresentable {
         guard let target = coordinator.previousResponder, let window = target.window else { return }
         DispatchQueue.main.async { window.makeFirstResponder(target) }
     }
+}
+
+// MARK: - 9. GLOBAL SEARCH PANEL METRICS
+/// The empty state inset beside the shared theme spacing roles. The theme applies the window
+/// zoom when it reads a length.
+private enum GlobalSearchPanelMetrics {
+    static var emptyStateInset: CGFloat { rem(28) }
 }

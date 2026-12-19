@@ -1,6 +1,6 @@
 # Design-system ratchet baseline, refreshed on 2026-12-19 for the rebased component-library lane.
 # rule is one of font, radius, padding, spacing, color, plain or divider, and count is matching lines over the main-window sources.
-# Totals: font 58, radius 16, padding 103, spacing 85, color 54 = 316 raw literals, plain 75, divider 24.
+# Totals: font 58, radius 16, padding 94, spacing 83, color 53 = 304 raw literals, plain 75, divider 24.
 # A rule fails when a file's count rises above its row here; a rule with no row starts at zero.
 rule	file	count
 color	claude-logo-shape.swift	1
@@ -11,7 +11,6 @@ color	feedback-capture-ink-overlay.swift	2
 color	feedback-capture-picker.swift	5
 color	feedback-capture-renderer.swift	7
 color	feedback-capture-window-controller.swift	1
-color	global-search-panel.swift	1
 color	local-storage-usage-view.swift	3
 color	markdown-rich-text-editor.swift	4
 color	meeting-exporter.swift	1
@@ -76,7 +75,6 @@ padding	agent-terminal-screen.swift	1
 padding	chat-popover-chrome.swift	9
 padding	dictionary-browser-views.swift	4
 padding	feedback-capture-pill-view.swift	1
-padding	global-search-panel.swift	9
 padding	granola-import-view.swift	4
 padding	iphone-bridge-card.swift	1
 padding	local-storage-usage-view.swift	1
@@ -167,7 +165,6 @@ spacing	chat-popover-chrome.swift	1
 spacing	claude-logo-shape.swift	1
 spacing	dictionary-browser-views.swift	1
 spacing	feedback-capture-pill-view.swift	1
-spacing	global-search-panel.swift	2
 spacing	granola-import-view.swift	3
 spacing	iphone-bridge-card.swift	3
 spacing	local-storage-usage-view.swift	6
