@@ -305,15 +305,15 @@ struct TodayOverviewBand: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             header
-                .padding(.bottom, rem(8))
+                .padding(.bottom, MuesliTheme.spacing8)
             if overview.isEmpty {
-                HStack(spacing: rem(6)) {
+                HStack(spacing: MuesliTheme.spacing6) {
                     Text(overview.emptyLine)
-                        .font(MuesliTheme.font(size: 12))
+                        .font(MuesliTheme.caption())
                         .foregroundStyle(MuesliTheme.textSecondary)
                     if let next = overview.nextLine {
                         Text("· \(next)")
-                            .font(MuesliTheme.font(size: 12))
+                            .font(MuesliTheme.caption())
                             .foregroundStyle(MuesliTheme.textTertiary)
                             .lineLimit(1)
                     }
@@ -328,33 +328,33 @@ struct TodayOverviewBand: View {
                         .padding(.top, finishedGroup.active.isEmpty ? 0 : rem(8))
                 }
                 TodayDayLine(overview: overview)
-                    .padding(.top, rem(10))
-                    .padding(.bottom, rem(2))
+                    .padding(.top, MeetingsTodayOverviewMetrics.dayLineTopInset)
+                    .padding(.bottom, MeetingsTodayOverviewMetrics.dayLineBottomInset)
             }
         }
-        .padding(.horizontal, rem(16))
-        .padding(.vertical, rem(12))
+        .padding(.horizontal, MuesliTheme.spacing16)
+        .padding(.vertical, MuesliTheme.spacing12)
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Today")
     }
 
     private var header: some View {
-        HStack(alignment: .firstTextBaseline, spacing: rem(10)) {
+        HStack(alignment: .firstTextBaseline, spacing: MeetingsTodayOverviewMetrics.headerSpacing) {
             Text("Today")
-                .font(MuesliTheme.font(size: 14, weight: .semibold))
+                .font(MuesliTheme.headline())
                 .foregroundStyle(MuesliTheme.textPrimary)
                 .accessibilityAddTraits(.isHeader)
             Text(overview.day.formatted(.dateTime.weekday(.wide).day().month(.wide)))
-                .font(MuesliTheme.font(size: 12))
+                .font(MuesliTheme.caption())
                 .foregroundStyle(MuesliTheme.textTertiary)
             if !overview.isEmpty {
                 Text(overview.countLine)
-                    .font(MuesliTheme.font(size: 12))
+                    .font(MuesliTheme.caption())
                     .foregroundStyle(MuesliTheme.textTertiary)
                     .lineLimit(1)
                 if let next = overview.nextLine {
                     Text("· \(next)")
-                        .font(MuesliTheme.font(size: 12))
+                        .font(MuesliTheme.caption())
                         .foregroundStyle(MuesliTheme.textTertiary)
                         .lineLimit(1)
                         .truncationMode(.tail)
@@ -362,10 +362,10 @@ struct TodayOverviewBand: View {
             }
             Spacer(minLength: rem(8))
             if !overview.isEmpty {
-                HStack(spacing: rem(6)) {
+                HStack(spacing: MuesliTheme.spacing6) {
                     MuesliShortcutHint(shortcut: MeetingsBottomEdge.todayShortcut)
                     Text("next meeting")
-                        .font(MuesliTheme.font(size: 12))
+                        .font(MuesliTheme.caption())
                         .foregroundStyle(MuesliTheme.textTertiary)
                         .lineLimit(1)
                 }
@@ -378,10 +378,10 @@ struct TodayOverviewBand: View {
     /// edge and every active card stays in view for the keyboard.
     private func cardStrip(_ cards: [TodayCard]) -> some View {
         LazyVGrid(
-            columns: Array(repeating: GridItem(.flexible(), spacing: rem(8), alignment: .top),
+            columns: Array(repeating: GridItem(.flexible(), spacing: MuesliTheme.spacing8, alignment: .top),
                            count: max(1, min(columns, Self.maximumColumns, max(cards.count, Self.minimumColumns)))),
             alignment: .leading,
-            spacing: rem(8)
+            spacing: MuesliTheme.spacing8
         ) {
             ForEach(cards) { card in
                 let sections = menuSections(card)
@@ -425,7 +425,7 @@ struct TodayOverviewBand: View {
     /// The quiet finished section below the active grid: one disclosure and, when open, the
     /// capped compact rows with the quiet line that points at the meetings list below.
     private var finishedSection: some View {
-        VStack(alignment: .leading, spacing: rem(2)) {
+        VStack(alignment: .leading, spacing: MeetingsTodayOverviewMetrics.finishedSectionSpacing) {
             finishedDisclosure
             if isFinishedExpanded {
                 ForEach(finishedGroup.expandedRows) { card in
@@ -443,13 +443,13 @@ struct TodayOverviewBand: View {
                 }
                 if let overflow = finishedGroup.overflowLine {
                     Text(overflow)
-                        .font(MuesliTheme.font(size: 12))
+                        .font(MuesliTheme.caption())
                         .foregroundStyle(MuesliTheme.textTertiary)
                         .lineLimit(1)
                         .truncationMode(.tail)
                         .padding(.leading, Self.finishedTitleInset)
-                        .padding(.trailing, rem(10))
-                        .padding(.top, rem(2))
+                        .padding(.trailing, MeetingsTodayOverviewMetrics.overflowTrailingInset)
+                        .padding(.top, MeetingsTodayOverviewMetrics.overflowTopInset)
                         .accessibilityLabel(overflow)
                 }
             }
@@ -459,19 +459,19 @@ struct TodayOverviewBand: View {
 
     private var finishedDisclosure: some View {
         Button(action: onToggleFinished) {
-            HStack(spacing: rem(10)) {
+            HStack(spacing: MeetingsTodayOverviewMetrics.finishedDisclosureSpacing) {
                 MuesliIcon(.caretRight, size: MuesliTheme.glyphSmall)
                     .foregroundStyle(MuesliTheme.textTertiary)
                     .rotationEffect(.degrees(isFinishedExpanded ? 90 : 0))
                     .frame(width: rem(15), height: rem(15))
                 Text(finishedGroup.disclosureLabel)
-                    .font(MuesliTheme.font(size: 12, weight: .medium))
+                    .font(MuesliTheme.captionMedium())
                     .foregroundStyle(MuesliTheme.textSecondary)
                     .lineLimit(1)
                     .truncationMode(.tail)
                 Spacer(minLength: 0)
             }
-            .padding(.horizontal, rem(10))
+            .padding(.horizontal, MeetingsTodayOverviewMetrics.disclosureHorizontalInset)
             .frame(maxWidth: .infinity, minHeight: MuesliTheme.controlHeight, alignment: .leading)
             .background(MuesliSelectionPlate(isSelected: isFinishedDisclosureSelected, radius: rem(7)))
             .contentShape(Rectangle())
@@ -541,18 +541,18 @@ private struct TodayCardView: View {
 
     var body: some View {
         MuesliCard(style: .raised, inset: 0, fill: cardFill, border: borderColor) {
-            VStack(alignment: .leading, spacing: rem(3)) {
+            VStack(alignment: .leading, spacing: MeetingsTodayOverviewMetrics.cardTextSpacing) {
                 timeLine
                 Text(card.title)
-                    .font(MuesliTheme.font(size: 12, weight: .medium))
+                    .font(MuesliTheme.captionMedium())
                     .foregroundStyle(MuesliTheme.textPrimary)
                     .lineLimit(1)
                     .truncationMode(.tail)
                 footer
-                    .padding(.top, rem(2))
+                    .padding(.top, MeetingsTodayOverviewMetrics.cardFooterTopInset)
             }
-            .padding(.horizontal, rem(10))
-            .padding(.vertical, rem(8))
+            .padding(.horizontal, MeetingsTodayOverviewMetrics.cardHorizontalInset)
+            .padding(.vertical, MuesliTheme.spacing8)
             .frame(maxWidth: .infinity, alignment: .topLeading)
         }
         .opacity(isRecorded && !isSelected ? 0.75 : 1)
@@ -620,7 +620,7 @@ private struct TodayCardView: View {
     @ViewBuilder
     private var timeLine: some View {
         if let captureMode {
-            HStack(alignment: .center, spacing: rem(4)) {
+            HStack(alignment: .center, spacing: MuesliTheme.spacing4) {
                 ViewThatFits(in: .horizontal) {
                     timeLabel(timeText).fixedSize()
                     timeLabel(compactTimeText).fixedSize()
@@ -644,7 +644,7 @@ private struct TodayCardView: View {
 
     private func timeLabel(_ text: String) -> some View {
         Text(text)
-            .font(MuesliTheme.font(size: 12))
+            .font(MuesliTheme.caption())
             .monospacedDigit()
             .foregroundStyle(isLive ? MuesliTheme.destructiveText : MuesliTheme.textTertiary)
             .lineLimit(1)
@@ -680,7 +680,7 @@ private struct TodayCardView: View {
     }
 
     private func liveFooter(badge: String, showsStopLabel: Bool, rowAction: TodayCardRowAction) -> some View {
-        HStack(spacing: rem(6)) {
+        HStack(spacing: MuesliTheme.spacing6) {
             MuesliBadge(text: badge, tone: .destructive)
                 .fixedSize()
             rowButton(rowAction, showsLabel: showsStopLabel)
@@ -695,10 +695,10 @@ private struct TodayCardView: View {
         Button {
             runRowAction(row)
         } label: {
-            HStack(spacing: rem(4)) {
+            HStack(spacing: MuesliTheme.spacing4) {
                 if showsLabel {
                     Text(row.label)
-                        .font(MuesliTheme.font(size: 11))
+                        .font(MuesliTheme.metadataRegular())
                         .foregroundStyle(MuesliTheme.listAsh)
                         .lineLimit(1)
                         .fixedSize()
@@ -707,8 +707,8 @@ private struct TodayCardView: View {
                     MuesliShortcutHint(shortcut: row.shortcut)
                 }
             }
-            .padding(.horizontal, rem(4))
-            .padding(.vertical, rem(1))
+            .padding(.horizontal, MuesliTheme.spacing4)
+            .padding(.vertical, MeetingsTodayOverviewMetrics.rowButtonVerticalInset)
             .contentShape(Rectangle())
         }
         .buttonStyle(.muesli(.quiet, shape: .rounded(MuesliTheme.cornerSmall)))
@@ -828,4 +828,22 @@ enum MeetingsListFormatting {
         let remainder = minutes % 60
         return remainder == 0 ? "\(minutes / 60)h" : "\(minutes / 60)h \(remainder)m"
     }
+}
+
+// MARK: - 7. MEETINGS TODAY OVERVIEW METRICS
+/// Local lengths for the Today band, its cards and the finished section. The theme applies the
+/// window zoom when it reads a length.
+private enum MeetingsTodayOverviewMetrics {
+    static var dayLineTopInset: CGFloat { rem(10) }
+    static var dayLineBottomInset: CGFloat { rem(2) }
+    static var headerSpacing: CGFloat { rem(10) }
+    static var finishedSectionSpacing: CGFloat { rem(2) }
+    static var overflowTrailingInset: CGFloat { rem(10) }
+    static var overflowTopInset: CGFloat { rem(2) }
+    static var finishedDisclosureSpacing: CGFloat { rem(10) }
+    static var disclosureHorizontalInset: CGFloat { rem(10) }
+    static var cardTextSpacing: CGFloat { rem(3) }
+    static var cardFooterTopInset: CGFloat { rem(2) }
+    static var cardHorizontalInset: CGFloat { rem(10) }
+    static var rowButtonVerticalInset: CGFloat { rem(1) }
 }
