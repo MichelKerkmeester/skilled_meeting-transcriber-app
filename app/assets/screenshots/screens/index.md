@@ -12,11 +12,11 @@ version: 1.0.0.0
 
 # Skilled Transcriber screen captures
 
-Head: 6f58998a1c8381110079af303ea3294d8147c53b
-tree: that commit as committed, built in the test host, with nothing uncommitted beside these pictures
+Head: 3237e6b39c217515961e1764f4e5dc98e3b56cd0
+tree: the library pages build head, drawn in the test host from the synthetic fixture home
 app: Skilled Transcriber 0.1.1.0 (the fork), drawn in the test host at 100 percent zoom, 1x pixels
 installed: not this tree: Skilled Transcriber is not installed yet, and /Applications/Muesli.app is the old upstream-named build
-taken: 2026-12-19, one full run at head 1b3886b6, all 252 pictures redrawn from the fixture home
+taken: 2026-12-19, the library pages and their changed components re-taken at head 3237e6b3 from the fixture home
 font: Inter, bundled with the app; Phosphor icons for glyphs
 window: skipped
 
