@@ -318,7 +318,7 @@ final class MeetingNotificationController {
         let state = MeetingCountdownNoticeState(totalSeconds: total, remainingSeconds: remainingSeconds)
         countdownState = state
         titleLabel?.stringValue = state.title
-        titleLabel?.textColor = NSColor.muesliHex(state.isFinal ? MuesliTheme.warningTextHex : MuesliTheme.textPrimaryHex)
+        titleLabel?.textColor = MuesliTheme.nsHex(state.isFinal ? MuesliTheme.warningTextHex : MuesliTheme.textPrimaryHex)
         guard let progressLayer else { return }
         let fraction = Self.countdownProgressFraction(remaining: remainingSeconds, total: total)
         CATransaction.begin()
@@ -326,7 +326,7 @@ final class MeetingNotificationController {
         var bounds = progressLayer.bounds
         bounds.size.width = progressBarWidth * fraction
         progressLayer.bounds = bounds
-        progressLayer.backgroundColor = NSColor.muesliHex(state.isFinal ? MuesliTheme.warningTextHex : MuesliTheme.infoHex).cgColor
+        progressLayer.backgroundColor = MuesliTheme.nsHex(state.isFinal ? MuesliTheme.warningTextHex : MuesliTheme.infoHex).cgColor
         CATransaction.commit()
         AccessibilityNotification.Announcement(state.announcement).post()
     }
@@ -863,15 +863,15 @@ enum MeetingNotificationCardBuilder {
         cardView.wantsLayer = true
         cardView.layer?.cornerRadius = 10
         cardView.layer?.masksToBounds = true
-        cardView.layer?.backgroundColor = MuesliTheme.backgroundRaisedNSColor.withAlphaComponent(0.97).cgColor
+        cardView.layer?.backgroundColor = MuesliTheme.nsHex(MuesliTheme.backgroundRaisedHex).withAlphaComponent(0.97).cgColor
         cardView.layer?.borderWidth = 1
-        cardView.layer?.borderColor = NSColor.white.withAlphaComponent(0.10).cgColor
+        cardView.layer?.borderColor = MuesliTheme.nsHex(MuesliTheme.textPrimaryHex).withAlphaComponent(CGFloat(MuesliTheme.opacitySubtle)).cgColor
         contentView.addSubview(cardView)
 
         let fraction = min(max(spec.progressFraction, 0), 1)
         let progressBar = CALayer()
         progressBar.frame = CGRect(x: 0, y: 0, width: cardWidth * fraction, height: 3)
-        progressBar.backgroundColor = NSColor.muesliHex(spec.progressColorHex).cgColor
+        progressBar.backgroundColor = MuesliTheme.nsHex(spec.progressColorHex).cgColor
         cardView.layer?.addSublayer(progressBar)
         progressBar.anchorPoint = CGPoint(x: 0, y: 0.5)
         progressBar.position = CGPoint(x: 0, y: 1.5)
@@ -893,7 +893,7 @@ enum MeetingNotificationCardBuilder {
         if let icon = spec.icon {
             let iconView = NSImageView(image: icon)
             if spec.tintIconWhite || icon.isTemplate {
-                iconView.contentTintColor = NSColor.muesliHex(MuesliTheme.textPrimaryHex)
+                iconView.contentTintColor = MuesliTheme.nsHex(MuesliTheme.textPrimaryHex)
             }
             iconView.imageScaling = .scaleProportionallyUpOrDown
             iconView.frame = NSRect(x: 14, y: (cardHeight - iconSize) / 2 + 1, width: iconSize, height: iconSize)
@@ -902,13 +902,13 @@ enum MeetingNotificationCardBuilder {
 
         let titleLabel = NSTextField(labelWithString: spec.title)
         titleLabel.font = titleFont
-        titleLabel.textColor = NSColor.muesliHex(spec.titleColorHex)
+        titleLabel.textColor = MuesliTheme.nsHex(spec.titleColorHex)
         titleLabel.frame = NSRect(x: textX, y: titleY, width: 144, height: 18)
         cardView.addSubview(titleLabel)
 
         let subtitleLabel = NSTextField(labelWithString: spec.subtitle)
         subtitleLabel.font = subtitleFont
-        subtitleLabel.textColor = NSColor.white.withAlphaComponent(0.55)
+        subtitleLabel.textColor = MuesliTheme.nsHex(MuesliTheme.textPrimaryHex).withAlphaComponent(0.55)
         subtitleLabel.frame = NSRect(x: textX, y: subtitleY, width: 144, height: 16)
         cardView.addSubview(subtitleLabel)
 
@@ -920,9 +920,9 @@ enum MeetingNotificationCardBuilder {
             let totalWidth = buttonWidth + chevronWidth
             let buttonX = cardWidth - totalWidth - 12
             let textMaxX = buttonX - 8
-            let joinFill = NSColor.muesliHex(MuesliTheme.joinActionHex)
-            let joinSecondary = NSColor.muesliHex(MuesliTheme.joinActionSecondaryHex)
-            let joinInk = NSColor.muesliHex(MuesliTheme.darkInkHex)
+            let joinFill = MuesliTheme.nsHex(MuesliTheme.joinActionHex)
+            let joinSecondary = MuesliTheme.nsHex(MuesliTheme.joinActionSecondaryHex)
+            let joinInk = MuesliTheme.nsHex(MuesliTheme.darkInkHex)
             titleLabel.frame.size.width = textMaxX - textX
             subtitleLabel.frame.size.width = textMaxX - textX
 
@@ -973,10 +973,10 @@ enum MeetingNotificationCardBuilder {
             startButton.frame = NSRect(x: primaryX, y: 15, width: buttonWidth, height: 30)
             startButton.wantsLayer = true
             // The default accent carries dark ink at 8:1 on this dark card.
-            startButton.layer?.backgroundColor = NSColor.muesliHex(MuesliTheme.defaultAccentHex).cgColor
+            startButton.layer?.backgroundColor = MuesliTheme.nsHex(MuesliTheme.defaultAccentHex).cgColor
             startButton.layer?.cornerRadius = MuesliTheme.cornerMedium
             startButton.isBordered = false
-            MeetingNotificationController.applyTitleColor(NSColor.muesliHex(MuesliTheme.darkInkHex), to: startButton)
+            MeetingNotificationController.applyTitleColor(MuesliTheme.nsHex(MuesliTheme.darkInkHex), to: startButton)
             cardView.addSubview(startButton)
         case .primaryAndSecondary(let primary, let secondary):
             let buttonWidth = MeetingNotificationController.twoActionButtonWidth(primaryLabel: primary, secondaryLabel: secondary)
@@ -990,22 +990,22 @@ enum MeetingNotificationCardBuilder {
             secondaryButton.font = AppFonts.font(size: 12, weight: .medium)
             secondaryButton.frame = NSRect(x: secondaryX, y: 10, width: buttonWidth, height: MuesliTheme.controlHeight)
             secondaryButton.wantsLayer = true
-            secondaryButton.layer?.backgroundColor = NSColor.muesliHex(MuesliTheme.surfacePrimaryHex).cgColor
+            secondaryButton.layer?.backgroundColor = MuesliTheme.nsHex(MuesliTheme.surfacePrimaryHex).cgColor
             secondaryButton.layer?.cornerRadius = MuesliTheme.cornerMedium
             secondaryButton.layer?.borderWidth = 1
-            secondaryButton.layer?.borderColor = NSColor.white.withAlphaComponent(MuesliTheme.surfaceBorderAlpha).cgColor
+            secondaryButton.layer?.borderColor = MuesliTheme.nsHex(MuesliTheme.textPrimaryHex).withAlphaComponent(MuesliTheme.surfaceBorderAlpha).cgColor
             secondaryButton.isBordered = false
-            MeetingNotificationController.applyTitleColor(NSColor.muesliHex(MuesliTheme.textPrimaryHex), to: secondaryButton)
+            MeetingNotificationController.applyTitleColor(MuesliTheme.nsHex(MuesliTheme.textPrimaryHex), to: secondaryButton)
             cardView.addSubview(secondaryButton)
 
             let primaryButton = NSButton(title: primary, target: actions.target, action: actions.primary)
             primaryButton.font = AppFonts.font(size: 12, weight: .medium)
             primaryButton.frame = NSRect(x: primaryX, y: 10, width: buttonWidth, height: MuesliTheme.controlHeight)
             primaryButton.wantsLayer = true
-            primaryButton.layer?.backgroundColor = NSColor.muesliHex(MuesliTheme.defaultAccentHex).cgColor
+            primaryButton.layer?.backgroundColor = MuesliTheme.nsHex(MuesliTheme.defaultAccentHex).cgColor
             primaryButton.layer?.cornerRadius = MuesliTheme.cornerMedium
             primaryButton.isBordered = false
-            MeetingNotificationController.applyTitleColor(NSColor.muesliHex(MuesliTheme.darkInkHex), to: primaryButton)
+            MeetingNotificationController.applyTitleColor(MuesliTheme.nsHex(MuesliTheme.darkInkHex), to: primaryButton)
             cardView.addSubview(primaryButton)
         }
         return MeetingNotificationCardBuild(
