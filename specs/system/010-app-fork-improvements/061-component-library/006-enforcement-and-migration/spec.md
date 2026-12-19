@@ -20,7 +20,7 @@ contextType: "planning"
 |-------|-------|
 | **Level** | 1 |
 | **Priority** | P1 |
-| **Status** | Partial: convention suite, ratchet and SwiftPM target decision closed on 2026-12-18 in the c061 lane, the raw-literal zero sweep remains open with a fresh baseline and manual checks deferred to the operator |
+| **Status** | Done: closed on 2026-12-19 in the z061 lane, manual checks in the running app deferred to the operator |
 | **Created** | 2026-12-13 |
 | **Branch** | `main` |
 | **Parent Spec** | ../spec.md |
@@ -50,12 +50,12 @@ This is **Phase 6** of the Muesli component library and design system setup spec
 - Main-window sweep to zero per rule
 - A recorded decision on a separate SwiftPM target
 
-**Acceptance criteria**:
-1. Adding one raw `cornerRadius: 9` to a main-window view makes the convention suite fail; removing it passes.
-2. Every raw-value rule reports zero main-window sites outside the allowlist.
-3. A planted badge recipe and a planted card recipe each fail the suite.
-4. Every allowlist entry carries a reason string, and the suite prints the allowlist size.
-5. A decision record names whether the layer moves to its own SwiftPM target, with reasons.
+**Acceptance criteria** (all Met at evidence head `a40d22ebdb37eea69f9a9de6826b3a1d2c5ac44e`, see `implementation-summary.md`):
+1. [x] Adding one raw `cornerRadius: 9` to a main-window view makes the convention suite fail and removing it passes. Evidence: the planted-radius test in `DesignSystemConventionTests` passes in both gate runs.
+2. [x] Every raw-value rule reports zero main-window sites outside the allowlist. Evidence: both gate runs report `font: current=0 baseline=0`, `radius: current=0 baseline=0`, `padding: current=0 baseline=0`, `spacing: current=0 baseline=0` and `color: current=0 baseline=0`.
+3. [x] A planted badge recipe and a planted card recipe each fail the suite. Evidence: both recipe tests in `DesignSystemConventionTests` pass in both gate runs.
+4. [x] Every allowlist entry carries a reason string, and the suite prints the allowlist size. Evidence: the allowlist report prints `allowlist_entries=42 allowlist_plain_files=42`.
+5. [x] A decision record names whether the layer moves to its own SwiftPM target, with reasons. Evidence: `decision-record.md` Q001 records the app-target default and its reasons, and Q002 answers the ratchet question.
 <!-- /ANCHOR:phase-context -->
 
 ---
@@ -152,7 +152,7 @@ REQ ids run in one sequence across the P0 and P1 tables.
 <!-- ANCHOR:questions -->
 ## 7. OPEN QUESTIONS
 
-- Hard-fail a rule as soon as it reaches zero, or keep the ratchet form for all rules?
+- Answered 2026-12-19 in `decision-record.md` Q002: keep the ratchet form for all rules. A zero row in `design-system-baseline.tsv` already fails on any new literal, so no separate hard-fail switch is added.
 <!-- /ANCHOR:questions -->
 
 ---

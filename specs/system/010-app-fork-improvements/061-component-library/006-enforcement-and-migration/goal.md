@@ -11,19 +11,22 @@ contextType: "planning"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/061-component-library/006-enforcement-and-migration"
-    last_updated_at: "2026-12-16T00:00:00Z"
-    last_updated_by: "create-goal"
-    recent_action: "Authored the durable directive"
-    next_safe_action: "Execute against the completion criteria"
+    last_updated_at: "2026-12-19T08:00:00Z"
+    last_updated_by: "worker"
+    recent_action: "Closed phase 006 in the z061 lane after the raw-literal sweep reached zero"
+    next_safe_action: "Operator runs the manual checks in the running app"
     blockers: []
-    key_files: []
+    key_files:
+      - "decision-record.md"
+      - "implementation-summary.md"
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
-      session_id: "create-goal-2026-12-16"
+      session_id: "z061-close"
       parent_session_id: null
-    completion_pct: 0
+    completion_pct: 100
     open_questions: []
-    answered_questions: []
+    answered_questions:
+      - "Keep the ratchet for all rules, because a zero row already fails on any new literal"
 ---
 # Goal: Phase 6: Enforcement and migration
 
@@ -56,7 +59,7 @@ Frozen choices. Changing one is an amendment.
 ## 3. COMPLETION CRITERIA
 
 - [x] Adding one raw `cornerRadius: 9` to a main-window view makes `swift test --filter DesignSystemConventionTests` in `muesli-app/native/muesli-native` fail; removing it passes.
-- [ ] Every raw-value rule reports zero main-window sites outside the allowlist, and the raw literal total reaches zero outside the allowlist.
+- [x] Every raw-value rule reports zero main-window sites outside the allowlist, and the raw literal total reaches zero outside the allowlist. Evidence: the z061 sweep closed the baseline at `font 0, radius 0, padding 0, spacing 0, color 0 = 0 raw literals`, both gate runs report `current=0 baseline=0` for all five rules, and the AFTER render set has no token-driven pixel difference against the before set.
 - [x] A planted badge recipe and a planted card recipe each fail the suite.
 - [x] Every allowlist entry carries a reason string and the suite prints the allowlist size.
 - [x] `decision-record.md` names whether the layer moves to its own SwiftPM target, with reasons.
@@ -78,8 +81,9 @@ and findings belong here.
 |------|-------|----------|
 | Goal authored | Done | `/create:goal` `:auto`, operation `child`, from this phase's `spec.md`, `plan.md` and `tasks.md` |
 | Convention suite, ratchet and decision record | Done | `design-system-convention-tests.swift`, `design-system-baseline.tsv`, `decision-record.md`, commit `d610f146` |
-| Raw-literal sweep to zero | Open | Fresh baseline holds 1190 raw font, radius, padding, spacing and color literals plus 73 allowlisted plain buttons and 24 dividers; the ratchet holds at the baseline and the worst-offender sweep is still open |
+| Raw-literal sweep to zero | Done | Five z061 batches swept every main-window file onto design-system tokens, the baseline Totals line reads `font 0, radius 0, padding 0, spacing 0, color 0 = 0 raw literals`, and the AFTER render set has no token-driven pixel difference against the before set |
 | Rebased head | Done | `fdbea13d6392813de8d958807e58a3b4b32e6a7d` on `rc061`, see `implementation-summary.md` |
+| Evidence head | Done | `a40d22ebdb37eea69f9a9de6826b3a1d2c5ac44e` on `z061`, see `implementation-summary.md` |
 
 ### Deviations and findings
 

@@ -1,23 +1,27 @@
 {
+  "level": "2",
   "specFolder": "system/010-app-fork-improvements/061-component-library",
-  "description": "Muesli component library and design system setup",
+  "description": "The Muesli fork already has a token file (`muesli-theme.swift`) and a shared style layer (`muesli-control-styles.swift`",
   "keywords": [
     "muesli",
-    "component",
-    "library",
-    "design",
-    "system",
-    "setup"
+    "fork",
+    "already",
+    "token",
+    "file",
+    "muesli-theme",
+    "swift",
+    "shared",
+    "style",
+    "layer",
+    "muesli-control-styles"
   ],
-  "lastUpdated": "2026-12-13T16:50:10.681Z",
+  "lastUpdated": "2026-12-19T10:46:23.162Z",
   "specId": "061",
   "folderSlug": "component-library",
   "parentChain": [
-    "personal",
-    "muesli",
+    "system",
     "010-app-fork-improvements"
   ],
   "memorySequence": 0,
-  "memoryNameHistory": [],
-  "level": "2"
+  "memoryNameHistory": []
 }

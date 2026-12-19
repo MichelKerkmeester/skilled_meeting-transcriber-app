@@ -45,7 +45,7 @@ contextType: "planning"
 
 - [x] T004 Add raw-value rules with the ratchet (`muesli-app/native/muesli-native/tests/muesli-tests/design-system-convention-tests.swift`). Verify: a planted literal fails, its removal passes.
 - [x] T005 Add look-alike recipe rules (`muesli-app/native/muesli-native/tests/muesli-tests/design-system-convention-tests.swift`). Verify: planted badge and card recipes fail.
-- [ ] T006 Blocked: the worst-offender sweep not complete, see implementation-summary.md. Sweep worst offenders (`muesli-app/native/muesli-native/sources/muesli-native-app/insights-view.swift`, `muesli-app/native/muesli-native/sources/muesli-native-app/settings-view.swift`). Verify: baseline rows for those files reach zero.
+- [x] T006 Sweep worst offenders (`muesli-app/native/muesli-native/sources/muesli-native-app/insights-view.swift`, `muesli-app/native/muesli-native/sources/muesli-native-app/settings-view.swift`) and the remaining main-window files. Verify: baseline rows for those files reach zero. Evidence: the z061 sweep drove every main-window file to zero on the five raw-value rules, the baseline Totals line reads `font 0, radius 0, padding 0, spacing 0, color 0 = 0 raw literals`, and both gate runs report `current=0 baseline=0` for each raw-value rule.
 - [x] T007 Record the SwiftPM target decision (`decision-record.md`). Verify: the file names the choice and its reasons.
 <!-- /ANCHOR:phase-2 -->
 
@@ -64,9 +64,9 @@ contextType: "planning"
 <!-- ANCHOR:completion -->
 ## Completion Criteria
 
-- [ ] All tasks marked `[x]` (T006 remains open: worst-offender sweep)
-- [ ] No `[B]` blocked tasks remaining
-- [ ] Every P0 requirement in `spec.md` passes its acceptance check (REQ-002 main window at zero remains open, baseline refreshed and enforced by the ratchet)
+- [x] All tasks marked `[x]`
+- [x] No `[B]` blocked tasks remaining
+- [x] Every P0 requirement in `spec.md` passes its acceptance check (REQ-001 ratchet planted test passes, REQ-002 every raw-value rule reports `current=0 baseline=0` in both gate runs, REQ-003 the planted badge and card recipe tests pass)
 <!-- /ANCHOR:completion -->
 
 ---

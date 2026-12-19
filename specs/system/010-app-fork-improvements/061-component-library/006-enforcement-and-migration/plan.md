@@ -35,14 +35,16 @@ A design-system convention suite that fails on new raw values and look-alikes fr
 ## 2. QUALITY GATES
 
 ### Definition of Ready
-- [ ] Problem statement clear and scope documented
-- [ ] Success criteria measurable
-- [ ] Dependencies identified, including the operator decisions the phase needs
+- [x] Problem statement clear and scope documented
+- [x] Success criteria measurable
+- [x] Dependencies identified, including the operator decisions the phase needs
 
 ### Definition of Done
-- [ ] All P0 acceptance criteria met
-- [ ] `swift test` exits 0 and the screenshot render diff is empty or operator-approved
-- [ ] Docs updated (spec, plan, tasks, component pages, changelog bullet)
+- [x] All P0 acceptance criteria met
+- [x] `swift test` exits 0 and the screenshot render diff is empty or operator-approved
+- [x] Docs updated (spec, plan, tasks, component pages, changelog bullet)
+
+Evidence: the completed acceptance rows, both gate runs, the empty pixel diff and the strict validators are recorded in `implementation-summary.md`.
 <!-- /ANCHOR:quality-gates -->
 
 ---

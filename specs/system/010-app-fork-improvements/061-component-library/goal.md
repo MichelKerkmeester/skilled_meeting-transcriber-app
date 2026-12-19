@@ -11,19 +11,23 @@ contextType: "planning"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/061-component-library"
-    last_updated_at: "2026-12-16T00:00:00Z"
-    last_updated_by: "create-goal"
-    recent_action: "Authored the durable directive"
-    next_safe_action: "Execute against the completion criteria"
+    last_updated_at: "2026-12-19T08:00:00Z"
+    last_updated_by: "worker"
+    recent_action: "Closed phase 006 and the component-library packet in the z061 lane"
+    next_safe_action: "Operator runs the manual and VoiceOver checks in the running app"
     blockers: []
-    key_files: []
+    key_files:
+      - "implementation-summary.md"
+      - "006-enforcement-and-migration/decision-record.md"
     session_dedup:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
-      session_id: "create-goal-2026-12-16"
+      session_id: "z061-close"
       parent_session_id: null
-    completion_pct: 0
-    open_questions: []
-    answered_questions: []
+    completion_pct: 100
+    open_questions:
+      - "Operator confirmation of the SwiftPM app-target default"
+    answered_questions:
+      - "Enforcement: keep the ratchet for all rules, because a zero row already fails on any new literal"
 ---
 # Goal: Muesli component library and design system setup
 
@@ -80,11 +84,13 @@ string, not these files.
 <!-- ANCHOR:completion -->
 ## 3. COMPLETION CRITERIA
 
-- [ ] `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system/010-app-fork-improvements/061-component-library --recursive --strict` prints `RESULT: PASSED` for this packet and all six child folders.
-- [ ] `bash scripts/fork.sh build` prints its `ok` line and both runs of `specs/system/010-app-fork-improvements/059-ui-ux-improvement-loop/scripts/gate.sh` end `gate exit=0` for app code on `main`.
-- [ ] `swift test --filter DesignSystemConventionTests` in `muesli-app/native/muesli-native` exits 0 and reports raw-value rule counts at or below `tests/muesli-tests/design-system-baseline.tsv`.
-- [ ] `muesli-app/assets/screenshots/components/index.md` lists all component galleries grouped by tier and `swift test --filter DesignSystemCatalogTests` in `muesli-app/native/muesli-native` exits 0.
+- [x] `bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh specs/system/010-app-fork-improvements/061-component-library --recursive --strict` prints `RESULT: PASSED` for this packet and all six child folders.
+- [x] `bash scripts/fork.sh build` prints its `ok` line and both runs of `specs/system/010-app-fork-improvements/059-ui-ux-improvement-loop/scripts/gate.sh` end `gate exit=0` for app code on `main`.
+- [x] `swift test --filter DesignSystemConventionTests` in `muesli-app/native/muesli-native` exits 0 and reports raw-value rule counts at or below `tests/muesli-tests/design-system-baseline.tsv`.
+- [x] `muesli-app/assets/screenshots/components/index.md` lists all component galleries grouped by tier and `swift test --filter DesignSystemCatalogTests` in `muesli-app/native/muesli-native` exits 0.
 - [ ] Each of the six child `implementation-summary.md` files records its `/local-skilled-alignment` report path from a report-only run.
+
+Closed on 2026-12-19 in the z061 lane, evidence in `implementation-summary.md`.
 <!-- /ANCHOR:completion -->
 
 ---
@@ -103,12 +109,15 @@ and findings belong here.
 | Goal authored | Done | `/create:goal` `:auto`, operation `phase-parent`, from the parent `spec.md`, `research.md` and six phase folders |
 | Phase 001 | Complete | Landed as `5056175`, verified in 001 implementation summary |
 | Phases 002 to 005 | Done | Commits `55cb2cb9`, `053ce296`, `d407bcea`, `575dec87`, see each phase summary |
-| Phase 006 | Partial | Convention suite, fresh ratchet baseline and `decision-record.md` in `d610f146`; raw-literal zero sweep remains open |
+| Phase 006 | Done | Convention suite, fresh ratchet baseline and `decision-record.md` in `d610f146`, raw-literal sweep closed to zero in the z061 lane with no token-driven pixel difference, see `006-enforcement-and-migration/implementation-summary.md` |
 | Rebased head | Done | `fdbea13d6392813de8d958807e58a3b4b32e6a7d` on `rc061`, see `implementation-summary.md` |
+| Evidence head | Done | `a40d22ebdb37eea69f9a9de6826b3a1d2c5ac44e` on `z061`, see `implementation-summary.md` |
 
 ### Deviations and findings
 
 | Item | Note |
 |------|------|
 | Parent docs | The parent level has `spec.md` and `research.md` only; each child goal draws its criteria from that child's `spec.md` REQUIREMENTS and SUCCESS CRITERIA, since all six children are Level 1 |
+| Completion evidence | Recursive validator prints `RESULT: PASSED` for 061 and each of 001 to 006. In the z061 lane at evidence head `a40d22ebdb37eea69f9a9de6826b3a1d2c5ac44e`, `scripts/fork.sh build` printed its `ok` line, both recovery gate runs ended `gate exit=0` at 3225 tests in 299 suites with zero failures, all five raw-value rules report `current=0 baseline=0`, the index lists 66 galleries under Tier 1 and Tier 2 and `DesignSystemCatalogTests` passes. Landing on `main` stays an operator step |
+| Operator item | The `/local-skilled-alignment` report-only run is not run in this lane, and only `001-token-tiers/implementation-summary.md` records its report path, so the fifth criterion stays unticked |
 <!-- /ANCHOR:log -->

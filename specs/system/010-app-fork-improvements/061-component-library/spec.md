@@ -11,10 +11,10 @@ contextType: "planning"
 _memory:
   continuity:
     packet_pointer: "system/010-app-fork-improvements/061-component-library"
-    last_updated_at: "2026-12-13T18:25:00Z"
-    last_updated_by: "claude"
-    recent_action: "Audit re-run with rg; research, proposal and phase plans completed"
-    next_safe_action: "Operator confirms the default and reviews the renders"
+    last_updated_at: "2026-12-19T08:00:00Z"
+    last_updated_by: "worker"
+    recent_action: "Closed phase 006 and the component-library packet in the z061 lane"
+    next_safe_action: "Operator runs the manual and VoiceOver checks in the running app"
     blockers: []
     key_files:
       - "research.md"
@@ -23,15 +23,16 @@ _memory:
       fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
       session_id: "template-session"
       parent_session_id: null
-    completion_pct: 5
+    completion_pct: 100
     open_questions:
-      - "Folder layout: subfolders in the app target, flat prefixed files, or a separate SwiftPM target"
-      - "Catalog: render sheet only, or also an in-app debug Components screen"
-      - "Enforcement: ratchet baseline or hard fail from day one"
-      - "Off-scale values: snap to the scale, which changes pixels, or add tokens for them"
-      - "Exempt surfaces: keep the notch, floating panels and share card outside the component layer, or bring them in"
-      - "Switch and notices: land the recovery-tree MuesliSwitchStyle and use one MuesliNotice model, or keep separate versions"
-    answered_questions: []
+      - "Operator confirmation of the SwiftPM app-target default"
+    answered_questions:
+      - "Folder layout: design-system subfolder in the app target"
+      - "Catalog: render sheet plus debug Components screen"
+      - "Enforcement: keep the ratchet for all rules, because a zero row already fails on any new literal"
+      - "Off-scale values: add few roles, snap the rest"
+      - "Exempt surfaces: default research recommendation, keep the notch, floating panels and share card outside the component layer"
+      - "Switch and notices: default research recommendation, one MuesliNotice model and the shared switch atom"
 ---
 <!-- SPECKIT_TEMPLATE_SOURCE: phase-parent-spec | v2.3 -->
 
@@ -46,7 +47,7 @@ _memory:
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1 |
-| **Status** | Partial: phases 002 to 005 closed and phase 006 partially closed on 2026-12-18 in the c061 lane, the raw-literal zero sweep and manual checks deferred to the operator |
+| **Status** | Done: closed on 2026-12-19 in the z061 lane, manual checks in the running app deferred to the operator |
 | **Created** | 2026-12-13 |
 | **Branch** | `main` |
 | **Parent Spec** | `../spec.md` |
@@ -117,7 +118,7 @@ Give the app one tiered component library (tokens, atoms, molecules, organisms) 
 | 3 | 003-molecules/ | List rows, section and pane headers, search bar, scope chip, menus and pickers, notices and toasts, empty states, settings rows | Done |
 | 4 | 004-organisms/ | Action bar, action panel, player, list screen shell, cards and card groups | Done |
 | 5 | 005-catalog/ | Component render sheet with forced states, contact sheet section, optional debug Components screen | Done |
-| 6 | 006-enforcement-and-migration/ | Design-system convention suite, ratchet to zero on the main window, remaining screen sweep | Partial |
+| 6 | 006-enforcement-and-migration/ | Design-system convention suite, ratchet to zero on the main window, remaining screen sweep | Done |
 
 ### Phase Transition Rules
 
@@ -146,7 +147,7 @@ These are the operator's to decide; `research.md` section 7 and `scratch/proposa
 
 - Folder layout: a `design-system/` subfolder inside the app target (the convention suites must then read folders recursively), flat files with a tier prefix, or a separate SwiftPM target?
 - Catalog: the render sheet only, or also an in-app Components screen in debug builds?
-- Enforcement: a ratchet baseline that fails only on growth, or a hard fail from day one?
+- Enforcement: answered 2026-12-19 in `006-enforcement-and-migration/decision-record.md` Q002. Keep the ratchet for all rules. A zero row in the baseline already fails on any new literal, so no separate hard-fail switch is added.
 - Off-scale values (radius 10, 12, 14; text 15 pt; padding 10): snap them to the scale, which changes pixels, or add tokens for them?
 - Exempt surfaces: keep the notch, floating panels and share card outside the component layer, or bring them onto component tokens at fixed metrics?
 - Land `MuesliSwitchStyle` from the recovery tree as the switch atom? Its doc comment says the on track is Success Green while `toggleAccent` is now Ash, so it must be reconciled first.
