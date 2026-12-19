@@ -296,7 +296,7 @@ struct MeetingExporter {
     private static let h1Font = NSFont.systemFont(ofSize: 22, weight: .bold)
     private static let h2Font = NSFont.systemFont(ofSize: 17, weight: .bold)
     private static let h3Font = NSFont.systemFont(ofSize: 14, weight: .semibold)
-    private static let textColor = NSColor.black
+    private static let textColor = MuesliTheme.nsHex(MuesliTheme.darkInkHex)
 
     static func buildAttributedString(from markdown: String) -> NSAttributedString {
         let result = NSMutableAttributedString()
