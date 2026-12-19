@@ -19,14 +19,14 @@ struct GranolaImportView: View {
     @State private var report: GranolaImportReport?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: rem(16)) {
+        VStack(alignment: .leading, spacing: MuesliTheme.spacing16) {
             HStack {
                 Text("Import from Granola").font(MuesliTheme.title2())
                 Spacer()
                 Button(report == nil ? "Cancel" : "Done") { dismiss() }.disabled(busy)
             }
             ScrollView {
-                VStack(alignment: .leading, spacing: rem(16)) {
+                VStack(alignment: .leading, spacing: MuesliTheme.spacing16) {
                     if let report {
                         Label { Text(report.imported > 0 ? "Your meetings have been imported." : "These meetings are already in \(AppIdentity.displayName).") } icon: { MuesliIcon(.checkCircle, size: MuesliTheme.glyphMedium) }
                             .font(MuesliTheme.font(.headline))
@@ -34,7 +34,7 @@ struct GranolaImportView: View {
                         if showsExportGuide {
                             Button { showsLargeGuide = true } label: {
                                 GranolaExportGuideImage()
-                                    .clipShape(RoundedRectangle(cornerRadius: rem(8)))
+                                    .clipShape(RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium))
                             }
                             .buttonStyle(.plain)
                             .accessibilityLabel("Expand illustrated Granola export guide")
@@ -43,7 +43,7 @@ struct GranolaImportView: View {
                             .disabled(busy)
                         if !records.isEmpty {
                             ForEach(Array(records.prefix(50).enumerated()), id: \.offset) { _, record in
-                                VStack(alignment: .leading, spacing: rem(4)) {
+                                VStack(alignment: .leading, spacing: MuesliTheme.spacing4) {
                                     Text(record.title.isEmpty ? "Untitled document" : record.title).fontWeight(.medium)
                                     Text("Created \(record.createdAt.formatted(date: .abbreviated, time: .shortened)) · \(record.workspace)")
                                         .font(MuesliTheme.font(.caption)).foregroundStyle(MuesliTheme.textSecondary)
@@ -62,7 +62,7 @@ struct GranolaImportView: View {
                 if report == nil && !records.isEmpty {
                     Button { importRecords() } label: {
                         Text("Import \(records.count) meetings")
-                            .font(MuesliTheme.font(size: 12, weight: .semibold))
+                            .font(MuesliTheme.captionSemibold())
                             .padding(.horizontal, MuesliTheme.spacing12)
                             .frame(minHeight: rem(28))
                     }
@@ -71,7 +71,7 @@ struct GranolaImportView: View {
                 }
             }
         }
-        .padding(rem(24))
+        .padding(MuesliTheme.spacing24)
         .frame(width: sheetSize.width, height: sheetSize.height)
         .foregroundStyle(MuesliTheme.textPrimary)
         .background(MuesliTheme.backgroundBase)
@@ -136,13 +136,13 @@ struct GranolaExportGuideView: View {
         .overlay(alignment: .topTrailing) {
             Button { dismiss() } label: {
                 MuesliIcon(.x, size: MuesliTheme.glyphMedium)
-                    .padding(rem(8))
+                    .padding(MuesliTheme.spacing8)
                     .background(.regularMaterial, in: Circle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Close guide")
             .keyboardShortcut(.cancelAction)
-            .padding(rem(8))
+            .padding(MuesliTheme.spacing8)
         }
     }
 
@@ -176,7 +176,7 @@ struct GranolaExportGuideView: View {
 
     private func guide(width: CGFloat) -> some View {
         GranolaExportGuideImage()
-            .padding(rem(16))
+            .padding(MuesliTheme.spacing16)
             .frame(width: width)
     }
 }

@@ -1,6 +1,6 @@
 # Design-system ratchet baseline, refreshed on 2026-12-19 for the rebased component-library lane.
 # rule is one of font, radius, padding, spacing, color, plain or divider, and count is matching lines over the main-window sources.
-# Totals: font 44, radius 11, padding 58, spacing 58, color 39 = 210 raw literals, plain 75, divider 24.
+# Totals: font 43, radius 10, padding 54, spacing 55, color 39 = 201 raw literals, plain 75, divider 24.
 # A rule fails when a file's count rises above its row here; a rule with no row starts at zero.
 rule	file	count
 color	claude-logo-shape.swift	1
@@ -42,7 +42,6 @@ font	calendar-integration-views.swift	1
 font	diagnostic-incident-report-view.swift	1
 font	dictation-row-view.swift	2
 font	dictionary-browser-views.swift	2
-font	granola-import-view.swift	1
 font	iphone-bridge-card.swift	3
 font	meeting-chat-citation-view.swift	1
 font	meeting-chat-draft-view.swift	1
@@ -64,7 +63,6 @@ padding	about-acknowledgements.swift	2
 padding	about-view.swift	1
 padding	dictionary-browser-views.swift	4
 padding	feedback-capture-pill-view.swift	1
-padding	granola-import-view.swift	4
 padding	iphone-bridge-card.swift	1
 padding	meeting-chat-citation-view.swift	3
 padding	meeting-chat-draft-view.swift	2
@@ -131,7 +129,6 @@ plain	search-results-view.swift	2
 plain	settings-window.swift	1
 plain	shortcuts-view.swift	2
 plain	transcript-bubble.swift	1
-radius	granola-import-view.swift	1
 radius	meeting-chat-citation-view.swift	1
 radius	meeting-chat-draft-view.swift	1
 radius	meeting-chat-scope-picker.swift	1
@@ -144,7 +141,6 @@ spacing	calendar-integration-views.swift	1
 spacing	claude-logo-shape.swift	1
 spacing	dictionary-browser-views.swift	1
 spacing	feedback-capture-pill-view.swift	1
-spacing	granola-import-view.swift	3
 spacing	iphone-bridge-card.swift	3
 spacing	markdown-rich-text-editor.swift	3
 spacing	meeting-chat-citation-view.swift	4
