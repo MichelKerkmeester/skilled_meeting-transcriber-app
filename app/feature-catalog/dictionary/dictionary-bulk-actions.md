@@ -38,10 +38,10 @@ While words are marked, the action bar reads "3 selected" with "Clear" (Escape),
 | `muesli-native/sources/muesli-core/dictionary-browser.swift` | Shared | line 294: DictionaryEdits applies tag additions, tag removals and deletions to a set of words |
 | `muesli-native/sources/muesli-core/dictionary-browser.swift` | Shared | line 284: effectiveSelection limits the selection to the visible words |
 | `muesli-native/sources/muesli-core/dictionary-browser.swift` | Shared | line 288: deleteTitle builds the confirmation title from the selected count |
-| `muesli-native/sources/muesli-native-app/dictionary-browser-views.swift` | Handler | line 26: removeCustomWords writes the removal through the controller |
-| `muesli-native/sources/muesli-native-app/dictionary-view.swift` | Handler | line 1067: bulkBar shows the marked count with Set threshold, Add tag and Delete |
-| `muesli-native/sources/muesli-native-app/dictionary-list-layout.swift` | Handler | line 151: clicked turns a click with Command or Shift into the marked set |
-| `muesli-native/sources/muesli-native-app/dictionary-view.swift` | Handler | line 27: DictionaryView holds the marked words and the delete confirmation |
+| `muesli-native/sources/muesli-native-app/dictionary-browser-views.swift` | Handler | line 31: removeCustomWords writes the removal through the controller |
+| `muesli-native/sources/muesli-native-app/dictionary-view.swift` | Handler | line 1132: bulkBar shows the marked count with Set threshold, Add tag and Delete |
+| `muesli-native/sources/muesli-native-app/dictionary-list-layout.swift` | Handler | line 233: clicked turns a click with Command or Shift into the marked set |
+| `muesli-native/sources/muesli-native-app/dictionary-view.swift` | Handler | line 28: DictionaryView holds the marked words and the delete confirmation |
 
 ### Validation And Tests
 

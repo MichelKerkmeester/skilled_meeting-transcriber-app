@@ -50,8 +50,8 @@ Command-K opens the action panel above the bar: 330 points wide with a 12 point 
 | `muesli-native/sources/muesli-native-app/muesli-list-components.swift` | Shared | line 14: MuesliShortcut models a shortcut and checks the menu bar for it |
 | `muesli-native/sources/muesli-native-app/design-system/organisms/muesli-action-bar.swift` | Shared | line 12: MuesliActionBar draws the bottom edge |
 | `muesli-native/sources/muesli-native-app/design-system/organisms/muesli-action-panel.swift` | Shared | line 119: MuesliActionPanelLogic filters the actions and matches their shortcuts |
-| `muesli-native/sources/muesli-native-app/design-system/organisms/muesli-action-panel.swift` | Shared | line 356: MuesliActionPanel draws the action list and its filter field |
-| `muesli-native/sources/muesli-native-app/design-system/organisms/muesli-action-panel.swift` | Shared | line 245: MuesliActionPanelState keeps the open panel's pages, filter and selection for each screen |
+| `muesli-native/sources/muesli-native-app/design-system/organisms/muesli-action-panel.swift` | Shared | line 360: MuesliActionPanel draws the action list and its filter field |
+| `muesli-native/sources/muesli-native-app/design-system/organisms/muesli-action-panel.swift` | Shared | line 249: MuesliActionPanelState keeps the open panel's pages, filter and selection for each screen |
 | `muesli-native/sources/muesli-native-app/meetings-list-layout.swift` | Handler | line 316: MeetingsBottomEdge decides which control owns the bottom edge and names the list shortcuts |
 | `muesli-native/sources/muesli-native-app/today-card-action.swift` | Handler | line 60: TodayCardActionLogic resolves the Today card row action, the hit routing and the Stop warning |
 | `muesli-native/sources/muesli-native-app/meetings-view.swift` | Handler | line 1948: folderActionSections builds the actions of the selected item and the screen |
@@ -59,7 +59,7 @@ Command-K opens the action panel above the bar: 330 points wide with a 12 point 
 | `muesli-native/sources/muesli-native-app/meetings-list-layout.swift` | Handler | line 52: MeetingsListLogic orders active cards, the finished disclosure, expanded finished rows and the list rows and resolves Command-T |
 | `muesli-native/sources/muesli-native-app/design-system/molecules/muesli-search-bar.swift` | Shared | `MuesliSearchBar` draws the search line, and `MuesliSearchFieldLogic` decides what Escape does |
 | `muesli-native/sources/muesli-native-app/dashboard-root-view.swift` | Handler | `bottomEdge` keeps the one composer mounted, folds it on the Meetings list and a meeting page, floats it as a panel and draws the action bar under it |
-| `muesli-native/sources/muesli-native-app/meetings-list-layout.swift` | Shared | line 402: MeetingsListChrome shares the bar, the chat panel and the bar requests between the list and the dashboard |
+| `muesli-native/sources/muesli-native-app/meetings-list-layout.swift` | Shared | line 404: MeetingsListChrome shares the bar, the chat panel and the bar requests between the list and the dashboard |
 
 ### Validation And Tests
 

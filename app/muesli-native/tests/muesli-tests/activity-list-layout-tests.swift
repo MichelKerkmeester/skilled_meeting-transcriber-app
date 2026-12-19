@@ -326,3 +326,97 @@ struct ActivityHeaderTests {
         #expect(!FrontAppPastePolicy.canPaste(into: nil, ownBundleID: "com.muesli.app"))
     }
 }
+
+// MARK: - 6. LIBRARY PAGE BEHAVIOR
+extension ActivityRowTests {
+    @Test("Every Dictations search occurrence uses the shared highlight and one fixed trailing count")
+    func dictationMatchesHighlightEveryOccurrence() {
+        let text = "The theme is the theatre"
+        let terms = MuesliSearchHighlightLogic.terms(in: "the")
+        let entry = ActivityFixture.dictation(text: text)
+        let row = ActivityListLogic.row(for: entry, showsKind: false, matchCount: 4, searchTerms: terms,
+                                        locale: ActivityFixture.gb, timeZone: ActivityFixture.utc)
+        #expect(row.searchTerms == terms)
+        #expect(row.fixedMatchCount == 4)
+        #expect(row.accessories.contains(.text("4 matches")))
+        #expect(ActivityListLogic.displayedAccessories(for: row) == [.tag("Slack", .neutral)])
+        let count = MuesliSearchHighlightLogic.occurrenceCount(in: text, terms: terms)
+        #expect(count == 4)
+        let attributed = MuesliSearchHighlightLogic.attributed(text, terms: terms)
+        let tintedRuns = attributed.runs.filter { $0.backgroundColor == MuesliTheme.searchHighlight }
+        #expect(tintedRuns.count == count)
+    }
+
+    @Test("A changing match count sits in one fixed column and never shifts the app chips")
+    func dictationMatchCountsDoNotShiftAppChips() {
+        let entry = ActivityFixture.dictation(text: "Send the review notes")
+        let one = ActivityListLogic.row(for: entry, showsKind: false, matchCount: 1, searchTerms: ["the"],
+                                        locale: ActivityFixture.gb, timeZone: ActivityFixture.utc)
+        let many = ActivityListLogic.row(for: entry, showsKind: false, matchCount: 12, searchTerms: ["the"],
+                                         locale: ActivityFixture.gb, timeZone: ActivityFixture.utc)
+        #expect(ActivityListLogic.displayedAccessories(for: one) == ActivityListLogic.displayedAccessories(for: many))
+        #expect(one.accessories.contains(.text("1 match")))
+        #expect(many.accessories.contains(.text("12 matches")))
+        #expect(one.fixedMatchCount == 1 && many.fixedMatchCount == 12)
+        #expect(ActivityListLogic.matchCountLabel(1) == "1 match")
+        #expect(ActivityListLogic.matchCountLabel(12) == "12 matches")
+        #expect(ActivityListLogic.matchCountColumnWidth > 0)
+    }
+}
+
+extension ActivityActionTests {
+    @Test("The Dictations panel names the selected time and source and the paste destination")
+    func dictationPanelNamesTimeSourceAndDestination() {
+        let entry = ActivityFixture.dictation(text: "Send the launch notes", app: "Notes",
+                                              at: "2025-10-09T16:42:00Z")
+        let row = ActivityFixture.row(entry)
+        let now = MeetingBrowserLogic.parseDate("2025-10-09T18:00:00Z")!
+        let header = ActivityPanelLogic.selectionHeader(row: row, entry: entry, now: now,
+                                                        locale: ActivityFixture.gb, timeZone: ActivityFixture.utc)
+        #expect(header == "Today at 16:42 · Notes")
+        let items = ActivityActionLogic.items(for: row, entry: entry, pasteDestination: "Mail")
+        #expect(items.first { $0.id == .paste }?.title == "Paste into Mail")
+        #expect(PasteDestinationLogic.actionTitle(destinationName: "Mail") == "Paste into Mail")
+        #expect(PasteDestinationLogic.actionTitle(destinationName: nil) == "Paste to front app")
+        #expect(PasteDestinationLogic.actionTitle(destinationName: "   ") == "Paste to front app")
+    }
+
+    @Test("Setup commands group one level down under Setup in the Dictations actions")
+    func dictationSetupGroupsCommands() {
+        #expect(DictationScreenLogic.setupTitle == "Setup")
+        #expect(DictationScreenLogic.setupCommandTitles == ["App formatting…", "Sync settings…"])
+        #expect(DictationScreenLogic.setupCommandTitles.contains(DictationScreenLogic.formattingTitle))
+        #expect(DictationScreenLogic.setupCommandTitles.count == 2)
+    }
+
+    @Test("The action panel centers its selected row so the last command is never a sliver")
+    func dictationPanelScrollsWholeRows() {
+        #expect(MuesliActionPanelLogic.selectedRowScrollAnchor == .center)
+        #expect(MuesliListMetrics.actionPanelRowHeight > 0)
+        #expect(MuesliListMetrics.actionPanelScrollCap > MuesliListMetrics.actionPanelRowHeight)
+        #expect(MuesliListMetrics.actionPanelScrollCap >= MuesliListMetrics.actionPanelRowHeight * 3)
+    }
+}
+
+extension ActivityHeaderTests {
+    @Test("The Dictations header names the period and the search count separates occurrences from dictations")
+    func dictationsHeaderNamesThePeriod() {
+        #expect(ActivityListLogic.periodLabel(.lastWeek) == "Last week")
+        #expect(ActivityListLogic.periodLabel(.all) == "All time")
+        #expect(DictationSearchSummary.label(matches: 15, records: 13) == "15 matches in 13 dictations")
+        #expect(DictationSearchSummary.label(matches: 1, records: 1) == "1 match in 1 dictation")
+        #expect(DictationSearchSummary.label(matches: 0, records: 3) == nil)
+        #expect(ActivityListLogic.barCountLabel(shown: 13, total: 32, searching: true) == "13 of 32 dictations")
+        #expect(ActivityListLogic.barCountLabel(shown: 32, total: 32, searching: false) == "32 dictations")
+    }
+
+    @Test("A dismissed setup tip stays hidden for the session and Set up stays outlined")
+    func dismissedSetupTipStaysHiddenForSession() {
+        #expect(ActivityNotice.current(tab: .dictations, formattingInvited: true, syncInvited: true,
+                                       sessionSuppressed: true) == nil)
+        #expect(ActivityNotice.current(tab: .dictations, formattingInvited: true, syncInvited: true) == .formatting)
+        #expect(ActivityNotice.current(tab: .dictations, formattingInvited: true, syncInvited: true,
+                                       iCloudFailed: true, sessionSuppressed: true) == .iCloudFailed)
+        #expect(ActivityNotice.setupActionIsOutlined)
+    }
+}

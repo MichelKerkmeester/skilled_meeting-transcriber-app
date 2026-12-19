@@ -139,9 +139,9 @@ struct MeetingTemplatesGuidedStackTests {
         #expect(MeetingTemplatesPageLogic.defaultSwitchHelp(isSaved: false, isOn: false, currentDefaultName: nil)
             == "Save the template first.")
         #expect(MeetingTemplatesPageLogic.defaultSwitchHelp(isSaved: true, isOn: true, currentDefaultName: "Daily")
-            .hasSuffix("Off falls back to Auto."))
+            == "New meetings start with this template.")
         #expect(MeetingTemplatesPageLogic.defaultSwitchHelp(isSaved: true, isOn: false, currentDefaultName: "Fixture Daily")
-            == "Off. New meetings use Fixture Daily. Turn on to use this template instead.")
+            == "Off. New meetings use Fixture Daily.")
         #expect(MeetingTemplatesPageLogic.defaultSwitchHelp(isSaved: true, isOn: false, currentDefaultName: nil)
             .contains("use Auto."))
     }

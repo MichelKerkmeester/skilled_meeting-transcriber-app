@@ -60,7 +60,7 @@ struct PeopleListLayoutTests {
 
     @Test("Return edits a person's name or names an unnamed voice, and the first row is selected by default")
     func primaryAndSelection() {
-        #expect(PeopleListLogic.primaryLabel(for: .person(person("a", "Avery Quinn"))) == "Edit name")
+        #expect(PeopleListLogic.primaryLabel(for: .person(person("a", "Avery Quinn"))) == "Rename")
         #expect(PeopleListLogic.primaryLabel(for: .voice(voice(3, "Speaker 3", meeting: "m"))) == "Name voice")
         #expect(PeopleListLogic.primaryLabel(for: nil) == nil)
         #expect(PeopleListLogic.effectiveSelection(nil, order: ["person:a", "voice:3"]) == "person:a")
@@ -220,5 +220,45 @@ struct PeopleStoreTests {
         #expect(model.mergeCandidates.count == 1)
         await model.select(personID: nil)
         #expect(model.meetings.isEmpty && model.mergeCandidates.isEmpty)
+    }
+}
+
+// MARK: - 3. LIBRARY PAGES
+extension PeopleListLayoutTests {
+    @Test("One Rename verb, a subtitle explaining the name, and a stated reason Merge is disabled")
+    func peopleActionPanelNamesOneVerbAndMergeReason() {
+        let named = person("a", "Avery Quinn")
+        #expect(PeopleListLogic.primaryLabel(for: .person(named)) == "Rename")
+        #expect(PeopleListLogic.primaryLabel(for: .voice(voice(3, "Speaker 3", meeting: "m"))) == "Name voice")
+        #expect(PeopleTable.renameSubtitle.contains("Contacts"))
+        #expect(PeopleTable.mergeDisabledReason(candidateCount: 0) != nil)
+        #expect(PeopleTable.mergeDisabledReason(candidateCount: 1) == nil)
+        #expect(PeopleTable.deleteSampleTitle != PeopleTable.forgetVoiceTitle)
+        #expect(PeopleTable.deleteSampleTitle.contains("sample"))
+        #expect(PeopleTable.forgetVoiceTitle.contains("Forget voice"))
+    }
+
+    @Test("The People empty state links to Meetings and keeps the agent CLI guidance in help")
+    func peopleEmptyStateRoutesToMeetings() {
+        #expect(PeopleListLogic.emptyStateActionTitle == "Open Meetings")
+        #expect(PeopleListLogic.emptyStateActionHelp.contains("Meetings"))
+        #expect(!PeopleListLogic.emptyStateBody.contains("muesli-cli speakers assign"))
+        #expect(PeopleListLogic.emptyStateBody.contains("meeting"))
+        #expect(PeopleListLogic.emptyStateHelp.contains("muesli-cli speakers assign"))
+    }
+
+    @Test("The compact People bar keeps the unnamed split instead of a bare voice total")
+    func compactCountKeepsUnnamedSplit() {
+        #expect(PeopleListLogic.compactBarDetail(people: 12, unnamed: 2) == "12 people · 2 unnamed")
+        #expect(PeopleListLogic.compactBarDetail(people: 2, unnamed: 1) == "2 people · 1 unnamed")
+        #expect(PeopleListLogic.compactBarDetail(people: 3, unnamed: 0) == "3 people")
+        #expect(PeopleListLogic.compactBarDetail(people: 1, unnamed: 1) == "1 person · 1 unnamed")
+    }
+
+    @Test("While a name edits the bar shows the editing context with an Escape hint beside Save")
+    func peopleEditingBarShowsContextAndEscape() {
+        #expect(PeopleListLogic.editingContext(name: "Jordan Vale") == "Editing name of Jordan Vale")
+        #expect(PeopleListLogic.editingContext(name: nil) == "Editing name")
+        #expect(PeopleShortcuts.primary == .returnKey)
     }
 }

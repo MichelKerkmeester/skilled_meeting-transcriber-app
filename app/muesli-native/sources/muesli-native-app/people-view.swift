@@ -327,12 +327,12 @@ struct PeopleView: View {
                         ForEach(state.sections) { section in
                             MuesliTableGroupHeader(title: PeopleTable.groupTitle(section), count: section.items.count,
                                                    needsAction: section.id == "unnamed",
-                                                   note: section.id == "unnamed" ? "Name voices in meetings" : nil)
+                                                   note: section.id == "unnamed" ? "Play a sample to identify the speaker" : nil)
                             ForEach(section.items) { item in
                                 tableRow(item, selected: state.selection == item.id, layout: layout)
                                     .id(item.id)
                                 if case .person(let person) = item, expanded.contains(person.personID) {
-                                    foldedMeetings(person)
+                                    foldedMeetings(person, layout: layout)
                                 }
                             }
                             if section.id == "unnamed" && model.unnamedTruncated {
@@ -377,7 +377,7 @@ struct PeopleView: View {
                     focus: $cellFocus,
                     isEditing: edit?.cell.row == person.personID,
                     name: nameText(of: person),
-                    highlight: PeopleTable.highlightTerms(search),
+                    searchTerms: MuesliSearchHighlightLogic.terms(in: search),
                     onHover: { hovering in hover(item.id, hovering) },
                     onClick: { click(item.id) },
                     onToggleFold: { toggleFold(person) },
@@ -411,7 +411,9 @@ struct PeopleView: View {
     }
 
     @ViewBuilder
-    private func foldedMeetings(_ person: PersonWithVoice) -> some View {
+    private func foldedMeetings(_ person: PersonWithVoice, layout: MuesliTableColumnLayout<PeopleSortKey>) -> some View {
+        let dateWidth = PeopleTable.foldedMeetingDateColumn(layout: layout) == .lastMet ? layout.width(.lastMet) : nil
+        let trailing = PeopleTable.foldedMeetingDateTrailing(layout: layout)
         if let meetings = model.foldedMeetings[person.personID] {
             let folded = PeopleTable.foldedMeetings(meetings, total: person.meetingCount)
             if folded.shown.isEmpty {
@@ -422,7 +424,9 @@ struct PeopleView: View {
                 MuesliTableChildRow(title: meeting.title,
                                     detail: meeting.date.map { PeopleListLogic.dayMonth($0) },
                                     hint: "Open",
-                                    indent: PeopleTableRow.childIndent) {
+                                    indent: PeopleTableRow.childIndent,
+                                    detailWidth: dateWidth,
+                                    detailTrailingInset: dateWidth == nil ? 0 : trailing) {
                     controller.showMeetingDocument(id: meeting.id)
                 }
             }
@@ -524,14 +528,21 @@ struct PeopleView: View {
         }
     }
 
-    /// Return in a name: it saves and the keyboard goes back to the search field.
+    /// Return in a name: it saves and the keyboard stays on the same person's row instead of
+    /// dropping back to the search field.
     private func commitCell() {
+        guard let cell = activeCell ?? edit?.cell else {
+            cellFocus = nil
+            return
+        }
         if let open = edit { commit(open) }
+        list.selection = PeopleListLogic.selectionAfterNameEdit(personID: cell.row)
         cellFocus = nil
-        searchFocused = true
+        searchFocused = false
     }
 
-    /// Escape in a name: typed text goes back first, a second Escape leaves the name.
+    /// Escape in a name: typed text goes back first, a second Escape leaves the name with the
+    /// keyboard still on the same person.
     private func escapeCell() {
         guard let cell = activeCell else { return }
         if let open = edit, open.cell == cell, open.escape == .revert {
@@ -540,7 +551,8 @@ struct PeopleView: View {
         }
         edit = nil
         cellFocus = nil
-        searchFocused = true
+        list.selection = PeopleListLogic.selectionAfterNameEdit(personID: cell.row)
+        searchFocused = false
     }
 
     /// Tab and Shift-Tab: the next name the table can edit, skipping names Contacts owns.
@@ -687,8 +699,9 @@ struct PeopleView: View {
             let candidates = isSelected ? model.mergeCandidates : []
             let isPlaying = isPlaying(item)
             var actions = [
-                MuesliAction(id: "rename", title: "Rename…",
-                             symbol: "pencil", shortcut: PeopleShortcuts.rename) {
+                MuesliAction(id: "rename", title: "Rename",
+                             symbol: "pencil", shortcut: PeopleShortcuts.rename,
+                             subtitle: PeopleTable.renameSubtitle) {
                     beginRename(person)
                 },
                 MuesliAction(id: "play", title: isPlaying ? "Stop sample" : "Play sample",
@@ -707,7 +720,9 @@ struct PeopleView: View {
                                  return MuesliAction(id: "merge-\(pair.id)", title: other.displayName, symbol: "person.crop.circle") {
                                      mergeChoice = pair
                                  }
-                             })]),
+                             })],
+                             subtitle: PeopleTable.mergeDisabledReason(candidateCount: candidates.count)) {
+                },
             ]
             if !meetings.isEmpty {
                 actions.append(MuesliAction(id: "meetings", title: "Open a meeting…", symbol: "doc.text",
@@ -718,7 +733,8 @@ struct PeopleView: View {
                                             })]))
             }
             if !samples.isEmpty {
-                actions.append(MuesliAction(id: "delete-sample", title: "Delete a sample…", symbol: "trash", role: .destructive,
+                actions.append(MuesliAction(id: "delete-sample", title: PeopleTable.deleteSampleTitle,
+                                            symbol: "trash", role: .destructive,
                                             children: [MuesliActionSection(id: "sample-options", actions: samples.map { sample in
                                                 MuesliAction(id: "sample-\(sample.id)",
                                                              title: "\(sample.meetingTitle), \(PeopleListLogic.dayMonth(sample.createdAt))",
@@ -727,7 +743,8 @@ struct PeopleView: View {
                                                 }
                                             })]))
             }
-            actions.append(MuesliAction(id: "forget", title: "Forget voice…", symbol: "trash", shortcut: PeopleShortcuts.forget,
+            actions.append(MuesliAction(id: "forget", title: PeopleTable.forgetVoiceTitle,
+                                        symbol: "trash", shortcut: PeopleShortcuts.forget,
                                         role: .destructive) {
                 forgetTarget = person
             })
@@ -775,13 +792,28 @@ struct PeopleView: View {
         case nil: false
         }
         let hint = PeopleTable.playbackHint(available: plays, playing: isPlaying(item), query: search, editing: editing)
+        let editingName: String = {
+            if let cell = activeCell, let person = model.people.first(where: { $0.personID == cell.row }) {
+                return person.displayName
+            }
+            if let edit, let person = model.people.first(where: { $0.personID == edit.cell.row }) {
+                return person.displayName
+            }
+            return ""
+        }()
+        let detail: String
+        if editing {
+            detail = PeopleListLogic.editingContext(name: editingName.isEmpty ? nil : editingName)
+        } else {
+            detail = PeopleListLogic.compactBarDetail(people: model.people.count, unnamed: model.unnamedVoices.count)
+        }
         return MeetingsActionBarContent(title: "People",
-                                        detail: compactLayout ? PeopleListLogic.count(count, "voice")
-                                            : PeopleTable.barDetail(people: model.people.count, unnamed: model.unnamedVoices.count),
+                                        detail: detail,
                                         toast: list.toast,
                                         hintLabel: hint,
                                         hintShortcut: hint == nil ? nil : PeopleShortcuts.play,
-                                        primaryLabel: editing ? "Save" : PeopleListLogic.primaryLabel(for: item))
+                                        primaryLabel: editing ? "Save" : PeopleListLogic.primaryLabel(for: item),
+                                        primaryEscapeHint: editing)
     }
 
     // MARK: - 7. DIALOGS
@@ -922,7 +954,7 @@ struct PeopleView: View {
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
                 if appState.config.speakerVoiceMemoryEnabled {
-                    Text("An agent can name speakers too, with muesli-cli speakers assign.")
+                    Text(PeopleListLogic.emptyStateBody)
                         .font(MuesliTheme.caption())
                         .foregroundStyle(MuesliTheme.textSecondary)
                         .multilineTextAlignment(.center)
@@ -930,9 +962,20 @@ struct PeopleView: View {
                 }
             }
             .frame(maxWidth: rem(440))
+            Button {
+                controller.showMeetingsHome()
+            } label: {
+                Text(PeopleListLogic.emptyStateActionTitle)
+                    .font(MuesliTheme.captionMedium())
+                    .padding(.horizontal, MuesliTheme.spacing12)
+                    .frame(minHeight: rem(28))
+            }
+            .buttonStyle(.muesli(.secondary))
+            .help(PeopleListLogic.emptyStateActionHelp)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, MuesliTheme.spacing24)
+        .help(PeopleListLogic.emptyStateHelp)
     }
 
     private var reviewSection: some View {

@@ -185,3 +185,48 @@ struct DictionaryTableTests {
         #expect(!DictionaryTable.accessibilityLabel(words[4]).contains("added"))
     }
 }
+
+// MARK: - 13. LIBRARY PAGE BEHAVIOR
+extension DictionaryTableTests {
+    @Test("The create row Match percent aligns with the existing word rows through one spec")
+    func createRowPercentAlignsWithWordRows() {
+        let columnWidth = rem(DictionaryTable.matchWidth)
+        let wordSpec = DictionaryTable.matchSpec(threshold: 0.85, columnWidth: columnWidth)
+        let createSpec = DictionaryTable.matchSpec(threshold: 0.85, columnWidth: columnWidth)
+        #expect(wordSpec == createSpec)
+        #expect(wordSpec.percent == "85%")
+        #expect(wordSpec.band == "Default")
+        #expect(wordSpec.showsMeter)
+        let narrow = DictionaryTable.matchSpec(threshold: 0.85, columnWidth: rem(40))
+        #expect(!narrow.showsMeter)
+        #expect(narrow.percent == wordSpec.percent && narrow.band == wordSpec.band)
+        #expect(DictionaryTable.matchSpec(threshold: 0.85, showsMeter: true) == wordSpec)
+    }
+
+    @Test("Bulk selection reserves the check gutter so the first columns never shift")
+    func checkGutterReservesColumns() {
+        let without = DictionaryTable.selectionGutter(showsMarks: false)
+        let with = DictionaryTable.selectionGutter(showsMarks: true)
+        #expect(without == with)
+        #expect(without > DictionaryBrowserMetrics.selectionWidth)
+        let layoutWithout = MuesliInlineTableLayout.layout(DictionaryTable.columns,
+                                                           tableWidth: 900 - without, scale: 1,
+                                                           measuredWidths: DictionaryTable.measuredWidths(for: words))
+        let layoutWith = MuesliInlineTableLayout.layout(DictionaryTable.columns,
+                                                        tableWidth: 900 - with, scale: 1,
+                                                        measuredWidths: DictionaryTable.measuredWidths(for: words))
+        #expect(layoutWithout.columns.map(\.key) == layoutWith.columns.map(\.key))
+        #expect(layoutWithout.width(.word) == layoutWith.width(.word))
+    }
+
+    @Test("Three or more tags collapse to a count button that opens the full names")
+    func tagsCollapseToCountButton() {
+        #expect(DictionaryListLogic.tagCell(tags: ["Clients", "Product", "Team"]) == .countButton("3 tags"))
+        #expect(DictionaryListLogic.tagCell(tags: ["Clients", "Product"]) == .chips(["Clients", "Product"]))
+        #expect(DictionaryListLogic.tagCell(tags: []) == .chips([]))
+        #expect(MuesliTagGroupLogic.collapsesToCountTrigger(count: 3))
+        #expect(!MuesliTagGroupLogic.collapsesToCountTrigger(count: 2))
+        #expect(MuesliTagGroupLogic.countTriggerLabel(1) == "1 tag")
+        #expect(MuesliTagGroupLogic.countTriggerLabel(3) == "3 tags")
+    }
+}

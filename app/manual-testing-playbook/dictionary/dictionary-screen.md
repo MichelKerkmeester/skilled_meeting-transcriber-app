@@ -48,6 +48,7 @@ Preconditions:
 - Step 6: only the `Kestrelite` row is listed, the count label reads `1 of <total>` and the search field shows `Kestr`.
 - Step 7: every word is listed again and the count label reads your total.
 - Step 8: only the `vel more` row is listed with the `lantern` chip and the count label reads `1 of <total>`.
+- Library page review: the create row percentage lines up with word rows, one Tags submenu holds checkable tags and New tag, the check gutter never shifts columns in bulk mode, count actions read "Set match for 3 words" and "Add tag to 3 words", three tags show a 3 tags button opening the full tag names, the arrow gutter clears the focused field, and the narrow bar drops Add word first.
 
 ### Evidence
 

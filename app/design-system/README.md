@@ -1637,6 +1637,50 @@ Swift: `MuesliSearchHighlight` and `MuesliSearchHighlightLogic` in `design-syste
 
 Component page: [Search highlight](./components/search-highlight/README.md)
 
+#### Line-numbered editor
+
+The line-numbered source editor of the Templates Output layout: a gutter of line numbers beside a native monospaced text editor with an optional error line band. Tier 1, a single component. Follows the Untitled UI code input and React Aria TextField patterns on the app's own tokens.
+
+**Anatomy.** Slots: the right-aligned `gutter`, the native `text` editor on `backgroundBase` with `surfaceBorder`, and the optional `error marker` band in `destructiveText` at `destructiveTintRest` behind the marked line. The gutter is hidden from VoiceOver and the marked line uses the warning ink plus its notice text.
+
+**Variants and sizes.** No variant axis. `highlightedLine` marks one one-based line, `minHeight` sizes the well, and `placeholder` shows the empty-layout hint. One monospaced text size on the 12 point step.
+
+**States.** Rest, focused, typing and invalid. Focus shows the shared accent ring outside the well; typing keeps native selection, dictation, undo and input methods; invalid marks the offending line and edge. Disabled is not a state.
+
+**Keyboard and accessibility.** The native text editor keeps the text-area pattern: typing edits, arrows move the caret and Tab moves onward. VoiceOver reads the editor label, its text and the invalid state from the notice that names the line and token. `MuesliLineNumberedEditorLogic` maps offsets to lines.
+
+**Usage.**
+
+- Use it for the Templates Output layout and any multi-line source that needs line references.
+- Use `MuesliTextAreaChrome` for a plain field without line numbers.
+- Pair it with `MuesliNotice` for the error and its repair action.
+
+Swift: `MuesliLineNumberedEditor` and `MuesliLineNumberedEditorLogic` in `design-system/molecules/muesli-line-numbered-editor.swift`.
+
+Component page: [Line-numbered editor](./components/line-numbered-editor/README.md)
+
+#### Sample notes preview
+
+The reading-type sample notes card of Templates Preview. Tier 1, a single component. Follows the Untitled UI card and list patterns on the app's own tokens.
+
+**Anatomy.** Slots: the `title`, optional `date`, `attendees` avatar stack and names line, a hairline rule, the `summary` paragraph, numbered `decisions` and `action items` with check box, title, optional owner and due date. It draws on `backgroundRaised` at `cornerLarge` with a `surfaceBorder` edge.
+
+**Variants and sizes.** No variant axis. Content is `SampleNotesContent` from an invented fixture. One card fills its column and uses the reading type scale.
+
+**States.** Rest only. Check boxes show checked and unchecked; the card never edits and has no hover, selected or disabled state.
+
+**Keyboard and accessibility.** Static content, one combined element labelled "Sample notes: title". Decorative glyphs and avatars are hidden and the order is title, date, attendees, Summary, Decisions, Action items.
+
+**Usage.**
+
+- Use it in Templates Preview to show sample notes in reading type.
+- Use `MuesliCard` for plain card chrome and `MuesliListRow` for one-line lists.
+- Never show real meeting content in a sample card.
+
+Swift: `MuesliSampleNotesPreview` and `SampleNotesContent` in `design-system/molecules/muesli-sample-notes-preview.swift`.
+
+Component page: [Sample notes preview](./components/sample-notes-preview/README.md)
+
 #### Empty state
 
 The main window's empty and no-match state, centered in the content area with a display glyph, a title, one line of detail and at most one action group. Tier 1, a single component with an optional action slot. Follows [Untitled UI's Empty states](https://www.untitledui.com/react/components/empty-states) for the centered icon, title, description and action anatomy, in the app's own Inter hierarchy rather than the platform's default unavailable style.

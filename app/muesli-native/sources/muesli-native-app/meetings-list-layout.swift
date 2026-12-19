@@ -392,6 +392,8 @@ struct MeetingsActionBarContent: Equatable {
     var secondaryLabel: String? = nil
     var secondaryShortcut: MuesliShortcut? = nil
     var primaryLabel: String?
+    var primaryEscapeHint = false
+    var dropsSecondaryWhenTight = false
 }
 
 /// The state the Meetings list and the meeting page share with the dashboard: the bottom edge

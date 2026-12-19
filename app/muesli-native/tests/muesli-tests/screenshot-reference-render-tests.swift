@@ -1493,7 +1493,7 @@ enum ScreenCatalog {
                 fixture.panelSearch = "beta"
                 fixture.appState.globalSearchPresented = true
             },
-            page("12-people", "People as a Finder list: the scope and sort chips, the sortable header, the unnamed voice pinned in its amber group above the people, a Contacts name with its lock beside a calendar name with its email, and the action bar with Play on Space and Edit name on Return") { $0.show(.people) },
+            page("12-people", "People as a Finder list: the scope and sort chips, the sortable header, the unnamed voice pinned in its amber group above the people, a Contacts name with its lock beside a calendar name with its email, and the action bar with Play on Space and Rename on Return") { $0.show(.people) },
             page("12c-people-editing", "People with a name being edited in place and the first person's meetings folded out under the row: the field well with the caret, the bar offering Save on Return") { fixture in
                 fixture.show(.people)
                 let first = (try? fixture.store.searchMeetingPeople(query: SampleLibrary.people[0]).first?.personID).flatMap { $0 }
@@ -1506,6 +1506,10 @@ enum ScreenCatalog {
             page("12d-people-200", "People at 200 percent zoom: Source, Email and Last met give way in that order, and Name, Meetings and Voice stay", zoom: .percent200) { $0.show(.people) },
             page("12e-people-min", "People at the 520 point minimum window: Source, Email, Last met and Meetings give way, and the name that edits and the voice that plays stay",
                  size: NSSize(width: 520, height: 760)) { $0.show(.people) },
+            page("12f-people-voices", "People on the approved Voices board size: the compact rail, the Needs a name amber group with the Play a sample hint, two-line unnamed rows with speaker label and calendar meeting title, named rows and the footer with the unnamed split",
+                 size: NSSize(width: 740, height: 900)) { fixture in
+                fixture.show(.people)
+            },
             page("12b-people-action-panel", "People with the action panel open for the selected person: edit name, play, show meetings, merge, meetings, samples and forget") { fixture in
                 fixture.show(.people)
                 fixture.peopleSelection = (try? fixture.store.searchMeetingPeople(query: SampleLibrary.people[0]).first?.personID)
@@ -1532,13 +1536,20 @@ enum ScreenCatalog {
                 fixture.show(.dictations)
                 fixture.listSearch = "the"
             },
+            page("15e-dictations-matches", "Dictations on the approved Matches board size: the search bar with the period filter chip beside All apps, the period-led stats strip, highlighted occurrences with a fixed trailing match count column, app badges, the action panel with its Today at time source header and Paste into destination, and the 13 of 32 dictations footer",
+                 size: NSSize(width: 1440, height: 900)) { fixture in
+                fixture.show(.dictations)
+                fixture.listSearch = "the"
+                fixture.openPanel = .actions
+            },
             page("15b-dictations-action-panel", "Dictations with the action panel open: copy, paste to the front app, details and delete") { fixture in
                 fixture.show(.dictations)
                 fixture.openPanel = .actions
             },
-            page("15c-dictations-sync-notice", "Dictations once app formatting is skipped: the iPhone sync notice in the action bar") { fixture in
+            page("15c-dictations-sync-notice", "Dictations once the formatting setup tip is dismissed for the session: the setup slot stays quiet and Set up stays reachable under Setup in Actions") { fixture in
                 // Later shots on this fixture show no Dictations page, so the skip may stay.
                 _ = fixture.controller.updateConfig { $0.dictationFormattingSetupDismissed = true }
+                fixture.appState.dictationsSetupTipsDismissed = true
                 fixture.show(.dictations)
             },
             page("16-dictations-empty", "Dictations page with none yet") { $0.show(.dictations) },
@@ -1574,6 +1585,13 @@ enum ScreenCatalog {
             page("17g-dictionary-min", "Dictionary at the 520 point minimum window: Added and Tags give way and Heard as, Write as and Match stay, while the shared action bar runs past the right edge as it does on every list page at this width",
                  size: NSSize(width: 520, height: 760)) { fixture in
                 DictionaryBrowserState.shared.openState = .none
+                fixture.show(.dictionary)
+            },
+            page("17h-dictionary-tags", "Dictionary searched for en at 200 percent zoom: the compact rail with the selected Dictionary target whole, the 3 tags count button on the fenkaru row and its keyboard-accessible Tags for Fen-Karu panel listing the full tag names with check marks and Add tag",
+                 zoom: .percent200) { fixture in
+                DictionaryBrowserState.shared.query = DictionaryQuery()
+                DictionaryBrowserState.shared.query.search = "en"
+                DictionaryBrowserState.shared.openState = .tagsPanel(SampleLibrary.fixedID(5))
                 fixture.show(.dictionary)
             },
             page("18-dictionary-empty", "Dictionary with no words") { fixture in
@@ -1921,9 +1939,13 @@ enum ScreenCatalog {
             page("57c-templates-preview", "Templates page with the structured template selected and its preview open on Fixture Customer Call with What is sent to the model expanded",
                  size: NSSize(width: window.width, height: 1800)) { fixture in
                 fixture.seedTemplates()
+                var draft = MeetingTemplatesPageLogic.Draft(template: SampleLibrary.structuredTemplate)
+                draft.skeleton = draft.skeleton.trimmingCharacters(in: .whitespacesAndNewlines) + "\n"
                 fixture.templatesRenderState = TemplatesPageRenderState(
                     selection: SampleLibrary.structuredTemplateID,
+                    draft: draft,
                     previewFixtureID: "fixture-customer-call",
+                    detailMode: .preview,
                     showInstructionTail: true
                 )
                 fixture.show(.templates)
@@ -1948,6 +1970,25 @@ enum ScreenCatalog {
                 var draft = MeetingTemplatesPageLogic.Draft(template: SampleLibrary.promptOnlyTemplate)
                 draft.prompt = SampleLibrary.headedTemplatePrompt
                 fixture.templatesRenderState = TemplatesPageRenderState(selection: SampleLibrary.promptOnlyTemplateID, draft: draft)
+                fixture.show(.templates)
+            },
+            page("57h-templates-repair", "Templates on the approved Repair board size: the selected template carrying its Default for new meetings metadata line, the Edit and Preview header switch with Unsaved changes, Cancel and disabled Save, the error notice naming Unknown placeholder {{owner}} with Remove line, the line-numbered editor marking line 12 and the 1 layout error footer with Go to error",
+                 size: NSSize(width: 1440, height: 900)) { fixture in
+                fixture.seedTemplates()
+                var draft = MeetingTemplatesPageLogic.Draft(template: SampleLibrary.structuredTemplate)
+                draft.skeleton = "# {{title}}\n{{date}} · {{attendees}}\n\n## Summary\n{{summary}}\n\n## Decisions\n{{decisions}}\n\n## Action items\n{{action_items}}\n{{owner}}"
+                fixture.templatesRenderState = TemplatesPageRenderState(selection: SampleLibrary.structuredTemplateID, draft: draft)
+                fixture.show(.templates)
+            },
+            page("57i-templates-preview", "Templates on the approved Preview board size: Preview active in the header switch, the Default badge by the title, the Sample meeting switch, the no-model notice, the reading-type sample notes card with title, date, avatar stack and names, Summary, numbered Decisions and Action items with check boxes and owners, and the collapsed What is sent to the model disclosure",
+                 size: NSSize(width: 1440, height: 900)) { fixture in
+                fixture.seedTemplates()
+                var draft = MeetingTemplatesPageLogic.Draft(template: SampleLibrary.structuredTemplate)
+                draft.skeleton = draft.skeleton.trimmingCharacters(in: .whitespacesAndNewlines) + "\n"
+                fixture.templatesRenderState = TemplatesPageRenderState(selection: SampleLibrary.structuredTemplateID,
+                                                                        draft: draft,
+                                                                        previewFixtureID: "fixture-planning-session",
+                                                                        detailMode: .preview)
                 fixture.show(.templates)
             },
         ]
@@ -2653,10 +2694,15 @@ enum ComponentCatalog {
                     }
                 })
             },
-            gallery("action-bar", "The bottom action bar of a list, with and without a toast, with a notice, the key caps and rest, hover, pressed, focused, disabled and selected states", width: 760) { fixture in
+            gallery("action-bar", "The bottom action bar of a list, with and without a toast, with a notice, the editing Escape hint and dropped secondary action, the key caps and rest, hover, pressed, focused, disabled and selected states", width: 760) { fixture in
                 AnyView(VStack(alignment: .leading, spacing: 10) {
                     row("count") {
                         MuesliActionBar(title: "Meetings", detail: "8 meetings", primaryLabel: "Open meeting", onAsk: {}, onActions: {})
+                    }
+                    row("editing") {
+                        MuesliActionBar(title: "Dictionary", detail: "Editing fenkaru · Write as", secondaryLabel: "Add word",
+                                        onSecondary: {}, primaryLabel: "Save", onPrimary: {}, primaryEscapeHint: true,
+                                        dropsSecondaryWhenTight: true, onActions: {})
                     }
                     row("toast") {
                         MuesliActionBar(title: "Meetings", toast: "Moved to \(SampleLibrary.clientFolderName)", primaryLabel: "Join & transcribe", onAsk: {}, onActions: {})
@@ -2794,8 +2840,8 @@ enum ComponentCatalog {
                 AnyView(VStack(alignment: .leading, spacing: 10) {
                     row("selection on") { DictionarySelectionToggle(isOn: true, label: "Select Quillet") {} }
                     row("selection off") { DictionarySelectionToggle(isOn: false, label: "Select Telodo") {} }
-                    row("tags") { DictionaryTagsCell(tags: ["Product", "Clients", "Team", "Models"], showsAdd: true) {}.frame(width: 260) }
-                    row("no tags") { DictionaryTagsCell(tags: [], showsAdd: true) {}.frame(width: 260) }
+                    row("tags") { DictionaryTagsCell(tags: ["Product", "Clients", "Team", "Models"], showsAdd: true, onOpen: {}).frame(width: 260) }
+                    row("no tags") { DictionaryTagsCell(tags: [], showsAdd: true, onOpen: {}).frame(width: 260) }
                     row("filter empty") { DictionaryFilterEmptyState(onClear: {}) }
                 })
             },
@@ -3136,6 +3182,16 @@ enum ComponentCatalog {
                     row("no match") { MuesliSearchHighlight("Ship the Quillet beta", terms: ["zebra"], font: MuesliTheme.callout()) }
                 })
             },
+            gallery("line-numbered-editor", "Line-numbered editor with a gutter of line numbers, a monospaced text area and an error line band marked in the destructive ink", width: 640) { _ in
+                AnyView(GalleryLineNumberedEditor())
+            },
+            gallery("sample-notes-preview", "Reading-type sample notes card with title, date, avatar stack and attendee names, Summary, numbered Decisions and checkbox Action items with owners") { _ in
+                AnyView(
+                    MuesliSampleNotesPreview(content: MeetingTemplatesPageLogic.sampleNotesContent(
+                        fixture: MeetingTemplateSkeleton.fixturePlanningSession))
+                        .frame(width: 620)
+                )
+            },
             gallery("selection-plate", "The hover and selected plates behind a keyboard list row") { _ in
                 AnyView(VStack(alignment: .leading, spacing: 10) {
                     row("rest") { ZStack(alignment: .leading) { MuesliSelectionPlate(isSelected: false); Text("Rest").font(MuesliTheme.callout()).foregroundStyle(MuesliTheme.textPrimary).padding(.horizontal, 10) }.frame(width: 240, height: 32) }
@@ -3143,10 +3199,11 @@ enum ComponentCatalog {
                     row("selected") { ZStack(alignment: .leading) { MuesliSelectionPlate(isSelected: true); Text("Selected").font(MuesliTheme.callout()).foregroundStyle(MuesliTheme.textPrimary).padding(.horizontal, 10) }.frame(width: 240, height: 32) }
                 })
             },
-            gallery("list-row", "List rows with title, subtitle and excerpt highlight slots, selected and plain") { _ in
+            gallery("list-row", "List rows with title, subtitle and excerpt highlight slots, a subtitle below the title, selected and plain") { _ in
                 AnyView(VStack(alignment: .leading, spacing: 10) {
                     row("plain") { MuesliListRow(icon: .symbol("waveform"), title: "Quillet roadmap", subtitle: "Ship the Quillet beta", isSelected: false, onSelect: {}, onActivate: {}).frame(width: 520) }
                     row("highlighted") { MuesliListRow(icon: .symbol("waveform"), title: "Quillet roadmap", subtitle: "Ship the Quillet beta", excerpt: "The Quillet beta is ready", titleHighlights: ["quillet"], subtitleHighlights: ["beta"], excerptHighlights: ["quillet", "beta"], isSelected: true, onSelect: {}, onActivate: {}).frame(width: 520) }
+                    row("subtitle below title") { MuesliListRow(icon: .symbol("doc.text"), title: "Fixture Structured Review", subtitle: "Default for new meetings", subtitleBelowTitle: true, isSelected: true, onSelect: {}, onActivate: {}).frame(width: 520) }
                 })
             },
             gallery("avatar-stack", "Overlapping person avatars with the overflow count") { _ in
@@ -3251,10 +3308,11 @@ enum ComponentCatalog {
                     }.frame(width: 460) }
                 })
             },
-            gallery("tag-group", "Insert tag groups for the app and model template tokens") { _ in
+            gallery("tag-group", "Insert tag groups for the app and model template tokens, and the count trigger for three or more tags") { _ in
                 AnyView(VStack(alignment: .leading, spacing: 10) {
                     row("app") { MuesliTagGroup(title: "Filled by the app", tags: MeetingTemplatePlaceholder.appFilled.map { MuesliTagGroup.Tag(id: $0.rawValue, label: $0.token) }) { _ in } }
                     row("model") { MuesliTagGroup(title: "Written by the model", tags: MeetingTemplatePlaceholder.modelFilled.map { MuesliTagGroup.Tag(id: $0.rawValue, label: $0.token, symbol: "sparkle") }) { _ in } }
+                    row("count trigger") { DictionaryTagsCell(tags: ["Clients", "Product", "Team"], showsAdd: false, onOpen: {}).frame(width: 260) }
                 })
             },
             gallery("popover-title", "Popover titles with and without a detail line") { _ in
@@ -3295,6 +3353,19 @@ enum ComponentCatalog {
                 )
             },
         ]
+    }
+}
+
+/// The line-numbered editor gallery host, which holds the editing binding for the specimen.
+private struct GalleryLineNumberedEditor: View {
+    @State private var text = "# {{title}}\n\n## Summary\n{{summary}}\n\n## Follow-up owner\n{{owner}}"
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            MuesliLineNumberedEditor(text: $text, highlightedLine: 7, minHeight: rem(170),
+                                     placeholder: "Empty layout", accessibilityLabel: "Output layout")
+                .frame(width: 620)
+        }
     }
 }
 

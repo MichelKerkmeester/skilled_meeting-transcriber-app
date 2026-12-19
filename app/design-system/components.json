@@ -1796,6 +1796,45 @@
       "html": "muesli-design-system.html#search-highlight",
       "page": "components/search-highlight/README.md",
       "gallery": "search-highlight"
+    },
+    {
+      "name": "Line-numbered editor",
+      "tier": 1,
+      "swiftType": "MuesliLineNumberedEditor",
+      "file": "design-system/molecules/muesli-line-numbered-editor.swift",
+      "axes": [],
+      "slots": [
+        "gutter",
+        "text",
+        "error marker"
+      ],
+      "parts": [],
+      "model": [],
+      "readme": "README.md#line-numbered-editor",
+      "html": "muesli-design-system.html#line-numbered-editor",
+      "page": "components/line-numbered-editor/README.md",
+      "gallery": "line-numbered-editor"
+    },
+    {
+      "name": "Sample notes preview",
+      "tier": 1,
+      "swiftType": "MuesliSampleNotesPreview",
+      "file": "design-system/molecules/muesli-sample-notes-preview.swift",
+      "axes": [],
+      "slots": [
+        "title",
+        "date",
+        "attendees",
+        "summary",
+        "decisions",
+        "action items"
+      ],
+      "parts": [],
+      "model": [],
+      "readme": "README.md#sample-notes-preview",
+      "html": "muesli-design-system.html#sample-notes-preview",
+      "page": "components/sample-notes-preview/README.md",
+      "gallery": "sample-notes-preview"
     }
   ],
   "internals": [

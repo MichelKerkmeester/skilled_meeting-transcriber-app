@@ -162,3 +162,11 @@ Review checks before a lane closes:
 - No unexported theme role or unexplained literal exception, and no ratchet pass by moving numbers into unscanned helpers.
 - The regenerated token export and generated docs match their sources.
 - A Mistral review of component architecture, code style following `sk-code`, and code comments is recorded with its findings closed.
+
+---
+
+## 8. LIBRARY PAGE COMPONENTS
+
+The library pages add two shared components and extend five existing ones. `Line-numbered editor` (`MuesliLineNumberedEditor` and `MuesliLineNumberedEditorLogic`) draws the Templates Output layout with a line-number gutter, a monospaced native editor and an optional error line band. `Sample notes preview` (`MuesliSampleNotesPreview`) draws the reading-type sample notes card with title, date, avatar stack and attendee names, Summary, numbered Decisions and checkbox Action items with owners and dates.
+
+The updated components keep their own contracts: `List row` gains the below-title subtitle slot for template metadata, `Tag group` gains the count trigger rule (`3 tags`) that opens the full-name keyboard panel, `Editable table` reserves the check gutter in every row so bulk selection never shifts columns and aligns a folded meeting date under its column, `Action bar` carries the primary Escape cancel hint and drops its secondary action first when tight, and `Notice` carries the error repair action as an outlined button. The shared search highlight on People names, Dictionary word and replacement cells and Dictations row text, and the one `MuesliMatchCount` style in the fixed trailing column, follow section 5. Dark only, local only, and every menu remains the shared Action panel or Menu panel.

@@ -637,6 +637,8 @@ struct DashboardRootView: View {
                     onSecondary: { meetingsChrome.secondaryRequest &+= 1 },
                     primaryLabel: bar.primaryLabel,
                     onPrimary: { meetingsChrome.primaryRequest &+= 1 },
+                    primaryEscapeHint: bar.primaryEscapeHint,
+                    dropsSecondaryWhenTight: bar.dropsSecondaryWhenTight,
                     onAsk: { meetingsChrome.toggleChatPanel() },
                     onActions: { meetingsChrome.actionsRequest &+= 1 },
                     allowsCompactActions: appState.selectedTab == .people
@@ -651,7 +653,8 @@ struct DashboardRootView: View {
         return ActivityNotice.current(tab: appState.selectedTab,
                                       formattingInvited: ActivityNotice.formattingInvited(appState.config),
                                       syncInvited: ActivityNotice.syncInvited(appState.config),
-                                      iCloudFailed: appState.iCloudBridgeState == .error)
+                                      iCloudFailed: appState.iCloudBridgeState == .error,
+                                      sessionSuppressed: appState.dictationsSetupTipsDismissed)
     }
 
     /// True while the window shows a meeting page, whichever screen opened it.

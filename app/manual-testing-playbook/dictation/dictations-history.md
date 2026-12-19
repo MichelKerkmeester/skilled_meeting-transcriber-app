@@ -50,6 +50,7 @@ Preconditions:
 - Step 6: the field shows only its caret with no colored ring or border, the row ends its gray text with a count such as **3 matches**, and the search bar shows the total after the field. The first Escape empties the field and the second takes the caret out of it.
 - Step 7: the panel lists **Copy**, **Paste to front app** with Command-Return, **Hide details** with Command-Y and **Delete dictation…** in coral with Control-X, and an alert titled **Delete Dictation** appears with the text **Are you sure you want to delete this dictation? This cannot be undone.**
 - Step 8: the row leaves the list and, when no row is left, the list shows **No dictations yet**.
+- Library page review: the date filter is a labelled chip beside All apps, the stats strip starts with the period, search highlights every occurrence with a fixed trailing count, the panel header names time and source, paste names the destination, Setup groups formatting and sync, and dismissing a setup tip keeps the slot quiet for the session.
 
 ### Evidence
 

@@ -26,6 +26,13 @@ struct MuesliActionBar: View {
     var onSecondary: () -> Void = {}
     var primaryLabel: String? = nil
     var onPrimary: () -> Void = {}
+    /// The key cap beside the primary action: Return for editing lists, Command-S in Preview.
+    var primaryShortcut: MuesliShortcut = .returnKey
+    /// Draws an Escape cancel hint beside the primary action, as an editing bar does.
+    var primaryEscapeHint = false
+    /// Lets the secondary action give way first when the bar runs out of room, before the
+    /// primary action, Ask or Actions do.
+    var dropsSecondaryWhenTight = false
     var onAsk: (() -> Void)? = nil
     var onActions: () -> Void
     /// A panel of its own names Escape last, "Close esc", as Raycast's window does.
@@ -43,7 +50,7 @@ struct MuesliActionBar: View {
     var allowsCompactActions = false
 
     var body: some View {
-        if allowsCompactActions {
+        if allowsCompactActions || dropsSecondaryWhenTight {
             ViewThatFits(in: .horizontal) {
                 bar(compact: false)
                 bar(compact: true)
@@ -75,12 +82,16 @@ struct MuesliActionBar: View {
                 barButton(hintLabel, shortcut: hintShortcut, ink: MuesliTheme.textTertiary, action: onHint)
                 barDivider
             }
-            if let secondaryLabel, let secondaryShortcut {
+            if !(compact && dropsSecondaryWhenTight), let secondaryLabel, let secondaryShortcut {
                 barButton(secondaryLabel, shortcut: secondaryShortcut, ink: MuesliTheme.textTertiary, action: onSecondary)
                 barDivider
             }
             if let primaryLabel {
-                barButton(primaryLabel, shortcut: .returnKey, ink: MuesliTheme.textPrimary, action: onPrimary)
+                barButton(primaryLabel, shortcut: primaryShortcut, ink: MuesliTheme.textPrimary, action: onPrimary)
+                if primaryEscapeHint {
+                    MuesliShortcutHint(shortcut: .escape)
+                        .padding(.trailing, MuesliTheme.spacing4)
+                }
                 barDivider
             }
             if !compact, let onAsk {

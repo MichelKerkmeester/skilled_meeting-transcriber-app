@@ -346,6 +346,10 @@ struct MuesliTableChildRow: View {
     var hint: String? = nil
     /// Room before the title, so it lines up under the parent's first text.
     var indent: CGFloat = 0
+    /// Gives the trailing detail a column width of its own, so a folded date can line up under
+    /// a table column instead of hugging the row's trailing edge.
+    var detailWidth: CGFloat? = nil
+    var detailTrailingInset: CGFloat = 0
     let onOpen: () -> Void
 
     @State private var isHovered = false
@@ -365,6 +369,10 @@ struct MuesliTableChildRow: View {
                         .foregroundStyle(MuesliTheme.textTertiary)
                         .monospacedDigit()
                         .lineLimit(1)
+                        .frame(width: detailWidth, alignment: detailWidth == nil ? .trailing : .leading)
+                    if detailTrailingInset > 0 {
+                        Color.clear.frame(width: detailTrailingInset, height: 1)
+                    }
                 }
                 if let hint, isHovered {
                     Text(hint)

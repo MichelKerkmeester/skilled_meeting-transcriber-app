@@ -97,3 +97,5 @@ Contributions require a DCO sign-off and disclosure of material AI assistance, a
 - [Skill](../SKILL.md) and [User Guide](../references/user-guide.md) - the agent skill that works the library.
 - [App Changelog](changelog/README.md) and [Roadmap](../ROADMAP.md) - release notes and direction.
 - [App references](../references/app/README.md) - credentials, cleanup model updates, Chat architecture, history skills, [meeting screen recording](../references/app/meeting-screen-recording.md), MedASR, Phonon-2.5 and typography.
+
+The library pages use two additional shared components: the Line-numbered editor for the Templates Output layout and the Sample notes preview card for reading sample notes.

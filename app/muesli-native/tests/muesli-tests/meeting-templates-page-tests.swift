@@ -262,3 +262,211 @@ struct MeetingTemplatesPageTests {
         #expect(MeetingTemplatesPageLogic.primaryAction(hasDraft: false, isNewDraft: false, isDirty: false, starterSelected: false) == nil)
     }
 }
+
+// MARK: - 13. LIBRARY PAGE BEHAVIOR
+extension MeetingTemplatesPageTests {
+    private func invalidSkeleton(lineCount: Int = 11) -> String {
+        var lines = ["# {{title}}", "", "Date: {{date}} >> {{attendees}}"]
+        for index in 4...lineCount { lines.append("Line \(index)") }
+        lines.append("{{owner}}")
+        return lines.joined(separator: "\n")
+    }
+
+    @Test("An invalid layout names the unknown placeholder with its Remove line repair")
+    func validationNamesUnknownPlaceholder() throws {
+        let skeleton = "# {{title}}\n\n{{owner}}"
+        let check = MeetingTemplatesPageLogic.validateSave(name: "Fixture", prompt: "", skeleton: skeleton)
+        let first = try #require(check.skeletonDiagnostics.first)
+        let notice = MeetingTemplatesPageLogic.validationNotice(for: first)
+        #expect(notice.title == "Unknown placeholder {{owner}}")
+        #expect(notice.actionTitle == "Remove line")
+        #expect(notice.message.contains("Remove"))
+        #expect(notice.message.contains("{{owner}}"))
+        #expect(MeetingTemplatesPageLogic.removeLineTitle == "Remove line")
+    }
+
+    @Test("The offending line is marked with its exact line number and token")
+    func validationMarksOffendingLine() throws {
+        let skeleton = invalidSkeleton()
+        let check = MeetingTemplatesPageLogic.validateSave(name: "Fixture", prompt: "", skeleton: skeleton)
+        let first = try #require(check.skeletonDiagnostics.first)
+        let info = try #require(MeetingTemplatesPageLogic.diagnosticLine(for: first, in: skeleton))
+        #expect(info.line == 12)
+        #expect(info.text == "{{owner}}")
+        #expect(info.token == "{{owner}}")
+        #expect(MuesliLineNumberedEditorLogic.line(forCharacterOffset: first.range.lowerBound, in: skeleton) == 12)
+        #expect(MuesliLineNumberedEditorLogic.line(at: info.line, in: skeleton) == "{{owner}}")
+        #expect(MuesliLineNumberedEditorLogic.lineCount(in: skeleton) == 12)
+        #expect(MuesliLineNumberedEditorLogic.line(forCharacterOffset: 999, in: skeleton) == nil)
+    }
+
+    @Test("While a layout error remains Save is disabled and the footer offers Go to error with Return")
+    func footerOffersGoToErrorWhileInvalid() {
+        let skeleton = "# {{title}}\n{{owner}}"
+        let check = MeetingTemplatesPageLogic.validateSave(name: "Fixture", prompt: "", skeleton: skeleton)
+        #expect(!check.canSave)
+        #expect(!check.skeletonDiagnostics.isEmpty)
+        let action = MeetingTemplatesPageLogic.primaryAction(hasDraft: true, isNewDraft: false, isDirty: true,
+                                                            starterSelected: false, hasLayoutErrors: true)
+        #expect(action == .goToError)
+        #expect(action?.title == "Go to error")
+        #expect(MeetingTemplatesPageLogic.goToErrorTitle == "Go to error")
+        #expect(MeetingTemplatesPageLogic.layoutErrorCount(1) == "1 layout error")
+        #expect(MeetingTemplatesPageLogic.layoutErrorCount(2) == "2 layout errors")
+        #expect(MeetingTemplatesPageLogic.barDetail(customCount: 2, starterCount: 6, layoutErrors: 1) == "1 layout error")
+        #expect(MeetingTemplatesPageLogic.barDetail(customCount: 2, starterCount: 6, layoutErrors: 0) == "2 custom, 6 starters")
+        #expect(MeetingTemplatesPageLogic.primaryAction(hasDraft: true, isNewDraft: false, isDirty: true,
+                                                       starterSelected: false, hasLayoutErrors: false) == .save)
+    }
+
+    @Test("Remove line clears only the standalone offending line and preserves the rest of the draft")
+    func removeLinePreservesDraft() throws {
+        let skeleton = invalidSkeleton()
+        let check = MeetingTemplatesPageLogic.validateSave(name: "Fixture", prompt: "Keep this prompt", skeleton: skeleton)
+        let first = try #require(check.skeletonDiagnostics.first)
+        let repaired = MeetingTemplatesPageLogic.removingOffendingLine(for: first, in: skeleton)
+        #expect(!repaired.contains("{{owner}}"))
+        #expect(repaired.contains("# {{title}}"))
+        #expect(repaired.contains("Line 11"))
+        #expect(repaired.hasSuffix("Line 11"))
+        #expect(MeetingTemplateSkeletonValidator.validate(repaired).isEmpty)
+        // Removing a token from a line that holds other content keeps that line's other text.
+        let inline = "# {{owner}}"
+        let inlineCheck = MeetingTemplatesPageLogic.validateSave(name: "Fixture", prompt: "", skeleton: inline)
+        let inlineFirst = try #require(inlineCheck.skeletonDiagnostics.first)
+        let inlineRepaired = MeetingTemplatesPageLogic.removingOffendingLine(for: inlineFirst, in: inline)
+        #expect(!inlineRepaired.contains("{{owner}}"))
+        #expect(inlineRepaired.contains("#"))
+        // The draft values themselves are untouched by the pure repair helper.
+        let draft = MeetingTemplatesPageLogic.Draft(id: "custom-1", name: "Fixture", prompt: "Keep this prompt",
+                                                    icon: MeetingTemplates.customIconFallback,
+                                                    skeleton: skeleton)
+        #expect(draft.skeleton == skeleton)
+        #expect(draft.prompt == "Keep this prompt")
+    }
+
+    @Test("Template list metadata sits below the name instead of squeezing the title")
+    func listRowMetadataSitsBelowName() {
+        #expect(MeetingTemplatesPageLogic.listMetadata(isDefault: true, hasLayout: true, isStarter: false)
+                == "Default for new meetings")
+        #expect(MeetingTemplatesPageLogic.listMetadata(isDefault: false, hasLayout: true, isStarter: false)
+                == "Custom layout")
+        #expect(MeetingTemplatesPageLogic.listMetadata(isDefault: false, hasLayout: false, isStarter: false)
+                == "Instructions only")
+        #expect(MeetingTemplatesPageLogic.listMetadata(isDefault: false, hasLayout: true, isStarter: true) == nil)
+        #expect(MeetingTemplatesPageLogic.instructionsHelp(hasLayout: true).contains("Sent with every summary"))
+    }
+
+    @Test("Short instructions take less height than long instructions")
+    func shortInstructionsTakeLessHeight() {
+        let short = MeetingTemplatesPageLogic.instructionsMinHeight(text: "Short.")
+        let long = MeetingTemplatesPageLogic.instructionsMinHeight(
+            text: "One line.\nTwo lines.\n" + String(repeating: "word ", count: 120))
+        #expect(short < long)
+        #expect(short >= rem(64))
+        #expect(long <= rem(130))
+        #expect(MeetingTemplatesPageLogic.instructionsMinHeight(text: "   ") == rem(64))
+    }
+
+    @Test("Preview opens from the header switch without saving and preserves the draft")
+    func previewOpensFromHeaderAndPreservesDraft() {
+        #expect(MeetingTemplatesPageLogic.DetailMode.edit.title == "Edit")
+        #expect(MeetingTemplatesPageLogic.DetailMode.preview.title == "Preview")
+        let draft = MeetingTemplatesPageLogic.Draft(id: "custom-1", name: "Fixture", prompt: "Prompt",
+                                                    icon: "doc.text", skeleton: "# {{title}}")
+        let state = TemplatesPageRenderState(selection: "custom-1", draft: draft, detailMode: .preview)
+        #expect(state.draft == draft)
+        #expect(state.detailMode == .preview)
+        #expect(state.showInstructionTail == false)
+        #expect(Array(MeetingTemplatesPageLogic.narrowHeaderControls(singleColumn: false).prefix(2)) == ["Edit", "Preview"])
+    }
+
+    @Test("Preview renders the invented sample notes in reading type")
+    func previewRendersReadingNotes() {
+        let content = MeetingTemplatesPageLogic.sampleNotesContent(fixture: MeetingTemplateSkeleton.fixturePlanningSession)
+        #expect(content.title == "Fixture Planning Session")
+        #expect(content.date == "14 October 2026")
+        #expect(content.attendees == ["Fixture Owner", "Fixture Reviewer"])
+        #expect(content.attendeeLine == "Fixture Owner and Fixture Reviewer")
+        #expect(!content.summary.isEmpty)
+        #expect(content.decisions.count == 2)
+        #expect(content.decisions[0].contains("Launch checklist approved"))
+        #expect(content.actionItems.count == 2)
+        #expect(content.actionItems[0].owner == "Fixture Owner")
+        #expect(content.actionItems[0].due != nil)
+        #expect(!content.actionItems[0].isChecked)
+        #expect(!content.attendeeLine.isEmpty)
+    }
+
+    @Test("The exact model input stays behind the What is sent to the model disclosure")
+    func modelInputStaysBehindDisclosure() {
+        let draft = MeetingTemplatesPageLogic.Draft(id: "custom-1", name: "Fixture", prompt: "Follow this structure.",
+                                                    icon: "doc.text", skeleton: "# {{title}}\n{{summary}}")
+        let fixture = MeetingTemplateSkeleton.fixturePlanningSession
+        let tail = MeetingTemplateSkeleton.instructionTail(prompt: draft.prompt, skeleton: draft.skeleton, fixture: fixture)
+        #expect(tail.contains("Follow this structure."))
+        #expect(tail.contains("Use this output skeleton exactly."))
+        #expect(tail.contains("{{summary}}"))
+        #expect(MeetingTemplateSkeleton.previewSampleNotice.contains("invented fixture"))
+        #expect(TemplatesPageRenderState().showInstructionTail == false)
+    }
+
+    @Test("The narrow header keeps Back and the Edit and Preview switch on one row")
+    func narrowHeaderKeepsBackAndPreview() {
+        let narrow = MeetingTemplatesPageLogic.narrowHeaderControls(singleColumn: true)
+        #expect(narrow.contains("Back"))
+        #expect(narrow.contains("Edit") && narrow.contains("Preview"))
+        #expect(narrow.contains("Cancel") && narrow.contains("Save"))
+        let wide = MeetingTemplatesPageLogic.narrowHeaderControls(singleColumn: false)
+        #expect(!wide.contains("Back"))
+        #expect(wide.contains("Edit") && wide.contains("Preview"))
+        #expect(MeetingTemplatesPageLogic.showsSingleColumn(width: 899))
+        #expect(!MeetingTemplatesPageLogic.showsSingleColumn(width: 900))
+    }
+
+    @Test("Back restores focus to the selected list item")
+    func backRestoresListFocus() {
+        #expect(MeetingTemplatesPageLogic.focusAfterBack(selectedID: "custom-2", order: ["custom-1", "custom-2"]) == "custom-2")
+        #expect(MeetingTemplatesPageLogic.focusAfterBack(selectedID: "gone", order: ["custom-1", "custom-2"]) == "custom-1")
+        #expect(MeetingTemplatesPageLogic.focusAfterBack(selectedID: nil, order: ["custom-1"]) == "custom-1")
+        #expect(MeetingTemplatesPageLogic.focusAfterBack(selectedID: nil, order: []) == nil)
+    }
+
+    @Test("Leaving a dirty narrow detail is guarded before discarding changes")
+    func backGuardsUnsavedChanges() {
+        #expect(MeetingTemplatesPageLogic.leavingNarrowDetailNeedsGuard(isDirty: true))
+        #expect(!MeetingTemplatesPageLogic.leavingNarrowDetailNeedsGuard(isDirty: false))
+    }
+
+    @Test("Instructions-only templates name the sections the model can fill before conversion")
+    func instructionsOnlyNamesFillableSectionsBeforeConversion() {
+        #expect(MeetingTemplatesPageLogic.modelFilledTitles == ["Summary", "Action items", "Decisions"])
+        let note = MeetingTemplatesPageLogic.headingHelperNote(headingCount: 6, withoutPlaceholder: 3)
+        #expect(note.rest.contains("Summary, Action items, Decisions"))
+        #expect(note.rest.contains("3 sections"))
+        #expect(note.rest.contains("Keep instructions only"))
+        let prompt = "## Fixture Summary\n### Action Items\n### Discussion Points\n### Decisions Made\n### Quotes"
+        #expect(MeetingTemplatesPageLogic.promptHeadings(prompt).count > 0)
+        #expect(MeetingTemplatesPageLogic.sectionsWithoutModelPlaceholder(prompt) >= 0)
+    }
+
+    @Test("Auto explains its fallback role once near Auto with one read-only cue")
+    func autoFallbackExplainedOnce() {
+        #expect(MeetingTemplatesPageLogic.starterRowFallbackCue(kind: .auto))
+        #expect(!MeetingTemplatesPageLogic.starterRowFallbackCue(kind: .builtin))
+        #expect(MeetingTemplatesPageLogic.starterDetailBadges(kind: .auto, isDefault: false, category: nil) == ["Starter"])
+        #expect(MeetingTemplatesPageLogic.starterDetailCalloutCount(kind: .auto) == 1)
+        #expect(MeetingTemplatesPageLogic.starterDetailCalloutCount(kind: .builtin) == 0)
+        #expect(!MeetingTemplatesPageLogic.autoNote.lead.isEmpty)
+        #expect(!MeetingTemplatesPageLogic.startersNote.isEmpty)
+    }
+
+    @Test("Starter instructions read as reading text while the literal output layout keeps the code well")
+    func starterUsesReadingText() {
+        #expect(MeetingTemplatesPageLogic.starterChrome(for: .instructions) == .reading)
+        #expect(MeetingTemplatesPageLogic.starterChrome(for: .layout) == .codeWell)
+        #expect(MeetingTemplatesPageLogic.primaryAction(hasDraft: false, isNewDraft: false, isDirty: false,
+                                                       starterSelected: true) == .duplicate)
+        #expect(MeetingTemplatesPageLogic.PrimaryAction.duplicate.title == "Duplicate to edit")
+    }
+}

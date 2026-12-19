@@ -57,6 +57,10 @@ struct ActivityRow: Equatable {
     /// Whether Command-Y shows more below the row: the whole text, a computer-use trace or a
     /// Quill conversation. A title is cut to the window width, so any text may need it.
     let hasDetails: Bool
+    /// Words of an active search highlighted in the row's title through the shared highlight.
+    var searchTerms: [String] = []
+    /// The occurrence count shown in the fixed trailing column of a searched Dictations row.
+    var fixedMatchCount: Int? = nil
 }
 
 struct ActivityDayGroup: Identifiable {
@@ -87,15 +91,38 @@ enum ActivityListLogic {
     /// draws no glyph, leads with the time and names only the dictations that are not plain ones
     /// in a tag. A search's `matchCount` reads "N matches" just before the time, or last on the
     /// Dictations list.
+    /// The fixed trailing width of the occurrence count column on searched Dictations rows, so a
+    /// changing count ("1 match" to "12 matches") never shifts the app chips beside it.
+    static let matchCountColumnWidth: CGFloat = 72
+
+    /// The fixed trailing count column's label, using the one shared match count wording.
+    static func matchCountLabel(_ count: Int) -> String {
+        MuesliMatchCount.label(count)
+    }
+
+    /// The accessories a row draws beside its title. A Dictations row with a fixed count column
+    /// leaves its count out of the accessories and draws it in the reserved trailing column.
+    static func displayedAccessories(for row: ActivityRow) -> [MuesliListAccessory] {
+        guard let count = row.fixedMatchCount, count > 0 else { return row.accessories }
+        let label = matchCountLabel(count)
+        return row.accessories.filter { accessory in
+            if case .text(let value) = accessory, value == label { return false }
+            return true
+        }
+    }
+
     static func row(
         for entry: TimelineEntry,
         showsKind: Bool = true,
         matchCount: Int? = nil,
         folders: [MeetingFolder] = [],
+        searchTerms: [String] = [],
         locale: Locale = .current,
         timeZone: TimeZone = .current
     ) -> ActivityRow {
         let time = time(entry.timestamp, locale: locale, timeZone: timeZone)
+        // The row model keeps the count in its tail as before, and the view moves it to the
+        // fixed trailing column on Dictations rows so app chips never shift.
         let count = MuesliMatchCount.accessory(matchCount)
         // The feed's gray tail: the count, the time, then a length when the row has one.
         func tail(_ length: MuesliListAccessory? = nil) -> [MuesliListAccessory] {
@@ -106,7 +133,8 @@ enum ActivityListLogic {
             let row = dictationRow(record, id: entry.id, time: time, showsKind: showsKind)
             return ActivityRow(id: row.id, kind: row.kind, time: row.time, title: row.title, icon: row.icon,
                                accessories: row.accessories + tail(), primary: row.primary, text: row.text,
-                               hasDetails: row.hasDetails)
+                               hasDetails: row.hasDetails, searchTerms: searchTerms,
+                               fixedMatchCount: showsKind ? nil : matchCount)
         case .meeting(let record):
             let folder = MeetingsListLogic.folderPath(of: record, folders: folders, browsedFolderID: nil)
             return ActivityRow(id: entry.id, kind: .meeting, time: time, title: record.title,
@@ -201,7 +229,28 @@ enum ActivityListLogic {
         }
     }
 
-    /// The selection the screen draws: the stored one while it is still listed, else the first row.
+    /// The search bar's count wording for Dictations: occurrences apart from records, such as
+    /// "15 matches in 13 dictations". Nil when nothing was counted.
+    static func searchCountLabel(matches: Int, records: Int) -> String? {
+        guard matches > 0 else { return nil }
+        let nouns = records == 1 ? "dictation" : "dictations"
+        return "\(MuesliMatchCount.label(matches)) in \(records) \(nouns)"
+    }
+
+    /// The action bar's record count while searching: "13 of 32 dictations", so the figure never
+    /// reads as the number of occurrences. Otherwise the plain total.
+    static func barCountLabel(shown: Int, total: Int, searching: Bool) -> String {
+        let noun = total == 1 ? "dictation" : "dictations"
+        return searching ? "\(shown) of \(total) \(noun)" : "\(total) \(noun)"
+    }
+
+    /// The Dictations header's leading period, the same period the date filter names and the
+    /// figures describe, so the stats strip is never undated.
+    static func periodLabel(_ filter: HistoryDateFilter) -> String {
+        filter.label
+    }
+
+    /// The selected row: the stored one while it is still listed, else the first row.
     static func effectiveSelection(_ stored: String?, order: [String]) -> String? {
         if let stored, order.contains(stored) { return stored }
         return order.first
@@ -223,10 +272,99 @@ struct ActivityActionItem: Equatable {
     var isEnabled = true
 }
 
+// MARK: - 4b. PANEL HEADER AND PASTE DESTINATION
+/// What the action panel header names for a selected activity row: the day and time of the
+/// selection and its source (the app), such as "Today at 16:42 · Notes".
+enum ActivityPanelLogic {
+    static func dayWord(for date: Date, now: Date = Date(), locale: Locale = .current,
+                        timeZone: TimeZone = .current) -> String {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = timeZone
+        if calendar.isDate(date, inSameDayAs: now) { return "Today" }
+        if let yesterday = calendar.date(byAdding: .day, value: -1, to: now),
+           calendar.isDate(date, inSameDayAs: yesterday) { return "Yesterday" }
+        let style = Date.FormatStyle(locale: locale, timeZone: timeZone)
+        return date.formatted(style.day().month(.abbreviated))
+    }
+
+    static func sourceLabel(for row: ActivityRow, entry: TimelineEntry) -> String {
+        if case .dictation(let record) = entry,
+           let app = record.targetAppName?.trimmingCharacters(in: .whitespacesAndNewlines), !app.isEmpty {
+            return app
+        }
+        switch entry {
+        case .dictation(let record):
+            let kind = ActivityListLogic.dictationKind(record.source)
+            return kind == "Dictation" ? "Notes" : kind
+        case .meeting: return "Meeting"
+        case .cotypist: return "Cotypist"
+        case .quill: return "Quill"
+        case .vidshot: return "Vidshot"
+        }
+    }
+
+    /// The selected row's panel header, or nil when it cannot be timed.
+    static func selectionHeader(
+        row: ActivityRow,
+        entry: TimelineEntry,
+        now: Date = Date(),
+        locale: Locale = .current,
+        timeZone: TimeZone = .current
+    ) -> String? {
+        guard let date = MeetingBrowserLogic.parseDate(entry.timestamp) else { return nil }
+        let day = dayWord(for: date, now: now, locale: locale, timeZone: timeZone)
+        let time = ActivityListLogic.time(entry.timestamp, locale: locale, timeZone: timeZone)
+        return "\(day) at \(time) · \(sourceLabel(for: row, entry: entry))"
+    }
+}
+
+/// The paste action names the destination when the app in front is known ("Paste into Mail") and
+/// falls back to the generic front-app wording otherwise.
+enum PasteDestinationLogic {
+    static let genericTitle = "Paste to front app"
+
+    static func actionTitle(destinationName: String?) -> String {
+        guard let name = destinationName?.trimmingCharacters(in: .whitespacesAndNewlines), !name.isEmpty else {
+            return genericTitle
+        }
+        return "Paste into \(name)"
+    }
+
+    /// The app that was in front before this window, when another app is available.
+    @MainActor
+    static func currentDestinationName(ownBundleID: String? = Bundle.main.bundleIdentifier) -> String? {
+        guard let app = NSWorkspace.shared.frontmostApplication else { return nil }
+        if let ownBundleID, app.bundleIdentifier == ownBundleID { return nil }
+        let name = app.localizedName?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        return name.isEmpty ? nil : name
+    }
+}
+
+/// The Dictations screen's grouped commands: setup actions live one level down under Setup, so
+/// App formatting and sync stay reachable without crowding the top-level screen actions.
+enum DictationScreenLogic {
+    static let setupTitle = "Setup"
+    static let formattingTitle = "App formatting…"
+    static let syncTitle = "Sync settings…"
+    static let setupCommandTitles = [formattingTitle, syncTitle]
+}
+
+/// The search bar's settled count wording for Dictations: occurrences apart from the records
+/// that hold them ("15 matches in 13 dictations").
+enum DictationSearchSummary {
+    static func label(matches: Int, records: Int) -> String? {
+        ActivityListLogic.searchCountLabel(matches: matches, records: records)
+    }
+}
+
+/// Actions Delete first and destructive items last. The paste action's title comes from the
+/// resolved destination.
 enum ActivityActionLogic {
     /// The actions of one row, Return's first and the destructive one last. A meeting has no
-    /// delete here: it is deleted from its own page, as before.
-    static func items(for row: ActivityRow, entry: TimelineEntry, isExpanded: Bool = false) -> [ActivityActionItem] {
+    /// delete here: it is deleted from its own page, as before. The paste action names the
+    /// destination when the front app is known.
+    static func items(for row: ActivityRow, entry: TimelineEntry, isExpanded: Bool = false,
+                      pasteDestination: String? = nil) -> [ActivityActionItem] {
         var items: [ActivityActionItem] = []
         switch row.primary {
         case .open(let label):
@@ -235,7 +373,8 @@ enum ActivityActionLogic {
         case .copy(let label):
             items.append(ActivityActionItem(id: .copy, title: label, symbol: "doc.on.doc", shortcut: ActivityShortcuts.primary,
                                             isEnabled: !(row.text ?? "").isEmpty))
-            items.append(ActivityActionItem(id: .paste, title: "Paste to front app", symbol: "arrow.down.doc",
+            items.append(ActivityActionItem(id: .paste, title: PasteDestinationLogic.actionTitle(destinationName: pasteDestination),
+                                            symbol: "arrow.down.doc",
                                             shortcut: ActivityShortcuts.paste, isEnabled: !(row.text ?? "").isEmpty))
         }
         if row.hasDetails {
@@ -361,13 +500,22 @@ enum ActivityStatsLogic {
     }
 }
 
-/// The figures as one line of gray accessories, each a quiet link into Insights.
+/// The figures as one line of gray accessories, each a quiet link into Insights, optionally
+/// led by the period the figures describe ("Last 7 days") so the strip is never undated.
 struct ActivityStatsLine: View {
     let stats: [ActivityStat]
+    var leadingPeriod: String? = nil
     let onSelect: (InsightsSection) -> Void
 
     var body: some View {
-        HStack(spacing: rem(16)) {
+        HStack(spacing: MuesliTheme.spacing16) {
+            if let leadingPeriod {
+                Text(leadingPeriod)
+                    .font(MuesliTheme.caption())
+                    .foregroundStyle(MuesliTheme.textSecondary)
+                    .lineLimit(1)
+                    .accessibilityLabel("Period \(leadingPeriod)")
+            }
             ForEach(Array(stats.enumerated()), id: \.offset) { _, stat in
                 Button { onSelect(stat.section) } label: {
                     (Text(stat.value).foregroundStyle(MuesliTheme.textPrimary).fontWeight(.medium)
@@ -396,12 +544,17 @@ enum ActivityNotice: Equatable {
 
     /// A failed iCloud sync comes first, since the search bars no longer show sync state. Then
     /// Dictations invites to app formatting first, then to iPhone sync once formatting is set up
-    /// or skipped.
+    /// or skipped. Once either setup tip is dismissed for the session, the slot stays quiet so a
+    /// second setup tip never takes its place. The action stays an outlined Set up button and
+    /// the setup commands stay reachable under Setup in the Actions panel.
+    static let setupActionIsOutlined = true
+
     static func current(tab: DashboardTab, formattingInvited: Bool, syncInvited: Bool,
-                        iCloudFailed: Bool = false) -> ActivityNotice? {
+                        iCloudFailed: Bool = false, sessionSuppressed: Bool = false) -> ActivityNotice? {
         if iCloudFailed, [.meetings, .dictations].contains(tab) { return .iCloudFailed }
         switch tab {
         case .dictations:
+            if sessionSuppressed { return nil }
             if formattingInvited { return .formatting }
             return syncInvited ? .sync : nil
         default: return nil
@@ -434,7 +587,10 @@ extension ActivityNotice {
                 actionTitle: "Set up",
                 action: { controller.openDictationFormattingSettings() },
                 dismissHelp: "Skip app formatting",
-                onDismiss: { controller.dismissDictationFormattingSetup() },
+                onDismiss: {
+                    appState.dictationsSetupTipsDismissed = true
+                    controller.dismissDictationFormattingSetup()
+                },
                 help: "Prefer lowercase messages or fewer final periods? Set up formatting for your most-used apps."
             ))
         case .sync:

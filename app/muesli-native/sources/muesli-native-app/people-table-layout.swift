@@ -98,8 +98,8 @@ enum PeopleTable {
                 lastMets.append(lastMetLabel(person.lastHeardAt))
                 voices.append(voiceLabel(person.sampleCount))
             case .voice(let voice):
-                names.append(unnamedTitle(voice))
-                emails.append(voice.meetingTitle)
+                names.append(voice.speakerLabel)
+                emails.append("")
                 meetings.append("1")
                 lastMets.append(lastMetLabel(voice.createdAt))
                 voices.append(voiceLabel(1))
@@ -238,9 +238,67 @@ enum PeopleTable {
         return parts.joined(separator: ", ")
     }
 
-    /// The search text, tinted wherever it appears in a name.
-    static func highlightTerms(_ search: String) -> [String] {
-        DictionaryListLogic.highlightTerms(search)
+    /// The speaker label and meeting title an unnamed voice row shows on its two lines: the
+    /// speaker label leads and the source meeting follows on its own labelled second line, so
+    /// the title stays with the speaker when columns collapse.
+    static func unnamedRowLines(_ voice: UnnamedVoiceRow) -> (speaker: String, meeting: String) {
+        (voice.speakerLabel, voice.meetingTitle)
+    }
+
+    static func unnamedMeetingLine(_ voice: UnnamedVoiceRow) -> String {
+        voice.meetingTitle
+    }
+
+    /// How an unnamed voice row draws at one column layout: the two-line name cell is always
+    /// the speaker label plus meeting title, decorative sample bars give way at a narrow name
+    /// column before the title does, and Play stays beside the name while a sample exists.
+    struct UnnamedVoicePresentation: Equatable {
+        let speakerLabel: String
+        let meetingLine: String
+        let showsMeetingLine: Bool
+        let showsDecorativeBars: Bool
+        let showsPlay: Bool
+    }
+
+    static func unnamedVoicePresentation(
+        _ voice: UnnamedVoiceRow,
+        layout: MuesliTableColumnLayout<PeopleSortKey>
+    ) -> UnnamedVoicePresentation {
+        return UnnamedVoicePresentation(
+            speakerLabel: voice.speakerLabel,
+            meetingLine: voice.meetingTitle,
+            showsMeetingLine: true,
+            showsDecorativeBars: layout.shows(.meetings),
+            showsPlay: layout.shows(.voice)
+        )
+    }
+
+    /// The card's editing-context subtitle: which name changes and where a Contacts name lives.
+    static let renameSubtitle = "Changes the local name this Mac stores. A Contacts name changes in Contacts."
+
+    /// Why Merge stays dimmed when no duplicate person shares a contact or email.
+    static func mergeDisabledReason(candidateCount: Int) -> String? {
+        candidateCount > 0 ? nil : "No duplicate person with a shared contact or email."
+    }
+
+    /// The separate destructive labels for a sample and for a voice.
+    static let deleteSampleTitle = "Delete a sample…"
+    static let forgetVoiceTitle = "Forget voice…"
+
+    /// The column a folded-out meeting date aligns under: Last met when the table shows it,
+    /// otherwise the trailing edge.
+    static func foldedMeetingDateColumn(layout: MuesliTableColumnLayout<PeopleSortKey>) -> PeopleSortKey? {
+        layout.shows(.lastMet) ? .lastMet : nil
+    }
+
+    /// The width the folded row leaves after the Last met column so the date starts where the
+    /// column's values start, not under Voice at the far edge.
+    static func foldedMeetingDateTrailing(layout: MuesliTableColumnLayout<PeopleSortKey>) -> CGFloat {
+        guard let column = foldedMeetingDateColumn(layout: layout) else { return 0 }
+        let order = layout.columns.map(\.key)
+        guard let index = order.firstIndex(of: column) else { return 0 }
+        let after = order[(index + 1)...]
+        return after.reduce(0) { $0 + (layout.width($1) ?? 0) + rem(MuesliInlineTableMetrics.columnGap) }
     }
 
     /// The name cell of a voice nobody named: "Who is Speaker 3?".
@@ -252,7 +310,7 @@ enum PeopleTable {
         "\(voice.speakerLabel), not named yet, heard in \(voice.meetingTitle), \(lastMetLabel(voice.createdAt, now: now))"
     }
 
-    /// The bar's count: "6 people, 2 voices need a name".
+    /// The action bar's normal count over everyone in the library.
     static func barDetail(people: Int, unnamed: Int) -> String {
         let count = PeopleListLogic.peopleCount(people)
         switch unnamed {

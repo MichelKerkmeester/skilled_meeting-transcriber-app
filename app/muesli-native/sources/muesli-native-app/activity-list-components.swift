@@ -155,16 +155,31 @@ struct ActivityRowView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            MuesliListRow(
-                icon: row.icon,
-                title: row.title,
-                leadingText: row.icon == nil ? row.time : nil,
-                accessories: row.accessories,
-                isSelected: isSelected,
-                accessibilityHint: row.primary.label,
-                onSelect: onSelect,
-                onActivate: onActivate
-            )
+            HStack(spacing: 0) {
+                MuesliListRow(
+                    icon: row.icon,
+                    title: row.title,
+                    titleHighlights: row.searchTerms,
+                    leadingText: row.icon == nil ? row.time : nil,
+                    accessories: ActivityListLogic.displayedAccessories(for: row),
+                    isSelected: isSelected,
+                    accessibilityHint: row.primary.label,
+                    onSelect: onSelect,
+                    onActivate: onActivate
+                )
+                if let count = row.fixedMatchCount, count > 0 {
+                    // The fixed trailing column keeps every app chip still while the count
+                    // changes from "1 match" to "12 matches".
+                    Text(ActivityListLogic.matchCountLabel(count))
+                        .font(MuesliTheme.metadata())
+                        .foregroundStyle(MuesliTheme.listAsh)
+                        .monospacedDigit()
+                        .lineLimit(1)
+                        .frame(width: rem(ActivityListLogic.matchCountColumnWidth), alignment: .trailing)
+                        .padding(.trailing, MuesliTheme.spacing8)
+                        .accessibilityLabel(ActivityListLogic.matchCountLabel(count))
+                }
+            }
             .muesliItemContextMenu(
                 itemID: entry.id,
                 title: row.title,
@@ -270,7 +285,8 @@ extension ActivityListModel {
         controller: MuesliController,
         onOpen: @escaping () -> Void
     ) -> [MuesliAction] {
-        ActivityActionLogic.items(for: row, entry: entry, isExpanded: expanded.contains(row.id)).map { item in
+        ActivityActionLogic.items(for: row, entry: entry, isExpanded: expanded.contains(row.id),
+                                  pasteDestination: PasteDestinationLogic.currentDestinationName()).map { item in
             MuesliAction(
                 id: item.id.rawValue,
                 title: item.title,

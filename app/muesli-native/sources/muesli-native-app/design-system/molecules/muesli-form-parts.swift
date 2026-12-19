@@ -159,6 +159,21 @@ enum MuesliTagGroupLogic {
         guard limit > 0 else { return ([], items.count) }
         return (Array(items.prefix(limit)), max(items.count - limit, 0))
     }
+
+    /// How many tags a row carries before the chips give way to one count trigger. Three or
+    /// more at a narrow or zoomed width keep the column readable as "N tags" and open the full
+    /// names in the shared panel instead of clipping each chip.
+    static let countTriggerThreshold = 3
+
+    /// Whether a tag cell draws one count trigger instead of chips.
+    static func collapsesToCountTrigger(count: Int) -> Bool {
+        count >= countTriggerThreshold
+    }
+
+    /// The count trigger's label: "3 tags" or "1 tag".
+    static func countTriggerLabel(_ count: Int) -> String {
+        count == 1 ? "1 tag" : "\(count) tags"
+    }
 }
 
 /// One labelled set of tags. In the insert style the tags put a token at the caret, such as the
