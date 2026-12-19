@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Item completion check for the approved onboarding redesign.
-# Code, test, doc and render legs read the committed tree, and every build, gate and render log
+# Code, test, doc, render and ledger legs read the committed tree, and every build, gate and render log
 # must carry a full head=<sha> bound to the packet code. Read-only and fast: no builds, no test
 # suites, no gate runs and no network. Manual and VoiceOver rows are the only allowed FAILs.
 set -uo pipefail
@@ -140,6 +140,7 @@ grep -Fq 'accessibilityReduceMotion' "$SRC/onboarding-view.swift" || leg_wiring=
 grep -Fq 'OnboardingFlow.completionTab' "$SRC/onboarding-view.swift" || leg_wiring=0
 grep -Fq 'finishOnboarding' "$SRC/onboarding-view.swift" || leg_wiring=0
 grep -Fq 'MuesliShortcutHint' "$SRC/onboarding-view.swift" || leg_wiring=0
+grep -Fq 'Set up later' "$SRC/onboarding-view.swift" || leg_wiring=0
 python3 - "$SRC" <<'PY' || leg_wiring=0
 import glob, os, re, sys
 src = sys.argv[1]
@@ -174,23 +175,72 @@ added_comments="$(git diff "$BASE_SHA" HEAD -- "$SRC" "$TESTS" 2>/dev/null | gre
 [ -z "$added_comments" ] || leg_wiring=0
 report "$leg_wiring" "the 800 by 560 window, Setup rail, key caps, field, list rows, notices, segmented control and completion are wired, no native dropdown is added and new comments name no packet or task id"
 
-# 6. Design system entries, component pages, README headings, HTML specimens and DESIGN.md.
+# 6. Design system entries, A1 component folders with symlinks, dedicated galleries, README headings, HTML specimens and DESIGN.md.
 leg_ds=1
-python3 - "$DS" <<'PY' || leg_ds=0
-import json, os, sys
-ds = sys.argv[1]
+python3 - "$DS" "$APP/assets/screenshots/components" "$APP" <<'PY' || leg_ds=0
+import json, os, subprocess, sys
+ds, compshots, app_dir = sys.argv[1], sys.argv[2], sys.argv[3]
+repo = os.getcwd()
 m = json.load(open(os.path.join(ds, 'components.json')))
 by_name = {c['name']: c for c in m['components']}
-for name in ['Setup steps', 'Key cap', 'Shortcut hint', 'List row', 'Pane header', 'Action bar']:
+required = ['Setup steps', 'Key cap', 'Shortcut hint', 'List row', 'Pane header', 'Action bar']
+for name in required:
     if name not in by_name:
         sys.exit(1)
 setup = by_name['Setup steps']
 if setup.get('tier') != 2 or not any('Logic' in str(model) for model in setup.get('model', [])):
     sys.exit(1)
-if not os.path.isfile(os.path.join(ds, setup.get('page', ''))):
-    sys.exit(1)
-for page in ['setup-steps.md', 'key-cap.md', 'list-row.md', 'pane-header.md', 'action-bar.md']:
-    if not os.path.isfile(os.path.join(ds, 'components', page)):
+headings = ('**Anatomy.**', '**Variants and sizes.**', '**States.**', '**Keyboard and accessibility.**', '**Usage.**')
+def mode_of(path):
+    out = subprocess.run(['git', 'ls-files', '-s', '--', os.path.relpath(path, repo)], capture_output=True, text=True).stdout
+    return out.split(' ', 1)[0] if out else ''
+def check_link(link, expected_target, allowed_root, readme):
+    if not os.path.islink(link):
+        return False
+    if os.readlink(link) != expected_target or mode_of(link) != '120000':
+        return False
+    resolved = os.path.normpath(os.path.join(os.path.dirname(link), expected_target))
+    if not resolved.startswith(allowed_root + os.sep) or not os.path.isfile(resolved):
+        return False
+    return expected_target in readme
+index_text = open(os.path.join(compshots, 'index.md')).read()
+sheet_text = open(os.path.join(compshots, 'contact-sheet.html')).read()
+for name in required:
+    c = by_name[name]
+    page = c.get('page') or ''
+    if not (page.startswith('components/') and page.endswith('/README.md')):
+        sys.exit(1)
+    parts = page.split('/')
+    if len(parts) != 3:
+        sys.exit(1)
+    slug = parts[1]
+    folder = os.path.join(ds, 'components', slug)
+    readme_path = os.path.join(folder, 'README.md')
+    if not os.path.isfile(readme_path) or os.path.exists(os.path.join(ds, 'components', slug + '.md')):
+        sys.exit(1)
+    readme = open(readme_path).read()
+    if not all(label in readme for label in headings):
+        sys.exit(1)
+    rel_file = c.get('file') or ''
+    real_source = os.path.join(app_dir, 'muesli-native', 'sources', 'muesli-native-app', rel_file)
+    if not rel_file or not os.path.isfile(real_source) or os.path.islink(real_source):
+        sys.exit(1)
+    source_rel = os.path.relpath(real_source, folder)
+    if not check_link(os.path.join(folder, os.path.basename(rel_file)), source_rel, os.path.join(app_dir, 'muesli-native', 'sources', 'muesli-native-app', 'design-system'), readme):
+        sys.exit(1)
+    gallery = c.get('gallery') or ''
+    if not gallery or gallery.endswith('.png') or '/' in gallery:
+        sys.exit(1)
+    real_png = os.path.join(compshots, 'dark', gallery + '.png')
+    if not os.path.isfile(real_png) or os.path.islink(real_png):
+        sys.exit(1)
+    with open(real_png, 'rb') as handle:
+        if handle.read(8) != b'\x89PNG\r\n\x1a\n':
+            sys.exit(1)
+    png_rel = os.path.relpath(real_png, folder)
+    if not check_link(os.path.join(folder, gallery + '.png'), png_rel, os.path.join(compshots, 'dark'), readme):
+        sys.exit(1)
+    if ('./dark/' + gallery + '.png') not in index_text or ('src="dark/' + gallery + '.png"') not in sheet_text:
         sys.exit(1)
 readme = open(os.path.join(ds, 'README.md')).read()
 for anchor in ['#### Setup steps\n', '#### Key cap\n', '#### Shortcut hint\n', '#### List row\n']:
@@ -206,7 +256,7 @@ design = open(os.path.join(ds, 'DESIGN.md')).read()
 if 'Setup steps' not in design or 'Onboarding' not in design:
     sys.exit(1)
 PY
-report "$leg_ds" "design system registers Setup steps with its model and page, documents the changed components, carries README entries and HTML sections, and updates DESIGN.md"
+report "$leg_ds" "design system registers Setup steps and the changed components in A1 component folders with README pages, relative Swift and gallery symlinks, dedicated gallery renders, README entries, HTML sections and DESIGN.md updates"
 
 # 7. Docs, privacy, side-by-side board check and checkers at baseline.
 leg_docs=1
@@ -257,7 +307,117 @@ check_out="$(python3 "specs/system/010-app-fork-improvements/112-merged-meetings
 echo "$check_out" | tee "$SCRATCH/check-set.log" | grep -q '^RESULT: PASS$' || leg_render=0
 report "$leg_render" "render log is bound with no issues, the six onboarding renders are indexed, the old onboarding rows are retired and the set passes check_set.py with plain python3"
 
-# 9. Manual and VoiceOver rows: the only allowed FAILs.
+# 9. Board ledger rows for this child: complete, set equal to the six approved boards, hashes and code SHA bound.
+leg_ledger=1
+LEDGER="$(dirname "$PKT")/board-ledger.json"
+python3 - "$LEDGER" "$PKT" "$SHOTS" "$HEAD_SHA" <<'PY' || leg_ledger=0
+import hashlib, json, os, re, subprocess, sys
+ledger_path, pkt, shots, head = sys.argv[1:5]
+if not os.path.isfile(ledger_path):
+    sys.exit(1)
+data = json.load(open(ledger_path, encoding='utf-8'))
+if isinstance(data, list):
+    rows = data
+elif isinstance(data, dict):
+    rows = None
+    for key in ('rows', 'boards', 'entries'):
+        if isinstance(data.get(key), list):
+            rows = data[key]
+            break
+    if rows is None:
+        sys.exit(1)
+else:
+    sys.exit(1)
+def pick(row, names):
+    for name in names:
+        if name in row and row[name] not in (None, ''):
+            return row[name]
+    return None
+def norm_hash(value):
+    if not isinstance(value, str):
+        return ''
+    value = value.strip().lower()
+    if value.startswith('sha256:'):
+        value = value.split('sha256:', 1)[1]
+    return value
+def sha256_of(path):
+    digest = hashlib.sha256()
+    with open(path, 'rb') as handle:
+        for chunk in iter(lambda: handle.read(65536), b''):
+            digest.update(chunk)
+    return digest.hexdigest()
+def norm_viewport(value):
+    if not isinstance(value, str):
+        return ''
+    return value.strip().lower().replace('\u00d7', 'x').replace(' ', '')
+def find_source(rel):
+    current = os.getcwd()
+    for _ in range(10):
+        candidate = os.path.join(current, rel)
+        if os.path.isfile(candidate):
+            return candidate
+        parent = os.path.dirname(current)
+        if parent == current:
+            break
+        current = parent
+    candidate = os.path.join(os.path.expanduser('~'), 'muesli-recovery', rel)
+    return candidate if os.path.isfile(candidate) else None
+mine = [r for r in rows if isinstance(r, dict) and str(pick(r, ('child', 'childId', 'child_id', 'packet', 'childFolder')) or '').startswith('003')]
+boards = {
+    'Welcome': ('36-onboarding-welcome', '800x560'),
+    'Model': ('37-onboarding-model', '800x560'),
+    'Shortcut': ('38-onboarding-shortcut', '800x560'),
+    'Access': ('39-onboarding-access', '800x560'),
+    'Try': ('39b-onboarding-try', '800x560'),
+    'Done': ('39c-onboarding-done', '800x560'),
+}
+if len(mine) != len(boards):
+    sys.exit(1)
+seen = set()
+for row in mine:
+    source_id = pick(row, ('sourceId', 'source_id', 'source', 'board'))
+    if source_id not in boards or source_id in seen:
+        sys.exit(1)
+    seen.add(source_id)
+    shot, viewport = boards[source_id]
+    source_rel = os.path.join('proposals', 'astra-2026-12-19', 'onboarding', 'project', source_id + '.dc.html')
+    source_html = find_source(source_rel)
+    if source_html is None or norm_hash(pick(row, ('sourceHash', 'source_hash'))) != sha256_of(source_html):
+        sys.exit(1)
+    if norm_viewport(pick(row, ('viewport',))) != viewport:
+        sys.exit(1)
+    for names in (('proposedRegion', 'proposed_region', 'region'), ('fixture',), ('state',), ('productionRoute', 'production_route', 'route'), ('owner',), ('test',)):
+        value = pick(row, names)
+        if not isinstance(value, str) or not value.strip():
+            sys.exit(1)
+    render = pick(row, ('render', 'renderPath', 'render_path', 'actualRender', 'actual_render'))
+    shot_file = os.path.join(shots, 'dark', shot + '.png')
+    if not isinstance(render, str) or not render.strip() or os.path.basename(render) != shot + '.png' or not os.path.isfile(shot_file):
+        sys.exit(1)
+    candidate = render if os.path.isabs(render) else os.path.join(os.getcwd(), render)
+    if os.path.realpath(candidate) != os.path.realpath(shot_file):
+        sys.exit(1)
+    if norm_hash(pick(row, ('renderHash', 'render_hash'))) != sha256_of(shot_file):
+        sys.exit(1)
+    code_sha = pick(row, ('codeSha', 'code_sha', 'sha'))
+    if not isinstance(code_sha, str) or not re.fullmatch(r'[0-9a-f]{40}', code_sha):
+        sys.exit(1)
+    if subprocess.run(['git', 'cat-file', '-e', code_sha + '^{commit}'], capture_output=True).returncode != 0:
+        sys.exit(1)
+    if subprocess.run(['git', 'merge-base', '--is-ancestor', code_sha, head], capture_output=True).returncode != 0:
+        sys.exit(1)
+    decision = pick(row, ('sideBySideDecision', 'side_by_side_decision', 'decision'))
+    if not isinstance(decision, str) or 'pass' not in decision.lower():
+        sys.exit(1)
+    fixes = pick(row, ('fixes', 'fixesApplied', 'fixes_applied'))
+    if not isinstance(fixes, list):
+        sys.exit(1)
+if seen != set(boards):
+    sys.exit(1)
+PY
+report "$leg_ledger" "board ledger rows for Welcome, Model, Shortcut, Access, Try and Done are complete, set equal to the six approved boards, and bind source and render hashes and the code SHA"
+
+# 10. Manual and VoiceOver rows: the only allowed FAILs.
 manual_file="$SCRATCH/manual.md"
 while IFS= read -r line; do
   case "$line" in
