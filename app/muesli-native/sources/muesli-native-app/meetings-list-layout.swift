@@ -604,16 +604,16 @@ struct MeetingsDetailPane: View {
             } else if let event {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 0) { eventDetail(event) }
-                        .padding(.horizontal, rem(18))
-                        .padding(.vertical, rem(16))
+                        .padding(.horizontal, MeetingsDetailPaneMetrics.paneHorizontalInset)
+                        .padding(.vertical, MuesliTheme.spacing16)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
             } else {
                 Text("Nothing selected")
                     .font(MuesliTheme.callout())
                     .foregroundStyle(MuesliTheme.textTertiary)
-                    .padding(.horizontal, rem(18))
-                    .padding(.vertical, rem(16))
+                    .padding(.horizontal, MeetingsDetailPaneMetrics.paneHorizontalInset)
+                    .padding(.vertical, MuesliTheme.spacing16)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -636,7 +636,7 @@ struct MeetingsDetailPane: View {
     @ViewBuilder
     private func meetingDetail(_ meeting: MeetingRecord) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .top, spacing: rem(8)) {
+            HStack(alignment: .top, spacing: MuesliTheme.spacing8) {
                 heading(meeting.title, status: meeting.status.displayLabel)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 if let onCopySummary {
@@ -653,25 +653,25 @@ struct MeetingsDetailPane: View {
             }
             // A label like the fact keys, so it never reads as a heading beside the notes' own.
             Text(Self.summaryTitle(meeting))
-                .font(MuesliTheme.font(size: 12))
+                .font(MuesliTheme.caption())
                 .foregroundStyle(MuesliTheme.textTertiary)
         }
-        .padding(.horizontal, rem(18))
-        .padding(.top, rem(16))
+        .padding(.horizontal, MeetingsDetailPaneMetrics.paneHorizontalInset)
+        .padding(.top, MuesliTheme.spacing16)
         let notes = Self.notesMarkdown(meeting)
         if notes.isEmpty {
             Text("No notes yet.")
                 .font(MuesliTheme.callout())
                 .foregroundStyle(MuesliTheme.textTertiary)
-                .padding(.horizontal, rem(18))
-                .padding(.top, rem(6))
+                .padding(.horizontal, MeetingsDetailPaneMetrics.paneHorizontalInset)
+                .padding(.top, MuesliTheme.spacing6)
         } else {
             // The meeting page's own renderer, so headings, bold, lists, checkboxes and quotes read
             // the same in the pane; it scrolls on its own under the pinned facts.
             MeetingNotesView(markdown: notes, alignsToPageEdge: true, compact: true, verticalInset: 6)
                 // A new meeting opens at the top of its notes, not where the last one was left.
                 .id(meeting.id)
-                .padding(.horizontal, rem(18))
+                .padding(.horizontal, MeetingsDetailPaneMetrics.paneHorizontalInset)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         }
     }
@@ -707,9 +707,9 @@ struct MeetingsDetailPane: View {
     private var peopleField: some View {
         let shown = Self.peopleNames(people)
         let summary = Self.peopleSummary(people)
-        return HStack(alignment: links.isEmpty ? .firstTextBaseline : .top, spacing: rem(10)) {
+        return HStack(alignment: links.isEmpty ? .firstTextBaseline : .top, spacing: MeetingsDetailPaneMetrics.factRowSpacing) {
             Text("People")
-                .font(MuesliTheme.font(size: 12))
+                .font(MuesliTheme.caption())
                 .foregroundStyle(MuesliTheme.textTertiary)
                 .frame(width: rem(80), alignment: .leading)
             if !links.isEmpty {
@@ -737,13 +737,13 @@ struct MeetingsDetailPane: View {
             } else if showsAllPeople || summary.hidden == 0 {
                 fieldValue(shown.joined(separator: ", "))
             } else {
-                HStack(alignment: .firstTextBaseline, spacing: rem(6)) {
+                HStack(alignment: .firstTextBaseline, spacing: MuesliTheme.spacing6) {
                     fieldValue(summary.shown).lineLimit(1)
                     Button { showsAllPeople = true } label: {
                         Text("+\(summary.hidden)")
-                            .font(MuesliTheme.font(size: 12, weight: .medium))
+                            .font(MuesliTheme.captionMedium())
                             .foregroundStyle(MuesliTheme.accentText)
-                            .padding(.horizontal, rem(6))
+                            .padding(.horizontal, MuesliTheme.spacing6)
                             .frame(minHeight: rem(20))
                     }
                     // The quiet style's fill on hover and press, as muesli's links keep.
@@ -753,13 +753,13 @@ struct MeetingsDetailPane: View {
                 }
             }
         }
-        .padding(.vertical, rem(1.75))
+        .padding(.vertical, MeetingsDetailPaneMetrics.factRowVerticalInset)
         .accessibilityElement(children: .contain)
     }
 
     private func fieldValue(_ value: String) -> Text {
         Text(value)
-            .font(MuesliTheme.font(size: 12))
+            .font(MuesliTheme.caption())
             .foregroundStyle(MuesliTheme.textSecondary)
     }
 
@@ -776,9 +776,9 @@ struct MeetingsDetailPane: View {
     }
 
     private func heading(_ title: String, status: String) -> some View {
-        VStack(alignment: .leading, spacing: rem(4)) {
+        VStack(alignment: .leading, spacing: MuesliTheme.spacing4) {
             Text(title)
-                .font(MuesliTheme.font(size: 15, weight: .semibold))
+                .font(MuesliTheme.paneTitle())
                 .foregroundStyle(MuesliTheme.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
             Text(status)
@@ -789,27 +789,27 @@ struct MeetingsDetailPane: View {
 
     /// The facts between two hairlines, as Raycast's metadata list draws them.
     private func keyGrid<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
-        VStack(alignment: .leading, spacing: rem(6)) {
+        VStack(alignment: .leading, spacing: MuesliTheme.spacing6) {
             content()
         }
-        .padding(.vertical, rem(12))
+        .padding(.vertical, MuesliTheme.spacing12)
         .frame(maxWidth: .infinity, alignment: .leading)
         .overlay(alignment: .top) { Rectangle().fill(MuesliTheme.listHairline).frame(height: 1) }
         .overlay(alignment: .bottom) { Rectangle().fill(MuesliTheme.listHairline).frame(height: 1) }
-        .padding(.vertical, rem(12))
+        .padding(.vertical, MuesliTheme.spacing12)
     }
 
     private func field(_ label: String, _ value: String) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: rem(10)) {
+        HStack(alignment: .firstTextBaseline, spacing: MeetingsDetailPaneMetrics.factRowSpacing) {
             Text(label)
-                .font(MuesliTheme.font(size: 12))
+                .font(MuesliTheme.caption())
                 .foregroundStyle(MuesliTheme.textTertiary)
                 .frame(width: rem(80), alignment: .leading)
             fieldValue(value)
                 .fixedSize(horizontal: false, vertical: true)
         }
         // A 12 point line on the mockup's 18.5 point line box, so the facts step 24.5 points.
-        .padding(.vertical, rem(1.75))
+        .padding(.vertical, MeetingsDetailPaneMetrics.factRowVerticalInset)
         .accessibilityElement(children: .combine)
     }
 
@@ -2295,4 +2295,13 @@ extension FolderBrowserLogic {
         let oldest = sort.key == .lastMeeting && sort.ascending
         return groups.values.sorted { oldest ? $0.id < $1.id : $0.id > $1.id }
     }
+}
+
+// MARK: - 11. MEETINGS DETAIL PANE METRICS
+/// Local lengths for the detail pane facts and their label rows. The theme applies the window
+/// zoom when it reads a length.
+private enum MeetingsDetailPaneMetrics {
+    static var paneHorizontalInset: CGFloat { rem(18) }
+    static var factRowSpacing: CGFloat { rem(10) }
+    static var factRowVerticalInset: CGFloat { rem(1.75) }
 }

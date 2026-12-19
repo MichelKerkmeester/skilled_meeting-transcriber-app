@@ -1,6 +1,6 @@
 # Design-system ratchet baseline, refreshed on 2026-12-19 for the rebased component-library lane.
 # rule is one of font, radius, padding, spacing, color, plain or divider, and count is matching lines over the main-window sources.
-# Totals: font 91, radius 22, padding 175, spacing 142, color 79 = 509 raw literals, plain 75, divider 24.
+# Totals: font 85, radius 22, padding 161, spacing 136, color 79 = 483 raw literals, plain 75, divider 24.
 # A rule fails when a file's count rises above its row here; a rule with no row starts at zero.
 rule	file	count
 color	activity-feed-view.swift	1
@@ -67,7 +67,6 @@ font	meeting-speaker-assignment-view.swift	1
 font	meeting-split-confirmation-view.swift	1
 font	meeting-templates-manager-view.swift	2
 font	meeting-templates-view.swift	7
-font	meetings-list-layout.swift	6
 font	meetings-view.swift	3
 font	models-list-layout.swift	3
 font	muesli-form-parts.swift	2
@@ -107,7 +106,6 @@ padding	meeting-speaker-assignment-view.swift	1
 padding	meeting-templates-manager-view.swift	2
 padding	meeting-templates-view.swift	10
 padding	meetings-column.swift	4
-padding	meetings-list-layout.swift	14
 padding	meetings-view.swift	18
 padding	models-list-layout.swift	2
 padding	muesli-custom-panel.swift	2
@@ -210,7 +208,6 @@ spacing	meeting-screen-source-picker.swift	4
 spacing	meeting-split-confirmation-view.swift	1
 spacing	meeting-templates-manager-view.swift	9
 spacing	meeting-templates-view.swift	9
-spacing	meetings-list-layout.swift	6
 spacing	meetings-view.swift	10
 spacing	models-list-layout.swift	1
 spacing	muesli-form-parts.swift	3
