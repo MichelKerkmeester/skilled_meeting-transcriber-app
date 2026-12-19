@@ -425,7 +425,7 @@ struct SettingsWindowResults: View {
             MuesliEmptyState(symbol: "magnifyingglass", title: "No matching settings or shortcuts",
                              detail: "Try another word")
                 .frame(maxWidth: .infinity)
-                .padding(.top, rem(48))
+                .padding(.top, SettingsWindowSearchMetrics.emptyStateTopInset)
                 .frame(maxHeight: .infinity, alignment: .top)
         } else {
             ScrollView {
@@ -443,7 +443,7 @@ struct SettingsWindowResults: View {
                         }
                     }
                 }
-                .padding(.bottom, rem(10))
+                .padding(.bottom, SettingsWindowSearchMetrics.resultsBottomInset)
             }
             .accessibilityElement(children: .contain)
             .accessibilityLabel("Matching settings and shortcuts")
@@ -618,3 +618,11 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
     return SettingsWindowContent(appState: library.controller.appState, controller: library.controller)
 }
 #endif
+
+// MARK: - SETTINGS WINDOW SEARCH METRICS
+/// Local insets for the settings window search empty state and results list. The theme applies
+/// the window zoom when it reads a length.
+private enum SettingsWindowSearchMetrics {
+    static var emptyStateTopInset: CGFloat { rem(48) }
+    static var resultsBottomInset: CGFloat { rem(10) }
+}

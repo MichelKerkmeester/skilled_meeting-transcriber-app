@@ -394,7 +394,7 @@ struct SettingsSearchResults: View {
                 MuesliEmptyState(symbol: "magnifyingglass", title: "No matching settings",
                                  detail: "Try another word")
                     .frame(maxWidth: .infinity)
-                    .padding(.top, rem(48))
+                    .padding(.top, SettingsSectionListMetrics.emptyStateTopInset)
             }
             ForEach(sections) { section in
                 MuesliListSectionHeader(title: "\(section.entry.heading) · \(section.entry.destination.title)")
@@ -408,7 +408,7 @@ struct SettingsSearchResults: View {
             }
         }
         .padding(.horizontal, rem(SettingsFormMetrics.resultListInset))
-        .padding(.vertical, rem(10))
+        .padding(.vertical, SettingsSectionListMetrics.resultsVerticalInset)
     }
 
     private func resultRow(_ row: SettingsSearchRow, in section: SettingsSearchSection) -> some View {
@@ -454,4 +454,12 @@ struct SettingsResultChevron: View {
             .foregroundStyle(MuesliTheme.textTertiary)
             .accessibilityHidden(true)
     }
+}
+
+// MARK: - SETTINGS SECTION LIST METRICS
+/// Local insets for the settings search results list. The theme applies the window zoom when it
+/// reads a length.
+private enum SettingsSectionListMetrics {
+    static var emptyStateTopInset: CGFloat { rem(48) }
+    static var resultsVerticalInset: CGFloat { rem(10) }
 }

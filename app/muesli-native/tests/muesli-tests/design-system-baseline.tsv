@@ -1,7 +1,7 @@
 # Design-system ratchet baseline, refreshed on 2026-12-19 for the rebased component-library lane.
 # rule is one of font, radius, padding, spacing, color, plain or divider, and count is matching lines over the main-window sources.
 # A rule fails when a file's count rises above its row here; a rule with no row starts at zero.
-# Totals: font 3, radius 1, padding 8, spacing 2, color 3 = 17 raw literals, plain 75, divider 24.
+# Totals: font 3, radius 1, padding 4, spacing 2, color 3 = 13 raw literals, plain 75, divider 24.
 rule	file	count
 color	status-bar-controller.swift	2
 color	visual-memory-controller.swift	1
@@ -20,8 +20,6 @@ divider	onboarding-view.swift	2
 divider	people-view.swift	1
 divider	search-results-view.swift	1
 font	target-application-icon-view.swift	3
-padding	settings-section-list.swift	2
-padding	settings-window.swift	2
 padding	sidebar-order.swift	1
 padding	target-application-icon-view.swift	2
 padding	transcript-pending-view.swift	1
