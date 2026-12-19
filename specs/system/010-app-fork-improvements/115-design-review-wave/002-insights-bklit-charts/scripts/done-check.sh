@@ -110,11 +110,25 @@ for term in 'Back to Meetings' 'Back to Dictations' 'INSIGHTS' 'struct ActivityH
   grep -Rqs "$term" "$SRC/insights-view.swift" "$SRC/app-state.swift" && leg_tests=0
 done
 grep -q 'WordFlowLayout' "$SRC/insights-view.swift" || leg_tests=0
+[ -s "$SRC/design-system/molecules/muesli-date-formatting.swift" ] || leg_tests=0
+grep -q 'enum MuesliDateFormatting' "$SRC/design-system/molecules/muesli-date-formatting.swift" || leg_tests=0
+grep -q 'unitName: metric.unitName' "$SRC/insights-view.swift" || leg_tests=0
+for term in 'MuesliDateFormatting.shortDate' 'static func levelIndex(value: Int) -> Int' 'var accessibilityLabel: String' 'var unitName: String' 'var singularUnitName: String'; do
+  grep -Fq "$term" "$SRC/design-system/organisms/muesli-calendar-heatmap.swift" || leg_tests=0
+done
+if grep -Fq 'levelIndex(value: Int, maximum: Int)' "$SRC/design-system/organisms/muesli-calendar-heatmap.swift"; then leg_tests=0; fi
+if grep -q 'MuesliCalendarHeatmapLogic' "$SRC/design-system/organisms/muesli-bar-chart.swift"; then leg_tests=0; fi
+grep -Fq 'MuesliDateFormatting.columnIndex' "$SRC/design-system/organisms/muesli-bar-chart.swift" || leg_tests=0
+for term in axisLabelOffset datePillClamp tooltipClamp tooltipVerticalInset; do
+  grep -Fq "MuesliBarChartMetrics.$term" "$SRC/design-system/organisms/muesli-bar-chart.swift" || leg_tests=0
+done
+if grep -Fq 'snapshot: InsightsSnapshot?, originLabel' "$SRC/insights-view.swift"; then leg_tests=0; fi
+if grep -Fq 'AnyView' "$SRC/insights-view.swift"; then leg_tests=0; fi
 for term in 'struct MuesliBarChart' 'enum MuesliBarChartLogic' 'struct MuesliCalendarHeatmap' 'enum MuesliCalendarHeatmapLogic' 'struct MuesliStatStrip'; do
   grep -Rqs "$term" "$SRC/design-system" || leg_tests=0
 done
 grep -Rqs 'MuesliChartMotion' "$SRC/design-system/tokens" || leg_tests=0
-report "$leg_tests" "the InsightsBklitChartTests suite and its named tests are registered, the old header, heatmap, cloud, hero and private chip layout are gone, the shared word flow layout is used and the shared chart, heatmap, stat strip and motion types exist"
+report "$leg_tests" "the InsightsBklitChartTests suite and its named tests are registered, the old header, heatmap, cloud, hero and private chip layout are gone, the shared word flow layout, date formatter, parameterized heatmap and bar metric clamps hold and the shared chart, heatmap, stat strip and motion types exist"
 
 # 5. Wiring, action bar, Save image privacy boundary and comment hygiene.
 leg_wiring=1
@@ -133,6 +147,10 @@ if grep -Rqs 'NSSharingServicePicker\|Copy Image\|Share…' "$SRC/insights-share
 for term in 'Other apps' 'Unclassified' 'No completed meetings' 'First dictation today' 'Your first dictation is in'; do
   grep -Rqs "$term" "$SRC/insights-view.swift" || leg_wiring=0
 done
+grep -Fq 'BreakdownRow(name: "Type ' "$SRC/insights-share-view.swift" || leg_wiring=0
+grep -q 'MuesliDateFormatting.durationText' "$SRC/insights-share-view.swift" || leg_wiring=0
+if grep -q 'static func durationText' "$SRC/insights-share-view.swift"; then leg_wiring=0; fi
+if grep -q 'static func dayText' "$SRC/insights-share-view.swift"; then leg_wiring=0; fi
 python3 - "$SRC" <<'PY' || leg_wiring=0
 import os, re, sys
 src = sys.argv[1]
