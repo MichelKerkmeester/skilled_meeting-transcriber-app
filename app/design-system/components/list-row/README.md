@@ -2,7 +2,7 @@
 
 The one-line keyboard list item: leading text, icon, title, optional subtitle and trailing accessories. Tier 1, a single component. Follows Raycast's `List.Item` accessories model and Untitled UI's table row.
 
-**Anatomy.** Slots in drawing order: optional leading time text in a 56 point tabular column, optional leading icon (symbol, avatar or swatch), title, optional subtitle with optional search highlights, a flexible spacer and a trailing accessory stack. Accessories are a tag, folder badge, text, symbol, shortcut, dot or ring. The selection plate sits behind the row.
+**Anatomy.** Slots in drawing order: optional leading time text in a 56 point tabular column, optional leading icon (symbol, avatar or swatch), title, optional subtitle or a secondary metadata line under the title, optional excerpt with search highlights on title, subtitle, meta line and excerpt, a flexible spacer and a trailing accessory stack. Accessories are a tag, folder badge, text, symbol, shortcut, dot or ring. The selection plate sits behind the row. The history sidebar uses the 13 point semibold title with an 11 point secondary meta line such as `2 messages · 09:34` below it, so the identifying title words keep their room.
 
 **Variants and sizes.** Axes are `icon` (`symbol`, `avatar`, `swatch`) and `accessory` (`tag`, `folder`, `text`, `symbol`, `shortcut`, `dot`, `ring`). `titleInk` softens the title inside a detail pane. `accessibilityHint` names the default action. One row height from `MuesliListMetrics.rowHeight` at 36 points.
 

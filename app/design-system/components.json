@@ -278,6 +278,10 @@
         "icon",
         "title",
         "subtitle",
+        "secondary meta line",
+        "title highlights",
+        "subtitle highlights",
+        "excerpt",
         "accessories"
       ],
       "parts": [],
@@ -507,7 +511,8 @@
         "segment icon",
         "segment label",
         "key cap",
-        "indicator"
+        "indicator",
+        "unset state"
       ],
       "parts": [],
       "model": [
@@ -585,7 +590,8 @@
         "value",
         "track",
         "marks",
-        "thumb"
+        "thumb",
+        "unset state"
       ],
       "parts": [
         {
@@ -750,6 +756,7 @@
       "slots": [
         "page title",
         "filter",
+        "header",
         "back row",
         "mark column",
         "notice",
@@ -765,6 +772,7 @@
         "chevron",
         "empty",
         "footer",
+        "footer actions",
         "preview"
       ],
       "parts": [
@@ -1483,9 +1491,12 @@
       "axes": [],
       "slots": [
         "title",
+        "badge",
+        "key cap",
         "close",
         "content",
-        "footer"
+        "footer",
+        "scrim"
       ],
       "parts": [],
       "model": [],

@@ -129,7 +129,19 @@ Every manifest component has one folder `app/design-system/components/<name>/` w
 - `MuesliMatchCount` in `design-system/molecules/muesli-search-bar.swift` owns the one count formatter and wording: `1 match` and `N matches`, a bar total and a row accessory, in a fixed trailing column where a board shows one. Counts distinguish occurrences from records, count each visible item once and never count a title twice.
 - Selection plates, citation highlights and playback line tints are separate states and never imitate a search match. Ordinary syntax styles and text selection stay outside the highlight contract.
 
-Search highlight has a component folder, a README entry, an HTML anchor and a dedicated gallery.
+Search highlight has a component folder, a README entry, an HTML anchor and a dedicated gallery. The chat answer, Find in chat, slash search and skills manager route every match through it and count matches with `MuesliMatchCount`.
+
+---
+
+## 5a. CHAT WINDOW LAYOUT
+
+The separate chat window has one layout rule measured against the full window width through `MuesliChatLayout` and `ChatPopoverMetrics`.
+
+- History column: 268 points wide, with a 42 point search row, day headings from `MuesliListSectionHeader`, two-line rows whose 13 point semibold title sits above an 11 point secondary meta line such as `2 messages · 09:34`, and a fixed 36 point footer action bar with the count, Actions and the Command-K key cap.
+- Reading column: at least 420 points wide. The empty pane invites a question with the chat glyph, `What would you like to know?` and `Use @ to add a meeting or / to choose a skill.` At short heights the glyph is dropped before the 44 point composer gives up any room.
+- Inspector: 300 points wide through `MuesliSidePanel`, with the `This chat` live scope badge in the header, an Esc key cap before close, the Meeting context picker with the Search saved meetings switch directly beneath it, Model, Thinking when the model supports it, Creativity with Provider default as a distinct unset state and its slider only under Custom, Instructions at 86 points, the privacy notice and the Reset and `Use for new chats` footer actions.
+- Docking: the inspector docks only when 268 points of history, 420 points of reading and the 300 point panel fit together, at 988 points and wider. Below that width and in the floating panel it overlays while history hides temporarily so the reading column keeps 420 points. The overlay draws the light `chatScrim` role over the reading area with outside-click and Escape dismissal, keeps Tab inside the overlay, and restores the sidebar, scroll position and Settings trigger focus.
+- Menus and lists: the slash list is a `MuesliActionPanel` with the Insert skill header, the `Keep /sum` and Esc key cap, ranked rows marked with the shared highlight, whole rows at rest and a fixed footer. Send is suppressed while the list is open and Return inserts a choice for review. Every menu stays on `MuesliActionPanel` or its shared trigger.
 
 ---
 
