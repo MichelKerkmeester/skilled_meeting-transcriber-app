@@ -1,0 +1,97 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/116-identity-cleanup/003-rename-code-identifiers",
+  "spec_folder": "system/010-app-fork-improvements/116-identity-cleanup/003-rename-code-identifiers",
+  "parent_id": "system/010-app-fork-improvements/116-identity-cleanup",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "rename code identifiers",
+      "swift module rename",
+      "muesli identifier rename"
+    ],
+    "key_topics": [
+      "swift types",
+      "modules",
+      "test suites",
+      "environment",
+      "symbols",
+      "anchors"
+    ],
+    "importance_tier": "important",
+    "status": "planned",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "app/native/Package.swift",
+      "app/native/sources/**/*.swift",
+      "app/native/sources/native-app-shell/**/*.swift",
+      "app/native/sources/../local-vqe-bridge",
+      "scripts/app.sh",
+      "app/feature-catalog/**/*.md",
+      "app/native/tests/transcriber-tests/design-system-*",
+      "MuesliNative",
+      "MuesliCore",
+      "MuesliNativeAppCore",
+      "MuesliNativeApp",
+      "MuesliNativeAppShell",
+      "MuesliCLI",
+      "muesli-cli",
+      "MuesliLLM",
+      "MuesliTests"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "Rename 351 distinct Muesli Swift identifiers across 114 files, 299 declared types, 11 module and product names, 17 test filter suites, 23 lowercase muesli_ identifiers and 227 MUESLI_* environment names with reviewed collision-checked maps, and update every code, test, script, manifest and catalog anchor reference.",
+    "created_at": "2026-12-19T18:30:00.000Z",
+    "last_save_at": "2026-12-19T18:30:00.000Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md"
+    ],
+    "source_fingerprint": "sha256:9b660e7a6dc59e274b13f35536bca44c66911b6026aa1a6da35677fa0f06d165",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "7e136a2f0d1c3fa25e46cd44943736bdfe4c586b433e9b6f52e772f35f8d964b",
+      "plan.md": "d058c09e272970dd44e898121fb0810891ad7665537a5b4f6a1c81a0ad41cba0",
+      "tasks.md": "3ff5efda27a832b16774a657470db77be41844d6486f41b94b00f82069ccd583"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}
