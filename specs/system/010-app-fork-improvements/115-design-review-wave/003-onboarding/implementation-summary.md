@@ -50,7 +50,7 @@ _memory:
 | **Completed** | 2026-12-19 |
 | **Level** | 2 |
 | **Status** | Done: closed on 2026-12-19 in the design lane, manual checks in the running app and VoiceOver deferred to the operator |
-| **Code commit** | `c1583216296aecd5f0dadc4e200db8847daa8228` |
+| **Code commit** | `2682c0022b7fc762f06f946802dee9080f4be94e` |
 <!-- /ANCHOR:metadata -->
 
 ---
@@ -67,7 +67,7 @@ _memory:
 
 ### Six views and live state
 
-- `app/muesli-native/sources/muesli-native-app/onboarding-view.swift:243` composes the 196 point Setup rail and the six views. The view builders are Welcome at line 492, Speech model at line 648, Shortcut at line 1198, the shared access view at line 1374, Try it at line 1710 and Finish at line 2032. Completion is at line 2103 and the shared access view always scrolls at line 237 so four permission rows stay reachable.
+- `app/muesli-native/sources/muesli-native-app/onboarding-view.swift:243` composes the 196 point Setup rail and the six views. The view builders are Welcome at line 492, Speech model at line 648, Shortcut at line 1198, the shared access view at line 1376, Try it at line 1712 and Finish at line 2034. Completion is at line 2105 and the shared access view always scrolls at line 237 so four permission rows stay reachable.
 - `app/muesli-native/sources/muesli-native-app/onboarding-setup-state.swift:12` holds `OnboardingMeetingStartChoice`. `OnboardingRenderFixture` is at line 237, `OnboardingSetupState` at line 270, the shared-unit download byte line at line 481, the shortcut preview selection and reconciliation helpers at lines 522 and 529 and the finish quick reference rows at line 801.
 - Welcome and Speech model cards use the shared `MuesliCard` with selected fill and border roles. The Speech model view uses the real `controller.downloadModelForOnboarding` lifecycle with snapshot percentage, byte line, time left, pause that cancels the backend transfer, resume, failure Retry and background continuation after Finish.
 - Shortcut uses the existing `HotkeyConfig` and local key monitor with the enlarged `MuesliKeyCap` preview, pressed cap fill, left and right modifier distinction, Escape restore and release-to-set.
@@ -97,7 +97,7 @@ _memory:
 
 - Restored the shared boxed focus ring on the Welcome name field by removing the ring suppression from `muesliField` (`app/muesli-native/sources/muesli-native-app/design-system/atoms/muesli-field-style.swift:111`) and moving the field sizing into `MuesliFieldStyle.SetupMetrics` at line 20.
 - Removed the page-local `OnboardingType`, `OnboardingLayout` and `OnboardingSetupMetrics` tables. The view reads `MuesliTheme` type, spacing, radius and glyph roles, the onboarding type roles and setup length roles are exported in `tokens.json` through `muesli-theme.swift:31` and `:104`, and shared components own their metrics (`MuesliFieldStyle.SetupMetrics`, `MuesliListMetrics.setupControlRowHeight` at `muesli-list-row.swift:46`, `MuesliListMetrics.setupRowHeight`, `MuesliSetupStepsLogic`, `MuesliActionBar.SetupMetrics` and `MuesliPaneHeaderSetupMetrics`).
-- The meeting setup card now composes `MuesliListRow` with the `setup` layout and its `trailing` slot (`onboarding-view.swift:1454`). `MuesliSetupSteps.Metrics` drops its two unread constants. The dead `shouldSchedulePermissionAdvance`, `canGoBack`, `completionButtonTitle(for:)` and unused onboarding metrics are deleted. The shortcut preview derives cap indices, key names and cap labels from `HotkeyConfig` (`onboarding-setup-state.swift:541` and `:559`), the modifier helpers live beside the recorder (`hotkey-shortcut-recorder.swift:87`) and the Finish label follows `OnboardingFlow.completionTab` (`onboarding-view.swift:2028`).
+- The meeting setup card now composes `MuesliListRow` with the `setup` layout and its `trailing` slot (`onboarding-view.swift:1456`). `MuesliSetupSteps.Metrics` drops its two unread constants. The dead `shouldSchedulePermissionAdvance`, `canGoBack`, `completionButtonTitle(for:)` and unused onboarding metrics are deleted. The shortcut preview derives cap indices, key names and cap labels from `HotkeyConfig` (`onboarding-setup-state.swift:541` and `:559`), the modifier helpers live beside the recorder (`hotkey-shortcut-recorder.swift:87`) and the Finish label follows `OnboardingFlow.completionTab` (`onboarding-view.swift:2028`).
 
 ### Review round 2 fixes
 
@@ -116,6 +116,11 @@ _memory:
 - Scaled the preview `MuesliKeyCap` width with `rem(width ?? Metrics.previewDefaultWidth)` (`app/muesli-native/sources/muesli-native-app/design-system/atoms/muesli-key-cap.swift:103`) while the height already uses `rem()`. The onboarding shortcut preview passes raw points at `app/muesli-native/sources/muesli-native-app/onboarding-view.swift:1253`, the atom documents the unzoomed width at line 36, and the design-system README and component page describe the internal scaling, and `DesignSystemAtomTests` asserts the expression.
 - Reworded the plain-button allowlist reason for `onboarding-view.swift` to name the selectable card buttons that draw their own chrome (`app/muesli-native/tests/muesli-tests/design-system-convention-tests.swift:161`).
 - Kept `dictationAudioSessionManager` private (`app/muesli-native/sources/muesli-native-app/muesli-controller.swift:498`) and moved the power reading to the internal `onboardingDictationTestPowerLevel()` controller method at line 16732. The onboarding view extension is removed and the practice waveform call is unchanged.
+
+### Review round 5 fixes
+
+- On 2026-12-20 the Shortcut monitor began passing other windows and uncaptured keyboard events back to AppKit. The onboarding window sets its delegate at `app/muesli-native/sources/muesli-native-app/onboarding-window-controller.swift:146`. The monitor checks it at `app/muesli-native/sources/muesli-native-app/onboarding-view.swift:1300` and consumes Escape and captured keys. The recorder tracks the accepted key through repeats and release at `app/muesli-native/sources/muesli-native-app/hotkey-shortcut-recorder.swift:29`. Regression coverage at `app/muesli-native/tests/muesli-tests/onboarding-redesign-tests.swift:191` includes Space, Return, Tab, Command-Q and overlapping keys.
+- Setup symbols and swatches use the glyph token directly at `app/muesli-native/sources/muesli-native-app/design-system/molecules/muesli-list-row.swift:282` and line 289. The token already applies zoom at `app/muesli-native/sources/muesli-native-app/design-system/tokens/muesli-theme.swift:149`.
 <!-- /ANCHOR:what-built -->
 
 ---
@@ -123,11 +128,11 @@ _memory:
 <!-- ANCHOR:verification -->
 ## Verification Evidence
 
-- Build: `scratch/build.log` carries `head=c1583216296aecd5f0dadc4e200db8847daa8228`, the fork `ok` line with signature, `com.muesli.app`, no update feed, LocalVQE, fork settings, fork markers and Shortcuts metadata, and `build exit=0`.
-- Gates: `scratch/gate1.log` and `scratch/gate2.log` carry `head=c1583216296aecd5f0dadc4e200db8847daa8228` and both end with `gate exit=0`, `Test run with 3309 tests in 302 suites passed` in both runs, zero failures and the `OnboardingFlow`, `OnboardingProgress` and `OnboardingRedesign` suites passed.
-- Renders: `scratch/render.log` carries `head=c1583216296aecd5f0dadc4e200db8847daa8228`, `SCREENSHOT-RENDER wrote 14 pictures`, `render exit=0` and no recorded issue, and the PNG bytes stay identical so the board ledger render hashes are unchanged. `scratch/check-set.log` prints `pngs=274 linked=274 missing_links=0 unlinked=0`, `contact_sheet_images=274 contact_sheet_missing=0`, `blank=0` and `RESULT: PASS`. `scratch/board-check.md` records the six side-by-side Pass rows.
+- Build: `scratch/build.log` carries `head=2682c0022b7fc762f06f946802dee9080f4be94e`, the fork `ok` line with signature, `com.muesli.app`, no update feed, LocalVQE, fork settings, fork markers and Shortcuts metadata, and `build exit=0`.
+- Gates: `scratch/gate1.log` and `scratch/gate2.log` carry `head=2682c0022b7fc762f06f946802dee9080f4be94e` and both end with `gate exit=0`, `Test run with 3310 tests in 302 suites passed` in both runs, zero failures and the `OnboardingFlow`, `OnboardingProgress` and `OnboardingRedesign` suites passed.
+- Renders: `scratch/render.log` carries `head=2682c0022b7fc762f06f946802dee9080f4be94e`, `SCREENSHOT-RENDER wrote 14 pictures`, `render exit=0` and no recorded issue, and the PNG bytes stay identical so the board ledger render hashes are unchanged. `scratch/check-set.log` prints `pngs=274 linked=274 missing_links=0 unlinked=0`, `contact_sheet_images=274 contact_sheet_missing=0`, `blank=0` and `RESULT: PASS`. `scratch/board-check.md` records the six side-by-side Pass rows.
 - Checkers: `scratch/checkers.log` records catalog entries=280 anchors=1123 violations=1 (known agent-terminal row), playbook scenarios=280 entries=280 violations=0, convention violations=0 and README images `RESULT: PASS`.
-- Board ledger: `specs/system/010-app-fork-improvements/115-design-review-wave/board-ledger.json` holds the six complete `003-onboarding` rows for Welcome, Model, Shortcut, Access, Try and Done with source and render SHA-256 hashes, 800 by 560 viewport, and code SHA `c1583216296aecd5f0dadc4e200db8847daa8228`.
+- Board ledger: `specs/system/010-app-fork-improvements/115-design-review-wave/board-ledger.json` holds the six complete `003-onboarding` rows for Welcome, Model, Shortcut, Access, Try and Done with source and render SHA-256 hashes, 800 by 560 viewport, and code SHA `2682c0022b7fc762f06f946802dee9080f4be94e`.
 - Done-check and validation: `scratch/done-check.log` reports OK for all automated legs with only the operator Manual and VoiceOver rows open. The strict validator log prints `RESULT: PASSED`.
 <!-- /ANCHOR:verification -->
 
@@ -148,7 +153,7 @@ _memory:
 <!-- ANCHOR:how-delivered -->
 ## How It Was Delivered
 
-The implementation landed on branch `bd-003` from design base `c15b6179ad05baff023bf8b5a7064246c2f98e87` in code commit `c1583216296aecd5f0dadc4e200db8847daa8228`, after review round 1 fixed the focus ring, metric tokens, shared meeting row and dead helpers, review round 2 fixed the shortcut preview side tracking, the shared Back step and the byte progress comment, review round 3 deleted the dead shortcut name helper, reworded the done-check base comment and repointed the permissions catalog anchor and review round 4 scaled the key cap preview width inside the atom, reworded the plain-button allowlist reason and kept the dictation audio session private. Renders, board ledger rows and packet records landed in follow-up commits with the same child Spec trailer. The fork build ran with the dedicated bd-003 cache, the render and both gate runs used the recovery caches, and the lane never pushed or installed.
+The implementation landed on branch `bd-003` from design base `c15b6179ad05baff023bf8b5a7064246c2f98e87` in code commit `2682c0022b7fc762f06f946802dee9080f4be94e`, after review round 1 fixed the focus ring, metric tokens, shared meeting row and dead helpers, review round 2 fixed the shortcut preview side tracking, the shared Back step and the byte progress comment, review round 3 deleted the dead shortcut name helper, reworded the done-check base comment and repointed the permissions catalog anchor and review round 4 scaled the key cap preview width inside the atom, reworded the plain-button allowlist reason and kept the dictation audio session private. Round 5 restored keyboard navigation during shortcut recording and corrected setup icon scaling. Renders, board ledger rows and packet records landed in follow-up commits with the same child Spec trailer. The fork build ran with the dedicated bd-003 cache, the render and both gate runs used the recovery caches, and the lane never pushed or installed.
 <!-- /ANCHOR:how-delivered -->
 
 ---
