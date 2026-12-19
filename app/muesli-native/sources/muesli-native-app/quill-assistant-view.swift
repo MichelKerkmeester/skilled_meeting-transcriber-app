@@ -15,7 +15,7 @@ struct QuillAssistantContent: View {
     let question: String?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: QuillAssistantMetrics.contentSpacing) {
             if let question, !question.isEmpty {
                 Text(question).font(MuesliTheme.fixed.caption())
                     .foregroundStyle(.white.opacity(MuesliTheme.opacityStrong))
@@ -63,13 +63,13 @@ struct QuillAssistantView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
             .frame(height: contentHeight)
-            HStack(spacing: 16) {
+            HStack(spacing: QuillAssistantMetrics.footerSpacing) {
                 Button {
                     NSPasteboard.general.clearContents()
                     copied = NSPasteboard.general.setString(answer, forType: .string)
                     if copied { ProductAnalytics.event(.quill, .result_action, fields: [.action: .copy]) }
                 } label: {
-                    HStack(spacing: 5) {
+                    HStack(spacing: QuillAssistantMetrics.actionSpacing) {
                         MuesliIcon(copied ? .check : .copy)
                         Text(copied ? "Copied" : "Copy")
                     }
@@ -92,4 +92,13 @@ struct QuillAssistantView: View {
         .preferredColorScheme(.dark)
         .onChange(of: answer) { _, _ in copied = false }
     }
+}
+
+// MARK: - QUILL ASSISTANT METRICS
+/// Actual-size spacing for the Quill assistant panel, which stays at actual size under the
+/// window zoom.
+private enum QuillAssistantMetrics {
+    static let contentSpacing: CGFloat = 10
+    static let footerSpacing: CGFloat = 16
+    static let actionSpacing: CGFloat = 5
 }
