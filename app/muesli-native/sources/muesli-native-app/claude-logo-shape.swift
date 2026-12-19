@@ -8,7 +8,7 @@ import SwiftUI
 // MARK: - 2. CLAUDE LOGO SHAPE
 // Claude symbol from https://commons.wikimedia.org/wiki/File:Claude_AI_symbol.svg (CC0).
 struct ClaudeLogoShape: Shape {
-    static let color = Color(red: 217.0 / 255, green: 119.0 / 255, blue: 87.0 / 255)
+    static let color = MuesliTheme.claudeBrand
 
     func path(in rect: CGRect) -> Path {
         var p = Path()
@@ -183,7 +183,7 @@ struct ClaudeCodeSignInButton: View {
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: rem(7)) {
+            HStack(spacing: ClaudeLogoShapeMetrics.labelSpacing) {
                 ClaudeLogoShape()
                     .fill(ClaudeLogoShape.color)
                     .frame(width: rem(compact ? 14 : 17), height: rem(compact ? 14 : 17))
@@ -202,4 +202,11 @@ struct ClaudeCodeSignInButton: View {
         }
         .buttonStyle(.plain)
     }
+}
+
+// MARK: - CLAUDE LOGO SHAPE METRICS
+/// Local spacing beside the Claude sign-in mark. The theme applies the window zoom when it reads
+/// a length.
+private enum ClaudeLogoShapeMetrics {
+    static var labelSpacing: CGFloat { rem(7) }
 }
