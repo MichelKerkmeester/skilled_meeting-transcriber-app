@@ -46,6 +46,8 @@ _memory:
 | D5 | Installing is allowed without asking for the rest of 2026-12-18 (no more meetings). Pushing to the public repo and to Barter stays the operator's |
 | D6 | The design review wave follows the operator's picks: every board marked Build. Charts and visualisations port bklit (bklit.com), micro animations included, to SwiftUI and the app design system. Onboarding draws on Mobbin onboarding patterns while keeping the app's own style. Mockups and audits live in `~/muesli-recovery/proposals/astra-2026-12-19/` and `~/muesli-recovery/builds/audit-*/` |
 | D7 | From 2026-12-19 the operator directed DeepSeek V4.1 Flash max (1214) through cli-opencode and Mistral 5 Flash max through cli-mistral-vibe for the remaining work, the design wave included |
+| D8 | Maximal parallelism (operator, 2026-12-19): independent lanes run at once on DeepSeek V4.1 Flash max (1214) across both opencode-go accounts, while Mistral 5 Flash max runs one process at a time because the single Vibe pool cannot take two consumers. The design wave builds beside the Veil port instead of after it, and landings stay serial with conflicts resolved at landing |
+| D9 | Design system first (operator, 2026-12-19): every change uses and updates the design system (tokens, components.json, component pages, README, the HTML catalogue) and the app's own `app/design-system/DESIGN.md`, kept current. Components follow the atom, molecule and organism architecture with one shared component per pattern. Code follows sk-code style with inline comments that explain the durable why |
 <!-- /ANCHOR:directive -->
 
 ---
@@ -55,6 +57,7 @@ _memory:
 
 - [ ] Every lane and planned packet is landed with its records closed and a strict validator pass
 - [ ] All eleven design wave children of 115 and the parent are landed, closed, validated and gated, each matching its approved mockup
+- [ ] The design system and the app's DESIGN.md are current with every landed change, with zero raw literals, a clean convention check and a passing architecture and code style review per design child
 - [ ] Both review passes end with no open P0 or P1 finding
 - [ ] The final head builds, gates twice, validates recursively and is installed
 <!-- /ANCHOR:completion -->

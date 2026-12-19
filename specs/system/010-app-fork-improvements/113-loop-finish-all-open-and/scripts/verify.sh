@@ -252,10 +252,29 @@ case "${1:-}" in
     echo "OK plan-115" ;;
   build-115)
     [ -s "$LANES/design-summary.md" ] || fail "design lane summary missing"
-    for n in $DESIGN; do grep -qE "^## PHASE 115/$n-" "$LANES/design-summary.md" || fail "design summary does not report child $n"; done ;;
+    for n in $DESIGN; do grep -qE "^## PHASE 115/$n-" "$LANES/design-summary.md" || fail "design summary does not report child $n"
+      # Each child carries a Mistral review that read its component architecture and code style.
+      grep -qE "^REVIEW 115/$n sk-code=pass architecture=pass design-system=pass$" "$LANES/design-summary.md" || fail "child $n lacks a passing architecture and code style review line"
+    done ;;
   land-115)
     for n in $DESIGN; do landed "115/$n"; closed "115/$n"; done; landed 115; closed 115
-    gated afterdesign 115 $(for n in $DESIGN; do printf '115/%s ' "$n"; done); echo "OK land-115" ;;
+    gated afterdesign 115 $(for n in $DESIGN; do printf '115/%s ' "$n"; done)
+    # The design system is used and kept current: its docs change with the wave, the app has its own
+    # DESIGN.md, no raw layout or colour literal remains and the convention checker is clean.
+    [ -s app/design-system/DESIGN.md ] || fail "app/design-system/DESIGN.md missing"
+    for f in README.md components.json muesli-design-system.html DESIGN.md; do
+      [ -n "$(git log --format=%H --grep='^Spec: system/010-app-fork-improvements/115-' -- "app/design-system/$f")" ] || fail "design wave never updated app/design-system/$f"
+    done
+    raw=$(awk -F'\t' '$1~/^(font|radius|padding|spacing|color)$/ {s+=$3} END{print s+0}' app/muesli-native/tests/muesli-tests/design-system-baseline.tsv)
+    [ "$raw" = 0 ] || fail "design-system baseline still holds $raw raw literals"
+    # The baseline is hand-maintained, so the zero only counts with the convention suite, which scans
+    # the sources and fails above any baseline row, passing in the same afterdesign gate run.
+    for suite in "Design system conventions" "Design system catalog" "Design system manifest"; do
+      grep -q "Suite \"$suite\" passed" "$LOGS/gate-afterdesign.log" || fail "afterdesign gate did not pass the $suite suite"
+    done
+    conv=$(python3 -I -B app/fork/conversion/convention_check.py app 2>&1 | tail -1)
+    [ "$conv" = "violations=0" ] || fail "convention check: $conv"
+    echo "OK land-115" ;;
   review-1) out=$(review_ok "$HOME/muesli-recovery/builds/dr1-summary.md") || { echo "$out"; exit 1; }; echo "OK review-1" ;;
   review-2)
     rh=$(review_ok "$LOOP/scratch/review-2-summary.md") || { echo "$rh"; exit 1; }
