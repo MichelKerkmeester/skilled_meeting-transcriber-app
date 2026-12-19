@@ -86,7 +86,7 @@ struct DictationsView: View {
             headerLine
             if !appState.failedDictations.isEmpty {
                 FailedDictationsView(appState: appState, controller: controller)
-                    .padding(.horizontal, rem(16))
+                    .padding(.horizontal, MuesliTheme.spacing16)
                     .padding(.vertical, MuesliTheme.spacing12)
             }
             if state.entries.isEmpty {
@@ -222,8 +222,8 @@ struct DictationsView: View {
                 voiceNoteButton
             }
         }
-        .padding(.horizontal, rem(16))
-        .padding(.vertical, rem(8))
+        .padding(.horizontal, MuesliTheme.spacing16)
+        .padding(.vertical, MuesliTheme.spacing8)
         .frame(minHeight: rem(34))
         .overlay(alignment: .bottom) {
             Rectangle().fill(MuesliTheme.listHairline).frame(height: 1).allowsHitTesting(false)
@@ -235,12 +235,12 @@ struct DictationsView: View {
         return Button {
             controller.toggleVoiceNoteRecording()
         } label: {
-            HStack(spacing: rem(6)) {
+            HStack(spacing: MuesliTheme.spacing6) {
                 MuesliIcon((isRecording) ? .stop : .microphone, size: MuesliTheme.glyphSmall, weight: .state)
                 Text(isRecording ? "Stop Voice Note" : "Record Voice Note")
-                    .font(MuesliTheme.font(size: 12, weight: .semibold))
+                    .font(MuesliTheme.captionSemibold())
             }
-            .padding(.horizontal, rem(10))
+            .padding(.horizontal, DictationsViewMetrics.voiceNoteHorizontalInset)
             .frame(height: rem(26))
         }
         .buttonStyle(.muesli(isRecording ? .recording : .primary))
@@ -255,18 +255,18 @@ struct DictationsView: View {
                                            mark: selectedFilter == filter ? .on : .off) { applyFilter(filter) }
                           }, kind: .radio)],
                           keepsSectionTitles: true, help: "Date range", variant: .list) {
-            HStack(spacing: rem(4)) {
+            HStack(spacing: MuesliTheme.spacing4) {
                 MuesliTheme.menuLabelSymbol("line.3.horizontal.decrease",
                                             ink: selectedFilter != .all ? MuesliTheme.accentText : MuesliTheme.textSecondary)
-                    .font(.system(size: rem(11)))
+                    .font(MuesliTheme.metadataRegular())
                 if selectedFilter != .all {
                     Text(selectedFilter.label)
-                        .font(MuesliTheme.font(size: 11))
+                        .font(MuesliTheme.metadataRegular())
                 }
             }
             .foregroundStyle(selectedFilter != .all ? MuesliTheme.accentText : MuesliTheme.textTertiary)
             .padding(.horizontal, selectedFilter != .all ? rem(8) : 0)
-            .padding(.vertical, rem(4))
+            .padding(.vertical, MuesliTheme.spacing4)
             .background(selectedFilter != .all ? MuesliTheme.accent.opacity(MuesliTheme.opacitySubtle) : Color.clear)
             .clipShape(Capsule())
         }
@@ -308,8 +308,8 @@ struct DictationsView: View {
                             .onAppear { controller.loadMoreDictations() }
                     }
                 }
-                .padding(.horizontal, rem(8))
-                .padding(.bottom, rem(12))
+                .padding(.horizontal, MuesliTheme.spacing8)
+                .padding(.bottom, MuesliTheme.spacing12)
             }
             .onChange(of: list.scrollTarget) { _, target in
                 guard let target else { return }
@@ -456,4 +456,11 @@ struct DictationsView: View {
             controller.filterDictations(from: filter.fromDate(), to: nil)
         }
     }
+}
+
+// MARK: - 6. DICTATIONS VIEW METRICS
+/// The voice note button's horizontal inset beside the shared theme spacing roles. The theme
+/// applies the window zoom when it reads a length.
+private enum DictationsViewMetrics {
+    static var voiceNoteHorizontalInset: CGFloat { rem(10) }
 }
