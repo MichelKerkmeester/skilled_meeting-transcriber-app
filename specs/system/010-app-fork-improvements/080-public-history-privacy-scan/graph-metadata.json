@@ -210,7 +210,7 @@
     ],
     "causal_summary": "The current tree was scrubbed in places, including two real meeting titles in `references/history-and-open-items.md` and colleague names replaced in commit `aa87809`",
     "created_at": "2026-12-14T23:00:00.000Z",
-    "last_save_at": "2026-12-18T21:46:35.946Z",
+    "last_save_at": "2026-12-19T02:08:42.779Z",
     "save_lineage": "graph_only",
     "last_accessed_at": "2026-12-14T23:00:00.000Z",
     "source_docs": [
@@ -222,10 +222,10 @@
       "decision-record.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:fe68b59b379b8808a8988b6fb6863cf7ed9048510ade3a4a79bd01cecd30eb06",
+    "source_fingerprint": "sha256:e3021f048c89ee5f1d8dee1ed7772dc0aaa14d4b33f0f4f56305c4704a4b60a5",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "8e111789905842f27739cc152a2b07ed0f461f17e9db619ec0434da7de66e9a8",
+      "spec.md": "cd5730450b91a6d6576c9c3d5cdf9051dd0aaa7d8c107bb726e7ffba96638319",
       "plan.md": "ce212247cfadee2c91aab0891e8bedd3b77e382dcdaa55a1ecda2665741fd0c0",
       "tasks.md": "926e8a51a5ee6f8dad5839269c8e1981d25ec4cad6bfdb153f78eeafdc6b98a9",
       "decision-record.md": "7940910ce7a1f613b1f9a10bc7804dbd99fc4b4659692b10a1b84f47da9eae2b",
