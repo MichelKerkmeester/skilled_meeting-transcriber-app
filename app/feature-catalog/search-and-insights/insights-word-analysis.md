@@ -16,7 +16,7 @@ version: 1.0.0.0
 
 The insights word analyzer counts word frequencies in dictations and meeting transcripts and drops stop words for the detected language.
 
-The Insights screen uses the result for its word clouds. In this fork, `InsightsWordAnalyzer.queryStopWords` also exposes the language lists to meeting chat, including the Dutch list, so a Dutch question drops its own question words before retrieval.
+The Insights screen uses the result for its separate Dictations and Meetings word chip rows. In this fork, `InsightsWordAnalyzer.queryStopWords` also exposes the language lists to meeting chat, including the Dutch list, so a Dutch question drops its own question words before retrieval.
 
 ---
 
@@ -57,5 +57,5 @@ The analyzer detects the dominant language with `NLLanguageRecognizer` and appli
 - Origin: fork-changed (meeting-chat-excerpt-cap-and-stop-words)
 
 Related references:
-- [insights.md](insights.md) - Renders the word clouds
+- [insights.md](insights.md) - Renders the word chip rows
 - [word-analytics.md](word-analytics.md) - Counts dictated words locally for Insights

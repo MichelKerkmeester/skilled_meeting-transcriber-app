@@ -48,7 +48,7 @@ Command-K opens the action panel above the bar: 330 points wide with a 12 point 
 | `muesli-native/sources/muesli-native-app/muesli-list-keyboard.swift` | Shared | line 45: MuesliKeyRouting decides which key presses a list takes |
 | `muesli-native/sources/muesli-native-app/muesli-list-keyboard.swift` | Shared | line 112: MuesliKeyMonitor watches key presses in its own window |
 | `muesli-native/sources/muesli-native-app/muesli-list-components.swift` | Shared | line 14: MuesliShortcut models a shortcut and checks the menu bar for it |
-| `muesli-native/sources/muesli-native-app/design-system/organisms/muesli-action-bar.swift` | Shared | line 12: MuesliActionBar draws the bottom edge |
+| `muesli-native/sources/muesli-native-app/design-system/organisms/muesli-action-bar.swift` | Shared | line 19: MuesliActionBar draws the bottom edge |
 | `muesli-native/sources/muesli-native-app/design-system/organisms/muesli-action-panel.swift` | Shared | line 119: MuesliActionPanelLogic filters the actions and matches their shortcuts |
 | `muesli-native/sources/muesli-native-app/design-system/organisms/muesli-action-panel.swift` | Shared | line 356: MuesliActionPanel draws the action list and its filter field |
 | `muesli-native/sources/muesli-native-app/design-system/organisms/muesli-action-panel.swift` | Shared | line 245: MuesliActionPanelState keeps the open panel's pages, filter and selection for each screen |

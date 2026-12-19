@@ -1,12 +1,12 @@
 ---
 title: "Share insights"
-description: "The share sheet renders the current insights snapshot as a fixed-size card that a person can copy, save as PNG or send through the system share picker."
+description: "Save image renders the current insights snapshot as a fixed-size local aggregate PNG of totals, streaks and aggregate breakdowns, with no transcript, person name, meeting title or email address."
 trigger_phrases:
-  - "share insights"
-  - "share your activity"
+  - "save insights image"
+  - "save image"
   - "save png"
-  - "copy image"
   - "insights share card"
+  - "insights aggregate image"
 version: 1.0.0.0
 ---
 
@@ -14,19 +14,17 @@ version: 1.0.0.0
 
 ## 1. OVERVIEW
 
-The share sheet renders the current insights snapshot as a fixed-size card that a person can copy, save as PNG or send through the system share picker.
+Save image renders the current insights snapshot as a fixed-size local aggregate PNG of totals, streaks and aggregate breakdowns, with no transcript, person name, meeting title or email address.
 
-A person opens it with the "Share" button in the Insights header. The sheet shows the card preview before any action.
+A person opens it with the Save image primary button in the Insights header. The saved image is written through a local save panel, and no sheet opens.
 
 ---
 
 ## 2. HOW IT WORKS
 
-The header reads "Share your activity" with the subtitle "A private snapshot with no transcripts or account details". A "Done" button closes the sheet. The preview is drawn by `InsightsShareRenderer` at 1200 by 630, the value of its `size` constant.
+`InsightsShareRenderer` draws the card with `ImageRenderer` at 1200 by 630 points, the value of its `size` constant, in fixed points independent of the window zoom. `InsightsShareContent.make` builds the card text from the snapshot's range label, period totals, streaks and aggregate app and meeting type names. The card shows the range label, the four period totals, the current and all-time streaks, the top aggregate apps and meeting types and the "Private by design. Made on this Mac." footer with the app name and repository link.
 
-`InsightsShareRenderer` builds the card with `ImageRenderer`. The card shows the range label, the selected dictation words under "WORDS DICTATED", the meeting words and a row with "MEETINGS", "DICTATION WPM", "CURRENT STREAK" and "LONGEST STREAK". It also shows the Skilled Transcriber mark, "Private by design. Made on this Mac." and the fork's GitHub repository link, `https://github.com/MichelKerkmeester/skilled_meeting-transcriber-app`.
-
-The buttons are "Copy Image", "Save PNG" and "Share…". Copy writes the image to the pasteboard. Save opens `NSSavePanel` for a PNG and reports "The image couldn’t be saved" when the write fails. "Share…" hands the image to `NSSharingServicePicker`. `showConfirmation` clears a "Copied" or "Saved" confirmation after 2 seconds. All three actions stay disabled until the image exists.
+Save image renders the PNG, opens `NSSavePanel` for a PNG file and writes it with `InsightsShareFileWriter`. A saved file shows a Saved image toast in the action bar, and a failed write shows "The image couldn’t be saved". Copy Image, the Share sheet and `NSSharingServicePicker` are gone from Insights. No cloud, account, sharing or sync flow is added.
 
 ---
 
@@ -36,14 +34,15 @@ The buttons are "Copy Image", "Save PNG" and "Share…". Copy writes the image t
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/insights-share-view.swift` | Handler | line 22: InsightsShareSheet declares the sheet, the renderer and the PNG writer |
-| `muesli-native/sources/muesli-native-app/insights-view.swift` | Handler | The "Share" button presents the sheet with the snapshot and range label |
-| `muesli-native/sources/muesli-core/storage-models.swift` | Shared | `InsightsSnapshot` supplies the card numbers |
+| `muesli-native/sources/muesli-native-app/insights-share-view.swift` | Handler | line 98: InsightsShareRenderer draws the aggregate PNG, with InsightsShareContent and the PNG file writer |
+| `muesli-native/sources/muesli-native-app/insights-view.swift` | Handler | line 1187: InsightsShareRenderer renders and saves the aggregate PNG through the Save image button |
+| `muesli-native/sources/muesli-core/storage-models.swift` | Shared | line 946: InsightsSnapshot supplies the aggregate numbers |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
+| `muesli-native/tests/muesli-tests/insights-bklit-chart-tests.swift` | Automated test | `saveImageExcludesPrivateContent` proves the PNG excludes transcript, person name, meeting title and email address and that the share picker is gone |
 | `muesli-native/tests/muesli-tests/insights-tests.swift` | Automated test | Checks the card renders at a fixed size and a write failure returns a message |
 
 ---
@@ -56,5 +55,5 @@ The buttons are "Copy Image", "Save PNG" and "Share…". Copy writes the image t
 - Origin: upstream
 
 Related references:
-- [insights.md](insights.md) - Shows the figures on the share card
+- [insights.md](insights.md) - Shows the figures on the save image card
 - [contribution-milestone.md](contribution-milestone.md) - Offers social sharing for a word milestone

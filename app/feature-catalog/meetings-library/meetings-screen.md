@@ -59,7 +59,7 @@ An empty library shows "No meetings yet" with no figures line above it. An empty
 | `muesli-native/sources/muesli-native-app/meetings-view.swift` | Handler | line 2581: MuesliListSectionHeader draws one section header per date group, with the Up next line above at All meetings |
 | `muesli-native/sources/muesli-native-app/meetings-view.swift` | Handler | line 1948: folderActionSections lists the view, sort, icon size and Use as defaults in the action panel |
 | `muesli-native/sources/muesli-native-app/meetings-list-layout.swift` | Shared | line 2263: sections groups the rows by day, or by week and month inside a folder |
-| `muesli-native/sources/muesli-native-app/design-system/molecules/muesli-list-row.swift` | Shared | line 90: MuesliListRow draws the one-line row with its accessories and selection plate |
+| `muesli-native/sources/muesli-native-app/design-system/molecules/muesli-list-row.swift` | Shared | line 106: MuesliListRow draws the one-line row with its accessories and selection plate |
 | `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | `showMeetingsHome` sets the selected folder and the route, and `showMeetingDocument` sets the selected meeting and the route |
 
 ### Validation And Tests
