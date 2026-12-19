@@ -309,7 +309,7 @@ final class VisualMemoryController {
                 let sheet = NSWindow(contentRect: NSRect(origin: .zero, size: pickerSize),
                                      styleMask: [.titled, .fullSizeContentView], backing: .buffered, defer: false)
                 sheet.title = "Record meeting screen"
-                sheet.backgroundColor = NSColor.muesliHex(MuesliTheme.backgroundBaseHex)
+                sheet.backgroundColor = MuesliTheme.nsHex(MuesliTheme.backgroundBaseHex)
                 sheet.isReleasedWhenClosed = false
                 confirmationWindow = sheet
                 var selection: MeetingScreenSource?
