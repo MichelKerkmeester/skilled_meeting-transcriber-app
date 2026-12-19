@@ -42,5 +42,19 @@ Every landing item writes the integration checkout and is verified by landed com
 
 protected: specs/system/010-app-fork-improvements/113-loop-finish-all-open-and/scripts/verify.sh
 failure cap: 3
+baseline: skip land-112 because it landed and gated before the contract was pinned, and its verify passed at the integration head (operator approved 2026-12-19)
+baseline: skip land-records because it landed and gated before the contract was pinned, and its verify passed at the integration head (operator approved 2026-12-19)
+baseline: skip land-reca because it landed and gated before the contract was pinned, and its verify passed at the integration head (operator approved 2026-12-19)
+baseline: skip land-recb because it landed and gated before the contract was pinned, and its verify passed at the integration head (operator approved 2026-12-19)
+baseline: skip land-recc because it landed and gated before the contract was pinned, and its verify passed at the integration head (operator approved 2026-12-19)
+baseline: skip land-recd because it landed and gated before the contract was pinned, and its verify passed at the integration head (operator approved 2026-12-19)
+baseline: skip land-fixa because it landed and gated before the contract was pinned, and its verify passed at the integration head (operator approved 2026-12-19)
+baseline: skip land-fixb because it landed and gated before the contract was pinned, and its verify passed at the integration head (operator approved 2026-12-19)
+baseline: skip land-t030 because it landed and gated before the contract was pinned, and its verify passed at the integration head (operator approved 2026-12-19)
+baseline: skip land-p096 because it landed and gated before the contract was pinned, and its verify passed at the integration head (operator approved 2026-12-19)
+baseline: skip land-s075 because it landed and gated before the contract was pinned, and its verify passed at the integration head (operator approved 2026-12-19)
+baseline: skip land-110 because it landed and gated before the contract was pinned, and its verify passed at the integration head (operator approved 2026-12-19)
+baseline: skip land-l077 because it landed and gated before the contract was pinned, and its verify passed at the integration head (operator approved 2026-12-19)
+baseline: skip land-r086 because it landed and gated before the contract was pinned, and its verify passed at the integration head (operator approved 2026-12-19)
 
 The final-head verify runs the recursive validator over the whole track, so record it with LOOP_VERIFY_TIMEOUT_MS=600000.
