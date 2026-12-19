@@ -30,9 +30,9 @@ contextType: "implementation"
 | **Branch** | `design-001` |
 | **Parent Spec** | `../spec.md` |
 | **Parent Packet** | `system/010-app-fork-improvements/115-design-review-wave` |
-| **Phase** | 001 of 011, builds after 011-component-library-and-search-highlight |
-| **Predecessor** | 011-component-library-and-search-highlight in build order |
-| **Successor** | 002-insights-bklit-charts in build order |
+| **Phase** | 001 of 011, builds in parallel from the 011 foundation commit |
+| **Predecessor** | 011-component-library-and-search-highlight (tested foundation commit) |
+| **Successor** | 002-insights-bklit-charts (parallel consumer of the 011 foundation commit) |
 | **Handoff Criteria** | 011 has landed the shared search highlight component and token, the `MuesliMatchCount` style, the chart tokens and `app/design-system/DESIGN.md`, and this child closes on the five approved boards re-rendered at 1440x900 and 740x900 with a recorded side-by-side check, two green gates, every automated done-check leg passing and strict validation passing |
 <!-- /ANCHOR:metadata -->
 
