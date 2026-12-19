@@ -90,12 +90,15 @@ struct FloatingSurfacesTests {
         #expect(!model.showsClose)
         #expect(MuesliCallNoticeLogic.showsTimedStrip(.countdown))
         #expect(!MuesliCallNoticeLogic.showsCloseControl(.countdown))
-        #expect(MuesliCallNoticeLogic.cornerRadius == 12)
-        #expect(MuesliCallNoticeLogic.stripHeight == 3)
-        #expect(MuesliCallNoticeLogic.actionHeight == 28)
-        #expect(MuesliCallNoticeLogic.titleSize == 14)
-        #expect(MuesliCallNoticeLogic.messageSize == 12)
-        #expect(MuesliCallNoticeLogic.reservedTitleWidth > 0)
+        #expect(MuesliCallNoticeMetrics.cornerRadius == 12)
+        #expect(MuesliCallNoticeMetrics.stripHeight == 3)
+        #expect(MuesliCallNoticeMetrics.actionHeight == 28)
+        #expect(MuesliCallNoticeMetrics.titleSize == 14)
+        #expect(MuesliCallNoticeMetrics.messageSize == 12)
+        #expect(MuesliCallNoticeMetrics.reservedTitleWidth > 0)
+        #expect(MuesliCallNoticeLogic.cardWidth(for: .countdown) == MuesliCallNoticeMetrics.countdownCardWidth)
+        #expect(MuesliCallNoticeLogic.cardWidth(for: .undo) == MuesliCallNoticeMetrics.undoCardWidth)
+        #expect(MuesliCallNoticeLogic.cardWidth(for: .advisory) == MuesliCallNoticeMetrics.advisoryCardWidth)
     }
 
     @Test("the signal-lost notice names recording, continues if closed and offers Stop recording")
@@ -112,8 +115,16 @@ struct FloatingSurfacesTests {
         #expect(MuesliCallNoticeLogic.showsCloseControl(.advisory))
         #expect(MuesliCallNoticeLogic.transcriptInactivityTitle == "Is the meeting still happening?")
         #expect(advisory.message != MuesliCallNoticeLogic.countdownMessage)
-        #expect(MuesliCallNoticeLogic.advisoryModel(title: MuesliCallNoticeLogic.transcriptInactivityTitle).title
-                == "Is the meeting still happening?")
+        let inactivity = MuesliCallNoticeLogic.advisoryModel(title: MuesliCallNoticeLogic.transcriptInactivityTitle)
+        #expect(inactivity.title == "Is the meeting still happening?")
+        #expect(inactivity.message == MuesliCallNoticeLogic.signalLostMessage)
+        let scheduled = MuesliCallNoticeLogic.advisoryModel(
+            title: "Scheduled time ended",
+            message: "Design review may still be ongoing. Stop when finished."
+        )
+        #expect(scheduled.title == "Scheduled time ended")
+        #expect(scheduled.message == "Design review may still be ongoing. Stop when finished.")
+        #expect(scheduled.primaryActionLabel == "Stop recording")
     }
 
     @Test("the Undo notice shows the actual remaining time near Undo and focus returns predictably")
@@ -159,17 +170,16 @@ struct FloatingSurfacesTests {
         #expect(MeetingNowLogic.announcement(previous: nil, current: "Starts in 42 sec") == "Starts in 42 sec")
         #expect(MeetingNowLogic.announcement(previous: "Starts in 42 sec", current: "Starts in 42 sec") == nil)
         #expect(MeetingNowLogic.announcement(previous: "Starts in 42 sec", current: "Starts in 41 sec") == "Starts in 41 sec")
-        #expect(MeetingNowLogic.actionSlotOriginY == 261)
         #expect(MeetingNowMetrics.cardWidth == 472)
         #expect(MeetingNowMetrics.inset == 28)
         #expect(MeetingNowMetrics.cornerRadius == 20)
         #expect(MeetingNowMetrics.outerClearance == 24)
         #expect(MeetingNowMetrics.cardWidth + 2 * MeetingNowMetrics.outerClearance == 520)
-        #expect(MeetingNowLogic.voiceOverEntry(status: "Starts in 42 sec", title: "Quillet design review")
-                == "Starts in 42 sec. Quillet design review")
         #expect(MeetingNowLogic.escapeOutcome(keyCode: 53, eventWindowNumber: 7, hostWindowNumber: 7, panelOpen: true) == .closePanel)
         #expect(MeetingNowLogic.escapeOutcome(keyCode: 53, eventWindowNumber: 7, hostWindowNumber: 7, panelOpen: false) == .dismissOverlay)
         #expect(MeetingNowLogic.escapeOutcome(keyCode: 53, eventWindowNumber: 9, hostWindowNumber: 7, panelOpen: false) == .passThrough)
+        #expect(MeetingNowLogic.escapeOutcome(keyCode: 53, eventWindowNumber: 9, hostWindowNumber: 7, panelOpen: true) == .passThrough)
+        #expect(MeetingNowLogic.escapeOutcome(keyCode: 36, eventWindowNumber: 7, hostWindowNumber: 7, panelOpen: true) == .passThrough)
     }
 
     @Test("an event without a link names In person and Microphone only and offers Transcribe only alone")
@@ -189,7 +199,7 @@ struct FloatingSurfacesTests {
     }
 
     @Test("the capture block precedes the actions and actions wrap by measured width")
-    func meetingNowNarrowOrder() {
+    func meetingNowNarrowOrder() throws {
         let order = MeetingNowLogic.blockOrder
         #expect(order == [.status, .title, .platform, .attendees, .divider, .capture, .actions])
         let captureIndex = order.firstIndex(of: .capture) ?? 99
@@ -201,6 +211,18 @@ struct FloatingSurfacesTests {
         #expect(MeetingNowLogic.actionRows(availableWidth: 200, widths: [154, 96, 90], spacing: 12) == [[0], [1, 2]])
         #expect(MeetingNowLogic.actionRows(availableWidth: 0, widths: [], spacing: 12).isEmpty)
         #expect(MeetingNowMetrics.minimumWindowWidth == 520)
+        let overlay = try source("design-system/organisms/meeting-now-overlay.swift")
+        #expect(overlay.contains("MeetingNowLogic.blockOrder"))
+        #expect(!overlay.contains("candidate.phase"))
+        #expect(overlay.contains("accessibilityFocused($isTitleFocused)"))
+        #expect(overlay.contains("handleEscape"))
+        #expect(overlay.contains("case .closePanel"))
+        #expect(overlay.contains("case .dismissOverlay"))
+        let view = try source("meeting-now-overlay-view.swift")
+        #expect(!view.contains("ViewThatFits"))
+        #expect(view.contains("MeetingNowLogic.actionRows("))
+        #expect(view.contains("MeetingNowLogic.escapeOutcome("))
+        #expect(view.contains("case .closePanel, .dismissOverlay"))
     }
 
     // MARK: - Notch instruction and preview
@@ -270,6 +292,9 @@ struct FloatingSurfacesTests {
         #expect(preview.contains("Done"))
         #expect(preview.contains("sampleCaption"))
         #expect(!preview.contains("MuesliPopUpButton"))
+        #expect(preview.contains(".frame(maxHeight: .infinity, alignment: .top)"))
+        #expect(preview.contains("resizeStage(available: proxy.size.height)"))
+        #expect(!preview.contains("proxy.size.height + stageHeight"))
     }
 
     // MARK: - Recording indicator style picker
@@ -321,11 +346,11 @@ struct FloatingSurfacesTests {
         #expect(QuillAssistantLayout.questionGap == 10)
         #expect(QuillAssistantLayout.minimumHeight == 96)
         #expect(QuillAssistantLayout.maximumHeight == 420)
-        #expect(QuillAssistantLayout.maximumContentHeight == 420)
         #expect(QuillAssistantLayout.height(contentHeight: 20) == 96)
         #expect(QuillAssistantLayout.height(contentHeight: 100) == 170)
         #expect(QuillAssistantLayout.height(contentHeight: 1_000) == 420)
-        #expect(QuillAssistantLayout.height(contentHeight: 1_000, maximumHeight: 300) == 300)
+        #expect(QuillAssistantLayout.height(contentHeight: 1_000, ceiling: 300) == 300)
+        #expect(QuillAssistantLayout.height(contentHeight: 1_000, ceiling: 1_000) == 420)
         #expect(QuillAssistantLayout.footerActionGap == 12)
         let view = try source("quill-assistant-view.swift")
         #expect(view.contains("New conversation"))

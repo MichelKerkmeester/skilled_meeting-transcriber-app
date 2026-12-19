@@ -16,7 +16,11 @@ The black Quill answer surface under the notch with a scrolling answer and a fix
 - Use `MuesliNotice` for non-answer status panels.
 - Do not hide New conversation behind an unlabelled glyph.
 
-Swift: `QuillAssistantView(answer:question:contentHeight:onFollowUp:onDismiss:)` in `design-system/organisms/quill-answer-panel.swift`. Models: `QuillAssistantLayout`, `QuillAssistantContent` and `QuillAssistantFooter`.
+Swift: `QuillAssistantView(answer:question:contentHeight:onFollowUp:onDismiss:)` in `design-system/organisms/quill-answer-panel.swift`. Models: `QuillAssistantLayout`, `QuillAssistantContent` and `QuillAssistantFooter` in `quill-assistant-view.swift`.
+
+---
+
+## Gallery
 
 ![Quill answer panel gallery](../../../assets/screenshots/components/dark/quill-answer-panel.png)
 

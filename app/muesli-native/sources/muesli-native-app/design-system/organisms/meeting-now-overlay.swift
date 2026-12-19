@@ -55,7 +55,10 @@ struct MeetingNowOverlay: View {
                 .padding(MeetingNowMetrics.outerClearance)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(MeetingNowEscapeMonitor(onEscape: handleEscape))
+        .background(MeetingNowEscapeMonitor(
+            panelIsOpen: { MuesliMenuPanelHost.shared.isOpen },
+            onEscape: handleEscape
+        ))
         .accessibilityElement(children: .contain)
         .accessibilityAddTraits(.isModal)
         .onAppear {
@@ -64,40 +67,22 @@ struct MeetingNowOverlay: View {
     }
 
     /// Escape closes an open action panel first, then dismisses only the overlay window.
-    private func handleEscape() {
-        if MuesliMenuPanelHost.shared.isOpen {
+    private func handleEscape(_ outcome: MeetingNowLogic.EscapeOutcome) {
+        switch outcome {
+        case .closePanel:
             MuesliMenuPanelHost.shared.close(notify: true)
-            return
+        case .dismissOverlay:
+            onDismiss()
+        case .passThrough:
+            break
         }
-        onDismiss()
     }
 
     private var card: some View {
         VStack(alignment: .leading, spacing: 0) {
-            statusRow
-            titleBlock
-                .padding(.top, MeetingNowMetrics.gap12)
-            if MeetingNowLogic.showsPlatformRow(for: candidate), let platformName {
-                platformRow(platformName)
-                    .padding(.top, MeetingNowMetrics.gap8)
+            ForEach(MeetingNowLogic.blockOrder, id: \.self) { block in
+                cardBlock(block)
             }
-            if candidate.peopleLine != nil || candidate.otherMeetingCount > 0 {
-                peopleBlock
-                    .padding(.top, MeetingNowMetrics.gap12)
-            }
-            MuesliDivider()
-                .padding(.vertical, MeetingNowMetrics.dividerBlockSpacing)
-            if showsCaptureBlock {
-                captureBlock
-            }
-            MeetingNowActionGroup(
-                primaryAction: primaryAction,
-                alternatives: alternatives,
-                onAction: onAction,
-                onSnooze: onSnooze,
-                onDismiss: onDismiss
-            )
-            .padding(.top, MeetingNowMetrics.gap20)
         }
         .padding(MeetingNowMetrics.inset)
         .frame(width: MeetingNowMetrics.cardWidth, alignment: .leading)
@@ -109,6 +94,45 @@ struct MeetingNowOverlay: View {
             RoundedRectangle(cornerRadius: MeetingNowMetrics.cornerRadius)
                 .strokeBorder(MuesliTheme.surfaceBorder, lineWidth: 1)
                 .allowsHitTesting(false)
+        }
+    }
+
+    /// Draws one block of the single ordered card layout, so the visual order and the tested
+    /// block order can never drift apart.
+    @ViewBuilder
+    private func cardBlock(_ block: MeetingNowLogic.OverlayBlock) -> some View {
+        switch block {
+        case .status:
+            statusRow
+        case .title:
+            titleBlock
+                .padding(.top, MeetingNowMetrics.gap12)
+        case .platform:
+            if MeetingNowLogic.showsPlatformRow(for: candidate), let platformName {
+                platformRow(platformName)
+                    .padding(.top, MeetingNowMetrics.gap8)
+            }
+        case .attendees:
+            if candidate.peopleLine != nil || candidate.otherMeetingCount > 0 {
+                peopleBlock
+                    .padding(.top, MeetingNowMetrics.gap12)
+            }
+        case .divider:
+            MuesliDivider()
+                .padding(.vertical, MeetingNowMetrics.dividerBlockSpacing)
+        case .capture:
+            if showsCaptureBlock {
+                captureBlock
+            }
+        case .actions:
+            MeetingNowActionGroup(
+                primaryAction: primaryAction,
+                alternatives: alternatives,
+                onAction: onAction,
+                onSnooze: onSnooze,
+                onDismiss: onDismiss
+            )
+            .padding(.top, MeetingNowMetrics.gap20)
         }
     }
 

@@ -884,6 +884,27 @@ struct MeetingNotificationControllerTests {
         #expect(model.primaryActionLabel == "Keep recording")
     }
 
+    @Test("an advisory notice keeps the caller's own subtitle for the scheduled-end notice")
+    @MainActor
+    func advisoryNoticeKeepsCallerSubtitle() {
+        let controller = MeetingNotificationController()
+        defer { controller.close() }
+        let subtitle = "Design review may still be ongoing. Stop when finished."
+        let shown = controller.show(
+            title: "Scheduled time ended",
+            subtitle: subtitle,
+            actionLabel: MuesliCallNoticeLogic.stopRecordingLabel,
+            dismissAfter: 45,
+            onStartRecording: {},
+            noticeKind: .advisory
+        )
+        #expect(shown)
+        #expect(controller.callNoticeModel?.kind == .advisory)
+        #expect(controller.callNoticeModel?.title == "Scheduled time ended")
+        #expect(controller.callNoticeModel?.message == subtitle)
+        #expect(controller.callNoticeModel?.primaryActionLabel == "Stop recording")
+    }
+
     @Test("the two-action notice stays within the single-action width and stacks its buttons")
     @MainActor
     func twoActionNoticeStaysWithinSingleActionWidth() {

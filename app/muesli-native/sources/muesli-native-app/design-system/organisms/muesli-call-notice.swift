@@ -43,17 +43,6 @@ struct MuesliCallNoticeModel: Equatable {
 /// the remaining Undo time, strip and close visibility and where focus goes when the notice
 /// retires.
 enum MuesliCallNoticeLogic {
-    static let cornerRadius: CGFloat = 12
-    static let stripHeight: CGFloat = 3
-    static let titleSize: CGFloat = 14
-    static let messageSize: CGFloat = 12
-    static let actionHeight: CGFloat = 28
-    static let actionMinWidth: CGFloat = 112
-    static let iconSize: CGFloat = 22
-    static let countdownCardWidth: CGFloat = 344
-    static let advisoryCardWidth: CGFloat = 416
-    static let undoCardWidth: CGFloat = 344
-    static let reservedTitleWidth: CGFloat = 214
     /// The last seconds of the countdown that turn the title and strip amber.
     static let finalWarningSeconds = 3
 
@@ -89,9 +78,9 @@ enum MuesliCallNoticeLogic {
 
     static func cardWidth(for kind: MuesliCallNoticeKind) -> CGFloat {
         switch kind {
-        case .countdown: return countdownCardWidth
-        case .undo: return undoCardWidth
-        case .advisory: return advisoryCardWidth
+        case .countdown: return MuesliCallNoticeMetrics.countdownCardWidth
+        case .undo: return MuesliCallNoticeMetrics.undoCardWidth
+        case .advisory: return MuesliCallNoticeMetrics.advisoryCardWidth
         }
     }
 
@@ -133,11 +122,15 @@ enum MuesliCallNoticeLogic {
         )
     }
 
-    static func advisoryModel(title: String = signalLostTitle, showsClose: Bool = true) -> MuesliCallNoticeModel {
+    static func advisoryModel(
+        title: String = signalLostTitle,
+        message: String = signalLostMessage,
+        showsClose: Bool = true
+    ) -> MuesliCallNoticeModel {
         MuesliCallNoticeModel(
             kind: .advisory,
             title: title,
-            message: signalLostMessage,
+            message: message,
             primaryActionLabel: stopRecordingLabel,
             secondaryActionLabel: nil,
             primaryIsEmphasized: false,
@@ -157,6 +150,22 @@ enum MuesliCallNoticeLogic {
             showsClose: true
         )
     }
+}
+
+/// The geometry of the three call notice cards. The kind picks the card width through the logic
+/// model, while every point size stays here beside the view that draws it.
+enum MuesliCallNoticeMetrics {
+    static let cornerRadius: CGFloat = 12
+    static let stripHeight: CGFloat = 3
+    static let titleSize: CGFloat = 14
+    static let messageSize: CGFloat = 12
+    static let actionHeight: CGFloat = 28
+    static let actionMinWidth: CGFloat = 112
+    static let iconSize: CGFloat = 22
+    static let countdownCardWidth: CGFloat = 344
+    static let advisoryCardWidth: CGFloat = 416
+    static let undoCardWidth: CGFloat = 344
+    static let reservedTitleWidth: CGFloat = 214
 }
 
 // MARK: - 3. VIEW
@@ -183,17 +192,17 @@ struct MuesliCallNotice: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .top, spacing: MuesliTheme.fixed.spacing8) {
-                MuesliStoredIcon(symbol: model.sourceIcon, size: MuesliCallNoticeLogic.iconSize)
+                MuesliStoredIcon(symbol: model.sourceIcon, size: MuesliCallNoticeMetrics.iconSize)
                     .foregroundStyle(MuesliTheme.textSecondary)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: MuesliTheme.fixed.spacing2) {
                     Text(model.title)
-                        .font(MuesliTheme.fixed.font(size: MuesliCallNoticeLogic.titleSize, weight: .semibold))
+                        .font(MuesliTheme.fixed.font(size: MuesliCallNoticeMetrics.titleSize, weight: .semibold))
                         .foregroundStyle(titleColor)
-                        .frame(minWidth: MuesliCallNoticeLogic.reservedTitleWidth, alignment: .leading)
+                        .frame(minWidth: MuesliCallNoticeMetrics.reservedTitleWidth, alignment: .leading)
                         .accessibilityAddTraits(.isHeader)
                     Text(model.message)
-                        .font(MuesliTheme.fixed.font(size: MuesliCallNoticeLogic.messageSize))
+                        .font(MuesliTheme.fixed.font(size: MuesliCallNoticeMetrics.messageSize))
                         .foregroundStyle(MuesliTheme.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -218,7 +227,7 @@ struct MuesliCallNotice: View {
                     Spacer(minLength: MuesliTheme.fixed.spacing8)
                     if let remaining = model.remainingLabel {
                         Text(remaining)
-                            .font(MuesliTheme.fixed.font(size: MuesliCallNoticeLogic.messageSize))
+                            .font(MuesliTheme.fixed.font(size: MuesliCallNoticeMetrics.messageSize))
                             .monospacedDigit()
                             .foregroundStyle(MuesliTheme.textSecondary)
                             .accessibilityLabel(remaining)
@@ -226,9 +235,9 @@ struct MuesliCallNotice: View {
                     if let secondary = model.secondaryActionLabel {
                         Button { onSecondary?() } label: {
                             Text(secondary)
-                                .font(MuesliTheme.fixed.font(size: MuesliCallNoticeLogic.messageSize, weight: .medium))
-                                .frame(minWidth: MuesliCallNoticeLogic.actionMinWidth,
-                                       minHeight: MuesliCallNoticeLogic.actionHeight)
+                                .font(MuesliTheme.fixed.font(size: MuesliCallNoticeMetrics.messageSize, weight: .medium))
+                                .frame(minWidth: MuesliCallNoticeMetrics.actionMinWidth,
+                                       minHeight: MuesliCallNoticeMetrics.actionHeight)
                                 .contentShape(Rectangle())
                         }
                         .buttonStyle(.muesli(.secondary, size: .regular,
@@ -238,9 +247,9 @@ struct MuesliCallNotice: View {
                     if let primary = model.primaryActionLabel {
                         Button { onPrimary?() } label: {
                             Text(primary)
-                                .font(MuesliTheme.fixed.font(size: MuesliCallNoticeLogic.messageSize, weight: .medium))
-                                .frame(minWidth: MuesliCallNoticeLogic.actionMinWidth,
-                                       minHeight: MuesliCallNoticeLogic.actionHeight)
+                                .font(MuesliTheme.fixed.font(size: MuesliCallNoticeMetrics.messageSize, weight: .medium))
+                                .frame(minWidth: MuesliCallNoticeMetrics.actionMinWidth,
+                                       minHeight: MuesliCallNoticeMetrics.actionHeight)
                                 .contentShape(Rectangle())
                         }
                         .buttonStyle(.muesli(model.primaryIsEmphasized ? .primary : .secondary, size: .regular,
@@ -255,23 +264,23 @@ struct MuesliCallNotice: View {
         .frame(width: width, alignment: .leading)
         .background {
             ZStack(alignment: .bottomLeading) {
-                RoundedRectangle(cornerRadius: MuesliCallNoticeLogic.cornerRadius)
+                RoundedRectangle(cornerRadius: MuesliCallNoticeMetrics.cornerRadius)
                     .fill(MuesliTheme.backgroundRaised)
                 if MuesliCallNoticeLogic.showsTimedStrip(model.kind) {
                     GeometryReader { proxy in
                         Rectangle()
                             .fill(model.isFinal ? MuesliTheme.warningText : MuesliTheme.info)
                             .frame(width: proxy.size.width * min(max(model.progressFraction, 0), 1),
-                                   height: MuesliCallNoticeLogic.stripHeight)
+                                   height: MuesliCallNoticeMetrics.stripHeight)
                             .frame(maxHeight: .infinity, alignment: .bottom)
                     }
-                    .clipShape(RoundedRectangle(cornerRadius: MuesliCallNoticeLogic.cornerRadius))
+                    .clipShape(RoundedRectangle(cornerRadius: MuesliCallNoticeMetrics.cornerRadius))
                     .allowsHitTesting(false)
                 }
             }
         }
         .overlay {
-            RoundedRectangle(cornerRadius: MuesliCallNoticeLogic.cornerRadius)
+            RoundedRectangle(cornerRadius: MuesliCallNoticeMetrics.cornerRadius)
                 .strokeBorder(MuesliTheme.surfaceBorder, lineWidth: 1)
                 .allowsHitTesting(false)
         }

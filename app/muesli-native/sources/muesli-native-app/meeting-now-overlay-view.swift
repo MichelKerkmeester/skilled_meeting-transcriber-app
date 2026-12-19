@@ -34,7 +34,8 @@ extension EnvironmentValues {
 /// event belongs to the window that hosts the overlay. Escape in Settings or a floating panel
 /// keeps its own meaning there.
 struct MeetingNowEscapeMonitor: NSViewRepresentable {
-    let onEscape: () -> Void
+    let panelIsOpen: () -> Bool
+    let onEscape: (MeetingNowLogic.EscapeOutcome) -> Void
 
     final class Coordinator {
         var monitor: Any?
@@ -44,15 +45,25 @@ struct MeetingNowEscapeMonitor: NSViewRepresentable {
 
     func makeNSView(context: Context) -> NSView {
         let view = NSView()
+        let panelIsOpen = panelIsOpen
         let onEscape = onEscape
         context.coordinator.monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak view] event in
-            guard MeetingNowLogic.consumesEscape(
-                keyCode: event.keyCode,
-                eventWindowNumber: event.window?.windowNumber,
-                hostWindowNumber: view?.window?.windowNumber
-            ) else { return event }
-            onEscape()
-            return nil
+            guard let view else { return event }
+            let outcome = MainActor.assumeIsolated {
+                MeetingNowLogic.escapeOutcome(
+                    keyCode: event.keyCode,
+                    eventWindowNumber: event.window?.windowNumber,
+                    hostWindowNumber: view.window?.windowNumber,
+                    panelOpen: panelIsOpen()
+                )
+            }
+            switch outcome {
+            case .passThrough:
+                return event
+            case .closePanel, .dismissOverlay:
+                onEscape(outcome)
+                return nil
+            }
         }
         return view
     }
@@ -67,37 +78,7 @@ struct MeetingNowEscapeMonitor: NSViewRepresentable {
     }
 }
 
-// MARK: - 5. COUNTDOWN
-/// The status label lives in its own leaf so the dashboard list and the sidebar never invalidate
-/// when the label ticks once a second.
-struct MeetingNowCountdownText: View {
-    let startDate: Date
-    let endDate: Date
-    let frozenNow: Date?
-
-    var body: some View {
-        Group {
-            if let frozenNow {
-                label(now: frozenNow)
-            } else {
-                TimelineView(.periodic(from: Date.now, by: 1)) { context in
-                    label(now: context.date)
-                }
-            }
-        }
-    }
-
-    private func label(now: Date) -> some View {
-        Text(MeetingNowLogic.timeLabel(startDate: startDate, endDate: endDate, now: now))
-            .font(MuesliTheme.headline())
-            .monospacedDigit()
-            .foregroundStyle(MuesliTheme.textPrimary)
-            .lineLimit(1)
-            .minimumScaleFactor(0.8)
-    }
-}
-
-// MARK: - 6. ACTION GROUP
+// MARK: - 5. ACTION GROUP
 /// The Join split action, Snooze 1 min and Dismiss with its Escape cap, grouped together and
 /// wrapped by measured width. Every action is a visible native button, and the split chevron
 /// opens the app's Menu panel only when the event has a link and alternative join actions.
@@ -109,24 +90,10 @@ struct MeetingNowActionGroup: View {
     let onDismiss: () -> Void
 
     var body: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(alignment: .center, spacing: MuesliTheme.spacing8) {
-                splitPrimaryButton
-                snoozeButton
-                dismissButton(leadingAligned: false)
-            }
-            VStack(alignment: .leading, spacing: MuesliTheme.spacing12) {
-                splitPrimaryButton
-                HStack(alignment: .center, spacing: MuesliTheme.spacing12) {
-                    snoozeButton
-                    dismissButton(leadingAligned: false)
-                }
-            }
-            VStack(alignment: .leading, spacing: MuesliTheme.spacing8) {
-                splitPrimaryButton
-                snoozeButton
-                dismissButton(leadingAligned: true)
-            }
+        MeetingNowActionRowsLayout(spacing: MuesliTheme.spacing8, rowSpacing: MuesliTheme.spacing12) {
+            splitPrimaryButton
+            snoozeButton
+            dismissButton
         }
     }
 
@@ -188,16 +155,15 @@ struct MeetingNowActionGroup: View {
         .accessibilityLabel("Snooze for 1 minute")
     }
 
-    /// Dismiss has no resting fill, so on its own row its text starts at the card's left edge
-    /// to line up with the bordered buttons above it.
-    private func dismissButton(leadingAligned: Bool) -> some View {
+    /// Dismiss has no resting fill, so its label carries the same inset as the bordered actions.
+    private var dismissButton: some View {
         Button(action: onDismiss) {
             HStack(spacing: MuesliTheme.spacing6) {
                 Text("Dismiss")
                     .font(MuesliTheme.callout())
                 MuesliShortcutHint(shortcut: .escape)
             }
-            .padding(.leading, leadingAligned ? 0 : MuesliTheme.spacing8)
+            .padding(.leading, MuesliTheme.spacing8)
             .padding(.trailing, MuesliTheme.spacing8)
             .frame(minHeight: MuesliTheme.controlHeight)
             .contentShape(Rectangle())
@@ -206,5 +172,71 @@ struct MeetingNowActionGroup: View {
         .foregroundStyle(MuesliTheme.textSecondary)
         .fixedSize()
         .accessibilityLabel("Dismiss")
+    }
+}
+
+/// Places the action buttons in rows by measured width through the same wrapping rule the
+/// overlay logic model tests, so the rendered grouping and the model can never drift apart.
+private struct MeetingNowActionRowsLayout: Layout {
+    let spacing: CGFloat
+    let rowSpacing: CGFloat
+
+    struct Cache {
+        var sizes: [CGSize] = []
+        var rows: [[Int]] = []
+    }
+
+    func makeCache(subviews: Subviews) -> Cache { Cache() }
+
+    private func measure(proposalWidth: CGFloat?, subviews: Subviews, spacing: CGFloat) -> (sizes: [CGSize], rows: [[Int]]) {
+        let sizes = subviews.map { $0.sizeThatFits(.unspecified) }
+        let rows = MeetingNowLogic.actionRows(
+            availableWidth: proposalWidth ?? .infinity,
+            widths: sizes.map(\.width),
+            spacing: spacing
+        )
+        return (sizes, rows)
+    }
+
+    private func rowWidth(_ row: [Int], sizes: [CGSize]) -> CGFloat {
+        let items = row.reduce(CGFloat.zero) { $0 + sizes[$1].width }
+        return items + CGFloat(max(0, row.count - 1)) * spacing
+    }
+
+    private func rowHeight(_ row: [Int], sizes: [CGSize]) -> CGFloat {
+        row.map { sizes[$0].height }.max() ?? 0
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout Cache) -> CGSize {
+        let (sizes, rows) = measure(proposalWidth: proposal.width, subviews: subviews, spacing: spacing)
+        cache.sizes = sizes
+        cache.rows = rows
+        let width = rows.map { rowWidth($0, sizes: sizes) }.max() ?? 0
+        let height = rows.map { rowHeight($0, sizes: sizes) }.reduce(CGFloat.zero, +)
+            + CGFloat(max(0, rows.count - 1)) * rowSpacing
+        return CGSize(width: width, height: height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout Cache) {
+        let sizes = cache.sizes.isEmpty ? subviews.map { $0.sizeThatFits(.unspecified) } : cache.sizes
+        let rows = cache.rows.isEmpty
+            ? MeetingNowLogic.actionRows(availableWidth: proposal.width ?? bounds.width,
+                                         widths: sizes.map(\.width), spacing: spacing)
+            : cache.rows
+        var y = bounds.minY
+        for row in rows {
+            let height = rowHeight(row, sizes: sizes)
+            var x = bounds.minX
+            for index in row {
+                let size = sizes[index]
+                subviews[index].place(
+                    at: CGPoint(x: x, y: y + (height - size.height) / 2),
+                    anchor: .topLeading,
+                    proposal: ProposedViewSize(size)
+                )
+                x += size.width + spacing
+            }
+            y += height + rowSpacing
+        }
     }
 }

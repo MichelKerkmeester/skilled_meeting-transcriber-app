@@ -42,8 +42,6 @@ enum QuillAssistantLayout {
     static let answerLineExtra: CGFloat = 4
     static let minimumHeight: CGFloat = 96
     static let maximumHeight: CGFloat = 420
-    static let minimumContentHeight: CGFloat = 96
-    static let maximumContentHeight: CGFloat = 420
     static let cornerRadius: CGFloat = 16
     static let footerActionGlyphGap: CGFloat = 5
     static var chromeHeight: CGFloat { padding * 2 + footerHeight + spacing }
@@ -57,10 +55,9 @@ enum QuillAssistantLayout {
 
     /// The panel height stays within 96 and 420 points: a short or two-line answer fits its
     /// content with the board gaps, and a long answer scrolls under a fixed footer.
-    static func height(contentHeight: CGFloat, maximumHeight: CGFloat = maximumContentHeight) -> CGFloat {
-        let ceiling = min(maximumHeight, maximumContentHeight)
-        let floor = min(minimumHeight, ceiling)
-        return min(ceiling, max(floor, contentHeight + chromeHeight))
+    static func height(contentHeight: CGFloat, ceiling: CGFloat = maximumHeight) -> CGFloat {
+        let limit = min(max(minimumHeight, ceiling), maximumHeight)
+        return min(limit, max(minimumHeight, contentHeight + chromeHeight))
     }
 }
 

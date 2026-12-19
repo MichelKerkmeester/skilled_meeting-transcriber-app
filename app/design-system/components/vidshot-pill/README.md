@@ -16,7 +16,11 @@ The floating feedback pill of the Vidshot capture across its recording, ready, b
 - Use `MuesliNotice` for in-window status notices.
 - Do not use an unlabelled cross for the discard action.
 
-Swift: `FeedbackCapturePillView(state:power:finish:discard:open:repairPermission:copy:reduceMotionOverride:notch:)` in `design-system/molecules/vidshot-pill.swift`. Models: `FeedbackCapturePillLogic` and `FeedbackCapturePillState`.
+Swift: `FeedbackCapturePillView(state:power:finish:discard:open:repairPermission:copy:reduceMotionOverride:notch:)` in `design-system/molecules/vidshot-pill.swift`. Models: `FeedbackCapturePillLogic` in `feedback-capture-pill-logic.swift` and `FeedbackCapturePillState` in `feedback-capture-pill-state.swift`.
+
+---
+
+## Gallery
 
 ![Vidshot pill gallery](../../../assets/screenshots/components/dark/vidshot-pill.png)
 

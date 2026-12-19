@@ -238,7 +238,11 @@ final class MeetingNotificationController {
         let hostedNoticeKind = callNoticeModel?.kind ?? noticeKind
         let resolvedNotice: MuesliCallNoticeModel?
         if let hostedNoticeKind {
-            resolvedNotice = callNoticeModel ?? MuesliCallNoticeLogic.advisoryModel(title: title, showsClose: showsCloseButton)
+            resolvedNotice = callNoticeModel ?? MuesliCallNoticeLogic.advisoryModel(
+                title: title,
+                message: subtitle,
+                showsClose: showsCloseButton
+            )
         } else {
             resolvedNotice = nil
         }

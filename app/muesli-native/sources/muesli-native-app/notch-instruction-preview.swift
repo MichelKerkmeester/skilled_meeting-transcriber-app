@@ -120,17 +120,18 @@ struct NotchInstructionPreview: View {
             }
             .frame(height: stageHeight)
             .clipShape(RoundedRectangle(cornerRadius: MuesliTheme.fixed.cornerLarge))
-            .background {
-                GeometryReader { proxy in
-                    Color.clear
-                        .onAppear { resizeStage(available: proxy.size.height + stageHeight) }
-                        .onChange(of: proxy.size.height) { _, newValue in resizeStage(available: newValue + stageHeight) }
-                }
-            }
             Text("The panel stays centered beneath the visible bar. Collapsing it keeps the instruction.")
                 .font(MuesliTheme.fixed.caption()).foregroundStyle(MuesliTheme.textSecondary)
         }
         .padding(MuesliTheme.fixed.spacing24).frame(width: 700)
+        .frame(maxHeight: .infinity, alignment: .top)
+        .background {
+            GeometryReader { proxy in
+                Color.clear
+                    .onAppear { resizeStage(available: proxy.size.height) }
+                    .onChange(of: proxy.size.height) { _, newValue in resizeStage(available: newValue) }
+            }
+        }
         .tint(accent)
         .onChange(of: mode) { _, _ in response = nil; showContext = false }
         .onChange(of: phase) { _, _ in response = nil }

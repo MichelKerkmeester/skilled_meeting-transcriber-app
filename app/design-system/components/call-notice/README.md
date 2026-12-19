@@ -16,7 +16,11 @@ The floating call notice card for the call-end countdown, the post-stop Undo not
 - Use `MuesliNotice` for in-window notices and the action-bar toast.
 - Do not draw another AppKit notice card by hand.
 
-Swift: `MuesliCallNotice(model:onPrimary:onSecondary:onDismiss:)` in `design-system/organisms/muesli-call-notice.swift`. Models: `MuesliCallNoticeLogic` and `MuesliCallNoticeModel`.
+Swift: `MuesliCallNotice(model:onPrimary:onSecondary:onDismiss:)` in `design-system/organisms/muesli-call-notice.swift`. Models: `MuesliCallNoticeLogic`, `MuesliCallNoticeMetrics` and `MuesliCallNoticeModel` in `design-system/organisms/muesli-call-notice.swift`.
+
+---
+
+## Gallery
 
 ![Call notice gallery](../../../assets/screenshots/components/dark/call-notice.png)
 

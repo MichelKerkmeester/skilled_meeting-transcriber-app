@@ -1327,7 +1327,7 @@ enum ScreenCatalog {
                 fixture.liveCaptureMode(.call)
                 fixture.appState.eventCaptureModes = ["fixture-today-1": .inPerson]
             },
-            page("56-meeting-now-before-start", "Meeting now overlay before the start: an opaque field so only the meeting shows, title, time with the Google Meet platform, countdown, people, then one row with the split action, the labelled capture switch, Snooze and Dismiss with Escape", size: NSSize(width: 1120, height: 790)) { fixture in
+            page("56-meeting-now-before-start", "Meeting now overlay before the start: an opaque field so only the meeting shows, title, time with the Google Meet platform, countdown, people, the Capture block with the named switch and its source explanation, then one row with the split action, Snooze 1 min and Dismiss with Escape", size: NSSize(width: 1120, height: 790)) { fixture in
                 fixture.showMeetingNowOverlay(started: false)
             },
             page("56b-meeting-now-started", "Meeting now overlay after the start: the countdown reads Started 2 min ago with the same actions", size: NSSize(width: 1120, height: 790)) { fixture in
@@ -1336,7 +1336,7 @@ enum ScreenCatalog {
             page("56c-meeting-now-no-link", "Meeting now overlay for an event without a link: the primary action reads Transcribe only, there is no dropdown and no platform", size: NSSize(width: 1120, height: 790)) { fixture in
                 fixture.showMeetingNowOverlay(started: false, noLink: true)
             },
-            page("56d-meeting-now-narrow", "Meeting now overlay at the 520 point minimum width: the split action on its own row, the capture switch, Snooze and Dismiss under it, and the card inside the window", size: NSSize(width: DashboardWindowLayout.minimumContentWidth, height: DashboardWindowLayout.minimumContentHeight)) { fixture in
+            page("56d-meeting-now-narrow", "Meeting now overlay at the 520 point minimum width: the Capture block with the named switch and its source explanation above the action group of Join & transcribe, Snooze 1 min and Dismiss, and the card inside the window", size: NSSize(width: DashboardWindowLayout.minimumContentWidth, height: DashboardWindowLayout.minimumContentHeight)) { fixture in
                 fixture.showMeetingNowOverlay(started: false)
             },
             page("02j-meetings-today-live-actions", "Meetings with the live meeting selected and the action panel filtered by \"stop\": Stop recording in Recording and Stop and discard in the Delete group") { fixture in

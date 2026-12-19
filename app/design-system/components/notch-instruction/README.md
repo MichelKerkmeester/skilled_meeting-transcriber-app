@@ -16,7 +16,11 @@ The live instruction panel under the notch for working and review states. Tier 2
 - Use `MuesliNotice` for in-window notices.
 - Do not lead a pending review with Done or a small attention line under the first row.
 
-Swift: `NotchLiveInstructionView(instruction:status:appName:appIcon:accent:requiresReview:outcome:toolResults:onReview:onCollapse:onCancel:)` in `design-system/organisms/notch-instruction.swift`. Model: `NotchInstructionLogic`.
+Swift: `NotchLiveInstructionView(instruction:status:appName:appIcon:accent:requiresReview:outcome:toolResults:onReview:onCollapse:onCancel:)` in `design-system/organisms/notch-instruction.swift`. Model: `NotchInstructionLogic` in `notch-instruction-logic.swift`.
+
+---
+
+## Gallery
 
 ![Notch instruction gallery](../../../assets/screenshots/components/dark/notch-instruction.png)
 

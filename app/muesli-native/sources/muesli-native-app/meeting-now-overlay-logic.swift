@@ -341,7 +341,7 @@ enum MeetingNowLogic {
 
     /// The ordered blocks of the card. The capture block always comes before the actions, so at
     /// narrow width the named modes and their consequence still precede the join decision.
-    enum OverlayBlock: Equatable, Sendable {
+    enum OverlayBlock: Hashable, Sendable {
         case status
         case title
         case platform
@@ -379,18 +379,6 @@ enum MeetingNowLogic {
         return rows
     }
 
-    /// The vertical origin of the action group in the card. It depends only on the card
-    /// geometry, never on whether the event has started, so the join target never moves across
-    /// the start boundary.
-    static var actionSlotOriginY: CGFloat {
-        MeetingNowMetrics.inset
-            + MeetingNowMetrics.statusRowHeight + MeetingNowMetrics.gap12
-            + MeetingNowMetrics.titleHeight + MeetingNowMetrics.gap8
-            + MeetingNowMetrics.platformRowHeight + MeetingNowMetrics.gap12
-            + MeetingNowMetrics.peopleRowHeight + MeetingNowMetrics.dividerBlockSpacing * 2 + MeetingNowMetrics.hairline
-            + MeetingNowMetrics.captureBlockHeight + MeetingNowMetrics.gap20
-    }
-
     // MARK: - 8. ESCAPE LAYERING AND ANNOUNCEMENTS
 
     enum EscapeOutcome: Equatable, Sendable {
@@ -400,24 +388,19 @@ enum MeetingNowLogic {
     }
 
     /// Escape closes an open action panel first, then dismisses the overlay only for the window
-    /// that hosts it. A key event in another window keeps its own meaning.
+    /// that hosts it. A key event in another window keeps its own meaning, and any key other
+    /// than Escape passes through to the focused control.
     static func escapeOutcome(keyCode: UInt16, eventWindowNumber: Int?, hostWindowNumber: Int?,
                               panelOpen: Bool) -> EscapeOutcome {
-        if panelOpen { return .closePanel }
-        return consumesEscape(keyCode: keyCode, eventWindowNumber: eventWindowNumber,
-                              hostWindowNumber: hostWindowNumber) ? .dismissOverlay : .passThrough
+        guard consumesEscape(keyCode: keyCode, eventWindowNumber: eventWindowNumber,
+                             hostWindowNumber: hostWindowNumber) else { return .passThrough }
+        return panelOpen ? .closePanel : .dismissOverlay
     }
 
     /// The text to announce for a status line, or nil when the line has not changed, so a
     /// once-a-second tick never repeats the same announcement.
     static func announcement(previous: String?, current: String) -> String? {
         previous == current ? nil : current
-    }
-
-    /// The text VoiceOver hears for the card: the status line and the title only, so recording
-    /// actions never receive focus on appear.
-    static func voiceOverEntry(status: String, title: String) -> String {
-        "\(status). \(title)"
     }
 }
 
@@ -437,10 +420,7 @@ enum MeetingNowMetrics {
     static let gap8: CGFloat = 8
     static let gap12: CGFloat = 12
     static let gap20: CGFloat = 20
-    static let hairline: CGFloat = 1
     static let statusRowHeight: CGFloat = 18
-    static let titleHeight: CGFloat = 30
-    static let platformRowHeight: CGFloat = 18
     static let peopleRowHeight: CGFloat = 22
     static let captureBlockHeight: CGFloat = 52
 }

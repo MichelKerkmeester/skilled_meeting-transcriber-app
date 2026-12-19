@@ -670,7 +670,7 @@ final class NotchIndicatorController {
             let width = min(geometry.frame().width, screenBounds.width)
             let naturalHeight = QuillAssistantLayout.contentHeight(answer: quillAnswer, question: quillQuestion, width: width)
             let height = QuillAssistantLayout.height(contentHeight: naturalHeight,
-                maximumHeight: min(420, screenBounds.height))
+                ceiling: min(420, screenBounds.height))
             let frame = CGRect(x: geometry.expandedOriginX(width: width, in: screenBounds),
                 y: max(screenBounds.minY, geometry.cutout.minY - height), width: width, height: height)
             let view = QuillAssistantView(answer: quillAnswer, question: quillQuestion,

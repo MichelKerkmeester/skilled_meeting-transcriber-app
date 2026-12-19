@@ -99,6 +99,8 @@ enum FeedbackCapturePillLogic {
         ]
     }
 
+    /// The pill's presentation for one state. Dismissing or hiding the transient panel never
+    /// discards media, and only the explicit Discard control marks the capture for discard.
     static func presentation(for state: FeedbackCapturePillState, copyAvailable: Bool) -> Presentation {
         switch state {
         case .failed(let stage, let message, let retained):
@@ -151,7 +153,4 @@ enum FeedbackCapturePillLogic {
     static func microphoneCue(dead: Bool) -> String? {
         dead ? deadMicrophoneCue : nil
     }
-
-    /// Dismissing or hiding the transient panel never discards media. Only the explicit Discard
-    /// control marks the capture for discard.
 }
