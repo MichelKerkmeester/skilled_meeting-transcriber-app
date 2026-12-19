@@ -321,6 +321,9 @@ enum MuesliTheme {
     /// Raycast's Info Blue: on-screen agent activity, the computer-use cursor and status.
     static let infoHex = MuesliPalette.infoBlueHex
     static let info             = Color(hex: infoHex)
+    /// The Claude brand coral of the Claude Code sign-in mark.
+    static let claudeBrandHex = MuesliPalette.claudeBrandHex
+    static let claudeBrand = Color(hex: claudeBrandHex)
 
     /// The storage usage bar's three gray category tags: the database, the waveform cache and
     /// everything else, drawn in Raycast's Mist, Ash and Smoke so the bar stays mostly gray.
@@ -511,10 +514,30 @@ extension MuesliTheme {
     /// The system label ink for AppKit text views, kept dynamic so text follows the appearance
     /// the view is drawn in.
     static var systemLabelNSColor: NSColor { .labelColor }
+    /// The system secondary label ink for AppKit text views, kept dynamic like the label.
+    static var secondaryLabelNSColor: NSColor { .secondaryLabelColor }
+    /// The system placeholder ink for AppKit text views, kept dynamic like the label.
+    static var placeholderTextNSColor: NSColor { .placeholderTextColor }
 
     /// An AppKit color built from a theme hex constant, for layer and label chrome that cannot
     /// read the SwiftUI role directly.
     static func nsHex(_ hex: Int) -> NSColor { NSColor.muesliHex(hex) }
+
+    /// The feedback export backdrop, a device-space dark that keeps the exported pixel bytes.
+    static let feedbackCaptureBackdrop = NSColor.muesliHex(MuesliPalette.feedbackBackdropHex).cgColor
+    /// The red ink of feedback export strokes and pins.
+    static let feedbackCaptureInk = NSColor.muesliHex(MuesliPalette.feedbackInkRedHex).cgColor
+    /// The click marker outline, stroke and dot in the generic RGB space the annotation drawing
+    /// uses, so the exported bytes stay exact.
+    static let feedbackCaptureClickOutline = CGColor.muesliGenericHex(MuesliPalette.whiteHex, alpha: 0.9)
+    static let feedbackCaptureClickStroke = CGColor.muesliGenericHex(MuesliPalette.feedbackClickBlueHex, alpha: 0.75)
+    static let feedbackCaptureClickFill = CGColor.muesliGenericHex(MuesliPalette.feedbackClickBlueHex, alpha: 0.8)
+
+    /// The system symbol font for a glyph whose size the caller has already scaled, so SF
+    /// Symbols keep the system face without the zoom applying a second time.
+    static func symbolFont(size: CGFloat, weight: Font.Weight = .regular) -> Font {
+        .system(size: size, weight: weight)
+    }
 
     /// A calendar's stored hex color, parsed into the same sRGB channels as the palette; a
     /// malformed value draws black so a missing calendar color never reads as an accent.

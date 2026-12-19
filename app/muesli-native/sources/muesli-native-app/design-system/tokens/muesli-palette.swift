@@ -57,6 +57,14 @@ enum MuesliPalette {
     static let infoBlueHex = 0x56C2FF
     /// The dictionary suggestion card's countdown blue, kept at its original sRGB value.
     static let progressBlueHex = 0x3D8FFF
+    /// The Claude brand coral of the Claude Code sign-in mark.
+    static let claudeBrandHex = 0xD97757
+    /// The feedback export backdrop: the contact sheet and annotation strip ground.
+    static let feedbackBackdropHex = 0x1C1D22
+    /// The click marker blue drawn on feedback export annotations.
+    static let feedbackClickBlueHex = 0x0088FF
+    /// The ink red drawn on feedback export annotations.
+    static let feedbackInkRedHex = 0xFF3B30
     /// Dark ink on a coral or green fill.
     static let voidBlackHex = 0x000000
 
@@ -66,7 +74,8 @@ enum MuesliPalette {
         warmVoidHex, warmInkHex, warmObsidianHex, warmHoverHex, warmGraphiteHex,
         warmSelectedHex, warmListHairlineHex, slateHex, ironHex, ashHex, smokeHex,
         liftedSmokeHex, whiteHex, textSecondaryHex, mistHex, joinSecondaryHex,
-        coralHex, amberHex, successGreenHex, infoBlueHex, progressBlueHex, voidBlackHex,
+        coralHex, amberHex, successGreenHex, infoBlueHex, progressBlueHex,
+        claudeBrandHex, feedbackBackdropHex, feedbackClickBlueHex, feedbackInkRedHex, voidBlackHex,
     ]
 }
 
@@ -90,6 +99,19 @@ extension NSColor {
             green: CGFloat((hex >> 8) & 0xFF) / 255.0,
             blue: CGFloat(hex & 0xFF) / 255.0,
             alpha: 1.0
+        )
+    }
+}
+
+extension CGColor {
+    /// A generic-RGB CoreGraphics color for exported pixel-space annotations whose values need
+    /// the same color space the annotation drawing uses.
+    static func muesliGenericHex(_ hex: Int, alpha: CGFloat = 1) -> CGColor {
+        CGColor(
+            red: CGFloat((hex >> 16) & 0xFF) / 255.0,
+            green: CGFloat((hex >> 8) & 0xFF) / 255.0,
+            blue: CGFloat(hex & 0xFF) / 255.0,
+            alpha: alpha
         )
     }
 }

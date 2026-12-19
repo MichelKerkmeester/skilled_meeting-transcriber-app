@@ -81,6 +81,8 @@ struct DesignTokenExportTests {
         ("joinSecondary", MuesliPalette.joinSecondaryHex), ("coral", MuesliPalette.coralHex),
         ("amber", MuesliPalette.amberHex), ("successGreen", MuesliPalette.successGreenHex),
         ("infoBlue", MuesliPalette.infoBlueHex), ("progressBlue", MuesliPalette.progressBlueHex),
+        ("claudeBrand", MuesliPalette.claudeBrandHex), ("feedbackBackdrop", MuesliPalette.feedbackBackdropHex),
+        ("feedbackClickBlue", MuesliPalette.feedbackClickBlueHex), ("feedbackInkRed", MuesliPalette.feedbackInkRedHex),
         ("voidBlack", MuesliPalette.voidBlackHex),
     ]
 
@@ -102,6 +104,7 @@ struct DesignTokenExportTests {
             ("accentSubtle", MuesliTheme.accentSubtle), ("searchMatch", MuesliTheme.searchMatch),
             ("recording", MuesliTheme.recording), ("transcribing", MuesliTheme.transcribing),
             ("success", MuesliTheme.success), ("info", MuesliTheme.info),
+            ("claudeBrand", MuesliTheme.claudeBrand),
             ("storageDatabase", MuesliTheme.storageDatabase), ("storageWaveformCache", MuesliTheme.storageWaveformCache),
             ("storageOther", MuesliTheme.storageOther), ("suggestionProgress", MuesliTheme.suggestionProgress),
             ("recordingFill", MuesliTheme.recordingFill), ("onRecordingFill", MuesliTheme.onRecordingFill),
