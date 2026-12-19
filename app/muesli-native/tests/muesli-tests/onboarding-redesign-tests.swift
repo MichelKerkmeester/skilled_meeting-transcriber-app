@@ -3,6 +3,7 @@
 // ───────────────────────────────────────────────────────────────
 // SPDX-License-Identifier: Apache-2.0
 import AIElementsSwift
+import AppKit
 import Foundation
 import MuesliCore
 import Testing
@@ -185,6 +186,31 @@ struct OnboardingRedesignTests {
     }
 
     // MARK: Shortcut
+
+    @Test("Shortcut capture leaves footer keys and Command-Q to AppKit")
+    func shortcutEventConsumption() {
+        var capture = HotkeyShortcutCaptureState(target: .dictation)
+        for key: UInt16 in [49, 36, 48] {
+            let down = capture.keyDown(keyCode: key, flags: [], isRepeat: false)
+            let up = capture.keyUp(keyCode: key, flags: [])
+            #expect(!down && !up)
+        }
+        capture.flagsChanged(keyCode: 55, flags: .command)
+        let quitDown = capture.keyDown(keyCode: 12, flags: .command, isRepeat: false)
+        let quitUp = capture.keyUp(keyCode: 12, flags: .command)
+        capture.flagsChanged(keyCode: 55, flags: [])
+        #expect(!quitDown && !quitUp)
+        #expect(capture.completed == nil)
+
+        let down = capture.keyDown(keyCode: 2, flags: .option, isRepeat: false)
+        let repeated = capture.keyDown(keyCode: 2, flags: .option, isRepeat: true)
+        let otherDown = capture.keyDown(keyCode: 3, flags: .option, isRepeat: false)
+        let otherUp = capture.keyUp(keyCode: 3, flags: .option)
+        let up = capture.keyUp(keyCode: 2, flags: [])
+        #expect(down && repeated && up)
+        #expect(!otherDown && !otherUp)
+        #expect(capture.completed == .combination(modifiers: .option, keyCode: 2))
+    }
 
     @Test("Shortcut preview caps match the board widths and content")
     func shortcutPreviewCaps() {

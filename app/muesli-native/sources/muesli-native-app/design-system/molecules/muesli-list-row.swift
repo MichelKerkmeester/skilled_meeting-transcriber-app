@@ -279,14 +279,14 @@ struct MuesliListRow: View {
         case .symbol(let name):
             MuesliStoredIcon(symbol: name, size: MuesliTheme.glyphLarge)
                 .foregroundStyle(MuesliTheme.textSecondary)
-                .frame(width: rem(MuesliTheme.glyphLarge), height: rem(MuesliTheme.glyphLarge))
+                .frame(width: MuesliTheme.glyphLarge, height: MuesliTheme.glyphLarge)
                 .accessibilityHidden(true)
         case .avatar(let name):
             MuesliAvatar(name: name)
         case .swatch:
             RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall)
                 .fill(MuesliTheme.listIron)
-                .frame(width: rem(MuesliTheme.glyphLarge), height: rem(MuesliTheme.glyphLarge))
+                .frame(width: MuesliTheme.glyphLarge, height: MuesliTheme.glyphLarge)
                 .accessibilityHidden(true)
         }
     }

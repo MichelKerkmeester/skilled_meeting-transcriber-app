@@ -1297,6 +1297,7 @@ struct OnboardingView: View {
     }
 
     private func handleShortcutEvent(_ event: NSEvent) -> NSEvent? {
+        guard event.window?.delegate is OnboardingWindowController else { return event }
         switch event.type {
         case .keyDown:
             if event.keyCode == 53 {
@@ -1305,18 +1306,19 @@ struct OnboardingView: View {
                 hotkeyCaptureState = HotkeyShortcutCaptureState(target: .dictation)
                 return nil
             }
-            hotkeyCaptureState.keyDown(keyCode: event.keyCode, flags: event.modifierFlags, isRepeat: event.isARepeat)
+            let captured = hotkeyCaptureState.keyDown(keyCode: event.keyCode, flags: event.modifierFlags, isRepeat: event.isARepeat)
             updateShortcutCombinationPreview(flags: event.modifierFlags)
-            return nil
+            return captured ? nil : event
         case .keyUp:
-            hotkeyCaptureState.keyUp(keyCode: event.keyCode, flags: event.modifierFlags)
+            if event.keyCode == 53 { return nil }
+            let captured = hotkeyCaptureState.keyUp(keyCode: event.keyCode, flags: event.modifierFlags)
             if let completed = hotkeyCaptureState.completed {
                 selectedHotkey = completed
                 hotkeyCaptureState = HotkeyShortcutCaptureState(target: .dictation)
                 shortcutPressedKeyCodes = []
                 shortcutPreviewKeyCode = nil
             }
-            return nil
+            return captured ? nil : event
         case .flagsChanged:
             let isDown = HotkeyConfig.isModifierKeyDown(keyCode: event.keyCode, flags: event.modifierFlags)
             if isDown {

@@ -25,26 +25,32 @@ struct HotkeyShortcutCaptureState {
 
     private static let heldModifierFlags: NSEvent.ModifierFlags = [.command, .control, .option, .shift, .function]
 
-    mutating func keyDown(keyCode: UInt16, flags: NSEvent.ModifierFlags, isRepeat: Bool) {
+    @discardableResult
+    mutating func keyDown(keyCode: UInt16, flags: NSEvent.ModifierFlags, isRepeat: Bool) -> Bool {
         bareModifierKeyCode = nil
-        guard pendingCombination == nil, !isRepeat else { return }
+        if pendingCombination != nil {
+            return combinationKeyIsDown && pendingCombination?.combinationKeyCode == keyCode
+        }
+        guard !isRepeat else { return false }
         let modifiers = HotkeyConfig.supportedCombinationModifiers(from: flags)
-        guard !modifiers.isEmpty else { return }
+        guard !modifiers.isEmpty else { return false }
         let candidate = HotkeyConfig.combination(modifiers: modifiers, keyCode: keyCode)
         guard ShortcutHotkeyPolicy.allowsCombination(candidate, action: target) else {
             rejectedChord = true
-            return
+            return false
         }
         rejectedChord = false
         pendingCombination = candidate
         combinationKeyIsDown = true
+        return true
     }
 
-    mutating func keyUp(keyCode: UInt16, flags: NSEvent.ModifierFlags) {
-        if pendingCombination?.combinationKeyCode == keyCode {
-            combinationKeyIsDown = false
-        }
+    @discardableResult
+    mutating func keyUp(keyCode: UInt16, flags: NSEvent.ModifierFlags) -> Bool {
+        let captured = combinationKeyIsDown && pendingCombination?.combinationKeyCode == keyCode
+        if captured { combinationKeyIsDown = false }
         completeCombinationIfReleased(flags: flags)
+        return captured
     }
 
     mutating func flagsChanged(keyCode: UInt16, flags: NSEvent.ModifierFlags) {
