@@ -15,7 +15,7 @@ One line per thing that has to be true before this child is called done. Plannin
 ## Planning
 
 - [x] CHK-001 Packet docs authored: `spec.md`, `plan.md`, `tasks.md`, `acceptance-criteria.md`, `checklist.md`, `description.json`, `graph-metadata.json` and `scripts/done-check.sh`.
-- [x] CHK-002 All 6 approved boards and all 36 findings are covered by requirement rows R1 to R42, with 6 mockup, 6 High, 23 Medium and 7 Low.
+- [x] CHK-002 All 6 approved boards and all 36 findings are covered by requirement rows R1 to R42, with 6 mockup, 6 High, 23 Medium and 7 Low, and R43 covers the six board ledger rows.
 - [x] CHK-003 All three settings and Shortcuts search highlight call sites from the parent ledger are listed with their required change.
 - [x] CHK-004 `validate.sh <folder> --strict --no-recursive` prints `RESULT: PASSED` on the planning packet.
 
@@ -55,18 +55,20 @@ One line per thing that has to be true before this child is called done. Plannin
 
 ## Design system and docs
 
-- [ ] CHK-040 `Model uses` and `Update badge` are registered tier 1 components with manifest entries, component pages, README entries and HTML specimens, and Notice, Setting control and Sidebar entries reflect their changes. Verify: done-check leg 6, `DesignSystemManifestTests`.
+- [ ] CHK-040 `Model uses` and `Update badge` are registered tier 1 components with manifest entries whose `page` is `components/<name>/README.md`, A1 component folders with five-heading README pages, relative Swift and gallery symlinks and dedicated gallery renders, README entries and HTML specimens, and Notice, Setting control and Sidebar entries reflect their changes in their component folders. Verify: done-check leg 6, `DesignSystemManifestTests`, `DesignSystemCatalogTests`.
 - [ ] CHK-041 Theme roles and `tokens.json` export are updated with no raw values and the convention ratchet does not rise. Verify: `DesignTokenExportTests`, `DesignSystemConventionTests`.
 - [ ] CHK-042 The touched `DESIGN.md` sections, feature catalog, playbook, changelog, READMEs and ARCHITECTURE are updated and the checkers stay at baseline. Verify: done-check leg 7 and the four checker commands.
 - [ ] CHK-043 No real name, email address, private meeting content or third-party reference image is tracked in the packet. Verify: done-check leg 7.
 
 ## Verification
 
+- [ ] CHK-044 Common actions stay always visible and clickable on the six boards and every changed surface, Command-K stays the power path, no common action is reachable only through a shortcut menu and Return stays reserved for typing. Verify: done-check leg 10, `SettingsReviewTests.commonActionsStayVisibleAndClickable` and the six board renders.
+- [ ] CHK-045 The six board ledger rows for Search, Meetings, Shortcuts, Models, Badge and About are written into `../board-ledger.json`, set equal to the six approved boards in `builds/audit-settings`, with source id and source hash, viewport, render path and render hash, code SHA and side-by-side decision. Verify: done-check leg 9.
 - [ ] CHK-050 `SettingsReviewTests` is registered in `scripts/fork.sh` `TEST_FILTERS` and passes with the updated existing suites. Verify: focused run passes.
 - [ ] CHK-051 The fork build prints its `ok` line. Verify: `scratch/build.log` has `build exit=0`.
 - [ ] CHK-052 Two gate runs pass with zero failures, equal counts and at least 3179 tests. Verify: `scratch/gate1.log` and `scratch/gate2.log` both end `gate exit=0`.
 - [ ] CHK-053 Every changed screen is re-rendered, `check_set.py` passes with plain `python3` and each of the six boards has a recorded side-by-side check. Verify: `scratch/render.log`, `scratch/board-check.md`.
-- [ ] CHK-054 `scripts/done-check.sh` passes every automated leg with only operator Manual and VoiceOver rows open. Verify: `scratch/done-check.log`.
+- [ ] CHK-054 `scripts/done-check.sh` passes legs 1 to 10 with only operator Manual and VoiceOver rows open. Verify: `scratch/done-check.log`.
 - [ ] CHK-055 `validate.sh <folder> --strict --no-recursive` prints `RESULT: PASSED`. Verify: validator output.
 
 ## Mistral review

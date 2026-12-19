@@ -108,7 +108,7 @@ for suite in SettingsReviewTests SettingsSectionListTests SettingsWindowSearchTe
 done
 T="$TESTS/settings-review-tests.swift"
 [ -s "$T" ] || leg_tests=0
-for term in '@Suite("Settings review")' 'struct SettingsReviewTests' 'settingsSearchGroupsBySourceWithCounts' 'settingsSearchTopHitRestoresAccessAndModelDestination' 'shortcutSearchCarriesStateAndParentGroup' 'noResultsOffersClear' 'generalPermissionActionsAndHistoryCopy' 'settingsViewReachesRestartAtZoomCap' 'dictationLockedValueShowsReason' 'providerPanelRestoresFocusAndAnnouncesChange' 'summaryProviderDisclosurePrecedesCredentials' 'meetingsJumpMenuFocusesSections' 'bleedThresholdReadsAsPercent' 'mutedAppsDisclosureUsesPositiveWording' 'appearanceIconGridWrapsAndNamesIcons' 'appearanceAvailabilityRuleSharedByFormAndSearch' 'experimentalStartGroupsEnablement' 'experimentalBackendReadinessSeparatedFromSetup' 'quillPrerequisiteInLabelColumn' 'shortcutRowsCarryEnablementAndAccessRecovery' 'shortcutConflictJumpsAndOffersReplacement' 'shortcutSearchHighlightUsesSharedComponent' 'escapeCancelsCaptureBeforeClearingSearch' 'modelSharedUsesListAllTasks' 'modelRemovalRequiresSwitchAndConfirmsEffects' 'modelDownloadProgressShownOnceWithTransferredSize' 'precisionLockReason' 'modelUpdateNoticeNamesLegacyAlternative' 'modelsFieldColumnAndDestructiveGroup' 'actionPanelEscapeReturnsToWhisper' 'modelChipTargetsAreDistinct' 'languageMenuFocusAndScrollAtBothLimits' 'systemLanguageRowAndResolvedPaneLine' 'recommendedRepeatsInRowWhenWidthAllows' 'modelCountFollowsAvailability' 'sidebarSettingsFitsOneLineAndBadgeOpensAbout' 'aboutVersionBlockOpensUpdater' 'aboutNoticesPinnedDoneHeaderAndJumpMenu'; do
+for term in '@Suite("Settings review")' 'struct SettingsReviewTests' 'settingsSearchGroupsBySourceWithCounts' 'settingsSearchTopHitRestoresAccessAndModelDestination' 'shortcutSearchCarriesStateAndParentGroup' 'noResultsOffersClear' 'generalPermissionActionsAndHistoryCopy' 'settingsViewReachesRestartAtZoomCap' 'dictationLockedValueShowsReason' 'providerPanelRestoresFocusAndAnnouncesChange' 'summaryProviderDisclosurePrecedesCredentials' 'meetingsJumpMenuFocusesSections' 'bleedThresholdReadsAsPercent' 'mutedAppsDisclosureUsesPositiveWording' 'appearanceIconGridWrapsAndNamesIcons' 'appearanceAvailabilityRuleSharedByFormAndSearch' 'experimentalStartGroupsEnablement' 'experimentalBackendReadinessSeparatedFromSetup' 'quillPrerequisiteInLabelColumn' 'shortcutRowsCarryEnablementAndAccessRecovery' 'shortcutConflictJumpsAndOffersReplacement' 'shortcutSearchHighlightUsesSharedComponent' 'escapeCancelsCaptureBeforeClearingSearch' 'modelSharedUsesListAllTasks' 'modelRemovalRequiresSwitchAndConfirmsEffects' 'modelDownloadProgressShownOnceWithTransferredSize' 'precisionLockReason' 'modelUpdateNoticeNamesLegacyAlternative' 'modelsFieldColumnAndDestructiveGroup' 'actionPanelEscapeReturnsToWhisper' 'modelChipTargetsAreDistinct' 'languageMenuFocusAndScrollAtBothLimits' 'systemLanguageRowAndResolvedPaneLine' 'recommendedRepeatsInRowWhenWidthAllows' 'modelCountFollowsAvailability' 'sidebarSettingsFitsOneLineAndBadgeOpensAbout' 'aboutVersionBlockOpensUpdater' 'aboutNoticesPinnedDoneHeaderAndJumpMenu' 'commonActionsStayVisibleAndClickable'; do
   grep -Fq "$term" "$T" || leg_tests=0
 done
 if grep -Eq 'SearchExcerptHighlight|private func highlighted|private var terms' "$SRC/settings-section-list.swift" "$SRC/settings-window.swift" 2>/dev/null; then leg_tests=0; fi
@@ -161,30 +161,85 @@ added_comments="$(git diff "$BASE_SHA" HEAD -- "$SRC" "$TESTS" 2>/dev/null | gre
 [ -z "$added_comments" ] || leg_wiring=0
 report "$leg_wiring" "model uses, update badge, View available update, Open updater, Jump to section, Muted apps and View local models are wired, no native dropdown is added and new comments name no packet or task id"
 
-# 6. Design system entries, component pages, README headings, HTML specimens and DESIGN.md.
+# 6. Design system A1 component folders, manifest page values, relative symlinks, dedicated galleries, README entries, HTML anchors and DESIGN.md.
 leg_ds=1
-python3 - "$APP/design-system" <<'PY' || leg_ds=0
-import json, os, sys
-ds = sys.argv[1]
+python3 - "$APP/design-system" "$APP/assets/screenshots/components" "$APP" <<'PY' || leg_ds=0
+import json, os, subprocess, sys
+ds, compshots, app_dir = sys.argv[1], sys.argv[2], sys.argv[3]
+repo = os.getcwd()
 m = json.load(open(os.path.join(ds, 'components.json')))
 by_name = {c['name']: c for c in m['components']}
-want = {'Model uses': 1, 'Update badge': 1, 'Notice': 1, 'Setting control': 1, 'Sidebar': 2}
-for name, tier in want.items():
+want = {
+    'Model uses': (1, 'model-uses'),
+    'Update badge': (1, 'update-badge'),
+    'Notice': (1, 'notice'),
+    'Setting control': (1, 'setting-control'),
+    'Sidebar': (2, 'sidebar'),
+}
+headings = ('**Anatomy.**', '**Variants and sizes.**', '**States.**', '**Keyboard and accessibility.**', '**Usage.**')
+galleries = {}
+for c in m['components']:
+    key = c.get('gallery')
+    galleries[key] = galleries.get(key, 0) + 1
+def mode_of(path):
+    out = subprocess.run(['git', 'ls-files', '-s', '--', os.path.relpath(path, repo)], capture_output=True, text=True).stdout
+    return out.split(' ', 1)[0] if out else ''
+def check_link(folder, name, target_file, allowed_root, readme):
+    link = os.path.join(folder, name)
+    if not os.path.islink(link):
+        return False
+    expected = os.path.relpath(target_file, folder)
+    if os.readlink(link) != expected or mode_of(link) != '120000':
+        return False
+    resolved = os.path.normpath(os.path.join(folder, expected))
+    if not resolved.startswith(allowed_root + os.sep) or not os.path.isfile(resolved):
+        return False
+    return expected in readme
+compshots_dark = os.path.join(compshots, 'dark')
+index_text = open(os.path.join(compshots, 'index.md')).read()
+sheet_text = open(os.path.join(compshots, 'contact-sheet.html')).read()
+source_root = os.path.join(app_dir, 'muesli-native', 'sources', 'muesli-native-app')
+for name, (tier, slug) in want.items():
     c = by_name.get(name)
-    if not c or c['tier'] != tier:
+    if not c or c.get('tier') != tier:
+        sys.exit(1)
+    if c.get('page') != 'components/' + slug + '/README.md':
+        sys.exit(1)
+    folder = os.path.join(ds, 'components', slug)
+    readme_path = os.path.join(folder, 'README.md')
+    if not os.path.isfile(readme_path) or os.path.exists(os.path.join(ds, 'components', slug + '.md')):
+        sys.exit(1)
+    readme = open(readme_path).read()
+    if not all(label in readme for label in headings):
+        sys.exit(1)
+    gallery = c.get('gallery') or ''
+    if gallery != slug or galleries.get(gallery) != 1:
+        sys.exit(1)
+    rel_file = c.get('file') or ''
+    real_source = os.path.join(source_root, rel_file)
+    if not rel_file or not os.path.isfile(real_source) or os.path.islink(real_source):
+        sys.exit(1)
+    if not check_link(folder, os.path.basename(rel_file), real_source, source_root, readme):
+        sys.exit(1)
+    real_png = os.path.join(compshots_dark, gallery + '.png')
+    if not os.path.isfile(real_png):
+        sys.exit(1)
+    with open(real_png, 'rb') as handle:
+        if handle.read(8) != b'\x89PNG\r\n\x1a\n':
+            sys.exit(1)
+    if not check_link(folder, gallery + '.png', real_png, compshots_dark, readme):
+        sys.exit(1)
+    if ('./dark/' + gallery + '.png') not in index_text or ('src="dark/' + gallery + '.png"') not in sheet_text:
         sys.exit(1)
 styles = [a for a in by_name['Notice']['axes'] if a['property'] == 'style']
 if not styles or 'warning' not in styles[0]['values']:
     sys.exit(1)
-for page in ['model-uses.md', 'update-badge.md', 'notice.md', 'setting-control.md', 'sidebar.md']:
-    if not os.path.isfile(os.path.join(ds, 'components', page)):
-        sys.exit(1)
 readme = open(os.path.join(ds, 'README.md')).read()
 for anchor in ['#### Model uses\n', '#### Update badge\n', '#### Notice\n', '#### Setting control\n', '#### Sidebar\n']:
     if anchor not in readme:
         sys.exit(1)
 html = open(os.path.join(ds, 'muesli-design-system.html')).read()
-for anchor in ['id="model-uses"', 'id="update-badge"']:
+for anchor in ['id="model-uses"', 'id="update-badge"', 'id="notice"', 'id="setting-control"', 'id="sidebar"']:
     if anchor not in html:
         sys.exit(1)
 design_path = os.path.join(ds, 'DESIGN.md')
@@ -195,7 +250,7 @@ for term in ['Model uses', 'Update badge', 'Settings', 'Shortcuts', 'Models', 'A
     if term not in design:
         sys.exit(1)
 PY
-report "$leg_ds" "design system registers Model uses and Update badge, logs the Notice warning style and changed Setting control and Sidebar entries, keeps the component pages, README headings, HTML specimens and DESIGN.md sections"
+report "$leg_ds" "design system registers Model uses and Update badge and the changed Notice, Setting control and Sidebar in A1 component folders with README pages, relative Swift and gallery symlinks, dedicated gallery renders, manifest page values, README headings, HTML specimens and DESIGN.md sections"
 
 # 7. Docs, privacy and checkers at or better than the build baseline.
 leg_docs=1
@@ -239,7 +294,7 @@ grep -Eq 'SCREENSHOT-RENDER wrote [0-9]+ pictures' "$RENDER_LOG" 2>/dev/null || 
 grep -q '^render exit=0$' "$RENDER_LOG" 2>/dev/null || leg_render=0
 grep -q 'recorded an issue' "$RENDER_LOG" 2>/dev/null && leg_render=0
 SHOTS="$APP/assets/screenshots/screens"
-for shot in 26d-settings-search-floating 26f-settings-search-shortcuts 28-settings-meetings 28-settings-meetings-full 29-settings-appearance 30-settings-experimental 22-shortcuts-conflict 22b-shortcuts-recording 22d-shortcuts-search 31-models-dictation 31b-models-downloading 31e-models-action-panel 31h-models-language-chip-menu 34-models-quill 23e-sidebar-settings-update 23f-settings-window-about-update 23-about 23b-about-notices 23c-about-notices-license-open 23d-about-notices-model-terms; do
+for shot in 26d-settings-search-floating 26f-settings-search-shortcuts 28-settings-meetings 28-settings-meetings-full 29-settings-appearance 30-settings-experimental 22c-shortcuts-conflict 22b-shortcuts-recording 22d-shortcuts-search 31-models-dictation 31b-models-downloading 31e-models-action-panel 31h-models-language-chip-menu 34-models-quill 23e-sidebar-settings-update 23f-settings-window-about-update 23-about 23b-about-notices 23c-about-notices-license-open 23d-about-notices-model-terms; do
   [ -s "$SHOTS/dark/$shot.png" ] || leg_render=0
   grep -q "$shot" "$SHOTS/index.md" || leg_render=0
   grep -q "$shot" "$SHOTS/contact-sheet.html" || leg_render=0
@@ -257,8 +312,268 @@ check_out="$(python3 "$CHECK_SET" "$APP/assets/screenshots" 2>&1 || true)"
 echo "$check_out" | tee "$SCRATCH/check-set.log" | grep -q '^RESULT: PASS$' || leg_render=0
 report "$leg_render" "render log is bound with no issues, the changed renders are indexed, the three gap states are recaptured, all six boards have a side-by-side record and the set passes check_set.py with plain python3"
 
-# 9. Manual and VoiceOver rows: the only allowed FAILs.
+# 9. Board ledger rows: 010's six approved board rows are complete, set equal to the
+# six approved audit-settings boards, and bind source and render hashes, viewports and the code SHA.
+leg_ledger=1
+LEDGER="$(dirname "$PKT")/board-ledger.json"
+[ -s "$LEDGER" ] || leg_ledger=0
+if [ -s "$LEDGER" ]; then
+  python3 - "$LEDGER" "$HEAD_SHA" "${CODE_PATHS[@]}" <<'PY' || leg_ledger=0
+import hashlib, json, os, re, subprocess, sys
+
+ledger_path = sys.argv[1]
+head = sys.argv[2]
+code_paths = sys.argv[3:]
+child = "010-settings-shortcuts-models"
+expected_boards = {
+    "Search": {
+        "source_id": "builds/audit-settings/project/Search.dc.html",
+        "viewport": (940, 640),
+        "render": "app/assets/screenshots/screens/dark/26f-settings-search-shortcuts.png",
+    },
+    "Meetings": {
+        "source_id": "builds/audit-settings/project/Meetings.dc.html",
+        "viewport": (940, 640),
+        "render": "app/assets/screenshots/screens/dark/28-settings-meetings.png",
+    },
+    "Shortcuts": {
+        "source_id": "builds/audit-settings/project/Shortcuts.dc.html",
+        "viewport": (940, 640),
+        "render": "app/assets/screenshots/screens/dark/22c-shortcuts-conflict.png",
+    },
+    "Models": {
+        "source_id": "builds/audit-settings/project/Models.dc.html",
+        "viewport": (940, 640),
+        "render": "app/assets/screenshots/screens/dark/34-models-quill.png",
+    },
+    "Badge": {
+        "source_id": "builds/audit-settings/project/Badge.dc.html",
+        "viewport": (456, 126),
+        "render": "app/assets/screenshots/screens/dark/23e-sidebar-settings-update.png",
+    },
+    "About": {
+        "source_id": "builds/audit-settings/project/About.dc.html",
+        "viewport": (940, 640),
+        "render": "app/assets/screenshots/screens/dark/23f-settings-window-about-update.png",
+    },
+}
+
+def fail():
+    sys.exit(1)
+
+try:
+    with open(ledger_path, encoding="utf-8") as handle:
+        data = json.load(handle)
+except Exception:
+    fail()
+if isinstance(data, list):
+    entries = data
+elif isinstance(data, dict):
+    entries = None
+    for key in ("boards", "rows", "entries"):
+        if isinstance(data.get(key), list):
+            entries = data[key]
+            break
+    if entries is None:
+        fail()
+else:
+    fail()
+
+def pick(row, names):
+    for name in names:
+        if name in row and row[name] not in (None, ""):
+            return row[name]
+    return None
+
+def kind_of(row):
+    kind = pick(row, ("kind", "type", "rowType", "row_type"))
+    if isinstance(kind, str):
+        value = kind.strip().lower()
+        if value in ("board", "boards"):
+            return "board"
+        if value in ("finding", "findings"):
+            return "finding"
+    if pick(row, ("findingId", "finding_id", "finding")):
+        return "finding"
+    if pick(row, ("severity", "level")) and not pick(row, ("render", "renderPath", "render_path")):
+        return "finding"
+    if pick(row, ("board", "boardName", "board_name")) or (pick(row, ("sourceId", "source_id")) and pick(row, ("render", "renderPath", "render_path"))):
+        return "board"
+    return None
+
+rows = []
+for row in entries:
+    if not isinstance(row, dict):
+        continue
+    row_child = str(pick(row, ("child", "childId", "child_id", "packet", "childFolder")) or "")
+    if row_child.startswith("010") and kind_of(row) == "board":
+        rows.append(row)
+if len(rows) != len(expected_boards):
+    fail()
+by_board = {}
+for row in rows:
+    name = pick(row, ("board", "boardName", "board_name", "name"))
+    if not isinstance(name, str) or not name.strip():
+        source_id = pick(row, ("sourceId", "source_id", "source"))
+        name = os.path.basename(source_id).replace(".dc.html", "") if isinstance(source_id, str) else ""
+    name = name.strip()
+    if name not in expected_boards or name in by_board:
+        fail()
+    by_board[name] = row
+if set(by_board) != set(expected_boards):
+    fail()
+
+def sha256(path):
+    digest = hashlib.sha256()
+    with open(path, "rb") as handle:
+        for chunk in iter(lambda: handle.read(1 << 16), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+def norm_hash(value):
+    if not isinstance(value, str):
+        return ""
+    value = value.strip().lower()
+    if value.startswith("sha256:"):
+        value = value.split("sha256:", 1)[1]
+    return value
+
+def viewport_ok(value, width, height):
+    if isinstance(value, dict):
+        return value.get("width") == width and value.get("height") == height
+    if isinstance(value, str):
+        numbers = re.findall(r"\d+", value)
+        return len(numbers) >= 2 and int(numbers[0]) == width and int(numbers[1]) == height
+    return False
+
+def find_source(rel):
+    current = os.getcwd()
+    for _ in range(10):
+        candidate = os.path.join(current, rel)
+        if os.path.isfile(candidate):
+            return candidate
+        parent = os.path.dirname(current)
+        if parent == current:
+            break
+        current = parent
+    candidate = os.path.join(os.path.expanduser("~"), "muesli-recovery", rel)
+    return candidate if os.path.isfile(candidate) else None
+
+def commit_bound(sha):
+    if not isinstance(sha, str) or not re.fullmatch(r"[0-9a-f]{40}", sha):
+        return False
+    if subprocess.run(["git", "cat-file", "-e", sha + "^{commit}"], capture_output=True).returncode != 0:
+        return False
+    if sha == head:
+        return True
+    if subprocess.run(["git", "merge-base", "--is-ancestor", sha, head], capture_output=True).returncode != 0:
+        return False
+    return subprocess.run(["git", "diff", "--quiet", sha, head, "--"] + code_paths, capture_output=True).returncode == 0
+
+shots = "app/assets/screenshots/screens"
+for name, spec in expected_boards.items():
+    row = by_board[name]
+    fields = {
+        "region": ("region", "proposedRegion", "proposed_region"),
+        "fixture": ("fixture",),
+        "state": ("state",),
+        "route": ("route", "productionRoute", "production_route"),
+        "owner": ("owner",),
+        "test": ("test",),
+    }
+    for names in fields.values():
+        value = pick(row, names)
+        if not isinstance(value, str) or not value.strip():
+            fail()
+    source_id = pick(row, ("sourceId", "source_id", "source"))
+    if source_id != spec["source_id"]:
+        fail()
+    source_path = find_source(spec["source_id"])
+    if source_path is None or norm_hash(pick(row, ("sourceHash", "source_hash"))) != sha256(source_path):
+        fail()
+    width, height = spec["viewport"]
+    if not viewport_ok(pick(row, ("viewport",)), width, height):
+        fail()
+    render = pick(row, ("render", "renderPath", "render_path", "actualRender", "actual_render"))
+    shot_file = os.path.join(shots, "dark", os.path.basename(spec["render"]))
+    if not isinstance(render, str) or not render.strip() or os.path.basename(render) != os.path.basename(shot_file) or not os.path.isfile(shot_file):
+        fail()
+    candidate = render if os.path.isabs(render) else os.path.join(os.getcwd(), render)
+    if os.path.realpath(candidate) != os.path.realpath(shot_file):
+        fail()
+    if norm_hash(pick(row, ("renderHash", "render_hash"))) != sha256(shot_file):
+        fail()
+    code_sha = pick(row, ("codeSha", "code_sha", "sha"))
+    if not commit_bound(code_sha):
+        fail()
+    decision = pick(row, ("sideBySideDecision", "side_by_side_decision", "side_by_side", "decision"))
+    if not isinstance(decision, str) or not decision.strip().lower().startswith("pass"):
+        fail()
+    fixes = pick(row, ("fixes", "fixesApplied", "fixes_applied"))
+    if not isinstance(fixes, list) or not all(isinstance(item, str) for item in fixes):
+        fail()
+sys.exit(0)
+PY
+fi
+report "$leg_ledger" "board ledger holds 010's six complete rows for Search, Meetings, Shortcuts, Models, Badge and About, set equal to the six approved boards, with source and render hashes, exact viewports, render paths, bound code SHAs and Pass side-by-side decisions"
+
+# 10. Common actions stay visible and clickable on the six boards and changed surfaces,
+# Command-K stays the power path, no common action is reachable only through a shortcut menu and Return stays reserved for typing.
+leg_visible=1
+python3 - "$SRC" <<'PY' || leg_visible=0
+import os, re, sys
+src = sys.argv[1]
+def read(name):
+    with open(os.path.join(src, name), encoding='utf-8', errors='replace') as handle:
+        return handle.read()
+def any_text(names, term):
+    return any(term in read(name) for name in names)
+bar = read('design-system/organisms/muesli-action-bar.swift')
+for term in ('barButton("Actions"', 'MuesliShortcut("k", .command)', 'onActions'):
+    if term not in bar:
+        sys.exit(1)
+if 'MeetingsBottomEdge.actionsShortcut' not in read('models-list-layout.swift'):
+    sys.exit(1)
+if 'MeetingsBottomEdge.actionsShortcut' not in read('shortcuts-table-layout.swift'):
+    sys.exit(1)
+models = read('models-view.swift')
+for term in ('MuesliActionBar(', 'onActions:'):
+    if term not in models:
+        sys.exit(1)
+if not (any_text(('models-view.swift', 'models-list-layout.swift'), 'Remove from this Mac') or any_text(('models-view.swift', 'models-list-layout.swift'), 'Delete download')):
+    sys.exit(1)
+shortcuts = read('shortcuts-view.swift')
+for term in ('MuesliActionBar(', 'onActions:'):
+    if term not in shortcuts:
+        sys.exit(1)
+if not any_text(('shortcuts-view.swift', 'shortcuts-table-layout.swift', 'shortcut-feature-enablement-policy.swift'), 'Review access'):
+    sys.exit(1)
+if not any_text(('settings-window.swift', 'settings-section-list.swift'), 'Rewrite selected text'):
+    sys.exit(1)
+settings_view = read('settings-view.swift')
+for term in ('Jump to section', 'Muted apps'):
+    if term not in settings_view:
+        sys.exit(1)
+if not any_text(('about-view.swift', 'about-acknowledgements.swift'), 'Open updater'):
+    sys.exit(1)
+if not any_text(('sidebar-view.swift', 'design-system/atoms/muesli-update-badge.swift'), 'View available update'):
+    sys.exit(1)
+for name in ('settings-window.swift', 'settings-section-list.swift', 'settings-view.swift', 'shortcuts-view.swift', 'shortcuts-table-layout.swift', 'models-view.swift', 'models-list-layout.swift', 'sidebar-view.swift', 'about-view.swift', 'about-acknowledgements.swift'):
+    text = read(name)
+    if re.search(r'\.contextMenu\s*[\{\(]', text) or re.search(r'\bNSMenu\s*\(', text):
+        sys.exit(1)
+    if re.search(r'\.keyboardShortcut\(\s*\.return', text):
+        sys.exit(1)
+sys.exit(0)
+PY
+report "$leg_visible" "common actions stay visible and clickable on the six boards and changed surfaces, Command-K remains the power path, no common action is reachable only through a shortcut menu and Return stays reserved for typing"
+
+# 11. Manual and VoiceOver rows: the only allowed FAILs.
 manual_file="$SCRATCH/manual.md"
+if [ ! -s "$manual_file" ]; then
+  say FAIL "Manual and VoiceOver rows file is missing or empty"
+  exit 1
+fi
 while IFS= read -r line; do
   case "$line" in
     "- [x] "*) say OK "${line#- \[x\] }" ;;
