@@ -3215,7 +3215,7 @@ enum ComponentCatalog {
                 return AnyView(VStack(alignment: .leading, spacing: 10) {
                     row("three") { MuesliAvatarStack(links: Array(links.prefix(3)), meetingID: 1) }
                     row("overflow") { MuesliAvatarStack(links: Array(links), meetingID: 1) }
-                    row("reading") { MuesliAvatarStack(decorativeNames: Array(SampleLibrary.people.prefix(4))) }
+                    row("reading") { MuesliDecorativeAvatarStack(names: Array(SampleLibrary.people.prefix(4))) }
                 })
             },
             gallery("icon", "Phosphor icons at the four glyph sizes and the three weights") { _ in

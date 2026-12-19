@@ -63,7 +63,7 @@ struct MuesliSampleNotesPreview: View {
                                 .monospacedDigit()
                         }
                     }
-                    MuesliAvatarStack(decorativeNames: content.attendees)
+                    MuesliDecorativeAvatarStack(names: content.attendees)
                     Text(content.attendeeLine)
                         .font(MuesliTheme.metadata())
                         .foregroundStyle(MuesliTheme.textSecondary)
