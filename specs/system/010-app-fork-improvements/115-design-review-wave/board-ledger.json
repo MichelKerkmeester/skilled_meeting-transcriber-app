@@ -147,6 +147,109 @@
         "REQ-L30",
         "REQ-L31"
       ]
+    },
+    {
+      "child": "001-meeting-page",
+      "board": "Notes",
+      "sourceId": "Notes",
+      "sourceHash": "e70d841b40e2c88f44ff8ec281f4367d49d90a79a1bd7de43fa3b40aef12f708",
+      "viewport": "1440x900",
+      "proposedRegion": "Meeting page Notes board 1440x900: 196 point sidebar, path bar, 104 point header with avatar stack and open person card, inset 58 point player card, Notes and Transcript tabs, 720 point notes reading surface with decisions and action items, 344 point context rail and 37 point action bar",
+      "fixture": "Fixture Quillet beta review in Product launch with invented notes, transcript, speakers, folder siblings and saved recording",
+      "state": "Dark, Notes tab active with four reading sections and the Jordan Vale person card open over the rail",
+      "productionRoute": "MeetingDetailView, MeetingNotesView, MuesliPathBar, HeaderPeopleControl, MuesliPlayerControls, MuesliUnderlineTabs, MuesliDecisionRow, MuesliActionItemRow, MuesliContextRail, MuesliActionBar",
+      "owner": "001-meeting-page",
+      "test": "MeetingPageTests, ScreenshotReferenceRenderTests",
+      "render": "app/assets/screenshots/screens/dark/04m-meeting-notes-1440.png",
+      "renderHash": "6a982328216fb41c2c42434f67039a91975457e6f085c93fee59821b69e8c322",
+      "codeSha": "ce7a84bb7e3970dfdfd31e110f87d7952834af52",
+      "sideBySideDecision": "Pass: re-rendered at 1440x900 and checked against the approved Notes board; layout, copy, navigation, person card, player card, reading rows, rail and action bar match",
+      "fixes": [
+        "Aligned the reading surface row rhythm so all four action items show above the action bar",
+        "Pinned the person card shared meeting total to 28 and stopped duplicate fixture people so the header reads four people and opens Jordan Vale"
+      ]
+    },
+    {
+      "child": "001-meeting-page",
+      "board": "Transcript",
+      "sourceId": "Transcript",
+      "sourceHash": "a65d446c6206290f126189d846f7f5e9606baa40ca581d8326cfca8a39edce2e",
+      "viewport": "1440x900",
+      "proposedRegion": "Meeting page Transcript board 1440x900: path bar, header, player card, Transcript tab, find bar with exporter query and 2 of 4 count, All speakers chip, Following playback, speaker gutter turns with the active 08:24 row, context rail and action bar",
+      "fixture": "Fixture Quillet beta review in Product launch with invented named transcript turns and saved recording preview",
+      "state": "Dark, Transcript active with the find bar showing exporter and 2 of 4 matches, the 08:24 active playing row and shared search highlight",
+      "productionRoute": "MeetingTranscriptView, MuesliTranscriptTurn, MuesliTimeLink, MuesliSearchField, MuesliMatchCount.findPosition, MuesliMenuTrigger, MuesliContextRail, MuesliActionBar",
+      "owner": "001-meeting-page",
+      "test": "MeetingPageTests, TranscriptFindTests, MuesliSearchHighlightTests, ScreenshotReferenceRenderTests",
+      "render": "app/assets/screenshots/screens/dark/05m-meeting-transcript-1440.png",
+      "renderHash": "6b1e419627be4d3a945e04e96b5398cb44b0f972e9ae68c6edaf8f721b66be4c",
+      "codeSha": "ce7a84bb7e3970dfdfd31e110f87d7952834af52",
+      "sideBySideDecision": "Pass: re-rendered at 1440x900 and checked against the approved Transcript board; find bar, shared highlight, gutter columns, active row, rail and action bar match",
+      "fixes": [
+        "Fixed the render-only find preset so the transcript opens with exporter and 2 of 4 matches",
+        "Removed the extra tab row top padding so the find bar and turns sit at the approved height"
+      ]
+    },
+    {
+      "child": "001-meeting-page",
+      "board": "Recording",
+      "sourceId": "Recording",
+      "sourceHash": "21615dec82c9f88055526248ca8b8cac1612e59629220a678471ccabf627661b",
+      "viewport": "1440x900",
+      "proposedRegion": "Meeting page Recording board 1440x900: sidebar recording dot and 37 meetings, path bar layout chooser, 104 point header, 68 point recording bar with 21:09, two equal My notes and Live transcript panes with Live and Following live, partial turn dots and Live notes action bar",
+      "fixture": "Fixture live recording of Quillet beta review in Product launch with invented manual notes, live transcript, partial line and four people",
+      "state": "Dark, recording live on this Mac with Mic + system audio, Pause and Stop controls and side by side panes",
+      "productionRoute": "MeetingDetailView recording page, MuesliSegmentedControl, MuesliRecordingBar, MuesliPaneHeader, MarkdownRichTextEditor, LiveRecordingTranscriptPane, MuesliTranscriptTurn, MuesliActionBar",
+      "owner": "001-meeting-page",
+      "test": "MeetingPageTests, ScreenshotReferenceRenderTests",
+      "render": "app/assets/screenshots/screens/dark/07m-meeting-recording-1440.png",
+      "renderHash": "ccab1a7bf4328af973727e17c77b376111bd511f0de99ad32c9734253882722c",
+      "codeSha": "ce7a84bb7e3970dfdfd31e110f87d7952834af52",
+      "sideBySideDecision": "Pass: re-rendered at 1440x900 and checked against the approved Recording board; chooser, recording bar, equal panes, editable notes, live turns and action bar match",
+      "fixes": [
+        "Seeded the shared board library so the sidebar reads 37 meetings with the recording dot",
+        "Rendered the editable My notes headings, checklists and source-time tokens at the page type scale"
+      ]
+    },
+    {
+      "child": "001-meeting-page",
+      "board": "Processing",
+      "sourceId": "Processing",
+      "sourceHash": "a3cb770d8090e4f18a8a2e17295dbd6fdfbe78e8102bb51c65bdaac26959bf4d",
+      "viewport": "1440x900",
+      "proposedRegion": "Meeting page Processing board 1440x900: path bar, header, 960 point Processing on this Mac progress banner with Recording saved, Transcription 04:12 of 32:00 transcribed and Summary Waiting for transcript rows, 760 point editable My notes pane and My notes action bar",
+      "fixture": "Fixture processing meeting of Quillet beta review in Product launch with invented manual notes and reported 252 of 1920 processed audio seconds",
+      "state": "Dark, processing on this Mac with determinate transcription progress at 04:12 of 32:00 and summary waiting for transcript",
+      "productionRoute": "MeetingDetailView processing page, MuesliNotice progressBanner, ProgressStatusRow, MeetingProcessingBannerModel, MuesliPaneHeader, MarkdownRichTextEditor, MuesliActionBar",
+      "owner": "001-meeting-page",
+      "test": "MeetingPageTests, ScreenshotReferenceRenderTests",
+      "render": "app/assets/screenshots/screens/dark/10m-meeting-processing-1440.png",
+      "renderHash": "c0c04dd0f13842eee010eb4006a413a62aa2c469d580500712564bb2e5d389ee",
+      "codeSha": "ce7a84bb7e3970dfdfd31e110f87d7952834af52",
+      "sideBySideDecision": "Pass: re-rendered at 1440x900 and checked against the approved Processing board; honest progress banner, status rows, editable notes and action bar match",
+      "fixes": [
+        "Restored the notes top margin and compressed blank-line rhythm so every processing note line stays above the action bar"
+      ]
+    },
+    {
+      "child": "001-meeting-page",
+      "board": "Narrow",
+      "sourceId": "Narrow",
+      "sourceHash": "deae0b7fd51b874ea8c16cc8fa2845ee869570a1f7a0b1b7981e5d1f94128253",
+      "viewport": "740x900",
+      "proposedRegion": "Meeting page Narrow board 740x900: 68 point icon rail, path bar, 24 point header padding, 624 point player card, Notes and Transcript tabs with Edit notes, one Notes pane, hidden context rail and action bar",
+      "fixture": "Fixture Quillet beta review in Product launch with the shared board library and saved recording preview",
+      "state": "Dark, 740 point narrow window with Notes active, compact rail and the context rail hidden",
+      "productionRoute": "MeetingDetailView, MeetingPageLayout, MuesliPathBar, HeaderPeopleControl, MuesliPlayerControls, MuesliUnderlineTabs, MeetingNotesView, MuesliActionBar",
+      "owner": "001-meeting-page",
+      "test": "MeetingPageTests, ScreenshotReferenceRenderTests",
+      "render": "app/assets/screenshots/screens/dark/04n-meeting-narrow-740.png",
+      "renderHash": "71632b18dd1dcea16a9f472c320b043eafdf6ae0deff787ee329a2897f15a193",
+      "codeSha": "ce7a84bb7e3970dfdfd31e110f87d7952834af52",
+      "sideBySideDecision": "Pass: re-rendered at 740x900 and checked against the approved Narrow board; rail, header, player card, single pane, reading rows and action bar match",
+      "fixes": [
+        "Removed the extra tab row top padding so the narrow document pane starts at the approved height"
+      ]
     }
   ]
 }
