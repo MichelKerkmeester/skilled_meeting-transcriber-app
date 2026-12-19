@@ -67,7 +67,7 @@ The settings are `call_end_grace_seconds` (default 3), `call_end_countdown_secon
 | `muesli-native/sources/muesli-native-app/meeting-signal-refresh-policy.swift` | Shared | `MeetingMonitoringMode.allowsTrackedAudioRefresh` allows tracked rechecks in source liveness only |
 | `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | `handleCallEndDecision` routes reliable stops and countdown stops to stopMeetingRecording |
 | `muesli-native/sources/muesli-native-app/meeting-notification-controller.swift` | Handler | line 13: MeetingNotificationController shows the countdown, Keep recording, Stop now and post-stop Undo through MuesliCallNotice |
-| `muesli-native/sources/muesli-native-app/design-system/organisms/muesli-call-notice.swift` | Component | line 157: MuesliCallNotice draws the raised countdown, Undo and advisory notice cards. line 45: MuesliCallNoticeLogic holds the approved copy and strip rules |
+| `muesli-native/sources/muesli-native-app/design-system/organisms/muesli-call-notice.swift` | Component | line 159: MuesliCallNotice draws the raised countdown, Undo and advisory notice cards. line 45: MuesliCallNoticeLogic holds the approved copy and strip rules |
 | `muesli-native/sources/muesli-native-app/meeting-notification-controller.swift` | Handler | line 38: MeetingCountdownNoticeState holds the live count and cancellation state |
 | `muesli-native/sources/muesli-cli/muesli-cli.swift` | Script | line 582: MeetingsSignalsCommand exposes meetings signals |
 | `muesli-native/sources/muesli-cli/meetings-end-command.swift` | Script | `MeetingsSignalsRunner` samples one source and groups the signal rows |

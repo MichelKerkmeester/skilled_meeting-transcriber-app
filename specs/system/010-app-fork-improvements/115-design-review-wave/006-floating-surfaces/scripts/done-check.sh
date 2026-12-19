@@ -20,7 +20,9 @@ DS="$APP/design-system"
 PKT="specs/system/010-app-fork-improvements/115-design-review-wave/006-floating-surfaces"
 SCRATCH="$PKT/scratch"
 CODE_PATHS=("$SRC" "$CORE" "$TESTS" "$APP/muesli-native/Package.swift" "scripts/fork.sh" "$DS" "$APP/feature-catalog" "$APP/manual-testing-playbook" "$APP/changelog" "$APP/ARCHITECTURE.md" "$APP/fork/features.tsv")
-BASE_SHA="bb70798c3de00e3d59e82845189a2fadf3da975f"
+BASE_SHA=""
+if [ -f "$SCRATCH/base-sha" ]; then BASE_SHA="$(tr -d '[:space:]' < "$SCRATCH/base-sha")"; fi
+[ -n "$BASE_SHA" ] || BASE_SHA="bb70798c3de00e3d59e82845189a2fadf3da975f"
 SPEC_TRAILER="Spec: system/010-app-fork-improvements/115-design-review-wave/006-floating-surfaces"
 
 HEAD_SHA="$(git rev-parse HEAD 2>/dev/null || true)"
