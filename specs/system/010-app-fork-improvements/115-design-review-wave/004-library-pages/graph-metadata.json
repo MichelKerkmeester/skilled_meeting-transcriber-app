@@ -210,7 +210,7 @@
     ],
     "causal_summary": "The library pages carry a cluster of blocking and friction findings from the library audit",
     "created_at": "2026-12-19T06:57:31Z",
-    "last_save_at": "2026-12-19T07:17:27.625Z",
+    "last_save_at": "2026-12-19T07:29:54.368Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -219,11 +219,11 @@
       "tasks.md",
       "acceptance-criteria.md"
     ],
-    "source_fingerprint": "sha256:c7147edbabf7839889e3cad215dc30fe17d76449c2d5dc8f742b01fa2c1289a2",
+    "source_fingerprint": "sha256:e54aec940472c6a6457fedbed62c353fb913778a197a45d7851418b7d42b3499",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "93ef68eea99b1dd23f8426ee13010b3175c036f21585487ab4843a62fdce6196",
-      "plan.md": "711ccf93d1175b4edeb36e2b1ab8717bd05624f285e56651606646c0c55f63a2",
+      "spec.md": "f8db8b25ea48eff146ee468957b8fbebad9675839a2ea997e8731c71c9207faa",
+      "plan.md": "464643971828505376372d37fa632f7e4da409dffe2dbdb8a9cb26ba387f2b18",
       "tasks.md": "7404a90140d21d7c4cf20e8112f1dfb6db4eb022ade6c12aa0eabcc0abbad129"
     },
     "last_active_child_id": null,

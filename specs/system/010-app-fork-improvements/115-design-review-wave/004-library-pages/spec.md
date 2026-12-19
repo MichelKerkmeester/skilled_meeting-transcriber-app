@@ -29,7 +29,7 @@ contextType: "implementation"
 | **Branch** | `design-004` planning lane, build lane pending |
 | **Parent Spec** | `../spec.md` |
 | **Parent Packet** | `system/010-app-fork-improvements/115-design-review-wave` |
-| **Phase** | 004 of 115, build order step 5 after 011, 001, 002 and 003 |
+| **Phase** | 004 of 11, builds in parallel from the 011 foundation commit |
 | **Predecessor** | `../003-onboarding/spec.md` |
 | **Successor** | `../005-sheets-and-global-search/spec.md` |
 | **Design** | `builds/audit-library/` with `AUDIT.md`, `DESIGN-NOTES.md`, `png/` and `project/` (5 approved boards) and `app/design-system/` |
