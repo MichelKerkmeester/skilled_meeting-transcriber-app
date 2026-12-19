@@ -336,7 +336,7 @@ SHOTS="$APP/assets/screenshots/screens"
 for shot in 04p-notes-editor-1440 04q-notes-drag-1440 04r-notes-block-menu-1440 04s-notes-slash-1440 04t-notes-select-1440 04u-notes-review-1440 04v-notes-tasks-1440 04w-notes-narrow-740 04x-notes-actions-840; do
   [ -s "$SHOTS/dark/$shot.png" ] || leg_render=0
   grep -q "$shot" "$SHOTS/index.md" || leg_render=0
-  grep -q "$shot" "$APP/assets/screenshots/contact-sheet.html" || leg_render=0
+  grep -q "$shot" "$SHOTS/contact-sheet.html" || leg_render=0
 done
 SIDE="$SCRATCH/side-by-side.md"
 [ -s "$SIDE" ] || leg_render=0
@@ -350,7 +350,117 @@ check_out="$(python3 "$CHECK_SET" "$APP/assets/screenshots" 2>&1 || true)"
 echo "$check_out" | tee "$SCRATCH/check-set.log" | grep -q '^RESULT: PASS$' || leg_render=0
 report "$leg_render" "render log is bound with no issues, the nine authored-size renders are indexed, the nine side-by-side board rows record Pass and the set passes check_set.py with plain python3"
 
-# 9. Manual and VoiceOver rows: the only allowed FAILs.
+# 9. Board ledger rows for this child: complete, set equal to the nine approved boards, hashes and code SHA bound.
+leg_ledger=1
+LEDGER="$(dirname "$PKT")/board-ledger.json"
+python3 - "$LEDGER" "$PKT" "$SHOTS" "$HEAD_SHA" <<'PY' || leg_ledger=0
+import hashlib, json, os, re, subprocess, sys
+ledger_path, pkt, shots, head = sys.argv[1:5]
+if not os.path.isfile(ledger_path):
+    sys.exit(1)
+data = json.load(open(ledger_path))
+if isinstance(data, list):
+    rows = data
+elif isinstance(data, dict):
+    rows = None
+    for key in ('rows', 'boards', 'entries'):
+        if isinstance(data.get(key), list):
+            rows = data[key]
+            break
+    if rows is None:
+        sys.exit(1)
+else:
+    sys.exit(1)
+def pick(row, names):
+    for name in names:
+        if name in row and row[name] not in (None, ''):
+            return row[name]
+    return None
+def norm_hash(value):
+    if not isinstance(value, str):
+        return ''
+    value = value.strip().lower()
+    if value.startswith('sha256:'):
+        value = value.split('sha256:', 1)[1]
+    return value
+def sha256_of(path):
+    digest = hashlib.sha256()
+    with open(path, 'rb') as handle:
+        for chunk in iter(lambda: handle.read(65536), b''):
+            digest.update(chunk)
+    return digest.hexdigest()
+def norm_viewport(value):
+    if not isinstance(value, str):
+        return ''
+    return value.strip().lower().replace('×', 'x').replace(' ', '')
+def find_source(board):
+    candidates = [
+        os.path.join(pkt, 'mockups', 'project', board + '.dc.html'),
+        os.path.join('proposals', 'astra-2026-12-19', 'notes-editor', 'project', board + '.dc.html'),
+        os.path.join('/Users/michelkerkmeester/muesli-recovery/proposals/astra-2026-12-19/notes-editor/project', board + '.dc.html'),
+    ]
+    for candidate in candidates:
+        if os.path.isfile(candidate):
+            return candidate
+    return None
+mine = [r for r in rows if isinstance(r, dict) and str(pick(r, ('child', 'childId', 'child_id', 'packet', 'childFolder')) or '').startswith('012')]
+boards = {
+    'Editor': ('04p-notes-editor-1440', '1440x900'),
+    'Drag': ('04q-notes-drag-1440', '1440x900'),
+    'Block': ('04r-notes-block-menu-1440', '1440x900'),
+    'Slash': ('04s-notes-slash-1440', '1440x900'),
+    'Select': ('04t-notes-select-1440', '1440x900'),
+    'Review': ('04u-notes-review-1440', '1440x900'),
+    'Tasks': ('04v-notes-tasks-1440', '1440x900'),
+    'Narrow': ('04w-notes-narrow-740', '740x900'),
+    'Actions': ('04x-notes-actions-840', '840x540'),
+}
+if len(mine) != len(boards):
+    sys.exit(1)
+seen = set()
+for row in mine:
+    source_id = pick(row, ('sourceId', 'source_id', 'source'))
+    if source_id not in boards or source_id in seen:
+        sys.exit(1)
+    seen.add(source_id)
+    shot, viewport = boards[source_id]
+    source_html = find_source(source_id)
+    if not source_html or norm_hash(pick(row, ('sourceHash', 'source_hash'))) != sha256_of(source_html):
+        sys.exit(1)
+    if norm_viewport(pick(row, ('viewport',))) != viewport:
+        sys.exit(1)
+    for names in (('proposedRegion', 'proposed_region', 'region'), ('fixture',), ('state',), ('productionRoute', 'production_route', 'route'), ('owner',), ('test',)):
+        value = pick(row, names)
+        if not isinstance(value, str) or not value.strip():
+            sys.exit(1)
+    render = pick(row, ('render', 'renderPath', 'render_path', 'actualRender', 'actual_render'))
+    shot_file = os.path.join(shots, 'dark', shot + '.png')
+    if not isinstance(render, str) or not render.strip() or os.path.basename(render) != shot + '.png' or not os.path.isfile(shot_file):
+        sys.exit(1)
+    candidate = render if os.path.isabs(render) else os.path.join(os.getcwd(), render)
+    if os.path.realpath(candidate) != os.path.realpath(shot_file):
+        sys.exit(1)
+    if norm_hash(pick(row, ('renderHash', 'render_hash'))) != sha256_of(shot_file):
+        sys.exit(1)
+    code_sha = pick(row, ('codeSha', 'code_sha', 'sha'))
+    if not isinstance(code_sha, str) or not re.fullmatch(r'[0-9a-f]{40}', code_sha):
+        sys.exit(1)
+    if subprocess.run(['git', 'cat-file', '-e', code_sha + '^{commit}'], capture_output=True).returncode != 0:
+        sys.exit(1)
+    if subprocess.run(['git', 'merge-base', '--is-ancestor', code_sha, head], capture_output=True).returncode != 0:
+        sys.exit(1)
+    decision = pick(row, ('sideBySideDecision', 'side_by_side_decision', 'decision'))
+    if not isinstance(decision, str) or 'pass' not in decision.lower():
+        sys.exit(1)
+    fixes = pick(row, ('fixes', 'fixesApplied', 'fixes_applied'))
+    if not isinstance(fixes, list):
+        sys.exit(1)
+if seen != set(boards):
+    sys.exit(1)
+PY
+report "$leg_ledger" "board ledger rows for Editor, Drag, Block, Slash, Select, Review, Tasks, Narrow and Actions are complete, set equal to the nine approved boards, and bind source and render hashes and the code SHA"
+
+# 10. Manual and VoiceOver rows: the only allowed FAILs.
 manual_file="$SCRATCH/manual.md"
 if [ -f "$manual_file" ]; then
   while IFS= read -r line; do
