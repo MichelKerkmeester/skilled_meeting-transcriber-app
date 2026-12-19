@@ -210,7 +210,7 @@
     ],
     "causal_summary": "The audit of 14 Dark captures at their indexed point sizes recorded 22 findings across the sheets and global search, 3 High, 12 Medium and 7 Low",
     "created_at": "2026-12-19T08:00:00Z",
-    "last_save_at": "2026-12-19T16:24:12.708Z",
+    "last_save_at": "2026-12-19T18:53:04.336Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -220,13 +220,13 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:156bad12d37e3e0a4ac51bedc59f12ad8f2eee757047728c5ae99068a9197815",
+    "source_fingerprint": "sha256:50e1726a33be83b04513585c575e1cdc5bc0bb61ee34e13d16d877e0a84b9ad5",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
       "spec.md": "17cf57bd7c58c30eef15633fa549633d379889bae8d02a225d0153c6a456c30a",
       "plan.md": "58f8c67d28906d043cac18b920de741f6efca2ac9d29fd6ca5f71c83f59a2ced",
       "tasks.md": "dc94cc9808420d836ba38560f044fea7a0f1c3d71acfe9f94e6a7a8ba68a4663",
-      "implementation-summary.md": "9179db9a02ba47ee503f06a328123bee647a7dc5b3b327b5f741f5d176745438"
+      "implementation-summary.md": "f43b06d11065749b1c6e1556d6b3b4d05935cccb369d299488b69419b707fe8c"
     },
     "last_active_child_id": null,
     "last_active_at": null

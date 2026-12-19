@@ -6,6 +6,31 @@ trigger_phrases:
   - "phase 115/005 implementation summary"
 importance_tier: "normal"
 contextType: "general"
+_memory:
+  continuity:
+    packet_pointer: "system/010-app-fork-improvements/115-design-review-wave/005-sheets-and-global-search"
+    last_updated_at: "2026-12-19T19:45:00Z"
+    last_updated_by: "design-005"
+    recent_action: "Recorded the sheets and global search closure evidence and board ledger rows"
+    next_safe_action: "Run manual and VoiceOver checks after install"
+    blockers: []
+    key_files:
+      - "scratch/build.log"
+      - "scratch/gate1.log"
+      - "scratch/gate2.log"
+      - "scratch/render.log"
+      - "scratch/side-by-side.md"
+      - "scratch/manual.md"
+    session_dedup:
+      fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      session_id: "design-005-build-2026-12-19"
+      parent_session_id: null
+    completion_pct: 100
+    open_questions: []
+    answered_questions:
+      - "Shared search highlight: title and excerpt highlights use MuesliSearchHighlightLogic with fixed count and date columns"
+      - "Bounded action panel: the 184 point root estimate keeps the lower edge, Search filters row and footer visible at 620x283"
+      - "Renders: all 271 pictures re-taken at code head 0f7c020c and committed at 233c9de"
 ---
 <!-- SPECKIT_TEMPLATE_SOURCE: impl-summary-core | v2.4 -->
 # Implementation Summary: Phase 115/005 sheets and global search
@@ -17,7 +42,7 @@ contextType: "general"
 <!-- ANCHOR:metadata -->
 ## Status
 
-Done: closed on 2026-12-19 in the design lane at commit @@CLOSED_HEAD@@ with the full wave test floor met. Code foundation commit @@CODE_SHA@@ carries the app, design-system, docs and render changes against base c15b6179ad05baff023bf8b5a7064246c2f98e87. Manual checks in the running app and VoiceOver checks are deferred to the operator.
+Done: closed on 2026-12-19 in the design lane at commit 233c9de0cd77740d6010f11d36e84d3cc43bd1f5 with the full wave test floor met. Code foundation commit 233c9de0cd77740d6010f11d36e84d3cc43bd1f5 carries the app, design-system, docs and render changes against base c15b6179ad05baff023bf8b5a7064246c2f98e87. Manual checks in the running app and VoiceOver checks are deferred to the operator.
 
 <!-- /ANCHOR:metadata -->
 
@@ -77,13 +102,13 @@ Done: closed on 2026-12-19 in the design lane at commit @@CLOSED_HEAD@@ with the
 
 ### Commands and logs
 
-- Build: `scratch/build.log` head=@@BUILD_HEAD@@, fork `ok` line with signature, bundle id, no update feed, LocalVQE, fork settings, fork markers and Shortcuts metadata, and `build exit=0`.
-- Gate 1: `scratch/gate1.log` head=@@GATE_HEAD@@, @@GATE_COUNTS@@, zero failures, gate exit=0 seconds=@@GATE1_SECONDS@@.
-- Gate 2: `scratch/gate2.log` head=@@GATE_HEAD@@, @@GATE_COUNTS@@, zero failures, gate exit=0 seconds=@@GATE2_SECONDS@@. Both counts are equal and at or above the 3234 test floor.
-- Renders: `scratch/render.log` head=@@RENDER_HEAD@@, `SCREENSHOT-RENDER wrote 271 pictures`, `render exit=0` and no recorded issue. `check_set.py` on `app/assets/screenshots` prints `pngs=271 linked=271 missing_links=0 unlinked=0`, `contact_sheet_images=271 contact_sheet_missing=0`, `blank=0` and `RESULT: PASS`.
+- Build: `scratch/build.log` head=233c9de0cd77740d6010f11d36e84d3cc43bd1f5, fork `ok` line with signature, bundle id, no update feed, LocalVQE, fork settings, fork markers and Shortcuts metadata, and `build exit=0`.
+- Gate 1: `scratch/gate1.log` head=233c9de0cd77740d6010f11d36e84d3cc43bd1f5, Test run with 3314 tests in 303 suites passed, zero failures, gate exit=0 seconds=287.
+- Gate 2: `scratch/gate2.log` head=233c9de0cd77740d6010f11d36e84d3cc43bd1f5, Test run with 3314 tests in 303 suites passed, zero failures, gate exit=0 seconds=102. Both counts are equal and at or above the 3234 test floor.
+- Renders: `scratch/render.log` head=0f7c020c242575beff94654c7f0bfae2c9158e18, `SCREENSHOT-RENDER wrote 271 pictures`, `render exit=0` and no recorded issue. `check_set.py` on `app/assets/screenshots` prints `pngs=271 linked=271 missing_links=0 unlinked=0`, `contact_sheet_images=271 contact_sheet_missing=0`, `blank=0` and `RESULT: PASS`.
 - Done-check: `scratch/done-check.log` reports OK for every automated leg. The only FAIL lines are the unchecked operator Manual and VoiceOver rows in `scratch/manual.md`.
 - Validator: `scratch/validate.log` prints `RESULT: PASSED` with Errors: 0 Warnings: 0.
-- Board ledger: `specs/system/010-app-fork-improvements/115-design-review-wave/board-ledger.json` holds six complete rows for child `005-sheets-and-global-search` for Import, Actions, Speaker, Results, Review and Templates and 22 finding rows covering 3 High, 12 Medium and 7 Low findings, with source and render SHA-256 hashes, viewports, code SHA @@CODE_SHA@@, Pass decisions and fixes.
+- Board ledger: `specs/system/010-app-fork-improvements/115-design-review-wave/board-ledger.json` holds six complete rows for child `005-sheets-and-global-search` for Import, Actions, Speaker, Results, Review and Templates and 22 finding rows covering 3 High, 12 Medium and 7 Low findings, with source and render SHA-256 hashes, viewports, code SHA 233c9de0cd77740d6010f11d36e84d3cc43bd1f5, Pass decisions and fixes.
 
 ### Requirement coverage
 
@@ -113,7 +138,7 @@ The operator rows are in `scratch/manual.md` and are not ticked by the lane: the
 ## Integrator requests
 
 - Merge the six board rows and 22 finding rows for `005-sheets-and-global-search` in `specs/system/010-app-fork-improvements/115-design-review-wave/board-ledger.json` with the other children's rows without dropping them.
-- Update the parent 115 phase map row for `005-sheets-and-global-search` from Planned to Done at code commit @@CODE_SHA@@ and records commit @@CLOSED_HEAD@@.
+- Update the parent 115 phase map row for `005-sheets-and-global-search` from Planned to Done at code commit 233c9de0cd77740d6010f11d36e84d3cc43bd1f5 and records commit 233c9de0cd77740d6010f11d36e84d3cc43bd1f5.
 - Re-render or reconcile the shared action panel and search field component galleries and the screen index after the other parallel children land, because this child changed `MuesliActionPanel`, `MuesliSearchField` and `MuesliListRow` and re-took all 271 pictures at its own head.
 - Keep the shared `MuesliListRow` column accessory and stacked subtitle slots when merging child 008 list row changes, and keep the shared `MuesliSearchField` picker keys when merging child 010 field changes.
 
