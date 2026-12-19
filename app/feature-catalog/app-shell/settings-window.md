@@ -44,7 +44,7 @@ Each Settings pane is a stack of `settingsSection` groups, drawn as the form sty
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/settings-window.swift` | Handler | line 626: SettingsWindowController builds the 940 by 640 point window, follows the zoom, keeps the last tab and closes on Escape |
+| `muesli-native/sources/muesli-native-app/settings-window.swift` | Handler | line 631: SettingsWindowController builds the 940 by 640 point window, follows the zoom, keeps the last tab and closes on Escape |
 | `muesli-native/sources/muesli-native-app/settings-window.swift` | Shared | line 275: SettingsWindowContent draws the toolbar of tabs, the search field, the open tab and the search results |
 | `muesli-native/sources/muesli-native-app/settings-window.swift` | Shared | line 18: SettingsTab lists the eight tabs and maps a destination and a moved main window page to its tab |
 | `muesli-native/sources/muesli-native-app/settings-window.swift` | Shared | line 182: SettingsWindowSearch searches the settings index and the Shortcuts table and counts hits per tab |

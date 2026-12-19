@@ -55,7 +55,7 @@ An older one-channel recording still transcribes. `RecordingAudioWindowReader` w
 | `muesli-native/sources/muesli-native-app/models.swift` | Shared | line 2192: meetingRecordingFileFormat stores the choice and defaults to wav |
 | `muesli-native/sources/muesli-native-app/models.swift` | Shared | line 3015: resolvedMeetingRecordingFileFormat resolves the stored value |
 | `muesli-native/sources/muesli-native-app/muesli-settings-definitions.swift` | Handler | line 700: recording_format exposes the format menu |
-| `muesli-native/sources/muesli-native-app/settings-view.swift` | Handler | line 3360: settingsRow renders the "Recording format" menu |
+| `muesli-native/sources/muesli-native-app/settings-view.swift` | Handler | line 3365: settingsRow renders the "Recording format" menu |
 | `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 11107: persistTemporaryRecordingAsync receives the resolved format on the stop path |
 
 ### Validation And Tests
