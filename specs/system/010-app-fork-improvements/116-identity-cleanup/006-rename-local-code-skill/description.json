@@ -1,0 +1,24 @@
+{
+  "level": "2",
+  "specFolder": "system/010-app-fork-improvements/116-identity-cleanup/006-rename-local-code-skill",
+  "description": "Rename local-skills/local-skilled-transcriber to local-skills/sk-code-skilled-transcriber, set name sk-code-skilled-transcriber in SKILL.md and graph-metadata.json, update the 17 referencing files, add the changelog entry and re-run the skill's own advisor-route playbook scenario.",
+  "keywords": [
+    "rename local code skill",
+    "rename",
+    "local",
+    "code",
+    "skill",
+    "identity cleanup",
+    "packet 116"
+  ],
+  "lastUpdated": "2026-12-19T18:30:00.000Z",
+  "specId": "006",
+  "folderSlug": "rename-local-code-skill",
+  "parentChain": [
+    "system",
+    "010-app-fork-improvements",
+    "116-identity-cleanup"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": []
+}
