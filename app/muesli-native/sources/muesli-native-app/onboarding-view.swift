@@ -807,7 +807,7 @@ struct OnboardingView: View {
                     }
                 }
                 Color.clear.frame(height: MuesliTheme.spacing20)
-                Text(presentation.detailLine ?? "The download will continue while you finish setup.")
+                Text(presentation.detailLine ?? presentation.title)
                     .font(MuesliTheme.callout())
                     .foregroundStyle(MuesliTheme.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)

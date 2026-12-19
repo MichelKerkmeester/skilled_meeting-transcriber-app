@@ -153,8 +153,19 @@ struct OnboardingRedesignTests {
         #expect(paused.phase == .paused)
         #expect(paused.title == "Download paused")
         #expect(paused.primaryActionTitle == "Resume")
+        #expect(paused.detailLine == "Download paused")
+        #expect(paused.continueMessage == nil)
         #expect(paused.isPaused)
         #expect(paused.percentageText == "62%")
+
+        let pausedSetup = OnboardingSetupState.downloadPresentation(
+            modelName: "Parakeet Unified",
+            snapshot: nil,
+            fallbackStatus: "Model setup paused",
+            isPaused: true
+        )
+        #expect(pausedSetup.detailLine == "Model setup paused")
+        #expect(pausedSetup.continueMessage == nil)
 
         let preparing = OnboardingSetupState.downloadPresentation(
             modelName: "Parakeet Unified",

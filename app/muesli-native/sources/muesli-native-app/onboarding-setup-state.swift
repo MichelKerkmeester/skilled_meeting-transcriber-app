@@ -121,13 +121,10 @@ struct OnboardingModelDownloadPresentation: Equatable {
     let showsPauseControl: Bool
     let isPaused: Bool
 
+    static let downloadContinuation = "The download will continue while you finish setup."
+
     var continueMessage: String? {
-        switch phase {
-        case .downloading, .paused:
-            return "The download will continue while you finish setup."
-        case .preparing, .ready, .failed:
-            return nil
-        }
+        phase == .downloading ? Self.downloadContinuation : nil
     }
 }
 
@@ -369,7 +366,7 @@ enum OnboardingSetupState {
                 return preparingPresentation(modelName: modelName, message: snapshot.message)
             case .paused:
                 return downloadingPresentation(modelName: modelName, snapshot: snapshot,
-                                                isPaused: true, fallbackProgress: nil, fallbackStatus: snapshot.message)
+                                                isPaused: true, fallbackProgress: nil, fallbackStatus: snapshot.message ?? fallbackStatus)
             case .downloading:
                 return downloadingPresentation(modelName: modelName, snapshot: snapshot,
                                                 isPaused: isPaused, fallbackProgress: nil, fallbackStatus: fallbackStatus)
@@ -438,12 +435,7 @@ enum OnboardingSetupState {
             byteLine = byteProgressLine(completedBytes: snapshot.completedBytes, totalBytes: total)
         }
         let timeLeft = snapshot?.estimatedSecondsRemaining.flatMap(timeLeftLabel)
-        let detail: String?
-        if isPaused {
-            detail = "The download will continue while you finish setup."
-        } else {
-            detail = fallbackStatus ?? "The download will continue while you finish setup."
-        }
+        let defaultDetail = isPaused ? "Download paused" : OnboardingModelDownloadPresentation.downloadContinuation
         return OnboardingModelDownloadPresentation(
             phase: isPaused ? .paused : .downloading,
             modelName: modelName,
@@ -452,7 +444,7 @@ enum OnboardingSetupState {
             fraction: fraction,
             byteProgressLine: byteLine,
             timeLeftLine: timeLeft,
-            detailLine: detail,
+            detailLine: fallbackStatus ?? defaultDetail,
             primaryActionTitle: isPaused ? "Resume" : nil,
             showsPauseControl: true,
             isPaused: isPaused
