@@ -31,7 +31,18 @@ closed() {
   local d; d=$(folder "$1"); [ -n "$d" ] || fail "packet $1 missing"
   local st; st=$(status_of "$d")
   echo "$st" | grep -qiE "$CLOSED_RE" || fail "packet $1 status not closed: ${st:0:80}"
-  bash "$VALIDATE" "$d" --strict 2>&1 | grep -q 'RESULT: PASSED' || fail "packet $1 strict validation"
+  strict_ok "$d" || fail "packet $1 strict validation"
+}
+
+# Strict validation of one folder alone. Recursion is switched off so a parent cannot pass on a
+# child's PASSED line, and the run must exit 0 and print exactly one RESULT line, PASSED, because
+# exit status and the absence of FAILED have each been wrong on their own.
+strict_ok() {
+  local out rc
+  out=$(bash "$VALIDATE" "$1" --strict --no-recursive 2>&1); rc=$?
+  [ "$rc" = 0 ] || return 1
+  [ "$(printf '%s\n' "$out" | grep -c 'RESULT: ')" = 1 ] || return 1
+  printf '%s\n' "$out" | grep -qx '[[:space:]]*RESULT: PASSED[[:space:]]*'
 }
 
 # Newest commit on HEAD that carries the packet's Spec trailer. A child phase also accepts a
@@ -54,6 +65,9 @@ code_commit() {
   local d rel c; d=$(folder "$1"); [ -n "$d" ] || return 1; rel=${d#specs/}
   # A child phase binds to its own trailer first and falls back to the parent's trailer only
   # when no commit names the child.
+  # The fallback returns the newest parent-trailer commit that changes code, and history is
+  # linear, so a gate head containing it contains every older parent-trailer code commit too:
+  # each child's code is covered even when the commits do not say which child they serve.
   local pats=("^Spec: $rel\$")
   [ "${1#*/}" != "$1" ] && { local p; p=$(folder "${1%%/*}"); pats+=("^Spec: ${p#specs/}\$"); }
   for pat in "${pats[@]}"; do
@@ -191,7 +205,7 @@ case "${1:-}" in
     K="$LANES/s075/skilled"
     [ -z "$(git -C "$K" status --porcelain)" ] || fail "Skilled scratch clone has uncommitted changes"
     [ "$(git -C "$K" rev-list --count origin/main..s075)" -ge 1 ] || fail "no Track A commit on s075 beyond origin/main"
-    git -C "$K" diff --name-only origin/main...s075 | grep -q 'verify_swift_conventions\.py$' \
+    git -C "$K" diff --name-only origin/main...s075 | grep -qE '(^|/)verify_swift_conventions\.py$' \
       || fail "Track A checker verify_swift_conventions.py not committed on s075" ;;
   land-l077) land afterl077 077 ;;
   land-r086)
@@ -246,9 +260,15 @@ case "${1:-}" in
     [ "$hits" = 0 ] || fail "private term scan: $hits files"
     company=$(printf '%s%s' bar ter)
     [ "$(git grep -I -i -F -l "$company" HEAD 2>/dev/null | wc -l | tr -d ' ')" = 0 ] || fail "private term scan: company name present"
-    # Recursive strict validation of the whole track. It runs past the default verify
+    # Strict validation of the track root, every packet and every nested phase, each on its own,
+    # so no failure hides behind a later folder's PASSED line. It runs past the default verify
     # timeout, so this item is recorded with LOOP_VERIFY_TIMEOUT_MS raised.
-    bash "$VALIDATE" "$S" --recursive --strict 2>&1 | tail -3 | grep -q 'RESULT: PASSED' || fail "recursive strict validation of $S"
+    strict_ok "$S" || fail "strict validation of the track root $S"
+    bad=$(for d in "$S"/[0-9][0-9][0-9]-*/ "$S"/[0-9][0-9][0-9]-*/[0-9][0-9][0-9]-*/; do
+      [ -f "$d/spec.md" ] || continue
+      strict_ok "${d%/}" || echo "${d#$S/}"
+    done)
+    [ -z "$bad" ] || fail "strict validation failed: $(echo $bad)"
     # Done-checks and re-rendered screenshots need build logs this script cannot rebuild in
     # time, so their sweep log must be bound to the exact head and carry both markers.
     f="$LOGS/final-$h.log"; [ -s "$f" ] || fail "no final-head log for $h"
