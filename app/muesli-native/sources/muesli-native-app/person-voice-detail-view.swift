@@ -21,7 +21,7 @@ struct PeopleSampleBars: View {
                 x += pitch
             }
         }
-        .clipShape(RoundedRectangle(cornerRadius: rem(3)))
+        .clipShape(RoundedRectangle(cornerRadius: PersonVoiceDetailMetrics.sampleStripCorner))
         .accessibilityHidden(true)
     }
 }
@@ -34,8 +34,8 @@ struct PeoplePaneColumn<Content: View>: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) { content }
-                .padding(.horizontal, rem(18))
-                .padding(.vertical, rem(16))
+                .padding(.horizontal, PersonVoiceDetailMetrics.paneHorizontalInset)
+                .padding(.vertical, MuesliTheme.spacing16)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
         .background(MuesliTheme.backgroundBase)
@@ -49,9 +49,9 @@ struct PeoplePaneFacts: View {
     let rows: [(String, String)]
 
     var body: some View {
-        VStack(alignment: .leading, spacing: rem(6)) {
+        VStack(alignment: .leading, spacing: MuesliTheme.spacing6) {
             ForEach(rows, id: \.0) { label, value in
-                HStack(alignment: .firstTextBaseline, spacing: rem(10)) {
+                HStack(alignment: .firstTextBaseline, spacing: PersonVoiceDetailMetrics.factLabelSpacing) {
                     Text(label)
                         .foregroundStyle(MuesliTheme.listAsh)
                         .frame(width: rem(80), alignment: .leading)
@@ -59,17 +59,17 @@ struct PeoplePaneFacts: View {
                         .foregroundStyle(MuesliTheme.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                .font(MuesliTheme.font(size: 12))
+                .font(MuesliTheme.caption())
                 .paneLineBox(12)
                 .accessibilityElement(children: .combine)
             }
         }
         // The hairlines are drawn inside the frame, so the padding adds their 1 point to the mockup's 12.
-        .padding(.vertical, rem(13))
+        .padding(.vertical, PersonVoiceDetailMetrics.factsVerticalInset)
         .frame(maxWidth: .infinity, alignment: .leading)
         .overlay(alignment: .top) { Rectangle().fill(MuesliTheme.listHairline).frame(height: 1) }
         .overlay(alignment: .bottom) { Rectangle().fill(MuesliTheme.listHairline).frame(height: 1) }
-        .padding(.vertical, rem(12))
+        .padding(.vertical, MuesliTheme.spacing12)
     }
 }
 
@@ -103,6 +103,16 @@ struct ForgetAllVoicesButton: View {
                 Text(PeopleConfirmations.forgetAllMessage)
             }
     }
+}
+
+// MARK: - 6. PEOPLE VOICE DETAIL METRICS
+/// Local lengths for the voice detail pieces. The theme applies the window zoom when it reads a
+/// length.
+private enum PersonVoiceDetailMetrics {
+    static var sampleStripCorner: CGFloat { rem(3) }
+    static var paneHorizontalInset: CGFloat { rem(18) }
+    static var factLabelSpacing: CGFloat { rem(10) }
+    static var factsVerticalInset: CGFloat { rem(13) }
 }
 
 /// The words of the People confirmations, shared by the buttons and the action panel.

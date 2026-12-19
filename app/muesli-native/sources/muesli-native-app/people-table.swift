@@ -94,10 +94,10 @@ struct PeopleTableRow: View {
     private func cellView(_ column: PeopleSortKey) -> some View {
         switch column {
         case .name:
-            HStack(spacing: rem(4)) {
+            HStack(spacing: MuesliTheme.spacing4) {
                 MuesliTableDisclosure(isExpanded: isExpanded, label: "meetings of \(person.displayName)", onToggle: onToggleFold)
                 PeopleMonogram(name: person.displayName, size: Self.monogramSize)
-                    .padding(.trailing, rem(2))
+                    .padding(.trailing, PeopleTableMetrics.monogramTrailingInset)
                 if person.namedByContacts {
                     lockedName
                 } else {
@@ -145,7 +145,7 @@ struct PeopleTableRow: View {
     /// A name Contacts owns: plain text and a lock, and a click that says where to change it.
     private var lockedName: some View {
         Button(action: onLockedName) {
-            HStack(spacing: rem(6)) {
+            HStack(spacing: MuesliTheme.spacing6) {
                 Text(SearchExcerptHighlight.attributed(person.displayName, terms: highlight))
                     .font(MuesliTheme.font(size: MuesliListMetrics.titleSize, weight: .medium))
                     .foregroundStyle(MuesliTheme.textPrimary)
@@ -176,7 +176,7 @@ struct PeopleVoiceCell: View {
     let onPlay: () -> Void
 
     var body: some View {
-        HStack(spacing: rem(6)) {
+        HStack(spacing: MuesliTheme.spacing6) {
             if samples > 0 {
                 Button(action: onPlay) {
                     MuesliIcon((isPlaying) ? .stop : .play, size: MuesliTheme.glyphSmall, weight: .state)
@@ -192,7 +192,7 @@ struct PeopleVoiceCell: View {
             }
             ViewThatFits(in: .horizontal) {
                 if samples > 0 {
-                    HStack(spacing: rem(6)) {
+                    HStack(spacing: MuesliTheme.spacing6) {
                         PeopleSampleBars()
                             .frame(width: rem(32), height: rem(12))
                             .accessibilityHidden(true)
@@ -247,10 +247,10 @@ struct PeopleVoiceTableRow: View {
     private func cellView(_ column: PeopleSortKey, layout: MuesliTableColumnLayout<PeopleSortKey>) -> some View {
         switch column {
         case .name:
-            HStack(spacing: rem(4)) {
+            HStack(spacing: MuesliTheme.spacing4) {
                 Color.clear.frame(width: MuesliTableDisclosure.width, height: 1)
                 PeopleMonogram(name: "?", size: PeopleTableRow.monogramSize)
-                    .padding(.trailing, rem(2))
+                    .padding(.trailing, PeopleTableMetrics.monogramTrailingInset)
                 PeopleValueCell(text: PeopleTable.unnamedTitle(voice), ink: MuesliTheme.textSecondary)
             }
         case .email:
@@ -282,4 +282,11 @@ struct PeopleVoiceTableRow: View {
             PeopleVoiceCell(samples: 1, isPlaying: isPlaying, label: voice.speakerLabel, onPlay: onPlay)
         }
     }
+}
+
+// MARK: - PEOPLE TABLE METRICS
+/// Local spacing for the people table monogram cells. The theme applies the window zoom when it
+/// reads a length.
+private enum PeopleTableMetrics {
+    static var monogramTrailingInset: CGFloat { rem(2) }
 }
