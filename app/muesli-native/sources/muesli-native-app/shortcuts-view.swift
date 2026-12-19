@@ -179,11 +179,11 @@ struct ShortcutsView: View {
                     showRow(first)
                 } label: {
                     MuesliScopeChipLabel(title: conflicted.count == 1 ? "1 conflict" : "\(conflicted.count) conflicts")
-                        .padding(.horizontal, rem(8))
+                        .padding(.horizontal, MuesliTheme.spacing8)
                         .frame(minHeight: rem(22))
-                        .background(MuesliTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: rem(6)))
+                        .background(MuesliTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall))
                         .overlay {
-                            RoundedRectangle(cornerRadius: rem(6)).strokeBorder(MuesliTheme.listBorder, lineWidth: 1)
+                            RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall).strokeBorder(MuesliTheme.listBorder, lineWidth: 1)
                         }
                 }
                 .buttonStyle(.plain)
@@ -218,7 +218,7 @@ struct ShortcutsView: View {
 
         private func label(_ text: String) -> some View {
             Text(text)
-                .font(MuesliTheme.font(size: 11, weight: .medium))
+                .font(MuesliTheme.metadata())
                 .foregroundStyle(MuesliTheme.textTertiary)
                 .lineLimit(1)
         }
@@ -234,9 +234,9 @@ struct ShortcutsView: View {
                 LazyVStack(alignment: .leading, spacing: 0, pinnedViews: [.sectionHeaders]) {
                     Section {
                         tableRows(state)
-                            .padding(.horizontal, rem(6))
-                            .padding(.top, rem(4))
-                            .padding(.bottom, rem(12))
+                            .padding(.horizontal, MuesliTheme.spacing6)
+                            .padding(.top, MuesliTheme.spacing4)
+                            .padding(.bottom, MuesliTheme.spacing12)
                     } header: {
                         columnHeader
                     }
@@ -259,7 +259,7 @@ struct ShortcutsView: View {
                     .font(MuesliTheme.callout())
                     .foregroundStyle(MuesliTheme.textTertiary)
                     .frame(maxWidth: .infinity)
-                    .padding(.top, rem(40))
+                    .padding(.top, ShortcutsViewMetrics.emptyStateTopInset)
             }
             ForEach(state.sections) { section in
                 MuesliListSectionHeader(title: section.area.rawValue)
@@ -313,10 +313,10 @@ struct ShortcutsView: View {
     private func shortcutCell(_ entry: ShortcutsTableEntry) -> some View {
         switch entry.binding {
         case .fixed(let shortcut):
-            HStack(spacing: rem(8)) {
+            HStack(spacing: MuesliTheme.spacing8) {
                 MuesliShortcutHint(shortcut: shortcut)
                 Text("Fixed")
-                    .font(MuesliTheme.font(size: 11))
+                    .font(MuesliTheme.metadataRegular())
                     .foregroundStyle(MuesliTheme.listAsh)
             }
             .accessibilityElement(children: .ignore)
@@ -486,14 +486,14 @@ struct ShortcutsView: View {
     }
 
     private func optionRow(_ title: String, detail: String?, @ViewBuilder control: () -> some View) -> some View {
-        HStack(spacing: rem(10)) {
-            HStack(spacing: rem(8)) {
+        HStack(spacing: ShortcutsViewMetrics.optionRowSpacing) {
+            HStack(spacing: MuesliTheme.spacing8) {
                 Text(title)
                     .font(MuesliTheme.font(size: MuesliListMetrics.titleSize))
                     .foregroundStyle(MuesliTheme.textPrimary)
                 if let detail {
                     Text(detail)
-                        .font(MuesliTheme.font(size: 12))
+                        .font(MuesliTheme.caption())
                         .foregroundStyle(MuesliTheme.listAsh)
                         .truncationMode(.tail)
                         .help(detail)
@@ -503,9 +503,9 @@ struct ShortcutsView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .frame(minHeight: rem(ShortcutsTableMetrics.rowHeight))
             control()
-                .padding(.vertical, rem(6))
+                .padding(.vertical, MuesliTheme.spacing6)
         }
-        .padding(.horizontal, rem(10))
+        .padding(.horizontal, ShortcutsViewMetrics.rowHorizontalInset)
         .frame(minHeight: rem(ShortcutsTableMetrics.rowHeight))
     }
 
@@ -513,17 +513,17 @@ struct ShortcutsView: View {
         HStack(spacing: MuesliTheme.spacing8) {
             ActivationDelayField(value: value, resetRevision: $activationDelayResetRevision, onCommit: onChange)
                 .textFieldStyle(.plain)
-                .font(.system(size: rem(12), weight: .medium, design: .monospaced))
+                .font(MuesliTheme.font(size: ShortcutsViewMetrics.delayFieldSize, weight: .medium, design: .monospaced))
                 .foregroundStyle(MuesliTheme.textPrimary)
                 .multilineTextAlignment(.trailing)
                 .frame(width: rem(56))
                 .padding(.horizontal, MuesliTheme.spacing8)
                 .frame(height: rem(ShortcutsTableMetrics.recorderHeight))
                 .background(MuesliTheme.surfacePrimary)
-                .clipShape(RoundedRectangle(cornerRadius: rem(6)))
-                .overlay(RoundedRectangle(cornerRadius: rem(6)).strokeBorder(MuesliTheme.listBorder, lineWidth: 1))
+                .clipShape(RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall))
+                .overlay(RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall).strokeBorder(MuesliTheme.listBorder, lineWidth: 1))
             Text("ms")
-                .font(MuesliTheme.font(size: 12))
+                .font(MuesliTheme.caption())
                 .foregroundStyle(MuesliTheme.listAsh)
         }
         .help("How long to hold the shortcut before it activates (\(HotkeyTriggerTiming.minThresholdMilliseconds)–\(HotkeyTriggerTiming.maxThresholdMilliseconds) ms).")
@@ -946,11 +946,11 @@ struct ShortcutsTableRow<Shortcut: View>: View {
                     .lineLimit(1)
                     .truncationMode(.tail)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                HStack(spacing: rem(8)) {
+                HStack(spacing: MuesliTheme.spacing8) {
                     shortcut()
                     if let note {
                         Text("▲ \(note)")
-                            .font(MuesliTheme.font(size: 11))
+                            .font(MuesliTheme.metadataRegular())
                             .foregroundStyle(MuesliTheme.warningText)
                             .lineLimit(1)
                             .truncationMode(.tail)
@@ -960,16 +960,16 @@ struct ShortcutsTableRow<Shortcut: View>: View {
                 }
                 .frame(width: columns.shortcut, alignment: .leading)
                 Text(scope)
-                    .font(MuesliTheme.font(size: 12))
+                    .font(MuesliTheme.caption())
                     .foregroundStyle(MuesliTheme.listAsh)
                     .lineLimit(1)
                     .frame(width: columns.scope, alignment: .leading)
             }
             .frame(minHeight: rem(ShortcutsTableMetrics.rowHeight))
             if let detail {
-                HStack(spacing: rem(8)) {
+                HStack(spacing: MuesliTheme.spacing8) {
                     Text(detail.text)
-                        .font(MuesliTheme.font(size: 12))
+                        .font(MuesliTheme.caption())
                         .foregroundStyle(detail.isWarning ? MuesliTheme.warningText : MuesliTheme.textSecondary)
                         .lineLimit(2)
                         .fixedSize(horizontal: false, vertical: true)
@@ -980,10 +980,10 @@ struct ShortcutsTableRow<Shortcut: View>: View {
                             .fixedSize()
                     }
                 }
-                .padding(.bottom, rem(8))
+                .padding(.bottom, MuesliTheme.spacing8)
             }
         }
-        .padding(.horizontal, rem(10))
+        .padding(.horizontal, ShortcutsViewMetrics.rowHorizontalInset)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(MuesliSelectionPlate(isSelected: isSelected, isHovering: isHovering, radius: rem(7)))
         .contentShape(Rectangle())
@@ -1031,44 +1031,44 @@ struct ShortcutRecorderCell: View {
     private var label: some View {
         switch state {
         case .idle:
-            HStack(spacing: rem(8)) {
+            HStack(spacing: MuesliTheme.spacing8) {
                 MuesliKeyCap(glyph: capText)
                     .opacity(isEnabled ? 1 : 0.45)
-                    .padding(rem(2))
+                    .padding(ShortcutsViewMetrics.keyCapInset)
                     .background {
-                        RoundedRectangle(cornerRadius: rem(6))
+                        RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall)
                             .fill(isHovering ? MuesliTheme.backgroundHover : Color.clear)
                     }
                 if !isEnabled {
                     Text("Off")
-                        .font(MuesliTheme.font(size: 11))
+                        .font(MuesliTheme.metadataRegular())
                         .foregroundStyle(MuesliTheme.listAsh)
                 }
             }
         case .recording(let held):
-            HStack(spacing: rem(6)) {
+            HStack(spacing: MuesliTheme.spacing6) {
                 Circle()
                     .fill(MuesliTheme.recording)
                     .frame(width: rem(7), height: rem(7))
                 Text("Press keys…")
-                    .font(MuesliTheme.font(size: 12))
+                    .font(MuesliTheme.caption())
                     .foregroundStyle(MuesliTheme.textPrimary)
                 ForEach(Self.glyphs(held), id: \.self) { glyph in
                     MuesliKeyCap(glyph: glyph)
                 }
             }
-            .padding(.horizontal, rem(8))
+            .padding(.horizontal, MuesliTheme.spacing8)
             .frame(height: rem(ShortcutsTableMetrics.recorderHeight))
-            .background(MuesliTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: rem(6)))
+            .background(MuesliTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall))
             .overlay {
-                RoundedRectangle(cornerRadius: rem(6)).strokeBorder(MuesliTheme.textSecondary, lineWidth: 1)
+                RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall).strokeBorder(MuesliTheme.textSecondary, lineWidth: 1)
             }
         case .saving:
-            HStack(spacing: rem(6)) {
+            HStack(spacing: MuesliTheme.spacing6) {
                 ProgressView().controlSize(MuesliTheme.controlSize(.mini))
                 MuesliKeyCap(glyph: capText)
                 Text("Saving…")
-                    .font(MuesliTheme.font(size: 12))
+                    .font(MuesliTheme.caption())
                     .foregroundStyle(MuesliTheme.textSecondary)
             }
         }
@@ -1203,4 +1203,15 @@ private struct ActivationDelayField: View {
         let committed = draft.commit(fallback: value, resetRevision: resetRevision)
         if committed != value { onCommit(committed) }
     }
+}
+// MARK: - SHORTCUTS VIEW METRICS
+/// Unzoomed lengths and the monospaced delay field size for the shortcuts page. The theme applies
+/// the window zoom when it builds a font or reads a length.
+private enum ShortcutsViewMetrics {
+    static let delayFieldSize: CGFloat = 12
+
+    static var emptyStateTopInset: CGFloat { rem(40) }
+    static var optionRowSpacing: CGFloat { rem(10) }
+    static var rowHorizontalInset: CGFloat { rem(10) }
+    static var keyCapInset: CGFloat { rem(2) }
 }
