@@ -12,7 +12,7 @@ version: 1.0.0.0
 
 # Skilled Transcriber screen captures
 
-Head: 6f58998a1c8381110079af303ea3294d8147c53b
+Head: 98f90b19821f56cbf4da7c027c63f0e6bbab7eae
 tree: that commit as committed, built in the test host, with nothing uncommitted beside these pictures
 app: Skilled Transcriber 0.1.1.0 (the fork), drawn in the test host at 100 percent zoom, 1x pixels
 installed: not this tree: Skilled Transcriber is not installed yet, and /Applications/Muesli.app is the old upstream-named build
@@ -189,14 +189,14 @@ A picture marked moving in the table never drew the same pixels twice in a row, 
 | 46f-panel-global-search-no-matches | Global search panel, a word nothing holds | 620x229 | - | [dark](./dark/46f-panel-global-search-no-matches.png) |
 | 46g-panel-global-search-overlay | Global search floating over the dimmed Meetings list with "beta" typed, as it shows after its fade in | 1225x800 | - | [dark](./dark/46g-panel-global-search-overlay.png) |
 | 47-sheet-speaker-backfill | Review older meetings sheet, one meeting to review | 748x156 | - | [dark](./dark/47-sheet-speaker-backfill.png) |
-| 48-notch-quill-listening | Notch instruction preview from Settings, Quill listening | 732x559 | - | [dark](./dark/48-notch-quill-listening.png) |
-| 49-notch-live-instruction | Notch, a spoken instruction in progress | 420x133 | - | [dark](./dark/49-notch-live-instruction.png) |
-| 50-notch-live-instruction-review | Notch, an instruction done and waiting for review: the short attention line over the Review in app button | 420x184 | - | [dark](./dark/50-notch-live-instruction-review.png) |
-| 51-recording-indicator-styles | Recording indicator style picker, Classic selected | 560x638 | - | [dark](./dark/51-recording-indicator-styles.png) |
-| 52-quill-answer | Quill answer panel | 460x242 | - | [dark](./dark/52-quill-answer.png) |
-| 53-feedback-pill-recording | Feedback capture pill, recording | 420x74 | - | [dark](./dark/53-feedback-pill-recording.png) |
-| 54-feedback-pill-ready | Feedback capture pill, ready to copy | 420x67 | - | [dark](./dark/54-feedback-pill-ready.png) |
-| 55-feedback-pill-failed | Feedback capture pill, failed | 420x67 | - | [dark](./dark/55-feedback-pill-failed.png) |
+| 48-notch-quill-listening | Notch instruction preview from Settings, Quill listening: the Preview state trigger in the action panel beside Mode, the sample-only caption, the stage top anchor and Selected text | 420x555 | - | [dark](./dark/48-notch-quill-listening.png) |
+| 49-notch-live-instruction | Notch, a spoken instruction in progress: the textSecondary spinner, the latest operation summary and the pinned Cancel | 420x169 | - | [dark](./dark/49-notch-live-instruction.png) |
+| 50-notch-live-instruction-review | Notch review state at the 420 by 184 surface with the 388 by 152 panel: Notes header with quiet collapse chevron, the request, the amber Review needed lead line and Dismiss and Review in app grouped on one baseline | 420x184 | - | [dark](./dark/50-notch-live-instruction-review.png) |
+| 51-recording-indicator-styles | Recording indicator style picker at 560 by 638: the Recording indicator title, shared Style, At rest and Recording headers and three full-width radio rows with dark preview fields and Classic selected | 560x638 | - | [dark](./dark/51-recording-indicator-styles.png) |
+| 52-quill-answer | Quill answer panel at 460 by 242: the question, the two-line content-fitted answer, Copy with inline Copied feedback on the left and the labelled New conversation control apart from the bordered Follow up capsule | 460x242 | - | [dark](./dark/52-quill-answer.png) |
+| 53-feedback-pill-recording | Feedback capture pill, recording: the labelled Discard control with its consequence, the red dot, the quiet waveform, the elapsed time and Finish | 420x78 | - | [dark](./dark/53-feedback-pill-recording.png) |
+| 54-feedback-pill-ready | Feedback capture pill, ready to copy: Ready beside the enabled Copy main action and Open next, with spacing between status and actions | 420x78 | - | [dark](./dark/54-feedback-pill-ready.png) |
+| 55-feedback-pill-failed | Feedback capture pill, failed at 420 by 67: the amber warning glyph, Vidshot saved without transcript over Transcription model isn't loaded. and the trailing Open Vidshot primary pill | 420x67 | - | [dark](./dark/55-feedback-pill-failed.png) |
 | 56-meeting-now-before-start | Meeting now overlay before the start: an opaque field so only the meeting shows, title, time with the Google Meet platform, countdown, people, then one row with the split action, the labelled capture switch, Snooze and Dismiss with Escape | 1120x790 | - | [dark](./dark/56-meeting-now-before-start.png) |
 | 56b-meeting-now-started | Meeting now overlay after the start: the countdown reads Started 2 min ago with the same actions | 1120x790 | - | [dark](./dark/56b-meeting-now-started.png) |
 | 56c-meeting-now-no-link | Meeting now overlay for an event without a link: the primary action reads Transcribe only, there is no dropdown and no platform | 1120x790 | - | [dark](./dark/56c-meeting-now-no-link.png) |
@@ -211,7 +211,7 @@ A picture marked moving in the table never drew the same pixels twice in a row, 
 | 58-notice-call-end-countdown | Call-end countdown notice while counting: 10 seconds left, Keep recording and Stop now, no close button | 460x140 | - | [dark](./dark/58-notice-call-end-countdown.png) |
 | 58b-notice-call-end-countdown-final | Call-end countdown notice in its final seconds: 1 second left, the title and progress bar in warning amber, no close button | 460x140 | - | [dark](./dark/58b-notice-call-end-countdown-final.png) |
 | 58c-notice-call-end-undo | Post-stop Undo notice: Meeting stopped with Undo, the call source icon and its close button | 460x140 | - | [dark](./dark/58c-notice-call-end-undo.png) |
-| 58d-notice-call-end-signal-lost | Both notices side by side: the call-end countdown and the existing Meeting signal lost notice | 880x140 | - | [dark](./dark/58d-notice-call-end-signal-lost.png) |
+| 58d-notice-call-end-signal-lost | Both call notices side by side at 880 by 140: the countdown with its timed strip, Keep recording and Stop now and no close control, and the advisory Meeting signal lost notice with Recording continues even if this notice closes., Stop recording on its own row and the close control | 880x140 | - | [dark](./dark/58d-notice-call-end-signal-lost.png) |
 | context-menu-chat | The chat window with a saved chat's anchored item menu open below its history row | 720x600 | - | [dark](./dark/context-menu-chat.png) |
 | context-menu-dictionary | Dictionary with a word row's anchored item menu on its threshold page | 1225x800 | - | [dark](./dark/context-menu-dictionary.png) |
 | context-menu-flipped | The lowest meeting row at the 520 point minimum window size, its anchored item menu flipped above it | 520x600 | - | [dark](./dark/context-menu-flipped.png) |

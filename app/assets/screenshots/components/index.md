@@ -11,10 +11,10 @@ version: 1.2.0.0
 
 # Component reference
 
-Head: 6f58998a1c8381110079af303ea3294d8147c53b
+Head: 98f90b19821f56cbf4da7c027c63f0e6bbab7eae
 tree: the working tree at that commit, drawn in the test host with the fixture harness
 app: Skilled Transcriber 0.1.1.0 (the fork), drawn at 100 percent zoom, 1x pixels
-pictures: 85 component galleries, grouped by tier and stored under `dark/`
+pictures: 92 component galleries, grouped by tier and stored under `dark/`
 font: Inter, bundled with the app; Phosphor icons for glyphs
 
 Each picture is one dedicated gallery of a shared component: every variant, size and state the component takes, including the forced hover, pressed, focused, disabled and selected looks read through `MuesliForcedInteractionState`. Shared sheets that remain from earlier sets stay listed under Extra galleries.
@@ -72,6 +72,7 @@ The component manifest in `app/design-system/components.json` names each compone
 | 45 | player-controls | Player controls | `app/design-system/components/player-controls/README.md` | `app/muesli-native/sources/muesli-native-app/design-system/organisms/muesli-player-controls.swift` | [dark](./dark/player-controls.png) |
 | 46 | list-screen | List screen | `app/design-system/components/list-screen/README.md` | `app/muesli-native/sources/muesli-native-app/design-system/organisms/muesli-list-screen.swift` | [dark](./dark/list-screen.png) |
 | 47 | search-highlight | Search highlight | `app/design-system/components/search-highlight/README.md` | `app/muesli-native/sources/muesli-native-app/design-system/molecules/muesli-search-highlight.swift` | [dark](./dark/search-highlight.png) |
+| 48 | capture-mode-switch | Capture mode switch | `app/design-system/components/capture-mode-switch/README.md` | `app/muesli-native/sources/muesli-native-app/design-system/molecules/muesli-capture-mode-switch.swift` | [dark](./dark/capture-mode-switch.png) |
 
 ## Tier 2
 
@@ -90,6 +91,12 @@ The component manifest in `app/design-system/components.json` names each compone
 | 11 | calendar | Calendar | `app/design-system/components/calendar/README.md` | `app/muesli-native/sources/muesli-native-app/design-system/organisms/muesli-date-field.swift` | [dark](./dark/calendar.png) |
 | 12 | sidebar | Sidebar | `app/design-system/components/sidebar/README.md` | `app/muesli-native/sources/muesli-native-app/design-system/organisms/sidebar-view.swift` | [dark](./dark/sidebar.png) |
 | 13 | sidebar-overlay | Sidebar overlay | `app/design-system/components/sidebar-overlay/README.md` | `app/muesli-native/sources/muesli-native-app/design-system/organisms/dashboard-sidebar-overlay.swift` | [dark](./dark/sidebar-overlay.png) |
+| 14 | call-notice | Call notice | `app/design-system/components/call-notice/README.md` | `app/muesli-native/sources/muesli-native-app/design-system/organisms/muesli-call-notice.swift` | [dark](./dark/call-notice.png) |
+| 15 | meeting-now-overlay | Meeting now overlay | `app/design-system/components/meeting-now-overlay/README.md` | `app/muesli-native/sources/muesli-native-app/design-system/organisms/meeting-now-overlay.swift` | [dark](./dark/meeting-now-overlay.png) |
+| 16 | notch-instruction | Notch instruction | `app/design-system/components/notch-instruction/README.md` | `app/muesli-native/sources/muesli-native-app/design-system/organisms/notch-instruction.swift` | [dark](./dark/notch-instruction.png) |
+| 17 | quill-answer-panel | Quill answer panel | `app/design-system/components/quill-answer-panel/README.md` | `app/muesli-native/sources/muesli-native-app/design-system/organisms/quill-answer-panel.swift` | [dark](./dark/quill-answer-panel.png) |
+| 18 | recording-indicator-style-picker | Recording indicator style picker | `app/design-system/components/recording-indicator-style-picker/README.md` | `app/muesli-native/sources/muesli-native-app/design-system/organisms/muesli-recording-indicator-picker.swift` | [dark](./dark/recording-indicator-style-picker.png) |
+| 19 | vidshot-pill | Vidshot pill | `app/design-system/components/vidshot-pill/README.md` | `app/muesli-native/sources/muesli-native-app/design-system/molecules/vidshot-pill.swift` | [dark](./dark/vidshot-pill.png) |
 
 ## Extra galleries
 
