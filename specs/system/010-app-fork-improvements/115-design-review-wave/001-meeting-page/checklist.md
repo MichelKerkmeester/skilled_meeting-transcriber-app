@@ -62,9 +62,9 @@ One line per thing that must be true before packet 001 closes. A line is ticked 
 
 ## Design system, docs and renders
 
-- [ ] CHK-031 Time link, Decision row, Action item row, Transcript turn, Recording bar, Context rail and the Notice progress banner are registered in `components.json`, with five-heading README entries, HTML anchors and specimens, component pages and `DESIGN.md` sections. Met when built: done-check leg 6 and `DesignSystemManifestTests`.
+- [ ] CHK-031 Time link, Decision row, Action item row, Transcript turn, Recording bar, Context rail and the Notice progress banner are registered in `components.json`, with five-heading README entries, HTML anchors and specimens, one A1 component folder per new component with `README.md`, relative Swift and gallery symlinks, a dedicated gallery render and `DESIGN.md` sections. Met when built: done-check leg 6 and `DesignSystemManifestTests`.
 - [ ] CHK-032 Tokens, role map and `tokens.json` export describe every new theme role and `MeetingPageMetrics`, and the raw-literal ratchet holds or falls at baseline. Met when built: done-check leg 6 and both gates.
-- [ ] CHK-033 Feature catalog, manual testing playbook, changelog, architecture and source READMEs name the approved meeting page and the retired meetings column, and the four checkers keep their baselines. Met when built: done-check leg 7.
+- [ ] CHK-033 Feature catalog, manual testing playbook, changelog, architecture and source READMEs name the approved meeting page and the retired meetings column, and the four checkers keep their baselines with catalog anchor violations at most 40. Met when built: done-check leg 7.
 - [ ] CHK-034 The approved-size renders exist, are indexed and pass `check_set.py` with plain python3, and `scratch/side-by-side.md` records each board comparison with paths and result. Met when built: done-check leg 8.
 - [ ] CHK-035 The packet holds `spec.md`, `plan.md`, `tasks.md`, `acceptance-criteria.md`, `checklist.md`, `description.json`, `graph-metadata.json` and `scripts/done-check.sh`, and no image or email address is tracked in the packet. Met when built: done-check leg 7.
 - [ ] CHK-036 Strict validation prints `RESULT: PASSED`. Met when built: `validate.sh` with `--strict --no-recursive`.
@@ -73,8 +73,10 @@ One line per thing that must be true before packet 001 closes. A line is ticked 
 
 - [ ] CHK-037 Build prints the fork ok line and `build exit=0` under a bound head. Met when built: done-check leg 2.
 - [ ] CHK-038 Two full gate runs pass with zero failures, equal counts and a count at or above the recorded baseline, never below 3125 tests. Met when built: done-check leg 3.
-- [ ] CHK-039 `scripts/done-check.sh` has no automated FAIL, and only the operator manual and VoiceOver rows stay open. Met when built: done-check leg 9.
+- [ ] CHK-039 `scripts/done-check.sh` has no automated FAIL, and only the operator manual and VoiceOver rows stay open. Met when built: done-check leg 10.
 - [ ] CHK-040 Mistral review of component architecture is recorded in `scratch/mistral-review-architecture.md` with verdict PASS and every finding closed. Met when built: task T037 evidence.
 - [ ] CHK-041 Mistral review of code style is recorded in `scratch/mistral-review-code-style.md` with verdict PASS and every finding closed. Met when built: task T038 evidence.
 - [ ] CHK-042 Mistral review of comments is recorded in `scratch/mistral-review-comments.md` with verdict PASS and every finding closed. Met when built: task T039 evidence.
 - [ ] CHK-043 Manual and VoiceOver rows in `scratch/manual.md` are the operator's, checked in the installed app when nothing is recording. Open: deferred to the operator.
+- [ ] CHK-044 Common actions stay always visible and clickable, Command-K stays the power path, no common action is reachable only through a shortcut menu and Return stays reserved for typing. Met when built: done-check leg 5 and the action bar renders.
+- [ ] CHK-045 The five board ledger rows for Notes, Transcript, Recording, Processing and Narrow are written into `../board-ledger.json`, set equal to the five approved source boards, with source id and source hash, viewport, render path and render hash, code SHA and side-by-side decision. Met when built: done-check leg 9.

@@ -48,8 +48,10 @@ Build the five approved meeting boards as one page. First read 011's landed shar
 
 ### Definition of Done
 
-- [ ] Every mockup requirement R-001 to R-028 and cross-cutting requirement X-001 to X-015 is met and proven
+- [ ] Every mockup requirement R-001 to R-028 and cross-cutting requirement X-001 to X-017 is met and proven
 - [ ] The approved-size renders at 1440 by 900 and 740 by 900 exist and `scratch/side-by-side.md` records each board comparison with the render path and result
+- [ ] The five board ledger rows for Notes, Transcript, Recording, Processing and Narrow are complete in `../board-ledger.json`, set equal to the five approved source boards, with source id and source hash, viewport, render path and render hash, code SHA and side-by-side decision
+- [ ] Common actions stay always visible and clickable, Command-K stays the power path, no common action is reachable only through a shortcut menu and Return stays reserved for typing
 - [ ] Build prints its ok line and `build exit=0` under a bound head
 - [ ] Two gate runs print zero failures, equal counts at or above the recorded baseline (never below 3125 tests) and include `MeetingPageTests`
 - [ ] `check_set.py` prints `RESULT: PASS` with plain `python3` and the four checkers hold their baselines
@@ -92,7 +94,7 @@ Follow the ordered tasks in `tasks.md`, which owns every Setup, Implementation a
 
 1. **Setup and shared foundation**: read the five boards and 011's landed API, record the baseline gate count and checker outputs, then build `MuesliTimeLink`, `MuesliDecisionRow`, `MuesliActionItemRow`, `MuesliTranscriptTurn`, `MuesliRecordingBar`, `MuesliContextRail`, the `MuesliNotice` progress banner and `MeetingPageMetrics` with tests and tokens.
 2. **Implementation**: rebuild the meeting page frame, header, player card, tabs, reading notes, context rail, speaker gutter transcript, find bar, following playback, recording chooser and split panes, processing progress banner and narrow layout. Adopt 011's highlight, delete private tinting and remove the old meetings column and its tests.
-3. **Design system, docs and renders**: update the manifest, README entries, HTML specimens, component pages, `DESIGN.md`, tokens export, role map, feature catalog, playbook, changelog, architecture and READMEs. Add the approved-size render shots and record the side-by-side check, then build, gate twice, run the checkers, run the done-check, validate and complete the Mistral review tasks.
+3. **Design system, docs and renders**: update the manifest, README entries, HTML specimens, one A1 component folder per new component with its README, relative Swift and gallery symlinks and dedicated gallery render, `DESIGN.md`, tokens export, role map, feature catalog, playbook, changelog, architecture and READMEs. Add the approved-size render shots, record the side-by-side check and write the five board ledger rows, then build, gate twice, run the checkers, run the done-check, validate and complete the Mistral review tasks.
 <!-- /ANCHOR:phases -->
 
 ---

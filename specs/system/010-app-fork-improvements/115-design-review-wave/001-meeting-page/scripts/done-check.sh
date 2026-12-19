@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Item completion check for the approved meeting page, child 001 of the design review wave.
-# Code, test, doc and render legs read the committed tree, and every build, gate and render log
+# Code, test, doc, render and ledger legs read the committed tree, and every build, gate and render log
 # must carry a full head=<sha> bound to the packet code. Read-only and fast: no builds, no test
 # suites, no gate runs and no network. Manual and VoiceOver rows are the only allowed FAILs.
 set -uo pipefail
@@ -162,6 +162,7 @@ grep -q 'MuesliSearchField' "$SRC/meeting-detail-view.swift" 2>/dev/null || leg_
 grep -q 'progressBanner' "$SRC/meeting-detail-view.swift" 2>/dev/null || leg_wiring=0
 grep -q 'MuesliUnderlineTabs(' "$SRC/meeting-detail-view.swift" 2>/dev/null || leg_wiring=0
 grep -q 'MuesliPlayerControls' "$SRC/meeting-detail-view.swift" 2>/dev/null || leg_wiring=0
+grep -q 'MuesliActionBar(' "$SRC/meeting-detail-view.swift" 2>/dev/null || leg_wiring=0
 python3 - "$PACKET_BASE" "$HEAD_SHA" "$SRC" <<'PY' || leg_wiring=0
 import re, subprocess, sys
 base, head, src = sys.argv[1:4]
@@ -195,31 +196,76 @@ added_comments="$(git diff "$PACKET_BASE" "$HEAD_SHA" -- "$SRC" "$TESTS" 2>/dev/
 [ -z "$added_comments" ] || leg_wiring=0
 report "$leg_wiring" "the page wires the shared header, rail, transcript, notes and processing components, adds no native dropdown, and new comments name no packet or task id"
 
-# 6. Design system manifest entries, README headings, HTML anchors and component pages.
+# 6. Design system manifest entries, A1 component folders with symlinks, dedicated galleries, README entries, HTML anchors and tokens.
 leg_ds=1
 python3 - "$DS" <<'PY' || leg_ds=0
-import json, os, sys
+import json, os, subprocess, sys
 ds = sys.argv[1]
+app_dir = os.path.dirname(ds)
+compshots = os.path.join(app_dir, 'assets', 'screenshots', 'components')
 m = json.load(open(os.path.join(ds, 'components.json')))
 by_name = {c['name']: c for c in m['components']}
 want = {
-    'Time link': ('MuesliTimeLink', 1),
-    'Decision row': ('MuesliDecisionRow', 1),
-    'Action item row': ('MuesliActionItemRow', 1),
-    'Transcript turn': ('MuesliTranscriptTurn', 1),
-    'Recording bar': ('MuesliRecordingBar', 1),
-    'Context rail': ('MuesliContextRail', 2),
+    'Time link': ('MuesliTimeLink', 1, 'time-link'),
+    'Decision row': ('MuesliDecisionRow', 1, 'decision-row'),
+    'Action item row': ('MuesliActionItemRow', 1, 'action-item-row'),
+    'Transcript turn': ('MuesliTranscriptTurn', 1, 'transcript-turn'),
+    'Recording bar': ('MuesliRecordingBar', 1, 'recording-bar'),
+    'Context rail': ('MuesliContextRail', 2, 'context-rail'),
 }
-for name, (swift, tier) in want.items():
+headings = ('**Anatomy.**', '**Variants and sizes.**', '**States.**', '**Keyboard and accessibility.**', '**Usage.**')
+def mode_of(path):
+    out = subprocess.run(['git', 'ls-files', '-s', '--', os.path.relpath(path)], capture_output=True, text=True).stdout
+    return out.split(' ', 1)[0] if out else ''
+def check_link(folder, name, target_file, allowed_root, readme):
+    link = os.path.join(folder, name)
+    if not os.path.islink(link):
+        return False
+    expected = os.path.relpath(target_file, folder)
+    if os.readlink(link) != expected or mode_of(link) != '120000':
+        return False
+    resolved = os.path.normpath(os.path.join(folder, expected))
+    if not resolved.startswith(allowed_root + os.sep) or not os.path.isfile(resolved):
+        return False
+    return expected in readme
+index_text = open(os.path.join(compshots, 'index.md')).read()
+sheet_text = open(os.path.join(compshots, 'contact-sheet.html')).read()
+for name, (swift, tier, slug) in want.items():
     c = by_name.get(name)
     if not c or c.get('swiftType') != swift or c.get('tier') != tier:
         sys.exit(1)
     if tier == 2 and (not c.get('model') or not c.get('slots')):
         sys.exit(1)
-    if not c.get('page') or not os.path.isfile(os.path.join(ds, c['page'])):
+    if c.get('page') != 'components/' + slug + '/README.md' or c.get('gallery') != slug:
+        sys.exit(1)
+    folder = os.path.join(ds, 'components', slug)
+    readme_path = os.path.join(folder, 'README.md')
+    if not os.path.isfile(readme_path) or os.path.exists(os.path.join(ds, 'components', slug + '.md')):
+        sys.exit(1)
+    readme = open(readme_path).read()
+    if not all(label in readme for label in headings):
+        sys.exit(1)
+    rel_file = c.get('file') or ''
+    real_source = os.path.join(app_dir, 'muesli-native', 'sources', 'muesli-native-app', rel_file)
+    if not rel_file or not os.path.isfile(real_source) or os.path.islink(real_source):
+        sys.exit(1)
+    if not check_link(folder, os.path.basename(rel_file), real_source, os.path.join(app_dir, 'muesli-native', 'sources', 'muesli-native-app', 'design-system'), readme):
+        sys.exit(1)
+    real_png = os.path.join(compshots, 'dark', slug + '.png')
+    if not os.path.isfile(real_png):
+        sys.exit(1)
+    with open(real_png, 'rb') as handle:
+        if handle.read(8) != b'\x89PNG\r\n\x1a\n':
+            sys.exit(1)
+    if not check_link(folder, slug + '.png', real_png, os.path.join(compshots, 'dark'), readme):
+        sys.exit(1)
+    if ('./dark/' + slug + '.png') not in index_text or ('src="dark/' + slug + '.png"') not in sheet_text:
         sys.exit(1)
 notice = by_name.get('Notice')
 if not notice:
+    sys.exit(1)
+notice_page = notice.get('page') or ''
+if not (notice_page.startswith('components/') and notice_page.endswith('/README.md')) or not os.path.isfile(os.path.join(ds, notice_page)):
     sys.exit(1)
 if not any('progress' in s.lower() or 'status row' in s.lower() for s in notice.get('slots', [])):
     sys.exit(1)
@@ -236,7 +282,7 @@ for heading in sections:
         if pos >= 0:
             end = min(end, pos)
     block = rest[:end]
-    for label in ('**Anatomy.**', '**Variants and sizes.**', '**States.**', '**Keyboard and accessibility.**', '**Usage.**'):
+    for label in headings:
         if label not in block:
             sys.exit(1)
     if 'http' not in block:
@@ -262,7 +308,7 @@ for c in m['components']:
         if not c.get(key):
             sys.exit(1)
 PY
-report "$leg_ds" "design system registers Time link, Decision row, Action item row, Transcript turn, Recording bar, Context rail and the Notice progress banner, with README entries, HTML anchors, component pages, DESIGN.md sections and valid tokens"
+report "$leg_ds" "design system registers Time link, Decision row, Action item row, Transcript turn, Recording bar, Context rail and the Notice progress banner in A1 component folders with README pages, relative Swift and gallery symlinks, dedicated gallery renders, README entries, HTML anchors, DESIGN.md sections and valid tokens"
 
 # 7. Docs, privacy and checkers at or under baseline.
 leg_docs=1
@@ -301,11 +347,11 @@ SHOTS="$APP/assets/screenshots/screens"
 for shot in 04m-meeting-notes-1440 05m-meeting-transcript-1440 07m-meeting-recording-1440 10m-meeting-processing-1440 04n-meeting-narrow-740; do
   [ -s "$SHOTS/dark/$shot.png" ] || leg_render=0
   grep -q "$shot" "$SHOTS/index.md" || leg_render=0
-  grep -q "$shot" "$APP/assets/screenshots/contact-sheet.html" || leg_render=0
+  grep -q "$shot" "$SHOTS/contact-sheet.html" || leg_render=0
 done
 for retired in 04e-meeting-column-resized 04f-meeting-column-failed; do
   [ -e "$SHOTS/dark/$retired.png" ] && leg_render=0
-  grep -q "$retired" "$SHOTS/index.md" "$APP/assets/screenshots/contact-sheet.html" && leg_render=0
+  grep -q "$retired" "$SHOTS/index.md" "$SHOTS/contact-sheet.html" && leg_render=0
 done
 check_out="$(python3 "$PKT/scripts/check_set.py" "$APP/assets/screenshots" 2>&1 || true)"
 echo "$check_out" | tee "$SCRATCH/check-set.log" | grep -q '^RESULT: PASS$' || leg_render=0
@@ -315,7 +361,103 @@ for board in Notes Transcript Recording Processing Narrow; do
 done
 report "$leg_render" "render log is bound with no issues, the five approved-size renders are indexed, the retired column renders are gone, the side-by-side record names all five boards and check_set.py passes with plain python3"
 
-# 9. Manual and VoiceOver rows: the only allowed FAILs.
+# 9. Board ledger rows for this child: complete, set equal to the five approved boards, hashes and code SHA bound.
+leg_ledger=1
+LEDGER="$(dirname "$PKT")/board-ledger.json"
+python3 - "$LEDGER" "$PKT" "$SHOTS" "$HEAD_SHA" <<'PY' || leg_ledger=0
+import hashlib, json, os, re, subprocess, sys
+ledger_path, pkt, shots, head = sys.argv[1:5]
+if not os.path.isfile(ledger_path):
+    sys.exit(1)
+data = json.load(open(ledger_path))
+if isinstance(data, list):
+    rows = data
+elif isinstance(data, dict):
+    rows = None
+    for key in ('rows', 'boards', 'entries'):
+        if isinstance(data.get(key), list):
+            rows = data[key]
+            break
+    if rows is None:
+        sys.exit(1)
+else:
+    sys.exit(1)
+def pick(row, names):
+    for name in names:
+        if name in row and row[name] not in (None, ''):
+            return row[name]
+    return None
+def norm_hash(value):
+    if not isinstance(value, str):
+        return ''
+    value = value.strip().lower()
+    if value.startswith('sha256:'):
+        value = value.split('sha256:', 1)[1]
+    return value
+def sha256_of(path):
+    digest = hashlib.sha256()
+    with open(path, 'rb') as handle:
+        for chunk in iter(lambda: handle.read(65536), b''):
+            digest.update(chunk)
+    return digest.hexdigest()
+def norm_viewport(value):
+    if not isinstance(value, str):
+        return ''
+    return value.strip().lower().replace('×', 'x').replace(' ', '')
+mine = [r for r in rows if isinstance(r, dict) and str(pick(r, ('child', 'childId', 'child_id', 'packet', 'childFolder')) or '').startswith('001')]
+boards = {
+    'Notes': ('04m-meeting-notes-1440', '1440x900'),
+    'Transcript': ('05m-meeting-transcript-1440', '1440x900'),
+    'Recording': ('07m-meeting-recording-1440', '1440x900'),
+    'Processing': ('10m-meeting-processing-1440', '1440x900'),
+    'Narrow': ('04n-meeting-narrow-740', '740x900'),
+}
+if len(mine) != len(boards):
+    sys.exit(1)
+seen = set()
+for row in mine:
+    source_id = pick(row, ('sourceId', 'source_id', 'source'))
+    if source_id not in boards or source_id in seen:
+        sys.exit(1)
+    seen.add(source_id)
+    shot, viewport = boards[source_id]
+    source_html = os.path.join(pkt, 'mockups', 'project', source_id + '.dc.html')
+    if not os.path.isfile(source_html) or norm_hash(pick(row, ('sourceHash', 'source_hash'))) != sha256_of(source_html):
+        sys.exit(1)
+    if norm_viewport(pick(row, ('viewport',))) != viewport:
+        sys.exit(1)
+    for names in (('proposedRegion', 'proposed_region', 'region'), ('fixture',), ('state',), ('productionRoute', 'production_route', 'route'), ('owner',), ('test',)):
+        value = pick(row, names)
+        if not isinstance(value, str) or not value.strip():
+            sys.exit(1)
+    render = pick(row, ('render', 'renderPath', 'render_path', 'actualRender', 'actual_render'))
+    shot_file = os.path.join(shots, 'dark', shot + '.png')
+    if not isinstance(render, str) or not render.strip() or os.path.basename(render) != shot + '.png' or not os.path.isfile(shot_file):
+        sys.exit(1)
+    candidate = render if os.path.isabs(render) else os.path.join(os.getcwd(), render)
+    if os.path.realpath(candidate) != os.path.realpath(shot_file):
+        sys.exit(1)
+    if norm_hash(pick(row, ('renderHash', 'render_hash'))) != sha256_of(shot_file):
+        sys.exit(1)
+    code_sha = pick(row, ('codeSha', 'code_sha', 'sha'))
+    if not isinstance(code_sha, str) or not re.fullmatch(r'[0-9a-f]{40}', code_sha):
+        sys.exit(1)
+    if subprocess.run(['git', 'cat-file', '-e', code_sha + '^{commit}'], capture_output=True).returncode != 0:
+        sys.exit(1)
+    if subprocess.run(['git', 'merge-base', '--is-ancestor', code_sha, head], capture_output=True).returncode != 0:
+        sys.exit(1)
+    decision = pick(row, ('sideBySideDecision', 'side_by_side_decision', 'decision'))
+    if not isinstance(decision, str) or 'pass' not in decision.lower():
+        sys.exit(1)
+    fixes = pick(row, ('fixes', 'fixesApplied', 'fixes_applied'))
+    if not isinstance(fixes, list):
+        sys.exit(1)
+if seen != set(boards):
+    sys.exit(1)
+PY
+report "$leg_ledger" "board ledger rows for Notes, Transcript, Recording, Processing and Narrow are complete, set equal to the five approved boards, and bind source and render hashes and the code SHA"
+
+# 10. Manual and VoiceOver rows: the only allowed FAILs.
 manual_file="$SCRATCH/manual.md"
 if [ -f "$manual_file" ]; then
   while IFS= read -r line; do

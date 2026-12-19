@@ -58,9 +58,9 @@
       "app/muesli-native/tests/muesli-tests/design-system-baseline.tsv",
       "scripts/fork.sh",
       "app/design-system/components.json",
-      "app/changelog/v0.1.1.0.md",
-      "app/ARCHITECTURE.md",
-      "app/muesli-native/sources/muesli-native-app/README.md"
+      "app/assets/screenshots/components/index.md",
+      "app/assets/screenshots/components/contact-sheet.html",
+      "app/changelog/v0.1.1.0.md"
     ],
     "entities": [
       {
@@ -166,21 +166,21 @@
         "source": "derived"
       },
       {
+        "name": "index.md",
+        "kind": "doc",
+        "path": "app/assets/screenshots/components/index.md",
+        "source": "derived"
+      },
+      {
+        "name": "contact-sheet.html",
+        "kind": "file",
+        "path": "app/assets/screenshots/components/contact-sheet.html",
+        "source": "derived"
+      },
+      {
         "name": "v0.1.1.0.md",
         "kind": "doc",
         "path": "app/changelog/v0.1.1.0.md",
-        "source": "derived"
-      },
-      {
-        "name": "ARCHITECTURE.md",
-        "kind": "doc",
-        "path": "app/ARCHITECTURE.md",
-        "source": "derived"
-      },
-      {
-        "name": "README.md",
-        "kind": "doc",
-        "path": "app/muesli-native/sources/muesli-native-app/README.md",
         "source": "derived"
       },
       {
@@ -210,7 +210,7 @@
     ],
     "causal_summary": "The meeting page today is a plain document: a slim breadcrumb header with one truncating metadata line, a Notes and Transcript switch, a player bar, and an old date meetings column that repeats the merged browser and cuts off titles",
     "created_at": "2026-12-19T07:06:23.794Z",
-    "last_save_at": "2026-12-19T07:29:52.067Z",
+    "last_save_at": "2026-12-19T08:37:29.808Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -219,12 +219,12 @@
       "tasks.md",
       "acceptance-criteria.md"
     ],
-    "source_fingerprint": "sha256:1169e6f376eab3f7b299c61ee68206db3446c8c2f45585194f79c5c2e5f86607",
+    "source_fingerprint": "sha256:12359e1e62ba5bc48707e1374b445222e6667f6e717a7aea422c8f7fc849a4f5",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "8ec95b97e7f03ee26dafd7feac24c20c640dba78dc210bd2d8b5e6b6d8970313",
-      "plan.md": "5b44f40fddce02150506382e452997a7aaafe9f2d05af700850090e7626e3072",
-      "tasks.md": "66f68d83c6361944e07a7c817fd9fce79fc6e97bd42fa7013e251cdd2f199049"
+      "spec.md": "cd26bd57ab2c35c2e6222e628d7dc145df58885c1e8a0771913d0789acfde912",
+      "plan.md": "f511b7e0718fdb16e31699dcc893497d254859274badbf6f14290a2d9b1872d7",
+      "tasks.md": "c9b8c37963f678491e8fe2c93f686061b54a384d556406a4f85972d9b68fd3f8"
     },
     "last_active_child_id": null,
     "last_active_at": null
