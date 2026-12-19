@@ -99,7 +99,7 @@ struct MarkdownRichTextEditor: NSViewRepresentable {
         textView.isSelectable = true
         textView.allowsUndo = true
         textView.drawsBackground = false
-        textView.insertionPointColor = NSColor.muesliHex(MuesliTheme.textPrimaryHex)
+        textView.insertionPointColor = MuesliTheme.nsHex(MuesliTheme.textPrimaryHex)
         textView.textContainerInset = NSSize(width: horizontalInset * zoom, height: Self.verticalInset * zoom)
         textView.minSize = NSSize(width: 0, height: 0)
         textView.maxSize = NSSize(width: CGFloat.greatestFiniteMagnitude, height: CGFloat.greatestFiniteMagnitude)
@@ -182,8 +182,8 @@ struct MarkdownRichTextEditor: NSViewRepresentable {
         private var bodyFont: NSFont { AppFonts.font(size: 16 * scale) }
         private var boldFont: NSFont { AppFonts.bold(16 * scale) }
         private var headingFont: NSFont { AppFonts.font(size: 26 * scale, weight: .semibold) }
-        private let bodyColor = NSColor.labelColor
-        private let secondaryColor = NSColor.secondaryLabelColor
+        private let bodyColor = MuesliTheme.systemLabelNSColor
+        private let secondaryColor = MuesliTheme.secondaryLabelNSColor
 
         init(
             text: Binding<String>,
@@ -404,7 +404,7 @@ struct MarkdownRichTextEditor: NSViewRepresentable {
             [
                 .font: bodyFont,
                 .foregroundColor: bodyColor,
-                .paragraphStyle: paragraphStyle(spacing: 8, lineHeightMultiple: 1.08)
+                .paragraphStyle: paragraphStyle(spacing: MarkdownRichTextEditorMetrics.bodyParagraphSpacing, lineHeightMultiple: 1.08)
             ]
         }
 
@@ -514,7 +514,7 @@ struct MarkdownRichTextEditor: NSViewRepresentable {
                     [
                         .font: headingFont,
                         .foregroundColor: bodyColor,
-                        .paragraphStyle: paragraphStyle(spacing: 14, lineHeightMultiple: 1.02)
+                        .paragraphStyle: paragraphStyle(spacing: MarkdownRichTextEditorMetrics.headingParagraphSpacing, lineHeightMultiple: 1.02)
                     ]
                 )
             }
@@ -593,7 +593,7 @@ struct MarkdownRichTextEditor: NSViewRepresentable {
                     storage.addAttributes([
                         .font: headingFont,
                         .foregroundColor: bodyColor,
-                        .paragraphStyle: paragraphStyle(spacing: 14, lineHeightMultiple: 1.02)
+                        .paragraphStyle: paragraphStyle(spacing: MarkdownRichTextEditorMetrics.headingParagraphSpacing, lineHeightMultiple: 1.02)
                     ], range: range)
                 }
             }
@@ -835,7 +835,7 @@ private final class PlaceholderTextView: NSTextView {
         )
         let attributes: [NSAttributedString.Key: Any] = [
             .font: AppFonts.font(size: 16 * fontScale),
-            .foregroundColor: NSColor.placeholderTextColor
+            .foregroundColor: MuesliTheme.placeholderTextNSColor
         ]
         placeholder.draw(at: origin, withAttributes: attributes)
     }
@@ -867,4 +867,11 @@ private extension NSString {
         }
         return ranges.isEmpty ? [paragraphRange] : ranges
     }
+}
+
+// MARK: - 8. MARKDOWN RICH TEXT EDITOR METRICS
+/// The paragraph spacing baselines the text storage scales with its zoom.
+private enum MarkdownRichTextEditorMetrics {
+    static let bodyParagraphSpacing: CGFloat = 8
+    static let headingParagraphSpacing: CGFloat = 14
 }
