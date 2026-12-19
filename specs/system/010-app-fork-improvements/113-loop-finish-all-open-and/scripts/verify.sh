@@ -279,6 +279,8 @@ case "${1:-}" in
       sha=${line##*head=}; D="$LANES/design/src"
       git -C "$D" cat-file -e "$sha^{commit}" 2>/dev/null || fail "child $n review head $sha is not in the design lane"
       git -C "$D" log --format=%H --grep="^Spec: system/010-app-fork-improvements/115-design-review-wave/$n-" "$sha" -- app/muesli-native/sources | grep -q . || fail "child $n has no production code commit at its reviewed head"
+      # A child that changed UI must also have re-taken its renders in the same wave.
+      git -C "$D" log --format=%H --grep="^Spec: system/010-app-fork-improvements/115-design-review-wave/$n-" "$sha" -- app/assets/screenshots | grep -q . || fail "child $n changed the app without re-taking its renders"
     done ;;
   land-115)
     for n in $DESIGN; do landed "115/$n"; closed "115/$n"; done; landed 115; closed 115
@@ -343,6 +345,7 @@ case "${1:-}" in
     # only carry the name through their folders), so there are no exceptions. A needed exception is a
     # change to this reviewed contract, never a list the identity lane writes for itself.
     left=$(git ls-files | grep -v '^specs/' | grep -i -E 'muesli|fork' | head -3)
+    [ -n "$(git log --format=%H --grep='^Spec: system/010-app-fork-improvements/116-' -- app/assets/screenshots)" ] || fail "identity cleanup did not re-take the renders"
     [ -z "$left" ] || fail "tracked paths still carry the old names: $left"
     grep -q 'Suite "Identity migration" passed' "$LOGS/gate-afteridentity.log" || fail "afteridentity gate did not pass the Identity migration suite"
     echo "OK land-116" ;;

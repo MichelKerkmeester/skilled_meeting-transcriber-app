@@ -54,6 +54,7 @@ _memory:
 | D13 | Notes editing and visible actions (operator, 2026-12-19): child 012 makes meeting notes an always-editable Notion-style block editor over Markdown with a persistent toolbar, drag handles, block menu, slash inserter and selection bubble, and every child keeps common actions visible and clickable with Command-K as the power path |
 | D14 | The meeting overlay port has the lowest priority (operator, 2026-12-19): its lane pauses after phase 100, and phases 101 to 106 build only after the design wave and the identity cleanup land, rebased onto the renamed tree, before the second review pass |
 | D15 | The newly approved design mockups build first (operator, 2026-12-19): the design wave takes the DeepSeek capacity ahead of every other lane, the first whole-app deep review waits until the design wave lands so it reviews the new screens, and the identity cleanup and the overlay follow |
+| D16 | Screenshots stay current along the way (operator, 2026-12-19): every design child, the identity cleanup and each overlay phase re-take the renders of what they change, update the indexes and contact sheets and pass the render checker before they close |
 <!-- /ANCHOR:directive -->
 
 ---
