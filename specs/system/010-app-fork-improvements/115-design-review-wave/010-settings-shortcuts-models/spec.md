@@ -31,7 +31,7 @@ contextType: "implementation"
 | **Parent Spec** | `../spec.md` |
 | **Parent Packet** | system/010-app-fork-improvements/115-design-review-wave |
 | **Phase** | 115/010 of the design review wave |
-| **Predecessor** | 009-chat-window, by number, 010 builds last in the wave |
+| **Predecessor** | 009-chat-window by number, with 010 building in parallel from the 011 foundation commit |
 | **Successor** | None |
 | **Design** | `builds/audit-settings` at `/Users/michelkerkmeester/muesli-recovery/builds/audit-settings`: `AUDIT.md`, six boards in `png/` and `project/`, and `DESIGN-NOTES.md` |
 | **Handoff Criteria** | 011 lands the shared design-system search highlight, its theme token and the one match count style first. This packet consumes them, builds the six approved boards and all 36 findings, updates the design system and docs, passes the build and two gates at or above 3179 tests, re-renders its screens with a recorded side-by-side check against each board, passes `scripts/done-check.sh` on every automated leg and prints `RESULT: PASSED` under `validate.sh --strict --no-recursive` |
@@ -254,7 +254,7 @@ The six approved boards each contribute one requirement. Every finding in `AUDIT
 | CC-13 | Design system first: update tokens in `app/design-system/tokens`, `components.json`, a component page per new or changed component, the README and HTML catalogue `muesli-design-system.html`, and update the sections of `app/design-system/DESIGN.md` this child touches. Components follow atom, molecule and organism tiers with one shared component per pattern and no page-local copies. New shared components are Model uses and Update badge. Changed entries are Notice, Setting control and Sidebar |
 | CC-14 | Tasks end with a Mistral review of component architecture, code style and comments, and the checklist has a row for each of the three |
 | CC-15 | Acceptance includes re-rendering the changed screens with a recorded side-by-side check against each approved board, two gate runs passing with equal counts at or above the baseline in this spec, the done-check passing every automated leg, strict validation printing `RESULT: PASSED` and source coverage of all six boards and all 36 findings |
-| CC-16 | Build order is 011 first for the shared design-system search highlight, match count, chart roles and new tokens, then 001 to 010 in number order. This child builds last and consumes the 011 names without duplicating them |
+| CC-16 | 011 first, landed as a tested foundation commit, then 001 to 010 built in parallel from that commit, with one integrator for shared files (controllers, render routing, manifest, exports, indexes). 011 lands the shared design-system search highlight, match count, chart roles and new tokens. This child builds in parallel from that commit and consumes the 011 names without duplicating them |
 
 ### Search highlight call sites owned by this child
 
@@ -290,7 +290,7 @@ The test surfaces that move with 011 are `app/muesli-native/tests/muesli-tests/s
 | Risk | Mitigation |
 |------|------------|
 | 011's shared search highlight component, theme token or match count API names are unknown until 011 lands | Read the landed 011 packet and design-system files first, record the exact names in `scratch/baseline.txt` and consume them. Record any missing shared token as a requirement for 011, never a private raw value |
-| 007 also changes the sidebar Settings row under audit-experimental S1 | 007 lands before 010 in number order. Read its landed sidebar change, keep its contract and complete the audit-settings U1 items on top: badge route to About, accessible name "View available update", About version block |
+| 007 also changes the sidebar Settings row under audit-experimental S1 | 007 builds in parallel from the foundation commit. Read its landed sidebar change through the integrator, keep its contract and complete the audit-settings U1 items on top: badge route to About, accessible name "View available update", About version block |
 | The boards are static and cannot prove event handling, confirmation or persistence | The pure logic and view tests in `SettingsReviewTests` cover state changes, Escape order, focus, removal guards and counts. Manual and VoiceOver rows stay open for the operator in `scratch/manual.md` |
 | Three findings have no mockup: G3 history copy, P6 language menu viewport states and D1 hands-free unlock checks | Default copy and behaviour follow the audit wording, are marked default pending operator in section 8, and the keyboard and viewport tests for P6 cover both scroll limits |
 | Several settings pages are long and crosscut by other children's shared files | Keep edits inside the files named in section 3 and read the landed files before editing. Any shared-file change preserves its existing contract |
