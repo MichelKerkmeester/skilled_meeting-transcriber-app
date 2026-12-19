@@ -1,0 +1,249 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/115-design-review-wave/007-sidebar-empty-and-experimental",
+  "spec_folder": "system/010-app-fork-improvements/115-design-review-wave/007-sidebar-empty-and-experimental",
+  "parent_id": "system/010-app-fork-improvements/115-design-review-wave",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [
+      {
+        "packet_id": "system/010-app-fork-improvements/115-design-review-wave/011-component-library-and-search-highlight",
+        "reason": "Shared design-system components, the one search highlight and token, chart roles, new tokens and DESIGN.md land first",
+        "source": "manual"
+      }
+    ],
+    "supersedes": [],
+    "related_to": [
+      {
+        "packet_id": "system/010-app-fork-improvements/115-design-review-wave/008-meetings-area",
+        "reason": "The next child reads this packet's compact rail and pristine empty library contract",
+        "source": "manual"
+      },
+      {
+        "packet_id": "system/010-app-fork-improvements/115-design-review-wave/006-floating-surfaces",
+        "reason": "The preceding build phase by number order",
+        "source": "manual"
+      }
+    ]
+  },
+  "derived": {
+    "trigger_phrases": [
+      "sidebar empty states experimental",
+      "time turner setup card",
+      "vidshots blocked reason",
+      "empty meetings single pane",
+      "compact meetings rail",
+      "sidebar update row",
+      "sidebar empty states experimental plan",
+      "time turner setup card plan",
+      "vidshots blocked reason plan",
+      "compact meetings rail plan",
+      "sidebar empty states experimental tasks",
+      "time turner setup card tasks"
+    ],
+    "key_topics": [
+      "sidebar",
+      "empty",
+      "states",
+      "experimental",
+      "time",
+      "turner",
+      "setup",
+      "card",
+      "vidshots",
+      "blocked",
+      "reason",
+      "meetings"
+    ],
+    "importance_tier": "normal",
+    "status": "planned",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "scripts/done-check.sh",
+      "app/muesli-native/sources/muesli-native-app/design-system/atoms/muesli-key-cap.swift",
+      "app/muesli-native/sources/muesli-native-app/design-system/molecules/muesli-notice.swift",
+      "app/muesli-native/sources/muesli-native-app/sidebar-view.swift",
+      "app/muesli-native/sources/muesli-native-app/dashboard-root-view.swift",
+      "app/muesli-native/sources/muesli-native-app/meetings-list-layout.swift",
+      "app/muesli-native/sources/muesli-native-app/meetings-view.swift",
+      "app/muesli-native/sources/muesli-native-app/meetings-folder-browser.swift",
+      "app/muesli-native/sources/muesli-native-app/time-turner-page.swift",
+      "app/muesli-native/sources/muesli-native-app/time-turner-view.swift",
+      "app/muesli-native/sources/muesli-native-app/activity-feed-view.swift",
+      "app/muesli-native/sources/muesli-native-app/people-view.swift",
+      "app/muesli-native/sources/muesli-native-app/dictations-view.swift",
+      "app/muesli-native/sources/muesli-native-app/dictionary-view.swift",
+      "app/muesli-native/sources/muesli-native-app/design-system/tokens/muesli-theme.swift",
+      "app/muesli-native/tests/muesli-tests/responsive-sidebar-tests.swift"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "done-check.sh",
+        "kind": "script",
+        "path": "scripts/done-check.sh",
+        "source": "derived"
+      },
+      {
+        "name": "muesli-key-cap.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/design-system/atoms/muesli-key-cap.swift",
+        "source": "derived"
+      },
+      {
+        "name": "muesli-notice.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/design-system/molecules/muesli-notice.swift",
+        "source": "derived"
+      },
+      {
+        "name": "sidebar-view.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/sidebar-view.swift",
+        "source": "derived"
+      },
+      {
+        "name": "dashboard-root-view.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/dashboard-root-view.swift",
+        "source": "derived"
+      },
+      {
+        "name": "meetings-list-layout.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/meetings-list-layout.swift",
+        "source": "derived"
+      },
+      {
+        "name": "meetings-view.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/meetings-view.swift",
+        "source": "derived"
+      },
+      {
+        "name": "meetings-folder-browser.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/meetings-folder-browser.swift",
+        "source": "derived"
+      },
+      {
+        "name": "time-turner-page.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/time-turner-page.swift",
+        "source": "derived"
+      },
+      {
+        "name": "time-turner-view.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/time-turner-view.swift",
+        "source": "derived"
+      },
+      {
+        "name": "activity-feed-view.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/activity-feed-view.swift",
+        "source": "derived"
+      },
+      {
+        "name": "people-view.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/people-view.swift",
+        "source": "derived"
+      },
+      {
+        "name": "dictations-view.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/dictations-view.swift",
+        "source": "derived"
+      },
+      {
+        "name": "dictionary-view.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/dictionary-view.swift",
+        "source": "derived"
+      },
+      {
+        "name": "muesli-theme.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/design-system/tokens/muesli-theme.swift",
+        "source": "derived"
+      },
+      {
+        "name": "responsive-sidebar-tests.swift",
+        "kind": "file",
+        "path": "app/muesli-native/tests/muesli-tests/responsive-sidebar-tests.swift",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Time Turner",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Packet",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "Eight surfaces in the audit-experimental group leave the operator without a clear next step or hide identifying content",
+    "created_at": "2026-12-19T08:00:00.000Z",
+    "last_save_at": "2026-12-19T07:07:47.436Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md"
+    ],
+    "source_fingerprint": "sha256:193f3b56c4de7c53c2441af3123a6783c4b169f212fc6cfd2e631c538034470b",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "c3e063af934f30a006323af226643688c5f9ceaade97ec4c3b4779a566149032",
+      "plan.md": "7784738dcf7943925cd496b8ffd1d3fe3dd76a04079a94586b128af2fef0e0e7",
+      "tasks.md": "7dae8502473d243158e05e03423f5cb2fac3ec6e98ddbe190c74e52d9355c256"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}
