@@ -12,6 +12,8 @@ version: 1.0.0.0
 
 This scenario checks the Quill panel that opens at the top of the screen after a spoken question together with the three controls at its foot. It runs with no text field focused, so the only thing Quill can do with the request is answer it, which keeps the panel the whole subject. The spoken question appears above the answer only when the instruction preview finished in time, so a missing caption alone is not a failure here.
 
+
+Design review note: the floating surface scenario checks the approved copy and states from the design review wave: call notice wording and Undo remaining time, the named Capture block and no-link variant, the Review needed lead line, the shared Style, At rest and Recording headers, the labelled New conversation control and the Vidshot saved without transcript failure with Open Vidshot.
 ---
 
 ## 2. SCENARIO CONTRACT

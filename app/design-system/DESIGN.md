@@ -162,3 +162,38 @@ Review checks before a lane closes:
 - No unexported theme role or unexplained literal exception, and no ratchet pass by moving numbers into unscanned helpers.
 - The regenerated token export and generated docs match their sources.
 - A Mistral review of component architecture, code style following `sk-code`, and code comments is recorded with its findings closed.
+
+
+---
+
+## Floating surfaces
+
+The floating surfaces (call notices, the Meeting now overlay, the notch instruction and its preview, the recording indicator style picker, the Quill answer panel and the Vidshot pill) share one token role map, one type ramp and one set of component metrics. No new colour role was required: every board maps to an existing `MuesliTheme` role and the token export stays unchanged.
+
+### Token role map
+
+- Backgrounds: the notice and overlay cards use `backgroundRaised` with a 1 point `surfaceBorder` edge over `backgroundDeep` or `backgroundBase`. The style picker rows use `surfacePrimary` with `surfaceBorder`, and the preview fields use a `listIron` to `surfaceSelected` gradient with a `listBorder` edge.
+- Text: titles and primary labels use `textPrimary`, messages and explanations use `textSecondary`, metadata and placeholder marks use `textTertiary`.
+- Actions: primary actions use `defaultAccent` with `onAccent`. Secondary bordered actions use `surfacePrimary` with `surfaceBorder`. Quiet actions use no resting fill.
+- Status: the timed countdown strip uses `info` and turns to `warningText` in the final three seconds. The review lead line and the Vidshot warning glyph use `warningText`. Recording dots, waveforms and the classic recording capsule use `recording` with `textPrimary` controls.
+- Focus: the shared focus ring is 2 points of `accentText` outside a 2 point gap. The selected style row uses a 2 point `defaultAccent` inset border so selection and focus never look the same.
+
+### Type, spacing and radii
+
+- Type: call notice titles are 14 semibold over a 12 regular message with 12 medium actions. The Meeting now title is 24 medium (`title1`) with a 14 body status line and a 14 semibold Capture label. The notch review request is 14 semibold with a 13 semibold Review needed lead line. The Quill answer is 14 regular on a 21 point line height under a 12 regular question. The Vidshot failure headline is 13 semibold over a 12 regular detail. The picker title is 18 medium (`title3`) with 14 semibold row names and 12 regular descriptions.
+- Spacing: call notice padding is 16 with 12 before the action row. The Meeting now card inset is 28 with 24 points of outer clearance and 12 between blocks. Quill uses a 16 point inset, a 10 point question gap, a 12 point footer gap and a 26 point footer. The picker row is 166 points high with a 12 point gap between preview fields.
+- Radii: call notice cards 12, the Meeting now card 20, the Quill panel 16 bottom corners, the picker rows 12, preview fields 8, the Vidshot capsule 26.
+
+### Motion
+
+The floating surfaces add no new motion. The notch preview collapse keeps its 0.2 second ease-in-out that Reduce Motion skips, and the style picker previews are static. Countdown and Undo remaining times update once per second with tabular digits.
+
+### Components
+
+- Call notice: `MuesliCallNotice` with `MuesliCallNoticeLogic` in `design-system/organisms/muesli-call-notice.swift`.
+- Capture mode switch: `MeetingCaptureModeSwitch` in `design-system/molecules/muesli-capture-mode-switch.swift`.
+- Meeting now overlay: `MeetingNowOverlay` with `MeetingNowLogic` and `MeetingNowMetrics` in `design-system/organisms/meeting-now-overlay.swift`.
+- Notch instruction: `NotchLiveInstructionView` with `NotchInstructionLogic` in `design-system/organisms/notch-instruction.swift`.
+- Quill answer panel: `QuillAssistantView` with `QuillAssistantLayout`, `QuillAssistantContent` and `QuillAssistantFooter` in `design-system/organisms/quill-answer-panel.swift`.
+- Recording indicator style picker: `RecordingIndicatorStylePicker` with `RecordingIndicatorStyleLogic` in `design-system/organisms/muesli-recording-indicator-picker.swift`.
+- Vidshot pill: `FeedbackCapturePillView` with `FeedbackCapturePillLogic` and `FeedbackCapturePillState` in `design-system/molecules/vidshot-pill.swift`.

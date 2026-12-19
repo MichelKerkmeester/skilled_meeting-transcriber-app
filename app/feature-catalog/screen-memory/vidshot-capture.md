@@ -21,6 +21,9 @@ You start one from the Vidshots screen, from the Vidshot section in Experimental
 
 ## 2. HOW IT WORKS
 
+The floating and notch feedback pill draws through the shared `FeedbackCapturePillView` in `design-system/molecules/vidshot-pill.swift` with `FeedbackCapturePillLogic` in `feedback-capture-pill-logic.swift`. A retained failure reads "Vidshot saved without transcript" over its short stage reason and offers the primary Open Vidshot pill with reserved width. The missing-model branch reads "Transcription model isn't loaded." and a lost save reads "Vidshot not saved" with no recovery action. A confirmed disconnected microphone shows the No microphone signal text cue while a quiet microphone keeps the waveform. The recording pill labels its destructive control Discard with the help and accessibility text "Discard Vidshot and delete this recording", hiding the transient pill never discards media, and the ready state shows Copy as the primary action when a copy callback exists with Open next.
+
+
 ### Start
 
 `toggleFeedbackCapture` refuses to start when `enableFeedbackCapture` is off or when another audio activity is running, such as a meeting, Quill, computer use or dictation. `FeedbackCaptureController` checks Screen Recording, Microphone, Accessibility and Input Monitoring when a capture starts. `FeedbackCapturePicker` then dims each screen and shows a hint to drag a region, click a window or press Esc to cancel. A drag selects a region and a click selects a window.

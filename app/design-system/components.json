@@ -1796,6 +1796,220 @@
       "html": "muesli-design-system.html#search-highlight",
       "page": "components/search-highlight/README.md",
       "gallery": "search-highlight"
+    },
+    {
+      "name": "Call notice",
+      "tier": 2,
+      "swiftType": "MuesliCallNotice",
+      "file": "design-system/organisms/muesli-call-notice.swift",
+      "axes": [
+        {
+          "property": "kind",
+          "swiftEnum": "MuesliCallNoticeKind",
+          "values": [
+            "countdown",
+            "undo",
+            "advisory"
+          ]
+        }
+      ],
+      "slots": [
+        "card",
+        "source glyph",
+        "title",
+        "message",
+        "remaining time",
+        "primary action",
+        "secondary action",
+        "close control",
+        "timed strip"
+      ],
+      "parts": [],
+      "model": [
+        "MuesliCallNoticeLogic",
+        "MuesliCallNoticeModel"
+      ],
+      "readme": "README.md#call-notice",
+      "html": "muesli-design-system.html#call-notice",
+      "page": "components/call-notice/README.md",
+      "gallery": "call-notice"
+    },
+    {
+      "name": "Capture mode switch",
+      "tier": 1,
+      "swiftType": "MeetingCaptureModeSwitch",
+      "file": "design-system/molecules/muesli-capture-mode-switch.swift",
+      "axes": [
+        {
+          "property": "style",
+          "swiftEnum": "MeetingCaptureModeSwitch.Style",
+          "values": [
+            "icon",
+            "named"
+          ]
+        },
+        {
+          "property": "size",
+          "swiftEnum": "MeetingCaptureModeSwitch.Size",
+          "values": [
+            "mini",
+            "compact"
+          ]
+        }
+      ],
+      "slots": [
+        "track",
+        "segment",
+        "segment icon",
+        "segment label",
+        "selection outline"
+      ],
+      "parts": [],
+      "model": [],
+      "readme": "README.md#capture-mode-switch",
+      "html": "muesli-design-system.html#capture-mode-switch",
+      "page": "components/capture-mode-switch/README.md",
+      "gallery": "capture-mode-switch"
+    },
+    {
+      "name": "Meeting now overlay",
+      "tier": 2,
+      "swiftType": "MeetingNowOverlay",
+      "file": "design-system/organisms/meeting-now-overlay.swift",
+      "axes": [],
+      "slots": [
+        "status line",
+        "title",
+        "platform row",
+        "avatar stack",
+        "attendee names",
+        "divider",
+        "capture block",
+        "capture switch",
+        "source explanation",
+        "action group",
+        "primary split action",
+        "snooze action",
+        "dismiss action"
+      ],
+      "parts": [],
+      "model": [
+        "MeetingNowLogic",
+        "MeetingNowMetrics"
+      ],
+      "readme": "README.md#meeting-now-overlay",
+      "html": "muesli-design-system.html#meeting-now-overlay",
+      "page": "components/meeting-now-overlay/README.md",
+      "gallery": "meeting-now-overlay"
+    },
+    {
+      "name": "Notch instruction",
+      "tier": 2,
+      "swiftType": "NotchLiveInstructionView",
+      "file": "design-system/organisms/notch-instruction.swift",
+      "axes": [],
+      "slots": [
+        "header",
+        "app glyph",
+        "app name",
+        "collapse control",
+        "request",
+        "divider",
+        "review lead line",
+        "working summary",
+        "spinner",
+        "cancel action",
+        "dismiss action",
+        "review action",
+        "tool results"
+      ],
+      "parts": [],
+      "model": [
+        "NotchInstructionLogic"
+      ],
+      "readme": "README.md#notch-instruction",
+      "html": "muesli-design-system.html#notch-instruction",
+      "page": "components/notch-instruction/README.md",
+      "gallery": "notch-instruction"
+    },
+    {
+      "name": "Quill answer panel",
+      "tier": 2,
+      "swiftType": "QuillAssistantView",
+      "file": "design-system/organisms/quill-answer-panel.swift",
+      "axes": [],
+      "slots": [
+        "question",
+        "answer",
+        "scroll view",
+        "footer",
+        "copy action",
+        "copied feedback",
+        "new conversation action",
+        "follow up action"
+      ],
+      "parts": [],
+      "model": [
+        "QuillAssistantLayout",
+        "QuillAssistantContent",
+        "QuillAssistantFooter"
+      ],
+      "readme": "README.md#quill-answer-panel",
+      "html": "muesli-design-system.html#quill-answer-panel",
+      "page": "components/quill-answer-panel/README.md",
+      "gallery": "quill-answer-panel"
+    },
+    {
+      "name": "Recording indicator style picker",
+      "tier": 2,
+      "swiftType": "RecordingIndicatorStylePicker",
+      "file": "design-system/organisms/muesli-recording-indicator-picker.swift",
+      "axes": [],
+      "slots": [
+        "title",
+        "header row",
+        "row",
+        "radio",
+        "style name",
+        "description",
+        "at rest preview",
+        "recording preview",
+        "focus ring"
+      ],
+      "parts": [],
+      "model": [
+        "RecordingIndicatorStyleLogic"
+      ],
+      "readme": "README.md#recording-indicator-style-picker",
+      "html": "muesli-design-system.html#recording-indicator-style-picker",
+      "page": "components/recording-indicator-style-picker/README.md",
+      "gallery": "recording-indicator-style-picker"
+    },
+    {
+      "name": "Vidshot pill",
+      "tier": 2,
+      "swiftType": "FeedbackCapturePillView",
+      "file": "design-system/molecules/vidshot-pill.swift",
+      "axes": [],
+      "slots": [
+        "capsule",
+        "warning glyph",
+        "status title",
+        "detail",
+        "action",
+        "discard control",
+        "microphone cue",
+        "waveform"
+      ],
+      "parts": [],
+      "model": [
+        "FeedbackCapturePillLogic",
+        "FeedbackCapturePillState"
+      ],
+      "readme": "README.md#vidshot-pill",
+      "html": "muesli-design-system.html#vidshot-pill",
+      "page": "components/vidshot-pill/README.md",
+      "gallery": "vidshot-pill"
     }
   ],
   "internals": [
