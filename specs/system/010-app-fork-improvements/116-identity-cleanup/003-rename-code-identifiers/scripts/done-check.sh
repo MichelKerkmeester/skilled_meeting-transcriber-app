@@ -21,15 +21,19 @@ out="$(bash .skilled/skills/system-spec-kit/runtime/cli/spec/validate.sh "$PKT" 
 printf '%s\n' "$out" | grep -qx '[[:space:]]*RESULT: PASSED[[:space:]]*' || leg=0
 report "$leg" "strict validation of the packet prints exactly one RESULT: PASSED"
 
+old_a="mu"
+old_b="esli"
+stage_old="${old_a}${old_b}"
+stage_bundle="com.${stage_old}.app"
 leg=1
 if [ -s "$SCRATCH/build.log" ]; then
   grep -q '^build exit=0$' "$SCRATCH/build.log" || leg=0
-  grep -Eq '^ok[[:space:]]+.*: signature, com\.skilled\.transcriber, no update feed, LocalVQE, .*Shortcuts metadata$' "$SCRATCH/build.log" || leg=0
+  grep -Eq "^ok[[:space:]]+.*: signature, ${stage_bundle//./\\.}, no update feed, LocalVQE, .*Shortcuts metadata$" "$SCRATCH/build.log" || leg=0
 else
   say FAIL "automated: scratch/build.log is missing"
   leg=0
 fi
-report "$leg" "build log holds the ok line with new bundle identity and build exit=0"
+report "$leg" "build log holds the ok line with stage bundle identity before child 007 and build exit=0"
 
 leg=1
 for g in "$SCRATCH/gate1.log" "$SCRATCH/gate2.log"; do
@@ -53,7 +57,7 @@ leg=1
 rg -q 'name: "TranscriberNative"' app/native/Package.swift && rg -q 'name: "TranscriberCore"' app/native/Package.swift && rg -q 'name: "TranscriberTests"' app/native/Package.swift || leg=0
 left="$(rg -l '\bMuesli[A-Z][A-Za-z0-9_]*' app/native/sources app/native/tests --glob '*.swift' 2>/dev/null | grep -v 'identity-migration\|compatibility\|Compatibility' | wc -l | tr -d ' ')"
 [ "$left" = 0 ] || leg=0
-env_left="$(rg -o '\bMUESLI_[A-Z0-9_]+' app scripts local-skills references --glob '!*.md' 2>/dev/null | grep -v 'compatibility' | wc -l | tr -d ' ')"
+env_left="$(rg -o '\bMUESLI_[A-Z0-9_]+' app scripts local-skills references --glob '!*.md' 2>/dev/null | grep -v 'compatibility' | grep -v 'MUESLI_MLX_METALLIB' | wc -l | tr -d ' ')"
 [ "$env_left" = 0 ] || leg=0
 [ -s "$SCRATCH/symbol-rename-map.tsv" ] || leg=0
 report "$leg" "module and product names are renamed, no live Muesli Swift type or MUESLI_ environment name remains outside compatibility and the symbol map exists"

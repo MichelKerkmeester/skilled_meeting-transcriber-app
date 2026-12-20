@@ -194,7 +194,7 @@
     ],
     "causal_summary": "The app code still speaks the inherited name inside every layer",
     "created_at": "2026-12-19T18:30:00.000Z",
-    "last_save_at": "2026-12-20T07:18:18.941Z",
+    "last_save_at": "2026-12-20T08:08:23.543Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -203,10 +203,10 @@
       "tasks.md",
       "acceptance-criteria.md"
     ],
-    "source_fingerprint": "sha256:5e813f85a49f316b0da5a128e9564d0aeba7546dd16f2a58e5fba6a3acb6ce66",
+    "source_fingerprint": "sha256:76befe52275ce641e0c3d7710773fc5f9a90f405fd24f0e24a285c42af47aacb",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "aea5cc86971b10e57b45d68c822a8229b7cb8084e1ced73a6180a72ffe831b64",
+      "spec.md": "0ad9db313269a5e3895744d8fcd7f711480f03f9c8ab618fc429e2aaa713a6e1",
       "plan.md": "d058c09e272970dd44e898121fb0810891ad7665537a5b4f6a1c81a0ad41cba0",
       "tasks.md": "3ff5efda27a832b16774a657470db77be41844d6486f41b94b00f82069ccd583"
     },
