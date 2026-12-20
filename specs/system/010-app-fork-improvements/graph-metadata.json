@@ -313,7 +313,7 @@
     ],
     "causal_summary": "The app research in packet 009 ranked 15 improvements to the Muesli macOS app and named three more: speaker labeling, words split mid-transcript and meeting chat's hidden excerpt cap with English-only stop words",
     "created_at": "2026-12-05T11:11:18Z",
-    "last_save_at": "2026-12-18T21:50:56.161Z",
+    "last_save_at": "2026-12-20T14:13:14.806Z",
     "save_lineage": "same_pass",
     "last_accessed_at": null,
     "source_docs": [
@@ -327,7 +327,7 @@
       "spec.md": "1d0dc1f9707bd13b4a290d5569764a33cb1abce62bd1a12a48244bcf8fbe7d59",
       "decision-record.md": "2617780332d8964431f00cc9c04687f452e689d16bd8f0cdc98abbc569f8f9d2"
     },
-    "last_active_child_id": "system/010-app-fork-improvements/087-finder-folder-browser",
-    "last_active_at": "2026-12-18T08:58:53.568Z"
+    "last_active_child_id": "system/010-app-fork-improvements/113-loop-finish-all-open-and",
+    "last_active_at": "2026-12-20T14:13:14.806Z"
   }
 }

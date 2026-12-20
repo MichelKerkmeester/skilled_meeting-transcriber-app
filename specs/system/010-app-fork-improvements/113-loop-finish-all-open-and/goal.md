@@ -81,4 +81,5 @@ Everything below is volatile progress, not part of the directive.
 | Item | State | Evidence |
 |------|-------|----------|
 | Loop contract | Drafted | `loop.md` |
+| operator decisions | recorded | decision-record.md Q001 Q002 via continuity writer |
 <!-- /ANCHOR:log -->
