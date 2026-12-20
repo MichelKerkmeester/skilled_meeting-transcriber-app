@@ -1,0 +1,217 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/116-identity-cleanup/010-specs-and-docs-scrub",
+  "spec_folder": "system/010-app-fork-improvements/116-identity-cleanup/010-specs-and-docs-scrub",
+  "parent_id": "system/010-app-fork-improvements/116-identity-cleanup",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "specs and docs scrub",
+      "spec folder rename",
+      "licence notice reduction",
+      "whole tree zero hit",
+      "specs and docs scrub plan",
+      "spec folder rename plan",
+      "licence notice reduction plan",
+      "specs and docs scrub tasks",
+      "whole tree zero hit tasks",
+      "specs and docs scrub acceptance criteria"
+    ],
+    "key_topics": [
+      "specs",
+      "docs",
+      "scrub",
+      "spec",
+      "folder",
+      "rename",
+      "licence",
+      "notice",
+      "reduction",
+      "whole",
+      "tree",
+      "zero"
+    ],
+    "importance_tier": "important",
+    "status": "planned",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "scripts/done-check.sh",
+      "scripts/check_licenses.sh",
+      "app/scripts/README.md"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "done-check.sh",
+        "kind": "script",
+        "path": "scripts/done-check.sh",
+        "source": "derived"
+      },
+      {
+        "name": "check_licenses.sh",
+        "kind": "script",
+        "path": "scripts/check_licenses.sh",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": "app/scripts/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Pranav Hari",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Packet",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement Children",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Overview Rename",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Pattern One",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Key Components",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Notation",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Task Format",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Completion Criteria",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Verification Checklist",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Verification Protocol",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "Completion Impact",
+        "kind": "proper_noun",
+        "path": "tasks.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "Children 001 to 009 remove the inherited name from code, paths, identity values, downloads and active docs, but the whole-tree count at head `d0eb685a` is still 1130 tracked paths and 50578 case-insensitive content occurrences on 34070 lines in 2911 files",
+    "created_at": "2026-12-20T07:30:00.000Z",
+    "last_save_at": "2026-12-20T07:19:34.679Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md"
+    ],
+    "source_fingerprint": "sha256:ff66bd06e48f35c089c72af3899446b48e6252f462b433f85f1e005ce01be108",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "da8c4abd33eb949297cd68a3825c957563795d41208a59603d985ee0fef26502",
+      "plan.md": "f140d161c50a1598df03089806d99f4aa0ad31ca82f3a34edabe54bcc07ac5a9",
+      "tasks.md": "0d2a876941480662d011ae8d688374a27a287907f8577004641d82bba1151838"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}
