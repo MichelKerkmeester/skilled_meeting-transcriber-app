@@ -1604,7 +1604,9 @@ struct ModelsView: View {
                     .font(MuesliTheme.sectionHeading())
                     .foregroundStyle(MuesliTheme.textTertiary)
                 MuesliModelUseList(uses: uses)
-                changeQuillModelPopup(excluding: model)
+                if ModelsQuillChangeLogic.showsPopup(for: model) {
+                    changeQuillModelPopup(excluding: model)
+                }
                 SettingsDivider()
                 Text(ModelsRemovalPolicy.removeTitle)
                     .font(MuesliTheme.captionMedium())
@@ -1657,13 +1659,9 @@ struct ModelsView: View {
     /// can take over from this download; when none is installed the pop-up offers the missing
     /// downloads instead, so nobody is told to switch to a model that is not on the Mac.
     private func quillModelChangeSections(excluding model: Gemma4LiteRTModel) -> [MuesliActionSection] {
-        let installed = Gemma4LiteRTModel.generalPurpose.filter {
-            $0 != model && downloadedModels.contains(BackendOption.gemma4LiteRT($0).model)
-        }
+        let installed = ModelsQuillChangeLogic.installedAlternatives(excluding: model, downloaded: downloadedModels)
         if ModelsRemovalPolicy.pickerOffersDownloads(installedAlternatives: installed.count) {
-            let downloads = Gemma4LiteRTModel.generalPurpose.filter {
-                !downloadedModels.contains(BackendOption.gemma4LiteRT($0).model)
-            }.map { choice in
+            let downloads = ModelsQuillChangeLogic.downloadAlternatives(excluding: model, downloaded: downloadedModels).map { choice in
                 MuesliAction(id: "quill-download-\(choice.repoID)", title: "Download \(choice.label)",
                              symbol: "arrow.down.circle") {
                     startDownload(BackendOption.gemma4LiteRT(choice))
@@ -2971,6 +2969,28 @@ struct ModelsView: View {
             return false
         default:
             return false
+        }
+    }
+}
+
+/// The Change Quill model choices for one Gemma card. Only general-purpose models share the
+/// file with Quill, and a card never offers to download or switch to itself.
+enum ModelsQuillChangeLogic {
+    static func showsPopup(for model: Gemma4LiteRTModel) -> Bool {
+        !model.isCleanupOnly
+    }
+
+    static func installedAlternatives(excluding model: Gemma4LiteRTModel,
+                                      downloaded: Set<String>) -> [Gemma4LiteRTModel] {
+        Gemma4LiteRTModel.generalPurpose.filter {
+            $0 != model && downloaded.contains(BackendOption.gemma4LiteRT($0).model)
+        }
+    }
+
+    static func downloadAlternatives(excluding model: Gemma4LiteRTModel,
+                                     downloaded: Set<String>) -> [Gemma4LiteRTModel] {
+        Gemma4LiteRTModel.generalPurpose.filter {
+            $0 != model && !downloaded.contains(BackendOption.gemma4LiteRT($0).model)
         }
     }
 }

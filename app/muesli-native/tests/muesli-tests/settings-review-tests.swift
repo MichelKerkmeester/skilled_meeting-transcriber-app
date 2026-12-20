@@ -512,12 +512,28 @@ struct SettingsReviewTests {
     func changeQuillModelPopupSwitchesOrDownloads() throws {
         let view = try Self.source("models-view.swift")
         #expect(view.contains("changeQuillModelPopup(excluding: model)"))
+        #expect(view.contains("ModelsQuillChangeLogic.showsPopup(for: model)"))
         #expect(view.contains("models.change-quill-model"))
         #expect(view.contains("ModelsRemovalPolicy.pickerOffersDownloads"))
         #expect(view.contains("selectQuillModel(backend: .gemma4LiteRT, model: choice.repoID)"))
         #expect(view.contains("startDownload(BackendOption.gemma4LiteRT(choice))"))
         #expect(ModelsRemovalPolicy.pickerOffersDownloads(installedAlternatives: 0))
         #expect(!ModelsRemovalPolicy.pickerOffersDownloads(installedAlternatives: 1))
+    }
+
+    @Test("The Change Quill model pop-up skips cleanup-only cards and the card's own download")
+    func changeQuillModelPopupScope() {
+        #expect(ModelsQuillChangeLogic.showsPopup(for: .e2b))
+        #expect(ModelsQuillChangeLogic.showsPopup(for: .e4b))
+        #expect(!ModelsQuillChangeLogic.showsPopup(for: .muesliCleanupV2))
+        let none = Set<String>()
+        #expect(ModelsQuillChangeLogic.downloadAlternatives(excluding: .e2b, downloaded: none) == [.e4b])
+        #expect(!ModelsQuillChangeLogic.downloadAlternatives(excluding: .e2b, downloaded: none).contains(.e2b))
+        let e4bDownloaded = Set([BackendOption.gemma4LiteRT(.e4b).model])
+        #expect(ModelsQuillChangeLogic.installedAlternatives(excluding: .e2b, downloaded: e4bDownloaded) == [.e4b])
+        #expect(ModelsQuillChangeLogic.downloadAlternatives(excluding: .e2b, downloaded: e4bDownloaded).isEmpty)
+        let ownDownloaded = Set([BackendOption.gemma4LiteRT(.e2b).model])
+        #expect(ModelsQuillChangeLogic.installedAlternatives(excluding: .e2b, downloaded: ownDownloaded).isEmpty)
     }
 
     @Test("A model download shows its progress once with transferred size")
