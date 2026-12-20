@@ -26,7 +26,7 @@ contextType: "implementation"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1, operator approved all nine notes editor boards Build on 2026-12-19 and directed amendment A7 |
-| **Status** | Done: closed on 2026-12-20 in the design lane at commit 9ab1bc02, manual checks in the running app deferred to the operator |
+| **Status** | Done: closed on 2026-12-20 in the design lane at commit 0249be22, manual checks in the running app deferred to the operator |
 | **Created** | 2026-12-19 |
 | **Branch** | `bd-012` build lane, merged with spike-012 and 001-meeting-page |
 | **Parent Spec** | `../spec.md` |

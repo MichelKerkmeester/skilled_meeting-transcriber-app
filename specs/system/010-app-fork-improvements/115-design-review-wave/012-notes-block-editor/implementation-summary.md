@@ -1,6 +1,6 @@
 ---
 title: "Implementation Summary: Phase 012 notes block editor"
-description: "The always-editable notes block editor built at code commit 9ab1bc02: one TextKit 2 view with rendered blocks and inline marks, the persistent notes toolbar and narrow More formatting overflow, hover and focus block handles, drag preview and drop line with cross-owner task moves, keyboard Move to, the block action menu, Turn into and Color subpanels, the two-column slash inserter, the selection bubble, the Ask suggestion card with Accept and Discard, action item blocks with owner, due and timestamp chips and owner groups, timestamp seek, the visible page action row, transcript and All meetings action bar patterns, the lossless Markdown round trip and corpus test, shared search highlight consumption, refreshed renders, checkers, build, gates, board ledger rows and validation."
+description: "The always-editable notes block editor built at code commit 0249be22: one TextKit 2 view with rendered blocks and inline marks, the persistent notes toolbar and narrow More formatting overflow, hover and focus block handles, drag preview and drop line with cross-owner task moves, keyboard Move to, the block action menu, Turn into and Color subpanels, the two-column slash inserter, the selection bubble, the Ask suggestion card with Accept and Discard, action item blocks with owner, due and timestamp chips and owner groups, timestamp seek, the visible page action row, transcript and All meetings action bar patterns, the lossless Markdown round trip and corpus test, shared search highlight consumption, refreshed renders, checkers, build, gates, board ledger rows and validation."
 trigger_phrases:
   - "notes block editor implementation summary"
   - "phase 012 notes block editor implementation summary"
@@ -44,7 +44,7 @@ _memory:
 <!-- ANCHOR:metadata -->
 ## Status
 
-Done: closed on 2026-12-20 in the design lane at code commit 9ab1bc023369fe46c0cbc956e038ad5e3791aed9, merged with spike-012 and 001-meeting-page. Build exit 0 with the fork ok line, both gate runs passed 3305 tests in 301 suites with zero failures, strict validation printed `RESULT: PASSED`, `scripts/done-check.sh` legs 1 to 9 pass, and the only open rows are the operator manual and VoiceOver checks in `scratch/manual.md`.
+Done: closed on 2026-12-20 in the design lane at code commit 0249be22e3583cfe16981ec0084fcc75291375a3, merged with spike-012 and 001-meeting-page. Build exit 0 with the fork ok line, both gate runs passed 3305 tests in 301 suites with zero failures, strict validation printed `RESULT: PASSED`, `scripts/done-check.sh` legs 1 to 9 pass, and the only open rows are the operator manual and VoiceOver checks in `scratch/manual.md`.
 
 <!-- /ANCHOR:metadata -->
 
@@ -92,7 +92,7 @@ The always-editable notes block editor was built in place on branch `bd-012` aft
 
 - `app/muesli-native/tests/muesli-tests/notes-block-editor-tests.swift` declares `@Suite("Notes block editor")` with 36 named tests from `clickAnywhereStartsEditing` to `markedTextSurvivesBlockStyling`. `notes-markdown-corpus-tests.swift` declares `@Suite("Notes Markdown corpus")`. `notes-block-editor-spike-tests.swift` declares `@Suite("Notes block editor spike")`. `scripts/fork.sh` registers all three suites.
 - `app/muesli-native/tests/muesli-tests/screenshot-reference-render-tests.swift` registers the nine approved-size shots `04p` to `04x`, the four new component galleries and the fixture variants.
-- `scratch/build.log` records build exit 0 under head 9ab1bc02. `scratch/gate1.log` and `scratch/gate2.log` both pass 3305 tests in 301 suites. `scratch/render.log` records 293 pictures and render exit 0. `scratch/checkers.log` records catalog violations 1, playbook 0, convention 0 and README images PASS. `scratch/side-by-side.md` records Pass for all nine boards. `../board-ledger.json` carries the nine complete 012 rows bound to code commit 9ab1bc02.
+- `scratch/build.log` records build exit 0 under head 0249be22. `scratch/gate1.log` and `scratch/gate2.log` both pass 3305 tests in 301 suites. `scratch/render.log` records 293 pictures and render exit 0. `scratch/checkers.log` records catalog violations 1, playbook 0, convention 0 and README images PASS. `scratch/side-by-side.md` records Pass for all nine boards. `../board-ledger.json` carries the nine complete 012 rows bound to code commit 0249be22.
 
 <!-- /ANCHOR:what-built -->
 
@@ -101,12 +101,12 @@ The always-editable notes block editor was built in place on branch `bd-012` aft
 <!-- ANCHOR:verification -->
 ## Verification
 
-- Build: `MUESLI_FORK_CACHE=$HOME/Library/Caches/muesli-fork-bd-011 bash scripts/fork.sh build` printed the fork ok line for signature, bundle id, no update feed, LocalVQE, fork settings, fork markers and Shortcuts metadata, and `build exit=0` under `head=9ab1bc023369fe46c0cbc956e038ad5e3791aed9`.
+- Build: `MUESLI_FORK_CACHE=$HOME/Library/Caches/muesli-fork-bd-011 bash scripts/fork.sh build` printed the fork ok line for signature, bundle id, no update feed, LocalVQE, fork settings, fork markers and Shortcuts metadata, and `build exit=0` under `head=0249be22e3583cfe16981ec0084fcc75291375a3`.
 - Gates: `gate1.log` and `gate2.log` both passed 3305 tests in 301 suites with zero failures, `Suite "Notes block editor" passed`, `Suite "Notes Markdown corpus" passed`, `Suite "Notes block editor spike" passed` and `gate exit=0`, each bound to the code head.
 - Renders: `render.log` records `SCREENSHOT-RENDER wrote 293 pictures` with `render exit=0`, the nine approved-size shots and four new component galleries are indexed in `screens/index.md`, `components/index.md` and both contact sheets, and `check_set.py` printed `RESULT: PASS` on 293 pictures.
 - Checkers: catalog violations 1, playbook 0, convention 0, README images `RESULT: PASS`.
 - Packet: strict validation printed `RESULT: PASSED` and `scripts/done-check.sh` legs 1 to 9 pass with only the operator manual and VoiceOver rows open.
-- Board check: `scratch/side-by-side.md` records Pass for Editor, Drag, Block, Slash, Select, Review, Tasks, Narrow and Actions, and `../board-ledger.json` holds the nine complete 012 rows bound to source hashes, render hashes and code commit 9ab1bc02.
+- Board check: `scratch/side-by-side.md` records Pass for Editor, Drag, Block, Slash, Select, Review, Tasks, Narrow and Actions, and `../board-ledger.json` holds the nine complete 012 rows bound to source hashes, render hashes and code commit 0249be22.
 
 <!-- /ANCHOR:verification -->
 

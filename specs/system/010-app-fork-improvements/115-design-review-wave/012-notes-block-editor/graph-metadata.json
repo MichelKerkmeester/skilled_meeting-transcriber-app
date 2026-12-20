@@ -212,7 +212,7 @@
     ],
     "causal_summary": "Meeting notes today look finished but are not always editable",
     "created_at": "2026-12-19T16:30:00Z",
-    "last_save_at": "2026-12-20T01:17:46.173Z",
+    "last_save_at": "2026-12-20T01:32:21.899Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -222,13 +222,13 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:a6ebd04a7322c445eb75140affdaa95055ca98ad674f3433dd83c6ada8f2e1b7",
+    "source_fingerprint": "sha256:7782d28955f93f79ad7b4df46c08fda3c6eccd5e53a282740ff77602541f792d",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "6f0987fc73a56e68b8095b8170e72216b0aafcf05a6f4f51ce0ee2e34a283bc1",
+      "spec.md": "885319e157f98261815d8631e4cb065431b514a9f852d1565460eea132b36131",
       "plan.md": "6ce45e58b1d50b13d034ecfad2bc3656b657abab83252e2e2b503919d2054157",
-      "tasks.md": "bebfb81d27811487522fc14cfb6e98d454cc467f4b335cfd1e5f5150a6a716d7",
-      "implementation-summary.md": "1f8bbfa08a8d094dece812348fcd7e64cd9ebb46c37605dd48b7add4e47bd9dc"
+      "tasks.md": "7982cb3a3fb3d1ea90142e5bf87a4c521ed149e79753345cc72128cbe094957a",
+      "implementation-summary.md": "1257b2a9f581c9189290b5759e2b61a14eb994c1c3fdeac62cbdda1b53569dc6"
     },
     "last_active_child_id": null,
     "last_active_at": null

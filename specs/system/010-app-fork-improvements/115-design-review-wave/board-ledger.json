@@ -269,7 +269,7 @@
       "sourceHash": "525a41c5109f9c67b738561a80d461749794154a35eab095384245f872c929a3",
       "render": "app/assets/screenshots/screens/dark/04p-notes-editor-1440.png",
       "renderHash": "728532966df362fdee6ffe94e8fc1a19be372d27f11383ef773aa44349c1a735",
-      "codeSha": "9ab1bc023369fe46c0cbc956e038ad5e3791aed9",
+      "codeSha": "0249be22e3583cfe16981ec0084fcc75291375a3",
       "owner": "012-notes-block-editor",
       "sideBySideDecision": "Pass: re-rendered at the authored size and checked against the approved board in scratch/side-by-side.md"
     },
@@ -291,7 +291,7 @@
       "sourceHash": "7eeffca8fcb42d8c8ca88b842900534db155ff916050a535fe2a559fbdd1bd05",
       "render": "app/assets/screenshots/screens/dark/04q-notes-drag-1440.png",
       "renderHash": "83ddf50f9c1ae6af1818019807ab65a6c12f770cc5b87fa65981790ee8dfca62",
-      "codeSha": "9ab1bc023369fe46c0cbc956e038ad5e3791aed9",
+      "codeSha": "0249be22e3583cfe16981ec0084fcc75291375a3",
       "owner": "012-notes-block-editor",
       "sideBySideDecision": "Pass: re-rendered at the authored size and checked against the approved board in scratch/side-by-side.md"
     },
@@ -313,7 +313,7 @@
       "sourceHash": "79f7faac2731d07794db2a2f589a0c69d3ae660e7e940d8d926219b14a664a62",
       "render": "app/assets/screenshots/screens/dark/04r-notes-block-menu-1440.png",
       "renderHash": "2c55a63bd879cf2ec9c836459e2ea1443e41f7b1fece307f83f19f32acd15e2f",
-      "codeSha": "9ab1bc023369fe46c0cbc956e038ad5e3791aed9",
+      "codeSha": "0249be22e3583cfe16981ec0084fcc75291375a3",
       "owner": "012-notes-block-editor",
       "sideBySideDecision": "Pass: re-rendered at the authored size and checked against the approved board in scratch/side-by-side.md"
     },
@@ -334,7 +334,7 @@
       "sourceHash": "34db806e99466b26c0ee0b07e4ae034a8f770575e52d467e3cc38e1f6354f560",
       "render": "app/assets/screenshots/screens/dark/04s-notes-slash-1440.png",
       "renderHash": "1f6f85713dd950acf218fa99a4d5bd9538ce55de310c792fd1945dd1fda84d49",
-      "codeSha": "9ab1bc023369fe46c0cbc956e038ad5e3791aed9",
+      "codeSha": "0249be22e3583cfe16981ec0084fcc75291375a3",
       "owner": "012-notes-block-editor",
       "sideBySideDecision": "Pass: re-rendered at the authored size and checked against the approved board in scratch/side-by-side.md"
     },
@@ -355,7 +355,7 @@
       "sourceHash": "dc1faf2999ae0b7cea2f76b3d2533275cf7fb8641ac6f67e6f1bd558fcd0f7bd",
       "render": "app/assets/screenshots/screens/dark/04t-notes-select-1440.png",
       "renderHash": "2255f34d78b728ded0080f7f3d298e33703ced0a486e825c248545fe1387df2f",
-      "codeSha": "9ab1bc023369fe46c0cbc956e038ad5e3791aed9",
+      "codeSha": "0249be22e3583cfe16981ec0084fcc75291375a3",
       "owner": "012-notes-block-editor",
       "sideBySideDecision": "Pass: re-rendered at the authored size and checked against the approved board in scratch/side-by-side.md"
     },
@@ -376,7 +376,7 @@
       "sourceHash": "3d8d09975c11562391412f5f13c66772acb84e15c3b82db5a17597880bfd335f",
       "render": "app/assets/screenshots/screens/dark/04u-notes-review-1440.png",
       "renderHash": "2bb976e7368a07aa62c85267ad3ad37774a3c058ae38cdb59f134d37b5319384",
-      "codeSha": "9ab1bc023369fe46c0cbc956e038ad5e3791aed9",
+      "codeSha": "0249be22e3583cfe16981ec0084fcc75291375a3",
       "owner": "012-notes-block-editor",
       "sideBySideDecision": "Pass: re-rendered at the authored size and checked against the approved board in scratch/side-by-side.md"
     },
@@ -397,7 +397,7 @@
       "sourceHash": "37519be1a02fe6bdd5448e7b73943be41140f28e5c730bd626dfe3e9d4fa20d9",
       "render": "app/assets/screenshots/screens/dark/04v-notes-tasks-1440.png",
       "renderHash": "21524544dab1a838dd3cd5a4887d8d83b22b1021764e2445f299627eeeb0f815",
-      "codeSha": "9ab1bc023369fe46c0cbc956e038ad5e3791aed9",
+      "codeSha": "0249be22e3583cfe16981ec0084fcc75291375a3",
       "owner": "012-notes-block-editor",
       "sideBySideDecision": "Pass: re-rendered at the authored size and checked against the approved board in scratch/side-by-side.md"
     },
@@ -419,7 +419,7 @@
       "sourceHash": "a31a9ed7c54e5305add3dc7ba17dfeb4597a7e81aafdc649ce99934a001964e9",
       "render": "app/assets/screenshots/screens/dark/04w-notes-narrow-740.png",
       "renderHash": "497ac1885e3821715b9b97403be6e6310b84050b1d70d0c13b555fe7e0421a4f",
-      "codeSha": "9ab1bc023369fe46c0cbc956e038ad5e3791aed9",
+      "codeSha": "0249be22e3583cfe16981ec0084fcc75291375a3",
       "owner": "012-notes-block-editor",
       "sideBySideDecision": "Pass: re-rendered at the authored size and checked against the approved board in scratch/side-by-side.md"
     },
@@ -440,7 +440,7 @@
       "sourceHash": "5f0f5cd58a8b7e21f6a16f0799db8c5f09fb57815d86a7c6ebd8dd53a2d9f545",
       "render": "app/assets/screenshots/screens/dark/04x-notes-actions-840.png",
       "renderHash": "82b0a7ea25de291869e321a24637ba613ae86ca5b775e5fd141ac822b038fe0e",
-      "codeSha": "9ab1bc023369fe46c0cbc956e038ad5e3791aed9",
+      "codeSha": "0249be22e3583cfe16981ec0084fcc75291375a3",
       "owner": "012-notes-block-editor",
       "sideBySideDecision": "Pass: re-rendered at the authored size and checked against the approved board in scratch/side-by-side.md"
     }

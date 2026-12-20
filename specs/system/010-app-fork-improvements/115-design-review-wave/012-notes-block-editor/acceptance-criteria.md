@@ -23,7 +23,7 @@ contextType: "implementation"
 |-------|-------|
 | **Packet** | `system/010-app-fork-improvements/115-design-review-wave/012-notes-block-editor` |
 | **Level** | 2 |
-| **Status** | Done: closed on 2026-12-20 in the design lane at commit 9ab1bc02, manual checks in the running app deferred to the operator |
+| **Status** | Done: closed on 2026-12-20 in the design lane at commit 0249be22, manual checks in the running app deferred to the operator |
 | **Evidence** | `scripts/done-check.sh`, `scratch/` logs, the tests and renders named below |
 <!-- /ANCHOR:metadata -->
 
