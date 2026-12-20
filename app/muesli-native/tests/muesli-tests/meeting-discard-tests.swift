@@ -467,3 +467,33 @@ struct MeetingStopAbandonGateTests {
         try await exercise(session, probe)
     }
 }
+
+// MARK: - TEMP CLEANUP
+@Suite("Meeting temporary audio cleanup")
+struct MeetingTemporaryAudioCleanupTests {
+    @Test("Launch cleanup sweeps the raw mic, system chunk, diarization and repair folders")
+    func launchCleanupSweepsMeetingAudioFolders() throws {
+        let root = FileManager.default.temporaryDirectory
+            .appendingPathComponent("meeting-temp-cleanup-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let names = [
+            MeetingSession.micChunkDirectoryName,
+            MeetingSession.systemChunkDirectoryName,
+            MeetingSession.micRepairDirectoryName,
+            MeetingSession.micDiarizationDirectoryName,
+        ]
+        for name in names {
+            let folder = root.appendingPathComponent(name, isDirectory: true)
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            try Data([1, 2, 3]).write(to: folder.appendingPathComponent("stale.wav"))
+        }
+        MuesliController.cleanupMeetingTemporaryAudio(in: root)
+        for name in names {
+            let contents = try FileManager.default.contentsOfDirectory(
+                atPath: root.appendingPathComponent(name).path
+            )
+            #expect(contents.isEmpty)
+        }
+    }
+}

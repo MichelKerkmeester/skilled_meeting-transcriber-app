@@ -213,6 +213,10 @@ final class MeetingSession {
     /// app's launch sweep must not delete another app's track mid-meeting.
     static let micDiarizationDirectoryName =
         "muesli-meeting-mic-diarization-\(Bundle.main.bundleIdentifier ?? "unknown")"
+    /// Temp directories for the raw meeting audio chunks and repaired speech slices.
+    static let micChunkDirectoryName = "muesli-meeting-mic-chunks"
+    static let systemChunkDirectoryName = "muesli-meeting-system-chunks"
+    static let micRepairDirectoryName = "muesli-meeting-mic-repair"
 
     private let title: String
     private let calendarEventID: String?
@@ -1596,8 +1600,8 @@ final class MeetingSession {
     }
 
     private func prepareRealtimeAudioPipeline(vadManager: VadManager?) throws {
-        rawMicChunkRecorder = try PCMChunkRecorder(directoryName: "muesli-meeting-mic-chunks")
-        systemChunkRecorder = try PCMChunkRecorder(directoryName: "muesli-meeting-system-chunks")
+        rawMicChunkRecorder = try PCMChunkRecorder(directoryName: Self.micChunkDirectoryName)
+        systemChunkRecorder = try PCMChunkRecorder(directoryName: Self.systemChunkDirectoryName)
         setupMicDiarizationRecorderIfNeeded()
         configureRealtimeAudioCallbacks(vadManager: vadManager)
     }
@@ -1850,7 +1854,7 @@ final class MeetingSession {
 
                     let segmentURL = try WavWriter.writeTemporaryWAV(
                         samples: Array(samples[startSample..<endSample]),
-                        directoryName: "muesli-meeting-mic-repair"
+                        directoryName: Self.micRepairDirectoryName
                     )
                     defer { try? FileManager.default.removeItem(at: segmentURL) }
 

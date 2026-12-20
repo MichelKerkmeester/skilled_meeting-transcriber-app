@@ -1224,22 +1224,11 @@ public final class MuesliController: NSObject {
         syncLaunchAtLoginConfigWithSystem()
         reconcilePendingDictionaryCorrectionAccessibilityEnable()
 
-        // Clean up leftover audio temp files from previous sessions.
-        cleanupTemporaryDirectory(
-            named: "muesli-system-audio",
-            logDescription: "leftover temp audio files"
-        )
-        cleanupTemporaryDirectory(
-            named: "muesli-meeting-recordings",
-            logDescription: "leftover temp meeting recording files"
-        )
-        // A crash mid-meeting would otherwise keep the whole cleaned mic track.
-        cleanupTemporaryDirectory(
-            named: MeetingSession.micDiarizationDirectoryName,
-            logDescription: "leftover mic diarization tracks"
-        )
+        // Clean up leftover audio temp files from previous sessions, including the chunk
+        // folders a crash or a discard can leave behind.
+        Self.cleanupMeetingTemporaryAudio()
         for name in FeedbackCaptureAttempt.temporaryDirectoryNames() {
-            cleanupTemporaryDirectory(named: name, logDescription: "leftover feedback microphone files")
+            Self.cleanupTemporaryDirectory(named: name, logDescription: "leftover feedback microphone files")
         }
         cleanupHistoricalMeetingWaveformCacheFilesIfNeeded()
 
@@ -11363,9 +11352,37 @@ public final class MuesliController: NSObject {
         }
     }
 
-    private func cleanupTemporaryDirectory(named directoryName: String, logDescription: String) {
-        let directoryURL = FileManager.default.temporaryDirectory.appendingPathComponent(directoryName)
-        guard let files = try? FileManager.default.contentsOfDirectory(
+    /// Temp folders of a meeting that a crash or a discard can leave in the shared temp directory.
+    nonisolated static var meetingTemporaryAudioDirectories: [(name: String, logDescription: String)] {
+        [
+            ("muesli-system-audio", "leftover temp audio files"),
+            ("muesli-meeting-recordings", "leftover temp meeting recording files"),
+            (MeetingSession.micDiarizationDirectoryName, "leftover mic diarization tracks"),
+            (MeetingSession.micChunkDirectoryName, "leftover meeting mic chunk files"),
+            (MeetingSession.systemChunkDirectoryName, "leftover meeting system chunk files"),
+            (MeetingSession.micRepairDirectoryName, "leftover meeting mic repair files"),
+        ]
+    }
+
+    /// Clears leftover meeting audio files at launch so private audio does not outlive a crash.
+    nonisolated static func cleanupMeetingTemporaryAudio(
+        in temporaryDirectory: URL = FileManager.default.temporaryDirectory,
+        fileManager: FileManager = .default
+    ) {
+        for entry in meetingTemporaryAudioDirectories {
+            cleanupTemporaryDirectory(named: entry.name, logDescription: entry.logDescription,
+                                      in: temporaryDirectory, fileManager: fileManager)
+        }
+    }
+
+    nonisolated static func cleanupTemporaryDirectory(
+        named directoryName: String,
+        logDescription: String,
+        in temporaryDirectory: URL = FileManager.default.temporaryDirectory,
+        fileManager: FileManager = .default
+    ) {
+        let directoryURL = temporaryDirectory.appendingPathComponent(directoryName)
+        guard let files = try? fileManager.contentsOfDirectory(
             at: directoryURL,
             includingPropertiesForKeys: nil
         ) else {
@@ -11373,7 +11390,7 @@ public final class MuesliController: NSObject {
         }
 
         for file in files {
-            try? FileManager.default.removeItem(at: file)
+            try? fileManager.removeItem(at: file)
         }
 
         if !files.isEmpty {
