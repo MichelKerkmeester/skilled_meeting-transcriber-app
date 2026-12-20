@@ -25,9 +25,9 @@ contextType: "implementation"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1, operator decision of 2026-12-20 |
-| **Status** | Planned: docs authored in the rm119 lane on 2026-12-20, build not started |
+| **Status** | Done: closed on 2026-12-20 in the b119 lane, manual checks in the running app deferred to the operator |
 | **Created** | 2026-12-20 |
-| **Branch** | `land`, clone of the integration head `67286003` |
+| **Branch** | `land`, clone of the integration head `aa466440` |
 | **Parent Spec** | ../spec.md |
 | **Parent Packet** | system/010-app-fork-improvements |
 | **Phase** | 119 of 119 |

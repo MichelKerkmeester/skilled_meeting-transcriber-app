@@ -22,24 +22,26 @@ Two searches ran over `git ls-files` at the planning head:
 - Literal terms, case-insensitive: `time[ _-]?turner|vidshots?`. This matches the operator terms `time turner`, `timeturner`, `time-turner`, `time_turner` identifiers and `vidshot`. `git grep -ilE 'time[ _-]?turner|vidshots?'` matched 418 tracked files: 122 Swift and 296 other files. Under `app/` alone it matched 226 files: 121 Swift and 105 other files, exactly the scale the brief names. A Python walk of `git ls-files` that also follows the three tracked design-system symlinks reports 421 files (125 Swift).
 - Extended type and folder names: `TimeTurner`, `VisualMemory`, `FeedbackCapture`, `Vidshot`, `ScreenHistory`, `ScreenMemory` plus the two literal terms. The union holds 479 tracked files: 298 product files outside `specs/` and 181 historical spec files whose text mentions a removed type or term.
 
-The product set is split into the areas below. It holds 298 text files from the union plus 7 tracked render PNGs whose file names match Time Turner, Vidshots or vidshot-pill, for 305 product rows. The historical spec rows bring the table total to 486. Files that carry no search term but must change for a complete removal appear in section 2. The 119 packet itself and its own inventory text are the only expected new matches after the work.
+The product set is split into the areas below. It holds 298 text files from the union plus 7 tracked render PNGs whose file names match Time Turner, Vidshots or vidshot-pill, for 305 product rows at the planning head. The build lane reconciliation below adds thirteen product rows and sixteen historical rows, and the table includes them. Files that carry no search term but must change for a complete removal appear in section 2. The 119 packet itself and its own inventory text are the only expected new matches after the work.
 
 | Area | Delete | Edit | Keep | Total |
 |------|--------|------|------|-------|
-| App Swift sources (muesli-native-app) | 29 | 51 | 1 | 81 |
-| App Swift sources (muesli-core) | 7 | 13 | 0 | 20 |
+| App Swift sources (muesli-native-app) | 29 | 52 | 1 | 82 |
+| App Swift sources (muesli-core) | 7 | 14 | 0 | 21 |
 | App Swift sources (muesli-cli) | 2 | 4 | 0 | 6 |
-| App tests | 18 | 41 | 0 | 59 |
+| App tests | 18 | 43 | 0 | 61 |
 | App docs (architecture, schema, fork, package) | 0 | 4 | 0 | 4 |
-| App design system | 2 | 8 | 2 | 12 |
-| App feature catalog | 19 | 19 | 0 | 38 |
-| App manual testing playbook | 19 | 17 | 0 | 36 |
+| App design system | 2 | 9 | 2 | 13 |
+| App feature catalog | 19 | 25 | 0 | 44 |
+| App manual testing playbook | 19 | 18 | 0 | 37 |
 | App screenshots, indexes and manifest | 7 | 5 | 0 | 12 |
 | App changelog | 0 | 1 | 1 | 2 |
 | App scripts, build and CI | 1 | 9 | 0 | 10 |
-| Root skill docs and scripts | 1 | 23 | 1 | 25 |
-| Historical spec packets (specs/**) | 0 | 0 | 181 | 181 |
-| **Total** | **105** | **195** | **186** | **486** |
+| Root skill docs and scripts | 1 | 24 | 1 | 26 |
+| Historical spec packets (specs/**) | 0 | 0 | 197 | 197 |
+| **Total** | **105** | **208** | **202** | **515** |
+
+Reconciled at the build head `aa4664405a5e56ec73efa0e392e1b26592af32dd` on 2026-12-20. The build lane re-ran the searches with the land-check regex `time[ _-]?turner|vidshot|feedback[ _-]?capture|visual[ _-]?memory|screen[ _-]?history`, which is broader than the planning union because it also matches the spaced forms. The literal search matched 437 tracked files, 229 of them under `app/`. The extended union matched 496 tracked files: 299 product files outside `specs/` and 197 historical spec files. 305 product files outside `specs/` and the changelogs matched the land-check regex, and thirteen of them had no row in this register because the planning union did not match their spaced forms or the review fix wave added the match after the planning read. All thirteen are added below as EDIT rows and were edited clean in the build commits, and the area counts above include them.
 
 ## 2. RELATED FILES NAMED BY THE PLAN
 
@@ -59,6 +61,7 @@ These tracked files do not match the search terms in their own text but the shar
 
 | File | Action | Reason and symbols |
 |------|--------|---------------------|
+| `app/muesli-native/sources/muesli-native-app/recording-pause-button.swift` | EDIT | Reword the shared recording control doc comment that named ambient screen history, keep the meeting pause button. |
 | `app/muesli-native/sources/muesli-native-app/README.md` | EDIT | Update the module reference: remove Time Turner and Vidshot pages, stores, pill and test rows, rename the shared meeting recording controller. |
 | `app/muesli-native/sources/muesli-native-app/activity-feed-view.swift` | EDIT | Remove VidshotsPage, VidshotsPageLogic, TimelineVidshotRow and vidshot row actions, keep ActivityFeedView for meetings, dictations, Cotypist and Quill. |
 | `app/muesli-native/sources/muesli-native-app/activity-list-components.swift` | EDIT | Remove .vidshot row actions, copy and delete branches, keep dictation, meeting, Cotypist and Quill rows. |
@@ -145,6 +148,7 @@ These tracked files do not match the search terms in their own text but the shar
 
 | File | Action | Reason and symbols |
 |------|--------|---------------------|
+| `app/muesli-native/sources/muesli-core/global-search-match-text.swift` | EDIT | Drop the screen history example from the match-marking doc comment, keep the shared search highlight helper. |
 | `app/muesli-native/sources/muesli-core/README.md` | EDIT | Update module reference: remove visual-memory and feedback-capture entries and document the renamed meeting video types. |
 | `app/muesli-native/sources/muesli-core/dictation-store.swift` | EDIT | Remove FeedbackCaptureStore.migrate call and the vidshots timeline UNION, labels, capture filters and switch cases, keep remaining history and migrations. |
 | `app/muesli-native/sources/muesli-core/feedback-capture-context.swift` | DELETE | Delete Vidshots context summary and zoom selector builder (FeedbackCaptureContext). |
@@ -181,6 +185,8 @@ These tracked files do not match the search terms in their own text but the shar
 
 | File | Action | Reason and symbols |
 |------|--------|---------------------|
+| `app/muesli-native/tests/muesli-tests/design-system-baseline.tsv` | EDIT | Drop the baseline rows that named the deleted feedback capture view and vidshot pill sources. |
+| `app/muesli-native/tests/muesli-tests/meeting-discard-tests.swift` | EDIT | Remove the feedback capture cleanup assertion from the meeting discard test, keep the meeting cleanup assertions. |
 | `app/muesli-native/tests/muesli-tests/README.md` | EDIT | Update suite descriptions: remove deleted Time Turner/Vidshot suites, guard-suite count and shared video store wording. |
 | `app/muesli-native/tests/muesli-tests/buffered-microphone-capture-tests.swift` | EDIT | Remove the FeedbackCaptureAttempt fixture case, keep buffered capture tests. |
 | `app/muesli-native/tests/muesli-tests/captures-cli-tests.swift` | DELETE | Delete the Vidshot CLI suite (CapturesCLITests, 11 tests). |
@@ -254,6 +260,7 @@ These tracked files do not match the search terms in their own text but the shar
 
 | File | Action | Reason and symbols |
 |------|--------|---------------------|
+| `app/design-system/components/action-bar/README.md` | EDIT | Remove Time Turner and Vidshots from the list of pages that use the list style header. |
 | `app/design-system/DESIGN.md` | EDIT | Remove Time Turner and Vidshot rules and component sections, reword blocker, empty state, header, privacy and palette copy for surviving features. |
 | `app/design-system/README.md` | EDIT | Remove Vidshot pill and Time Turner sections, custom mark, sidebar, privacy, date and feature-tour references, keep shared components. |
 | `app/design-system/components.json` | EDIT | Remove the Vidshot pill manifest entry, update Sidebar, List row, Pane header, Stats line and affected component entries. |
@@ -271,6 +278,12 @@ These tracked files do not match the search terms in their own text but the shar
 
 | File | Action | Reason and symbols |
 |------|--------|---------------------|
+| `app/feature-catalog/app-shell/sidebar-order.md` | EDIT | Rewrite the saved-order tabs description after the removed ids left the defaults, re-point shifted anchors. |
+| `app/feature-catalog/dictation/indicator-style.md` | EDIT | Update the recording indicator picker rows and re-point shifted anchors after the removal. |
+| `app/feature-catalog/meeting-recording/pause-resume-recording.md` | EDIT | Repoint the setMeetingPaused anchor to the renamed controller and drop the removed controller name. |
+| `app/feature-catalog/meeting-recording/recording-format.md` | EDIT | Drop the removed narration channel sentence and re-point the shifted writer and settings anchors. |
+| `app/feature-catalog/meeting-recording/screen-recording.md` | EDIT | Repoint the requestRecording anchor to the renamed controller and drop the deleted lifecycle test row. |
+| `app/feature-catalog/meeting-recording/screen-source-picker.md` | EDIT | Repoint the source picker anchor to the renamed controller. |
 | `app/feature-catalog/app-shell/custom-menu-panel.md` | EDIT | Remove Time Turner/Vidshots references, rows, links and stale source anchors, renumber MUE ids contiguously where later ids shift. |
 | `app/feature-catalog/app-shell/item-context-menu.md` | EDIT | Remove Time Turner/Vidshots references, rows, links and stale source anchors, renumber MUE ids contiguously where later ids shift. |
 | `app/feature-catalog/app-shell/menu-bar-menu.md` | EDIT | Remove Time Turner/Vidshots references, rows, links and stale source anchors, renumber MUE ids contiguously where later ids shift. |
@@ -314,6 +327,7 @@ These tracked files do not match the search terms in their own text but the shar
 
 | File | Action | Reason and symbols |
 |------|--------|---------------------|
+| `app/manual-testing-playbook/search-and-insights/global-search.md` | EDIT | Rewrite the global search scenario after the removed kinds left the panel, re-point shifted anchors. |
 | `app/manual-testing-playbook/app-shell/custom-menu-panel.md` | EDIT | Remove Time Turner/Vidshots wording, index rows, links and scenario references, renumber MUE ids contiguously where later ids shift. |
 | `app/manual-testing-playbook/app-shell/feature-tour.md` | EDIT | Remove Time Turner/Vidshots wording, index rows, links and scenario references, renumber MUE ids contiguously where later ids shift. |
 | `app/manual-testing-playbook/app-shell/phosphor-icons.md` | EDIT | Remove Time Turner/Vidshots wording, index rows, links and scenario references, renumber MUE ids contiguously where later ids shift. |
@@ -394,6 +408,7 @@ These tracked files do not match the search terms in their own text but the shar
 
 | File | Action | Reason and symbols |
 |------|--------|---------------------|
+| `references/app/meeting-screen-recording.md` | EDIT | Repoint the controller link and symbols to the renamed meeting screen recording controller. |
 | `AGENTS.md` | EDIT | Remove Time Turner from the boundary line, keep iCloud sync off unless the operator says yes. |
 | `README.md` | EDIT | Remove the Time Turner screen-capture clause, keep local-first copy. |
 | `ROUTER.md` | EDIT | Remove time turner keywords from the HISTORY route description and routing JSON. |
@@ -422,7 +437,7 @@ These tracked files do not match the search terms in their own text but the shar
 
 ## Historical spec packets (specs/**), all KEEP
 
-The following 181 tracked files under `specs/` mention a removed feature or type as dated evidence. They are historical packet records, not product surfaces, and stay untouched. The new 119 packet is the only spec packet allowed to carry new matches.
+The following 197 tracked files under `specs/` mention a removed feature or type as dated evidence. They are historical packet records, not product surfaces, and stay untouched. The build lane reconciliation at head `aa466440` added sixteen rows to the planning count of 181: the 113 loop record and its verify script, five landed 117 packet records and this packet's own nine documents. This packet's own documents are the one spec packet allowed to carry new matches, and the build lane edits them as packet evidence.
 
 | File | Action | Reason and symbols |
 |------|--------|---------------------|
@@ -607,4 +622,20 @@ The following 181 tracked files under `specs/` mention a removed feature or type
 | `specs/system/010-app-fork-improvements/115-design-review-wave/board-ledger.json` | KEEP | Historical packet record under specs/system, dated evidence and anchors stay untouched. |
 | `specs/system/010-app-fork-improvements/115-design-review-wave/spec.md` | KEEP | Historical packet record under specs/system, dated evidence and anchors stay untouched. |
 | `specs/system/016-speaker-identification/002-people-page-and-assignment/spec.md` | KEEP | Historical packet record under specs/system, dated evidence and anchors stay untouched. |
+| `specs/system/010-app-fork-improvements/113-loop-finish-all-open-and/loop.md` | KEEP | Historical packet record under specs/system, dated evidence and anchors stay untouched. |
+| `specs/system/010-app-fork-improvements/113-loop-finish-all-open-and/scripts/verify.sh` | KEEP | Historical packet record under specs/system, dated evidence and anchors stay untouched. |
+| `specs/system/010-app-fork-improvements/117-operator-navigation-and-pages/goal.md` | KEEP | Historical packet record under specs/system, dated evidence and anchors stay untouched. |
+| `specs/system/010-app-fork-improvements/117-operator-navigation-and-pages/graph-metadata.json` | KEEP | Historical packet record under specs/system, dated evidence and anchors stay untouched. |
+| `specs/system/010-app-fork-improvements/117-operator-navigation-and-pages/implementation-summary.md` | KEEP | Historical packet record under specs/system, dated evidence and anchors stay untouched. |
+| `specs/system/010-app-fork-improvements/117-operator-navigation-and-pages/plan.md` | KEEP | Historical packet record under specs/system, dated evidence and anchors stay untouched. |
+| `specs/system/010-app-fork-improvements/117-operator-navigation-and-pages/spec.md` | KEEP | Historical packet record under specs/system, dated evidence and anchors stay untouched. |
+| `specs/system/010-app-fork-improvements/119-remove-time-turner-and-vidshots/acceptance-criteria.md` | KEEP | This packet's own document, edited by the build lane as packet evidence. |
+| `specs/system/010-app-fork-improvements/119-remove-time-turner-and-vidshots/checklist.md` | KEEP | This packet's own document, edited by the build lane as packet evidence. |
+| `specs/system/010-app-fork-improvements/119-remove-time-turner-and-vidshots/description.json` | KEEP | This packet's own document, edited by the build lane as packet evidence. |
+| `specs/system/010-app-fork-improvements/119-remove-time-turner-and-vidshots/graph-metadata.json` | KEEP | This packet's own document, edited by the build lane as packet evidence. |
+| `specs/system/010-app-fork-improvements/119-remove-time-turner-and-vidshots/implementation-summary.md` | KEEP | This packet's own document, edited by the build lane as packet evidence. |
+| `specs/system/010-app-fork-improvements/119-remove-time-turner-and-vidshots/inventory.md` | KEEP | This packet's own document, edited by the build lane as packet evidence. |
+| `specs/system/010-app-fork-improvements/119-remove-time-turner-and-vidshots/plan.md` | KEEP | This packet's own document, edited by the build lane as packet evidence. |
+| `specs/system/010-app-fork-improvements/119-remove-time-turner-and-vidshots/spec.md` | KEEP | This packet's own document, edited by the build lane as packet evidence. |
+| `specs/system/010-app-fork-improvements/119-remove-time-turner-and-vidshots/tasks.md` | KEEP | This packet's own document, edited by the build lane as packet evidence. |
 

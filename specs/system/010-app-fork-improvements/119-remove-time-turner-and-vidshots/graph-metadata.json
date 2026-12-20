@@ -39,18 +39,17 @@
       "decided"
     ],
     "importance_tier": "normal",
-    "status": "in_progress",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
       "implementation-summary.md",
-      "app/muesli-native/sources/muesli-core/visual-memory-store.swift",
-      "app/muesli-native/sources/muesli-cli/time-turner-command.swift",
+      "app/muesli-native/sources/muesli-core/retired-feature-cleanup.swift",
+      "app/scripts/test_ci_test_shards.sh",
       "app/muesli-native/sources/muesli-native-app/models.swift",
       "app/muesli-native/sources/muesli-core/dictation-store.swift",
-      "app/muesli-native/sources/muesli-native-app/visual-memory-controller.swift",
       "app/changelog/v0.1.1.0.md",
       "app/ARCHITECTURE.md",
       "app/database-schema.md",
@@ -60,7 +59,8 @@
       "scripts/status.sh",
       "app/changelog/v0.1.0.0.md",
       "changelog/v0.1.2.0.md",
-      "app/scripts/build_native_app.sh"
+      "app/scripts/build_native_app.sh",
+      "app/scripts/test_meeting_video_encoding.py"
     ],
     "entities": [
       {
@@ -94,15 +94,15 @@
         "source": "derived"
       },
       {
-        "name": "visual-memory-store.swift",
+        "name": "retired-feature-cleanup.swift",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-core/visual-memory-store.swift",
+        "path": "app/muesli-native/sources/muesli-core/retired-feature-cleanup.swift",
         "source": "derived"
       },
       {
-        "name": "time-turner-command.swift",
-        "kind": "file",
-        "path": "app/muesli-native/sources/muesli-cli/time-turner-command.swift",
+        "name": "test_ci_test_shards.sh",
+        "kind": "script",
+        "path": "app/scripts/test_ci_test_shards.sh",
         "source": "derived"
       },
       {
@@ -115,12 +115,6 @@
         "name": "dictation-store.swift",
         "kind": "file",
         "path": "app/muesli-native/sources/muesli-core/dictation-store.swift",
-        "source": "derived"
-      },
-      {
-        "name": "visual-memory-controller.swift",
-        "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/visual-memory-controller.swift",
         "source": "derived"
       },
       {
@@ -178,6 +172,12 @@
         "source": "derived"
       },
       {
+        "name": "test_meeting_video_encoding.py",
+        "kind": "file",
+        "path": "app/scripts/test_meeting_video_encoding.py",
+        "source": "derived"
+      },
+      {
         "name": "Feature Specification",
         "kind": "proper_noun",
         "path": "spec.md",
@@ -210,7 +210,7 @@
     ],
     "causal_summary": "The operator decided on 2026-12-20 that the app should focus on meetings, people, the dictionary, templates and chat and chose to remove Time Turner (screen memory, its capture, storage, search, timeline, daily recaps, to-dos and its Insights entry strip) and Vidshots completely",
     "created_at": "2026-12-20T11:49:06Z",
-    "last_save_at": "2026-12-20T12:23:19.584Z",
+    "last_save_at": "2026-12-20T15:51:13.032Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -220,13 +220,13 @@
       "acceptance-criteria.md",
       "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:3d1731a5089b41fbfa2fd8c3496076eb4e0d768e69e3b201cb058774eebc4180",
+    "source_fingerprint": "sha256:2c25a26bb91a355be1a54a5aa024e9a8f83d7df39c9236e4687908fce03cf1e5",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "815f0731a05208257e744e6cb9cf910176fb6280b974110eef1d5a527e38df0d",
-      "plan.md": "c489983a276a02e0ed5a46ca8af0326a561b24cc0dff04ed6508d79c2cbaf789",
-      "tasks.md": "7a6e42de084d6e19ae7c6e9d16c23ef3b0572e380b9693bfd3da365e8e88404a",
-      "implementation-summary.md": "62ec34124ed7b178adbcd2edb9efccb2c87467a555060716afee3235591f8195"
+      "spec.md": "99e1584d6accbb6ebf4acc99e4896a6f54133629e325ce9161cb773b825e665f",
+      "plan.md": "9f5102926dcd5956e87c2769e548324d1302fcfabbfa58e209fb741a21df2083",
+      "tasks.md": "0ceaa8f243cc03114964678a342925a521297f258544c6f10e66767a090a54ac",
+      "implementation-summary.md": "6ab85a37ba5555b0ab686e32f6eef687e89ce0f703b6f5f1a5ad7ffdc622a7eb"
     },
     "last_active_child_id": null,
     "last_active_at": null

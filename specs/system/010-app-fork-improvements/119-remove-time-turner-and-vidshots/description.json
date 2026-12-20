@@ -1,6 +1,6 @@
 {
   "specFolder": "system/010-app-fork-improvements/119-remove-time-turner-and-vidshots",
-  "description": "Plan the complete removal of Time Turner and Vidshots from the app, the CLI and their docs while keeping shared screen capture, accessibility, permissions, OCR and storage helpers used by meetings, dictation, computer use and typing suggestions, preserving user files on disk and dropping their settings keys on launch.",
+  "description": "Remove Time Turner and Vidshots from the app, the CLI and the docs while keeping the shared screen capture, accessibility, permissions, OCR and storage helpers used by meetings, dictation, computer use and typing suggestions, permanently deleting both retired data folders and their feature-only database tables on first launch with no backup, and dropping their settings keys.",
   "keywords": [
     "time turner removal",
     "vidshot removal",
@@ -13,7 +13,7 @@
     "catalog and playbook removal",
     "render removal"
   ],
-  "lastUpdated": "2026-12-20T12:30:00.000Z",
+  "lastUpdated": "2026-12-20T15:49:00.000Z",
   "specId": "119",
   "folderSlug": "remove-time-turner-and-vidshots",
   "parentChain": [

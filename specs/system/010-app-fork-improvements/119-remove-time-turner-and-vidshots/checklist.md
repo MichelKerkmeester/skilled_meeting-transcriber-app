@@ -24,16 +24,16 @@ One line per thing that has to be true before this phase is called done. Plannin
 
 ## Build
 
-- [ ] CHK-101 T001 to T005 setup and base counts recorded, 117 and 118 overlap files read, inventory reconciled, and the operator decision of 2026-12-20 is recorded in the packet.
-- [ ] CHK-102 T010 to T014 feature source files deleted, shared meeting video boundary moved and renamed, shared audio, writer and transcriber code trimmed.
-- [ ] CHK-103 T020 to T028 app integration cleaned across models, config, state, controller, sidebar, settings, shortcuts, menus, tour, analytics, permissions, activity, search, chat, history, storage, CLI and UI inspection, and the encoded-table first-launch purge runs once, is idempotent, logs what it removed and never fails the launch.
-- [ ] CHK-104 T030 to T034 feature suites deleted, mixed suites edited, migration tests added, test filters, CI shards, scripts, guard lists and usage strings updated.
-- [ ] CHK-105 T040 to T046 catalog entries and scenarios deleted, MUE ids contiguous, anchors re-pointed, docs, design system, root skill docs and pending changelog edited, fixture renders re-taken and `check_set.py` PASS.
-- [ ] CHK-106 T050 zero-term and type-name sweeps clean outside pending changelog removal note, this packet, historical specs and released changelogs.
-- [ ] CHK-107 T051 dictation, computer use, typing suggestion, meeting screen recording, video store, writer, transcriber, config, sidebar, search, chat, history and CLI suites pass.
-- [ ] CHK-108 T052 build prints the fork `ok` line and both gate runs pass with zero failures, equal counts and the recorded expected delta.
-- [ ] CHK-109 T053 four checkers at baseline, strict validation prints `RESULT: PASSED`, git status clean.
-- [ ] CHK-110 Operator manual checks in the installed app remain listed as operator items and are never ticked by the planning or build lane.
+- [x] CHK-101 T001 to T005 setup and base counts recorded, 117 and 118 overlap files read, inventory reconciled, and the operator decision of 2026-12-20 is recorded in the packet.
+- [x] CHK-102 T010 to T014 feature source files deleted, shared meeting video boundary moved and renamed, shared audio, writer and transcriber code trimmed.
+- [x] CHK-103 T020 to T028 app integration cleaned across models, config, state, controller, sidebar, settings, shortcuts, menus, tour, analytics, permissions, activity, search, chat, history, storage, CLI and UI inspection, and the encoded-table first-launch purge runs once, is idempotent, logs what it removed and never fails the launch.
+- [x] CHK-104 T030 to T034 feature suites deleted, mixed suites edited, migration tests added, test filters, CI shards, scripts, guard lists and usage strings updated.
+- [x] CHK-105 T040 to T046 catalog entries and scenarios deleted, MUE ids contiguous, anchors re-pointed, docs, design system, root skill docs and pending changelog edited, fixture renders re-taken and `check_set.py` PASS.
+- [x] CHK-106 T050 zero-term and type-name sweeps clean outside pending changelog removal note, this packet, historical specs and released changelogs.
+- [x] CHK-107 T051 dictation, computer use, typing suggestion, meeting screen recording, video store, writer, transcriber, config, sidebar, search, chat, history and CLI suites pass.
+- [x] CHK-108 T052 build prints the fork `ok` line and both gate runs pass with zero failures, equal counts and the recorded expected delta.
+- [x] CHK-109 T053 four checkers at baseline, strict validation prints `RESULT: PASSED`, git status clean.
+- [x] CHK-110 Operator manual checks in the installed app remain listed as operator items and are never ticked by the planning or build lane.
 
 ## Planning Verification
 
