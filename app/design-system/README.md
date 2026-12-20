@@ -1843,6 +1843,7 @@ Each shared component has a standalone page under [`components/`](./components/)
 **Tier 1: Atoms and single components**
 
 - [Action bar](./components/action-bar/README.md)
+- [Block handle](./components/block-handle/README.md)
 - [Avatar](./components/avatar/README.md)
 - [Avatar stack](./components/avatar-stack/README.md)
 - [Badge](./components/badge/README.md)
@@ -1866,6 +1867,7 @@ Each shared component has a standalone page under [`components/`](./components/)
 - [Notice](./components/notice/README.md)
 - [Overlay dismiss layer](./components/overlay-dismiss-layer/README.md)
 - [Pane header](./components/pane-header/README.md)
+- [Page actions](./components/page-actions/README.md)
 - [Panel button](./components/panel-button/README.md)
 - [Player controls](./components/player-controls/README.md)
 - [Pop-up button](./components/pop-up-button/README.md)
@@ -1891,6 +1893,8 @@ Each shared component has a standalone page under [`components/`](./components/)
 **Tier 2: Collections and overlays**
 
 - [Action panel](./components/action-panel/README.md)
+- [Notes toolbar](./components/notes-toolbar/README.md)
+- [Selection bubble](./components/selection-bubble/README.md)
 - [Calendar](./components/calendar/README.md)
 - [Columns browser](./components/columns-browser/README.md)
 - [Context menu](./components/context-menu/README.md)
@@ -2450,3 +2454,83 @@ The right rail of a finished meeting page. Tier 2, an organism with slots and th
 - Route chapter activation to the transcript and related rows to that meeting.
 
 Swift: `MuesliContextRail` and `ContextRailModel` in `design-system/organisms/muesli-context-rail.swift`.
+
+#### Notes toolbar
+
+The persistent formatting toolbar above the always-editable notes document. Tier 2, a data-driven Root over `NotesToolbarModel`. Follows [Untitled UI Button Group](https://www.untitledui.com/react/components/button-groups) and [Radix Toolbar](https://www.radix-ui.com/primitives/docs/components/toolbar).
+
+**Anatomy.** A 40 point raised bar in the 760 point notes column with 6 point horizontal padding and 8 point corner. Slots in drawing order: undo, redo, block type dropdown, Bold, Italic, Underline, Strikethrough, Inline code, Link, Bulleted list, Numbered list, To-do, Quote, Callout, Divider, Insert timestamp, Improve, Ask, and at 624 points the More formatting overflow control.
+
+**Variants and sizes.** Controls are 28 points high with 7 or 8 point horizontal padding and a 6 point corner, separated into groups by 16 point hairline gaps. The compact model moves Numbered list, Quote, Callout and Divider into the More formatting action panel so every command stays reachable at 624 points and down to the 520 point window minimum.
+
+**States.** Rest, hover, pressed, focused, selected for active marks and block types, and disabled for unavailable Undo and Redo in tertiary ink. Arrow keys move focus and the block type dropdown opens through `MuesliActionPanel`.
+
+**Keyboard and accessibility.** Every control is a Button with a spoken label and tooltip, reached in reading order by Tab. The compact overflow opens the shared action panel with its filter and arrow navigation. Return stays reserved for typing in the document.
+
+**Usage.**
+
+- Use `MuesliNotesToolbar` above every notes block editor, including My notes while recording and processing.
+- Use `NotesToolbarModel` to compute the compact overflow and active marks.
+- Never add a second formatting bar or hide a common action behind a shortcut menu.
+
+Swift: `MuesliNotesToolbar` and `NotesToolbarModel` in `design-system/organisms/muesli-notes-toolbar.swift`.
+
+#### Selection bubble
+
+The floating formatting bubble above selected notes text. Tier 2, a data-driven Root over `SelectionBubbleModel`. Follows [Untitled UI Button Group](https://www.untitledui.com/react/components/button-groups) and [Radix Popover](https://www.radix-ui.com/primitives/docs/components/popover).
+
+**Anatomy.** A 460 point wide raised bubble with a 12 point corner, 1 point border, shadow and 6 by 4 point padding. The first 32 point row holds the block type button with chevron, mark controls for Bold, Italic, Underline, Strikethrough, Inline code and Link, and Ask. A hairline separates the 36 point second row with Improve writing, Proofread, Shorten and Make action item.
+
+**Variants and sizes.** Controls are 28 points high with 7 or 8 point padding and a 6 point corner. `SelectionBubbleModel` carries the block type, active marks, skills and reduce motion flag.
+
+**States.** Rest, hover, pressed, focused, selected marks and pending while a skill is running. The bubble hides on collapse or Escape and never reflows the text underneath.
+
+**Keyboard and accessibility.** Every control is a keyboard-reachable Button with a spoken label. The block type menu opens `MuesliActionPanel`. Selection marks reflect the selected text. VoiceOver reads the bubble as selection formatting.
+
+**Usage.**
+
+- Use `MuesliSelectionBubble` for a non-empty text selection in the notes editor.
+- Route marks through `NotesBlockInteractions` so each toggle is one undo step.
+- Keep the selection plate a separate neutral role and never imitate a search match.
+
+Swift: `MuesliSelectionBubble` and `SelectionBubbleModel` in `design-system/organisms/muesli-selection-bubble.swift`.
+
+#### Block handle
+
+The hover and keyboard-focus strip at the left of a notes block. Tier 1, a single molecule with two controls. Follows [React Aria drag and drop](https://react-spectrum.adobe.com/react-aria/dnd.html).
+
+**Anatomy.** A 46 point strip holding a 28 point `+` Insert block control and a 28 point six-dot grip control, with 0 by 3 point padding and a 6 point corner. The strip sits 49 points left of the 720 point prose column and 6 points below a 40 point row start.
+
+**Variants and sizes.** One size. The strip stays hidden when no block is hovered or focused and stays visible while its panel is open. The grip takes the selected fill while active.
+
+**States.** Hidden, revealed on hover or focus, rest, hover, pressed, focused and active. The grip is a drag source and opens the block action menu on click.
+
+**Keyboard and accessibility.** Both controls are Buttons with labels naming the block, such as Insert block and Block actions. The grip is focusable and exposes the same actions as the keyboard Move to and block menu, so no action is drag-only.
+
+**Usage.**
+
+- Use `MuesliBlockHandle` at the left edge of every editable notes block and grouped task row.
+- Route `+` to the slash inserter and the grip to `MuesliActionPanel` block actions.
+- Never attach a private hover control to a notes row.
+
+Swift: `MuesliBlockHandle` and `NotesBlockHandleLogic` in `design-system/molecules/muesli-block-handle.swift`.
+
+#### Page actions
+
+The always-visible page action row beside a meeting title or tab line and in a list header. Tier 1, a single molecule. Follows [Untitled UI button groups](https://www.untitledui.com/react/components/button-groups) and the approved Actions board.
+
+**Anatomy.** A 48 point row with 12 point horizontal padding and a 4 point gap: an optional 15 point semibold title at the leading edge and trailing labelled buttons. Each button is 28 points high with 0 by 8 point padding, a 6 point gap and corner, a 14 point glyph and 12 point medium ink. The Ask button uses the tinted surface primary fill.
+
+**Variants and sizes.** One row height with an optional title slot and any list of `MuesliPageAction` items. On the narrow 624 point meeting column the Regenerate summary label shortens to Regenerate while all five actions stay visible.
+
+**States.** Rest, hover, pressed, focused, disabled and tinted emphasis for Ask. Keys and focus states follow the shared Button style.
+
+**Keyboard and accessibility.** Buttons are reached in reading order with Tab and read their label, glyph and help text to VoiceOver. Command-K remains the power path and no action lives only in a shortcut menu. Return stays reserved for typing.
+
+**Usage.**
+
+- Use `MuesliPageActions` beside the meeting tabs, on the transcript tab and in the All meetings list header.
+- Pass always-visible actions such as Template, Regenerate summary, Copy, Export and Ask.
+- Never replace the row with a shortcut-only or overflow-only menu.
+
+Swift: `MuesliPageActions` and `MuesliPageAction` in `design-system/molecules/muesli-page-actions.swift`.

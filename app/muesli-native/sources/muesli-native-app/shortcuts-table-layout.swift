@@ -347,7 +347,7 @@ enum ShortcutsTableLogic {
             row(.meetingPage, "Show notes", MeetingDetailShortcuts.notes, ShortcutsScope.meetingPage),
             row(.meetingPage, "Show transcript", MeetingDetailShortcuts.transcript, ShortcutsScope.meetingPage),
             row(.meetingPage, "Copy notes", MeetingDetailShortcuts.copy, ShortcutsScope.meetingPage),
-            row(.meetingPage, "Edit notes", MeetingDetailShortcuts.edit, ShortcutsScope.meetingPage),
+            row(.meetingPage, "Edit transcript", MeetingDetailShortcuts.edit, ShortcutsScope.meetingPage),
             row(.meetingPage, "Regenerate notes", MeetingDetailShortcuts.regenerate, ShortcutsScope.meetingPage),
             row(.meetingPage, "Change template", MeetingDetailShortcuts.template, ShortcutsScope.meetingPage),
             row(.meetingPage, "Export", MeetingDetailShortcuts.export, ShortcutsScope.meetingPage),

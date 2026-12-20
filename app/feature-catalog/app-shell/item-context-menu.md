@@ -54,7 +54,7 @@ Meetings rows and the Up next line, the Activity, Dictations and Vidshot rows, P
 | `muesli-native/sources/muesli-native-app/design-system/organisms/muesli-action-panel.swift` | Shared | line 356: MuesliActionPanel draws the shared panel and its section headers |
 | `muesli-native/sources/muesli-native-app/muesli-list-keyboard.swift` | Handler | line 39: MuesliListCommand carries the context menu command |
 | `muesli-native/sources/muesli-native-app/dashboard-root-view.swift` | Handler | line 482: MuesliItemContextMenuPresenter mounts once over the window |
-| `muesli-native/sources/muesli-native-app/meetings-view.swift` | Handler | line 2428: muesliItemContextMenu attaches the meeting item actions to a row |
+| `muesli-native/sources/muesli-native-app/meetings-view.swift` | Handler | line 2470: muesliItemContextMenu attaches the meeting item actions to a row |
 
 ### Validation And Tests
 

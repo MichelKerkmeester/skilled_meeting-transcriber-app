@@ -161,9 +161,9 @@ struct MeetingPageTests {
         #expect(MeetingNotesStructure.actionItemsCompletionForHeading("Summary", in: structure) == nil)
     }
 
-    @Test("The page editor renders canonical chapter markers as pills and keeps mark times plain")
+    @Test("The block editor hides chapter markers from prose and keeps chapter parsing")
     @MainActor
-    func pageEditorChapterMarkerSyntax() {
+    func pageEditorChapterMarkerSyntax() throws {
         let source = """
         00:00 Partner feedback
         3:45 Short title
@@ -172,31 +172,16 @@ struct MeetingPageTests {
         [03:45] Bracketed text
         ## 08:24 Heading chapter
         """
-        var boundMarkdown = source
-        let coordinator = MarkdownRichTextEditor.Coordinator(
-            text: Binding(get: { boundMarkdown }, set: { boundMarkdown = $0 }),
-            command: .constant(nil),
-            onTextChange: nil,
-            usesPageType: true
-        )
-        let textView = NSTextView(frame: .zero)
-        coordinator.apply(markdown: source, to: textView)
-
-        let lines = textView.string.components(separatedBy: "\n")
-        #expect(lines[0] == " ▶ 00:00 Partner feedback")
-        #expect(lines[1] == " ▶ 03:45 Short title")
-        #expect(lines[2] == "03:60 Not a chapter")
-        #expect(lines[3] == "[14:03:20] Mark moment")
-        #expect(lines[4] == "[03:45] Bracketed text")
-        #expect(lines[5] == " ▶ 08:24 Heading chapter")
-        #expect(coordinator.serializedMarkdown(from: textView) == """
-        00:00 Partner feedback
-        03:45 Short title
-        03:60 Not a chapter
-        [14:03:20] Mark moment
-        [03:45] Bracketed text
-        08:24 Heading chapter
-        """)
+        let document = NotesBlockDocument.parse(source)
+        #expect(document.serialized() == source)
+        let chapterBlocks = document.blocks.filter(\.isChapterMarker)
+        #expect(chapterBlocks.count == 3)
+        let visible = document.blocks.filter { !$0.isChapterMarker }.map(\.renderedText)
+        #expect(visible == ["03:60 Not a chapter\n[14:03:20] Mark moment\n[03:45] Bracketed text"])
+        let controller = NotesBlockEditorController(document: document, presentation: .rendered)
+        #expect(!controller.textView.string.contains("Partner feedback"))
+        #expect(controller.textView.string.contains("03:60 Not a chapter"))
+        #expect(controller.markdown == source)
         #expect(MeetingNotesStructure.parse(source).chapters.map(\.title) == [
             "Partner feedback", "Short title", "Heading chapter",
         ])
@@ -545,7 +530,7 @@ struct MeetingPageTests {
         #expect(MeetingPageMetrics.liveNameSize == 13)
         #expect(MeetingPageMetrics.liveMessageSize == 14)
         #expect(MeetingPageStatusPolicy.manualNotesEditable(status: .recording))
-        #expect(MarkdownEditorCommand(kind: .heading) != MarkdownEditorCommand(kind: .bold))
+        #expect(NotesToolbarBlockType.heading1 != NotesToolbarBlockType.heading2)
     }
 
     // MARK: - Processing

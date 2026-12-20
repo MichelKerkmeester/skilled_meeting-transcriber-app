@@ -174,3 +174,41 @@ Search highlight consumption on the meeting page uses only `MuesliSearchHighligh
 The Context rail derives its People talk time from stored speaker durations, its Chapters from notes source-time markers and its related meetings from folder siblings or shared people, all read-only. Its meter hides when no durations exist. The processing banner uses `ProgressStatusRow` so the transcription row shows a determinate bar and count only from reported processed audio seconds and otherwise stays indeterminate with no made-up fraction. Below 760 points the context rail hides, the sidebar becomes the 68 point rail and the page draws one pane.
 
 Use Design system tokens only. The meeting page adds no chart, no native menu, no light mode and no cloud flow.
+
+
+---
+
+## 9. NOTES BLOCK EDITOR
+
+The meeting notes surface is one always-editable block editor with no edit mode. It is built after the meeting page on the 011 foundation commit and replaces the mode-based rich text editor. The approved design is the nine notes-editor boards in `proposals/astra-2026-12-19/notes-editor/` and operator amendment A7.
+
+### Engine decision
+
+The engine is one TextKit 2 text view for the whole notes document: `NSTextView` built from `NSTextContentStorage` and `NSTextLayoutManager` inside an `NSScrollView`. One text view gives continuous selection across blocks, native marked-text input composition and one undo manager for cross-block edits without coordinating multiple first responders. The rejected alternative is a vertical stack of per-block text views, which simplifies dragging each block but forces selection, focus, input method and undo to be coordinated across editors. The riskiest part is preserving Markdown, source links and selection through cross-block edits and undo. The pure `NotesBlockDocument` keeps every block's exact source slice outside the view, unmodeled constructs serialize unchanged, modeled edits touch only their slice, and the editor registers each compound block edit as one undo group. The spike and its result are recorded in the packet scratch engine-spike record before the real editor was built.
+
+### Markdown round trip
+
+Stored notes remain the only persistence: paragraphs are plain text, headings `#` to `###`, lists `-` and `1.`, quotes `>`, callouts `> [!NOTE]`, dividers `---`, code fences triple backticks, toggles HTML `<details>` with `<summary>`, bold `**bold**`, italic `*italic*`, underline `<u>`, strikethrough `~~strike~~`, inline code single backticks and links `[label](url)`. The proposed extensions are `<span data-color="amber">` for color and `<a id="b7"></a>` for stable local block links. Tasks store `- [ ] Draft release note @owner(avery-quinn) @due(2025-10-09) [08:41](#t=521)` with `[x]` checked, deriving owner groups, order and progress without changing stored Markdown. Transcript inserts use a quote and the same seek link. Fixtures, template outputs, raw transcript fallbacks, CRLF line endings, setext headings, tables, nested and loose lists, raw HTML, images, escaped pipes, hard breaks and mixed markers round-trip byte for byte in the corpus tests. Unmodeled constructs keep their exact source slice.
+
+### Components and patterns
+
+- **Notes toolbar.** `MuesliNotesToolbar` with `NotesToolbarModel` is a tier 2 organism: a 40 point raised bar in the 760 point column holding Undo, Redo, block type through the action panel, the inline marks, the block commands, Insert timestamp, Improve and Ask, with the `More formatting` overflow at the 624 point narrow column. Common actions stay always visible and clickable, Command-K remains the power path and Return stays reserved for typing.
+- **Selection bubble.** `MuesliSelectionBubble` with `SelectionBubbleModel` is a tier 2 organism: a 460 point floating bubble holding the block type, marks, Ask and the writing skills Improve writing, Proofread, Shorten and Make action item.
+- **Block handle.** `MuesliBlockHandle` is a tier 1 molecule with the `+` Insert block and grip controls revealed on hover or focus, a drag source and keyboard Move to alternative.
+- **Page actions.** `MuesliPageActions` is a tier 1 molecule for the always-visible 48 point action row beside the meeting tabs, on the transcript tab and in the All meetings list.
+- **Action item row and time link.** `MuesliActionItemRow` gains the editable block variant with fixed 120 point owner and 90 point due chips plus a timestamp chip, and `MuesliTimeLink` gains the compact chip variant used by timestamp links and chips that seek the saved recording player.
+- **Action bar.** `MuesliActionBar` keeps the shared 38 point height and adds the saved status treatment (`Saving` then `Saved on this Mac` after readback) and board 9 footer key caps.
+- **Action panel.** `MuesliActionPanel` gains the block action menu rows (Turn into, Color, Duplicate, Move to, Copy link to block, Delete, Ask about this block, Improve), the Turn into and More types pages, and the two-column slash inserter with Meeting, Text, Lists and Other blocks groups. Every dropdown, submenu and picker still opens through the shared action panel.
+- **Suggestion card.** `NotesSuggestionCard` shows the skill title, provider label such as `Ask · On this Mac`, proposed text and the quiet Discard and primary Accept actions, with pending and error notices and Retry.
+
+### Search highlight separation
+
+The notes search target renders matched ranges through 011's shared `MuesliSearchHighlight` logic and `searchHighlight` role with `MuesliMatchCount` wording. Selection plate, citation highlight and playback row tint keep their own roles and never imitate a search match. No private tint helper exists in the notes editor files.
+
+### Motion and Reduce Motion
+
+Motion values live in `NotesBlockMotion` and `NotesEditorMetrics`: handle and bubble reveals, panel fades, the 1 degree drag preview tilt, drop indicator movement, block reorder, suggestion card transitions and auto-scroll. With Reduce Motion on every duration collapses to zero, the preview does not tilt, the drop indicator stays a plain 1 point line and scrolls snap, while every function stays the same. `NotesEditorMetrics` holds all board geometry in unzoomed points.
+
+### Dark theme rules
+
+The notes editor uses the one Dark appearance: raised surfaces, list borders, semantic text roles and the shared focus ring. The Ask suggestion and writing skills use the app's own Ask model configuration through an injectable generator, with no network client of their own and everything local to this Mac.

@@ -1266,6 +1266,7 @@ struct MeetingsView: View {
             MuesliListScreen(search: {
                 VStack(spacing: 0) {
                     browserHeader(context)
+                    allMeetingsPageActions(context)
                     searchRow(compact: width < rem(940))
                 }
             }) {
@@ -2314,6 +2315,47 @@ private struct MeetingPeopleDirectory: View {
 
 // MARK: - 11. MERGED BROWSER
 private extension MeetingsView {
+    /// The always-visible All meetings actions from the board 9 card pattern, shared with the
+    /// integrator for the Meetings area. Other locations keep their path bar actions.
+    @ViewBuilder
+    func allMeetingsPageActions(_ context: FolderContext) -> some View {
+        if context.location == .all {
+            MuesliPageActions(actions: [
+                MuesliPageAction(id: "new-folder", title: "New folder", symbol: "folder.badge.plus",
+                                 help: "Create a folder") {
+                    createFolder(parent: nil)
+                },
+                MuesliPageAction(id: "move", title: "Move", symbol: "folder",
+                                 isEnabled: context.selectedMeeting != nil, help: "Move the selected meeting") {
+                    guard let meeting = context.selectedMeeting else { return }
+                    let sections = meetingSections(meeting)
+                    panel.open()
+                    panel.openPage(title: "Move", sections: sections)
+                },
+                MuesliPageAction(id: "copy-notes", title: "Copy notes", symbol: "doc.on.doc",
+                                 isEnabled: context.selectedMeeting != nil, help: "Copy the selected meeting's notes") {
+                    guard let meeting = context.selectedMeeting else { return }
+                    let notes = MeetingDetailView.notesCopyContent(for: meeting,
+                                                                   speakerNames: controller.speakerDisplayNames(meetingID: meeting.id))
+                    controller.copyToClipboard(notes)
+                    toast = "Copied the notes"
+                    toastGeneration += 1
+                },
+                MuesliPageAction(id: "export", title: "Export", symbol: "square.and.arrow.up",
+                                 isEnabled: context.selectedMeeting != nil, help: "Export the selected meeting") {
+                    guard let meeting = context.selectedMeeting else { return }
+                    panel.open()
+                    panel.openPage(title: "Export", sections: meetingSections(meeting))
+                },
+                MuesliPageAction(id: "ask", title: "Ask", symbol: "bubble.left.and.bubble.right",
+                                 emphasis: .tinted, help: "Ask about these meetings") {
+                    toggleChatPanel()
+                },
+            ])
+            .accessibilityIdentifier("meetings.allMeetingsActions")
+        }
+    }
+
     func browserHeader(_ context: FolderContext) -> some View {
         let crumbs = FolderBrowserLogic.crumbs(location: context.location, selection: context.selection,
                                                folders: appState.folders, summaries: context.summaries,

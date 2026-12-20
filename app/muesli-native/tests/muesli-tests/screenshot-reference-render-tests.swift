@@ -163,6 +163,7 @@ final class Fixture {
     var meetingPageRenderDocumentMode: MeetingDocumentMode?
     var meetingTranscriptRenderFind: MeetingTranscriptRenderFind?
     var meetingPersonCardRender: MeetingPersonCardRender?
+    var meetingNotesEditorRender: NotesEditorRenderState?
     private var boardMeetingIDs: [Int64] = []
     private var boardFolderIDs: [Int64] = []
     /// The moment the Meetings list treats as now, so the invented meetings fall on the drawn day.
@@ -464,6 +465,7 @@ final class Fixture {
         meetingPageRenderDocumentMode = nil
         meetingTranscriptRenderFind = nil
         meetingPersonCardRender = nil
+        meetingNotesEditorRender = nil
         state.meetingProcessingProgress = [:]
         state.meetingRetranscriptions = [:]
         for id in boardMeetingIDs { try? store.deleteMeeting(id: id) }
@@ -672,6 +674,7 @@ final class Fixture {
                 .environment(\.meetingPageRenderDocumentMode, meetingPageRenderDocumentMode)
                 .environment(\.meetingTranscriptRenderFind, meetingTranscriptRenderFind)
                 .environment(\.meetingPersonCardRender, meetingPersonCardRender)
+                .environment(\.meetingNotesEditorRender, meetingNotesEditorRender)
         )
     }
 
@@ -995,18 +998,102 @@ final class Fixture {
     26:52 Owners and next steps
 
     ## Summary
-    Six design partners will get the Quillet beta on Friday, 10 October. The team will review two weeks of export tests before deciding on a wider rollout.
+    Six design partners will try the Quillet beta on Friday, 10 October. We'll compare two weeks of export tests before opening the beta to more teams.
 
     ## Decisions
-    - Limit Friday's release to the six partner teams. [03:45]
-    - Keep the old exporter available during migration. [08:24]
-    - Review partner feedback on 24 October. [20:36]
+    1. Limit Friday's release to the six partner teams. [03:45](#t=225)
+    2. Keep the old exporter available during migration. [08:24](#t=504)
+    3. Review partner feedback on 24 October. [20:36](#t=1236)
 
     ## Action items
-    - [ ] Draft the release note {owner=Avery Quinn, due=Today}
-    - [ ] Check dictionary import on a clean Mac {owner=Jordan Vale, due=Fri 10 Oct}
-    - [ ] Schedule the feedback review {owner=Sam Ortega, due=Fri 24 Oct}
-    - [x] Confirm the six partner teams {owner=Riley Park, due=Done}
+    - [ ] Draft the release note @owner(avery-quinn) @due(2025-10-09) [08:41](#t=521)
+    - [ ] Check dictionary import on a clean Mac @owner(jordan-vale) @due(2025-10-10) [09:12](#t=552)
+    - [ ] Schedule the feedback review @owner(sam-ortega) @due(2025-10-24) [20:51](#t=1251)
+    - [x] Confirm the six partner teams @owner(riley-park) @due(2025-10-08) [03:45](#t=225)
+    """
+
+    static let decisionsAndTasksNotes = """
+    00:00 Partner feedback
+    03:45 Friday rollout
+    08:24 Export fallback
+    14:10 Dictionary import
+    20:36 Feedback window
+    26:52 Owners and next steps
+
+    ## Decisions
+    1. Limit Friday's release to the six partner teams. [03:45](#t=225)
+    2. Keep the old exporter available during migration. [08:24](#t=504)
+    3. Review partner feedback on 24 October. [20:36](#t=1236)
+
+    ## Action items
+    - [ ] Draft the release note @owner(avery-quinn) @due(2025-10-09) [08:41](#t=521)
+    - [ ] Check dictionary import on a clean Mac @owner(jordan-vale) @due(2025-10-10) [09:12](#t=552)
+    - [ ] Schedule the feedback review @owner(sam-ortega) @due(2025-10-24) [20:51](#t=1251)
+    - [x] Confirm the six partner teams @owner(riley-park) @due(2025-10-08) [03:45](#t=225)
+    """
+
+    static let blockBoardNotes = """
+    00:00 Partner feedback
+    03:45 Friday rollout
+    08:24 Export fallback
+    14:10 Dictionary import
+    20:36 Feedback window
+    26:52 Owners and next steps
+
+    ## Decisions
+    1. Limit Friday's release to the six partner teams. [03:45](#t=225)
+    2. Keep the old exporter available during migration. [08:24](#t=504)
+    3. Review partner feedback on 24 October. [20:36](#t=1236)
+
+    ## Action items
+    - [ ] Draft the release note @owner(avery-quinn) @due(2025-10-09) [08:41](#t=521)
+    - [ ] Check dictionary import on a clean Mac @owner(jordan-vale) @due(2025-10-10) [09:12](#t=552)
+    - [ ] Schedule the feedback review @owner(sam-ortega) @due(2025-10-24) [20:51](#t=1251)
+    - [x] Confirm the six partner teams @owner(riley-park) @due(2025-10-08) [03:45](#t=225)
+
+    ## Open questions
+    Which partner can send a project to the review?
+    """
+
+    static let groupedBoardNotes = """
+    00:00 Partner feedback
+    03:45 Friday rollout
+    08:24 Export fallback
+    14:10 Dictionary import
+    20:36 Feedback window
+    26:52 Owners and next steps
+
+    ## Action items
+    - [ ] Draft the release note @owner(avery-quinn) @due(2025-10-09) [08:41](#t=521)
+    - [ ] Attach a sample export @owner(avery-quinn) @due(2025-10-09) [08:41](#t=521)
+    - [ ] Check dictionary import on a clean Mac @owner(jordan-vale) @due(2025-10-10) [09:12](#t=552)
+    - [ ] Test both exporters with the workshop file @owner(jordan-vale) @due(2025-10-10) [08:56](#t=536)
+    - [x] Confirm the six partner teams @owner(riley-park) @due(2025-10-08) [03:45](#t=225)
+    - [ ] Send beta invitations @owner(riley-park) @due(2025-10-10) [26:52](#t=1612)
+    """
+
+    static let slashBoardNotes = """
+    00:00 Partner feedback
+    03:45 Friday rollout
+    08:24 Export fallback
+    14:10 Dictionary import
+    20:36 Feedback window
+    26:52 Owners and next steps
+
+    ## Summary
+
+    /
+
+    ## Decisions
+    1. Limit Friday's release to the six partner teams. [03:45](#t=225)
+    2. Keep the old exporter available during migration. [08:24](#t=504)
+    3. Review partner feedback on 24 October. [20:36](#t=1236)
+
+    ## Action items
+    - [ ] Draft the release note @owner(avery-quinn) @due(2025-10-09) [08:41](#t=521)
+    - [ ] Check dictionary import on a clean Mac @owner(jordan-vale) @due(2025-10-10) [09:12](#t=552)
+    - [ ] Schedule the feedback review @owner(sam-ortega) @due(2025-10-24) [20:51](#t=1251)
+    - [x] Confirm the six partner teams @owner(riley-park) @due(2025-10-08) [03:45](#t=225)
     """
 
     static let boardTranscript = """
@@ -1172,14 +1259,14 @@ final class Fixture {
     /// Seeds the approved Quillet board folder, meeting, people, transcript, notes, chapters and
     /// sibling rows, then opens the meeting.
     @discardableResult
-    func prepareBoardNotesMeeting(open shouldOpen: Bool = true) throws -> Int64 {
+    func prepareBoardNotesMeeting(open shouldOpen: Bool = true, notes: String? = nil) throws -> Int64 {
         let product = try seedBoardLibrary()
 
         let start = boardDate(hour: 10, minute: 23, day: 9)
         let meetingID = try store.insertMeeting(
             title: "Quillet beta review", calendarEventID: nil, startTime: start,
             endTime: start.addingTimeInterval(1_920),
-            rawTranscript: Self.boardTranscript, formattedNotes: Self.boardNotes,
+            rawTranscript: Self.boardTranscript, formattedNotes: notes ?? Self.boardNotes,
             micAudioPath: nil, systemAudioPath: nil,
             savedRecordingPath: recordingPath, folderID: product
         )
@@ -1704,6 +1791,85 @@ enum ScreenCatalog {
                 fixture.meetingPlayerPreview = MeetingPlayerRenderPreview(
                     duration: 1_920, currentTime: 507, rate: 1, isPlaying: false, peaks: SampleLibrary.waveformPeaks
                 )
+            },
+            page("04p-notes-editor-1440", "Approved notes Editor board at 1440 by 900: always-editable notes with caret in Summary, persistent 40 point notes toolbar, decisions with time links, action items with owner, due and timestamp chips, page actions beside tabs and the Notes footer with Saved on this Mac",
+                 size: NSSize(width: 1440, height: 900)) { fixture in
+                _ = try? fixture.prepareBoardNotesMeeting()
+                fixture.meetingPlayerPreview = MeetingPlayerRenderPreview(duration: 1_920, currentTime: 507, rate: 1, isPlaying: false, peaks: SampleLibrary.waveformPeaks)
+                let caret = (Fixture.boardNotes.components(separatedBy: "## Summary\n")[1].components(separatedBy: "\n")[0] as NSString).range(of: "before").location
+                fixture.meetingNotesEditorRender = NotesEditorRenderState(caretBlockIndex: 1,
+                                                                          caretRange: NSRange(location: max(0, caret - 1), length: 0),
+                                                                          savedStatusLabel: "Saved on this Mac")
+            },
+            page("04q-notes-drag-1440", "Approved notes Drag board at 1440 by 900: grouped action items by owner, hover handles on the dragged row, floating 660 point tilted preview, 2 point drop line with its dot and the Assign to Jordan Vale label",
+                 size: NSSize(width: 1440, height: 900)) { fixture in
+                _ = try? fixture.prepareBoardNotesMeeting(notes: Fixture.groupedBoardNotes)
+                fixture.meetingPlayerPreview = MeetingPlayerRenderPreview(duration: 1_920, currentTime: 507, rate: 1, isPlaying: false, peaks: SampleLibrary.waveformPeaks)
+                var render = NotesEditorRenderState(grouped: true, selectedBlockIndex: 2, hoveredBlockIndex: 2)
+                render.dragBlockIndex = 2
+                render.dragTargetBlockIndex = 4
+                render.dragAssignName = "Jordan Vale"
+                fixture.meetingNotesEditorRender = render
+            },
+            page("04r-notes-block-menu-1440", "Approved notes Block board at 1440 by 900: decision block on its selected plate, the 268 point block action MuesliActionPanel with Search actions, the 224 point Turn into second panel with More types and the toolbar showing Numbered",
+                 size: NSSize(width: 1440, height: 900)) { fixture in
+                _ = try? fixture.prepareBoardNotesMeeting(notes: Fixture.blockBoardNotes)
+                fixture.meetingPlayerPreview = MeetingPlayerRenderPreview(duration: 1_920, currentTime: 507, rate: 1, isPlaying: false, peaks: SampleLibrary.waveformPeaks)
+                var render = NotesEditorRenderState(selectedBlockIndex: 1)
+                render.activeBlockMenuIndex = 1
+                render.turnIntoOpen = true
+                render.toolbarBlockType = .numberedList
+                fixture.meetingNotesEditorRender = render
+            },
+            page("04s-notes-slash-1440", "Approved notes Slash board at 1440 by 900: slash trigger in an empty line under Summary, the 486 point two-column Search blocks MuesliActionPanel with Meeting, Text, Lists and Other blocks groups and the toolbar showing Text",
+                 size: NSSize(width: 1440, height: 900)) { fixture in
+                _ = try? fixture.prepareBoardNotesMeeting(notes: Fixture.slashBoardNotes)
+                fixture.meetingPlayerPreview = MeetingPlayerRenderPreview(duration: 1_920, currentTime: 507, rate: 1, isPlaying: false, peaks: SampleLibrary.waveformPeaks)
+                var render = NotesEditorRenderState()
+                render.slashIndex = 1
+                render.toolbarBlockType = .text
+                fixture.meetingNotesEditorRender = render
+            },
+            page("04t-notes-select-1440", "Approved notes Select board at 1440 by 900: selected text on the dictionary import task with the neutral selection plate and the 460 point selection bubble with block type, marks, Ask and the four skills",
+                 size: NSSize(width: 1440, height: 900)) { fixture in
+                _ = try? fixture.prepareBoardNotesMeeting(notes: Fixture.decisionsAndTasksNotes)
+                fixture.meetingPlayerPreview = MeetingPlayerRenderPreview(duration: 1_920, currentTime: 507, rate: 1, isPlaying: false, peaks: SampleLibrary.waveformPeaks)
+                var render = NotesEditorRenderState(selectedBlockIndex: 6)
+                render.selectionBubbleIndex = 6
+                render.selectionBubbleRange = NSRange(location: 6, length: 17)
+                render.toolbarBlockType = .todo
+                fixture.meetingNotesEditorRender = render
+            },
+            page("04u-notes-review-1440", "Approved notes Review board at 1440 by 900: the 696 point Ask suggestion card under the selected task with Improve writing, Ask · On this Mac, proposed text, quiet Discard and primary Accept",
+                 size: NSSize(width: 1440, height: 900)) { fixture in
+                _ = try? fixture.prepareBoardNotesMeeting(notes: Fixture.decisionsAndTasksNotes)
+                fixture.meetingPlayerPreview = MeetingPlayerRenderPreview(duration: 1_920, currentTime: 507, rate: 1, isPlaying: false, peaks: SampleLibrary.waveformPeaks)
+                var render = NotesEditorRenderState()
+                render.toolbarBlockType = .todo
+                render.suggestionTitle = "Improve writing"
+                render.suggestionProvider = "Ask · On this Mac"
+                render.suggestionText = "Import the workshop dictionary on a clean Mac and verify accented names."
+                render.suggestionBlockIndex = 6
+                fixture.meetingNotesEditorRender = render
+            },
+            page("04v-notes-tasks-1440", "Approved notes Tasks board at 1440 by 900: action items grouped by owner with counts, checkboxes, owner, due and timestamp chips, add item rows and the block handle on the edited task",
+                 size: NSSize(width: 1440, height: 900)) { fixture in
+                _ = try? fixture.prepareBoardNotesMeeting(notes: Fixture.groupedBoardNotes)
+                fixture.meetingPlayerPreview = MeetingPlayerRenderPreview(duration: 1_920, currentTime: 507, rate: 1, isPlaying: false, peaks: SampleLibrary.waveformPeaks)
+                fixture.meetingNotesEditorRender = NotesEditorRenderState(grouped: true, selectedBlockIndex: 2, hoveredBlockIndex: 2, toolbarBlockType: .todo)
+            },
+            page("04w-notes-narrow-740", "Approved notes Narrow board at 740 by 900: 68 point rail, 624 point content and toolbar with More formatting overflow, shortened Regenerate page action, right-aligned decision time links and the fitting Notes footer",
+                 size: NSSize(width: 740, height: 900)) { fixture in
+                _ = try? fixture.prepareBoardNotesMeeting()
+                fixture.meetingPlayerPreview = MeetingPlayerRenderPreview(duration: 1_920, currentTime: 507, rate: 1, isPlaying: false, peaks: SampleLibrary.waveformPeaks)
+                let caret = (Fixture.boardNotes.components(separatedBy: "## Summary\n")[1].components(separatedBy: "\n")[0] as NSString).range(of: "before").location
+                fixture.meetingNotesEditorRender = NotesEditorRenderState(caretBlockIndex: 1,
+                                                                          caretRange: NSRange(location: max(0, caret - 1), length: 0),
+                                                                          savedStatusLabel: "Saved on this Mac")
+            },
+            sheet("04x-notes-actions-840", "Approved notes Actions board at 840 by 540: the 792 point Transcript and All meetings cards with 48 point headers, page actions, find and search rows, 42 point rows and 38 point footers",
+                  width: 840, size: NSSize(width: 840, height: 540)) { _ in
+                AnyView(ActionsBoardPreview())
             },
             page("05m-meeting-transcript-1440", "Approved Transcript board at 1440 by 900: the find bar with the exporter query and 2 of 4 count, speaker gutter turns with the active 08:24 row and shared search highlight, context rail and action bar",
                  size: NSSize(width: 1440, height: 900)) { fixture in
@@ -3677,7 +3843,202 @@ enum ComponentCatalog {
                     .frame(height: 180)
                 )
             },
+            gallery("notes-toolbar", "Notes toolbar: the full 760 point toolbar and the compact 624 point toolbar with More formatting", width: 820) { _ in
+                AnyView(VStack(alignment: .leading, spacing: 12) {
+                    MuesliNotesToolbar(model: NotesToolbarModel(), onCommand: { _ in }).frame(width: 760)
+                    MuesliNotesToolbar(model: NotesToolbarModel(activeMarks: [.bold], isCompact: true), onCommand: { _ in }).frame(width: 624)
+                })
+            },
+            gallery("selection-bubble", "Selection bubble: block type, active mark, Ask and the four writing skills", width: 520) { _ in
+                AnyView(MuesliSelectionBubble(model: SelectionBubbleModel(blockType: .todo, activeMarks: [.bold], isVisible: true),
+                                              onBlockType: {}, onMark: { _ in }, onAsk: {}, onSkill: { _ in }))
+            },
+            gallery("block-handle", "Block handle: rest, active grip and insert controls", width: 320) { _ in
+                AnyView(HStack(spacing: 24) {
+                    MuesliBlockHandle(blockName: "Summary", isVisible: true, isActive: false, onInsert: {}, onActions: {})
+                    MuesliBlockHandle(blockName: "Draft release note", isVisible: true, isActive: true, onInsert: {}, onActions: {})
+                }.background(MuesliTheme.backgroundBase))
+            },
+            gallery("page-actions", "Page actions: a titled list header and the meeting tab actions with the tinted Ask button", width: 840) { _ in
+                AnyView(VStack(alignment: .leading, spacing: 12) {
+                    MuesliPageActions(title: "All meetings", actions: [
+                        MuesliPageAction(id: "new-folder", title: "New folder", symbol: "folder.badge.plus"),
+                        MuesliPageAction(id: "move", title: "Move", symbol: "folder"),
+                        MuesliPageAction(id: "copy", title: "Copy notes", symbol: "doc.on.doc"),
+                        MuesliPageAction(id: "export", title: "Export", symbol: "square.and.arrow.up"),
+                        MuesliPageAction(id: "ask", title: "Ask", symbol: "bubble.left.and.bubble.right", emphasis: .tinted),
+                    ]).frame(width: 792)
+                    MuesliPageActions(actions: [
+                        MuesliPageAction(id: "template", title: "Template", symbol: "rectangle.split.3x1", showsChevron: true),
+                        MuesliPageAction(id: "regenerate", title: "Regenerate summary", symbol: "arrow.clockwise"),
+                        MuesliPageAction(id: "copy", title: "Copy", symbol: "doc.on.doc"),
+                        MuesliPageAction(id: "export", title: "Export", symbol: "square.and.arrow.up"),
+                        MuesliPageAction(id: "ask", title: "Ask", symbol: "bubble.left.and.bubble.right", emphasis: .tinted),
+                    ]).frame(width: 760)
+                })
+            },
         ]
+    }
+}
+
+/// The Actions board composition: the Transcript and All meetings cards drawn from the shared
+/// page action row, action bar, avatars, time links and segmented control.
+private struct ActionsBoardPreview: View {
+    var body: some View {
+        VStack(spacing: 16) {
+            transcriptCard
+            meetingsCard
+        }
+        .padding(24)
+        .frame(width: 840, height: 540, alignment: .top)
+        .background(MuesliTheme.backgroundBase)
+    }
+
+    private var cardShape: RoundedRectangle {
+        RoundedRectangle(cornerRadius: 12)
+    }
+
+    private var transcriptCard: some View {
+        VStack(spacing: 0) {
+            HStack {
+                Text("Transcript").font(MuesliTheme.font(size: 15, weight: .semibold)).foregroundStyle(MuesliTheme.textPrimary)
+                Spacer()
+                MuesliPageActions(actions: [
+                    MuesliPageAction(id: "add-to-notes", title: "Add to notes", symbol: "plus"),
+                    MuesliPageAction(id: "copy", title: "Copy", symbol: "doc.on.doc"),
+                    MuesliPageAction(id: "export", title: "Export", symbol: "square.and.arrow.up"),
+                    MuesliPageAction(id: "ask", title: "Ask", symbol: "bubble.left.and.bubble.right", emphasis: .tinted),
+                ])
+            }
+            .padding(.leading, 12).frame(height: 48)
+            Rectangle().fill(MuesliTheme.listHairline).frame(height: 1)
+            HStack(spacing: 8) {
+                MuesliIcon(.magnifyingGlass, size: 14).foregroundStyle(MuesliTheme.textTertiary)
+                Text("Find in transcript").font(MuesliTheme.font(size: 13)).foregroundStyle(MuesliTheme.textSecondary)
+                Spacer()
+                HStack(spacing: 4) {
+                    Text("All speakers").font(MuesliTheme.font(size: 12, weight: .medium))
+                    MuesliIcon(.caretDown, size: 10)
+                }
+                .foregroundStyle(MuesliTheme.textSecondary)
+                .padding(.horizontal, 10).frame(height: 28)
+                .background(MuesliTheme.surfacePrimary, in: RoundedRectangle(cornerRadius: 6))
+                HStack(spacing: 4) {
+                    MuesliIcon(.waveform, size: 12)
+                    Text("Follow playback").font(MuesliTheme.font(size: 12, weight: .medium))
+                }
+                .foregroundStyle(MuesliTheme.textSecondary)
+                .padding(.leading, 16)
+            }
+            .padding(.horizontal, 12).frame(height: 44)
+            VStack(spacing: 6) {
+                transcriptRow(time: "08:24", initials: "JV", name: "Jordan Vale",
+                             text: "Let’s keep the old exporter available until the migration is done.", selected: true)
+                transcriptRow(time: "08:41", initials: "AQ", name: "Avery Quinn",
+                             text: "Okay. I’ll put both paths in the release note, with a sample file.", selected: false)
+            }
+            .padding(.horizontal, 12).padding(.vertical, 4)
+            Spacer(minLength: 0)
+            MuesliActionBar(title: "Transcript", hintLabel: "Copy transcript", hintShortcut: MeetingDetailShortcuts.copy,
+                            onHint: {}, hintInk: MuesliTheme.textPrimary, onAsk: {}, onActions: {}, barHeight: 38)
+        }
+        .frame(width: 792, height: 240)
+        .background(MuesliTheme.backgroundRaised, in: cardShape)
+        .overlay { cardShape.strokeBorder(MuesliTheme.listBorder, lineWidth: 1) }
+        .clipShape(cardShape)
+    }
+
+    private func transcriptRow(time: String, initials: String, name: String, text: String, selected: Bool) -> some View {
+        HStack(spacing: 10) {
+            HStack(spacing: 4) {
+                MuesliIcon(.play, size: 10, weight: .state)
+                Text(time).font(MuesliTheme.font(size: 12, weight: .medium)).monospacedDigit()
+            }
+            .foregroundStyle(MuesliTheme.textSecondary)
+            .padding(.horizontal, 6).frame(height: 22)
+            .background(MuesliTheme.surfacePrimary, in: RoundedRectangle(cornerRadius: 6))
+            MuesliAvatar(name: name, size: 24, fontSize: 9)
+            Text(name).font(MuesliTheme.font(size: 12, weight: .medium)).foregroundStyle(MuesliTheme.textPrimary)
+                .frame(width: 92, alignment: .leading)
+            Text(text).font(MuesliTheme.font(size: 14)).foregroundStyle(MuesliTheme.textPrimary).lineLimit(1)
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 10).frame(height: 42)
+        .background(selected ? MuesliTheme.surfaceSelected : Color.clear, in: RoundedRectangle(cornerRadius: 6))
+    }
+
+    private var meetingsCard: some View {
+        VStack(spacing: 0) {
+            HStack {
+                Text("All meetings").font(MuesliTheme.font(size: 15, weight: .semibold)).foregroundStyle(MuesliTheme.textPrimary)
+                Spacer()
+                MuesliPageActions(actions: [
+                    MuesliPageAction(id: "new-folder", title: "New folder", symbol: "folder.badge.plus"),
+                    MuesliPageAction(id: "move", title: "Move", symbol: "folder"),
+                    MuesliPageAction(id: "copy", title: "Copy notes", symbol: "doc.on.doc"),
+                    MuesliPageAction(id: "export", title: "Export", symbol: "square.and.arrow.up"),
+                    MuesliPageAction(id: "ask", title: "Ask", symbol: "bubble.left.and.bubble.right", emphasis: .tinted),
+                ])
+            }
+            .padding(.leading, 12).frame(height: 48)
+            Rectangle().fill(MuesliTheme.listHairline).frame(height: 1)
+            HStack(spacing: 8) {
+                MuesliIcon(.magnifyingGlass, size: 14).foregroundStyle(MuesliTheme.textTertiary)
+                Text("Search meetings and folders…").font(MuesliTheme.font(size: 13)).foregroundStyle(MuesliTheme.textSecondary)
+                Spacer()
+                HStack(spacing: 4) {
+                    Text("Last meeting").font(MuesliTheme.font(size: 12, weight: .medium))
+                    MuesliIcon(.caretDown, size: 10)
+                }
+                .foregroundStyle(MuesliTheme.textSecondary)
+                .padding(.horizontal, 10).frame(height: 28)
+                .background(MuesliTheme.surfacePrimary, in: RoundedRectangle(cornerRadius: 6))
+                MuesliSegmentedControl(options: ["Grid", "List", "Panel"], selection: .constant("List"),
+                                       accessibilityLabel: "View", selectedKind: .tinted, size: .compact,
+                                       title: { _ in "" },
+                                       symbol: { $0 == "Grid" ? "square.grid.2x2" : ($0 == "List" ? "list.bullet" : "sidebar.right") },
+                                       accessibilityTitle: { $0 })
+                    .fixedSize()
+            }
+            .padding(.horizontal, 12).frame(height: 44)
+            VStack(spacing: 0) {
+                meetingRow(title: "Quillet beta review", folder: "Product launch", time: "10:23", duration: "32m", selected: true)
+                meetingRow(title: "Launch readiness check", folder: "Product launch", time: "09:30", duration: "24m", selected: false)
+            }
+            .padding(.horizontal, 12).padding(.vertical, 8)
+            Spacer(minLength: 0)
+            MuesliActionBar(title: "All meetings", primaryLabel: "Open meeting", onPrimary: {}, onAsk: {}, onActions: {}, barHeight: 38)
+        }
+        .frame(width: 792, height: 224)
+        .background(MuesliTheme.backgroundRaised, in: cardShape)
+        .overlay { cardShape.strokeBorder(MuesliTheme.listBorder, lineWidth: 1) }
+        .clipShape(cardShape)
+    }
+
+    private func meetingRow(title: String, folder: String, time: String, duration: String, selected: Bool) -> some View {
+        HStack(spacing: 10) {
+            MuesliIcon(.waveform, size: 14).foregroundStyle(MuesliTheme.textSecondary)
+            Text(title).font(MuesliTheme.font(size: 14)).foregroundStyle(MuesliTheme.textPrimary)
+            Spacer(minLength: 0)
+            HStack(spacing: 4) {
+                MuesliIcon(.folderSimple, size: 12).foregroundStyle(MuesliTheme.textSecondary)
+                Text(folder).font(MuesliTheme.font(size: 12)).foregroundStyle(MuesliTheme.textSecondary)
+            }
+            .frame(width: 118, alignment: .leading)
+            HStack(spacing: -4) {
+                MuesliAvatar(name: "Avery Quinn", size: 20, fontSize: 8)
+                MuesliAvatar(name: "Jordan Vale", size: 20, fontSize: 8)
+                MuesliAvatar(name: "Riley Park", size: 20, fontSize: 8)
+                Text("+1").font(MuesliTheme.font(size: 9, weight: .medium)).foregroundStyle(MuesliTheme.textSecondary)
+                    .frame(width: 20, height: 20).background(MuesliTheme.listIron, in: Circle())
+            }
+            .frame(width: 86, alignment: .leading)
+            Text(time).font(MuesliTheme.font(size: 12)).monospacedDigit().foregroundStyle(MuesliTheme.textSecondary)
+            Text(duration).font(MuesliTheme.font(size: 12)).monospacedDigit().foregroundStyle(MuesliTheme.textTertiary)
+                .frame(width: 30, alignment: .trailing)
+        }
+        .padding(.horizontal, 10).frame(height: 42)
+        .background(selected ? MuesliTheme.surfaceSelected : Color.clear, in: RoundedRectangle(cornerRadius: 6))
     }
 }
 

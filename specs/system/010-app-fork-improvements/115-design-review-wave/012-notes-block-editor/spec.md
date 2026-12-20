@@ -26,9 +26,9 @@ contextType: "implementation"
 |-------|-------|
 | **Level** | 2 |
 | **Priority** | P1, operator approved all nine notes editor boards Build on 2026-12-19 and directed amendment A7 |
-| **Status** | Planned: child planned in the design wave on 2026-12-19, build not started |
+| **Status** | Done: closed on 2026-12-20 in the design lane at commit 0249be22, manual checks in the running app deferred to the operator |
 | **Created** | 2026-12-19 |
-| **Branch** | `design-012b` planning clone, build lane starts after `001-meeting-page` lands |
+| **Branch** | `bd-012` build lane, merged with spike-012 and 001-meeting-page |
 | **Parent Spec** | `../spec.md` |
 | **Parent Packet** | `system/010-app-fork-improvements/115-design-review-wave` |
 | **Phase** | 12 of 12, builds after 001 because it lives inside the meeting page |

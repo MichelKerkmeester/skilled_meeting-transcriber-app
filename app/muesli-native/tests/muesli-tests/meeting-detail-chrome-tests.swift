@@ -82,7 +82,7 @@ struct MeetingDetailActionPanelTests {
         #expect(ids == [
             .copy, .notes, .transcript, .ask,
             .resume, .followUp, .playPause, .splitRecording,
-            .export, .regenerate, .regenerateWith, .template, .retranscribe, .edit,
+            .export, .regenerate, .regenerateWith, .template, .retranscribe,
             .rename, .move, .people, .showRecording,
             .delete,
         ])
@@ -167,11 +167,11 @@ struct MeetingDetailActionPanelTests {
         #expect(DetailFixture.item(.regenerate, in: DetailFixture.state { $0.isGranolaImport = true }) == nil)
     }
 
-    @Test("Edit follows the switch and reads Done while an edit is open")
+    @Test("Edit stays for the transcript and reads Done while an edit is open")
     func editTitles() {
-        #expect(DetailFixture.item(.edit, in: DetailFixture.state(mode: .notes))?.title == "Edit notes")
+        #expect(DetailFixture.item(.edit, in: DetailFixture.state(mode: .notes)) == nil)
         #expect(DetailFixture.item(.edit, in: DetailFixture.state(mode: .transcript))?.title == "Edit transcript")
-        let editing = DetailFixture.state { $0.isEditing = true }
+        let editing = DetailFixture.state { $0.isEditing = true; $0.documentMode = .transcript }
         #expect(DetailFixture.item(.edit, in: editing)?.title == "Done editing")
         #expect(DetailFixture.item(.resume, in: DetailFixture.state { $0.canResume = true; $0.isEditing = true })?.isEnabled == false)
     }

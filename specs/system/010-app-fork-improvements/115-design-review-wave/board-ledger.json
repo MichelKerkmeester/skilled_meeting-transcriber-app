@@ -250,6 +250,199 @@
       "fixes": [
         "Removed the extra tab row top padding so the narrow document pane starts at the approved height"
       ]
+    },
+    {
+      "child": "012-notes-block-editor",
+      "board": "Editor",
+      "sourceId": "Editor",
+      "viewport": "1440x900",
+      "proposedRegion": "Approved notes Editor board 1440x900: always-editable notes with caret in Summary, 40 point 760 point notes toolbar, 720 point rendered prose, decisions with time links and hairlines, action items with owner, due and timestamp chips, 48 point page actions beside tabs and 38 point Notes footer",
+      "fixture": "Fixture Quillet beta review in Product launch with twenty one minutes thirty two seconds saved recording, people Avery Quinn, Jordan Vale, Riley Park and Sam Ortega, decisions and four action items",
+      "state": "Dark, Notes tab with caret in the Summary paragraph, saved footer, full toolbar and page actions row",
+      "productionRoute": "MeetingDetailView, NotesBlockEditor, NotesBlockEditorController, MuesliNotesToolbar, MuesliPageActions, MuesliActionBar, MuesliSearchHighlightLogic",
+      "test": "NotesBlockEditorTests.clickAnywhereStartsEditing, toolbarCommandsDriveBlocks, localAutosaveShowsSavedStatus; ScreenshotReferenceRenderTests 04p-notes-editor-1440",
+      "fixes": [
+        "Set the overlay scroller style so the 720 point prose does not clip the last glyph of the Summary paragraph",
+        "Added separate caret render fields so the Editor board shows a plain caret without a selection plate or handle",
+        "Added the Saved on this Mac saved status label in the meeting page notes footer"
+      ],
+      "sourceHash": "525a41c5109f9c67b738561a80d461749794154a35eab095384245f872c929a3",
+      "render": "app/assets/screenshots/screens/dark/04p-notes-editor-1440.png",
+      "renderHash": "728532966df362fdee6ffe94e8fc1a19be372d27f11383ef773aa44349c1a735",
+      "codeSha": "0249be22e3583cfe16981ec0084fcc75291375a3",
+      "owner": "012-notes-block-editor",
+      "sideBySideDecision": "Pass: re-rendered at the authored size and checked against the approved board in scratch/side-by-side.md"
+    },
+    {
+      "child": "012-notes-block-editor",
+      "board": "Drag",
+      "sourceId": "Drag",
+      "viewport": "1440x900",
+      "proposedRegion": "Approved notes Drag board 1440x900: grouped action items by owner, hover handles on the dragged row, 660 point tilted floating preview, dimmed source row, 2 point drop line with dot and the Assign to Jordan Vale label",
+      "fixture": "Fixture Quillet beta review grouped action items by owner; task Attach a sample export dragged from Avery Quinn toward Jordan Vale with due Today and timestamp 08:41",
+      "state": "Dark, grouped tasks, dragged source row dimmed, floating preview over Jordan Vale group with Assign to Jordan Vale pill and drop line",
+      "productionRoute": "NotesBlockEditor, groupedTasksArea, groupedRenderOverlay, dragPreviewCard, MuesliBlockHandle, MuesliActionItemRow, NotesBlockInteractions.crossOwnerTaskDrop",
+      "test": "NotesBlockEditorTests.hoverAndFocusRevealBlockHandles, dragShowsDropIndicatorAndAssignLabel, crossOwnerTaskDropIsOneUndoStep; ScreenshotReferenceRenderTests 04q-notes-drag-1440",
+      "fixes": [
+        "Anchored the floating preview, drop line and dot to measured grouped row frames and dimmed the source row at the approved opacity",
+        "Added the assigned owner avatar and name, due chip and timestamp chip to the drag preview card",
+        "Rendered the Assign to Jordan Vale pill with its arrow glyph beneath the preview"
+      ],
+      "sourceHash": "7eeffca8fcb42d8c8ca88b842900534db155ff916050a535fe2a559fbdd1bd05",
+      "render": "app/assets/screenshots/screens/dark/04q-notes-drag-1440.png",
+      "renderHash": "83ddf50f9c1ae6af1818019807ab65a6c12f770cc5b87fa65981790ee8dfca62",
+      "codeSha": "0249be22e3583cfe16981ec0084fcc75291375a3",
+      "owner": "012-notes-block-editor",
+      "sideBySideDecision": "Pass: re-rendered at the authored size and checked against the approved board in scratch/side-by-side.md"
+    },
+    {
+      "child": "012-notes-block-editor",
+      "board": "Block",
+      "sourceId": "Block",
+      "viewport": "1440x900",
+      "proposedRegion": "Approved notes Block board 1440x900: decision block on its selected plate, 268 point block action MuesliActionPanel with Search actions and all rows, 224 point Turn into second panel with More types and toolbar showing Numbered",
+      "fixture": "Fixture Quillet beta review with the second decision block selected and the block action menu open on Turn into with the second panel",
+      "state": "Dark, decision block on the selected plate with handle, block action panel filtered through Search actions, Turn into subpage open",
+      "productionRoute": "NotesBlockEditor, NotesBlockEditorSession.openBlockMenu, MuesliActionPanel, MuesliBlockActionMenu, MuesliNotesToolbar",
+      "test": "NotesBlockEditorTests.blockActionMenuUsesActionPanel, turnIntoAndMoreTypesConvertBlock, moveToKeyboardMovesBlock; ScreenshotReferenceRenderTests 04r-notes-block-menu-1440",
+      "fixes": [
+        "Built the block action menu and Turn into second panel as MuesliActionPanel configurations with selected fill, key caps and More types",
+        "Rendered the selected block plate across the prose column with the hover handle strip active",
+        "Switched the toolbar block type label to Numbered for the selected decision row"
+      ],
+      "sourceHash": "79f7faac2731d07794db2a2f589a0c69d3ae660e7e940d8d926219b14a664a62",
+      "render": "app/assets/screenshots/screens/dark/04r-notes-block-menu-1440.png",
+      "renderHash": "2c55a63bd879cf2ec9c836459e2ea1443e41f7b1fece307f83f19f32acd15e2f",
+      "codeSha": "0249be22e3583cfe16981ec0084fcc75291375a3",
+      "owner": "012-notes-block-editor",
+      "sideBySideDecision": "Pass: re-rendered at the authored size and checked against the approved board in scratch/side-by-side.md"
+    },
+    {
+      "child": "012-notes-block-editor",
+      "board": "Slash",
+      "sourceId": "Slash",
+      "viewport": "1440x900",
+      "proposedRegion": "Approved notes Slash board 1440x900: slash trigger in an empty line under Summary, 486 point two-column Search blocks MuesliActionPanel with Meeting, Text, Lists and Other blocks groups and toolbar showing Text",
+      "fixture": "Fixture Quillet beta review with an empty block carrying the slash query under Summary and the slash inserter open",
+      "state": "Dark, slash trigger in an empty block, two-column Search blocks panel with selected row, badges and key caps, toolbar showing Text",
+      "productionRoute": "NotesBlockEditor, NotesBlockEditorSession.openSlash, MuesliActionPanel, MuesliSlashInserterModel, NotesBlockInteractions",
+      "test": "NotesBlockEditorTests.slashInserterUsesActionPanel, slashInsertTimestampAndTranscriptQuote; ScreenshotReferenceRenderTests 04s-notes-slash-1440",
+      "fixes": [
+        "Built the two-column slash MuesliActionPanel with Meeting, Text, Lists and Other blocks groups, filter field and badges",
+        "Aligned the slash trigger in an empty block under Summary and kept the toolbar block type label at Text"
+      ],
+      "sourceHash": "34db806e99466b26c0ee0b07e4ae034a8f770575e52d467e3cc38e1f6354f560",
+      "render": "app/assets/screenshots/screens/dark/04s-notes-slash-1440.png",
+      "renderHash": "1f6f85713dd950acf218fa99a4d5bd9538ce55de310c792fd1945dd1fda84d49",
+      "codeSha": "0249be22e3583cfe16981ec0084fcc75291375a3",
+      "owner": "012-notes-block-editor",
+      "sideBySideDecision": "Pass: re-rendered at the authored size and checked against the approved board in scratch/side-by-side.md"
+    },
+    {
+      "child": "012-notes-block-editor",
+      "board": "Select",
+      "sourceId": "Select",
+      "viewport": "1440x900",
+      "proposedRegion": "Approved notes Select board 1440x900: selected text on the dictionary import task with the neutral selection plate, 460 point selection bubble with block type, marks, Ask and the four skills, toolbar showing To-do",
+      "fixture": "Fixture Quillet beta review with text selected inside the Check dictionary import on a clean Mac task block",
+      "state": "Dark, selected task text, neutral selection plate, selection bubble anchored above with To-do block type and active marks",
+      "productionRoute": "NotesBlockEditor, MuesliSelectionBubble, SelectionBubbleModel, MuesliActionPanel, MuesliNotesToolbar",
+      "test": "NotesBlockEditorTests.selectionBubbleFormatsSelection, selectionMarksToggleInOneUndoStep, selectionPlateIsSeparateFromSearchHighlight; ScreenshotReferenceRenderTests 04t-notes-select-1440",
+      "fixes": [
+        "Built MuesliSelectionBubble with block type button, inline mark controls, Ask and the four writing skills",
+        "Kept the selection plate in the neutral selection role separate from search highlight, citation and playback states"
+      ],
+      "sourceHash": "dc1faf2999ae0b7cea2f76b3d2533275cf7fb8641ac6f67e6f1bd558fcd0f7bd",
+      "render": "app/assets/screenshots/screens/dark/04t-notes-select-1440.png",
+      "renderHash": "2255f34d78b728ded0080f7f3d298e33703ced0a486e825c248545fe1387df2f",
+      "codeSha": "0249be22e3583cfe16981ec0084fcc75291375a3",
+      "owner": "012-notes-block-editor",
+      "sideBySideDecision": "Pass: re-rendered at the authored size and checked against the approved board in scratch/side-by-side.md"
+    },
+    {
+      "child": "012-notes-block-editor",
+      "board": "Review",
+      "sourceId": "Review",
+      "viewport": "1440x900",
+      "proposedRegion": "Approved notes Review board 1440x900: 696 point Ask suggestion card under the selected task with Improve writing, Ask On this Mac, proposed text, quiet Discard and primary Accept",
+      "fixture": "Fixture Quillet beta review with a selected task request for Improve writing and an on-device Ask provider returning a rewritten sentence",
+      "state": "Dark, suggestion card shown below the selected task, Accept focused on the light fill, surrounding decision and task rows visible",
+      "productionRoute": "NotesBlockEditor, NotesSuggestionCard, NotesSuggestionModel, NotesSuggestionProvider, MuesliActionPanel",
+      "test": "NotesBlockEditorTests.suggestionAcceptReplacesSelectionOnly, suggestionDiscardKeepsOriginal, suggestionUsesAskOnThisMacModel, regenerateSummaryPreviewsInCard; ScreenshotReferenceRenderTests 04u-notes-review-1440",
+      "fixes": [
+        "Covered the trailing task rows with an opaque page-coloured backing and drew the remaining task rows below the suggestion card",
+        "Positioned the 696 point card under the selected task with skill title, Ask On this Mac label, proposal text, Discard and Accept"
+      ],
+      "sourceHash": "3d8d09975c11562391412f5f13c66772acb84e15c3b82db5a17597880bfd335f",
+      "render": "app/assets/screenshots/screens/dark/04u-notes-review-1440.png",
+      "renderHash": "2bb976e7368a07aa62c85267ad3ad37774a3c058ae38cdb59f134d37b5319384",
+      "codeSha": "0249be22e3583cfe16981ec0084fcc75291375a3",
+      "owner": "012-notes-block-editor",
+      "sideBySideDecision": "Pass: re-rendered at the authored size and checked against the approved board in scratch/side-by-side.md"
+    },
+    {
+      "child": "012-notes-block-editor",
+      "board": "Tasks",
+      "sourceId": "Tasks",
+      "viewport": "1440x900",
+      "proposedRegion": "Approved notes Tasks board 1440x900: action items grouped by owner with counts, progress meter, checkboxes, owner, due and timestamp chips, add item rows and the block handle on the edited task",
+      "fixture": "Fixture Quillet beta review with six action items grouped by Avery Quinn, Jordan Vale and Riley Park, one checked item and editable owner, due and timestamp chips",
+      "state": "Dark, grouped action items with 1 of 6 complete meter, owner group headers, per-group Add item rows, selected task handle and chip styling",
+      "productionRoute": "NotesBlockEditor, groupedTasksArea, MuesliActionItemRow, MuesliActionPanel, ActionsBoardPreview, NotesBlockDocument.ownerGroups",
+      "test": "NotesBlockEditorTests.actionItemChipsEditInPlace, ownerGroupsDeriveFromTasks, flatAndGroupedTaskPresentations, timestampLinkSeeksPlayer; ScreenshotReferenceRenderTests 04v-notes-tasks-1440",
+      "fixes": [
+        "Rendered owner group headers with disclosure chevron, avatar, name and count plus the 52 by 4 point progress meter",
+        "Added the editable owner, due and timestamp chips through MuesliActionItemRow and the per-group Add item for rows"
+      ],
+      "sourceHash": "37519be1a02fe6bdd5448e7b73943be41140f28e5c730bd626dfe3e9d4fa20d9",
+      "render": "app/assets/screenshots/screens/dark/04v-notes-tasks-1440.png",
+      "renderHash": "21524544dab1a838dd3cd5a4887d8d83b22b1021764e2445f299627eeeb0f815",
+      "codeSha": "0249be22e3583cfe16981ec0084fcc75291375a3",
+      "owner": "012-notes-block-editor",
+      "sideBySideDecision": "Pass: re-rendered at the authored size and checked against the approved board in scratch/side-by-side.md"
+    },
+    {
+      "child": "012-notes-block-editor",
+      "board": "Narrow",
+      "sourceId": "Narrow",
+      "viewport": "740x900",
+      "proposedRegion": "Approved notes Narrow board 740x900: 68 point icon rail, 624 point content and toolbar with More formatting overflow, shortened Regenerate page action, right-aligned decision time links and the fitting Notes footer",
+      "fixture": "Fixture Quillet beta review at 740 by 900 narrow width with the saved recording player, notes document and compact notes toolbar",
+      "state": "Dark, 740 point narrow window, Notes tab active with full labels, compact toolbar with More formatting ellipsis, page actions shortened, caret in Summary",
+      "productionRoute": "MeetingDetailView, NotesBlockEditor, MuesliNotesToolbar, MuesliPageActions, MuesliActionBar, MuesliUnderlineTabs",
+      "test": "NotesBlockEditorTests.narrowLayoutFitsWithoutHorizontalScroll, compactToolbarOverflowKeepsAllCommands, pageActionsStayVisibleBesideTabs; ScreenshotReferenceRenderTests 04w-notes-narrow-740",
+      "fixes": [
+        "Added fixed size and layout priority on the document tabs so the Notes and Transcript labels do not truncate at 740 points",
+        "Kept the compact toolbar More formatting overflow and shortened Regenerate page action while all five page actions remain visible",
+        "Used separate caret render fields so the Narrow board shows a plain caret without a selection plate or handle"
+      ],
+      "sourceHash": "a31a9ed7c54e5305add3dc7ba17dfeb4597a7e81aafdc649ce99934a001964e9",
+      "render": "app/assets/screenshots/screens/dark/04w-notes-narrow-740.png",
+      "renderHash": "497ac1885e3821715b9b97403be6e6310b84050b1d70d0c13b555fe7e0421a4f",
+      "codeSha": "0249be22e3583cfe16981ec0084fcc75291375a3",
+      "owner": "012-notes-block-editor",
+      "sideBySideDecision": "Pass: re-rendered at the authored size and checked against the approved board in scratch/side-by-side.md"
+    },
+    {
+      "child": "012-notes-block-editor",
+      "board": "Actions",
+      "sourceId": "Actions",
+      "viewport": "840x540",
+      "proposedRegion": "Approved notes Actions board 840x540: 792 point Transcript and All meetings cards with 48 point headers, page actions, find and search rows, 42 point rows and 38 point footers",
+      "fixture": "Fixture Quillet beta review transcript turns and All meetings fixture list with product meetings, folders and people avatars",
+      "state": "Dark, 840 by 540 sheet showing Transcript card and All meetings card patterns with action bars, find and search rows and row anatomy",
+      "productionRoute": "MeetingDetailView, MeetingTranscriptView, MeetingsView, MuesliPageActions, MuesliActionBar, MuesliActionPanel, ActionsBoardPreview",
+      "test": "NotesBlockEditorTests.pageActionsStayVisibleBesideTabs, transcriptActionBarPattern, meetingsListActionBarPattern; ScreenshotReferenceRenderTests 04x-notes-actions-840",
+      "fixes": [
+        "Rendered the Transcript and All meetings cards with 48 point headers, page actions, find and search rows, 42 point rows and 38 point footers",
+        "Wired MuesliPageActions beside the meeting tabs and on the All meetings header with the shared action bar pattern"
+      ],
+      "sourceHash": "5f0f5cd58a8b7e21f6a16f0799db8c5f09fb57815d86a7c6ebd8dd53a2d9f545",
+      "render": "app/assets/screenshots/screens/dark/04x-notes-actions-840.png",
+      "renderHash": "82b0a7ea25de291869e321a24637ba613ae86ca5b775e5fd141ac822b038fe0e",
+      "codeSha": "0249be22e3583cfe16981ec0084fcc75291375a3",
+      "owner": "012-notes-block-editor",
+      "sideBySideDecision": "Pass: re-rendered at the authored size and checked against the approved board in scratch/side-by-side.md"
     }
   ]
 }
