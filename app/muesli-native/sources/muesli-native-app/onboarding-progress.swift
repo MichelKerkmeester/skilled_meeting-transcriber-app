@@ -77,7 +77,7 @@ enum OnboardingPermissionGate {
         dictationTestStep: Int,
         useCoreAudioTap: Bool = true
     ) -> Int {
-        let gatedStep = useCase.includesPushToTalk ? dictationTestStep : permissionsStep + 1
+        let gatedStep = useCase.includesPushToTalk ? dictationTestStep : OnboardingFlow.finishStep
         if requestedStep >= gatedStep
             && !hasRequiredPermissions(permissions, for: useCase, useCoreAudioTap: useCoreAudioTap) {
             return permissionsStep
@@ -88,7 +88,8 @@ enum OnboardingPermissionGate {
 
 // MARK: - 4. ONBOARDING PROGRESS
 struct OnboardingProgress: Codable {
-    static let currentSchemaVersion = 4
+    static let currentSchemaVersion = 5
+    static let previousSchemaVersion = 4
 
     var schemaVersion: Int = currentSchemaVersion
     var currentStep: Int
@@ -102,6 +103,7 @@ struct OnboardingProgress: Codable {
     var hotkeyCombinationKeyCode: UInt16?
     var systemAudioRequested: Bool = false
     var onboardingUseCaseRawValue: String = OnboardingUseCase.dictation.rawValue
+    var meetingStartChoiceRawValue: String = OnboardingMeetingStartChoice.askMe.rawValue
     var modelDownloadProgress: Double?
     var modelDownloadStatus: String?
 
@@ -115,6 +117,7 @@ struct OnboardingProgress: Codable {
         hotkey: HotkeyConfig,
         systemAudioRequested: Bool = false,
         onboardingUseCaseRawValue: String = OnboardingUseCase.dictation.rawValue,
+        meetingStartChoice: OnboardingMeetingStartChoice = .askMe,
         modelDownloadProgress: Double? = nil,
         modelDownloadStatus: String? = nil
     ) {
@@ -130,14 +133,19 @@ struct OnboardingProgress: Codable {
         self.hotkeyCombinationKeyCode = hotkey.combinationKeyCode
         self.systemAudioRequested = systemAudioRequested
         self.onboardingUseCaseRawValue = OnboardingUseCase.resolved(onboardingUseCaseRawValue).rawValue
+        self.meetingStartChoiceRawValue = meetingStartChoice.rawValue
         self.modelDownloadProgress = modelDownloadProgress
         self.modelDownloadStatus = modelDownloadStatus
     }
 
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
-        schemaVersion = try c.decodeIfPresent(Int.self, forKey: .schemaVersion) ?? 1
-        currentStep = try c.decode(Int.self, forKey: .currentStep)
+        let decodedSchemaVersion = try c.decodeIfPresent(Int.self, forKey: .schemaVersion) ?? 1
+        schemaVersion = decodedSchemaVersion
+        let decodedStep = try c.decode(Int.self, forKey: .currentStep)
+        currentStep = decodedSchemaVersion < Self.currentSchemaVersion
+            ? Self.migratedStep(from: decodedStep)
+            : decodedStep
         userName = try c.decode(String.self, forKey: .userName)
         selectedBackendKey = try c.decode(String.self, forKey: .selectedBackendKey)
         selectedModelKey = try c.decode(String.self, forKey: .selectedModelKey)
@@ -156,8 +164,30 @@ struct OnboardingProgress: Codable {
         onboardingUseCaseRawValue = OnboardingUseCase.resolved(
             try c.decodeIfPresent(String.self, forKey: .onboardingUseCaseRawValue)
         ).rawValue
+        meetingStartChoiceRawValue = OnboardingMeetingStartChoice.resolved(
+            try c.decodeIfPresent(String.self, forKey: .meetingStartChoiceRawValue)
+        ).rawValue
         modelDownloadProgress = try c.decodeIfPresent(Double.self, forKey: .modelDownloadProgress)
         modelDownloadStatus = try c.decodeIfPresent(String.self, forKey: .modelDownloadStatus)
+    }
+
+    /// Old raw step values map to the six-view flow. The retired meeting summary and calendar
+    /// steps now live in Settings, so a saved walk lands on Finish without repeating the test.
+    static func migratedStep(from oldStep: Int) -> Int {
+        switch oldStep {
+        case 0: return OnboardingFlow.Step.welcome.rawValue
+        case 1: return OnboardingFlow.Step.model.rawValue
+        case 2: return OnboardingFlow.Step.hotkey.rawValue
+        case 3: return OnboardingFlow.Step.permissions.rawValue
+        case 4: return OnboardingFlow.Step.dictationTest.rawValue
+        case 5: return OnboardingFlow.Step.finish.rawValue
+        case 6: return OnboardingFlow.Step.finish.rawValue
+        default: return OnboardingFlow.Step.finish.rawValue
+        }
+    }
+
+    var meetingStartChoice: OnboardingMeetingStartChoice {
+        OnboardingMeetingStartChoice.resolved(meetingStartChoiceRawValue)
     }
 
     /// Invalid saved shortcuts resume with the default rather than a dead hotkey.
@@ -189,7 +219,6 @@ struct OnboardingProgress: Codable {
     static func load() -> OnboardingProgress? {
         guard let data = try? Data(contentsOf: fileURL) else { return nil }
         guard var progress = try? JSONDecoder().decode(OnboardingProgress.self, from: data) else {
-            // Stale or incompatible schema — discard and start fresh
             clear()
             return nil
         }

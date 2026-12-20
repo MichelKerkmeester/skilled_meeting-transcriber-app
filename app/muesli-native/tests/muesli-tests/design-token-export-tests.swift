@@ -158,6 +158,22 @@ struct DesignTokenExportTests {
             ("layout", "pageTop", m.pageTop), ("layout", "pageInset", m.pageInset),
             ("layout", "readingWidth", m.readingWidth), ("layout", "editorColumnMaxWidth", m.editorColumnMaxWidth),
             ("layout", "pageMaxWidth", m.pageMaxWidth), ("layout", "pageWideMaxWidth", m.pageWideMaxWidth),
+            ("setup", "setupContentWidth", m.setupContentWidth),
+            ("setup", "setupContentTopPadding", m.setupContentTopPadding),
+            ("setup", "setupCardVerticalPadding", m.setupCardVerticalPadding),
+            ("setup", "setupCheckboxSize", m.setupCheckboxSize),
+            ("setup", "setupCheckboxCheckSize", m.setupCheckboxCheckSize),
+            ("setup", "setupCheckboxCorner", m.setupCheckboxCorner),
+            ("setup", "setupRadioSize", m.setupRadioSize),
+            ("setup", "setupRadioDotSize", m.setupRadioDotSize),
+            ("setup", "setupDownloadGlyphSize", m.setupDownloadGlyphSize),
+            ("setup", "setupLiveDotSize", m.setupLiveDotSize),
+            ("setup", "setupChipRowGap", m.setupChipRowGap),
+            ("setup", "setupWaveformHeight", m.setupWaveformHeight),
+            ("setup", "setupWaveformBarWidth", m.setupWaveformBarWidth),
+            ("setup", "setupWaveformPitch", m.setupWaveformPitch),
+            ("setup", "setupWaveformCorner", m.setupWaveformCorner),
+            ("setup", "setupWaveformMinHeight", m.setupWaveformMinHeight),
         ]
     }
 
@@ -338,7 +354,7 @@ struct DesignTokenExportTests {
         let opacityTokens: [(String, Node)] = opacities.map { ($0.name, .object([("$type", .string("number")), ("$value", .number($0.value))])) }
 
         var lengthGroups: [(String, Node)] = []
-        for group in ["spacing", "radius", "size", "layout"] {
+        for group in ["spacing", "radius", "size", "layout", "setup"] {
             let items = lengths.filter { $0.group == group }
                 .map { ($0.name, Node.object([("$type", .string("number")), ("$value", .number(Double($0.value)))])) }
             lengthGroups.append((group, .object(items)))

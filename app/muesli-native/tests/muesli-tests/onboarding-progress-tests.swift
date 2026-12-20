@@ -70,6 +70,59 @@ struct OnboardingProgressTests {
         #expect(progress.onboardingUseCaseRawValue == OnboardingUseCase.dictation.rawValue)
     }
 
+    @Test("current schema is five and old schema steps migrate to the six-view flow")
+    func schemaMigration() throws {
+        #expect(OnboardingProgress.currentSchemaVersion == 5)
+        #expect(OnboardingProgress.migratedStep(from: 0) == 0)
+        #expect(OnboardingProgress.migratedStep(from: 1) == 1)
+        #expect(OnboardingProgress.migratedStep(from: 2) == 2)
+        #expect(OnboardingProgress.migratedStep(from: 3) == 3)
+        #expect(OnboardingProgress.migratedStep(from: 4) == OnboardingFlow.dictationTestStep)
+        #expect(OnboardingProgress.migratedStep(from: 5) == OnboardingFlow.finishStep)
+        #expect(OnboardingProgress.migratedStep(from: 6) == OnboardingFlow.finishStep)
+        let json = """
+        {
+          "schemaVersion": 4,
+          "currentStep": 4,
+          "userName": "Test User",
+          "selectedBackendKey": "fluidaudio",
+          "selectedModelKey": "FluidInference/parakeet-tdt-0.6b-v3-coreml",
+          "hotkeyKeyCode": 61,
+          "hotkeyLabel": "Right Option",
+          "systemAudioRequested": true,
+          "onboardingUseCaseRawValue": "dictation_and_meetings",
+          "modelDownloadProgress": 0.62,
+          "modelDownloadStatus": "350 of 565 MB"
+        }
+        """
+        let progress = try JSONDecoder().decode(OnboardingProgress.self, from: Data(json.utf8))
+        #expect(progress.currentStep == OnboardingFlow.dictationTestStep)
+        #expect(progress.hotkey == HotkeyConfig(keyCode: 61, label: "Right Option"))
+        #expect(progress.systemAudioRequested)
+        #expect(progress.onboardingUseCaseRawValue == OnboardingUseCase.dictationAndMeetings.rawValue)
+        #expect(progress.modelDownloadProgress == 0.62)
+        #expect(progress.modelDownloadStatus == "350 of 565 MB")
+        #expect(progress.meetingStartChoice == .askMe)
+    }
+
+    @Test("meeting start choice defaults to Ask me and round-trips Manual")
+    func meetingStartChoiceRoundTrip() throws {
+        let manual = OnboardingProgress(
+            currentStep: 4,
+            userName: "Test User",
+            selectedBackendKey: BackendOption.parakeetUnified.backend,
+            selectedModelKey: BackendOption.parakeetUnified.model,
+            hotkey: .default,
+            meetingStartChoice: .manual
+        )
+        let decoded = try JSONDecoder().decode(OnboardingProgress.self, from: JSONEncoder().encode(manual))
+        #expect(decoded.meetingStartChoice == .manual)
+        #expect(decoded.meetingStartChoiceRawValue == OnboardingMeetingStartChoice.manual.rawValue)
+        #expect(OnboardingMeetingStartChoice.askMe.showsMeetingPrompt)
+        #expect(!OnboardingMeetingStartChoice.manual.showsMeetingPrompt)
+        #expect(OnboardingMeetingStartChoice.resolved("unknown") == .askMe)
+    }
+
     @Test("model download display progress round-trips")
     func modelDownloadDisplayProgressRoundTrips() throws {
         let progress = OnboardingProgress(
@@ -137,36 +190,10 @@ struct OnboardingProgressTests {
         #expect(truncated.hotkey == .default)
     }
 
-    @Test("dictation monitor starts at and after its resume threshold")
-    func dictationMonitorUsesResumeThreshold() {
-        let threshold = OnboardingFlow.dictationTestStep
-
-        #expect(!OnboardingFlow.shouldStartDictationTestMonitor(
-            currentStep: threshold - 1,
-            dictationTestStep: threshold,
-            modelReady: true
-        ))
-        #expect(OnboardingFlow.shouldStartDictationTestMonitor(
-            currentStep: threshold,
-            dictationTestStep: threshold,
-            modelReady: true
-        ))
-        #expect(OnboardingFlow.shouldStartDictationTestMonitor(
-            currentStep: threshold + 1,
-            dictationTestStep: threshold,
-            modelReady: true
-        ))
-        #expect(!OnboardingFlow.shouldStartDictationTestMonitor(
-            currentStep: threshold,
-            dictationTestStep: threshold,
-            modelReady: false
-        ))
-    }
-
     @Test("dictation test resume threshold persists through decode and round trip")
     func dictationTestResumeThresholdPersists() throws {
         let threshold = OnboardingFlow.dictationTestStep
-        #expect(threshold == 4)
+        #expect(threshold == 5)
 
         let json = """
         {
@@ -209,15 +236,15 @@ struct OnboardingProgressTests {
         )
 
         let step = OnboardingPermissionGate.resumeStep(
-            requestedStep: 4,
+            requestedStep: OnboardingFlow.dictationTestStep,
             permissions: permissions,
             useCase: .dictation,
-            permissionsStep: 3,
-            dictationTestStep: 4
+            permissionsStep: OnboardingFlow.permissionsStep,
+            dictationTestStep: OnboardingFlow.dictationTestStep
         )
 
         #expect(OnboardingPermissionGate.hasRequiredDictationPermissions(permissions))
-        #expect(step == 4)
+        #expect(step == OnboardingFlow.dictationTestStep)
     }
 
     @Test("missing core permission resumes at permissions step")
@@ -231,18 +258,18 @@ struct OnboardingProgressTests {
         )
 
         let step = OnboardingPermissionGate.resumeStep(
-            requestedStep: 4,
+            requestedStep: OnboardingFlow.dictationTestStep,
             permissions: permissions,
             useCase: .dictation,
-            permissionsStep: 3,
-            dictationTestStep: 4
+            permissionsStep: OnboardingFlow.permissionsStep,
+            dictationTestStep: OnboardingFlow.dictationTestStep
         )
 
         #expect(!OnboardingPermissionGate.hasRequiredDictationPermissions(permissions))
-        #expect(step == 3)
+        #expect(step == OnboardingFlow.permissionsStep)
     }
 
-    @Test("meetings-only resume requires microphone before leaving permissions step")
+    @Test("meetings-only resume requires microphone before leaving the shared view")
     func meetingsOnlyResumeRequiresMicrophone() {
         let permissions = OnboardingPermissionSnapshot(
             microphone: false,
@@ -253,15 +280,15 @@ struct OnboardingProgressTests {
         )
 
         let step = OnboardingPermissionGate.resumeStep(
-            requestedStep: 5,
+            requestedStep: OnboardingFlow.finishStep,
             permissions: permissions,
             useCase: .meetings,
-            permissionsStep: 3,
-            dictationTestStep: 4
+            permissionsStep: OnboardingFlow.permissionsStep,
+            dictationTestStep: OnboardingFlow.dictationTestStep
         )
 
         #expect(!OnboardingPermissionGate.hasRequiredPermissions(permissions, for: .meetings))
-        #expect(step == 3)
+        #expect(step == OnboardingFlow.permissionsStep)
     }
 
     @Test("meetings-only requires system audio but not input monitoring")
@@ -275,16 +302,16 @@ struct OnboardingProgressTests {
         )
 
         let step = OnboardingPermissionGate.resumeStep(
-            requestedStep: 5,
+            requestedStep: OnboardingFlow.finishStep,
             permissions: permissions,
             useCase: .meetings,
-            permissionsStep: 3,
-            dictationTestStep: 4
+            permissionsStep: OnboardingFlow.permissionsStep,
+            dictationTestStep: OnboardingFlow.dictationTestStep
         )
 
         #expect(OnboardingPermissionGate.hasRequiredMeetingPermissions(permissions))
         #expect(OnboardingPermissionGate.hasRequiredPermissions(permissions, for: .meetings))
-        #expect(step == 5)
+        #expect(step == OnboardingFlow.finishStep)
     }
 
     @Test("meetings-only cannot leave permissions without system audio")
@@ -298,17 +325,17 @@ struct OnboardingProgressTests {
         )
 
         let step = OnboardingPermissionGate.resumeStep(
-            requestedStep: 5,
+            requestedStep: OnboardingFlow.finishStep,
             permissions: permissions,
             useCase: .meetings,
-            permissionsStep: 3,
-            dictationTestStep: 4
+            permissionsStep: OnboardingFlow.permissionsStep,
+            dictationTestStep: OnboardingFlow.dictationTestStep
         )
 
         #expect(!OnboardingPermissionGate.hasRequiredMeetingPermissions(permissions))
         #expect(!OnboardingPermissionGate.hasRequiredPermissions(permissions, for: .meetings))
         #expect(OnboardingPermissionGate.hasRequiredStartupPermissions(permissions, for: .meetings))
-        #expect(step == 3)
+        #expect(step == OnboardingFlow.permissionsStep)
     }
 
     @Test("ScreenCaptureKit meetings require Screen Recording instead of the CoreAudio permission")
@@ -344,16 +371,16 @@ struct OnboardingProgressTests {
         )
 
         let step = OnboardingPermissionGate.resumeStep(
-            requestedStep: 5,
+            requestedStep: OnboardingFlow.dictationTestStep,
             permissions: permissions,
             useCase: .voiceNotes,
-            permissionsStep: 3,
-            dictationTestStep: 4
+            permissionsStep: OnboardingFlow.permissionsStep,
+            dictationTestStep: OnboardingFlow.dictationTestStep
         )
 
         #expect(OnboardingPermissionGate.hasRequiredVoiceNotesPermissions(permissions))
         #expect(OnboardingPermissionGate.hasRequiredPermissions(permissions, for: .voiceNotes))
-        #expect(step == 5)
+        #expect(step == OnboardingFlow.dictationTestStep)
     }
 
     @Test("voice notes cannot leave permissions without input monitoring")
@@ -367,15 +394,15 @@ struct OnboardingProgressTests {
         )
 
         let step = OnboardingPermissionGate.resumeStep(
-            requestedStep: 4,
+            requestedStep: OnboardingFlow.dictationTestStep,
             permissions: permissions,
             useCase: .voiceNotes,
-            permissionsStep: 3,
-            dictationTestStep: 4
+            permissionsStep: OnboardingFlow.permissionsStep,
+            dictationTestStep: OnboardingFlow.dictationTestStep
         )
 
         #expect(!OnboardingPermissionGate.hasRequiredVoiceNotesPermissions(permissions))
-        #expect(step == 3)
+        #expect(step == OnboardingFlow.permissionsStep)
     }
 
     @Test("multi-select permission requirements use the strictest capability union")

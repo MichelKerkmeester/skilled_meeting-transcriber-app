@@ -31,8 +31,8 @@ struct AboutTaglineTests {
         #expect(about.contains("PageHeader(\"About \\(appName)\", subtitle: Self.tagline)"))
     }
 
-    @Test("onboarding welcome shows the same tagline constant as About")
-    func onboardingSharesTheTagline() throws {
+    @Test("onboarding welcome shows the approved setup subtitle")
+    func onboardingShowsApprovedSubtitle() throws {
         #expect(AppIdentity.tagline == AboutView.tagline)
         let onboarding = try String(
             contentsOf: Self.appRoot
@@ -42,7 +42,7 @@ struct AboutTaglineTests {
                 .appendingPathComponent("onboarding-view.swift"),
             encoding: .utf8
         )
-        #expect(onboarding.contains("Text(AppIdentity.tagline)"))
+        #expect(onboarding.contains("Turn conversations into notes and dictate into any app on your Mac."))
         #expect(!onboarding.contains("Local-first dictation and meeting transcription for macOS."))
     }
 }

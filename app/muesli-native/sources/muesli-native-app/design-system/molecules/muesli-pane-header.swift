@@ -43,7 +43,20 @@ extension View {
 /// The top of a detail pane: an optional leading view, the title over an optional subtitle and an
 /// optional accessory beside the title. The title reads the shared `paneTitle` role, so two panes
 /// cannot drift apart. The spacing details stay parameters so an existing pane keeps its rhythm.
+enum MuesliPaneHeaderSetupMetrics {
+    static let titleSize: CGFloat = 24
+    static let titleLineHeight: CGFloat = 30
+    static let titleTracking: CGFloat = -0.6
+    static let subtitleSize: CGFloat = 14
+    static let subtitleLineHeight: CGFloat = 20
+    static let subtitleSpacing: CGFloat = 8
+}
+
 struct MuesliPaneHeader<Leading: View, Accessory: View>: View {
+    enum Style: Equatable {
+        case pane, setup
+    }
+
     let title: String
     var subtitle: String? = nil
     var titleInk: Color = MuesliTheme.textPrimary
@@ -52,6 +65,7 @@ struct MuesliPaneHeader<Leading: View, Accessory: View>: View {
     var spacing: CGFloat = 10
     /// The gap between the title line and the subtitle, in unzoomed points.
     var titleBottomPadding: CGFloat = 2
+    var style: Style = .pane
     let leading: Leading
     let accessory: Accessory
     /// When set, the header draws the shared breadcrumb form: history buttons, the crumb trail
@@ -68,6 +82,7 @@ struct MuesliPaneHeader<Leading: View, Accessory: View>: View {
          subtitleInk: Color = MuesliTheme.textTertiary,
          spacing: CGFloat = 10,
          titleBottomPadding: CGFloat = 2,
+         style: Style = .pane,
          @ViewBuilder leading: () -> Leading,
          @ViewBuilder accessory: () -> Accessory) {
         self.title = title
@@ -76,15 +91,19 @@ struct MuesliPaneHeader<Leading: View, Accessory: View>: View {
         self.subtitleInk = subtitleInk
         self.spacing = spacing
         self.titleBottomPadding = titleBottomPadding
+        self.style = style
         self.leading = leading()
         self.accessory = accessory()
     }
 
+    @ViewBuilder
     var body: some View {
         if let crumbs {
             breadcrumbBar(crumbs)
+        } else if style == .setup {
+            setupBody
         } else {
-            titleBody
+            paneBody
         }
     }
 
@@ -135,7 +154,28 @@ struct MuesliPaneHeader<Leading: View, Accessory: View>: View {
         .accessibilityLabel(label)
     }
 
-    private var titleBody: some View {
+    private var setupBody: some View {
+        HStack(alignment: .top, spacing: rem(spacing)) {
+            leading
+            VStack(alignment: .leading, spacing: rem(MuesliPaneHeaderSetupMetrics.subtitleSpacing)) {
+                Text(title)
+                    .font(MuesliTheme.font(size: MuesliPaneHeaderSetupMetrics.titleSize, weight: .semibold))
+                    .tracking(rem(MuesliPaneHeaderSetupMetrics.titleTracking))
+                    .foregroundStyle(titleInk)
+                    .frame(minHeight: rem(MuesliPaneHeaderSetupMetrics.titleLineHeight), alignment: .leading)
+                    .accessibilityAddTraits(.isHeader)
+                if let subtitle {
+                    Text(subtitle)
+                        .font(MuesliTheme.font(size: MuesliPaneHeaderSetupMetrics.subtitleSize))
+                        .foregroundStyle(subtitleInk)
+                        .frame(minHeight: rem(MuesliPaneHeaderSetupMetrics.subtitleLineHeight), alignment: .leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
+    }
+
+    private var paneBody: some View {
         HStack(alignment: .center, spacing: rem(spacing)) {
             leading
             VStack(alignment: .leading, spacing: 0) {
@@ -183,9 +223,11 @@ extension MuesliPaneHeader where Leading == EmptyView {
          titleInk: Color = MuesliTheme.textPrimary,
          subtitleInk: Color = MuesliTheme.textTertiary,
          titleBottomPadding: CGFloat = 2,
+         style: Style = .pane,
          @ViewBuilder accessory: () -> Accessory) {
         self.init(title: title, subtitle: subtitle, titleInk: titleInk, subtitleInk: subtitleInk,
-                  titleBottomPadding: titleBottomPadding, leading: { EmptyView() }, accessory: accessory)
+                  titleBottomPadding: titleBottomPadding, style: style,
+                  leading: { EmptyView() }, accessory: accessory)
     }
 }
 
@@ -194,8 +236,10 @@ extension MuesliPaneHeader where Leading == EmptyView, Accessory == EmptyView {
          subtitle: String? = nil,
          titleInk: Color = MuesliTheme.textPrimary,
          subtitleInk: Color = MuesliTheme.textTertiary,
-         titleBottomPadding: CGFloat = 2) {
+         titleBottomPadding: CGFloat = 2,
+         style: Style = .pane) {
         self.init(title: title, subtitle: subtitle, titleInk: titleInk, subtitleInk: subtitleInk,
-                  titleBottomPadding: titleBottomPadding, leading: { EmptyView() }, accessory: { EmptyView() })
+                  titleBottomPadding: titleBottomPadding, style: style,
+                  leading: { EmptyView() }, accessory: { EmptyView() })
     }
 }

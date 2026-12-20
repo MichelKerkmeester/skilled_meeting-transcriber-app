@@ -15,6 +15,15 @@ enum MuesliFieldStyle {
     /// shows focus with its caret alone.
     enum Chrome { case boxed, bare, search }
 
+    /// The approved onboarding name field: taller than the default so the 18 point leading glyph
+    /// and 14 point value sit centred, with the shared focus ring drawn by the boxed chrome.
+    enum SetupMetrics {
+        static let fieldHeight: CGFloat = 36
+        static let leadingSymbolSize: CGFloat = 18
+        static let horizontalPadding: CGFloat = 12
+        static let contentSpacing: CGFloat = 8
+    }
+
     /// The edge a field draws, or nil when it draws none. Only a boxed form field strokes the
     /// 2 point focus ring.
     static func edge(chrome: Chrome, isFocused: Bool, isInvalid: Bool) -> (color: Color, width: CGFloat)? {
@@ -102,12 +111,18 @@ extension View {
         font: Font = MuesliTheme.body(),
         accessibilityLabel: String? = nil,
         chrome: MuesliFieldStyle.Chrome = .boxed,
-        restingText: AttributedString? = nil
+        restingText: AttributedString? = nil,
+        leadingSymbolSize: CGFloat? = nil,
+        leadingSymbolInk: Color? = nil,
+        contentSpacing: CGFloat? = nil,
+        minHeight: CGFloat? = nil,
+        horizontalPadding: CGFloat? = nil
     ) -> some View {
-        HStack(spacing: chrome == .bare ? rem(10) : MuesliTheme.spacing4) {
+        HStack(spacing: contentSpacing.map { rem($0) } ?? (chrome == .bare ? rem(10) : MuesliTheme.spacing4)) {
             if let leadingSymbol {
-                MuesliStoredIcon(symbol: leadingSymbol, size: chrome == .bare ? MuesliTheme.glyphMedium : MuesliTheme.glyphSmall)
-                    .foregroundStyle(MuesliTheme.textTertiary)
+                MuesliStoredIcon(symbol: leadingSymbol,
+                                 size: leadingSymbolSize.map { rem($0) } ?? (chrome == .bare ? MuesliTheme.glyphMedium : MuesliTheme.glyphSmall))
+                    .foregroundStyle(leadingSymbolInk ?? MuesliTheme.textTertiary)
                     .accessibilityHidden(true)
             }
             ZStack(alignment: trailingAligned ? .trailing : .leading) {
@@ -140,8 +155,8 @@ extension View {
             }
         }
         .font(font)
-        .padding(.horizontal, chrome == .bare ? 0 : MuesliTheme.spacing8)
-        .frame(minHeight: rem(28))
+        .padding(.horizontal, chrome == .bare ? 0 : (horizontalPadding.map { rem($0) } ?? MuesliTheme.spacing8))
+        .frame(minHeight: minHeight.map { rem($0) } ?? rem(28))
         .background(chrome == .bare ? Color.clear : MuesliTheme.backgroundRaised,
                     in: RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium))
         .overlay {

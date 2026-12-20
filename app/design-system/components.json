@@ -203,9 +203,21 @@
    "tier": 1,
    "swiftType": "MuesliKeyCap",
    "file": "design-system/atoms/muesli-key-cap.swift",
-   "axes": [],
+   "axes": [
+    {
+     "property": "style",
+     "swiftEnum": "MuesliKeyCap.Style",
+     "values": [
+      "inline",
+      "preview",
+      "chip"
+     ]
+    }
+   ],
    "slots": [
-    "glyph"
+    "glyph",
+    "name",
+    "width"
    ],
    "parts": [],
    "model": [],
@@ -219,7 +231,17 @@
    "tier": 1,
    "swiftType": "MuesliShortcutHint",
    "file": "design-system/atoms/muesli-key-cap.swift",
-   "axes": [],
+   "axes": [
+    {
+     "property": "style",
+     "swiftEnum": "MuesliKeyCap.Style",
+     "values": [
+      "inline",
+      "preview",
+      "chip"
+     ]
+    }
+   ],
    "slots": [
     "key caps"
    ],
@@ -272,7 +294,19 @@
       "ring",
       "meter",
       "stat",
-      "percent"
+      "percent",
+      "status",
+      "action",
+      "hint",
+      "keyCap"
+     ]
+    },
+    {
+     "property": "layout",
+     "swiftEnum": "MuesliListRow.Layout",
+     "values": [
+      "list",
+      "setup"
      ]
     }
    ],
@@ -284,7 +318,8 @@
     "accessories",
     "excerpt",
     "title column",
-    "meter"
+    "meter",
+    "trailing"
    ],
    "parts": [],
    "model": [],
@@ -349,7 +384,16 @@
    "tier": 1,
    "swiftType": "MuesliActionBar",
    "file": "design-system/organisms/muesli-action-bar.swift",
-   "axes": [],
+   "axes": [
+    {
+     "property": "style",
+     "swiftEnum": "MuesliActionBar.Style",
+     "values": [
+      "list",
+      "setup"
+     ]
+    }
+   ],
    "slots": [
     "title",
     "detail",
@@ -361,7 +405,10 @@
     "ask",
     "actions",
     "close",
-    "detail glyph"
+    "detail glyph",
+    "setup leading",
+    "setup quiet",
+    "setup primary"
    ],
    "parts": [],
    "model": [],
@@ -491,7 +538,8 @@
      "swiftEnum": "MuesliSegmentedControl.Size",
      "values": [
       "regular",
-      "compact"
+      "compact",
+      "setup"
      ]
     },
     {
@@ -1598,7 +1646,7 @@
    ],
    "parts": [],
    "model": [],
-   "readme": "README.md#component-pages",
+   "readme": "README.md#field",
    "html": "muesli-design-system.html#field",
    "page": "components/field/README.md",
    "gallery": "field"
@@ -1639,7 +1687,16 @@
    "tier": 1,
    "swiftType": "MuesliPaneHeader",
    "file": "design-system/molecules/muesli-pane-header.swift",
-   "axes": [],
+   "axes": [
+    {
+     "property": "style",
+     "swiftEnum": "MuesliPaneHeader.Style",
+     "values": [
+      "pane",
+      "setup"
+     ]
+    }
+   ],
    "slots": [
     "leading icon",
     "title",

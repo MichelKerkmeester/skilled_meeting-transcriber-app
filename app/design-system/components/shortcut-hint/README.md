@@ -1,22 +1,23 @@
 #### Shortcut hint
 
-A key cap paired with one `MuesliShortcut` model. Tier 1, a single component. Follows the same Raycast key cap reference as Key cap.
+A key cap naming one shortcut, used in tooltips, bar hints, menu rows and the onboarding quick reference. Tier 1, a single static component. Follows Untitled UI's Dropdowns for the trailing shortcut addon and React Aria's Menu for reading the shortcut with its action.
 
-**Anatomy.** One slot, the shortcut's glyph string, drawn by `MuesliKeyCap`. The hint hides the glyph children from VoiceOver and exposes the shortcut label once.
+**Anatomy.** One slot, the `key caps` surface, a single `MuesliKeyCap` of the chosen style set from a `MuesliShortcut`. The inline style draws the compact Raycast cap, the chip style draws the 6 point radius onboarding chip and the preview style is available where a teaching cap is needed. With `spaced` true the glyphs are separated by a space, as the onboarding quick reference shows `⌘ T`.
 
-**Variants and sizes.** No variant axis. The cap size follows Key cap. The model carries the key and modifiers or the special key case.
+**Variants and sizes.** Axis `style` has `inline`, `preview` and `chip`. One size per style and one tone. The caller passes a `MuesliShortcut` and the hint decides the glyph text from the shortcut model, so the shown key and the handled key stay one value.
 
-**States.** Rest only. The enclosing button or menu row supplies the state.
+**States.** Rest only, static decoration. It follows the enabled state of the control or menu item it describes and never takes hover, press or focus.
 
-**Keyboard and accessibility.** No widget pattern, static content. VoiceOver reads the shortcut text. The shortcut itself is matched by `MuesliShortcut` in the key monitor or menu item, never by the hint view.
+**Keyboard and accessibility.** None, static content hidden to VoiceOver as children and read once through the shortcut label. The owning button's accessibility label and help text carry the shortcut in words. The caps never intercept the key presses they name.
 
 **Usage.**
 
-- Use it for a keyboard shortcut beside an action label or in an action bar.
-- Use `MuesliKeyCap` for a non-shortcut glyph string.
-- Match the shortcut in the handler through `MuesliShortcut` so the shown and handled keys stay one value.
+- Use it inside a button label or a help line when a shortcut is worth showing.
+- Use `MuesliShortcutHint(shortcut:style:spaced:)` for onboarding quick-reference caps.
+- Use a single `MuesliKeyCap` where only a raw key label is shown.
+- Never make the caps the only way to discover an action.
 
-Swift: `MuesliShortcutHint(shortcut:)` in `design-system/atoms/muesli-key-cap.swift`.
+Swift: `MuesliShortcutHint(shortcut:style:spaced:)` in `design-system/atoms/muesli-key-cap.swift`.
 
 ---
 

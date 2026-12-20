@@ -1,23 +1,23 @@
 #### Field
 
-The one text field chrome for a single line field and a multiline editor. Tier 1, a single component. Follows Untitled UI's Input for its boxed anatomy and keeps the native SwiftUI text field inside for input methods, undo and dictation.
+The native text field chrome: a boxed form field, a bare search or filter field and a boxed search field, plus the matching multiline editor chrome. Tier 1, a single style applied with `.muesliField(...)` or `.muesliEditor(...)`. Follows Untitled UI's Inputs for the label, control and helper rhythm and React Aria's TextField for keeping the native input inside the styled chrome.
 
-**Anatomy.** Three slots: an optional leading symbol, the text surface and an optional trailing overlay. The field draws a raised fill, a 3:1 edge, the `cornerMedium` radius, a 28 point minimum height and an accent focus ring. The typed value uses `textPrimary`, the placeholder uses `textPlaceholder`. A rest-state value can be replaced by an attributed resting text, as a table cell does for a search match.
+**Anatomy.** Slots are the optional leading symbol, the text surface and the trailing overlay. A boxed field draws a `backgroundRaised` fill at `cornerMedium`, a 1 point `borderStrong` edge at rest and a 2 point `accentText` focus ring while focused. The default field is 28 points high with 8 point horizontal padding and a 4 point symbol gap. `MuesliFieldStyle.SetupMetrics` sizes the 36 point onboarding field with an 18 point leading glyph, 12 point horizontal padding and 8 point content spacing, and the optional parameters pass those values without a page-local copy. The placeholder uses `textPlaceholder`, the value `textPrimary` and a resting attributed value the `restingText` hook for a shared search highlight.
 
-**Variants and sizes.** One axis, `chrome`, with `boxed`, `bare` and `search`. `boxed` draws the fill, edge and two point focus ring. `bare` draws no fill or edge and is the action panel filter. `search` draws the boxed well with a resting edge and no focus ring, because a search field shows focus with its caret alone. There is one height from the control height token. `muesliEditor` gives a `TextEditor` the same fill, edge, radius and focus ring for multiline text.
+**Variants and sizes.** Axis `chrome` has `boxed`, `bare` and `search`. Boxed is the raised form field, bare has no fill or edge and sits in a bar, search is the boxed well with a resting `borderStrong` edge and no focus ring. The editor chrome mirrors the boxed field around a `TextEditor`. `MuesliFieldStyle.SetupMetrics` stores the 36 point field height, 18 point leading symbol, 12 point side padding and 8 point spacing so one shared style draws both the compact 28 point field and the 36 point onboarding field without a page-local copy.
 
-**States.** Rest, hover through the pointer, focused, invalid and disabled. Focus strokes `accentText` at two points on a boxed field. An invalid field draws its edge in `destructiveText`. The system focus ring is always off. A bare field keeps focus with its caret.
+**States.** Rest, focused, focused and invalid, and invalid. A focused boxed field draws its 2 point `accentText` ring, and an invalid field draws a 1 point `destructiveText` edge, both appear together when focus and invalid coincide. The native field stays inside, so input methods, selection, dictation, paste and undo keep working.
 
-**Keyboard and accessibility.** Native text input semantics, so typing, selection, undo, paste, IME composition and dictation keep working. Pass the field untitled with its text as `value`, so the style draws the placeholder and names the field for VoiceOver. A field with no placeholder passes an accessibility label. The leading symbol is hidden from VoiceOver.
+**Keyboard and accessibility.** Native AppKit text input owns typing, selection, IME, undo and paste. The style disables the system focus ring and draws its own on boxed fields, and names the field through `accessibilityLabel` or its placeholder. A helper or validation message sits beside the control and links to it through the shared validation state.
 
 **Usage.**
 
-- Use `muesliField` for every single-line field in the main window.
-- Use `muesliEditor` for a multiline editor that should share the same chrome.
-- Use `MuesliSearchField` for a list search bar and `MuesliSearchBar` for the bar itself.
-- Never use `.textFieldStyle(.roundedBorder)` or a raw `TextField` chrome in a screen.
+- Use `.muesliField` for every single-line form field and search field.
+- Use `.muesliField` with the `MuesliFieldStyle.SetupMetrics` height, leading symbol size, horizontal padding and content spacing for the onboarding name field, which keeps the boxed focus ring.
+- Use `.muesliEditor` for multiline text areas.
+- Never draw a native field with a local background and border recipe.
 
-Swift: `muesliField(...)` and `muesliEditor(isFocused:isInvalid:chrome:)` in `design-system/atoms/muesli-field-style.swift`.
+Swift: `.muesliField(_:value:isFocused:isInvalid:leadingSymbol:trailingAligned:font:accessibilityLabel:chrome:restingText:leadingSymbolSize:leadingSymbolInk:contentSpacing:minHeight:horizontalPadding:)` in `design-system/atoms/muesli-field-style.swift`.
 
 ---
 

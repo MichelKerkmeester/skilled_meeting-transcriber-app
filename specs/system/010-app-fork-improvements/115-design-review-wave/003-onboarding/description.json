@@ -1,17 +1,25 @@
 {
+  "level": "2",
   "specFolder": "system/010-app-fork-improvements/115-design-review-wave/003-onboarding",
-  "description": "Approved first-run onboarding redesign: seven steps in six views at 800 by 560 with the Setup rail, four use-case cards, two speech model compare cards with background download progress, live dictation shortcut keyboard preview, shared permissions and meeting setup view, live practice dictation and a finish view listing workflow shortcuts",
+  "description": "Seven onboarding steps in six views with model download and pause, shortcut setup, permissions, practice dictation and quick reference.",
   "keywords": [
-    "onboarding redesign",
-    "first run setup",
-    "setup steps",
-    "speech model download",
-    "dictation shortcut preview",
-    "permissions and meetings",
-    "practice dictation",
-    "mobbin onboarding patterns"
+    "seven",
+    "onboarding",
+    "steps",
+    "six",
+    "views",
+    "model",
+    "download",
+    "pause",
+    "shortcut",
+    "setup",
+    "permissions",
+    "practice",
+    "dictation",
+    "quick",
+    "reference"
   ],
-  "lastUpdated": "2026-12-19T08:30:00.000Z",
+  "lastUpdated": "2026-12-20T00:01:57.993Z",
   "specId": "003",
   "folderSlug": "onboarding",
   "parentChain": [
@@ -20,6 +28,5 @@
     "115-design-review-wave"
   ],
   "memorySequence": 0,
-  "memoryNameHistory": [],
-  "level": "2"
+  "memoryNameHistory": []
 }

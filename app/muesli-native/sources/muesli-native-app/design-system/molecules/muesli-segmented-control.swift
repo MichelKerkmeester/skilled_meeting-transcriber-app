@@ -40,10 +40,11 @@ struct MuesliSegmentedControl<Option: Hashable>: View {
         case `switch`, keyed
     }
 
-    /// `.regular` matches a 30 pt primary button on muesli-styled pages, and `.compact` is 24 pt, for
-    /// toolbars, panel headers and sheets whose neighbours are smaller system controls.
+    /// `.regular` matches a 30 pt primary button on muesli-styled pages, `.compact` is 24 pt for
+    /// toolbars and panel headers, and `.setup` draws the 28 pt segment with a 3 pt well used by
+    /// onboarding sentence settings.
     enum Size: Equatable {
-        case regular, compact
+        case regular, compact, setup
     }
 
     let options: [Option]
@@ -91,12 +92,19 @@ struct MuesliSegmentedControl<Option: Hashable>: View {
         self.accessibilityTitle = accessibilityTitle
     }
 
-    private var trackInset: CGFloat { m.rem(2) }
+    private var trackInset: CGFloat { size == .setup ? m.rem(3) : m.rem(2) }
     /// Concentric with the segment so the gap between segment and track edge stays even.
-    private var trackRadius: CGFloat { m.cornerSmall + trackInset }
+    private var trackRadius: CGFloat { size == .setup ? m.cornerMedium : m.cornerSmall + trackInset }
+    private var segmentRadius: CGFloat { size == .setup ? m.cornerMedium : m.cornerSmall }
 
-    /// Segment height inside the track, so with the inset the switch is 30 pt or 24 pt tall.
-    private var segmentHeight: CGFloat { size == .compact ? m.rem(20) : m.rem(26) }
+    /// Segment height inside the track, so with the inset the switch is 30, 24 or 34 pt tall.
+    private var segmentHeight: CGFloat {
+        switch size {
+        case .compact: return m.rem(20)
+        case .regular: return m.rem(26)
+        case .setup: return m.rem(28)
+        }
+    }
     private var segmentPadding: CGFloat { size == .compact ? m.spacing8 : m.spacing12 }
 
     var body: some View {
@@ -149,9 +157,9 @@ struct MuesliSegmentedControl<Option: Hashable>: View {
             .padding(.horizontal, segmentPadding)
             .frame(height: segmentHeight)
             // A tint alone is a quiet selection cue, so the outline carries the state too.
-            .muesliSelectionOutline(isSelected && selectedKind == .tinted, radius: m.cornerSmall)
+            .muesliSelectionOutline(isSelected && selectedKind == .tinted, radius: segmentRadius)
         }
-        .buttonStyle(.muesli(isSelected ? selectedKind : .quiet, shape: .rounded(m.cornerSmall)))
+        .buttonStyle(.muesli(isSelected ? selectedKind : .quiet, shape: .rounded(segmentRadius)))
         .focused($focusedOption, equals: option)
         .segmentedControlKeys(option, selection: $selection, focused: $focusedOption, options: options)
         // An icon-only segment names itself on hover, as a macOS toolbar glyph button does.

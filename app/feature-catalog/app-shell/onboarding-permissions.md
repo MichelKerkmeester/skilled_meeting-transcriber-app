@@ -1,21 +1,22 @@
 ---
 title: "Onboarding permission gate"
-description: "The permission step of onboarding asks for the system access the chosen use case needs and keeps its main button disabled until the access is granted, while the Set up later button ends setup without it."
+description: "The shared Permissions and Meetings onboarding view shows one card of permission rows with their purpose, status and Allow access action, plus the meeting start prompt or Manual choice, and keeps the real permission gate authoritative."
 trigger_phrases:
   - "onboarding permission gate"
   - "permission step"
-  - "grant permission"
+  - "allow access"
   - "setup permissions"
-version: 1.0.0.0
+  - "meeting setup"
+version: 1.1.0.0
 ---
 
 # Onboarding permission gate
 
 ## 1. OVERVIEW
 
-The permission step of onboarding asks for the system access the chosen use case needs and keeps its main button disabled until the access is granted, while the Set up later button ends setup without it.
+The shared Permissions and Meetings view of onboarding shows every required permission in one card with its purpose, status and action, beside the persistent On this Mac privacy promise and the Meeting setup choice when the use case includes meetings. Its heading reads "Set up access on your Mac" with "You can change these permissions later in System Settings.".
 
-A new user meets it after the model step, or after the shortcut step when the use case has push to talk. A user who resumes a half finished setup meets it again when the access it needs is missing.
+A new user meets it after the Shortcut step, or after the Speech model step when the use case has no push to talk. A user who resumes a half finished setup meets it again when the access it needs is missing. The rail shows both Permissions and Meetings as current and counts `4–5 of 7` for the full dictation and meetings flow.
 
 ---
 
@@ -23,9 +24,11 @@ A new user meets it after the model step, or after the shortcut step when the us
 
 `OnboardingPermissionGate` reads an `OnboardingPermissionSnapshot` and answers whether the chosen use case has what it needs. Dictation needs microphone, accessibility and input monitoring. Voice notes needs microphone and input monitoring. Meetings needs microphone plus system audio through the Core Audio tap. When the tap is off it needs screen recording instead.
 
-The step shows one permission at a time with a title such as "Microphone", "Accessibility", "Input Monitoring" or "System Audio" and a counter that gives the current position and the total number of permissions. The button reads "Grant Permission", then "Waiting for macOS..." or "Open Settings" after the first press. It reads "Granted" once access arrives. Under the "Accessibility" title a second button offers "Use Voice Notes instead" when the chosen use case allows it. A repeating timer keeps the titles in step with the system state. The step advances once the last required permission arrives.
+`OnboardingSetupState.permissionRows` builds the rows for the chosen use case in the shared `MuesliListRow` setup layout: `Microphone` with "Hear your voice for dictation and meetings.", `Accessibility` with "Insert dictated text into other apps.", `Screen Recording` with "Capture other speakers’ audio in calls." or the `System Audio` equivalent, and `Input Monitoring` when push-to-talk needs it. A granted row shows a success check and `Allowed`. A missing row shows `Off` and an `Allow access` button. Pressing it requests the existing native prompt or opens the existing System Settings guide, the row shows a waiting state such as `Waiting for macOS` with `Open Settings`, and the one-second poll flips the row to `Allowed` on its own. `AccessibilityPermissionGuideController`, the System Settings yield behavior and the restart prompt through `confirmPermissionRestart` stay authoritative.
 
-A resumed setup runs `resumeStep` first, which returns the permission step when the requested step lies past it and access is still missing. A use case with push to talk asks for a restart through `confirmPermissionRestart` so the dictation test can run with the new access. The step also states "You can set up permissions later in Settings. Features that need access stay unavailable until you allow them." and offers "Set up later".
+`Meeting setup` shows the people glyph, `When a call starts`, `Choose when to start taking notes.` and the compact `MuesliSegmentedControl` with `Ask me` selected by default and `Manual`. The choice persists to the existing meeting prompt preference (`showMeetingDetectionNotification`) and neither choice starts a recording automatically.
+
+Continue stays disabled until the required permissions for the chosen use case are granted, and pressing it follows the capability-derived advance action, including the restart for push-to-talk. The quiet `Set up later` link skips ungranted permissions without starting any recording and continues to the next active step or Finish. `OnboardingPermissionGate.resumeStep` still returns the shared permissions step when a resume asks to pass it with access missing.
 
 ---
 
@@ -35,16 +38,18 @@ A resumed setup runs `resumeStep` first, which returns the permission step when 
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/onboarding-progress.swift` | Shared | line 18: OnboardingPermissionGate answers the per use case requirement checks and the resume step |
-| `muesli-native/sources/muesli-native-app/onboarding-view.swift` | Handler | Draws the step, requests each permission, polls the system state and advances past the step |
-| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | Presents the restart alert through confirmPermissionRestart and prepares the window before a native prompt |
+| `muesli-native/sources/muesli-native-app/onboarding-progress.swift` | Shared | line 18: OnboardingPermissionGate answers the per use case checks and line 72: resumeStep gates resuming past the shared view |
+| `muesli-native/sources/muesli-native-app/onboarding-view.swift` | Handler | line 1376: accessView draws the permission rows, requests access, polls the system state and shows the Meeting setup card |
+| `muesli-native/sources/muesli-native-app/onboarding-setup-state.swift` | Shared | line 569: permissionRows builds the rows, status labels and waiting state for the chosen use case |
+| `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 6444: completeOnboarding persists the meeting start choice and prepares the window before a native prompt |
 
 ### Validation And Tests
 
 | File | Type | Role |
 |---|---|---|
-| `muesli-native/tests/muesli-tests/onboarding-progress-tests.swift` | Automated test | Checks the requirement checks per use case and the step that `resumeStep` returns |
-| `muesli-native/tests/muesli-tests/onboarding-flow-tests.swift` | Automated test | Checks the action taken after the step, including the restart path and re-entry |
+| `muesli-native/tests/muesli-tests/onboarding-progress-tests.swift` | Automated test | Requirement checks per use case, resume gate and schema migration |
+| `muesli-native/tests/muesli-tests/onboarding-flow-tests.swift` | Automated test | Advance, restart, Set up later destination and re-entry rules |
+| `muesli-native/tests/muesli-tests/onboarding-redesign-tests.swift` | Automated test | Permission row copy, status and action labels, waiting state and meeting choice mapping |
 
 ---
 
@@ -56,5 +61,5 @@ A resumed setup runs `resumeStep` first, which returns the permission step when 
 - Origin: upstream
 
 Related references:
-- [onboarding.md](onboarding.md) - The setup window that holds this step
+- [onboarding.md](onboarding.md) - The setup window that holds the shared view
 - [accessibility-guide.md](accessibility-guide.md) - The drag guide shown over System Settings

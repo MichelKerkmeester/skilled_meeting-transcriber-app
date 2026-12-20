@@ -302,6 +302,33 @@ struct DesignSystemManifestTests {
         Self.report("unlisted", Self.unlistedFindings(try Self.manifest(), sources: try Self.sources()))
     }
 
+    @Test("the onboarding setup components are registered with their new axes and paths")
+    func setupComponentsRegistered() throws {
+        let manifest = try Self.manifest()
+        let byName = Dictionary(uniqueKeysWithValues: manifest.components.map { ($0.name, $0) })
+        let setup = try #require(byName["Setup steps"])
+        #expect(setup.tier == 2)
+        #expect(setup.file == "design-system/molecules/muesli-setup-steps.swift")
+        #expect(setup.model.contains("MuesliSetupStepsLogic"))
+        #expect(setup.model.contains("MuesliSetupStepsModel"))
+        #expect(setup.readme == "README.md#setup-steps")
+        #expect(setup.html == "muesli-design-system.html#setup-steps")
+        let keyCap = try #require(byName["Key cap"])
+        #expect(keyCap.axes.first(where: { $0.property == "style" })?.values == ["inline", "preview", "chip"])
+        let hint = try #require(byName["Shortcut hint"])
+        #expect(hint.axes.first(where: { $0.property == "style" })?.values == ["inline", "preview", "chip"])
+        let row = try #require(byName["List row"])
+        #expect(row.axes.first(where: { $0.property == "accessory" })?.values.contains("status") == true)
+        #expect(row.axes.first(where: { $0.property == "layout" })?.values == ["list", "setup"])
+        #expect(row.slots.contains("trailing"))
+        let pane = try #require(byName["Pane header"])
+        #expect(pane.axes.first(where: { $0.property == "style" })?.values == ["pane", "setup"])
+        let bar = try #require(byName["Action bar"])
+        #expect(bar.axes.first(where: { $0.property == "style" })?.values == ["list", "setup"])
+        let segmented = try #require(byName["Segmented control"])
+        #expect(segmented.axes.first(where: { $0.property == "size" })?.values == ["regular", "compact", "setup"])
+    }
+
     @Test("the checkers find what they are built to find")
     func checkersFindDrift() throws {
         let source = """

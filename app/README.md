@@ -20,6 +20,8 @@ version: 1.0.0.0
 
 Skilled Transcriber is a native SwiftUI and AppKit app for on-device dictation and meeting transcription. Its source lives in `app/`, split into the Swift packages `muesli-native` and `ai-elements-swift`, the Cotypist input method, the Xcode project spec and the bundled resources. The app records your microphone and system audio, transcribes on-device by default, stores the library in SQLite and exposes the library to agents through `muesli-cli`.
 
+First run opens the onboarding window at 800 by 560 with the Setup rail and seven steps in six views: Welcome, Speech model, Shortcut, the shared Permissions and Meetings view, Try it and Finish. The design system components it uses are documented in [design-system/DESIGN.md](design-system/DESIGN.md) and [design-system/README.md](design-system/README.md).
+
 The public product page, feature screenshots and user-facing install steps live in the [root README](../README.md). This page covers the app source, local builds and tests.
 
 ---

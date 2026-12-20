@@ -15,7 +15,7 @@ version: 1.0.0.0
 
 The app asks for full macOS Calendar access and shows whether that access is allowed.
 
-A person meets it in the onboarding step titled "Bring your meetings into Skilled Transcriber". Settings repeats the same status in its "Calendar access" row.
+A person meets it in the "Calendar access" row of Settings, where the status and grant action repeat. Onboarding's shared Permissions and Meetings view no longer shows a calendar step, and meeting capture asks before it starts.
 
 ---
 
@@ -36,7 +36,6 @@ The control refreshes its status when it appears and when the app becomes active
 | File | Layer | Role |
 |---|---|---|
 | `muesli-native/sources/muesli-native-app/calendar-integration-views.swift` | Handler | line 107: CalendarAccessControl displays the access state and starts the request |
-| `muesli-native/sources/muesli-native-app/onboarding-view.swift` | Handler | Places the control in the calendar step and refreshes access on a grant |
 | `muesli-native/sources/muesli-native-app/settings-view.swift` | Handler | Shows the "Calendar access" row with "Grant" or "Open Settings" |
 | `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | `calendarAccessDidChange` reconciles the monitors and calendar data after a grant |
 

@@ -22,7 +22,15 @@ SCRATCH="$PKT/scratch"
 CODE_PATHS=("$SRC" "$TESTS" "$APP/muesli-native/Package.swift" "scripts/fork.sh" "$APP/design-system" "$APP/feature-catalog" "$APP/manual-testing-playbook" "$APP/changelog" "$APP/ARCHITECTURE.md" "$APP/fork/features.tsv")
 # The phase parent commit this planned child was authored on. The build lane starts from this
 # branch, and every build commit carries this child's Spec trailer.
-BASE_SHA="bb70798c3de00e3d59e82845189a2fadf3da975f"
+# The build branch starts from the design branch head recorded in the scratch base-sha file. Without that record,
+# use the merge base with origin/design so sibling planning commits are never counted as build
+# commits. The phase parent commit remains the last-resort fallback.
+BRANCH_BASE=""
+if [ -f "$SCRATCH/base-sha" ]; then BRANCH_BASE="$(tr -d '[:space:]' < "$SCRATCH/base-sha")"; fi
+if [ -z "$BRANCH_BASE" ] && git rev-parse --verify origin/design >/dev/null 2>&1; then
+  BRANCH_BASE="$(git merge-base HEAD origin/design 2>/dev/null || true)"
+fi
+BASE_SHA="${BRANCH_BASE:-bb70798c3de00e3d59e82845189a2fadf3da975f}"
 MIN_TESTS=3234
 # The catalog baseline at the planning head had 40 known stale anchors owned by earlier lanes.
 # A build may lower it. It may never raise it.
@@ -120,9 +128,11 @@ for term in 'case finish' 'case meetings' 'case dictationTest'; do
   grep -Fq "$term" "$SRC/onboarding-flow.swift" 2>/dev/null || leg_tests=0
 done
 for term in 'Meeting Summaries' 'Bring your meetings into' 'Change Shortcut' 'Other models' 'Permission \(displayIndex' 'ForEach(Array(orderedSteps'; do
-  grep -Rqs "$term" "$SRC/onboarding-view.swift" "$SRC/onboarding-flow.swift" && leg_tests=0
+  grep -Fqs "$term" "$SRC/onboarding-view.swift" "$SRC/onboarding-flow.swift" && leg_tests=0
 done
-for term in 'Turn conversations into notes and dictate into any app on your Mac.' 'What will you use it for?' 'Select all that apply' 'Choose a speech model' 'The download will continue while you finish setup.' 'Set your dictation shortcut' 'Recording shortcut' 'Release to set this key' 'Supported keys' 'Set up access on your Mac' 'You can change these permissions later in System Settings.' 'Meeting setup' 'When a call starts' 'Choose when to start taking notes.' 'Try dictation' 'Finish test' 'Open Meetings' 'Quick reference'; do
+grep -Fq 'The download will continue while you finish setup.' "$SRC/onboarding-setup-state.swift" || leg_tests=0
+grep -Fq 'Text(presentation.detailLine' "$SRC/onboarding-view.swift" || leg_tests=0
+for term in 'Turn conversations into notes and dictate into any app on your Mac.' 'What will you use it for?' 'Select all that apply' 'Choose a speech model' 'Set your dictation shortcut' 'Recording shortcut' 'Release to set this key' 'Supported keys' 'Set up access on your Mac' 'You can change these permissions later in System Settings.' 'Meeting setup' 'When a call starts' 'Choose when to start taking notes.' 'Try dictation' 'Finish test' 'Open Meetings' 'Quick reference'; do
   grep -Fq "$term" "$SRC/onboarding-view.swift" 2>/dev/null || leg_tests=0
 done
 report "$leg_tests" "the three onboarding suites are registered, their named tests exist, the board copy and shared types are present, and the retired UI strings are gone"

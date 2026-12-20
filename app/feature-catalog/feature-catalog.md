@@ -6,7 +6,7 @@ trigger_phrases:
   - "muesli app features"
   - "fork features of the muesli app"
   - "feature catalog"
-last_updated: "2026-12-17"
+last_updated: "2026-12-19"
 version: 1.0.0.0
 ---
 
@@ -4156,11 +4156,11 @@ See [`app-shell/app-menus.md`](app-shell/app-menus.md) for full implementation a
 
 #### Description
 
-A step by step window collects the name, the use case, the model, the permissions and, for a use case with push to talk, the shortcut before the dashboard opens for the first time.
+The approved first-run onboarding window at 800 by 560: seven steps in six views with the Setup rail, selectable use-case cards, speech model compare cards with background download progress, the shortcut keyboard preview, the shared Permissions and Meetings view, a live practice dictation and a Finish view with workflow shortcuts.
 
 #### Current Reality
 
-Upstream feature. It starts at `OnboardingView` in `onboarding-view.swift`.
+Fork change in this design wave: the window opens at 800 by 560 with `MuesliSetupSteps`, `OnboardingFlow` orders the seven steps in six views, `OnboardingSetupState` holds the pure view state, and `OnboardingProgress` stores schema five progress. It starts at `OnboardingView` in `onboarding-view.swift`.
 
 #### Source Files
 
@@ -4172,11 +4172,11 @@ See [`app-shell/onboarding.md`](app-shell/onboarding.md) for full implementation
 
 #### Description
 
-The permission step of onboarding asks for the system access the chosen use case needs and keeps its main button disabled until the access is granted, while the Set up later button ends setup without it.
+The permission step of onboarding asks for the system access the chosen use case needs and keeps its main button disabled until the access is granted, while the Set up later button continues without it and opens Meetings when the use case includes meetings and Dictations otherwise.
 
 #### Current Reality
 
-Upstream feature. It starts at `OnboardingPermissionGate` in `onboarding-progress.swift`.
+Fork change in this design wave: the shared Permissions and Meetings view draws permission rows from `OnboardingPermissionGate` and the Meeting setup card. It starts at `OnboardingPermissionGate` in `onboarding-progress.swift`.
 
 #### Source Files
 

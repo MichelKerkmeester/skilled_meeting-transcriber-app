@@ -41,28 +41,28 @@
       "mobbin"
     ],
     "importance_tier": "important",
-    "status": "planned",
+    "status": "complete",
     "key_files": [
       "spec.md",
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
-      "scripts/done-check.sh",
+      "implementation-summary.md",
+      "app/design-system/components/setup-steps/README.md",
       "app/design-system/components.json",
+      "app/ARCHITECTURE.md",
       "scripts/fork.sh",
-      "app/muesli-native/sources/muesli-native-app/onboarding-view.swift",
-      "app/muesli-native/sources/muesli-native-app/onboarding-flow.swift",
-      "app/muesli-native/sources/muesli-native-app/onboarding-progress.swift",
-      "app/muesli-native/sources/muesli-native-app/onboarding-window-controller.swift",
-      "app/muesli-native/sources/muesli-native-app/muesli-controller.swift",
-      "app/muesli-native/sources/muesli-native-app/design-system/atoms/muesli-key-cap.swift",
-      "app/muesli-native/sources/muesli-native-app/design-system/molecules/muesli-list-row.swift",
-      "app/muesli-native/sources/muesli-native-app/design-system/molecules/muesli-pane-header.swift",
-      "app/muesli-native/sources/muesli-native-app/design-system/organisms/muesli-card.swift",
-      "app/muesli-native/sources/muesli-native-app/models.swift",
-      "app/muesli-native/tests/muesli-tests/onboarding-flow-tests.swift",
-      "app/muesli-native/tests/muesli-tests/screenshot-reference-render-tests.swift",
-      "app/muesli-native/tests/muesli-tests/design-system-components-tests.swift"
+      "specs/system/010-app-fork-improvements/115-design-review-wave/board-ledger.json",
+      "scratch/board-check.md",
+      "scratch/mistral-review.md",
+      "scratch/build.log",
+      "scratch/gate1.log",
+      "scratch/gate2.log",
+      "scratch/render.log",
+      "scratch/check-set.log",
+      "scratch/checkers.log",
+      "scratch/done-check.log",
+      "scratch/manual.md"
     ],
     "entities": [
       {
@@ -90,9 +90,15 @@
         "source": "derived"
       },
       {
-        "name": "done-check.sh",
-        "kind": "script",
-        "path": "scripts/done-check.sh",
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": "app/design-system/components/setup-steps/README.md",
         "source": "derived"
       },
       {
@@ -102,87 +108,81 @@
         "source": "derived"
       },
       {
+        "name": "ARCHITECTURE.md",
+        "kind": "doc",
+        "path": "app/ARCHITECTURE.md",
+        "source": "derived"
+      },
+      {
         "name": "fork.sh",
         "kind": "script",
         "path": "scripts/fork.sh",
         "source": "derived"
       },
       {
-        "name": "onboarding-view.swift",
-        "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/onboarding-view.swift",
+        "name": "board-ledger.json",
+        "kind": "config",
+        "path": "specs/system/010-app-fork-improvements/115-design-review-wave/board-ledger.json",
         "source": "derived"
       },
       {
-        "name": "onboarding-flow.swift",
-        "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/onboarding-flow.swift",
+        "name": "board-check.md",
+        "kind": "doc",
+        "path": "scratch/board-check.md",
         "source": "derived"
       },
       {
-        "name": "onboarding-progress.swift",
-        "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/onboarding-progress.swift",
+        "name": "mistral-review.md",
+        "kind": "doc",
+        "path": "scratch/mistral-review.md",
         "source": "derived"
       },
       {
-        "name": "onboarding-window-controller.swift",
+        "name": "build.log",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/onboarding-window-controller.swift",
+        "path": "scratch/build.log",
         "source": "derived"
       },
       {
-        "name": "muesli-controller.swift",
+        "name": "gate1.log",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/muesli-controller.swift",
+        "path": "scratch/gate1.log",
         "source": "derived"
       },
       {
-        "name": "muesli-key-cap.swift",
+        "name": "gate2.log",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/design-system/atoms/muesli-key-cap.swift",
+        "path": "scratch/gate2.log",
         "source": "derived"
       },
       {
-        "name": "muesli-list-row.swift",
+        "name": "render.log",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/design-system/molecules/muesli-list-row.swift",
+        "path": "scratch/render.log",
         "source": "derived"
       },
       {
-        "name": "muesli-pane-header.swift",
+        "name": "check-set.log",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/design-system/molecules/muesli-pane-header.swift",
+        "path": "scratch/check-set.log",
         "source": "derived"
       },
       {
-        "name": "muesli-card.swift",
+        "name": "checkers.log",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/design-system/organisms/muesli-card.swift",
+        "path": "scratch/checkers.log",
         "source": "derived"
       },
       {
-        "name": "models.swift",
+        "name": "done-check.log",
         "kind": "file",
-        "path": "app/muesli-native/sources/muesli-native-app/models.swift",
+        "path": "scratch/done-check.log",
         "source": "derived"
       },
       {
-        "name": "onboarding-flow-tests.swift",
-        "kind": "file",
-        "path": "app/muesli-native/tests/muesli-tests/onboarding-flow-tests.swift",
-        "source": "derived"
-      },
-      {
-        "name": "screenshot-reference-render-tests.swift",
-        "kind": "file",
-        "path": "app/muesli-native/tests/muesli-tests/screenshot-reference-render-tests.swift",
-        "source": "derived"
-      },
-      {
-        "name": "design-system-components-tests.swift",
-        "kind": "file",
-        "path": "app/muesli-native/tests/muesli-tests/design-system-components-tests.swift",
+        "name": "manual.md",
+        "kind": "doc",
+        "path": "scratch/manual.md",
         "source": "derived"
       },
       {
@@ -212,21 +212,23 @@
     ],
     "causal_summary": "The current first-run setup opens a 640 by 520 window with no setup rail, no brand mark from the app's own coral diamond and a row of equal pagination dots that carries no meaning",
     "created_at": "2026-12-19T08:30:00Z",
-    "last_save_at": "2026-12-19T08:50:51.965Z",
+    "last_save_at": "2026-12-20T00:16:24.139Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
       "spec.md",
       "plan.md",
       "tasks.md",
-      "acceptance-criteria.md"
+      "acceptance-criteria.md",
+      "implementation-summary.md"
     ],
-    "source_fingerprint": "sha256:7308965a8f8d3e15eb4f7e5fcaa21d18034f16dcee3225fda5bf28fd0125227b",
+    "source_fingerprint": "sha256:46110259ec4981d8a61c89f55beb4063696e5705d5d18552b31b783b3fa9e60d",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "1809f0079e7b7dd22407c0a3fb4e61215aa1a46f9046a3f72526123c5add0dd3",
+      "spec.md": "aabb139e9eed513133ef1f94bc7266947c68982bc95e67a40bc8392e3c40278d",
       "plan.md": "428f43a9b59003138d358192a846d818a5e7b964867e5e1c46f69ecb720aaa6f",
-      "tasks.md": "47e537823d2d17f66ea3ed019b963439e93199f1abc40508bf601e25a3ec8a27"
+      "tasks.md": "0f4954d2d597575b38de5d2d773c5bd6248b15a95ce2a6681dbb87de2264cf72",
+      "implementation-summary.md": "7196df34c416840d88aca8135fe5c7cc36520e1b291118bc3179dfa0931a458b"
     },
     "last_active_child_id": null,
     "last_active_at": null

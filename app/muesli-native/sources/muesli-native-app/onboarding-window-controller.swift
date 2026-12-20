@@ -27,7 +27,7 @@ enum OnboardingSystemSettingsYieldPolicy {
 @MainActor
 final class OnboardingWindowController: NSObject, NSWindowDelegate {
     /// Unzoomed. The window opens at this size at 100% and grows with the zoom, clamped to the screen.
-    private static let baseContentSize = CGSize(width: 640, height: 520)
+    nonisolated static let baseContentSize = CGSize(width: 800, height: 560)
     private let controller: MuesliController
     private let resumeProgress: OnboardingProgress?
     private var window: NSWindow?
@@ -172,7 +172,7 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
                 initialHotkey: hotkey,
                 initialSystemAudioRequested: progress.systemAudioRequested,
                 initialUseCase: OnboardingUseCase.resolved(progress.onboardingUseCaseRawValue),
-                initialSummaryBackend: .chatGPT,
+                initialMeetingStartChoice: progress.meetingStartChoice,
                 initialModelDownloadProgress: progress.modelDownloadProgress,
                 initialModelDownloadStatus: progress.modelDownloadStatus
             )
@@ -182,7 +182,7 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
                 appState: controller.appState,
                 initialCohereLanguage: controller.config.resolvedCohereLanguage,
                 initialUseCase: controller.config.resolvedOnboardingUseCase,
-                initialSummaryBackend: .chatGPT
+                initialMeetingStartChoice: controller.config.showMeetingDetectionNotification ? .askMe : .manual
             )
         }
         window.contentView = NSHostingView(rootView: rootView)

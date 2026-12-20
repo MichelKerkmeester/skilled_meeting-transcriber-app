@@ -138,6 +138,31 @@ struct DesignSystemAtomTests {
         let avatar = try String(contentsOf: Self.appSourcesURL.appendingPathComponent("design-system/atoms/muesli-avatar.swift"), encoding: .utf8)
         #expect(avatar.contains("struct MuesliAvatar"))
     }
+
+    @Test("the key cap preview and chip styles match the onboarding board metrics")
+    func keyCapPreviewAndChip() throws {
+        #expect(MuesliKeyCap.Metrics.previewHeight == 56)
+        #expect(MuesliKeyCap.Metrics.previewCornerRadius == 8)
+        #expect(MuesliKeyCap.Metrics.previewLipHeight == 3)
+        #expect(MuesliKeyCap.Metrics.chipCornerRadius == 6)
+        #expect(MuesliKeyCap.Metrics.chipVerticalPadding == 3)
+        #expect(MuesliKeyCap.Metrics.chipHorizontalPadding == 6)
+        let source = try String(contentsOf: Self.appSourcesURL.appendingPathComponent("design-system/atoms/muesli-key-cap.swift"), encoding: .utf8)
+        #expect(source.contains("case inline, preview, chip"))
+        #expect(source.contains("rem(width ?? Metrics.previewDefaultWidth)"))
+        #expect(source.contains("isPressed ? MuesliTheme.accent : MuesliTheme.surfacePrimary"))
+        #expect(source.contains("MuesliShortcutHint"))
+        #expect(source.contains("spaced ? shortcut.glyphs.joined(separator: \" \") : shortcut.label"))
+        let field = try String(contentsOf: Self.appSourcesURL.appendingPathComponent("design-system/atoms/muesli-field-style.swift"), encoding: .utf8)
+        #expect(field.contains("MuesliFieldStyle.edges(chrome: chrome, isFocused: isFocused, isInvalid: isInvalid)"))
+        #expect(field.contains("enum SetupMetrics"))
+        #expect(field.contains("leadingSymbolSize"))
+        #expect(field.contains("minHeight: minHeight.map"))
+        #expect(MuesliFieldStyle.SetupMetrics.fieldHeight == 36)
+        #expect(MuesliFieldStyle.SetupMetrics.leadingSymbolSize == 18)
+        #expect(MuesliFieldStyle.SetupMetrics.horizontalPadding == 12)
+        #expect(MuesliFieldStyle.SetupMetrics.contentSpacing == 8)
+    }
 }
 
 private extension MuesliButtonStyle.Size {
