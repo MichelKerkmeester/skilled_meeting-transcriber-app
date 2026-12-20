@@ -1613,7 +1613,7 @@ struct ModelsView: View {
                 modelDeleteButton(ModelsRemovalPolicy.blockedTitle) {
                     modelToDelete = BackendOption.gemma4LiteRT(model)
                 }
-                .disabled(blocked != nil || !controller.canModifyModelFiles || appState.pendingModelFileOperations[repo] != nil)
+                .disabled(blocked != nil || !isDownloaded || !controller.canModifyModelFiles || appState.pendingModelFileOperations[repo] != nil)
             }
         }
     }

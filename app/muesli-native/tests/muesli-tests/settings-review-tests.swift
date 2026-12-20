@@ -503,6 +503,12 @@ struct SettingsReviewTests {
         #expect(view.contains(".disabled(modelToDelete.map { !canDeleteModel($0) } ?? true)"))
     }
 
+    @Test("Delete download stays disabled for a shared file that is not on this Mac")
+    func deleteDownloadDisabledWhenFileNotDownloaded() throws {
+        let view = try Self.source("models-view.swift")
+        #expect(view.contains(".disabled(blocked != nil || !isDownloaded || !controller.canModifyModelFiles"))
+    }
+
     @Test("A model download shows its progress once with transferred size")
     func modelDownloadProgressShownOnceWithTransferredSize() {
         let summary = ModelsDownloadLogic.summary(modelID: "gemma-e2b", variantID: "gemma-e2b-q4",
