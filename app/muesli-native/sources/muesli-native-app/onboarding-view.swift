@@ -2063,12 +2063,39 @@ struct OnboardingView: View {
                 }
             }
             Color.clear.frame(height: MuesliTheme.spacing20)
+            modelStatusRow
+        }
+    }
+
+    /// The Finish page's model row: the success mark and the ready claim only when the selected
+    /// model is ready on this Mac, and the real download state without the success mark otherwise.
+    @ViewBuilder
+    private var modelStatusRow: some View {
+        switch OnboardingFinishModelRow.row(isModelReady: selectedModelReady, presentation: modelDownloadPresentation) {
+        case .ready:
             HStack(spacing: MuesliTheme.spacing8) {
                 MuesliIcon(.check, size: MuesliTheme.glyphMedium)
                     .foregroundStyle(MuesliTheme.successText)
                 Text(OnboardingSetupState.modelReadyLine(for: selectedBackend))
                     .font(MuesliTheme.captionMedium())
                     .foregroundStyle(MuesliTheme.textSecondary)
+            }
+        case .pending(let title, let detail, let showsFailure):
+            HStack(alignment: .top, spacing: MuesliTheme.spacing8) {
+                MuesliIcon(showsFailure ? .warning : .downloadSimple, size: MuesliTheme.glyphMedium,
+                           weight: showsFailure ? .state : .line)
+                    .foregroundStyle(showsFailure ? MuesliTheme.destructiveText : MuesliTheme.textSecondary)
+                VStack(alignment: .leading, spacing: MuesliTheme.spacing4) {
+                    Text(title)
+                        .font(MuesliTheme.captionMedium())
+                        .foregroundStyle(MuesliTheme.textSecondary)
+                    if let detail, detail != title {
+                        Text(detail)
+                            .font(MuesliTheme.caption())
+                            .foregroundStyle(MuesliTheme.textTertiary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
             }
         }
     }
@@ -2254,5 +2281,21 @@ struct OpenAILogoShape: Shape {
         p.addLine(to: CGPoint(x: 9.4089 * sx, y: 13.4970 * sy))
         p.closeSubpath()
         return p
+    }
+}
+
+// MARK: - 13. FINISH MODEL ROW
+
+/// The model row on the Finish page. The success mark and the ready claim show only when the
+/// selected model is ready on this Mac; any other download state reads as itself, so finishing
+/// setup never claims a model that is still downloading, paused or failed.
+enum OnboardingFinishModelRow: Equatable {
+    case ready
+    case pending(title: String, detail: String?, showsFailure: Bool)
+
+    static func row(isModelReady: Bool, presentation: OnboardingModelDownloadPresentation) -> OnboardingFinishModelRow {
+        guard !isModelReady else { return .ready }
+        return .pending(title: presentation.title, detail: presentation.detailLine,
+                        showsFailure: presentation.phase == .failed)
     }
 }

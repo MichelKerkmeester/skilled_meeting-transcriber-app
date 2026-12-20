@@ -550,6 +550,23 @@ struct OnboardingRedesignTests {
         #expect(chord.first?.capLabel == "⌃⌥Space")
     }
 
+    @Test("Finish claims the model is ready only when it is")
+    func finishModelRowClaimsReadyOnlyWhenReady() {
+        let downloading = OnboardingSetupState.downloadPresentation(modelName: "Parakeet Unified", snapshot: nil, fallbackProgress: 0.5)
+        #expect(OnboardingFinishModelRow.row(isModelReady: false, presentation: downloading)
+            == .pending(title: "Downloading Parakeet Unified",
+                        detail: "The download will continue while you finish setup.",
+                        showsFailure: false))
+        let ready = OnboardingSetupState.downloadPresentation(modelName: "Parakeet Unified", snapshot: nil, isReady: true)
+        #expect(OnboardingFinishModelRow.row(isModelReady: true, presentation: ready) == .ready)
+        let failed = OnboardingSetupState.downloadPresentation(modelName: "Parakeet Unified", snapshot: nil, error: "No connection.")
+        #expect(OnboardingFinishModelRow.row(isModelReady: false, presentation: failed)
+            == .pending(title: "Download failed", detail: "No connection.", showsFailure: true))
+        let paused = OnboardingSetupState.downloadPresentation(modelName: "Parakeet Unified", snapshot: nil, isPaused: true)
+        #expect(OnboardingFinishModelRow.row(isModelReady: false, presentation: paused)
+            == .pending(title: "Download paused", detail: "Download paused", showsFailure: false))
+    }
+
     // MARK: Metrics
 
     @Test("Window, rail, content and footer metrics match the approved boards")
