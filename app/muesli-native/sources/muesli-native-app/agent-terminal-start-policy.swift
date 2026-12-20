@@ -90,6 +90,8 @@ enum AgentTerminalScreenPolicy {
     /// What the screen shows instead of the terminal while private mode is on. It names
     /// private mode first, so the reason is never ambiguous.
     static let disabledMessage = disabledTitle + ". " + disabledDetail
+    /// The line shown after private mode had to force a shell that ignored the hangup to end.
+    static let stillRunningMessage = "The shell was still running after it was asked to end, so it was killed."
     /// The caption under the Start shell button: what the click launches and who chooses the agent.
     static let startCaption = "Opens a shell in the agent folder. You choose which agent to run."
 

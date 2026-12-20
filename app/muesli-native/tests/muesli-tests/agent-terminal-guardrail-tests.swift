@@ -183,6 +183,9 @@ struct AgentTerminalGuardrailTests {
         #expect(screen.contains(".onChange(of: appState.privateMode)"))
         #expect(screen.contains("AccessibilityNotification.Announcement("))
         #expect(screen.contains("case .disabledPrivateMode:"))
+        #expect(screen.contains("AgentTerminalScreenPolicy.stillRunningMessage"))
+        #expect(screen.contains("session.shellWasStillRunning"))
+        #expect(AgentTerminalScreenPolicy.stillRunningMessage.contains("still running"))
         // The face switch replaces setup and Start controls rather than hiding them in place.
         #expect(!screen.contains(".opacity(appState.privateMode"))
         #expect(!screen.contains(".hidden()"))
@@ -233,6 +236,49 @@ struct AgentTerminalGuardrailTests {
             try? await Task.sleep(for: .milliseconds(50))
         }
         #expect(session.state != .running)
+        #expect(!session.shellWasStillRunning)
+    }
+
+    @Test("Private mode kills a shell that ignores SIGHUP after a short wait and records that it was still running")
+    func privateModeKillsAShellThatIgnoresHangup() async throws {
+        let policy = ContentPrivacy(enabled: false)
+        let session = AgentTerminalSession(privacyPolicy: policy)
+        let folder = FileManager.default.temporaryDirectory
+            .appendingPathComponent("agent-terminal-stubborn-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let marker = folder.appendingPathComponent("hangup-ignored")
+        // The shell ignores the hangup and execs sleep so the direct child inherits the ignore.
+        session.start(plan: AgentTerminalLaunchPlan(
+            executable: "/bin/sh",
+            arguments: ["-c", "trap '' HUP; touch '\(marker.path)'; exec /bin/sleep 30"],
+            workingDirectory: folder.path,
+            environment: ["PATH": "/usr/bin:/bin"]
+        ))
+        let terminal = try #require(session.terminalView)
+        var pid: pid_t = 0
+        for _ in 0..<100 {
+            pid = terminal.process.shellPid
+            if pid > 0 && FileManager.default.fileExists(atPath: marker.path) { break }
+            try? await Task.sleep(for: .milliseconds(50))
+        }
+        try #require(pid > 0 && parentPID(of: pid) == getpid(), "the test did not start its own shell")
+        try #require(FileManager.default.fileExists(atPath: marker.path), "the shell did not install its hangup trap")
+        defer {
+            if kill(pid, 0) == 0, parentPID(of: pid) == getpid() { kill(pid, SIGKILL) }
+        }
+        #expect(session.state == .running)
+        #expect(!session.shellWasStillRunning)
+
+        policy.setEnabled(true)
+        let deadline = Date().addingTimeInterval(5)
+        while session.state == .running, Date() < deadline {
+            try? await Task.sleep(for: .milliseconds(20))
+        }
+        #expect(session.state != .running)
+        #expect(session.shellWasStillRunning)
+        #expect(kill(pid, 0) != 0)
+        #expect(AgentTerminalScreenPolicy.stillRunningMessage.contains("still running"))
     }
 
     // MARK: - Wiring
@@ -252,6 +298,8 @@ struct AgentTerminalGuardrailTests {
         #expect(view.contains("startProcess"))
         #expect(view.contains("ContentPrivacy.didChangeNotification"))
         #expect(view.contains("endForPrivateMode"))
+        #expect(view.contains("SIGKILL"))
+        #expect(view.contains("shellWasStillRunning"))
         // The screen consults the start policy and the screen policy, not the session directly.
         let screen = try #require(sources.first { $0.name == "agent-terminal-screen.swift" }?.text)
         #expect(screen.contains("AgentTerminalStartPolicy.decide"))

@@ -22,11 +22,17 @@ final class AgentTerminalSession: NSObject, LocalProcessTerminalViewDelegate {
     static let shared = AgentTerminalSession()
 
     private(set) var state: State = .idle
+    /// Set when private mode had to escalate past SIGHUP to end a stubborn shell.
+    private(set) var shellWasStillRunning = false
     @ObservationIgnored private(set) var terminalView: LocalProcessTerminalView?
     /// The font SwiftTerm picked for the current view at 100%, the base every zoom scales from.
     @ObservationIgnored private var baseFont: NSFont?
     /// The policy whose private mode ends this session. Passing one in keeps a test off the shared policy.
     @ObservationIgnored private let privacyPolicy: ContentPrivacy
+    /// The delayed kill that follows SIGHUP when a shell ignores it.
+    @ObservationIgnored private var privateModeKillTask: Task<Void, Never>?
+    /// How long private mode waits after SIGHUP before force-ending a shell.
+    static let privateModeHangupGraceMilliseconds = 500
 
     init(privacyPolicy: ContentPrivacy = .shared) {
         self.privacyPolicy = privacyPolicy
@@ -54,6 +60,9 @@ final class AgentTerminalSession: NSObject, LocalProcessTerminalViewDelegate {
     /// Starts the shell of the plan in a new terminal view, replacing one that has exited.
     func start(plan: AgentTerminalLaunchPlan) {
         guard state != .running else { return }
+        privateModeKillTask?.cancel()
+        privateModeKillTask = nil
+        shellWasStillRunning = false
         let view = LocalProcessTerminalView(frame: NSRect(x: 0, y: 0, width: 800, height: 500))
         view.processDelegate = self
         terminalView = view
@@ -87,10 +96,22 @@ final class AgentTerminalSession: NSObject, LocalProcessTerminalViewDelegate {
 
     /// Ends a running shell when private mode turns on. The flag comes from the privacy
     /// policy at the call site, so a turn-off notification never ends a shell by mistake
-    /// and a test passes the flag without touching the shared policy.
+    /// and a test passes the flag without touching the shared policy. A shell that ignores
+    /// the hangup is force-ended after a short wait so private mode leaves no live shell.
     func endForPrivateMode(privateMode: Bool) {
-        guard privateMode else { return }
+        guard privateMode, state == .running else { return }
         hangUp()
+        guard let pid = terminalView?.process.shellPid, pid > 0 else { return }
+        privateModeKillTask?.cancel()
+        privateModeKillTask = Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .milliseconds(Self.privateModeHangupGraceMilliseconds))
+            guard !Task.isCancelled, let self, self.state == .running,
+                  let livePid = self.terminalView?.process.shellPid, livePid == pid else { return }
+            self.shellWasStillRunning = true
+            if kill(-livePid, SIGKILL) != 0 {
+                kill(livePid, SIGKILL)
+            }
+        }
     }
 
     func sizeChanged(source: LocalProcessTerminalView, newCols: Int, newRows: Int) {}
@@ -101,6 +122,8 @@ final class AgentTerminalSession: NSObject, LocalProcessTerminalViewDelegate {
 
     func processTerminated(source: TerminalView, exitCode: Int32?) {
         guard source === terminalView else { return }
+        privateModeKillTask?.cancel()
+        privateModeKillTask = nil
         state = .exited(exitCode)
     }
 

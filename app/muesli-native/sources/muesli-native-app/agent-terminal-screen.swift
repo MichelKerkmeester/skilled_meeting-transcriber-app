@@ -65,7 +65,7 @@ struct AgentTerminalScreen: View {
                     AgentTerminalExitedBar(code: exitedCode, onRestart: start)
                 }
             case .disabledPrivateMode:
-                AgentTerminalDisabledView()
+                AgentTerminalDisabledView(stillRunning: session.shellWasStillRunning)
             }
         }
         .onChange(of: appState.privateMode) { _, isPrivate in
@@ -541,6 +541,8 @@ struct AgentTerminalContentNoticeView: View {
 /// that Terminal is unavailable and where to review the setting, and never turns private mode off
 /// by itself. The screen draws the same permanent notice above it that every other face carries.
 struct AgentTerminalDisabledView: View {
+    var stillRunning = false
+
     var body: some View {
         VStack(spacing: MuesliTheme.spacing12) {
             Spacer(minLength: 0)
@@ -557,13 +559,23 @@ struct AgentTerminalDisabledView: View {
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: rem(420))
+            if stillRunning {
+                Text(AgentTerminalScreenPolicy.stillRunningMessage)
+                    .font(MuesliTheme.caption())
+                    .foregroundStyle(MuesliTheme.textSecondary)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: rem(420))
+            }
             Spacer(minLength: 0)
         }
         .padding(.horizontal, MuesliTheme.pageInset)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(MuesliTheme.backgroundBase)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel(AgentTerminalScreenPolicy.disabledMessage)
+        .accessibilityLabel(stillRunning
+            ? AgentTerminalScreenPolicy.disabledMessage + " " + AgentTerminalScreenPolicy.stillRunningMessage
+            : AgentTerminalScreenPolicy.disabledMessage)
     }
 }
 
