@@ -9995,16 +9995,53 @@ public final class MuesliController: NSObject {
         let hasManualNotes = activeMeetingID.map { id in
             !manualNotesForLiveMeeting(id: id).trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         } ?? false
+        // The sheet was opened on this live session. A call-end or other stop may have
+        // moved the capture from recording to processing before the person confirms, so a
+        // confirmed discard must follow the meeting into its in-flight stop instead of
+        // silently dropping the answer.
+        let meetingID = activeMeetingID
         let sheet = MeetingDiscardSheet(kind: .live, meetingTitle: activeMeetingDisplayTitle(), hasWrittenNotes: hasManualNotes)
         presentDiscardSheet(sheet) { [weak self, weak session] answer, keepWrittenNotes in
-            guard let self, let session, self.activeMeetingSession === session else { return }
-            switch answer {
-            case .cancel: return
-            case .processInstead: self.stopMeetingRecording()
-            case .discard:
-                guard let resolution = Self.discardResolution(for: answer, keepWrittenNotes: keepWrittenNotes) else { return }
+            guard let self, let session else { return }
+            let isCurrentCapture = self.meetingCapture?.session === session
+            switch Self.liveDiscardAction(for: answer, keepWrittenNotes: keepWrittenNotes,
+                                          isRecording: session.isRecording) {
+            case .ignore:
+                return
+            case .stop:
+                guard isCurrentCapture else { return }
+                self.stopMeetingRecording()
+            case .discardLive(let resolution):
+                guard isCurrentCapture else { return }
                 self.discardMeetingRecording(resolution: resolution)
+            case .discardProcessing(let keepWrittenNotes):
+                guard let meetingID else { return }
+                self.requestProcessingDiscard(id: meetingID, keepWrittenNotes: keepWrittenNotes)
             }
+        }
+    }
+
+    /// How a live discard sheet answer applies after the capture may have started processing.
+    enum MeetingLiveDiscardAction: Equatable {
+        case ignore
+        case stop
+        case discardLive(MeetingDiscardResolution)
+        case discardProcessing(keepWrittenNotes: Bool)
+    }
+
+    static func liveDiscardAction(for answer: MeetingDiscardAnswer, keepWrittenNotes: Bool?,
+                                  isRecording: Bool) -> MeetingLiveDiscardAction {
+        switch answer {
+        case .cancel:
+            return .ignore
+        case .processInstead:
+            return isRecording ? .stop : .ignore
+        case .discard:
+            guard let resolution = discardResolution(for: answer, keepWrittenNotes: keepWrittenNotes) else {
+                return .ignore
+            }
+            if isRecording { return .discardLive(resolution) }
+            return .discardProcessing(keepWrittenNotes: resolution == .keepManualNotes)
         }
     }
 
