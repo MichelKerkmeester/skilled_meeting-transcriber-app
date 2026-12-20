@@ -45,9 +45,19 @@ struct DesignSystemConventionTests {
     static var sources: URL { repo.appendingPathComponent("muesli-native/sources/muesli-native-app") }
     static var baselineURL: URL { URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("design-system-baseline.tsv") }
 
+    /// The design-system tier folders share the main-window scan, so a component moved into the
+    /// design system stays counted by the raw-literal ratchet instead of falling out of it.
+    static let designSystemTierPrefixes: [String] = [
+        "design-system/atoms/", "design-system/molecules/", "design-system/organisms/",
+    ]
+
     static func mainWindowSources() throws -> [String: String] {
         let paths = try FileManager.default.subpathsOfDirectory(atPath: sources.path).filter { path in
-            guard path.hasSuffix(".swift"), !path.hasPrefix("design-system/") else { return false }
+            guard path.hasSuffix(".swift") else { return false }
+            if path.hasPrefix("design-system/"),
+               !designSystemTierPrefixes.contains(where: { path.hasPrefix($0) }) {
+                return false
+            }
             let name = (path as NSString).lastPathComponent
             return !exemptPrefixes.contains { name.hasPrefix($0) }
         }.sorted()
@@ -135,16 +145,19 @@ struct DesignSystemConventionTests {
         AllowlistEntry(rule: "plain", file: "meeting-speaker-assignment-view.swift", reason: "chromeless hit area on a custom row or picker cell"),
         AllowlistEntry(rule: "plain", file: "meeting-templates-manager-view.swift", reason: "chromeless hit area on a custom row or picker cell"),
         AllowlistEntry(rule: "plain", file: "meeting-templates-view.swift", reason: "chromeless hit area on a custom row or picker cell"),
-        AllowlistEntry(rule: "plain", file: "meetings-folder-browser.swift", reason: "chromeless hit area inside a custom table or row cell"),
+        AllowlistEntry(rule: "plain", file: "design-system/organisms/muesli-date-field.swift", reason: "chromeless hit area on a custom control that draws its own chrome"),
+        AllowlistEntry(rule: "plain", file: "design-system/molecules/muesli-form-parts.swift", reason: "chromeless hit area on a custom control that draws its own chrome"),
+        AllowlistEntry(rule: "plain", file: "design-system/organisms/muesli-person-card.swift", reason: "chromeless hit area on the person card trigger that draws its own ring"),
+        AllowlistEntry(rule: "plain", file: "design-system/molecules/muesli-search-bar.swift", reason: "chromeless hit area on the search clear button that draws its own hover glyph"),
+        AllowlistEntry(rule: "plain", file: "design-system/molecules/muesli-section-header.swift", reason: "chromeless hit area on the disclosure header that draws its own chevron"),
+        AllowlistEntry(rule: "plain", file: "design-system/molecules/muesli-segmented-control.swift", reason: "chromeless hit area on a custom segmented control that draws its own track and indicator"),
+        AllowlistEntry(rule: "plain", file: "design-system/organisms/muesli-side-panel.swift", reason: "chromeless hit area on a custom control that draws its own chrome"),
+        AllowlistEntry(rule: "plain", file: "design-system/molecules/muesli-toolbar-tabs.swift", reason: "chromeless hit area on a custom control that draws its own chrome"),
+        AllowlistEntry(rule: "plain", file: "design-system/organisms/meetings-folder-browser.swift", reason: "chromeless hit area inside a custom table or row cell"),
+        AllowlistEntry(rule: "plain", file: "design-system/organisms/muesli-action-panel.swift", reason: "chromeless hit area inside the shared action panel rows and tip"),
+        AllowlistEntry(rule: "plain", file: "design-system/organisms/muesli-editable-table.swift", reason: "chromeless hit area inside a custom table or row cell"),
+        AllowlistEntry(rule: "plain", file: "design-system/organisms/muesli-item-context-menu.swift", reason: "chromeless hit area on a custom control that draws its own chrome"),
         AllowlistEntry(rule: "plain", file: "meetings-view.swift", reason: "chromeless hit area on the removable person filter chip"),
-        AllowlistEntry(rule: "plain", file: "muesli-date-field.swift", reason: "chromeless hit area on a custom control that draws its own chrome"),
-        AllowlistEntry(rule: "plain", file: "muesli-form-parts.swift", reason: "chromeless hit area on a custom control that draws its own chrome"),
-        AllowlistEntry(rule: "plain", file: "muesli-inline-table.swift", reason: "chromeless hit area inside a custom table or row cell"),
-        AllowlistEntry(rule: "plain", file: "muesli-item-context-menu.swift", reason: "chromeless hit area on a custom control that draws its own chrome"),
-        AllowlistEntry(rule: "plain", file: "muesli-person-card.swift", reason: "chromeless hit area on the person card trigger that draws its own ring"),
-        AllowlistEntry(rule: "plain", file: "muesli-segmented-control.swift", reason: "chromeless hit area on a custom segmented control that draws its own track and indicator"),
-        AllowlistEntry(rule: "plain", file: "muesli-side-panel.swift", reason: "chromeless hit area on a custom control that draws its own chrome"),
-        AllowlistEntry(rule: "plain", file: "muesli-toolbar-tabs.swift", reason: "chromeless hit area on a custom control that draws its own chrome"),
         AllowlistEntry(rule: "plain", file: "onboarding-view.swift", reason: "chromeless hit area on a custom page control"),
         AllowlistEntry(rule: "plain", file: "people-table.swift", reason: "chromeless hit area inside a custom table or row cell"),
         AllowlistEntry(rule: "plain", file: "quill-assistant-view.swift", reason: "chromeless hit area on a custom control that draws its own chrome"),
@@ -223,6 +236,26 @@ struct DesignSystemConventionTests {
         #expect(findings.isEmpty, "\(findings.joined(separator: "; "))")
     }
 
+    @Test("the design-system tier sources stay in the ratchet scan and baseline")
+    func designSystemTierSourcesStayCounted() throws {
+        let sources = try Self.mainWindowSources()
+        let baseline = try Self.loadBaseline()
+        let counts = try Self.scan(sources)
+        for path in [
+            "design-system/organisms/muesli-sort-chip.swift",
+            "design-system/organisms/muesli-date-field.swift",
+            "design-system/organisms/muesli-editable-table.swift",
+        ] {
+            #expect(sources[path] != nil, "\(path) left the scan")
+            #expect(baseline["plain"]?[path] != nil || baseline["spacing"]?[path] != nil || baseline["font"]?[path] != nil,
+                    "\(path) has no baseline row")
+        }
+        #expect(counts["plain"]?["design-system/organisms/muesli-editable-table.swift"] == 3)
+        #expect(counts["spacing"]?["design-system/organisms/muesli-editable-table.swift"] == 2)
+        #expect(!sources.keys.contains { $0.hasPrefix("design-system/tokens/") })
+        #expect(!sources.keys.contains("design-system/components-screen.swift"))
+    }
+
     @Test("adding one raw corner radius fails the ratchet and removing it passes")
     func ratchetCatchesPlantedRadius() throws {
         let baseline = try Self.loadBaseline()
@@ -258,7 +291,8 @@ struct DesignSystemConventionTests {
         }
         """]
         #expect(!Self.cardRecipeSites(in: planted).isEmpty)
-        let live = Self.cardRecipeSites(in: try Self.mainWindowSources())
+        let pageSources = try Self.mainWindowSources().filter { !$0.key.hasPrefix("design-system/") }
+        let live = Self.cardRecipeSites(in: pageSources)
         #expect(live.isEmpty, "\(live.map { "\($0.file):\($0.line)" }.joined(separator: ", "))")
     }
 
@@ -277,7 +311,8 @@ struct DesignSystemConventionTests {
         }
         """]
         #expect(!Self.badgeRecipeSites(in: planted).isEmpty)
-        let live = Self.badgeRecipeSites(in: try Self.mainWindowSources())
+        let pageSources = try Self.mainWindowSources().filter { !$0.key.hasPrefix("design-system/") }
+        let live = Self.badgeRecipeSites(in: pageSources)
         #expect(live.isEmpty, "\(live.map { "\($0.file):\($0.line)" }.joined(separator: ", "))")
     }
 

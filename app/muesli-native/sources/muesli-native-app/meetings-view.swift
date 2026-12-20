@@ -2611,7 +2611,7 @@ private extension MeetingsView {
         }
         return MuesliListRow(icon: MeetingsListLogic.icon(for: meeting), title: meeting.title,
                              accessories: shown,
-                             avatars: compact ? nil : MuesliAvatarStack(links: links, meetingID: meeting.id),
+                             avatars: compact ? nil : AnyView(MuesliAvatarStack(links: links, meetingID: meeting.id)),
                              isSelected: context.selection == item, accessibilityHint: "Open meeting",
                              onSelect: select, onActivate: { controller.showMeetingDocument(id: meeting.id) })
             .muesliItemContextMenu(itemID: folderGridID(item), title: meeting.title, sections: meetingSections(meeting),

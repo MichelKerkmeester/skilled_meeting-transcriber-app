@@ -19,6 +19,8 @@ version: 1.0.0.0
 
 The folder holds the app lifecycle, the `MuesliController` that coordinates the services, the observable `AppState` and the SwiftUI views that render the dashboard, the dictation and meeting screens and the settings panes. It also holds the local and hosted transcription backends, the meeting chat client and tools, the computer use executor and the CloudKit sync engine. Files import `MuesliCore` for shared records, configuration and storage.
 
+The shared design system lives under `design-system/`: tokens in `design-system/tokens/`, atoms, molecules and organisms in tier folders, the one shared search highlight in `design-system/molecules/muesli-search-highlight.swift` and the canonical style reference in `app/design-system/DESIGN.md` with a pointer at `app/DESIGN.md`. Each component in `app/design-system/components.json` has one folder under `app/design-system/components/<name>/` with its README and relative symlinks to its real Swift source in the tier folder and its dedicated gallery PNG.
+
 ---
 
 ## 2. STARTUP FLOW

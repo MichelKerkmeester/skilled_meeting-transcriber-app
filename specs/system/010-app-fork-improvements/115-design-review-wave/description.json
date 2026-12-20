@@ -1,0 +1,31 @@
+{
+  "specFolder": "system/010-app-fork-improvements/115-design-review-wave",
+  "description": "Design review wave: twelve planned child phases for the 69 approved boards, bklit charts, Mobbin onboarding patterns, the always-editable notes block editor, audit findings and one shared search highlight",
+  "keywords": [
+    "design review wave",
+    "meeting page redesign",
+    "insights bklit charts",
+    "mobbin onboarding",
+    "library pages",
+    "sheets and global search",
+    "floating surfaces",
+    "sidebar and empty states",
+    "meetings area",
+    "chat window",
+    "settings shortcuts models",
+    "component library",
+    "notes block editor",
+    "always editable notes",
+    "shared search highlight"
+  ],
+  "lastUpdated": "2026-12-19T08:13:45.685Z",
+  "specId": "115",
+  "folderSlug": "design-review-wave",
+  "parentChain": [
+    "system",
+    "010-app-fork-improvements"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "phase"
+}

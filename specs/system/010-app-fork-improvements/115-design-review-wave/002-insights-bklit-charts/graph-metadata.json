@@ -1,0 +1,240 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/115-design-review-wave/002-insights-bklit-charts",
+  "spec_folder": "system/010-app-fork-improvements/115-design-review-wave/002-insights-bklit-charts",
+  "parent_id": "system/010-app-fork-improvements/115-design-review-wave",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [
+      {
+        "packet_id": "system/010-app-fork-improvements/115-design-review-wave/011-component-library-and-search-highlight",
+        "reason": "011 lands the shared search highlight, chart role tokens and shared component fixes first, so 002 consumes those names rather than duplicating them.",
+        "source": "spec.md",
+        "spec_folder": "system/010-app-fork-improvements/115-design-review-wave/011-component-library-and-search-highlight",
+        "title": "component-library-and-search-highlight"
+      }
+    ],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "insights redesign",
+      "insights bklit charts",
+      "daily activity chart",
+      "dictation streaks calendar",
+      "first dictation state",
+      "insights redesign plan",
+      "bklit chart port plan",
+      "insights motion tokens",
+      "daily activity chart plan",
+      "insights redesign tasks",
+      "bklit chart tasks",
+      "insights motion tasks"
+    ],
+    "key_topics": [
+      "insights",
+      "redesign",
+      "bklit",
+      "charts",
+      "daily",
+      "activity",
+      "chart",
+      "dictation",
+      "streaks",
+      "calendar",
+      "first",
+      "state"
+    ],
+    "importance_tier": "normal",
+    "status": "planned",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "app/muesli-native/sources/muesli-native-app/insights-view.swift",
+      "app/muesli-native/sources/muesli-core/storage-models.swift",
+      "mockups/DESIGN-NOTES.md",
+      "app/assets/screenshots/screens/dark/21-insights.png",
+      "scripts/fork.sh",
+      "app/muesli-native/sources/muesli-native-app/insights-share-view.swift",
+      "app/muesli-native/sources/muesli-native-app/design-system/tokens/muesli-theme.swift",
+      "app/muesli-native/sources/muesli-native-app/design-system/molecules/muesli-list-row.swift",
+      "app/muesli-native/sources/muesli-native-app/design-system/organisms/muesli-action-bar.swift",
+      "app/muesli-native/sources/muesli-native-app/design-system/molecules/muesli-pane-header.swift",
+      "app/muesli-native/sources/muesli-native-app/app-state.swift",
+      "app/muesli-native/tests/muesli-tests/insights-tests.swift",
+      "app/design-system/tokens/tokens.json",
+      "app/feature-catalog/search-and-insights/insights.md",
+      "app/manual-testing-playbook/search-and-insights/insights.md",
+      "app/changelog/v0.1.1.0.md"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "insights-view.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/insights-view.swift",
+        "source": "derived"
+      },
+      {
+        "name": "storage-models.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-core/storage-models.swift",
+        "source": "derived"
+      },
+      {
+        "name": "DESIGN-NOTES.md",
+        "kind": "doc",
+        "path": "mockups/DESIGN-NOTES.md",
+        "source": "derived"
+      },
+      {
+        "name": "21-insights.png",
+        "kind": "file",
+        "path": "app/assets/screenshots/screens/dark/21-insights.png",
+        "source": "derived"
+      },
+      {
+        "name": "fork.sh",
+        "kind": "script",
+        "path": "scripts/fork.sh",
+        "source": "derived"
+      },
+      {
+        "name": "insights-share-view.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/insights-share-view.swift",
+        "source": "derived"
+      },
+      {
+        "name": "muesli-theme.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/design-system/tokens/muesli-theme.swift",
+        "source": "derived"
+      },
+      {
+        "name": "muesli-list-row.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/design-system/molecules/muesli-list-row.swift",
+        "source": "derived"
+      },
+      {
+        "name": "muesli-action-bar.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/design-system/organisms/muesli-action-bar.swift",
+        "source": "derived"
+      },
+      {
+        "name": "muesli-pane-header.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/design-system/molecules/muesli-pane-header.swift",
+        "source": "derived"
+      },
+      {
+        "name": "app-state.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/app-state.swift",
+        "source": "derived"
+      },
+      {
+        "name": "insights-tests.swift",
+        "kind": "file",
+        "path": "app/muesli-native/tests/muesli-tests/insights-tests.swift",
+        "source": "derived"
+      },
+      {
+        "name": "tokens.json",
+        "kind": "config",
+        "path": "app/design-system/tokens/tokens.json",
+        "source": "derived"
+      },
+      {
+        "name": "insights.md",
+        "kind": "doc",
+        "path": "app/feature-catalog/search-and-insights/insights.md",
+        "source": "derived"
+      },
+      {
+        "name": "v0.1.1.0.md",
+        "kind": "doc",
+        "path": "app/changelog/v0.1.1.0.md",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Packet",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase Context This",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "The Insights page carries its own Back to Meetings header with an INSIGHTS kicker that does not match the other main-window pages and loses the route when it opens from Dictations",
+    "created_at": "2026-12-19T08:15:00Z",
+    "last_save_at": "2026-12-19T08:44:27.275Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md"
+    ],
+    "source_fingerprint": "sha256:a0bff110a0c142168c5f5c4d5f67eb93ced38717fbd76eb52df41ef5e5f5c96c",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "65a2244ab29ea4144b7638c24d77fa51636f9e3694a6934005aaa0d952dca280",
+      "plan.md": "c76b4d6eae4b6ff2e7b8daeb19cc3facf5be46ab11e43cd2a1b74eac754c304e",
+      "tasks.md": "18aadce1f0b5f840b614fdbacc0a5623f18935b4b39cee83a75b76c311214baf"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

@@ -112,6 +112,7 @@ struct MuesliZoomGlobalTests {
         let tokens: [(String, () -> CGFloat, CGFloat)] = [
             ("pageTop", { MuesliTheme.pageTop }, 8), ("pageInset", { MuesliTheme.pageInset }, 32),
             ("readingWidth", { MuesliTheme.readingWidth }, 720),
+            ("spacing2", { MuesliTheme.spacing2 }, 2),
             ("spacing4", { MuesliTheme.spacing4 }, 4), ("spacing8", { MuesliTheme.spacing8 }, 8),
             ("spacing12", { MuesliTheme.spacing12 }, 12), ("spacing16", { MuesliTheme.spacing16 }, 16),
             ("spacing20", { MuesliTheme.spacing20 }, 20), ("spacing24", { MuesliTheme.spacing24 }, 24),

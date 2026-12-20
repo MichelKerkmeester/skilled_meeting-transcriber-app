@@ -110,6 +110,13 @@ struct MeetingTemplatesPageTests {
         #expect(!invalidSkeleton.canSave)
         #expect(invalidSkeleton.skeletonDiagnostics.count == 1)
         #expect(invalidSkeleton.skeletonDiagnostics[0].isUnknownPlaceholder)
+
+        let typoSkeleton = MeetingTemplatesPageLogic.validateSave(name: "Fixture", prompt: "", skeleton: "# {{titel}}")
+        #expect(!typoSkeleton.canSave)
+        #expect(typoSkeleton.skeletonDiagnostics.count == 1)
+        #expect(typoSkeleton.skeletonDiagnostics[0].message.contains("{{titel}}"))
+        #expect(typoSkeleton.skeletonDiagnostics[0].message.contains("Nearest allowed placeholder: {{title}}."))
+        #expect(!typoSkeleton.skeletonDiagnostics[0].message.contains("attendees"))
     }
 
     @Test("Deleting the default resets the default to Auto")

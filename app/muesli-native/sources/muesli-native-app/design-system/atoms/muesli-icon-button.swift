@@ -135,7 +135,6 @@ struct MuesliPlayerButtonStyle: ButtonStyle {
                         .allowsHitTesting(false)
                 }
             }
-            .opacity(isActive ? 1 : 0.45)
             .contentShape(Circle())
             .onHover { isHovering = $0 }
     }

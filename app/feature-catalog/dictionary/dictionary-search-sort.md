@@ -40,7 +40,7 @@ The table sorts by any of its five columns: "Heard as", "Write as", "Match", "Ta
 | `muesli-native/sources/muesli-core/dictionary-browser.swift` | Shared | line 157: DictionaryBrowser applies matching and sorting to the words |
 | `muesli-native/sources/muesli-native-app/dictionary-view.swift` | Handler | line 248: scopedSections builds the filter chip Show, Tag, Threshold and Clear filters sections |
 | `muesli-native/sources/muesli-native-app/dictionary-view.swift` | Handler | line 240: sortChip draws the sort chip, compact on a narrow page |
-| `muesli-native/sources/muesli-native-app/muesli-inline-table.swift` | Shared | line 197: MuesliTableSortChip names the sort and offers every column and direction |
+| `muesli-native/sources/muesli-native-app/design-system/organisms/muesli-editable-table.swift` | Shared | line 197: MuesliTableSortChip names the sort and offers every column and direction |
 | `muesli-native/sources/muesli-native-app/dictionary-list-layout.swift` | Handler | line 117: scopeLabel names the active filters on the chip |
 | `muesli-native/sources/muesli-native-app/dictionary-browser-views.swift` | Handler | line 16: DictionaryBrowserState keeps the query in shared state |
 | `muesli-native/sources/muesli-native-app/dictionary-browser-views.swift` | Handler | line 163: DictionaryFilterEmptyState shows "No words match" |

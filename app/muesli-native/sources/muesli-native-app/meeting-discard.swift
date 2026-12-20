@@ -43,25 +43,30 @@ struct MeetingDiscardSheet: Equatable {
     static let discardTitle = "Stop and discard"
     static let processingDiscardTitle = "Discard and stop processing"
     static let keepNotesTitle = "Keep my written notes as a note-only meeting"
+    static let liveTitle = "Stop and discard?"
+    static let liveMessage = "Audio and the live transcript will be deleted permanently. We\u{2019}ll skip the summary, notes export and meeting hook."
+    static let processingMessage = "Processing stops before notes are saved. Audio and transcript will be deleted permanently."
+    static let uncheckedNotesExplanation = "Unchecked, your written notes will also be deleted."
+    static let checkedNotesOutcome = "Your written notes will stay in Meetings."
+    static let checkedAudioOutcome = "Audio and the live transcript will still be deleted."
+    static let footerHint = "Return and Escape cancel. Command Delete activates the coral action in the current sheet."
+    static let discardInsteadHint = "Opens a separate confirmation"
 
     var title: String {
         switch kind {
-        case .live: return "Stop and discard \u{201C}\(meetingTitle)\u{201D}?"
-        case .processing: return "Discard \u{201C}\(meetingTitle)\u{201D} and stop processing?"
+        case .live: return Self.liveTitle
+        case .processing: return "Discard \u{201C}\(meetingTitle)\u{201D}?"
         }
     }
 
     var message: String {
-        let consequence: String
         switch kind {
         case .live:
-            consequence = "Recording stops and nothing is processed. The app skips the summary, notes export and meeting hook. "
-                + "The audio and live transcript are deleted."
+            let notes = hasWrittenNotes ? " \(Self.uncheckedNotesExplanation)" : ""
+            return "\(meetingTitle)\n\n\(Self.liveMessage)\(notes)"
         case .processing:
-            consequence = "Processing stops before notes are saved. The audio and transcript are deleted."
+            return "\(meetingTitle)\n\n\(Self.processingMessage)"
         }
-        let notes = hasWrittenNotes ? " Written notes are deleted unless you keep them below." : ""
-        return consequence + notes + " This cannot be undone."
     }
 
     /// The buttons in the order the sheet adds them: Cancel first so it takes Return, the

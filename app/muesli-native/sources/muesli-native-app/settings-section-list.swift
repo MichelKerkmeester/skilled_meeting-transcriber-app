@@ -376,7 +376,7 @@ struct SettingsSearchResults: View {
     /// False when a host scrolls the results together with more rows below them.
     var scrolls = true
 
-    private var terms: [String] { SearchExcerptHighlight.terms(in: query) }
+    private var terms: [String] { MuesliSearchHighlightLogic.terms(in: query) }
 
     var body: some View {
         if scrolls {
@@ -414,11 +414,11 @@ struct SettingsSearchResults: View {
     private func resultRow(_ row: SettingsSearchRow, in section: SettingsSearchSection) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: rem(SettingsFormMetrics.resultColumnSpacing)) {
             VStack(alignment: .leading, spacing: rem(SettingsFormMetrics.resultLineSpacing)) {
-                Text(highlighted(row.title))
+                Text(MuesliSearchHighlightLogic.attributed(row.title, terms: terms))
                     .font(MuesliTheme.body())
                     .foregroundStyle(MuesliTheme.textPrimary)
                 if let detail = SettingsSearchIndex.detail(for: row, query: query, settingLabels: settingLabels) {
-                    Text(highlighted(detail))
+                    Text(MuesliSearchHighlightLogic.attributed(detail, terms: terms))
                         .font(MuesliTheme.caption())
                         .foregroundStyle(MuesliTheme.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -440,10 +440,6 @@ struct SettingsSearchResults: View {
         .accessibilityAction(named: "Open in \(section.entry.destination.title)") {
             onOpen(section.entry.destination, section.entry.anchor)
         }
-    }
-
-    private func highlighted(_ text: String) -> AttributedString {
-        SearchExcerptHighlight.attributed(text, terms: terms)
     }
 }
 

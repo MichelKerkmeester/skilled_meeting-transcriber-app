@@ -1,0 +1,173 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/115-design-review-wave",
+  "spec_folder": "system/010-app-fork-improvements/115-design-review-wave",
+  "parent_id": "system/010-app-fork-improvements",
+  "children_ids": [
+    "system/010-app-fork-improvements/115-design-review-wave/009-chat-window",
+    "system/010-app-fork-improvements/115-design-review-wave/001-meeting-page",
+    "system/010-app-fork-improvements/115-design-review-wave/002-insights-bklit-charts",
+    "system/010-app-fork-improvements/115-design-review-wave/003-onboarding",
+    "system/010-app-fork-improvements/115-design-review-wave/004-library-pages",
+    "system/010-app-fork-improvements/115-design-review-wave/005-sheets-and-global-search",
+    "system/010-app-fork-improvements/115-design-review-wave/006-floating-surfaces",
+    "system/010-app-fork-improvements/115-design-review-wave/007-sidebar-empty-and-experimental",
+    "system/010-app-fork-improvements/115-design-review-wave/008-meetings-area",
+    "system/010-app-fork-improvements/115-design-review-wave/010-settings-shortcuts-models",
+    "system/010-app-fork-improvements/115-design-review-wave/011-component-library-and-search-highlight",
+    "system/010-app-fork-improvements/115-design-review-wave/012-notes-block-editor"
+  ],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "design review wave",
+      "design review phase parent",
+      "approved design boards",
+      "bklit chart motion",
+      "mobbin onboarding patterns",
+      "notes block editor",
+      "shared search highlight"
+    ],
+    "key_topics": [
+      "design",
+      "review",
+      "wave",
+      "phase",
+      "parent",
+      "approved",
+      "boards",
+      "bklit",
+      "chart",
+      "motion",
+      "mobbin",
+      "onboarding"
+    ],
+    "importance_tier": "important",
+    "status": "draft",
+    "key_files": [
+      "spec.md",
+      "specs/system/010-app-fork-improvements/112-merged-meetings-browser/scripts/done-check.sh",
+      "scripts/fork.sh",
+      "specs/system/010-app-fork-improvements/115-design-review-wave/spec.md",
+      "specs/system/010-app-fork-improvements/115-design-review-wave/description.json",
+      "specs/system/010-app-fork-improvements/115-design-review-wave/graph-metadata.json",
+      "specs/system/010-app-fork-improvements/spec.md",
+      "specs/system/010-app-fork-improvements/graph-metadata.json",
+      "app/muesli-native/tests/muesli-tests/search-excerpt-highlight-tests.swift",
+      "app/muesli-native/tests/muesli-tests/muesli-search-bar-tests.swift",
+      "app/assets/screenshots/screens/index.md",
+      "app/design-system/README.md"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "specs/system/010-app-fork-improvements/115-design-review-wave/spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "done-check.sh",
+        "kind": "script",
+        "path": "specs/system/010-app-fork-improvements/112-merged-meetings-browser/scripts/done-check.sh",
+        "source": "derived"
+      },
+      {
+        "name": "fork.sh",
+        "kind": "script",
+        "path": "scripts/fork.sh",
+        "source": "derived"
+      },
+      {
+        "name": "description.json",
+        "kind": "config",
+        "path": "specs/system/010-app-fork-improvements/115-design-review-wave/description.json",
+        "source": "derived"
+      },
+      {
+        "name": "graph-metadata.json",
+        "kind": "config",
+        "path": "specs/system/010-app-fork-improvements/115-design-review-wave/graph-metadata.json",
+        "source": "derived"
+      },
+      {
+        "name": "search-excerpt-highlight-tests.swift",
+        "kind": "file",
+        "path": "app/muesli-native/tests/muesli-tests/search-excerpt-highlight-tests.swift",
+        "source": "derived"
+      },
+      {
+        "name": "muesli-search-bar-tests.swift",
+        "kind": "file",
+        "path": "app/muesli-native/tests/muesli-tests/muesli-search-bar-tests.swift",
+        "source": "derived"
+      },
+      {
+        "name": "index.md",
+        "kind": "doc",
+        "path": "app/assets/screenshots/screens/index.md",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": "app/design-system/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Packet",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Twelve Level",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement The",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "The operator reviewed 60 approved design boards on 2026-12-19 and marked every board Build",
+    "created_at": "2026-12-19T06:45:26Z",
+    "last_save_at": "2026-12-19T08:13:45.685Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md"
+    ],
+    "source_fingerprint": "sha256:096dc2804c6fa435738105ce86cac5c4fe012894d11e5ca4330a5d458a1df1b4",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "196f44d9c123cd615afe2a8549bb945164dffd6ccfe12bb8149980bef15dac0b"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

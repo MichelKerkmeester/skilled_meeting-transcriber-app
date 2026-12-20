@@ -1,0 +1,268 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/115-design-review-wave/006-floating-surfaces",
+  "spec_folder": "system/010-app-fork-improvements/115-design-review-wave/006-floating-surfaces",
+  "parent_id": "system/010-app-fork-improvements/115-design-review-wave",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": [
+      {
+        "packet_id": "system/010-app-fork-improvements/062-capture-mode-switch",
+        "reason": "The shared capture mode control this child extends with a named style.",
+        "source": "spec.md",
+        "spec_folder": "system/010-app-fork-improvements/062-capture-mode-switch",
+        "title": "capture-mode-switch"
+      },
+      {
+        "packet_id": "system/010-app-fork-improvements/064-meeting-now-overlay",
+        "reason": "The current Meeting now overlay this child restyles to the approved board.",
+        "source": "spec.md",
+        "spec_folder": "system/010-app-fork-improvements/064-meeting-now-overlay",
+        "title": "meeting-now-overlay"
+      },
+      {
+        "packet_id": "system/010-app-fork-improvements/067-call-end-detection",
+        "reason": "The call-end policy and countdown state this child presents.",
+        "source": "spec.md",
+        "spec_folder": "system/010-app-fork-improvements/067-call-end-detection",
+        "title": "call-end-detection"
+      },
+      {
+        "packet_id": "system/010-app-fork-improvements/110-design-system-conformance",
+        "reason": "The enforced design-system manifest, five-heading entry template and convention contract this child follows.",
+        "source": "spec.md",
+        "spec_folder": "system/010-app-fork-improvements/110-design-system-conformance",
+        "title": "design-system-conformance"
+      },
+      {
+        "packet_id": "system/010-app-fork-improvements/112-merged-meetings-browser",
+        "reason": "The newest closed Level 2 model packet and design-system registration pattern this child follows.",
+        "source": "spec.md",
+        "spec_folder": "system/010-app-fork-improvements/112-merged-meetings-browser",
+        "title": "merged-meetings-browser"
+      }
+    ]
+  },
+  "derived": {
+    "trigger_phrases": [
+      "floating surfaces redesign",
+      "call end notices",
+      "meeting now overlay",
+      "vidshot feedback pill",
+      "recording indicator style picker",
+      "quill answer panel",
+      "floating surfaces plan",
+      "call notice plan",
+      "meeting now overlay plan",
+      "vidshot pill plan",
+      "floating surfaces tasks",
+      "call notice tasks"
+    ],
+    "key_topics": [
+      "floating",
+      "surfaces",
+      "redesign",
+      "call",
+      "end",
+      "notices",
+      "meeting",
+      "now",
+      "overlay",
+      "vidshot",
+      "feedback",
+      "pill"
+    ],
+    "importance_tier": "normal",
+    "status": "planned",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "scripts/done-check.sh",
+      "app/muesli-native/sources/muesli-native-app/meeting-notification-controller.swift",
+      "app/muesli-native/sources/muesli-native-app/muesli-controller.swift",
+      "app/muesli-native/sources/muesli-native-app/meeting-capture-mode-control.swift",
+      "app/muesli-native/sources/muesli-native-app/meeting-now-overlay-view.swift",
+      "app/muesli-native/sources/muesli-native-app/meeting-now-overlay-logic.swift",
+      "app/muesli-native/sources/muesli-native-app/notch-indicator-controller.swift",
+      "app/muesli-native/sources/muesli-native-app/notch-instruction-preview.swift",
+      "app/muesli-native/sources/muesli-native-app/recording-indicator-style-picker.swift",
+      "app/muesli-native/sources/muesli-native-app/quill-assistant-view.swift",
+      "app/muesli-native/sources/muesli-native-app/feedback-capture-pill-state.swift",
+      "app/muesli-native/sources/muesli-native-app/feedback-capture-pill-view.swift",
+      "app/muesli-native/tests/muesli-tests/meeting-notification-controller-tests.swift",
+      "app/muesli-native/tests/muesli-tests/meeting-now-overlay-tests.swift",
+      "app/muesli-native/tests/muesli-tests/meeting-capture-mode-control-tests.swift",
+      "app/muesli-native/tests/muesli-tests/notch-indicator-tests.swift"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "done-check.sh",
+        "kind": "script",
+        "path": "scripts/done-check.sh",
+        "source": "derived"
+      },
+      {
+        "name": "meeting-notification-controller.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/meeting-notification-controller.swift",
+        "source": "derived"
+      },
+      {
+        "name": "muesli-controller.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/muesli-controller.swift",
+        "source": "derived"
+      },
+      {
+        "name": "meeting-capture-mode-control.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/meeting-capture-mode-control.swift",
+        "source": "derived"
+      },
+      {
+        "name": "meeting-now-overlay-view.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/meeting-now-overlay-view.swift",
+        "source": "derived"
+      },
+      {
+        "name": "meeting-now-overlay-logic.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/meeting-now-overlay-logic.swift",
+        "source": "derived"
+      },
+      {
+        "name": "notch-indicator-controller.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/notch-indicator-controller.swift",
+        "source": "derived"
+      },
+      {
+        "name": "notch-instruction-preview.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/notch-instruction-preview.swift",
+        "source": "derived"
+      },
+      {
+        "name": "recording-indicator-style-picker.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/recording-indicator-style-picker.swift",
+        "source": "derived"
+      },
+      {
+        "name": "quill-assistant-view.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/quill-assistant-view.swift",
+        "source": "derived"
+      },
+      {
+        "name": "feedback-capture-pill-state.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/feedback-capture-pill-state.swift",
+        "source": "derived"
+      },
+      {
+        "name": "feedback-capture-pill-view.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/feedback-capture-pill-view.swift",
+        "source": "derived"
+      },
+      {
+        "name": "meeting-notification-controller-tests.swift",
+        "kind": "file",
+        "path": "app/muesli-native/tests/muesli-tests/meeting-notification-controller-tests.swift",
+        "source": "derived"
+      },
+      {
+        "name": "meeting-now-overlay-tests.swift",
+        "kind": "file",
+        "path": "app/muesli-native/tests/muesli-tests/meeting-now-overlay-tests.swift",
+        "source": "derived"
+      },
+      {
+        "name": "meeting-capture-mode-control-tests.swift",
+        "kind": "file",
+        "path": "app/muesli-native/tests/muesli-tests/meeting-capture-mode-control-tests.swift",
+        "source": "derived"
+      },
+      {
+        "name": "notch-indicator-tests.swift",
+        "kind": "file",
+        "path": "app/muesli-native/tests/muesli-tests/notch-indicator-tests.swift",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Packet",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "The floating surfaces are the app's least consistent layer",
+    "created_at": "2026-12-19T08:30:00Z",
+    "last_save_at": "2026-12-19T09:39:29.272Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md"
+    ],
+    "source_fingerprint": "sha256:1bb7a68851a0690878addae0883c2dd203470cd430fb1701464fb6d94186cbcb",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "4dc0d742b4647529dd1dec78aebface91fbb72bb5c0e7117914b700b8c55e1e7",
+      "plan.md": "c39c1c6fba9fb7cf29b1e60038308d637bf32af8d26c75f8e275e4d10ffe4f13",
+      "tasks.md": "204f4f47c8043693dc6d6f7d607d43934ccaa06afba28b21a9339ec1cc31ac4c"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

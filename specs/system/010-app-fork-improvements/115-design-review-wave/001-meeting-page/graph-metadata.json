@@ -1,0 +1,232 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/115-design-review-wave/001-meeting-page",
+  "spec_folder": "system/010-app-fork-improvements/115-design-review-wave/001-meeting-page",
+  "parent_id": "system/010-app-fork-improvements/115-design-review-wave",
+  "children_ids": [],
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "meeting page redesign",
+      "approved meeting page boards",
+      "meeting transcript speaker gutter",
+      "meeting context rail",
+      "meeting processing progress banner",
+      "meeting page narrow layout",
+      "meeting page redesign plan",
+      "meeting page components plan",
+      "meeting transcript gutter plan",
+      "meeting page redesign tasks",
+      "meeting page components tasks",
+      "meeting page acceptance criteria"
+    ],
+    "key_topics": [
+      "meeting",
+      "page",
+      "redesign",
+      "approved",
+      "boards",
+      "transcript",
+      "speaker",
+      "gutter",
+      "context",
+      "rail",
+      "processing",
+      "progress"
+    ],
+    "importance_tier": "important",
+    "status": "planned",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "mockups/DESIGN-NOTES.md",
+      "app/muesli-native/sources/muesli-native-app/design-system/molecules/muesli-notice.swift",
+      "app/muesli-native/sources/muesli-native-app/design-system/tokens/muesli-theme.swift",
+      "app/muesli-native/sources/muesli-native-app/meeting-detail-view.swift",
+      "app/muesli-native/sources/muesli-native-app/meeting-notes-view.swift",
+      "app/muesli-native/sources/muesli-native-app/live-transcript-view.swift",
+      "app/muesli-native/sources/muesli-native-app/meetings-view.swift",
+      "app/muesli-native/sources/muesli-native-app/meetings-column.swift",
+      "app/muesli-native/sources/muesli-native-app/meeting-detail-chrome.swift",
+      "app/muesli-native/tests/muesli-tests/transcript-find-tests.swift",
+      "app/muesli-native/tests/muesli-tests/design-system-baseline.tsv",
+      "scripts/fork.sh",
+      "app/design-system/components.json",
+      "app/assets/screenshots/components/index.md",
+      "app/assets/screenshots/components/contact-sheet.html",
+      "app/changelog/v0.1.1.0.md"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "DESIGN-NOTES.md",
+        "kind": "doc",
+        "path": "mockups/DESIGN-NOTES.md",
+        "source": "derived"
+      },
+      {
+        "name": "muesli-notice.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/design-system/molecules/muesli-notice.swift",
+        "source": "derived"
+      },
+      {
+        "name": "muesli-theme.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/design-system/tokens/muesli-theme.swift",
+        "source": "derived"
+      },
+      {
+        "name": "meeting-detail-view.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/meeting-detail-view.swift",
+        "source": "derived"
+      },
+      {
+        "name": "meeting-notes-view.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/meeting-notes-view.swift",
+        "source": "derived"
+      },
+      {
+        "name": "live-transcript-view.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/live-transcript-view.swift",
+        "source": "derived"
+      },
+      {
+        "name": "meetings-view.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/meetings-view.swift",
+        "source": "derived"
+      },
+      {
+        "name": "meetings-column.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/meetings-column.swift",
+        "source": "derived"
+      },
+      {
+        "name": "meeting-detail-chrome.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/meeting-detail-chrome.swift",
+        "source": "derived"
+      },
+      {
+        "name": "transcript-find-tests.swift",
+        "kind": "file",
+        "path": "app/muesli-native/tests/muesli-tests/transcript-find-tests.swift",
+        "source": "derived"
+      },
+      {
+        "name": "design-system-baseline.tsv",
+        "kind": "file",
+        "path": "app/muesli-native/tests/muesli-tests/design-system-baseline.tsv",
+        "source": "derived"
+      },
+      {
+        "name": "fork.sh",
+        "kind": "script",
+        "path": "scripts/fork.sh",
+        "source": "derived"
+      },
+      {
+        "name": "components.json",
+        "kind": "config",
+        "path": "app/design-system/components.json",
+        "source": "derived"
+      },
+      {
+        "name": "index.md",
+        "kind": "doc",
+        "path": "app/assets/screenshots/components/index.md",
+        "source": "derived"
+      },
+      {
+        "name": "contact-sheet.html",
+        "kind": "file",
+        "path": "app/assets/screenshots/components/contact-sheet.html",
+        "source": "derived"
+      },
+      {
+        "name": "v0.1.1.0.md",
+        "kind": "doc",
+        "path": "app/changelog/v0.1.1.0.md",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Packet",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "The meeting page today is a plain document: a slim breadcrumb header with one truncating metadata line, a Notes and Transcript switch, a player bar, and an old date meetings column that repeats the merged browser and cuts off titles",
+    "created_at": "2026-12-19T07:06:23.794Z",
+    "last_save_at": "2026-12-19T08:37:29.808Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md"
+    ],
+    "source_fingerprint": "sha256:12359e1e62ba5bc48707e1374b445222e6667f6e717a7aea422c8f7fc849a4f5",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "cd26bd57ab2c35c2e6222e628d7dc145df58885c1e8a0771913d0789acfde912",
+      "plan.md": "f511b7e0718fdb16e31699dcc893497d254859274badbf6f14290a2d9b1872d7",
+      "tasks.md": "c9b8c37963f678491e8fe2c93f686061b54a384d556406a4f85972d9b68fd3f8"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

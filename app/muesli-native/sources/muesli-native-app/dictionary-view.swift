@@ -1310,7 +1310,7 @@ struct DictionaryTableRow: View {
                 isEditing: editingCell == .word,
                 isRowHovered: isHovered,
                 font: MuesliTheme.font(size: MuesliListMetrics.titleSize, weight: .medium),
-                restingText: SearchExcerptHighlight.attributed(word.word, terms: highlight),
+                restingText: MuesliSearchHighlightLogic.attributed(word.word, terms: highlight),
                 accessibilityLabel: "Heard as",
                 onSubmit: onSubmit,
                 onTab: { onTab(cell(.word), $0) }
@@ -1365,7 +1365,7 @@ struct DictionaryTableRow: View {
 
     /// The replacement at rest, in the secondary ink with any search match tinted.
     private var replacementText: AttributedString {
-        var attributed = SearchExcerptHighlight.attributed(word.replacement ?? "", terms: highlight)
+        var attributed = MuesliSearchHighlightLogic.attributed(word.replacement ?? "", terms: highlight)
         let plain = attributed.runs.compactMap { $0.backgroundColor == nil ? $0.range : nil }
         for range in plain {
             attributed[range].foregroundColor = MuesliTheme.textSecondary

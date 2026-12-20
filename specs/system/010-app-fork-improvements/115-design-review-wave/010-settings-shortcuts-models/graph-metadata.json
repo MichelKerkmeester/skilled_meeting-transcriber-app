@@ -1,0 +1,256 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/115-design-review-wave/010-settings-shortcuts-models",
+  "spec_folder": "system/010-app-fork-improvements/115-design-review-wave/010-settings-shortcuts-models",
+  "parent_id": "system/010-app-fork-improvements/115-design-review-wave",
+  "children_ids": [],
+  "migrated": true,
+  "migration_source": "legacy",
+  "manual": {
+    "depends_on": [
+      {
+        "packet_id": "system/010-app-fork-improvements/115-design-review-wave/011-component-library-and-search-highlight",
+        "reason": "011 lands the shared design-system search highlight component, its theme token and the one match count style this child consumes first.",
+        "source": "spec.md",
+        "spec_folder": "system/010-app-fork-improvements/115-design-review-wave/011-component-library-and-search-highlight",
+        "title": "component-library-and-search-highlight"
+      },
+      {
+        "packet_id": "system/010-app-fork-improvements/115-design-review-wave/007-sidebar-empty-and-experimental",
+        "reason": "007 also changes the sidebar Settings row and lands before 010, so this child reads and keeps its landed contract.",
+        "source": "spec.md",
+        "spec_folder": "system/010-app-fork-improvements/115-design-review-wave/007-sidebar-empty-and-experimental",
+        "title": "sidebar-empty-and-experimental"
+      },
+      {
+        "packet_id": "system/010-app-fork-improvements/115-design-review-wave/009-chat-window",
+        "reason": "009 is the preceding child in build order and closes before 010 starts.",
+        "source": "spec.md",
+        "spec_folder": "system/010-app-fork-improvements/115-design-review-wave/009-chat-window",
+        "title": "chat-window"
+      }
+    ],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "settings shortcuts models design review",
+      "settings search source counts",
+      "summary provider disclosure",
+      "shortcut conflict replacement",
+      "shared model uses",
+      "about updater version block",
+      "settings shortcuts models plan",
+      "settings search plan",
+      "shortcut conflict plan",
+      "model uses plan",
+      "settings shortcuts models tasks",
+      "settings review tasks"
+    ],
+    "key_topics": [
+      "settings",
+      "shortcuts",
+      "models",
+      "design",
+      "review",
+      "search",
+      "source",
+      "counts",
+      "summary",
+      "provider",
+      "disclosure",
+      "shortcut"
+    ],
+    "importance_tier": "normal",
+    "status": "planned",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "scripts/done-check.sh",
+      "app/design-system/tokens/tokens.json",
+      "app/design-system/README.md",
+      "app/design-system/muesli-design-system.html",
+      "scripts/fork.sh",
+      "app/changelog/v0.1.1.0.md",
+      "app/ARCHITECTURE.md",
+      "app/muesli-native/sources/muesli-native-app/settings-section-list.swift",
+      "app/muesli-native/sources/muesli-native-app/settings-window.swift",
+      "app/muesli-native/sources/muesli-native-app/settings-view.swift",
+      "app/muesli-native/sources/muesli-native-app/muesli-settings-definitions.swift",
+      "app/muesli-native/sources/muesli-native-app/shortcuts-table-layout.swift",
+      "app/muesli-native/sources/muesli-native-app/models-view.swift",
+      "app/muesli-native/sources/muesli-native-app/about-view.swift",
+      "app/muesli-native/sources/muesli-native-app/sidebar-view.swift",
+      "app/muesli-native/tests/muesli-tests/search-excerpt-highlight-tests.swift"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "done-check.sh",
+        "kind": "script",
+        "path": "scripts/done-check.sh",
+        "source": "derived"
+      },
+      {
+        "name": "tokens.json",
+        "kind": "config",
+        "path": "app/design-system/tokens/tokens.json",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": "app/design-system/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "muesli-design-system.html",
+        "kind": "file",
+        "path": "app/design-system/muesli-design-system.html",
+        "source": "derived"
+      },
+      {
+        "name": "fork.sh",
+        "kind": "script",
+        "path": "scripts/fork.sh",
+        "source": "derived"
+      },
+      {
+        "name": "v0.1.1.0.md",
+        "kind": "doc",
+        "path": "app/changelog/v0.1.1.0.md",
+        "source": "derived"
+      },
+      {
+        "name": "ARCHITECTURE.md",
+        "kind": "doc",
+        "path": "app/ARCHITECTURE.md",
+        "source": "derived"
+      },
+      {
+        "name": "settings-section-list.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/settings-section-list.swift",
+        "source": "derived"
+      },
+      {
+        "name": "settings-window.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/settings-window.swift",
+        "source": "derived"
+      },
+      {
+        "name": "settings-view.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/settings-view.swift",
+        "source": "derived"
+      },
+      {
+        "name": "muesli-settings-definitions.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/muesli-settings-definitions.swift",
+        "source": "derived"
+      },
+      {
+        "name": "shortcuts-table-layout.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/shortcuts-table-layout.swift",
+        "source": "derived"
+      },
+      {
+        "name": "models-view.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/models-view.swift",
+        "source": "derived"
+      },
+      {
+        "name": "about-view.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/about-view.swift",
+        "source": "derived"
+      },
+      {
+        "name": "sidebar-view.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/sidebar-view.swift",
+        "source": "derived"
+      },
+      {
+        "name": "search-excerpt-highlight-tests.swift",
+        "kind": "file",
+        "path": "app/muesli-native/tests/muesli-tests/search-excerpt-highlight-tests.swift",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Packet",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "The settings review of 2026-12-19 read 38 dark renders and recorded 6 High, 23 Medium and 7 Low findings across Settings, Shortcuts, Models, About, notices and the sidebar",
+    "created_at": "2026-12-19T07:05:10.797Z",
+    "last_save_at": "2026-12-19T09:57:28.113Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md"
+    ],
+    "source_fingerprint": "sha256:966ed69cc4e86aaa31d1b0dec91a7bbfff2aff03869007edec3738f69701f165",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "53d90b1f19ac3d870e73fad207b55391234399f65f952e3ab865524752d389ed",
+      "plan.md": "8b6a18dfcaafa4ef3bb9dd926211eeb146a8d57a684a8f7f53fa0418ad0f02fe",
+      "tasks.md": "8bcaa906c5506a64dafb804ebe4d3c6ae2b6f0d0c303c3d76110f4918875842a"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

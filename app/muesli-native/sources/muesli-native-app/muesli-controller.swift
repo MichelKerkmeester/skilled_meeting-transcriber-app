@@ -1323,6 +1323,7 @@ public final class MuesliController: NSObject {
         indicator.onDiscardMeeting = { [weak self] in self?.discardMeetingWithConfirmation() }
         indicator.onToggleMeetingPause = { [weak self] in self?.toggleMeetingRecordingPause() }
         indicator.onSetMeetingCaptureMode = { [weak self] in self?.setActiveMeetingCaptureMode($0) }
+        indicator.onRetryMeetingCaptureMode = { [weak self] in self?.retryActiveMeetingCaptureMode() }
         indicator.onOpenMeetingNotes = { [weak self] in self?.openActiveMeetingNotes() }
         indicator.onOpenHome = { [weak self] in
             guard let self else { return }
@@ -9873,6 +9874,24 @@ public final class MuesliController: NSObject {
         guard let capture = meetingCapture,
               meetingCaptureModeSwitch.request(mode, active: capture.session.captureMode) else { return }
         publishMeetingCaptureMode()
+        completeActiveMeetingCaptureModeSwitch(to: mode, capture: capture)
+    }
+
+    /// Retries the refused mode through the switch state, so the state that recorded the refusal
+    /// owns the retry transition for every live surface.
+    func retryActiveMeetingCaptureMode() {
+        guard let capture = meetingCapture else { return }
+        let active = capture.session.captureMode
+        guard let target = meetingCaptureModeSwitch.presentation(active: active).retryMode,
+              meetingCaptureModeSwitch.retry(active: active) else { return }
+        publishMeetingCaptureMode()
+        completeActiveMeetingCaptureModeSwitch(to: target, capture: capture)
+    }
+
+    private func completeActiveMeetingCaptureModeSwitch(
+        to mode: MeetingCaptureMode,
+        capture: (id: Int64, session: MeetingSession)
+    ) {
         Task { [weak self] in
             guard let self else { return }
             let applied = await capture.session.setCaptureMode(mode)

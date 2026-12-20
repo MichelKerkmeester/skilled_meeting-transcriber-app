@@ -5,7 +5,8 @@
 // The rules of an editable table, the list a page draws when every field of an item should show
 // and change where it sits: the column widths and which columns give way in a narrow window,
 // header sorting, the sort chip's words, one cell's edit from its first key to save or revert,
-// and the order Tab walks the cells. The views that draw them are in muesli-inline-table.swift.
+// and the order Tab walks the cells. The views that draw them are in
+// design-system/organisms/muesli-editable-table.swift.
 // MARK: - 1. IMPORTS
 import AppKit
 import Foundation

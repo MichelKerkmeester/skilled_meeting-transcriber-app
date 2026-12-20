@@ -1,0 +1,25 @@
+{
+  "specFolder": "system/010-app-fork-improvements/115-design-review-wave/004-library-pages",
+  "description": "Build the approved library page designs for People, Dictations, Dictionary and Templates from the audit-library findings, adopt the shared search highlight and update the design system",
+  "keywords": [
+    "library pages",
+    "people voices",
+    "dictation search matches",
+    "dictionary tags",
+    "dictionary zoom",
+    "templates validation",
+    "templates preview",
+    "shared search highlight"
+  ],
+  "lastUpdated": "2026-12-19T08:30:00.000Z",
+  "specId": "004",
+  "folderSlug": "library-pages",
+  "parentChain": [
+    "system",
+    "010-app-fork-improvements",
+    "115-design-review-wave"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

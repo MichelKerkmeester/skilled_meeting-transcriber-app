@@ -455,7 +455,7 @@ struct SettingsWindowResults: View {
         return Button { onOpenShortcut(entry) } label: {
             HStack(spacing: rem(SettingsFormMetrics.resultColumnSpacing)) {
                 VStack(alignment: .leading, spacing: rem(SettingsFormMetrics.resultLineSpacing)) {
-                    Text(SearchExcerptHighlight.attributed(entry.title, terms: SearchExcerptHighlight.terms(in: query)))
+                    Text(MuesliSearchHighlightLogic.attributed(entry.title, terms: MuesliSearchHighlightLogic.terms(in: query)))
                         .font(MuesliTheme.body())
                         .foregroundStyle(MuesliTheme.textPrimary)
                     Text(entry.scope)

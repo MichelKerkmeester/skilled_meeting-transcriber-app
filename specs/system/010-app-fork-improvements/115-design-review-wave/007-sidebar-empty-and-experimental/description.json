@@ -1,0 +1,24 @@
+{
+  "specFolder": "system/010-app-fork-improvements/115-design-review-wave/007-sidebar-empty-and-experimental",
+  "description": "Sidebar, empty states and experimental surfaces from audit-experimental: Time Turner setup and populated header, Vidshots blocked reason and ready state, empty Meetings, People, Dictations and Dictionary, sidebar Settings update row and count hints, compact Meetings rail and overlay, with shared design-system components, tests, docs and renders.",
+  "keywords": [
+    "sidebar empty states experimental",
+    "time turner setup card",
+    "vidshots blocked reason",
+    "empty meetings single pane",
+    "compact meetings rail",
+    "sidebar update row",
+    "design review wave"
+  ],
+  "lastUpdated": "2026-12-19T08:00:00.000Z",
+  "specId": "007",
+  "folderSlug": "sidebar-empty-and-experimental",
+  "parentChain": [
+    "system",
+    "010-app-fork-improvements",
+    "115-design-review-wave"
+  ],
+  "memorySequence": 0,
+  "memoryNameHistory": [],
+  "level": "2"
+}

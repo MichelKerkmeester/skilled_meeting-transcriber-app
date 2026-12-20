@@ -25,6 +25,8 @@ struct MuesliMenuLabel: ViewModifier {
         }
     }
 
+    /// The size of the chevron the label tucks after its title.
+    private static let pullDownIndicatorSize: CGFloat = 8
     var variant: Variant = .inline
     var size: Size = .regular
     var showsChevron = true
@@ -35,7 +37,7 @@ struct MuesliMenuLabel: ViewModifier {
                 .font(MuesliTheme.font(size: size == .compact ? 11 : 12, weight: .medium))
                 .lineLimit(1)
             if showsChevron {
-                MuesliIcon(.caretDown, size: rem(MuesliMenuTriggerLayout.pullDownIndicatorSize))
+                MuesliIcon(.caretDown, size: rem(Self.pullDownIndicatorSize))
                     .foregroundStyle(MuesliTheme.textTertiary)
                     .accessibilityHidden(true)
             }

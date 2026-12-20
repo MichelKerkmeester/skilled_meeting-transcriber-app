@@ -142,7 +142,7 @@ struct SettingsWindowRoutingTests {
 
     @Test("The window and the tab list add no native menu, pop-up or raw colour")
     func customControlsOnly() throws {
-        for file in ["settings-window.swift", "muesli-toolbar-tabs.swift", "settings-section-list.swift"] {
+        for file in ["settings-window.swift", "design-system/molecules/muesli-toolbar-tabs.swift", "settings-section-list.swift"] {
             let text = try SettingsWindowTestSources.source(file)
             let native = text.range(of: #"(?<![A-Za-z])(Menu \{|Picker\(|NSMenu|NSPopUpButton)|\.contextMenu"#, options: .regularExpression)
             #expect(native == nil, "native menu in \(file)")

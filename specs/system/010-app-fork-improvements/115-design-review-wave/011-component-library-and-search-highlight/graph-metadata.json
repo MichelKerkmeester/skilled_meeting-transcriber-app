@@ -1,0 +1,236 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/115-design-review-wave/011-component-library-and-search-highlight",
+  "spec_folder": "system/010-app-fork-improvements/115-design-review-wave/011-component-library-and-search-highlight",
+  "parent_id": "system/010-app-fork-improvements/115-design-review-wave",
+  "children_ids": [],
+  "migrated": true,
+  "migration_source": "legacy",
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "component library and search highlight",
+      "shared search highlight",
+      "chart roles design tokens",
+      "component library audit findings",
+      "design system DESIGN.md",
+      "design review wave 011",
+      "component library and search highlight plan",
+      "shared search highlight plan",
+      "chart roles token plan",
+      "design system DESIGN.md plan",
+      "component library and search highlight tasks",
+      "shared search highlight tasks"
+    ],
+    "key_topics": [
+      "component",
+      "library",
+      "search",
+      "highlight",
+      "shared",
+      "chart",
+      "roles",
+      "design",
+      "tokens",
+      "audit",
+      "findings",
+      "system"
+    ],
+    "importance_tier": "normal",
+    "status": "in_progress",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md",
+      "scratch/findings-coverage.md",
+      "app/design-system/tokens/tokens.json",
+      "app/design-system/DESIGN.md",
+      "app/DESIGN.md",
+      "app/README.md",
+      "app/design-system/styles/mapping.md",
+      "app/design-system/components.json",
+      "app/design-system/README.md",
+      "app/design-system/muesli-design-system.html",
+      "scratch/build_component_index.py",
+      "app/muesli-native/tests/muesli-tests/design-system-catalog-tests.swift",
+      "app/muesli-native/sources/muesli-native-app/design-system/atoms/muesli-text-button.swift",
+      "app/feature-catalog/app-shell/theme.md",
+      "app/feature-catalog/search-and-insights/global-search.md",
+      "app/changelog/v0.1.1.0.md"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "implementation-summary.md",
+        "kind": "doc",
+        "path": "implementation-summary.md",
+        "source": "derived"
+      },
+      {
+        "name": "findings-coverage.md",
+        "kind": "doc",
+        "path": "scratch/findings-coverage.md",
+        "source": "derived"
+      },
+      {
+        "name": "tokens.json",
+        "kind": "config",
+        "path": "app/design-system/tokens/tokens.json",
+        "source": "derived"
+      },
+      {
+        "name": "DESIGN.md",
+        "kind": "doc",
+        "path": "app/design-system/DESIGN.md",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": "app/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "mapping.md",
+        "kind": "doc",
+        "path": "app/design-system/styles/mapping.md",
+        "source": "derived"
+      },
+      {
+        "name": "components.json",
+        "kind": "config",
+        "path": "app/design-system/components.json",
+        "source": "derived"
+      },
+      {
+        "name": "muesli-design-system.html",
+        "kind": "file",
+        "path": "app/design-system/muesli-design-system.html",
+        "source": "derived"
+      },
+      {
+        "name": "build_component_index.py",
+        "kind": "file",
+        "path": "scratch/build_component_index.py",
+        "source": "derived"
+      },
+      {
+        "name": "design-system-catalog-tests.swift",
+        "kind": "file",
+        "path": "app/muesli-native/tests/muesli-tests/design-system-catalog-tests.swift",
+        "source": "derived"
+      },
+      {
+        "name": "muesli-text-button.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/design-system/atoms/muesli-text-button.swift",
+        "source": "derived"
+      },
+      {
+        "name": "theme.md",
+        "kind": "doc",
+        "path": "app/feature-catalog/app-shell/theme.md",
+        "source": "derived"
+      },
+      {
+        "name": "global-search.md",
+        "kind": "doc",
+        "path": "app/feature-catalog/search-and-insights/global-search.md",
+        "source": "derived"
+      },
+      {
+        "name": "v0.1.1.0.md",
+        "kind": "doc",
+        "path": "app/changelog/v0.1.1.0.md",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Packet",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Phase Context This",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Scope Boundary",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "The component audit of the 66 Dark component galleries at 1x recorded 67 findings across recording alerts, capture mode, buttons and keyboard feedback, fields and editors, menus and navigation, lists and identity, headers, notices and playback",
+    "created_at": "2026-12-19T12:00:00Z",
+    "last_save_at": "2026-12-19T14:06:38.000Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "implementation-summary.md"
+    ],
+    "source_fingerprint": "sha256:ccb738fdf7e27ceb64768e465ed9c69cdfa0f97fa99dc9ecde6c42228a217c5a",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "f22095798d894216743283278356c6355e5d5bf5e56b75083861b7284a22677f",
+      "plan.md": "a8e3984f7e96f40d9a55eed985a1b972e72279c26b821083e2de1825012792cc",
+      "tasks.md": "17a1135b8df3c752f97b1eb2f827b7dc4122309f126e2b72188974d83f04da12",
+      "implementation-summary.md": "87277f607fdb7a82d97387f82e318a64a4e86b5fc5b4cc222f36a340eab75961"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}

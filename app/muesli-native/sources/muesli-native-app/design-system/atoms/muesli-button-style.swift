@@ -175,9 +175,20 @@ struct MuesliButtonChrome: View {
                 .animation(MuesliMotion.stateColorAnimation(pressed: state == .pressed, reduceMotion: reduceMotion), value: state)
             }
             .overlay {
-                // Quiet controls use fills for hover/press; only keyboard focus draws a ring.
+                // Keyboard focus draws the shared accentText ring outside a dark gap so the
+                // silhouette clears pale primary fills and selected plates on every surface.
                 if showsFocus && isStyleEnabled {
-                    shape.strokeBorder(MuesliTheme.accentText, lineWidth: m.rem(2))
+                    let width = m.focusRingWidth
+                    let gap = m.focusRingGap
+                    ZStack {
+                        shape.inset(by: -gap / 2)
+                            .stroke(MuesliTheme.backgroundBase, lineWidth: gap)
+                        shape.inset(by: -(gap + width / 2))
+                            .stroke(MuesliTheme.accentText, lineWidth: width)
+                    }
+                    .allowsHitTesting(false)
+                } else if !isStyleEnabled {
+                    shape.strokeBorder(MuesliTheme.listBorder, lineWidth: MuesliTheme.hairline)
                         .allowsHitTesting(false)
                 } else if bordered {
                     shape.strokeBorder(
@@ -196,8 +207,12 @@ struct MuesliButtonChrome: View {
     @ViewBuilder
     private var styledLabel: some View {
         if kind == .quiet {
-            configuration.label
-                .opacity(isStyleEnabled ? 1 : 0.45)
+            // Disabled quiet labels take textTertiary once, with no second opacity reduction.
+            if isStyleEnabled {
+                configuration.label
+            } else {
+                configuration.label.foregroundStyle(MuesliTheme.textTertiary)
+            }
         } else {
             configuration.label
                 .foregroundStyle(foreground)
@@ -205,7 +220,7 @@ struct MuesliButtonChrome: View {
     }
 
     private var foreground: Color {
-        guard isEnabled else { return MuesliTheme.textTertiary }
+        guard isStyleEnabled else { return MuesliTheme.textTertiary }
         switch kind {
         case .primary: return MuesliTheme.onAccent
         case .recording: return MuesliTheme.onRecordingFill
@@ -247,9 +262,10 @@ struct MuesliButtonChrome: View {
     }
 
     private var baseFill: Color {
+        // One disabled look for every kind: surfacePrimary fill, listBorder edge and a single
+        // textTertiary label, so a disabled control never carries a second dimming pass.
+        if !isStyleEnabled || state == .disabled { return MuesliTheme.surfacePrimary }
         switch (kind, state) {
-        case (.primary, .disabled), (.recording, .disabled), (.tinted, .disabled):
-            return MuesliTheme.surfacePrimary
         case (.primary, _):
             return MuesliTheme.accent
         case (.recording, _):
@@ -278,19 +294,14 @@ struct MuesliButtonChrome: View {
     /// Neutral feedback steps; accent fills shade away from their label instead.
     private var stateOverlay: Color {
         switch (kind, state) {
-        case (.primary, .pressed):
-            return MuesliTheme.accentStateShade.opacity(MuesliTheme.accentShadePressed)
-        case (.primary, .highlighted):
-            return MuesliTheme.accentStateShade.opacity(MuesliTheme.accentShadeHover)
-        // The recording fill darkens when pressed; its dark label still reads 5.2:1 there.
-        case (.recording, .pressed):
-            return Color.black.opacity(MuesliTheme.accentShadePressed)
-        case (.recording, .highlighted):
-            return Color.black.opacity(MuesliTheme.accentShadeHover)
+        case (.primary, .pressed), (.recording, .pressed):
+            return Color.black.opacity(MuesliTheme.stateOverlayPressed)
+        case (.primary, .highlighted), (.recording, .highlighted):
+            return Color.black.opacity(MuesliTheme.stateOverlayHover)
         case (.secondary, .pressed), (.raised, .pressed), (.quiet, .pressed):
-            return MuesliTheme.textPrimary.opacity(0.11)
+            return MuesliTheme.textPrimary.opacity(MuesliTheme.stateOverlayPressed)
         case (.secondary, .highlighted), (.raised, .highlighted), (.quiet, .highlighted):
-            return MuesliTheme.textPrimary.opacity(0.06)
+            return MuesliTheme.textPrimary.opacity(MuesliTheme.stateOverlayHover)
         default:
             return .clear
         }

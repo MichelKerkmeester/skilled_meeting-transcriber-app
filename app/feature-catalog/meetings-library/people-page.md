@@ -87,13 +87,13 @@ Command K opens the action panel. For a person it lists "Edit name" (Command R),
 | `muesli-native/sources/muesli-native-app/people-list-layout.swift` | Shared | line 66: PeopleListLogic builds the sections and filters them by search and scope |
 | `muesli-native/sources/muesli-native-app/people-list-layout.swift` | Shared | line 13: PeopleShortcuts names the keys the table answers itself |
 | `muesli-native/sources/muesli-native-app/people-view-model.swift` | Shared | line 94: PeopleViewModel reads the people with their email, source and meeting counts and the unnamed voices, folds out meetings, finds the sample a row plays, and renames and merges |
-| `muesli-native/sources/muesli-native-app/muesli-inline-table.swift` | Shared | The shared header, sort chip, text cell, group line, disclosure triangle and folded-out row the table is built from |
+| `muesli-native/sources/muesli-native-app/design-system/organisms/muesli-editable-table.swift` | Shared | The shared header, sort chip, text cell, group line, disclosure triangle and folded-out row the table is built from |
 | `muesli-native/sources/muesli-native-app/person-voice-detail-view.swift` | Handler | line 78: ForgetAllVoicesButton holds the "Forget all voices" control and its confirmation |
 | `muesli-native/sources/muesli-core/speaker-identity-store.swift` | Shared | line 1188: meetingCountsByPerson counts the meetings of each person |
 | `muesli-native/sources/muesli-core/speaker-identity-store.swift` | Shared | line 1247: meetingPersonFacts reads the first email address and the strongest source of every person, read only |
 | `muesli-native/sources/muesli-core/speaker-identity-store.swift` | Shared | line 1276: renamePerson stores a new name and refuses an empty, taken or Contacts name |
 | `muesli-native/sources/muesli-native-app/sidebar-order.swift` | Shared | line 12: SidebarOrder keeps the saved order that decides where "People" sits |
-| `muesli-native/sources/muesli-native-app/sidebar-view.swift` | Handler | line 545: sidebarItem draws the navigation row that opens a destination, with its drag source and its reorder menu |
+| `muesli-native/sources/muesli-native-app/design-system/organisms/sidebar-view.swift` | Handler | line 545: sidebarItem draws the navigation row that opens a destination, with its drag source and its reorder menu |
 | `muesli-native/sources/muesli-native-app/dashboard-root-view.swift` | Handler | Routes the "People" destination to `PeopleView` and draws its action bar |
 
 ### Validation And Tests

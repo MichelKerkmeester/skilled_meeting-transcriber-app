@@ -40,7 +40,7 @@ Creativity sets the request temperature only where `ChatCreativityPolicy` allows
 
 | File | Layer | Role |
 |---|---|---|
-| `muesli-native/sources/muesli-native-app/chat-model-catalog.swift` | Shared | line 89: ChatModelCatalog lists the models, names and badges, and ChatRequestOverlay builds a chat request |
+| `muesli-native/sources/muesli-native-app/chat-model-catalog.swift` | Shared | line 81: ChatModelCatalog lists the models, names and badges, and ChatRequestOverlay builds a chat request |
 | `muesli-native/sources/muesli-native-app/chat-model-picker.swift` | Handler | line 38: ChatModelPickerSections builds the picker rows, keys and the model settings page |
 | `muesli-native/sources/muesli-native-app/chat-settings-inspector.swift` | Handler | line 16: ChatSettingsInspector holds the chat settings panel |
 | `muesli-native/sources/muesli-native-app/meeting-chat-view.swift` | Handler | Shows the model chip, opens the picker and the panel and sends with the chat's settings |

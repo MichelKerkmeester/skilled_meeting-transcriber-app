@@ -1,0 +1,234 @@
+{
+  "schema_version": 1,
+  "packet_id": "system/010-app-fork-improvements/115-design-review-wave/012-notes-block-editor",
+  "spec_folder": "system/010-app-fork-improvements/115-design-review-wave/012-notes-block-editor",
+  "parent_id": "system/010-app-fork-improvements/115-design-review-wave",
+  "children_ids": [],
+  "migrated": true,
+  "migration_source": "legacy",
+  "manual": {
+    "depends_on": [],
+    "supersedes": [],
+    "related_to": []
+  },
+  "derived": {
+    "trigger_phrases": [
+      "notes block editor",
+      "always editable notes",
+      "meeting notes block editor",
+      "notion style notes",
+      "notes toolbar",
+      "selection bubble ask suggestions",
+      "design review wave 012",
+      "notes block editor plan",
+      "always editable notes plan",
+      "notes toolbar plan",
+      "markdown round trip plan",
+      "notes block editor tasks"
+    ],
+    "key_topics": [
+      "notes",
+      "block",
+      "editor",
+      "always",
+      "editable",
+      "meeting",
+      "notion",
+      "style",
+      "toolbar",
+      "selection",
+      "bubble",
+      "ask"
+    ],
+    "importance_tier": "important",
+    "status": "planned",
+    "key_files": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md",
+      "app/muesli-native/sources/muesli-native-app/markdown-rich-text-editor.swift",
+      "scripts/fork.sh",
+      "specs/system/010-app-fork-improvements/spec.md",
+      "app/muesli-native/sources/muesli-native-app/meeting-notes-view.swift",
+      "app/muesli-native/sources/muesli-native-app/meeting-detail-view.swift",
+      "app/muesli-native/sources/muesli-native-app/meeting-detail-chrome.swift",
+      "app/muesli-native/sources/muesli-native-app/meetings-view.swift",
+      "app/muesli-native/sources/muesli-native-app/markdown-inline-parser.swift",
+      "app/muesli-native/sources/muesli-native-app/design-system/organisms/muesli-action-panel.swift",
+      "app/muesli-native/sources/muesli-native-app/design-system/tokens/muesli-theme.swift",
+      "app/muesli-native/tests/muesli-tests/markdown-editor-zoom-tests.swift",
+      "app/design-system/components.json",
+      "app/feature-catalog/meetings-library/meeting-notes.md",
+      "app/changelog/v0.1.1.0.md",
+      "app/ARCHITECTURE.md",
+      "app/muesli-native/sources/muesli-native-app/README.md"
+    ],
+    "entities": [
+      {
+        "name": "spec.md",
+        "kind": "doc",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "plan.md",
+        "kind": "doc",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "tasks.md",
+        "kind": "doc",
+        "path": "tasks.md",
+        "source": "derived"
+      },
+      {
+        "name": "acceptance-criteria.md",
+        "kind": "doc",
+        "path": "acceptance-criteria.md",
+        "source": "derived"
+      },
+      {
+        "name": "markdown-rich-text-editor.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/markdown-rich-text-editor.swift",
+        "source": "derived"
+      },
+      {
+        "name": "fork.sh",
+        "kind": "script",
+        "path": "scripts/fork.sh",
+        "source": "derived"
+      },
+      {
+        "name": "meeting-notes-view.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/meeting-notes-view.swift",
+        "source": "derived"
+      },
+      {
+        "name": "meeting-detail-view.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/meeting-detail-view.swift",
+        "source": "derived"
+      },
+      {
+        "name": "meeting-detail-chrome.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/meeting-detail-chrome.swift",
+        "source": "derived"
+      },
+      {
+        "name": "meetings-view.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/meetings-view.swift",
+        "source": "derived"
+      },
+      {
+        "name": "markdown-inline-parser.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/markdown-inline-parser.swift",
+        "source": "derived"
+      },
+      {
+        "name": "muesli-action-panel.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/design-system/organisms/muesli-action-panel.swift",
+        "source": "derived"
+      },
+      {
+        "name": "muesli-theme.swift",
+        "kind": "file",
+        "path": "app/muesli-native/sources/muesli-native-app/design-system/tokens/muesli-theme.swift",
+        "source": "derived"
+      },
+      {
+        "name": "markdown-editor-zoom-tests.swift",
+        "kind": "file",
+        "path": "app/muesli-native/tests/muesli-tests/markdown-editor-zoom-tests.swift",
+        "source": "derived"
+      },
+      {
+        "name": "components.json",
+        "kind": "config",
+        "path": "app/design-system/components.json",
+        "source": "derived"
+      },
+      {
+        "name": "meeting-notes.md",
+        "kind": "doc",
+        "path": "app/feature-catalog/meetings-library/meeting-notes.md",
+        "source": "derived"
+      },
+      {
+        "name": "v0.1.1.0.md",
+        "kind": "doc",
+        "path": "app/changelog/v0.1.1.0.md",
+        "source": "derived"
+      },
+      {
+        "name": "ARCHITECTURE.md",
+        "kind": "doc",
+        "path": "app/ARCHITECTURE.md",
+        "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": "app/muesli-native/sources/muesli-native-app/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Reduce Motion",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Packet",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      }
+    ],
+    "causal_summary": "Meeting notes today look finished but are not always editable",
+    "created_at": "2026-12-19T16:30:00Z",
+    "last_save_at": "2026-12-19T09:55:00.000Z",
+    "save_lineage": "graph_only",
+    "last_accessed_at": null,
+    "source_docs": [
+      "spec.md",
+      "plan.md",
+      "tasks.md",
+      "acceptance-criteria.md"
+    ],
+    "source_fingerprint": "sha256:8d37ef8d8ce67f1bc124775d1fce08b54ffefb835033f079541b243f25c05098",
+    "source_fingerprint_docset": 3,
+    "source_doc_hashes": {
+      "spec.md": "7e55d8eb948cd27e0c41c10aa3fe3890e1f62591d8ae4928e4aa33bf266daf5e",
+      "plan.md": "6ce45e58b1d50b13d034ecfad2bc3656b657abab83252e2e2b503919d2054157",
+      "tasks.md": "78df4675beb8bae9dc80c05a0eb5e75ac340b89572e16919851700101e78a56e"
+    },
+    "last_active_child_id": null,
+    "last_active_at": null
+  }
+}
