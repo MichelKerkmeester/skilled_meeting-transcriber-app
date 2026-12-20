@@ -1,12 +1,8 @@
 # Design-system ratchet baseline, refreshed on 2026-12-20 for the merged design wave.
 # rule is one of font, radius, padding, spacing, color, plain or divider, and count is matching lines over the main-window sources and the design-system tier folders.
-# Totals: font 22, radius 12, padding 39, spacing 24, color 10 = 107 raw literals, plain 68, divider 19.
+# Totals: font 0, radius 0, padding 0, spacing 0, color 0 = 0 raw literals, plain 68, divider 19.
 # A rule fails when a file's count rises above its row here; a rule with no row starts at zero.
 rule	file	count
-color	design-system/atoms/muesli-button-style.swift	5
-color	design-system/atoms/muesli-key-cap.swift	1
-color	design-system/atoms/muesli-switch-style.swift	3
-color	design-system/organisms/muesli-action-panel.swift	1
 divider	about-view.swift	8
 divider	activity-list-components.swift	1
 divider	dictation-formatting-settings-view.swift	1
@@ -17,27 +13,6 @@ divider	meeting-participants-view.swift	2
 divider	meeting-screen-source-picker.swift	1
 divider	people-view.swift	1
 divider	search-results-view.swift	1
-font	design-system/atoms/muesli-badge.swift	1
-font	design-system/atoms/muesli-key-cap.swift	1
-font	design-system/molecules/muesli-list-row.swift	1
-font	design-system/molecules/muesli-notice.swift	7
-font	design-system/molecules/muesli-pane-header.swift	1
-font	design-system/molecules/muesli-scope-chip.swift	1
-font	design-system/molecules/muesli-search-bar.swift	1
-font	design-system/organisms/muesli-action-bar.swift	1
-font	design-system/organisms/muesli-action-panel.swift	7
-font	design-system/organisms/sidebar-view.swift	1
-padding	design-system/atoms/muesli-badge.swift	1
-padding	design-system/atoms/muesli-key-cap.swift	3
-padding	design-system/atoms/muesli-screen-control-styles.swift	2
-padding	design-system/atoms/muesli-switch-style.swift	1
-padding	design-system/molecules/muesli-list-row.swift	1
-padding	design-system/molecules/muesli-notice.swift	6
-padding	design-system/molecules/muesli-scope-chip.swift	3
-padding	design-system/molecules/muesli-section-header.swift	3
-padding	design-system/organisms/muesli-action-bar.swift	3
-padding	design-system/organisms/muesli-action-panel.swift	15
-padding	design-system/organisms/muesli-setting-row.swift	1
 plain	about-view.swift	1
 plain	activity-feed-view.swift	6
 plain	chat-popover-chrome.swift	2
@@ -80,18 +55,3 @@ plain	search-results-view.swift	2
 plain	settings-window.swift	1
 plain	shortcuts-view.swift	2
 plain	transcript-bubble.swift	1
-radius	design-system/atoms/muesli-key-cap.swift	3
-radius	design-system/atoms/muesli-screen-control-styles.swift	1
-radius	design-system/molecules/muesli-list-row.swift	2
-radius	design-system/molecules/muesli-scope-chip.swift	2
-radius	design-system/organisms/muesli-action-panel.swift	4
-spacing	design-system/molecules/muesli-list-row.swift	2
-spacing	design-system/molecules/muesli-notice.swift	4
-spacing	design-system/molecules/muesli-pane-header.swift	1
-spacing	design-system/molecules/muesli-search-bar.swift	2
-spacing	design-system/molecules/muesli-section-header.swift	1
-spacing	design-system/organisms/muesli-action-bar.swift	2
-spacing	design-system/organisms/muesli-action-panel.swift	6
-spacing	design-system/organisms/muesli-player-controls.swift	1
-spacing	design-system/organisms/muesli-setting-control.swift	2
-spacing	design-system/organisms/muesli-setting-row.swift	3

@@ -177,8 +177,8 @@ struct MuesliNotice: View {
         if let actionTitle, let action {
             Button(action: action) {
                 Text(actionTitle)
-                    .font(MuesliTheme.font(size: 11, weight: .medium))
-                    .padding(.horizontal, rem(9))
+                    .font(MuesliTheme.metadata())
+                    .padding(.horizontal, MuesliTheme.spacing9)
                     .frame(minHeight: rem(22))
             }
             .buttonStyle(.muesli(.secondary))
@@ -205,11 +205,11 @@ struct MuesliNotice: View {
                 infoCard
             } else {
                 Text(message)
-                    .font(MuesliTheme.font(size: 12))
+                    .font(MuesliTheme.caption())
                     .foregroundStyle(MuesliTheme.info)
                     .fixedSize(horizontal: false, vertical: true)
-                    .padding(.horizontal, rem(9))
-                    .padding(.vertical, rem(6))
+                    .padding(.horizontal, MuesliTheme.spacing9)
+                    .padding(.vertical, MuesliTheme.spacing6)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .background(MuesliTheme.info.opacity(0.08), in: RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall))
                     .overlay {
@@ -222,12 +222,12 @@ struct MuesliNotice: View {
                 MuesliIcon(.checkCircle, size: MuesliTheme.glyphSmall, weight: .state)
                     .accessibilityHidden(true)
                 Text(message)
-                    .font(MuesliTheme.font(size: 12))
+                    .font(MuesliTheme.caption())
                     .fixedSize(horizontal: false, vertical: true)
             }
             .foregroundStyle(MuesliTheme.successText)
-            .padding(.horizontal, rem(9))
-            .padding(.vertical, rem(6))
+            .padding(.horizontal, MuesliTheme.spacing9)
+            .padding(.vertical, MuesliTheme.spacing6)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(MuesliTheme.success.opacity(0.08), in: RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall))
             .overlay {
@@ -239,10 +239,10 @@ struct MuesliNotice: View {
                 ProgressView()
                     .controlSize(MuesliTheme.controlSize(.small))
                     .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: rem(2)) {
+                VStack(alignment: .leading, spacing: MuesliTheme.spacing2) {
                     if let title {
                         Text(title)
-                            .font(MuesliTheme.font(size: 13, weight: .semibold))
+                            .font(MuesliTheme.calloutSemibold())
                             .foregroundStyle(MuesliTheme.textPrimary)
                     }
                     Text(message)
@@ -354,14 +354,14 @@ struct MuesliNotice: View {
     // MARK: - Bar styles
 
     private var barNotice: some View {
-        HStack(spacing: rem(8)) {
+        HStack(spacing: MuesliTheme.spacing8) {
             if let symbol {
                 MuesliStoredIcon(symbol: symbol, size: MuesliTheme.glyphSmall)
                     .foregroundStyle(style == .failure || style == .warning ? MuesliTheme.warningText : MuesliTheme.textSecondary)
                     .accessibilityHidden(true)
             }
             titleText
-                .font(MuesliTheme.font(size: 12))
+                .font(MuesliTheme.caption())
                 .lineLimit(1)
                 .truncationMode(.tail)
                 .help(help ?? "")
@@ -382,9 +382,9 @@ struct MuesliNotice: View {
     }
 
     private var toast: some View {
-        HStack(spacing: rem(8)) {
+        HStack(spacing: MuesliTheme.spacing8) {
             Text(message)
-                .font(MuesliTheme.font(size: 12))
+                .font(MuesliTheme.caption())
                 .foregroundStyle(MuesliTheme.textSecondary)
                 .lineLimit(1)
                 .truncationMode(.tail)
@@ -476,10 +476,10 @@ struct MuesliNotice: View {
                 .frame(width: rem(18), height: rem(18))
                 .accessibilityLabel(title ?? "In progress")
 
-            VStack(alignment: .leading, spacing: rem(2)) {
+            VStack(alignment: .leading, spacing: MuesliTheme.spacing2) {
                 if let title {
                     Text(title)
-                        .font(MuesliTheme.font(size: 13, weight: .semibold))
+                        .font(MuesliTheme.calloutSemibold())
                         .foregroundStyle(MuesliTheme.textPrimary)
                 }
                 Text(message)
@@ -495,7 +495,7 @@ struct MuesliNotice: View {
                     Label { Text(actionTitle) } icon: { MuesliIcon(.xCircle, size: MuesliTheme.glyphMedium) }
                         .font(MuesliTheme.caption())
                         .foregroundStyle(MuesliTheme.textSecondary)
-                        .padding(.horizontal, rem(8))
+                        .padding(.horizontal, MuesliTheme.spacing8)
                         .frame(minHeight: rem(28))
                         .contentShape(Rectangle())
                 }

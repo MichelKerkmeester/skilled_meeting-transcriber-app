@@ -168,7 +168,7 @@ struct MuesliActionBar: View {
     }
 
     private func bar(compact: Bool) -> some View {
-        HStack(spacing: rem(10)) {
+        HStack(spacing: MuesliTheme.spacing10) {
             if toast == nil, let notice {
                 notice
                     .layoutPriority(-1)
@@ -233,8 +233,8 @@ struct MuesliActionBar: View {
                 barButton(closeLabel, shortcut: .escape, ink: MuesliTheme.textTertiary, action: onClose)
             }
         }
-        .padding(.leading, rem(12))
-        .padding(.trailing, rem(6))
+        .padding(.leading, MuesliTheme.spacing12)
+        .padding(.trailing, MuesliTheme.spacing6)
         .frame(height: rem(barHeight))
         .frame(maxWidth: .infinity)
         .background(MuesliTheme.backgroundRaised)
@@ -252,16 +252,16 @@ struct MuesliActionBar: View {
 
     private func barButton(_ label: String, shortcut: MuesliShortcut?, ink: Color, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            HStack(spacing: rem(6)) {
+            HStack(spacing: MuesliTheme.spacing6) {
                 Text(label)
-                    .font(MuesliTheme.font(size: 12))
+                    .font(MuesliTheme.caption())
                     .foregroundStyle(ink)
                     .lineLimit(1)
                 if let shortcut {
                     MuesliShortcutHint(shortcut: shortcut)
                 }
             }
-            .padding(.horizontal, rem(4))
+            .padding(.horizontal, MuesliTheme.spacing4)
             .frame(minHeight: rem(28))
             .contentShape(Rectangle())
         }

@@ -211,7 +211,7 @@ struct MuesliListRow: View {
             .opacity(forced == .disabled ? 0.45 : 1)
             .overlay {
                 if forced == .focused {
-                    RoundedRectangle(cornerRadius: rem(7))
+                    RoundedRectangle(cornerRadius: MuesliTheme.cornerSelection)
                         .strokeBorder(MuesliTheme.accentText, lineWidth: rem(2))
                         .allowsHitTesting(false)
                 }
@@ -236,10 +236,10 @@ struct MuesliListRow: View {
     }
 
     private var rowContent: some View {
-        HStack(spacing: rem(10)) {
+        HStack(spacing: MuesliTheme.spacing10) {
             if let leadingText {
                 Text(leadingText)
-                    .font(MuesliTheme.font(size: 12))
+                    .font(MuesliTheme.caption())
                     .monospacedDigit()
                     .foregroundStyle(MuesliTheme.listAsh)
                     .lineLimit(1)
@@ -312,7 +312,7 @@ struct MuesliListRow: View {
             } else {
                 Spacer(minLength: rem(8))
             }
-            HStack(spacing: rem(8)) {
+            HStack(spacing: MuesliTheme.spacing8) {
                 ForEach(accessories.filter { !$0.isMeter && (avatars == nil || !$0.isClockOrDuration) }, id: \.self) { accessory in
                     accessoryView(accessory)
                 }
@@ -327,7 +327,7 @@ struct MuesliListRow: View {
             .fixedSize(horizontal: subtitleLine == nil, vertical: false)
             .layoutPriority(1)
         }
-        .padding(.horizontal, rem(10))
+        .padding(.horizontal, MuesliTheme.spacing10)
         .padding(.vertical, metaLine == nil ? 0 : MuesliTheme.spacing4)
         .frame(maxWidth: .infinity,
                minHeight: rem(rowHeight ?? ((avatars == nil && subtitleLine == nil) ? MuesliListMetrics.rowHeight : MuesliListMetrics.avatarRowHeight)),
@@ -522,7 +522,7 @@ struct MuesliListRow: View {
         case .avatar(let name):
             MuesliAvatar(name: name)
         case .swatch:
-            RoundedRectangle(cornerRadius: rem(4))
+            RoundedRectangle(cornerRadius: MuesliTheme.cornerTiny)
                 .fill(MuesliTheme.listIron)
                 .frame(width: rem(15), height: rem(15))
                 .accessibilityHidden(true)

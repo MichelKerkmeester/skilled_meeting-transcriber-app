@@ -75,13 +75,13 @@ struct MuesliKeyCap: View {
             .font(MuesliTheme.callout())
             .foregroundStyle(MuesliTheme.textSecondary)
             .lineLimit(1)
-            .padding(.horizontal, rem(10))
+            .padding(.horizontal, MuesliTheme.spacing10)
             .frame(minHeight: rem(28))
             .background {
                 ZStack {
                     RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall)
                         .fill(MuesliTheme.surfacePrimary)
-                        .padding(.top, rem(2))
+                        .padding(.top, MuesliTheme.spacing2)
                 }
             }
             .overlay {
@@ -93,22 +93,22 @@ struct MuesliKeyCap: View {
 
     private var inlineBody: some View {
         Text(glyph)
-            .font(MuesliTheme.font(size: 11, weight: .medium))
+            .font(MuesliTheme.metadata())
             .foregroundStyle(MuesliTheme.textPrimary)
             .lineLimit(1)
-            .padding(.horizontal, rem(5))
+            .padding(.horizontal, MuesliTheme.spacing5)
             .frame(minWidth: rem(18), minHeight: rem(17))
             .background {
                 ZStack {
-                    RoundedRectangle(cornerRadius: rem(4))
-                        .fill(Color.white.opacity(MuesliControlDepth.highlightOpacity(.edge, increasedContrast: false)))
-                    RoundedRectangle(cornerRadius: rem(4))
+                    RoundedRectangle(cornerRadius: MuesliTheme.cornerTiny)
+                        .fill(MuesliTheme.textPrimary.opacity(MuesliControlDepth.highlightOpacity(.edge, increasedContrast: false)))
+                    RoundedRectangle(cornerRadius: MuesliTheme.cornerTiny)
                         .fill(MuesliTheme.surfacePrimary)
                         .padding(.top, MuesliControlDepth.lipHeight)
                 }
             }
             .overlay {
-                RoundedRectangle(cornerRadius: rem(4))
+                RoundedRectangle(cornerRadius: MuesliTheme.cornerTiny)
                     .strokeBorder(MuesliTheme.listBorder, lineWidth: 1)
             }
             .fixedSize()

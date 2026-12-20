@@ -137,12 +137,12 @@ struct MuesliUnderlineTabButtonStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .padding(.horizontal, rem(4))
+            .padding(.horizontal, MuesliTheme.spacing4)
             .overlay {
                 if isFocused {
-                    RoundedRectangle(cornerRadius: rem(6))
+                    RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall)
                         .strokeBorder(MuesliTheme.accentText, lineWidth: rem(2))
-                        .padding(.bottom, rem(4))
+                        .padding(.bottom, MuesliTheme.spacing4)
                         .allowsHitTesting(false)
                 }
             }

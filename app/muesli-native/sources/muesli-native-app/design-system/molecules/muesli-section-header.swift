@@ -46,7 +46,7 @@ struct MuesliListSectionHeader: View {
     }
 
     private func content(chevron: String?) -> some View {
-        HStack(spacing: rem(6)) {
+        HStack(spacing: MuesliTheme.spacing6) {
             if let chevron {
                 MuesliStoredIcon(symbol: chevron, size: MuesliTheme.glyphSmall)
                     .frame(width: rem(8))
@@ -64,10 +64,10 @@ struct MuesliListSectionHeader: View {
         }
         .font(MuesliTheme.metadata())
         .foregroundStyle(MuesliTheme.listAsh)
-        .padding(.leading, rem(10))
-        .padding(.trailing, rem(10))
+        .padding(.leading, MuesliTheme.spacing10)
+        .padding(.trailing, MuesliTheme.spacing10)
         .padding(.top, Self.topInset)
-        .padding(.bottom, rem(3))
+        .padding(.bottom, MuesliTheme.spacing3)
         .frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(Rectangle())
     }

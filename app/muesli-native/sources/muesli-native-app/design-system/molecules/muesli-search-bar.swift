@@ -173,7 +173,7 @@ struct MuesliSearchField: View {
 
     @ViewBuilder
     var body: some View {
-        HStack(spacing: rem(6)) {
+        HStack(spacing: MuesliTheme.spacing6) {
             if let keys {
                 PickerFieldBridge(text: $text, isFocused: isFocused, keys: keys,
                                   font: font, zoom: MuesliTheme.zoom.factor)
@@ -430,13 +430,13 @@ struct MuesliSearchBar<Accessory: View>: View {
     }
 
     var body: some View {
-        HStack(spacing: rem(10)) {
+        HStack(spacing: MuesliTheme.spacing10) {
             MuesliSearchField(placeholder, text: $text, isFocused: isFocused,
                               accessibilityLabel: accessibilityLabel,
                               accessibilityIdentifier: accessibilityIdentifier, onSubmit: onSubmit, onTab: onTab)
             if let count {
                 Text(count)
-                    .font(MuesliTheme.font(size: 12))
+                    .font(MuesliTheme.caption())
                     .foregroundStyle(MuesliTheme.listAsh)
                     .monospacedDigit()
                     .lineLimit(1)

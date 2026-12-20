@@ -222,7 +222,7 @@ struct MuesliPaneHeader<Leading: View, Accessory: View>: View {
         HStack(alignment: .center, spacing: rem(spacing)) {
             leading
             VStack(alignment: .leading, spacing: 0) {
-                HStack(spacing: rem(8)) {
+                HStack(spacing: MuesliTheme.spacing8) {
                     Text(title)
                         .font(MuesliTheme.paneTitle())
                         .foregroundStyle(titleInk)
@@ -234,7 +234,7 @@ struct MuesliPaneHeader<Leading: View, Accessory: View>: View {
                 .padding(.bottom, rem(titleBottomPadding))
                 if let subtitle {
                     Text(subtitle)
-                        .font(MuesliTheme.font(size: 12))
+                        .font(MuesliTheme.caption())
                         .foregroundStyle(subtitleInk)
                         .lineLimit(1)
                         .paneLineBox(12)

@@ -150,7 +150,7 @@ struct MuesliButtonChrome: View {
                     case .lifted:
                         // The lip is the lower edge of an opaque face lifted by a second copy of
                         // the same fill, so the face under the label keeps its exact color.
-                        shape.fill(Color.black.opacity(lipOpacity))
+                        shape.fill(MuesliTheme.shadow.opacity(lipOpacity))
                             .allowsHitTesting(false)
                         shape.fill(baseFill)
                             .padding(.bottom, MuesliControlDepth.lipHeight)
@@ -158,7 +158,7 @@ struct MuesliButtonChrome: View {
                     case .edge:
                         // The highlight is the inset key-cap stroke of the Raycast style; a black
                         // lip disappears on a near-black surface, so a white top edge carries it.
-                        shape.fill(Color.white.opacity(highlightOpacity))
+                        shape.fill(MuesliTheme.textPrimary.opacity(highlightOpacity))
                             .allowsHitTesting(false)
                         shape.fill(baseFill)
                             .padding(.top, MuesliControlDepth.lipHeight)
@@ -256,7 +256,7 @@ struct MuesliButtonChrome: View {
         let opacity = isRaised ? MuesliControlDepth.rimOpacity(depth, increasedContrast: colorSchemeContrast == .increased) : 0
         switch kind {
         case .primary: return MuesliTheme.accentStateShade.opacity(opacity)
-        case .recording: return Color.black.opacity(opacity)
+        case .recording: return MuesliTheme.shadow.opacity(opacity)
         default: return MuesliTheme.accent.opacity(opacity)
         }
     }
@@ -295,9 +295,9 @@ struct MuesliButtonChrome: View {
     private var stateOverlay: Color {
         switch (kind, state) {
         case (.primary, .pressed), (.recording, .pressed):
-            return Color.black.opacity(MuesliTheme.stateOverlayPressed)
+            return MuesliTheme.shadow.opacity(MuesliTheme.stateOverlayPressed)
         case (.primary, .highlighted), (.recording, .highlighted):
-            return Color.black.opacity(MuesliTheme.stateOverlayHover)
+            return MuesliTheme.shadow.opacity(MuesliTheme.stateOverlayHover)
         case (.secondary, .pressed), (.raised, .pressed), (.quiet, .pressed):
             return MuesliTheme.textPrimary.opacity(MuesliTheme.stateOverlayPressed)
         case (.secondary, .highlighted), (.raised, .highlighted), (.quiet, .highlighted):

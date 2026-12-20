@@ -21,7 +21,7 @@ struct MuesliPlayerControls: View {
     var onSkipForward: () -> Void
 
     var body: some View {
-        HStack(spacing: rem(4)) {
+        HStack(spacing: MuesliTheme.spacing4) {
             skipButton(symbol: "gobackward.15", help: "Back 15 seconds", action: onSkipBack)
             Button(action: onTogglePlayback) {
                 MuesliIcon(isPlaying ? .pause : .play, size: MuesliTheme.glyphMedium, weight: .state)

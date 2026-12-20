@@ -152,7 +152,7 @@ struct SettingsSectionHeading: View {
         if style == .form {
             // The form heading: sentence case and gray, at the 11 point semibold of every
             // Settings group heading.
-            HStack(spacing: rem(6)) {
+            HStack(spacing: MuesliTheme.spacing6) {
                 Text(title)
                     .font(MuesliTheme.sectionHeading())
                 if let newFeature { NewFeatureBadge(feature: newFeature) }
@@ -165,7 +165,7 @@ struct SettingsSectionHeading: View {
     }
 
     private var cardHeading: some View {
-        HStack(spacing: rem(6)) {
+        HStack(spacing: MuesliTheme.spacing6) {
             if let icon {
                 Image(nsImage: icon)
                     .renderingMode(.template)
@@ -180,7 +180,7 @@ struct SettingsSectionHeading: View {
             if let newFeature { NewFeatureBadge(feature: newFeature) }
         }
         .foregroundStyle(MuesliTheme.textSecondary)
-        .padding(.leading, rem(2))
+        .padding(.leading, MuesliTheme.spacing2)
         .accessibilityAddTraits(.isHeader)
     }
 }
@@ -268,7 +268,7 @@ struct SettingsRow<Control: View>: View {
     private var labelColumn: some View {
         VStack(alignment: .leading, spacing: 0) {
             if !label.isEmpty {
-                HStack(spacing: rem(6)) {
+                HStack(spacing: MuesliTheme.spacing6) {
                     Text(label)
                         .font(MuesliTheme.body())
                         .foregroundStyle(MuesliTheme.textPrimary)

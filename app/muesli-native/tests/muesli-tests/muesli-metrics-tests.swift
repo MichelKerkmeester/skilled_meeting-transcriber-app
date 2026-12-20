@@ -41,9 +41,12 @@ struct MuesliMetricsTests {
         let actual = MuesliMetrics.fixed
         let expected: [(KeyPath<MuesliMetrics, CGFloat>, CGFloat)] = [
             (\.pageTop, 8), (\.pageInset, 32), (\.readingWidth, 720),
-            (\.spacing2, 2), (\.spacing4, 4), (\.spacing8, 8), (\.spacing12, 12), (\.spacing16, 16),
+            (\.spacing2, 2), (\.spacing3, 3), (\.spacing4, 4), (\.spacing5, 5),
+            (\.spacing6, 6), (\.spacing8, 8), (\.spacing9, 9), (\.spacing10, 10),
+            (\.spacing12, 12), (\.spacing14, 14), (\.spacing16, 16),
             (\.spacing20, 20), (\.spacing24, 24), (\.spacing32, 32),
-            (\.cornerSmall, 6), (\.cornerMedium, 8), (\.cornerLarge, 16), (\.cornerXL, 20),
+            (\.cornerMicro, 1), (\.cornerTiny, 4), (\.cornerSmall, 6), (\.cornerSelection, 7),
+            (\.cornerMedium, 8), (\.cornerPanel, 12), (\.cornerLarge, 16), (\.cornerXL, 20),
         ]
         let double = MuesliMetrics(factor: 2)
         for (path, value) in expected {
@@ -99,6 +102,7 @@ struct MuesliMetricsTests {
         #expect(metrics.font(size: 14) == MuesliTheme.unscaledFont(size: 14, weight: .regular, design: .default))
         #expect(metrics.title1() == MuesliTheme.unscaledFont(size: 24, weight: .medium, design: .default))
         #expect(metrics.metadata() == MuesliTheme.unscaledFont(size: 11, weight: .medium, design: .default))
+        #expect(metrics.metadataMonospaced() == MuesliTheme.unscaledFont(size: 11, weight: .medium, design: .monospaced))
         #expect(metrics.font(size: 12, design: .monospaced) == Font.system(size: 12, weight: .regular, design: .monospaced))
         #expect(metrics.inlineCode() == Font.system(size: 14, weight: .regular, design: .monospaced))
         #expect(MuesliMetrics(factor: 2).inlineCode() == MuesliTheme.unscaledFont(size: 28, weight: .regular, design: .monospaced))

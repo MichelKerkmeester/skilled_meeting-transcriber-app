@@ -42,6 +42,8 @@ struct MuesliMetrics: Equatable {
     func captionSemibold() -> Font { font(size: 12, weight: .semibold) }
     func sectionHeading() -> Font { font(size: 11, weight: .semibold) }
     func metadata() -> Font { font(size: 11, weight: .medium) }
+    /// Monospaced metadata for a badge that reads a short identifier as a token.
+    func metadataMonospaced() -> Font { font(size: 11, weight: .medium, design: .monospaced) }
     /// A pane header's title: 15 point semibold at actual size, above its subtitle.
     func paneTitle() -> Font { font(size: 15, weight: .semibold) }
     /// Inline code in a rendered answer: 14 point monospaced, so a command or identifier reads
@@ -120,17 +122,31 @@ struct MuesliMetrics: Equatable {
     var setupWaveformPitch: CGFloat { rem(5) }
     var setupWaveformCorner: CGFloat { rem(1.5) }
     var setupWaveformMinHeight: CGFloat { rem(3) }
+    /// Off-scale steps the shared components draw: the 3, 5, 9, 10 and 14 point insets and gaps
+    /// of key caps, notices, list rows and the action panel.
     var spacing2: CGFloat { rem(2) }
+    var spacing3: CGFloat { rem(3) }
     var spacing4: CGFloat { rem(4) }
+    var spacing5: CGFloat { rem(5) }
     var spacing6: CGFloat { rem(6) }
     var spacing8: CGFloat { rem(8) }
+    var spacing9: CGFloat { rem(9) }
+    var spacing10: CGFloat { rem(10) }
     var spacing12: CGFloat { rem(12) }
+    var spacing14: CGFloat { rem(14) }
     var spacing16: CGFloat { rem(16) }
     var spacing20: CGFloat { rem(20) }
     var spacing24: CGFloat { rem(24) }
     var spacing32: CGFloat { rem(32) }
+    /// The smaller and mid-step corners of the shared components: the mixed mark dash, the
+    /// inline key cap and row swatch, the list row focus ring and selection plate, and the
+    /// floating action panel.
+    var cornerMicro: CGFloat { rem(1) }
+    var cornerTiny: CGFloat { rem(4) }
     var cornerSmall: CGFloat { rem(6) }
+    var cornerSelection: CGFloat { rem(7) }
     var cornerMedium: CGFloat { rem(8) }
+    var cornerPanel: CGFloat { rem(12) }
     var cornerLarge: CGFloat { rem(16) }
     var cornerXL: CGFloat { rem(20) }
 
@@ -583,6 +599,8 @@ enum MuesliTheme {
     static func sectionHeading() -> Font { metrics.sectionHeading() }
     /// Badges, keyboard hints and secondary metadata. Not for instructions, warnings or errors.
     static func metadata() -> Font { metrics.metadata() }
+    /// Monospaced metadata for a badge that reads a short identifier as a token.
+    static func metadataMonospaced() -> Font { metrics.metadataMonospaced() }
     /// A pane header's title, above its subtitle.
     static func paneTitle() -> Font { metrics.paneTitle() }
     /// Inline code in a rendered answer: the system monospaced face at 14 points, so code stays
@@ -615,10 +633,15 @@ enum MuesliTheme {
     static var pageTop: CGFloat { metrics.pageTop }
 
     static var spacing2: CGFloat { metrics.spacing2 }
+    static var spacing3: CGFloat { metrics.spacing3 }
     static var spacing4: CGFloat { metrics.spacing4 }
+    static var spacing5: CGFloat { metrics.spacing5 }
     static var spacing6: CGFloat { metrics.spacing6 }
     static var spacing8: CGFloat { metrics.spacing8 }
+    static var spacing9: CGFloat { metrics.spacing9 }
+    static var spacing10: CGFloat { metrics.spacing10 }
     static var spacing12: CGFloat { metrics.spacing12 }
+    static var spacing14: CGFloat { metrics.spacing14 }
     static var spacing16: CGFloat { metrics.spacing16 }
     static var spacing20: CGFloat { metrics.spacing20 }
     static var spacing24: CGFloat { metrics.spacing24 }
@@ -635,8 +658,12 @@ enum MuesliTheme {
 
     // MARK: - 8. CORNER RADII
 
+    static var cornerMicro: CGFloat { metrics.cornerMicro }
+    static var cornerTiny: CGFloat { metrics.cornerTiny }
     static var cornerSmall: CGFloat { metrics.cornerSmall }
+    static var cornerSelection: CGFloat { metrics.cornerSelection }
     static var cornerMedium: CGFloat { metrics.cornerMedium }
+    static var cornerPanel: CGFloat { metrics.cornerPanel }
     static var cornerLarge: CGFloat { metrics.cornerLarge }
     static var cornerXL: CGFloat { metrics.cornerXL }
 }

@@ -490,9 +490,9 @@ struct MuesliActionPanel: View {
                     .textFieldStyle(.plain)
                     .focused($queryFocused)
                     .muesliField(pageTitle.map { "\($0)…" } ?? placeholder, value: query,
-                                 isFocused: queryFocused, font: MuesliTheme.font(size: 13),
+                                 isFocused: queryFocused, font: MuesliTheme.callout(),
                                  accessibilityLabel: pageTitle ?? queryLabel, chrome: .bare)
-                    .padding(.horizontal, rem(10))
+                    .padding(.horizontal, MuesliTheme.spacing10)
                     .frame(height: rem(MuesliListMetrics.actionPanelSearchHeight))
                     .accessibilityIdentifier("actionPanel.query")
                 Rectangle().fill(MuesliTheme.listHairline).frame(height: MuesliListMetrics.actionPanelHairline)
@@ -594,16 +594,16 @@ struct MuesliActionPanel: View {
                     .foregroundStyle(MuesliTheme.textSecondary)
                     .lineLimit(1)
                     .truncationMode(.tail)
-                    .padding(.horizontal, rem(10))
+                    .padding(.horizontal, MuesliTheme.spacing10)
                     .frame(maxWidth: .infinity, minHeight: rem(MuesliListMetrics.actionPanelFooterHeight), alignment: .leading)
             }
         }
         .frame(width: rem(width))
         .background(drawsSurface ? AnyShapeStyle(MuesliTheme.backgroundRaised) : AnyShapeStyle(Color.clear),
-                    in: RoundedRectangle(cornerRadius: rem(12)))
+                    in: RoundedRectangle(cornerRadius: MuesliTheme.cornerPanel))
         .overlay {
             if drawsSurface {
-                RoundedRectangle(cornerRadius: rem(12))
+                RoundedRectangle(cornerRadius: MuesliTheme.cornerPanel)
                     .strokeBorder(MuesliTheme.listBorder, lineWidth: 1)
                     .allowsHitTesting(false)
             }
@@ -612,14 +612,14 @@ struct MuesliActionPanel: View {
             if drawsSurface {
                 // The inset highlight runs just inside the Slate edge, as on the mockup's panel.
                 Rectangle()
-                    .fill(Color.white.opacity(MuesliListMetrics.topHighlightOpacity))
+                    .fill(MuesliTheme.textPrimary.opacity(MuesliListMetrics.topHighlightOpacity))
                     .frame(height: 1)
-                    .padding(.top, 1)
-                    .padding(.horizontal, rem(12))
+                    .padding(.top, MuesliTheme.hairline)
+                    .padding(.horizontal, MuesliTheme.spacing12)
                     .allowsHitTesting(false)
             }
         }
-        .clipShape(RoundedRectangle(cornerRadius: rem(12)))
+        .clipShape(RoundedRectangle(cornerRadius: MuesliTheme.cornerPanel))
         .shadow(color: drawsSurface ? .black.opacity(0.8) : .clear, radius: rem(25), y: rem(18))
         .onAppear { queryFocused = showsFilterField }
         .onChange(of: showsFilterField) { _, show in
@@ -638,7 +638,7 @@ struct MuesliActionPanelBackRow: View {
 
     var body: some View {
         Button(action: onBack) {
-            HStack(spacing: rem(6)) {
+            HStack(spacing: MuesliTheme.spacing6) {
                 MuesliIcon(.caretLeft, size: rem(10))
                     .foregroundStyle(MuesliTheme.textTertiary)
                     .accessibilityHidden(true)
@@ -649,7 +649,7 @@ struct MuesliActionPanelBackRow: View {
                     .truncationMode(.tail)
                 Spacer(minLength: 0)
             }
-            .padding(.horizontal, rem(10))
+            .padding(.horizontal, MuesliTheme.spacing10)
             .frame(maxWidth: .infinity, minHeight: rem(28), alignment: .leading)
             .background(isHovering ? MuesliTheme.backgroundHover : Color.clear)
             .contentShape(Rectangle())
@@ -697,7 +697,7 @@ struct MuesliActionRow: View {
             ? MuesliTheme.textTertiary
             : (action.role == .destructive ? MuesliTheme.destructiveText : MuesliTheme.textSecondary)
         return Button(action: onRun) {
-            HStack(alignment: action.subtitle == nil ? .center : .top, spacing: rem(10)) {
+            HStack(alignment: action.subtitle == nil ? .center : .top, spacing: MuesliTheme.spacing10) {
                 if showsMarkColumn {
                     markView
                         .frame(width: rem(14))
@@ -712,9 +712,9 @@ struct MuesliActionRow: View {
                         .padding(.top, action.subtitle == nil ? 0 : rem(2))
                         .accessibilityHidden(true)
                 }
-                VStack(alignment: .leading, spacing: rem(2)) {
-                    HStack(spacing: rem(10)) {
-                        styledText(action.title, font: MuesliTheme.font(size: 13, weight: .medium))
+                VStack(alignment: .leading, spacing: MuesliTheme.spacing2) {
+                    HStack(spacing: MuesliTheme.spacing10) {
+                        styledText(action.title, font: MuesliTheme.calloutMedium())
                             .foregroundStyle(ink)
                             .lineLimit(1)
                             .layoutPriority(2)
@@ -729,7 +729,7 @@ struct MuesliActionRow: View {
                         }
                     }
                     if let subtitle = action.subtitle {
-                        styledText(subtitle, font: MuesliTheme.font(size: 12))
+                        styledText(subtitle, font: MuesliTheme.caption())
                             .foregroundStyle(MuesliTheme.textTertiary)
                             .lineLimit(isSelected ? 2 : 1)
                             .truncationMode(.tail)
@@ -745,7 +745,7 @@ struct MuesliActionRow: View {
                     accessory
                 }
             }
-            .padding(.horizontal, rem(10))
+            .padding(.horizontal, MuesliTheme.spacing10)
             .padding(.vertical, action.subtitle == nil ? 0 : rem(6))
             .frame(maxWidth: .infinity,
                    minHeight: rem(action.subtitle == nil ? MuesliListMetrics.actionPanelRowHeight : MuesliListMetrics.actionPanelTwoLineRowHeight),
@@ -789,7 +789,7 @@ struct MuesliActionRow: View {
     private var valueLabel: some View {
         if let valueText = action.valueText, !valueText.isEmpty {
             Text(valueText)
-                .font(MuesliTheme.font(size: 13))
+                .font(MuesliTheme.callout())
                 .foregroundStyle(MuesliTheme.textTertiary)
                 .lineLimit(1)
                 .truncationMode(.tail)
@@ -806,7 +806,7 @@ struct MuesliActionRow: View {
                 .foregroundStyle(MuesliTheme.accentText)
                 .accessibilityHidden(true)
         case .mixed:
-            RoundedRectangle(cornerRadius: rem(1))
+            RoundedRectangle(cornerRadius: MuesliTheme.cornerMicro)
                 .fill(MuesliTheme.accentText)
                 .frame(width: rem(8), height: rem(2))
                 .accessibilityHidden(true)
@@ -828,7 +828,7 @@ struct MuesliActionPanelEmpty: View {
         Text(message)
             .font(MuesliTheme.callout())
             .foregroundStyle(MuesliTheme.textTertiary)
-            .padding(rem(10))
+            .padding(MuesliTheme.spacing10)
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityIdentifier("actionPanel.empty")
     }
@@ -840,7 +840,7 @@ struct MuesliActionSectionHeader: View {
     var note: String? = nil
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: rem(8)) {
+        HStack(alignment: .firstTextBaseline, spacing: MuesliTheme.spacing8) {
             // A title with a note reads one step brighter so the two words stay apart. A plain
             // title keeps the Menu panel's quiet header ink.
             Text(title)
@@ -848,15 +848,15 @@ struct MuesliActionSectionHeader: View {
                 .foregroundStyle(note == nil ? MuesliTheme.textTertiary : MuesliTheme.textSecondary)
             if let note {
                 Text(note)
-                    .font(MuesliTheme.font(size: 11))
+                    .font(MuesliTheme.metadataRegular())
                     .foregroundStyle(MuesliTheme.textTertiary)
             }
         }
         .lineLimit(1)
         .truncationMode(.tail)
-        .padding(.horizontal, rem(10))
-        .padding(.top, rem(6))
-        .padding(.bottom, rem(3))
+        .padding(.horizontal, MuesliTheme.spacing10)
+        .padding(.top, MuesliTheme.spacing6)
+        .padding(.bottom, MuesliTheme.spacing3)
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isHeader)
@@ -870,10 +870,10 @@ struct MuesliActionPanelNoticeView: View {
     let onDismiss: () -> Void
 
     var body: some View {
-        HStack(alignment: .top, spacing: rem(10)) {
+        HStack(alignment: .top, spacing: MuesliTheme.spacing10) {
             (Text(notice.title).foregroundStyle(MuesliTheme.textPrimary).fontWeight(.semibold)
                 + Text(" " + notice.message).foregroundStyle(MuesliTheme.textSecondary))
-                .font(MuesliTheme.font(size: 12))
+                .font(MuesliTheme.caption())
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
             Button(action: onDismiss) {
@@ -886,7 +886,7 @@ struct MuesliActionPanelNoticeView: View {
             .help("Dismiss tip")
             .accessibilityLabel("Dismiss tip")
         }
-        .padding(rem(10))
+        .padding(MuesliTheme.spacing10)
         .background(MuesliTheme.surfacePrimary, in: RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium))
         .padding(.horizontal, rem(MuesliListMetrics.actionPanelPadding + 2))
         .padding(.top, rem(MuesliListMetrics.actionPanelPadding + 2))
@@ -905,12 +905,12 @@ struct MuesliActionPanelPreview: View {
         VStack(alignment: .leading, spacing: 0) {
             Rectangle().fill(MuesliTheme.listHairline).frame(height: MuesliListMetrics.actionPanelHairline)
             Text(text)
-                .font(MuesliTheme.font(size: 12))
+                .font(MuesliTheme.caption())
                 .foregroundStyle(MuesliTheme.textSecondary)
                 .lineLimit(3)
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.horizontal, rem(14))
-                .padding(.vertical, rem(10))
+                .padding(.horizontal, MuesliTheme.spacing14)
+                .padding(.vertical, MuesliTheme.spacing10)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(MuesliTheme.backgroundHover)
         }
@@ -944,8 +944,8 @@ struct MuesliActionPanelOverlay: View {
                 query: $query,
                 onRun: onRun
             )
-            .padding(.trailing, rem(8))
-            .padding(.bottom, rem(6))
+            .padding(.trailing, MuesliTheme.spacing8)
+            .padding(.bottom, MuesliTheme.spacing6)
         }
         .onChange(of: query) { _, _ in onQueryChanged() }
     }

@@ -105,7 +105,7 @@ struct MuesliSwitchStyle: ToggleStyle {
 
         var body: some View {
             Capsule()
-                .fill(Color(hex: isOn ? MuesliSwitchStyle.trackOnHex : MuesliSwitchStyle.trackOffHex))
+                .fill(isOn ? MuesliTheme.toggleAccent : MuesliTheme.listBorder)
                 .frame(width: rem(metrics.width), height: rem(metrics.height))
                 .overlay {
                     if forced == .hover || forced == .pressed {
@@ -115,16 +115,16 @@ struct MuesliSwitchStyle: ToggleStyle {
                 }
                 .overlay(alignment: isOn ? .trailing : .leading) {
                     Circle()
-                        .fill(Color(hex: MuesliSwitchStyle.knobHex(isOn: isOn, size: size)))
+                        .fill(size == .compact && !isOn ? MuesliTheme.listAsh : MuesliTheme.textPrimary)
                         .frame(width: rem(metrics.knob), height: rem(metrics.knob))
                         // A hairline of shade keeps the white knob apart from the green track,
                         // as the system knob's own shadow does.
-                        .shadow(color: Color(hex: MuesliTheme.darkInkHex).opacity(size == .compact ? 0 : 0.3),
+                        .shadow(color: MuesliTheme.shadow.opacity(size == .compact ? 0 : 0.3),
                                 radius: rem(1), y: rem(0.5))
                         .padding(rem(metrics.inset))
                 }
                 .opacity(isActive ? 1 : MuesliSwitchStyle.disabledOpacity)
-                .padding(rem(3))
+                .padding(MuesliTheme.spacing3)
                 .overlay {
                     if showsFocus {
                         Capsule().strokeBorder(MuesliTheme.accentText, lineWidth: rem(2))

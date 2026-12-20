@@ -10,7 +10,7 @@ struct MuesliScopeChipLabel: View {
 
     var body: some View {
         Text(title)
-            .font(MuesliTheme.font(size: 12))
+            .font(MuesliTheme.caption())
             .foregroundStyle(MuesliTheme.textSecondary)
             .lineLimit(1)
     }
@@ -22,19 +22,19 @@ extension View {
     func muesliScopeChip() -> some View {
         self
             .fixedSize()
-            .padding(.leading, rem(8))
-            .padding(.trailing, rem(20))
+            .padding(.leading, MuesliTheme.spacing8)
+            .padding(.trailing, MuesliTheme.spacing20)
             .frame(minHeight: rem(22))
             .overlay(alignment: .trailing) {
                 MuesliIcon(.caretDown, size: MuesliTheme.glyphSmall)
                     .foregroundStyle(MuesliTheme.textSecondary)
-                    .padding(.trailing, rem(8))
+                    .padding(.trailing, MuesliTheme.spacing8)
                     .allowsHitTesting(false)
                     .accessibilityHidden(true)
             }
-            .background(MuesliTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: rem(6)))
+            .background(MuesliTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall))
             .overlay {
-                RoundedRectangle(cornerRadius: rem(6))
+                RoundedRectangle(cornerRadius: MuesliTheme.cornerSmall)
                     .strokeBorder(MuesliTheme.listBorder, lineWidth: 1)
                     .allowsHitTesting(false)
             }

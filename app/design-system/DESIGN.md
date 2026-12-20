@@ -63,14 +63,15 @@ Inter is the app-wide family. Headings stay at medium weight and let size do the
 | `captionSemibold` | 12 semibold |
 | `sectionHeading` | 11 semibold |
 | `metadata` | 11 medium |
+| `metadataMonospaced` | 11 medium monospaced |
 | `paneTitle` | 15 semibold |
 | `inlineCode` | 14 monospaced |
 
 ### Spacing, radii and lengths
 
-- Spacing scale: 2 for stacked lines inside a control, then 4, 6, 8, 12, 16, 20, 24, 32.
+- Spacing scale: 2 for stacked lines inside a control, then 4, 6, 8, 12, 16, 20, 24, 32. The shared tier components also draw off-scale steps through `spacing3` 3, `spacing5` 5, `spacing9` 9, `spacing10` 10 and `spacing14` 14, so no component keeps a raw spacing literal.
 - Markdown answer rhythm: `markdownBlockSpacing` 6, `markdownBlankHeight` 4 and `markdownHeadingTop1` through `markdownHeadingTop6` 16, 14, 12, 10, 8, 6, exported under the markdown metrics group and supplied to `AIResponse` through `AIElementsTheme`.
-- Radii: `cornerSmall` 6, `cornerMedium` 8, `cornerLarge` 16, `cornerXL` 20. Wells and fields take 8, raised containers 16, regular buttons 6, transport and capsule controls stay circle or capsule.
+- Radii: `cornerMicro` 1 for the mixed mark dash, `cornerTiny` 4 for the inline key cap and row swatch, `cornerSmall` 6, `cornerSelection` 7 for the list row focus ring and selection plate, `cornerMedium` 8, `cornerPanel` 12 for the floating action panel, `cornerLarge` 16 and `cornerXL` 20. Wells and fields take 8, raised containers 16, regular buttons 6, transport and capsule controls stay circle or capsule.
 - Control heights: compact 22, regular 28, large 36. Hairline 1. Glyphs: small 14, medium 16, large 20, display 32.
 - The onboarding setup surface lengths beyond those scales (content column, checkbox, radio, download glyph, live dot, chip row and waveform) are theme roles in the `setup` Metrics group of `tokens.json`.
 - Focus ring: a `focusRingWidth` 2 pt `accentText` stroke outside a `focusRingGap` 2 pt dark gap on every focusable control and selected plate, on base and raised surfaces alike.

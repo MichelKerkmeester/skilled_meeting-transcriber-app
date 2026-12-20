@@ -145,12 +145,18 @@ struct DesignTokenExportTests {
     static var lengths: [(group: String, name: String, value: CGFloat)] {
         let m = MuesliMetrics.fixed
         return [
-            ("spacing", "spacing2", m.spacing2), ("spacing", "spacing4", m.spacing4),
+            ("spacing", "spacing2", m.spacing2), ("spacing", "spacing3", m.spacing3),
+            ("spacing", "spacing4", m.spacing4), ("spacing", "spacing5", m.spacing5),
             ("spacing", "spacing6", m.spacing6),
-            ("spacing", "spacing8", m.spacing8), ("spacing", "spacing12", m.spacing12),
+            ("spacing", "spacing8", m.spacing8), ("spacing", "spacing9", m.spacing9),
+            ("spacing", "spacing10", m.spacing10), ("spacing", "spacing12", m.spacing12),
+            ("spacing", "spacing14", m.spacing14),
             ("spacing", "spacing16", m.spacing16), ("spacing", "spacing20", m.spacing20),
             ("spacing", "spacing24", m.spacing24), ("spacing", "spacing32", m.spacing32),
-            ("radius", "cornerSmall", m.cornerSmall), ("radius", "cornerMedium", m.cornerMedium),
+            ("radius", "cornerMicro", m.cornerMicro), ("radius", "cornerTiny", m.cornerTiny),
+            ("radius", "cornerSmall", m.cornerSmall),
+            ("radius", "cornerSelection", m.cornerSelection),
+            ("radius", "cornerMedium", m.cornerMedium), ("radius", "cornerPanel", m.cornerPanel),
             ("radius", "cornerLarge", m.cornerLarge), ("radius", "cornerXL", m.cornerXL),
             ("size", "controlHeight", m.controlHeight), ("size", "compactControlHeight", m.compactControlHeight),
             ("size", "hairline", m.hairline), ("size", "focusRingWidth", m.focusRingWidth),
