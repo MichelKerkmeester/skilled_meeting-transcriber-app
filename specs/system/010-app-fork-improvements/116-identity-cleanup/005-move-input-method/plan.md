@@ -64,7 +64,7 @@ Input method sources live inside the native sources tree, compiled by clang into
 
 - app/native/sources/cotypist-input-method/main.m and CotypistController.m compile into the helper bundle.
 - app/scripts/build_native_app.sh compiles from the new path and writes helper Info.plist, connection name and en strings.
-- cotypist-service.swift, cotypist-setup.swift and test_packaged_cli.sh point at the moved helper path and final identity.
+- cotypist-service.swift, cotypist-setup.swift and test_packaged_cli.sh point at the moved helper path with the intermediate helper names that exist before child 007. Child 007 aligns the final helper identity names in its helper alignment task.
 - Catalog entries and local skill metadata point at the new source path.
 
 ### Data Flow
@@ -80,7 +80,7 @@ Build script calls xcrun clang with the two source files under app/native/source
 Follow the ordered tasks in `tasks.md`, which owns every Setup, Implementation and Verification checkbox and task state.
 
 1. Move main.m, CotypistController.m and README.md to app/native/sources/cotypist-input-method with git mv.
-2. Update helper path and executable constants in cotypist-service.swift, cotypist-setup.swift, cotypist-socket-server.swift and test_packaged_cli.sh.
+2. Update helper path and executable constants in cotypist-service.swift, cotypist-setup.swift, cotypist-socket-server.swift and test_packaged_cli.sh for the moved folder and intermediate helper names. Final helper identity alignment belongs to child 007.
 3. Build app, verify helper Info.plist, connection name, signature and packaged CLI check.
 4. Run two full gate runs and strict validation.
 <!-- /ANCHOR:phases -->
@@ -107,7 +107,7 @@ Follow the ordered tasks in `tasks.md`, which owns every Setup, Implementation a
 | Dependency | Type | Status | Impact if Blocked |
 |------------|------|--------|-------------------|
 | Child 004 | design system folded and package removed | Green before 005 |
-| Child 007 | final helper name and identity strings | Names applied here and finalized in 007 |
+| Child 007 | final helper name and identity strings | This child wires intermediate names. Child 007 has the explicit final helper alignment task |
 | 113 loop contract | plan-116, build-116 and land-116 checks | Present | This child must keep parent plan, tasks, old-path absence, path scan and Identity migration gate conditions satisfied |
 <!-- /ANCHOR:dependencies -->
 

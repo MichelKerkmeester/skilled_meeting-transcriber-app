@@ -43,7 +43,7 @@ Let `PKT` be `specs/system/010-app-fork-improvements/116-identity-cleanup/005-mo
 ## Phase 2: Implementation
 
 - [ ] T002 Update app/scripts/build_native_app.sh clang source paths and helper path references to the new folder. Verify: rg cotypist-input-method in build script shows only native/sources path and build compiles.
-- [ ] T003 Update helper path and executable constants in cotypist-service.swift, cotypist-setup.swift, cotypist-socket-server.swift and test_packaged_cli.sh. Verify: no MuesliCotypist or old path remains outside reviewed compatibility.
+- [ ] T003 Update helper path and executable constants in cotypist-service.swift, cotypist-setup.swift, cotypist-socket-server.swift and test_packaged_cli.sh for the moved folder and intermediate helper names. Do not apply the final helper identity names here. Verify: the moved folder path resolves in app native sources and scripts and the staged helper path matches the helper built at this child. Child 007 owns final helper identity alignment.
 - [ ] T004 Update convention checker roots and exclusions for moved C files and fixtures. Verify: convention_check.py app reports violations=0 and 119 tests pass.
 - [ ] T005 Update app README, architecture, two typing suggestion catalog entries, local skill metadata and SKILL, and history timeline. Verify: catalog anchors at or below 40 and playbook violations 0.
 <!-- /ANCHOR:phase-2 -->

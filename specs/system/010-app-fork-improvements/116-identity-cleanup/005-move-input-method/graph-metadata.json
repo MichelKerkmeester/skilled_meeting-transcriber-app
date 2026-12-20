@@ -13,15 +13,27 @@
     "trigger_phrases": [
       "move input method",
       "cotypist native sources",
-      "input method relocation"
+      "input method relocation",
+      "move input method into native sources plan",
+      "identity cleanup move input method into native sources plan",
+      "move input method into native sources tasks",
+      "identity cleanup move input method into native sources tasks",
+      "move input method into native sources acceptance criteria",
+      "identity cleanup move input method into native sources acceptance criteria"
     ],
     "key_topics": [
-      "input method",
+      "move",
+      "input",
+      "method",
       "cotypist",
-      "clang",
-      "helper",
-      "schema",
-      "catalog"
+      "native",
+      "sources",
+      "relocation",
+      "plan",
+      "identity",
+      "cleanup",
+      "tasks",
+      "acceptance"
     ],
     "importance_tier": "important",
     "status": "planned",
@@ -30,14 +42,16 @@
       "plan.md",
       "tasks.md",
       "acceptance-criteria.md",
-      "app/cotypist-input-method/{main.m,CotypistController.m,README.md}",
-      "app/scripts/build_native_app.sh",
-      "scripts/checks/convention_check.py",
-      "app/native/sources/native-app/cotypist-service.swift",
-      "app/scripts/test_packaged_cli.sh",
       "app/README.md",
+      "app/ARCHITECTURE.md",
+      "local-skills/local-skilled-transcriber/graph-metadata.json",
+      "references/history-and-open-items.md",
+      "app/scripts/build_native_app.sh",
       "app/feature-catalog/typing-suggestions/cotypist-shaping.md",
-      "local-skills/local-skilled-transcriber/graph-metadata.json"
+      "app/scripts/test_packaged_cli.sh",
+      "app/feature-catalog/typing-suggestions/cotypist-suggestions.md",
+      "local-skills/local-skilled-transcriber/SKILL.md",
+      "scripts/done-check.sh"
     ],
     "entities": [
       {
@@ -63,11 +77,131 @@
         "kind": "doc",
         "path": "acceptance-criteria.md",
         "source": "derived"
+      },
+      {
+        "name": "README.md",
+        "kind": "doc",
+        "path": "app/README.md",
+        "source": "derived"
+      },
+      {
+        "name": "ARCHITECTURE.md",
+        "kind": "doc",
+        "path": "app/ARCHITECTURE.md",
+        "source": "derived"
+      },
+      {
+        "name": "graph-metadata.json",
+        "kind": "config",
+        "path": "local-skills/local-skilled-transcriber/graph-metadata.json",
+        "source": "derived"
+      },
+      {
+        "name": "history-and-open-items.md",
+        "kind": "doc",
+        "path": "references/history-and-open-items.md",
+        "source": "derived"
+      },
+      {
+        "name": "build_native_app.sh",
+        "kind": "script",
+        "path": "app/scripts/build_native_app.sh",
+        "source": "derived"
+      },
+      {
+        "name": "cotypist-shaping.md",
+        "kind": "doc",
+        "path": "app/feature-catalog/typing-suggestions/cotypist-shaping.md",
+        "source": "derived"
+      },
+      {
+        "name": "test_packaged_cli.sh",
+        "kind": "script",
+        "path": "app/scripts/test_packaged_cli.sh",
+        "source": "derived"
+      },
+      {
+        "name": "cotypist-suggestions.md",
+        "kind": "doc",
+        "path": "app/feature-catalog/typing-suggestions/cotypist-suggestions.md",
+        "source": "derived"
+      },
+      {
+        "name": "SKILL.md",
+        "kind": "doc",
+        "path": "local-skills/local-skilled-transcriber/SKILL.md",
+        "source": "derived"
+      },
+      {
+        "name": "done-check.sh",
+        "kind": "script",
+        "path": "scripts/done-check.sh",
+        "source": "derived"
+      },
+      {
+        "name": "Feature Specification",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Spec",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Parent Packet",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Handoff Criteria",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Problem Statement The Cotypist",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Purpose Move",
+        "kind": "proper_noun",
+        "path": "spec.md",
+        "source": "derived"
+      },
+      {
+        "name": "Implementation Plan",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Technical Context",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Overview Move",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
+      },
+      {
+        "name": "Pattern Input",
+        "kind": "proper_noun",
+        "path": "plan.md",
+        "source": "derived"
       }
     ],
-    "causal_summary": "Move main.m, CotypistController.m and README.md from app/cotypist-input-method to app/native/sources/cotypist-input-method, update the clang build step, helper path and bundle wiring, convention checker exclusion, app README and architecture, the two typing suggestion catalog entries, local skill graph metadata and history reference, and prove the bundled helper builds.",
+    "causal_summary": "The Cotypist input method source sits at `app/cotypist-input-method/` outside the native source tree even though it is app code compiled by clang for the app bundle",
     "created_at": "2026-12-19T18:30:00.000Z",
-    "last_save_at": "2026-12-19T18:30:00.000Z",
+    "last_save_at": "2026-12-20T08:08:26.499Z",
     "save_lineage": "graph_only",
     "last_accessed_at": null,
     "source_docs": [
@@ -76,12 +210,12 @@
       "tasks.md",
       "acceptance-criteria.md"
     ],
-    "source_fingerprint": "sha256:276675e9977d5d5478313adb2d1909891a1eee00093cf99ee2b9bfc3d7754aaa",
+    "source_fingerprint": "sha256:5722f73bfa5c04352c0ea69c59a0608ef6fa1fccd889c1de92691810d4348290",
     "source_fingerprint_docset": 3,
     "source_doc_hashes": {
-      "spec.md": "7347d036b5c3da4965debf1eaf17eec79294bdbb527328aaceafb9fe585b7135",
-      "plan.md": "3dd3097ce4b78560efec064d69af3075e7d9f4733945247f614ae87d759f2245",
-      "tasks.md": "ae8af2fa43e385cd483e6e43055496c645fd34534422121fc08e522d5f822f22"
+      "spec.md": "6e9fba7de2f5e9aad5ff640a92ad0affe40300699fd750c0e46d41adc9380174",
+      "plan.md": "e2dfc6839d9130304c787e5945772c76041abdea3e52c3d21d23152a08c65602",
+      "tasks.md": "8d64bf6203ef3d2f3329652805bf160bb0b2563154bbc2c17c7bb39fd89cb2da"
     },
     "last_active_child_id": null,
     "last_active_at": null
