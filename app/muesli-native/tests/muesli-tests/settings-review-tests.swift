@@ -795,8 +795,10 @@ struct SettingsReviewTests {
         #expect(!view.contains("block.title == \"Update check failed\""))
         let settings = try Self.source("settings-page.swift")
         #expect(settings.contains("onOpenUpdater: { controller.checkForUpdates() }"))
+        // About renders inside the Settings page, so the dashboard only has to route there.
         let dashboard = try Self.source("dashboard-root-view.swift")
-        #expect(dashboard.contains("onOpenUpdater: { controller.checkForUpdates() }"))
+        #expect(dashboard.contains("case .models, .shortcuts, .settings, .about:"))
+        #expect(dashboard.contains("SettingsPageView(appState: appState, controller: controller)"))
     }
 
     @Test("The notices sheet pins Done, names its current section and offers a jump menu")
