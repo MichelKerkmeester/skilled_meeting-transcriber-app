@@ -1138,6 +1138,37 @@ struct NotesBlockEditorTests {
         #expect(controller.document.serialized() == "ZXhello **world**\n")
     }
 
+    @Test("Rendered typing inside a styled span keeps the marks on its characters")
+    func renderedMidSpanInsertionKeepsMarks() throws {
+        let harness = makeHarness(source: "hello **world**\n")
+        defer { harness.tearDown() }
+        let controller = harness.controller
+        let textView = controller.textView
+        textView.allowsUndo = false
+        let blockID = controller.document.blocks[0].id
+        controller.placeCaret(inBlock: blockID, offset: 8)
+        textView.insertText("X", replacementRange: textView.selectedRange())
+        controller.handleTextChange()
+        #expect(controller.document.serialized() == "hello **woXrld**\n")
+    }
+
+    @Test("Rendered deletions keep the marks on their remaining characters")
+    func renderedDeletionKeepsMarks() throws {
+        let inside = makeHarness(source: "hello **world**\n")
+        defer { inside.tearDown() }
+        let insideRange = (inside.controller.textView.string as NSString).range(of: "or")
+        inside.controller.textView.textStorage?.replaceCharacters(in: insideRange, with: "")
+        inside.controller.handleTextChange()
+        #expect(inside.controller.document.serialized() == "hello **wld**\n")
+
+        let crossing = makeHarness(source: "hello **world**\n")
+        defer { crossing.tearDown() }
+        let crossingRange = (crossing.controller.textView.string as NSString).range(of: "o wo")
+        crossing.controller.textView.textStorage?.replaceCharacters(in: crossingRange, with: "")
+        crossing.controller.handleTextChange()
+        #expect(crossing.controller.document.serialized() == "hell**rld**\n")
+    }
+
     @Test("Grip drag resolves drop targets and commits a cross-owner move")
     func gripDragMovesBlocks() throws {
         let session = NotesBlockEditorSession(markdown: "Alpha.\n\nBeta.\n\nGamma.\n", width: 720)
