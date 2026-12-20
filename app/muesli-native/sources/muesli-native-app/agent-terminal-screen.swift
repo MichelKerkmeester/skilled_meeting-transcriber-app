@@ -273,37 +273,33 @@ struct AgentTerminalSetupView: View {
         let layout = compact
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: MuesliTheme.spacing8))
             : AnyLayout(HStackLayout(alignment: .center, spacing: MuesliTheme.spacing12))
-        return layout {
-            HStack(alignment: compact ? .top : .center, spacing: MuesliTheme.spacing12) {
-                rowIcon("link")
-                VStack(alignment: .leading, spacing: MuesliTheme.spacing2) {
-                    Text("Link your entire meeting library")
-                        .font(MuesliTheme.headline())
-                        .foregroundStyle(MuesliTheme.textPrimary)
-                    Text("This adds AGENTS.md and links the skill and all saved meetings. Agents in this folder can read every meeting.")
-                        .font(MuesliTheme.caption())
-                        .foregroundStyle(MuesliTheme.textSecondary)
-                        .fixedSize(horizontal: false, vertical: true)
+        return MuesliCard(style: .inset, inset: 0) {
+            layout {
+                HStack(alignment: compact ? .top : .center, spacing: MuesliTheme.spacing12) {
+                    rowIcon("link")
+                    VStack(alignment: .leading, spacing: MuesliTheme.spacing2) {
+                        Text("Link your entire meeting library")
+                            .font(MuesliTheme.headline())
+                            .foregroundStyle(MuesliTheme.textPrimary)
+                        Text("This adds AGENTS.md and links the skill and all saved meetings. Agents in this folder can read every meeting.")
+                            .font(MuesliTheme.caption())
+                            .foregroundStyle(MuesliTheme.textSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
+                Button(action: onPrepare) {
+                    actionLabel("Prepare folder")
+                }
+                .buttonStyle(.muesli(.secondary))
+                .fixedSize()
+                .disabled(!canPrepare)
+                .accessibilityLabel("Link your entire meeting library and prepare the folder")
+                .padding(.leading, compact ? Self.iconSize + MuesliTheme.spacing12 : 0)
             }
-            Button(action: onPrepare) {
-                actionLabel("Prepare folder")
-            }
-            .buttonStyle(.muesli(.secondary))
-            .fixedSize()
-            .disabled(!canPrepare)
-            .accessibilityLabel("Link your entire meeting library and prepare the folder")
-            .padding(.leading, compact ? Self.iconSize + MuesliTheme.spacing12 : 0)
+            .padding(.horizontal, MuesliTheme.spacing16)
+            .padding(.vertical, MuesliTheme.spacing12)
         }
-        .padding(.horizontal, MuesliTheme.spacing16)
-        .padding(.vertical, MuesliTheme.spacing12)
-        .background(MuesliTheme.backgroundRaised)
-        .clipShape(RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium))
-        .overlay(
-            RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium)
-                .strokeBorder(MuesliTheme.surfaceBorder, lineWidth: 1)
-        )
     }
 
     private var rowDivider: some View {

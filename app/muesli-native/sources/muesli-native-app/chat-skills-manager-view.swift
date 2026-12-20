@@ -228,22 +228,20 @@ struct ChatSkillsManagerView: View {
                         .font(MuesliTheme.callout())
                         .foregroundStyle(MuesliTheme.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
-                    HStack(alignment: .top, spacing: rem(8)) {
-                        MuesliIcon(.magnifyingGlass, size: MuesliTheme.glyphSmall)
-                            .foregroundStyle(MuesliTheme.textSecondary)
-                            .accessibilityHidden(true)
-                        Text(ChatSkillsMenu.visibilityNote(for: skill, isHidden: hidden.contains(skill.id)))
-                            .font(MuesliTheme.callout())
-                            .foregroundStyle(MuesliTheme.textPrimary)
-                            .fixedSize(horizontal: false, vertical: true)
+                    MuesliCard(style: .inset, inset: 0) {
+                        HStack(alignment: .top, spacing: rem(8)) {
+                            MuesliIcon(.magnifyingGlass, size: MuesliTheme.glyphSmall)
+                                .foregroundStyle(MuesliTheme.textSecondary)
+                                .accessibilityHidden(true)
+                            Text(ChatSkillsMenu.visibilityNote(for: skill, isHidden: hidden.contains(skill.id)))
+                                .font(MuesliTheme.callout())
+                                .foregroundStyle(MuesliTheme.textPrimary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        .padding(.horizontal, MuesliTheme.spacing12)
+                        .padding(.vertical, MuesliTheme.spacing8)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                     }
-                    .padding(.horizontal, MuesliTheme.spacing12)
-                    .padding(.vertical, MuesliTheme.spacing8)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(MuesliTheme.backgroundRaised, in: RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium))
-                    .overlay(RoundedRectangle(cornerRadius: MuesliTheme.cornerMedium)
-                        .strokeBorder(MuesliTheme.surfaceBorder, lineWidth: MuesliTheme.hairline)
-                        .allowsHitTesting(false))
                     .accessibilityElement(children: .combine)
                     VStack(alignment: .leading, spacing: rem(8)) {
                         fact("Reads") { factText(ChatSkillsMenu.reads(skill).prefix(1).uppercased() + ChatSkillsMenu.reads(skill).dropFirst()) }
