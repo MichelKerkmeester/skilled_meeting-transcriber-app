@@ -251,7 +251,7 @@ PS = [
     ("Roadmap weekly", "Mon 30 Nov", "13m", 4),
     ("Kickoff, part 2", "Mon 30 Nov", "39m", 3),
 ]
-BARTER = [
+ALDER_MEETINGS = [
     ("Alder kickoff call", "Tue 24 Nov", "15m", 2),
     ("October 2026 Monthly Wrap-Up", "Fri 13 Nov", "34m", 9),
     ("Monthly engineering review", "Wed 4 Nov", "29m", 8),
@@ -353,7 +353,7 @@ def actbar(left, keys):
     k = "".join(f'<span class="k{" pri" if p else ""}">{lab} <span class="kbd">{key}</span></span>' for lab, key, p in keys)
     return f'<div class="act">{left}<span class="sp"></span>{k}</div>'
 
-def pane_barter():
+def pane_alder():
     return f'''<div class="pane"><h4>Alder kickoff call</h4><div class="st">Completed</div>
 <dl class="kv"><dt>Date</dt><dd>24 Nov 2026, 16:46, 15 min</dd><dt>People</dt><dd>2 people</dd><dt>Folder</dt><dd>Alder</dd><dt>Template</dt><dd>Meeting</dd></dl>
 <div class="h">Meeting Summary</div><p>A new AI agent in ClickUp answers questions about the company from a knowledge bank of roughly 30 documents. The session showed where to find it, what it can do and where it stops.</p>
@@ -422,13 +422,13 @@ def A():
 
     # c) sidebar click Alder
     pills = "".join(f'<span class="pill{" on" if n=="Alder" else ""}">{n}<em>{c}</em></span>' for n, c in [("Alder",4),("Communities",3),("Dailies",98),("Design crits",12),("Beta program",2),("Launch planning",38),("Random",19),("Unfiled",10)])
-    rows_ = "".join(row(m, sel=(i==0)) for i, m in enumerate(BARTER))
+    rows_ = "".join(row(m, sel=(i==0)) for i, m in enumerate(ALDER_MEETINGS))
     inner = side(active="Alder") + f'''<div class="main">{topbar("Search Alder…","grid")}{pathbar(["Meetings","Alder"], meta="4 meetings, 1h 56m")}
 <div class="sib"><span class="lab">Next to Alder</span>{pills}</div>
 <div class="body"><div class="scroll"><div class="sect"><b>Meetings</b><span>4</span><span class="rule"></span></div>
 <div class="thead"><span style="flex:1">Name</span><span style="width:40px;justify-content:flex-end">People</span><span class="on" style="width:96px;justify-content:flex-end">Date {ic("down",9)}</span><span style="width:44px;justify-content:flex-end">Length</span></div>
 <div class="rows">{rows_}</div>
-<div class="banner" style="margin-top:18px">{ic("meet")}<span>182 more meetings live in the other folders.</span><span style="margin-left:auto" class="hint">All meetings <span class="kbd">⌘↑</span></span></div></div>{pane_barter()}</div>
+<div class="banner" style="margin-top:18px">{ic("meet")}<span>182 more meetings live in the other folders.</span><span style="margin-left:auto" class="hint">All meetings <span class="kbd">⌘↑</span></span></div></div>{pane_alder()}</div>
 {actbar('<b>Alder kickoff call</b>', [("Open meeting","↵",True),("Next folder","⌥⌘→",False),("Enclosing folder","⌘↑",False),("Actions","⌘K",False)])}</div>'''
     S.append(screen_section("c-sidebar", "(c) After a sidebar click on Alder: the same browser, opened at Alder",
         "Not a filter any more. Siblings sit one click away in a strip under the path bar.",
@@ -521,10 +521,10 @@ def B():
 
     # c) sidebar click Alder
     c2 = colhdr("Alder", "Date")
-    for i, m in enumerate(BARTER):
+    for i, m in enumerate(ALDER_MEETINGS):
         c2 += f'<div class="ci{" sel" if i==0 else ""}">{ic("wave")}<span class="n">{m[0]}</span><span class="m">{m[1][4:]}</span></div>'
     inner = side(active="Alder") + f'''<div class="main">{topbar("Search Alder…","cols",sort="Date")}{pathbar(["Meetings","Alder"], meta="4 meetings")}
-<div class="body"><div class="cols">{rootcol(trail="Alder")}<div class="col" style="width:330px">{c2}</div></div>{pane_barter()}</div>
+<div class="body"><div class="cols">{rootcol(trail="Alder")}<div class="col" style="width:330px">{c2}</div></div>{pane_alder()}</div>
 {actbar('<b>Alder kickoff call</b>', [("Open meeting","↵",True),("Sibling folder","↑ ↓ in column 1",False),("Actions","⌘K",False)])}</div>'''
     S.append(screen_section("c-sidebar", "(c) After a sidebar click on Alder: revealed in place",
         "The columns open at Alder. Every other folder stays visible in the first column.",
@@ -535,7 +535,7 @@ def B():
 
     # d) narrow
     c2 = colhdr("Alder", "Date")
-    for i, m in enumerate(BARTER):
+    for i, m in enumerate(ALDER_MEETINGS):
         c2 += f'<div class="ci{" sel" if i==0 else ""}">{ic("wave")}<span class="n">{m[0]}</span><span class="m">{m[1][4:]}</span></div>'
     inner = side(rail=True) + f'''<div class="main">{topbar("Search Alder…","cols",sort="Date",narrow=True)}{pathbar(["Meetings","Alder"])}
 <div class="body"><div class="cols"><div style="width:180px;flex:none;border-right:1px solid var(--hair);overflow:hidden">{rootcol(trail="Alder").replace('class="col"','class="col" style="width:180px"')}</div><div class="col" style="flex:1;width:auto">{c2}</div></div></div>
@@ -617,10 +617,10 @@ def C():
 
     # c) sidebar click Alder
     rows_ = frow(ROOT[0], open_=True, sel=False)
-    rows_ += "".join(mrow(m, depth=1, sel=(i==0)) for i, m in enumerate(BARTER))
+    rows_ += "".join(mrow(m, depth=1, sel=(i==0)) for i, m in enumerate(ALDER_MEETINGS))
     rows_ += "".join(frow(f) for f in ROOT[1:])
     inner = side(active="Alder") + f'''<div class="main">{topbar("Search all meetings and folders…","list")}
-<div class="body"><div class="scroll tree"><div class="banner">{ic("folder")}<span>Opened from the sidebar. Alder is expanded, the other folders stay in place.</span><span style="margin-left:auto;white-space:nowrap" class="hint">Only Alder <span class="kbd">⌘↓</span></span></div>{THEAD_N}{rows_}</div>{pane_barter()}</div>
+<div class="body"><div class="scroll tree"><div class="banner">{ic("folder")}<span>Opened from the sidebar. Alder is expanded, the other folders stay in place.</span><span style="margin-left:auto;white-space:nowrap" class="hint">Only Alder <span class="kbd">⌘↓</span></span></div>{THEAD_N}{rows_}</div>{pane_alder()}</div>
 {actbar('<b>Alder kickoff call</b>', [("Open meeting","↵",True),("Collapse Alder","←",False),("Focus","⌘↓",False),("Actions","⌘K",False)])}</div>'''
     S.append(screen_section("c-sidebar", "(c) After a sidebar click on Alder: expanded and revealed",
         "The sidebar click expands and selects Alder in the outline, and scrolls it into view. Nothing else is hidden.",

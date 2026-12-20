@@ -52,7 +52,7 @@ Frozen choices. Changing one is an amendment.
 | D8 | Open questions take the packet's recommended default, recorded as default pending operator. The loop never stops to ask. The 080 history option is decided (no rewrite). Pushes and any deletion of user data still wait for the operator |
 | D9 | An item lands in full in the integration branch: verified clone, landed commits, closed records, strict validation and a gated head. Installs run without asking while no meeting is recording. The public push and the AI Systems mirror follow at the final head on a fresh operator yes |
 | D10 | Workers are DeepSeek V4.1 Flash max through cli-opencode on opencode-go (pool go-a, then go-b) and Mistral 5 Flash max through cli-mistral-vibe (pools vibe-a, vibe-b), run in parallel lanes, each in its own clone. The orchestrator verifies, gates and lands one lane at a time |
-| D12 | The public repo has fresh history from `6ebeae9`. Packets land as new commits after a privacy scrub. No real names, meeting titles or Barter text in tracked files. Apache 2.0 |
+| D12 | The public repo has fresh history from `6ebeae9`. Packets land as new commits after a privacy scrub. No real names, meeting titles or company text in tracked files. Apache 2.0 |
 
 <!-- /ANCHOR:directive -->
 
@@ -97,7 +97,7 @@ summary of it. Name a conflict, never resolve it silently.
 ## 3. COMPLETION CRITERIA
 
 - [ ] Each bound packet's `scripts/done-check.sh` fails only manual or VoiceOver rows, on the landed head
-- [ ] The public repo main and the Barter mirror carry every bound packet, with gates rerun on the final head
+- [ ] The public repo main and the private mirror carry every bound packet, with gates rerun on the final head
 - [ ] Each item's `implementation-summary.md` records the `fork.sh build` ok line and two passing gate runs where app code changed, and the hidden install or its deferral
 - [ ] `validate.sh --recursive --strict` prints `RESULT: PASSED` for this packet
 <!-- /ANCHOR:completion -->
