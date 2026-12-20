@@ -91,7 +91,7 @@ The bklit chart reference sets the motion every chart in the app follows. `Muesl
 - Heatmap sweep: columns sweep in left to right over 1100 ms, each cell fading and settling over 450 ms.
 - Sparkline draw: draws over 900 ms with the same easing.
 - Pie ticks: light up around the ring over 1.4 s ease-out.
-- Hover crosshair and dot: spring with stiffness 300 and damping 30. The tooltip panel follows with damping 20 and fades out after a 120 ms delay.
+- Hover crosshair and dot: spring with stiffness 300 and damping 30. The tooltip panel follows with damping 20, fades in over the `tooltipFadeIn` role and fades out over `tooltipFadeOut` after the 120 ms delay.
 - Data and range change: values morph in place over 500 ms with the y domain tweening and rolling digits, no replay of the reveal.
 - Loading: a skeleton with a diagonal shimmer before the reveal.
 - Reduced motion: reveals go to zero or a short fade, bars snap, springs are skipped. Every chart reads `accessibilityReduceMotion` and never animates when it is on.

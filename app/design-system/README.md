@@ -2192,7 +2192,7 @@ The shared vertical bar chart for a measure over time. Tier 2, a behaviour model
 
 **Variants and sizes.** No variant axis. The Root takes points, a plot height (`MuesliChartMetrics.plotHeight` regular, `plotHeightNarrow` compact), interval count, unit name and empty message. All motion values come from `MuesliChartMotion`.
 
-**States.** Rest, hover or keyboard focus on one bar, first-load reveal, data or range morph, empty range and Reduce Motion. Hover or focus dims the other bars to 0.3 and draws the crosshair, dot, date pill and tooltip. Reduce Motion snaps bars, skips springs and morphs and turns the reveal off.
+**States.** Rest, hover or keyboard focus on one bar, first-load reveal, data or range morph, empty range and Reduce Motion. Hover or focus dims the other bars to 0.3 and draws the crosshair, dot, date pill and tooltip, which fades in over `tooltipFadeIn` and out over `tooltipFadeOut`. Reduce Motion snaps bars, skips springs and morphs and turns the reveal off.
 
 **Keyboard and accessibility.** The plot is one focusable adjustable element: the arrow keys move the active bar and the value names its date, value and unit or the total.
 

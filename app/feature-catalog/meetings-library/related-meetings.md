@@ -34,7 +34,7 @@ A user meets it in the right rail of the finished meeting page.
 | `muesli-native/sources/muesli-native-app/design-system/organisms/muesli-context-rail.swift` | Shared | line 13: ContextRailModel derives related rows, chapter markers and talk time |
 | `muesli-native/sources/muesli-native-app/design-system/organisms/muesli-context-rail.swift` | Shared | line 213: MuesliContextRail renders the In folder section and its 44 point list rows |
 | `muesli-native/sources/muesli-native-app/meeting-detail-view.swift` | Handler | loadContextRail reads same-folder siblings and the shared people fallback |
-| `muesli-native/sources/muesli-native-app/meeting-detail-view.swift` | Handler | line 2501: loadContextRail reads the related rows into the context rail and its navigation opens the chosen meeting |
+| `muesli-native/sources/muesli-native-app/meeting-detail-view.swift` | Handler | line 2505: loadContextRail reads the related rows into the context rail and its navigation opens the chosen meeting |
 | `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | `relatedMeetings` reads the rows and `showRelatedMeeting` opens the chosen one |
 | `muesli-native/sources/muesli-core/dictation-store.swift` | Shared | The participant join, the suppression filter and the ordering |
 | `muesli-native/sources/muesli-core/storage-models.swift` | Shared | `RelatedMeeting` carries the identifier, the title, the start time and the shared names |

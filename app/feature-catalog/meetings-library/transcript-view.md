@@ -44,7 +44,7 @@ The clock time beside each bubble plays the saved recording. A click on the time
 | `muesli-native/sources/muesli-native-app/meeting-detail-view.swift` | Handler | line 14: MeetingDocumentMode declares the notes and transcript modes |
 | `muesli-native/sources/muesli-native-app/transcript-turns.swift` | Shared | `TranscriptTurns` reads written names as speakers and splits a line of several turns, for display only |
 | `muesli-native/sources/muesli-native-app/transcript-bubble.swift` | Shared | The bubble surface, colors and hover copy button the live and the finished transcript share |
-| `muesli-native/sources/muesli-native-app/meeting-detail-view.swift` | Handler | line 3140: MeetingTranscriptView draws the speaker gutter, find bar and following playback |
+| `muesli-native/sources/muesli-native-app/meeting-detail-view.swift` | Handler | line 3144: MeetingTranscriptView draws the speaker gutter, find bar and following playback |
 | `muesli-native/sources/muesli-native-app/design-system/molecules/muesli-transcript-turn.swift` | Shared | line 14: MuesliTranscriptTurn draws one saved gutter turn or live turn with its time link and highlight slot |
 | `muesli-native/sources/muesli-native-app/design-system/molecules/muesli-search-highlight.swift` | Shared | line 215: MuesliSearchHighlight and MuesliSearchHighlightLogic draw every transcript find match |
 | `muesli-native/sources/muesli-native-app/design-system/atoms/muesli-time-link.swift` | Shared | line 39: MuesliTimeLink draws the transcript time pill and seeks in place |

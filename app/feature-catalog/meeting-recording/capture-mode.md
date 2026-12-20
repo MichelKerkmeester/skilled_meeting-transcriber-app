@@ -41,7 +41,7 @@ A live switch calls `setActiveMeetingCaptureMode`. `MeetingCaptureModeSwitchStat
 | `muesli-native/sources/muesli-native-app/meetings-today-overview.swift` | Handler | line 621: timeLine puts the control at the end of a card's time line |
 | `muesli-native/sources/muesli-native-app/muesli-controller.swift` | Handler | line 5130: setCaptureMode keeps an event's choice; line 1325: setActiveMeetingCaptureMode switches the live meeting |
 | `muesli-native/sources/muesli-native-app/meeting-detail-view.swift` | Handler | line 1176: liveCaptureMode feeds the recording bar and the page state |
-| `muesli-native/sources/muesli-native-app/meeting-detail-view.swift` | Handler | line 2279: liveCaptureMode feeds the header control and the recording tag |
+| `muesli-native/sources/muesli-native-app/meeting-detail-view.swift` | Handler | line 2280: liveCaptureMode feeds the header control and the recording tag |
 | `muesli-native/sources/muesli-native-app/meeting-capture-mode-control.swift` | Handler | line 16: MeetingCaptureModeSwitchState keeps a switch in flight and a refusal; line 157: MeetingCaptureModeSwitch draws the control |
 | `muesli-native/sources/muesli-native-app/floating-meeting-transcript-panel.swift` | Handler | line 55: action returns the panel's hit zones for the two segments of the capture mode control |
 | `muesli-native/sources/muesli-native-app/meeting-notification-controller.swift` | Handler | line 75: captureModeMenuEntries builds the Record as section |

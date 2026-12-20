@@ -39,7 +39,7 @@ The views live in `meetings-folder-browser.swift` and `muesli-person-card.swift`
 
 ---
 
-At compact detail widths below 760 points the browser resolves to one List level beside the 243 point preview: the path header names Meetings then the whole current scope with no leading ellipsis and carries the view switch, rows put the title on the first line with status, folder, time and duration below, and the footer states the count and duration then Open meeting, Ask Command-J and Actions Command-K. The preview hides before it would squeeze titles. An explicit Columns choice stays available with horizontal navigation.
+At compact detail widths below 760 points the browser resolves to one List level beside the 243 point preview: the path header names Meetings then the whole current scope with no leading ellipsis and carries the view switch, the list follows the current location and search query with matching titles drawn through the shared search highlight, rows put the title on the first line with status, folder, time and duration below, and the footer states the count and duration then Move Shift-Command-M while a meeting is selected, Open meeting, Ask Command-J and Actions Command-K. As the bar narrows it drops the duration total first and the count next, keeping the location title as its scope and every command visible. The preview hides before it would squeeze titles. An explicit Columns choice stays available with horizontal navigation.
 
 ## 3. SOURCE FILES
 
@@ -51,12 +51,12 @@ At compact detail widths below 760 points the browser resolves to one List level
 | `muesli-native/sources/muesli-core/dictation-store.swift` | Shared | line 1739: folderMeetingRows returns every live meeting as a light row for the summaries |
 | `muesli-native/sources/muesli-core/speaker-identity-store.swift` | Shared | line 1168: browserParticipants reads each meeting's people through the People identity union |
 | `muesli-native/sources/muesli-core/storage-models.swift` | Shared | line 1060: FolderMeetingRow holds the date, length and folder a summary reads |
-| `muesli-native/sources/muesli-native-app/meetings-list-layout.swift` | Shared | line 1032: MeetingsFolderLocation names the root, All meetings, a folder and Unfiled |
-| `muesli-native/sources/muesli-native-app/meetings-list-layout.swift` | Shared | line 1102: FolderSummaryLogic rolls the folders up and makes the library summary |
-| `muesli-native/sources/muesli-native-app/meetings-list-layout.swift` | Shared | line 1469: MeetingsFolderBrowserMemory stores sort, icon size and a picked view per place and migrates once |
-| `muesli-native/sources/muesli-native-app/meetings-list-layout.swift` | Shared | line 1616: FolderBrowserHistory keeps the back and forward stacks |
-| `muesli-native/sources/muesli-native-app/meetings-list-layout.swift` | Shared | line 1684: FolderBrowserLogic builds entries, columns, crumbs, menus and the keyboard order |
-| `muesli-native/sources/muesli-native-app/meetings-list-layout.swift` | Shared | line 2345: defaultView picks Columns or List from the width and zoom |
+| `muesli-native/sources/muesli-native-app/meetings-list-layout.swift` | Shared | line 1033: MeetingsFolderLocation names the root, All meetings, a folder and Unfiled |
+| `muesli-native/sources/muesli-native-app/meetings-list-layout.swift` | Shared | line 1103: FolderSummaryLogic rolls the folders up and makes the library summary |
+| `muesli-native/sources/muesli-native-app/meetings-list-layout.swift` | Shared | line 1470: MeetingsFolderBrowserMemory stores sort, icon size and a picked view per place and migrates once |
+| `muesli-native/sources/muesli-native-app/meetings-list-layout.swift` | Shared | line 1617: FolderBrowserHistory keeps the back and forward stacks |
+| `muesli-native/sources/muesli-native-app/meetings-list-layout.swift` | Shared | line 1685: FolderBrowserLogic builds entries, columns, crumbs, menus and the keyboard order |
+| `muesli-native/sources/muesli-native-app/meetings-list-layout.swift` | Shared | line 2346: defaultView picks Columns or List from the width and zoom |
 | `muesli-native/sources/muesli-native-app/design-system/organisms/meetings-folder-browser.swift` | View | line 20: FolderTile draws the round-four timeline tile in three tiers and three states |
 | `muesli-native/sources/muesli-native-app/design-system/organisms/meetings-folder-browser.swift` | View | line 207: FolderSummaryDetail draws the folder or library preview with its facts and newest meetings |
 | `muesli-native/sources/muesli-native-app/design-system/organisms/meetings-folder-browser.swift` | View | line 389: MuesliPathBar draws the one header row and opens the Menu panel per folder part |
