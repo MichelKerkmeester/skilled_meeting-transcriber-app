@@ -82,7 +82,7 @@ struct MeetingDetailActionPanelTests {
         #expect(ids == [
             .copy, .notes, .transcript, .ask,
             .resume, .followUp, .playPause, .splitRecording,
-            .export, .regenerate, .regenerateWith, .template, .retranscribe, .edit,
+            .export, .regenerate, .regenerateWith, .template, .retranscribe,
             .rename, .move, .people, .showRecording,
             .delete,
         ])
