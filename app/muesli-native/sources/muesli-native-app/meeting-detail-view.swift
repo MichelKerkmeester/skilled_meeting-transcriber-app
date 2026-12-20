@@ -2151,6 +2151,7 @@ extension MeetingDetailView {
         let people = headerPeople(for: meeting).map(\.displayName)
         let referenceDate = MeetingBrowserLogic.parseDate(meeting.startTime) ?? Date()
         let playhead = Int(playerRenderPreview?.currentTime ?? playback.currentTime)
+        // NotesBlockEditor owns MuesliNotesToolbar and the single TextKit 2 notes view, so this pane supplies autosave and seek callbacks.
         let notesPane = ZStack(alignment: .topLeading) {
             NotesBlockEditor(
                 markdown: storedMarkdown,

@@ -6,7 +6,7 @@ import Foundation
 
 /// Pure document edits behind drag, Move to, checkbox toggles and block links. Each function
 /// returns a whole new document so the view layer registers one undo step per user action.
-enum NotesBlockInteractions {
+struct NotesBlockInteractions {
 
     // MARK: - 1. MOVE AND DRAG
 

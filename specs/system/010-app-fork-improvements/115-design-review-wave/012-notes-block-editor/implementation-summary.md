@@ -82,8 +82,8 @@ The always-editable notes block editor was built in place on branch `bd-012` aft
 
 ### Meeting page, transcript and meetings list wiring
 
-- `meeting-detail-view.swift:2155` and `:2308` host `NotesBlockEditor` for finished, note-only, live and processing notes. `:955`, `:967` and `:991` handle local autosave debounce, readback and flush. `:2474` shows `Saved on this Mac` in the notes footer.
-- `meeting-detail-view.swift:2022` shows `MuesliPageActions` beside the tabs, `:2451` and `:2465` build the transcript and All meetings footers with `MuesliActionBar`, `:2086` adds `addTranscriptExcerptToNotes`, `:2166` and `:2203` seek notes timestamps, and `:3139` `MeetingTranscriptView` uses `MuesliSearchHighlightLogic` and `MuesliMatchCount.findPosition` at `:3282` and `:3399`.
+- `meeting-detail-view.swift:2156` and `:2309` host `NotesBlockEditor` for finished, note-only, live and processing notes. `:955`, `:967` and `:991` handle local autosave debounce, readback and flush. `:2475` shows `Saved on this Mac` in the notes footer.
+- `meeting-detail-view.swift:2022` shows `MuesliPageActions` beside the tabs, `:2452` and `:2466` build the transcript and All meetings footers with `MuesliActionBar`, `:2086` adds `addTranscriptExcerptToNotes`, `:2167` and `:2204` seek notes timestamps, and `:3140` `MeetingTranscriptView` uses `MuesliSearchHighlightLogic` and `MuesliMatchCount.findPosition` at `:3283` and `:3400`.
 - `meetings-view.swift:2323` adds the All meetings `MuesliPageActions` header row.
 - `meeting-detail-chrome.swift` and `shortcuts-table-layout.swift` retire the notes edit action and keep `Edit transcript`. `markdown-rich-text-editor.swift` and `markdown-editor-zoom-tests.swift` are deleted. `meeting-notes-view.swift` remains for read-only previews.
 - `meeting-page-models.swift:556` defines `MeetingActionBarPattern` for the transcript and meetings list action bars.

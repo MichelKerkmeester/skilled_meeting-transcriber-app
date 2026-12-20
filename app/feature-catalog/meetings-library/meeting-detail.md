@@ -47,10 +47,10 @@ The 38 point `MuesliActionBar` foot names the open tab or mode and keeps Copy no
 | `muesli-native/sources/muesli-native-app/meeting-detail-view.swift` | Handler | line 1691: meetingPageContent composes the path bar, header, body and action bar |
 | `muesli-native/sources/muesli-native-app/meeting-detail-view.swift` | Handler | line 1759: pageHeader draws the title, people control, metadata, duration and folder chip |
 | `muesli-native/sources/muesli-native-app/meeting-detail-view.swift` | Handler | line 1936: finishedPage lays out the player card, tabs, document and context rail |
-| `muesli-native/sources/muesli-native-app/meeting-detail-view.swift` | Handler | line 2225: recordingPage draws the recording bar, layout chooser and the notes and live transcript panes |
-| `muesli-native/sources/muesli-native-app/meeting-detail-view.swift` | Handler | line 2376: processingPage draws the progress banner and editable My notes |
-| `muesli-native/sources/muesli-native-app/meeting-detail-view.swift` | Handler | line 3139: MeetingTranscriptView draws the speaker gutter, find bar and following playback |
-| `muesli-native/sources/muesli-native-app/meeting-detail-view.swift` | Shared | line 3086: TranscriptPlayback places transcript times in the saved recording |
+| `muesli-native/sources/muesli-native-app/meeting-detail-view.swift` | Handler | line 2226: recordingPage draws the recording bar, layout chooser and the notes and live transcript panes |
+| `muesli-native/sources/muesli-native-app/meeting-detail-view.swift` | Handler | line 2377: processingPage draws the progress banner and editable My notes |
+| `muesli-native/sources/muesli-native-app/meeting-detail-view.swift` | Handler | line 3140: MeetingTranscriptView draws the speaker gutter, find bar and following playback |
+| `muesli-native/sources/muesli-native-app/meeting-detail-view.swift` | Shared | line 3087: TranscriptPlayback places transcript times in the saved recording |
 | `muesli-native/sources/muesli-native-app/meeting-notes-view.swift` | Handler | line 9: MeetingNotesView draws the reading surface, decision rows, action item rows and shared highlight |
 | `muesli-native/sources/muesli-native-app/meeting-page-models.swift` | Shared | line 14: MeetingPageLayout holds the breakpoints and narrow rules |
 | `muesli-native/sources/muesli-native-app/meeting-detail-chrome.swift` | Shared | line 91: MeetingDetailPrimaryAction picks what Return copies |
